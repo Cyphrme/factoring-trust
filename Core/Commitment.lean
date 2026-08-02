@@ -81,6 +81,67 @@ theorem no_injection_record_to_bool (e : Entry) (f : Record → Bool)
 theorem no_commitment_over_bool (e : Entry) (Γ : Commitment Bool) : False :=
   no_injection_record_to_bool e Γ.C Γ.binding
 
+/-! ## The converse — binding is forced, not chosen
+
+`binding` is a *field* of `Commitment`, so a reader may reasonably take it for a
+modeling convenience the instantiator happens to supply. It is not. Information-
+theoretic soundness **forces** it: a colliding commitment admits no verifier that is
+both complete and sound for a claim separating the colliding pair, and a separating
+claim can always be taken record-determined (`"the record is w"`). So over the class
+of determined claims, admitting sound offline verification is *equivalent* to
+injectivity, and `binding` is a characterization rather than a stipulation.
+
+Note what the hypothesis is and is not. **Uniformity** is doing the work: a
+commitment sound for *some* claims need not be injective, which is exactly the
+deployed situation — a Merkle root is sound for inclusion and consistency claims
+under collision-resistance, never for arbitrary claims information-theoretically.
+Uniform soundness is what no digest can have.
+
+The consequence belongs to the polynomial stratum and is why that stratum differs in
+kind rather than degree from the ones above it: injectivity forces the codomain to
+receive all of `Record`, so a *succinct* commitment must surrender uniform
+information-theoretic soundness. Stating that quantitatively needs a size measure on
+`Entry`, which this package deliberately does not have (`Core.Model`); the
+`Bool` endpoint below is the qualitative form, and it is enough to fix the shape. -/
+
+/-- No verifier is both complete and sound at a collision. If `Cw w₁ = Cw w₂` while
+    `ψ` separates `w₁` from `w₂`, then the certificate completeness supplies at `w₁`
+    is accepted at `w₂` — the verifier cannot tell them apart, it sees only the
+    commitment — and soundness turns that acceptance into `ψ w₂`. -/
+theorem no_soundness_at_a_collision {Comm Proof : Type}
+    (Cw : Record → Comm) (V : Comm → Proof → Prop) (ψ : Record → Prop)
+    (hcomplete : ∀ w, ψ w → ∃ c, V (Cw w) c)
+    (hsound : ∀ w c, V (Cw w) c → ψ w)
+    {w₁ w₂ : Record} (hcol : Cw w₁ = Cw w₂)
+    (h₁ : ψ w₁) (h₂ : ¬ ψ w₂) : False := by
+  obtain ⟨c, hc⟩ := hcomplete w₁ h₁
+  exact h₂ (hsound w₂ c (hcol ▸ hc))
+
+/-- **Binding is forced.** A commitment function admitting complete, sound offline
+    verification for *every* record-determined claim is injective — the converse of
+    `Commitment.binding`, which the structure takes as an axiom. The separating claim
+    is the sharpest determined one available, `fun u => u = w`. -/
+theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record → Comm)
+    (huniform : ∀ ψ : Record → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
+      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
+    ∀ w w', Cw w = Cw w' → w = w' := by
+  intro w w' hcol
+  obtain ⟨Proof, V, hcomplete, hsound⟩ := huniform (fun u => u = w)
+  obtain ⟨c, hc⟩ := hcomplete w rfl
+  exact (hsound w' c (hcol ▸ hc)).symm
+
+/-- The chain closed at the smallest digest space: uniform soundness forces
+    injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
+    hosts no uniformly-sound offline verification — and the obstruction is *soundness
+    itself*, not a missing construction. This is `no_commitment_over_bool` with the
+    `Commitment` structure's binding field replaced by the soundness hypothesis that
+    entails it, so nothing is assumed about the commitment beyond what verification
+    is asked to deliver. -/
+theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record → Bool)
+    (huniform : ∀ ψ : Record → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
+      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
+  no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
+
 /-! ## A computable commitment witness
 
 `idCommitment` above is `noncomputable` and carries no `Decidable` instance, so it
