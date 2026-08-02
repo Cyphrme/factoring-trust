@@ -109,8 +109,22 @@ theorem incl_not_antisymm (e : Entry) :
   · intro a ha; simp at ha; simp [ha]
   · simp
 
+/-- Non-vacuity witness for the inclusion instance, mirroring
+    `Core.Commitment.idCommitment`'s role: `Comm := Record`, `C := id`, `VC` the
+    inclusion relation itself. Without this the theorem below is conditional on a
+    hypothesis set nothing is known to satisfy, and `Core.Commitment`'s own
+    doc-comment is explicit that an unwitnessed structure is not a result. -/
+theorem incl_obligations_satisfiable :
+    ∃ (VCProof : Type) (VC : Record → Record → VCProof → Prop),
+      (∀ w₀ w h₀ h π, VC h₀ h π → h₀ = id w₀ → h = id w → Incl w₀ w) ∧
+      (∀ w₀ w, Incl w₀ w → ∃ π, VC (id w₀) (id w) π) :=
+  ⟨Unit, fun h₀ h _ => Incl h₀ h,
+    fun _ _ _ _ _ hvc h₀eq heq => by
+      simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc,
+    fun _ _ hincl => ⟨(), hincl⟩⟩
+
 /-- The biconditional over inclusion. Nothing in the proof noticed the change of
-    order. -/
+    order. Inhabited by `incl_obligations_satisfiable`. -/
 theorem endurance_iff_monotone_incl
     {Comm : Type} (C : Record → Comm) (VCProof : Type)
     (VC : Comm → Comm → VCProof → Prop)
