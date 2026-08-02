@@ -1,4 +1,5 @@
 import Core.Schemes
+import Core.CollisionExtraction
 
 /-!
 # Growth — the endurance biconditional needs only reflexivity
@@ -136,5 +137,55 @@ theorem endurance_iff_monotone_incl
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
       ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
   endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
+
+/-! ## The snapshot leg — order-free by construction, not by generalization
+
+The endurance leg needed a theorem (`endurance_iff_monotone_over`) because `Monotone`
+and `EnduringSound` both mention `⊑`. The snapshot leg needs none:
+`Core.Snapshot.snapshot_characterization` consumes only `Γ.C` and `Γ.binding` and never
+reaches `Γ.VC`, `Γ.soundness`, or `Γ.completeness` — the three order-facing fields. The
+statement below makes that visible by taking the commitment function and its binding
+axiom directly, with **no growth relation anywhere in the signature**.
+
+So the two legs are generic for different reasons, and saying so is more honest than
+claiming a uniform generalization: endurance is generic *because monotonicity absorbs
+what transitivity would supply*; snapshot is generic *because the order never enters*. -/
+
+/-- **The snapshot characterization with no order in sight.** `φ` admits a
+    snapshot-sound scheme over a binding commitment function iff `φ` is record-determined
+    and `φ̂` is certifiable. Mirrors `Core.Snapshot.snapshot_characterization` with the
+    `Commitment` bundle opened, and the opening is the point: the surviving hypotheses
+    are `C` and injectivity, nothing else. -/
+theorem snapshot_characterization_orderfree {Comm : Type}
+    (C : Record → Comm) (hbind : ∀ w w', C w = C w' → w = w') (φ : Claim) :
+    (∃ (Proof : Type) (V : Comm → Proof → Prop),
+        (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
+        (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
+      ↔ ∃ hd : Determined φ, NPMembership (determinedProj φ hd) := by
+  constructor
+  · rintro ⟨Proof, V, hcomplete, hsound⟩
+    have hd : Determined φ := by
+      intro w ξ ξ'
+      constructor
+      · intro h
+        obtain ⟨c, hc⟩ := hcomplete w ξ h
+        exact hsound w c hc ξ'
+      · intro h
+        obtain ⟨c, hc⟩ := hcomplete w ξ' h
+        exact hsound w c hc ξ
+    refine ⟨hd, Proof, fun w t => V (C w) t, fun w => ⟨?_, ?_⟩⟩
+    · intro hφproj
+      exact hcomplete w default ((determinedProj_iff hd w default).mp hφproj)
+    · rintro ⟨t, ht⟩
+      exact (determinedProj_iff hd w default).mpr (hsound w t ht default)
+  · rintro ⟨hd, Witness, Chk, hchk⟩
+    refine ⟨Record × Witness, fun h c => C c.1 = h ∧ Chk c.1 c.2, ?_, ?_⟩
+    · intro w ξ hφ
+      obtain ⟨t, ht⟩ := (hchk w).mp ((determinedProj_iff hd w ξ).mpr hφ)
+      exact ⟨(w, t), rfl, ht⟩
+    · intro w c hacc ξ
+      exact (determinedProj_iff hd w ξ).mp
+        (collision_extraction_reduction_of_noCollision C Witness Chk
+          (determinedProj φ hd) hchk hbind w c hacc)
 
 end EonEalm
