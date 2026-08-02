@@ -7,6 +7,7 @@ import Core.Endurance
 import Core.CollisionExtraction
 import Core.Corollaries
 import Core.Factorization
+import Core.Growth
 
 /-!
 # Core — the trichotomy's logical model, Mathlib-free
@@ -36,4 +37,9 @@ carried into the table; it appears nowhere else.
   trilemma (`eon_trilemma_impossibility`).
 * `Core.Factorization` — the record-side forms `determined_iff_factors` and
   `monotone_iff_projUpClosed` the factorization display assembles.
+* `Core.Growth` — the endurance biconditional over an arbitrary *reflexive* relation
+  (`endurance_iff_monotone_over`), with list-prefix and element-inclusion as two
+  instances. Append-onlyness is not load-bearing in the central result: transitivity
+  and antisymmetry of `⊑` are never reached for, because `Monotone` is applied twice
+  rather than the order composed once.
 -/
