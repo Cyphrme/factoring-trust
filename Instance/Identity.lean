@@ -596,12 +596,21 @@ theorem jointConsistent_determined {E : Type} :
     DeterminedOf (jointConsistentClaim (E := E)) :=
   fun _ _ _ => Iff.rfl
 
-/-- **The flip, now genuinely in the model's own `Claim` type.** The joint
-    record for two empty views is consistent (trivially); appending one
-    `Sum.inl true` and one `Sum.inr false` (the same divergent pair
-    `consistency_flips` uses) breaks it. This is `¬ MonotoneOf
-    jointConsistentClaim`, not merely a relation flip — the defect
-    `consistency_flips` alone could not close. -/
+/-- **The flip, non-monotone in the alphabet-parametric copy of the model.**
+    `jointConsistentClaim` is `ClaimOf (Joint E)`, the `Transport`-bridged type
+    (`Trichotomy.Transport.ClaimOf`); `ClaimOf E = EonEalm.Claim` holds only at
+    `E := EonEalm.Entry` (`Trichotomy.Transport.claimOf_entry_eq`), and this
+    witness is instantiated at `E := Bool`, i.e. `ClaimOf (Bool ⊕ Bool)` — the
+    axiom table confirms it (`#print axioms jointConsistent_not_monotone` has
+    no `EonEalm.Entry`, unlike its sibling `movingAbsence_not_monotone`, which
+    does). It is not, as an earlier version of this comment claimed, "genuinely
+    in the model's own `Claim` type."
+
+    The proof itself: the joint record for two empty views is consistent
+    (trivially); appending one `Sum.inl true` and one `Sum.inr false` (the
+    same divergent pair `consistency_flips` uses) breaks it. This is
+    `¬ MonotoneOf jointConsistentClaim`, not merely a relation flip — the
+    defect `consistency_flips` alone could not close. -/
 theorem jointConsistent_not_monotone (ξ : Context) :
     ¬ MonotoneOf (jointConsistentClaim (E := Bool)) := by
   intro hmono
