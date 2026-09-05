@@ -426,7 +426,7 @@ totally ordered by prefix). -/
 
 section SplitView
 
-open Trichotomy.Transport (RecordOf ExtOf)
+open Trichotomy.Transport (RecordOf ExtOf ClaimOf DeterminedOf MonotoneOf)
 
 variable {E : Type}
 
@@ -478,6 +478,84 @@ theorem consistency_flips :
       ¬ viewsConsistent (([] : RecordOf Bool) ++ [true]) ([] ++ [false]) := by
   refine ⟨Or.inl ⟨[], rfl⟩, ?_⟩
   rintro (⟨u, hu⟩ | ⟨u, hu⟩) <;> simp at hu
+
+/-! ## Q5 — the joint-record encoding of view consistency
+
+`viewsConsistent` above is a relation between two separate records; `Monotone` is
+never instantiated at it, and `consistency_flips` exhibits a flip in that relation,
+not a monotonicity failure for any claim in this model's own `Claim` type. The fix:
+interleave both views' entries into one record, each tagged by which view produced
+it, so extending the joint record corresponds exactly to extending one view. -/
+
+/-- A joint entry: an original entry from view one (`Sum.inl`) or view two
+    (`Sum.inr`). The tag is the whole interface — which view "means" is not
+    modeled, exactly as `refutes` is left abstract in `Instance.QueryProof`. -/
+abbrev Joint (E : Type) := E ⊕ E
+
+/-- The joint record: the actual chronological interleaving of both views'
+    entries. Appending a `Sum.inl`-tagged entry is exactly appending to view one
+    (`proj1_ext_of_append_inl`); appending `Sum.inr` is exactly appending to view
+    two. -/
+abbrev JointRecord (E : Type) := RecordOf (Joint E)
+
+/-- View one's projection: the `Sum.inl`-tagged entries, in order. -/
+def proj1 {E : Type} (w' : JointRecord E) : RecordOf E :=
+  w'.filterMap fun e => match e with
+    | Sum.inl a => some a
+    | Sum.inr _ => none
+
+/-- View two's projection: the `Sum.inr`-tagged entries, in order. -/
+def proj2 {E : Type} (w' : JointRecord E) : RecordOf E :=
+  w'.filterMap fun e => match e with
+    | Sum.inl _ => none
+    | Sum.inr a => some a
+
+theorem proj1_append {E : Type} (w' u' : JointRecord E) :
+    proj1 (w' ++ u') = proj1 w' ++ proj1 u' := sorry
+
+theorem proj2_append {E : Type} (w' u' : JointRecord E) :
+    proj2 (w' ++ u') = proj2 w' ++ proj2 u' := sorry
+
+/-- **Projection law, view one**: appending a single `Sum.inl`-tagged entry to
+    the joint record extends `proj1` by exactly that entry and leaves `proj2`
+    untouched — extension of the joint record IS extension of one view. -/
+theorem proj1_ext_of_append_inl {E : Type} (w' : JointRecord E) (a : E) :
+    proj1 (w' ++ [Sum.inl a]) = proj1 w' ++ [a] ∧ proj2 (w' ++ [Sum.inl a]) = proj2 w' :=
+  sorry
+
+/-- **Projection law, view two**: the mirror of `proj1_ext_of_append_inl`. -/
+theorem proj2_ext_of_append_inr {E : Type} (w' : JointRecord E) (a : E) :
+    proj2 (w' ++ [Sum.inr a]) = proj2 w' ++ [a] ∧ proj1 (w' ++ [Sum.inr a]) = proj1 w' :=
+  sorry
+
+/-- The canonical joint record recovering two given views: every view-one entry
+    tagged `Sum.inl`, then every view-two entry tagged `Sum.inr`. -/
+def toJoint {E : Type} (w₁ w₂ : RecordOf E) : JointRecord E :=
+  w₁.map Sum.inl ++ w₂.map Sum.inr
+
+/-- **Recovery, view one**: `proj1` undoes `toJoint`'s view-one half. -/
+theorem toJoint_proj1 {E : Type} (w₁ w₂ : RecordOf E) : proj1 (toJoint w₁ w₂) = w₁ := sorry
+
+/-- **Recovery, view two**: the mirror. -/
+theorem toJoint_proj2 {E : Type} (w₁ w₂ : RecordOf E) : proj2 (toJoint w₁ w₂) = w₂ := sorry
+
+/-- **Q5** — view consistency as a genuine `Claim` over the joint record: no
+    longer a relation between two arguments, `Monotone` now has a real term of
+    the model's own `ClaimOf` to be instantiated (or refuted) at. -/
+def jointConsistentClaim {E : Type} : ClaimOf (Joint E) :=
+  fun w' _ => viewsConsistent (proj1 w') (proj2 w')
+
+theorem jointConsistent_determined {E : Type} :
+    DeterminedOf (jointConsistentClaim (E := E)) := sorry
+
+/-- **The flip, now genuinely in the model's own `Claim` type.** The joint
+    record for two empty views is consistent (trivially); appending one
+    `Sum.inl true` and one `Sum.inr false` (the same divergent pair
+    `consistency_flips` uses) breaks it. This is `¬ MonotoneOf
+    jointConsistentClaim`, not merely a relation flip — the defect
+    `consistency_flips` alone could not close. -/
+theorem jointConsistent_not_monotone (ξ : Context) :
+    ¬ MonotoneOf (jointConsistentClaim (E := Bool)) := sorry
 
 end SplitView
 
