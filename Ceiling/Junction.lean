@@ -538,79 +538,12 @@ theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- Growth alignment (item 5) — resolved in two halves
 -- ===========================================================================
 
-/-- Evidence-snapshot extension: `σ` grows into `σ'` when every entry of `σ`
-    is also present in `σ'` — a SET-growth order (evidence accumulates; a
-    later corroboration or vouch never displaces one already admitted), not
-    the record-world's sequential PREFIX order `⊑`. Stated as a plain
-    quantifier, not `List.Subset`/`⊆`, so this file adds no dependency on
-    which `List` API surface happens to carry that notation. -/
-def SnapshotExt (σ σ' : Snapshot Signer Tag) : Prop := ∀ e ∈ σ, e ∈ σ'
-
-omit [DecidableEq Tag] in
-theorem corroborated_mono_snapshot {σ σ' : Snapshot Signer Tag} (hext : SnapshotExt σ σ')
-    (P : Policy Signer) (m : Node Payload) (h : corroborated P σ m = true) :
-    corroborated P σ' m = true := by
-  simp only [corroborated, List.any_eq_true] at h ⊢
-  obtain ⟨e, he, hmatch⟩ := h
-  exact ⟨e, hext e he, hmatch⟩
-
-theorem established_mono_snapshot {σ σ' : Snapshot Signer Tag} (hext : SnapshotExt σ σ')
-    (gate : Payload → Bool) (tagOf : Payload → Tag) (P : Policy Signer)
-    (id : Nat) (payload : Payload) (h : established gate tagOf P σ id payload = true) :
-    established gate tagOf P σ' id payload = true := by
-  simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at h ⊢
-  obtain ⟨hgate, e, he, hmatch⟩ := h
-  exact ⟨hgate, e, hext e he, hmatch⟩
-
-/-- **Growth alignment, accounting-internal half — aligns for free.**
-    `classify`'s admission predicates only ever test "does σ contain a
-    matching admitted entry," never its absence, so growing σ can only turn
-    `.closed` into `.closed` again, never undo it — proved by the SAME
-    well-founded recursion `classify` itself uses. -/
-theorem classify_closed_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) :
-    ∀ {σ σ' : Snapshot Signer Tag}, SnapshotExt σ σ' → ∀ m : Node Payload,
-      classify gate tagOf closureOk P σ m = .closed →
-      classify gate tagOf closureOk P σ' m = .closed
-  | σ, σ', _, .ground i _, h => by simp [classify] at h
-  | σ, σ', hext, .derived i payload inputs, h => by
-      have hpieces :
-          established gate tagOf P σ i payload = true ∧
-          closureOk payload = true ∧
-          corroborated P σ (Node.derived i payload inputs) = true ∧
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify gate tagOf closureOk P σ p.1 = .closed)) = true := by
-        simp only [classify] at h
-        by_cases he : established gate tagOf P σ i payload = true
-        · simp only [he, Bool.not_true, if_neg (by simp : ¬ ((false : Bool) = true))] at h
-          by_cases hc :
-              (closureOk payload && corroborated P σ (Node.derived i payload inputs) &&
-                inputs.attach.all fun p =>
-                  p.1.seed? || decide (classify gate tagOf closureOk P σ p.1 = .closed)) = true
-          · simp only [Bool.and_eq_true_iff] at hc
-            exact ⟨he, hc.1.1, hc.1.2, hc.2⟩
-          · simp [hc] at h
-        · simp [he] at h
-      obtain ⟨hest, hco, hcorr, hrec⟩ := hpieces
-      have hest' := established_mono_snapshot hext gate tagOf P i payload hest
-      have hcorr' := corroborated_mono_snapshot hext P (Node.derived i payload inputs) hcorr
-      have hrec' :
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify gate tagOf closureOk P σ' p.1 = .closed)) = true := by
-        rw [List.all_eq_true] at hrec ⊢
-        intro x hx
-        have hx' := hrec x hx
-        simp only [Bool.or_eq_true, decide_eq_true_eq] at hx' ⊢
-        rcases hx' with hseed | hc2
-        · exact Or.inl hseed
-        · exact Or.inr (classify_closed_mono_snapshot gate tagOf closureOk P hext x.1 hc2)
-      show classify gate tagOf closureOk P σ' (Node.derived i payload inputs) = .closed
-      simp [classify, hest', hco, hcorr', hrec']
-termination_by σ σ' _hext m _h => sizeOf m
-decreasing_by
-  simp_wf
-  have := List.sizeOf_lt_of_mem x.2
-  omega
+/-! The accounting-internal half — `SnapshotExt`, `corroborated_mono_snapshot`,
+`established_mono_snapshot`, `classify_closed_mono_snapshot` — now lives in
+`Ceiling.Classify`, where `corroborated`/`established`/`classify` themselves
+are defined; this file consumes it (via `Gate` → `Accounting` → `Classify`)
+rather than restating it. Only the `Total` corollary below, whose subject is
+this file's own `Total`, stays here. -/
 
 /-- The `Total` corollary: totality, once achieved, survives every further
     extension of the evidence snapshot. -/

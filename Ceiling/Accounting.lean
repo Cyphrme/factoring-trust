@@ -240,86 +240,17 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 /-! `trustSurface` (above) and `basis` move in OPPOSITE directions as the evidence
 snapshot `σ` grows: the surface can only contract (`Ceiling.Junction.total_mono_snapshot`,
-`Ceiling.Junction.classify_closed_mono_snapshot`), while the basis — evidence, not
-nodes — can only grow. This section proves the growing half, over the SAME
-growth relation those two theorems use: `∀ e ∈ σ, e ∈ σ'` (`Ceiling.Junction.SnapshotExt`,
-unfolded rather than named, for a reason worth stating plainly — `Junction` names
-that relation and its two monotonicity facts, but `Junction` *imports this file*
-(via `Ceiling.Gate`), so this file cannot import `Junction` back without a cycle.
-`basis_classify_closed_mono`/`basis_established_mono` below are therefore
-necessary re-derivations of `Junction`'s `classify_closed_mono_snapshot`/
-`established_mono_snapshot` under new names, not independent content — a seam
-this file's own import position forces, and a natural target for a later pass
-that hoists the shared growth lemmas to sit *above* both `Accounting` and
-`Junction` instead. The naive statement below is TRUE as stated: `basis` filters
-`σ` by a `classify`-and-`established` test, and both of those move the same way
+`Ceiling.Classify.classify_closed_mono_snapshot`), while the basis — evidence, not
+nodes — can only grow. This section proves the growing half, over the SAME growth
+relation those theorems use: `Ceiling.Classify.SnapshotExt`, `∀ e ∈ σ, e ∈ σ'`.
+`classify_closed_mono_snapshot`/`established_mono_snapshot` are defined in
+`Classify` (this file's own import, transitively) rather than re-derived here —
+the duplication the earlier import-cycle apologia justified is gone now that the
+shared lemmas sit above both this file and `Junction` instead of only below one of
+them. `basis_mono_snapshot` below is TRUE as stated: `basis` filters `σ` by a
+`classify`-and-`established` test, and both of those move the same way
 `classify_closed_mono_snapshot`/`established_mono_snapshot` already say they do,
 so no weakening was needed. -/
-
-/-- Re-derivation of `Ceiling.Junction.classify_closed_mono_snapshot`, needed here
-    because `Junction` (which proves it under that name) imports this file. Growing
-    `σ` can only turn `.closed` into `.closed` again — proved by the same
-    well-founded recursion `classify` itself uses. -/
-theorem basis_classify_closed_mono (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) :
-    ∀ {σ σ' : Snapshot Signer Tag}, (∀ e ∈ σ, e ∈ σ') → ∀ m : Node Payload,
-      classify gate tagOf closureOk P σ m = .closed →
-      classify gate tagOf closureOk P σ' m = .closed
-  | σ, σ', _, .ground i _, h => by simp [classify] at h
-  | σ, σ', hext, .derived i payload inputs, h => by
-      have hpieces :
-          established gate tagOf P σ i payload = true ∧
-          closureOk payload = true ∧
-          corroborated P σ (Node.derived i payload inputs) = true ∧
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify gate tagOf closureOk P σ p.1 = .closed)) = true := by
-        simp only [classify] at h
-        by_cases he : established gate tagOf P σ i payload = true
-        · simp only [he, Bool.not_true, if_neg (by simp : ¬ ((false : Bool) = true))] at h
-          by_cases hc :
-              (closureOk payload && corroborated P σ (Node.derived i payload inputs) &&
-                inputs.attach.all fun p =>
-                  p.1.seed? || decide (classify gate tagOf closureOk P σ p.1 = .closed)) = true
-          · simp only [Bool.and_eq_true_iff] at hc
-            exact ⟨he, hc.1.1, hc.1.2, hc.2⟩
-          · simp [hc] at h
-        · simp [he] at h
-      obtain ⟨hest, hco, hcorr, hrec⟩ := hpieces
-      have hest' : established gate tagOf P σ' i payload = true := by
-        simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hest ⊢
-        obtain ⟨hgate, e, he, hmatch⟩ := hest
-        exact ⟨hgate, e, hext e he, hmatch⟩
-      have hcorr' : corroborated P σ' (Node.derived i payload inputs) = true := by
-        simp only [corroborated, List.any_eq_true] at hcorr ⊢
-        obtain ⟨e, he, hmatch⟩ := hcorr
-        exact ⟨e, hext e he, hmatch⟩
-      have hrec' :
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify gate tagOf closureOk P σ' p.1 = .closed)) = true := by
-        rw [List.all_eq_true] at hrec ⊢
-        intro x hx
-        have hx' := hrec x hx
-        simp only [Bool.or_eq_true, decide_eq_true_eq] at hx' ⊢
-        rcases hx' with hseed | hc2
-        · exact Or.inl hseed
-        · exact Or.inr (basis_classify_closed_mono gate tagOf closureOk P hext x.1 hc2)
-      show classify gate tagOf closureOk P σ' (Node.derived i payload inputs) = .closed
-      simp [classify, hest', hco, hcorr', hrec']
-termination_by σ σ' _hext m _h => sizeOf m
-decreasing_by
-  simp_wf
-  have := List.sizeOf_lt_of_mem x.2
-  omega
-
-/-- Re-derivation of `Ceiling.Junction.established_mono_snapshot` — same
-    import-position constraint as `basis_classify_closed_mono` above. -/
-theorem basis_established_mono (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (P : Policy Signer) {σ σ' : Snapshot Signer Tag} (hext : ∀ e ∈ σ, e ∈ σ')
-    (id : Nat) (payload : Payload) (h : established gate tagOf P σ id payload = true) :
-    established gate tagOf P σ' id payload = true := by
-  simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at h ⊢
-  obtain ⟨hgate, e, he, hmatch⟩ := h
-  exact ⟨hgate, e, hext e he, hmatch⟩
 
 /-- **`basis_mono_snapshot`** (Q3): the assumption basis grows as the evidence
     snapshot grows — every corroboration or vouch counted in `basis a` under `σ`
@@ -327,9 +258,9 @@ theorem basis_established_mono (gate : Payload → Bool) (tagOf : Payload → Ta
     `total_mono_snapshot`/`classify_closed_mono_snapshot` use. The two evidence
     species split exactly along `basis`'s own match: a counted corroboration
     survives because the `.closed` verdict it witnesses survives
-    (`basis_classify_closed_mono`); a counted vouch survives because
-    `established` survives (`basis_established_mono`) — `established` needs no
-    recursion at all, it is a bare σ-membership test. -/
+    (`classify_closed_mono_snapshot`); a counted vouch survives because
+    `established` survives (`established_mono_snapshot`) — `established` needs
+    no recursion at all, it is a bare σ-membership test. -/
 theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : ∀ e ∈ σ, e ∈ σ') (a : Node Payload) :
@@ -345,7 +276,7 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
       refine ⟨hadm, m, hmem, ?_⟩
       simp only [decide_eq_true_eq] at hmatch ⊢
       obtain ⟨hid, hclosed⟩ := hmatch
-      exact ⟨hid, basis_classify_closed_mono gate tagOf closureOk P hext m hclosed⟩
+      exact ⟨hid, classify_closed_mono_snapshot gate tagOf closureOk P hext m hclosed⟩
   | vouch s t tag =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
@@ -355,6 +286,6 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
       | derived i payload inputs =>
           simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch ⊢
           obtain ⟨hid, htag, hest⟩ := hmatch
-          exact ⟨hid, htag, basis_established_mono gate tagOf P hext i payload hest⟩
+          exact ⟨hid, htag, established_mono_snapshot hext gate tagOf P i payload hest⟩
 
 end Ceiling
