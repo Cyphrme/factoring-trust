@@ -263,7 +263,7 @@ so no weakening was needed. -/
     no recursion at all, it is a bare σ-membership test. -/
 theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
-    (hext : ∀ e ∈ σ, e ∈ σ') (a : Node Payload) :
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
     ∀ e ∈ basis gate tagOf closureOk P σ a, e ∈ basis gate tagOf closureOk P σ' a := by
   intro e he
   simp only [basis, List.mem_filter] at he ⊢
