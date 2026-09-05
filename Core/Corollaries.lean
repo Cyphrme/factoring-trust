@@ -42,6 +42,71 @@ theorem determination_gate {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
 theorem npMembership_trivial (ψ : Record → Prop) : NPMembership ψ :=
   ⟨Unit, fun w _ => ψ w, fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
+/-- **`DecMembership`** (C2): the decidable-stratum analogue of `NPMembership` —
+    the same witness/checker shape, with an added conjunct naming the
+    checker's ∃-closure decidable at every record. **That conjunct proves no
+    stronger than `NPMembership` at this stratum**: `dec_is_not_stronger`
+    below shows `DecMembership ψ ↔ NPMembership ψ` for every `ψ`, because
+    wrapping the decision procedure in `Nonempty` erases which procedure it
+    is and keeps only "some procedure exists" — a demand
+    `Classical.propDecidable` meets for every predicate under this package's
+    own axiom budget, the same way `decMembership_trivial` already meets it
+    for `NPMembership`'s own trivial witness. This is `hChkDec`, one of the
+    two hypotheses that actually define the decidable stratum; the other,
+    `hVCDec` (decidability of the commitment's extension-verification
+    relation `Γ.VC`), is a `Commitment`-level hypothesis this membership
+    predicate does not encode — NOT, as a stray reading of the paper's prose
+    might suggest, "classical decidability of the commitment's equality
+    test," which was never this stratum's defining condition. The mirror is
+    still worth having: it is the honesty companion to `npMembership_trivial`,
+    showing that a `Nonempty`-wrapped decidability conjunct buys the DEC
+    stratum nothing beyond the oracle stratum — which is the point, not a
+    defect in this definition. A genuinely stronger DEC-stratum notion needs
+    the decision procedure carried as *data*, in a `Type`-valued structure
+    rather than erased under `Nonempty`; this definition is deliberately the
+    weaker, non-data-carrying one. -/
+def DecMembership (ψ : Record → Prop) : Prop :=
+  ∃ (Witness : Type) (Chk : Record → Witness → Prop),
+    Nonempty (∀ w, Decidable (∃ t, Chk w t)) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
+
+/-- **`dec_is_not_stronger`** (C2): the mechanical form of `DecMembership`'s
+    own doc comment — `DecMembership` and `NPMembership` coincide for every
+    `ψ`. Forward: drop the `Nonempty` conjunct. Backward: supply it via
+    `Classical.propDecidable`, exactly as `decMembership_trivial` already
+    does for its own witness. -/
+theorem dec_is_not_stronger (ψ : Record → Prop) : DecMembership ψ ↔ NPMembership ψ := by
+  constructor
+  · rintro ⟨Witness, Chk, _, hiff⟩
+    exact ⟨Witness, Chk, hiff⟩
+  · rintro ⟨Witness, Chk, hiff⟩
+    exact ⟨Witness, Chk, ⟨fun _w => Classical.propDecidable _⟩, hiff⟩
+
+/-- **`decMembership_trivial`** (C2): the honesty mirror of `npMembership_trivial`
+    — the decidable stratum is likewise satisfied trivially by every predicate,
+    `Unit`-witnessed, `Chk w _ := ψ w`, decided by `Classical.propDecidable` (the
+    same classical choice already in this package's axiom budget, consumed here
+    to decide `ψ w` rather than to pick a witness).
+
+    **"Adds no content" is true only of this classical iff — the biconditional
+    holds vacuously for every `ψ`, exactly as `NPMembership` does — and it is
+    FALSE of the decidable stratum's actual constructions**, which are
+    Mathlib-free *and* `Classical`-free and carry a genuinely contentful
+    decision procedure this trivial witness does not supply. That distinction
+    is recorded here rather than left to be inferred from the theorem's own
+    triviality, which cannot speak to it either way.
+
+    **Omitted, and said so:** the ancestor package's `dec_rhs_collapses` —
+    which folds `npMembership_trivial` into `snapshot_characterization` to get
+    `snapshot_iff_determined_ALL` above, at the oracle stratum — has no
+    DEC-stratum counterpart here, because no DEC-stratum characterization
+    biconditional (a `snapshot_characterization`/`trichotomy_ALL_iff` analogue
+    stated over `DecMembership` rather than `NPMembership`) exists in this
+    package for `decMembership_trivial` to fold into. The omission is a
+    missing ancestor, not a proof this package failed to carry over. -/
+theorem decMembership_trivial (ψ : Record → Prop) : DecMembership ψ :=
+  ⟨Unit, fun w _ => ψ w, ⟨fun _w => Classical.propDecidable _⟩,
+    fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
 /-- The snapshot characterization at the oracle stratum, folding in
     `npMembership_trivial`: `φ` admits a snapshot-sound scheme iff `φ` is
     `Determined` — no separate certifiability conjunct, since it never restricts
@@ -80,5 +145,118 @@ theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Comm) (φ : Cl
     ¬ ∃ S : Scheme Γ φ, EnduringSound S := by
   intro hex
   exact hnm ((endurance_iff_monotone Γ φ hd hnp).mp hex)
+
+/-! ## `failureMode` (Q2) — the ordered gates
+
+`determination_gate` above, `Core.Snapshot.snapshot_characterization`, and
+`Core.Endurance.endurance_iff_monotone` (packaged fiber-free as
+`trichotomy_ALL_iff` above) are three separately-stated biconditionals that
+happen to share a nesting: determination gates everything, certifiability
+additionally gates snapshot-soundness, monotonicity additionally gates
+enduring-soundness. `failureMode` below is the single evaluator that makes
+"verification fails in order, and the first failing gate is the mode" a
+theorem rather than a reading of three theorems side by side — it repackages
+the same three biconditionals and introduces no new axiom or hypothesis
+beyond theirs. -/
+
+/-- The three gates a scheme's existence is checked against, in the order the
+    paper's prose checks them: nothing downstream of a failed gate is
+    reachable, so `failureMode` never needs to look past the first one that
+    fails. -/
+inductive Axis where
+  | determination
+  | certifiability
+  | monotonicity
+  deriving DecidableEq, Repr
+
+open Classical in
+/-- **`failureMode φ`**: the least axis that fails for `φ`, `none` when all
+    three hold. `Determined`, `NPMembership`, and `Monotone` carry no
+    `Decidable` instance over the abstract `Record`/`Context` this
+    Mathlib-free package works with, so the branching goes through
+    `Classical.propDecidable` — licensed by `Classical.choice`, already in
+    every theorem's axiom budget here, and consumed by this `def` for the
+    branching alone. `failureMode` is a function of `φ` alone; the theorems
+    below still quantify over a `Commitment Γ` because `Scheme Γ φ` does. -/
+noncomputable def failureMode (φ : Claim) : Option Axis :=
+  if hd : Determined φ then
+    if _hnp : NPMembership (determinedProj φ hd) then
+      if Monotone φ then none else some .monotonicity
+    else some .certifiability
+  else some .determination
+
+/-- **The four ways `failureMode` can land**, read off its own `dite`/`ite`
+    nesting by hand (no `split_ifs` — `Core` stays Mathlib-free, and that
+    tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
+    case-splits on this rather than re-unfolding `failureMode` itself. -/
+theorem failureMode_cases (φ : Claim) :
+    (¬ Determined φ ∧ failureMode φ = some .determination) ∨
+    (∃ hd : Determined φ, ¬ NPMembership (determinedProj φ hd) ∧
+      failureMode φ = some .certifiability) ∨
+    (∃ hd : Determined φ, ∃ _hnp : NPMembership (determinedProj φ hd), ¬ Monotone φ ∧
+      failureMode φ = some .monotonicity) ∨
+    (∃ hd : Determined φ, ∃ _hnp : NPMembership (determinedProj φ hd), Monotone φ ∧
+      failureMode φ = none) := by
+  unfold failureMode
+  by_cases hd : Determined φ
+  · by_cases hnp : NPMembership (determinedProj φ hd)
+    · by_cases hm : Monotone φ
+      · exact Or.inr (Or.inr (Or.inr ⟨hd, hnp, hm, by rw [dif_pos hd, dif_pos hnp, if_pos hm]⟩))
+      · exact Or.inr (Or.inr (Or.inl ⟨hd, hnp, hm, by rw [dif_pos hd, dif_pos hnp, if_neg hm]⟩))
+    · exact Or.inr (Or.inl ⟨hd, hnp, by rw [dif_pos hd, dif_neg hnp]⟩)
+  · exact Or.inl ⟨hd, by rw [dif_neg hd]⟩
+
+/-- **Base case.** Once `failureMode` reaches `.determination`, no scheme of
+    *either* soundness flavor exists: snapshot-soundness fails by
+    `determination_gate` directly, and enduring-soundness fails a fortiori
+    (`enduringSound_snapshotSound` would otherwise hand `determination_gate`
+    a snapshot-sound witness). -/
+theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Comm)
+    (φ : Claim) (h : failureMode φ = some .determination) :
+    (¬ ∃ S : Scheme Γ φ, SnapshotSound S) ∧ (¬ ∃ S : Scheme Γ φ, EnduringSound S) := by
+  rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨hd, _, heq⟩ | ⟨hd, _, _, heq⟩ | ⟨hd, _, _, heq⟩
+  · exact ⟨determination_gate hnd,
+      fun ⟨S, hS⟩ => determination_gate hnd ⟨S, enduringSound_snapshotSound hS⟩⟩
+  · exact absurd (h.symm.trans heq) (by decide)
+  · exact absurd (h.symm.trans heq) (by decide)
+  · exact absurd (h.symm.trans heq) (by decide)
+
+/-- **Snapshot level.** A snapshot-sound scheme exists iff `failureMode` has
+    not stopped at `.determination` or `.certifiability` — i.e. is `none` or
+    `.monotonicity`, the one axis snapshot-soundness never depends on. Exactly
+    `Core.Snapshot.snapshot_characterization`, repackaged through `failureMode`. -/
+theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Comm)
+    (φ : Claim) :
+    (failureMode φ = none ∨ failureMode φ = some .monotonicity) ↔
+      ∃ S : Scheme Γ φ, SnapshotSound S := by
+  rw [snapshot_characterization]
+  rcases failureMode_cases φ with
+    ⟨hnd, heq⟩ | ⟨hd, hnnp, heq⟩ | ⟨hd, hnp, _, heq⟩ | ⟨hd, hnp, _, heq⟩
+  · rw [heq]
+    exact ⟨fun h => absurd h (by decide), fun ⟨hd, _⟩ => absurd hd hnd⟩
+  · rw [heq]
+    refine ⟨fun h => absurd h (by decide), fun ⟨hd', hnp'⟩ => absurd hnp' ?_⟩
+    exact hnnp
+  · rw [heq]
+    exact ⟨fun _ => ⟨hd, hnp⟩, fun _ => Or.inr rfl⟩
+  · rw [heq]
+    exact ⟨fun _ => ⟨hd, hnp⟩, fun _ => Or.inl rfl⟩
+
+/-- **Enduring level.** An enduring-sound scheme exists iff every gate passes
+    — `failureMode` is `none`. Exactly `trichotomy_ALL_iff`, repackaged
+    through `failureMode`. -/
+theorem failureMode_eq_none_iff {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
+    failureMode φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
+  rw [trichotomy_ALL_iff]
+  rcases failureMode_cases φ with
+    ⟨hnd, heq⟩ | ⟨hd, hnnp, heq⟩ | ⟨hd, hnp, hnm, heq⟩ | ⟨hd, hnp, hm, heq⟩
+  · rw [heq]
+    exact ⟨fun h => absurd h (by decide), fun ⟨hd, _, _⟩ => absurd hd hnd⟩
+  · rw [heq]
+    exact ⟨fun h => absurd h (by decide), fun ⟨hd', hnp', _⟩ => absurd hnp' hnnp⟩
+  · rw [heq]
+    exact ⟨fun h => absurd h (by decide), fun ⟨hd', hnp', hm'⟩ => absurd hm' hnm⟩
+  · rw [heq]
+    exact ⟨fun _ => ⟨hd, hnp, hm⟩, fun _ => rfl⟩
 
 end EonEalm

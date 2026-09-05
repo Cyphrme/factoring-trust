@@ -499,6 +499,113 @@ theorem blockScheme_certLen (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op
   rw [hlen]
   exact blocks_length_le b
 
+/-! ## Q1B — provable absence of refutation, as a query proof
+
+The grammar's own worked sentence for this instance: "I hold every refutation of c" —
+a verifier can prove to itself, from a bounded prefix alone, that every entry bearing
+on `c` up to that point is already in hand. The measure is parametric in an abstract
+`refutes : Entry → Bool`; this file does not model what refutation of a claim means,
+only that whether a given entry constitutes one is decidable per-entry — the semantics
+of `refutes` is the domain's business, kept out of this generality witness exactly as
+`openBlock`'s soundness is kept external (`OpeningSound`) rather than baked into
+`BlockOpener`. -/
+
+/-- The list-valued monoid `(List E, ++, [])` — a Mathlib-free stand-in for "the set
+    of entries collected so far": union is `++` (duplicates never affect the `= []`
+    check every claim below performs), `[]` is the identity. -/
+def listMonoid (E : Type) : FoldMonoid (List E) where
+  op := (· ++ ·)
+  e := []
+  assoc := fun a b c => List.append_assoc a b c
+  id_left := fun a => List.nil_append a
+  id_right := fun a => List.append_nil a
+
+/-- The Q1B measure: an entry contributes itself when it refutes the claim under
+    audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the
+    whole interface; what makes an entry a refutation is the follow-up paper's
+    business, not this one's. -/
+def refuteMeasure (refutes : Entry → Bool) (e : Entry) : List Entry :=
+  if refutes e then [e] else []
+
+/-- **Q1B, fixed window**: "no entry in `[0, b)` refutes c," as a `queryClaim`
+    instance — the fold accumulates every refuting entry seen so far, finalized by
+    `List.isEmpty`. -/
+def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim :=
+  queryClaim (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
+
+theorem refutationAbsence_determined (refutes : Entry → Bool) (b : Nat) :
+    Determined (refutationAbsenceClaim refutes b) :=
+  queryClaim_determined (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
+
+theorem refutationAbsence_monotone (refutes : Entry → Bool) (b : Nat) :
+    Monotone (refutationAbsenceClaim refutes b) :=
+  queryClaim_monotone (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
+
+theorem refutationAbsence_hnp (refutes : Entry → Bool) (b : Nat) :
+    NPMembership (determinedProj (refutationAbsenceClaim refutes b)
+      (refutationAbsence_determined refutes b)) :=
+  queryClaim_hnp (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
+
+/-- The enduring scheme, at the oracle stratum, exactly as `queryClaim_enduring_exists`
+    hands it to every instance of the query class. -/
+theorem refutationAbsence_enduring_exists (refutes : Entry → Bool)
+    {Comm : Type} (Γ : Commitment Comm) (b : Nat) :
+    ∃ S : Scheme Γ (refutationAbsenceClaim refutes b), EnduringSound S :=
+  queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
+
+/-- The bound on the number of block **openings** — `c.length` for
+    `c : List (Block × List Entry)`, not the certificate's overall size, since
+    each opening still carries a `List Entry` payload — falls out of
+    `blockScheme_certLen` for free: a direct application at this instance's
+    own `(M, μ, finalize)`, no new proof content. -/
+theorem refutationAbsence_certLen (refutes : Entry → Bool) (b : Nat)
+    {Comm : Type} (Γ : Commitment Comm) (Op : BlockOpener Comm (List Entry))
+    (hc : OpeningComplete (listMonoid Entry) (refuteMeasure refutes) Γ Op)
+    (h : Comm) (c : List (Block × List Entry))
+    (hacc : (blockScheme (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op b true
+      hc).V h c) :
+    c.length ≤ Nat.log2 b + 1 :=
+  blockScheme_certLen (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op b true hc h c
+    hacc
+
+/-! ## Q1B, the contrast — the same measure over the moving window
+
+The single parameter that makes query proofs load-bearing: swap the fixed window for
+the current record and the very same measure is no longer `Monotone` — the next
+refuting entry flips the answer. Absence over `[0, b)` is `Proven(⊥)` and endures;
+absence over `[0, now)` does not. -/
+
+/-- **Q1B, moving window**: "no entry anywhere in the record refutes c" — the same
+    measure, folded over the whole record rather than a fixed prefix. -/
+def movingAbsenceClaim (refutes : Entry → Bool) : Claim :=
+  fun w _ => foldAll (listMonoid Entry) (refuteMeasure refutes) w = []
+
+theorem movingAbsence_determined (refutes : Entry → Bool) :
+    Determined (movingAbsenceClaim refutes) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **The contrast itself**: not `Monotone` — appending a single refuting entry `e`
+    flips the claim from holding (at `[]`) to failing (at `[e]`). Parametric in the
+    witnessing entry `e`, in the idiom `isTip_not_monotone` uses: no `Entry`
+    inhabitant may be assumed. -/
+theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
+    (he : refutes e = true) (ξ : Context) :
+    ¬ Monotone (movingAbsenceClaim refutes) := by
+  intro hmono
+  have h0 : movingAbsenceClaim refutes [] ξ := by
+    show foldAll (listMonoid Entry) (refuteMeasure refutes) [] = []
+    rfl
+  have hext : ([] : Record) ⊑ [e] := ⟨[e], rfl⟩
+  have hfail : movingAbsenceClaim refutes [e] ξ := hmono [] [e] ξ h0 hext
+  have hcompute : foldAll (listMonoid Entry) (refuteMeasure refutes) [e] = refuteMeasure refutes e := by
+    show ([e] : Record).foldl
+        (fun acc x => (listMonoid Entry).op acc (refuteMeasure refutes x)) (listMonoid Entry).e
+      = refuteMeasure refutes e
+    simp [listMonoid]
+  have hfail' : foldAll (listMonoid Entry) (refuteMeasure refutes) [e] = [] := hfail
+  rw [hcompute] at hfail'
+  simp [refuteMeasure, he] at hfail'
+
 /-! ## Row 3 — the currency witness, beside the query scheme
 
 `isTip w₀` is `queryClaim`'s dual: the query-proofs model's Corollary 6.3, "no proof of

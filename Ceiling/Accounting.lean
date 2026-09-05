@@ -234,4 +234,58 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
 
+-- ===========================================================================
+-- Growth (Q3) — the assumption basis grows as the evidence snapshot grows
+-- ===========================================================================
+
+/-! `trustSurface` (above) and `basis` move in OPPOSITE directions as the evidence
+snapshot `σ` grows: the surface can only contract (`Ceiling.Junction.total_mono_snapshot`,
+`Ceiling.Classify.classify_closed_mono_snapshot`), while the basis — evidence, not
+nodes — can only grow. This section proves the growing half, over the SAME growth
+relation those theorems use: `Ceiling.Classify.SnapshotExt`, `∀ e ∈ σ, e ∈ σ'`.
+`classify_closed_mono_snapshot`/`established_mono_snapshot` are defined in
+`Classify` (this file's own import, transitively) rather than re-derived here —
+the duplication the earlier import-cycle apologia justified is gone now that the
+shared lemmas sit above both this file and `Junction` instead of only below one of
+them. `basis_mono_snapshot` below is TRUE as stated: `basis` filters `σ` by a
+`classify`-and-`established` test, and both of those move the same way
+`classify_closed_mono_snapshot`/`established_mono_snapshot` already say they do,
+so no weakening was needed. -/
+
+/-- **`basis_mono_snapshot`** (Q3): the assumption basis grows as the evidence
+    snapshot grows — every corroboration or vouch counted in `basis a` under `σ`
+    is still counted under any `σ'` extending it, over the SAME relation
+    `total_mono_snapshot`/`classify_closed_mono_snapshot` use. The two evidence
+    species split exactly along `basis`'s own match: a counted corroboration
+    survives because the `.closed` verdict it witnesses survives
+    (`classify_closed_mono_snapshot`); a counted vouch survives because
+    `established` survives (`established_mono_snapshot`) — `established` needs
+    no recursion at all, it is a bare σ-membership test. -/
+theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    ∀ e ∈ basis gate tagOf closureOk P σ a, e ∈ basis gate tagOf closureOk P σ' a := by
+  intro e he
+  simp only [basis, List.mem_filter] at he ⊢
+  obtain ⟨heσ, hpred⟩ := he
+  refine ⟨hext e heσ, ?_⟩
+  cases e with
+  | corroboration s t =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      refine ⟨hadm, m, hmem, ?_⟩
+      simp only [decide_eq_true_eq] at hmatch ⊢
+      obtain ⟨hid, hclosed⟩ := hmatch
+      exact ⟨hid, classify_closed_mono_snapshot gate tagOf closureOk P hext m hclosed⟩
+  | vouch s t tag =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      refine ⟨hadm, m, hmem, ?_⟩
+      cases m with
+      | ground i isSeed => simp at hmatch
+      | derived i payload inputs =>
+          simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch ⊢
+          obtain ⟨hid, htag, hest⟩ := hmatch
+          exact ⟨hid, htag, established_mono_snapshot hext gate tagOf P i payload hest⟩
+
 end Ceiling
