@@ -26,11 +26,20 @@ Two schemes are exhibited, deliberately kept apart:
    content: a certificate of `≤ Nat.log2 b + 1` block summaries (the binary
    decomposition of `b`), each opened against the commitment through an **abstract**
    opening relation `openBlock`, sound only under the explicit hypothesis **H**
-   (`OpeningSound`) that an accepted opening equals the block's true fold — the
+   (`OpeningSound`) that an accepted opening (a) equals the block's true fold and
+   (b) is only ever accepted for a block genuinely present in the record — the
    collision-freeness grant, made local to this one relation rather than assumed of
-   `Commitment` itself. `H` is never a field of `BlockOpener` and never an axiom: it
-   is threaded on every theorem that needs it, exactly as `hfiber` is threaded through
-   `Instance.Identity`/`Instance.SuretyLite`.
+   `Commitment` itself, plus the presence half needed to recover `queryClaim`'s own
+   `b ≤ w.length` conjunct from acceptance alone. `H` is never a field of
+   `BlockOpener` and never an axiom: it is threaded on every theorem that needs it,
+   exactly as `hfiber` is threaded through `Instance.Identity`/`Instance.SuretyLite`.
+   `OpeningComplete`'s own quantifier is scoped to present blocks for the same
+   reason, and is not merely a stylistic match: left unscoped it would be jointly
+   unsatisfiable with `H`'s presence conjunct for *any* `openBlock` (a present-block
+   opening and an unconditional one collide on every out-of-range block), which
+   `canonicalOpener_sound`/`canonicalOpener_complete` confirm is not the case for the
+   scoped form — a non-vacuity check in the same spirit as `Core.Commitment.
+   idCommitment`.
 
 No Merkle hashing anywhere: `openBlock`'s soundness stands on `H` alone, not on a
 concrete authentication-path construction — cryptography is the floor this artifact
@@ -74,12 +83,30 @@ def foldAll (w : Record) : M := w.foldl (fun acc e => Γm.op acc (μ e)) Γm.e
 
 theorem foldAll_nil : foldAll Γm μ [] = Γm.e := rfl
 
+/-- Folding from an arbitrary accumulator `acc` is `acc` combined with folding from
+    `ε` — the single induction every other fold-splitting fact in this file reduces
+    to (associativity absorbing the accumulator one step at a time). -/
+theorem foldAll_acc_eq (l : Record) (acc : M) :
+    l.foldl (fun a e => Γm.op a (μ e)) acc = Γm.op acc (foldAll Γm μ l) := by
+  induction l generalizing acc with
+  | nil => simp [foldAll, Γm.id_right]
+  | cons e es ih =>
+      show es.foldl (fun a e => Γm.op a (μ e)) (Γm.op acc (μ e))
+        = Γm.op acc (foldAll Γm μ (e :: es))
+      have hcons : foldAll Γm μ (e :: es) = Γm.op (μ e) (foldAll Γm μ es) := by
+        show es.foldl (fun a e => Γm.op a (μ e)) (Γm.op Γm.e (μ e))
+          = Γm.op (μ e) (foldAll Γm μ es)
+        rw [ih (Γm.op Γm.e (μ e)), Γm.id_left]
+      rw [ih (Γm.op acc (μ e)), hcons, Γm.assoc]
+
 /-- The list-homomorphism property itself (fold-closed-log §3's `Σ_μ` split, Lemma 3.3,
     specialized to the whole-list case): folding a concatenation is the combine of the
     two folds. -/
 theorem foldAll_append (xs ys : Record) :
     foldAll Γm μ (xs ++ ys) = Γm.op (foldAll Γm μ xs) (foldAll Γm μ ys) := by
-  sorry
+  show (xs ++ ys).foldl (fun a e => Γm.op a (μ e)) Γm.e = _
+  rw [List.foldl_append]
+  exact foldAll_acc_eq Γm μ ys (foldAll Γm μ xs)
 
 /-- The prefix-range query `Σ_μ [0, b)` — the object this instance exhibits a
     verification scheme for. -/
@@ -101,14 +128,51 @@ def blockLens (n : Nat) : List Nat :=
 termination_by n
 decreasing_by exact Nat.div_lt_self (Nat.pos_of_ne_zero hz) (by decide)
 
+/-- `blockLens`'s own defining equation as a rewrite, isolated once since every proof
+    about it needs the same unfold. -/
+theorem blockLens_unfold {n : Nat} (hz : n ≠ 0) :
+    blockLens n = (if n % 2 = 1 then [1] else []) ++ (blockLens (n / 2)).map (2 * ·) := by
+  rw [blockLens]; simp [hz]
+
 theorem blockLens_sum (n : Nat) : (blockLens n).sum = n := by
-  sorry
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hz : n = 0
+    · subst hz; simp [blockLens]
+    · have hlt : n / 2 < n := Nat.div_lt_self (Nat.pos_of_ne_zero hz) (by decide)
+      have hmap : ((blockLens (n / 2)).map (2 * ·)).sum = 2 * (blockLens (n / 2)).sum := by
+        induction blockLens (n / 2) with
+        | nil => simp
+        | cons x xs ihx => simp [ihx, Nat.mul_add]
+      rw [blockLens_unfold hz, List.sum_append_nat, hmap, ih (n / 2) hlt]
+      by_cases h : n % 2 = 1 <;> simp [h] <;> omega
 
 /-- The certificate-length bound, in its own right (before it is lifted to
     `blockScheme`'s `Proof`): the binary decomposition of `n` has at most
     `Nat.log2 n + 1` blocks. -/
 theorem blockLens_length_le (n : Nat) : (blockLens n).length ≤ Nat.log2 n + 1 := by
-  sorry
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hz : n = 0
+    · subst hz; simp [blockLens]
+    · have hlt : n / 2 < n := Nat.div_lt_self (Nat.pos_of_ne_zero hz) (by decide)
+      have hlen : (blockLens n).length
+          = (if n % 2 = 1 then 1 else 0) + (blockLens (n / 2)).length := by
+        rw [blockLens_unfold hz, List.length_append, List.length_map]
+        split <;> simp
+      by_cases h2 : 2 ≤ n
+      · have hlog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
+          have hd := Nat.log2_def n
+          rw [if_pos h2] at hd
+          exact hd
+        have hIH := ih (n / 2) hlt
+        rw [hlen, hlog]
+        split <;> omega
+      · have hn1 : n = 1 := by omega
+        subst hn1
+        have hb0 : blockLens 0 = [] := by rw [blockLens]; simp
+        have hlog1 : Nat.log2 1 = 0 := by rw [Nat.log2_def]; simp
+        simp [hlen, hb0, hlog1]
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
@@ -121,13 +185,67 @@ def withOffsets (start : Nat) : List Nat → List Block
 
 theorem withOffsets_length (start : Nat) (ls : List Nat) :
     (withOffsets start ls).length = ls.length := by
-  sorry
+  induction ls generalizing start with
+  | nil => rfl
+  | cons l ls ih => simp [withOffsets, ih]
+
+/-- Every block `withOffsets` produces reaches at most as far as the total span it was
+    laid out over — needed to recover a presence bound on `b` from per-block presence
+    (`blockScheme_snapshotSound`). -/
+theorem withOffsets_reach_le : ∀ (start : Nat) (ls : List Nat) (N : Nat),
+    ls ≠ [] → (∀ blk ∈ withOffsets start ls, blk.1 + blk.2 ≤ N) → start + ls.sum ≤ N
+  | _, [], _, hne, _ => absurd rfl hne
+  | start, [l], N, _, h => by
+      have hmem : (start, l) ∈ withOffsets start [l] := by simp [withOffsets]
+      have := h (start, l) hmem
+      simpa using this
+  | start, l :: l' :: ls, N, _, h => by
+      have h' : ∀ blk ∈ withOffsets (start + l) (l' :: ls), blk.1 + blk.2 ≤ N := by
+        intro blk hblk
+        exact h blk (List.mem_cons_of_mem _ hblk)
+      have hrec := withOffsets_reach_le (start + l) (l' :: ls) N (by simp) h'
+      simp only [List.sum_cons] at hrec ⊢
+      omega
+
+/-- Dual to `withOffsets_reach_le`: every individual block `withOffsets` produces is
+    itself bounded by the total span — needed so a block drawn from `blocks b` is
+    known present in any `w` with `b ≤ w.length` (`blockScheme`'s completeness). -/
+theorem withOffsets_mem_le : ∀ (start : Nat) (ls : List Nat) (blk : Block),
+    blk ∈ withOffsets start ls → blk.1 + blk.2 ≤ start + ls.sum
+  | start, [], blk, hmem => by simp [withOffsets] at hmem
+  | start, l :: ls, blk, hmem => by
+      simp only [withOffsets, List.mem_cons] at hmem
+      rcases hmem with rfl | hmem
+      · simp only [List.sum_cons]; omega
+      · have := withOffsets_mem_le (start + l) ls blk hmem
+        simp only [List.sum_cons]
+        omega
 
 /-- The canonical block decomposition of `[0, b)`. -/
 def blocks (b : Nat) : List Block := withOffsets 0 (blockLens b)
 
 theorem blocks_length_le (b : Nat) : (blocks b).length ≤ Nat.log2 b + 1 := by
-  sorry
+  show (withOffsets 0 (blockLens b)).length ≤ _
+  rw [withOffsets_length]
+  exact blockLens_length_le b
+
+/-- `blockLens n` is nonempty for `n ≠ 0` — needed so `blocks b`'s decomposition
+    genuinely reaches `b` (via `withOffsets_reach_le`) rather than vacuously covering
+    nothing. -/
+theorem blockLens_ne_nil (n : Nat) : n ≠ 0 → blockLens n ≠ [] := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro hn
+    rw [blockLens_unfold hn]
+    rcases Nat.eq_zero_or_pos (n % 2) with hmod | hmod
+    · have hlt : n / 2 < n := Nat.div_lt_self (Nat.pos_of_ne_zero hn) (by decide)
+      have hn2 : n / 2 ≠ 0 := by omega
+      have hnn := ih (n / 2) hlt hn2
+      have hne1 : ¬ n % 2 = 1 := by omega
+      simp only [hne1, if_false, List.nil_append, ne_eq, List.map_eq_nil_iff]
+      exact hnn
+    · have he1 : n % 2 = 1 := by omega
+      simp [he1]
 
 /-- The true fold of a single block within a given record — what an honest opening
     must equal, and what `blockScheme`'s completeness supplies directly. -/
@@ -141,14 +259,27 @@ def blockFold (w : Record) (blk : Block) : M := foldAll Γm μ ((w.drop blk.1).t
 theorem combineBlocks_eq (w : Record) (start : Nat) (ls : List Nat) (acc : M) :
     (withOffsets start ls).foldl (fun a blk => Γm.op a (blockFold Γm μ w blk)) acc
       = Γm.op acc (foldAll Γm μ ((w.drop start).take ls.sum)) := by
-  sorry
+  induction ls generalizing start acc with
+  | nil => simp [withOffsets, foldAll, Γm.id_right]
+  | cons l ls ih =>
+      show (withOffsets (start + l) ls).foldl (fun a blk => Γm.op a (blockFold Γm μ w blk))
+          (Γm.op acc (blockFold Γm μ w (start, l)))
+        = Γm.op acc (foldAll Γm μ ((w.drop start).take (l :: ls).sum))
+      rw [ih (start + l) (Γm.op acc (blockFold Γm μ w (start, l))), Γm.assoc]
+      have hdrop : (w.drop start).drop l = w.drop (start + l) := List.drop_drop
+      have hbf : blockFold Γm μ w (start, l) = foldAll Γm μ ((w.drop start).take l) := rfl
+      have hsum : (l :: ls).sum = l + ls.sum := by simp [List.sum_cons]
+      rw [hbf, ← hdrop, ← foldAll_append, hsum, List.take_add]
 
 /-- `combineBlocks_eq` specialized to the canonical decomposition of `[0, b)`: combining
     the true block folds recovers `prefixFold` exactly. -/
 theorem blocks_fold_eq (w : Record) (b : Nat) :
     (blocks b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
       = prefixFold Γm μ w b := by
-  sorry
+  show (withOffsets 0 (blockLens b)).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
+    = _
+  rw [combineBlocks_eq, List.drop_zero, blockLens_sum, Γm.id_left]
+  rfl
 
 /-! ## The claim -/
 
@@ -160,14 +291,23 @@ variable {V : Type} (finalize : M → V)
 def queryClaim (b : Nat) (v : V) : Claim :=
   fun w _ => b ≤ w.length ∧ finalize (prefixFold Γm μ w b) = v
 
-theorem queryClaim_determined (b : Nat) (v : V) : Determined (queryClaim Γm μ finalize b v) := by
-  sorry
+theorem queryClaim_determined (b : Nat) (v : V) : Determined (queryClaim Γm μ finalize b v) :=
+  fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (fold-closed-log's
     monotone-boundary fact, Theorem 6.2, specialized to a fixed prefix length): the
     query's answer about a committed prefix survives every extension. -/
 theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize b v) := by
-  sorry
+  intro w w' ξ hφ hext
+  obtain ⟨u, hu⟩ := hext
+  subst hu
+  obtain ⟨hble, heq⟩ := hφ
+  refine ⟨by rw [List.length_append]; omega, ?_⟩
+  have htake : prefixFold Γm μ (w ++ u) b = prefixFold Γm μ w b := by
+    show foldAll Γm μ ((w ++ u).take b) = foldAll Γm μ (w.take b)
+    rw [List.take_append_of_le_length hble]
+  rw [htake]
+  exact heq
 
 /-- `C`, at the oracle stratum: trivially satisfiable, per `Core.Corollaries.
     npMembership_trivial` — the same triviality every instance in this corpus cites
@@ -187,8 +327,9 @@ Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinc
 which is exactly why the concrete scheme below is exhibited separately. -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Commitment Comm) (b : Nat) (v : V) :
-    ∃ S : Scheme Γ (queryClaim Γm μ finalize b v), EnduringSound S := by
-  sorry
+    ∃ S : Scheme Γ (queryClaim Γm μ finalize b v), EnduringSound S :=
+  endurance_construction Γ (queryClaim Γm μ finalize b v) (queryClaim_determined Γm μ finalize b v)
+    (queryClaim_monotone Γm μ finalize b v) (queryClaim_hnp Γm μ finalize b v)
 
 /-! ## The concrete block-summary scheme
 
@@ -209,14 +350,48 @@ structure BlockOpener (Comm : Type) (M : Type) where
 variable {Comm : Type} (Γ : Commitment Comm) (Op : BlockOpener Comm M)
 
 /-- **H** — block-opening soundness, the collision-freeness grant made local: every
-    accepted opening equals the true fold of that block within the record that
-    produced the commitment. A hypothesis, never a field, never an axiom. -/
-def OpeningSound : Prop := ∀ w blk m, Op.openBlock (Γ.C w) blk m → m = blockFold Γm μ w blk
+    accepted opening (a) equals the true fold of that block within the record that
+    produced the commitment, and (b) is only ever accepted for a block genuinely
+    *present* in that record (`blk.1 + blk.2 ≤ w.length`) — the abstract analogue of
+    "an authentication path cannot be produced for a leaf the tree does not yet
+    have," and exactly what recovers `queryClaim`'s own `b ≤ w.length` conjunct from
+    acceptance alone (`blockScheme_snapshotSound`). A hypothesis, never a field,
+    never an axiom. -/
+def OpeningSound : Prop :=
+  ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
 
-/-- Opening completeness: the true fold of every block opens against the record's own
-    commitment — the mechanical half an honest prover holding the record always has
-    available, needed for `blockScheme`'s own completeness field (E1). -/
-def OpeningComplete : Prop := ∀ w blk, Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
+/-- Opening completeness: the true fold of every *present* block (`blk.1 + blk.2 ≤
+    w.length` — an out-of-range block is not something an honest prover ever holds a
+    genuine opening for, so completeness is scoped to it, exactly the blocks `H`'s
+    presence conjunct concerns) opens against the record's own commitment. Scoping to
+    presence is load-bearing, not cosmetic: an unscoped `∀ w blk` here would demand
+    acceptance for a block `H` simultaneously forbids (`blk.1 + blk.2 > w.length`),
+    making `OpeningSound ∧ OpeningComplete` jointly unsatisfiable by *any* `openBlock`
+    — `canonicalOpener_sound`/`canonicalOpener_complete` below are the non-vacuity
+    check that this scoped form is not itself vacuous. -/
+def OpeningComplete : Prop :=
+  ∀ w blk, blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
+
+/-- The canonical block opener: an opening is accepted exactly when it is the true
+    fold of a genuinely present block of *some* record committing to the given
+    commitment — well-defined (in the sense of forcing a unique witnessing record)
+    by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
+    `OpeningSound` and `OpeningComplete` are jointly satisfiable, not merely
+    individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
+    for `Commitment` itself. -/
+def canonicalOpener : BlockOpener Comm M where
+  openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
+
+theorem canonicalOpener_sound : OpeningSound Γm μ Γ (canonicalOpener Γm μ Γ) := by
+  intro w blk m hopen
+  obtain ⟨w', hw', hpresent, hm⟩ := hopen
+  have hww' : w' = w := Γ.binding w' w hw'
+  subst hww'
+  exact ⟨hpresent, hm⟩
+
+theorem canonicalOpener_complete : OpeningComplete Γm μ Γ (canonicalOpener Γm μ Γ) := by
+  intro w blk hpresent
+  exact ⟨w, rfl, hpresent, rfl⟩
 
 /-- The concrete block-summary scheme: a certificate is a list of `(block, summary)`
     pairs matching the canonical decomposition exactly, each summary opened, and the
@@ -229,15 +404,74 @@ def blockScheme (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op) :
       (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
       finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v
   completeness := by
-    sorry
+    intro w ξ hφ
+    obtain ⟨hble, heq⟩ := hφ
+    refine ⟨(blocks b).map (fun blk => (blk, blockFold Γm μ w blk)), ?_, ?_, ?_⟩
+    · have hid : ∀ l : List Block,
+          (l.map (fun blk => (blk, blockFold Γm μ w blk))).map Prod.fst = l := by
+        intro l
+        induction l with
+        | nil => rfl
+        | cons x xs ih => simp [ih]
+      exact hid (blocks b)
+    · intro p hp
+      rw [List.mem_map] at hp
+      obtain ⟨blk, hblk, hpblk⟩ := hp
+      subst hpblk
+      have hpresent : blk.1 + blk.2 ≤ w.length := by
+        have hle := withOffsets_mem_le 0 (blockLens b) blk hblk
+        rw [blockLens_sum] at hle
+        omega
+      exact hc w blk hpresent
+    · rw [List.foldl_map]
+      show finalize ((blocks b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
+      rw [blocks_fold_eq]
+      exact heq
 
-/-- The block scheme is snapshot-sound under `H`: acceptance forces the finalized
-    combination of the *true* block folds to equal `v`, and `blocks_fold_eq`
-    identifies that combination with `prefixFold`. -/
+/-- The pointwise foldl-congruence step `blockScheme_snapshotSound` needs: if every
+    element's summary agrees with `g'` applied to its image under `f`, folding by the
+    summary directly matches folding the image list by `g'`. -/
+theorem foldl_congr_of_pointwise {α β : Type} (l : List α) (f : α → β) (g : α → M)
+    (g' : β → M) (init : M) (h : ∀ p ∈ l, g p = g' (f p)) :
+    l.foldl (fun acc p => Γm.op acc (g p)) init
+      = (l.map f).foldl (fun acc x => Γm.op acc (g' x)) init := by
+  induction l generalizing init with
+  | nil => simp
+  | cons p ps ih =>
+      simp only [List.foldl_cons, List.map_cons]
+      rw [h p List.mem_cons_self]
+      exact ih (Γm.op init (g' (f p))) (fun q hq => h q (List.mem_cons_of_mem p hq))
+
+/-- The block scheme is snapshot-sound under `H`: acceptance forces (a) genuine
+    presence of every opened block, hence `b ≤ w.length` (via `withOffsets_reach_le`),
+    and (b) the finalized combination of the *true* block folds to equal `v`, which
+    `blocks_fold_eq` identifies with `prefixFold`. -/
 theorem blockScheme_snapshotSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (H : OpeningSound Γm μ Γ Op) :
     SnapshotSound (blockScheme Γm μ finalize Γ Op b v hc) := by
-  sorry
+  show ∀ w (c : List (Block × M)),
+      (c.map Prod.fst = blocks b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
+        finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
+      ∀ ξ, queryClaim Γm μ finalize b v w ξ
+  intro w c hacc ξ
+  obtain ⟨hmap, hopen, hfin⟩ := hacc
+  have hpresent : ∀ blk ∈ blocks b, blk.1 + blk.2 ≤ w.length := by
+    intro blk hblk
+    rw [← hmap, List.mem_map] at hblk
+    obtain ⟨p, hp, hpblk⟩ := hblk
+    subst hpblk
+    exact (H w p.1 p.2 (hopen p hp)).1
+  have hble : b ≤ w.length := by
+    by_cases hb0 : b = 0
+    · omega
+    · have hne : blockLens b ≠ [] := blockLens_ne_nil b hb0
+      have hreach := withOffsets_reach_le 0 (blockLens b) w.length hne hpresent
+      simpa [blocks, blockLens_sum] using hreach
+  have hfold : ∀ p ∈ c, p.2 = blockFold Γm μ w p.1 := fun p hp => (H w p.1 p.2 (hopen p hp)).2
+  have hcombine : c.foldl (fun acc p => Γm.op acc p.2) Γm.e = prefixFold Γm μ w b := by
+    rw [foldl_congr_of_pointwise Γm c Prod.fst Prod.snd (blockFold Γm μ w) Γm.e hfold, hmap,
+      blocks_fold_eq]
+  exact ⟨hble, by rw [← hcombine]; exact hfin⟩
 
 /-- Snapshot-sound plus `Monotone φ` gives enduring-sound directly (`w' ⊒ w` lifts
     along the claim's own monotonicity, not the scheme's) — the complementary
@@ -246,7 +480,9 @@ theorem blockScheme_snapshotSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ
 theorem blockScheme_enduringSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (H : OpeningSound Γm μ Γ Op) :
     EnduringSound (blockScheme Γm μ finalize Γ Op b v hc) := by
-  sorry
+  intro w c hacc w' ξ hext
+  exact queryClaim_monotone Γm μ finalize b v w w' ξ
+    (blockScheme_snapshotSound Γm μ finalize Γ Op b v hc H w c hacc ξ) hext
 
 /-- The certificate-length bound, on `blockScheme`'s own `Proof` — the module's
     headline claim: any certificate `V` accepts has at most `Nat.log2 b + 1` block
@@ -256,7 +492,12 @@ theorem blockScheme_certLen (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op
     (h : Comm) (c : List (Block × M))
     (hacc : (blockScheme Γm μ finalize Γ Op b v hc).V h c) :
     c.length ≤ Nat.log2 b + 1 := by
-  sorry
+  obtain ⟨hmap, _, _⟩ := hacc
+  have hlen : c.length = (blocks b).length := by
+    have := congrArg List.length hmap
+    simpa using this
+  rw [hlen]
+  exact blocks_length_le b
 
 /-! ## Row 3 — the currency witness, beside the query scheme
 
@@ -267,22 +508,28 @@ currency," restated in this model's own `Claim` type. -/
     append. -/
 def isTip (w₀ : Record) : Claim := fun w _ => w = w₀
 
-theorem isTip_determined (w₀ : Record) : Determined (isTip w₀) := by
-  sorry
+theorem isTip_determined (w₀ : Record) : Determined (isTip w₀) :=
+  fun _ _ _ => Iff.rfl
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
     `w₀ ++ [e]` — the `[] → [e]` flip idiom `Witness.Cells.absenceClaim_not_monotone`
     uses, parametric in `e` since `Core.Model.Entry` carries no inhabitedness axiom. -/
 theorem isTip_not_monotone (w₀ : Record) (e : Entry) (ξ : Context) :
     ¬ Monotone (isTip w₀) := by
-  sorry
+  intro hmono
+  have h0 : isTip w₀ w₀ ξ := rfl
+  have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
+  have heq : w₀ ++ [e] = w₀ := hmono w₀ (w₀ ++ [e]) ξ h0 hext
+  have hlen : (w₀ ++ [e]).length = w₀.length := by rw [heq]
+  simp at hlen
 
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
     applied, the query scheme's positive result mirrored by its negative complement. -/
 theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Comm) (w₀ : Record)
     (e : Entry) (ξ : Context) :
-    ¬ ∃ S : Scheme Γ (isTip w₀), EnduringSound S := by
-  sorry
+    ¬ ∃ S : Scheme Γ (isTip w₀), EnduringSound S :=
+  eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (npMembership_trivial _)
+    (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof
