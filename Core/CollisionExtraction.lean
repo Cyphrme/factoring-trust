@@ -153,18 +153,9 @@ def parityDigest : Record → Bool := fun w => decide (w.length % 2 = 0)
     is checked against. This is the reduction's contrapositive and the discriminating
     property below — an injective `Cw` admits no false acceptance at all.
 
-    **H3, read against `Core.Commitment.no_soundness_at_a_collision`:** related, not
-    duplicated. That theorem is the GENERAL direction — an arbitrary verifier
-    *assumed* complete and sound, contradicted by a collision separating a claim,
-    with no commitment-injectivity hypothesis in sight. This one is the SPECIFIC
-    direction — the witness/checker verifier this package actually builds schemes
-    from, whose soundness is *derived* from `NoCollision` via
-    `collision_extraction_reduction_of_noCollision` rather than assumed. Consolidating
-    them into one statement would hide exactly this: one assumes soundness to refute
-    a collision, the other assumes no-collision to establish soundness. The
-    universally-quantified converse — injectivity is *necessary*, not merely
-    sufficient, for uniform soundness — is `Core.Commitment.binding_forced_of_uniform_soundness`,
-    a third, genuinely different theorem from both of these. -/
+    H3: the SPECIFIC-direction sibling of `Core.Commitment.no_soundness_at_a_collision`
+    (general direction, and the full cross-reference), which is itself related to but
+    distinct from `Core.Commitment.binding_forced_of_uniform_soundness` (the converse). -/
 theorem no_false_acceptance_of_noCollision {Comm : Type} (Cw : Record → Comm)
     (Witness : Type) (Chk : Record → Witness → Prop) (φ' : Record → Prop)
     (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (hnc : NoCollision Cw) (target : Record)
