@@ -43,18 +43,43 @@ theorem npMembership_trivial (ψ : Record → Prop) : NPMembership ψ :=
   ⟨Unit, fun w _ => ψ w, fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 /-- **`DecMembership`** (C2): the decidable-stratum analogue of `NPMembership` —
-    the same witness/checker shape, strengthened by requiring the checker's
-    ∃-closure to be *decidable* at every record, not merely classically
-    inhabited-or-not. This is `hChkDec`, one of the two hypotheses that
-    actually define the decidable stratum; the other, `hVCDec` (decidability
-    of the commitment's extension-verification relation `Γ.VC`), is a
-    `Commitment`-level hypothesis this membership predicate does not encode
-    — NOT, as a stray reading of the paper's prose might suggest, "classical
-    decidability of the commitment's equality test," which was never this
-    stratum's defining condition. -/
+    the same witness/checker shape, with an added conjunct naming the
+    checker's ∃-closure decidable at every record. **That conjunct proves no
+    stronger than `NPMembership` at this stratum**: `dec_is_not_stronger`
+    below shows `DecMembership ψ ↔ NPMembership ψ` for every `ψ`, because
+    wrapping the decision procedure in `Nonempty` erases which procedure it
+    is and keeps only "some procedure exists" — a demand
+    `Classical.propDecidable` meets for every predicate under this package's
+    own axiom budget, the same way `decMembership_trivial` already meets it
+    for `NPMembership`'s own trivial witness. This is `hChkDec`, one of the
+    two hypotheses that actually define the decidable stratum; the other,
+    `hVCDec` (decidability of the commitment's extension-verification
+    relation `Γ.VC`), is a `Commitment`-level hypothesis this membership
+    predicate does not encode — NOT, as a stray reading of the paper's prose
+    might suggest, "classical decidability of the commitment's equality
+    test," which was never this stratum's defining condition. The mirror is
+    still worth having: it is the honesty companion to `npMembership_trivial`,
+    showing that a `Nonempty`-wrapped decidability conjunct buys the DEC
+    stratum nothing beyond the oracle stratum — which is the point, not a
+    defect in this definition. A genuinely stronger DEC-stratum notion needs
+    the decision procedure carried as *data*, in a `Type`-valued structure
+    rather than erased under `Nonempty`; this definition is deliberately the
+    weaker, non-data-carrying one. -/
 def DecMembership (ψ : Record → Prop) : Prop :=
   ∃ (Witness : Type) (Chk : Record → Witness → Prop),
     Nonempty (∀ w, Decidable (∃ t, Chk w t)) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
+
+/-- **`dec_is_not_stronger`** (C2): the mechanical form of `DecMembership`'s
+    own doc comment — `DecMembership` and `NPMembership` coincide for every
+    `ψ`. Forward: drop the `Nonempty` conjunct. Backward: supply it via
+    `Classical.propDecidable`, exactly as `decMembership_trivial` already
+    does for its own witness. -/
+theorem dec_is_not_stronger (ψ : Record → Prop) : DecMembership ψ ↔ NPMembership ψ := by
+  constructor
+  · rintro ⟨Witness, Chk, _, hiff⟩
+    exact ⟨Witness, Chk, hiff⟩
+  · rintro ⟨Witness, Chk, hiff⟩
+    exact ⟨Witness, Chk, ⟨fun _w => Classical.propDecidable _⟩, hiff⟩
 
 /-- **`decMembership_trivial`** (C2): the honesty mirror of `npMembership_trivial`
     — the decidable stratum is likewise satisfied trivially by every predicate,
