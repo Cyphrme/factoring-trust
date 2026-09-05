@@ -68,7 +68,16 @@ def DecMembership (ψ : Record → Prop) : Prop :=
     Mathlib-free *and* `Classical`-free and carry a genuinely contentful
     decision procedure this trivial witness does not supply. That distinction
     is recorded here rather than left to be inferred from the theorem's own
-    triviality, which cannot speak to it either way. -/
+    triviality, which cannot speak to it either way.
+
+    **Omitted, and said so:** the ancestor package's `dec_rhs_collapses` —
+    which folds `npMembership_trivial` into `snapshot_characterization` to get
+    `snapshot_iff_determined_ALL` above, at the oracle stratum — has no
+    DEC-stratum counterpart here, because no DEC-stratum characterization
+    biconditional (a `snapshot_characterization`/`trichotomy_ALL_iff` analogue
+    stated over `DecMembership` rather than `NPMembership`) exists in this
+    package for `decMembership_trivial` to fold into. The omission is a
+    missing ancestor, not a proof this package failed to carry over. -/
 theorem decMembership_trivial (ψ : Record → Prop) : DecMembership ψ :=
   ⟨Unit, fun w _ => ψ w, ⟨fun _w => Classical.propDecidable _⟩,
     fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
