@@ -136,16 +136,15 @@ inductive Axis where
   deriving DecidableEq, Repr
 
 open Classical in
-/-- **`failureMode Γ φ`**: the least axis that fails for `φ`, `none` when all
+/-- **`failureMode φ`**: the least axis that fails for `φ`, `none` when all
     three hold. `Determined`, `NPMembership`, and `Monotone` carry no
     `Decidable` instance over the abstract `Record`/`Context` this
     Mathlib-free package works with, so the branching goes through
     `Classical.propDecidable` — licensed by `Classical.choice`, already in
     every theorem's axiom budget here, and consumed by this `def` for the
-    branching alone. `Γ` fixes only which `Scheme` family the statements below
-    quantify over; `failureMode` itself never inspects it. -/
-noncomputable def failureMode {Comm : Type} (_Γ : Commitment Comm) (φ : Claim) :
-    Option Axis :=
+    branching alone. `failureMode` is a function of `φ` alone; the theorems
+    below still quantify over a `Commitment Γ` because `Scheme Γ φ` does. -/
+noncomputable def failureMode (φ : Claim) : Option Axis :=
   if hd : Determined φ then
     if _hnp : NPMembership (determinedProj φ hd) then
       if Monotone φ then none else some .monotonicity
@@ -156,14 +155,14 @@ noncomputable def failureMode {Comm : Type} (_Γ : Commitment Comm) (φ : Claim)
     nesting by hand (no `split_ifs` — `Core` stays Mathlib-free, and that
     tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
     case-splits on this rather than re-unfolding `failureMode` itself. -/
-theorem failureMode_cases {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
-    (¬ Determined φ ∧ failureMode Γ φ = some .determination) ∨
+theorem failureMode_cases (φ : Claim) :
+    (¬ Determined φ ∧ failureMode φ = some .determination) ∨
     (∃ hd : Determined φ, ¬ NPMembership (determinedProj φ hd) ∧
-      failureMode Γ φ = some .certifiability) ∨
+      failureMode φ = some .certifiability) ∨
     (∃ hd : Determined φ, ∃ _hnp : NPMembership (determinedProj φ hd), ¬ Monotone φ ∧
-      failureMode Γ φ = some .monotonicity) ∨
+      failureMode φ = some .monotonicity) ∨
     (∃ hd : Determined φ, ∃ _hnp : NPMembership (determinedProj φ hd), Monotone φ ∧
-      failureMode Γ φ = none) := by
+      failureMode φ = none) := by
   unfold failureMode
   by_cases hd : Determined φ
   · by_cases hnp : NPMembership (determinedProj φ hd)
@@ -179,9 +178,9 @@ theorem failureMode_cases {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
     (`enduringSound_snapshotSound` would otherwise hand `determination_gate`
     a snapshot-sound witness). -/
 theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Comm)
-    (φ : Claim) (h : failureMode Γ φ = some .determination) :
+    (φ : Claim) (h : failureMode φ = some .determination) :
     (¬ ∃ S : Scheme Γ φ, SnapshotSound S) ∧ (¬ ∃ S : Scheme Γ φ, EnduringSound S) := by
-  rcases failureMode_cases Γ φ with ⟨hnd, _⟩ | ⟨hd, _, heq⟩ | ⟨hd, _, _, heq⟩ | ⟨hd, _, _, heq⟩
+  rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨hd, _, heq⟩ | ⟨hd, _, _, heq⟩ | ⟨hd, _, _, heq⟩
   · exact ⟨determination_gate hnd,
       fun ⟨S, hS⟩ => determination_gate hnd ⟨S, enduringSound_snapshotSound hS⟩⟩
   · exact absurd (h.symm.trans heq) (by decide)
@@ -194,10 +193,10 @@ theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Comm)
     `Core.Snapshot.snapshot_characterization`, repackaged through `failureMode`. -/
 theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Comm)
     (φ : Claim) :
-    (failureMode Γ φ = none ∨ failureMode Γ φ = some .monotonicity) ↔
+    (failureMode φ = none ∨ failureMode φ = some .monotonicity) ↔
       ∃ S : Scheme Γ φ, SnapshotSound S := by
   rw [snapshot_characterization]
-  rcases failureMode_cases Γ φ with
+  rcases failureMode_cases φ with
     ⟨hnd, heq⟩ | ⟨hd, hnnp, heq⟩ | ⟨hd, hnp, _, heq⟩ | ⟨hd, hnp, _, heq⟩
   · rw [heq]
     exact ⟨fun h => absurd h (by decide), fun ⟨hd, _⟩ => absurd hd hnd⟩
@@ -213,9 +212,9 @@ theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Comm)
     — `failureMode` is `none`. Exactly `trichotomy_ALL_iff`, repackaged
     through `failureMode`. -/
 theorem failureMode_eq_none_iff {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
-    failureMode Γ φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
+    failureMode φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
   rw [trichotomy_ALL_iff]
-  rcases failureMode_cases Γ φ with
+  rcases failureMode_cases φ with
     ⟨hnd, heq⟩ | ⟨hd, hnnp, heq⟩ | ⟨hd, hnp, hnm, heq⟩ | ⟨hd, hnp, hm, heq⟩
   · rw [heq]
     exact ⟨fun h => absurd h (by decide), fun ⟨hd, _, _⟩ => absurd hd hnd⟩
