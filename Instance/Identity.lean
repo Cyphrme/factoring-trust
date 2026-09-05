@@ -634,6 +634,84 @@ theorem jointConsistent_not_monotone (ξ : Context) :
     rw [← heq1, ← heq2]; exact hfail
   exact consistency_flips.2 hcontra
 
+/-! ## The tag-split witness — the endurance conclusion, at the real alphabet
+
+`jointConsistent_not_monotone` above is non-monotone in the alphabet-parametric
+copy of the model, at `E := Bool` — not at `EonEalm.Entry`, the model's own
+alphabet, and not a statement in `EonEalm.Claim`. The two constructions
+coexist rather than compete: the joint-record encoding above is the general
+statement of view consistency as a single claim over any alphabet `E` (its
+adequacy is exactly what `toJoint`/`proj1`/`proj2` and their lemmas establish
+— `Q5-STRUCTURE`, not dead code); this construction reaches the *same* kind
+of instability at the real `EonEalm.Claim`, by splitting one record by a
+domain-supplied tag rather than carrying two separate records — this
+package's own established idiom (`RecordRealization` in `Ceiling.Junction`,
+`refutes` in `Instance.QueryProof`). The two-element-alphabet need
+`jointConsistent_not_monotone` sidesteps by choosing `E := Bool` is stated
+here as a HYPOTHESIS on `Entry` instead (`e1 ≠ e2`): `Entry` is an opaque
+axiom with no cardinality assumption, so nothing here manufactures such a
+pair — the base file already concedes divergence needs a two-element
+alphabet (above), and this route states that need rather than escaping it by
+changing alphabets. -/
+
+/-- **`splitClaim tag`**: view consistency at the real alphabet, splitting one
+    record into its `tag`-true and `tag`-false sub-records rather than
+    carrying two separate records the way `jointConsistentClaim` does. -/
+def splitClaim (tag : Entry → Bool) : Claim :=
+  fun w _ => viewsConsistent (w.filter tag) (w.filter (fun e => ! tag e))
+
+/-- `splitClaim` only ever inspects the record, never the context. -/
+theorem splitClaim_determined (tag : Entry → Bool) : Determined (splitClaim tag) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **The flip, at the real alphabet.** Given two entries the tag actually
+    separates (`h1`/`h2`) and which are genuinely distinct (`hne`), `splitClaim
+    tag` is not `Monotone`: the empty record trivially splits into two
+    (both-empty, hence consistent) halves, but extending it by `[e1, e2]`
+    splits it into `[e1]`/`[e2]`, which are inconsistent — `e1 ≠ e2` forces
+    neither singleton to prefix the other. -/
+theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
+    (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) (ξ : Context) :
+    ¬ Monotone (splitClaim tag) := by
+  intro hmono
+  have h0 : splitClaim tag [] ξ := by
+    show viewsConsistent (([] : Record).filter tag) (([] : Record).filter (fun e => ! tag e))
+    exact Or.inl ⟨[], rfl⟩
+  have hext : ([] : Record) ⊑ ([] ++ [e1, e2]) := ⟨[e1, e2], rfl⟩
+  have hfail : splitClaim tag ([] ++ [e1, e2]) ξ := hmono _ _ ξ h0 hext
+  have hfail' : viewsConsistent ((([] : Record) ++ [e1, e2]).filter tag)
+      ((([] : Record) ++ [e1, e2]).filter (fun e => ! tag e)) := hfail
+  have heq1 : (([] : Record) ++ [e1, e2]).filter tag = [e1] := by
+    simp [h1, h2]
+  have heq2 : (([] : Record) ++ [e1, e2]).filter (fun e => ! tag e) = [e2] := by
+    simp [h1, h2]
+  rw [heq1, heq2] at hfail'
+  rcases hfail' with ⟨u, hu⟩ | ⟨u, hu⟩
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1.symm
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1
+
+/-- **The endurance conclusion, landed at the real alphabet.** No enduring-sound
+    scheme exists for view consistency stated as `splitClaim tag`, for any tag
+    that genuinely separates two distinct entries — straight through
+    `endurance_iff_monotone` (`splitClaim` is `Determined`, and
+    `npMembership_trivial` supplies the oracle-stratum hypothesis for free) and
+    `splitClaim_not_monotone` above. This is the sentence
+    `jointConsistent_not_monotone` could not make at `E := Bool`: view
+    consistency, in this model's own `Claim` type, admits no enduring-sound
+    scheme, under the stated two-distinct-tagged-entries hypothesis. -/
+theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment Comm)
+    (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
+    (hne : e1 ≠ e2) (ξ : Context) :
+    ¬ ∃ S : Scheme Γ (splitClaim tag), EnduringSound S := by
+  intro hex
+  have hd : Determined (splitClaim tag) := splitClaim_determined tag
+  have hnp : NPMembership (determinedProj (splitClaim tag) hd) := npMembership_trivial _
+  have hm : Monotone (splitClaim tag) :=
+    (endurance_iff_monotone Γ (splitClaim tag) hd hnp).mp hex
+  exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
+
 end SplitView
 
 /-! This is the T3 cell at the meta-record level: equivocation, once real,
