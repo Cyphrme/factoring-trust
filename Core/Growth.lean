@@ -208,6 +208,18 @@ def asOf (w_t : Record) (φ : Claim) : Claim := fun w ξ => w_t ⊑ w ∧ φ w_t
 theorem asOf_monotone (w_t : Record) (φ : Claim) : Monotone (asOf w_t φ) :=
   fun _w _w' _ξ ⟨hwt, hφ⟩ hww' => ⟨ext_trans hwt hww', hφ⟩
 
+/-- **The restriction's missing half.** `asOf_monotone` shows the restricted
+    claim is cheap in the sense that monotone claims are cheap in general
+    (`fun _ _ => True` is monotone too); this closes the vacuity objection
+    `npMembership_trivial` exists to pre-empt, by tying the restriction back
+    to `φ` itself: at the anchor `w_t` exactly, `asOf w_t φ` is *equivalent*
+    to `φ`, not merely implied by it. `ext_refl` supplies the forward
+    direction (reflexivity, the complement to `asOf_monotone`'s transitivity),
+    and the backward direction is definitional. -/
+theorem asOf_at_anchor (w_t : Record) (φ : Claim) (ξ : Context) :
+    asOf w_t φ w_t ξ ↔ φ w_t ξ :=
+  ⟨fun h => h.2, fun h => ⟨ext_refl w_t, h⟩⟩
+
 /-- `asOf w_t φ` inherits `Determined` from `φ`: the first conjunct never
     mentions `ξ`, and the second is `hd` applied at the single fixed point `w_t`. -/
 theorem asOf_determined {φ : Claim} (hd : Determined φ) (w_t : Record) :
