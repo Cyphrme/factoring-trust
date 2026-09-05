@@ -553,9 +553,11 @@ theorem refutationAbsence_enduring_exists (refutes : Entry → Bool)
     ∃ S : Scheme Γ (refutationAbsenceClaim refutes b), EnduringSound S :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
-/-- The certificate-length bound falls out of `blockScheme_certLen` for free — a
-    direct application at this instance's own `(M, μ, finalize)`, no new proof
-    content. -/
+/-- The bound on the number of block **openings** — `c.length` for
+    `c : List (Block × List Entry)`, not the certificate's overall size, since
+    each opening still carries a `List Entry` payload — falls out of
+    `blockScheme_certLen` for free: a direct application at this instance's
+    own `(M, μ, finalize)`, no new proof content. -/
 theorem refutationAbsence_certLen (refutes : Entry → Bool) (b : Nat)
     {Comm : Type} (Γ : Commitment Comm) (Op : BlockOpener Comm (List Entry))
     (hc : OpeningComplete (listMonoid Entry) (refuteMeasure refutes) Γ Op)
