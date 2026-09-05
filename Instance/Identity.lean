@@ -641,8 +641,11 @@ copy of the model, at `E := Bool` — not at `EonEalm.Entry`, the model's own
 alphabet, and not a statement in `EonEalm.Claim`. The two constructions
 coexist rather than compete: the joint-record encoding above is the general
 statement of view consistency as a single claim over any alphabet `E` (its
-adequacy is exactly what `toJoint`/`proj1`/`proj2` and their lemmas establish
-— `Q5-STRUCTURE`, not dead code); this construction reaches the *same* kind
+adequacy is exactly what `toJoint`/`proj1`/`proj2` and their lemmas establish:
+they are the encoding's adequacy argument, load-bearing even though
+`jointConsistent_not_monotone` itself never calls them, so a reachability
+sweep should not mistake their silence for dead code); this construction
+reaches the *same* kind
 of instability at the real `EonEalm.Claim`, by splitting one record by a
 domain-supplied tag rather than carrying two separate records — this
 package's own established idiom (`RecordRealization` in `Ceiling.Junction`,
