@@ -6,37 +6,52 @@ author:
       - name: Cyphrpunk LLC
     email: timothy@cyphrpunk.com
 abstract: |
-  Every deployed verification system ships a trusted remainder — a
-  certificate authority, a genesis seed, a witness quorum — and the
-  literature that studies each such system formalizes what can be
-  *established* while leaving the remainder assumed, listed, and never
-  analyzed. We give that remainder a shape. Two assumptions are
-  irreducible, and we grant them: that the cryptography holds, and that
-  the verifier being run is the one that was specified — Thompson's
-  trusting-trust attack. Above those two, trust is exactly the
-  complement of verifiability, and that complement *factors*.
-  Verification of a claim over a growing, append-only record fails for
-  exactly one of three reasons: the claim is not determined by the
-  record, the record does not certify it at the verifier's computational
-  power, or the claim does not survive the record's growth. Each failure
-  names whom the verifier must trust and what repairing it costs. The
-  "exactly" is derived rather than stipulated — a biconditional
-  machine-checked in Lean 4 across a tower of verifier strata (oracle,
-  computable; the polynomial stratum remains an open conjecture), whose
-  reverse direction constructs the evidence scheme out of the three
-  conditions. A companion theorem, the verification ceiling, carries the
-  same factoring beyond append-only records to any structure whose
-  artifacts are justified by the artifacts they were built from,
-  provided the domain can say what record each artifact commits. We
-  instantiate it twice from one shared core: an identity system, whose
-  chain of key events is proved to support such a record, and a
-  deliberately light source-integrity system, instantiated over a
-  content-neutral stand-in instead. Every ingredient of
-  this factoring is independently attested in the literature — the
-  observables-frame algebra of synthetic topology, CALM's
-  monotonicity-coordination biconditional, archival diplomatics'
-  empirically tested determination hypothesis — but no source we reached
-  composes them, or names their common complement as trust.
+  Trust has been formalized in pieces, one part of the structure each:
+  append-only logs give permanence, decision procedures checkability,
+  delegation logics a grammar for whose word. No source composes them,
+  so none can count the ways verification fails.
+  <!-- obl:abstract-engage final:directive -->
+  <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
+
+  Two assumptions are irreducible, and we grant them: the cryptography
+  binds absolutely, and the verifier run is the one specified.
+  <!-- obl:abs-floor final:directive -->
+  Above them, trust is what verification cannot reach; it factors. A
+  claim over a growing record is verified once and for all exactly when
+  it is determined, fixed by the record; checkable by the verifier; and
+  monotone, once true of the record, true of every extension; otherwise
+  verification fails for at least one of exactly three reasons, which
+  compose. Machine-checked in Lean 4, the biconditional's reverse leg
+  constructs the scheme; the "exactly" is derived, not stipulated:
+  <!-- obl:abs-jointly-necessary final:proved/machine -->
+  a fold has three parameters, what it reads, whether it has a checker,
+  and whether its window tracks the tip; each parameter is an axis, so
+  the count is the structure's arity.
+  <!-- obl:abs-arity final:proved/reader -->
+
+  Second, a grammar over a monimograph, a record which remains, so a
+  claim tethered to it endures; the tether is elenctic, refutation is a
+  new entry, never a deletion; and, over the query-proof class,
+  eusynoptic: refutation stays within a bounded verifier's reach at
+  every record length.
+  <!-- obl:abs-coinages final:directive -->
+  One judgment carries two annotations moving oppositely as evidence
+  accumulates: the open surface contracts, the basis of whose word
+  grows. The grammar is adequate to that class: generative over it, and
+  every claim outside it is named by a residue.
+  <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
+
+  A mechanized query proof shows the theorem predicting: it constructs
+  the verifier for a list-homomorphic query and proves currency cannot
+  endure, the liveness layer deployed logs needed.
+  <!-- obl:abs-demonstration final:proved/machine -->
+  Certificates cannot be uniformly succinct; the tower of verifier
+  strata breaks.
+  <!-- obl:abs-break final:proved/machine -->
+
+  Not zero trust: the floor stands; what remains above it is named,
+  minimal, and monotone.
+  <!-- obl:abs-floor final:directive -->
 date: 2026-07-24
 ---
 
