@@ -10,56 +10,57 @@ abstract: |
   give permanence, decision procedures give checkability, and logics of
   delegation — says, speaks-for — give a grammar for whose word a claim
   rests on. None held all three or composed what it held; none could count
-  the ways verification fails. We grant two assumptions, the floor: the
-  cryptography binds absolutely, and the verifier we run is the one we
-  specified. Above that floor, trust is what verification cannot reach, and
-  it factors. A claim over a growing record stays verified when three
-  conditions hold together, so what is left to trust is their complement,
-  three factors: a condition unmet, and whom you trust instead. Determined,
+  the ways verification fails. We compose them, inventing none, and grant
+  two assumptions, the floor: the cryptography binds absolutely, and the
+  verifier we run is the one specified. Above that floor, trust is what
+  verification cannot reach, and it factors. A claim stays verified when
+  three conditions hold together; what is left to trust is their complement:
+  three factors, a condition unmet and whom you trust instead. Determined,
   fixed by the record, or you trust a witness to history; certifiable, a
-  checker within the verifier's power, or you trust a voucher; monotone,
-  once true of the record, true of every extension, or you trust someone
-  watching. We prove that these are jointly necessary. Machine-checked in
-  Lean 4, it runs both ways: the reverse direction constructs the verifier.
+  checker within the verifier's power, or a voucher; monotone, once true of
+  the record, true of every extension, or someone watching. We prove that
+  these are jointly necessary. Machine-checked in Lean 4, it runs both ways;
+  the reverse direction builds a verifier holding the commitment, never the
+  record.
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
   <!-- obl:abs-grants final:directive -->
   <!-- obl:abs-jointly-necessary final:proved/machine -->
 
-  As a query, a claim shows the three as parameters: what it reads, whether
-  its combining step has a checker, whether its range tracks the tip.
   Exhaustiveness is proved over arbitrary claims: determination is a gate;
   an undetermined claim admits no verifier. Beyond it, certifiability and
-  monotonicity cut a two-by-two; behind it, two undetermined rows have none
-  to cut. Four and two are six.
+  monotonicity cut a two-by-two; behind it, two undetermined rows have none.
+  Four and two are six.
   <!-- obl:abs-arity final:proved/reader -->
 
-  We introduce a grammar for the partition, in which a claim tethered to its
-  record endures and refutation is a new entry, never a deletion. One
-  judgment carries two annotations: the open surface, which contracts as
-  evidence arrives, and the standing basis, which nothing discharges and
-  only grows. The grammar is adequate to the partition: every claim a
+  That structure is foundational, not a domain's; a domain writes its own in
+  the grammar we introduce, which is generative: a claim written in it is a
+  query whose parameters — what it reads, whether its combining step has a
+  checker, whether its range tracks the tip — are the axes, so every claim a
   bounded verifier can compute is a term, every other a residue typed by the
-  factor that failed.
+  factor that failed: adequate to the partition. A claim tethered to its
+  record endures; each judgment carries an open surface, which contracts as
+  evidence arrives, and a standing basis, which nothing discharges.
+  <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
 
-  We instantiate it: a mechanized query proof takes its verifier from the
-  reverse direction, and the same theorem says why no certificate can
-  establish currency: the next entry unmakes "this is the current tip".
+  We instantiate it: a mechanized proof of a fold over a committed prefix
+  takes its verifier from the reverse direction, and the same theorem says
+  why no certificate establishes currency: the next entry unmakes it.
   Certificate Transparency built all three cures before the theorem:
   inclusion and consistency proofs for what the record fixes and certifies,
   and gossip against a log showing different parties different histories,
-  since no certificate can establish view consistency either. Sound offline
-  verification of every determined claim forces an injective commitment:
-  under absolute soundness, no certificate is uniformly succinct.
+  which no certificate rules out either. Under absolute soundness, verifying
+  every determined claim offline forces an injective commitment: no
+  certificate is uniformly succinct.
   <!-- obl:abs-demonstration final:proved/machine -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
   <!-- obl:abs-break final:proved/machine -->
 
   Four axioms carry the development, saying only that entries and contexts
-  exist and two contexts differ; binding is not among them. We do not claim
-  zero trust. The floor stands; what remains above it is named, minimal, and
-  monotone; none of it need be anonymous.
+  exist and two contexts differ; entries are opaque, so binding is not among
+  them. We do not claim zero trust. The floor stands; what remains above it
+  is named, minimal, and monotone, and none need be anonymous.
   <!-- obl:abs-axioms final:proved/machine -->
   <!-- obl:abs-guard final:directive -->
 date: 2026-07-24
