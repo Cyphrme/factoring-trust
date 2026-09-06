@@ -13,23 +13,20 @@ abstract: |
   the ways verification fails. We compose them, inventing none, and grant
   two assumptions, the floor: the cryptography binds absolutely, and the
   verifier we run is the one specified. Above that floor, trust is what
-  verification cannot reach, and it factors. A claim stays verified when
-  three conditions hold together; what is left to trust is their complement:
-  three factors, a condition unmet and whom you trust instead. Determined,
-  fixed by the record, or you trust a witness to history; certifiable, a
-  checker within the verifier's power, or a voucher; monotone, once true of
-  the record, true of every extension, or someone watching. We prove that
-  these are jointly necessary. Machine-checked in Lean 4, it runs both ways;
-  the reverse direction builds a verifier holding the commitment, never the
-  record.
+  verification cannot reach, and it factors. Any claim stays verified
+  exactly when three conditions hold together; what is left to trust is
+  their complement: three factors, a condition unmet and whom you trust
+  instead. Determined, fixed by the record, or you trust a witness to
+  history; certifiable, a checker within the verifier's power, or a voucher;
+  monotone, once true of the record, true of every extension, or someone
+  watching. We prove that these are jointly necessary. Machine-checked in
+  Lean 4, the reverse direction builds a verifier holding the commitment,
+  never the record. The three are not independent: determination gates the
+  rest.
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
   <!-- obl:abs-grants final:directive -->
   <!-- obl:abs-jointly-necessary final:proved/machine -->
-
-  Exhaustiveness is proved over arbitrary claims, and the axes are not
-  independent: determination gates the rest. Six kinds of trust fall out,
-  two beyond any record, each named, with its cheapest repair.
   <!-- obl:abs-arity final:proved/reader -->
 
   That structure is foundational, not a domain's; a domain writes its own in
@@ -37,10 +34,11 @@ abstract: |
   whose parameters — what it reads, whether its combining step has a
   checker, whether its range closes, or tracks the tip and leaves the class
   for good — are the axes, so every claim a bounded verifier computes is a
-  term, every other a residue typed by its failed factor: adequate to the
-  partition. A claim tethered to its record endures; each judgment carries
-  an open surface, which contracts as evidence arrives, and a standing
-  basis, which nothing discharges.
+  term and every other falls to one of six kinds of trust, each with a
+  cheapest repair, two beyond any record: adequate to the partition. A claim
+  tethered to its record endures; each judgment carries an open surface,
+  which contracts as evidence arrives, and a standing basis, which nothing
+  discharges.
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
 
