@@ -1,5 +1,5 @@
 ---
-title: 'Factoring Trust: A Machine-Checked Characterization of Where Verification Must End'
+title: 'Factoring Trust: A Machine-Checked Grammar of Where Verification Must End'
 author:
   - name: Timothy DeHerrera
     affiliations:
