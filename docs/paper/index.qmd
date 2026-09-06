@@ -28,19 +28,19 @@ abstract: |
   <!-- obl:abs-jointly-necessary final:proved/machine -->
 
   Exhaustiveness is proved over arbitrary claims, and the axes are not
-  independent: determination gates the rest. What falls out is a fixed
-  number of kinds of trust, two beyond any record, each named, with its
-  cheapest repair.
+  independent: determination gates the rest. Six kinds of trust fall out,
+  two beyond any record, each named, with its cheapest repair.
   <!-- obl:abs-arity final:proved/reader -->
 
   That structure is foundational, not a domain's; a domain writes its own in
-  the grammar we introduce, which is generative: a claim written in it is a
-  query whose parameters — what it reads, whether its combining step has a
-  checker, whether its range tracks the tip — are the axes, so every claim a
-  bounded verifier can compute is a term, every other a residue typed by the
-  factor that failed: adequate to the partition. A claim tethered to its
-  record endures; each judgment carries an open surface, which contracts as
-  evidence arrives, and a standing basis, which nothing discharges.
+  the grammar we introduce, which is generative: a claim in it is a query
+  whose parameters — what it reads, whether its combining step has a
+  checker, whether its range closes, or tracks the tip and leaves the class
+  for good — are the axes, so every claim a bounded verifier computes is a
+  term, every other a residue typed by its failed factor: adequate to the
+  partition. A claim tethered to its record endures; each judgment carries
+  an open surface, which contracts as evidence arrives, and a standing
+  basis, which nothing discharges.
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
 
