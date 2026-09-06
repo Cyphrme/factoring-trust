@@ -27,10 +27,10 @@ abstract: |
   <!-- obl:abs-grants final:directive -->
   <!-- obl:abs-jointly-necessary final:proved/machine -->
 
-  Exhaustiveness is proved over arbitrary claims: determination is a gate;
-  an undetermined claim admits no verifier. Beyond it, certifiability and
-  monotonicity cut a two-by-two; behind it, two undetermined rows have none.
-  Four and two are six.
+  Exhaustiveness is proved over arbitrary claims, and the axes are not
+  independent: determination gates the rest. What falls out is a fixed
+  number of kinds of trust, two beyond any record, each named, with its
+  cheapest repair.
   <!-- obl:abs-arity final:proved/reader -->
 
   That structure is foundational, not a domain's; a domain writes its own in
