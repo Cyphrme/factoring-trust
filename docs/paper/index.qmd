@@ -29,22 +29,22 @@ abstract: |
 
   That structure is foundational, not a domain's. A domain writes its own in
   the grammar we introduce, and the grammar is generative: a claim in it is
-  a query whose parameters are the axes — what it reads, whether its
-  combining step has a checker, whether its range closes or tracks the tip
-  and can never be settled — so every claim a bounded verifier computes is a
-  term, and every other falls to one of six kinds of trust, each with a
-  cheapest repair, two beyond any record. That is adequacy to the partition.
-  A claim tethered to its record endures; each judgment carries an
-  open surface, which contracts as evidence arrives, and a standing basis,
-  which nothing discharges.
+  a query whose parameters — what it reads, whether its combining step has a
+  checker, whether its range closes or tracks the tip and can never be
+  settled — are the axes as a query sees them, so every claim a bounded
+  verifier computes is a term, and every other falls to one of six kinds of
+  trust, each with a cheapest repair, two beyond any record. That is
+  adequacy to the partition. A claim tethered to its record endures; each
+  judgment carries an open surface, which contracts as evidence arrives, and
+  a standing basis, which nothing discharges.
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
 
-  The theorem says which proofs can exist, and these are they. A mechanized
-  proof that a committed prefix folds to a stated value takes its verifier
-  from the reverse direction; the same theorem says why no certificate
-  establishes currency, since the next entry unmakes it.
-  Certificate Transparency built all three cures before the theorem:
+  The theorem says which proofs can exist, and these are they. Our
+  mechanized instance is a claim computed by a fold over a committed prefix,
+  and it takes its verifier from the reverse direction; the same theorem
+  says why no certificate establishes currency, since the next entry unmakes
+  it. Certificate Transparency built all three cures before the theorem:
   inclusion and consistency proofs for what the record fixes and certifies,
   and gossip against a log showing different parties different histories,
   which no certificate rules out either. Under absolute soundness, verifying
