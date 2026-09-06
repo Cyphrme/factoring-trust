@@ -19,10 +19,9 @@ abstract: |
   instead. Determined, fixed by the record, or you trust a witness to
   history; certifiable, a checker within the verifier's power, or a voucher;
   monotone, once true of the record, true of every extension, or someone
-  watching. We prove that these are jointly necessary. Machine-checked in
-  Lean 4, the reverse direction builds a verifier holding the commitment,
-  never the record. The three are not independent: determination gates the
-  rest.
+  watching. We prove the equivalence. Machine-checked in Lean 4, the reverse
+  direction builds a verifier holding the commitment, never the record. The
+  three are not independent: determination gates the rest.
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
   <!-- obl:abs-grants final:directive -->
@@ -32,8 +31,8 @@ abstract: |
   That structure is foundational, not a domain's; a domain writes its own in
   the grammar we introduce, which is generative: a claim in it is a query
   whose parameters — what it reads, whether its combining step has a
-  checker, whether its range closes, or tracks the tip and leaves the class
-  for good — are the axes, so every claim a bounded verifier computes is a
+  checker, whether its range closes, or tracks the tip and can never be
+  settled — are the axes, so every claim a bounded verifier computes is a
   term and every other falls to one of six kinds of trust, each with a
   cheapest repair, two beyond any record: adequate to the partition. A claim
   tethered to its record endures; each judgment carries an open surface,
@@ -42,15 +41,15 @@ abstract: |
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
 
-  We instantiate it: a mechanized proof of a fold over a committed prefix
-  takes its verifier from the reverse direction, and the same theorem says
-  why no certificate establishes currency: the next entry unmakes it.
-  Certificate Transparency built all three cures before the theorem:
-  inclusion and consistency proofs for what the record fixes and certifies,
-  and gossip against a log showing different parties different histories,
-  which no certificate rules out either. Under absolute soundness, verifying
-  every determined claim offline forces an injective commitment: no
-  certificate is uniformly succinct.
+  The theorem says which proofs can exist, and these are they: a mechanized
+  proof of a fold over a committed prefix takes its verifier from the
+  reverse direction, and the same theorem says why no certificate
+  establishes currency: the next entry unmakes it. Certificate Transparency
+  built all three cures before the theorem: inclusion and consistency proofs
+  for what the record fixes and certifies, and gossip against a log showing
+  different parties different histories, which no certificate rules out
+  either. Under absolute soundness, verifying every determined claim offline
+  forces an injective commitment: no certificate is uniformly succinct.
   <!-- obl:abs-demonstration final:proved/machine -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
   <!-- obl:abs-break final:proved/machine -->
