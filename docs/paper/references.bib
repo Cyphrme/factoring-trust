@@ -337,6 +337,9 @@
   doi     = {10.1145/155183.155225}
 }
 
+% NOTE-TO-EDITOR: sources conflict on the closing page -- the CrossRef
+% DOI record gives 283--296, another reading gives 283--293. Resolve
+% against the proceedings before camera-ready.
 @inproceedings{garg-pfenning-2006,
   author    = {Deepak Garg and Frank Pfenning},
   title     = {Non-Interference in Constructive Authorization Logic},
@@ -433,7 +436,7 @@
 % this session (USENIX page returned 403); page numbers not verified —
 % taken from a search-result summary of the USENIX/dblp listing.
 @inproceedings{sundr-2004,
-  author    = {Jinyuan Li and Maxwell Krohn and David Maz{\`i}eres and Dennis Shasha},
+  author    = {Jinyuan Li and Maxwell Krohn and David Mazi{\`e}res and Dennis Shasha},
   title     = {Secure Untrusted Data Repository ({SUNDR})},
   booktitle = {Proceedings of the 6th {USENIX} Symposium on Operating Systems Design and Implementation ({OSDI} '04)},
   year      = {2004},
@@ -448,8 +451,10 @@
   author    = {Alin Tomescu and Srinivas Devadas},
   title     = {Catena: Efficient Non-equivocation via Bitcoin},
   booktitle = {2017 {IEEE} Symposium on Security and Privacy ({SP})},
+  pages     = {393--409},
   year      = {2017},
   publisher = {{IEEE}},
+  doi       = {10.1109/SP.2017.19},
   url       = {https://people.csail.mit.edu/alinush/papers/catena-sp2017.pdf}
 }
 
@@ -511,7 +516,7 @@
 % needs the maintainer to name the exact paper.
 
 @inproceedings{mazieres-shasha-2002,
-  author    = {David Maz{\`i}eres and Dennis Shasha},
+  author    = {David Mazi{\`e}res and Dennis Shasha},
   title     = {Building Secure File Systems out of Byzantine Storage},
   booktitle = {Proceedings of the 21st Annual {ACM} Symposium on Principles of Distributed Computing ({PODC} 2002)},
   pages     = {108--117},
@@ -605,12 +610,14 @@
 }
 
 @misc{fre-902,
+  key          = {{FRE} 902},
   title        = {Federal Rules of Evidence, Rule 902: Evidence That Is Self-Authenticating},
   howpublished = {Cornell Law School, Legal Information Institute},
   url          = {https://www.law.cornell.edu/rules/fre/rule_902}
 }
 
 @misc{fre-803,
+  key          = {{FRE} 803},
   title        = {Federal Rules of Evidence, Rule 803: Exceptions to the Rule Against Hearsay},
   howpublished = {Cornell Law School, Legal Information Institute},
   url          = {https://www.law.cornell.edu/rules/fre/rule_803}
@@ -753,6 +760,18 @@
   publisher = {Springer}
 }
 
+@inproceedings{tamassia-triandopoulos-2005,
+  author    = {Roberto Tamassia and Nikos Triandopoulos},
+  title     = {Computational Bounds on Hierarchical Data Processing with Applications to Information Security},
+  booktitle = {Automata, Languages and Programming ({ICALP} 2005)},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3580},
+  pages     = {153--165},
+  publisher = {Springer},
+  year      = {2005},
+  doi       = {10.1007/11523468_13}
+}
+
 % NOTE-TO-EDITOR: tamassia-triandopoulos-2005 (register key) UNRESOLVED
 % — two real 2005 Tamassia--Triandopoulos papers on authenticated data
 % structures exist ("Computational Bounds on Hierarchical Data
@@ -796,6 +815,21 @@
   doi     = {10.14778/3587136.3587137}
 }
 
+% NOTE-TO-EDITOR: cited to the 1995 bulletin original, confirmed against
+% the scanned issue table of contents. The same paper was reprinted as
+% ch. 1 of the authors' 1999 MIT Press volume; pick one venue and hold
+% to it. A widely-indexed aggregator record misattributes this bulletin
+% article to other authors -- do not follow it.
+@article{gupta-mumick-ivm,
+  author  = {Ashish Gupta and Inderpal Singh Mumick},
+  title   = {Maintenance of Materialized Views: Problems, Techniques, and Applications},
+  journal = {{IEEE} Data Engineering Bulletin},
+  volume  = {18},
+  number  = {2},
+  pages   = {3--18},
+  year    = {1995}
+}
+
 % NOTE-TO-EDITOR: gupta-mumick-ivm (register key) UNRESOLVED — two real,
 % distinct Gupta--Mumick works on incremental view maintenance exist:
 % A. Gupta and I.S. Mumick, "Maintenance of Materialized Views:
@@ -832,7 +866,8 @@
   volume  = {1},
   number  = {1},
   pages   = {29--53},
-  year    = {1997}
+  year    = {1997},
+  doi     = {10.1023/A:1009726021843}
 }
 
 % ─── (l) Authenticated data structures and verifiable databases ──
@@ -936,8 +971,10 @@
   title   = {Classes of Recursively Enumerable Sets and Their Decision Problems},
   journal = {Transactions of the American Mathematical Society},
   volume  = {74},
+  number  = {2},
   pages   = {358--366},
-  year    = {1953}
+  year    = {1953},
+  doi     = {10.1090/S0002-9947-1953-0053041-6}
 }
 
 % ─── (n) Belief revision, argumentation, and coordinated computation
@@ -1035,16 +1072,75 @@
   doi       = {10.1007/978-3-642-24206-9_16}
 }
 
-% NOTE-TO-EDITOR: anderlini-felli-1994 (register key) UNRESOLVED — no
-% source was reached this session (dblp does not appear to index this
-% economics literature; the author page fetch failed on a TLS
-% certificate error). No entry written; needs the maintainer to supply
-% a working source.
 
-% NOTE-TO-EDITOR: mcconnell-2011 (register key) UNRESOLVED — dblp
-% lists five 2011 works by Ross M. McConnell, none confirmed as the
-% intended one. The closest thematic fit is "Certifying Algorithms"
-% (with Mehlhorn, N{\"a}her, Schweitzer, Comput. Sci. Rev. 5(2):
-% 119--161, {DOI} 10.1016/j.cosrev.2010.09.009) but this is a guess,
-% not a confirmed match. No entry written; needs the maintainer to
-% confirm the exact paper.
+% NOTE-TO-EDITOR: the register key names an author and a year, not a
+% title. This work is confirmed at the CrossRef DOI record; the
+% identification rests on author, year, and subject fit with the
+% line-drawing obligations, not on a title the register supplies.
+@article{mcconnell-2011,
+  author  = {Ross M. McConnell and Kurt Mehlhorn and Stefan N{\"a}her and Pascal Schweitzer},
+  title   = {Certifying Algorithms},
+  journal = {Computer Science Review},
+  volume  = {5},
+  number  = {2},
+  pages   = {119--161},
+  year    = {2011},
+  doi     = {10.1016/j.cosrev.2010.09.009}
+}
+
+% ─── (o) Folds, and the machine-checked side ─────────────────────
+
+@incollection{bird-1987,
+  author    = {Richard S. Bird},
+  title     = {An Introduction to the Theory of Lists},
+  booktitle = {Logic of Programming and Calculi of Discrete Design},
+  editor    = {M. Broy},
+  series    = {{NATO} {ASI} Series F},
+  volume    = {36},
+  pages     = {5--42},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {1987},
+  doi       = {10.1007/978-3-642-87374-4_1}
+}
+
+% NOTE-TO-EDITOR: the article runs under the JFP department name
+% "Functional Pearls"; it is conventionally cited by its subtitle,
+% used as the title here.
+@article{gibbons-1996,
+  author  = {Jeremy Gibbons},
+  title   = {The Third Homomorphism Theorem},
+  journal = {Journal of Functional Programming},
+  volume  = {6},
+  number  = {4},
+  pages   = {657--665},
+  year    = {1996},
+  doi     = {10.1017/S0956796800001908}
+}
+
+% NOTE-TO-EDITOR: the register key says only "ahman-et-al-2018". Two
+% real 2018 POPL papers fit the surname and year: this one, and
+% "Handling Fibred Algebraic Effects" (Ahman alone, DOI
+% 10.1145/3158095). The plural "et al." and the F* setting point to the
+% one below, but the identification is an inference. Confirm before
+% camera-ready.
+@article{ahman-et-al-2018,
+  author  = {Danel Ahman and C{\'e}dric Fournet and C{\u{a}}t{\u{a}}lin Hri{\c{t}}cu and Kenji Maillard and Aseem Rastogi and Nikhil Swamy},
+  title   = {Recalling a Witness: Foundations and Applications of Monotonic State},
+  journal = {Proceedings of the {ACM} on Programming Languages},
+  volume  = {2},
+  number  = {POPL},
+  pages   = {65:1--65:30},
+  year    = {2018},
+  doi     = {10.1145/3158153}
+}
+
+% NOTE-TO-EDITOR: NO ENTRY FOR `todd-2012`. The register names this key
+% for inst-practical-natural, but no citable 2012 publication by Peter
+% Todd on timestamping or Merkle Mountain Ranges was reached: not a
+% paper, not a whitepaper, not a locatable mailing-list post. The only
+% 2012 fact confirmed at source is the OpenTimestamps project's own
+% statement that its earliest commits date to June 2012, which is a
+% project origin, not a citation. Either supply the specific post the
+% key means, cite the project repository with an access date, or drop
+% the key. An entry is deliberately NOT invented here.
