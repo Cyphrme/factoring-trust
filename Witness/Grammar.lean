@@ -376,5 +376,80 @@ theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term M 
   | worldFixed μ finalize b v => exact worldFixed_monotone Γm μ finalize b v
   | worldMoving _ _ _ => trivial
 
+/-! ## GENERATIVE, FORWARD — every term denotes a fold over the record
+
+Two readings of "denotes a fold over the record" are possible, and they are **not**
+equivalent for a world-measure term — this divergence is the finding the dispatch
+asked to be reported rather than papered over:
+
+* **weak / context-indexed**: at each *fixed* ambient context `ξ`, `w ↦ ⟦t⟧ w ξ` is a
+  fold-derived predicate over `w` alone. This holds **uniformly for all six rows**,
+  with no hypothesis — `denote_isFold` below.
+* **strong / context-independent**: a *single* fold representation (one `μ'`, chosen
+  before `ξ` is) works for every context at once. This holds for the four
+  record-measure rows (`denote` never inspects `ξ` there in the first place, so the
+  weak witness already is the strong one), but **fails for the two world-measure
+  rows** whenever a separating context pair exists — `worldFixed_no_uniform_fold`
+  and `worldMoving_no_uniform_fold` below prove the failure outright, from the same
+  ¬D witness the SOUNDNESS section already needed, rather than merely asserting it.
+
+So "generative, forward" holds without qualification only in the weak reading;
+in the strong reading it holds exactly for the record-measure rows and fails
+(demonstrably, not just plausibly) for the world-measure ones. The statement below
+is not weakened to make this true — both readings are stated, and the strong one is
+refuted where it fails. -/
+
+/-- **Deliverable 3, the weak/context-indexed reading, assembled over the term
+    structure.** At every fixed context `ξ`, a term's denotation restricted to `w`
+    is exactly a fold: the `b`-bounded prefix fold for the two fixed-window row
+    families (checked/unchecked-fixed, world-fixed) or the whole-record fold for the
+    two moving-window families. Each case is `denote`'s own defining equation
+    (`rfl`/`Iff.rfl`) — no new fold lemma, exactly as the module doc promises. -/
+theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) (ξ : Context) :
+    (∃ (μ' : Entry → M) (finalize' : M → V) (b : Nat) (v' : V),
+        ∀ w, denote t w ξ ↔ b ≤ w.length ∧ finalize' (prefixFold Γm μ' w b) = v') ∨
+    (∃ (μ' : Entry → M) (finalize' : M → V) (v' : V),
+        ∀ w, denote t w ξ ↔ finalize' (foldAll Γm μ' w) = v') := by
+  cases t with
+  | checkedFixed μ finalize b v => exact Or.inl ⟨μ, finalize, b, v, fun _ => Iff.rfl⟩
+  | uncheckedFixed μ finalize b v => exact Or.inl ⟨μ, finalize, b, v, fun _ => Iff.rfl⟩
+  | checkedMoving μ finalize v => exact Or.inr ⟨μ, finalize, v, fun _ => Iff.rfl⟩
+  | uncheckedMoving μ finalize v => exact Or.inr ⟨μ, finalize, v, fun _ => Iff.rfl⟩
+  | worldFixed μ finalize b v => exact Or.inl ⟨fun e => μ e ξ, finalize, b, v, fun _ => Iff.rfl⟩
+  | worldMoving μ finalize v => exact Or.inr ⟨fun e => μ e ξ, finalize, v, fun _ => Iff.rfl⟩
+
+/-- **Deliverable 3, the strong reading refuted for Row 2.** No single,
+    context-independent `(μ', finalize', b', v')` can represent a `worldFixed`
+    term's denotation at *every* context at once, given a separating context pair:
+    such a representation would make the term `Determined` (a fold over `w` alone
+    never mentions `ξ`), contradicting `worldFixed_not_determined_of_separating`. -/
+theorem worldFixed_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (b : Nat) (v : V)
+    (w : Record) (ξ₁ ξ₂ : Context)
+    (hsep : ¬ (b ≤ w.length ∧ finalize (prefixFold Γm (fun e => μ e ξ₁) w b) = v ↔
+               b ≤ w.length ∧ finalize (prefixFold Γm (fun e => μ e ξ₂) w b) = v)) :
+    ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (b' : Nat) (v' : V), ∀ w' ξ,
+        denote (Term.worldFixed (Γm := Γm) μ finalize b v) w' ξ
+          ↔ b' ≤ w'.length ∧ finalize' (prefixFold Γm μ' w' b') = v' := by
+  rintro ⟨μ', finalize', b', v', hrep⟩
+  have hdet : Determined (denote (Term.worldFixed (Γm := Γm) μ finalize b v)) :=
+    fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
+  exact worldFixed_not_determined_of_separating Γm μ finalize b v w ξ₁ ξ₂ hsep hdet
+
+/-- Row 5's analogue: no context-independent whole-record fold represents a
+    `worldMoving` term's denotation, given a separating context pair. -/
+theorem worldMoving_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (v : V)
+    (w : Record) (ξ₁ ξ₂ : Context)
+    (hsep : ¬ (finalize (foldAll Γm (fun e => μ e ξ₁) w) = v ↔
+               finalize (foldAll Γm (fun e => μ e ξ₂) w) = v)) :
+    ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (v' : V), ∀ w' ξ,
+        denote (Term.worldMoving (Γm := Γm) μ finalize v) w' ξ
+          ↔ finalize' (foldAll Γm μ' w') = v' := by
+  rintro ⟨μ', finalize', v', hrep⟩
+  have hdet : Determined (denote (Term.worldMoving (Γm := Γm) μ finalize v)) :=
+    fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
+  exact worldMoving_not_determined_of_separating Γm μ finalize v w ξ₁ ξ₂ hsep hdet
+
 end Grammar
 end Witness
