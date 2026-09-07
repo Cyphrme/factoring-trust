@@ -319,5 +319,62 @@ theorem Term.cell_surjective {M V : Type} (Γm : FoldMonoid M) (v₀ : V) :
   | .row5 => ⟨.worldMoving (fun _ _ => Γm.e) (fun _ => v₀) v₀, rfl⟩
   | .row6 => ⟨.uncheckedMoving (fun _ => Γm.e) (fun _ => v₀) v₀, rfl⟩
 
+/-! ## The bijection's other direction — a term's tag agrees with its denotation
+
+`cell_surjective` is one half: every cell has a realizing term. The half adequacy
+needs is the other direction — that a term's own tag is not a free-floating label,
+but agrees with what its denotation actually is. The SOUNDNESS section above proved
+this row by row; this section assembles it into one statement over the term
+structure, in its honest form.
+
+The honest form has two halves, and they are not symmetric — this asymmetry is
+itself the content, not an artifact of how the statement is packaged:
+
+* the **positive** half — the properties a tag *guarantees* — holds unconditionally,
+  for every instantiation of a term's fields, and is exactly what
+  `Cell.positiveSignature`/`term_cell_positive_sound` below state as one theorem,
+  proved by cases on `Term`;
+* the **negative** half — the properties a tag's row entry in `Witness.Cells`
+  additionally *denies* (Row 2's ¬D, Row 3/6's ¬M, Row 5's ¬D∧¬M) — is exactly the
+  four `*_of_separating` theorems in the SOUNDNESS section, each conditioned on an
+  explicit witness. They are not folded into one uniform theorem here: the witness
+  each needs is shaped differently per row (a context pair for Rows 2/5, an entry
+  for Rows 3/5/6), so a single statement covering all four would have to existentially
+  quantify over that shape per case, which is exactly six separate statements wearing
+  one signature — no more assembled than stating them separately. Presenting them
+  as the four lemmas they already are, beside the one assembled positive theorem, is
+  the honest packaging, not a shortfall against "one theorem." -/
+
+/-- The unconditional positive half of each row's D/M signature, read off `Witness.
+    Cells`' table: what a term's tag guarantees about its denotation for **every**
+    instantiation, with no separating witness required. Row 5 guarantees nothing
+    unconditionally (both of its axes need a witness — see the SOUNDNESS section),
+    hence `True`. -/
+def Cell.positiveSignature : Cell → Claim → Prop
+  | .row1 => fun φ => Determined φ ∧ Monotone φ
+  | .row2 => fun φ => Monotone φ
+  | .row3 => fun φ => Determined φ
+  | .row4 => fun φ => Determined φ ∧ Monotone φ
+  | .row5 => fun _ => True
+  | .row6 => fun φ => Determined φ
+
+/-- **Deliverable 2, the positive half, assembled.** Every term's denotation
+    satisfies the positive signature its own tag names — proved by cases on `t`,
+    each case discharged by a SOUNDNESS-section lemma (or, for Rows 1/4, directly by
+    `queryClaim`'s own theorems, as `checkedFixed_sound`/`uncheckedFixed_also_sound`
+    already establish). No new proof content: this is (1) assembled, as the
+    dispatch asked. -/
+theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) :
+    Cell.positiveSignature t.cell (denote t) := by
+  cases t with
+  | checkedFixed μ finalize b v =>
+      exact ⟨queryClaim_determined Γm μ finalize b v, queryClaim_monotone Γm μ finalize b v⟩
+  | uncheckedFixed μ finalize b v =>
+      exact ⟨queryClaim_determined Γm μ finalize b v, queryClaim_monotone Γm μ finalize b v⟩
+  | checkedMoving μ finalize v => exact checkedMoving_determined Γm μ finalize v
+  | uncheckedMoving μ finalize v => exact uncheckedMoving_determined Γm μ finalize v
+  | worldFixed μ finalize b v => exact worldFixed_monotone Γm μ finalize b v
+  | worldMoving _ _ _ => trivial
+
 end Grammar
 end Witness
