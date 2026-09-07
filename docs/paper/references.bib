@@ -1144,3 +1144,128 @@
 % project origin, not a citation. Either supply the specific post the
 % key means, cite the project repository with an access date, or drop
 % the key. An entry is deliberately NOT invented here.
+
+% ─── (p) Trust logic, evidence, and reproducibility ──────────────
+
+@book{josang-2016,
+  author    = {Audun J{\o}sang},
+  title     = {Subjective Logic: A Formalism for Reasoning Under Uncertainty},
+  series    = {Artificial Intelligence: Foundations, Theory, and Algorithms},
+  publisher = {Springer},
+  year      = {2016},
+  isbn      = {978-3-319-42335-7}
+}
+
+@inproceedings{rivest-1998,
+  author    = {Ronald L. Rivest},
+  title     = {Can We Eliminate Certificate Revocation Lists?},
+  booktitle = {Financial Cryptography ({FC} 1998)},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {178--183},
+  year      = {1998},
+  publisher = {Springer},
+  doi       = {10.1007/BFb0055482}
+}
+
+@inproceedings{chaum-fiat-naor-1988,
+  author    = {David Chaum and Amos Fiat and Moni Naor},
+  title     = {Untraceable Electronic Cash},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '88},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {319--327},
+  year      = {1988},
+  publisher = {Springer},
+  doi       = {10.1007/0-387-34799-2_25}
+}
+
+@inproceedings{bellare-miner-1999,
+  author    = {Mihir Bellare and Sara K. Miner},
+  title     = {A Forward-Secure Digital Signature Scheme},
+  booktitle = {Advances in Cryptology -- {CRYPTO} '99},
+  series    = {Lecture Notes in Computer Science},
+  pages     = {431--448},
+  year      = {1999},
+  publisher = {Springer},
+  doi       = {10.1007/3-540-48405-1_28}
+}
+
+@article{osc-2015,
+  author  = {{Open Science Collaboration}},
+  title   = {Estimating the Reproducibility of Psychological Science},
+  journal = {Science},
+  volume  = {349},
+  number  = {6251},
+  pages   = {aac4716},
+  year    = {2015},
+  doi     = {10.1126/science.aac4716}
+}
+
+@article{grade-2008,
+  author  = {Gordon H. Guyatt and Andrew D. Oxman and Gunn E. Vist and Regina Kunz and Yngve Falck-Ytter and Pablo Alonso-Coello and Holger J. Sch{\"u}nemann and {the GRADE Working Group}},
+  title   = {{GRADE}: An Emerging Consensus on Rating Quality of Evidence and Strength of Recommendations},
+  journal = {{BMJ}},
+  volume  = {336},
+  number  = {7650},
+  pages   = {924--926},
+  year    = {2008},
+  doi     = {10.1136/bmj.39489.470347.AD}
+}
+
+@article{ioannidis-2005,
+  author  = {John P. A. Ioannidis},
+  title   = {Why Most Published Research Findings Are False},
+  journal = {{PLOS} Medicine},
+  volume  = {2},
+  number  = {8},
+  pages   = {e124},
+  year    = {2005},
+  doi     = {10.1371/journal.pmed.0020124}
+}
+
+% ─── (q) The etymological anchors ────────────────────────────────
+
+@book{plato-meno,
+  author    = {Plato},
+  title     = {Meno},
+  publisher = {Project Gutenberg},
+  note      = {Trans. Benjamin Jowett; Stephanus pagination 70a--100c},
+  year      = {c.\ 385 BCE},
+  url       = {https://www.gutenberg.org/ebooks/1643}
+}
+
+@book{aristotle-politics,
+  author    = {Aristotle},
+  title     = {Politics},
+  series    = {Loeb Classical Library},
+  publisher = {Harvard University Press},
+  note      = {Trans. H. Rackham; Bekker pagination from 1252a; Loeb edition first published 1932, revised 1944},
+  year      = {1944},
+  url       = {http://data.perseus.org/texts/urn:cts:greekLit:tlg0086.tlg035.perseus-eng1}
+}
+
+% NOTE-TO-EDITOR: lean-cook-levin-karp (register key) UNRESOLVED — no
+% single canonical Lean formalization of the Cook-Levin theorem or
+% Karp's {NP}-completeness reductions was identified. mathlib4's own
+% documentation search returned nothing for Cook-Levin. Several
+% independent, non-canonical third-party Lean repositories exist
+% (e.g. AEjonanonymous/Cook-Levin-Lean, DominicBreuker/cook-levin-lean,
+% solresol/lean-np-hardness, PierreSenellart/descriptive-complexity),
+% none clearly the one the register intends. No entry written; needs
+% the maintainer to name the specific repository and commit/tag being
+% cited.
+
+% NOTE-TO-EDITOR: title page read directly (the {UCLA} {CS} technical
+% report itself); this is the technical-report record, first version
+% July 2011, revised August 2018 -- the version fetched. A published
+% conference version may also exist; confirm which the register means
+% before camera-ready.
+@techreport{pearl-bareinboim,
+  author      = {Judea Pearl and Elias Bareinboim},
+  title       = {Transportability Across Studies: A Formal Approach},
+  type        = {Technical Report},
+  number      = {R-372},
+  institution = {Cognitive Systems Laboratory, Department of Computer Science, University of California, Los Angeles},
+  year        = {2018},
+  note        = {First version July 2011, revised August 2018},
+  url         = {https://ftp.cs.ucla.edu/pub/stat_ser/r372.pdf}
+}
