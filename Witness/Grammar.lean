@@ -165,6 +165,122 @@ theorem uncheckedFixed_also_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : C
   ⟨queryClaim_determined Γm μ finalize b v, queryClaim_monotone Γm μ finalize b v,
     queryClaim_enduring_exists Γm μ finalize Γ b v⟩
 
+/-! ## SOUNDNESS — the remaining rows, honestly
+
+Rows 1 and 4 are `Determined ∧ Monotone` unconditionally, for every instantiation of
+their fields — `queryClaim`'s own theorems never inspect `μ`/`finalize` beyond their
+types. The other four rows are not like this: each is built from an *arbitrary*
+`μ`/`finalize`/`v`, and a degenerate instantiation (constant `μ`, constant
+`finalize`) makes a row's defining property come out the *wrong* way — e.g. a
+`checkedMoving` term with `μ` and `finalize` both constant at `Γm.e`/`v₀` denotes a
+claim that is `Monotone` (trivially, always true), the opposite of Row 3's tag.
+`Term.cell_surjective`'s own witnessing terms are exactly this degenerate case, by
+construction.
+
+So "the tag is honest" cannot be an unconditional fact about term *structure alone*
+for these four rows — only about term structure *plus* a witness that the
+instantiation is not degenerate: a **separating entry** (one whose presence in the
+fold changes the finalized answer, for the two moving rows) or a **separating
+context pair** (two contexts whose measures disagree at some record, for the two
+world-measure rows). This generalizes the `Core.Axes.exists_undetermined_claim` /
+`Witness.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
+term's abstract fields — the witness must be supplied because nothing in
+`Entry`/`Context`'s own axioms manufactures one (`Core.Model` grants no inhabitant
+of either beyond `Context.inhabited`, which is not enough to separate two values).
+
+**This is the reportable gap the dispatch asked for**: `Term` as built admits
+tag-dishonest instantiations — nothing in the type forces a `checkedMoving` term's
+fold to actually depend on the window, or a `worldFixed` term's measure to actually
+depend on the context. The theorems below are the strongest *true* statement the
+abstractness of `μ`/`finalize` allows: honest, hypothesis-carrying tag soundness,
+not a weaker restatement chosen for convenience. -/
+
+/-! ### Row 3 / Row 6 — `Determined` unconditionally (the moving-window claim never
+inspects `ξ`, exactly as the fixed-window rows don't). -/
+
+theorem checkedMoving_determined {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (finalize : M → V) (v : V) :
+    Determined (denote (Term.checkedMoving (Γm := Γm) μ finalize v)) :=
+  fun _ _ _ => Iff.rfl
+
+theorem uncheckedMoving_determined {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (finalize : M → V) (v : V) :
+    Determined (denote (Term.uncheckedMoving (Γm := Γm) μ finalize v)) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **Row 3, the ¬M half, honestly.** A `checkedMoving` term fails `Monotone` given a
+    *separating entry*: a record `w` at which the term's claim holds, extended by one
+    entry `e` at which it fails — the `Instance.QueryProof.isTip_not_monotone` /
+    `movingAbsence_not_monotone` idiom, transported from those concrete claims to the
+    abstract fold. -/
+theorem checkedMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record) (e : Entry) (ξ : Context)
+    (heq : finalize (foldAll Γm μ w) = v) (hne : finalize (foldAll Γm μ (w ++ [e])) ≠ v) :
+    ¬ Monotone (denote (Term.checkedMoving (Γm := Γm) μ finalize v)) := by
+  intro hmono
+  have h0 : denote (Term.checkedMoving (Γm := Γm) μ finalize v) w ξ := heq
+  exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
+
+/-- Row 6's ¬M half, the identical proof (`denote` unfolds `uncheckedMoving` to the
+    same shape as `checkedMoving`, differing only in the tag). -/
+theorem uncheckedMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record) (e : Entry) (ξ : Context)
+    (heq : finalize (foldAll Γm μ w) = v) (hne : finalize (foldAll Γm μ (w ++ [e])) ≠ v) :
+    ¬ Monotone (denote (Term.uncheckedMoving (Γm := Γm) μ finalize v)) := by
+  intro hmono
+  have h0 : denote (Term.uncheckedMoving (Γm := Γm) μ finalize v) w ξ := heq
+  exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
+
+/-! ### Row 2 / Row 5 — world-measure terms
+
+Row 2's window is fixed, so it is `Monotone` unconditionally — `queryClaim_monotone`'s
+own proof, transported to the ξ-fixed measure `fun e => μ e ξ` (no new induction) —
+and fails `Determined` only given a separating context pair. Row 5's window moves, so
+it fails *both* axes, each given its own separating witness. -/
+
+theorem worldFixed_monotone {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (b : Nat) (v : V) :
+    Monotone (denote (Term.worldFixed (Γm := Γm) μ finalize b v)) := by
+  intro w w' ξ hφ hext
+  exact queryClaim_monotone Γm (fun e => μ e ξ) finalize b v w w' ξ hφ hext
+
+/-- **Row 2, the ¬D half, honestly.** A `worldFixed` term fails `Determined` given a
+    *separating context pair* at some record `w`: two contexts whose ξ-fixed measures
+    disagree on whether the claim holds at `w`. A `μ` that ignores `ξ` entirely makes
+    `worldFixed` `Determined`, contradicting Row 2's own tag — exactly the gap the
+    section doc names, so this hypothesis cannot be dropped. -/
+theorem worldFixed_not_determined_of_separating {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (b : Nat) (v : V)
+    (w : Record) (ξ₁ ξ₂ : Context)
+    (hsep : ¬ (b ≤ w.length ∧ finalize (prefixFold Γm (fun e => μ e ξ₁) w b) = v ↔
+               b ≤ w.length ∧ finalize (prefixFold Γm (fun e => μ e ξ₂) w b) = v)) :
+    ¬ Determined (denote (Term.worldFixed (Γm := Γm) μ finalize b v)) :=
+  fun hdet => hsep (hdet w ξ₁ ξ₂)
+
+/-- Row 5 fails `Determined` by the identical argument, at the moving-window
+    denotation (no `b ≤ w.length` conjunct to carry). -/
+theorem worldMoving_not_determined_of_separating {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (v : V)
+    (w : Record) (ξ₁ ξ₂ : Context)
+    (hsep : ¬ (finalize (foldAll Γm (fun e => μ e ξ₁) w) = v ↔
+               finalize (foldAll Γm (fun e => μ e ξ₂) w) = v)) :
+    ¬ Determined (denote (Term.worldMoving (Γm := Γm) μ finalize v)) :=
+  fun hdet => hsep (hdet w ξ₁ ξ₂)
+
+/-- **Row 5, the ¬M half, honestly.** Row 5's window is moving, so — unlike Row 2 —
+    it also fails `Monotone`, given a separating entry at a *fixed* context: the same
+    shape as `checkedMoving_not_monotone_of_separating`, transported to the ξ-fixed
+    measure. -/
+theorem worldMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (v : V)
+    (w : Record) (e : Entry) (ξ : Context)
+    (heq : finalize (foldAll Γm (fun e' => μ e' ξ) w) = v)
+    (hne : finalize (foldAll Γm (fun e' => μ e' ξ) (w ++ [e])) ≠ v) :
+    ¬ Monotone (denote (Term.worldMoving (Γm := Γm) μ finalize v)) := by
+  intro hmono
+  have h0 : denote (Term.worldMoving (Γm := Γm) μ finalize v) w ξ := heq
+  exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
+
 /-! ## The mode-vector ↔ inhabited-cell bijection -/
 
 /-- The six inhabited cells, named to match `Witness.Cells`' six rows in the same
