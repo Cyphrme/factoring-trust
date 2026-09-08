@@ -49,6 +49,26 @@ def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ trustSurface gate tagOf closureOk P σ a, m.seed? = true
 
+/-- **`ProvenanceCeiling(a)`**: every non-seed member of `a`'s closure is
+    `derived` and carries a policy-admitted vouch — for that member's own
+    `id`, at that member's own `tagOf` payload — enumerated in `basis a`.
+    "Nothing anonymous": no non-seed member sits in the closure without
+    testimony naming it. Deliberately weaker than `Total`: `basis`'s vouch
+    clause is keyed on `established` alone (`gate ∧ admitted vouch`), never
+    on `classify _ = .closed`, so a member can satisfy `ProvenanceCeiling`
+    while still failing `closureOk`, `corroborated`, or recursive closure —
+    everything else `Total` additionally demands
+    (`total_iff_every_nonseed_closed`). A non-seed `.ground` member is
+    excluded exactly as it is from `Total`: `basis`'s vouch match is
+    structurally `false` on `.ground` (the `match m with | .ground .. =>
+    false` clause), independent of policy or snapshot, so it can never
+    supply the vouch this definition asks for. -/
+def ProvenanceCeiling (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
+  ∀ m ∈ depclosure a, m.seed? = false →
+    ∃ i payload inputs, m = Node.derived i payload inputs ∧
+      ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
+
 -- ===========================================================================
 -- Completeness
 -- ===========================================================================
@@ -199,6 +219,21 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
       simpa [Node.id] using
         closed_carries_corroboration_in_basis gate tagOf closureOk P σ a _ hmem hclosed
 
+/-- **`total_subset_provenance_ceiling`**: `Total a → ProvenanceCeiling a` —
+    the trust-surface ceiling sits inside the provenance ceiling, the
+    containment half of the paper's bounded interval. Immediate from
+    `total_carries_both_species`: under `Total`, every non-seed member is
+    `derived` and carries BOTH evidence species in `basis a`;
+    `ProvenanceCeiling` only asks for the vouch half of that pair. -/
+theorem total_subset_provenance_ceiling (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
+    (a : Node Payload) (hTotal : Total gate tagOf closureOk P σ a) :
+    ProvenanceCeiling gate tagOf closureOk P σ a := by
+  intro m hmem hnotSeed
+  obtain ⟨i, payload, inputs, heq, _hcorr, hvouch⟩ :=
+    total_carries_both_species gate tagOf closureOk P σ a hTotal m hmem hnotSeed
+  exact ⟨i, payload, inputs, heq, hvouch⟩
+
 -- ===========================================================================
 -- Non-vacuity (the generic satisfiability-sense pattern)
 -- ===========================================================================
@@ -233,6 +268,43 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
           simp only [Bool.and_eq_true_iff] at hematch
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
+
+/-- **`provenance_ceiling_not_total`**: a concrete node genuinely inside
+    `ProvenanceCeiling` but outside `Total` — `total_subset_provenance_ceiling`
+    is a proper containment, not an accidental equality; the interval between
+    the two ceilings has interior.
+
+    The witness `a := .derived 1 () []` is the SOLE member of its own
+    closure (`inputs = []`) and is non-seed unconditionally
+    (`Node.seed?` on `.derived` is always `false`) — this is **not** the
+    degenerate all-seed configuration the vacuity trap hides behind: with no
+    non-seed member at all, `total_iff_every_nonseed_closed`'s universal
+    would hold vacuously and `Total` would already be true, making any
+    separation from `ProvenanceCeiling` impossible to witness. Here the
+    universal is instantiated non-vacuously, at `a` itself, and the
+    separation is carried entirely by that one `.derived` node: it genuinely
+    holds an admitted vouch (`established` is `gate ∧ admitted vouch`, and
+    both hold, so `established = true`) while genuinely failing to close
+    (`closureOk` is forced `false`, so `classify` lands `.attestGap`, never
+    `.closed`). `basis`'s vouch clause is keyed on `established` alone,
+    never on `classify _ = .closed` — exactly the gap this witness
+    exercises, not a fact about `Node`'s constructor shapes. -/
+theorem provenance_ceiling_not_total :
+    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
+      ProvenanceCeiling (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a ∧
+      ¬ Total (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
+  refine ⟨⟨fun _ => false, fun _ => true⟩, [Evidence.vouch () 1 ()], Node.derived 1 () [], ?_, ?_⟩
+  · intro m hmem hnotSeed
+    have hlist : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
+      rw [depclosure]; simp
+    rw [hlist, List.mem_singleton] at hmem
+    subst hmem
+    refine ⟨1, (), [], rfl, (), ?_⟩
+    simp [basis, established, Node.id, hlist]
+  · refine unclosed_member_defeats_total (fun _ : Unit => true) (fun _ : Unit => ())
+      (fun _ : Unit => false) ⟨fun _ => false, fun _ => true⟩ [Evidence.vouch () 1 ()]
+      (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
+    simp [classify, established, corroborated]
 
 -- ===========================================================================
 -- Growth (Q3) — the assumption basis grows as the evidence snapshot grows
