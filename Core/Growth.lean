@@ -44,7 +44,7 @@ theorem endurance_iff_monotone_over
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → grow w₀ w)
     (vc_complete : ∀ w₀ w, grow w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
@@ -80,7 +80,7 @@ theorem endurance_iff_monotone_over
     `Commitment` bundle opened up. -/
 theorem endurance_iff_monotone_prefix
     {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (Γ.C w) c) ∧
         (∀ w c, V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ))
@@ -132,7 +132,7 @@ theorem endurance_iff_monotone_incl
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → Incl w₀ w)
     (vc_complete : ∀ w₀ w, Incl w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
@@ -162,7 +162,7 @@ theorem snapshot_characterization_orderfree {Comm : Type}
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
-      ↔ ∃ hd : Determined φ, NPMembership (determinedProj φ hd) := by
+      ↔ ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
   constructor
   · rintro ⟨Proof, V, hcomplete, hsound⟩
     have hd : Determined φ := by
@@ -211,7 +211,7 @@ theorem asOf_monotone (w_t : Record) (φ : Claim) : Monotone (asOf w_t φ) :=
 /-- **The restriction's missing half.** `asOf_monotone` shows the restricted
     claim is cheap in the sense that monotone claims are cheap in general
     (`fun _ _ => True` is monotone too); this closes the vacuity objection
-    `npMembership_trivial` exists to pre-empt, by tying the restriction back
+    `hasChecker_trivial` exists to pre-empt, by tying the restriction back
     to `φ` itself: at the anchor `w_t` exactly, `asOf w_t φ` is *equivalent*
     to `φ`, not merely implied by it. `ext_refl` supplies the forward
     direction (reflexivity, the complement to `asOf_monotone`'s transitivity),
@@ -229,12 +229,12 @@ theorem asOf_determined {φ : Claim} (hd : Determined φ) (w_t : Record) :
   · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mp hφ⟩
   · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mpr hφ⟩
 
-/-- `asOf w_t φ` inherits `NPMembership` from `φ`'s: the same witness/checker
+/-- `asOf w_t φ` inherits `HasChecker` from `φ`'s: the same witness/checker
     pair for `φ`'s determined projection at the single point `w_t`, guarded by
     `w_t ⊑ w`. -/
-theorem asOf_npMembership {φ : Claim} (hd : Determined φ)
-    (hnp : NPMembership (determinedProj φ hd)) (w_t : Record) :
-    NPMembership (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
+theorem asOf_hasChecker {φ : Claim} (hd : Determined φ)
+    (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
+    HasChecker (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   refine ⟨Witness, fun w t => w_t ⊑ w ∧ Chk w_t t, fun w => ⟨?_, ?_⟩⟩
   · intro h
@@ -252,9 +252,9 @@ theorem asOf_npMembership {φ : Claim} (hd : Determined φ)
     no further hypothesis on `φ` itself (in particular `φ` need not be
     `Monotone`). -/
 theorem asOf_enduring {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) (w_t : Record) :
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
   endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)
-    (asOf_monotone w_t φ) (asOf_npMembership hd hnp w_t)
+    (asOf_monotone w_t φ) (asOf_hasChecker hd hnp w_t)
 
 end EonEalm

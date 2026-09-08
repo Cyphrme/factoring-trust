@@ -82,7 +82,7 @@ are not proved at all, and no predicate in the development even encodes
 the complexity bounds they would need (@sec-model).
 
 Oracle certifiability restricts nothing: every record predicate
-satisfies NPMembership, and the mechanization proves this rather than
+satisfies HasChecker, and the mechanization proves this rather than
 leaving it folklore. So at $\oracle$, $\TTsnap$
 collapses to determination alone, and
 the oracle rows above carry less content than their computable

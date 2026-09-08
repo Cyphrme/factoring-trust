@@ -699,7 +699,7 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     scheme exists for view consistency stated as `splitClaim tag`, for any tag
     that genuinely separates two distinct entries — straight through
     `endurance_iff_monotone` (`splitClaim` is `Determined`, and
-    `npMembership_trivial` supplies the oracle-stratum hypothesis for free) and
+    `hasChecker_trivial` supplies the oracle-stratum hypothesis for free) and
     `splitClaim_not_monotone` above. This is the sentence
     `jointConsistent_not_monotone` could not make at `E := Bool`: view
     consistency, in this model's own `Claim` type, admits no enduring-sound
@@ -710,7 +710,7 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment C
     ¬ ∃ S : Scheme Γ (splitClaim tag), EnduringSound S := by
   intro hex
   have hd : Determined (splitClaim tag) := splitClaim_determined tag
-  have hnp : NPMembership (determinedProj (splitClaim tag) hd) := npMembership_trivial _
+  have hnp : HasChecker (determinedProj (splitClaim tag) hd) := hasChecker_trivial _
   have hm : Monotone (splitClaim tag) :=
     (endurance_iff_monotone Γ (splitClaim tag) hd hnp).mp hex
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm

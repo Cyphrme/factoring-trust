@@ -128,9 +128,9 @@ def denote {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Claim
 /-! ## SOUNDNESS — Row 1's declared modes are honest -/
 
 /-- **SOUNDNESS (deliverable 3).** A term tagged `checkedFixed` (Row 1) denotes a
-    claim that is `Determined` and `Monotone`, and — `NPMembership` being
+    claim that is `Determined` and `Monotone`, and — `HasChecker` being
     trivially satisfiable at the oracle stratum this Mathlib-free package works
-    at (`npMembership_trivial`, consumed inside `queryClaim_enduring_exists`) —
+    at (`hasChecker_trivial`, consumed inside `queryClaim_enduring_exists`) —
     admits an enduring-sound scheme over *any* commitment. `denote` unfolds a
     `checkedFixed` term to `queryClaim` by definition (see `denote` above), so
     this is `Instance.QueryProof.queryClaim_{determined,monotone,enduring_exists}`
@@ -148,14 +148,14 @@ theorem checkedFixed_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitme
     oracle-stratum package, `uncheckedFixed` (Row 4) reaches the *identical*
     conclusion, by the identical proof: `queryClaim_determined`/`_monotone`
     never inspect a "checked" intent at all, and `queryClaim_enduring_exists`
-    needs only `NPMembership`, trivially available for every predicate here
-    (`EonEalm.npMembership_trivial`). This mechanizes, rather than contradicts,
+    needs only `HasChecker`, trivially available for every predicate here
+    (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
     `grammar-syntax.md` §2's own caveat — "the grammar cannot detect a lie about
     computability; it makes the lie checkable" — and it is exactly why
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag becomes load-bearing only once a genuine, non-trivial checker
-    replaces `npMembership_trivial` at a computable stratum — `Effective/`,
+    replaces `hasChecker_trivial` at a computable stratum — `Effective/`,
     outside this Mathlib-free package by construction (`AGENTS.md`). -/
 theorem uncheckedFixed_also_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitment Comm)
     (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V) :

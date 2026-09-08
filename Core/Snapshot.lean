@@ -42,7 +42,7 @@ theorem snapshotScheme_snapshotSound {Comm : Type} (Γ : Commitment Comm) (φ : 
 
 /-- Snapshot characterization, backward direction. -/
 theorem snapshot_characterization_backward {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, SnapshotSound S := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   exact ⟨snapshotScheme Γ φ hd Witness Chk hchk,
@@ -66,7 +66,7 @@ theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Comm
     certificate existence, not an efficient prover), not an added scope condition. -/
 theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
     (hd : Determined φ) (S : Scheme Γ φ) (hsound : SnapshotSound S) :
-    NPMembership (determinedProj φ hd) := by
+    HasChecker (determinedProj φ hd) := by
   refine ⟨S.Proof, fun w t => S.V (Γ.C w) t, fun w => ⟨?_, ?_⟩⟩
   · intro hφproj
     have hφ : φ w default := (determinedProj_iff hd w default).mp hφproj
@@ -77,7 +77,7 @@ theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Comm} {φ : 
 /-- Snapshot characterization, packaged as a single iff (both directions). -/
 theorem snapshot_characterization {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔
-      ∃ hd : Determined φ, NPMembership (determinedProj φ hd) := by
+      ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
   constructor
   · rintro ⟨S, hS⟩
     exact ⟨snapshot_characterization_determined S hS,

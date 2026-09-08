@@ -26,7 +26,7 @@ namespace EonEalm
 /-- Idealized ("`ψ ∈ NP`"): existence of a witness type and a checker whose ∃-closure
     is `ψ`. Poly-time boundedness is not modeled (see the module doc-comment); this
     captures the *shape* the oracle stratum contributes, not the complexity bound. -/
-def NPMembership (ψ : Record → Prop) : Prop :=
+def HasChecker (ψ : Record → Prop) : Prop :=
   ∃ (Witness : Type) (Chk : Record → Witness → Prop), ∀ w, ψ w ↔ ∃ t, Chk w t
 
 /-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate

@@ -18,7 +18,7 @@ Two schemes are exhibited, deliberately kept apart:
 
 1. **The abstract existential** — `queryClaim` is `Determined` and `Monotone`, so
    `endurance_construction` (`Core.Endurance`'s reverse leg) hands back an
-   enduring-sound scheme immediately, at the oracle stratum (`npMembership_trivial`).
+   enduring-sound scheme immediately, at the oracle stratum (`hasChecker_trivial`).
    This is `endurance_construction` applied, not new content — "the constructed
    verifier IS the demonstration," per the design note this module implements. Its
    certificate is the whole witnessing prefix, not succinct.
@@ -310,19 +310,19 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ fina
   exact heq
 
 /-- `C`, at the oracle stratum: trivially satisfiable, per `Core.Corollaries.
-    npMembership_trivial` — the same triviality every instance in this corpus cites
+    hasChecker_trivial` — the same triviality every instance in this corpus cites
     rather than re-derives (a genuinely certifiable witness is a follow-up-paper
     concern, per `Instance.SuretyLite`'s own module doc). -/
 theorem queryClaim_hnp (b : Nat) (v : V) :
-    NPMembership (determinedProj (queryClaim Γm μ finalize b v) (queryClaim_determined Γm μ finalize b v)) :=
-  npMembership_trivial _
+    HasChecker (determinedProj (queryClaim Γm μ finalize b v) (queryClaim_determined Γm μ finalize b v)) :=
+  hasChecker_trivial _
 
 /-! ## The scheme, obtained from the biconditional's reverse leg
 
 `queryClaim` is `Determined` and `Monotone`; `endurance_construction` (`Core.
 Endurance`'s ⟸ direction) therefore hands back an enduring-sound scheme with no
 further work — the constructed verifier IS the demonstration. Its certificate is the
-generic one (`Record × Unit × Γ.VCProof`, from `npMembership_trivial`'s `Witness :=
+generic one (`Record × Unit × Γ.VCProof`, from `hasChecker_trivial`'s `Witness :=
 Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete scheme below is exhibited separately. -/
 
@@ -542,7 +542,7 @@ theorem refutationAbsence_monotone (refutes : Entry → Bool) (b : Nat) :
   queryClaim_monotone (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
 theorem refutationAbsence_hnp (refutes : Entry → Bool) (b : Nat) :
-    NPMembership (determinedProj (refutationAbsenceClaim refutes b)
+    HasChecker (determinedProj (refutationAbsenceClaim refutes b)
       (refutationAbsence_determined refutes b)) :=
   queryClaim_hnp (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
@@ -636,7 +636,7 @@ theorem isTip_not_monotone (w₀ : Record) (e : Entry) (ξ : Context) :
 theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Comm) (w₀ : Record)
     (e : Entry) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (isTip w₀), EnduringSound S :=
-  eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (npMembership_trivial _)
+  eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (hasChecker_trivial _)
     (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof
