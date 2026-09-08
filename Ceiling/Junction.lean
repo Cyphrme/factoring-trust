@@ -742,4 +742,173 @@ theorem anonymous_basis_claim_is_degenerate :
 
 end Strictness
 
+-- ===========================================================================
+-- The trust surface is not a function of the record
+-- ===========================================================================
+
+/-! **A different question from both blocks above.** Non-vacuity asks whether
+`ceiling`'s hypotheses are inhabited; strictness asks whether a conclusion is
+degenerate. This section asks whether `trustSurface` FACTORS through
+`recordOf` at all — whether the accounting could, in principle, be recomputed
+from the record alone rather than from `Node Payload` directly.
+
+**The witness.** `wNode` (already used above) and `wUntargeted` below share
+one shape: a single `.derived` node over one seed input, so `recCount` — and
+hence `countRecordOf e`, for any fixed `e : Entry` — agrees on both, *as the
+same function*, not merely as equal values (`countRealization`'s `recordOf`
+field is `countRecordOf e`, which never consults its scoping argument `a` at
+all). They differ only in `id`: `wNode` carries `1`, the id `wSnap`'s evidence
+targets; `wUntargeted` carries `2`, which `wSnap` targets nothing. Under the
+SAME `wGate`/`wTagOf`/`wClosureOk`/`wPolicy`/`wSnap`, that one-field
+difference is invisible to the record (`recCount` never reads `id`) but
+decisive for `classify`: `wNode` closes (`wNode_total`'s computation) and so
+is *absent* from its own trust surface, while `wUntargeted` fails
+establishment outright (`established` tests for a vouch keyed to its OWN
+`id`, and none exists) and so is *present* in its own trust surface — visible
+at a glance as membership in a list, not a fact requiring a decision
+procedure to see.
+
+**What this rules out.** No function `F : Record → List (Node Payload)` can
+recover `trustSurface a` from `ρ.recordOf a` alone, for a fixed accounting
+context (`gate`, `tagOf`, `closureOk`, `P`, `σ`) and *varying over every
+domain-supplied `RecordRealization`* — `trustSurface_not_function_of_record`
+below derives a contradiction from assuming one exists. Consequently the
+accounting is not a fold over `EonEalm.Record`: `Node`'s `id` (and, by the
+same argument applied to `established`/`corroborated`, its `payload`) carries
+information `classify` depends on that no faithful (R1), seed-respecting (R2)
+record realization is obliged to retain — `countRealization` collapses it by
+construction (the finding already on record above `recCount`'s own
+definition: a content- or identity-informative `recordOf` cannot satisfy R1
+once a closure branches).
+
+**What this does NOT rule out.**
+- It does not question `trustSurface`'s own definition: `trustSurface` is,
+  trivially and by construction, a function of `(Node Payload, gate, tagOf,
+  closureOk, P, σ)` — the five arguments it is literally applied to. The claim
+  concerns only whether it *additionally* factors through the strictly
+  smaller quotient `recordOf` induces on `Node Payload`.
+- It does not show every `RecordRealization` collapses `id`/`payload` —
+  `logRealization` above is explicitly content-varying (indexed by `id` via
+  `globalLog`). What it shows is that `recordOf`'s own type (`Record = List
+  Entry`, with no `id` or `Payload` field) need not retain enough to
+  reconstruct `trustSurface`, and `countRealization` is a genuine, R1/R2-
+  discharging witness that it does not — one witness suffices to refute a
+  universally-quantified `∃ F`.
+- It does not touch anything `ceiling`, L1–L3, or growth alignment already
+  established; those all consume `RecordRealization` for `Discharges`
+  (the scheme-world side), never as a purported *source* for
+  `trustSurface` (the accounting-world side). This section is the first
+  place the two are compared directly. -/
+
+section RecordDoesNotDetermineTrustSurface
+
+/-- The second witness graph, sharing `wNode`'s shape (one `.derived` node over
+    one seed input — so the same `recCount`, hence the same `countRecordOf e`
+    value, for any `e`) but a different `id`: `2`, which `wSnap`'s evidence
+    (keyed to `1`) does not target. -/
+def wUntargeted : Node Unit := .derived 2 () [Node.ground 0 true]
+
+/-- `wUntargeted` fails establishment outright: `wSnap`'s only vouch targets
+    id `1`, not `wUntargeted.id = 2`, so `classify` cannot even reach the
+    corroboration/closure conjuncts — the establishment clause fires first. -/
+theorem wUntargeted_establishGap :
+    classify wGate wTagOf wClosureOk wPolicy wSnap wUntargeted = .establishGap := by
+  have hnp : established wGate wTagOf wPolicy wSnap 2 () = false := by
+    simp [established, wGate, wPolicy, wSnap]
+  show classify wGate wTagOf wClosureOk wPolicy wSnap (Node.derived 2 () [Node.ground 0 true]) = _
+  simp [classify, hnp]
+
+/-- `wUntargeted` sits in its own trust surface — the visible half of the
+    difference: unlike `wNode` (`wNode_total`), it never closes. -/
+theorem wUntargeted_mem_own_trustSurface :
+    wUntargeted ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+  simp only [trustSurface, List.mem_filter]
+  refine ⟨self_mem_depclosure wUntargeted, ?_⟩
+  simp [wUntargeted_establishGap]
+
+/-- `wNode` closes under the SAME `wGate`/`wTagOf`/`wClosureOk`/`wPolicy`/
+    `wSnap` (the same computation `wNode_total` already performs), so it is
+    absent from its own trust surface — the other visible half. -/
+theorem wNode_not_mem_own_trustSurface :
+    wNode ∉ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode := by
+  have hclosed : classify wGate wTagOf wClosureOk wPolicy wSnap wNode = .closed := by
+    show classify wGate wTagOf wClosureOk wPolicy wSnap (Node.derived 1 () [Node.ground 0 true]) = _
+    simp [classify, established, corroborated, wGate, wTagOf, wClosureOk, wPolicy, wSnap,
+      Node.id, Node.seed?]
+  simp only [trustSurface, List.mem_filter, hclosed, decide_true, Bool.not_true,
+    Bool.false_eq_true, and_false, not_false_eq_true]
+
+/-- **The record is the same VALUE, by the same function, at both roots.**
+    `countRealization e a`'s `recordOf` field is `countRecordOf e`, which
+    never consults `a` at all (`wNode_wUntargeted_recordOf_agree` below records
+    that function-level fact) — and the two roots also happen to share the
+    same `recCount` (both are one `.derived` node over one seed input), so
+    the SAME function returns the SAME value at both. This is not "two
+    records that happen to compute equal by coincidence of content," it is
+    one function, applied to two different accounting-world arguments,
+    landing on one value — discharging vacuity guard 3 in its strongest
+    form. -/
+theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
+    (countRealization e wNode).recordOf wNode = (countRealization e wUntargeted).recordOf wUntargeted := by
+  show countRecordOf e wNode = countRecordOf e wUntargeted
+  have h1 : recCount wNode = 1 := by
+    show recCount (Node.derived 1 () [Node.ground 0 true]) = 1
+    simp [recCount]
+  have h2 : recCount wUntargeted = 1 := by
+    show recCount (Node.derived 2 () [Node.ground 0 true]) = 1
+    simp [recCount]
+  simp [countRecordOf, h1, h2]
+
+/-- `countRealization e a`'s `recordOf` field, `countRecordOf e`, never
+    consults its scoping argument `a` — so this is literally one function,
+    not two functions that happen to agree. Strictly stronger than
+    `wNode_wUntargeted_recordOf_eq` (which is the one instance of this
+    the final theorem below actually consumes). -/
+theorem wNode_wUntargeted_recordOf_agree (e : Entry) :
+    (countRealization e wNode).recordOf = (countRealization e wUntargeted).recordOf := rfl
+
+/-- **The trust surfaces genuinely differ**, `wGate`/`wTagOf`/`wClosureOk`/
+    `wPolicy`/`wSnap` held fixed throughout (vacuity guard 2): `wUntargeted`
+    belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
+    own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
+    as `wNode_total` computes it) and `wUntargeted` (id `2`) is neither — so
+    equal surfaces would place `wUntargeted` inside a closure it structurally
+    cannot belong to. -/
+theorem wNode_wUntargeted_trustSurface_ne :
+    trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode ≠
+      trustSurface wGate wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+  intro heq
+  have hmem : wUntargeted ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode := by
+    rw [heq]; exact wUntargeted_mem_own_trustSurface
+  have hdep : wUntargeted ∈ depclosure wNode := (List.mem_filter.mp hmem).1
+  have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
+    show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
+    rw [depclosure]; simp [depclosure]
+  rw [hlist] at hdep
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hdep
+  rcases hdep with h | h <;> simp [wUntargeted] at h
+
+/-- **The trust surface is not a function of the record.** No `F : Record →
+    List (Node Unit)` recovers `trustSurface a` from `ρ.recordOf a` alone,
+    uniformly over every `a` and every R1/R2-discharging `ρ : RecordRealization
+    Unit a` — `wNode` and `wUntargeted`, both genuinely realized by
+    `countRealization e` (R1/R2 discharged by `countRecordOf_faithful`/
+    `countRecordOf_seedBoundary`, never postulated), have the IDENTICAL record
+    value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
+    trust surfaces (`wNode_wUntargeted_trustSurface_ne`), `wGate`/`wTagOf`/
+    `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
+    both. Hence `Ceiling`'s accounting is not, and cannot be made, a fold over
+    `EonEalm.Record` — see the section docstring above for what this claim
+    does and does not cover. -/
+theorem trustSurface_not_function_of_record (e : Entry) :
+    ¬ ∃ F : Record → List (Node Unit),
+        ∀ (a : Node Unit) (ρ : RecordRealization Unit a),
+          trustSurface wGate wTagOf wClosureOk wPolicy wSnap a = F (ρ.recordOf a) := by
+  rintro ⟨F, hF⟩
+  apply wNode_wUntargeted_trustSurface_ne
+  rw [hF wNode (countRealization e wNode), hF wUntargeted (countRealization e wUntargeted),
+    wNode_wUntargeted_recordOf_eq e]
+
+end RecordDoesNotDetermineTrustSurface
+
 end Ceiling
