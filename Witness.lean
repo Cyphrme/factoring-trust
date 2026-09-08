@@ -2,6 +2,7 @@ import Witness.Generator
 import Witness.Cells
 import Witness.Grammar
 import Witness.Composition
+import Witness.Coverage
 
 /-!
 # Witness — the domain-neutral generator, the cell table, and the query grammar
@@ -16,5 +17,9 @@ denotation `⟦·⟧` into `Claim`, Row 1's soundness (a `checkedFixed` term's
 declared modes are honest), and the `Term`-tag ↔ `Cell` bijection over the same
 six rows `Witness.Cells` witnesses. See `Witness.Composition` for whether the
 three axes survive `∧`/`∨` composition of claims — closed positively and
-unconditionally, contaminated only conditionally at the boundary.
+unconditionally, contaminated only conditionally at the boundary. See
+`Witness.Coverage` for adequacy's backward generative leg stated against an
+independently-specified target class (list homomorphisms, by the `++` equation)
+rather than `Term`'s own constructor shape, with a genuine (non-definitional)
+reconstruction proof.
 -/
