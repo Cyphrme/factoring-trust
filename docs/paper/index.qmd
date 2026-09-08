@@ -1,42 +1,32 @@
 ---
-title: 'Factoring Trust: A Machine-Checked Characterization of Where Verification Must End'
+title: 'Factoring Trust: A Machine-Checked Grammar of Where Verification Must End'
 author:
   - name: Timothy DeHerrera
     affiliations:
       - name: Cyphrpunk LLC
     email: timothy@cyphrpunk.com
 abstract: |
-  Every deployed verification system ships a trusted remainder — a
-  certificate authority, a genesis seed, a witness quorum — and the
-  literature that studies each such system formalizes what can be
-  *established* while leaving the remainder assumed, listed, and never
-  analyzed. We give that remainder a shape. Two assumptions are
-  irreducible, and we grant them: that the cryptography holds, and that
-  the verifier being run is the one that was specified — Thompson's
-  trusting-trust attack. Above those two, trust is exactly the
-  complement of verifiability, and that complement *factors*.
-  Verification of a claim over a growing, append-only record fails for
-  exactly one of three reasons: the claim is not determined by the
-  record, the record does not certify it at the verifier's computational
-  power, or the claim does not survive the record's growth. Each failure
-  names whom the verifier must trust and what repairing it costs. The
-  "exactly" is derived rather than stipulated — a biconditional
-  machine-checked in Lean 4 across a tower of verifier strata (oracle,
-  computable; the polynomial stratum remains an open conjecture), whose
-  reverse direction constructs the evidence scheme out of the three
-  conditions. A companion theorem, the verification ceiling, carries the
-  same factoring beyond append-only records to any structure whose
-  artifacts are justified by the artifacts they were built from,
-  provided the domain can say what record each artifact commits. We
-  instantiate it twice from one shared core: an identity system, whose
-  chain of key events is proved to support such a record, and a
-  deliberately light source-integrity system, instantiated over a
-  content-neutral stand-in instead. Every ingredient of
-  this factoring is independently attested in the literature — the
-  observables-frame algebra of synthetic topology, CALM's
-  monotonicity-coordination biconditional, archival diplomatics'
-  empirically tested determination hypothesis — but no source we reached
-  composes them, or names their common complement as trust.
+  Trust has been formalized before, in pieces. Append-only logs give permanence, decision procedures give checkability, and logics of delegation say whose word a claim rests on. No field held all three, and none composed what it held into a partition, so none could say how many ways verification fails.
+
+  We grant a floor of two assumptions: the cryptography binds absolutely, and the verifier we run is the one we specified. Above it, over the least structure the question needs — a verifier, and a record growing under a commitment — we prove that trust is what verification cannot reach, and that it factors. A claim is verified when three conditions hold, one per part of that structure: *determined*, fixed by the record, or you trust a witness to history; *certifiable*, within the verifier's power, or you trust a voucher; *monotone*, true of every extension, or you trust someone still watching. Trust is their complement, and the complement of three conditions has three factors: the count is not a tally beside the theorem, it is the theorem. Machine-checked in Lean 4, the proof runs both ways — given the three, it constructs the verifier. Claims are arbitrary predicates, so exhaustiveness holds with no query in sight: "no build named here has terminated" is fixed by the record and has no checker. Written as a query, though, a claim shows the three as its parameters — what it reads per entry, whether its combining step has a checker, whether its range tracks the tip.
+
+  We introduce a grammar adequate to that partition: one judgment over the record, with two annotations moving oppositely as evidence accumulates — the open surface contracts; the standing basis, whose word the claim rests on, grows. Over the class a bounded verifier can check at every record length — *eusynoptic* — monotonicity keeps the claim and eusynopsis keeps it reachable. Every claim the class can compute is a term; every other bears a residue typed by the factor that failed. Adequacy is only ever to a partition, and prior grammars had none. They did not fall short of the question; they could not pose it.
+
+  The theorem says which proofs can exist, and we show two: a mechanized eusynoptic proof, its verifier supplied by the reverse direction; and why no certificate can establish currency, since the next entry unmakes "this is the tip" — which is why deployed transparency logs needed a liveness layer. That they did is the field's finding; that they had to is ours. And under absolute soundness, no commitment supports offline verification of every determined claim unless injective: no scheme is uniformly succinct.
+
+  We do not claim to have eliminated trust. The development's axioms say only that entries and contexts are types, that a context exists, and that a second differs; none carries the cryptography or the verifier — binding is a field of the commitment, discharged per instance and proved forced. The floor stands. What remains above it is named and finite — the open surface only contracts, the standing basis only grows — and none of it need be anonymous.
+
+  <!-- obl:abstract-engage final:directive -->
+  <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
+  <!-- obl:abs-grants final:directive -->
+  <!-- obl:abs-jointly-necessary final:proved/machine -->
+  <!-- obl:abs-arity final:proved/reader -->
+  <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Q4 (adequacy bijection); Q3 (basis_mono_snapshot) -->
+  <!-- obl:abs-demonstration final:proved/machine -->
+  <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
+  <!-- obl:abs-break final:proved/machine -->
+  <!-- obl:abs-axioms final:proved/machine -->
+  <!-- obl:abs-guard final:directive -->
 date: 2026-07-24
 ---
 
