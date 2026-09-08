@@ -306,6 +306,83 @@ theorem provenance_ceiling_not_total :
       (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
     simp [classify, established, corroborated]
 
+/-- **`provenance_ceiling_interior_climbing`**: a witness genuinely PARTWAY UP
+    the bounded interval, strictly stronger than `provenance_ceiling_not_total`
+    along both axes that witness left minimal.
+
+    `closureOk` is **non-constant** — `id : Bool → Bool` on a two-node
+    payload, `true` for `child` and `false` for `root` — so the configuration
+    is not a world where closure is structurally unreachable: `child` reaches
+    `.closed`, `root` does not, and both outcomes are witnessed by the SAME
+    `closureOk`, at the SAME `σ` and `P`, differing only in which payload is
+    asked. This is what makes the interval genuinely climbable rather than a
+    fixed unreachable ceiling.
+
+    `depclosure root` has **two members joined by a real dependency edge**:
+    `root := .derived 2 false [child]` names `child` in its own `inputs`, so
+    `depclosure root = [root, child]` is composition, not inspection of an
+    isolated point — `root`'s own `recClosed` clause is discharged by
+    `child`'s classification, exercising the recursive half of `classify`
+    that a singleton closure never reaches at all.
+
+    Both members are **established** (each carries an admitted vouch keyed to
+    its own `id` and `tagOf`) AND **corroborated** (each carries an admitted
+    corroboration targeting its own `id`), so `ProvenanceCeiling` holds at
+    BOTH and neither is disqualified on the record-and-testimony axes —
+    `closureOk` is isolated as the ONE conjunct that tells `root` and `child`
+    apart: `child` passes it and reaches `.closed`; `root` fails it alone
+    (established ✓, corroborated ✓, recClosed ✓ — trivially, `child` already
+    closed) and lands `.attestGap` on `closureOk` by itself, not on some
+    other unmet condition riding along with it. Genuinely partway, with one
+    real success and one real, precisely-attributable shortfall in the same
+    closure, under the same policy and snapshot.
+
+    **The gap is a reported count, not an aspiration**: `trustSurface` at this
+    witness is exactly `[root]` — `child` is filtered out because it closed,
+    `root` remains because it did not, and nothing else is in the closure to
+    pad or hide the count. `root` is precisely the enumerable member that
+    meets the floor (`ProvenanceCeiling`'s vouch) while failing to close —
+    the corpus-reportable gap the paper claims, demonstrated at size 1 rather
+    than merely shown non-empty.
+
+    `provenance_ceiling_not_total`'s singleton witness is KEPT: it remains
+    the true minimal case — no composition, `closureOk` constantly `false` —
+    useful precisely because it isolates non-vacuity from every other moving
+    part. This theorem is the case built on top of it: same shape of claim,
+    with the composition and the partial-climb structure the paper's
+    "bounded interval a system CLIMBS" language actually describes. -/
+theorem provenance_ceiling_interior_climbing :
+    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
+      ProvenanceCeiling (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
+      ¬ Total (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
+      trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a =
+        [Node.derived 2 false [Node.derived 1 true []]] := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+    rw [depclosure]; simp [depclosure]
+  refine ⟨⟨fun _ => true, fun _ => true⟩,
+    [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2],
+    Node.derived 2 false [Node.derived 1 true []], ?_, ?_, ?_⟩
+  · intro m hmem hnotSeed
+    rw [hlist] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with hmem | hmem
+    · subst hmem
+      exact ⟨2, false, [Node.derived 1 true []], rfl, (), by
+        simp [basis, established, Node.id, hlist]⟩
+    · subst hmem
+      exact ⟨1, true, [], rfl, (), by
+        simp [basis, established, Node.id, hlist]⟩
+  · refine unclosed_member_defeats_total (fun _ : Bool => true) (fun _ : Bool => ()) id
+      ⟨fun _ => true, fun _ => true⟩
+      [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2]
+      (Node.derived 2 false [Node.derived 1 true []]) (Node.derived 2 false [Node.derived 1 true []])
+      (self_mem_depclosure _) rfl ?_
+    simp [classify, established, corroborated]
+  · simp only [trustSurface, hlist]
+    simp [classify, established, corroborated, Node.id]
+
 -- ===========================================================================
 -- Growth (Q3) — the assumption basis grows as the evidence snapshot grows
 -- ===========================================================================
