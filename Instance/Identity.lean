@@ -715,6 +715,43 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment C
     (endurance_iff_monotone Γ (splitClaim tag) hd hnp).mp hex
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
 
+/-! ## A decidable checker for `splitClaim`
+
+`viewsConsistent` is `ExtOf w₁ w₂ ∨ ExtOf w₂ w₁` — a bare existential, undecidable in
+general over the abstract `Entry`. `Core.Commitment.extDec`/`extDec_iff` already
+supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
+`splitClaimDec` below reuses that procedure rather than re-deriving prefix
+comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
+pattern (`Core.Commitment`'s "computable commitment witness" section). -/
+
+/-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
+    check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
+    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record) : Bool :=
+  extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
+    extDec (w.filter (fun e => ! tag e)) (w.filter tag)
+
+/-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
+    mirrors `Core.Commitment.extDec_iff`. `splitClaim` is `Determined`
+    (`splitClaim_determined`), so the context argument is immaterial; the
+    equivalence is stated for an arbitrary `ξ`.
+
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`) is
+    one of the development's four axioms — an opaque `Type` with no constructors, no
+    case-splitting principle, and no equality decision procedure derivable from its
+    declaration alone. `Entry` carries no `DecidableEq` instance, and none can be
+    manufactured without either adding a fifth axiom asserting decidability directly
+    (barred — the development is held to exactly four) or committing to a concrete
+    representation of `Entry` that the abstract model deliberately withholds. So the
+    hypothesis is *assumed* on every caller who needs this checker to run, never
+    discharged, and there is nothing in the development it could be discharged
+    from. -/
+theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record)
+    (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
+  unfold splitClaimDec splitClaim viewsConsistent
+  rw [Bool.or_eq_true, extDec_iff, extDec_iff]
+  rfl
+
 end SplitView
 
 /-! This is the T3 cell at the meta-record level: equivocation, once real,
