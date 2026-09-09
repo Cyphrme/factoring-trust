@@ -426,7 +426,7 @@ totally ordered by prefix). -/
 
 section SplitView
 
-open Trichotomy.Transport (RecordOf ExtOf)
+open Trichotomy.Transport (RecordOf ExtOf ClaimOf DeterminedOf MonotoneOf)
 
 variable {E : Type}
 
@@ -478,6 +478,279 @@ theorem consistency_flips :
       ¬ viewsConsistent (([] : RecordOf Bool) ++ [true]) ([] ++ [false]) := by
   refine ⟨Or.inl ⟨[], rfl⟩, ?_⟩
   rintro (⟨u, hu⟩ | ⟨u, hu⟩) <;> simp at hu
+
+/-! ## Q5 — the joint-record encoding of view consistency
+
+`viewsConsistent` above is a relation between two separate records; `Monotone` is
+never instantiated at it, and `consistency_flips` exhibits a flip in that relation,
+not a monotonicity failure for any claim in this model's own `Claim` type. The fix:
+interleave both views' entries into one record, each tagged by which view produced
+it, so extending the joint record corresponds exactly to extending one view. -/
+
+/-- A joint entry: an original entry from view one (`Sum.inl`) or view two
+    (`Sum.inr`). The tag is the whole interface — which view "means" is not
+    modeled, exactly as `refutes` is left abstract in `Instance.QueryProof`. -/
+abbrev Joint (E : Type) := E ⊕ E
+
+/-- The joint record: the actual chronological interleaving of both views'
+    entries. Appending a `Sum.inl`-tagged entry is exactly appending to view one
+    (`proj1_ext_of_append_inl`); appending `Sum.inr` is exactly appending to view
+    two. -/
+abbrev JointRecord (E : Type) := RecordOf (Joint E)
+
+/-- View one's projection: the `Sum.inl`-tagged entries, in order. -/
+def proj1 {E : Type} (w' : JointRecord E) : RecordOf E :=
+  w'.filterMap fun e => match e with
+    | Sum.inl a => some a
+    | Sum.inr _ => none
+
+/-- View two's projection: the `Sum.inr`-tagged entries, in order. -/
+def proj2 {E : Type} (w' : JointRecord E) : RecordOf E :=
+  w'.filterMap fun e => match e with
+    | Sum.inl _ => none
+    | Sum.inr a => some a
+
+theorem proj1_append {E : Type} (w' u' : JointRecord E) :
+    proj1 (w' ++ u') = proj1 w' ++ proj1 u' := by
+  simp [proj1, List.filterMap_append]
+
+theorem proj2_append {E : Type} (w' u' : JointRecord E) :
+    proj2 (w' ++ u') = proj2 w' ++ proj2 u' := by
+  simp [proj2, List.filterMap_append]
+
+/-- **Projection law, view one**: appending a single `Sum.inl`-tagged entry to
+    the joint record extends `proj1` by exactly that entry and leaves `proj2`
+    untouched — extension of the joint record IS extension of one view. -/
+theorem proj1_ext_of_append_inl {E : Type} (w' : JointRecord E) (a : E) :
+    proj1 (w' ++ [Sum.inl a]) = proj1 w' ++ [a] ∧ proj2 (w' ++ [Sum.inl a]) = proj2 w' := by
+  constructor
+  · simp [proj1]
+  · simp [proj2]
+
+/-- **Projection law, view two**: the mirror of `proj1_ext_of_append_inl`. -/
+theorem proj2_ext_of_append_inr {E : Type} (w' : JointRecord E) (a : E) :
+    proj2 (w' ++ [Sum.inr a]) = proj2 w' ++ [a] ∧ proj1 (w' ++ [Sum.inr a]) = proj1 w' := by
+  constructor
+  · simp [proj2]
+  · simp [proj1]
+
+/-- The canonical joint record recovering two given views: every view-one entry
+    tagged `Sum.inl`, then every view-two entry tagged `Sum.inr`. -/
+def toJoint {E : Type} (w₁ w₂ : RecordOf E) : JointRecord E :=
+  w₁.map Sum.inl ++ w₂.map Sum.inr
+
+/-- Folding an all-`none` measure over any list is empty — the shared step both
+    `toJoint` recovery proofs need for the tag they discard. -/
+private theorem filterMap_const_none {α β : Type} (l : List α) :
+    List.filterMap (fun (_ : α) => (none : Option β)) l = [] := by
+  induction l with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+
+/-- **Recovery, view one**: `proj1` undoes `toJoint`'s view-one half. Via
+    `List.filterMap_map`, `proj1 ∘ (·.map Sum.inl)` collapses to `filterMap some`
+    (`List.filterMap_some`), and `proj1 ∘ (·.map Sum.inr)` collapses to
+    `filterMap (fun _ => none)` (`filterMap_const_none`). -/
+theorem toJoint_proj1 {E : Type} (w₁ w₂ : RecordOf E) : proj1 (toJoint w₁ w₂) = w₁ := by
+  show proj1 (w₁.map (Sum.inl : E → Joint E) ++ w₂.map (Sum.inr : E → Joint E)) = w₁
+  rw [proj1_append]
+  have h1 : proj1 (w₁.map (Sum.inl : E → Joint E)) = w₁ := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl a => some a
+        | Sum.inr _ => none) (w₁.map (Sum.inl : E → Joint E)) = w₁
+    rw [List.filterMap_map]
+    exact List.filterMap_some
+  have h2 : proj1 (w₂.map (Sum.inr : E → Joint E)) = [] := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl a => some a
+        | Sum.inr _ => none) (w₂.map (Sum.inr : E → Joint E)) = []
+    rw [List.filterMap_map]
+    exact filterMap_const_none w₂
+  rw [h1, h2, List.append_nil]
+
+/-- **Recovery, view two**: the mirror. -/
+theorem toJoint_proj2 {E : Type} (w₁ w₂ : RecordOf E) : proj2 (toJoint w₁ w₂) = w₂ := by
+  show proj2 (w₁.map (Sum.inl : E → Joint E) ++ w₂.map (Sum.inr : E → Joint E)) = w₂
+  rw [proj2_append]
+  have h1 : proj2 (w₁.map (Sum.inl : E → Joint E)) = [] := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl _ => none
+        | Sum.inr a => some a) (w₁.map (Sum.inl : E → Joint E)) = []
+    rw [List.filterMap_map]
+    exact filterMap_const_none w₁
+  have h2 : proj2 (w₂.map (Sum.inr : E → Joint E)) = w₂ := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl _ => none
+        | Sum.inr a => some a) (w₂.map (Sum.inr : E → Joint E)) = w₂
+    rw [List.filterMap_map]
+    exact List.filterMap_some
+  rw [h1, h2, List.nil_append]
+
+/-- **Q5** — view consistency as a genuine `Claim` over the joint record: no
+    longer a relation between two arguments, `Monotone` now has a real term of
+    the model's own `ClaimOf` to be instantiated (or refuted) at. -/
+def jointConsistentClaim {E : Type} : ClaimOf (Joint E) :=
+  fun w' _ => viewsConsistent (proj1 w') (proj2 w')
+
+theorem jointConsistent_determined {E : Type} :
+    DeterminedOf (jointConsistentClaim (E := E)) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **The flip, non-monotone in the alphabet-parametric copy of the model.**
+    `jointConsistentClaim` is `ClaimOf (Joint E)`, the `Transport`-bridged type
+    (`Trichotomy.Transport.ClaimOf`); `ClaimOf E = EonEalm.Claim` holds only at
+    `E := EonEalm.Entry` (`Trichotomy.Transport.claimOf_entry_eq`), and this
+    witness is instantiated at `E := Bool`, i.e. `ClaimOf (Bool ⊕ Bool)` — the
+    axiom table confirms it (`#print axioms jointConsistent_not_monotone` has
+    no `EonEalm.Entry`, unlike its sibling `movingAbsence_not_monotone`, which
+    does). It is not, as an earlier version of this comment claimed, "genuinely
+    in the model's own `Claim` type."
+
+    The proof itself: the joint record for two empty views is consistent
+    (trivially); appending one `Sum.inl true` and one `Sum.inr false` (the
+    same divergent pair `consistency_flips` uses) breaks it. This is
+    `¬ MonotoneOf jointConsistentClaim`, not merely a relation flip — the
+    defect `consistency_flips` alone could not close. -/
+theorem jointConsistent_not_monotone (ξ : Context) :
+    ¬ MonotoneOf (jointConsistentClaim (E := Bool)) := by
+  intro hmono
+  have htoJoint0 : toJoint ([] : RecordOf Bool) [] = [] := rfl
+  have h0 : jointConsistentClaim (toJoint ([] : RecordOf Bool) []) ξ := by
+    show viewsConsistent (proj1 (toJoint ([] : RecordOf Bool) []))
+      (proj2 (toJoint ([] : RecordOf Bool) []))
+    rw [htoJoint0]
+    exact consistency_flips.1
+  have hext : ExtOf (toJoint ([] : RecordOf Bool) [])
+      (toJoint ([] : RecordOf Bool) [] ++ [Sum.inl true, Sum.inr false]) :=
+    ⟨[Sum.inl true, Sum.inr false], rfl⟩
+  have hfail := hmono _ _ ξ h0 hext
+  have heq1 : proj1 (toJoint ([] : RecordOf Bool) [] ++ [Sum.inl true, Sum.inr false])
+      = [true] := by
+    rw [htoJoint0]; rfl
+  have heq2 : proj2 (toJoint ([] : RecordOf Bool) [] ++ [Sum.inl true, Sum.inr false])
+      = [false] := by
+    rw [htoJoint0]; rfl
+  have hcontra : viewsConsistent ([true] : RecordOf Bool) [false] := by
+    rw [← heq1, ← heq2]; exact hfail
+  exact consistency_flips.2 hcontra
+
+/-! ## The tag-split witness — the endurance conclusion, at the real alphabet
+
+`jointConsistent_not_monotone` above is non-monotone in the alphabet-parametric
+copy of the model, at `E := Bool` — not at `EonEalm.Entry`, the model's own
+alphabet, and not a statement in `EonEalm.Claim`. The two constructions
+coexist rather than compete: the joint-record encoding above is the general
+statement of view consistency as a single claim over any alphabet `E` (its
+adequacy is exactly what `toJoint`/`proj1`/`proj2` and their lemmas establish:
+they are the encoding's adequacy argument, load-bearing even though
+`jointConsistent_not_monotone` itself never calls them, so a reachability
+sweep should not mistake their silence for dead code); this construction
+reaches the *same* kind
+of instability at the real `EonEalm.Claim`, by splitting one record by a
+domain-supplied tag rather than carrying two separate records — this
+package's own established idiom (`RecordRealization` in `Ceiling.Junction`,
+`refutes` in `Instance.QueryProof`). The two-element-alphabet need
+`jointConsistent_not_monotone` sidesteps by choosing `E := Bool` is stated
+here as a HYPOTHESIS on `Entry` instead (`e1 ≠ e2`): `Entry` is an opaque
+axiom with no cardinality assumption, so nothing here manufactures such a
+pair — the base file already concedes divergence needs a two-element
+alphabet (above), and this route states that need rather than escaping it by
+changing alphabets. -/
+
+/-- **`splitClaim tag`**: view consistency at the real alphabet, splitting one
+    record into its `tag`-true and `tag`-false sub-records rather than
+    carrying two separate records the way `jointConsistentClaim` does. -/
+def splitClaim (tag : Entry → Bool) : Claim :=
+  fun w _ => viewsConsistent (w.filter tag) (w.filter (fun e => ! tag e))
+
+/-- `splitClaim` only ever inspects the record, never the context. -/
+theorem splitClaim_determined (tag : Entry → Bool) : Determined (splitClaim tag) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **The flip, at the real alphabet.** Given two entries the tag actually
+    separates (`h1`/`h2`) and which are genuinely distinct (`hne`), `splitClaim
+    tag` is not `Monotone`: the empty record trivially splits into two
+    (both-empty, hence consistent) halves, but extending it by `[e1, e2]`
+    splits it into `[e1]`/`[e2]`, which are inconsistent — `e1 ≠ e2` forces
+    neither singleton to prefix the other. -/
+theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
+    (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) (ξ : Context) :
+    ¬ Monotone (splitClaim tag) := by
+  intro hmono
+  have h0 : splitClaim tag [] ξ := by
+    show viewsConsistent (([] : Record).filter tag) (([] : Record).filter (fun e => ! tag e))
+    exact Or.inl ⟨[], rfl⟩
+  have hext : ([] : Record) ⊑ ([] ++ [e1, e2]) := ⟨[e1, e2], rfl⟩
+  have hfail : splitClaim tag ([] ++ [e1, e2]) ξ := hmono _ _ ξ h0 hext
+  have hfail' : viewsConsistent ((([] : Record) ++ [e1, e2]).filter tag)
+      ((([] : Record) ++ [e1, e2]).filter (fun e => ! tag e)) := hfail
+  have heq1 : (([] : Record) ++ [e1, e2]).filter tag = [e1] := by
+    simp [h1, h2]
+  have heq2 : (([] : Record) ++ [e1, e2]).filter (fun e => ! tag e) = [e2] := by
+    simp [h1, h2]
+  rw [heq1, heq2] at hfail'
+  rcases hfail' with ⟨u, hu⟩ | ⟨u, hu⟩
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1.symm
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1
+
+/-- **The endurance conclusion, landed at the real alphabet.** No enduring-sound
+    scheme exists for view consistency stated as `splitClaim tag`, for any tag
+    that genuinely separates two distinct entries — straight through
+    `endurance_iff_monotone` (`splitClaim` is `Determined`, and
+    `hasChecker_trivial` supplies the oracle-stratum hypothesis for free) and
+    `splitClaim_not_monotone` above. This is the sentence
+    `jointConsistent_not_monotone` could not make at `E := Bool`: view
+    consistency, in this model's own `Claim` type, admits no enduring-sound
+    scheme, under the stated two-distinct-tagged-entries hypothesis. -/
+theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment Comm)
+    (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
+    (hne : e1 ≠ e2) (ξ : Context) :
+    ¬ ∃ S : Scheme Γ (splitClaim tag), EnduringSound S := by
+  intro hex
+  have hd : Determined (splitClaim tag) := splitClaim_determined tag
+  have hnp : HasChecker (determinedProj (splitClaim tag) hd) := hasChecker_trivial _
+  have hm : Monotone (splitClaim tag) :=
+    (endurance_iff_monotone Γ (splitClaim tag) hd hnp).mp hex
+  exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
+
+/-! ## A decidable checker for `splitClaim`
+
+`viewsConsistent` is `ExtOf w₁ w₂ ∨ ExtOf w₂ w₁` — a bare existential, undecidable in
+general over the abstract `Entry`. `Core.Commitment.extDec`/`extDec_iff` already
+supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
+`splitClaimDec` below reuses that procedure rather than re-deriving prefix
+comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
+pattern (`Core.Commitment`'s "computable commitment witness" section). -/
+
+/-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
+    check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
+    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record) : Bool :=
+  extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
+    extDec (w.filter (fun e => ! tag e)) (w.filter tag)
+
+/-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
+    mirrors `Core.Commitment.extDec_iff`. `splitClaim` is `Determined`
+    (`splitClaim_determined`), so the context argument is immaterial; the
+    equivalence is stated for an arbitrary `ξ`.
+
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`) is
+    one of the development's four axioms — an opaque `Type` with no constructors, no
+    case-splitting principle, and no equality decision procedure derivable from its
+    declaration alone. `Entry` carries no `DecidableEq` instance, and none can be
+    manufactured without either adding a fifth axiom asserting decidability directly
+    (barred — the development is held to exactly four) or committing to a concrete
+    representation of `Entry` that the abstract model deliberately withholds. So the
+    hypothesis is *assumed* on every caller who needs this checker to run, never
+    discharged, and there is nothing in the development it could be discharged
+    from. -/
+theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record)
+    (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
+  unfold splitClaimDec splitClaim viewsConsistent
+  rw [Bool.or_eq_true, extDec_iff, extDec_iff]
+  rfl
 
 end SplitView
 

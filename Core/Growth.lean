@@ -1,5 +1,6 @@
 import Core.Schemes
 import Core.CollisionExtraction
+import Core.Endurance
 
 /-!
 # Growth — the endurance biconditional needs only reflexivity
@@ -43,7 +44,7 @@ theorem endurance_iff_monotone_over
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → grow w₀ w)
     (vc_complete : ∀ w₀ w, grow w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
@@ -79,7 +80,7 @@ theorem endurance_iff_monotone_over
     `Commitment` bundle opened up. -/
 theorem endurance_iff_monotone_prefix
     {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (Γ.C w) c) ∧
         (∀ w c, V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ))
@@ -131,7 +132,7 @@ theorem endurance_iff_monotone_incl
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → Incl w₀ w)
     (vc_complete : ∀ w₀ w, Incl w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
@@ -161,7 +162,7 @@ theorem snapshot_characterization_orderfree {Comm : Type}
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
-      ↔ ∃ hd : Determined φ, NPMembership (determinedProj φ hd) := by
+      ↔ ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
   constructor
   · rintro ⟨Proof, V, hcomplete, hsound⟩
     have hd : Determined φ := by
@@ -187,5 +188,73 @@ theorem snapshot_characterization_orderfree {Comm : Type}
       exact (determinedProj_iff hd w ξ).mp
         (collision_extraction_reduction_of_noCollision C Witness Chk
           (determinedProj φ hd) hchk hbind w c hacc)
+
+/-! ## The restriction cure (Q6)
+
+`endurance_iff_monotone_over` above shows *reflexivity* alone builds an enduring
+scheme once `φ` is already `Monotone`. The complementary fact: fixing a claim to a
+single vantage point `w_t` (its "as-of-`t` restriction") is `Monotone` for **every**
+`φ`, and the property doing that work is *transitivity* of `⊑` — reflexivity never
+appears in the proof below. Stating both side by side is the paper's asymmetry
+claim made mechanical, not merely asserted: `endurance_iff_monotone_over` consumes
+`hrefl` and nothing else; `asOf_monotone` consumes `ext_trans` and nothing else. -/
+
+/-- The as-of-`t` restriction of `φ`: true at `w` once the anchor record `w_t` has
+    already been reached (`w_t ⊑ w`) and `φ` held there. -/
+def asOf (w_t : Record) (φ : Claim) : Claim := fun w ξ => w_t ⊑ w ∧ φ w_t ξ
+
+/-- **The restriction cure.** `asOf w_t φ` is `Monotone` for every `φ`, by
+    transitivity of `⊑` alone: extending past `w` extends past `w_t` too. -/
+theorem asOf_monotone (w_t : Record) (φ : Claim) : Monotone (asOf w_t φ) :=
+  fun _w _w' _ξ ⟨hwt, hφ⟩ hww' => ⟨ext_trans hwt hww', hφ⟩
+
+/-- **The restriction's missing half.** `asOf_monotone` shows the restricted
+    claim is cheap in the sense that monotone claims are cheap in general
+    (`fun _ _ => True` is monotone too); this closes the vacuity objection
+    `hasChecker_trivial` exists to pre-empt, by tying the restriction back
+    to `φ` itself: at the anchor `w_t` exactly, `asOf w_t φ` is *equivalent*
+    to `φ`, not merely implied by it. `ext_refl` supplies the forward
+    direction (reflexivity, the complement to `asOf_monotone`'s transitivity),
+    and the backward direction is definitional. -/
+theorem asOf_at_anchor (w_t : Record) (φ : Claim) (ξ : Context) :
+    asOf w_t φ w_t ξ ↔ φ w_t ξ :=
+  ⟨fun h => h.2, fun h => ⟨ext_refl w_t, h⟩⟩
+
+/-- `asOf w_t φ` inherits `Determined` from `φ`: the first conjunct never
+    mentions `ξ`, and the second is `hd` applied at the single fixed point `w_t`. -/
+theorem asOf_determined {φ : Claim} (hd : Determined φ) (w_t : Record) :
+    Determined (asOf w_t φ) := by
+  intro w ξ ξ'
+  constructor
+  · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mp hφ⟩
+  · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mpr hφ⟩
+
+/-- `asOf w_t φ` inherits `HasChecker` from `φ`'s: the same witness/checker
+    pair for `φ`'s determined projection at the single point `w_t`, guarded by
+    `w_t ⊑ w`. -/
+theorem asOf_hasChecker {φ : Claim} (hd : Determined φ)
+    (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
+    HasChecker (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
+  obtain ⟨Witness, Chk, hchk⟩ := hnp
+  refine ⟨Witness, fun w t => w_t ⊑ w ∧ Chk w_t t, fun w => ⟨?_, ?_⟩⟩
+  · intro h
+    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w default).mp h
+    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t default).mpr hφ)
+    exact ⟨t, hext, ht⟩
+  · rintro ⟨t, hext, ht⟩
+    refine (determinedProj_iff (asOf_determined hd w_t) w default).mpr ⟨hext, ?_⟩
+    exact (determinedProj_iff hd w_t default).mp ((hchk w_t).mpr ⟨t, ht⟩)
+
+/-- **Every determined, certifiable claim has a monotone as-of-`t` restriction,
+    hence an enduring scheme** — the restriction cure composed with
+    `endurance_construction`: pin `φ` to a fixed vantage point, get
+    monotonicity for free by transitivity, and the enduring scheme follows with
+    no further hypothesis on `φ` itself (in particular `φ` need not be
+    `Monotone`). -/
+theorem asOf_enduring {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
+    ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
+  endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)
+    (asOf_monotone w_t φ) (asOf_hasChecker hd hnp w_t)
 
 end EonEalm

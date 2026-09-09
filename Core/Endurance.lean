@@ -43,7 +43,7 @@ theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Comm) (φ : 
 
 /-- Endurance construction, packaged. -/
 theorem endurance_construction {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hm : Monotone φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (hd : Determined φ) (hm : Monotone φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, EnduringSound S := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   exact ⟨enduringScheme Γ φ hd Witness Chk hchk,
@@ -55,7 +55,7 @@ theorem endurance_construction {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
     nor `hnp` is needed for this direction — they are carried only so the signature
     matches `endurance_iff_monotone`'s other leg. -/
 theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
-    (hd : Determined φ) (_hnp : NPMembership (determinedProj φ hd)) {S : Scheme Γ φ}
+    (hd : Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
     (hsound : EnduringSound S) : Monotone φ := by
   intro w w' ξ hφ hww'
   obtain ⟨c, hc⟩ := S.completeness w ξ hφ
@@ -63,7 +63,7 @@ theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Comm} {φ : Cla
 
 /-- Endurance, packaged as a single iff. -/
 theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : NPMembership (determinedProj φ hd)) :
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone φ := by
   constructor
   · rintro ⟨S, hS⟩

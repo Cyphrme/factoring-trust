@@ -84,7 +84,7 @@ theorem ComputablePred.and {α} [Primcodable α] {p q : α → Prop}
 
 variable [Primcodable Entry]
 
-/-- The computable-stratum analogue of `NPMembership`: a Σ₁-witness checker whose ↔ is
+/-- The computable-stratum analogue of `HasChecker`: a Σ₁-witness checker whose ↔ is
     the same shape, with the checker itself `ComputablePred` — Turing-computable, not
     merely Lean-`Decidable`. -/
 def ComputableMembership (ψ : Record → Prop) : Prop :=

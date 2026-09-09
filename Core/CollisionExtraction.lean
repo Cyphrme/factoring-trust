@@ -151,7 +151,11 @@ def parityDigest : Record → Bool := fun w => decide (w.length % 2 = 0)
 /-- What `NoCollision` actually forbids, stated on the verifier rather than on the
     digest: no accepting certificate can name a claim that is false at the target it
     is checked against. This is the reduction's contrapositive and the discriminating
-    property below — an injective `Cw` admits no false acceptance at all. -/
+    property below — an injective `Cw` admits no false acceptance at all.
+
+    H3: the SPECIFIC-direction sibling of `Core.Commitment.no_soundness_at_a_collision`
+    (general direction, and the full cross-reference), which is itself related to but
+    distinct from `Core.Commitment.binding_forced_of_uniform_soundness` (the converse). -/
 theorem no_false_acceptance_of_noCollision {Comm : Type} (Cw : Record → Comm)
     (Witness : Type) (Chk : Record → Witness → Prop) (φ' : Record → Prop)
     (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (hnc : NoCollision Cw) (target : Record)

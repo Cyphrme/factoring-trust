@@ -107,7 +107,19 @@ information-theoretic soundness. Stating that quantitatively needs a size measur
 /-- No verifier is both complete and sound at a collision. If `Cw w₁ = Cw w₂` while
     `ψ` separates `w₁` from `w₂`, then the certificate completeness supplies at `w₁`
     is accepted at `w₂` — the verifier cannot tell them apart, it sees only the
-    commitment — and soundness turns that acceptance into `ψ w₂`. -/
+    commitment — and soundness turns that acceptance into `ψ w₂`.
+
+    **H3, read against `Core.CollisionExtraction.no_false_acceptance_of_noCollision`:**
+    the two are related, not duplicated. This theorem is the GENERAL direction —
+    an arbitrary verifier `V` *assumed* complete and sound, contradicted by any
+    collision that separates a claim, no injectivity hypothesis anywhere. The
+    `CollisionExtraction` theorem is the SPECIFIC direction — the one witness/checker
+    verifier this package actually builds schemes from, *derived* sound from
+    `NoCollision` (injectivity) via `collision_extraction_reduction`, rather than
+    assumed. Read together: this theorem says what a collision costs any scheme;
+    that one says what buys soundness back for the one scheme this package
+    constructs. Neither derives the other — they sit on opposite sides of the same
+    assumption. -/
 theorem no_soundness_at_a_collision {Comm Proof : Type}
     (Cw : Record → Comm) (V : Comm → Proof → Prop) (ψ : Record → Prop)
     (hcomplete : ∀ w, ψ w → ∃ c, V (Cw w) c)
