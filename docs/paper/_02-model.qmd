@@ -1,13 +1,13 @@
 # The Model {#sec-model}
 
-The introduction set a verifier holding a digest of a growing record, a claim to decide, and two grants. This section fixes what each denotes and no more than the calculi need: the objects each judgment ranges over, and the two orders that keep them apart.
+The introduction set a verifier holding a digest of a growing record, a claim to decide, and two grants. This section fixes what each denotes: the objects each judgment ranges over, and the two orders that keep them apart.
 
-In the *Meno*, true opinions are the statues of Daedalus: let loose they run away, and are worth little until fastened by an account of the reason why; then they become knowledge and abide [@plato-meno, 97d--98a]. The theorem needs a record of that kind, one in which a tethered claim holds however the record grows. "Append-only" names a mechanism, and a record can be append-only while every claim about it runs away; the property belongs to the claim.
+In the *Meno*, true opinions are the statues of Daedalus: let loose they run away, and are worth little until fastened by an account of the reason why; then they become knowledge and abide [@plato-meno, 97d--98a]. The theorem needs a record in which a tethered claim holds however the record grows. "Append-only" names a mechanism, and a record can be append-only while every claim about it runs away; endurance belongs to the claim.
 <!-- obl:model-engage final:directive -->
 
 ## Records, claims, and schemes
 
-@tbl-record lists the first calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are every axiom it adds to Lean's own, so any domain fits, and because two contexts differ, some claim is undetermined ($\lean{exists\_undetermined\_claim}$): determination restricts.
+@tbl-record lists the monimic calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are every axiom it adds to Lean's own, so any domain fits. Because two contexts differ, some claim is undetermined ($\lean{exists\_undetermined\_claim}$): determination restricts.
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
@@ -16,7 +16,7 @@ In the *Meno*, true opinions are the statues of Daedalus: let loose they run awa
 | claim $\Claim$ | any predicate on a record and a context | $\lean{Claim}$ |
 | determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$, $\lean{determined\_iff\_factors}$ |
 | monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$, $\lean{monotone\_iff\_projUpClosed}$ |
-| commitment $\Gamma$ | injective $C : \Record \to \Comm$; $VC$ certifies that one committed record extends another | $\lean{Commitment}$ |
+| commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
 | scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
 | enduring-sound | acceptance forces $\Claim$ at every extension of it | $\lean{EnduringSound}$ |
@@ -28,36 +28,38 @@ In the *Meno*, true opinions are the statues of Daedalus: let loose they run awa
 : The record model, namespace $\lean{EonEalm}$; $\lean{ComputableMembership}$ is in $\lean{TrichotomyComp}$. {#tbl-record}
 
 <!-- obl:model-record final:proved/machine -->
+<!-- obl:model-strata final:proved/machine -->
 
-A claim is any predicate on record and context; the residues of @tbl-residues have referents because claims outside the verifiable class exist. A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.
+A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.
 <!-- obl:model-claim-determined final:proved/machine -->
 
-Monotonicity is the *Meno*'s fastening, the *tether* (*binding* and *commitment* being spent on the digest): a claim tethered to the record is one the next entry cannot unmake, and for a determined claim that is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
+Monotonicity is the *Meno*'s fastening, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
 <!-- obl:model-monotone final:proved/machine -->
 
-A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition. Completeness asks only that a certificate exist. **Enduring construction** ($\lean{endurance\_construction}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.* Its certificate is anchored where it was made and carried forward; that is the first calculus's verdict: a claim *endures* when its certificate survives extension. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation ($\lean{endurance\_iff\_monotone\_over}$), so a log or a fact base under inclusion fits without translation.
-<!-- obl:model-commitment-scheme final:proved/machine -->
+A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
-The strata differ in what a checker may be (@tbl-record, the rows under certifiable): a relation, a program, or a bounded one with a bounded certificate, so a reader places a checker by what it is.
-<!-- obl:model-strata final:proved/machine -->
+**Enduring construction** ($\lean{endurance\_construction}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
+
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation ($\lean{endurance\_iff\_monotone\_over}$), so a log or a fact base under inclusion fits.
+<!-- obl:model-commitment-scheme final:proved/machine -->
 
 ## Where cryptography enters
 
-Cryptography enters at one point, the first grant, that the commitment binds, and as an absolute: collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective ($\lean{binding\_forced\_of\_uniform\_soundness}$): absolute binding is forced, and the model is information-theoretic, every bound it proves bought by structure, none by hardness. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision ($\lean{collision\_extraction\_reduction}$); computational binding assumes no efficient adversary reaches that branch, which is where a deployed system's hardness assumption plugs in.
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective ($\lean{binding\_forced\_of\_uniform\_soundness}$), so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision ($\lean{collision\_extraction\_reduction}$); computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.
 <!-- obl:model-floor final:proved/machine -->
 
 ## The words
 
-A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@plato-meno, 98a]) is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and a refutation is a new entry, never a deletion, so a wrong claim is answered by appending, never editing. And the record stays within reach: for the claims the first calculus admits, a bounded verifier holds it whole at every length, which is what *eusynoptic* names (*eusynoptos*, Aristotle's measure for a city that can be taken in whole [@aristotle-politics, 1326b]).
+A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@plato-meno, 98a]) is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.
 <!-- obl:model-coinages final:directive -->
 <!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
 
 ## Closures and evidence
 
-The second calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch, and a derived node needs both: it is *closed* when its payload passes the domain's gate and closure check, an admitted vouch and an admitted corroboration name it, and every input is a seed or closed ($\lean{classify}$). An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, the basis carrying both species naming it ($\lean{total\_carries\_both\_species}$); so a reader can say what the ceiling demands and that a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
+The standing calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch. A derived node is *closed* when its payload passes the domain's admission check ($\lean{gate}$) and closure test ($\lean{closureOk}$), an admitted vouch and an admitted corroboration name it, and every input is a seed or closed ($\lean{classify}$). An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, and its basis then carries both species ($\lean{total\_carries\_both\_species}$); a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
 <!-- obl:model-closure final:proved/machine -->
-The distance to it counts nodes vouched for and not yet closed.
-<!-- obl:model-closure status:dispatchable target:proved via:X8 (distance defined and counted; pending) -->
+The distance to it counts nodes vouched for and not yet closed ($\lean{distance}$), zero at the ceiling ($\lean{distance\_eq\_zero\_of\_total}$) and one at the introduction's two-node artifact ($\lean{distance\_interior\_climbing}$); the surface whose length bounds it contracts as evidence grows, but the distance itself can rise, since a part that was anonymous may gain a vouch and enter the count ($\lean{distance\_not\_anti\_snapshot}$, $\lean{distance\_le\_trustSurface\_length\_anti\_snapshot}$).
+<!-- obl:model-closure final:proved/machine via:Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing -->
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
@@ -67,14 +69,14 @@ The distance to it counts nodes vouched for and not yet closed.
 | vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
 | policy | the admitted signers, per species | $\lean{Policy}$ |
 | open surface | closure members not closed | $\lean{trustSurface}$ |
-| standing basis | admitted corroborations of closed members; admitted vouches of members that pass the gate | $\lean{basis}$ |
+| standing basis | admitted corroborations of closed members; admitted vouches of members that pass the admission check | $\lean{basis}$ |
 | total ceiling | the open surface is seeds only | $\lean{Total}$ |
 
 : The closure model, namespace $\lean{Ceiling}$. {#tbl-closure}
 
 ## Two orders
 
-A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \sigma'$ when more has been admitted; @tbl-orders sets them side by side.
+A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \sigma'$ when more has been admitted; @tbl-orders sets it beside the record order.
 
 | Order | Carrier | Grows by | Moves | Law |
 |:-----|:-----|:------|:--------|:--------------|
@@ -83,5 +85,5 @@ A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \s
 
 : The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders}
 
-Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix ($\lean{RecordRealization}$), and no function of the record recovers the surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$). So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these, the monimic over a record, a claim, a stratum, and a certificate, the standing over a closure, its surface, and its basis, and @sec-calculi writes them.
+Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix ($\lean{RecordRealization}$), and no function of the record recovers the surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$). So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a record, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.
 <!-- obl:model-two-orders final:proved/machine via:Ceiling.trustSurface_anti_snapshot, Ceiling.basis_mono_snapshot, Ceiling.trustSurface_not_function_of_record -->
