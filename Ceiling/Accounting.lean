@@ -70,6 +70,63 @@ def ProvenanceCeiling (gate : Payload → Bool) (tagOf : Payload → Tag) (closu
       ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
 
 -- ===========================================================================
+-- Distance to the ceiling
+-- ===========================================================================
+
+/-- **`distance(a)`**: the number of members of `trustSurface … a` that carry
+    an admitted vouch and have not yet closed — the abstract's "the distance
+    remaining is derived: it is the number of parts that carry a vouch and
+    have not yet closed." Formalized as the `attestGap` bucket's count:
+    `attestGap` is exactly `established` (`Classify.established`, `gate ∧`
+    admitted vouch) holding while the closure conjunction (`closureOk ∧`
+    corroborated `∧` recursive closure) fails — established-but-not-closed,
+    read off `Classify.classify`'s cascade (Classify.lean:65) over its four
+    buckets (Classify.lean:34).
+
+    Two readings of "carries a vouch" were live here, and were checked
+    against each other, not picked silently: a RAW reading (some admitted
+    vouch event in `σ` targets this member's `id`/`tag`, `gate` aside) and
+    the `attestGap`/`established` reading (`gate` holds too). They diverge
+    on a member with an admitted vouch event in `σ` but a failing `gate`: it
+    classifies `establishGap`, never `attestGap`, so the raw reading would
+    count it and this one would not — a real, non-vacuous divergence in this
+    abstract model (`gate` is an arbitrary `Payload → Bool`, so a
+    vouched-but-gate-failing member is reachable, e.g. `gate := fun _ =>
+    false` over any vouched id). The `attestGap` reading is the one taken,
+    because it is not a second, competing formalization of "carries a vouch"
+    invented for this definition — it is the SAME conjunction the file
+    already uses for that phrase: `basis`'s vouch clause (Accounting.lean:37)
+    and `ProvenanceCeiling`'s floor (`def ProvenanceCeiling` above) both key
+    "carries a vouch" on `established`, never on bare σ-membership. Seeds
+    are never counted: `seeds_are_imports` puts every seed in `.import`,
+    never `.attestGap`, independent of this filter (`trustSurface` itself
+    already excludes `.closed`, never seeds). -/
+def distance (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Nat :=
+  ((trustSurface gate tagOf closureOk P σ a).filter fun m =>
+    decide (classify gate tagOf closureOk P σ m = .attestGap)).length
+
+/-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
+    `Total` puts every trust-surface member into `.import` alone
+    (`m.seed? = true`, and `seeds_are_imports` is the only bucket a seed ever
+    reaches — `attestGap` is a non-seed bucket by that same lemma's
+    contrapositive), so no trust-surface member can classify `.attestGap`
+    and `distance`'s filter keeps nothing. Serves the abstract's "distance
+    remaining" language at the ceiling itself: nothing remains. -/
+theorem distance_eq_zero_of_total (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
+    (hTotal : Total gate tagOf closureOk P σ a) :
+    distance gate tagOf closureOk P σ a = 0 := by
+  simp only [distance, List.length_eq_zero_iff, List.filter_eq_nil_iff]
+  intro m hmem
+  simp only [decide_eq_true_eq]
+  intro hattest
+  have himport : classify gate tagOf closureOk P σ m = .import :=
+    seeds_are_imports gate tagOf closureOk P σ m (hTotal m hmem)
+  rw [himport] at hattest
+  exact absurd hattest (by decide)
+
+-- ===========================================================================
 -- Completeness
 -- ===========================================================================
 
@@ -383,6 +440,34 @@ theorem provenance_ceiling_interior_climbing :
   · simp only [trustSurface, hlist]
     simp [classify, established, corroborated, Node.id]
 
+/-- **`distance_interior_climbing`**: at `provenance_ceiling_interior_climbing`'s
+    two-node witness — floor met (`ProvenanceCeiling`), ceiling missed
+    (`¬ Total`) — the distance remaining is exactly **one**. `trustSurface`
+    there is `[root]` (that theorem's third conjunct); `root` is `attestGap`
+    (established via its own vouch and corroboration, recursively closed
+    through `child`, failing only `closureOk`), so `distance`'s filter keeps
+    it alone. Serves the introduction's "a two-node artifact past the floor
+    and short of the ceiling, its distance proved equal to one." -/
+theorem distance_interior_climbing :
+    distance (fun _ : Bool => true) (fun _ : Bool => ()) id
+      ⟨fun _ => true, fun _ => true⟩
+      [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2]
+      (Node.derived 2 false [Node.derived 1 true []]) = 1 := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+    rw [depclosure]; simp [depclosure]
+  have hsurf :
+      trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
+        ⟨fun _ => true, fun _ => true⟩
+        [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2]
+        (Node.derived 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []]] := by
+    simp only [trustSurface, hlist]
+    simp [classify, established, corroborated, Node.id]
+  simp only [distance, hsurf]
+  simp [classify, established, corroborated, Node.id]
+
 -- ===========================================================================
 -- Growth (Q3) — the assumption basis grows as the evidence snapshot grows
 -- ===========================================================================
@@ -528,6 +613,59 @@ theorem trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Pay
     (trustSurface gate tagOf closureOk P σ' a).length ≤
       (trustSurface gate tagOf closureOk P σ a).length :=
   (trustSurface_sublist_snapshot gate tagOf closureOk P hext a).length_le
+
+/-- **`distance_not_anti_snapshot`**: `distance` is **NOT** antitone in the
+    evidence snapshot — the natural guess, by analogy with `trustSurface`
+    and `Total` (both of which only shrink as `σ` grows,
+    `trustSurface_anti_snapshot`/`trustSurface_length_anti_snapshot`), is
+    FALSE for `distance`, and this is the refutation. `attestGap` is not a
+    monotone filter of `σ` the way `¬ .closed` is: a member can gain an
+    admitted vouch as `σ` grows and move OUT of `establishGap` (uncounted)
+    INTO `attestGap` (counted), so `distance` can strictly INCREASE even
+    though the surface it is drawn from never grows. Witness: a single
+    non-seed node whose `gate` always passes and whose `closureOk` always
+    fails. At `σ = []` it has no vouch — `established = false`, so it
+    classifies `establishGap` and `distance = 0`. Growing to `σ' = [vouch
+    1]` (`SnapshotExt [] σ'` holds vacuously) establishes it while
+    `closureOk` still fails, so it classifies `attestGap` and `distance =
+    1`. `distance σ' a ≤ distance σ a` fails: `1 ≤ 0` is false. -/
+theorem distance_not_anti_snapshot :
+    ∃ (P : Policy Unit) (σ σ' : Snapshot Unit Unit) (a : Node Unit),
+      SnapshotExt σ σ' ∧
+      distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a <
+        distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ' a := by
+  have hdc : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
+    rw [depclosure]; simp
+  refine ⟨⟨fun _ => true, fun _ => true⟩, [], [Evidence.vouch () 1 ()],
+    Node.derived 1 () [], ?_, ?_⟩
+  · intro e he; simp at he
+  · have h0 :
+        distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+          ⟨fun _ => true, fun _ => true⟩ ([] : Snapshot Unit Unit) (Node.derived 1 () []) = 0 := by
+      simp [distance, trustSurface, hdc, classify, established]
+    have h1 :
+        distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+          ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 1 ()] (Node.derived 1 () []) = 1 := by
+      simp [distance, trustSurface, hdc, classify, established]
+    rw [h0, h1]
+    decide
+
+/-- **`distance_le_trustSurface_length_anti_snapshot`**: what IS true in
+    place of the false antitone claim above — `distance` at the grown
+    snapshot is still bounded by the trust surface's length at the OLD one.
+    `distance σ' a` is the length of an `attestGap` filter over
+    `trustSurface σ' a` (`List.length_filter_le`), and `trustSurface σ' a`
+    is no longer than `trustSurface σ a` (`trustSurface_length_anti_snapshot`
+    — the genuinely antitone quantity, which `distance_not_anti_snapshot`
+    shows `distance` itself is not). Chains the one antitone growth fact
+    this file proves into the nearest true bound on `distance`. -/
+theorem distance_le_trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    distance gate tagOf closureOk P σ' a ≤ (trustSurface gate tagOf closureOk P σ a).length := by
+  simp only [distance]
+  exact Nat.le_trans (List.length_filter_le _ _)
+    (trustSurface_length_anti_snapshot gate tagOf closureOk P hext a)
 
 /-- **`trustSurface_strict_contraction_witness`**: a non-vacuity witness that
     `trustSurface_anti_snapshot`'s inclusion can be STRICT — growth need not
