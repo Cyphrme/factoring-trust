@@ -7,7 +7,7 @@ In the *Meno*, true opinions are the statues of Daedalus: let loose they run awa
 
 ## Records, claims, and schemes
 
-@tbl-record lists the first calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are its whole axiom base, so any domain fits, and because two contexts differ, some claim is undetermined ($\lean{exists\_undetermined\_claim}$): determination restricts.
+@tbl-record lists the first calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are every axiom it adds to Lean's own, so any domain fits, and because two contexts differ, some claim is undetermined ($\lean{exists\_undetermined\_claim}$): determination restricts.
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
@@ -35,7 +35,7 @@ A claim is any predicate on record and context; the residues of @tbl-residues ha
 Monotonicity is the *Meno*'s fastening, the *tether* (*binding* and *commitment* being spent on the digest): a claim tethered to the record is one the next entry cannot unmake, and for a determined claim that is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
 <!-- obl:model-monotone final:proved/machine -->
 
-A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition. Completeness asks only that a certificate exist, so the theorem owes nothing to $\mathrm{P} = \mathrm{NP}$. **Enduring construction** ($\lean{endurance\_construction}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.* Its certificate is anchored where it was made and carried forward; that is the first calculus's verdict: a claim *endures* when its certificate survives extension. Nor is list-prefix needed: over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone ($\lean{endurance\_iff\_monotone\_over}$), so a log or a fact base under inclusion fits without translation.
+A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition. Completeness asks only that a certificate exist. **Enduring construction** ($\lean{endurance\_construction}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.* Its certificate is anchored where it was made and carried forward; that is the first calculus's verdict: a claim *endures* when its certificate survives extension. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation ($\lean{endurance\_iff\_monotone\_over}$), so a log or a fact base under inclusion fits without translation.
 <!-- obl:model-commitment-scheme final:proved/machine -->
 
 The strata differ in what a checker may be (@tbl-record, the rows under certifiable): a relation, a program, or a bounded one with a bounded certificate, so a reader places a checker by what it is.
@@ -54,8 +54,10 @@ A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@
 
 ## Closures and evidence
 
-The second calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch, and a derived node needs both: it is *closed* when an admitted vouch and an admitted corroboration name it and every input is a seed or closed. An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, the basis carrying both species naming it ($\lean{total\_carries\_both\_species}$); so a reader can say what the ceiling demands, why the distance to it counts nodes vouched for and not yet closed, and that a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
+The second calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch, and a derived node needs both: it is *closed* when its payload passes the domain's gate and closure check, an admitted vouch and an admitted corroboration name it, and every input is a seed or closed ($\lean{classify}$). An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, the basis carrying both species naming it ($\lean{total\_carries\_both\_species}$); so a reader can say what the ceiling demands and that a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
 <!-- obl:model-closure final:proved/machine -->
+The distance to it counts nodes vouched for and not yet closed.
+<!-- obl:model-closure status:dispatchable target:proved via:X8 (distance defined and counted; pending) -->
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
@@ -65,7 +67,7 @@ The second calculus ranges over artifacts; @tbl-closure lists its objects. Evide
 | vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
 | policy | the admitted signers, per species | $\lean{Policy}$ |
 | open surface | closure members not closed | $\lean{trustSurface}$ |
-| standing basis | admitted evidence closed members rest on | $\lean{basis}$ |
+| standing basis | admitted corroborations of closed members; admitted vouches of members that pass the gate | $\lean{basis}$ |
 | total ceiling | the open surface is seeds only | $\lean{Total}$ |
 
 : The closure model, namespace $\lean{Ceiling}$. {#tbl-closure}
