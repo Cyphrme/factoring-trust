@@ -53,4 +53,4 @@ Not every paper grounds each of its claims with a status and a backing. This one
 
 The members of each class have been in use for decades, as patterns. What the theorem adds is the boundary, and all three contributions draw the same one.
 <!-- obl:intro-contributions final:proved/machine -->
-<!-- obl:intro-contributions status:dispatchable target:cited via:citation register (rfc6962, bird-1987, doyle-tms-1979, dekleer-1986 to-verify; gibbons-1996, in-toto, slsa verified) -->
+<!-- obl:intro-contributions status:dispatchable target:cited via:citation register (rfc6962, bird-1987, doyle-tms-1979, dekleer-1986, gibbons-1996, in-toto, slsa all read at source 2026-09-08) -->
