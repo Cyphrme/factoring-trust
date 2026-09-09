@@ -388,7 +388,7 @@ theorem provenance_ceiling_interior_climbing :
 -- ===========================================================================
 
 /-! `trustSurface` (above) and `basis` move in OPPOSITE directions as the evidence
-snapshot `σ` grows: the surface can only contract (`Ceiling.Junction.total_mono_snapshot`,
+snapshot `σ` grows: the surface can only contract (`Ceiling.trustSurface_anti_snapshot`,
 `Ceiling.Classify.classify_closed_mono_snapshot`), while the basis — evidence, not
 nodes — can only grow. This section proves the growing half, over the SAME growth
 relation those theorems use: `Ceiling.Classify.SnapshotExt`, `∀ e ∈ σ, e ∈ σ'`.
@@ -436,5 +436,138 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
           simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch ⊢
           obtain ⟨hid, htag, hest⟩ := hmatch
           exact ⟨hid, htag, established_mono_snapshot hext gate tagOf P i payload hest⟩
+
+-- ===========================================================================
+-- Growth (Q3), the surface's own half — the trust surface CONTRACTS as the
+-- evidence snapshot grows
+-- ===========================================================================
+
+/-- **`trustSurface_anti_snapshot`** (Q3, the surface's half of the two-orders
+    table `docs/paper/_02-model.qmd` prints): the trust surface is ANTITONE in
+    the evidence snapshot — the mirror image of `basis_mono_snapshot`'s
+    monotone growth. One growth event moves the two accounting quantities in
+    OPPOSITE directions, which is the entire point of carrying a residual
+    surface and an assumption basis as two separate counts rather than one:
+    the paper's claim that evidence buys down the surface while it spends up
+    the basis is this lemma plus `basis_mono_snapshot`, nothing more.
+    `trustSurface` filters the SAME `depclosure a` on both sides of the
+    growth (`depclosure` never mentions `σ`); only the `classify … = .closed`
+    test the filter runs varies with `σ`, and that test only ever checks
+    σ-MEMBERSHIP positively, never absence — so growing `σ` can only move a
+    member OUT of the surface (by closing it), never back in. That is exactly
+    the contrapositive of `Ceiling.classify_closed_mono_snapshot`, applied
+    pointwise. -/
+theorem trustSurface_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    ∀ m ∈ trustSurface gate tagOf closureOk P σ' a, m ∈ trustSurface gate tagOf closureOk P σ a := by
+  intro m hmem
+  simp only [trustSurface, List.mem_filter] at hmem ⊢
+  obtain ⟨hmemDC, hnc'⟩ := hmem
+  refine ⟨hmemDC, ?_⟩
+  by_cases hnc : classify gate tagOf closureOk P σ m = .closed
+  · exact absurd (classify_closed_mono_snapshot gate tagOf closureOk P hext m hnc)
+      (by simpa using hnc')
+  · simp [hnc]
+
+/-- Step lemma for the cardinality corollary below: filtering the SAME list
+    by two Bool predicates related by a pointwise implication yields a
+    `Sublist`, not just a `Subset` — the stronger fact `List.length_le` needs.
+    A bare set-`Subset` would not bound the length here without a `Nodup`
+    hypothesis on `depclosure a`, which this development never assumes (a
+    shared dependency reached by two build paths duplicates in `depclosure`);
+    `Sublist` sidesteps that because it tracks POSITION, not just membership,
+    and filtering the one list by two related predicates preserves relative
+    order on both sides by construction. -/
+private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q : α → Bool}
+    (himp : ∀ x ∈ l, p x = true → q x = true) :
+    List.Sublist (l.filter p) (l.filter q) := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+      have ihx : ∀ y ∈ xs, p y = true → q y = true :=
+        fun y hy hpy => himp y (List.mem_cons_of_mem x hy) hpy
+      by_cases hpx : p x = true
+      · have hqx : q x = true := himp x List.mem_cons_self hpx
+        rw [List.filter_cons_of_pos hpx, List.filter_cons_of_pos hqx]
+        exact List.Sublist.cons₂ x (ih ihx)
+      · rw [List.filter_cons_of_neg hpx]
+        by_cases hqx : q x = true
+        · rw [List.filter_cons_of_pos hqx]
+          exact List.Sublist.cons x (ih ihx)
+        · rw [List.filter_cons_of_neg hqx]
+          exact ih ihx
+
+/-- Strengthens the two-orders table's "contracts" cell: under growth the
+    surface shrinks to a `Sublist` of what it was, not merely a `Subset` —
+    honest about `trustSurface` being a `List` that can carry duplicates (a
+    node reachable by two build paths), not a `Finset`, where a bare `⊆`
+    argument would not survive duplication. The table prints no length or
+    cardinality; this and `trustSurface_length_anti_snapshot` below go
+    strictly beyond what it states, rather than restating it. -/
+theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    List.Sublist (trustSurface gate tagOf closureOk P σ' a) (trustSurface gate tagOf closureOk P σ a) := by
+  simp only [trustSurface]
+  apply filter_sublist_of_pointwise_imp
+  intro m hmem hp'
+  have hmem' : m ∈ trustSurface gate tagOf closureOk P σ' a := by
+    simp only [trustSurface, List.mem_filter]
+    exact ⟨hmem, hp'⟩
+  have hres := trustSurface_anti_snapshot gate tagOf closureOk P hext a m hmem'
+  simp only [trustSurface, List.mem_filter] at hres
+  exact hres.2
+
+/-- A further strengthening of the two-orders table's "contracts" cell, read
+    off `trustSurface_sublist_snapshot` via `List.Sublist.length_le`: the
+    table states no length bound, only that the surface contracts. -/
+theorem trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    (trustSurface gate tagOf closureOk P σ' a).length ≤
+      (trustSurface gate tagOf closureOk P σ a).length :=
+  (trustSurface_sublist_snapshot gate tagOf closureOk P hext a).length_le
+
+/-- **`trustSurface_strict_contraction_witness`**: a non-vacuity witness that
+    `trustSurface_anti_snapshot`'s inclusion can be STRICT — growth need not
+    merely fail to add a member back; it can remove one. Reuses
+    `provenance_ceiling_interior_climbing`'s configuration: at `σ = []`
+    nothing is established, so `classify` lands `establishGap` everywhere
+    and neither closure member is filtered out of `trustSurface`
+    (`= [root, child]`, length 2); growing to that witness's four-evidence
+    `σ'` closes `child`, leaving `trustSurface = [root]`, length 1.
+    `SnapshotExt [] σ'` holds vacuously. -/
+theorem trustSurface_strict_contraction_witness :
+    ∃ (P : Policy Unit) (σ σ' : Snapshot Unit Unit) (a : Node Bool),
+      SnapshotExt σ σ' ∧
+      (trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ' a).length <
+        (trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a).length := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+    rw [depclosure]; simp [depclosure]
+  refine ⟨⟨fun _ => true, fun _ => true⟩, [],
+    [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2],
+    Node.derived 2 false [Node.derived 1 true []], ?_, ?_⟩
+  · intro e he
+    simp at he
+  · have hσ' :
+        trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
+          ⟨fun _ => true, fun _ => true⟩
+          [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2]
+          (Node.derived 2 false [Node.derived 1 true []]) =
+          [Node.derived 2 false [Node.derived 1 true []]] := by
+      simp only [trustSurface, hlist]
+      simp [classify, established, corroborated, Node.id]
+    have hσ :
+        trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
+          ⟨fun _ => true, fun _ => true⟩ ([] : Snapshot Unit Unit)
+          (Node.derived 2 false [Node.derived 1 true []]) =
+          [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+      simp only [trustSurface, hlist]
+      simp [classify, established]
+    rw [hσ, hσ']
+    decide
 
 end Ceiling
