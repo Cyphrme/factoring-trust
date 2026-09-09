@@ -59,7 +59,7 @@ A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@
 The standing calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch. A derived node is *closed* when its payload passes the domain's admission check ($\lean{gate}$) and closure test ($\lean{closureOk}$), an admitted vouch and an admitted corroboration name it, and every input is a seed or closed ($\lean{classify}$). An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, and its basis then carries both species ($\lean{total\_carries\_both\_species}$); a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
 <!-- obl:model-closure final:proved/machine -->
 The distance to it counts nodes vouched for and not yet closed ($\lean{distance}$), zero at the ceiling ($\lean{distance\_eq\_zero\_of\_total}$) and one at the introduction's two-node artifact ($\lean{distance\_interior\_climbing}$); the surface whose length bounds it contracts as evidence grows, but the distance itself can rise, since a part that was anonymous may gain a vouch and enter the count ($\lean{distance\_not\_anti\_snapshot}$, $\lean{distance\_le\_trustSurface\_length\_anti\_snapshot}$).
-<!-- obl:model-closure final:proved/machine via:Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing -->
+<!-- obl:model-closure final:proved/machine via:Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_le_trustSurface_length_anti_snapshot -->
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
