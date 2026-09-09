@@ -437,4 +437,95 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
           obtain ⟨hid, htag, hest⟩ := hmatch
           exact ⟨hid, htag, established_mono_snapshot hext gate tagOf P i payload hest⟩
 
+-- ===========================================================================
+-- Growth (Q3), the surface's own half — the trust surface CONTRACTS as the
+-- evidence snapshot grows
+-- ===========================================================================
+
+/-- **`trustSurface_anti_snapshot`** (Q3, the surface's half of the two-orders
+    table `docs/paper/_02-model.qmd` prints): the trust surface is ANTITONE in
+    the evidence snapshot — the mirror image of `basis_mono_snapshot`'s
+    monotone growth. One growth event moves the two accounting quantities in
+    OPPOSITE directions, which is the entire point of carrying a residual
+    surface and an assumption basis as two separate counts rather than one:
+    the paper's claim that evidence buys down the surface while it spends up
+    the basis is this lemma plus `basis_mono_snapshot`, nothing more.
+    `trustSurface` filters the SAME `depclosure a` on both sides of the
+    growth (`depclosure` never mentions `σ`); only the `classify … = .closed`
+    test the filter runs varies with `σ`, and that test only ever checks
+    σ-MEMBERSHIP positively, never absence — so growing `σ` can only move a
+    member OUT of the surface (by closing it), never back in. That is exactly
+    the contrapositive of `Ceiling.classify_closed_mono_snapshot`, applied
+    pointwise. -/
+theorem trustSurface_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    ∀ m ∈ trustSurface gate tagOf closureOk P σ' a, m ∈ trustSurface gate tagOf closureOk P σ a := by
+  intro m hmem
+  simp only [trustSurface, List.mem_filter] at hmem ⊢
+  obtain ⟨hmemDC, hnc'⟩ := hmem
+  refine ⟨hmemDC, ?_⟩
+  by_cases hnc : classify gate tagOf closureOk P σ m = .closed
+  · exact absurd (classify_closed_mono_snapshot gate tagOf closureOk P hext m hnc)
+      (by simpa using hnc')
+  · simp [hnc]
+
+/-- Step lemma for the cardinality corollary below: filtering the SAME list
+    by two Bool predicates related by a pointwise implication yields a
+    `Sublist`, not just a `Subset` — the stronger fact `List.length_le` needs.
+    A bare set-`Subset` would not bound the length here without a `Nodup`
+    hypothesis on `depclosure a`, which this development never assumes (a
+    shared dependency reached by two build paths duplicates in `depclosure`);
+    `Sublist` sidesteps that because it tracks POSITION, not just membership,
+    and filtering the one list by two related predicates preserves relative
+    order on both sides by construction. -/
+theorem filter_sublist_of_pointwise_imp {l : List (Node Payload)} {p q : Node Payload → Bool}
+    (himp : ∀ x ∈ l, p x = true → q x = true) :
+    List.Sublist (l.filter p) (l.filter q) := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+      have ihx : ∀ y ∈ xs, p y = true → q y = true :=
+        fun y hy hpy => himp y (List.mem_cons_of_mem x hy) hpy
+      by_cases hpx : p x = true
+      · have hqx : q x = true := himp x List.mem_cons_self hpx
+        rw [List.filter_cons_of_pos hpx, List.filter_cons_of_pos hqx]
+        exact List.Sublist.cons₂ x (ih ihx)
+      · rw [List.filter_cons_of_neg hpx]
+        by_cases hqx : q x = true
+        · rw [List.filter_cons_of_pos hqx]
+          exact List.Sublist.cons x (ih ihx)
+        · rw [List.filter_cons_of_neg hqx]
+          exact ih ihx
+
+/-- **The two-orders table's cardinality corollary**: the surface's size is
+    non-increasing under growth. Stated as a `Sublist`, one step stronger
+    than the bare length inequality the table prints (`.length_le` reads it
+    off immediately) and honest about `trustSurface` being a `List` that can
+    carry duplicates (a node reachable by two build paths), not a `Finset` —
+    the `Sublist` witness is what actually survives duplication; a `⊆`
+    argument alone would not. -/
+theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    List.Sublist (trustSurface gate tagOf closureOk P σ' a) (trustSurface gate tagOf closureOk P σ a) := by
+  simp only [trustSurface]
+  apply filter_sublist_of_pointwise_imp
+  intro m hmem hp'
+  have hmem' : m ∈ trustSurface gate tagOf closureOk P σ' a := by
+    simp only [trustSurface, List.mem_filter]
+    exact ⟨hmem, hp'⟩
+  have hres := trustSurface_anti_snapshot gate tagOf closureOk P hext a m hmem'
+  simp only [trustSurface, List.mem_filter] at hres
+  exact hres.2
+
+/-- The bare length form the paper's table prints, read off
+    `trustSurface_sublist_snapshot` via `List.Sublist.length_le`. -/
+theorem trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
+    (hext : SnapshotExt σ σ') (a : Node Payload) :
+    (trustSurface gate tagOf closureOk P σ' a).length ≤
+      (trustSurface gate tagOf closureOk P σ a).length :=
+  (trustSurface_sublist_snapshot gate tagOf closureOk P hext a).length_le
+
 end Ceiling
