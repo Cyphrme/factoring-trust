@@ -1,164 +1,56 @@
 # Introduction {#sec-introduction}
 
-**Trust is the complement of verifiability — and above a floor of two
-physical assumptions, that complement factors: verification fails for exactly three reasons, each
-failure names whom you must trust and what the cure costs, and the count
-is derived rather than stipulated, in a machine-checked biconditional
-whose reverse direction *constructs* the evidence scheme.**
+Every deployed system that verifies anything also trusts something, and can name it: the certificate authority whose signature ends a chain of checks, the genesis seed a ledger's first block rests on, the witness quorum a transparency log answers to. What none of them can say is whether the naming is complete: what exactly is left to trust once a verifier has done all it can, and why that remainder and no other. The question has an answer, the answer is a count, and a count changes what a designer can promise.
+<!-- obl:intro-engage final:directive -->
 
-## The asymmetry that motivates the question
+The setting is the least one the question needs. A record grows by appending entries and is never edited. A verifier holds a digest committing to that record and must decide a claim about the record with bounded power. Two things are granted before anything is asked: that the commitment binds, two records never sharing a digest, and that the verifier that runs is the verifier that was specified. The first is an idealization, and @sec-model states its distance from computational binding. The second is Thompson's moral, read as a premise: no scrutiny of source protects you from code you did not create [@thompson-1984]. Everything counted below stands on the floor those two make.
+<!-- obl:intro-setting final:directive -->
+<!-- obl:intro-grants final:directive -->
 
-Every deployed verification system ships a trusted remainder: a
-certificate authority, a genesis seed, a witness set, a key ceremony.
-The field has deep machinery for what *can* be established. Gligor and
-Woo prove that a software root of trust is reachable, unconditionally,
-from an untrusted starting state [@gligor-woo-2019]. Protocol analysis
-proves security goals — authentication, confidentiality — from minimal
-executions, expressed as geometric sentences over a protocol's runs
-[@dougherty-guttman-ramsdell-2018]. Formal e-voting verifiability
-isolates exactly the fragment of a protocol that can be checked, leaving
-the rest to an explicit trust assumption [@kremer-ryan-smyth-2010].
+Above that floor, what verification cannot reach is trust, and it comes apart along the structure's own joints, because each condition of verification is relative to one part of the structure and to nothing else. A claim is *determined* when the record fixes it, and not when it reaches past the record to an author's intent or a key's custody. A claim is *certifiable* when a checker for it exists at the verifier's stratum, the power fixed for it before anyone asked: oracle, computable, or polynomial. At a given power a checker exists or it does not. A claim is *monotone* when, once true of the record, it is true of every extension, and not when the next entry can unmake it. The *residue* of a condition is what is left to trust when it fails, and part, condition, and residue line up: the record, determination, a witness to history; the verifier, certifiability, a voucher; growth, monotonicity, someone still watching.
+<!-- obl:intro-thesis final:proved/machine -->
+<!-- obl:intro-axes final:directive -->
 
-Three different subfields, and in each the remainder is handled the same
-way: assumed, listed, never analyzed. Kremer, Ryan, and Smyth are
-explicit about it — "we only model the parts of the protocol that we
-need to trust for the purpose of verifiability; all the remaining parts
-of the system will be controlled by the adversarial environment"
-[@kremer-ryan-smyth-2010] — and the inference from *not verifiable* to
-*therefore trusted* is their own, not one imposed on them from outside.
-The pattern recurs at the level of individual papers: Dougherty,
-Guttman, and Ramsdell build their entire technical contribution around
-computing *minimal* executions, and never turn that minimality machinery
-on the trust assumptions their own analysis holds fixed
-[@dougherty-guttman-ramsdell-2018]. The field formalizes *establish* and
-enumerates *assume* — consistently, across subfields that do not cite
-one another.
+The determination axis already has a working form in build attestation: provenance cannot be claimed after the fact. Attest after the build and the record is the artifact, which underdetermines the history that produced it; the attestation is then a witness's word about that history, whatever machinery signs it. Declare first, entering what will be built and from what, and the same claim is fixed by the record.
+<!-- obl:intro-provenance-frame final:directive -->
 
-The pattern is old enough to date. A self-maintaining compiler trapdoor
-— one that survives recompilation because the compiler compiles itself —
-was described and costed in the 1974 security evaluation of Multics
-[@karger-schell-1974], ten years before the lecture that made it famous
-[@thompson-1984]. The work since has shrunk that trusted base repeatedly
-without bounding it, and bounding it is what @sec-instances does.
+The three conditions cut six cells, because determination is a gate: a claim the record does not fix admits no verifier at all, so certifiability is not a coordinate for it, and only monotonicity remains to ask. Beyond the gate the other two vary freely. @tbl-residues lists the six by the residue each carries, the verifiable cell among them as the one whose residue is empty, with one concrete claim per row; the two cells the gate excludes are absent rather than empty, since nothing can be constructed in them.
 
-## The question folklore has always asked, never answered
+| Determined | Certifiable | Monotone | Residue | One claim that lands there |
+|:--|:--|:--|:--|:--|
+| yes | yes | yes | verifiable | this certificate is in the log |
+| no | — | yes | witness of history | the key that signed this event was in its owner's hands |
+| yes | yes | no | liveness holder | this certificate has not been revoked |
+| yes | no | yes | voucher | the build this entry names never finishes |
+| no | — | no | authored and absent | the signing key was in its owner's hands, and no revocation has landed |
+| yes | no | no | degenerate and current | no build the log names has finished yet |
 
-Folklore has long said what the remainder *is*. For Frankel, trust
-enters "where more exact knowledge is not available" [@frankel-1977];
-for Lewis and Weigert it "begins where prediction ends"
-[@lewis-weigert-1985]. These are the ancestors of this
-paper's thesis-half, and the sociological and epistemological work
-descending from them inherits the same unfactored formulation
-(@sec-related-work).
+: The six residues, in the development's order, under their formal names; the last two rows compound a witness to history or a voucher with someone still watching. A dash marks a coordinate the determination gate removes. {#tbl-residues}
 
-Left unanswered: *why*? If the residue is structureless, "minimize
-trust" is a slogan — a direction with no metric. If the residue has
-causes, each cause carries its own impossibility grade, its own minimal
-repair, and its own price, and "minimize trust" becomes an optimization
-problem with a computable objective.
+<!-- obl:intro-cells final:proved/machine -->
 
-## The contribution, with its honest pedigree
+Such verdicts are what a calculus of trust writes down, and there are two calculi because there are two kinds of object. The *monimic* calculus, named for what endures, ranges over the record. For any claim it writes which residue the claim carries and on whose word, and what becomes of that verdict as the record grows: a claim endures or it does not, and the calculus says which and why. Its terms are the folds a bounded verifier can take in whole at every length the record reaches, and a record so held is *eusynoptic*, what can be grasped whole, in the word Aristotle used. Where a succinct argument pays for its small certificate with a hardness assumption, a eusynoptic proof owes its bound to the shape of the fold alone. The *standing* calculus takes its name from what a claim rests on and ranges over composed artifacts, things built from other things. The record does not carry them: two artifacts can share one record and differ in what is still open beneath them. For any artifact it writes two quantities: the *open surface*, which contracts as evidence arrives, and the *standing basis*, which nothing discharges. It places the artifact between two marks, a *provenance floor*, where nothing beneath the artifact is anonymous, and a *total ceiling*, where nothing beneath it is open but what it was given. An artifact is grounded or it is not, and the distance remaining is a number: the parts vouched for and not yet closed.
+<!-- obl:intro-purpose final:proved/machine -->
 
-Above a floor of two named residuals (@sec-floor), verification of a
-claim over a growing, append-only record fails for exactly one of three
-reasons:
+The theorem that carries the partition is the trichotomy: a claim admits an enduring scheme exactly when it is determined, certifiable, and monotone. It is machine-checked in Lean 4 at the oracle and computable strata; the polynomial stratum is open and stated as a conjecture. Its reverse leg constructs the verifier from the three conditions. Three instances exercise it over one domain-neutral core: an identity instance, a hash chain of key events bound to a genesis commitment; a surety instance, source establishment for a build; and a eusynoptic proof, a fold over a prefix of the record whose verifier the reverse leg supplies. Merkle inclusion and consistency are two instances of that last, of a particular kind: they read the record's structure and never its entries, where most eusynoptic proofs read the entries. The standing calculus has an instance of its own: a two-node artifact past the floor and short of the ceiling, its distance proved equal to one.
+<!-- obl:intro-theorem-named final:proved/machine -->
+<!-- obl:intro-instances-named final:proved/machine -->
 
-- **Determination.** The fact is not a function of the committed record
- — the record underdetermines the history that produced it.
-- **Certifiability.** The fact is in the record, but not certifiable
- from it at the verifier's computational power — semi-decidable
- ($\Sigma_1$) at the computable stratum, in $\mathrm{NP}$ at the
- polynomial one.
-- **Monotonicity.** The fact does not stay true as the record grows —
- the evidence cannot endure past the moment it was produced.
+Every piece on this board has a home in an existing field. Delegation logics say on whose authority a request is granted [@ablp-1993]. Certifying algorithms give the witness predicate: an output ships with a certificate that a simple checker verifies [@mcconnell-2011]. Epistemic logic gives the locality condition: an agent's knowledge is "completely determined by its view" of the run, never by the global state [@halpern-moses-1990]; *determined* is that condition with the record as the view. Authenticated data structures give the certificate against a digest [@miller-2014]. Monotone queries give growth that never retracts [@ameloot-neven-vandenbussche-2013], and temporal databases give the as-of window [@snodgrass-temporal]. Between them these fields hold every parameter of a fold over the record: what it reads from each entry, whether its value admits a checker, the window it ranges over. None held the fold whole, so none could ask in how many ways verification fails.
+<!-- obl:intro-the-line status:dispatchable target:cited via:citation register (ablp-1993, ameloot-neven-vandenbussche-2013, snodgrass-temporal, halpern-moses-1990, mcconnell-2011, miller-2014 read at source 2026-09-08) -->
 
-Each axis is inherited, and credited as such. Archival diplomatics
-hypothesized the opposite of the determination axis and reported it
-refuted, across twenty-two case studies [@interpares-2002]; that finding
-has already crossed into computer science once [@factor-et-al-2009].
-Synthetic topology owns the algebra of the other two, taken together:
-semi-decidable, upward-closed properties are the *observables* of that
-tradition — certifiability and stability-under-extension bundled into
-one notion, decades before this paper [@smyth-1983; @abramsky-1987;
-@vickers-1989], in the effective, computably-enumerable-join form this
-paper actually instantiates [@escardo-2004]. CALM — *Consistency As Logical Monotonicity* — owns the
-coordination-freedom reading of monotonicity, itself a biconditional,
-refereed for relational transducers and since generalized
-[@ameloot-neven-vandenbussche-2013; @hellerstein-2026].
+The moves are in deployment already, without the count. Nix computes a derivation's closure before the build and has every dependency built before the builder runs [@dolstra-2004, p. 82], and no principal signs anything until the output exists; where that leaves it is read later, in the field, beside a system that reached all three moves.
+<!-- obl:intro-industry status:dispatchable target:cited via:citation register (dolstra-2004 verified at source 2026-09-08); placement moved to field-nix 2026-09-09 -->
 
-The composition is ours. No source we reached factors the residue *by
-cause*, pairs these axes as a joint characterization of *trust*, or
-states the biconditional form. And "exactly three" is derived: it is the
-$\Leftarrow$ direction of a machine-checked if-and-only-if — satisfy all
-three conditions, and the evidence scheme is *constructed* on the spot
-out of them.
+This paper grounds each of its claims with a status and a backing, because its result is that no residue above the floor need be anonymous, and a paper saying that has to practice it on its own sentences. Three contributions follow, each proved in Lean 4 and set against where the science stood before it; the appendices carry the declaration behind every claim proved by machine.
+<!-- obl:intro-discipline-stated final:directive -->
 
-## The payoff
+**The factoring.** Where the science stood: permanence, checkability, and one principal's word standing for another's, each formalized on its own in the fields above, and no partition of trust composed from them. Now, proved by machine, in both directions: over arbitrary claims, verification is three conditions holding together and trust is their complement, which has three factors. The forward leg bounds what verification reaches, the reverse leg builds a verifier that reaches the bound, and the count is the theorem itself.
 
-The failed axis identifies the trust anchor. A determination failure
-names the witness of history — the signer, the attestor — who must be
-trusted because the record alone cannot settle the question. A
-certifiability failure names the judgment that substitutes for the
-impossible check: a voucher. A monotonicity failure names the holder of
-liveness on the present — a witness quorum, a gossip network. The
-framework thereby *derives*, from the shape of the failure alone,
-exactly the anchor inventory practice already converged on: certificate
-authorities, vouches, transparency-log witnesses. @sec-instances works
-one case in full — a split-view (equivocation) attack against an
-append-only log — and shows the framework predicting the deployed
-defense in detail, rather than naming a category after the fact.
+**The monimic calculus, and the eusynoptic proofs it yields.** Where the science stood: Merkle inclusion and consistency shipped in Certificate Transparency as engineering, an audit path and a consistency proof [@rfc6962]; a list homomorphism, a function on lists that respects concatenation, decomposes into a map and a reduce by Bird's Homomorphism Lemma [@bird-1987]; and Gibbons's third homomorphism theorem says when a function on lists is such a homomorphism: exactly when it can be computed both leftwards and rightwards [@gibbons-1996]. Now, proved by machine: a calculus adequate to the partition, whose terms are the list homomorphisms and no others, with every claim outside that class typed by the factor it fails, and with the verifiable row closed under conjunction and disjunction on all three axes.
 
-Trust, on this account, is not eliminated but located, typed, priced,
-and bounded: a system whose trusted remainder equals its named genesis
-base sits *at* the verification ceiling, provably rather than by
-inspection.
+**The standing calculus, with the provenance floor and the total ceiling.** Where the science stood: Doyle's truth maintenance system recorded the reasons for each belief [@doyle-tms-1979], and de Kleer's assumption-based one labeled each belief with the assumptions it rests on [@dekleer-1986], one quantity per belief, free to move either way as events arrive; and in-toto and SLSA are built around the boundary without stating it, in-toto signing a layout before the steps run, on the determined side of the axis, and links as they run, each a witness's word about the build [@in-toto; @slsa]. Now, proved by machine: two quantities beneath an artifact move in opposite directions under one growth event, the open surface contracting while the standing basis grows. The record cannot recover them, since one record admits two surfaces. The floor is an admission criterion and the ceiling an ambition, and the distance remaining is a count.
 
-## Contributions
-
-Every result below is machine-checked in Lean 4 and named at the point
-it is stated; the development accompanies this paper as anonymized
-supplementary material. There is no separate mechanization section
-because there is nothing to segregate.
-
-**C1.** The trichotomy as a biconditional, both legs proved, at the
-oracle and computable strata (@sec-theorem). The polynomial stratum is
-an open conjecture and is stated as one.
-
-**C2.** The determination axis and its gate, non-vacuous
-unconditionally (@sec-model, @sec-theorem).
-
-**C3.** The factorization display, at the computable stratum and
-enduring flavor: evidence-admitting claims are the effective observables
-frame pulled back along the context-forgetting projection
-(@sec-factorization). Separately, the
-snapshot/enduring split *factors* the tradition's bundled "observable"
-into two independent axes — this paper's own delta inside an inherited
-algebra.
-
-**C4.** The verification ceiling — a companion theorem, not a corollary
-— over any well-founded justification structure admitting a record
-realization, with the accounting and scheme worlds joined by a proved
-relation rather than an analogy (@sec-instances). It is instantiated twice over one
-neutral core: the identity instance discharges a content-carrying
-realization from its own structure, and the light source-integrity instance
-instantiates over a content-neutral one.
-
-**C5.** The cell table: eight nominal cells, two empty *by theorem*
-rather than for want of a witness, six inhabited — one verifiable and
-five flavors of trust, each with its own anchor, and each cure a move
-along one of four coordinates (@sec-cell-table).
-
-**C6.** Two usable forms of the theorem, each answering a question a
-designer asks on its own (@sec-theorem). $\EALM$ — *Endurance As
-Logical Monotonicity* — says what monotonicity buys: whether a
-guarantee can rest on one self-contained certificate forever, or needs
-refreshing. The $\EON$ trilemma says what is
-permanently lost when it cannot: a non-monotone claim cannot be checked
-offline, about the present, and forever
-. Neither is deep,
-and depth is not what a specialization is for.
-
-The remaining sections carry the scaffolding these stand on:
-@sec-model fixes the vocabulary, @sec-floor states the two residuals,
-@sec-scope-objections states what is not claimed, and
-@sec-related-work gives each ingredient its home.
+What each contribution classifies has been in use for decades, as patterns. The theorem adds the boundary, and all three contributions draw the same one.
+<!-- obl:intro-contributions final:proved/machine -->
+<!-- obl:intro-contributions status:dispatchable target:cited via:citation register (rfc6962, bird-1987, doyle-tms-1979, dekleer-1986, gibbons-1996, in-toto, slsa all read at source 2026-09-08) -->
