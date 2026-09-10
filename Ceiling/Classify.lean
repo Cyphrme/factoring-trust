@@ -117,7 +117,7 @@ theorem seed_ground_import (gate : Payload → Bool) (tagOf : Payload → Tag)
     classifies `establishGap`: it carries no payload, so nothing in the
     cascade can gate or vouch for it. This is the anonymous-leaf half of the
     split; the misclassification `.import` used to give such a node
-    (`ground_forced_import`, X12) is exactly what made the provenance-floor
+    (`ground_forced_import`) is exactly what made the provenance-floor
     and total marks one-directional. -/
 theorem nonseed_ground_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
@@ -187,7 +187,7 @@ theorem unestablished_never_closed (gate : Payload → Bool) (tagOf : Payload �
 /-- **`import_iff_seed`**: `classify` puts `m` in `.import` exactly when `m`
     is a declared seed. Genuinely an iff only after the split above: under
     the old cascade a non-seed `ground` node also classified `.import`
-    (`ground_forced_import`, X12), so this failed one direction before —
+    (`ground_forced_import`), so this failed one direction before —
     `.import` is now reached only through `.ground`'s `isSeed = true`
     branch, and `.derived` never reaches `.import` at any cascade outcome. -/
 theorem import_iff_seed (gate : Payload → Bool) (tagOf : Payload → Tag)
@@ -219,7 +219,7 @@ theorem import_iff_seed (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 -- ===========================================================================
 -- Growth monotonicity — `corroborated`/`established`/`classify` under a
--- growing evidence snapshot (Q3; consumed by `Ceiling.Junction` and
+-- growing evidence snapshot (consumed by `Ceiling.Junction` and
 -- `Ceiling.Accounting`, homed here because these are the subjects' own
 -- lemmas, not either consumer's)
 -- ===========================================================================

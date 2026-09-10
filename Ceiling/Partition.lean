@@ -11,17 +11,17 @@ statement that the anonymous part is empty; the total ceiling is the
 statement that the surface holds nothing but seeds; the distance to the
 ceiling is the size of the vouched part.
 
-Homed in its own file (X13; previously the tail of `Ceiling.Accounting`,
-X12's finding F2): the partition depends only on `trustSurface`, `classify`,
+Homed in its own file — previously the tail of `Ceiling.Accounting` —
+because the partition depends only on `trustSurface`, `classify`,
 `distance`, `ProvenanceFloor`, and `Total`, all imported rather than
 re-derived.
 
-All three marks below are stated as `Iff`s. Before X13, `Ceiling.Classify`'s
+All three marks below are stated as `Iff`s. Formerly, `Ceiling.Classify`'s
 `classify` filed every `ground` node `.import` regardless of whether the
 domain had declared it a seed, so a non-seed `ground` node (no build record
 and no declaration — the purest anonymous part) was misclassified as a named
 import, and each mark held in only one direction (the three refutation
-theorems X12 proved, over the witness `Node.ground 1 false`). `classify`'s
+theorems proved, over the witness `Node.ground 1 false`). `classify`'s
 ground case now splits on `isSeed` (`Ceiling.Classify.classify`): a declared
 seed is still `.import`; an undeclared leaf is `.establishGap` — anonymous,
 because nothing can be gated or vouched for a node with no payload. Under the
@@ -52,7 +52,7 @@ def surfaceVouched (gate : Payload → Bool) (tagOf : Payload → Tag) (closureO
     decide (classify gate tagOf closureOk P σ m = .attestGap)
 
 /-- The surface's anonymous part: every trust-surface member `classify` puts
-    in `.establishGap` — not established at all, and, since X13, this now
+    in `.establishGap` — not established at all, and this now
     includes an undeclared `ground` leaf (`Ceiling.Classify.
     nonseed_ground_anonymous`), not only an unestablished `derived` node.
     Empty exactly when the provenance floor holds
@@ -274,21 +274,21 @@ private theorem establishGap_forces_unestablished (gate : Payload → Bool) (tag
   · simpa using hest
 
 /-- **`provenance_floor_iff_no_anonymous`**: the provenance floor holds
-    exactly when the surface's anonymous part is empty. X12 proved only the
-    floor-to-empty direction (`provenanceFloor_implies_no_anonymous`) and
-    refuted the converse over the witness `Node.ground 1 false` — a non-seed
-    `ground` member that classified `.import` under the old cascade, so it
-    was never counted anonymous yet still defeated `ProvenanceFloor` (its
-    existential demands a `.derived` node, which no `ground` value can ever
-    be). Under X13's split that same witness classifies `.establishGap`
-    (`Ceiling.Classify.nonseed_ground_anonymous`): it now IS counted
-    anonymous, so the refutation's antecedent no longer holds, and the
-    converse closes. Forward direction unchanged in substance from X12,
-    except the `ground` branch: it no longer needs "ground always imports"
-    (gone with `ground_forced_import`) — instead, a non-seed `ground` member
-    either classifies `.import` (impossible, since it isn't a seed) or is
-    ruled out directly by `ProvenanceFloor`'s own `.derived`-shaped
-    existential. -/
+    exactly when the surface's anonymous part is empty. Formerly, only the
+    floor-to-empty direction (`provenanceFloor_implies_no_anonymous`) was
+    proved, and the converse was refuted over the witness `Node.ground 1
+    false` — a non-seed `ground` member that classified `.import` under the
+    old cascade, so it was never counted anonymous yet still defeated
+    `ProvenanceFloor` (its existential demands a `.derived` node, which no
+    `ground` value can ever be). Under the split that same witness
+    classifies `.establishGap` (`Ceiling.Classify.nonseed_ground_anonymous`):
+    it now IS counted anonymous, so the refutation's antecedent no longer
+    holds, and the converse closes. Forward direction unchanged in
+    substance from before, except the `ground` branch: it no longer needs
+    "ground always imports" (gone with `ground_forced_import`) — instead, a
+    non-seed `ground` member either classifies `.import` (impossible, since
+    it isn't a seed) or is ruled out directly by `ProvenanceFloor`'s own
+    `.derived`-shaped existential. -/
 theorem provenance_floor_iff_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
     ProvenanceFloor gate tagOf closureOk P σ a ↔
@@ -340,11 +340,11 @@ theorem provenance_floor_iff_no_anonymous (gate : Payload → Bool) (tagOf : Pay
           exact hAnon _ (by simp only [trustSurface, List.mem_filter]; exact ⟨hmem, by simp [heg]⟩) heg
 
 /-- **`total_iff_surface_eq_seeds`**: `Total a` holds exactly when the
-    surface equals its own seed part. X12 proved only the total-to-seeds
-    direction and refuted the converse over the same `Node.ground 1 false`
-    witness — under the old cascade it made the surface equal its own
-    `.import` filter without ever being a declared seed. Under X13's split,
-    `.import` is reached only by a declared seed
+    surface equals its own seed part. Formerly, only the total-to-seeds
+    direction was proved, and the converse was refuted over the same
+    `Node.ground 1 false` witness — under the old cascade it made the
+    surface equal its own `.import` filter without ever being a declared
+    seed. Under the split, `.import` is reached only by a declared seed
     (`Ceiling.Classify.import_iff_seed`), so `trustSurface = surfaceSeeds`
     now forces every surface member to be one, closing the converse. -/
 theorem total_iff_surface_eq_seeds (gate : Payload → Bool) (tagOf : Payload → Tag)
@@ -365,12 +365,12 @@ theorem total_iff_surface_eq_seeds (gate : Payload → Bool) (tagOf : Payload �
     exact (import_iff_seed gate tagOf closureOk P σ m).mp hmem.2
 
 /-- **`total_iff_no_vouched_no_anonymous`**: `Total a` holds exactly when
-    both the vouched and the anonymous parts are empty. X12 proved only the
-    total-to-empty direction and refuted the converse over the same witness,
-    same root cause. Under X13's split, `V = [] ∧ A = []` rules out every
-    surface member being `.attestGap` or `.establishGap`; `classify_exhaustive`
-    then forces `.import` (the surface already excludes `.closed`), and
-    `import_iff_seed` turns that into `Total`. -/
+    both the vouched and the anonymous parts are empty. Formerly, only the
+    total-to-empty direction was proved, and the converse was refuted over
+    the same witness, same root cause. Under the split, `V = [] ∧ A = []`
+    rules out every surface member being `.attestGap` or `.establishGap`;
+    `classify_exhaustive` then forces `.import` (the surface already
+    excludes `.closed`), and `import_iff_seed` turns that into `Total`. -/
 theorem total_iff_no_vouched_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
     Total gate tagOf closureOk P σ a ↔
