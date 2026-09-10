@@ -146,7 +146,7 @@ theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Comm) (φ : Cl
   intro hex
   exact hnm ((endurance_iff_monotone Γ φ hd hnp).mp hex)
 
-/-! ## `failureMode` (Q2) — the ordered gates
+/-! ## `failureMode` — the ordered gates
 
 `determination_gate` above, `Core.Snapshot.snapshot_characterization`, and
 `Core.Endurance.endurance_iff_monotone` (packaged fiber-free as

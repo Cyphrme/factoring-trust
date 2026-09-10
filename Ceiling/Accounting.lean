@@ -44,22 +44,23 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
               | .ground .. => false
 
 -- ===========================================================================
--- Closure monotonicity — the assumption basis grows as the closure does (X10)
+-- Closure monotonicity — the assumption basis grows as the closure does
 -- ===========================================================================
 
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
-    `d`'s too. Consumed by `basis_mono_closure` below to serve the calculi
-    section's "an artifact's basis contains its inputs' bases": every downstream
-    node's closure content is already accounted for in the node depending on it.
+    `d`'s too. Consumed by `basis_mono_closure` below to serve the Basis-closure
+    rule of `docs/calculus.qmd`, "an artifact's basis contains its inputs' bases":
+    every downstream node's closure content is already accounted for in the node
+    depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
     (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
     through an input `q`, `c`'s membership in `depclosure d` places it inside
     `depclosure q.1` (the induction hypothesis at that strictly smaller input),
     and `depclosure q.1` is itself one summand of `depclosure d`'s `flatMap`.
-    Homed here rather than in `Node.lean` because X10's declared surface is
-    `Accounting.lean` and `Growth.lean` only, mirroring
-    `attestGap_of_established_not_closed`'s same homing note further below. -/
+    Homed here rather than in `Node.lean`, next to the `basis_mono_closure` that
+    consumes it — the same homing choice `attestGap_of_established_not_closed`
+    makes further below. -/
 theorem depclosure_mono :
     ∀ (d c : Node Payload), c ∈ depclosure d → depclosure c ⊆ depclosure d := by
   intro d
@@ -82,11 +83,11 @@ theorem depclosure_mono :
         simp only [List.mem_cons, List.mem_flatMap]
         exact Or.inr ⟨q, hq, hsub hx⟩
 
-/-- **`basis_mono_closure`** (X10): the assumption basis is monotone in closure
+/-- **`basis_mono_closure`**: the assumption basis is monotone in closure
     membership — an artifact's basis contains its inputs' bases. For
     `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
     included), every evidence `basis … c` counts is also counted in `basis … d`.
-    Serves the calculi section's reading of `basis` and `depclosure` directly:
+    Serves `docs/calculus.qmd`'s reading of `basis` and `depclosure` directly:
     `basis`'s two clauses only ever ask whether SOME member of
     `(depclosure a).any …` matches, never which node `a` itself is, so widening
     the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
@@ -143,11 +144,11 @@ def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (
       ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
 
 /-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
-    lead-maintainer's F5 finding (`.ledger/deposits/reframe/lead-maintainer/
-    X7-merge-gate.md`, the `at:: 70414cd` span) against the CURRENT (at the
-    time of the finding) `ProvenanceFloorByBasis` — the witness the
-    restatement below responds to, landing here so the reader meets the
-    failure before the fix.
+    finding that the basis-keyed floor is id-wise, not node-wise, against
+    `ProvenanceFloorByBasis` — an earlier revision's definition of the floor.
+    The configuration below was first reasoned from the definitions and only
+    afterwards made a theorem; it is the witness the restatement below
+    responds to, landing here so the reader meets the failure before the fix.
 
     Two `derived` children share `id = 1` with different payloads (`true`,
     `false`) under `gate := id` (`fun p => p`) and a constant `tagOf`. One
@@ -640,7 +641,7 @@ theorem distance_interior_climbing :
   simp [classify, established, corroborated, Node.id]
 
 -- ===========================================================================
--- Growth (Q3) — the assumption basis grows as the evidence snapshot grows
+-- Growth — the assumption basis grows as the evidence snapshot grows
 -- ===========================================================================
 
 /-! `trustSurface` (above) and `basis` move in OPPOSITE directions as the evidence
@@ -657,7 +658,7 @@ them. `basis_mono_snapshot` below is TRUE as stated: `basis` filters `σ` by a
 `classify_closed_mono_snapshot`/`established_mono_snapshot` already say they do,
 so no weakening was needed. -/
 
-/-- **`basis_mono_snapshot`** (Q3): the assumption basis grows as the evidence
+/-- **`basis_mono_snapshot`**: the assumption basis grows as the evidence
     snapshot grows — every corroboration or vouch counted in `basis a` under `σ`
     is still counted under any `σ'` extending it, over the SAME relation
     `total_mono_snapshot`/`classify_closed_mono_snapshot` use. The two evidence
@@ -694,11 +695,11 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
           exact ⟨hid, htag, established_mono_snapshot hext gate tagOf P i payload hest⟩
 
 -- ===========================================================================
--- Growth (Q3), the surface's own half — the trust surface CONTRACTS as the
+-- Growth, the surface's own half — the trust surface CONTRACTS as the
 -- evidence snapshot grows
 -- ===========================================================================
 
-/-- **`trustSurface_anti_snapshot`** (Q3, the surface's half of the two-orders
+/-- **`trustSurface_anti_snapshot`** (the surface's half of the two-orders
     table `docs/paper/_02-model.qmd` prints): the trust surface is ANTITONE in
     the evidence snapshot — the mirror image of `basis_mono_snapshot`'s
     monotone growth. One growth event moves the two accounting quantities in
@@ -882,7 +883,7 @@ theorem trustSurface_strict_contraction_witness :
 -- ===========================================================================
 -- Distance at the floor — the node-wise `ProvenanceFloor` pins `distance`
 -- to a plain count, and makes it antitone where it is not antitone in
--- general (X9)
+-- general
 -- ===========================================================================
 
 /-- Step lemma: a non-seed `derived` node that is established and does not
@@ -890,8 +891,8 @@ theorem trustSurface_strict_contraction_witness :
     `est` fixed `true`, so the only remaining branch-point is
     `closureOk ∧ corroborated ∧ recClosed`, which `hnc` rules out of the
     `.closed` side. Mirrors `Ceiling.Classify.declaration_alone_never_closes`'s
-    unfolding, homed here (not in `Classify`) because X9's declared surface
-    is `Accounting.lean` only. -/
+    unfolding, homed here (not in `Classify`) beside the floor theorems that
+    consume it. -/
 private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (i : Nat) (payload : Payload) (inputs : List (Node Payload))

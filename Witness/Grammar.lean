@@ -1,14 +1,14 @@
 import Instance.QueryProof
 
 /-!
-# Witness.Grammar — Q4: the query term language, its denotation, and honesty
+# Witness.Grammar — the query term language, its denotation, and honesty
 
-Mechanizes the grammar's syntax (`.ledger/state/grammar-syntax.md` §1–§2, "G0",
-authored in conversation with the head) as a Lean term language, over the shape
-that ruling fixed: **one core judgment**, `⊢⁺`/`⊨` as sugar rather than separate
-constructors, and the closure/basis calculus (`∴ c ∵ ⟨Σ|B⟩`) left entirely out of
-scope — a second calculus over different objects (dependency closures paired with
-evidence), never unified with this one.
+Mechanizes the grammar's syntax (`docs/calculus.qmd`, its syntax and mode-vector
+sections) as a Lean term language, over the shape that design fixed: **one core
+judgment**, `⊢⁺`/`⊨` as sugar rather than separate constructors, and the
+closure/basis calculus (`∴ c ∵ ⟨Σ|B⟩`) left entirely out of scope — a second
+calculus over different objects (dependency closures paired with evidence),
+never unified with this one.
 
 ## What `Term` is, precisely
 
@@ -23,7 +23,7 @@ by the three modes the cell table's six rows are built from. The claim
 connectives (`∧`, `∨`, `| k`) and the closure judgment are genuinely different
 content (finite conjunction/disjunction of `Claim`s is definable in one line from
 `Prop`'s own connectives with no new theory, and closure is the out-of-scope
-second calculus) — extending `Term` to them is future work this node does not
+second calculus) — extending `Term` to them is future work this file does not
 claim, not an oversight.
 
 ## Six constructors, not eight, and why that is not a well-formedness side condition
@@ -35,7 +35,7 @@ term could honestly carry. Rather than declare all eight `(read, checker,
 window)` combinations and add a well-formedness predicate ruling two out, `Term`
 below simply has no constructor for them — the excluded pair is not
 constructible, not merely disallowed. This is the minimality ruling applied
-directly: a redundant constructor would force `Term.cell` (deliverable 4) to be
+directly: a redundant constructor would force `Term.cell` to be
 a surjection quotiented down to six classes rather than a total function onto a
 six-constructor type, and every metatheorem below would carry two dead cases.
 
@@ -43,8 +43,8 @@ six-constructor type, and every metatheorem below would carry two dead cases.
 
 `Instance.QueryProof.foldAll` and the proof technique behind `queryClaim`'s
 three theorems (`_determined`, `_monotone`, `_hnp`) plus
-`queryClaim_enduring_exists` are the "base case [...] already proved" the
-dispatch names. `Instance.QueryProof` itself stays a **prefix** instance
+`queryClaim_enduring_exists` are the base case, already proved and reused
+here. `Instance.QueryProof` itself stays a **prefix** instance
 (`Σ_μ [0, b)`, `blockScheme` included) by design — generalizing its own scheme
 is out of scope here, and would blur the line between "the grammar's window"
 and "the one concrete verification scheme `Witness.Cells` exhibits for it."
@@ -58,10 +58,11 @@ shape); the world-read cases reuse `rangeFold`/`foldAll` at the measure
 proof below is the same shape `queryClaim_monotone` already used, one extra
 rewrite for the added lower bound.
 
-## The window is `[a, b)`, matching `grammar-syntax.md`
+## The window is `[a, b)`, matching the calculus's range
 
-The design record's range is general, `ρ ::= [a,b) | [a,now)` — a lower bound
-`a` as well as an upper one. The three fixed-window constructors carry both:
+The calculus's range (`docs/calculus.qmd`) is general, `ρ ::= [a,b) | [a,now)` —
+a lower bound `a` as well as an upper one. The three fixed-window constructors
+carry both:
 `rangeFold Γm μ w a b := foldAll Γm μ ((w.take b).drop a)` — take the record's
 first `b` entries, then drop the first `a` of those, leaving exactly `[a,b)`.
 Framing it this way (rather than `(w.drop a).take (b - a)`) is what keeps the
@@ -75,12 +76,10 @@ identically for any `a`, so the argument that made `[0, b)` monotone makes
 ## Mathlib-free: `Witness`, unchanged
 
 This file lives in the existing `Witness` `lean_lib` (already Mathlib-free, and
-already in `lakefile.toml`'s `defaultTargets`) rather than a new one — the
-campaign DAG's own `file_surface` for this node names `Witness/Grammar.lean`,
-`Witness/Cells.lean`, `Witness.lean` directly, and `import Instance.QueryProof`
-only reaches `Core` transitively (`Instance/QueryProof.lean` imports `Core`
-alone), so `Witness`'s Mathlib-freedom is preserved, not merely unbroken by
-accident.
+already in `lakefile.toml`'s `defaultTargets`) rather than a new one, and
+`import Instance.QueryProof` only reaches `Core` transitively
+(`Instance/QueryProof.lean` imports `Core` alone), so `Witness`'s
+Mathlib-freedom is preserved, not merely unbroken by accident.
 -/
 
 namespace Witness
@@ -195,7 +194,7 @@ def denote {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Claim
 
 /-! ## SOUNDNESS — Row 1's declared modes are honest -/
 
-/-- **SOUNDNESS (deliverable 3).** A term tagged `checkedFixed` (Row 1) denotes a
+/-- **SOUNDNESS.** A term tagged `checkedFixed` (Row 1) denotes a
     claim that is `Determined` and `Monotone`, and — `HasChecker` being
     trivially satisfiable at the oracle stratum this Mathlib-free package works
     at (`hasChecker_trivial`, consumed inside `rangeClaim_enduring_exists`) —
@@ -218,7 +217,7 @@ theorem checkedFixed_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitme
     never inspect a "checked" intent at all, and `rangeClaim_enduring_exists`
     needs only `HasChecker`, trivially available for every predicate here
     (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
-    `grammar-syntax.md` §2's own caveat — "the grammar cannot detect a lie about
+    `docs/calculus.qmd`'s own caveat — "the grammar cannot detect a lie about
     computability; it makes the lie checkable" — and it is exactly why
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
@@ -256,7 +255,7 @@ term's abstract fields — the witness must be supplied because nothing in
 `Entry`/`Context`'s own axioms manufactures one (`Core.Model` grants no inhabitant
 of either beyond `Context.inhabited`, which is not enough to separate two values).
 
-**This is the reportable gap the dispatch asked for**: `Term` as built admits
+**This is the honest gap**: `Term` as built admits
 tag-dishonest instantiations — nothing in the type forces a `checkedMoving` term's
 fold to actually depend on the window, or a `worldFixed` term's measure to actually
 depend on the context. The theorems below are the strongest *true* statement the
@@ -358,9 +357,8 @@ inductive Cell where
   | row1 | row2 | row3 | row4 | row5 | row6
   deriving DecidableEq, Repr
 
-/-- **Deliverable 4, the term-to-cell half.** The mode a term carries, read off
-    its constructor — total by construction, and definitional in the sense the
-    dispatch anticipated ("close to definitional once (1) is fixed"): every case
+/-- **The term-to-cell half.** The mode a term carries, read off
+    its constructor — total by construction, and definitional: every case
     is a one-line tag, no proof obligation. -/
 def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Cell
   | .checkedFixed .. => .row1
@@ -370,10 +368,10 @@ def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Cell
   | .worldMoving .. => .row5
   | .uncheckedMoving .. => .row6
 
-/-- **Deliverable 4, generativity.** Every one of the six inhabited cells is
-    realized by some term — "terms surject onto vectors" (`grammar-syntax.md`
-    §2) — made concrete by the trivial witnessing terms (`μ` constant at the
-    monoid's own unit, `finalize` constant at a supplied `v₀`). Together with
+/-- **Generativity.** Every one of the six inhabited cells is realized by some
+    term — terms surject onto mode vectors — made concrete by the trivial
+    witnessing terms (`μ` constant at the monoid's own unit, `finalize` constant
+    at a supplied `v₀`). Together with
     `Term.cell`'s totality and `Cell`'s six named constructors matching
     `Witness.Cells`' six rows one-for-one, this is the bijection: `Cell` (six
     inhabitants) is exactly the image of `Term.cell`, and no eighth or seventh
@@ -426,12 +424,11 @@ def Cell.positiveSignature : Cell → Claim → Prop
   | .row5 => fun _ => True
   | .row6 => fun φ => Determined φ
 
-/-- **Deliverable 2, the positive half, assembled.** Every term's denotation
+/-- **The positive half, assembled.** Every term's denotation
     satisfies the positive signature its own tag names — proved by cases on `t`,
     each case discharged by a SOUNDNESS-section lemma (or, for Rows 1/4, directly by
     `rangeClaim`'s own theorems, as `checkedFixed_sound`/`uncheckedFixed_also_sound`
-    already establish). No new proof content: this is (1) assembled, as the
-    dispatch asked. -/
+    already establish). No new proof content: the SOUNDNESS section, assembled. -/
 theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) :
     Cell.positiveSignature t.cell (denote t) := by
   cases t with
@@ -447,8 +444,8 @@ theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term M 
 /-! ## GENERATIVE, FORWARD — every term denotes a fold over the record
 
 Two readings of "denotes a fold over the record" are possible, and they are **not**
-equivalent for a world-measure term — this divergence is the finding the dispatch
-asked to be reported rather than papered over:
+equivalent for a world-measure term — this divergence is recorded rather than
+papered over:
 
 * **weak / context-indexed**: at each *fixed* ambient context `ξ`, `w ↦ ⟦t⟧ w ξ` is a
   fold-derived predicate over `w` alone. This holds **uniformly for all six rows**,
@@ -467,7 +464,7 @@ in the strong reading it holds exactly for the record-measure rows and fails
 is not weakened to make this true — both readings are stated, and the strong one is
 refuted where it fails. -/
 
-/-- **Deliverable 3, the weak/context-indexed reading, assembled over the term
+/-- **The weak/context-indexed reading, assembled over the term
     structure.** At every fixed context `ξ`, a term's denotation restricted to `w`
     is exactly a fold: the `b`-bounded prefix fold for the two fixed-window row
     families (checked/unchecked-fixed, world-fixed) or the whole-record fold for the
@@ -487,7 +484,7 @@ theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) (ξ 
       exact Or.inl ⟨fun e => μ e ξ, finalize, a, b, v, fun _ => Iff.rfl⟩
   | worldMoving μ finalize v => exact Or.inr ⟨fun e => μ e ξ, finalize, v, fun _ => Iff.rfl⟩
 
-/-- **Deliverable 3, the strong reading refuted for Row 2.** No single,
+/-- **The strong reading refuted for Row 2.** No single,
     context-independent `(μ', finalize', a', b', v')` can represent a `worldFixed`
     term's denotation at *every* context at once, given a separating context pair:
     such a representation would make the term `Determined` (a fold over `w` alone
@@ -752,8 +749,8 @@ instance): the class of "term denotations" (`Term.checkedMoving`/`.checkedFixed`
 etc. and their `⟦·⟧`) and the class of "list-homomorphic folds" (`foldAll Γm μ' ·`)
 coincide, but establishing that coincidence in the converse direction is a
 published theorem about fold algebra, not new content this development
-contributes. Per the head ruling recorded for this node: published theorems are
-cited, mechanization is reserved for what is ours — so this leg is recorded here
+contributes. The rule this package holds to is that published theorems are
+cited and mechanization is reserved for what is ours — so this leg is recorded here
 as a citation, deliberately with no Lean statement standing in for it: no new
 declared axiom, no placeholder-tactic stand-in, no hand-rolled proof of a
 homomorphism-representation fact this package does not need in order to state
@@ -838,7 +835,7 @@ sense the three legs above establish jointly:
 
 Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
 (`∴ c ∵ ⟨Σ|B⟩`) — `Term`'s own module doc explains why extending `Term` to them
-is future work this node does not claim. -/
+is future work this file does not claim. -/
 
 end Grammar
 end Witness

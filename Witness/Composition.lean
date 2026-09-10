@@ -11,10 +11,10 @@ can any of the three axes break first?
 
 ## Composition is an operation, not a constructor
 
-`grammar-syntax.md` §1 gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | k`, and
-§10 records `∧`/`∨`-closure as "standard fold algebra" — borrowed, not yet
-mechanized. The minimality audit (`.ledger/log/2026-09-06-minimality-audit-of-the-
-grammar.md`) is unambiguous about the shape this mechanization must take: `Term`
+`docs/calculus.qmd`'s syntax gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | k`,
+and its boundary section records `∧`/`∨`-closure as "standard fold algebra" —
+borrowed, not yet mechanized. The minimality principle behind `Term` is
+unambiguous about the shape this mechanization must take: `Term`
 (`Witness.Grammar`) gets no new constructor for `∧`/`∨`, because a redundant
 constructor costs a case in every metatheorem forever and complicates the very
 bijection adequacy states. `Claim := Record → Context → Prop` already has `∧`/`∨` —
@@ -30,7 +30,7 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
    all pass through `∧` and `∨` with no side condition beyond "both parts have the
    property" — `and_determined`/`or_determined`, `and_monotone`/`or_monotone`,
    `and_hasChecker`/`or_hasChecker`, assembled as `and_closed_row1`/`or_closed_row1`.
-2. **The "contamination" the composer expected is real but CONDITIONAL, never
+2. **The "contamination" one would expect is real but CONDITIONAL, never
    automatic.** "Mixing a non-monotone claim into a composition costs the whole
    composition its monotonicity" is FALSE as a universal — a monotone partner that
    never overlaps the non-monotone claim's failure point rescues the composite
@@ -39,23 +39,23 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
    reason and share nothing with `emptyClaim`'s failure point). What IS true,
    unconditionally, is the honest conditional form (`and_contamination`,
    `or_contamination`): contamination fires exactly when the surviving partner's
-   truth **overlaps** the failure witness — and, surprisingly against the
-   composer's own framing, **the surviving partner's own `Monotone`-ness is never
-   used in the proof**. Contamination is driven by overlap with the break point,
+   truth **overlaps** the failure witness — and, surprisingly, **the surviving
+   partner's own `Monotone`-ness is never used in the proof**. Contamination is
+   driven by overlap with the break point,
    not by axis membership. `Determined` shows the identical structure
    (`and_determined_contamination`/`_not_universal`) — this is not special to
    monotonicity at all.
 3. **Which axis fails first: `Determined` and `Monotone`, never `HasChecker`, at
    this stratum — and for a reason that has nothing to do with composition.**
    `Core.Corollaries.hasChecker_trivial` already grants every `Record → Prop`
-   predicate a checker, composed or not (`R ⊨ c`'s own def, `grammar-syntax.md`
-   §1: "certifiability is vacuous"). So `HasChecker` has no boundary to find here
+   predicate a checker, composed or not (`R ⊨ c`'s own def, `docs/calculus.qmd`'s
+   syntax: "certifiability is vacuous"). So `HasChecker` has no boundary to find here
    — not because composition is well-behaved for it, but because the axis itself
    never restricts anything at the oracle stratum this Mathlib-free package works
    at. `hasChecker_and`/`hasChecker_or` below still prove the genuine witness-
    pairing/witness-sum construction (real content, and the shape a non-vacuous
-   stratum would need), flagged explicitly as moot here per the dispatch's warning
-   against vacuous-by-construction closure.
+   stratum would need), flagged explicitly as moot here so vacuous-by-construction
+   closure is never mistaken for content.
 -/
 
 namespace Witness
@@ -124,8 +124,8 @@ theorem determinedProj_or {φ ψ : Claim} (hφd : Determined φ) (hψd : Determi
     one for `ψ₂` pair (witness types multiplied) into a checker for their
     conjunction — `HasChecker` is an ∃-closure, and ∃-closure over `∧` is closed by
     pairing witnesses, independent of any stratum. This is the "certificate for the
-    composite constructible from the parts" obligation the dispatch named as real
-    rather than obvious; it is discharged by an explicit construction, not asserted. -/
+    composite constructible from the parts" obligation — real rather than obvious;
+    it is discharged by an explicit construction, not asserted. -/
 theorem hasChecker_and {ψ₁ ψ₂ : Record → Prop} (h₁ : HasChecker ψ₁) (h₂ : HasChecker ψ₂) :
     HasChecker (fun w => ψ₁ w ∧ ψ₂ w) := by
   obtain ⟨W₁, Chk₁, hiff₁⟩ := h₁
@@ -174,7 +174,7 @@ theorem or_hasChecker {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined 
   show HasChecker (fun w => determinedProj φ hφd w ∨ determinedProj ψ hψd w)
   exact hasChecker_or hφc hψc
 
-/-- **Deliverable — positive closure, `∧`.** Two claims each carrying Row 1's full
+/-- **Positive closure, `∧`.** Two claims each carrying Row 1's full
     triple compose to a claim carrying the same triple. Unconditional: no side
     condition on `φ`/`ψ` beyond membership in the triple. -/
 theorem and_closed_row1 {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
@@ -266,9 +266,9 @@ theorem and_determined_contamination_not_universal :
 /-! ### The honest conditional form
 
 Unconditional, and the actual content: contamination fires exactly when the
-surviving partner's truth overlaps the failure witness, and — this is the finding
-against the composer's own framing — **the surviving partner's own class
-membership is never used**: `and_contamination` does not assume `Monotone φ`, and
+surviving partner's truth overlaps the failure witness, and — this is the
+finding — **the surviving partner's own class membership is never used**:
+`and_contamination` does not assume `Monotone φ`, and
 `and_determined_contamination` does not assume `Determined φ`. What breaks the
 composite is overlap with the break point, not which axis the intact partner
 belongs to. -/
@@ -304,9 +304,9 @@ theorem and_determined_contamination {φ ψ : Claim} {w : Record} {ξ₁ ξ₂ :
 
 /-- The genuine (non-degenerate) instance of `and_contamination`, at `emptyClaim`:
     any `φ` that merely holds at the empty record contaminates a composition with
-    it, whether or not `φ` is itself `Monotone` — carried as `_hφm` only to mirror
-    the composer's own framing (a Row-1-style, `Monotone` partner); the proof below
-    never uses it, which is the point. -/
+    it, whether or not `φ` is itself `Monotone` — carried as `_hφm` only to state
+    the expected shape (a Row-1-style, `Monotone` partner); the proof below never
+    uses it, which is the point. -/
 theorem and_contamination_emptyClaim {φ : Claim} (_hφm : Monotone φ) (e : Entry)
     (hφ0 : φ [] default) : ¬ Monotone (Claim.and φ emptyClaim) :=
   and_contamination hφ0 rfl (emptyClaim_cons_ne e) ⟨[e], rfl⟩
