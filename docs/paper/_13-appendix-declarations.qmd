@@ -15,7 +15,7 @@ Every Lean declaration a `\decl{Dn}` tag in the body points to, in order of firs
 | [D3]{#decl-D3} |  | `Ceiling.distance_interior_climbing` | [`Ceiling/Accounting.lean:626`](../../Ceiling/Accounting.lean#L626) |
 | [D4]{#decl-D4} |  | `Ceiling.distance_not_anti_snapshot` | [`Ceiling/Accounting.lean:807`](../../Ceiling/Accounting.lean#L807) |
 | [D5]{#decl-D5} | **`distance_le_trustSurface_length_anti_snapshot`**: what IS true in place of the false antitone claim above — `distance` at the grown snapshot is still bounded by the trust surface's length at the OLD one. | `Ceiling.distance_le_trustSurface_length_anti_snapshot` | [`Ceiling/Accounting.lean:837`](../../Ceiling/Accounting.lean#L837) |
-| [D6]{#decl-D6} | **`trustSurface_anti_snapshot`** (Q3, the surface's half of the two-orders table `docs/paper/_02-model.qmd` prints): the trust surface is ANTITONE in the evidence snapshot — the mirror image of `basis_mono_snapshot`'s monotone growth. | `Ceiling.trustSurface_anti_snapshot` | [`Ceiling/Accounting.lean:720`](../../Ceiling/Accounting.lean#L720) |
+| [D6]{#decl-D6} |  | `Ceiling.trustSurface_anti_snapshot` | [`Ceiling/Accounting.lean:720`](../../Ceiling/Accounting.lean#L720) |
 | [D7]{#decl-D7} |  | `Ceiling.basis_mono_snapshot` | [`Ceiling/Accounting.lean:673`](../../Ceiling/Accounting.lean#L673) |
 | [D8]{#decl-D8} |  | `Ceiling.trustSurface_not_function_of_record` | [`Ceiling/Junction.lean:903`](../../Ceiling/Junction.lean#L903) |
 

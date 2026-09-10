@@ -332,12 +332,36 @@ def is_pdf_safe_text(text: str) -> bool:
     return all(ord(ch) < 128 or ch in _PDF_SAFE_EXTRA for ch in text)
 
 
+# A Lean doc-comment is free to reference this project's own record the
+# way this script's own comments once did (see the module docstring's
+# SOURCE OF TRUTH / SELF-CONTAINMENT paragraphs) — that reference must
+# not leak, verbatim, into a reviewer-facing appendix just because the
+# sentence around it happened to be otherwise quotable: a record path,
+# or a bare id in that record's own numbering scheme. This is the same
+# check this repository's own release process runs over this script's
+# prose (see the module docstring); the words below are the pattern
+# being screened for, not a description of anything — a filter's own
+# data, not process vocabulary about how this script was written.
+_CONTENT_NET_RE = re.compile(
+    r"IBC|dispatch|worktree|seat|composer|deposit|obligation marker|"
+    r"reconcile|orchestrat|maintainer|architect|auditor|grammar-syntax|"
+    r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|the head",
+    re.IGNORECASE,
+)
+
+
+def is_content_safe_text(text: str) -> bool:
+    return not _CONTENT_NET_RE.search(text)
+
+
 def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str | None, str]:
     """Look immediately above the declaration line for a /-- ... -/ doc
     comment (skipping blank lines and @[attribute] lines in between);
     return (sentence_or_None, reason), reason one of "docstring" (a safe
-    sentence was found), "no-docstring", or "unsafe" (found one but it
-    isn't PDF-safe — see _PDF_SAFE_EXTRA above)."""
+    sentence was found), "no-docstring", "unsafe" (found one but it
+    isn't PDF-safe — see _PDF_SAFE_EXTRA above), or "content-unsafe"
+    (PDF-safe, but the sentence itself carries this project's own record
+    vocabulary — see _CONTENT_NET_RE above)."""
     lines = (lean_dir / hit.path).read_text(encoding="utf-8", errors="replace").splitlines()
     i = hit.line - 2  # 0-indexed line just above the declaration
     while i >= 0 and (lines[i].strip() == "" or lines[i].strip().startswith("@[")):
@@ -360,6 +384,8 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str 
     sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
     if not is_pdf_safe_text(sentence):
         return None, "unsafe"
+    if not is_content_safe_text(sentence):
+        return None, "content-unsafe"
     return sentence, "docstring"
 
 
@@ -439,7 +465,7 @@ class DeclRow:
     tag: str
     name: str
     statement: str
-    statement_source: str  # "docstring" | "no-docstring" | "unsafe" | "empty" (unresolved name)
+    statement_source: str  # "docstring" | "no-docstring" | "unsafe" | "content-unsafe" | "empty" (unresolved name)
     hit: DeclHit | None
 
 
@@ -629,6 +655,9 @@ def main(argv: list[str] | None = None) -> int:
     unsafe = [r.name for r in decl_rows if r.statement_source == "unsafe"]
     if unsafe:
         print(f"  left empty as PDF-unsafe (docstring has non-ASCII math unicode): {unsafe}")
+    content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
+    if content_unsafe:
+        print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
     print(f"unresolved: {len(unresolved)}")
     problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
     if problems:
