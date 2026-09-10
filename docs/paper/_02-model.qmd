@@ -33,7 +33,7 @@ In the *Meno*, true opinions are the statues of Daedalus: let loose they run awa
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.
 <!-- obl:model-claim-determined final:proved/machine -->
 
-Monotonicity is the *Meno*'s fastening, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
+Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
 <!-- obl:model-monotone final:proved/machine -->
 
 A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
@@ -48,7 +48,7 @@ Its certificate is anchored where it was made; the monimic verdict is that a cla
 Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective ($\lean{binding\_forced\_of\_uniform\_soundness}$), so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision ($\lean{collision\_extraction\_reduction}$); computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.
 <!-- obl:model-floor final:proved/machine -->
 
-## The words
+## Terms of art
 
 A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@plato-meno, 98a]) is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.
 <!-- obl:model-coinages final:directive -->
@@ -64,7 +64,7 @@ The distance to it counts nodes vouched for and not yet closed ($\lean{distance}
 | Object | Definition | Declaration |
 |:--|:--|:--|
 | artifact | ground or derived from inputs; a *seed* is a ground the artifact was given | $\lean{Node}$ |
-| closure | a node and everything beneath it | $\lean{depclosure}$ |
+| closure | a node and everything beneath it along declared edges | $\lean{depclosure}$ |
 | corroboration | a re-runnable check naming a target | $\lean{Evidence}$ |
 | vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
 | policy | the admitted signers, per species | $\lean{Policy}$ |
@@ -85,5 +85,5 @@ A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \s
 
 : The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders}
 
-Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix ($\lean{RecordRealization}$), and no function of the record recovers the surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$). So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a record, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.
+Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix ($\lean{RecordRealization}$), and no function of the record recovers the surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$). On the record side a verdict rests on a window, fixed $[a,b)$ or moving, read whole; a relevant set with structure is declared edges, the standing calculus's closure realized in the record. So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a monimograph, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.
 <!-- obl:model-two-orders final:proved/machine via:Ceiling.trustSurface_anti_snapshot, Ceiling.basis_mono_snapshot, Ceiling.trustSurface_not_function_of_record -->
