@@ -13,65 +13,65 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [a](#p-a){#rg-a} | abstract-engage | abstract | stated on the authors' authority | — |
 | [b](#p-b){#rg-b} | abs-line | abstract | pending | — |
 | [c](#p-c){#rg-c} | abs-grants | abstract | stated on the authors' authority | — |
-| [d](#p-d){#rg-d} | abs-jointly-necessary | abstract | proved by machine | — |
+| [d](#p-d){#rg-d} | abs-jointly-necessary | abstract | proved by machine | $\decl{D1}$, $\decl{D2}$ |
 | [e](#p-e){#rg-e} | abs-arity | abstract | reasoned in the text | — |
-| [f](#p-f){#rg-f} | abs-grammar | abstract | proved by machine | — |
-| [g](#p-g){#rg-g} | gram-composition | abstract | proved by machine | — |
-| [h](#p-h){#rg-h} | gram-interval | abstract | proved by machine | — |
-| [i](#p-i){#rg-i} | gram-two-calculi | abstract | proved by machine | — |
-| [j](#p-j){#rg-j} | abs-demonstration | abstract | proved by machine | — |
+| [f](#p-f){#rg-f} | abs-grammar | abstract | proved by machine | $\decl{D3}$, $\decl{D4}$, $\decl{D5}$, $\decl{D6}$, $\decl{D7}$ |
+| [g](#p-g){#rg-g} | gram-composition | abstract | proved by machine | $\decl{D8}$, $\decl{D9}$, $\decl{D10}$, $\decl{D11}$ |
+| [h](#p-h){#rg-h} | gram-interval | abstract | proved by machine | $\decl{D12}$, $\decl{D13}$, $\decl{D14}$, $\decl{D15}$, $\decl{D16}$, $\decl{D17}$ |
+| [i](#p-i){#rg-i} | gram-two-calculi | abstract | proved by machine | $\decl{D18}$ |
+| [j](#p-j){#rg-j} | abs-demonstration | abstract | proved by machine | $\decl{D19}$, $\decl{D20}$ |
 | [k](#p-k){#rg-k} | abs-liveness-retro | abstract | pending | — |
-| [l](#p-l){#rg-l} | abs-break | abstract | proved by machine | — |
+| [l](#p-l){#rg-l} | abs-break | abstract | proved by machine | $\decl{D21}$ |
 | [m](#p-m){#rg-m} | abs-axioms | abstract | proved by machine | — |
 | [n](#p-n){#rg-n} | abs-guard | abstract | stated on the authors' authority | — |
 | [o](#p-o){#rg-o} | intro-engage | introduction | stated on the authors' authority | — |
 | [p](#p-p){#rg-p} | intro-setting | introduction | stated on the authors' authority | — |
 | [q](#p-q){#rg-q} | intro-grants | introduction | stated on the authors' authority | — |
-| [r](#p-r){#rg-r} | intro-thesis | introduction | proved by machine | — |
+| [r](#p-r){#rg-r} | intro-thesis | introduction | proved by machine | $\decl{D1}$, $\decl{D2}$ |
 | [s](#p-s){#rg-s} | intro-axes | introduction | stated on the authors' authority | — |
 | [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stated on the authors' authority | — |
-| [u](#p-u){#rg-u} | intro-cells | introduction | proved by machine | — |
+| [u](#p-u){#rg-u} | intro-cells | introduction | proved by machine | $\decl{D22}$, $\decl{D23}$ |
 | [v](#p-v){#rg-v} | intro-purpose | introduction | proved by machine | — |
-| [w](#p-w){#rg-w} | intro-theorem-named | introduction | proved by machine | — |
-| [x](#p-x){#rg-x} | intro-instances-named | introduction | proved by machine | — |
+| [w](#p-w){#rg-w} | intro-theorem-named | introduction | proved by machine | $\decl{D1}$ |
+| [x](#p-x){#rg-x} | intro-instances-named | introduction | proved by machine | $\decl{D19}$ |
 | [y](#p-y){#rg-y} | intro-the-line | introduction | pending | — |
 | [z](#p-z){#rg-z} | intro-industry | introduction | pending | — |
 | [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stated on the authors' authority | — |
 | [ab](#p-ab){#rg-ab} | intro-contributions | introduction | proved by machine | — |
 | [ac](#p-ac){#rg-ac} | intro-contributions | introduction | pending | — |
 | [ad](#p-ad){#rg-ad} | model-engage | model | stated on the authors' authority | — |
-| [ae](#p-ae){#rg-ae} | model-record | model | proved by machine | — |
-| [af](#p-af){#rg-af} | model-strata | model | proved by machine | — |
-| [ag](#p-ag){#rg-ag} | model-claim-determined | model | proved by machine | — |
-| [ah](#p-ah){#rg-ah} | model-monotone | model | proved by machine | — |
-| [ai](#p-ai){#rg-ai} | model-commitment-scheme | model | proved by machine | — |
+| [ae](#p-ae){#rg-ae} | model-record | model | proved by machine | $\decl{D24}$, $\decl{D25}$ |
+| [af](#p-af){#rg-af} | model-strata | model | proved by machine | $\decl{D26}$ |
+| [ag](#p-ag){#rg-ag} | model-claim-determined | model | proved by machine | $\decl{D27}$, $\decl{D28}$ |
+| [ah](#p-ah){#rg-ah} | model-monotone | model | proved by machine | $\decl{D29}$, $\decl{D30}$ |
+| [ai](#p-ai){#rg-ai} | model-commitment-scheme | model | proved by machine | $\decl{D31}$, $\decl{D32}$, $\decl{D33}$, $\decl{D34}$, $\decl{D35}$ |
 | [aj](#p-aj){#rg-aj} | model-floor | model | proved by machine | — |
 | [ak](#p-ak){#rg-ak} | model-coinages | model | stated on the authors' authority | — |
 | [al](#p-al){#rg-al} | model-etymology | model | pending | — |
-| [am](#p-am){#rg-am} | model-closure | model | proved by machine | — |
-| [an](#p-an){#rg-an} | model-closure | model | proved by machine | $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D5}$ |
-| [ao](#p-ao){#rg-ao} | model-two-orders | model | proved by machine | $\decl{D6}$, $\decl{D7}$, $\decl{D8}$ |
+| [am](#p-am){#rg-am} | model-closure | model | proved by machine | $\decl{D3}$, $\decl{D4}$, $\decl{D36}$, $\decl{D37}$, $\decl{D38}$, $\decl{D39}$, $\decl{D40}$ |
+| [an](#p-an){#rg-an} | model-closure | model | proved by machine | $\decl{D38}$, $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D42}$ |
+| [ao](#p-ao){#rg-ao} | model-two-orders | model | proved by machine | $\decl{D43}$, $\decl{D44}$, $\decl{D18}$ |
 | [ap](#p-ap){#rg-ap} | grammar-engage | grammar | stated on the authors' authority | — |
 | [aq](#p-aq){#rg-aq} | gram-ranges | grammar | pending | — |
-| [ar](#p-ar){#rg-ar} | gram-forms | grammar | proved by machine | $\decl{D9}$, $\decl{D10}$, $\decl{D11}$, $\decl{D12}$ |
-| [as](#p-as){#rg-as} | gram-strata | grammar | proved by machine | $\decl{D11}$, $\decl{D13}$ |
+| [ar](#p-ar){#rg-ar} | gram-forms | grammar | proved by machine | $\decl{D33}$, $\decl{D45}$, $\decl{D46}$, $\decl{D47}$ |
+| [as](#p-as){#rg-as} | gram-strata | grammar | proved by machine | $\decl{D46}$, $\decl{D48}$ |
 | [at](#p-at){#rg-at} | gram-fstar | grammar | pending | — |
-| [au](#p-au){#rg-au} | gram-two-calculi | grammar | proved by machine | $\decl{D8}$ |
-| [av](#p-av){#rg-av} | gram-terms | grammar | proved by machine | $\decl{D14}$, $\decl{D15}$, $\decl{D16}$ |
-| [aw](#p-aw){#rg-aw} | gram-sentences | grammar | proved by machine | $\decl{D17}$, $\decl{D18}$, $\decl{D19}$ |
-| [ax](#p-ax){#rg-ax} | gram-law-persistence | grammar | proved by machine | $\decl{D9}$ |
-| [ay](#p-ay){#rg-ay} | gram-law-surface | grammar | proved by machine | $\decl{D6}$ |
-| [az](#p-az){#rg-az} | gram-law-basis | grammar | proved by machine | $\decl{D7}$, $\decl{D20}$, $\decl{D21}$ |
-| [ba](#p-ba){#rg-ba} | gram-f1-guard | grammar | proved by machine | $\decl{D21}$, $\decl{D22}$, $\decl{D23}$ |
+| [au](#p-au){#rg-au} | gram-two-calculi | grammar | proved by machine | $\decl{D18}$ |
+| [av](#p-av){#rg-av} | gram-terms | grammar | proved by machine | $\decl{D49}$, $\decl{D50}$, $\decl{D51}$ |
+| [aw](#p-aw){#rg-aw} | gram-sentences | grammar | proved by machine | $\decl{D20}$, $\decl{D52}$, $\decl{D53}$ |
+| [ax](#p-ax){#rg-ax} | gram-law-persistence | grammar | proved by machine | $\decl{D33}$ |
+| [ay](#p-ay){#rg-ay} | gram-law-surface | grammar | proved by machine | $\decl{D43}$ |
+| [az](#p-az){#rg-az} | gram-law-basis | grammar | proved by machine | $\decl{D44}$, $\decl{D54}$, $\decl{D55}$ |
+| [ba](#p-ba){#rg-ba} | gram-f1-guard | grammar | proved by machine | $\decl{D55}$, $\decl{D56}$, $\decl{D37}$ |
 | [bb](#p-bb){#rg-bb} | gram-refutation | grammar | reasoned in the text | — |
-| [bc](#p-bc){#rg-bc} | gram-healing | grammar | proved by machine | $\decl{D24}$, $\decl{D25}$, $\decl{D26}$, $\decl{D27}$, $\decl{D28}$ |
+| [bc](#p-bc){#rg-bc} | gram-healing | grammar | proved by machine | $\decl{D57}$, $\decl{D58}$, $\decl{D59}$, $\decl{D60}$, $\decl{D61}$ |
 | [bd](#p-bd){#rg-bd} | gram-design-dial | grammar | reasoned in the text | — |
-| [be](#p-be){#rg-be} | gram-eligibility | grammar | proved by machine | $\decl{D29}$, $\decl{D30}$, $\decl{D31}$, $\decl{D32}$ |
+| [be](#p-be){#rg-be} | gram-eligibility | grammar | proved by machine | $\decl{D62}$, $\decl{D63}$, $\decl{D64}$, $\decl{D32}$ |
 | [bf](#p-bf){#rg-bf} | gram-eligibility | grammar | pending | — |
-| [bg](#p-bg){#rg-bg} | gram-composition | grammar | proved by machine | $\decl{D33}$, $\decl{D34}$, $\decl{D35}$, $\decl{D36}$, $\decl{D37}$, $\decl{D38}$ |
-| [bh](#p-bh){#rg-bh} | gram-adequacy-claim | grammar | proved by machine | $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D42}$, $\decl{D43}$, $\decl{D44}$ |
+| [bg](#p-bg){#rg-bg} | gram-composition | grammar | proved by machine | $\decl{D8}$, $\decl{D9}$, $\decl{D65}$, $\decl{D66}$, $\decl{D10}$, $\decl{D11}$ |
+| [bh](#p-bh){#rg-bh} | gram-adequacy-claim | grammar | proved by machine | $\decl{D5}$, $\decl{D67}$, $\decl{D68}$, $\decl{D69}$, $\decl{D7}$, $\decl{D70}$ |
 | [bi](#p-bi){#rg-bi} | gram-adequacy-claim | grammar | pending | — |
-| [bj](#p-bj){#rg-bj} | gram-interval | grammar | proved by machine | $\decl{D45}$, $\decl{D46}$, $\decl{D47}$, $\decl{D48}$, $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D49}$, $\decl{D50}$, $\decl{D6}$, $\decl{D51}$, $\decl{D52}$, $\decl{D53}$, $\decl{D54}$, $\decl{D55}$, $\decl{D56}$, $\decl{D57}$ |
+| [bj](#p-bj){#rg-bj} | gram-interval | grammar | proved by machine | $\decl{D15}$, $\decl{D36}$, $\decl{D12}$, $\decl{D13}$, $\decl{D38}$, $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D16}$, $\decl{D17}$, $\decl{D43}$, $\decl{D71}$, $\decl{D72}$, $\decl{D73}$, $\decl{D74}$, $\decl{D75}$, $\decl{D76}$, $\decl{D77}$ |
 | [bk](#p-bk){#rg-bk} | gram-line | grammar | pending | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
