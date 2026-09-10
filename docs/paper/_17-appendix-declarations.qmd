@@ -1,0 +1,22 @@
+<!-- GENERATED — DO NOT EDIT.
+     Regenerate with: python3 docs/paper/tools/make_appendices.py
+     Source: the claim markers in every section file index.qmd
+     includes (see that script's docstring for the marker regex and
+     the anchor convention the prose retrofit follows). -->
+
+# Appendix: Declarations {#sec-appendix-declarations .unnumbered}
+
+Every Lean declaration a `\decl{Dn}` tag in the body points to, in order of first use. The statement column is filled from the declaration's own doc-comment where one exists; where it is empty, none was found and it is left for the drafter.
+
+| Tag | Statement | Name | File |
+|:----|:----------|:-----|:-----|
+| [D1]{#decl-D1} |  | `Ceiling.distance` | [`Ceiling/Accounting.lean:274`](../../Ceiling/Accounting.lean#L274) |
+| [D2]{#decl-D2} | **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero. | `Ceiling.distance_eq_zero_of_total` | [`Ceiling/Accounting.lean:286`](../../Ceiling/Accounting.lean#L286) |
+| [D3]{#decl-D3} |  | `Ceiling.distance_interior_climbing` | [`Ceiling/Accounting.lean:626`](../../Ceiling/Accounting.lean#L626) |
+| [D4]{#decl-D4} |  | `Ceiling.distance_not_anti_snapshot` | [`Ceiling/Accounting.lean:807`](../../Ceiling/Accounting.lean#L807) |
+| [D5]{#decl-D5} | **`distance_le_trustSurface_length_anti_snapshot`**: what IS true in place of the false antitone claim above — `distance` at the grown snapshot is still bounded by the trust surface's length at the OLD one. | `Ceiling.distance_le_trustSurface_length_anti_snapshot` | [`Ceiling/Accounting.lean:837`](../../Ceiling/Accounting.lean#L837) |
+| [D6]{#decl-D6} |  | `Ceiling.trustSurface_anti_snapshot` | [`Ceiling/Accounting.lean:720`](../../Ceiling/Accounting.lean#L720) |
+| [D7]{#decl-D7} |  | `Ceiling.basis_mono_snapshot` | [`Ceiling/Accounting.lean:673`](../../Ceiling/Accounting.lean#L673) |
+| [D8]{#decl-D8} |  | `Ceiling.trustSurface_not_function_of_record` | [`Ceiling/Junction.lean:903`](../../Ceiling/Junction.lean#L903) |
+
+: Each `\decl` tag, its declaration, and where it lives. {#tbl-declarations}

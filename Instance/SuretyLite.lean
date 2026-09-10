@@ -16,7 +16,7 @@ result. The full empirical treatment is a follow-up paper, over the axios
 corpus (`docs/models/lean-surety/`, its companion Alloy models, and the
 full RCAS five-condition model): cited, never reproduced here.
 
-**HARD GUARD (maintainer's WS-3 rider):** `LitePayload`'s field list is
+**HARD GUARD:** `LitePayload`'s field list is
 exactly `{declaredClass, gateOk, closureModeOk}`. Growing it, or naming a
 definition after format/parse/reproducibility/RCAS/generator vocabulary,
 is the follow-up paper leaking in. The lakefile already blocks the import
@@ -102,8 +102,9 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
     exactly the kind of vocabulary a `chain`-equivalent would need). Without
     a domain structure to discharge id-monotonicity from, `logRealization`
     would need it asserted directly on `a` — a hypothesis this file cannot
-    derive from anything, i.e. exactly the unconstructed-`ρ` shape round 3
-    already rejected. `countRealization` stays the honest choice here:
+    derive from anything, i.e. exactly the unconstructed-`ρ` shape
+    `Ceiling.Junction` rejected when it made both instances CONSTRUCT
+    their realization. `countRealization` stays the honest choice here:
     unconditional, and it does not overclaim what `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Ceiling.RecordRealization (LitePayload ClassName) a :=

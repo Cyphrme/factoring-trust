@@ -6,7 +6,7 @@ import Witness.Grammar
 `Witness.Grammar`'s own module doc records the backward generative leg of
 adequacy ("every fold is denoted by some term") as **cited, not mechanized** —
 the third homomorphism theorem (Gibbons 1996). That citation is honest as far
-as it goes, but the leg this dispatch closes is narrower and mechanizable: not
+as it goes, but the leg this file closes is narrower and mechanizable: not
 "every list-homomorphic function arises from *some* associative operator" (that
 representation-existence direction is Gibbons' own content, still cited, not
 re-proved here), but **given** a function already known to be a list
@@ -57,8 +57,8 @@ with a two-sided identity, nothing else — with no reference to `Term`,
 Mathlib's `Monoid` would play were this package allowed to import it (it is
 not — see `AGENTS.md`'s per-package TCB discipline). Reusing it here is the
 same move as reusing `Nat.log2` or `List.foldl`: borrowing a general-purpose
-structure, not smuggling in the thing under test. What *would* reintroduce the
-circularity the dispatch warns against is defining the target class in terms
+structure, not smuggling in the thing under test. What *would* reintroduce
+circularity is defining the target class in terms
 of `Term`'s own constructor shape (e.g. "there exist `μ, finalize, a, b, v`
 such that …") — `IsListHom` does not do that: it is a property of `h` and an
 independently-obtained monoid alone.

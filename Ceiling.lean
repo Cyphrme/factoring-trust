@@ -2,6 +2,7 @@ import Ceiling.Node
 import Ceiling.Evidence
 import Ceiling.Classify
 import Ceiling.Accounting
+import Ceiling.Partition
 import Ceiling.Gate
 import Ceiling.Junction
 
@@ -42,6 +43,9 @@ third instance — two instances, one fixed shape.
   cascade lemmas.
 * `Ceiling.Accounting` — `trustSurface`, `basis`, `Total`, and the
   completeness/non-vacuity theorems.
+* `Ceiling.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
+  the surface partition, and the provenance-floor/total marks as
+  biconditionals over it.
 * `Ceiling.Gate` — `binding_admits_no_scheme`, the record-side gate applied
   to a domain's own binding claim (imports `Core`).
 * `Ceiling.Junction` — `Discharges` and the `ceiling` display: the actual
