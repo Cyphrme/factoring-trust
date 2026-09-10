@@ -43,6 +43,74 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
                   decide (tag = tagOf payload) && established gate tagOf P σ m.id payload
               | .ground .. => false
 
+-- ===========================================================================
+-- Closure monotonicity — the assumption basis grows as the closure does (X10)
+-- ===========================================================================
+
+/-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
+    if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
+    `d`'s too. Consumed by `basis_mono_closure` below to serve the calculi
+    section's "an artifact's basis contains its inputs' bases": every downstream
+    node's closure content is already accounted for in the node depending on it.
+    Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
+    (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
+    through an input `q`, `c`'s membership in `depclosure d` places it inside
+    `depclosure q.1` (the induction hypothesis at that strictly smaller input),
+    and `depclosure q.1` is itself one summand of `depclosure d`'s `flatMap`.
+    Homed here rather than in `Node.lean` because X10's declared surface is
+    `Accounting.lean` and `Growth.lean` only, mirroring
+    `attestGap_of_established_not_closed`'s same homing note further below. -/
+theorem depclosure_mono :
+    ∀ (d c : Node Payload), c ∈ depclosure d → depclosure c ⊆ depclosure d := by
+  intro d
+  induction d using depclosure.induct with
+  | case1 i isSeed =>
+      intro c hc
+      simp only [depclosure, List.mem_singleton] at hc
+      subst hc
+      exact fun _ h => h
+  | case2 i payload inputs ih =>
+      intro c hc
+      rw [depclosure] at hc
+      simp only [List.mem_cons, List.mem_flatMap] at hc
+      rcases hc with hc | ⟨q, hq, hcq⟩
+      · subst hc
+        exact fun _ h => h
+      · have hsub : depclosure c ⊆ depclosure q.1 := ih q c hcq
+        intro x hx
+        rw [depclosure]
+        simp only [List.mem_cons, List.mem_flatMap]
+        exact Or.inr ⟨q, hq, hsub hx⟩
+
+/-- **`basis_mono_closure`** (X10): the assumption basis is monotone in closure
+    membership — an artifact's basis contains its inputs' bases. For
+    `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
+    included), every evidence `basis … c` counts is also counted in `basis … d`.
+    Serves the calculi section's reading of `basis` and `depclosure` directly:
+    `basis`'s two clauses only ever ask whether SOME member of
+    `(depclosure a).any …` matches, never which node `a` itself is, so widening
+    the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
+    argument — each evidence species is the same two-line pattern
+    `basis_mono_snapshot` (further below) already uses for `σ`-growth, applied
+    here to closure containment instead. -/
+theorem basis_mono_closure (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
+    {c d : Node Payload} (hc : c ∈ depclosure d) :
+    ∀ e ∈ basis gate tagOf closureOk P σ c, e ∈ basis gate tagOf closureOk P σ d := by
+  intro e he
+  simp only [basis, List.mem_filter] at he ⊢
+  obtain ⟨heσ, hpred⟩ := he
+  refine ⟨heσ, ?_⟩
+  cases e with
+  | corroboration s t =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+  | vouch s t tag =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+
 /-- **`Total(a)`**: the trust surface contains nothing but genesis seeds —
     every non-seed closure member is `closed`. -/
 def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
