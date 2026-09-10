@@ -479,7 +479,7 @@ theorem consistency_flips :
   refine ⟨Or.inl ⟨[], rfl⟩, ?_⟩
   rintro (⟨u, hu⟩ | ⟨u, hu⟩) <;> simp at hu
 
-/-! ## Q5 — the joint-record encoding of view consistency
+/-! ## The joint-record encoding of view consistency
 
 `viewsConsistent` above is a relation between two separate records; `Monotone` is
 never instantiated at it, and `consistency_flips` exhibits a flip in that relation,
@@ -586,9 +586,9 @@ theorem toJoint_proj2 {E : Type} (w₁ w₂ : RecordOf E) : proj2 (toJoint w₁ 
     exact List.filterMap_some
   rw [h1, h2, List.nil_append]
 
-/-- **Q5** — view consistency as a genuine `Claim` over the joint record: no
-    longer a relation between two arguments, `Monotone` now has a real term of
-    the model's own `ClaimOf` to be instantiated (or refuted) at. -/
+/-- **`jointConsistentClaim`** — view consistency as a genuine `Claim` over the
+    joint record: no longer a relation between two arguments, `Monotone` now has
+    a real term of the model's own `ClaimOf` to be instantiated (or refuted) at. -/
 def jointConsistentClaim {E : Type} : ClaimOf (Joint E) :=
   fun w' _ => viewsConsistent (proj1 w') (proj2 w')
 

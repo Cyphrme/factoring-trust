@@ -16,7 +16,7 @@ result. The full empirical treatment is a follow-up paper, over the axios
 corpus (`docs/models/lean-surety/`, its companion Alloy models, and the
 full RCAS five-condition model): cited, never reproduced here.
 
-**HARD GUARD (maintainer's WS-3 rider):** `LitePayload`'s field list is
+**HARD GUARD:** `LitePayload`'s field list is
 exactly `{declaredClass, gateOk, closureModeOk}`. Growing it, or naming a
 definition after format/parse/reproducibility/RCAS/generator vocabulary,
 is the follow-up paper leaking in. The lakefile already blocks the import

@@ -475,8 +475,8 @@ theorem blockScheme_snapshotSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ
 
 /-- Snapshot-sound plus `Monotone φ` gives enduring-sound directly (`w' ⊒ w` lifts
     along the claim's own monotonicity, not the scheme's) — the complementary
-    direction to `Core.Schemes.enduringSound_snapshotSound`, proved inline since
-    `Core/Schemes.lean` is outside this dispatch's file surface. -/
+    direction to `Core.Schemes.enduringSound_snapshotSound`, proved inline here
+    rather than as a general lemma in `Core/Schemes.lean`. -/
 theorem blockScheme_enduringSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (H : OpeningSound Γm μ Γ Op) :
     EnduringSound (blockScheme Γm μ finalize Γ Op b v hc) := by
@@ -499,7 +499,7 @@ theorem blockScheme_certLen (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op
   rw [hlen]
   exact blocks_length_le b
 
-/-! ## Q1B — provable absence of refutation, as a query proof
+/-! ## Provable absence of refutation, as a query proof
 
 The grammar's own worked sentence for this instance: "I hold every refutation of c" —
 a verifier can prove to itself, from a bounded prefix alone, that every entry bearing
@@ -520,16 +520,16 @@ def listMonoid (E : Type) : FoldMonoid (List E) where
   id_left := fun a => List.nil_append a
   id_right := fun a => List.append_nil a
 
-/-- The Q1B measure: an entry contributes itself when it refutes the claim under
+/-- The refutation measure: an entry contributes itself when it refutes the claim under
     audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the
     whole interface; what makes an entry a refutation is the follow-up paper's
     business, not this one's. -/
 def refuteMeasure (refutes : Entry → Bool) (e : Entry) : List Entry :=
   if refutes e then [e] else []
 
-/-- **Q1B, fixed window**: "no entry in `[0, b)` refutes c," as a `queryClaim`
-    instance — the fold accumulates every refuting entry seen so far, finalized by
-    `List.isEmpty`. -/
+/-- **Absence of refutation, fixed window**: "no entry in `[0, b)` refutes c," as
+    a `queryClaim` instance — the fold accumulates every refuting entry seen so
+    far, finalized by `List.isEmpty`. -/
 def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim :=
   queryClaim (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
@@ -568,15 +568,16 @@ theorem refutationAbsence_certLen (refutes : Entry → Bool) (b : Nat)
   blockScheme_certLen (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op b true hc h c
     hacc
 
-/-! ## Q1B, the contrast — the same measure over the moving window
+/-! ## The contrast — the same measure over the moving window
 
 The single parameter that makes query proofs load-bearing: swap the fixed window for
 the current record and the very same measure is no longer `Monotone` — the next
 refuting entry flips the answer. Absence over `[0, b)` is `Proven(⊥)` and endures;
 absence over `[0, now)` does not. -/
 
-/-- **Q1B, moving window**: "no entry anywhere in the record refutes c" — the same
-    measure, folded over the whole record rather than a fixed prefix. -/
+/-- **Absence of refutation, moving window**: "no entry anywhere in the record
+    refutes c" — the same measure, folded over the whole record rather than a
+    fixed prefix. -/
 def movingAbsenceClaim (refutes : Entry → Bool) : Claim :=
   fun w _ => foldAll (listMonoid Entry) (refuteMeasure refutes) w = []
 
