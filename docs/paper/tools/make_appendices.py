@@ -162,11 +162,19 @@ LEAN_NAME_RE = re.compile(
     r"\b(?:" + "|".join(LEAN_ROOTS) + r")(?:\.[A-Za-z_][A-Za-z0-9_']*)*\b"
 )
 
-DECL_KEYWORDS = ("theorem", "def", "structure", "abbrev", "inductive")
+DECL_KEYWORDS = ("theorem", "def", "structure", "abbrev", "inductive", "axiom")
+# Declaration modifiers may precede the keyword (`noncomputable def`,
+# `protected def`, `private def`); a structure FIELD or a module name is
+# not a declaration line and deliberately does not resolve.
+DECL_MODIFIERS = ("noncomputable", "protected", "private")
 DECL_LINE_RE = re.compile(
-    r"^\s*(?:" + "|".join(DECL_KEYWORDS) + r")\s+([A-Za-z_][A-Za-z0-9_'.]*)"
+    r"^\s*(?:(?:" + "|".join(DECL_MODIFIERS) + r")\s+)*"
+    r"(?:" + "|".join(DECL_KEYWORDS) + r")\s+([A-Za-z_][A-Za-z0-9_'.]*)"
 )
 DOC_COMMENT_RE = re.compile(r"/--(.*?)-/", re.DOTALL)
+# Any block-comment opener: `/--` (doc comment), `/-!` (module doc), `/-`
+# (plain comment). Only the first kind documents the declaration below it.
+COMMENT_OPENER_RE = re.compile(r"/-[-!]?")
 BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
 GENERATED_HEADER = (
@@ -394,25 +402,53 @@ def is_content_safe_text(text: str) -> bool:
     return not _CONTENT_NET_RE.search(text)
 
 
+def first_sentence(text: str) -> str:
+    """Cut at the first sentence-ending punctuation followed by whitespace
+    that is NOT inside a backtick span — a Lean name wrapped across a line
+    break (`Core.Corollaries. hasChecker_trivial`) would otherwise be cut
+    mid-span, leaving an unbalanced backtick in the table cell."""
+    for m in re.finditer(r"(?<=[.!?])\s", text):
+        if text.count("`", 0, m.start()) % 2 == 0:
+            return text[:m.start()]
+    return text
+
+
+def is_table_safe_text(text: str) -> bool:
+    """A statement lands in one cell of a pipe table: an unbalanced
+    backtick opens a code span that swallows the row's pipes, and a
+    literal pipe splits the cell — either ends the table in Pandoc's
+    HTML output (observed: every row after it vanished)."""
+    return text.count("`") % 2 == 0 and "|" not in text
+
+
 def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str | None, str]:
     """Look immediately above the declaration line for a /-- ... -/ doc
     comment (skipping blank lines and @[attribute] lines in between);
     return (sentence_or_None, reason), reason one of "docstring" (a safe
     sentence was found), "no-docstring", "unsafe" (found one but it
-    isn't PDF-safe — see _PDF_SAFE_EXTRA above), or "content-unsafe"
-    (PDF-safe, but the sentence itself carries this project's own record
-    vocabulary — see _CONTENT_NET_RE above)."""
+    isn't PDF-safe — see _PDF_SAFE_EXTRA above — or not table-safe — see
+    is_table_safe_text), or "content-unsafe" (safe, but the sentence
+    itself carries this project's own record vocabulary — see
+    _CONTENT_NET_RE above)."""
     lines = (lean_dir / hit.path).read_text(encoding="utf-8", errors="replace").splitlines()
     i = hit.line - 2  # 0-indexed line just above the declaration
     while i >= 0 and (lines[i].strip() == "" or lines[i].strip().startswith("@[")):
         i -= 1
     if i < 0 or not lines[i].rstrip().endswith("-/"):
         return None, "no-docstring"
-    # Walk upward collecting the doc-comment block.
+    # Walk upward to the opener of THIS block — the nearest opener of any
+    # kind, so a `/-!` module block or a plain `/-` comment sitting right
+    # above the declaration is recognised as not-a-docstring rather than
+    # climbed past to some earlier declaration's `/--` (observed: a
+    # theorem below a `/-! ## ... -/` block was given its predecessor's
+    # docstring).
     j = i
-    while j >= 0 and "/--" not in lines[j]:
+    while j >= 0 and not COMMENT_OPENER_RE.search(lines[j]):
         j -= 1
     if j < 0:
+        return None, "no-docstring"
+    openers = COMMENT_OPENER_RE.findall(lines[j])
+    if openers[-1] != "/--":
         return None, "no-docstring"
     block = "\n".join(lines[j:i + 1])
     m = DOC_COMMENT_RE.search(block)
@@ -421,8 +457,8 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str 
     text = " ".join(m.group(1).split())
     if not text:
         return None, "no-docstring"
-    sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
-    if not is_pdf_safe_text(sentence):
+    sentence = first_sentence(text)
+    if not is_pdf_safe_text(sentence) or not is_table_safe_text(sentence):
         return None, "unsafe"
     if not is_content_safe_text(sentence):
         return None, "content-unsafe"
@@ -621,10 +657,11 @@ def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, st
     )
     if unresolved:
         out.append("\n## Unresolved\n\n")
+        keywords = ", ".join(f"`{k}`" for k in DECL_KEYWORDS)
         out.append(
             "Named in a marker's `via:` but not found under any of "
-            "`theorem`, `def`, `structure`, `abbrev`, `inductive` in the "
-            "Lean tree — the retrofit or the marker itself needs a look.\n\n"
+            f"{keywords} in the Lean tree — the retrofit or the marker "
+            "itself needs a look.\n\n"
         )
         for name, diag in unresolved:
             out.append(f"- `{name}` — {diag}\n")
@@ -704,7 +741,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  statements: {dict(sorted(by_source.items()))}")
     unsafe = [r.name for r in decl_rows if r.statement_source == "unsafe"]
     if unsafe:
-        print(f"  left empty as PDF-unsafe (docstring has non-ASCII math unicode): {unsafe}")
+        print(f"  left empty as unsafe (non-ASCII math unicode, a pipe, or an unbalanced backtick): {unsafe}")
     content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
