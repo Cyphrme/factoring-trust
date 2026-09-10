@@ -102,8 +102,9 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
     exactly the kind of vocabulary a `chain`-equivalent would need). Without
     a domain structure to discharge id-monotonicity from, `logRealization`
     would need it asserted directly on `a` — a hypothesis this file cannot
-    derive from anything, i.e. exactly the unconstructed-`ρ` shape round 3
-    already rejected. `countRealization` stays the honest choice here:
+    derive from anything, i.e. exactly the unconstructed-`ρ` shape
+    `Ceiling.Junction` rejected when it made both instances CONSTRUCT
+    their realization. `countRealization` stays the honest choice here:
     unconditional, and it does not overclaim what `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Ceiling.RecordRealization (LitePayload ClassName) a :=
