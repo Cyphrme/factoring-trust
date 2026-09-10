@@ -31,5 +31,7 @@ format:
     code-fold: true
     html-math-method: katex
     embed-resources: true
+    filters:
+      - _claim-filter.lua
 
 bibliography: references.bib

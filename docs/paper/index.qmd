@@ -55,6 +55,8 @@ date: 2026-07-24
 \newcommand{\EON}{\textsc{EON}}
 \newcommand{\EALM}{\textsc{EALM}}
 \newcommand{\lean}[1]{\textsf{#1}}
+\newcommand{\claim}[1]{{}^{\color{gray}\mathsf{#1}}}
+\newcommand{\decl}[1]{{}^{[\mathsf{#1}]}}
 \newcommand{\oracle}{\textsf{oracle}}
 \newcommand{\computable}{\textsf{computable}}
 \newcommand{\polynomial}{\textsf{polynomial}}
@@ -88,3 +90,11 @@ date: 2026-07-24
 <!-- include _13-appendix-witnesses.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
 <!-- include _14-appendix-carriers.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+
+<!-- Generated appendices (node DT) — never hand-edit either file; see
+     docs/paper/tools/make_appendices.py, which builds them from the
+     obligation markers above and in every included section. -->
+
+{{< include _13-appendix-declarations.qmd >}}
+
+{{< include _16-appendix-reviewers-guide.qmd >}}
