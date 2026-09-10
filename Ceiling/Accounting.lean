@@ -43,16 +43,84 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
                   decide (tag = tagOf payload) && established gate tagOf P σ m.id payload
               | .ground .. => false
 
+-- ===========================================================================
+-- Closure monotonicity — the assumption basis grows as the closure does (X10)
+-- ===========================================================================
+
+/-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
+    if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
+    `d`'s too. Consumed by `basis_mono_closure` below to serve the calculi
+    section's "an artifact's basis contains its inputs' bases": every downstream
+    node's closure content is already accounted for in the node depending on it.
+    Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
+    (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
+    through an input `q`, `c`'s membership in `depclosure d` places it inside
+    `depclosure q.1` (the induction hypothesis at that strictly smaller input),
+    and `depclosure q.1` is itself one summand of `depclosure d`'s `flatMap`.
+    Homed here rather than in `Node.lean` because X10's declared surface is
+    `Accounting.lean` and `Growth.lean` only, mirroring
+    `attestGap_of_established_not_closed`'s same homing note further below. -/
+theorem depclosure_mono :
+    ∀ (d c : Node Payload), c ∈ depclosure d → depclosure c ⊆ depclosure d := by
+  intro d
+  induction d using depclosure.induct with
+  | case1 i isSeed =>
+      intro c hc
+      simp only [depclosure, List.mem_singleton] at hc
+      subst hc
+      exact fun _ h => h
+  | case2 i payload inputs ih =>
+      intro c hc
+      rw [depclosure] at hc
+      simp only [List.mem_cons, List.mem_flatMap] at hc
+      rcases hc with hc | ⟨q, hq, hcq⟩
+      · subst hc
+        exact fun _ h => h
+      · have hsub : depclosure c ⊆ depclosure q.1 := ih q c hcq
+        intro x hx
+        rw [depclosure]
+        simp only [List.mem_cons, List.mem_flatMap]
+        exact Or.inr ⟨q, hq, hsub hx⟩
+
+/-- **`basis_mono_closure`** (X10): the assumption basis is monotone in closure
+    membership — an artifact's basis contains its inputs' bases. For
+    `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
+    included), every evidence `basis … c` counts is also counted in `basis … d`.
+    Serves the calculi section's reading of `basis` and `depclosure` directly:
+    `basis`'s two clauses only ever ask whether SOME member of
+    `(depclosure a).any …` matches, never which node `a` itself is, so widening
+    the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
+    argument — each evidence species is the same two-line pattern
+    `basis_mono_snapshot` (further below) already uses for `σ`-growth, applied
+    here to closure containment instead. -/
+theorem basis_mono_closure (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
+    {c d : Node Payload} (hc : c ∈ depclosure d) :
+    ∀ e ∈ basis gate tagOf closureOk P σ c, e ∈ basis gate tagOf closureOk P σ d := by
+  intro e he
+  simp only [basis, List.mem_filter] at he ⊢
+  obtain ⟨heσ, hpred⟩ := he
+  refine ⟨heσ, ?_⟩
+  cases e with
+  | corroboration s t =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+  | vouch s t tag =>
+      simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
+      obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
+      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+
 /-- **`Total(a)`**: the trust surface contains nothing but genesis seeds —
     every non-seed closure member is `closed`. -/
 def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ trustSurface gate tagOf closureOk P σ a, m.seed? = true
 
-/-- **`ProvenanceCeilingByBasis(a)`**: the ORIGINAL id-keyed form of the
+/-- **`ProvenanceFloorByBasis(a)`**: the ORIGINAL id-keyed form of the
     provenance floor. Kept under this name only because
-    `provenanceCeiling_basis_keyed_admits_anonymous` (below) needs it as its
-    witness's antecedent; `ProvenanceCeiling` (further below) is the current
+    `provenanceFloor_basis_keyed_admits_anonymous` (below) needs it as its
+    witness's antecedent; `ProvenanceFloor` (further below) is the current
     floor and the name every other theorem in this file states against.
 
     Every non-seed member of `a`'s closure is `derived` and carries a
@@ -68,16 +136,16 @@ def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
     `basis`'s vouch match is structurally `false` on `.ground` (the `match m
     with | .ground .. => false` clause), independent of policy or snapshot,
     so it can never supply the vouch this definition asks for. -/
-def ProvenanceCeilingByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
       ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
 
-/-- **`provenanceCeiling_basis_keyed_admits_anonymous`**: mechanizes the
+/-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
     lead-maintainer's F5 finding (`.ledger/deposits/reframe/lead-maintainer/
     X7-merge-gate.md`, the `at:: 70414cd` span) against the CURRENT (at the
-    time of the finding) `ProvenanceCeilingByBasis` — the witness the
+    time of the finding) `ProvenanceFloorByBasis` — the witness the
     restatement below responds to, landing here so the reader meets the
     failure before the fix.
 
@@ -86,23 +154,23 @@ def ProvenanceCeilingByBasis (gate : Payload → Bool) (tagOf : Payload → Tag)
     admitted vouch for `id = 1` establishes the `true` child (`gate true =
     true`); the `false` child's own `gate` fails (`gate false = false`), so
     it is never established in its own right and `classify` lands it
-    `establishGap`. But `ProvenanceCeilingByBasis`'s existential search
+    `establishGap`. But `ProvenanceFloorByBasis`'s existential search
     inside `basis` is keyed on `id` alone: it asks only whether SOME member
     of the closure sharing `id = 1` is established, and the `true` child
     supplies that — so the SAME evidence value `basis` admits for the `true`
     child is also, mechanically, a member of `basis` when the definition is
-    asked about the `false` child. `ProvenanceCeilingByBasis` holds at the
+    asked about the `false` child. `ProvenanceFloorByBasis` holds at the
     whole closure while one of its non-seed members carries no testimony of
     its own.
 
     The root (`id = 2`) needs its own vouch to hold the antecedent over the
-    WHOLE closure (`ProvenanceCeilingByBasis` quantifies over every non-seed
+    WHOLE closure (`ProvenanceFloorByBasis` quantifies over every non-seed
     member, not just the colliding pair); its payload is fixed to `true` so
     `gate` passes on it too. Nothing about the root is part of the finding
     itself. -/
-theorem provenanceCeiling_basis_keyed_admits_anonymous :
+theorem provenanceFloor_basis_keyed_admits_anonymous :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      ProvenanceCeilingByBasis (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
+      ProvenanceFloorByBasis (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
         P σ a ∧
       ∃ m ∈ depclosure a, m.seed? = false ∧
         classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ m
@@ -133,18 +201,19 @@ theorem provenanceCeiling_basis_keyed_admits_anonymous :
     · rw [hlist]; simp
     · simp [classify, established]
 
-/-- **`ProvenanceCeiling(a)`**: the provenance floor, stated NODE-WISE —
-    every non-seed member of `a`'s closure is itself `established`: its own
-    `gate` passes over its own payload, and an admitted vouch names its own
-    `id` at its own `tagOf` payload. "Nothing anonymous": no non-seed part
-    of the closure stands on testimony that names some OTHER part sharing
-    its `id`.
+/-- **`ProvenanceFloor(a)`** (formerly `ProvenanceCeiling`; the bounded
+    interval has two ends and this is the lower): the provenance floor,
+    stated NODE-WISE — every non-seed member of `a`'s closure is itself
+    `established`: its own `gate` passes over its own payload, and an
+    admitted vouch names its own `id` at its own `tagOf` payload. "Nothing
+    anonymous": no non-seed part of the closure stands on testimony that
+    names some OTHER part sharing its `id`.
 
-    This restates the id-keyed `ProvenanceCeilingByBasis` above: `Node.id`
+    This restates the id-keyed `ProvenanceFloorByBasis` above: `Node.id`
     carries no uniqueness invariant, so a floor keyed through `basis`'s
     id-only existential search can be met on a different member's
     establishment, not the asked-about member's own —
-    `provenanceCeiling_basis_keyed_admits_anonymous` above mechanizes the
+    `provenanceFloor_basis_keyed_admits_anonymous` above mechanizes the
     gap. This form closes it: `established` is computed at THIS member's
     own `(id, payload)` pair directly, never searched for elsewhere.
 
@@ -153,9 +222,9 @@ theorem provenanceCeiling_basis_keyed_admits_anonymous :
     recursive closure — everything else `Total` additionally demands
     (`total_iff_every_nonseed_closed`). A non-seed `.ground` member has no
     payload to gate or vouch for, so it can never satisfy the existential
-    below — the same exclusion `ProvenanceCeilingByBasis` and `Total` both
+    below — the same exclusion `ProvenanceFloorByBasis` and `Total` both
     make, now forced by `m`'s shape rather than by `basis`'s match. -/
-def ProvenanceCeiling (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
@@ -188,7 +257,7 @@ def ProvenanceCeiling (gate : Payload → Bool) (tagOf : Payload → Tag) (closu
     because it is not a second, competing formalization of "carries a vouch"
     invented for this definition — it is the SAME conjunction the file
     already uses for that phrase: `basis`'s vouch clause (Accounting.lean:37)
-    and `ProvenanceCeiling`'s floor (`def ProvenanceCeiling` above) both key
+    and `ProvenanceFloor`'s floor (`def ProvenanceFloor` above) both key
     "carries a vouch" on `established`, never on bare σ-membership. Seeds
     are never counted: `seeds_are_imports` puts every seed in `.import`,
     never `.attestGap`, independent of this filter (`trustSurface` itself
@@ -198,8 +267,8 @@ def ProvenanceCeiling (gate : Payload → Bool) (tagOf : Payload → Tag) (closu
     (`distance_not_anti_snapshot`): a member can gain establishment as
     evidence grows and move from `establishGap` into the counted
     `attestGap` bucket, so the count can rise. It IS antitone **from the
-    provenance floor** (`distance_anti_snapshot_of_provenance_ceiling`):
-    once `ProvenanceCeiling` holds at `σ`, every non-seed member is already
+    provenance floor** (`distance_anti_snapshot_of_provenance_floor`):
+    once `ProvenanceFloor` holds at `σ`, every non-seed member is already
     established, so growth can only close members out of the count, never
     newly establish one into it. -/
 def distance (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
@@ -377,18 +446,18 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
       simpa [Node.id] using
         closed_carries_corroboration_in_basis gate tagOf closureOk P σ a _ hmem hclosed
 
-/-- **`total_subset_provenance_ceiling`**: `Total a → ProvenanceCeiling a` —
-    the trust-surface ceiling sits inside the provenance ceiling, the
+/-- **`total_subset_provenance_floor`**: `Total a → ProvenanceFloor a` —
+    the trust-surface ceiling sits inside the provenance floor, the
     containment half of the paper's bounded interval. Direct from
     `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
     under `Total`, every non-seed member classifies `closed`, and a `closed`
     member is never `ground` (`ground_forced_import`) and is established at
-    its OWN `(id, payload)` — exactly what the node-wise `ProvenanceCeiling`
+    its OWN `(id, payload)` — exactly what the node-wise `ProvenanceFloor`
     now asks for, with no detour through `basis`. -/
-theorem total_subset_provenance_ceiling (gate : Payload → Bool) (tagOf : Payload → Tag)
+theorem total_subset_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (a : Node Payload) (hTotal : Total gate tagOf closureOk P σ a) :
-    ProvenanceCeiling gate tagOf closureOk P σ a := by
+    ProvenanceFloor gate tagOf closureOk P σ a := by
   intro m hmem hnotSeed
   have hclosed : classify gate tagOf closureOk P σ m = .closed :=
     (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mp hTotal m hmem hnotSeed
@@ -435,10 +504,10 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
 
-/-- **`provenance_ceiling_not_total`**: a concrete node genuinely inside
-    `ProvenanceCeiling` but outside `Total` — `total_subset_provenance_ceiling`
+/-- **`provenance_floor_not_total`**: a concrete node genuinely inside
+    `ProvenanceFloor` but outside `Total` — `total_subset_provenance_floor`
     is a proper containment, not an accidental equality; the interval between
-    the two ceilings has interior.
+    the floor and the ceiling has interior.
 
     The witness `a := .derived 1 () []` is the SOLE member of its own
     closure (`inputs = []`) and is non-seed unconditionally
@@ -446,7 +515,7 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     degenerate all-seed configuration the vacuity trap hides behind: with no
     non-seed member at all, `total_iff_every_nonseed_closed`'s universal
     would hold vacuously and `Total` would already be true, making any
-    separation from `ProvenanceCeiling` impossible to witness. Here the
+    separation from `ProvenanceFloor` impossible to witness. Here the
     universal is instantiated non-vacuously, at `a` itself, and the
     separation is carried entirely by that one `.derived` node: it genuinely
     holds an admitted vouch (`established` is `gate ∧ admitted vouch`, and
@@ -454,10 +523,10 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     (`closureOk` is forced `false`, so `classify` lands `.attestGap`, never
     `.closed`). `established` is asked directly at this node's own `(id,
     payload)` — exactly the fact this witness demonstrates, without the
-    `basis` indirection `ProvenanceCeilingByBasis` used to need. -/
-theorem provenance_ceiling_not_total :
+    `basis` indirection `ProvenanceFloorByBasis` used to need. -/
+theorem provenance_floor_not_total :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
-      ProvenanceCeiling (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a ∧
+      ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a ∧
       ¬ Total (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
   refine ⟨⟨fun _ => false, fun _ => true⟩, [Evidence.vouch () 1 ()], Node.derived 1 () [], ?_, ?_⟩
   · intro m hmem hnotSeed
@@ -471,8 +540,8 @@ theorem provenance_ceiling_not_total :
       (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
     simp [classify, established, corroborated]
 
-/-- **`provenance_ceiling_interior_climbing`**: a witness genuinely PARTWAY UP
-    the bounded interval, strictly stronger than `provenance_ceiling_not_total`
+/-- **`provenance_floor_interior_climbing`**: a witness genuinely PARTWAY UP
+    the bounded interval, strictly stronger than `provenance_floor_not_total`
     along both axes that witness left minimal.
 
     `closureOk` is **non-constant** — `id : Bool → Bool` on a two-node
@@ -492,7 +561,7 @@ theorem provenance_ceiling_not_total :
 
     Both members are **established** (each carries an admitted vouch keyed to
     its own `id` and `tagOf`) AND **corroborated** (each carries an admitted
-    corroboration targeting its own `id`), so `ProvenanceCeiling` holds at
+    corroboration targeting its own `id`), so `ProvenanceFloor` holds at
     BOTH and neither is disqualified on the record-and-testimony axes —
     `closureOk` is isolated as the ONE conjunct that tells `root` and `child`
     apart: `child` passes it and reaches `.closed`; `root` fails it alone
@@ -506,19 +575,19 @@ theorem provenance_ceiling_not_total :
     witness is exactly `[root]` — `child` is filtered out because it closed,
     `root` remains because it did not, and nothing else is in the closure to
     pad or hide the count. `root` is precisely the enumerable member that
-    meets the floor (`ProvenanceCeiling`'s vouch) while failing to close —
+    meets the floor (`ProvenanceFloor`'s vouch) while failing to close —
     the corpus-reportable gap the paper claims, demonstrated at size 1 rather
     than merely shown non-empty.
 
-    `provenance_ceiling_not_total`'s singleton witness is KEPT: it remains
+    `provenance_floor_not_total`'s singleton witness is KEPT: it remains
     the true minimal case — no composition, `closureOk` constantly `false` —
     useful precisely because it isolates non-vacuity from every other moving
     part. This theorem is the case built on top of it: same shape of claim,
     with the composition and the partial-climb structure the paper's
     "bounded interval a system CLIMBS" language actually describes. -/
-theorem provenance_ceiling_interior_climbing :
+theorem provenance_floor_interior_climbing :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      ProvenanceCeiling (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
+      ProvenanceFloor (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
       ¬ Total (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
       trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a =
         [Node.derived 2 false [Node.derived 1 true []]] := by
@@ -546,8 +615,8 @@ theorem provenance_ceiling_interior_climbing :
   · simp only [trustSurface, hlist]
     simp [classify, established, corroborated, Node.id]
 
-/-- **`distance_interior_climbing`**: at `provenance_ceiling_interior_climbing`'s
-    two-node witness — floor met (`ProvenanceCeiling`), ceiling missed
+/-- **`distance_interior_climbing`**: at `provenance_floor_interior_climbing`'s
+    two-node witness — floor met (`ProvenanceFloor`), ceiling missed
     (`¬ Total`) — the distance remaining is exactly **one**. `trustSurface`
     there is `[root]` (that theorem's third conjunct); `root` is `attestGap`
     (established via its own vouch and corroboration, recursively closed
@@ -776,7 +845,7 @@ theorem distance_le_trustSurface_length_anti_snapshot (gate : Payload → Bool) 
 /-- **`trustSurface_strict_contraction_witness`**: a non-vacuity witness that
     `trustSurface_anti_snapshot`'s inclusion can be STRICT — growth need not
     merely fail to add a member back; it can remove one. Reuses
-    `provenance_ceiling_interior_climbing`'s configuration: at `σ = []`
+    `provenance_floor_interior_climbing`'s configuration: at `σ = []`
     nothing is established, so `classify` lands `establishGap` everywhere
     and neither closure member is filtered out of `trustSurface`
     (`= [root, child]`, length 2); growing to that witness's four-evidence
@@ -815,7 +884,7 @@ theorem trustSurface_strict_contraction_witness :
     decide
 
 -- ===========================================================================
--- Distance at the floor — the node-wise `ProvenanceCeiling` pins `distance`
+-- Distance at the floor — the node-wise `ProvenanceFloor` pins `distance`
 -- to a plain count, and makes it antitone where it is not antitone in
 -- general (X9)
 -- ===========================================================================
@@ -841,20 +910,20 @@ private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (t
   · exact absurd (by simp [hcascade]) hnc
   · simp [hcascade]
 
-/-- **`distance_eq_nonseed_surface_of_provenance_ceiling`**: at the floor,
+/-- **`distance_eq_nonseed_surface_of_provenance_floor`**: at the floor,
     `distance` is exactly the count of non-seed members of the trust
     surface — the plain reading the abstract's "the number of parts that
     carry a vouch and have not yet closed" invites, made true by
-    `ProvenanceCeiling` rather than assumed. Every surface member is either
+    `ProvenanceFloor` rather than assumed. Every surface member is either
     a seed (`import`, never `attestGap`, `seeds_are_imports`) or, under the
     floor, established at its own `(id, payload)` and — being in the
     surface — not closed, hence `attestGap` by
     `attestGap_of_established_not_closed`. The two predicates `= .attestGap`
     and `= ¬seed` agree pointwise over the surface, so `List.filter_congr`
     gives the same list, not merely the same length. -/
-theorem distance_eq_nonseed_surface_of_provenance_ceiling (gate : Payload → Bool) (tagOf : Payload → Tag)
+theorem distance_eq_nonseed_surface_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
-    (hCeil : ProvenanceCeiling gate tagOf closureOk P σ a) :
+    (hCeil : ProvenanceFloor gate tagOf closureOk P σ a) :
     distance gate tagOf closureOk P σ a =
       ((trustSurface gate tagOf closureOk P σ a).filter fun m => !m.seed?).length := by
   simp only [distance]
@@ -894,12 +963,12 @@ private theorem distance_eq_depclosure_filter_attestGap (gate : Payload → Bool
     rcases classify_exhaustive gate tagOf closureOk P σ m with h | h | h | h <;> simp [h]
   simp only [distance, trustSurface, List.filter_filter, hstep]
 
-/-- **`distance_anti_snapshot_of_provenance_ceiling`**: from the floor,
+/-- **`distance_anti_snapshot_of_provenance_floor`**: from the floor,
     growth only ever DECREASES `distance` — the antitone claim that fails
     in general (`distance_not_anti_snapshot`) becomes true once
-    `ProvenanceCeiling` holds at the starting snapshot `σ`.
+    `ProvenanceFloor` holds at the starting snapshot `σ`.
 
-    Route: `ProvenanceCeiling` already puts every non-seed closure member's
+    Route: `ProvenanceFloor` already puts every non-seed closure member's
     establishment in place at `σ`; `established` only grows
     (`established_mono_snapshot`), so no member can newly cross from
     `establishGap` into `attestGap` between `σ` and `σ'` — the mechanism
@@ -917,10 +986,10 @@ private theorem distance_eq_depclosure_filter_attestGap (gate : Payload → Bool
     same shape first). This is a different proof route than
     `trustSurface_sublist_snapshot`'s (which tracks the surface, not the
     count), though both rest on the same two growth facts. -/
-theorem distance_anti_snapshot_of_provenance_ceiling (gate : Payload → Bool) (tagOf : Payload → Tag)
+theorem distance_anti_snapshot_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : SnapshotExt σ σ') (a : Node Payload)
-    (hCeil : ProvenanceCeiling gate tagOf closureOk P σ a) :
+    (hCeil : ProvenanceFloor gate tagOf closureOk P σ a) :
     distance gate tagOf closureOk P σ' a ≤ distance gate tagOf closureOk P σ a := by
   rw [distance_eq_depclosure_filter_attestGap, distance_eq_depclosure_filter_attestGap]
   apply List.Sublist.length_le
