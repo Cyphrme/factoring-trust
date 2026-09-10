@@ -14,21 +14,19 @@ The monimic calculus has one judgment, stratum-indexed: $c$ holds over $R$ at st
 
 $$R \vdash^{s} c \triangleleft \pi$$
 
-The rest is sugar: $R \vdash^{+} c \triangleleft \pi$ quantifies the conclusion over extensions of $R$ ($\lean{EnduringSound}$ against $\lean{SnapshotSound}$); $R \models c$ is the core at oracle, where every claim has a checker ($\lean{hasChecker\_trivial}$) and a scheme exists exactly when $c$ is determined ($\lean{snapshot\_iff\_determined\_ALL}$). The standing calculus judges an artifact $a$ against the evidence $\sigma$ admitted so far, surface $\Sigma$ open and basis $B$ standing:
+The rest is sugar: $R \vdash^{+} c \triangleleft \pi$ quantifies the conclusion over extensions of $R$ ($\lean{EnduringSound}$ against $\lean{SnapshotSound}$); $R \models c$ is the core at oracle, where every claim has a checker ($\lean{hasChecker\_trivial}$) and a scheme exists exactly when $c$ is determined ($\lean{snapshot\_iff\_determined\_ALL}$); fixing $s$ makes the checker's stratum an explicit design input, since the same determined sentence can have a checker at oracle and none at *computable* ($\lean{unsettledClaim\_not\_computableMembership}$). The standing calculus judges an artifact $a$ against the evidence $\sigma$ admitted so far, surface $\Sigma$ open and basis $B$ standing:
 
 $$\sigma \therefore a \because \langle \Sigma \mid B \rangle$$
 
 It is not sugar over the first. The record enters only through a realization, and no function of the record recovers an artifact's surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$); a verdict about a claim and one about an artifact are verdicts about different objects.
 <!-- obl:gram-forms final:proved/machine via:EonEalm.EnduringSound, EonEalm.SnapshotSound, EonEalm.hasChecker_trivial, EonEalm.snapshot_iff_determined_ALL -->
 <!-- obl:gram-two-calculi final:proved/machine via:Ceiling.trustSurface_not_function_of_record -->
+<!-- obl:gram-strata final:proved/machine via:EonEalm.hasChecker_trivial, Effective.NonCertifiable.unsettledClaim_not_computableMembership -->
 
 The six cells of @tbl-residues are the terms, six constructors, the world-measure rows carrying no checker tag because the gate leaves none ($\lean{Term}$); a term's residue is the first axis that fails ($\lean{failureMode}$).
-In the judgments: inclusion is $R \vdash^{+} c \triangleleft \pi$ ($\lean{inclusionClaim}$); the current tip is $R \vdash c \triangleleft \pi$ with $\neg\, R \vdash^{+} c$, unmade by the next append ($\lean{isTip\_not\_monotone}$); a build that never finishes is $R \models c$ and $R \nvdash c$ at *computable* ($\lean{stuckClaim}$); authorship is $R \not\models c$ ($\lean{exists\_undetermined\_monotone}$); an artifact built from others has $\sigma \therefore d \because \langle \Sigma_d \mid B_d \rangle$ with $B_d \supseteq B_c \cup B_b$ ($\lean{basis}$); a seed is on every surface and nothing discharges it ($\lean{seeds\_always\_residual}$, $\lean{no\_seed\_discharged}$). Any of the six can now be written, its residue read off @tbl-residues.
+In the judgments, the current tip is $R \vdash c \triangleleft \pi$ with $\neg\, R \vdash^{+} c$, unmade by the next append ($\lean{isTip\_not\_monotone}$); a seed is on every surface and nothing discharges it ($\lean{seeds\_always\_residual}$, $\lean{no\_seed\_discharged}$). The calculus document in the supplementary material writes out the rest.
 <!-- obl:gram-terms final:proved/machine via:Witness.Grammar.Term, Witness.Grammar.Term.cell, EonEalm.failureMode -->
-<!-- obl:gram-sentences final:proved/machine via:Witness.Cells.inclusionClaim, Instance.QueryProof.isTip_not_monotone, Effective.NonCertifiable.stuckClaim, Witness.Cells.exists_undetermined_monotone, Ceiling.basis, Ceiling.seeds_always_residual, Ceiling.no_seed_discharged -->
-
-Certifiability bites at the stratum annotation: at *oracle* $\vdash^{\mathit{oracle}}$ is $\models$; at *computable* the same sentence can change cell. "No build the log names has finished" is determined, at oracle in the liveness cell, and at computable has no checker by the halting problem ($\lean{unsettledClaim\_not\_computableMembership}$), landing in the last row. The stratum is a design input the calculus makes explicit.
-<!-- obl:gram-strata final:proved/machine via:EonEalm.hasChecker_trivial, Effective.NonCertifiable.unsettledClaim_not_computableMembership -->
+<!-- obl:gram-sentences final:proved/machine via:Instance.QueryProof.isTip_not_monotone, Ceiling.seeds_always_residual, Ceiling.no_seed_discharged -->
 
 Three laws, each over its own order.
 
@@ -67,20 +65,8 @@ Adequacy is to a partition. The trichotomy is exhaustive over arbitrary claims (
 The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous, every non-seed part established at its own payload ($\lean{ProvenanceCeiling}$), and the *total ceiling*, nothing open but the seeds ($\lean{Total}$). The ceiling lies inside the floor ($\lean{total\_subset\_provenance\_ceiling}$), the interval has interior ($\lean{provenance\_ceiling\_interior\_climbing}$), and the distance counts the surface's vouched, unclosed members ($\lean{distance}$), zero at the ceiling ($\lean{distance\_eq\_zero\_of\_total}$) and one at the introduction's two-node artifact ($\lean{distance\_interior\_climbing}$). The surface only contracts; the distance can rise before the floor as parts stop being anonymous ($\lean{distance\_not\_anti\_snapshot}$), is the non-seed surface at the floor ($\lean{distance\_eq\_nonseed\_surface\_of\_provenance\_ceiling}$), and only falls after it ($\lean{distance\_anti\_snapshot\_of\_provenance\_ceiling}$). Hold a system to the floor first; the ceiling is an ambition, and the gap a number a corpus reports.
 <!-- obl:gram-interval final:proved/machine via:Ceiling.ProvenanceCeiling, Ceiling.Total, Ceiling.total_subset_provenance_ceiling, Ceiling.provenance_ceiling_interior_climbing, Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_eq_nonseed_surface_of_provenance_ceiling, Ceiling.distance_anti_snapshot_of_provenance_ceiling, Ceiling.trustSurface_anti_snapshot -->
 
-The closest collision with $\vdash^{+}$ is F\*'s monotonic state, a property witnessed in a prior state and recalled later, provided state evolves by a preorder the property respects [@ahman-et-al-2018]. Same shape, different kind: their token is ghost state checked by the trusted typechecker verifying the program itself; ours is a certificate an untrusted party checks against a commitment. @tbl-borrowed names each remaining symbol's home.
+The closest collision with $\vdash^{+}$ is F\*'s monotonic state, a property witnessed in a prior state and recalled later, provided state evolves by a preorder the property respects [@ahman-et-al-2018]. Same shape, different kind: their token is ghost state checked by the trusted typechecker verifying the program itself; ours is a certificate an untrusted party checks against a commitment.
 <!-- obl:gram-fstar status:dispatchable target:cited via:citation register (ahman-et-al-2018 abstract read at arXiv 2026-09-10; the no-commitment finding is P2-1b's full-text read) -->
 
-| Symbol | Field | Source |
-|:--|:--|:--|
-| $\langle\mu;M;f\rangle$, closed under $\wedge$, $\vee$ | algebra of programming | @bird-1987; @gibbons-1996 |
-| $[a,b)$, $[a,\mathit{now})$ | temporal databases | @snodgrass-temporal; @sql-2011-temporal |
-| the checker tag | certifying algorithms | the witness predicate, @mcconnell-2011 |
-| $\models$, context-invariance | epistemic logic | knowledge fixed by the view, @halpern-moses-1990 |
-| $c \triangleleft \pi$, a certificate against a digest | authenticated data structures | @miller-2014 |
-| $B$, a basis of principals | truth maintenance; access control | ATMS labels, @dekleer-1986; *says*, @ablp-1993 |
-| $\Sigma$, a surface of open nodes | truth maintenance | IN and OUT nodes, @doyle-tms-1979 |
-
-: Borrowed, symbol by symbol. {#tbl-borrowed}
-
-Not borrowed, each a theorem here: the enduring judgment, a certificate typed as surviving extension; three parameters in one object, which makes the count derivable; the residue typed by which mode failed, where an ATMS label does not say why an assumption is there; two quantities moving oppositely under one growth event; refutation without contraction, where belief revision replaces the set by a subset without the retracted sentence [@agm-1985]; adequacy with the fold class as target. Every symbol has a home; no field held all three parameters, the nearest held two, so none could say in how many ways verification fails. The trichotomy takes from here its forms, $\models$, $\vdash$, $\vdash^{+}$, and the six residues as terms.
+Six things are not borrowed, each a theorem here, the strongest a certificate typed as surviving extension; the calculus document in the supplementary material states the rest. Every symbol has a home, and related work draws each line; no field held all three parameters of a fold, and the nearest held two, locality and stable facts [@halpern-moses-1990], so none could say in how many ways verification fails. The trichotomy takes from here its forms, $\models$, $\vdash$, $\vdash^{+}$, and the six residues as terms.
 <!-- obl:gram-line status:dispatchable target:cited via:citation register (bird-1987, gibbons-1996, snodgrass-temporal, sql-2011-temporal, halpern-moses-1990, dekleer-1986, doyle-tms-1979, ablp-1993 read at source 2026-09-10; mcconnell-2011, miller-2014, agm-1985 register-sourced) -->
