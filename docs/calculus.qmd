@@ -241,7 +241,7 @@ $$
 R \vdash^{+} \langle (e \mapsto \{X\} \text{ if } e \text{ renews } X \text{ else } \varnothing) ; (\mathcal{P}, \cup, \varnothing) ; (\cdot = \varnothing) \rangle [b{-}L, b) = \top \mathbin{\triangleleft} \pi \qquad \text{row 1}
 $$
 
-The window is fixed, so absence is proved and monotone. The mechanized member of this shape is `Instance.QueryProof.refutationAbsenceClaim`, the same fold with `Instance.QueryProof.refuteMeasure` as the measure and `Instance.QueryProof.listMonoid` as the carrier: enduring (`Instance.QueryProof.refutationAbsence_enduring_exists`), with the number of block openings bounded (`Instance.QueryProof.refutationAbsence_certLen`). Absence over $[0,\mathit{now})$ is not monotone (`Instance.QueryProof.movingAbsence_not_monotone`), which is the whole difference, in one parameter.
+The window is fixed, so absence is proved and monotone. The mechanized member of this shape is `Instance.QueryProof.refutationAbsenceClaim`, with all three parameters substituted: `Instance.QueryProof.refuteMeasure` as the measure, `Instance.QueryProof.listMonoid` as the carrier, and the prefix window $[0,b)$ in place of $[b{-}L,b)$. Both windows are fixed, and that is what the row turns on; the lower bound moves no cell. It is enduring (`Instance.QueryProof.refutationAbsence_enduring_exists`), with the number of block openings bounded (`Instance.QueryProof.refutationAbsence_certLen`). Absence over $[0,\mathit{now})$ is not monotone (`Instance.QueryProof.movingAbsence_not_monotone`), which is the whole difference, in one parameter.
 
 **Tip currency**, the prediction.
 
@@ -429,7 +429,7 @@ What the calculi do not say, and what each symbol owes to an existing field.
 - **The checker tag is declared.** The term language carries a computability claim it cannot decide; a genuine checker at the computable stratum is what discharges or refutes it (`TrichotomyComp.ComputableMembership`, `Effective.NonCertifiable.stuckClaim_not_computableMembership`).
 - **The design dial is guidance, not a theorem about domains.** Where a domain's entries are derivation events the accounting collapses into the monimic calculus; the standing calculus never requires it. The results of the standing calculus are about the graph it is given.
 - **The claim connectives and kind-restriction are sugar, and the standing judgment is outside the term language.** `Witness.Grammar.Term` has six constructors and no more; conjunction and disjunction are operations over claims, kind-restriction is a choice of measure, and the standing judgment ranges over closures, not records.
-- **Consistency has no declaration of its own.** It is `Instance.QueryProof.queryClaim` with the digest monoid at a prefix length; inclusion has its own declaration because it is the row-1 inhabitant the cell table names.
+- **The digest-fibre forms of inclusion and consistency have no declaration of their own.** Consistency is `Instance.QueryProof.queryClaim` with the digest monoid at a prefix length; inclusion's digest fold, over one position, is stated here as a fold and nowhere as a declaration. Both are row 1 by the same test: a record-only measure, a checker, and a fixed window. What inclusion has is a declaration for its membership form: `Witness.Cells.inclusionClaim`, the row-1 inhabitant the cell table names, is plain membership $e \in R$ and not the digest fold.
 
 ### Borrowed, and the source names it {#sec-borrowed}
 
