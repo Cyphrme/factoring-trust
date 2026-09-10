@@ -69,7 +69,7 @@ mistake in a different sentence. The joint content lives in
 `discharges_forces_binding` and `discharges_seed_iff_certifies_empty`, not
 in L1.
 
-## Round 3 — both instances CONSTRUCT their realization
+## Both instances CONSTRUCT their realization
 
 An unconstructed `ρ` only shows the ceiling holds IF a realization exists;
 it never shows one does. `Instance.Identity.identityRealization` and
@@ -97,7 +97,7 @@ variable {Payload : Type}
 /-- **A record realization for `a`**: the domain-supplied map from the
     accounting world into the scheme world, subject to (R1) dependency-order
     faithfulness and (R2) the seed boundary — both scoped to `a`'s own
-    closure, not the whole `Node Payload` type. **Why scoped (round 4):**
+    closure, not the whole `Node Payload` type. **Why scoped:**
     the ceiling itself is always a statement about one specific `a`
     (`Ceiling.ceiling` takes it as a parameter); `recordOf` is never
     consulted outside `depclosure a`. The unscoped version demanded a
@@ -153,7 +153,7 @@ exactly what a LENGTH (count) does, and exactly what `encode` collapsing to
 one entry does. `Instance.Identity`/`Instance.SuretyLite` never build such
 siblings in practice (`chain` and every witness use single-input
 `.derived` nodes only), so scoping `RecordRealization` to `depclosure a`
-(round 4, below) does not rescue content-informative `encode` either — a
+does not rescue content-informative `encode` either — a
 domain whose OWN closure genuinely branches would still hit this, scoped
 or not; the neutral core cannot assume otherwise. This is the "obstruction,
 named": `encode : Payload → Entry`, informative per payload, is not
@@ -287,7 +287,7 @@ GIVEN two named hypotheses. This is genuinely content-VARYING (unlike
 `globalLog` does).
 
 **What Reading B costs, stated precisely, not smuggled — matching (R1)/
-(R2) exactly, and NOW SCOPED to `depclosure a` (round 4) rather than the
+(R2) exactly, and NOW SCOPED to `depclosure a` rather than the
 whole type:**
 - **(H1) id-monotonicity, on `a`'s closure**: `∀ n ∈ depclosure a,
   ∀ m ∈ depclosure n, m.id ≤ n.id`.

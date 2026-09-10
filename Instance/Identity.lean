@@ -207,7 +207,7 @@ theorem identity_recCount_chain (evs : List (Nat × KeyEvent PrincipalId)) :
         List.attach_nil, List.map_nil, List.sum_nil, ih]
       omega
 
-/-! ## Round 4 — discharging (H1)/(H2) from `chain`'s own structure
+/-! ## Discharging (H1)/(H2) from `chain`'s own structure
 
 `chain` takes ids as arbitrary caller-supplied `Nat`s; nothing in its
 definition forces monotonicity. The two obligations `logRealization`
@@ -328,7 +328,7 @@ def identityRealization (globalLog : Nat → Entry) (evs : List (Nat × KeyEvent
 /-- **`identity_ceiling`** — the paper's "identity is at the ceiling"
     corollary: one application of `Ceiling.ceiling` at this domain, under
     the domain's own `hfiber`, over the CONSTRUCTED, content-varying
-    `identityRealization` — scoped to `a := chain evs` (round 4: the
+    `identityRealization` — scoped to `a := chain evs` (the
     ceiling is always a statement about one specific `a`, and `chain evs`
     is the identity system's own). `hSorted`/`hPos` are the two remaining
     explicit hypotheses (H1)/(H2), threaded exactly like `hfiber`, never
