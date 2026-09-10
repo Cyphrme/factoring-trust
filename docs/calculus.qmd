@@ -55,10 +55,10 @@ c  ::=  Q = v                       the query's answer
      |  c | k                       kind-restriction, a choice of measure
 
 -- THE CORE JUDGMENT — one form, stratum-indexed. Everything else is sugar.
-J  ::=  R ⊢^s c ◁ π                 c holds over R at stratum s, certificate π
+J  ::=  R ⊢_s c ◁ π                 c holds over R at stratum s, certificate π
 
 -- SUGAR, defined by the core and never a separate primitive
-R ⊢⁺^s c ◁ π   :=   the core with its conclusion quantified over extensions
+R ⊢⁺_s c ◁ π   :=   the core with its conclusion quantified over extensions
 R ⊨ c          :=   the core at the ORACLE stratum, where certifiability is vacuous
 
 -- NOT sugar, and NOT this calculus: the standing judgment, over different objects
@@ -83,8 +83,8 @@ The claim connectives are sugar over `EonEalm.Claim` and add no constructor to `
 
 | Form | Reads | Calculus | Carried by |
 |:--|:--|:--|:--|
-| $R \vdash^{s} c \mathbin{\triangleleft} \pi$ | $c$ holds over $R$ at stratum $s$, certificate $\pi$: a scheme exists whose verifier is checkable at $s$ and accepts $\pi$ | monimic, the core | `EonEalm.Scheme`, `EonEalm.SnapshotSound`; at $s$ = computable the verifier is `ComputablePred` (`TrichotomyComp.trichotomy_snap_COMP_iff`) |
-| $R \vdash^{+s} c \mathbin{\triangleleft} \pi$ | the core with its conclusion quantified over every extension of $R$: $c$ endures | monimic, sugar | `EonEalm.EnduringSound` |
+| $R \vdash_{s} c \mathbin{\triangleleft} \pi$ | $c$ holds over $R$ at stratum $s$, certificate $\pi$, the stratum $s$ as a subscript so it never collides with the enduring mark: a scheme exists whose verifier is checkable at $s$ and accepts $\pi$ | monimic, the core | `EonEalm.Scheme`, `EonEalm.SnapshotSound`; at $s$ = computable the verifier is `ComputablePred` (`TrichotomyComp.trichotomy_snap_COMP_iff`) |
+| $R \vdash^{+}_{s} c \mathbin{\triangleleft} \pi$ | the core with its conclusion quantified over every extension of $R$: $c$ endures. Read modally, $R \vdash^{+} c \mathbin{\triangleleft} \pi$ is $R \vdash \Box c \mathbin{\triangleleft} \pi$ with $\Box$ ranging over every extension of $R$: `EonEalm.EnduringSound` is `EonEalm.SnapshotSound` of the extension-quantified claim, up to the order of quantifiers (`Core/Schemes.lean`; a propositional equivalence, not a definitional one); the paper keeps the mark on the judgment because what is new is the certificate, not the claim operator | monimic, sugar | `EonEalm.EnduringSound` |
 | $R \vDash c$ | the core at the oracle stratum, where every predicate has a checker: $c$ is determined | monimic, sugar | `EonEalm.snapshot_iff_determined_ALL`, `EonEalm.hasChecker_trivial` |
 | $R \nvDash c$ | no scheme at any stratum: $c$ is not determined | monimic, the gate | `EonEalm.determination_gate` |
 | $R \nvdash c$ | determined, but no checker at the stratum named: no scheme there | monimic | `Effective.NonCertifiable.stuckClaim_no_snapshot_scheme` (an instance at the computable stratum) |
@@ -124,8 +124,8 @@ The six rows are the type `Witness.Grammar.Cell`. `Witness.Grammar.Term.cell` re
 
 | Rule | Statement | Declaration |
 |:--|:--|:--|
-| Snap | $R \vdash^{s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined and its projection is certifiable at $s$ | `EonEalm.snapshot_characterization` (oracle), `TrichotomyComp.trichotomy_snap_COMP_iff` (computable) |
-| End | $R \vdash^{+s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined, certifiable at $s$, and monotone | `EonEalm.endurance_iff_monotone`, `EonEalm.trichotomy_ALL_iff` (oracle), `TrichotomyComp.comp_COMP_iff` (computable) |
+| Snap | $R \vdash_{s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined and its projection is certifiable at $s$ | `EonEalm.snapshot_characterization` (oracle), `TrichotomyComp.trichotomy_snap_COMP_iff` (computable) |
+| End | $R \vdash^{+}_{s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined, certifiable at $s$, and monotone | `EonEalm.endurance_iff_monotone`, `EonEalm.trichotomy_ALL_iff` (oracle), `TrichotomyComp.comp_COMP_iff` (computable) |
 | End-construct | given the three conditions, a scheme is built | `EonEalm.endurance_construction` |
 | End-forces | an enduring scheme forces monotonicity | `EonEalm.endurance_forces_monotone` |
 | Gate | $\neg$ determined $\Rightarrow$ no scheme at any stratum | `EonEalm.determination_gate`, `Ceiling.binding_admits_no_scheme` |
