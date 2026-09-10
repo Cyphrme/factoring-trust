@@ -77,22 +77,38 @@ Adequacy is to a partition. The trichotomy is exhaustive over arbitrary claims (
 <!-- obl:gram-adequacy-claim final:proved/machine via:Witness.Grammar.denote_isFold_uniform, Witness.Grammar.worldFixed_no_uniform_fold, Witness.Coverage.IsListHom, Witness.Coverage.coverage, Witness.Grammar.adequacy_nominative, Witness.Grammar.degenerate_row5_witness_determined_and_monotone -->
 <!-- obl:gram-adequacy-claim status:dispatchable target:cited via:citation register (bird-1986-prg56 §2.3 Lemma 1 read at source 2026-09-10) -->
 
-The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($\lean{ProvenanceFloor}$), and the *total ceiling*, nothing open but the seeds ($\lean{Total}$). Every artifact at the ceiling is at the provenance floor ($\lean{total\_subset\_provenance\_floor}$), and the distance between them counts the surface's vouched, unclosed members ($\lean{distance}$, @sec-model). [`Figure~\ref{fig-interval}`{=latex}]{.content-visible when-format="pdf"}[@fig-interval]{.content-visible when-format="html"} draws the partition. Hold a system to the provenance floor first; the ceiling is an ambition, and the gap is a number a corpus reports.
-<!-- obl:gram-interval final:proved/machine via:Ceiling.ProvenanceFloor, Ceiling.Total, Ceiling.total_subset_provenance_floor, Ceiling.provenance_floor_interior_climbing, Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_eq_nonseed_surface_of_provenance_floor, Ceiling.distance_anti_snapshot_of_provenance_floor, Ceiling.trustSurface_anti_snapshot, Ceiling.trustSurface_length_anti_snapshot -->
+The open surface has three kinds of part: the seeds, which the domain declared given, $G$; the members vouched for and not yet closed, $V$; and the anonymous, $A$, where a leaf with no record and no declaration is anonymous and stays so until the domain declares it given or records it ($\lean{nonseed\_ground\_anonymous}$). The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($A = \emptyset$, $\lean{ProvenanceFloor}$), and the *total ceiling*, nothing open but the seeds ($\Sigma = G$, $\lean{Total}$). Every artifact at the ceiling is at the provenance floor ($\lean{total\_subset\_provenance\_floor}$), and the distance between them counts the surface's vouched, unclosed members ($\lean{distance}$, @sec-model).
+
+$$
+\begin{aligned}
+\Sigma &= G \uplus V \uplus A \\
+&\ \lean{trustSurface\_partition} \\[4pt]
+\text{provenance floor} &\iff A = \emptyset \\
+&\ \lean{provenance\_floor\_iff\_no\_anonymous} \\[4pt]
+\text{total ceiling} &\iff \Sigma = G \;(\iff V = A = \emptyset) \\
+&\ \lean{total\_iff\_surface\_eq\_seeds} \\
+&\ \lean{total\_iff\_no\_vouched\_no\_anonymous} \\[4pt]
+\text{distance} &= |V| \\
+&\ \lean{distance\_eq\_length\_vouched}
+\end{aligned}
+$$
+
+As evidence is admitted, $|\Sigma|$ only falls; $|V|$ can rise before the floor, and only by taking from $A$, is $|\Sigma| - |G|$ at the floor, and only falls after it, to zero at the ceiling. [`Figure~\ref{fig-interval}`{=latex}]{.content-visible when-format="pdf"}[@fig-interval]{.content-visible when-format="html"} draws the partition. Hold a system to the provenance floor first; the ceiling is an ambition, and the gap is a number a corpus reports.
+<!-- obl:gram-interval final:proved/machine via:Ceiling.ProvenanceFloor, Ceiling.Total, Ceiling.total_subset_provenance_floor, Ceiling.provenance_floor_interior_climbing, Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_eq_nonseed_surface_of_provenance_floor, Ceiling.distance_anti_snapshot_of_provenance_floor, Ceiling.trustSurface_anti_snapshot, Ceiling.trustSurface_length_anti_snapshot, Ceiling.trustSurface_partition, Ceiling.provenance_floor_iff_no_anonymous, Ceiling.total_iff_surface_eq_seeds, Ceiling.total_iff_no_vouched_no_anonymous, Ceiling.distance_eq_length_vouched, Ceiling.nonseed_ground_anonymous -->
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}
 \begin{figure}[t]
 \centering
 \input{fig-interval.tex}
-\caption{The open surface as evidence grows, partitioned: seeds, which nothing discharges (\lean{no\_\allowbreak{}seed\_\allowbreak{}discharged}); vouched, not yet closed, the distance; and anonymous. Nothing enters from above, so the surface only contracts (\lean{trustSurface\_\allowbreak{}length\_\allowbreak{}anti\_\allowbreak{}snapshot}); the distance grows only as anonymous parts gain vouches (\lean{distance\_\allowbreak{}not\_\allowbreak{}anti\_\allowbreak{}snapshot}), is the non-seed surface at the provenance floor (\lean{distance\_\allowbreak{}eq\_\allowbreak{}nonseed\_\allowbreak{}surface\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), then only falls (\lean{distance\_\allowbreak{}anti\_\allowbreak{}snapshot\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), to zero at the total ceiling (\lean{distance\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}total}).}
+\caption{The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls (\lean{trustSurface\_\allowbreak{}length\_\allowbreak{}anti\_\allowbreak{}snapshot}), and no seed leaves (\lean{no\_\allowbreak{}seed\_\allowbreak{}discharged}); $|V|$, the distance, rises only as parts leave $A$ (\lean{distance\_\allowbreak{}not\_\allowbreak{}anti\_\allowbreak{}snapshot}), is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$ (\lean{distance\_\allowbreak{}eq\_\allowbreak{}nonseed\_\allowbreak{}surface\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), and only falls after it (\lean{distance\_\allowbreak{}anti\_\allowbreak{}snapshot\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), to zero at the total ceiling, $\Sigma=G$ (\lean{distance\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}total}).}
 \label{fig-interval}
 \end{figure}
 ```
 :::
 
 ::: {.content-visible when-format="html"}
-![The open surface as evidence grows, partitioned: seeds, which nothing discharges ($\lean{no\_seed\_discharged}$); vouched, not yet closed, the distance; and anonymous. Nothing enters from above, so the surface only contracts ($\lean{trustSurface\_length\_anti\_snapshot}$); the distance grows only as anonymous parts gain vouches ($\lean{distance\_not\_anti\_snapshot}$), is the non-seed surface at the provenance floor ($\lean{distance\_eq\_nonseed\_surface\_of\_provenance\_floor}$), then only falls ($\lean{distance\_anti\_snapshot\_of\_provenance\_floor}$), to zero at the total ceiling ($\lean{distance\_eq\_zero\_of\_total}$).](fig-interval.svg){#fig-interval}
+![The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls ($\lean{trustSurface\_length\_anti\_snapshot}$), and no seed leaves ($\lean{no\_seed\_discharged}$); $|V|$, the distance, rises only as parts leave $A$ ($\lean{distance\_not\_anti\_snapshot}$), is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$ ($\lean{distance\_eq\_nonseed\_surface\_of\_provenance\_floor}$), and only falls after it ($\lean{distance\_anti\_snapshot\_of\_provenance\_floor}$), to zero at the total ceiling, $\Sigma=G$ ($\lean{distance\_eq\_zero\_of\_total}$).](fig-interval.svg){#fig-interval}
 :::
 
 Everything not borrowed is a theorem, the strongest of them $\vdash^{+}$, a certificate whose claim survives extension; the calculus document in the supplementary material writes out every rule. Every symbol has a home, and related work draws each line: no field held all three parameters of a fold. The trichotomy takes from here its forms, $\models$, $\vdash$, $\vdash^{+}$, and the six residues as terms, and proves the adequacy claimed here; the laws are proved with the corollaries (@sec-corollaries).
