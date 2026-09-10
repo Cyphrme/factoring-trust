@@ -19,7 +19,7 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
 | scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
-| enduring-sound | acceptance forces $\Claim$ at every extension of it | $\lean{EnduringSound}$ |
+| enduring-sound | acceptance forces $\Claim$ at every extension of it | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
 | at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
 | at *computable* | such a relation, Turing-computable | $\lean{ComputableMembership}$ |
@@ -40,7 +40,7 @@ A scheme's verifier reads a committed value and a certificate, never the record,
 
 **Enduring construction** ($\lean{endurance\_construction}$$\decl{D34}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{D35}$, so a log or a fact base under inclusion fits.[$\claim{ai}$]{#p-ai}
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $R \vdash^{+} c \triangleleft \pi$: $c$ holds over every extension of $R$ by the certificate $\pi$$\decl{D33}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{D35}$, so a log or a fact base under inclusion fits.[$\claim{ai}$]{#p-ai}
 <!-- obl:model-commitment-scheme final:proved/machine via:EonEalm.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, EonEalm.endurance_iff_monotone_over -->
 
 ## Where cryptography enters
@@ -80,7 +80,7 @@ A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \s
 
 | Order | Carrier | Grows by | Moves | Law |
 |:-----|:-----|:------|:--------|:--------------|
-| $w \sqsubseteq w'$ | records | appended entries | claims endure | $\lean{EnduringSound}$ |
+| $w \sqsubseteq w'$ | records | appended entries | claims endure | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | $\sigma \preccurlyeq \sigma'$ | evidence | admitted evidence | the surface contracts; the basis grows | $\lean{trustSurface\_anti\_snapshot}$, $\lean{basis\_mono\_snapshot}$ |
 
 : The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders}
