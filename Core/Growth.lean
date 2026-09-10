@@ -139,21 +139,23 @@ theorem endurance_iff_monotone_incl
       ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
   endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
 
-/-! ## An existential entry-claim, monotone over `Ext` (X10)
+/-! ## An existential entry-claim, monotone over `Ext`
 
-The calculi section reads "some entry refutes `c`" off the definitions as a monotone
-claim with no theorem cited. `Ext`/`⊑` only ever appends (`Core.Model.Ext`), so any
-entry a record already carries survives every extension — the general fact below,
+`docs/calculus.qmd`'s Refute-endures rule reads "some entry refutes `c`" as a
+monotone claim; this is the theorem behind it. `Ext`/`⊑` only ever appends
+(`Core.Model.Ext`), so any entry a record already carries survives every
+extension — the general fact below,
 stated for an arbitrary entry predicate `p` since this file carries no refutation
-vocabulary of its own to specialize against; the calculi section instantiates `p` to
+vocabulary of its own to specialize against; the calculus instantiates `p` to
 its own refutation predicate on entries. -/
 
-/-- **`existsEntry_monotone`** (X10): for any entry predicate `p`, "some entry of the
+/-- **`existsEntry_monotone`**: for any entry predicate `p`, "some entry of the
     record satisfies `p`" is `Monotone` — the same two-line append argument
     `Effective.NonCertifiable.stuckClaim_monotone` and
     `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate,
-    generalized to an arbitrary one. Serves the calculi section's "some entry refutes
-    `c` is monotone": that claim is the case `p := refutes · c`. -/
+    generalized to an arbitrary one. Serves `docs/calculus.qmd`'s "some entry
+    refutes `c` is monotone" (its Refute-endures rule): that claim is the case
+    `p := refutes · c`. -/
 theorem existsEntry_monotone (p : Entry → Prop) :
     Monotone (fun w (_ : Context) => ∃ e ∈ w, p e) := by
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩
@@ -209,7 +211,7 @@ theorem snapshot_characterization_orderfree {Comm : Type}
         (collision_extraction_reduction_of_noCollision C Witness Chk
           (determinedProj φ hd) hchk hbind w c hacc)
 
-/-! ## The restriction cure (Q6)
+/-! ## The restriction cure
 
 `endurance_iff_monotone_over` above shows *reflexivity* alone builds an enduring
 scheme once `φ` is already `Monotone`. The complementary fact: fixing a claim to a
