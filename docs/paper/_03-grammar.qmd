@@ -10,7 +10,7 @@ $$Q ::= \langle \mu ; M ; f \rangle\,\rho \qquad\qquad c ::= Q = v \;\mid\; c \w
 
 The monimic calculus has one judgment, stratum-indexed: $c$ holds over the monimograph $R$ at stratum $s$ by certificate $\pi$.
 
-$$R \vdash^{s} c \triangleleft \pi$$
+$$R \vdash_{s} c \triangleleft \pi$$
 
 At oracle every claim has a checker ($\lean{hasChecker\_trivial}$), so the annotation costs nothing; at *computable* the same determined sentence can have none ($\lean{unsettledClaim\_not\_computableMembership}$). The stratum is where certifiability starts to constrain: with a checker at that power a determined claim has a certificate, without one it rests on a voucher. Two further forms are sugar over it: $R \vdash^{+} c \triangleleft \pi$ quantifies the conclusion over extensions of $R$ ($\lean{EnduringSound}$ against $\lean{SnapshotSound}$), so the claim endures; $R \models c$ is the core at oracle, where a scheme exists exactly when $c$ is determined ($\lean{snapshot\_iff\_determined\_ALL}$). The stratum is omitted where it is not at issue, the certificate where only its existence matters.
 <!-- obl:gram-forms final:proved/machine via:EonEalm.EnduringSound, EonEalm.SnapshotSound, EonEalm.hasChecker_trivial, EonEalm.snapshot_iff_determined_ALL -->
