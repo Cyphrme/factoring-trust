@@ -2,7 +2,7 @@
 
 The introduction set a verifier holding a digest of a growing record, a claim to decide, and two grants. This section fixes what each denotes: the objects each judgment ranges over, and the two orders that keep them apart.
 
-In the *Meno*, true opinions are the statues of Daedalus: let loose they run away, and are worth little until fastened by an account of the reason why; then they become knowledge and abide [@plato-meno, 97d--98a]. The theorem needs a record in which a tethered claim holds however the record grows: the account of the reason why is the certificate, and that the tie holds under growth is the tether. "Append-only" names a mechanism, and a record can be append-only while every claim about it runs away; endurance belongs to the claim.
+In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loose they run away, and are worth little until fastened by an account of the reason why; then they become knowledge and abide, *monimos* in his word, unrelated to the dialogue's name [@plato-meno, 97d--98a]. The theorem needs a *monimograph*, a record in which a tethered claim abides however the record grows: the account of the reason why is the certificate, and that the tie holds under growth is the tether. "Append-only" names a mechanism, and a record can be append-only while every claim about it runs away; endurance belongs to the claim.
 <!-- obl:model-engage final:directive -->
 
 ## Records, claims, and schemes
@@ -50,7 +50,7 @@ Cryptography enters once, at the first grant, and as an absolute: the commitment
 
 ## Terms of art
 
-A *monimograph* (*monimos*, abiding, Socrates' word for what an opinion becomes once fastened [@plato-meno, 98a], unrelated to the dialogue's name) is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.
+A *monimograph* is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.
 <!-- obl:model-coinages final:directive -->
 <!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
 
