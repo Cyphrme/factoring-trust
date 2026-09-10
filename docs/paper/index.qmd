@@ -67,24 +67,24 @@ date: 2026-07-24
 
 {{< include _02-model.qmd >}}
 
-{{< include _03-theorem.qmd >}}
+<!-- include _03-theorem.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _04-factorization.qmd >}}
+<!-- include _04-factorization.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _05-floor.qmd >}}
+<!-- include _05-floor.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _06-cell-table.qmd >}}
+<!-- include _06-cell-table.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _08-instances.qmd >}}
+<!-- include _08-instances.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _09-scope-objections.qmd >}}
+<!-- include _09-scope-objections.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _10-related-work.qmd >}}
+<!-- include _10-related-work.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _11-conclusion.qmd >}}
+<!-- include _11-conclusion.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _12-acknowledgment.qmd >}}
+<!-- include _12-acknowledgment.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _13-appendix-witnesses.qmd >}}
+<!-- include _13-appendix-witnesses.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-{{< include _14-appendix-carriers.qmd >}}
+<!-- include _14-appendix-carriers.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
