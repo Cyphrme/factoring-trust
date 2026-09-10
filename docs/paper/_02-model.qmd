@@ -1,182 +1,89 @@
 # The Model {#sec-model}
 
-The model is kept deliberately small: two definitions per axis, each
-with its credited home stated inline, and nothing else. Every object
-below is mechanized in Lean 4; Appendix B lists each claim this paper
-makes against the declaration that carries it, so nothing here depends
-on Lean syntax to be read.
+The introduction set a verifier holding a digest of a growing record, a claim to decide, and two grants. This section fixes what each denotes: the objects each judgment ranges over, and the two orders that keep them apart.
 
-## Records, contexts, and claims
+In the *Meno*, true opinions are the statues of Daedalus: let loose they run away, and are worth little until fastened by an account of the reason why; then they become knowledge and abide [@plato-meno, 97d--98a]. The theorem needs a record in which a tethered claim holds however the record grows. "Append-only" names a mechanism, and a record can be append-only while every claim about it runs away; endurance belongs to the claim.
+<!-- obl:model-engage final:directive -->
 
-A **record** is a finite, append-only sequence of entries,
-$\Record := \mathrm{List}\ \mathit{Entry}$, ordered by the prefix
-relation $\sqsubseteq$: $w \sqsubseteq w'$ iff $w$ is a prefix of $w'$.
-Records grow only by appending — nothing already committed is ever
-edited or removed. A **context** $\Context$ stands for everything a
-verifier does *not* see: causal history, wall-clock time, key custody,
-the existence of other records. A **world** pairs the two,
-$\World := \Record \times \Context$.
+## Records, claims, and schemes
 
-A **claim** is a predicate over a world,
-$\Claim : \Record \to \Context \to \mathrm{Prop}$ — "the entry at
-position $k$ was authored by principal $A$," "record $w$ is the
-canonical log's current head." The claim, not the record alone, is what
-a verifier is asked to check.
+@tbl-record lists the monimic calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are every axiom it adds to Lean's own, so any domain fits. Because two contexts differ, some claim is undetermined ($\lean{exists\_undetermined\_claim}$): determination restricts.
 
-**The declared axiom base.** $\mathit{Entry}$ and $\Context$ are
-introduced as opaque types ($\lean{Entry}$, $\lean{Context}$), which is what keeps
-every result below parametric: no theorem may inspect an entry's
-structure or a context's. Two genuine assumptions accompany them —
-$\lean{Context.inhabited}$, that some context exists, and $\lean{Context.nontrivial}$,
-that two distinct ones do. Those four declarations are everything this
-development adds to Lean's own $\lean{propext}$, $\lean{Classical.choice}$ and
-$\lean{Quot.sound}$.
+| Object | Definition | Declaration |
+|:--|:--|:--|
+| record $w$ | a finite list of entries; $w \sqsubseteq w'$ when $w'$ extends $w$ | $\lean{Record}$, $\lean{Ext}$ |
+| context $\xi$ | what the record does not carry: authorship, custody | $\lean{Context}$ |
+| claim $\Claim$ | any predicate on a record and a context | $\lean{Claim}$ |
+| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$, $\lean{determined\_iff\_factors}$ |
+| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$, $\lean{monotone\_iff\_projUpClosed}$ |
+| commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
+| scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
+| snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
+| enduring-sound | acceptance forces $\Claim$ at every extension of it | $\lean{EnduringSound}$ |
+| certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
+| at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
+| at *computable* | such a relation, Turing-computable | $\lean{ComputableMembership}$ |
+| at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
-$\lean{Context.nontrivial}$ is consumed at three sites, and all three are
-non-vacuity witnesses: that undetermined claims exist at all, and the
-two undetermined rows of @sec-cell-table. Over a one-element context every
-claim is trivially determined, so without it the determination axis
-would be vacuous and those rows empty.
+: The record model, namespace $\lean{EonEalm}$; $\lean{ComputableMembership}$ is in $\lean{TrichotomyComp}$. {#tbl-record}
 
-**What a checker must trust.** Nothing mathematical is assumed. The four
-declarations above are modeling opacity, not asserted theorems, and no
-result rests on an unproved mathematical fact: where this paper leans on
-Rice and Rice–Shapiro it cites them, and neither is axiomatized, so no
-Lean proof appeals to either. The dependency on a
-mathematics library is confined to a single import in a single file,
-which brings in a computability development for the computable stratum.
-The core, the verification ceiling, the transport law and both instances
-are library-free; what is not is the computable stratum's own content,
-including the certifiability half of @sec-cell-table's first row.
+<!-- obl:model-record final:proved/machine -->
+<!-- obl:model-strata final:proved/machine -->
 
-## The offline verifier
+A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.
+<!-- obl:model-claim-determined final:proved/machine -->
 
-A **commitment** $\Gamma$ fixes a type $\Comm$ of
-committed values, a function $C : \Record \to \Comm$ producing one, a
-binding axiom on $C$, and a relation $VC$ certifying that the record
-behind one committed value extends the record behind another.
+Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$ ($\lean{monotone\_iff\_projUpClosed}$), so beyond the gate the third axis asks only about $\phihat$.
+<!-- obl:model-monotone final:proved/machine -->
 
-**Binding here is exact, and that is a real limitation.** The axiom is
-injectivity of $C$, and the development proves what follows rather than
-noting it: every commitment exhibits an injection of the whole record
-space into its codomain, so no codomain smaller than that space can host
-one. At the extreme a one-bit digest hosts no commitment at all, since
-two values cannot separate three distinct records. The obstruction is
-the binding field itself, so it survives any reformulation that keeps
-that field — no constructor, however ingenious, hands back a hash.
+A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
-Every commitment the development instantiates is accordingly
-non-compressing: the identity, or expanding. So the mechanized
-commitment is an information-theoretic idealization of a digest rather
-than a digest, and what a hash function supplies instead is
-*computational* binding. The distance between the two is exactly the
-binding residual of @sec-floor — granted, not proved.
+**Enduring construction** ($\lean{endurance\_construction}$). *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-A **scheme** for $\Claim$ under $\Gamma$ is a certificate
-type $\mathit{Proof}$ together with a verifier
-$V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$ that decides, from a
-committed value and a certificate alone — never from the record or the
-context — whether $\Claim$ holds. This is the paper's one modeling
-commitment: **the verifier's type is the offline property**. The
-constraint is on what $V$ may consult, not on how large a certificate
-may be; size bounds belong to the polynomial stratum, which this
-development does not mechanize.
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation ($\lean{endurance\_iff\_monotone\_over}$), so a log or a fact base under inclusion fits.
+<!-- obl:model-commitment-scheme final:proved/machine -->
 
-Completeness is stated as certificate *existence*, never as a bundled
-prover, and that is forced rather than stylistic: a scheme carrying an
-efficient prover would, composed with an efficient $C$ and $V$, decide
-$\phihat$ outright — so a characterization claiming a scheme for every
-determined, certifiable claim would carry an unconditional
-$\mathrm{P} = \mathrm{NP}$ obligation. Bare witness existence is what
-keeps @sec-theorem free of it.
+## Where cryptography enters
 
-Two verifiers of the same commitment can disagree about how much they
-trust what they see. The model distinguishes exactly two soundness
-flavors, both over the same scheme machinery:
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective ($\lean{binding\_forced\_of\_uniform\_soundness}$), so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision ($\lean{collision\_extraction\_reduction}$); computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.
+<!-- obl:model-floor final:proved/machine -->
 
-- **Snapshot-sound**: the certificate is valid for the
- record as it stood when the certificate was produced. Nothing is
- claimed about what happens as the record grows.
-- **Enduring-sound**: the certificate remains valid
- for every extension of the record. A certificate produced today keeps
- verifying against tomorrow's, larger record.
+## Terms of art
 
-The distinction is not cosmetic. It is what lets a single classical
-notion — "observable property," bundling semi-decidability with
-stability — pull apart into two independent axes in this setting
-(@sec-factorization).
+A *monimograph* (*monimos*, abiding, the *Meno*'s word for a fastened opinion [@plato-meno, 98a]) is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.
+<!-- obl:model-coinages final:directive -->
+<!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
 
-A scheme's certificate and verifier are graded by the computational
-power required to run them. Three strata, in decreasing generality:
+## Closures and evidence
 
-- $\oracle$ — no computability constraint; the verifier may decide
-  anything. Certifiability here is an idealized
-  existence-of-a-checker condition carrying no complexity bound, and
-  every record predicate satisfies it (@sec-theorem).
-- $\computable$ — the verifier's components are computable over an
-  encodable alphabet, and certifiability binds: it demands a computable
-  checker.
-- $\polynomial$ — the verifier runs in polynomial time on a
- polynomially-sized certificate. This stratum is *described here and
- not mechanized*: no predicate in the development encodes those bounds,
- which is part of why its theorems are stated as conjectures
- (@sec-theorem).
+The standing calculus ranges over artifacts; @tbl-closure lists its objects. Evidence comes in two species, a corroboration and a vouch. A derived node is *closed* when its payload passes the domain's admission check ($\lean{gate}$) and closure test ($\lean{closureOk}$), an admitted vouch and an admitted corroboration name it, and every input is a seed or closed ($\lean{classify}$). An artifact is *grounded* at the total ceiling, $\lean{Total}$, where every node beneath it but the seeds is closed, and its basis then carries both species ($\lean{total\_carries\_both\_species}$); a ceiling reached is never lost as evidence grows ($\lean{total\_mono\_snapshot}$).
+<!-- obl:model-closure final:proved/machine -->
+The distance to it counts nodes vouched for and not yet closed ($\lean{distance}$), zero at the ceiling ($\lean{distance\_eq\_zero\_of\_total}$) and one at the introduction's two-node artifact ($\lean{distance\_interior\_climbing}$); the surface whose length bounds it contracts as evidence grows, but the distance itself can rise, since a part that was anonymous may gain a vouch and enter the count ($\lean{distance\_not\_anti\_snapshot}$, $\lean{distance\_le\_trustSurface\_length\_anti\_snapshot}$).
+<!-- obl:model-closure final:proved/machine via:Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_le_trustSurface_length_anti_snapshot -->
 
-A fourth, intermediate stratum — requiring only classical decidability
-of the commitment's equality test — adds no content: classical
-decidability is universal by $\lean{Classical.propDecidable}$, so its
-verdicts coincide with the oracle stratum's. It survives in the
-mechanization as constructive scaffolding that de-risked the computable
-stratum, credited honestly rather than presented as a fourth grade. The
-tower used throughout is $\oracle \supset \computable \supset
-\polynomial$; the polynomial stratum's theorems remain open
-(@sec-theorem).
+| Object | Definition | Declaration |
+|:--|:--|:--|
+| artifact | ground or derived from inputs; a *seed* is a ground the artifact was given | $\lean{Node}$ |
+| closure | a node and everything beneath it along declared edges | $\lean{depclosure}$ |
+| corroboration | a re-runnable check naming a target | $\lean{Evidence}$ |
+| vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
+| policy | the admitted signers, per species | $\lean{Policy}$ |
+| open surface | closure members not closed | $\lean{trustSurface}$ |
+| standing basis | admitted corroborations of closed members; admitted vouches of members that pass the admission check | $\lean{basis}$ |
+| total ceiling | the open surface is seeds only | $\lean{Total}$ |
 
-## The three axes
+: The closure model, namespace $\lean{Ceiling}$. {#tbl-closure}
 
-Three independent conditions on a claim $\Claim$, each defined once,
-without reference to any scheme:
+## Two orders
 
-**Determination**.
-$\Det(\Claim) := \forall\, w\; \xi\; \xi',\ \Claim\ w\ \xi \leftrightarrow \Claim\ w\ \xi'$
-— the claim's truth value does not depend on the context, only on the
-record. Equivalently, $\Claim$ factors through the projection that
-forgets context: $\Det(\Claim) \leftrightarrow \exists\, \psi,\ \Claim =
-(\lambda\, w\; \_.\ \psi\ w)$, membership in the image of the pullback
-$\pstar$ along that projection. Where
-$\Det(\Claim)$ holds, write $\phihat$ for the resulting record-only
-predicate.
+A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \sigma'$ when more has been admitted; @tbl-orders sets it beside the record order.
 
-**Certifiability** (at stratum $Q$). Whether $\phihat$ is
-semi-decidable at $Q$'s power — $\Sigma_1$ at the computable stratum
-and, at the polynomial one, $\mathrm{NP}$ with genuine size and time
-bounds, in the intended-but-unmechanized sense just noted.
-The axis is defined on $\phihat$ rather than on $\Claim$, so it exists
-only where determination holds; @sec-cell-table turns on that
-dependency.
+| Order | Carrier | Grows by | Moves | Law |
+|:-----|:-----|:------|:--------|:--------------|
+| $w \sqsubseteq w'$ | records | appended entries | claims endure | $\lean{EnduringSound}$ |
+| $\sigma \preccurlyeq \sigma'$ | evidence | admitted evidence | the surface contracts; the basis grows | $\lean{trustSurface\_anti\_snapshot}$, $\lean{basis\_mono\_snapshot}$ |
 
-**Monotonicity**.
-$\Mono(\Claim) := \forall\, w\; w'\; \xi,\ \Claim\ w\ \xi \to w \sqsubseteq w' \to \Claim\ w'\ \xi$
-— once true, a claim stays true as the record is extended. For
-determined $\Claim$ this is equivalent to $\phihat$ being upward-closed
-: $\UpC(\psi) := \forall\, w\;
-w',\ w \sqsubseteq w' \to \psi\ w \to \psi\ w'$.
+: The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders}
 
-These three conditions are the paper's entire vocabulary, and the diagram on this page shows how the first of them sits against
-the other two. Everything that follows is a statement about how
-they combine.
-
-::: {.content-visible when-format="pdf"}
-```{=latex}
-\begin{figure}[t]
-\centering
-\input{fig-world.tex}
-\caption{The determination axis, as a factoring. A claim $\varphi$ lives on worlds; $\pi$ forgets the context. $\varphi$ is \emph{determined} exactly when it factors through $\pi$ --- when some record-only $\psi$ makes the triangle commute, so that $\varphi = \psi \circ \pi$. The determined claims are the image of the pullback $\pi^{*}$, which sends $\psi$ to $\psi \circ \pi$. Certifiability and monotonicity are conditions on $\psi$; where no such $\psi$ exists there is nothing for them to be conditions on, which is why the cell table's certifiability column is undefined on the undetermined rows.}
-\label{fig:world}
-\end{figure}
-```
-:::
-
-::: {.content-visible when-format="html"}
-![The determination axis, as a factoring. A claim $\varphi$ lives on worlds; $\pi$ forgets the context. $\varphi$ is *determined* exactly when it factors through $\pi$ — when some record-only $\psi$ makes the triangle commute, so that $\varphi = \psi \circ \pi$. The determined claims are the image of the pullback $\pi^{*}$, which sends $\psi$ to $\psi \circ \pi$. Certifiability and monotonicity are conditions on $\psi$; where no such $\psi$ exists there is nothing for them to be conditions on, which is why the cell table's certifiability column is undefined on the undetermined rows.](fig-world.svg)
-:::
+Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix ($\lean{RecordRealization}$), and no function of the record recovers the surface, whatever the realization ($\lean{trustSurface\_not\_function\_of\_record}$). On the record side a verdict rests on a window, fixed $[a,b)$ or moving, read whole; a relevant set with structure is declared edges, the standing calculus's closure realized in the record. So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a monimograph, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.
+<!-- obl:model-two-orders final:proved/machine via:Ceiling.trustSurface_anti_snapshot, Ceiling.basis_mono_snapshot, Ceiling.trustSurface_not_function_of_record -->
