@@ -16,7 +16,7 @@ abstract: |
 
   The theorem says which proofs can exist. We exhibit one and rule out two: a mechanized eusynoptic proof, whose verifier the reverse direction supplies; no certificate of currency, since the next entry unmakes "this is the tip"; and no uniformly succinct scheme, since under absolute soundness no commitment supports offline verification of every determined claim unless the commitment is injective. The currency result is why deployed transparency logs needed a liveness layer: that they did is the field's finding; that they had to is ours.
 
-  Thompson showed that verification must end somewhere. Applied to its own development, the theorem says where. The axioms say only that entries and contexts are types, that a context exists, and that a second differs from it. The floor of two assumptions stands. Above it, trust comes in three named pieces, none of which need be anonymous, and there is no fourth.
+  Thompson showed that verification must end somewhere. Applied to its own development, the theorem says where. Beyond Lean's own, the axioms say only that entries and contexts are types, that a context exists, and that a second differs from it. The floor of two assumptions stands. Above it, trust comes in three named pieces, none of which need be anonymous, and there is no fourth.
 
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
