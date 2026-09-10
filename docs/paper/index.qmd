@@ -104,6 +104,6 @@ date: 2026-07-24
      docs/paper/tools/make_appendices.py, which builds them from the
      claim markers above and in every included section. -->
 
-{{< include _13-appendix-declarations.qmd >}}
+{{< include _17-appendix-declarations.qmd >}}
 
-{{< include _16-appendix-reviewers-guide.qmd >}}
+{{< include _18-appendix-reviewers-guide.qmd >}}

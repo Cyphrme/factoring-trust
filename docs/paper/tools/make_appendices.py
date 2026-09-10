@@ -4,13 +4,13 @@ from the paper's claim markers.
 
 WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
 
-  - _16-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
+  - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
     claim-marker OCCURRENCE (not per distinct obligation id — the
     same id may mark several paragraphs), in document order. Columns:
     claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
     the grade in the reader's words, and its backing.
 
-  - _13-appendix-declarations.qmd — one row per DISTINCT Lean declaration
+  - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
     name named in any marker's `via:` list, in order of first use across
     the whole paper. Columns: D-tag (D1, D2, ...), a one-line statement
     (filled from the declaration's own doc-comment when one exists, left
@@ -675,8 +675,8 @@ def main(argv: list[str] | None = None) -> int:
     guide_text = render_guide(guide_rows)
     decl_text = render_declarations(decl_rows, unresolved)
 
-    guide_path = paper_dir / "_16-appendix-reviewers-guide.qmd"
-    decl_path = paper_dir / "_13-appendix-declarations.qmd"
+    guide_path = paper_dir / "_18-appendix-reviewers-guide.qmd"
+    decl_path = paper_dir / "_17-appendix-declarations.qmd"
 
     if args.check:
         changed = []
