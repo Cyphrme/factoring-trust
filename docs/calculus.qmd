@@ -1,0 +1,466 @@
+---
+pagetitle: "The two calculi"
+bibliography: paper/references.bib
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    html-math-method: katex
+    embed-resources: true
+---
+
+# The two calculi {#calculus}
+
+This document is the calculus the paper states, at full depth: every judgment form, every rule, the adequacy statement with the class it is adequate to, and the boundary of what the calculi say. It is written for a reviewer who holds the repository and the paper and wants to check each sentence of the calculus against the declaration that carries it. Every rule is stated beside its Lean name, module-qualified. A name written `Ceiling.basis_mono_snapshot` is the declaration `basis_mono_snapshot` in namespace `Ceiling`, file `Ceiling/Accounting.lean`; `#check Ceiling.basis_mono_snapshot` in a file importing the development resolves it. The namespaces are `EonEalm` (the record model, under `Core/`), `TrichotomyComp` and `Effective.NonCertifiable` (the computable stratum, under `Effective/`), `Witness.Grammar`, `Witness.Composition`, `Witness.Coverage`, and `Witness.Cells` (the term language and the cell table, under `Witness/`), `Instance.QueryProof` (the prefix-fold instance, under `Instance/`), and `Ceiling` (the second calculus, under `Ceiling/`).
+
+The system is two calculi. The **monimic** calculus, named for what endures, ranges over a **monimograph**, a record whose successive states form a chain in the growth order $\sqsubseteq$; it is the calculus proved adequate. The **standing** calculus, named for what a claim rests on, ranges over composed artifacts, dependency closures paired with evidence, and adequacy is not claimed for it. The two are bridged by an interpretation and not by a derivation, and @sec-standing gives the theorem that forces the separation. A claim *endures* or it does not; an artifact is *grounded* or it is not. Those two words never cross: endurance is the monimic verdict over the record, groundedness the standing verdict over the closure.
+
+## The core move: a claim is a fold with three parameters {#sec-fold}
+
+A fold has exactly three parameters, and each axis of the trichotomy is one parameter's mode. Write a claim as
+
+$$
+\mathit{finalize}\,\bigl(\mathrm{fold}_{\oplus,\varepsilon}\,(\mathrm{map}\;\mu\;(\mathrm{range}\;w))\bigr) \;=\; v .
+$$
+
+- **What $\mu$ reads.** The **measure** $\mu$ is the per-entry projection a query reads, in the sense of a map from entries into a monoid and never in the measure-theoretic sense. It reads entries only ($\mu : E \to M$) or entries and the ambient context ($\mu : E \times \Xi \to M$). This is *determination*: a claim is **determined** when the record fixes it. `EonEalm.determined_iff_factors` is the statement that a determined claim factors through a record-only predicate; `EonEalm.Determined` is the definition.
+- **Whether $(\mu, \oplus, \mathit{finalize})$ has a checker** at the verifier's **stratum**, a level of verifier power fixed before asking whether a checker exists: oracle, computable, or polynomial. This is *certifiability*: a claim is **certifiable** when a checker for it exists at that stratum. At the oracle stratum the checker is `EonEalm.HasChecker`; at the computable stratum it is `TrichotomyComp.ComputableMembership`; the polynomial stratum is not mechanized.
+- **How $\mathrm{range}$ depends on $w$.** A fixed window $[a,b)$, or one that tracks the tip, $[a,\mathit{now})$. This is *monotonicity*: a claim is **monotone** when, once true of the record, it is true of every extension. `EonEalm.Monotone` is the definition, and for a determined claim it is up-closure of the record-only projection (`EonEalm.monotone_iff_projUpClosed`).
+
+So the count of three is the arity of a fold, what it reads, what it computes, and where it reads, and not a case count. Both ends are mechanized on one shape. `Instance.QueryProof.queryClaim` is record-only, fixed at $b$, and carries all three properties (`Instance.QueryProof.queryClaim_determined`, `Instance.QueryProof.queryClaim_hnp`, `Instance.QueryProof.queryClaim_monotone`): the verifiable cell. `Instance.QueryProof.isTip` is the same shape with the window moved to the tip: determined (`Instance.QueryProof.isTip_determined`) and not monotone (`Instance.QueryProof.isTip_not_monotone`), the liveness cell. One parameter changed, one cell moved.
+
+## Syntax {#sec-syntax}
+
+The grammar of the monimic calculus, with the standing calculus's judgment and the two orders beside it.
+
+```
+-- ranges. The names are temporal databases' own: an AS-OF range is pinned
+-- to a bound; a CURRENT range tracks the record's present end.
+ρ  ::=  [a, b)                      as-of range        (a, b : ℕ)
+     |  [a, now)                    current range      (tracks the tip)
+
+-- measures, distinguished by their domain
+μ  ::=  (e ↦ m)      : E → M        record measure     (reads entries)
+     |  (e, ξ ↦ m)   : E × Ξ → M    world measure      (reads outside the record)
+
+-- queries: a measure, a monoid, a finalizer, a range; annotated with the
+-- stratum at which the triple is checkable, or ° for none
+Q  ::=  ⟨ μ ; M ; f ⟩^s  ρ          M = (M, ⊕, ε) a monoid, f : M → V
+     |  ⟨ μ ; M ; f ⟩°   ρ          no checker at any stratum in reach
+
+-- claims
+c  ::=  Q = v                       the query's answer
+     |  c ∧ c   |   c ∨ c           closed under products (§ Composition)
+     |  c | k                       kind-restriction, a choice of measure
+
+-- THE CORE JUDGMENT — one form, stratum-indexed. Everything else is sugar.
+J  ::=  R ⊢^s c ◁ π                 c holds over R at stratum s, certificate π
+
+-- SUGAR, defined by the core and never a separate primitive
+R ⊢⁺^s c ◁ π   :=   the core with its conclusion quantified over extensions
+R ⊨ c          :=   the core at the ORACLE stratum, where certifiability is vacuous
+
+-- NOT sugar, and NOT this calculus: the standing judgment, over different objects
+σ ∴ a ∵ ⟨ Σ | B ⟩                   a stands under evidence σ: surface Σ open, basis B standing
+
+-- the two orders, different symbols so the conflation cannot be written
+R ⊑ R'                              RECORD growth   (entries appended)
+σ ≼ σ'                              EVIDENCE growth (attestations admitted)
+```
+
+### The term language in Lean {#sec-term}
+
+The atomic query $\langle \mu ; M ; f \rangle^{s}\,\rho$ is `Witness.Grammar.Term`, an inductive type over a fold monoid `Instance.QueryProof.FoldMonoid` (the combine, the identity, and the three laws, hand-rolled so `Witness/` stays free of Mathlib). Its denotation `Witness.Grammar.denote` sends a term to a `EonEalm.Claim`, a predicate over record and context. The fold over a whole record is `Instance.QueryProof.foldAll`, and the fold over the window $[a,b)$ is `Witness.Grammar.rangeFold`: take the record's first $b$ entries, then drop the first $a$. The fixed-window claim, "the fold over $w[a,b)$, finalized, equals $v$, and $b$ is available", is `Witness.Grammar.rangeClaim`.
+
+The judgments are not re-mechanized as a separate syntax, because they already exist under other names: the core judgment is a `EonEalm.Scheme` whose verifier is `EonEalm.SnapshotSound`, the enduring judgment is the same scheme `EonEalm.EnduringSound`, and $R \vDash c$ is `EonEalm.Determined` read at the oracle stratum. The term language supplies what did not exist, the atomic query as syntax with a denotation, tagged by the three modes.
+
+The claim connectives are sugar over `EonEalm.Claim` and add no constructor to `Term`: `Witness.Composition.Claim.and` and `Witness.Composition.Claim.or` are the pointwise connectives, so no metatheorem over `Term` gains a case. Kind-restriction $c \mid k$ has no declaration of its own: relevance lives in the measure, which sends an entry outside the kind to $\varepsilon$, so a restricted claim is a claim with a different $\mu$. What a fold reads is a window, and it reads every entry in it.
+
+### The judgment forms {#sec-judgments}
+
+@tbl-judgments lists every judgment form of both calculi and the declaration each reads off.
+
+| Form | Reads | Calculus | Carried by |
+|:--|:--|:--|:--|
+| $R \vdash^{s} c \mathbin{\triangleleft} \pi$ | $c$ holds over $R$ at stratum $s$, certificate $\pi$: a scheme exists whose verifier is checkable at $s$ and accepts $\pi$ | monimic, the core | `EonEalm.Scheme`, `EonEalm.SnapshotSound`; at $s$ = computable the verifier is `ComputablePred` (`TrichotomyComp.trichotomy_snap_COMP_iff`) |
+| $R \vdash^{+s} c \mathbin{\triangleleft} \pi$ | the core with its conclusion quantified over every extension of $R$: $c$ endures | monimic, sugar | `EonEalm.EnduringSound` |
+| $R \vDash c$ | the core at the oracle stratum, where every predicate has a checker: $c$ is determined | monimic, sugar | `EonEalm.snapshot_iff_determined_ALL`, `EonEalm.hasChecker_trivial` |
+| $R \nvDash c$ | no scheme at any stratum: $c$ is not determined | monimic, the gate | `EonEalm.determination_gate` |
+| $R \nvdash c$ | determined, but no checker at the stratum named: no scheme there | monimic | `Effective.NonCertifiable.stuckClaim_no_snapshot_scheme` (an instance at the computable stratum) |
+| $\neg\, R \vdash^{+} c$ | no enduring scheme: $c$ is not monotone | monimic | `EonEalm.eon_trilemma_impossibility` |
+| $R \sqsubseteq R'$ | $R'$ extends $R$ by appended entries | the record order | `EonEalm.Ext` |
+| $\sigma \preccurlyeq \sigma'$ | every attestation admitted in $\sigma$ is admitted in $\sigma'$ | the evidence order | `Ceiling.SnapshotExt` |
+| $\sigma \therefore a \because \langle \Sigma \mid B \rangle$ | under evidence $\sigma$, artifact $a$ stands: $\Sigma$ is the **open surface**, which contracts as evidence arrives, and $B$ the **standing basis**, which nothing discharges | standing | `Ceiling.classify`, `Ceiling.trustSurface`, `Ceiling.basis` |
+
+: The judgment forms. The first six range over a monimograph; the last ranges over a closure and an evidence snapshot, and the record enters it only through a realization (@sec-bridge). {#tbl-judgments}
+
+The core judgment is one form and not three because each piece of sugar is the core with one thing changed: $\vdash^{+}$ changes one quantifier (`EonEalm.EnduringSound` against `EonEalm.SnapshotSound` differ in the `∀ w'` alone), and $\vDash$ changes one stratum. Each therefore adds zero cases to every metatheorem. The standing judgment is not sugar: it ranges over different objects, and @sec-forced gives the theorem.
+
+## The mode vector and the six cells {#sec-cells}
+
+A well-formed query carries three modes, but they are not three free coordinates. The checker mode is fibered over the read mode: where the measure reads outside the record, `EonEalm.determination_gate` forbids a scheme whatever the checker does, so "checked" and "unchecked" name no distinction there. The honest shape is a gate, then a two-by-two beyond it, plus two undetermined rows where certifiability is not a coordinate at all.
+
+This is structural in the mechanization. `Witness.Grammar.Term` has six constructors, and the two world-measure constructors carry no checked/unchecked split, because the checker coordinate is not free there. The two absent cells are unconstructible, not empty: there is no term to rule out. The nominal cells $(\neg D, \text{scheme exists}, \cdot)$ are empty by theorem, `Witness.Cells.undetermined_cell_empty` and `Witness.Cells.undetermined_cell_empty_nonmonotone`, both the gate applied.
+
+| Row | Reads | Checker | Window | Judgment | Residue | `Term` constructor | Inhabitant |
+|:--|:--|:--|:--|:--|:--|:--|:--|
+| 1 | entries | yes | fixed | $R \vdash^{+} c \mathbin{\triangleleft} \pi$ | none | `Witness.Grammar.Term.checkedFixed` | `Witness.Cells.inclusionClaim` |
+| 2 | world | — | fixed | $R \nvDash c$ | witness of history | `Witness.Grammar.Term.worldFixed` | `Witness.Cells.exists_undetermined_monotone` |
+| 3 | entries | yes | moving | $R \vdash c \mathbin{\triangleleft} \pi$, $\neg\, R \vdash^{+} c$ | liveness holder | `Witness.Grammar.Term.checkedMoving` | `Witness.Cells.absenceClaim`, `Instance.QueryProof.isTip` |
+| 4 | entries | ° | fixed | $R \vDash c$, $R \nvdash c$ | voucher | `Witness.Grammar.Term.uncheckedFixed` | `Effective.NonCertifiable.stuckClaim` |
+| 5 | world | — | moving | $R \nvDash c$ | witness of history and liveness holder | `Witness.Grammar.Term.worldMoving` | `Witness.Cells.authoredAbsentClaim` |
+| 6 | entries | ° | moving | $R \vDash c$, $R \nvdash c$ | voucher, restated on staleness | `Witness.Grammar.Term.uncheckedMoving` | `Effective.NonCertifiable.unsettledClaim` |
+
+: The six cells in the development's order. A dash marks the coordinate the gate removes. Rows 4 and 6 are non-certifiable at the computable stratum by the halting problem (`Effective.NonCertifiable.stuckClaim_not_computableMembership`, `Effective.NonCertifiable.unsettledClaim_not_computableMembership`). {#tbl-cells}
+
+The six rows are the type `Witness.Grammar.Cell`. `Witness.Grammar.Term.cell` reads a term's row off its constructor, total by construction, and `Witness.Grammar.Term.cell_surjective` shows every row has a term. That is the bijection between mode vectors and inhabited cells, and it is definitional; the mechanization's content is elsewhere, in the modes being honest (@sec-adequacy).
+
+**The checker mode is declared, never inferred.** No syntax can decide computability, so the term carries the tag exactly as the Lean posits `EonEalm.HasChecker` rather than deriving it. The grammar cannot detect a lie about computability; it makes the lie checkable. At the oracle stratum the tag does no work at all: `Witness.Grammar.uncheckedFixed_also_sound` reaches the identical conclusion as `Witness.Grammar.checkedFixed_sound`, by the identical proof, because `EonEalm.hasChecker_trivial` grants every predicate a checker there. The tag becomes load-bearing once a genuine checker replaces the trivial one at the computable stratum, which is what `Effective/` supplies.
+
+## The rules {#sec-rules}
+
+@tbl-rules lists every rule of both calculi with the declaration that carries it. The sections that follow state each rule in full and give the reason for it.
+
+| Rule | Statement | Declaration |
+|:--|:--|:--|
+| Snap | $R \vdash^{s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined and its projection is certifiable at $s$ | `EonEalm.snapshot_characterization` (oracle), `TrichotomyComp.trichotomy_snap_COMP_iff` (computable) |
+| End | $R \vdash^{+s} c \mathbin{\triangleleft} \pi$ for some $\pi$ iff $c$ is determined, certifiable at $s$, and monotone | `EonEalm.endurance_iff_monotone`, `EonEalm.trichotomy_ALL_iff` (oracle), `TrichotomyComp.comp_COMP_iff` (computable) |
+| End-construct | given the three conditions, a scheme is built | `EonEalm.endurance_construction` |
+| End-forces | an enduring scheme forces monotonicity | `EonEalm.endurance_forces_monotone` |
+| Gate | $\neg$ determined $\Rightarrow$ no scheme at any stratum | `EonEalm.determination_gate`, `Ceiling.binding_admits_no_scheme` |
+| Weaken | $R \vdash^{+} c \mathbin{\triangleleft} \pi \Rightarrow R \vdash c \mathbin{\triangleleft} \pi$ | `EonEalm.enduringSound_snapshotSound` |
+| Oracle | at the oracle stratum, a scheme exists iff $c$ is determined | `EonEalm.snapshot_iff_determined_ALL`, `EonEalm.hasChecker_trivial` |
+| No-endurance | determined, certifiable, not monotone $\Rightarrow$ no enduring scheme | `EonEalm.eon_trilemma_impossibility` |
+| Order | verification fails in order; the first failing gate is the mode | `EonEalm.failureMode`, `EonEalm.failureMode_cases`, `EonEalm.failureMode_determination_no_scheme`, `EonEalm.failureMode_le_certifiability_iff`, `EonEalm.failureMode_eq_none_iff` |
+| Any-order | End holds over any reflexive growth relation | `EonEalm.endurance_iff_monotone_over` |
+| Factor | at the computable stratum, enduring evidence iff the claim factors through a computably-checkable, up-closed record predicate | `TrichotomyComp.factorization_COMP` |
+| Row-1 | a `checkedFixed` term is determined, monotone, and admits an enduring scheme over any commitment | `Witness.Grammar.checkedFixed_sound` |
+| Tag-positive | every term satisfies the positive half of its row's signature | `Witness.Grammar.Cell.positiveSignature`, `Witness.Grammar.term_cell_positive_sound` |
+| Tag-negative | rows 2, 3, 5, 6 fail the axis their tag denies, given a separating entry or context pair | `Witness.Grammar.checkedMoving_not_monotone_of_separating`, `Witness.Grammar.uncheckedMoving_not_monotone_of_separating`, `Witness.Grammar.worldFixed_not_determined_of_separating`, `Witness.Grammar.worldMoving_not_determined_of_separating`, `Witness.Grammar.worldMoving_not_monotone_of_separating` |
+| L1 | $R \sqsubseteq R'$ and $R \vdash^{+} c \mathbin{\triangleleft} \pi \Rightarrow R' \vdash^{+} c \mathbin{\triangleleft} \pi$ | `EonEalm.EnduringSound` |
+| L2 | $\sigma \preccurlyeq \sigma' \Rightarrow \Sigma' \subseteq \Sigma$ | `Ceiling.trustSurface_anti_snapshot`, `Ceiling.trustSurface_sublist_snapshot`, `Ceiling.trustSurface_length_anti_snapshot` |
+| L3 | $\sigma \preccurlyeq \sigma' \Rightarrow B \subseteq B'$ | `Ceiling.basis_mono_snapshot` |
+| Closed-stays | a closed member stays closed as evidence grows; a grounded artifact stays grounded | `Ceiling.classify_closed_mono_snapshot`, `Ceiling.total_mono_snapshot` |
+| Cure-R (window) | $[a,\mathit{now}) \to [a,b)$: the fixed-window term is monotone | `Witness.Grammar.rangeClaim_monotone`, `Witness.Grammar.rangeClaim_enduring_exists` |
+| Cure-R (anchor) | pin any claim to a vantage record and it is monotone; at the anchor it is the original claim; it is enduring | `EonEalm.asOf`, `EonEalm.asOf_monotone`, `EonEalm.asOf_at_anchor`, `EonEalm.asOf_enduring` |
+| Cure-V | a vouch is the asserted evidence species; establishment needs one; closure needs one | `Ceiling.Evidence`, `Ceiling.established`, `Ceiling.closed_carries_vouch_in_basis`, `Ceiling.no_vouchers_no_total` |
+| Cure-W | a world measure becomes a record measure once the fact is entered as an entry | no declaration: a change of term from `worldFixed` to `checkedFixed`, and a growth of the record |
+| And | row 1 is closed under $\wedge$ on all three axes | `Witness.Composition.and_determined`, `Witness.Composition.and_monotone`, `Witness.Composition.and_hasChecker`, `Witness.Composition.and_closed_row1` |
+| Or | row 1 is closed under $\vee$ on all three axes | `Witness.Composition.or_determined`, `Witness.Composition.or_monotone`, `Witness.Composition.or_hasChecker`, `Witness.Composition.or_closed_row1` |
+| Contaminate | a composite inherits a failure exactly where the surviving claim reaches the break point | `Witness.Composition.and_contamination`, `Witness.Composition.or_contamination`, `Witness.Composition.and_determined_contamination` |
+| Not-universal | a failing component does not spoil the composite in general | `Witness.Composition.and_contamination_not_universal`, `Witness.Composition.or_contamination_not_universal`, `Witness.Composition.and_determined_contamination_not_universal` |
+| Refute | a refutation is an entry; the fixed-window judgment stands, the moving-window answer changes | `EonEalm.EnduringSound` (the first half), `Instance.QueryProof.movingAbsence_not_monotone`, `Instance.QueryProof.isTip_not_monotone` (the second) |
+| Classify | every closure member lands in exactly one of four buckets | `Ceiling.classify`, `Ceiling.Bucket`, `Ceiling.classify_exhaustive` |
+| Ground-import | a ground node classifies `import`; a seed classifies `import` | `Ceiling.ground_forced_import`, `Ceiling.seeds_are_imports` |
+| Both-species | a closed member carries a corroboration and a vouch, each pinned to that member | `Ceiling.declaration_alone_never_closes`, `Ceiling.closed_carries_corroboration_in_basis`, `Ceiling.closed_carries_vouch_in_basis`, `Ceiling.total_carries_both_species` |
+| Seeds | a seed is in the open surface under every evidence and every policy | `Ceiling.seeds_always_residual` |
+| Grounded | an artifact is grounded, at the **total ceiling**, where nothing beneath it is open but what it was given, iff every non-seed member is closed, iff its surface is exactly its seeds | `Ceiling.Total`, `Ceiling.total_iff_every_nonseed_closed`, `Ceiling.ceiling_minimality`, `Ceiling.unclosed_member_defeats_total` |
+| Floor | the **provenance floor**, where nothing beneath the artifact is anonymous: every non-seed member is established at its own id and payload | `Ceiling.ProvenanceCeiling` |
+| Floor-below-ceiling | grounded implies the provenance floor; the containment is proper, with interior | `Ceiling.total_subset_provenance_ceiling`, `Ceiling.provenance_ceiling_not_total`, `Ceiling.provenance_ceiling_interior_climbing` |
+| Distance | the distance is the count of surface members that carry a vouch and have not closed | `Ceiling.distance` |
+| Distance-laws | zero when grounded; one on the interior witness; not antitone in general; bounded by the surface's length; at the floor equal to the non-seed surface and antitone from there | `Ceiling.distance_eq_zero_of_total`, `Ceiling.distance_interior_climbing`, `Ceiling.distance_not_anti_snapshot`, `Ceiling.distance_le_trustSurface_length_anti_snapshot`, `Ceiling.distance_eq_nonseed_surface_of_provenance_ceiling`, `Ceiling.distance_anti_snapshot_of_provenance_ceiling` |
+| Realize | a record realization: dependency implies prefix (R1); seed iff empty record (R2) | `Ceiling.RecordRealization`, `Ceiling.RecordRealization.faithful`, `Ceiling.RecordRealization.seedBoundary`, `Ceiling.countRealization`, `Ceiling.logRealization` |
+| Transport | a monotone claim at a member's record holds at every dependent's record | `Ceiling.growth_alignment` |
+| Discharge | a scheme discharges a member when it is snapshot-sound and accepts a certificate at that member's record; under the gate no member is discharged | `Ceiling.Discharges`, `Ceiling.discharges_forces_binding`, `Ceiling.discharges_seed_iff_certifies_empty`, `Ceiling.no_seed_discharged` |
+| Junction | the gate, the seed junction, the minimality equality, and completeness, in one display | `Ceiling.seeds_undischargeable_and_residual`, `Ceiling.ceiling` |
+| Forced | no function of the record recovers the open surface | `Ceiling.trustSurface_not_function_of_record` |
+
+: Every rule, with its declaration. Cure-W is the one rule with no declaration of its own; @sec-cures says why. {#tbl-rules}
+
+## The three cures are three parameter edits {#sec-cures}
+
+Exactly three cures because exactly three parameters, and exactly two cost trust because only two of the parameters name something the record cannot supply by itself.
+
+- **Restriction**: $[a,\mathit{now}) \longrightarrow [a,b)$. The only cure that adds no one to the basis. As a term edit it moves `Witness.Grammar.Term.checkedMoving` to `Witness.Grammar.Term.checkedFixed`, and the fixed-window term is monotone for any lower bound (`Witness.Grammar.rangeClaim_monotone`): extending the record past $b$ cannot touch entries below $b$, identically for any $a$. As a claim-level operation it is `EonEalm.asOf`, which pins any claim, fold or not, to a vantage record $w_t$: `EonEalm.asOf_monotone` holds for every claim by transitivity of $\sqsubseteq$ alone, `EonEalm.asOf_at_anchor` says the restriction is the original claim at the anchor, `EonEalm.asOf_determined` and `EonEalm.asOf_hasChecker` carry the other two axes across, and `EonEalm.asOf_enduring` composes them into an enduring scheme with no hypothesis on the claim beyond determination and a checker.
+- **Vouch**: an opaque measure $\longrightarrow$ an attestation entry a principal wrote. Adds a voucher. In the standing calculus the vouch is `Ceiling.Evidence.vouch`, the asserted evidence species, and establishment (`Ceiling.established`) is the domain's admission check together with an admitted vouch, never either alone. A policy admitting no vouchers grounds nothing (`Ceiling.no_vouchers_no_total`).
+- **Witness**: a world measure $\longrightarrow$ a testimony entry. Adds a witness of history. This cure has no declaration because it is not a theorem: it is the change of term from `Witness.Grammar.Term.worldFixed` to `Witness.Grammar.Term.checkedFixed` once the fact the measure read from the context has been entered into the record, after which `EonEalm.determined_iff_factors` applies to the new claim. The witness is whoever entered it.
+
+The restriction cure also makes mechanical the asymmetry between the two order properties the calculus uses. `EonEalm.endurance_iff_monotone_over` consumes reflexivity of the growth relation and nothing else; `EonEalm.asOf_monotone` consumes transitivity and nothing else. Endurance needs reflexivity because the certificate's anchor is the completeness witness itself; restriction needs transitivity because extending past $w$ extends past $w_t$.
+
+## The growth laws, each over its own order {#sec-growth}
+
+$$
+\begin{array}{llll}
+\text{(L1)} & R \sqsubseteq R' \;\text{ and }\; R \vdash^{+} c \mathbin{\triangleleft} \pi & \Longrightarrow & R' \vdash^{+} c \mathbin{\triangleleft} \pi \qquad [\text{record order}] \\
+\text{(L2)} & \sigma \preccurlyeq \sigma' & \Longrightarrow & \Sigma' \subseteq \Sigma \qquad\qquad\quad [\text{evidence order}] \\
+\text{(L3)} & \sigma \preccurlyeq \sigma' & \Longrightarrow & B \subseteq B' \qquad\qquad\quad\; [\text{evidence order}]
+\end{array}
+$$
+
+L1 is `EonEalm.EnduringSound` read as a rule: acceptance at $R$ forces the claim at every $R' \sqsupseteq R$ and every context. Over any reflexive growth relation, not only the prefix order, an enduring scheme exists exactly when the claim is monotone over that relation (`EonEalm.endurance_iff_monotone_over`); element inclusion on fact bases is the second instance, and it is not a prefix order (`EonEalm.Incl`, `EonEalm.incl_not_antisymm`, `EonEalm.endurance_iff_monotone_incl`).
+
+L2 is `Ceiling.trustSurface_anti_snapshot`: the open surface is antitone in the evidence snapshot. The surface filters the same closure on both sides of the growth, and the test it runs, "does this member classify closed", only ever checks membership of evidence positively, never its absence, so growth can move a member out of the surface and never back in (`Ceiling.classify_closed_mono_snapshot`, pointwise). The contraction is a sublist, not merely a subset (`Ceiling.trustSurface_sublist_snapshot`), which is what bounds the length (`Ceiling.trustSurface_length_anti_snapshot`) over a closure that can carry a shared dependency twice. The contraction can be strict (`Ceiling.trustSurface_strict_contraction_witness`). A grounded artifact stays grounded (`Ceiling.total_mono_snapshot`).
+
+L3 is `Ceiling.basis_mono_snapshot`: every corroboration or vouch counted in the basis under $\sigma$ is counted under any $\sigma'$ extending it. The two species split along the basis's own definition: a counted corroboration survives because the closed verdict it witnesses survives, a counted vouch because establishment survives (`Ceiling.established_mono_snapshot`).
+
+The surface shrinks and the basis grows; they move over the same order and in opposite directions, and they are not the same object. Writing them with $\sqsubseteq$ and $\preccurlyeq$ makes the conflation unwriteable rather than merely warned against. The standing basis is the set nothing discharges: a check never pays off a vouch, so the set only grows.
+
+## Refutation, and healing {#sec-refutation}
+
+A refutation is a new entry. It never touches a fixed-window judgment:
+
+$$
+\begin{array}{ll}
+R \vdash^{+} \langle \mu ; M ; f \rangle [0,b) = v \mathbin{\triangleleft} \pi & \text{proved at } b, \text{ and true of every extension} \\
+R \sqsubseteq R' \text{ with a refuting entry at } j > b & \\
+R' \vdash^{+} \langle \mu ; M ; f \rangle [0,b) = v \mathbin{\triangleleft} \pi & \text{still true, by L1} \\
+R' \nvdash \langle \mu ; M ; f \rangle [0,\mathit{now}) = v & \text{the moving-window answer changed}
+\end{array}
+$$
+
+Both judgments are correct and both endure. Nothing is deleted; the refuted claim keeps its fixed-window judgment as testimony, and the refutation gets its own fixed-window judgment as fact. This is the **elenctic** property of the tether, the tie to the record by which a claim endures, made precise: any later entry may refute the claim, refutation is always available and is always an entry, never a deletion, and it moves the moving-window answer and never the fixed-window one. The mechanized contrast is one measure over two windows: `Instance.QueryProof.refutationAbsenceClaim` over $[0,b)$ is monotone (`Instance.QueryProof.refutationAbsence_monotone`) and `Instance.QueryProof.movingAbsenceClaim` over $[0,\mathit{now})$ is not (`Instance.QueryProof.movingAbsence_not_monotone`), flipped by a single refuting entry.
+
+"$c$ is refuted" is itself an existential over the record, and an existential over the record is monotone, so the refutation gets an enduring judgment of its own. `Witness.Cells.inclusionClaim_monotone` is that shape: a membership witness for $w$ survives to every extension.
+
+Healing is therefore two judgments over the grown record, the refuted claim's fixed-window judgment and the refutation's, plus a cure if the claim is to be re-established: restrict the window, or enter a witness, or admit a voucher. The open surface never reopens (`Ceiling.trustSurface_anti_snapshot`), and a grounded artifact stays grounded (`Ceiling.total_mono_snapshot`).
+
+## Worked sentences {#sec-sentences}
+
+Each sentence names the row it lands in and the declaration that carries it. Where a sentence's monoid is a domain's choice, the declaration carries the shape and the domain supplies the carrier. For the claims in row 1 the record is **eusynoptic**, what can be grasped whole: a bounded verifier takes in the whole record at every length, by the shape of the fold alone, where a succinct argument buys a small certificate with a hardness assumption.
+
+**Inclusion**, the digest fibre, with $\delta$ the per-entry digest and $\mathit{Digest}$ the domain's digest monoid.
+
+$$
+R \vdash^{+} \langle \delta ; \mathit{Digest} ; \mathit{id} \rangle [i,i{+}1) = h(e) \mathbin{\triangleleft} \pi \qquad \text{row 1}
+$$
+
+The membership form is `Witness.Cells.inclusionClaim`, determined and monotone (`Witness.Cells.inclusionClaim_monotone`) and certifiable at the computable stratum (`TrichotomyComp.inclusionClaim_computableMembership`); the row-1 term is `Witness.Grammar.row1_witness_nondegenerate`.
+
+**Consistency**, the prefix query.
+
+$$
+R \vdash^{+} \langle \delta ; \mathit{Digest} ; \mathit{id} \rangle [0,n') = R'.\mathit{root} \mathbin{\triangleleft} \pi \qquad \text{row 1}
+$$
+
+This is `Instance.QueryProof.queryClaim` at $b = n'$ with the digest monoid; it has no declaration of its own. Inclusion and consistency read the record's structure and never its entries, which is what makes them domain-independent among eusynoptic proofs.
+
+**Lease expiry, provable absence**, a third member of the class.
+
+$$
+R \vdash^{+} \langle (e \mapsto \{X\} \text{ if } e \text{ renews } X \text{ else } \varnothing) ; (\mathcal{P}, \cup, \varnothing) ; (\cdot = \varnothing) \rangle [b{-}L, b) = \top \mathbin{\triangleleft} \pi \qquad \text{row 1}
+$$
+
+The window is fixed, so absence is proved and monotone. The mechanized member of this shape is `Instance.QueryProof.refutationAbsenceClaim`, the same fold with `Instance.QueryProof.refuteMeasure` as the measure and `Instance.QueryProof.listMonoid` as the carrier: enduring (`Instance.QueryProof.refutationAbsence_enduring_exists`), with the number of block openings bounded (`Instance.QueryProof.refutationAbsence_certLen`). Absence over $[0,\mathit{now})$ is not monotone (`Instance.QueryProof.movingAbsence_not_monotone`), which is the whole difference, in one parameter.
+
+**Tip currency**, the prediction.
+
+$$
+\begin{array}{ll}
+R \vdash \langle (e \mapsto [e]) ; (\mathit{List}, {+\!\!+}, []) ; \mathit{id} \rangle [0,\mathit{now}) = R_0 \mathbin{\triangleleft} \pi & \text{row 3} \\
+\neg\, R \vdash^{+} \ldots & \\
+\because \{\text{liveness holder}\} &
+\end{array}
+$$
+
+`Instance.QueryProof.isTip` is determined (`Instance.QueryProof.isTip_determined`), not monotone (`Instance.QueryProof.isTip_not_monotone`), and admits no enduring scheme over any commitment (`Instance.QueryProof.isTip_no_enduring_scheme`). This is why a deployed transparency log needs a liveness layer: the calculus names the claim that needs a holder.
+
+**A build that never finishes**, the voucher cell.
+
+$$
+\begin{array}{ll}
+R \vDash \langle (e \mapsto \{e\} \text{ if } e\text{'s build diverges else } \varnothing)^{\circ} ; (\mathcal{P}, \cup, \varnothing) ; (\cdot \neq \varnothing) \rangle [0,b) = \top & \text{row 4} \\
+R \nvdash \ldots & \text{no checker, the halting problem} \\
+\because \{\text{voucher}\} &
+\end{array}
+$$
+
+`Effective.NonCertifiable.stuckClaim`: determined (`Effective.NonCertifiable.stuckClaim_determined`), monotone (`Effective.NonCertifiable.stuckClaim_monotone`), and proved non-certifiable at the computable stratum by restriction to the complement of the halting predicate (`Effective.NonCertifiable.stuckClaim_not_computableMembership`), so no scheme with a computable verifier exists over any computable commitment (`Effective.NonCertifiable.stuckClaim_no_snapshot_scheme`, `Effective.NonCertifiable.stuckClaim_no_enduring_scheme`). Its moving-window twin, "no build named has finished", is row 6 (`Effective.NonCertifiable.unsettledClaim`, `Effective.NonCertifiable.unsettledClaim_not_monotone`, `Effective.NonCertifiable.unsettledClaim_no_snapshot_scheme`).
+
+**Authorship**, the witness cell.
+
+$$
+\begin{array}{ll}
+R \nvDash \langle (e, \xi \mapsto \mathit{holder}\ \xi\ e) ; \ldots \rangle [0,b) = \mathit{Alice} & \text{row 2} \\
+\because \{\text{witness of history}\} &
+\end{array}
+$$
+
+`Witness.Cells.exists_undetermined_monotone` is the abstract witness: a claim that reads the context and never the record is monotone for free and fails determination on the two contexts `EonEalm.Context.nontrivial` supplies. The row-5 twin, authored and currently absent, is `Witness.Cells.authoredAbsentClaim` (`Witness.Cells.authoredAbsentClaim_not_determined`, `Witness.Cells.authoredAbsentClaim_not_monotone`).
+
+**Succession under lease**, the restriction cure applied.
+
+$$
+\begin{array}{ll}
+R \vdash \langle \mathit{succ} ; S ; \mathit{current} \rangle [0,\mathit{now}) = Y & \text{row 3, unbounded} \\
+\hline
+R \vdash^{+} \langle \mathit{succ} ; S ; \mathit{current} \rangle [n{-}L, n) = Y \mathbin{\triangleleft} \pi & \text{row 1, bounded}
+\end{array}
+$$
+
+The rule is Cure-R: `Witness.Grammar.rangeClaim_monotone` for the window form, `EonEalm.asOf_enduring` for the anchor form.
+
+**"I hold every refutation of $c$"**, the reason eusynoptic proofs are load-bearing.
+
+$$
+R \vdash^{+} \langle (e \mapsto \{e\} \text{ if } e \text{ refutes } c \text{ else } \varnothing) ; (\mathcal{P}, \cup, \varnothing) ; (\cdot = \varnothing) \rangle [0,b) = \top \mathbin{\triangleleft} \pi
+$$
+
+Bounded, so a verifier can prove to itself that its committed prefix holds every entry bearing on $c$. This sentence is where eusynopsis serves the elenctic property: refutation is not merely possible but findable within a bounded verifier's reach. The declaration is `Instance.QueryProof.refutationAbsenceClaim`.
+
+**A record of claims and check-runs**, the reflexive sentence. Take a record whose entries are claims and the runs of checks against them.
+
+$$
+R \vdash^{+} \langle (e \mapsto \{c\} \text{ if } e \text{ is a check-run for } c \text{ else } \varnothing) ; (\mathcal{P}, \cup, \varnothing) ; (c \in \cdot) \rangle [0,b) = \top \mathbin{\triangleleft} \pi
+$$
+
+"Claim $c$ is proved, as of entry $b$" lands in row 1. Whereas
+
+$$
+R \vdash \langle \text{same} \rangle [0,\mathit{now}) = \bot \qquad \text{row 3}
+$$
+
+"claim $c$ is still unbacked" is not monotone: the next entry can back it. So "unbacked at entry $b$" is the honest form of that sentence, and a record of a discipline's own claims is an instance of the class the discipline describes. The shape is `Instance.QueryProof.refutationAbsenceClaim` with a different measure.
+
+## Composition {#sec-composition}
+
+Row 1 is closed under $\wedge$ and $\vee$ on all three axes, unconditionally: two claims each carrying determination, a checker at its projection, and monotonicity compose to a claim carrying the same triple (`Witness.Composition.and_closed_row1`, `Witness.Composition.or_closed_row1`), assembled from `Witness.Composition.and_determined`, `Witness.Composition.and_monotone`, and `Witness.Composition.and_hasChecker` and their $\vee$ duals. The checker for the composite is built from the parts, by pairing witness types for $\wedge$ (`Witness.Composition.hasChecker_and`) and by summing them for $\vee$ (`Witness.Composition.hasChecker_or`). At the oracle stratum this construction is moot, since `EonEalm.hasChecker_trivial` gives the conclusion from nothing; the construction is what a stratum with a genuine checker needs, and it is stated for that reason, never as evidence that composition does work on the certifiability axis here.
+
+Composition is sugar over `EonEalm.Claim` (`Witness.Composition.Claim.and`, `Witness.Composition.Claim.or`), never a new constructor of `Witness.Grammar.Term`, so no metatheorem gained a case.
+
+Endurance is what composes, and the bound is the protocol author's: whether the composite's certificate cost composes is a fact about the monoid they chose, and the calculus says so rather than deciding it (@sec-design).
+
+Contamination is conditional. The obvious universal, "mixing a non-monotone claim into a composition costs the composite its monotonicity", is false: `Witness.Composition.falseClaim` is monotone, `Witness.Composition.emptyClaim` is not, and their conjunction is monotone, since $\bot \wedge \psi$ is $\bot$ whatever $\psi$ does (`Witness.Composition.and_contamination_not_universal`; `Witness.Composition.or_contamination_not_universal` with `Witness.Composition.trueClaim`). The true form is that a composite fails exactly when the surviving claim holds at the point the failing claim breaks (`Witness.Composition.and_contamination`; for $\vee$, when the survivor fails at the extension point, `Witness.Composition.or_contamination`), and the proof never uses the surviving claim's own axis membership. Determination shows the identical structure over a context pair (`Witness.Composition.and_determined_contamination`, `Witness.Composition.and_determined_contamination_not_universal`, with `Witness.Composition.contextClaim`). So the guidance is that a composite inherits a failure only where it reaches it, which sends a designer to where their claims overlap rather than to which class each belongs to.
+
+## The standing calculus {#sec-standing}
+
+$$
+\sigma \therefore a \because \langle \Sigma_a \mid B_a \rangle \qquad \text{with} \qquad B_a \supseteq B_c \cup B_b \text{ for } a\text{'s inputs } c, b
+$$
+
+The standing calculus ranges over an artifact `Ceiling.Node`, either ground (a seed when flagged) or derived from a payload and a list of inputs, and its **closure** `Ceiling.depclosure`, the node and everything beneath it along declared edges. "Closure" is this calculus's word only; the monimic calculus reads windows. Evidence `Ceiling.Evidence` has exactly two constructors, a corroboration (a re-runnable check naming a target) and a vouch (a keyed judgment naming a target and a tag), and neither attests to what a node was built from: evidence attests to nodes, the record attests to derivation. A snapshot `Ceiling.Snapshot` is the evidence at evaluation time, and a policy `Ceiling.Policy` names the admitted signers per species.
+
+### Classification {#sec-classify}
+
+`Ceiling.classify` sends every closure member to exactly one of four buckets `Ceiling.Bucket` (`Ceiling.classify_exhaustive`): `import` for a ground node, seed or not (`Ceiling.ground_forced_import`, `Ceiling.seeds_are_imports`); `establishGap` for a derived node not established; `attestGap` for a derived node established but failing the closure conjunction; `closed` when all hold. A derived node is **established** (`Ceiling.established`) when the domain's admission check passes over its payload and an admitted vouch names its own id at its own tag; it is **closed** when it is established, the domain's closure test passes, an admitted corroboration targets it (`Ceiling.corroborated`), and every input is a seed or closed. A closed member therefore carries both species, pinned to that member (`Ceiling.declaration_alone_never_closes`, `Ceiling.closed_carries_corroboration_in_basis`, `Ceiling.closed_carries_vouch_in_basis`), and no self-declaration reaches `closed` without an admitted vouch (`Ceiling.unestablished_never_closed`). Acyclicity is by construction: an input is a strictly smaller subterm, so a circular justification is inexpressible.
+
+### The two annotations {#sec-annotations}
+
+The open surface $\Sigma_a$ is `Ceiling.trustSurface`: the closure minus its closed members, every node in one of the three residue buckets. The standing basis $B_a$ is `Ceiling.basis`: the admitted evidence the non-residue classifications rest on, a counted corroboration for each closed member and a counted vouch for each established member of the closure. The basis of a composed artifact contains its inputs' bases because the closure of $a$ contains the closures of its inputs.
+
+Seeds are nodes, not evidence. A seed is in the open surface of every artifact whose closure contains it, under every policy and every snapshot (`Ceiling.seeds_always_residual`), and it is never in the basis. An artifact is **grounded**, `Ceiling.Total`, when its open surface contains nothing but seeds, equivalently when every non-seed member is closed (`Ceiling.total_iff_every_nonseed_closed`), equivalently when its surface is exactly its seeds (`Ceiling.ceiling_minimality`). One unclosed non-seed member anywhere in the closure defeats it (`Ceiling.unclosed_member_defeats_total`), and at the ceiling every non-seed member still carries a vouch (`Ceiling.total_carries_both_species`): the trust moved into the seeds and the admitted vouchers rather than vanishing, which is what makes the ceiling reachable.
+
+### The provenance floor and the total ceiling {#sec-interval}
+
+The provenance floor is `Ceiling.ProvenanceCeiling`, stated node-wise: every non-seed member of the closure is established at its own id and payload. The id-keyed form, `Ceiling.ProvenanceCeilingByBasis`, admitted an anonymous member through an id collision, and `Ceiling.provenanceCeiling_basis_keyed_admits_anonymous` mechanizes that gap; the node-wise form closes it. The total ceiling is `Ceiling.Total`.
+
+Grounded implies the provenance floor (`Ceiling.total_subset_provenance_ceiling`), the containment is proper (`Ceiling.provenance_ceiling_not_total`), and the interval has interior: `Ceiling.provenance_ceiling_interior_climbing` exhibits two nodes on a real dependency edge, both established and corroborated, with the closure test the one conjunct that tells them apart, and the open surface proved equal to exactly the one member that meets the floor and fails to close. The order of the climb is a theorem: the ceiling cannot be reached without passing the floor.
+
+The **distance** `Ceiling.distance` is the number of surface members that carry a vouch and have not closed, the `attestGap` count. It is zero when grounded (`Ceiling.distance_eq_zero_of_total`) and one on the interior witness (`Ceiling.distance_interior_climbing`). It is not antitone in the snapshot in general (`Ceiling.distance_not_anti_snapshot`): an anonymous part that gains a vouch enters the count. It is bounded by the surface's length, which only contracts (`Ceiling.distance_le_trustSurface_length_anti_snapshot`). At the floor it is exactly the non-seed surface (`Ceiling.distance_eq_nonseed_surface_of_provenance_ceiling`), and from the floor it only falls (`Ceiling.distance_anti_snapshot_of_provenance_ceiling`): the floor removes exactly the transition, anonymous to vouched, that made the unconditional claim false. Before the floor the distance can rise as parts stop being anonymous; at the floor everything owed is on the count; after it, only descent.
+
+Where a domain has no derivation structure, every node is a seed and the accounting is degenerate but not wrong.
+
+### Why the separation is forced {#sec-forced}
+
+The tempting move is to collapse the two calculi: once a record realization exists, perhaps the standing judgment falls out of the interpretation and there is only one system. It does not, and the reason is a theorem.
+
+A **record realization** `Ceiling.RecordRealization` for $a$ is a map from nodes to records with two conditions, scoped to $a$'s closure: (R1) faithfulness, `Ceiling.RecordRealization.faithful`, a dependency within the closure records a prefix ($m \in \mathrm{depclosure}\ n \Rightarrow \mathit{recordOf}\ m \sqsubseteq \mathit{recordOf}\ n$); and (R2) the seed boundary, `Ceiling.RecordRealization.seedBoundary`, a member is a seed exactly when its record is empty. R1 states dependency implies prefix and not the converse, and nothing requires the record to carry the dependency edges at all. Two realizations are constructed: `Ceiling.countRealization`, which records a node's post-order size in copies of one entry, and `Ceiling.logRealization`, a prefix of one ambient log indexed by id, conditional on id-monotonicity and the seed boundary transported to ids.
+
+**Forced** (`Ceiling.trustSurface_not_function_of_record`). No function $F$ from records to lists of nodes recovers the open surface from a realization's record of the artifact, uniformly over every artifact and every realization satisfying R1 and R2, at a fixed accounting context. The witness is two artifacts of one shape, a single derived node over one seed, differing only in id, one targeted by the snapshot's evidence and one not: under `Ceiling.countRealization` they have the identical record value, and their open surfaces differ, since one closes and the other fails establishment. The theorem is stated over the unit payload and one fixed policy and snapshot; one witness refutes the universal. Consequently the accounting is not a fold over the record, and the two calculi are two by theorem.
+
+### The bridge, and what it transports {#sec-bridge}
+
+The bridge carries mathematics. `Ceiling.RecordRealization` is a structure-preserving interpretation: R1 carries dependency order onto record order, and R2 ties seedhood to a fact about the record. Theorems transport across it. `Ceiling.binding_admits_no_scheme` is `EonEalm.determination_gate` in the standing calculus's vocabulary: a domain's binding claim that is not determined admits no snapshot-sound scheme over any commitment. `Ceiling.growth_alignment` transports a monotone claim from a member's record to every dependent's record, by R1 and monotonicity. `Ceiling.Discharges` is the relation "scheme $S$ certifies member $m$ from $m$'s own record alone", consumed jointly in `Ceiling.discharges_forces_binding` and, for a seed, reduced by R2 to certifying at the empty record (`Ceiling.discharges_seed_iff_certifies_empty`); under the gate no member is discharged (`Ceiling.no_seed_discharged`). `Ceiling.seeds_undischargeable_and_residual` puts the two worlds in one theorem: for every scheme, every seed is undischargeable and in the open surface. `Ceiling.ceiling` is the display, the gate, the seed junction, the minimality equality, and completeness in one statement.
+
+The system decomposes as theory, model, and interpretation: the monimic calculus is the theory, a node structure is a model of it, and the realization is the interpretation. The domain supplies the map; the neutral core cannot manufacture one, because `EonEalm.Entry` is an opaque type. That is domain-neutrality as designed. What the interpretation lacks is determination: many graphs satisfy both conditions over the same records, and that underdetermination is what buys generality. If the morphism forced the graph, the theory would apply only to domains that record their own derivation edges. Because it does not, it applies to nearly all of them, and the cost is classified by the monimic calculus: "this artifact was built from those" is a claim the record does not fix wherever the edges are unrecorded. `EonEalm.Context` is documented as the ambient facts, authorship, intentions, key custody, other artifacts, so the dependency claim is a world-measure claim, row 2 or row 5, carrying a witness of history, and Cure-W is its cure. You do not vouch for a dependency graph; you commit it.
+
+One scoping statement follows, and it is the ordinary situation of any theory with an interpretation: the standing calculus's results are about the graph it is given. If the graph is wrong, the surface computed for it is wrong, as a program logic's results are about the program you hand it.
+
+### The design dial {#sec-dial}
+
+When a domain's record entries are derivation events, the closure becomes a fold over that record and the standing calculus collapses into the monimic one. The standing calculus does not require that condition, which is why it generalizes past records. So:
+
+- **Record your derivation edges.** The accounting collapses, the residue vanishes, and the dependency claim is determined.
+- **Assert them instead.** Full generality is kept, at one witness residue per undetermined dependency claim.
+
+The first end has a working form: a lock file that is a formal closure committed to by the claim, with a hermetic build. Committing the closure buys determination; building hermetically buys certifiability, because an incomplete closure yields no artifact and so a successful build is re-runnable evidence, a corroboration in `Ceiling.Evidence`'s own sense and never a vouch. Monotonicity is free: a fixed derivation over a fixed closure survives extension. The same move at the level of a single entry is to name it by its content and its attestation together, **attestation-addressed**, an entry named by a digest of its content and its attestation, beside content-addressed, a digest of the bytes, and input-addressed, a digest of recipe and inputs: everything determinable about an attestation enters the record, and only custody stays outside. A position in a monimograph fixes what, who, and after what.
+
+Two calculi is the general truth; one calculus is a property some domains have.
+
+## Design guidance {#sec-design}
+
+The calculus supplies eligibility; the construction supplies the bound. Eligibility is the harder half, and it is what a designer cannot get anywhere else.
+
+**The interface is four things**: a monoid $(M, \oplus, \varepsilon)$, a measure $\mu$, a finalizer $f$, and a range $\rho$. Supply them and the calculus places the claim in one of the six rows and says whether an enduring scheme exists. For row 1, `Witness.Grammar.checkedFixed_sound` returns determination, monotonicity, and an enduring scheme over any commitment. A designer works entirely at this level without touching a tree construction.
+
+**The negative is the actionable half.** If the claim lands in a residue row, no enduring scheme exists (`EonEalm.eon_trilemma_impossibility`, `EonEalm.determination_gate`), so no construction yields a bounded proof and the claim itself must change: restrict the window, record a witness, admit a voucher. That is worth learning before a quarter is spent building a proof system for an unreachable target.
+
+**The homomorphism is the bound's mechanism.** `Instance.QueryProof.foldAll_append` is the list-homomorphism property: folding a concatenation is the combine of the two folds. That licenses the dyadic block decomposition of a prefix (`Instance.QueryProof.blockLens`, `Instance.QueryProof.blocks`, `Instance.QueryProof.blockFold`, `Instance.QueryProof.combineBlocks_eq`, `Instance.QueryProof.blocks_fold_eq`), which yields `Instance.QueryProof.blockScheme`, a certificate of block summaries each opened against the commitment through an abstract opening relation `Instance.QueryProof.BlockOpener`, sound under `Instance.QueryProof.OpeningSound` and complete under `Instance.QueryProof.OpeningComplete` (`Instance.QueryProof.blockScheme_snapshotSound`, `Instance.QueryProof.blockScheme_enduringSound`), with at most $\log_2 b + 1$ block summaries (`Instance.QueryProof.blockScheme_certLen`). Break the homomorphism and the decomposition has no reason to be sound. So the guidance is exact: get the load-bearing claim into homomorphic form and the standard construction applies.
+
+**Sufficiency only.** Necessity is false: succinct arguments certify arbitrary NP statements over a record [@kilian-1992; @micali-2000], accumulators certify membership, and neither is a list homomorphism. The defensible form states the cost model in the information-theoretic soundness setting: homomorphic form is how a claim gets a bounded proof without buying computational assumptions. Everything else buys its succinctness with cryptographic hardness. That tells a designer what to do and what the alternative costs.
+
+**Compose freely inside the class.** If each load-bearing claim is enduringly verifiable, so is their conjunction and their disjunction (@sec-composition). Endurance is what composes, and the bound is again the implementer's, over the monoid they chose. Contamination is conditional: look at where the claims overlap, not only at which class each belongs to.
+
+**Hold a system to the provenance floor first.** It is an admission criterion, the sanity floor, and it is where the distance becomes a plain count that only falls (@sec-interval). The total ceiling is the ambition, and the gap is a number a corpus reports.
+
+**Two limits that must not be elided.**
+
+1. **The bound counts blocks, not bytes.** `Instance.QueryProof.blockScheme_certLen` bounds the number of block summaries, and `Instance.QueryProof.refutationAbsence_certLen` says so in its own documentation: the number of block openings, not the certificate's overall size, since each opening still carries a `List Entry` payload. Total size is small only when the monoid's carrier is small, which is a condition on the domain's chosen $M$ and therefore the implementer's.
+2. **The calculus declines the bound on purpose.** `EonEalm.Scheme` has three fields, a certificate type, a verifier, and completeness, and no size measure, and the record model's documentation states that complexity bounds are not encoded. The bound depends on the structure an implementer chooses, so carrying it in the calculus would over-specify the domain and cost exactly the domain-neutrality the development rests on. It is a boundary, never an omission.
+
+So the guidance, in full: choose a monoid with a small carrier, and get your load-bearing claim into homomorphic form over it. The first half is the implementer's and governs bytes; the second is the calculus's and governs whether a bound is reachable at all.
+
+## Adequacy {#sec-adequacy}
+
+Adequacy is claimed for the monimic calculus and is not claimed for the standing calculus. It is adequacy to the partition of claims; the standing calculus is about composed artifacts, and exhaustive classification is what is proved for it (`Ceiling.classify_exhaustive`). A grammar is expressively adequate only to a partition, and the trichotomy's exhaustiveness supplies the partition, so the question is well-posed here.
+
+**The class.** The target is characterized independently of the term language: a function $h : \mathit{Record} \to M$ is a **list homomorphism** when it sends the empty record to the identity and concatenation to the combine, $h\,(xs \mathbin{+\!\!+} ys) = h\,xs \oplus h\,ys$ for an associative $\oplus$. This is `Witness.Coverage.IsListHom`, and it mentions nothing of `Term`, `denote`, or any packaging choice. The claim type is wider than the class, an arbitrary predicate over record and context, and that width is what gives adequacy content: the residues have referents only because claims outside the class exist.
+
+**(G) Generative, forward: every term denotes a fold.** Two readings, and they differ. At each fixed context, every term of every row denotes a fold over the record alone (`Witness.Grammar.denote_isFold`), by the defining equations of `Witness.Grammar.denote`. A single fold that works at every context at once exists for the record-measure fragment, the four rows whose measure never reads the context (`Witness.Grammar.Term.RecordMeasure`, `Witness.Grammar.denote_isFold_uniform`), and is refuted for the two world-measure rows given a separating context pair (`Witness.Grammar.worldFixed_no_uniform_fold`, `Witness.Grammar.worldMoving_no_uniform_fold`), because a world-measure term reads a context the record does not fix. The fragment restriction is therefore forced, not a convenience.
+
+**(G) Generative, backward: every list homomorphism is denoted.** Given $h$ with `Witness.Coverage.IsListHom` and any comparison value $v$, a term exists whose denotation is exactly "$h\,w = v$": the `checkedMoving` term over the homomorphism's own monoid with $h$'s singleton values as measure and the identity as finalizer (`Witness.Coverage.coverage`). The equality it closes on is `Witness.Coverage.foldAll_eq_of_isListHom`, a genuine induction on the record driven by the concatenation equation at each step, and it is Bird's Homomorphism Lemma mechanized: "a function $h$ is a homomorphism with respect to $\mathbin{+\!\!+}$ if and only if $h = (\oplus/) \cdot (f*)$ for some operator $\oplus$ and function $f$", proved there with $f\,a = h\,[a]$ by induction on the length of sequences [@bird-1987]. Stated over the free-monoid condition rather than over "folds", the leg is not adequacy to the calculus's own construction. The leg is small, and that is correct allocation: adequacy's weight sits in the forward leg's forced fragment restriction and in the nominative leg. Gibbons's third homomorphism theorem is cited here for the characterization of the class only: "If $h$ is leftwards and rightwards, then $h$ is a homomorphism" [@gibbons-1996], where the antecedent needs both directions, since his own longest-sorted-prefix example is leftwards only and is not a homomorphism. It says which functions belong to the class, and nothing about a term language's coverage of it.
+
+**(N) Nominative: every claim outside the class is named by a residue.** Every claim outside the class, not fixed by the record or quantifying over the whole record like the current tip, is named by one of the six residues, and the cure that discharges it is fixed by the same index. Stated honestly, the positive half holds unconditionally: every term satisfies the positive half of its row's signature, determination where the row asserts it and monotonicity where it asserts it (`Witness.Grammar.term_cell_positive_sound`). The negative half, the axis a row denies, holds for genuine instantiations: rows 2, 3, 5, and 6 carry their tags conditional on a separating entry or a separating context pair (the five `_of_separating` declarations of @tbl-rules), and the claim is false as an unconditional universal. `Witness.Grammar.degenerate_row5_witness_determined_and_monotone` mechanizes the counterexample: the constant witness of `Witness.Grammar.Term.cell_surjective` tagged row 5 is determined and monotone, the opposite of its tag, because its denotation reduces to $v_0 = v_0$ whatever the record.
+
+**The realization requirement.** `Witness.Grammar.Term.cell_surjective` proves the six rows inhabited, but its witnesses use a constant measure and a constant finalizer, so their row is decided by which constructor built them and not by what they compute: a fact about the syntax where adequacy needs a fact about the semantics. Adequacy therefore requires that each row be realized by a term whose measure reads the record, with the separating data exhibited. `Witness.Grammar.adequacy_nominative` assembles the six: an embedding measure over the list monoid for rows 1, 3, 4, and 6 (`Witness.Grammar.row1_witness_nondegenerate`, `Witness.Grammar.row3_witness_nondegenerate`, `Witness.Grammar.row4_witness_nondegenerate`, `Witness.Grammar.row6_witness_nondegenerate`), flipped by a single supplied entry for the moving rows, and a context-reading measure over the two contexts `EonEalm.Context.nontrivial` supplies for rows 2 and 5 (`Witness.Grammar.row2_witness_nondegenerate`, `Witness.Grammar.row5_witness_nondegenerate`), each carrying its full two-sided signature from fold behavior.
+
+**Tag honesty is the prerequisite.** The grammar cannot detect a lie about computability; it makes the lie checkable, which is what the mechanization is for.
+
+**How the statement is carried.** Adequacy is three legs and one citation, not one theorem: `Witness.Grammar.denote_isFold_uniform`, with `Witness.Grammar.worldFixed_no_uniform_fold` and `Witness.Grammar.worldMoving_no_uniform_fold` refuting the strong reading outside the fragment; `Witness.Coverage.coverage`; and `Witness.Grammar.adequacy_nominative`; with the characterization of the class cited. Read together they say: generative over what can be computed, exhaustive over what cannot.
+
+## The boundary {#sec-boundary}
+
+What the calculi do not say, and what each symbol owes to an existing field.
+
+### What the calculi do not say {#sec-notsaid}
+
+- **No size measure on `EonEalm.Scheme`, by design.** The certificate type is a type; the bound on a certificate is the construction's, and `Instance.QueryProof.blockScheme_certLen` counts block summaries for one construction. Any claim that certificate size is bounded is a claim about a domain's monoid.
+- **The polynomial stratum is not mechanized.** The trichotomy is proved at the oracle stratum (`EonEalm.trichotomy_ALL_iff`) and the computable stratum (`TrichotomyComp.comp_COMP_iff`). At the polynomial stratum, where a checker and a certificate are bounded by a polynomial in the record's length, the statement is a conjecture, and the term language's stratum annotation $s$ ranges over it only as a name.
+- **The checker tag is declared.** The term language carries a computability claim it cannot decide; a genuine checker at the computable stratum is what discharges or refutes it (`TrichotomyComp.ComputableMembership`, `Effective.NonCertifiable.stuckClaim_not_computableMembership`).
+- **The design dial is guidance, not a theorem about domains.** Where a domain's entries are derivation events the accounting collapses into the monimic calculus; the standing calculus never requires it. The results of the standing calculus are about the graph it is given.
+- **The claim connectives and kind-restriction are sugar, and the standing judgment is outside the term language.** `Witness.Grammar.Term` has six constructors and no more; conjunction and disjunction are operations over claims, kind-restriction is a choice of measure, and the standing judgment ranges over closures, not records.
+- **Consistency has no declaration of its own.** It is `Instance.QueryProof.queryClaim` with the digest monoid at a prefix length; inclusion has its own declaration because it is the row-1 inhabitant the cell table names.
+
+### Borrowed, and the source names it {#sec-borrowed}
+
+Nearly every symbol has a home. What no source reached has is the grammar they compose into, and the composition is what makes the count derivable.
+
+| Piece | Field | Source |
+|:--|:--|:--|
+| $\langle \mu ; M ; f \rangle$, the fold triple | algebra of programming | the measure, combine, finalizer decomposition is Bird's and Gibbons's; Gibbons characterizes which functions belong to the class, both directions needed [@bird-1987; @gibbons-1996] |
+| closure under $\wedge$, $\vee$, $\mid k$ | algebra of programming | products, finalizers, kind-restriction: standard fold algebra [@bird-1987] |
+| $[a,b)$ against $[a,\mathit{now})$ | temporal databases, stream processing | as-of against current queries, the separation of valid and transaction time [@snodgrass-temporal; @sql-2011-temporal; @arasu-babu-widom-cql-2006]; the distinction is old, and what is added is that it is an axis |
+| $^{\circ}$, the opaque measure | recursion theory, certifying algorithms | why semantic measures have no checker [@rice-1953]; the witness predicate, which `EonEalm.HasChecker` is verbatim [@mcconnell-2011] |
+| $\vDash$, context-invariance | epistemic logic | the information partition [@aumann-1976]; knowledge determined by an agent's view [@halpern-moses-1990]; secrecy is this condition negated [@halpern-oneill-2002]; `EonEalm.Determined` is theirs |
+| $\vdash c \mathbin{\triangleleft} \pi$, a certificate against a commitment | proof-carrying code, authenticated data structures | the verifier holds a digest and checks a certificate [@necula-pcc-1997; @miller-2014], structurally closest to `EonEalm.Scheme` |
+| $\because B$, a basis of principals | truth maintenance, authorization logic | an assumption-based label is a set of assumption environments [@dekleer-1986]; *says* and *speaks for* [@ablp-1993] |
+| $\Sigma$, a surface of open nodes | truth maintenance | IN and OUT nodes, believed with justification or not [@doyle-tms-1979] |
+| provable absence | transparency logs | Certificate Transparency defines two proof types, the audit path and the consistency proof, and no absence proof [@rfc6962]; bounded absence reads inside entries and is not log-intrinsic |
+
+: Borrowed symbols, with the field each came from. {#tbl-borrowed}
+
+### Not borrowed, and each is a theorem {#sec-notborrowed}
+
+1. **$\vdash^{+}$, the enduring judgment.** A certificate typed as surviving extension. Authenticated data structures type certificates against a fixed digest; monotone logic programming types programs, not certificates, as monotone; a consistency proof bridges two roots without typing the claim. `EonEalm.endurance_iff_monotone` is the theorem this symbol names. The closest collision in shape is the monotonic-state token of `witnessed` predicates that survive state extension under a preorder [@ahman-et-al-2018]; the distinction is in kind: that token is ghost state checked by the same trusted typechecker that verifies the program, with no commitment object, no digest, and no untrusted transmission, where $\vdash^{+}$ is a certificate checked by an untrusted party against a commitment.
+2. **The mode vector, and the arity claim.** Each field above holds exactly one of the three modes: epistemic logic the read mode, certifying algorithms the compute mode, monotone logic programming the window mode [@ameloot-neven-vandenbussche-2013; @conway-2012]. The claim that a fold has three parameters, that each is an axis, and that therefore the count is derived rather than collected, requires all three in one object. That is why this is a grammar rather than three notations side by side.
+3. **The residue typed by which mode failed.** An assumption environment is a set of assumptions; it does not say why each is there. Here a residue is a witness of history, a voucher, or a liveness holder, one kind per failed mode, and the cure that discharges it is fixed by the same index. Naming the residue's cause is the delta over analyses of its degree [@hirt-maurer-2000; @green-laffont-1986].
+4. **Two orders, opposite directions, never the same object.** $\sqsubseteq$ on records, $\preccurlyeq$ on evidence; the surface contracts and the basis grows. An assumption-based truth maintenance system carries one object moving in mixed directions by event type, union on a new justification and removal on a discovered contradiction [@dekleer-1986], where here two decoupled quantities are proved monotone in opposite directions over the same growth event (`Ceiling.basis_mono_snapshot`, `Ceiling.trustSurface_anti_snapshot`), with retraction modelled only as evaluating a different snapshot and never as in-place removal. Justification cycles, which that system permits, are inexpressible here by the shape of `Ceiling.Node`.
+5. **Refutation without contraction.** The standard formalism for refutation is belief revision, where contraction removes a belief from the set [@agm-1985]. Here nothing is removed: the fixed-window judgment stands by L1 and only the moving-window answer changes. Same phenomenon, opposite mechanics, and it falls out of the window parameter rather than a separate theory.
+6. **Adequacy as generativity over the homomorphic class.** Expressive adequacy is a standard notion. Naming the list homomorphisms as its target, and proving that everything outside is named by a residue, is the composition.
+
+Every symbol in this grammar has a home in some field, and each field held exactly one of the three parameters a query has. What no field had was all three at once, and therefore none could say how many ways verification fails. The grammar borrows the symbols and adds the composition, and the composition is what makes the count derivable. A grammar is adequate only to a partition; prior grammars had none, so they were not failing at an adequacy they attempted. It was not available to them to attempt.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
