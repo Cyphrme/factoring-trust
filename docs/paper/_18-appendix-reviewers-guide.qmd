@@ -51,5 +51,27 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [am](#p-am){#rg-am} | model-closure | model | proved by machine | — |
 | [an](#p-an){#rg-an} | model-closure | model | proved by machine | $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D5}$ |
 | [ao](#p-ao){#rg-ao} | model-two-orders | model | proved by machine | $\decl{D6}$, $\decl{D7}$, $\decl{D8}$ |
+| [ap](#p-ap){#rg-ap} | grammar-engage | grammar | stated on the authors' authority | — |
+| [aq](#p-aq){#rg-aq} | gram-ranges | grammar | pending | — |
+| [ar](#p-ar){#rg-ar} | gram-forms | grammar | proved by machine | $\decl{D9}$, $\decl{D10}$, $\decl{D11}$, $\decl{D12}$ |
+| [as](#p-as){#rg-as} | gram-strata | grammar | proved by machine | $\decl{D11}$, $\decl{D13}$ |
+| [at](#p-at){#rg-at} | gram-fstar | grammar | pending | — |
+| [au](#p-au){#rg-au} | gram-two-calculi | grammar | proved by machine | $\decl{D8}$ |
+| [av](#p-av){#rg-av} | gram-terms | grammar | proved by machine | $\decl{D14}$, $\decl{D15}$, $\decl{D16}$ |
+| [aw](#p-aw){#rg-aw} | gram-sentences | grammar | proved by machine | $\decl{D17}$, $\decl{D18}$, $\decl{D19}$ |
+| [ax](#p-ax){#rg-ax} | gram-law-persistence | grammar | proved by machine | $\decl{D9}$ |
+| [ay](#p-ay){#rg-ay} | gram-law-surface | grammar | proved by machine | $\decl{D6}$ |
+| [az](#p-az){#rg-az} | gram-law-basis | grammar | proved by machine | $\decl{D7}$, $\decl{D20}$, $\decl{D21}$ |
+| [ba](#p-ba){#rg-ba} | gram-f1-guard | grammar | proved by machine | $\decl{D21}$, $\decl{D22}$, $\decl{D23}$ |
+| [bb](#p-bb){#rg-bb} | gram-refutation | grammar | reasoned in the text | — |
+| [bc](#p-bc){#rg-bc} | gram-healing | grammar | proved by machine | $\decl{D24}$, $\decl{D25}$, $\decl{D26}$, $\decl{D27}$, $\decl{D28}$ |
+| [bd](#p-bd){#rg-bd} | gram-design-dial | grammar | reasoned in the text | — |
+| [be](#p-be){#rg-be} | gram-eligibility | grammar | proved by machine | $\decl{D29}$, $\decl{D30}$, $\decl{D31}$, $\decl{D32}$ |
+| [bf](#p-bf){#rg-bf} | gram-eligibility | grammar | pending | — |
+| [bg](#p-bg){#rg-bg} | gram-composition | grammar | proved by machine | $\decl{D33}$, $\decl{D34}$, $\decl{D35}$, $\decl{D36}$, $\decl{D37}$, $\decl{D38}$ |
+| [bh](#p-bh){#rg-bh} | gram-adequacy-claim | grammar | proved by machine | $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D42}$, $\decl{D43}$, $\decl{D44}$ |
+| [bi](#p-bi){#rg-bi} | gram-adequacy-claim | grammar | pending | — |
+| [bj](#p-bj){#rg-bj} | gram-interval | grammar | proved by machine | $\decl{D45}$, $\decl{D46}$, $\decl{D47}$, $\decl{D48}$, $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D49}$, $\decl{D50}$, $\decl{D6}$, $\decl{D51}$, $\decl{D52}$, $\decl{D53}$, $\decl{D54}$, $\decl{D55}$, $\decl{D56}$, $\decl{D57}$ |
+| [bk](#p-bk){#rg-bk} | gram-line | grammar | pending | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
