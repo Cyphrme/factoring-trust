@@ -362,7 +362,7 @@ theorem closed_carries_corroboration_in_basis (gate : Payload → Bool) (tagOf :
     ∃ s, Evidence.corroboration (Tag := Tag) s m.id ∈ basis gate tagOf closureOk P σ a := by
   have hcorr : corroborated P σ m = true := by
     cases m with
-    | ground i isSeed => simp [classify] at hclosed
+    | ground i isSeed => exact absurd hclosed (ground_never_closed gate tagOf closureOk P σ i isSeed)
     | derived i payload inputs =>
         exact (declaration_alone_never_closes gate tagOf closureOk P σ i payload inputs hclosed).2
   simp only [corroborated, List.any_eq_true] at hcorr
@@ -384,7 +384,7 @@ theorem closed_carries_corroboration_in_basis (gate : Payload → Bool) (tagOf :
     `basis a` — the asserted-species half. Stated on the `derived`
     constructor, like `declaration_alone_never_closes`, because the vouched
     tag is `tagOf` the member's OWN payload and only that constructor has
-    one; `ground` nodes never classify `closed` (`ground_forced_import`), so
+    one; `ground` nodes never classify `closed` (`ground_never_closed`), so
     nothing is lost. -/
 theorem closed_carries_vouch_in_basis (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
@@ -417,7 +417,7 @@ theorem closed_carries_vouch_in_basis (gate : Payload → Bool) (tagOf : Payload
     each pinned to THAT member — a corroboration targeting its own `id`, and
     a vouch for its own `id` at `tagOf` its own payload. `Total` forces each
     non-seed member `closed` (`total_iff_every_nonseed_closed`) and a
-    `closed` member is never `ground` (`ground_forced_import`), from which
+    `closed` member is never `ground` (`ground_never_closed`), from which
     both per-member halves above apply. This is the "nothing is silently
     trusted at the ceiling" display: the enumeration ranges over the whole
     closure, not just the root, and a counted item can stand in for another
@@ -438,8 +438,7 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
     (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mp hTotal m hmem hnotSeed
   cases m with
   | ground i isSeed =>
-      rw [ground_forced_import] at hclosed
-      exact absurd hclosed (by decide)
+      exact absurd hclosed (ground_never_closed gate tagOf closureOk P σ i isSeed)
   | derived i payload inputs =>
       refine ⟨i, payload, inputs, rfl, ?_,
         closed_carries_vouch_in_basis gate tagOf closureOk P σ a i payload inputs hmem hclosed⟩
@@ -451,7 +450,7 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
     containment half of the paper's bounded interval. Direct from
     `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
     under `Total`, every non-seed member classifies `closed`, and a `closed`
-    member is never `ground` (`ground_forced_import`) and is established at
+    member is never `ground` (`ground_never_closed`) and is established at
     its OWN `(id, payload)` — exactly what the node-wise `ProvenanceFloor`
     now asks for, with no detour through `basis`. -/
 theorem total_subset_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
@@ -463,8 +462,7 @@ theorem total_subset_provenance_floor (gate : Payload → Bool) (tagOf : Payload
     (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mp hTotal m hmem hnotSeed
   cases m with
   | ground i isSeed =>
-      rw [ground_forced_import] at hclosed
-      exact absurd hclosed (by decide)
+      exact absurd hclosed (ground_never_closed gate tagOf closureOk P σ i isSeed)
   | derived i payload inputs =>
       exact ⟨i, payload, inputs, rfl,
         (declaration_alone_never_closes gate tagOf closureOk P σ i payload inputs hclosed).1⟩
@@ -488,9 +486,7 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
       (self_mem_depclosure a) hnotSeed
   cases a with
   | ground i isSeed =>
-      have himport := ground_forced_import gate tagOf closureOk P σ i isSeed
-      rw [himport] at hclosed
-      exact absurd hclosed (by decide)
+      exact absurd hclosed (ground_never_closed gate tagOf closureOk P σ i isSeed)
   | derived i payload inputs =>
       have hest :=
         (declaration_alone_never_closes gate tagOf closureOk P σ i payload inputs hclosed).1
@@ -1022,12 +1018,15 @@ equations over them: seeds (`.import`), vouched-not-yet-closed
 (`.attestGap`), and anonymous (`.establishGap`). The provenance floor is the
 statement that the anonymous part is empty; the total ceiling is the
 statement that the surface holds nothing but seeds; the distance to the
-ceiling is the size of the vouched part. -/
+ceiling is the size of the vouched part. All three marks below are
+biconditionals: `classify`'s ground case now splits on whether a `ground`
+node is a declared seed, so a non-seed `ground` node — no build record and
+no declaration — is counted anonymous rather than misclassified as an
+import, and each mark closes both directions. -/
 
 /-- The surface's seed part: every trust-surface member `classify` puts in
-    `.import` — genesis seeds and any other build-recordless (`ground`)
-    member alike, since `.ground` classifies `.import` unconditionally
-    (`ground_forced_import`), not only when it is flagged a seed. -/
+    `.import` — declared seeds only, now that a non-seed `ground` member no
+    longer classifies `.import` (`Ceiling.Classify.import_iff_seed`). -/
 def surfaceSeeds (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : List (Node Payload) :=
   (trustSurface gate tagOf closureOk P σ a).filter fun m =>
@@ -1043,9 +1042,11 @@ def surfaceVouched (gate : Payload → Bool) (tagOf : Payload → Tag) (closureO
     decide (classify gate tagOf closureOk P σ m = .attestGap)
 
 /-- The surface's anonymous part: every trust-surface member `classify` puts
-    in `.establishGap` — not established at all. Empty exactly when the
-    provenance floor holds (`provenanceFloor_implies_no_anonymous`; the
-    converse fails, `no_anonymous_not_sufficient_for_provenanceFloor`). -/
+    in `.establishGap` — not established at all, and, since X13, this now
+    includes an undeclared `ground` leaf (`Ceiling.Classify.
+    nonseed_ground_anonymous`), not only an unestablished `derived` node.
+    Empty exactly when the provenance floor holds
+    (`provenance_floor_iff_no_anonymous`). -/
 def surfaceAnonymous (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : List (Node Payload) :=
   (trustSurface gate tagOf closureOk P σ a).filter fun m =>
@@ -1262,175 +1263,146 @@ private theorem establishGap_forces_unestablished (gate : Payload → Bool) (tag
     · simp [hcascade] at h
   · simpa using hest
 
-/-- **`provenanceFloor_implies_no_anonymous`**: the provenance-floor-to-empty
-    direction of the mark. Every non-seed member of `a`'s closure is
-    `ProvenanceFloor`-established at its own `(id, payload)`; a `ground`
-    member always classifies `.import` (`ground_forced_import`), never
-    `.establishGap`, and a `derived` member that is established can never
-    classify `.establishGap` either (`establishGap_forces_unestablished`'s
-    contrapositive). So no surface member can land in the anonymous part. -/
-theorem provenanceFloor_implies_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
-    (hpf : ProvenanceFloor gate tagOf closureOk P σ a) :
-    surfaceAnonymous gate tagOf closureOk P σ a = [] := by
-  simp only [surfaceAnonymous, List.filter_eq_nil_iff]
-  intro m hmem
-  simp only [decide_eq_true_eq]
-  intro heg
-  have hmemDC : m ∈ depclosure a := by
-    simp only [trustSurface, List.mem_filter] at hmem; exact hmem.1
-  cases m with
-  | ground i s =>
-      have himp := ground_forced_import gate tagOf closureOk P σ i s
-      rw [himp] at heg
-      exact absurd heg (by decide)
-  | derived i payload inputs =>
-      have hnotseed : (Node.derived i payload inputs : Node Payload).seed? = false := rfl
-      obtain ⟨i', payload', inputs', heq, hest⟩ := hpf _ hmemDC hnotseed
-      injection heq with hi hp hinp
-      subst hi
-      subst hp
-      have hestf := establishGap_forces_unestablished gate tagOf closureOk P σ i payload inputs heg
-      rw [hestf] at hest
-      exact absurd hest (by decide)
-
-/-- **`no_anonymous_not_sufficient_for_provenanceFloor`**: the converse of
-    `provenanceFloor_implies_no_anonymous` FAILS — the provenance-floor mark
-    is a one-directional implication, not an iff, under these definitions. A
-    non-seed `ground` member (no build record, `isSeed = false`) always
-    classifies `.import`, so it is never counted anonymous — yet
-    `ProvenanceFloor` demands the `.derived` existential of every non-seed
-    closure member, which such a member can never supply
-    (`ProvenanceFloor`'s own docstring anticipates exactly this gap). The
-    single-node closure `Node.ground 1 false` witnesses both halves at
-    once. -/
-theorem no_anonymous_not_sufficient_for_provenanceFloor :
-    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      surfaceAnonymous (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a = [] ∧
-      ¬ ProvenanceFloor (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a := by
-  refine ⟨⟨fun _ => true, fun _ => true⟩, [], Node.ground 1 false, ?_, ?_⟩
-  · have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    simp [surfaceAnonymous, trustSurface, hdc, himp]
-  · intro hpf
-    have hmem : (Node.ground (Payload := Bool) 1 false) ∈
-        depclosure (Node.ground (Payload := Bool) 1 false) := by
-      rw [depclosure]; simp
-    have hnotseed : (Node.ground (Payload := Bool) 1 false).seed? = false := rfl
-    obtain ⟨i, payload, inputs, heq, _⟩ := hpf _ hmem hnotseed
-    injection heq
-
-/-- **`total_implies_surface_eq_seeds`**: the total-ceiling-to-seeds-only
-    direction of the mark. `Total` puts every surface member's `seed?` true,
-    and `seeds_are_imports` then puts every one of them in `.import`, so the
-    `.import` filter (`surfaceSeeds`) keeps the surface unchanged. -/
-theorem total_implies_surface_eq_seeds (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
-    (hTotal : Total gate tagOf closureOk P σ a) :
-    trustSurface gate tagOf closureOk P σ a = surfaceSeeds gate tagOf closureOk P σ a := by
-  unfold surfaceSeeds
-  refine (List.filter_eq_self.mpr ?_).symm
-  intro m hmem
-  have hseed := hTotal m hmem
-  have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
-  simpa using himp
-
-/-- **`surface_eq_seeds_not_sufficient_for_total`**: the converse of
-    `total_implies_surface_eq_seeds` FAILS — this mark is a one-directional
-    implication too, and the same witness refutes it: a non-seed
-    `ground` member classifies `.import` (so the surface already equals its
-    own `.import` filter) without ever satisfying `Total`'s `seed? = true`
-    demand. -/
-theorem surface_eq_seeds_not_sufficient_for_total :
-    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      trustSurface (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a =
-        surfaceSeeds (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a ∧
-      ¬ Total (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a := by
-  refine ⟨⟨fun _ => true, fun _ => true⟩, [], Node.ground 1 false, ?_, ?_⟩
-  · have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    simp [surfaceSeeds, trustSurface, hdc, himp]
-  · intro hTotal
-    have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    have hmem : (Node.ground (Payload := Bool) 1 false) ∈
-        trustSurface (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-          (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-          (Node.ground (Payload := Bool) 1 false) := by
-      simp [trustSurface, hdc, himp]
-    have := hTotal _ hmem
-    simp [Node.seed?] at this
-
-/-- **`total_implies_no_vouched_no_anonymous`**: the total-ceiling-to-empty
-    corollary. `Total` forces every surface member's `classify` to `.import`
-    (as in `total_implies_surface_eq_seeds`), so neither the vouched nor the
-    anonymous filter keeps anything. -/
-theorem total_implies_no_vouched_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
-    (hTotal : Total gate tagOf closureOk P σ a) :
-    surfaceVouched gate tagOf closureOk P σ a = [] ∧ surfaceAnonymous gate tagOf closureOk P σ a = [] := by
+/-- **`provenance_floor_iff_no_anonymous`**: the provenance floor holds
+    exactly when the surface's anonymous part is empty. X12 proved only the
+    floor-to-empty direction (`provenanceFloor_implies_no_anonymous`) and
+    refuted the converse over the witness `Node.ground 1 false` — a non-seed
+    `ground` member that classified `.import` under the old cascade, so it
+    was never counted anonymous yet still defeated `ProvenanceFloor` (its
+    existential demands a `.derived` node, which no `ground` value can ever
+    be). Under X13's split that same witness classifies `.establishGap`
+    (`Ceiling.Classify.nonseed_ground_anonymous`): it now IS counted
+    anonymous, so the refutation's antecedent no longer holds, and the
+    converse closes. Forward direction unchanged in substance from X12,
+    except the `ground` branch: it no longer needs "ground always imports"
+    (gone with `ground_forced_import`) — instead, a non-seed `ground` member
+    either classifies `.import` (impossible, since it isn't a seed) or is
+    ruled out directly by `ProvenanceFloor`'s own `.derived`-shaped
+    existential. -/
+theorem provenance_floor_iff_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
+    ProvenanceFloor gate tagOf closureOk P σ a ↔
+      surfaceAnonymous gate tagOf closureOk P σ a = [] := by
   constructor
-  · simp only [surfaceVouched, List.filter_eq_nil_iff]
+  · intro hpf
+    simp only [surfaceAnonymous, List.filter_eq_nil_iff]
     intro m hmem
-    have hseed := hTotal m hmem
-    have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
-    simp [himp]
-  · simp only [surfaceAnonymous, List.filter_eq_nil_iff]
-    intro m hmem
-    have hseed := hTotal m hmem
-    have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
-    simp [himp]
+    simp only [decide_eq_true_eq]
+    intro heg
+    have hmemDC : m ∈ depclosure a := by
+      simp only [trustSurface, List.mem_filter] at hmem; exact hmem.1
+    cases m with
+    | ground i s =>
+        cases s with
+        | true =>
+            rw [seed_ground_import] at heg
+            exact absurd heg (by decide)
+        | false =>
+            have hnotseed : (Node.ground i false : Node Payload).seed? = false := rfl
+            obtain ⟨i', payload', inputs', heq, _⟩ := hpf _ hmemDC hnotseed
+            injection heq
+    | derived i payload inputs =>
+        have hnotseed : (Node.derived i payload inputs : Node Payload).seed? = false := rfl
+        obtain ⟨i', payload', inputs', heq, hest⟩ := hpf _ hmemDC hnotseed
+        injection heq with hi hp hinp
+        subst hi
+        subst hp
+        have hestf := establishGap_forces_unestablished gate tagOf closureOk P σ i payload inputs heg
+        rw [hestf] at hest
+        exact absurd hest (by decide)
+  · intro hAnon m hmem hnotseed
+    simp only [surfaceAnonymous, List.filter_eq_nil_iff, decide_eq_true_eq] at hAnon
+    cases m with
+    | ground i s =>
+        have hs : s = false := hnotseed
+        subst hs
+        refine absurd (nonseed_ground_anonymous gate tagOf closureOk P σ i) (hAnon _ ?_)
+        simp only [trustSurface, List.mem_filter]
+        exact ⟨hmem, by simp [nonseed_ground_anonymous]⟩
+    | derived i payload inputs =>
+        refine ⟨i, payload, inputs, rfl, ?_⟩
+        by_cases hest : established gate tagOf P σ i payload = true
+        · exact hest
+        · exfalso
+          simp only [Bool.not_eq_true] at hest
+          have heg : classify gate tagOf closureOk P σ (Node.derived i payload inputs) = .establishGap := by
+            simp [classify, hest]
+          exact hAnon _ (by simp only [trustSurface, List.mem_filter]; exact ⟨hmem, by simp [heg]⟩) heg
 
-/-- **`no_vouched_no_anonymous_not_sufficient_for_total`**: the converse of
-    `total_implies_no_vouched_no_anonymous` FAILS too, same root cause and
-    same witness: `V = [] ∧ A = []` only forces every surface member to
-    classify `.import`, and a non-seed `ground` member meets that without
-    ever satisfying `Total`. -/
-theorem no_vouched_no_anonymous_not_sufficient_for_total :
-    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      surfaceVouched (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a = [] ∧
-      surfaceAnonymous (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a = [] ∧
-      ¬ Total (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ a := by
-  refine ⟨⟨fun _ => true, fun _ => true⟩, [], Node.ground 1 false, ?_, ?_, ?_⟩
-  · have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    simp [surfaceVouched, trustSurface, hdc, himp]
-  · have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    simp [surfaceAnonymous, trustSurface, hdc, himp]
+/-- **`total_iff_surface_eq_seeds`**: `Total a` holds exactly when the
+    surface equals its own seed part. X12 proved only the total-to-seeds
+    direction and refuted the converse over the same `Node.ground 1 false`
+    witness — under the old cascade it made the surface equal its own
+    `.import` filter without ever being a declared seed. Under X13's split,
+    `.import` is reached only by a declared seed
+    (`Ceiling.Classify.import_iff_seed`), so `trustSurface = surfaceSeeds`
+    now forces every surface member to be one, closing the converse. -/
+theorem total_iff_surface_eq_seeds (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
+    Total gate tagOf closureOk P σ a ↔
+      trustSurface gate tagOf closureOk P σ a = surfaceSeeds gate tagOf closureOk P σ a := by
+  constructor
   · intro hTotal
-    have hdc : depclosure (Node.ground (Payload := Bool) 1 false) = [Node.ground 1 false] := by
-      rw [depclosure]
-    have himp : classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-        (Node.ground (Payload := Bool) 1 false) = .import := by
-      simp [classify]
-    have hmem : (Node.ground (Payload := Bool) 1 false) ∈
-        trustSurface (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-          (⟨fun _ => true, fun _ => true⟩ : Policy Unit) ([] : Snapshot Unit Unit)
-          (Node.ground (Payload := Bool) 1 false) := by
-      simp [trustSurface, hdc, himp]
-    have := hTotal _ hmem
-    simp [Node.seed?] at this
+    unfold surfaceSeeds
+    refine (List.filter_eq_self.mpr ?_).symm
+    intro m hmem
+    have hseed := hTotal m hmem
+    have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
+    simpa using himp
+  · intro heq m hmem
+    rw [heq] at hmem
+    simp only [surfaceSeeds, List.mem_filter, decide_eq_true_eq] at hmem
+    exact (import_iff_seed gate tagOf closureOk P σ m).mp hmem.2
+
+/-- **`total_iff_no_vouched_no_anonymous`**: `Total a` holds exactly when
+    both the vouched and the anonymous parts are empty. X12 proved only the
+    total-to-empty direction and refuted the converse over the same witness,
+    same root cause. Under X13's split, `V = [] ∧ A = []` rules out every
+    surface member being `.attestGap` or `.establishGap`; `classify_exhaustive`
+    then forces `.import` (the surface already excludes `.closed`), and
+    `import_iff_seed` turns that into `Total`. -/
+theorem total_iff_no_vouched_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
+    Total gate tagOf closureOk P σ a ↔
+      surfaceVouched gate tagOf closureOk P σ a = [] ∧ surfaceAnonymous gate tagOf closureOk P σ a = [] := by
+  constructor
+  · intro hTotal
+    constructor
+    · simp only [surfaceVouched, List.filter_eq_nil_iff]
+      intro m hmem
+      have hseed := hTotal m hmem
+      have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
+      simp [himp]
+    · simp only [surfaceAnonymous, List.filter_eq_nil_iff]
+      intro m hmem
+      have hseed := hTotal m hmem
+      have himp := seeds_are_imports gate tagOf closureOk P σ m hseed
+      simp [himp]
+  · rintro ⟨hV, hA⟩ m hmem
+    have hnc : classify gate tagOf closureOk P σ m ≠ .closed := by
+      simp only [trustSurface, List.mem_filter] at hmem
+      simpa using hmem.2
+    have hnAtt : classify gate tagOf closureOk P σ m ≠ .attestGap := by
+      intro hatt
+      have hmemV : m ∈ surfaceVouched gate tagOf closureOk P σ a := by
+        simp only [surfaceVouched, List.mem_filter]
+        exact ⟨hmem, by simp [hatt]⟩
+      rw [hV] at hmemV
+      simp at hmemV
+    have hnEst : classify gate tagOf closureOk P σ m ≠ .establishGap := by
+      intro heg
+      have hmemA : m ∈ surfaceAnonymous gate tagOf closureOk P σ a := by
+        simp only [surfaceAnonymous, List.mem_filter]
+        exact ⟨hmem, by simp [heg]⟩
+      rw [hA] at hmemA
+      simp at hmemA
+    have himp : classify gate tagOf closureOk P σ m = .import := by
+      rcases classify_exhaustive gate tagOf closureOk P σ m with h | h | h | h
+      · exact h
+      · exact absurd h hnEst
+      · exact absurd h hnAtt
+      · exact absurd h hnc
+    exact (import_iff_seed gate tagOf closureOk P σ m).mp himp
+
 
 end Ceiling
