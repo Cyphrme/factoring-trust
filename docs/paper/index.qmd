@@ -91,9 +91,9 @@ date: 2026-07-24
 
 <!-- include _14-appendix-carriers.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
-<!-- Generated appendices (node DT) — never hand-edit either file; see
+<!-- Generated appendices — never hand-edit either file; see
      docs/paper/tools/make_appendices.py, which builds them from the
-     obligation markers above and in every included section. -->
+     claim markers above and in every included section. -->
 
 {{< include _13-appendix-declarations.qmd >}}
 

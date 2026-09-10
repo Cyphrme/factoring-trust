@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 r"""make_appendices.py — build the reviewer's guide and declarations appendix
-from the paper's obligation markers.
+from the paper's claim markers.
 
 WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
 
   - _16-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
-    obligation-marker OCCURRENCE (not per distinct obligation id — the
+    claim-marker OCCURRENCE (not per distinct obligation id — the
     same id may mark several paragraphs), in document order. Columns:
     claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
     the grade in the reader's words, and its backing.
@@ -21,18 +21,16 @@ WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers already
 present in every section file — never hand-edit the two outputs above;
-regenerate instead. This implements the head ruling recorded at
-state/paper-type.yaml `drafting_methodology.reviewers_guide` and
-`.declaration_tags` (2026-09-10) in the paper's own ledger — read there,
-not from this script, since a project's ledger is not shipped with the
-paper and this script must stand on its own.
+regenerate instead. The four grades below and the D-tag numbering follow
+a ruling recorded in the project's own record, which does not ship with
+this repository — this script stands on its own and does not read it.
 
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
 markers and includes) and the Lean source tree (for declaration
-locations). It does NOT read `.ledger/` — that is a separate repository
-that does not ship with this one, and a generator that shipped with the
-paper but depended on it would silently break for anyone who clones only
-this repository.
+locations). It does NOT read the project's own record — that is a
+separate repository that does not ship with this one, and a generator
+that shipped with the paper but depended on it would silently break for
+anyone who clones only this repository.
 
 MARKER GRAMMAR
 --------------
@@ -49,25 +47,24 @@ Two shapes appear in the section files, one marker per line:
         r"\s*-->"
     )
 
-This EXTENDS the precedent in `.ledger/gates/paper_type_gate.py`'s
-`MARKER_RE` (read as the precedent per this node's dispatch) by one
-alternative: that gate's regex captures a trailing `via:` only after a
-`status:`/`target:` pair, never after `final:`. The type's own grammar
-ruling (paper-type.yaml, GRAMMAR note dated 2026-09-09) says a `final:`
-marker MAY carry `via:`, "confirmed at the model's merge to master" — and
-real markers on this branch use exactly that form, e.g.
-`_02-model.qmd:62`: `<!-- obl:model-closure final:proved/machine
-via:Ceiling.distance, ... -->`. Verified empirically (2026-09-10, this
-node): the gate's own MARKER_RE fails to match that line at all
-(`re.search` returns `None` against it) — so today the gate silently
-drops every `final:...via:...` marker's via list rather than flagging it.
-That gap is reported to whoever owns the gate; it is out of this node's
-surface to fix (`.ledger/gates/paper_type_gate.py` is not in this
-repository at all). This generator's regex does not touch the
-status/target branch — only widens the final: branch to admit the same
-optional trailing `via:` the status/target branch already had.
+This EXTENDS a precedent `MARKER_RE` kept in step with this one (read as
+precedent, not imported — that regex lives in a sibling location this
+script does not depend on) by one alternative: that regex captures a
+trailing `via:` only after a `status:`/`target:` pair, never after
+`final:`. The marker grammar's own ruling says a `final:` marker MAY
+carry `via:`, confirmed at the model's merge to master — and real
+markers on this branch use exactly that form, e.g. `_02-model.qmd:62`:
+`<!-- obl:model-closure final:proved/machine via:Ceiling.distance,
+... -->`. Verified empirically (2026-09-10): the precedent regex fails
+to match that line at all (`re.search` returns `None` against it) — so
+today it silently drops every `final:...via:...` marker's via list
+rather than flagging it. That gap has been reported for fixing where
+that regex lives; it is out of this script's surface to fix (that code
+is not in this repository at all). This generator's regex does not
+touch the status/target branch — only widens the final: branch to admit
+the same optional trailing `via:` the status/target branch already had.
 
-ANCHOR CONVENTION (for the later prose-retrofit dispatch — this script
+ANCHOR CONVENTION (for a later prose-retrofit pass — this script
 touches no section file's prose; it only reads the markers already there)
 ------------------------------------------------------------------------
   - Each marked paragraph is assumed to end with `\claim{tag}` — invoked
@@ -80,16 +77,14 @@ touches no section file's prose; it only reads the markers already there)
     caption's declaration list — it is followed by `\decl{Dn}`, `Dn`
     being that name's tag in the generated Declarations appendix.
 
-MACRO MECHANISM (see index.qmd; report says which of Lua filter /
-format-conditional raw block this project needed, per this node's
-dispatch)
+MACRO MECHANISM (see index.qmd for the macro definitions)
 ----------------------------------------------------------------------
 `\claim` and `\decl` are plain `\newcommand` MATH macros, defined bare in
 index.qmd beside the existing `\newcommand{\lean}[1]{\textsf{#1}}` —
       \newcommand{\claim}[1]{{}^{\color{gray}\mathsf{#1}}}
       \newcommand{\decl}[1]{{}^{[\mathsf{#1}]}}
 and, like `\lean`, invoked only inside `$...$`. Verified empirically
-(throwaway render, this node): a bare macro invocation OUTSIDE math is
+(throwaway render): a bare macro invocation OUTSIDE math is
 silently dropped by Pandoc's markdown reader — `\lean{Foo.bar}` written
 bare in prose vanishes entirely from every output format, which is why
 every existing use in the section files wraps it in `$...$`, and why
@@ -129,7 +124,7 @@ USAGE
     --lean-dir   default: two levels up from --paper-dir (the repository
                  root, where Core.lean etc. live).
     --check      exit 1 if regenerating would change either output file
-                 on disk, without writing (for a future CI/gate use);
+                 on disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
 
 Idempotent: no timestamps or other non-deterministic content are
@@ -159,9 +154,9 @@ MARKER_RE = re.compile(
 
 INCLUDE_RE = re.compile(r"\{\{<\s*include\s+(\S+)\s*>\}\}")
 
-# Same root-namespace list as .ledger/gates/paper_type_gate.py's LEAN_ROOTS
-# (read there as precedent; not imported — that gate lives in a sibling
-# repository this one does not depend on).
+# Same root-namespace list kept in step with a sibling LEAN_ROOTS
+# (read there as precedent; not imported — that code lives in a sibling
+# location this script does not depend on).
 LEAN_ROOTS = ("EonEalm", "Ceiling", "Instance", "Witness", "Core", "Effective", "TrichotomyComp")
 LEAN_NAME_RE = re.compile(
     r"\b(?:" + "|".join(LEAN_ROOTS) + r")(?:\.[A-Za-z_][A-Za-z0-9_']*)*\b"
@@ -177,7 +172,7 @@ BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 GENERATED_HEADER = (
     "<!-- GENERATED — DO NOT EDIT.\n"
     "     Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
-    "     Source: the obligation markers in every section file index.qmd\n"
+    "     Source: the claim markers in every section file index.qmd\n"
     "     includes (see that script's docstring for the marker regex and\n"
     "     the anchor convention the prose retrofit follows). -->\n"
 )
@@ -244,10 +239,10 @@ def claim_tags():
 
 
 def section_label(f: Path) -> str:
-    """A filename-derived label — deliberately NOT read from
-    .ledger/state/paper-type.yaml (see SELF-CONTAINMENT in the module
-    docstring): 'index.qmd' -> 'abstract', '_01-introduction.qmd' ->
-    'introduction', etc."""
+    """A filename-derived label — deliberately not read from the
+    project's own record (see SELF-CONTAINMENT in the module docstring):
+    'index.qmd' -> 'abstract', '_01-introduction.qmd' -> 'introduction',
+    etc."""
     stem = f.stem
     if stem == "index":
         return "abstract"
@@ -279,7 +274,7 @@ def grade_marker(m: Marker) -> GradeResult:
             return GradeResult("stated on the authors' authority", "directive")
         return GradeResult(f"UNRECOGNIZED final:{m.final}", "unrecognized",
                             problem=f"final:{m.final} matches none of the four known grades")
-    # Not yet final. INTERPRETIVE CALL (documented in this node's report):
+    # Not yet final. INTERPRETIVE CALL:
     # a bare `status:cited` is graded as already-cited (the marker's
     # CURRENT state says so); `target:cited` alone (status still
     # dispatchable) is graded "pending" — the target is an aspiration, not
@@ -319,7 +314,7 @@ def build_decl_index(lean_dir: Path) -> dict[str, list[DeclHit]]:
 # Lean doc-comments quote the source's own mathematical unicode (∧, ¬, →,
 # σ, ξ, ...) freely. This document's PDF path (pdflatex, no inputenc/
 # unicode-math package — see _preamble.tex) cannot typeset most of that:
-# verified empirically (this node) with `\texttt{gate ∧}` from a real
+# verified empirically with `\texttt{gate ∧}` from a real
 # extracted docstring, which fails pdflatex with "Unicode character ∧
 # (U+2227) not set up for use with LaTeX". The rest of the paper never
 # hits this because every such symbol is always spelled through a LaTeX
@@ -571,7 +566,7 @@ def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, st
 
 
 # ---------------------------------------------------------------------------
-# Orchestration
+# Entry point
 # ---------------------------------------------------------------------------
 
 def build_argparser() -> argparse.ArgumentParser:
