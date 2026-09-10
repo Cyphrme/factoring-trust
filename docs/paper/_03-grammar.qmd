@@ -32,11 +32,11 @@ The six cells of @tbl-residues are the terms$\decl{D49}$: a *world* measure read
 
 Three growth laws, each over its own order.
 
-**Persistence** ($\lean{EnduringSound}$$\decl{D33}$). *If $R \sqsubseteq R'$ and $R \vdash^{+} c \triangleleft \pi$, then $c$ holds at $R'$, in every context.*[$\claim{ax}$]{#p-ax}
+**Persistence**$\decl{D33}$. *If $R \sqsubseteq R'$ and $R \vdash^{+} c \triangleleft \pi$, then $c$ holds at $R'$, in every context.*[$\claim{ax}$]{#p-ax}
 
-**Contraction** ($\lean{trustSurface\_anti\_snapshot}$$\decl{D43}$). *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $\Sigma' \subseteq \Sigma$.*[$\claim{ay}$]{#p-ay}
+**Contraction**$\decl{D43}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $\Sigma' \subseteq \Sigma$.*[$\claim{ay}$]{#p-ay}
 
-**Growth** ($\lean{basis\_mono\_snapshot}$$\decl{D44}$). *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $B \subseteq B'$.*[$\claim{az}$]{#p-az}
+**Growth**$\decl{D44}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $B \subseteq B'$.*[$\claim{az}$]{#p-az}
 
 Re-read after new evidence, a standing judgment has a smaller $\Sigma$ and a larger $B$, never the reverse; an artifact's basis contains its inputs' bases$\decl{D54}$, and a closed non-seed member carries its vouch in the basis$\decl{D55}$.[$\claim{ba}$]{#p-ba}
 <!-- obl:gram-law-persistence final:proved/machine via:EonEalm.EnduringSound -->
@@ -70,28 +70,33 @@ It licenses the block decomposition whose certificate carries at most $\log_2 b 
 <!-- obl:gram-eligibility final:proved/machine via:Witness.Grammar.checkedFixed_sound, Instance.QueryProof.foldAll_append, Instance.QueryProof.blockScheme_certLen, EonEalm.Scheme -->
 <!-- obl:gram-eligibility status:dispatchable target:cited via:citation register (kilian-1992 read at its publication record, gentry-wichs-2011 at the ePrint 2010/610 abstract, 2026-09-10; micali-2000 not reached) -->
 
-**Composition** ($\lean{and\_closed\_row1}$$\decl{D8}$, $\lean{or\_closed\_row1}$$\decl{D9}$). *The verifiable row is closed under conjunction and disjunction on all three axes.* Endurance composes; the bound is the protocol author's, over their monoid. A composite inherits a failure where the survivor holds at the point the other breaks$\decl{D10}$, and a designer looks at where claims overlap.[$\claim{bg}$]{#p-bg}
+**Composition**$\decl{D8}$$\decl{D9}$. *The verifiable row is closed under conjunction and disjunction on all three axes.* Endurance composes; the bound is the protocol author's, over their monoid. A composite inherits a failure where the survivor holds at the point the other breaks$\decl{D10}$, and a designer looks at where claims overlap.[$\claim{bg}$]{#p-bg}
 <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Witness.Composition.Claim.and, Witness.Composition.Claim.or, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
 
 Adequacy is to a partition. The trichotomy is exhaustive over arbitrary claims (@sec-trichotomy), so this calculus can pose the question. A grammar with no partition had no adequacy to fail at. It is claimed for the monimic calculus alone, in three legs. *Forward:* every term of the record-measure fragment denotes one fold over the monimograph, uniform in the context$\decl{D5}$; the restriction is forced, since a world-measure term has no such fold once two contexts separate it$\decl{D67}$. *Backward:* every list homomorphism, the displayed equation with $h\,[\,] = \varepsilon$$\decl{D68}$, is denoted by a term$\decl{D69}$, Bird's Homomorphism Lemma mechanized [@bird-1986-prg56]. *Nominative:* each row is realized by a term whose measure reads the record$\decl{D7}$; a constant measure sits in a row by constructor alone$\decl{D70}$. So the terms are exactly the list homomorphisms over the record, and every claim outside that class bears a residue typed by the factor that failed.[$\claim{bh}$]{#p-bh}[$\claim{bi}$]{#p-bi}
 <!-- obl:gram-adequacy-claim final:proved/machine via:Witness.Grammar.denote_isFold_uniform, Witness.Grammar.worldFixed_no_uniform_fold, Witness.Coverage.IsListHom, Witness.Coverage.coverage, Witness.Grammar.adequacy_nominative, Witness.Grammar.degenerate_row5_witness_determined_and_monotone -->
 <!-- obl:gram-adequacy-claim status:dispatchable target:cited via:citation register (bird-1986-prg56 §2.3 Lemma 1 read at source 2026-09-10) -->
 
-The open surface has three kinds of part: the seeds, which the domain declared given, $G$; the members vouched for and not yet closed, $V$; and the anonymous, $A$, where a leaf with no record and no declaration is anonymous and stays so until the domain declares it given or records it$\decl{D77}$. The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($A = \emptyset$)$\decl{D15}$, and the *total ceiling*, nothing open but the seeds ($\Sigma = G$)$\decl{D36}$. Every artifact at the ceiling is at the provenance floor$\decl{D12}$, and the distance between them counts the surface's vouched, unclosed members$\decl{D38}$ (@sec-model).
+The open surface has three kinds of part: the seeds, which the domain declared given, $G$; the members vouched for and not yet closed, $V$; and the anonymous, $A$, where a leaf with no record and no declaration is anonymous and stays so until the domain declares it given or records it$\decl{D77}$. The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($A = \emptyset$)$\decl{D15}$, and the *total ceiling*, nothing open but the seeds ($\Sigma = G$)$\decl{D36}$. Every artifact at the ceiling is at the provenance floor$\decl{D12}$, and the distance between them counts the surface's vouched, unclosed members$\decl{D38}$ (@sec-model, @fig-partition).
 
+::: {#fig-partition .formula-box style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.25rem 1rem;"}
+```{=latex}
+\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+```
 $$
 \begin{aligned}
-\Sigma &= G \uplus V \uplus A \\
-&\ \lean{trustSurface\_partition} \\[4pt]
-\text{provenance floor} &\iff A = \emptyset \\
-&\ \lean{provenance\_floor\_iff\_no\_anonymous} \\[4pt]
-\text{total ceiling} &\iff \Sigma = G \;(\iff V = A = \emptyset) \\
-&\ \lean{total\_iff\_surface\_eq\_seeds} \\
-&\ \lean{total\_iff\_no\_vouched\_no\_anonymous} \\[4pt]
-\text{distance} &= |V| \\
-&\ \lean{distance\_eq\_length\_vouched}
+\Sigma &= G \uplus V \uplus A \\[4pt]
+\text{provenance floor} &\iff A = \emptyset \\[4pt]
+\text{total ceiling} &\iff \Sigma = G \;(\iff V = A = \emptyset) \\[4pt]
+\text{distance} &= |V|
 \end{aligned}
 $$
+```{=latex}
+\end{minipage}}
+```
+
+The open surface partitioned, the two marks, and the distance; the declarations, line by line: $\decl{D72}$; $\decl{D73}$; $\decl{D74}$, $\decl{D75}$; $\decl{D76}$.
+:::
 
 As evidence is admitted, $|\Sigma|$ only falls; $|V|$ can rise before the floor, and only by taking from $A$, is $|\Sigma| - |G|$ at the floor, and only falls after it, to zero at the ceiling. [`Figure~\ref{fig-interval}`{=latex}]{.content-visible when-format="pdf"}[@fig-interval]{.content-visible when-format="html"} draws the partition. Hold a system to the provenance floor first; the ceiling is an ambition, and the gap is a number a corpus reports.[$\claim{bj}$]{#p-bj}
 <!-- obl:gram-interval final:proved/machine via:Ceiling.ProvenanceFloor, Ceiling.Total, Ceiling.total_subset_provenance_floor, Ceiling.provenance_floor_interior_climbing, Ceiling.distance, Ceiling.distance_eq_zero_of_total, Ceiling.distance_interior_climbing, Ceiling.distance_not_anti_snapshot, Ceiling.distance_eq_nonseed_surface_of_provenance_floor, Ceiling.distance_anti_snapshot_of_provenance_floor, Ceiling.trustSurface_anti_snapshot, Ceiling.trustSurface_length_anti_snapshot, Ceiling.trustSurface_partition, Ceiling.provenance_floor_iff_no_anonymous, Ceiling.total_iff_surface_eq_seeds, Ceiling.total_iff_no_vouched_no_anonymous, Ceiling.distance_eq_length_vouched, Ceiling.nonseed_ground_anonymous -->
@@ -101,14 +106,14 @@ As evidence is admitted, $|\Sigma|$ only falls; $|V|$ can rise before the floor,
 \begin{figure}[t]
 \centering
 \input{fig-interval.tex}
-\caption{The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls (\lean{trustSurface\_\allowbreak{}length\_\allowbreak{}anti\_\allowbreak{}snapshot}), and no seed leaves (\lean{no\_\allowbreak{}seed\_\allowbreak{}discharged}); $|V|$, the distance, rises only as parts leave $A$ (\lean{distance\_\allowbreak{}not\_\allowbreak{}anti\_\allowbreak{}snapshot}), is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$ (\lean{distance\_\allowbreak{}eq\_\allowbreak{}nonseed\_\allowbreak{}surface\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), and only falls after it (\lean{distance\_\allowbreak{}anti\_\allowbreak{}snapshot\_\allowbreak{}of\_\allowbreak{}provenance\_\allowbreak{}floor}), to zero at the total ceiling, $\Sigma=G$ (\lean{distance\_\allowbreak{}eq\_\allowbreak{}zero\_\allowbreak{}of\_\allowbreak{}total}).}
+\caption{The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls$\decl{D71}$, and no seed leaves$\decl{D53}$; $|V|$, the distance, rises only as parts leave $A$$\decl{D41}$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{D16}$, and only falls after it$\decl{D17}$, to zero at the total ceiling, $\Sigma=G$$\decl{D39}$.}
 \label{fig-interval}
 \end{figure}
 ```
 :::
 
 ::: {.content-visible when-format="html"}
-![The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls ($\lean{trustSurface\_length\_anti\_snapshot}$), and no seed leaves ($\lean{no\_seed\_discharged}$); $|V|$, the distance, rises only as parts leave $A$ ($\lean{distance\_not\_anti\_snapshot}$), is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$ ($\lean{distance\_eq\_nonseed\_surface\_of\_provenance\_floor}$), and only falls after it ($\lean{distance\_anti\_snapshot\_of\_provenance\_floor}$), to zero at the total ceiling, $\Sigma=G$ ($\lean{distance\_eq\_zero\_of\_total}$).](fig-interval.svg){#fig-interval}
+![The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part. Nothing enters from above, so $|\Sigma|$ only falls$\decl{D71}$, and no seed leaves$\decl{D53}$; $|V|$, the distance, rises only as parts leave $A$$\decl{D41}$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{D16}$, and only falls after it$\decl{D17}$, to zero at the total ceiling, $\Sigma=G$$\decl{D39}$.](fig-interval.svg){#fig-interval}
 :::
 
 Everything not borrowed is a theorem, the strongest of them $\vdash^{+}$, a certificate whose claim survives extension; the calculus document in the supplementary material writes out every rule. Every symbol has a home, and related work draws each line: no field held all three parameters of a fold. The trichotomy takes from here its forms, $\models$, $\vdash$, $\vdash^{+}$, and the six residues as terms, and proves the adequacy claimed here; the laws are proved with the corollaries (@sec-corollaries).[$\claim{bk}$]{#p-bk}
