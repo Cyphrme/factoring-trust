@@ -67,7 +67,7 @@ date: 2026-07-24
 
 {{< include _02-model.qmd >}}
 
-<!-- include _03-theorem.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _03-grammar.qmd >}}
 
 <!-- include _04-factorization.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
