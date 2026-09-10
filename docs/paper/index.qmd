@@ -21,15 +21,15 @@ abstract: |
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
   <!-- obl:abs-grants final:directive -->
-  <!-- obl:abs-jointly-necessary final:proved/machine -->
+  <!-- obl:abs-jointly-necessary final:proved/machine via:EonEalm.snapshot_characterization, EonEalm.endurance_iff_monotone -->
   <!-- obl:abs-arity final:proved/reader -->
-  <!-- obl:abs-grammar final:proved/machine -->
-  <!-- obl:gram-composition final:proved/machine -->
-  <!-- obl:gram-interval final:proved/machine -->
-  <!-- obl:gram-two-calculi final:proved/machine -->
-  <!-- obl:abs-demonstration final:proved/machine -->
+  <!-- obl:abs-grammar final:proved/machine via:Ceiling.trustSurface, Ceiling.basis, Witness.Grammar.denote_isFold_uniform, Witness.Coverage.foldAll_eq_of_isListHom, Witness.Grammar.adequacy_nominative -->
+  <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
+  <!-- obl:gram-interval final:proved/machine via:Ceiling.total_subset_provenance_floor, Ceiling.provenance_floor_interior_climbing, Ceiling.provenance_floor_not_total, Ceiling.ProvenanceFloor, Ceiling.distance_eq_nonseed_surface_of_provenance_floor, Ceiling.distance_anti_snapshot_of_provenance_floor -->
+  <!-- obl:gram-two-calculi final:proved/machine via:Ceiling.trustSurface_not_function_of_record -->
+  <!-- obl:abs-demonstration final:proved/machine via:Instance.QueryProof.queryClaim_enduring_exists, Instance.QueryProof.isTip_not_monotone -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
-  <!-- obl:abs-break final:proved/machine -->
+  <!-- obl:abs-break final:proved/machine via:EonEalm.no_uniform_soundness_over_bool -->
   <!-- obl:abs-axioms final:proved/machine -->
   <!-- obl:abs-guard final:directive -->
 date: 2026-07-24
