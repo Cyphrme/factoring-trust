@@ -225,6 +225,46 @@ def extract_markers(files: list[Path]) -> tuple[list[Marker], dict[Path, int]]:
     return markers, per_file_lines
 
 
+# ---------------------------------------------------------------------------
+# Anchor convention check — see _claim-filter.lua and index.qmd: \claim{...}
+# and \decl{...} must be the ENTIRE content of their own $...$ span, never
+# mixed with other math in the same span. The filter's match pattern is
+# anchored (matches only a span whose entire expanded text is one macro
+# invocation); a span that mixes the macro with other content renders with
+# no error and no link — see MARKER GRAMMAR / MACRO MECHANISM in this
+# module's docstring. This is the machine check for that convention.
+# ---------------------------------------------------------------------------
+
+MATH_SPAN_RE = re.compile(r"\$([^$\n]*?)\$")
+CLAIM_OR_DECL_RE = re.compile(r"\\(?:claim|decl)\{[^}]*\}")
+ANCHORED_CLAIM_OR_DECL_RE = re.compile(r"^\\(?:claim|decl)\{[^}]*\}$")
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+
+
+def strip_html_comments(text: str) -> str:
+    """Blank out HTML comments (never rendered, so an example span inside
+    one — such as this script's own docstring illustrations — isn't a
+    real anchor violation), preserving line count so line numbers below
+    stay accurate."""
+    return HTML_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+
+
+def find_anchor_violations(files: list[Path]) -> list[tuple[Path, int, str]]:
+    """Returns (file, line, offending-span) for every $...$ span that
+    contains \\claim{...} or \\decl{...} alongside other math content."""
+    hits: list[tuple[Path, int, str]] = []
+    for f in files:
+        if not f.is_file():
+            continue
+        text = strip_html_comments(f.read_text(encoding="utf-8"))
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for m in MATH_SPAN_RE.finditer(line):
+                span = m.group(1)
+                if CLAIM_OR_DECL_RE.search(span) and not ANCHORED_CLAIM_OR_DECL_RE.match(span):
+                    hits.append((f, lineno, m.group(0)))
+    return hits
+
+
 def claim_tags():
     """a, b, c, ... z, aa, ab, ... (spreadsheet-column style, lowercase)."""
     n = 1
@@ -616,6 +656,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     files = include_order(index_qmd)
+
+    anchor_violations = find_anchor_violations(files)
+    if anchor_violations:
+        print("ANCHOR VIOLATION: \\claim{...}/\\decl{...} must be the entire "
+              "content of its own $...$ span (see MACRO MECHANISM in this "
+              "script's docstring and _claim-filter.lua):", file=sys.stderr)
+        for f, lineno, span in anchor_violations:
+            print(f"  {f.relative_to(paper_dir)}:{lineno}: {span}", file=sys.stderr)
+        return 1
+
     markers, per_file_lines = extract_markers(files)
     bib_keys = load_bib_keys(paper_dir / "references.bib")
     decl_index = build_decl_index(lean_dir)

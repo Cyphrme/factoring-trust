@@ -26,6 +26,18 @@
 -- The patterns below match that expanded form. If the \newcommand bodies
 -- in index.qmd change, these two patterns must change with them — there
 -- is no evaluator for that coupling beyond re-running the render check.
+--
+-- ANCHOR CONVENTION (load-bearing, not cosmetic): both patterns below are
+-- anchored (^...$) against the ENTIRE math span, so they match only a
+-- span whose whole content is one macro invocation. Write \claim{tag} in
+-- its own span, immediately after the closing $ of any surrounding math
+-- — `...text.$\Sigma_a$$\claim{tag}$` — never mixed into a larger one
+-- (`$\Sigma_a\claim{tag}$` expands to a span this filter's pattern does
+-- not match: KaTeX still renders the superscript, so nothing errors, but
+-- the hyperlink is silently absent). make_appendices.py's --check
+-- enforces this convention across every section file (see
+-- find_anchor_violations in that script) — that is the evaluator for
+-- this coupling; there is none inside Pandoc itself.
 local function handle(el)
   if el.t ~= "Math" then return nil end
   if not quarto.doc.is_format("html") then return nil end

@@ -37,7 +37,16 @@ date: 2026-07-24
 
 <!-- Math macros — shared across HTML (KaTeX) and PDF (pdflatex).
      Bare \newcommand lines are parsed by Pandoc itself, so they
-     reach KaTeX for math rendering AND expand in prose for HTML. -->
+     reach KaTeX for math rendering AND expand in prose for HTML.
+
+     \claim{tag} and \decl{Dn} MUST be the entire content of their own
+     $...$ span — write them in their own span immediately after the
+     closing $ of any surrounding math (`$\Sigma_a$$\claim{tag}$`), never
+     mixed into a larger one (`$\Sigma_a\claim{tag}$`): _claim-filter.lua's
+     match pattern is anchored to the whole span, so a mixed span still
+     renders (KaTeX draws the superscript) but silently drops the
+     hyperlink. make_appendices.py --check enforces this across every
+     section file. -->
 
 \newcommand{\Record}{\mathit{Record}}
 \newcommand{\Context}{\mathit{Context}}
