@@ -139,6 +139,26 @@ theorem endurance_iff_monotone_incl
       ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
   endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
 
+/-! ## An existential entry-claim, monotone over `Ext` (X10)
+
+The calculi section reads "some entry refutes `c`" off the definitions as a monotone
+claim with no theorem cited. `Ext`/`⊑` only ever appends (`Core.Model.Ext`), so any
+entry a record already carries survives every extension — the general fact below,
+stated for an arbitrary entry predicate `p` since this file carries no refutation
+vocabulary of its own to specialize against; the calculi section instantiates `p` to
+its own refutation predicate on entries. -/
+
+/-- **`existsEntry_monotone`** (X10): for any entry predicate `p`, "some entry of the
+    record satisfies `p`" is `Monotone` — the same two-line append argument
+    `Effective.NonCertifiable.stuckClaim_monotone` and
+    `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate,
+    generalized to an arbitrary one. Serves the calculi section's "some entry refutes
+    `c` is monotone": that claim is the case `p := refutes · c`. -/
+theorem existsEntry_monotone (p : Entry → Prop) :
+    Monotone (fun w (_ : Context) => ∃ e ∈ w, p e) := by
+  rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩
+  exact ⟨e, List.mem_append_left u hmem, hp⟩
+
 /-! ## The snapshot leg — order-free by construction, not by generalization
 
 The endurance leg needed a theorem (`endurance_iff_monotone_over`) because `Monotone`
