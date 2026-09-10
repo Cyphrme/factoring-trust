@@ -1,0 +1,55 @@
+<!-- GENERATED — DO NOT EDIT.
+     Regenerate with: python3 docs/paper/tools/make_appendices.py
+     Source: the obligation markers in every section file index.qmd
+     includes (see that script's docstring for the marker regex and
+     the anchor convention the prose retrofit follows). -->
+
+# Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
+
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the reader's own words, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+
+| Claim | Obligation | Section | Grade | Backing |
+|:---|:---|:---|:---|:---|
+| [a](#p-a){#rg-a} | abstract-engage | abstract | stated on the authors' authority | — |
+| [b](#p-b){#rg-b} | abs-line | abstract | pending | — |
+| [c](#p-c){#rg-c} | abs-grants | abstract | stated on the authors' authority | — |
+| [d](#p-d){#rg-d} | abs-jointly-necessary | abstract | proved by machine | — |
+| [e](#p-e){#rg-e} | abs-arity | abstract | reasoned in the text | — |
+| [f](#p-f){#rg-f} | abs-grammar | abstract | proved by machine | — |
+| [g](#p-g){#rg-g} | gram-composition | abstract | proved by machine | — |
+| [h](#p-h){#rg-h} | gram-interval | abstract | proved by machine | — |
+| [i](#p-i){#rg-i} | gram-two-calculi | abstract | proved by machine | — |
+| [j](#p-j){#rg-j} | abs-demonstration | abstract | proved by machine | — |
+| [k](#p-k){#rg-k} | abs-liveness-retro | abstract | pending | — |
+| [l](#p-l){#rg-l} | abs-break | abstract | proved by machine | — |
+| [m](#p-m){#rg-m} | abs-axioms | abstract | proved by machine | — |
+| [n](#p-n){#rg-n} | abs-guard | abstract | stated on the authors' authority | — |
+| [o](#p-o){#rg-o} | intro-engage | introduction | stated on the authors' authority | — |
+| [p](#p-p){#rg-p} | intro-setting | introduction | stated on the authors' authority | — |
+| [q](#p-q){#rg-q} | intro-grants | introduction | stated on the authors' authority | — |
+| [r](#p-r){#rg-r} | intro-thesis | introduction | proved by machine | — |
+| [s](#p-s){#rg-s} | intro-axes | introduction | stated on the authors' authority | — |
+| [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stated on the authors' authority | — |
+| [u](#p-u){#rg-u} | intro-cells | introduction | proved by machine | — |
+| [v](#p-v){#rg-v} | intro-purpose | introduction | proved by machine | — |
+| [w](#p-w){#rg-w} | intro-theorem-named | introduction | proved by machine | — |
+| [x](#p-x){#rg-x} | intro-instances-named | introduction | proved by machine | — |
+| [y](#p-y){#rg-y} | intro-the-line | introduction | pending | — |
+| [z](#p-z){#rg-z} | intro-industry | introduction | pending | — |
+| [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stated on the authors' authority | — |
+| [ab](#p-ab){#rg-ab} | intro-contributions | introduction | proved by machine | — |
+| [ac](#p-ac){#rg-ac} | intro-contributions | introduction | pending | — |
+| [ad](#p-ad){#rg-ad} | model-engage | model | stated on the authors' authority | — |
+| [ae](#p-ae){#rg-ae} | model-record | model | proved by machine | — |
+| [af](#p-af){#rg-af} | model-strata | model | proved by machine | — |
+| [ag](#p-ag){#rg-ag} | model-claim-determined | model | proved by machine | — |
+| [ah](#p-ah){#rg-ah} | model-monotone | model | proved by machine | — |
+| [ai](#p-ai){#rg-ai} | model-commitment-scheme | model | proved by machine | — |
+| [aj](#p-aj){#rg-aj} | model-floor | model | proved by machine | — |
+| [ak](#p-ak){#rg-ak} | model-coinages | model | stated on the authors' authority | — |
+| [al](#p-al){#rg-al} | model-etymology | model | pending | — |
+| [am](#p-am){#rg-am} | model-closure | model | proved by machine | — |
+| [an](#p-an){#rg-an} | model-closure | model | proved by machine | $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D5}$ |
+| [ao](#p-ao){#rg-ao} | model-two-orders | model | proved by machine | $\decl{D6}$, $\decl{D7}$, $\decl{D8}$ |
+
+: One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
