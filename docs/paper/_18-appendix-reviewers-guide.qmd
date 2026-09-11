@@ -71,7 +71,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bg](#p-bg){#rg-bg} | gram-composition | grammar | proved by machine | $\decl{D8}$, $\decl{D9}$, $\decl{D65}$, $\decl{D66}$, $\decl{D10}$, $\decl{D11}$ |
 | [bh](#p-bh){#rg-bh} | gram-adequacy-claim | grammar | proved by machine | $\decl{D5}$, $\decl{D67}$, $\decl{D68}$, $\decl{D69}$, $\decl{D7}$, $\decl{D70}$ |
 | [bi](#p-bi){#rg-bi} | gram-adequacy-claim | grammar | pending | — |
-| [bj](#p-bj){#rg-bj} | gram-interval | grammar | proved by machine | $\decl{D15}$, $\decl{D36}$, $\decl{D12}$, $\decl{D13}$, $\decl{D38}$, $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D16}$, $\decl{D17}$, $\decl{D43}$, $\decl{D71}$, $\decl{D72}$, $\decl{D73}$, $\decl{D74}$, $\decl{D75}$, $\decl{D76}$, $\decl{D77}$ |
+| [bj](#p-bj){#rg-bj} | gram-interval | grammar | proved by machine | $\decl{D15}$, $\decl{D36}$, $\decl{D12}$, $\decl{D13}$, $\decl{D38}$, $\decl{D39}$, $\decl{D40}$, $\decl{D41}$, $\decl{D16}$, $\decl{D17}$, $\decl{D43}$, $\decl{D71}$, $\decl{D72}$, $\decl{D73}$, $\decl{D74}$, $\decl{D75}$, $\decl{D76}$, $\decl{D77}$, $\decl{D78}$ |
 | [bk](#p-bk){#rg-bk} | gram-line | grammar | pending | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
