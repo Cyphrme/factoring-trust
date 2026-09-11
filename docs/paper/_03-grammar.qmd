@@ -8,11 +8,11 @@ $$Q ::= \langle \mu ; M ; f \rangle\,\rho \qquad\qquad c ::= Q = v \;\mid\; c \w
 <!-- obl:grammar-engage final:directive -->
 <!-- obl:gram-ranges status:dispatchable target:cited via:citation register (snodgrass-temporal ch. 6 and ch. 8, sql-2011-temporal §2.3 read at source 2026-09-10) -->
 
-The monimic calculus has one judgment, stratum-indexed: $c$ holds over the monimograph $R$ at stratum $s$ by certificate $\pi$.
+The monimic calculus has one judgment, stratum-indexed: $c$ holds over the monimograph $R$ at stratum $s$ by certificate $\pi$. Beside it stands the form the theorems are stated in, which quantifies that conclusion over every extension of $R$.
 
-$$R \vdash_{s} c \triangleleft \pi$$
+$$R \vdash_{s} c \triangleleft \pi \qquad\qquad R \vdash^{+}_{s} c \triangleleft \pi$$
 
-At oracle every claim has a checker$\decl{D46}$, so the annotation costs nothing; at *computable* the same determined sentence can have none$\decl{D48}$. The stratum is where certifiability starts to constrain: with a checker at that power a determined claim has a certificate, without one it rests on a voucher. Two further forms are sugar over it: $R \vdash^{+} c \triangleleft \pi$ quantifies the conclusion over extensions of $R$$\decl{D33}$, so the claim endures; $R \models c$ is the core at oracle, where a scheme exists exactly when $c$ is determined$\decl{D47}$. The stratum is omitted where it is not at issue, the certificate where only its existence matters.[$\claim{ar}$]{#p-ar}[$\claim{as}$]{#p-as}
+At oracle every claim has a checker$\decl{D46}$, so the annotation costs nothing; at *computable* the same determined sentence can have none$\decl{D48}$. The stratum is where certifiability starts to constrain: with a checker at that power a determined claim has a certificate, without one it rests on a voucher. Both further forms are sugar over the core: the enduring one is the core quantified over extensions of $R$$\decl{D33}$, so the claim abides; $R \models c$ is the core at oracle, where a scheme exists exactly when $c$ is determined$\decl{D47}$. The stratum is omitted where it is not at issue, the certificate where only its existence matters.[$\claim{ar}$]{#p-ar}[$\claim{as}$]{#p-as}
 <!-- obl:gram-forms final:proved/machine via:EonEalm.EnduringSound, EonEalm.SnapshotSound, EonEalm.hasChecker_trivial, EonEalm.snapshot_iff_determined_ALL -->
 <!-- obl:gram-strata final:proved/machine via:EonEalm.hasChecker_trivial, Effective.NonCertifiable.unsettledClaim_not_computableMembership -->
 
