@@ -87,5 +87,6 @@ Every Lean declaration a `\decl{Dn}` tag in the body points to, in order of firs
 | [D75]{#decl-D75} | **`total_iff_no_vouched_no_anonymous`**: `Total a` holds exactly when both the vouched and the anonymous parts are empty. | `Ceiling.total_iff_no_vouched_no_anonymous` | [`Ceiling/Partition.lean:374`](../../Ceiling/Partition.lean#L374) |
 | [D76]{#decl-D76} | **`distance_eq_length_vouched`**: the distance to the ceiling is exactly the size of the vouched-not-yet-closed part — `distance` and `surfaceVouched` filter the same predicate over the same list, so this holds by definition. | `Ceiling.distance_eq_length_vouched` | [`Ceiling/Partition.lean:253`](../../Ceiling/Partition.lean#L253) |
 | [D77]{#decl-D77} | An undeclared leaf — a `ground` node the domain never flagged a seed — classifies `establishGap`: it carries no payload, so nothing in the cascade can gate or vouch for it. | `Ceiling.nonseed_ground_anonymous` | [`Ceiling/Classify.lean:122`](../../Ceiling/Classify.lean#L122) |
+| [D78]{#decl-D78} | The table the figure draws, pinned: one row per snapshot, with the counts of closed, anonymous, vouched, and seed members, the surface size, the distance, and the two marks. | `Instance.Trace.table_eq` | [`Instance/Trace.lean:247`](../../Instance/Trace.lean#L247) |
 
 : Each `\decl` tag, its declaration, and where it lives. {#tbl-declarations}
