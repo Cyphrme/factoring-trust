@@ -96,7 +96,7 @@ $$
 \end{minipage}}
 ```
 
-Pointwise at each record $R$ and context $\xi$$\decl{D65}$$\decl{D66}$, both connectives preserve the verifiable row: determined, a checker for the record-only projection $\hat{c}$, monotone$\decl{D8}$$\decl{D9}$. The last two lines are what that closure does not say. Contamination is a rule with premises, one claim breaking where the other's truth reaches it$\decl{D10}$, and $\bot$, the claim that never holds, conjoins with $\eta$, "the record is empty" and not monotone, to a monotone claim$\decl{D11}$: a designer looks at where claims overlap, not at which axis a part sits on.
+Pointwise at each record $R$ and context $\xi$$\decl{D65}$$\decl{D66}$, both connectives preserve the verifiable row: determined, a checker for the record-only projection $\hat{c}$, monotone$\decl{D8}$$\decl{D9}$. The last two lines are what that closure does not say. Contamination is a rule with premises, one claim breaking where the other's truth reaches it$\decl{D10}$, and $\bot$, the claim that never holds, conjoins with $\eta$, "the record is empty" and not monotone once an entry exists to append, to a monotone claim$\decl{D11}$: a designer looks at where claims overlap, not at which axis a part sits on.
 :::
 <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Witness.Composition.Claim.and, Witness.Composition.Claim.or, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
 
