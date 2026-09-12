@@ -20,7 +20,7 @@ The three conditions cut six cells, because determination is a gate: a claim the
 |:--|:--|:--|:--|:--|
 | yes | yes | yes | verifiable | this certificate is in the log |
 | no | — | yes | witness of history | the key that signed this event was in its owner's hands |
-| yes | yes | no | liveness holder | this certificate has not been revoked |
+| yes | yes | no | currency holder | this certificate has not been revoked |
 | yes | no | yes | voucher | the build this entry names never finishes |
 | no | — | no | authored and absent | the signing key was in its owner's hands, and no revocation has landed |
 | yes | no | no | degenerate and current | no build the log names has finished yet |

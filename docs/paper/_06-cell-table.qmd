@@ -9,7 +9,7 @@ cure. The remaining two are **empty by theorem**.
 | # | Det. | Cert. | Mono. | Verdict | Trust anchor and minimal cure |
 |:--|:--|:--|:--|:--|:-----|
 | 1 | yes | yes | yes | verifiable | none — verify |
-| 2 | yes | yes | no | trust (T3) | liveness holder: a witness quorum or gossip protocol; or restriction to "as of $t$"; or an accepted expiry |
+| 2 | yes | yes | no | trust (T3) | currency holder: a witness quorum or gossip protocol; or restriction to "as of $t$"; or an accepted expiry |
 | 3 | yes | no | yes | trust (T2) | voucher: an admitted judgment; or restriction to a decidable subclass |
 | 4 | yes | no | no | trust (T2+T3) | voucher, plus a freshness mechanism |
 | 5 | no | — | yes | trust (T1) | witness of history: an admitted signer or attestor |
