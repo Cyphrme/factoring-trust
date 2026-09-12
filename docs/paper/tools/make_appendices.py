@@ -300,6 +300,44 @@ def find_anchor_violations(files: list[Path]) -> list[tuple[Path, int, str]]:
     return hits
 
 
+# The two generated appendices are outputs, not sources: their own
+# `\decl` spans are written by this script and must not be read back in
+# as if an author had placed them.
+GENERATED = ("_17-appendix-declarations.qmd", "_18-appendix-reviewers-guide.qmd")
+
+TAG_SPAN_RE = re.compile(r"\$\\(claim|decl)\{([^}]*)\}\$")
+
+
+@dataclass
+class BodyTag:
+    kind: str   # "claim" | "decl"
+    key: str    # an obligation id, or a fully qualified Lean name
+    file: Path
+    line: int
+
+    def where(self) -> str:
+        return f"{self.file.name}:{self.line}"
+
+
+def authored(files: list[Path]) -> list[Path]:
+    return [f for f in files if f.name not in GENERATED]
+
+
+def extract_body_tags(files: list[Path]) -> list[BodyTag]:
+    r"""Every `$\claim{...}$` and `$\decl{...}$` the author wrote, in
+    document order. This order is the whole of the numbering: the tag
+    says what it means and position says what it is called."""
+    out: list[BodyTag] = []
+    for f in authored(files):
+        if not f.is_file():
+            continue
+        text = strip_html_comments(f.read_text(encoding="utf-8"))
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for m in TAG_SPAN_RE.finditer(line):
+                out.append(BodyTag(m.group(1), m.group(2), f, lineno))
+    return out
+
+
 def claim_tags():
     """a, b, c, ... z, aa, ab, ... (spreadsheet-column style, lowercase)."""
     n = 1
@@ -656,8 +694,12 @@ class GuideRow:
     obl_id: str
     section: str
     grade: GradeResult
-    backing_cell: str
+    backing_cell: str = ""
     backing_problem: str | None = None
+    # The paragraph that carries this row's tag, as the filter counts its
+    # own way to it: "<obligation id>#<n>", n over the whole document.
+    # None when no paragraph carries it — the abstract's rows.
+    map_key: str | None = None
 
 
 @dataclass
@@ -669,56 +711,105 @@ class DeclRow:
     hit: DeclHit | None
 
 
-def build_rows(markers: list[Marker], bib_keys: set[str], index: DeclIndex,
-                lean_dir: Path):
-    tags = claim_tags()
-    cache: dict[Path, list[str]] = {}
-    guide_rows: list[GuideRow] = []
-    decl_order: dict[str, str] = {}  # name -> Dn, in order of first use
-    decl_rows: list[DeclRow] = []
-    # (name, where it was cited, why it did not resolve)
-    unresolved: list[tuple[str, str, str]] = []
-    decl_tag_n = 0
+def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[str],
+               index: DeclIndex, lean_dir: Path):
+    """Letter every marker, number every declaration, and say which rows a
+    paragraph in the body actually reaches.
 
+    Both numberings come from position and nothing else. A claim's letter
+    is its marker's place in the document; a declaration's number is where
+    its name is first written — first through the body, then through the
+    guide's own backing column, which is where a declaration named only in
+    a marker is first shown to the reader. So both appendices are emitted
+    in order of first use because that order is what assigned the tags,
+    and moving a paragraph moves its tags with it.
+    """
+    cache: dict[Path, list[str]] = {}
+    tags = claim_tags()
+
+    guide_rows: list[GuideRow] = []
+    by_file: dict[tuple[Path, str, int], GuideRow] = {}
+    in_file: dict[tuple[Path, str], int] = {}
     for m in markers:
-        tag = next(tags)
-        g = grade_marker(m)
-        backing_cell = "—"  # em dash
-        backing_problem = None
-        if g.kind == "machine":
+        n = in_file.get((m.file, m.obl_id), 0) + 1
+        in_file[(m.file, m.obl_id)] = n
+        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m))
+        guide_rows.append(row)
+        by_file[(m.file, m.obl_id, n)] = row
+
+    # A \claim tag names an obligation, and pairs with a marker carrying
+    # that id IN ITS OWN FILE: an id can be marked both in the abstract
+    # and in the section that argues it, and a paragraph's tag means the
+    # marker beside it. A tag matching no marker is a dangling reference
+    # and stops the run.
+    #
+    # The filter has no such notion of files — it meets one flat stream of
+    # math — so each pairing is recorded under the count the filter will
+    # reach it by, and the two orders agree because both are this
+    # document's own.
+    dangling: list[tuple[BodyTag, str]] = []
+    here: dict[tuple[Path, str], int] = {}
+    anywhere: dict[str, int] = {}
+    for tag in body_tags:
+        if tag.kind != "claim":
+            continue
+        n = here.get((tag.file, tag.key), 0) + 1
+        here[(tag.file, tag.key)] = n
+        overall = anywhere.get(tag.key, 0) + 1
+        anywhere[tag.key] = overall
+        row = by_file.get((tag.file, tag.key, n))
+        if row is None:
+            marked = in_file.get((tag.file, tag.key), 0)
+            dangling.append((tag, f"no marker <!-- obl:{tag.key} ... --> in this file"
+                             if marked == 0 else
+                             f"{n} paragraphs here tagged obl:{tag.key}, but only "
+                             f"{marked} marker(s) in this file carry that id"))
+        else:
+            row.map_key = f"{tag.key}#{overall}"
+
+    decl_order: dict[str, str] = {}
+    decl_rows: list[DeclRow] = []
+    unresolved: list[tuple[str, str, str]] = []
+
+    def number(name: str, where: str) -> str | None:
+        """Give a name its D-tag the first time the document writes it."""
+        if name in decl_order:
+            return decl_order[name]
+        hit, diag = resolve_name(name, index, cache, lean_dir)
+        if hit is None:
+            unresolved.append((name, where, diag))
+            return None
+        dtag = f"D{len(decl_rows) + 1}"
+        decl_order[name] = dtag
+        stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
+        decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
+        return dtag
+
+    for tag in body_tags:
+        if tag.kind == "decl":
+            number(tag.key, tag.where())
+
+    for row, m in zip(guide_rows, markers):
+        row.backing_cell = "—"  # em dash
+        if row.grade.kind == "machine":
             names = lean_names_in(m.via, index) if m.via else []
             if not names:
-                backing_problem = "final:proved/machine with no via: (or via: carries no Lean name)"
-                backing_cell = ""
-            else:
-                cell_parts = []
-                for name in names:
-                    if name not in decl_order:
-                        decl_tag_n += 1
-                        dtag = f"D{decl_tag_n}"
-                        decl_order[name] = dtag
-                        hit, diag = resolve_name(name, index, cache, lean_dir)
-                        if hit is None:
-                            where = f"{m.file.name}:{m.line}"
-                            unresolved.append((name, where, diag))
-                            decl_rows.append(DeclRow(dtag, name, "", "empty", None))
-                        else:
-                            stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
-                            decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
-                    cell_parts.append(f"$\\decl{{{decl_order[name]}}}$")
-                backing_cell = ", ".join(cell_parts)
-        elif g.kind == "cited":
+                row.backing_problem = ("final:proved/machine with no via: "
+                                       "(or via: carries no Lean name)")
+                row.backing_cell = ""
+                continue
+            for name in names:
+                number(name, f"{m.file.name}:{m.line}")
+            row.backing_cell = ", ".join(f"$\\decl{{{name}}}$" for name in names)
+        elif row.grade.kind == "cited":
             keys = citation_keys_in(m.via, bib_keys) if m.via else []
             if not keys:
-                backing_problem = "cited grade with no recognized citation key in via:"
-                backing_cell = ""
+                row.backing_problem = "cited grade with no recognized citation key in via:"
+                row.backing_cell = ""
             else:
-                backing_cell = "[" + "; ".join(f"@{k}" for k in keys) + "]"
-        # directive / reader / pending / unrecognized: em dash, already set.
+                row.backing_cell = "[" + "; ".join(f"@{k}" for k in keys) + "]"
 
-        guide_rows.append(GuideRow(tag, m.obl_id, section_label(m.file), g, backing_cell, backing_problem))
-
-    return guide_rows, decl_rows, unresolved
+    return guide_rows, decl_rows, unresolved, dangling
 
 
 # ---------------------------------------------------------------------------
@@ -744,7 +835,11 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
     for r in guide_rows:
-        tag_cell = f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}"
+        # A row whose obligation no paragraph carries — the abstract's,
+        # which has no room for a superscript — is a destination without
+        # a return journey, so it is named rather than linked.
+        tag_cell = (f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}" if r.map_key
+                    else f"[{r.tag}]{{#rg-{r.tag}}}")
         out.append(
             f"| {tag_cell} | {escape_pipe(r.obl_id)} | {escape_pipe(r.section)} "
             f"| {r.grade.words} | {r.backing_cell if r.backing_cell else '—'} |\n"
@@ -760,7 +855,7 @@ def render_declarations(decl_rows: list[DeclRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
-        "Every Lean declaration a `\\decl{Dn}` tag in the body points to, "
+        "Every Lean declaration a `[Dn]` superscript points to, "
         "in order of first use. The statement column is filled from the "
         "declaration's own doc-comment where one exists; where it is "
         "empty, none was found and it is left for the drafter.\n\n"
@@ -785,6 +880,28 @@ def render_declarations(decl_rows: list[DeclRow]) -> str:
 # ---------------------------------------------------------------------------
 # Entry point
 # ---------------------------------------------------------------------------
+
+def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
+    """The mapping from what an author writes to what a reader sees.
+
+    The body names a declaration and an obligation; the printed `[Dn]` and
+    the printed letter are assigned here and looked up by
+    `_claim-filter.lua` while it renders. Tab-separated so the filter can
+    read it with nothing but string operations."""
+    out = [
+        "# GENERATED — DO NOT EDIT.\n"
+        "#   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
+        "#   Read by _claim-filter.lua, which turns each \\claim{obligation}\n"
+        "#   and \\decl{name} in the body into the tag named here.\n"
+        "# kind\tkey\ttag\n"
+    ]
+    for r in guide_rows:
+        if r.map_key:
+            out.append(f"claim\t{r.map_key}\t{r.tag}\n")
+    for d in decl_rows:
+        out.append(f"decl\t{d.name}\t{d.tag}\n")
+    return "".join(out)
+
 
 def build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -814,7 +931,7 @@ def main(argv: list[str] | None = None) -> int:
 
     files = include_order(index_qmd)
 
-    anchor_violations = find_anchor_violations(files)
+    anchor_violations = find_anchor_violations(authored(files))
     if anchor_violations:
         print("ANCHOR VIOLATION: \\claim{...}/\\decl{...} must be the entire "
               "content of its own $...$ span (see MACRO MECHANISM in this "
@@ -843,7 +960,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {problem}", file=sys.stderr)
         return 1
 
-    guide_rows, decl_rows, unresolved = build_rows(markers, bib_keys, index, lean_dir)
+    body_tags = extract_body_tags(files)
+    guide_rows, decl_rows, unresolved, dangling = build_rows(
+        markers, body_tags, bib_keys, index, lean_dir)
+    if dangling:
+        print(f"FATAL: {len(dangling)} claim tag(s) name an obligation no "
+              "marker carries:", file=sys.stderr)
+        for tag, diag in dangling:
+            print(f"  {tag.where()}: \\claim{{{tag.key}}} — {diag}", file=sys.stderr)
+        return 1
     if unresolved:
         print(f"FATAL: {len(unresolved)} declaration name(s) resolve to "
               "nothing; a superscript must never point at a declaration the "
@@ -852,28 +977,27 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {where}: {name} — {diag}", file=sys.stderr)
         return 1
 
-    guide_text = render_guide(guide_rows)
-    decl_text = render_declarations(decl_rows)
-
-    guide_path = paper_dir / "_18-appendix-reviewers-guide.qmd"
-    decl_path = paper_dir / "_17-appendix-declarations.qmd"
+    outputs = (
+        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
+        (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
+        (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
+    )
 
     if args.check:
-        changed = []
-        for path, text in ((guide_path, guide_text), (decl_path, decl_text)):
-            existing = path.read_text(encoding="utf-8") if path.is_file() else None
-            if existing != text:
-                changed.append(str(path))
+        changed = [str(path) for path, text in outputs
+                   if (path.read_text(encoding="utf-8") if path.is_file() else None) != text]
         if changed:
             print("STALE: regenerating would change: " + ", ".join(changed), file=sys.stderr)
             return 1
-        print("OK: both generated files are current.")
+        print("OK: every generated file is current.")
         return 0
 
-    guide_path.write_text(guide_text, encoding="utf-8")
-    decl_path.write_text(decl_text, encoding="utf-8")
+    for path, text in outputs:
+        path.write_text(text, encoding="utf-8")
 
-    print(f"markers found: {len(markers)}")
+    print(f"markers found: {len(markers)}; "
+          f"body tags: {sum(1 for b in body_tags if b.kind == 'claim')} claim, "
+          f"{sum(1 for b in body_tags if b.kind == 'decl')} decl")
     for f in files:
         n = sum(1 for m in markers if m.file == f)
         print(f"  {f.relative_to(paper_dir)}: {n} marker(s), {per_file_lines.get(f, 0)} line(s)")
@@ -896,8 +1020,8 @@ def main(argv: list[str] | None = None) -> int:
         for r in problems:
             reason = r.grade.problem or r.backing_problem
             print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section}): {reason}")
-    print(f"wrote {guide_path}")
-    print(f"wrote {decl_path}")
+    for path, _ in outputs:
+        print(f"wrote {path}")
     return 0
 
 

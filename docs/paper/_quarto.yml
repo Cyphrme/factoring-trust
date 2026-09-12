@@ -4,6 +4,11 @@
 project:
   type: manuscript
   output-dir: _output
+  # The superscripts are numbered from where their paragraphs sit, so the
+  # numbering is rebuilt from the sources on every render and can never be
+  # stale. It also fails the render when a tag names something that does
+  # not exist. See docs/paper/tools/make_appendices.py.
+  pre-render: python3 tools/make_appendices.py
 
 manuscript:
   article: index.qmd
@@ -19,6 +24,7 @@ format:
     tbl-cap-location: top
     filters:
       - _table-filter.lua
+      - _claim-filter.lua
     include-in-header:
       - _preamble.tex
   html:
