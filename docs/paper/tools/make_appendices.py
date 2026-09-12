@@ -2,35 +2,80 @@
 r"""make_appendices.py — build the reviewer's guide and declarations appendix
 from the paper's claim markers.
 
-WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
+WHAT THIS GENERATES (three files, each stamped GENERATED — DO NOT EDIT):
 
   - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
     claim-marker OCCURRENCE (not per distinct obligation id — the
     same id may mark several paragraphs), in document order. Columns:
     claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
-    the grade in the reader's words, and its backing.
+    the grade in the paper's own vocabulary, and its backing.
 
   - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
     name named in any marker's `via:` list, in order of first use across
     the whole paper. Columns: D-tag (D1, D2, ...), a one-line statement
     (filled from the declaration's own doc-comment when one exists, left
     empty otherwise — the script reports which), the module-qualified
-    name, and its `path:line` (found by grepping the Lean tree). A name
-    that does not resolve anywhere in the tree is listed separately under
-    "Unresolved" rather than silently dropped.
+    name, and its `path:line`, read from Lean's own index (see
+    DECLARATION INDEX below). A name the index does not carry stops this
+    script rather than reaching the page: a superscript that points at a
+    declaration the reader cannot open is worse than no superscript.
 
-SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers already
-present in every section file — never hand-edit the two outputs above;
-regenerate instead. The four grades below and the D-tag numbering follow
-a ruling recorded in the project's own record, which does not ship with
-this repository — this script stands on its own and does not read it.
+  - _tag-map.txt — what the render needs to do the same: which printed
+    tag each obligation and each declaration name was given. Read by
+    _claim-filter.lua; see NUMBERING below.
+
+SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
+`\claim`/`\decl` tags already present in every section file — never
+hand-edit the three outputs above; regenerate instead. The four grades
+are fixed by editorial policy, not by this script; do not change them
+here.
+
+NUMBERING
+---------
+Nothing in the body carries a number. A paragraph is tagged
+`$\claim{<obligation id>}$` and a declaration is cited
+`$\decl{<fully qualified Lean name>}$`; which letter and which `[Dn]`
+those print as is decided here, by position, and written to
+`_tag-map.txt` for the filter to read. Letters follow the markers in
+document order; numbers follow the declarations in order of first use,
+the body first and then the guide's own backing column, which is where
+a declaration named only in a marker is first shown to a reader. Both
+appendices are emitted in those orders, so "in order of first use" holds
+because that order is what assigned the tags — and moving a paragraph
+renumbers everything it should, with no edit to any tag.
+
+A `\claim` pairs with a marker carrying its id IN ITS OWN FILE: an
+obligation can be marked in the abstract and again in the section that
+argues it. One that pairs with no marker stops this script, and so does
+a `\decl` naming a declaration Lean does not know.
 
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
-markers and includes) and the Lean source tree (for declaration
-locations). It does NOT read the project's own record — that is a
-separate repository that does not ship with this one, and a generator
-that shipped with the paper but depended on it would silently break for
-anyone who clones only this repository.
+markers and includes), the Lean source tree and the index `lake` builds
+beside it (for declaration locations). It does NOT read the project's
+own record — that is a separate repository that does not ship with this
+one, and a generator that shipped with the paper but depended on it
+would silently break for anyone who clones only this repository.
+
+DECLARATION INDEX
+-----------------
+`lake` writes an `.ilean` file beside each module's olean: JSON, whose
+`decls` map is keyed by the fully qualified constant name and carries
+that declaration's source range. The elaborator writes it AFTER name
+resolution, so namespaces, `open`, `protected` and generated names are
+Lean's problem rather than this script's, and the lookup is exact: a
+name the index does not carry is a name Lean does not know.
+
+Which modules the index covers is scoped by the `[[lean_lib]]` entries
+in `lakefile.toml`, so a dependency vendored under `.lake/packages` is
+out of scope by construction rather than by blacklist — which matters:
+Mathlib declares its own `Monotone` and `Scheme`, and a search of the
+whole checkout finds those too.
+
+An index is only as good as its currency, so every row's `path:line` is
+re-read against the source before it is written: the declaration's own
+name must still be at the position the index gives. A source file newer
+than its `.ilean` is re-read in full rather than only where this paper
+cites it. Either way a build left behind by an edit cannot certify a row.
 
 MARKER GRAMMAR
 --------------
@@ -47,35 +92,39 @@ Two shapes appear in the section files, one marker per line:
         r"\s*-->"
     )
 
-This EXTENDS a precedent `MARKER_RE` kept in step with this one (read as
-precedent, not imported — that regex lives in a sibling location this
-script does not depend on) by one alternative: that regex captures a
-trailing `via:` only after a `status:`/`target:` pair, never after
-`final:`. The marker grammar's own ruling says a `final:` marker MAY
-carry `via:`, confirmed at the model's merge to master — and real
-markers on this branch use exactly that form, e.g. `_02-model.qmd:62`:
-`<!-- obl:model-closure final:proved/machine via:Ceiling.distance,
-... -->`. Verified empirically (2026-09-10): the precedent regex fails
-to match that line at all (`re.search` returns `None` against it) — so
-today it silently drops every `final:...via:...` marker's via list
-rather than flagging it. That gap has been reported for fixing where
-that regex lives; it is out of this script's surface to fix (that code
-is not in this repository at all). This generator's regex does not
-touch the status/target branch — only widens the final: branch to admit
-the same optional trailing `via:` the status/target branch already had.
+What that admits, and why each piece is there:
 
-ANCHOR CONVENTION (for a later prose-retrofit pass — this script
-touches no section file's prose; it only reads the markers already there)
-------------------------------------------------------------------------
-  - Each marked paragraph is assumed to end with `\claim{tag}` — invoked
-    inside math, i.e. literally `...text.$\claim{tag}$`, matching how the
-    existing `\lean{...}` macro is used (see MACRO MECHANISM below) — and
-    to carry a `{#p-<tag>}` anchor on the paragraph, where `tag` is this
-    script's own claim-tag column for that marker occurrence.
+  - `obl:<id>` — letters, digits, `_` and `-`. This is the id a
+    `\claim` tag names, so it has to be writable inside a math macro's
+    braces; the character class is that constraint.
+  - EITHER `status:<s> target:<t>` — a claim on its way somewhere, whose
+    target is an aspiration and not yet a backing (see grade_marker) —
+    OR `final:<grade>`, one of the four the guide renders. The two are
+    alternatives because a marker is one or the other, never both, and
+    an unrecognized `final:` is reported rather than quietly graded.
+  - an OPTIONAL trailing `via:<text>` on either branch, running to the
+    marker's close. It is free prose on purpose: it carries Lean names,
+    citation keys, and the drafter's own notes about where a backing is
+    to come from, and the two extractors below (`lean_names_in`,
+    `citation_keys_in`) pick out what they recognise and leave the rest.
+    Anchoring it to `-->` rather than to a word list is what lets a note
+    be written there at all.
+
+One marker per line, and `finditer` runs per line, so a line carrying
+two markers yields two rows — which is how one paragraph answers for
+two obligations.
+
+ANCHOR CONVENTION
+-----------------
+  - A marked paragraph carries `$\claim{<obligation id>}$`, invoked
+    inside math the way the existing `\lean{...}` macro is (see MACRO
+    MECHANISM below). The paragraph anchor the guide links back to is
+    emitted by the filter, not written here, so there is nothing in the
+    prose to keep in step with the row.
   - Wherever a Lean declaration name is itself the content — a displayed
     law, a theorem display, a table's declaration column, a figure
-    caption's declaration list — it is followed by `\decl{Dn}`, `Dn`
-    being that name's tag in the generated Declarations appendix.
+    caption's declaration list — it is followed by
+    `$\decl{<fully qualified name>}$`.
 
 MACRO MECHANISM (see index.qmd for the macro definitions)
 ----------------------------------------------------------------------
@@ -90,42 +139,56 @@ bare in prose vanishes entirely from every output format, which is why
 every existing use in the section files wraps it in `$...$`, and why
 `\claim`/`\decl` must be used the same way.
 
-A KaTeX math macro alone cannot produce a real `<a href>` in HTML (KaTeX
-has no supported `\href` without an explicit "trust" opt-in this project
-does not set), and the ruling's hyperlink requirement is itself HTML-
-scoped ("Hyperlinked in HTML..."). So HTML needs a Lua filter
-(`_claim-filter.lua`, registered under `format.html.filters` in
-`_quarto.yml`) to turn each occurrence into `<sup class="claim">`/
-`<sup class="decl">` with a real link. The PDF path needs no filter: the
-plain expanded math already compiles correctly in pdflatex (verified
-with a throwaway `quarto render --to pdf`) — `\color`, `\mathsf` are
-genuine KaTeX- and LaTeX-safe primitives, unlike `\textsuperscript`
-(not a KaTeX primitive at all; an earlier attempt using it silently
-mis-rendered under KaTeX, which is why the macro body uses `{}^{...}`
-instead).
+What the macro expands to is not what prints, because the body names a
+declaration and the reader sees `[Dn]`. So every format needs the
+substitution, and `_claim-filter.lua` is registered for both HTML and
+PDF in `_quarto.yml`. HTML additionally gets a real hyperlink, which a
+KaTeX math macro cannot produce on its own (KaTeX has no supported
+`\href` without an explicit "trust" opt-in this project does not set),
+and the paragraph anchor the guide links back to. LaTeX keeps the
+expanded math — `\color` and `\mathsf` are genuine primitives there,
+unlike `\textsuperscript` (not a KaTeX primitive at all; an earlier
+attempt using it silently mis-rendered under KaTeX, which is why the
+macro body uses `{}^{...}` instead) — plus a `\hypertarget` for the
+same anchor.
 
 One consequence worth documenting: Pandoc's texmath reader pre-expands a
 document's bare `\newcommand` definitions into every math span AT PARSE
 TIME, before any Lua filter ever sees the AST — so `_claim-filter.lua`
 cannot match the literal text "\claim{tag}"; it has to match what the
-macro body expands TO (`{}^{\color{gray}\mathsf{tag}}`). The filter and
-this script's `CLAIM_MACRO`/`DECL_MACRO` constants below must therefore
-stay in lock-step with `_claim-filter.lua`'s two match patterns; if one
-changes, the other breaks silently (no exception, just no HTML link) —
-there is no evaluator for that coupling beyond re-running the render
-check below after touching either file.
+macro body expands TO (`{}^{\color{gray}\mathsf{tag}}`). Its two
+patterns and the `\newcommand` bodies in index.qmd must therefore stay
+in lock-step; if one changes, the other breaks silently (no exception,
+just no link) — there is no evaluator for that coupling beyond
+re-running the render check below after touching either file.
 
 USAGE
 -----
-    python3 docs/paper/tools/make_appendices.py [--paper-dir DIR] [--lean-dir DIR] [--check]
+    python3 docs/paper/tools/make_appendices.py [--paper-dir DIR]
+        [--lean-dir DIR] [--build-dir DIR] [--check]
 
     --paper-dir  default: the directory this script's parent lives in
                  (docs/paper), robust to being invoked from anywhere.
-    --lean-dir   default: two levels up from --paper-dir (the repository
-                 root, where Core.lean etc. live).
-    --check      exit 1 if regenerating would change either output file
-                 on disk, without writing (for use as a pre-merge check);
+    --lean-dir   default: $FT_LEAN_DIR, else two levels up from
+                 --paper-dir (the repository root, where Core.lean and
+                 lakefile.toml live). The environment variable is the
+                 escape for rendering against a Lean tree built
+                 somewhere other than this checkout.
+    --build-dir  where lake wrote the index; default
+                 <lean-dir>/.lake/build/lib/lean.
+    --check      exit 1 if regenerating would change any output file on
+                 disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
+    --floor      exit 1 if any claim is still anonymous, listing them.
+                 This is the paper's own provenance floor, and it is a
+                 separate gate from --check on purpose: --check asks
+                 whether the generated files are current, which they can
+                 be while claims remain open, and this asks whether the
+                 paper is ready to be submitted, which it is not until
+                 every claim is closed, cited or stipulated.
+
+Either way the Lean tree must have been built: without the index this
+script cannot say where a declaration is, nor that a name is absent.
 
 Idempotent: no timestamps or other non-deterministic content are
 embedded, so running this script twice against unchanged input produces
@@ -135,6 +198,8 @@ byte-identical output both times.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -154,18 +219,20 @@ MARKER_RE = re.compile(
 
 INCLUDE_RE = re.compile(r"\{\{<\s*include\s+(\S+)\s*>\}\}")
 
-# Same root-namespace list kept in step with a sibling LEAN_ROOTS
-# (read there as precedent; not imported — that code lives in a sibling
-# location this script does not depend on).
-LEAN_ROOTS = ("EonEalm", "Ceiling", "Instance", "Witness", "Core", "Effective", "TrichotomyComp")
-LEAN_NAME_RE = re.compile(
-    r"\b(?:" + "|".join(LEAN_ROOTS) + r")(?:\.[A-Za-z_][A-Za-z0-9_']*)*\b"
-)
+# Which libraries the declaration index covers is read from the lakefile,
+# never from a list kept here and never by excluding `.lake`: a dependency
+# vendored under the checkout is outside every declared library and so is
+# out of scope by construction rather than by blacklist.
+LEAN_LIB_RE = re.compile(r"\[\[lean_lib\]\][^\[]*?name\s*=\s*\"([^\"]+)\"", re.DOTALL)
 
-DECL_KEYWORDS = ("theorem", "def", "structure", "abbrev", "inductive")
-DECL_LINE_RE = re.compile(
-    r"^\s*(?:" + "|".join(DECL_KEYWORDS) + r")\s+([A-Za-z_][A-Za-z0-9_'.]*)"
-)
+# A declaration name is spotted inside a marker's free-form `via:` prose by
+# its root namespace, and the roots are not listed here: they are whatever
+# the declared libraries turn out to declare, read off the index. Lean's
+# own generated roots (`_private`, `main`) are dropped by the uppercase
+# test below — a lowercase root would match ordinary English in a `via:`.
+LEAN_NAME_TAIL = r"(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*"
+IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+
 DOC_COMMENT_RE = re.compile(r"/--(.*?)-/", re.DOTALL)
 BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
@@ -265,6 +332,44 @@ def find_anchor_violations(files: list[Path]) -> list[tuple[Path, int, str]]:
     return hits
 
 
+# The two generated appendices are outputs, not sources: their own
+# `\decl` spans are written by this script and must not be read back in
+# as if an author had placed them.
+GENERATED = ("_17-appendix-declarations.qmd", "_18-appendix-reviewers-guide.qmd")
+
+TAG_SPAN_RE = re.compile(r"\$\\(claim|decl)\{([^}]*)\}\$")
+
+
+@dataclass
+class BodyTag:
+    kind: str   # "claim" | "decl"
+    key: str    # an obligation id, or a fully qualified Lean name
+    file: Path
+    line: int
+
+    def where(self) -> str:
+        return f"{self.file.name}:{self.line}"
+
+
+def authored(files: list[Path]) -> list[Path]:
+    return [f for f in files if f.name not in GENERATED]
+
+
+def extract_body_tags(files: list[Path]) -> list[BodyTag]:
+    r"""Every `$\claim{...}$` and `$\decl{...}$` the author wrote, in
+    document order. This order is the whole of the numbering: the tag
+    says what it means and position says what it is called."""
+    out: list[BodyTag] = []
+    for f in authored(files):
+        if not f.is_file():
+            continue
+        text = strip_html_comments(f.read_text(encoding="utf-8"))
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for m in TAG_SPAN_RE.finditer(line):
+                out.append(BodyTag(m.group(1), m.group(2), f, lineno))
+    return out
+
+
 def claim_tags():
     """a, b, c, ... z, aa, ab, ... (spreadsheet-column style, lowercase)."""
     n = 1
@@ -291,41 +396,59 @@ def section_label(f: Path) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Grading — see drafting_methodology.reviewers_guide's four grades.
+# Grading
+#
+# The grades are the paper's own four, not a paraphrase of them: a CLOSED
+# claim is closed in the standing calculus's sense, by a machine-checked
+# proof or by reasoning the text carries; a CITED one is vouched for at
+# its source; a STIPULATED one is given. A claim with none of those is
+# ANONYMOUS, which is the calculus's word for a part nothing has spoken
+# for yet, and the provenance floor is where the last one goes.
+#
+# These four are fixed by editorial policy, not by this script; do not
+# change them here.
 # ---------------------------------------------------------------------------
+
+GRADE_WORDS = {
+    "machine": "closed (mechanized)",
+    "reader": "closed (reasoning)",
+    "cited": "cited",
+    "directive": "stipulated",
+    "anonymous": "anonymous",
+}
+
 
 @dataclass
 class GradeResult:
-    words: str
-    kind: str  # "machine" | "cited" | "directive" | "reader" | "pending" | "unrecognized"
+    kind: str  # a key of GRADE_WORDS, or "unrecognized"
     problem: str | None = None  # set when the marker's grade needed a judgment call
+
+    @property
+    def words(self) -> str:
+        return GRADE_WORDS.get(self.kind, self.kind)
 
 
 def grade_marker(m: Marker) -> GradeResult:
     if m.final is not None:
         base, _, sub = m.final.partition("/")
-        if base == "proved" and sub == "machine":
-            return GradeResult("proved by machine", "machine")
-        if base == "proved" and sub == "reader":
-            return GradeResult("reasoned in the text", "reader")
-        if base == "cited":
-            return GradeResult("cited at source", "cited")
-        if base == "directive":
-            return GradeResult("stated on the authors' authority", "directive")
-        return GradeResult(f"UNRECOGNIZED final:{m.final}", "unrecognized",
+        if base == "proved" and sub in ("machine", "reader"):
+            return GradeResult(sub)
+        if base in ("cited", "directive"):
+            return GradeResult("cited" if base == "cited" else "directive")
+        return GradeResult(f"UNRECOGNIZED final:{m.final}",
                             problem=f"final:{m.final} matches none of the four known grades")
     # Not yet final. INTERPRETIVE CALL:
     # a bare `status:cited` is graded as already-cited (the marker's
     # CURRENT state says so); `target:cited` alone (status still
-    # dispatchable) is graded "pending" — the target is an aspiration, not
-    # yet true, and grading it as resolved would overclaim a backing that
-    # is not there yet, which is exactly the kind of claim this appendix
+    # dispatchable) is anonymous — the target is an aspiration, not yet
+    # true, and grading it as resolved would overclaim a backing that is
+    # not there yet, which is exactly the kind of claim this appendix
     # exists to prevent.
     if m.status == "cited":
-        return GradeResult("cited at source", "cited")
+        return GradeResult("cited")
     if m.status == "dispatchable":
-        return GradeResult("pending", "pending")
-    return GradeResult(f"pending ({m.status}→{m.target})", "pending",
+        return GradeResult("anonymous")
+    return GradeResult("anonymous",
                         problem=f"unrecognized non-final status {m.status!r}")
 
 
@@ -335,20 +458,140 @@ def grade_marker(m: Marker) -> GradeResult:
 
 @dataclass
 class DeclHit:
-    path: Path  # relative to lean_dir
-    line: int
+    path: Path              # source file, relative to lean_dir
+    line: int               # 1-based line the declaration's own name sits on
+    start: int              # 1-based first line of its whole syntax, doc
+                            # comment and attributes included
+    name_span: tuple[int, int]  # the name's own columns on `line`
 
 
-def build_decl_index(lean_dir: Path) -> dict[str, list[DeclHit]]:
-    index: dict[str, list[DeclHit]] = {}
-    for path in sorted(lean_dir.rglob("*.lean")):
-        rel = path.relative_to(lean_dir)
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        for i, line in enumerate(lines, start=1):
-            m = DECL_LINE_RE.match(line)
-            if m:
-                index.setdefault(m.group(1), []).append(DeclHit(rel, i))
-    return index
+@dataclass
+class DeclIndex:
+    decls: dict[str, DeclHit]
+    roots: tuple[str, ...]
+    name_re: re.Pattern[str]
+    unindexed: list[Path]   # library sources with no `.ilean` beside them
+    touched: list[Path]     # library sources newer than their `.ilean`
+
+
+def declared_libraries(lean_dir: Path) -> list[str]:
+    lakefile = lean_dir / "lakefile.toml"
+    if not lakefile.is_file():
+        raise SystemExit(f"FATAL: {lakefile} not found; the declared "
+                         "libraries are what scopes the declaration index")
+    libs = LEAN_LIB_RE.findall(lakefile.read_text(encoding="utf-8"))
+    if not libs:
+        raise SystemExit(f"FATAL: {lakefile} declares no [[lean_lib]]")
+    return libs
+
+
+def library_sources(lean_dir: Path, libs: list[str]) -> list[Path]:
+    """Every `.lean` file belonging to a declared library, relative to
+    lean_dir: the library's own root module and everything under its
+    directory."""
+    out: list[Path] = []
+    for lib in libs:
+        root = lean_dir / f"{lib}.lean"
+        if root.is_file():
+            out.append(root.relative_to(lean_dir))
+        for path in sorted((lean_dir / lib).rglob("*.lean")):
+            out.append(path.relative_to(lean_dir))
+    return out
+
+
+def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
+    """Read Lean's own index rather than searching the source text.
+
+    `lake` writes an `.ilean` beside each module's olean: JSON, whose
+    `decls` map is keyed by the fully qualified constant name and carries
+    that declaration's source range. It is written by the elaborator,
+    AFTER name resolution, so namespaces, `open`, `protected` and
+    generated names are Lean's problem and never this script's, and a
+    name it does not carry is a name Lean does not know.
+
+    Each `decls` value is eight zero-based numbers: the declaration's
+    whole range (start line, start column, end line, end column) followed
+    by the range of the name itself. The whole range opens at the doc
+    comment, which is where the statement column is read from below.
+    """
+    libs = declared_libraries(lean_dir)
+    decls: dict[str, DeclHit] = {}
+    unindexed: list[Path] = []
+    touched: list[Path] = []
+    for src in library_sources(lean_dir, libs):
+        ilean = build_dir / src.with_suffix(".ilean")
+        if not ilean.is_file():
+            unindexed.append(src)
+            continue
+        if (lean_dir / src).stat().st_mtime > ilean.stat().st_mtime:
+            touched.append(src)
+        data = json.loads(ilean.read_text(encoding="utf-8"))
+        for name, r in data.get("decls", {}).items():
+            decls[name] = DeclHit(src, r[4] + 1, r[0] + 1, (r[5], r[7]))
+    roots = tuple(sorted({n.split(".")[0] for n in decls if n[:1].isupper()}))
+    # With no roots there is nothing to spot; `(?!)` never matches, where
+    # an empty alternation would match everywhere.
+    name_re = re.compile(
+        (r"\b(?:" + "|".join(roots) + r")" + LEAN_NAME_TAIL + r"\b") if roots else r"(?!)")
+    return DeclIndex(decls, roots, name_re, unindexed, touched)
+
+
+def source_lines(lean_dir: Path, path: Path, cache: dict[Path, list[str]]) -> list[str]:
+    if path not in cache:
+        cache[path] = (lean_dir / path).read_text(
+            encoding="utf-8", errors="replace").splitlines()
+    return cache[path]
+
+
+def name_at(lines: list[str], hit: DeclHit) -> str | None:
+    if hit.line > len(lines):
+        return None
+    return lines[hit.line - 1][hit.name_span[0]:hit.name_span[1]]
+
+
+def spells(name: str, found: str | None) -> bool:
+    """Whether the text at the recorded position spells this declaration.
+
+    Source writes whatever suffix of the qualified name the surrounding
+    `namespace` leaves it: `Ceiling.distance` is written `distance`, and
+    `Witness.Composition.Claim.and` is written `Claim.and`."""
+    return found is not None and (found == name or name.endswith("." + found))
+
+
+def stale_at(lean_dir: Path, name: str, hit: DeclHit,
+             cache: dict[Path, list[str]]) -> str | None:
+    """Re-read the source where the index says the declaration is and
+    require its own name there. A row's `path:line` is a claim about the
+    source as it stands now, so an index that has fallen behind the file
+    it indexes must not be allowed to certify one."""
+    found = name_at(source_lines(lean_dir, hit.path, cache), hit)
+    if found is None:
+        return (f"the index puts it at {hit.path.as_posix()}:{hit.line}, "
+                "past the end of the file")
+    if not spells(name, found):
+        return (f"the index puts it at {hit.path.as_posix()}:{hit.line}, "
+                f"where the source now reads {found!r}")
+    return None
+
+
+def touched_problems(lean_dir: Path, index: DeclIndex,
+                     cache: dict[Path, list[str]]) -> list[str]:
+    """A source file newer than its `.ilean` may have moved declarations
+    this paper never cites, so the whole of such a file is re-read rather
+    than only the rows the appendix draws from it. Lean's own generated
+    names (an anonymous `instance`, a notation) point at a keyword rather
+    than an identifier and carry nothing to compare; they are skipped."""
+    behind = set(index.touched)
+    problems: list[str] = []
+    for name, hit in sorted(index.decls.items()):
+        if hit.path not in behind:
+            continue
+        found = name_at(source_lines(lean_dir, hit.path, cache), hit)
+        if found is None or not IDENT_RE.fullmatch(found):
+            continue
+        if not spells(name, found):
+            problems.append(f"{name}: {stale_at(lean_dir, name, hit, cache)}")
+    return problems
 
 
 # Lean doc-comments quote the source's own mathematical unicode (∧, ¬, →,
@@ -394,75 +637,80 @@ def is_content_safe_text(text: str) -> bool:
     return not _CONTENT_NET_RE.search(text)
 
 
-def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str | None, str]:
-    """Look immediately above the declaration line for a /-- ... -/ doc
-    comment (skipping blank lines and @[attribute] lines in between);
-    return (sentence_or_None, reason), reason one of "docstring" (a safe
+def first_sentence(text: str) -> str:
+    """Cut at the first sentence-ending punctuation followed by whitespace
+    that is NOT inside a backtick span — a Lean name wrapped across a line
+    break (`Core.Corollaries. hasChecker_trivial`) would otherwise be cut
+    mid-span, leaving an unbalanced backtick in the table cell."""
+    for m in re.finditer(r"(?<=[.!?])\s", text):
+        if text.count("`", 0, m.start()) % 2 == 0:
+            return text[:m.start()]
+    return text
+
+
+def is_table_safe_text(text: str) -> bool:
+    """A statement lands in one cell of a pipe table: an unbalanced
+    backtick opens a code span that swallows the row's pipes, and a
+    literal pipe splits the cell — either ends the table in Pandoc's
+    HTML output (observed: every row after it vanished)."""
+    return text.count("`") % 2 == 0 and "|" not in text
+
+
+def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
+                                     cache: dict[Path, list[str]]) -> tuple[str | None, str]:
+    """Read the doc comment out of the declaration's own syntax range.
+
+    The range Lean records opens at the doc comment and closes after the
+    proof, so the comment is taken from inside it rather than guessed at
+    by walking upward from the declaration line — a walk that can climb
+    past a blank line into the previous declaration's comment, or mistake
+    a `/-!` module block for one.
+
+    Returns (sentence_or_None, reason), reason one of "docstring" (a safe
     sentence was found), "no-docstring", "unsafe" (found one but it
-    isn't PDF-safe — see _PDF_SAFE_EXTRA above), or "content-unsafe"
-    (PDF-safe, but the sentence itself carries this project's own record
-    vocabulary — see _CONTENT_NET_RE above)."""
-    lines = (lean_dir / hit.path).read_text(encoding="utf-8", errors="replace").splitlines()
-    i = hit.line - 2  # 0-indexed line just above the declaration
-    while i >= 0 and (lines[i].strip() == "" or lines[i].strip().startswith("@[")):
-        i -= 1
-    if i < 0 or not lines[i].rstrip().endswith("-/"):
-        return None, "no-docstring"
-    # Walk upward collecting the doc-comment block.
-    j = i
-    while j >= 0 and "/--" not in lines[j]:
-        j -= 1
-    if j < 0:
-        return None, "no-docstring"
-    block = "\n".join(lines[j:i + 1])
-    m = DOC_COMMENT_RE.search(block)
+    isn't PDF-safe — see _PDF_SAFE_EXTRA above — or not table-safe — see
+    is_table_safe_text), or "content-unsafe" (safe, but the sentence
+    itself carries this project's own record vocabulary — see
+    _CONTENT_NET_RE above)."""
+    lines = source_lines(lean_dir, hit.path, cache)
+    head = "\n".join(lines[hit.start - 1:hit.line])
+    m = DOC_COMMENT_RE.search(head)
     if not m:
         return None, "no-docstring"
     text = " ".join(m.group(1).split())
     if not text:
         return None, "no-docstring"
-    sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
-    if not is_pdf_safe_text(sentence):
+    sentence = first_sentence(text)
+    if not is_pdf_safe_text(sentence) or not is_table_safe_text(sentence):
         return None, "unsafe"
     if not is_content_safe_text(sentence):
         return None, "content-unsafe"
     return sentence, "docstring"
 
 
-def resolve_name(name: str, decl_index: dict[str, list[DeclHit]]) -> tuple[DeclHit | None, str]:
-    """Try the full dotted name, then progressively strip leading
-    namespace segments (Lean declares 'distance' inside 'namespace
-    Ceiling ... end Ceiling', not as 'Ceiling.distance' on the decl line
-    itself). Returns (hit_or_None, diagnostic)."""
-    parts = name.split(".")
-    root = parts[0] if len(parts) > 1 else None
-    for i in range(len(parts)):
-        candidate = ".".join(parts[i:])
-        hits = decl_index.get(candidate)
-        if not hits:
-            continue
-        if len(hits) == 1:
-            return hits[0], candidate
-        # Multiple declarations share this tail — disambiguate by whether
-        # the hit's file path is consistent with the name's own root
-        # namespace (e.g. "Ceiling.distance" should live under Ceiling/
-        # or Ceiling.lean).
-        if root:
-            filtered = [h for h in hits if h.path.parts[0] in (root, f"{root}.lean")]
-            if len(filtered) == 1:
-                return filtered[0], candidate
-        locs = "; ".join(f"{h.path}:{h.line}" for h in hits)
-        return None, f"AMBIGUOUS ({len(hits)} declarations named {candidate!r}): {locs}"
-    return None, "NOT FOUND in the Lean tree"
+def resolve_name(name: str, index: DeclIndex,
+                 cache: dict[Path, list[str]], lean_dir: Path) -> tuple[DeclHit | None, str]:
+    """Lean's index is keyed by the fully qualified constant name, so the
+    lookup is exact. Nothing is stripped and nothing is guessed: a name
+    the index does not carry is a name Lean does not know, and two
+    declarations can no more share a key than they can share a name."""
+    hit = index.decls.get(name)
+    if hit is None:
+        return None, ("no declaration of that name in any index under "
+                      f"{', '.join(index.roots)}")
+    stale = stale_at(lean_dir, name, hit, cache)
+    if stale is not None:
+        return None, stale
+    return hit, name
 
 
 # ---------------------------------------------------------------------------
 # Backing extraction
 # ---------------------------------------------------------------------------
 
-def lean_names_in(via: str) -> list[str]:
+def lean_names_in(via: str, index: DeclIndex) -> list[str]:
     seen: list[str] = []
-    for m in LEAN_NAME_RE.finditer(via):
+    for m in index.name_re.finditer(via):
         if m.group(0) not in seen:
             seen.append(m.group(0))
     return seen
@@ -496,8 +744,12 @@ class GuideRow:
     obl_id: str
     section: str
     grade: GradeResult
-    backing_cell: str
+    backing_cell: str = ""
     backing_problem: str | None = None
+    # The paragraph that carries this row's tag, as the filter counts its
+    # own way to it: "<obligation id>#<n>", n over the whole document.
+    # None when no paragraph carries it — the abstract's rows.
+    map_key: str | None = None
 
 
 @dataclass
@@ -509,53 +761,109 @@ class DeclRow:
     hit: DeclHit | None
 
 
-def build_rows(markers: list[Marker], bib_keys: set[str], decl_index: dict[str, list[DeclHit]],
-                lean_dir: Path):
+def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[str],
+               index: DeclIndex, lean_dir: Path):
+    """Letter every marker, number every declaration, and say which rows a
+    paragraph in the body actually reaches.
+
+    Both numberings come from position and nothing else. A claim's letter
+    is its marker's place in the document; a declaration's number is where
+    its name is first written — first through the body, then through the
+    guide's own backing column, which is where a declaration named only in
+    a marker is first shown to the reader. So both appendices are emitted
+    in order of first use because that order is what assigned the tags,
+    and moving a paragraph moves its tags with it.
+    """
+    cache: dict[Path, list[str]] = {}
     tags = claim_tags()
+
     guide_rows: list[GuideRow] = []
-    decl_order: dict[str, str] = {}  # name -> Dn, in order of first use
-    decl_rows: list[DeclRow] = []
-    unresolved: list[tuple[str, str]] = []  # (name, diagnostic)
-    decl_tag_n = 0
-
+    by_file: dict[tuple[Path, str, int], GuideRow] = {}
+    in_file: dict[tuple[Path, str], int] = {}
     for m in markers:
-        tag = next(tags)
-        g = grade_marker(m)
-        backing_cell = "—"  # em dash
-        backing_problem = None
-        if g.kind == "machine":
-            names = lean_names_in(m.via) if m.via else []
-            if not names:
-                backing_problem = "final:proved/machine with no via: (or via: carries no Lean name)"
-                backing_cell = ""
-            else:
-                cell_parts = []
-                for name in names:
-                    if name not in decl_order:
-                        decl_tag_n += 1
-                        dtag = f"D{decl_tag_n}"
-                        decl_order[name] = dtag
-                        hit, diag = resolve_name(name, decl_index)
-                        if hit is None:
-                            unresolved.append((name, diag))
-                            decl_rows.append(DeclRow(dtag, name, "", "empty", None))
-                        else:
-                            stmt, reason = extract_docstring_first_sentence(lean_dir, hit)
-                            decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
-                    cell_parts.append(f"$\\decl{{{decl_order[name]}}}$")
-                backing_cell = ", ".join(cell_parts)
-        elif g.kind == "cited":
-            keys = citation_keys_in(m.via, bib_keys) if m.via else []
-            if not keys:
-                backing_problem = "cited grade with no recognized citation key in via:"
-                backing_cell = ""
-            else:
-                backing_cell = "[" + "; ".join(f"@{k}" for k in keys) + "]"
-        # directive / reader / pending / unrecognized: em dash, already set.
+        n = in_file.get((m.file, m.obl_id), 0) + 1
+        in_file[(m.file, m.obl_id)] = n
+        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m))
+        guide_rows.append(row)
+        by_file[(m.file, m.obl_id, n)] = row
 
-        guide_rows.append(GuideRow(tag, m.obl_id, section_label(m.file), g, backing_cell, backing_problem))
+    # A \claim tag names an obligation, and pairs with a marker carrying
+    # that id IN ITS OWN FILE: an id can be marked both in the abstract
+    # and in the section that argues it, and a paragraph's tag means the
+    # marker beside it. A tag matching no marker is a dangling reference
+    # and stops the run.
+    #
+    # The filter has no such notion of files — it meets one flat stream of
+    # math — so each pairing is recorded under the count the filter will
+    # reach it by, and the two orders agree because both are this
+    # document's own.
+    dangling: list[tuple[BodyTag, str]] = []
+    here: dict[tuple[Path, str], int] = {}
+    anywhere: dict[str, int] = {}
+    for tag in body_tags:
+        if tag.kind != "claim":
+            continue
+        n = here.get((tag.file, tag.key), 0) + 1
+        here[(tag.file, tag.key)] = n
+        overall = anywhere.get(tag.key, 0) + 1
+        anywhere[tag.key] = overall
+        row = by_file.get((tag.file, tag.key, n))
+        if row is None:
+            marked = in_file.get((tag.file, tag.key), 0)
+            dangling.append((tag, f"no marker <!-- obl:{tag.key} ... --> in this file"
+                             if marked == 0 else
+                             f"{n} paragraphs here tagged obl:{tag.key}, but only "
+                             f"{marked} marker(s) in this file carry that id"))
+        else:
+            row.map_key = f"{tag.key}#{overall}"
 
-    return guide_rows, decl_rows, unresolved
+    decl_order: dict[str, str] = {}
+    decl_rows: list[DeclRow] = []
+    unresolved: list[tuple[str, str, str]] = []
+
+    def number(name: str, where: str) -> str | None:
+        """Give a name its D-tag the first time the document writes it."""
+        if name in decl_order:
+            return decl_order[name]
+        hit, diag = resolve_name(name, index, cache, lean_dir)
+        if hit is None:
+            unresolved.append((name, where, diag))
+            return None
+        dtag = f"D{len(decl_rows) + 1}"
+        decl_order[name] = dtag
+        stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
+        decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
+        return dtag
+
+    for tag in body_tags:
+        if tag.kind == "decl":
+            number(tag.key, tag.where())
+
+    # Every grade names its backing out of the same `via:` list, so a
+    # claim reasoned in the text shows the theorems it reasons from
+    # rather than an empty cell. The exception is the anonymous row,
+    # where an empty cell is the whole content of the grade: what its
+    # `via:` carries is where the backing is meant to come from, not
+    # backing the claim already has.
+    for row, m in zip(guide_rows, markers):
+        if row.grade.kind == "anonymous":
+            row.backing_cell = "—"  # em dash
+            continue
+        names = lean_names_in(m.via, index) if m.via else []
+        keys = citation_keys_in(m.via, bib_keys) if m.via else []
+        for name in names:
+            number(name, f"{m.file.name}:{m.line}")
+        cells = [f"$\\decl{{{name}}}$" for name in names]
+        if keys:
+            cells.append("[" + "; ".join(f"@{k}" for k in keys) + "]")
+        row.backing_cell = ", ".join(cells) if cells else "—"
+        if row.grade.kind == "machine" and not names:
+            row.backing_problem = ("final:proved/machine with no via: "
+                                   "(or via: carries no Lean name)")
+        elif row.grade.kind == "cited" and not keys:
+            row.backing_problem = "cited grade with no recognized citation key in via:"
+
+    return guide_rows, decl_rows, unresolved, dangling
 
 
 # ---------------------------------------------------------------------------
@@ -566,22 +874,45 @@ def escape_pipe(s: str) -> str:
     return s.replace("|", "\\|")
 
 
+def anonymous_rows(guide_rows: list[GuideRow]) -> list[GuideRow]:
+    return [r for r in guide_rows if r.grade.kind == "anonymous"]
+
+
+def floor_sentence(guide_rows: list[GuideRow]) -> str:
+    """The provenance floor, reported rather than asserted. The paper's
+    own result is that no residue above the floor need be anonymous, so
+    this table says plainly whether the paper has reached its own."""
+    open_rows = anonymous_rows(guide_rows)
+    if not open_rows:
+        return "No claim in this paper is anonymous."
+    return (f"{len(open_rows)} rows below are still anonymous, so the paper "
+            "has not yet reached its own provenance floor.")
+
+
 def render_guide(guide_rows: list[GuideRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}\n\n"
         "See for yourself. Every claim in the body carries a superscript "
         "tag pointing at its row here: the grade it was given, in the "
-        "reader's own words, and what backs it — a declaration in the "
+        "paper's own vocabulary, and what backs it — a declaration in the "
         "Declarations appendix, a citation, or the authors' say-so, named "
-        "plainly rather than folded into prose. Check that the grade is "
-        "right; that is the one thing this table asks a reviewer to "
-        "judge.\n\n"
+        "plainly rather than folded into prose. A *closed* claim is closed "
+        "in the standing calculus's sense, mechanized or reasoned; a "
+        "*cited* one is vouched for at its source; a *stipulated* one is "
+        "given; and an *anonymous* one is a claim nothing backs yet. "
+        + floor_sentence(guide_rows) +
+        " Check that the grade is right; that is the one thing this table "
+        "asks a reviewer to judge.\n\n"
     )
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
     for r in guide_rows:
-        tag_cell = f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}"
+        # A row whose obligation no paragraph carries — the abstract's,
+        # which has no room for a superscript — is a destination without
+        # a return journey, so it is named rather than linked.
+        tag_cell = (f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}" if r.map_key
+                    else f"[{r.tag}]{{#rg-{r.tag}}}")
         out.append(
             f"| {tag_cell} | {escape_pipe(r.obl_id)} | {escape_pipe(r.section)} "
             f"| {r.grade.words} | {r.backing_cell if r.backing_cell else '—'} |\n"
@@ -593,11 +924,11 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
     return "".join(out)
 
 
-def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, str]]) -> str:
+def render_declarations(decl_rows: list[DeclRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
-        "Every Lean declaration a `\\decl{Dn}` tag in the body points to, "
+        "Every Lean declaration a `[Dn]` superscript points to, "
         "in order of first use. The statement column is filled from the "
         "declaration's own doc-comment where one exists; where it is "
         "empty, none was found and it is left for the drafter.\n\n"
@@ -607,27 +938,15 @@ def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, st
     for r in decl_rows:
         tag_cell = f"[{r.tag}]{{#decl-{r.tag}}}"
         name_cell = f"`{escape_pipe(r.name)}`"
-        if r.hit is None:
-            file_cell = "*(unresolved — see below)*"
-        else:
-            # Two levels up from docs/paper/ (this file's own directory) is
-            # the repository root, where the Lean tree lives.
-            rel = r.hit.path.as_posix()
-            file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
+        # Two levels up from docs/paper/ (this file's own directory) is
+        # the repository root, where the Lean tree lives.
+        rel = r.hit.path.as_posix()
+        file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
         out.append(f"| {tag_cell} | {escape_pipe(r.statement)} | {name_cell} | {file_cell} |\n")
     out.append(
         "\n: Each `\\decl` tag, its declaration, and where it lives. "
         "{#tbl-declarations}\n"
     )
-    if unresolved:
-        out.append("\n## Unresolved\n\n")
-        out.append(
-            "Named in a marker's `via:` but not found under any of "
-            "`theorem`, `def`, `structure`, `abbrev`, `inductive` in the "
-            "Lean tree — the retrofit or the marker itself needs a look.\n\n"
-        )
-        for name, diag in unresolved:
-            out.append(f"- `{name}` — {diag}\n")
     return "".join(out)
 
 
@@ -635,12 +954,40 @@ def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, st
 # Entry point
 # ---------------------------------------------------------------------------
 
+def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
+    """The mapping from what an author writes to what a reader sees.
+
+    The body names a declaration and an obligation; the printed `[Dn]` and
+    the printed letter are assigned here and looked up by
+    `_claim-filter.lua` while it renders. Tab-separated so the filter can
+    read it with nothing but string operations."""
+    out = [
+        "# GENERATED — DO NOT EDIT.\n"
+        "#   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
+        "#   Read by _claim-filter.lua, which turns each \\claim{obligation}\n"
+        "#   and \\decl{name} in the body into the tag named here.\n"
+        "# kind\tkey\ttag\n"
+    ]
+    for r in guide_rows:
+        if r.map_key:
+            out.append(f"claim\t{r.map_key}\t{r.tag}\n")
+    for d in decl_rows:
+        out.append(f"decl\t{d.name}\t{d.tag}\n")
+    return "".join(out)
+
+
 def build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--paper-dir", default=None)
     p.add_argument("--lean-dir", default=None)
+    p.add_argument("--build-dir", default=None,
+                    help="where lake wrote the .ilean index; "
+                         "default: <lean-dir>/.lake/build/lib/lean")
     p.add_argument("--check", action="store_true",
-                    help="exit 1 if regenerating would change either output file; write nothing")
+                    help="exit 1 if regenerating would change any output file; write nothing")
+    p.add_argument("--floor", action="store_true",
+                    help="exit 1 if any claim is still anonymous — the paper's "
+                         "own provenance floor, which submission must reach")
     return p
 
 
@@ -648,7 +995,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_argparser().parse_args(argv)
     script_dir = Path(__file__).resolve().parent
     paper_dir = Path(args.paper_dir).resolve() if args.paper_dir else script_dir.parent
-    lean_dir = Path(args.lean_dir).resolve() if args.lean_dir else paper_dir.parent.parent
+    lean_dir = Path(args.lean_dir or os.environ.get("FT_LEAN_DIR")
+                    or paper_dir.parent.parent).resolve()
+    build_dir = Path(args.build_dir).resolve() if args.build_dir \
+        else lean_dir / ".lake" / "build" / "lib" / "lean"
 
     index_qmd = paper_dir / "index.qmd"
     if not index_qmd.is_file():
@@ -657,7 +1007,7 @@ def main(argv: list[str] | None = None) -> int:
 
     files = include_order(index_qmd)
 
-    anchor_violations = find_anchor_violations(files)
+    anchor_violations = find_anchor_violations(authored(files))
     if anchor_violations:
         print("ANCHOR VIOLATION: \\claim{...}/\\decl{...} must be the entire "
               "content of its own $...$ span (see MACRO MECHANISM in this "
@@ -668,35 +1018,78 @@ def main(argv: list[str] | None = None) -> int:
 
     markers, per_file_lines = extract_markers(files)
     bib_keys = load_bib_keys(paper_dir / "references.bib")
-    decl_index = build_decl_index(lean_dir)
+    index = build_decl_index(lean_dir, build_dir)
+    if index.unindexed:
+        print(f"FATAL: {len(index.unindexed)} declared-library source(s) have "
+              f"no .ilean under {build_dir} — build the Lean tree before "
+              "generating, since an index that does not cover the libraries "
+              "cannot say a name is absent:", file=sys.stderr)
+        for src in index.unindexed:
+            print(f"  {src.as_posix()}", file=sys.stderr)
+        return 1
 
-    guide_rows, decl_rows, unresolved = build_rows(markers, bib_keys, decl_index, lean_dir)
+    behind = touched_problems(lean_dir, index, {})
+    if behind:
+        print(f"FATAL: the index has fallen behind its source in "
+              f"{len(index.touched)} touched file(s):", file=sys.stderr)
+        for problem in behind:
+            print(f"  {problem}", file=sys.stderr)
+        return 1
 
-    guide_text = render_guide(guide_rows)
-    decl_text = render_declarations(decl_rows, unresolved)
+    body_tags = extract_body_tags(files)
+    guide_rows, decl_rows, unresolved, dangling = build_rows(
+        markers, body_tags, bib_keys, index, lean_dir)
+    if dangling:
+        print(f"FATAL: {len(dangling)} claim tag(s) name an obligation no "
+              "marker carries:", file=sys.stderr)
+        for tag, diag in dangling:
+            print(f"  {tag.where()}: \\claim{{{tag.key}}} — {diag}", file=sys.stderr)
+        return 1
+    if unresolved:
+        print(f"FATAL: {len(unresolved)} declaration name(s) resolve to "
+              "nothing; a superscript must never point at a declaration the "
+              "reader cannot open:", file=sys.stderr)
+        for name, where, diag in unresolved:
+            print(f"  {where}: {name} — {diag}", file=sys.stderr)
+        return 1
 
-    guide_path = paper_dir / "_18-appendix-reviewers-guide.qmd"
-    decl_path = paper_dir / "_17-appendix-declarations.qmd"
+    outputs = (
+        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
+        (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
+        (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
+    )
+
+    if args.floor:
+        open_rows = anonymous_rows(guide_rows)
+        if open_rows:
+            print(f"BELOW THE FLOOR: {len(open_rows)} of {len(guide_rows)} "
+                  "claims are anonymous — nothing backs them yet:", file=sys.stderr)
+            for r in open_rows:
+                print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section})", file=sys.stderr)
+            return 1
+        print(f"OK: none of the {len(guide_rows)} claims is anonymous.")
+        return 0
 
     if args.check:
-        changed = []
-        for path, text in ((guide_path, guide_text), (decl_path, decl_text)):
-            existing = path.read_text(encoding="utf-8") if path.is_file() else None
-            if existing != text:
-                changed.append(str(path))
+        changed = [str(path) for path, text in outputs
+                   if (path.read_text(encoding="utf-8") if path.is_file() else None) != text]
         if changed:
             print("STALE: regenerating would change: " + ", ".join(changed), file=sys.stderr)
             return 1
-        print("OK: both generated files are current.")
+        print("OK: every generated file is current.")
         return 0
 
-    guide_path.write_text(guide_text, encoding="utf-8")
-    decl_path.write_text(decl_text, encoding="utf-8")
+    for path, text in outputs:
+        path.write_text(text, encoding="utf-8")
 
-    print(f"markers found: {len(markers)}")
+    print(f"markers found: {len(markers)}; "
+          f"body tags: {sum(1 for b in body_tags if b.kind == 'claim')} claim, "
+          f"{sum(1 for b in body_tags if b.kind == 'decl')} decl")
     for f in files:
         n = sum(1 for m in markers if m.file == f)
         print(f"  {f.relative_to(paper_dir)}: {n} marker(s), {per_file_lines.get(f, 0)} line(s)")
+    print(f"declarations indexed: {len(index.decls)} under "
+          f"{', '.join(index.roots)}")
     print(f"distinct Lean names: {len(decl_rows)}")
     by_source: dict[str, int] = {}
     for r in decl_rows:
@@ -704,19 +1097,19 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  statements: {dict(sorted(by_source.items()))}")
     unsafe = [r.name for r in decl_rows if r.statement_source == "unsafe"]
     if unsafe:
-        print(f"  left empty as PDF-unsafe (docstring has non-ASCII math unicode): {unsafe}")
+        print(f"  left empty as unsafe (non-ASCII math unicode, a pipe, or an unbalanced backtick): {unsafe}")
     content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
-    print(f"unresolved: {len(unresolved)}")
+    print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
     problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
     if problems:
         print(f"rows needing a look ({len(problems)}):")
         for r in problems:
             reason = r.grade.problem or r.backing_problem
             print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section}): {reason}")
-    print(f"wrote {guide_path}")
-    print(f"wrote {decl_path}")
+    for path, _ in outputs:
+        print(f"wrote {path}")
     return 0
 
 

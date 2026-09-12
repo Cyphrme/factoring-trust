@@ -91,13 +91,13 @@ procedure can perform, or restrict to a decidable subclass.
 equivalently "$w$ is the current head." Determined, certifiable, and
 refuted by the next append
 . **Cure:** admit a holder of
-liveness on the present — a witness quorum or gossip protocol — or
+currency on the present — a witness quorum or gossip protocol — or
 restrict to "absent as of time $t$," or accept an expiry window.
 
 Three kinds of party, and three failure modes when the cure is
 misplaced: a bad signer yields forged history, a bad voucher a laundered
 artifact whose record is nonetheless perfectly consistent, a bad
-liveness holder a stale but genuine view. The remaining inhabited cells
+currency holder a stale but genuine view. The remaining inhabited cells
 compose these failures, and their cures compose too.
 
 None of the three is "trust your CPU." That assumption is real and this

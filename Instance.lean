@@ -1,6 +1,7 @@
 import Instance.Identity
 import Instance.SuretyLite
 import Instance.QueryProof
+import Instance.Trace
 
 /-!
 # Instance — the three generality witnesses over Core (two, over the neutral ceiling)
@@ -28,4 +29,7 @@ well-formedness, plus its own Row-3 (currency) witness.
   list-homomorphic fold, its dyadic block-summary scheme (sound under an
   explicit opening hypothesis `H`, certificate length `≤ Nat.log2 b + 1`),
   and the `isTip` currency witness.
+* `Instance.Trace` — one concrete eight-member closure over `Ceiling`,
+  traced admission by admission: the computed source of the paper's
+  interval figure, with the floor and ceiling snapshots kernel-checked.
 -/

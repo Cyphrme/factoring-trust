@@ -103,7 +103,7 @@ open Instance.QueryProof
 inductive Term {M : Type} (Γm : FoldMonoid M) {V : Type} : Type where
   /-- Row 1 — the verifiable cell. -/
   | checkedFixed (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) : Term Γm
-  /-- Row 3 — "trust the liveness-holder." -/
+  /-- Row 3 — "trust the currency-holder." -/
   | checkedMoving (μ : Entry → M) (finalize : M → V) (v : V) : Term Γm
   /-- Row 4 — "trust the voucher." -/
   | uncheckedFixed (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) : Term Γm

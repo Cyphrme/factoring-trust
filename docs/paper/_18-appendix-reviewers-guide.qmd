@@ -6,50 +6,72 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the reader's own words, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 11 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
-| [a](#p-a){#rg-a} | abstract-engage | abstract | stated on the authors' authority | — |
-| [b](#p-b){#rg-b} | abs-line | abstract | pending | — |
-| [c](#p-c){#rg-c} | abs-grants | abstract | stated on the authors' authority | — |
-| [d](#p-d){#rg-d} | abs-jointly-necessary | abstract | proved by machine | — |
-| [e](#p-e){#rg-e} | abs-arity | abstract | reasoned in the text | — |
-| [f](#p-f){#rg-f} | abs-grammar | abstract | proved by machine | — |
-| [g](#p-g){#rg-g} | gram-composition | abstract | proved by machine | — |
-| [h](#p-h){#rg-h} | gram-interval | abstract | proved by machine | — |
-| [i](#p-i){#rg-i} | gram-two-calculi | abstract | proved by machine | — |
-| [j](#p-j){#rg-j} | abs-demonstration | abstract | proved by machine | — |
-| [k](#p-k){#rg-k} | abs-liveness-retro | abstract | pending | — |
-| [l](#p-l){#rg-l} | abs-break | abstract | proved by machine | — |
-| [m](#p-m){#rg-m} | abs-axioms | abstract | proved by machine | — |
-| [n](#p-n){#rg-n} | abs-guard | abstract | stated on the authors' authority | — |
-| [o](#p-o){#rg-o} | intro-engage | introduction | stated on the authors' authority | — |
-| [p](#p-p){#rg-p} | intro-setting | introduction | stated on the authors' authority | — |
-| [q](#p-q){#rg-q} | intro-grants | introduction | stated on the authors' authority | — |
-| [r](#p-r){#rg-r} | intro-thesis | introduction | proved by machine | — |
-| [s](#p-s){#rg-s} | intro-axes | introduction | stated on the authors' authority | — |
-| [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stated on the authors' authority | — |
-| [u](#p-u){#rg-u} | intro-cells | introduction | proved by machine | — |
-| [v](#p-v){#rg-v} | intro-purpose | introduction | proved by machine | — |
-| [w](#p-w){#rg-w} | intro-theorem-named | introduction | proved by machine | — |
-| [x](#p-x){#rg-x} | intro-instances-named | introduction | proved by machine | — |
-| [y](#p-y){#rg-y} | intro-the-line | introduction | pending | — |
-| [z](#p-z){#rg-z} | intro-industry | introduction | pending | — |
-| [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stated on the authors' authority | — |
-| [ab](#p-ab){#rg-ab} | intro-contributions | introduction | proved by machine | — |
-| [ac](#p-ac){#rg-ac} | intro-contributions | introduction | pending | — |
-| [ad](#p-ad){#rg-ad} | model-engage | model | stated on the authors' authority | — |
-| [ae](#p-ae){#rg-ae} | model-record | model | proved by machine | — |
-| [af](#p-af){#rg-af} | model-strata | model | proved by machine | — |
-| [ag](#p-ag){#rg-ag} | model-claim-determined | model | proved by machine | — |
-| [ah](#p-ah){#rg-ah} | model-monotone | model | proved by machine | — |
-| [ai](#p-ai){#rg-ai} | model-commitment-scheme | model | proved by machine | — |
-| [aj](#p-aj){#rg-aj} | model-floor | model | proved by machine | — |
-| [ak](#p-ak){#rg-ak} | model-coinages | model | stated on the authors' authority | — |
-| [al](#p-al){#rg-al} | model-etymology | model | pending | — |
-| [am](#p-am){#rg-am} | model-closure | model | proved by machine | — |
-| [an](#p-an){#rg-an} | model-closure | model | proved by machine | $\decl{D1}$, $\decl{D2}$, $\decl{D3}$, $\decl{D4}$, $\decl{D5}$ |
-| [ao](#p-ao){#rg-ao} | model-two-orders | model | proved by machine | $\decl{D6}$, $\decl{D7}$, $\decl{D8}$ |
+| [a]{#rg-a} | abstract-engage | abstract | stipulated | — |
+| [b]{#rg-b} | abs-line | abstract | anonymous | — |
+| [c]{#rg-c} | abs-grants | abstract | stipulated | — |
+| [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.endurance_iff_monotone}$ |
+| [e]{#rg-e} | abs-arity | abstract | closed (reasoning) | — |
+| [f]{#rg-f} | abs-grammar | abstract | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Witness.Grammar.denote_isFold_uniform}$, $\decl{Witness.Coverage.foldAll_eq_of_isListHom}$, $\decl{Witness.Grammar.adequacy_nominative}$ |
+| [g]{#rg-g} | gram-composition | abstract | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
+| [h]{#rg-h} | gram-interval | abstract | closed (mechanized) | $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.provenance_floor_not_total}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$ |
+| [i]{#rg-i} | gram-two-calculi | abstract | closed (mechanized) | $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [j]{#rg-j} | abs-demonstration | abstract | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.QueryProof.isTip_not_monotone}$ |
+| [k]{#rg-k} | abs-liveness-retro | abstract | anonymous | — |
+| [l]{#rg-l} | abs-break | abstract | closed (mechanized) | $\decl{EonEalm.no_uniform_soundness_over_bool}$ |
+| [m]{#rg-m} | abs-axioms | abstract | closed (mechanized) | — |
+| [n]{#rg-n} | abs-guard | abstract | stipulated | — |
+| [o](#p-o){#rg-o} | intro-engage | introduction | stipulated | — |
+| [p](#p-p){#rg-p} | intro-setting | introduction | stipulated | — |
+| [q](#p-q){#rg-q} | intro-grants | introduction | stipulated | — |
+| [r](#p-r){#rg-r} | intro-thesis | introduction | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.endurance_iff_monotone}$ |
+| [s](#p-s){#rg-s} | intro-axes | introduction | stipulated | — |
+| [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stipulated | — |
+| [u](#p-u){#rg-u} | intro-cells | introduction | closed (mechanized) | $\decl{Witness.Cells.undetermined_cell_empty}$, $\decl{Witness.Cells.undetermined_cell_empty_nonmonotone}$ |
+| [v](#p-v){#rg-v} | intro-purpose | introduction | closed (mechanized) | — |
+| [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$ |
+| [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$ |
+| [y](#p-y){#rg-y} | intro-the-line | introduction | anonymous | — |
+| [z](#p-z){#rg-z} | intro-industry | introduction | anonymous | — |
+| [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stipulated | — |
+| [ab](#p-ab){#rg-ab} | intro-contributions | introduction | closed (mechanized) | — |
+| [ac](#p-ac){#rg-ac} | intro-contributions | introduction | anonymous | — |
+| [ad](#p-ad){#rg-ad} | model-engage | model | stipulated | — |
+| [ae](#p-ae){#rg-ae} | model-record | model | closed (mechanized) | $\decl{EonEalm.Record}$, $\decl{EonEalm.ext_refl}$ |
+| [af](#p-af){#rg-af} | model-strata | model | closed (mechanized) | $\decl{EonEalm.HasChecker}$ |
+| [ag](#p-ag){#rg-ag} | model-claim-determined | model | closed (mechanized) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.determined_iff_factors}$ |
+| [ah](#p-ah){#rg-ah} | model-monotone | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{EonEalm.monotone_iff_projUpClosed}$ |
+| [ai](#p-ai){#rg-ai} | model-commitment-scheme | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
+| [aj](#p-aj){#rg-aj} | model-floor | model | closed (mechanized) | — |
+| [ak](#p-ak){#rg-ak} | model-coinages | model | stipulated | — |
+| [al](#p-al){#rg-al} | model-etymology | model | anonymous | — |
+| [am](#p-am){#rg-am} | model-closure | model | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$ |
+| [an](#p-an){#rg-an} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_trustSurface_length_anti_snapshot}$ |
+| [ao](#p-ao){#rg-ao} | model-two-orders | model | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [ap](#p-ap){#rg-ap} | grammar-engage | grammar | stipulated | — |
+| [aq](#p-aq){#rg-aq} | gram-ranges | grammar | anonymous | — |
+| [ar](#p-ar){#rg-ar} | gram-forms | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$ |
+| [as](#p-as){#rg-as} | gram-strata | grammar | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$ |
+| [at](#p-at){#rg-at} | gram-fstar | grammar | anonymous | — |
+| [au](#p-au){#rg-au} | gram-two-calculi | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [av](#p-av){#rg-av} | gram-terms | grammar | closed (mechanized) | $\decl{Witness.Grammar.Term}$, $\decl{Witness.Grammar.Term.cell}$, $\decl{EonEalm.failureMode}$ |
+| [aw](#p-aw){#rg-aw} | gram-sentences | grammar | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.seeds_always_residual}$, $\decl{Ceiling.no_seed_discharged}$ |
+| [ax](#p-ax){#rg-ax} | gram-law-persistence | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$ |
+| [ay](#p-ay){#rg-ay} | gram-law-surface | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$ |
+| [az](#p-az){#rg-az} | gram-law-basis | grammar | closed (mechanized) | $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.basis_mono_closure}$, $\decl{Ceiling.closed_carries_vouch_in_basis}$ |
+| [ba](#p-ba){#rg-ba} | gram-f1-guard | grammar | closed (mechanized) | $\decl{Ceiling.closed_carries_vouch_in_basis}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Ceiling.total_carries_both_species}$ |
+| [bb](#p-bb){#rg-bb} | gram-refutation | grammar | closed (reasoning) | $\decl{EonEalm.existsEntry_monotone}$, $\decl{EonEalm.Monotone}$, $\decl{EonEalm.EnduringSound}$ |
+| [bc](#p-bc){#rg-bc} | gram-healing | grammar | closed (mechanized) | $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$, $\decl{Ceiling.total_mono_snapshot}$ |
+| [bd](#p-bd){#rg-bd} | gram-design-dial | grammar | closed (reasoning) | $\decl{Ceiling.RecordRealization}$, $\decl{Ceiling.trustSurface_not_function_of_record}$, $\decl{EonEalm.determination_gate}$ |
+| [be](#p-be){#rg-be} | gram-eligibility | grammar | closed (mechanized) | $\decl{Witness.Grammar.checkedFixed_sound}$, $\decl{Instance.QueryProof.foldAll_append}$, $\decl{Instance.QueryProof.blockScheme_certLen}$, $\decl{EonEalm.Scheme}$ |
+| [bf](#p-bf){#rg-bf} | gram-eligibility | grammar | anonymous | — |
+| [bg](#p-bg){#rg-bg} | gram-composition | grammar | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Witness.Composition.Claim.and}$, $\decl{Witness.Composition.Claim.or}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
+| [bh](#p-bh){#rg-bh} | gram-adequacy-claim | grammar | closed (mechanized) | $\decl{Witness.Grammar.denote_isFold_uniform}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$, $\decl{Witness.Coverage.IsListHom}$, $\decl{Witness.Coverage.coverage}$, $\decl{Witness.Grammar.adequacy_nominative}$, $\decl{Witness.Grammar.degenerate_row5_witness_determined_and_monotone}$ |
+| [bi](#p-bi){#rg-bi} | gram-adequacy-claim | grammar | anonymous | — |
+| [bj](#p-bj){#rg-bj} | gram-interval | grammar | closed (mechanized) | $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.trustSurface_length_anti_snapshot}$, $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.provenance_floor_iff_no_anonymous}$, $\decl{Ceiling.total_iff_surface_eq_seeds}$, $\decl{Ceiling.total_iff_no_vouched_no_anonymous}$, $\decl{Ceiling.distance_eq_length_vouched}$, $\decl{Ceiling.nonseed_ground_anonymous}$, $\decl{Instance.Trace.table_eq}$ |
+| [bk](#p-bk){#rg-bk} | gram-line | grammar | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

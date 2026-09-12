@@ -1,4 +1,16 @@
--- _claim-filter.lua — HTML-only rendering for \claim{tag} and \decl{Dn}.
+-- _claim-filter.lua — turn what the author writes into what the reader sees.
+--
+-- The body names things: \claim{<obligation id>} and \decl{<Lean name>}.
+-- What prints is a short tag — a letter, or [Dn] — and which tag that is
+-- depends on nothing but where the paragraph sits. So the author never
+-- writes a number, and moving a paragraph moves its numbering with it.
+--
+-- make_appendices.py, which runs as this project's pre-render step, does
+-- the assigning: it walks the same files in the same order, letters every
+-- obligation marker and numbers every declaration by first use, writes the
+-- two appendices in that order, and leaves the mapping in _tag-map.txt for
+-- this filter to read. One assignment, two readers — this file never
+-- decides a number, so the appendices and the body cannot disagree.
 --
 -- \claim and \decl are defined in index.qmd as bare math \newcommand's
 -- (beside the existing \lean), e.g.:
@@ -9,15 +21,6 @@
 -- empirically; this project's existing \lean{...} uses are all wrapped in
 -- $...$ for exactly this reason).
 --
--- That \newcommand definition alone is enough for PDF: pdflatex expands
--- it and \color/\mathsf are genuine LaTeX primitives (verified with a
--- throwaway `quarto render --to pdf`). It is NOT enough for HTML: the
--- ruling this implements (state/paper-type.yaml drafting_methodology,
--- 2026-09-10) requires the superscript be a real hyperlink into the
--- reviewer's guide / declarations appendix, and KaTeX (this project's
--- html-math-method) has no supported \href without an explicit "trust"
--- opt-in this project does not set. So HTML needs this filter.
---
 -- MECHANISM: Pandoc's texmath reader pre-expands a document's bare
 -- \newcommand definitions into every math span's *source text* at PARSE
 -- TIME, before any Lua filter runs — so by the time this filter sees the
@@ -26,6 +29,15 @@
 -- The patterns below match that expanded form. If the \newcommand bodies
 -- in index.qmd change, these two patterns must change with them — there
 -- is no evaluator for that coupling beyond re-running the render check.
+--
+-- WHY IT RUNS FOR PDF TOO, where the plain macro used to be left alone:
+-- the printed tag is no longer what the author typed, so every format
+-- needs the substitution. HTML gets a real hyperlink, which KaTeX cannot
+-- produce on its own (it has no supported \href without a "trust" opt-in
+-- this project does not set). LaTeX keeps the expanded math — \color and
+-- \mathsf are genuine primitives there — and gains the anchor the
+-- reviewer's guide links back to, which the hand-written {#p-x} span used
+-- to supply before the tags were derived.
 --
 -- ANCHOR CONVENTION (load-bearing, not cosmetic): both patterns below are
 -- anchored (^...$) against the ENTIRE math span, so they match only a
@@ -38,25 +50,92 @@
 -- enforces this convention across every section file (see
 -- find_anchor_violations in that script) — that is the evaluator for
 -- this coupling; there is none inside Pandoc itself.
+
+local MAP_FILE = "_tag-map.txt"
+
+local tags = nil     -- { claim = {key -> printed}, decl = {name -> Dn} }
+local met = {}       -- obligation id -> how many of its tags we have passed
+
+-- The map sits beside index.qmd. Pandoc's working directory is not
+-- guaranteed to be that directory, so ask Quarto and Pandoc where the
+-- document came from before falling back to the current one.
+local function map_candidates()
+  local out = { MAP_FILE }
+  if quarto and quarto.project and quarto.project.directory then
+    table.insert(out, quarto.project.directory .. "/" .. MAP_FILE)
+  end
+  local inputs = PANDOC_STATE and PANDOC_STATE.input_files
+  if inputs and inputs[1] then
+    table.insert(out, pandoc.path.directory(inputs[1]) .. "/" .. MAP_FILE)
+  end
+  return out
+end
+
+local function load_map()
+  local tried = {}
+  for _, path in ipairs(map_candidates()) do
+    local fh = io.open(path, "r")
+    if fh then
+      local map = { claim = {}, decl = {} }
+      for line in fh:lines() do
+        if line:sub(1, 1) ~= "#" then
+          local kind, key, tag = line:match("^(%a+)\t([^\t]+)\t(%S+)$")
+          if kind and map[kind] then map[kind][key] = tag end
+        end
+      end
+      fh:close()
+      return map
+    end
+    table.insert(tried, path)
+  end
+  error(MAP_FILE .. " not found (tried " .. table.concat(tried, ", ") ..
+        "); it is written by this project's pre-render step, "
+        .. "docs/paper/tools/make_appendices.py")
+end
+
+local function printed(kind, key, wrote)
+  tags = tags or load_map()
+  local tag = tags[kind][key]
+  if not tag then
+    error("\\" .. kind .. "{" .. wrote .. "} names nothing the pre-render "
+          .. "step assigned a tag; regenerate " .. MAP_FILE)
+  end
+  return tag
+end
+
+local function claim(wrote)
+  met[wrote] = (met[wrote] or 0) + 1
+  local letter = printed("claim", wrote .. "#" .. met[wrote], wrote)
+  if quarto.doc.is_format("html") then
+    return pandoc.RawInline("html",
+      '<sup class="claim" id="p-' .. letter .. '"><a href="#rg-' .. letter ..
+      '">' .. letter .. "</a></sup>")
+  end
+  local math = pandoc.Math("InlineMath", "{}^{\\color{gray}\\mathsf{" .. letter .. "}}")
+  if quarto.doc.is_format("latex") then
+    return { pandoc.RawInline("latex", "\\protect\\hypertarget{p-" .. letter .. "}{}"),
+             math }
+  end
+  return math
+end
+
+local function decl(wrote)
+  local dtag = printed("decl", wrote, wrote)
+  if quarto.doc.is_format("html") then
+    return pandoc.RawInline("html",
+      '<sup class="decl"><a href="#decl-' .. dtag .. '">[' .. dtag .. "]</a></sup>")
+  end
+  return pandoc.Math("InlineMath", "{}^{[\\mathsf{" .. dtag .. "}]}")
+end
+
 local function handle(el)
   if el.t ~= "Math" then return nil end
-  if not quarto.doc.is_format("html") then return nil end
 
-  local tag = el.text:match("^{}%^{\\color{gray}\\mathsf{(.-)}}$")
-  if tag then
-    return pandoc.RawInline(
-      "html",
-      '<sup class="claim"><a href="#rg-' .. tag .. '">' .. tag .. "</a></sup>"
-    )
-  end
+  local wrote = el.text:match("^{}%^{\\color{gray}\\mathsf{(.-)}}$")
+  if wrote then return claim(wrote) end
 
-  local dtag = el.text:match("^{}%^{%[\\mathsf{(.-)}%]}$")
-  if dtag then
-    return pandoc.RawInline(
-      "html",
-      '<sup class="decl"><a href="#decl-' .. dtag .. '">[' .. dtag .. "]</a></sup>"
-    )
-  end
+  wrote = el.text:match("^{}%^{%[\\mathsf{(.-)}%]}$")
+  if wrote then return decl(wrote) end
 
   return nil
 end
