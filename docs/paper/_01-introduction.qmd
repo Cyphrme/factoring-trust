@@ -25,7 +25,7 @@ The three conditions cut six cells, because determination is a gate: a claim the
 | no | — | no | authored and absent | the signing key was in its owner's hands, and no revocation has landed |
 | yes | no | no | degenerate and current | no build the log names has finished yet |
 
-: The six residues, in the development's order, under their formal names; the last two rows compound a witness to history or a voucher with someone still watching. A dash marks a coordinate the determination gate removes. {#tbl-residues}
+: The six cells, in the development's order, under their formal names: the verifiable row and the five residues; the last two rows compound a witness to history or a voucher with someone still watching. A dash marks a coordinate the determination gate removes. {#tbl-residues}
 
 <!-- obl:intro-cells final:proved/machine via:Witness.Cells.undetermined_cell_empty, Witness.Cells.undetermined_cell_empty_nonmonotone -->
 
