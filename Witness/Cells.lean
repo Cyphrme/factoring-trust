@@ -89,7 +89,7 @@ theorem exists_undetermined_monotone : ∃ φ : Claim, ¬ Determined φ ∧ Mono
 determination gate (the module-doc convention above), so `C` is never a
 free coordinate here. -/
 
-/-! ## Row 3 — (D, C, ¬M), "trust the liveness-holder" -/
+/-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
 
 /-- The landed witness is `Trichotomy.Transport.revokedClaim`/
     `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
