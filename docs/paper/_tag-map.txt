@@ -129,4 +129,7 @@ decl	EonEalm.SnapshotSound	D74
 decl	Witness.Grammar.Term.cell	D75
 decl	EonEalm.failureMode	D76
 decl	Ceiling.no_vouchers_no_total	D77
-decl	EonEalm.asOf_at_anchor	D78
+decl	EonEalm.existsEntry_monotone	D78
+decl	EonEalm.asOf_at_anchor	D79
+decl	Ceiling.RecordRealization	D80
+decl	EonEalm.determination_gate	D81

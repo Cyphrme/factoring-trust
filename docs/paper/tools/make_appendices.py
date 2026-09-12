@@ -151,9 +151,16 @@ USAGE
                  somewhere other than this checkout.
     --build-dir  where lake wrote the index; default
                  <lean-dir>/.lake/build/lib/lean.
-    --check      exit 1 if regenerating would change either output file
-                 on disk, without writing (for use as a pre-merge check);
+    --check      exit 1 if regenerating would change any output file on
+                 disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
+    --floor      exit 1 if any claim is still anonymous, listing them.
+                 This is the paper's own provenance floor, and it is a
+                 separate gate from --check on purpose: --check asks
+                 whether the generated files are current, which they can
+                 be while claims remain open, and this asks whether the
+                 paper is ready to be submitted, which it is not until
+                 every claim is closed, cited or stipulated.
 
 Either way the Lean tree must have been built: without the index this
 script cannot say where a declaration is, nor that a name is absent.
@@ -364,41 +371,59 @@ def section_label(f: Path) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Grading — see drafting_methodology.reviewers_guide's four grades.
+# Grading
+#
+# The grades are the paper's own four, not a paraphrase of them: a CLOSED
+# claim is closed in the standing calculus's sense, by a machine-checked
+# proof or by reasoning the text carries; a CITED one is vouched for at
+# its source; a STIPULATED one is given. A claim with none of those is
+# ANONYMOUS, which is the calculus's word for a part nothing has spoken
+# for yet, and the provenance floor is where the last one goes.
+#
+# These four are fixed by editorial policy, not by this script; do not
+# change them here.
 # ---------------------------------------------------------------------------
+
+GRADE_WORDS = {
+    "machine": "closed (mechanized)",
+    "reader": "closed (reasoning)",
+    "cited": "cited",
+    "directive": "stipulated",
+    "anonymous": "anonymous",
+}
+
 
 @dataclass
 class GradeResult:
-    words: str
-    kind: str  # "machine" | "cited" | "directive" | "reader" | "pending" | "unrecognized"
+    kind: str  # a key of GRADE_WORDS, or "unrecognized"
     problem: str | None = None  # set when the marker's grade needed a judgment call
+
+    @property
+    def words(self) -> str:
+        return GRADE_WORDS.get(self.kind, self.kind)
 
 
 def grade_marker(m: Marker) -> GradeResult:
     if m.final is not None:
         base, _, sub = m.final.partition("/")
-        if base == "proved" and sub == "machine":
-            return GradeResult("proved by machine", "machine")
-        if base == "proved" and sub == "reader":
-            return GradeResult("reasoned in the text", "reader")
-        if base == "cited":
-            return GradeResult("cited at source", "cited")
-        if base == "directive":
-            return GradeResult("stated on the authors' authority", "directive")
-        return GradeResult(f"UNRECOGNIZED final:{m.final}", "unrecognized",
+        if base == "proved" and sub in ("machine", "reader"):
+            return GradeResult(sub)
+        if base in ("cited", "directive"):
+            return GradeResult("cited" if base == "cited" else "directive")
+        return GradeResult(f"UNRECOGNIZED final:{m.final}",
                             problem=f"final:{m.final} matches none of the four known grades")
     # Not yet final. INTERPRETIVE CALL:
     # a bare `status:cited` is graded as already-cited (the marker's
     # CURRENT state says so); `target:cited` alone (status still
-    # dispatchable) is graded "pending" — the target is an aspiration, not
-    # yet true, and grading it as resolved would overclaim a backing that
-    # is not there yet, which is exactly the kind of claim this appendix
+    # dispatchable) is anonymous — the target is an aspiration, not yet
+    # true, and grading it as resolved would overclaim a backing that is
+    # not there yet, which is exactly the kind of claim this appendix
     # exists to prevent.
     if m.status == "cited":
-        return GradeResult("cited at source", "cited")
+        return GradeResult("cited")
     if m.status == "dispatchable":
-        return GradeResult("pending", "pending")
-    return GradeResult(f"pending ({m.status}→{m.target})", "pending",
+        return GradeResult("anonymous")
+    return GradeResult("anonymous",
                         problem=f"unrecognized non-final status {m.status!r}")
 
 
@@ -789,25 +814,29 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         if tag.kind == "decl":
             number(tag.key, tag.where())
 
+    # Every grade names its backing out of the same `via:` list, so a
+    # claim reasoned in the text shows the theorems it reasons from
+    # rather than an empty cell. The exception is the anonymous row,
+    # where an empty cell is the whole content of the grade: what its
+    # `via:` carries is where the backing is meant to come from, not
+    # backing the claim already has.
     for row, m in zip(guide_rows, markers):
-        row.backing_cell = "—"  # em dash
-        if row.grade.kind == "machine":
-            names = lean_names_in(m.via, index) if m.via else []
-            if not names:
-                row.backing_problem = ("final:proved/machine with no via: "
-                                       "(or via: carries no Lean name)")
-                row.backing_cell = ""
-                continue
-            for name in names:
-                number(name, f"{m.file.name}:{m.line}")
-            row.backing_cell = ", ".join(f"$\\decl{{{name}}}$" for name in names)
-        elif row.grade.kind == "cited":
-            keys = citation_keys_in(m.via, bib_keys) if m.via else []
-            if not keys:
-                row.backing_problem = "cited grade with no recognized citation key in via:"
-                row.backing_cell = ""
-            else:
-                row.backing_cell = "[" + "; ".join(f"@{k}" for k in keys) + "]"
+        if row.grade.kind == "anonymous":
+            row.backing_cell = "—"  # em dash
+            continue
+        names = lean_names_in(m.via, index) if m.via else []
+        keys = citation_keys_in(m.via, bib_keys) if m.via else []
+        for name in names:
+            number(name, f"{m.file.name}:{m.line}")
+        cells = [f"$\\decl{{{name}}}$" for name in names]
+        if keys:
+            cells.append("[" + "; ".join(f"@{k}" for k in keys) + "]")
+        row.backing_cell = ", ".join(cells) if cells else "—"
+        if row.grade.kind == "machine" and not names:
+            row.backing_problem = ("final:proved/machine with no via: "
+                                   "(or via: carries no Lean name)")
+        elif row.grade.kind == "cited" and not keys:
+            row.backing_problem = "cited grade with no recognized citation key in via:"
 
     return guide_rows, decl_rows, unresolved, dangling
 
@@ -820,17 +849,36 @@ def escape_pipe(s: str) -> str:
     return s.replace("|", "\\|")
 
 
+def anonymous_rows(guide_rows: list[GuideRow]) -> list[GuideRow]:
+    return [r for r in guide_rows if r.grade.kind == "anonymous"]
+
+
+def floor_sentence(guide_rows: list[GuideRow]) -> str:
+    """The provenance floor, reported rather than asserted. The paper's
+    own result is that no residue above the floor need be anonymous, so
+    this table says plainly whether the paper has reached its own."""
+    open_rows = anonymous_rows(guide_rows)
+    if not open_rows:
+        return "No claim in this paper is anonymous."
+    return (f"{len(open_rows)} rows below are still anonymous, so the paper "
+            "has not yet reached its own provenance floor.")
+
+
 def render_guide(guide_rows: list[GuideRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}\n\n"
         "See for yourself. Every claim in the body carries a superscript "
         "tag pointing at its row here: the grade it was given, in the "
-        "reader's own words, and what backs it — a declaration in the "
+        "paper's own vocabulary, and what backs it — a declaration in the "
         "Declarations appendix, a citation, or the authors' say-so, named "
-        "plainly rather than folded into prose. Check that the grade is "
-        "right; that is the one thing this table asks a reviewer to "
-        "judge.\n\n"
+        "plainly rather than folded into prose. A *closed* claim is closed "
+        "in the standing calculus's sense, mechanized or reasoned; a "
+        "*cited* one is vouched for at its source; a *stipulated* one is "
+        "given; and an *anonymous* one is a claim nothing backs yet. "
+        + floor_sentence(guide_rows) +
+        " Check that the grade is right; that is the one thing this table "
+        "asks a reviewer to judge.\n\n"
     )
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
@@ -911,7 +959,10 @@ def build_argparser() -> argparse.ArgumentParser:
                     help="where lake wrote the .ilean index; "
                          "default: <lean-dir>/.lake/build/lib/lean")
     p.add_argument("--check", action="store_true",
-                    help="exit 1 if regenerating would change either output file; write nothing")
+                    help="exit 1 if regenerating would change any output file; write nothing")
+    p.add_argument("--floor", action="store_true",
+                    help="exit 1 if any claim is still anonymous — the paper's "
+                         "own provenance floor, which submission must reach")
     return p
 
 
@@ -983,6 +1034,17 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
     )
 
+    if args.floor:
+        open_rows = anonymous_rows(guide_rows)
+        if open_rows:
+            print(f"BELOW THE FLOOR: {len(open_rows)} of {len(guide_rows)} "
+                  "claims are anonymous — nothing backs them yet:", file=sys.stderr)
+            for r in open_rows:
+                print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section})", file=sys.stderr)
+            return 1
+        print(f"OK: none of the {len(guide_rows)} claims is anonymous.")
+        return 0
+
     if args.check:
         changed = [str(path) for path, text in outputs
                    if (path.read_text(encoding="utf-8") if path.is_file() else None) != text]
@@ -1014,6 +1076,7 @@ def main(argv: list[str] | None = None) -> int:
     content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
+    print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
     problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
     if problems:
         print(f"rows needing a look ({len(problems)}):")
