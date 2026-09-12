@@ -174,15 +174,24 @@ def tag_arguments(paper: Path) -> list[str]:
     return sorted(out)
 
 
-def split_blocks(text: str) -> list[str]:
-    """Blank-line-separated blocks, blank lines kept with the block above."""
-    return re.split(r"(?<=\n)\n+", text)
+def split_blocks(text: str) -> list[tuple[str, str]]:
+    """(block, the blank lines that followed it) pairs. The separators are
+    kept and stay put, so swapping two blocks moves the paragraphs and
+    leaves the file's own spacing alone — glue two paragraphs together and
+    the move test would be measuring its own damage."""
+    parts = re.split(r"(\n\n+)", text)
+    return [(parts[i], parts[i + 1] if i + 1 < len(parts) else "")
+            for i in range(0, len(parts), 2)]
 
 
-def pick_swap(blocks: list[str]) -> tuple[int, int] | None:
+def join_blocks(blocks: list[tuple[str, str]]) -> str:
+    return "".join(block + sep for block, sep in blocks)
+
+
+def pick_swap(blocks: list[tuple[str, str]]) -> tuple[int, int] | None:
     """The first adjacent pair of plain tagged paragraphs."""
-    def plain_tagged(b: str) -> bool:
-        body = HTML_COMMENT_RE.sub("", b)
+    def plain_tagged(pair: tuple[str, str]) -> bool:
+        body = HTML_COMMENT_RE.sub("", pair[0])
         if not CLAIM_TAG_RE.search(body):
             return False
         first = body.lstrip().split("\n", 1)[0]
@@ -192,6 +201,18 @@ def pick_swap(blocks: list[str]) -> tuple[int, int] | None:
         if plain_tagged(blocks[i]) and plain_tagged(blocks[i + 1]):
             return i, i + 1
     return None
+
+
+def assignment_from(paper: Path) -> dict[str, str]:
+    """What the pre-render step assigned: which printed tag each
+    obligation and each declaration name was given."""
+    out: dict[str, str] = {}
+    for line in (paper / "_tag-map.txt").read_text(encoding="utf-8").splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        kind, key, tag = line.split("\t")
+        out[f"{kind} {key}"] = tag
+    return out
 
 
 def ordering_from(site: Path) -> tuple[list[str], list[str]]:
@@ -216,6 +237,7 @@ def check_move(paper: Path, section: str, site_dir: str) -> int:
             return 1
         before_decl, before_claim = ordering_from(site)
         before_tags = tag_arguments(paper)
+        before_map = assignment_from(paper)
 
         blocks = split_blocks(original)
         pair = pick_swap(blocks)
@@ -225,9 +247,9 @@ def check_move(paper: Path, section: str, site_dir: str) -> int:
         i, j = pair
         print(f"moving {section} block {j} above block {i}")
         print(f"  moved paragraph opens: "
-              f"{HTML_COMMENT_RE.sub('', blocks[j]).strip()[:70]}...")
-        blocks[i], blocks[j] = blocks[j], blocks[i]
-        src.write_text("".join(blocks), encoding="utf-8")
+              f"{HTML_COMMENT_RE.sub('', blocks[j][0]).strip()[:70]}...")
+        blocks[i], blocks[j] = (blocks[j][0], blocks[i][1]), (blocks[i][0], blocks[j][1])
+        src.write_text(join_blocks(blocks), encoding="utf-8")
 
         r = regenerate(paper)
         if r.returncode != 0:
@@ -239,6 +261,7 @@ def check_move(paper: Path, section: str, site_dir: str) -> int:
             return 1
         after_decl, after_claim = ordering_from(site)
         after_tags = tag_arguments(paper)
+        after_map = assignment_from(paper)
 
         print("\nBEFORE the move")
         print(f"  declarations: {' '.join(t[5:] for t in before_decl)}")
@@ -247,13 +270,25 @@ def check_move(paper: Path, section: str, site_dir: str) -> int:
         print(f"  declarations: {' '.join(t[5:] for t in after_decl)}")
         print(f"  claims:       {' '.join(t[3:] for t in after_claim)}")
 
+        # Both orderings read the same, and that is the property: with the
+        # tags derived, first use IS the numbering, so no move can put the
+        # sequence out of step. What a move changes is which paragraph
+        # answers to which tag.
+        reassigned = {k: (before_map[k], after_map[k]) for k in before_map
+                      if k in after_map and before_map[k] != after_map[k]}
+        print(f"reassigned by the move: {len(reassigned)}")
+        for k, (was, now) in list(reassigned.items())[:8]:
+            print(f"  {k}: {was} -> {now}")
+
         problems = []
         if after_tags != before_tags:
             problems.append("the move changed a tag written in the source; "
                             "the numbering is not derived")
-        if (after_decl, after_claim) == (before_decl, before_claim):
-            problems.append("moving a paragraph changed no superscript; "
-                            "either the move was a no-op or numbering is fixed")
+        if set(after_map) != set(before_map):
+            problems.append("the move lost or invented an assignment")
+        if not reassigned:
+            problems.append("moving a paragraph reassigned nothing; either "
+                            "the move was a no-op or the tags are fixed")
         order_rc = check_order(site)
         if order_rc != 0:
             problems.append("after the move the numbering no longer follows "
