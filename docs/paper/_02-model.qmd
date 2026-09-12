@@ -14,18 +14,18 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | record $w$ | a finite list of entries; $w \sqsubseteq w'$ when $w'$ extends $w$ | $\lean{Record}$, $\lean{Ext}$ |
 | context $\xi$ | what the record does not carry: authorship, custody | $\lean{Context}$ |
 | claim $\Claim$ | any predicate on a record and a context | $\lean{Claim}$ |
-| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$, $\lean{determined\_iff\_factors}$ |
-| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$, $\lean{monotone\_iff\_projUpClosed}$ |
+| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$$\decl{D28}$ |
+| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$$\decl{D30}$ |
 | commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
 | scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
 | enduring-sound | acceptance forces $\Claim$ at every extension of it | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
 | at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
-| at *computable* | such a relation, Turing-computable | $\lean{ComputableMembership}$ |
+| at *computable* | such a relation, Turing-computable | &dagger; |
 | at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
-: The record model, namespace $\lean{EonEalm}$; $\lean{ComputableMembership}$ is in $\lean{TrichotomyComp}$. {#tbl-record}
+: The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.ComputableMembership}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
 <!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl -->
 <!-- obl:model-strata final:proved/machine via:EonEalm.HasChecker -->
@@ -72,7 +72,7 @@ The distance to it counts nodes vouched for and not yet closed$\decl{D38}$, zero
 | standing basis | admitted corroborations of closed members; admitted vouches of members that pass the admission check | $\lean{basis}$ |
 | total ceiling | the open surface is seeds only | $\lean{Total}$ |
 
-: The closure model, namespace $\lean{Ceiling}$. {#tbl-closure}
+: The closure model, namespace $\lean{Ceiling}$. {#tbl-closure tbl-colwidths="[20,52,28]"}
 
 ## Two orders
 
@@ -83,7 +83,7 @@ A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \s
 | $w \sqsubseteq w'$ | records | appended entries | claims endure | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | $\sigma \preccurlyeq \sigma'$ | evidence | admitted evidence | the surface contracts; the basis grows | $\lean{trustSurface\_anti\_snapshot}$, $\lean{basis\_mono\_snapshot}$ |
 
-: The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders}
+: The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders tbl-colwidths="[13,11,15,22,39]"}
 
 Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix, and no function of the record recovers the surface, whatever the realization$\decl{D18}$. On the record side a verdict rests on a window, fixed $[a,b)$ or moving, read whole; a relevant set with structure is declared edges, the standing calculus's closure realized in the record. So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a monimograph, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.[$\claim{ao}$]{#p-ao}
 <!-- obl:model-two-orders final:proved/machine via:Ceiling.trustSurface_anti_snapshot, Ceiling.basis_mono_snapshot, Ceiling.trustSurface_not_function_of_record -->

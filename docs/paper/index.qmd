@@ -63,7 +63,7 @@ date: 2026-07-24
 \newcommand{\TTend}{\textsc{TT-end}}
 \newcommand{\EON}{\textsc{EON}}
 \newcommand{\EALM}{\textsc{EALM}}
-\newcommand{\lean}[1]{\textsf{#1}}
+\newcommand{\lean}[1]{\footnotesize\textsf{#1}}
 \newcommand{\claim}[1]{{}^{\color{gray}\mathsf{#1}}}
 \newcommand{\decl}[1]{{}^{[\mathsf{#1}]}}
 \newcommand{\oracle}{\textsf{oracle}}
