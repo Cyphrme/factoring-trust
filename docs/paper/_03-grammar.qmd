@@ -70,7 +70,30 @@ It licenses the block decomposition whose certificate carries at most $\log_2 b 
 <!-- obl:gram-eligibility final:proved/machine via:Witness.Grammar.checkedFixed_sound, Instance.QueryProof.foldAll_append, Instance.QueryProof.blockScheme_certLen, EonEalm.Scheme -->
 <!-- obl:gram-eligibility status:dispatchable target:cited via:citation register (kilian-1992 read at its publication record, gentry-wichs-2011 at the ePrint 2010/610 abstract, 2026-09-10; micali-2000 not reached) -->
 
-**Composition**$\decl{D8}$$\decl{D9}$. *The verifiable row is closed under conjunction and disjunction on all three axes.* Endurance composes; the bound is the protocol author's, over their monoid. A composite inherits a failure where the survivor holds at the point the other breaks$\decl{D10}$, and a designer looks at where claims overlap.[$\claim{bg}$]{#p-bg}
+**Composition**$\decl{D8}$$\decl{D9}$. *The verifiable row is closed under conjunction and disjunction on all three axes.* Endurance composes; the bound is the protocol author's, over their monoid. @fig-compose demonstrates the closure, and bounds the failure it does not license.[$\claim{bg}$]{#p-bg}
+
+::: {#fig-compose .formula-box style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.25rem 1rem;"}
+```{=latex}
+\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+```
+$$
+\begin{gathered}
+(c_1 \wedge c_2)\,R\,\xi \;:=\; c_1\,R\,\xi \wedge c_2\,R\,\xi \\[2pt]
+(c_1 \vee c_2)\,R\,\xi \;:=\; c_1\,R\,\xi \vee c_2\,R\,\xi \\[4pt]
+\mathrm{Row}_1\,c \;:\Longleftrightarrow\; \Det\,c \wedge \mathrm{Checker}\,\hat{c} \wedge \Mono\,c \\[8pt]
+\frac{\mathrm{Row}_1\,c_1 \quad \mathrm{Row}_1\,c_2}{\mathrm{Row}_1\,(c_1 \wedge c_2)}
+\qquad
+\frac{\mathrm{Row}_1\,c_1 \quad \mathrm{Row}_1\,c_2}{\mathrm{Row}_1\,(c_1 \vee c_2)} \\[10pt]
+\frac{c_1\,R\,\xi \quad c_2\,R\,\xi \quad \neg\,c_2\,R'\,\xi \quad R \sqsubseteq R'}{\neg\,\Mono\,(c_1 \wedge c_2)} \\[10pt]
+\Mono\,\bot \quad \neg\,\Mono\,\eta \quad \Mono\,(\bot \wedge \eta)
+\end{gathered}
+$$
+```{=latex}
+\end{minipage}}
+```
+
+Pointwise at each record $R$ and context $\xi$$\decl{D65}$$\decl{D66}$, both connectives preserve the verifiable row: determined, a checker for the record-only projection $\hat{c}$, monotone$\decl{D8}$$\decl{D9}$. The last two lines are what that closure does not say. Contamination is a rule with premises, one claim breaking where the other's truth reaches it$\decl{D10}$, and $\bot$, the claim that never holds, conjoins with $\eta$, "the record is empty" and not monotone, to a monotone claim$\decl{D11}$: a designer looks at where claims overlap, not at which axis a part sits on.
+:::
 <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Witness.Composition.Claim.and, Witness.Composition.Claim.or, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
 
 Adequacy is to a partition. The trichotomy, stated next, is exhaustive over arbitrary claims, so this calculus can pose the question. A grammar with no partition had no adequacy to fail at. It is claimed for the monimic calculus alone, in three legs. *Forward:* every term of the record-measure fragment denotes one fold over the monimograph, uniform in the context$\decl{D5}$; the restriction is forced, since a world-measure term has no such fold once two contexts separate it$\decl{D67}$. *Backward:* every list homomorphism, the displayed equation with $h\,[\,] = \varepsilon$$\decl{D68}$, is denoted by a term$\decl{D69}$, Bird's Homomorphism Lemma mechanized [@bird-1986-prg56]. *Nominative:* each row is realized by a term whose measure reads the record$\decl{D7}$; a constant measure sits in a row by constructor alone$\decl{D70}$. So the terms are exactly the list homomorphisms over the record, and every claim outside that class bears a residue typed by the factor that failed.[$\claim{bh}$]{#p-bh}[$\claim{bi}$]{#p-bi}
