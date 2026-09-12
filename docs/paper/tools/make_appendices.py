@@ -15,9 +15,10 @@ WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
     the whole paper. Columns: D-tag (D1, D2, ...), a one-line statement
     (filled from the declaration's own doc-comment when one exists, left
     empty otherwise — the script reports which), the module-qualified
-    name, and its `path:line` (found by grepping the Lean tree). A name
-    that does not resolve anywhere in the tree is listed separately under
-    "Unresolved" rather than silently dropped.
+    name, and its `path:line`, read from Lean's own index (see
+    DECLARATION INDEX below). A name the index does not carry stops this
+    script rather than reaching the page: a superscript that points at a
+    declaration the reader cannot open is worse than no superscript.
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers already
 present in every section file — never hand-edit the two outputs above;
@@ -26,11 +27,32 @@ a ruling recorded in the project's own record, which does not ship with
 this repository — this script stands on its own and does not read it.
 
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
-markers and includes) and the Lean source tree (for declaration
-locations). It does NOT read the project's own record — that is a
-separate repository that does not ship with this one, and a generator
-that shipped with the paper but depended on it would silently break for
-anyone who clones only this repository.
+markers and includes), the Lean source tree and the index `lake` builds
+beside it (for declaration locations). It does NOT read the project's
+own record — that is a separate repository that does not ship with this
+one, and a generator that shipped with the paper but depended on it
+would silently break for anyone who clones only this repository.
+
+DECLARATION INDEX
+-----------------
+`lake` writes an `.ilean` file beside each module's olean: JSON, whose
+`decls` map is keyed by the fully qualified constant name and carries
+that declaration's source range. The elaborator writes it AFTER name
+resolution, so namespaces, `open`, `protected` and generated names are
+Lean's problem rather than this script's, and the lookup is exact: a
+name the index does not carry is a name Lean does not know.
+
+Which modules the index covers is scoped by the `[[lean_lib]]` entries
+in `lakefile.toml`, so a dependency vendored under `.lake/packages` is
+out of scope by construction rather than by blacklist — which matters:
+Mathlib declares its own `Monotone` and `Scheme`, and a search of the
+whole checkout finds those too.
+
+An index is only as good as its currency, so every row's `path:line` is
+re-read against the source before it is written: the declaration's own
+name must still be at the position the index gives. A source file newer
+than its `.ilean` is re-read in full rather than only where this paper
+cites it. Either way a build left behind by an edit cannot certify a row.
 
 MARKER GRAMMAR
 --------------
@@ -117,15 +139,24 @@ check below after touching either file.
 
 USAGE
 -----
-    python3 docs/paper/tools/make_appendices.py [--paper-dir DIR] [--lean-dir DIR] [--check]
+    python3 docs/paper/tools/make_appendices.py [--paper-dir DIR]
+        [--lean-dir DIR] [--build-dir DIR] [--check]
 
     --paper-dir  default: the directory this script's parent lives in
                  (docs/paper), robust to being invoked from anywhere.
-    --lean-dir   default: two levels up from --paper-dir (the repository
-                 root, where Core.lean etc. live).
+    --lean-dir   default: $FT_LEAN_DIR, else two levels up from
+                 --paper-dir (the repository root, where Core.lean and
+                 lakefile.toml live). The environment variable is the
+                 escape for rendering against a Lean tree built
+                 somewhere other than this checkout.
+    --build-dir  where lake wrote the index; default
+                 <lean-dir>/.lake/build/lib/lean.
     --check      exit 1 if regenerating would change either output file
                  on disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
+
+Either way the Lean tree must have been built: without the index this
+script cannot say where a declaration is, nor that a name is absent.
 
 Idempotent: no timestamps or other non-deterministic content are
 embedded, so running this script twice against unchanged input produces
@@ -135,6 +166,8 @@ byte-identical output both times.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -154,27 +187,21 @@ MARKER_RE = re.compile(
 
 INCLUDE_RE = re.compile(r"\{\{<\s*include\s+(\S+)\s*>\}\}")
 
-# Same root-namespace list kept in step with a sibling LEAN_ROOTS
-# (read there as precedent; not imported — that code lives in a sibling
-# location this script does not depend on).
-LEAN_ROOTS = ("EonEalm", "Ceiling", "Instance", "Witness", "Core", "Effective", "TrichotomyComp")
-LEAN_NAME_RE = re.compile(
-    r"\b(?:" + "|".join(LEAN_ROOTS) + r")(?:\.[A-Za-z_][A-Za-z0-9_']*)*\b"
-)
+# Which libraries the declaration index covers is read from the lakefile,
+# never from a list kept here and never by excluding `.lake`: a dependency
+# vendored under the checkout is outside every declared library and so is
+# out of scope by construction rather than by blacklist.
+LEAN_LIB_RE = re.compile(r"\[\[lean_lib\]\][^\[]*?name\s*=\s*\"([^\"]+)\"", re.DOTALL)
 
-DECL_KEYWORDS = ("theorem", "def", "structure", "abbrev", "inductive", "axiom")
-# Declaration modifiers may precede the keyword (`noncomputable def`,
-# `protected def`, `private def`); a structure FIELD or a module name is
-# not a declaration line and deliberately does not resolve.
-DECL_MODIFIERS = ("noncomputable", "protected", "private")
-DECL_LINE_RE = re.compile(
-    r"^\s*(?:(?:" + "|".join(DECL_MODIFIERS) + r")\s+)*"
-    r"(?:" + "|".join(DECL_KEYWORDS) + r")\s+([A-Za-z_][A-Za-z0-9_'.]*)"
-)
+# A declaration name is spotted inside a marker's free-form `via:` prose by
+# its root namespace, and the roots are not listed here: they are whatever
+# the declared libraries turn out to declare, read off the index. Lean's
+# own generated roots (`_private`, `main`) are dropped by the uppercase
+# test below — a lowercase root would match ordinary English in a `via:`.
+LEAN_NAME_TAIL = r"(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*"
+IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
+
 DOC_COMMENT_RE = re.compile(r"/--(.*?)-/", re.DOTALL)
-# Any block-comment opener: `/--` (doc comment), `/-!` (module doc), `/-`
-# (plain comment). Only the first kind documents the declaration below it.
-COMMENT_OPENER_RE = re.compile(r"/-[-!]?")
 BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
 GENERATED_HEADER = (
@@ -343,20 +370,140 @@ def grade_marker(m: Marker) -> GradeResult:
 
 @dataclass
 class DeclHit:
-    path: Path  # relative to lean_dir
-    line: int
+    path: Path              # source file, relative to lean_dir
+    line: int               # 1-based line the declaration's own name sits on
+    start: int              # 1-based first line of its whole syntax, doc
+                            # comment and attributes included
+    name_span: tuple[int, int]  # the name's own columns on `line`
 
 
-def build_decl_index(lean_dir: Path) -> dict[str, list[DeclHit]]:
-    index: dict[str, list[DeclHit]] = {}
-    for path in sorted(lean_dir.rglob("*.lean")):
-        rel = path.relative_to(lean_dir)
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        for i, line in enumerate(lines, start=1):
-            m = DECL_LINE_RE.match(line)
-            if m:
-                index.setdefault(m.group(1), []).append(DeclHit(rel, i))
-    return index
+@dataclass
+class DeclIndex:
+    decls: dict[str, DeclHit]
+    roots: tuple[str, ...]
+    name_re: re.Pattern[str]
+    unindexed: list[Path]   # library sources with no `.ilean` beside them
+    touched: list[Path]     # library sources newer than their `.ilean`
+
+
+def declared_libraries(lean_dir: Path) -> list[str]:
+    lakefile = lean_dir / "lakefile.toml"
+    if not lakefile.is_file():
+        raise SystemExit(f"FATAL: {lakefile} not found; the declared "
+                         "libraries are what scopes the declaration index")
+    libs = LEAN_LIB_RE.findall(lakefile.read_text(encoding="utf-8"))
+    if not libs:
+        raise SystemExit(f"FATAL: {lakefile} declares no [[lean_lib]]")
+    return libs
+
+
+def library_sources(lean_dir: Path, libs: list[str]) -> list[Path]:
+    """Every `.lean` file belonging to a declared library, relative to
+    lean_dir: the library's own root module and everything under its
+    directory."""
+    out: list[Path] = []
+    for lib in libs:
+        root = lean_dir / f"{lib}.lean"
+        if root.is_file():
+            out.append(root.relative_to(lean_dir))
+        for path in sorted((lean_dir / lib).rglob("*.lean")):
+            out.append(path.relative_to(lean_dir))
+    return out
+
+
+def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
+    """Read Lean's own index rather than searching the source text.
+
+    `lake` writes an `.ilean` beside each module's olean: JSON, whose
+    `decls` map is keyed by the fully qualified constant name and carries
+    that declaration's source range. It is written by the elaborator,
+    AFTER name resolution, so namespaces, `open`, `protected` and
+    generated names are Lean's problem and never this script's, and a
+    name it does not carry is a name Lean does not know.
+
+    Each `decls` value is eight zero-based numbers: the declaration's
+    whole range (start line, start column, end line, end column) followed
+    by the range of the name itself. The whole range opens at the doc
+    comment, which is where the statement column is read from below.
+    """
+    libs = declared_libraries(lean_dir)
+    decls: dict[str, DeclHit] = {}
+    unindexed: list[Path] = []
+    touched: list[Path] = []
+    for src in library_sources(lean_dir, libs):
+        ilean = build_dir / src.with_suffix(".ilean")
+        if not ilean.is_file():
+            unindexed.append(src)
+            continue
+        if (lean_dir / src).stat().st_mtime > ilean.stat().st_mtime:
+            touched.append(src)
+        data = json.loads(ilean.read_text(encoding="utf-8"))
+        for name, r in data.get("decls", {}).items():
+            decls[name] = DeclHit(src, r[4] + 1, r[0] + 1, (r[5], r[7]))
+    roots = tuple(sorted({n.split(".")[0] for n in decls if n[:1].isupper()}))
+    # With no roots there is nothing to spot; `(?!)` never matches, where
+    # an empty alternation would match everywhere.
+    name_re = re.compile(
+        (r"\b(?:" + "|".join(roots) + r")" + LEAN_NAME_TAIL + r"\b") if roots else r"(?!)")
+    return DeclIndex(decls, roots, name_re, unindexed, touched)
+
+
+def source_lines(lean_dir: Path, path: Path, cache: dict[Path, list[str]]) -> list[str]:
+    if path not in cache:
+        cache[path] = (lean_dir / path).read_text(
+            encoding="utf-8", errors="replace").splitlines()
+    return cache[path]
+
+
+def name_at(lines: list[str], hit: DeclHit) -> str | None:
+    if hit.line > len(lines):
+        return None
+    return lines[hit.line - 1][hit.name_span[0]:hit.name_span[1]]
+
+
+def spells(name: str, found: str | None) -> bool:
+    """Whether the text at the recorded position spells this declaration.
+
+    Source writes whatever suffix of the qualified name the surrounding
+    `namespace` leaves it: `Ceiling.distance` is written `distance`, and
+    `Witness.Composition.Claim.and` is written `Claim.and`."""
+    return found is not None and (found == name or name.endswith("." + found))
+
+
+def stale_at(lean_dir: Path, name: str, hit: DeclHit,
+             cache: dict[Path, list[str]]) -> str | None:
+    """Re-read the source where the index says the declaration is and
+    require its own name there. A row's `path:line` is a claim about the
+    source as it stands now, so an index that has fallen behind the file
+    it indexes must not be allowed to certify one."""
+    found = name_at(source_lines(lean_dir, hit.path, cache), hit)
+    if found is None:
+        return (f"the index puts it at {hit.path.as_posix()}:{hit.line}, "
+                "past the end of the file")
+    if not spells(name, found):
+        return (f"the index puts it at {hit.path.as_posix()}:{hit.line}, "
+                f"where the source now reads {found!r}")
+    return None
+
+
+def touched_problems(lean_dir: Path, index: DeclIndex,
+                     cache: dict[Path, list[str]]) -> list[str]:
+    """A source file newer than its `.ilean` may have moved declarations
+    this paper never cites, so the whole of such a file is re-read rather
+    than only the rows the appendix draws from it. Lean's own generated
+    names (an anonymous `instance`, a notation) point at a keyword rather
+    than an identifier and carry nothing to compare; they are skipped."""
+    behind = set(index.touched)
+    problems: list[str] = []
+    for name, hit in sorted(index.decls.items()):
+        if hit.path not in behind:
+            continue
+        found = name_at(source_lines(lean_dir, hit.path, cache), hit)
+        if found is None or not IDENT_RE.fullmatch(found):
+            continue
+        if not spells(name, found):
+            problems.append(f"{name}: {stale_at(lean_dir, name, hit, cache)}")
+    return problems
 
 
 # Lean doc-comments quote the source's own mathematical unicode (∧, ¬, →,
@@ -421,37 +568,25 @@ def is_table_safe_text(text: str) -> bool:
     return text.count("`") % 2 == 0 and "|" not in text
 
 
-def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str | None, str]:
-    """Look immediately above the declaration line for a /-- ... -/ doc
-    comment (skipping blank lines and @[attribute] lines in between);
-    return (sentence_or_None, reason), reason one of "docstring" (a safe
+def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
+                                     cache: dict[Path, list[str]]) -> tuple[str | None, str]:
+    """Read the doc comment out of the declaration's own syntax range.
+
+    The range Lean records opens at the doc comment and closes after the
+    proof, so the comment is taken from inside it rather than guessed at
+    by walking upward from the declaration line — a walk that can climb
+    past a blank line into the previous declaration's comment, or mistake
+    a `/-!` module block for one.
+
+    Returns (sentence_or_None, reason), reason one of "docstring" (a safe
     sentence was found), "no-docstring", "unsafe" (found one but it
     isn't PDF-safe — see _PDF_SAFE_EXTRA above — or not table-safe — see
     is_table_safe_text), or "content-unsafe" (safe, but the sentence
     itself carries this project's own record vocabulary — see
     _CONTENT_NET_RE above)."""
-    lines = (lean_dir / hit.path).read_text(encoding="utf-8", errors="replace").splitlines()
-    i = hit.line - 2  # 0-indexed line just above the declaration
-    while i >= 0 and (lines[i].strip() == "" or lines[i].strip().startswith("@[")):
-        i -= 1
-    if i < 0 or not lines[i].rstrip().endswith("-/"):
-        return None, "no-docstring"
-    # Walk upward to the opener of THIS block — the nearest opener of any
-    # kind, so a `/-!` module block or a plain `/-` comment sitting right
-    # above the declaration is recognised as not-a-docstring rather than
-    # climbed past to some earlier declaration's `/--` (observed: a
-    # theorem below a `/-! ## ... -/` block was given its predecessor's
-    # docstring).
-    j = i
-    while j >= 0 and not COMMENT_OPENER_RE.search(lines[j]):
-        j -= 1
-    if j < 0:
-        return None, "no-docstring"
-    openers = COMMENT_OPENER_RE.findall(lines[j])
-    if openers[-1] != "/--":
-        return None, "no-docstring"
-    block = "\n".join(lines[j:i + 1])
-    m = DOC_COMMENT_RE.search(block)
+    lines = source_lines(lean_dir, hit.path, cache)
+    head = "\n".join(lines[hit.start - 1:hit.line])
+    m = DOC_COMMENT_RE.search(head)
     if not m:
         return None, "no-docstring"
     text = " ".join(m.group(1).split())
@@ -465,40 +600,29 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit) -> tuple[str 
     return sentence, "docstring"
 
 
-def resolve_name(name: str, decl_index: dict[str, list[DeclHit]]) -> tuple[DeclHit | None, str]:
-    """Try the full dotted name, then progressively strip leading
-    namespace segments (Lean declares 'distance' inside 'namespace
-    Ceiling ... end Ceiling', not as 'Ceiling.distance' on the decl line
-    itself). Returns (hit_or_None, diagnostic)."""
-    parts = name.split(".")
-    root = parts[0] if len(parts) > 1 else None
-    for i in range(len(parts)):
-        candidate = ".".join(parts[i:])
-        hits = decl_index.get(candidate)
-        if not hits:
-            continue
-        if len(hits) == 1:
-            return hits[0], candidate
-        # Multiple declarations share this tail — disambiguate by whether
-        # the hit's file path is consistent with the name's own root
-        # namespace (e.g. "Ceiling.distance" should live under Ceiling/
-        # or Ceiling.lean).
-        if root:
-            filtered = [h for h in hits if h.path.parts[0] in (root, f"{root}.lean")]
-            if len(filtered) == 1:
-                return filtered[0], candidate
-        locs = "; ".join(f"{h.path}:{h.line}" for h in hits)
-        return None, f"AMBIGUOUS ({len(hits)} declarations named {candidate!r}): {locs}"
-    return None, "NOT FOUND in the Lean tree"
+def resolve_name(name: str, index: DeclIndex,
+                 cache: dict[Path, list[str]], lean_dir: Path) -> tuple[DeclHit | None, str]:
+    """Lean's index is keyed by the fully qualified constant name, so the
+    lookup is exact. Nothing is stripped and nothing is guessed: a name
+    the index does not carry is a name Lean does not know, and two
+    declarations can no more share a key than they can share a name."""
+    hit = index.decls.get(name)
+    if hit is None:
+        return None, ("no declaration of that name in any index under "
+                      f"{', '.join(index.roots)}")
+    stale = stale_at(lean_dir, name, hit, cache)
+    if stale is not None:
+        return None, stale
+    return hit, name
 
 
 # ---------------------------------------------------------------------------
 # Backing extraction
 # ---------------------------------------------------------------------------
 
-def lean_names_in(via: str) -> list[str]:
+def lean_names_in(via: str, index: DeclIndex) -> list[str]:
     seen: list[str] = []
-    for m in LEAN_NAME_RE.finditer(via):
+    for m in index.name_re.finditer(via):
         if m.group(0) not in seen:
             seen.append(m.group(0))
     return seen
@@ -545,13 +669,15 @@ class DeclRow:
     hit: DeclHit | None
 
 
-def build_rows(markers: list[Marker], bib_keys: set[str], decl_index: dict[str, list[DeclHit]],
+def build_rows(markers: list[Marker], bib_keys: set[str], index: DeclIndex,
                 lean_dir: Path):
     tags = claim_tags()
+    cache: dict[Path, list[str]] = {}
     guide_rows: list[GuideRow] = []
     decl_order: dict[str, str] = {}  # name -> Dn, in order of first use
     decl_rows: list[DeclRow] = []
-    unresolved: list[tuple[str, str]] = []  # (name, diagnostic)
+    # (name, where it was cited, why it did not resolve)
+    unresolved: list[tuple[str, str, str]] = []
     decl_tag_n = 0
 
     for m in markers:
@@ -560,7 +686,7 @@ def build_rows(markers: list[Marker], bib_keys: set[str], decl_index: dict[str, 
         backing_cell = "—"  # em dash
         backing_problem = None
         if g.kind == "machine":
-            names = lean_names_in(m.via) if m.via else []
+            names = lean_names_in(m.via, index) if m.via else []
             if not names:
                 backing_problem = "final:proved/machine with no via: (or via: carries no Lean name)"
                 backing_cell = ""
@@ -571,12 +697,13 @@ def build_rows(markers: list[Marker], bib_keys: set[str], decl_index: dict[str, 
                         decl_tag_n += 1
                         dtag = f"D{decl_tag_n}"
                         decl_order[name] = dtag
-                        hit, diag = resolve_name(name, decl_index)
+                        hit, diag = resolve_name(name, index, cache, lean_dir)
                         if hit is None:
-                            unresolved.append((name, diag))
+                            where = f"{m.file.name}:{m.line}"
+                            unresolved.append((name, where, diag))
                             decl_rows.append(DeclRow(dtag, name, "", "empty", None))
                         else:
-                            stmt, reason = extract_docstring_first_sentence(lean_dir, hit)
+                            stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
                             decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
                     cell_parts.append(f"$\\decl{{{decl_order[name]}}}$")
                 backing_cell = ", ".join(cell_parts)
@@ -629,7 +756,7 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
     return "".join(out)
 
 
-def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, str]]) -> str:
+def render_declarations(decl_rows: list[DeclRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
@@ -643,28 +770,15 @@ def render_declarations(decl_rows: list[DeclRow], unresolved: list[tuple[str, st
     for r in decl_rows:
         tag_cell = f"[{r.tag}]{{#decl-{r.tag}}}"
         name_cell = f"`{escape_pipe(r.name)}`"
-        if r.hit is None:
-            file_cell = "*(unresolved — see below)*"
-        else:
-            # Two levels up from docs/paper/ (this file's own directory) is
-            # the repository root, where the Lean tree lives.
-            rel = r.hit.path.as_posix()
-            file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
+        # Two levels up from docs/paper/ (this file's own directory) is
+        # the repository root, where the Lean tree lives.
+        rel = r.hit.path.as_posix()
+        file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
         out.append(f"| {tag_cell} | {escape_pipe(r.statement)} | {name_cell} | {file_cell} |\n")
     out.append(
         "\n: Each `\\decl` tag, its declaration, and where it lives. "
         "{#tbl-declarations}\n"
     )
-    if unresolved:
-        out.append("\n## Unresolved\n\n")
-        keywords = ", ".join(f"`{k}`" for k in DECL_KEYWORDS)
-        out.append(
-            "Named in a marker's `via:` but not found under any of "
-            f"{keywords} in the Lean tree — the retrofit or the marker "
-            "itself needs a look.\n\n"
-        )
-        for name, diag in unresolved:
-            out.append(f"- `{name}` — {diag}\n")
     return "".join(out)
 
 
@@ -676,6 +790,9 @@ def build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--paper-dir", default=None)
     p.add_argument("--lean-dir", default=None)
+    p.add_argument("--build-dir", default=None,
+                    help="where lake wrote the .ilean index; "
+                         "default: <lean-dir>/.lake/build/lib/lean")
     p.add_argument("--check", action="store_true",
                     help="exit 1 if regenerating would change either output file; write nothing")
     return p
@@ -685,7 +802,10 @@ def main(argv: list[str] | None = None) -> int:
     args = build_argparser().parse_args(argv)
     script_dir = Path(__file__).resolve().parent
     paper_dir = Path(args.paper_dir).resolve() if args.paper_dir else script_dir.parent
-    lean_dir = Path(args.lean_dir).resolve() if args.lean_dir else paper_dir.parent.parent
+    lean_dir = Path(args.lean_dir or os.environ.get("FT_LEAN_DIR")
+                    or paper_dir.parent.parent).resolve()
+    build_dir = Path(args.build_dir).resolve() if args.build_dir \
+        else lean_dir / ".lake" / "build" / "lib" / "lean"
 
     index_qmd = paper_dir / "index.qmd"
     if not index_qmd.is_file():
@@ -705,12 +825,35 @@ def main(argv: list[str] | None = None) -> int:
 
     markers, per_file_lines = extract_markers(files)
     bib_keys = load_bib_keys(paper_dir / "references.bib")
-    decl_index = build_decl_index(lean_dir)
+    index = build_decl_index(lean_dir, build_dir)
+    if index.unindexed:
+        print(f"FATAL: {len(index.unindexed)} declared-library source(s) have "
+              f"no .ilean under {build_dir} — build the Lean tree before "
+              "generating, since an index that does not cover the libraries "
+              "cannot say a name is absent:", file=sys.stderr)
+        for src in index.unindexed:
+            print(f"  {src.as_posix()}", file=sys.stderr)
+        return 1
 
-    guide_rows, decl_rows, unresolved = build_rows(markers, bib_keys, decl_index, lean_dir)
+    behind = touched_problems(lean_dir, index, {})
+    if behind:
+        print(f"FATAL: the index has fallen behind its source in "
+              f"{len(index.touched)} touched file(s):", file=sys.stderr)
+        for problem in behind:
+            print(f"  {problem}", file=sys.stderr)
+        return 1
+
+    guide_rows, decl_rows, unresolved = build_rows(markers, bib_keys, index, lean_dir)
+    if unresolved:
+        print(f"FATAL: {len(unresolved)} declaration name(s) resolve to "
+              "nothing; a superscript must never point at a declaration the "
+              "reader cannot open:", file=sys.stderr)
+        for name, where, diag in unresolved:
+            print(f"  {where}: {name} — {diag}", file=sys.stderr)
+        return 1
 
     guide_text = render_guide(guide_rows)
-    decl_text = render_declarations(decl_rows, unresolved)
+    decl_text = render_declarations(decl_rows)
 
     guide_path = paper_dir / "_18-appendix-reviewers-guide.qmd"
     decl_path = paper_dir / "_17-appendix-declarations.qmd"
@@ -734,6 +877,8 @@ def main(argv: list[str] | None = None) -> int:
     for f in files:
         n = sum(1 for m in markers if m.file == f)
         print(f"  {f.relative_to(paper_dir)}: {n} marker(s), {per_file_lines.get(f, 0)} line(s)")
+    print(f"declarations indexed: {len(index.decls)} under "
+          f"{', '.join(index.roots)}")
     print(f"distinct Lean names: {len(decl_rows)}")
     by_source: dict[str, int] = {}
     for r in decl_rows:
@@ -745,7 +890,6 @@ def main(argv: list[str] | None = None) -> int:
     content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
-    print(f"unresolved: {len(unresolved)}")
     problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
     if problems:
         print(f"rows needing a look ({len(problems)}):")
