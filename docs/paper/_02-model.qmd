@@ -40,12 +40,12 @@ A scheme's verifier reads a committed value and a certificate, never the record,
 
 **Enduring construction**$\decl{D34}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $R \vdash^{+} c \triangleleft \pi$: $c$ holds over every extension of $R$ by the certificate $\pi$$\decl{D33}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{D35}$, so a log or a fact base under inclusion fits.[$\claim{ai}$]{#p-ai}
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{D33}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{D35}$, so a log or a fact base under inclusion fits.[$\claim{ai}$]{#p-ai}
 <!-- obl:model-commitment-scheme final:proved/machine via:EonEalm.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, EonEalm.endurance_iff_monotone_over -->
 
 ## Where cryptography enters
 
-Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective ($\lean{binding\_forced\_of\_uniform\_soundness}$), so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision ($\lean{collision\_extraction\_reduction}$); computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.[$\claim{aj}$]{#p-aj}
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective, so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision; computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.[$\claim{aj}$]{#p-aj}
 <!-- obl:model-floor final:proved/machine -->
 
 ## Terms of art
