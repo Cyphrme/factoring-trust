@@ -4,7 +4,7 @@
 
 $$Q ::= \langle \mu ; M ; f \rangle\,\rho \qquad\qquad c ::= Q = v \;\mid\; c \wedge c \;\mid\; c \vee c$$
 
-"This is the current end of the log" is "this prefix has digest $h$" with the window changed, and the change moves the claim from the verifiable cell to the one that needs someone still watching. The windows take temporal databases' names [@snodgrass-temporal]: *as-of*, $[a,b)$, pinned to a bound; *current*, $[a,\mathit{now})$, tracking the record's end; SQL:2011 writes the pinned form `FOR SYSTEM_TIME AS OF` over tables that default to current rows [@sql-2011-temporal]. The pair is the field's; the axis is new.[$\claim{ap}$]{#p-ap}[$\claim{aq}$]{#p-aq}
+"This is the current end of the log" is "this prefix has digest $\delta$" with the window changed, and the change moves the claim from the verifiable cell to the one that needs someone still watching. The windows take temporal databases' names [@snodgrass-temporal]: *as-of*, $[a,b)$, pinned to a bound; *current*, $[a,\mathit{now})$, tracking the record's end; SQL:2011 writes the pinned form `FOR SYSTEM_TIME AS OF` over tables that default to current rows [@sql-2011-temporal]. The pair is the field's; the axis is new.[$\claim{ap}$]{#p-ap}[$\claim{aq}$]{#p-aq}
 <!-- obl:grammar-engage final:directive -->
 <!-- obl:gram-ranges status:dispatchable target:cited via:citation register (snodgrass-temporal ch. 6 and ch. 8, sql-2011-temporal §2.3 read at source 2026-09-10) -->
 
