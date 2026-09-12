@@ -1,6 +1,6 @@
 # The Calculi {#sec-calculi}
 
-@sec-model defined determined, certifiable, and monotone over a record $w$ and a claim $\Claim$, here $R$ and $c$; they are three parameters of one object. A query over a monimograph is a fold with three parameters: a *measure* $\mu$, the reading a query takes of each entry, the word in its plain sense; a monoid $M = (M, \oplus, \varepsilon)$ with a finalizer $f$, the computation; a *window* $\rho$, the entries it reads whole. Determination asks what $\mu$ reads, certifiability whether the triple has a checker at the stratum, monotonicity whether the window moves: the count follows the arity of a fold, and the trichotomy proves it (@sec-trichotomy).
+@sec-model defined determined, certifiable, and monotone over a record $w$ and a claim $\Claim$, here $R$ and $c$; they are three parameters of one object. A query over a monimograph is a fold with three parameters: a *measure* $\mu$, the reading a query takes of each entry, the word in its plain sense; a monoid $M = (M, \oplus, \varepsilon)$ with a finalizer $f$, the computation; a *window* $\rho$, the entries it reads whole. Determination asks what $\mu$ reads, certifiability whether the triple has a checker at the stratum, monotonicity whether the window moves: the count follows the arity of a fold, and the trichotomy stated next proves it.
 
 $$Q ::= \langle \mu ; M ; f \rangle\,\rho \qquad\qquad c ::= Q = v \;\mid\; c \wedge c \;\mid\; c \vee c$$
 
