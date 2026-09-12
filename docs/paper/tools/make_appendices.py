@@ -2,13 +2,13 @@
 r"""make_appendices.py — build the reviewer's guide and declarations appendix
 from the paper's claim markers.
 
-WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
+WHAT THIS GENERATES (three files, each stamped GENERATED — DO NOT EDIT):
 
   - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
     claim-marker OCCURRENCE (not per distinct obligation id — the
     same id may mark several paragraphs), in document order. Columns:
     claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
-    the grade in the reader's words, and its backing.
+    the grade in the paper's own vocabulary, and its backing.
 
   - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
     name named in any marker's `via:` list, in order of first use across
@@ -20,11 +20,34 @@ WHAT THIS GENERATES (two files, both stamped GENERATED — DO NOT EDIT):
     script rather than reaching the page: a superscript that points at a
     declaration the reader cannot open is worse than no superscript.
 
-SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers already
-present in every section file — never hand-edit the two outputs above;
-regenerate instead. The four grades below and the D-tag numbering follow
-a ruling recorded in the project's own record, which does not ship with
-this repository — this script stands on its own and does not read it.
+  - _tag-map.txt — what the render needs to do the same: which printed
+    tag each obligation and each declaration name was given. Read by
+    _claim-filter.lua; see NUMBERING below.
+
+SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
+`\claim`/`\decl` tags already present in every section file — never
+hand-edit the three outputs above; regenerate instead. The four grades
+are fixed by editorial policy, not by this script; do not change them
+here.
+
+NUMBERING
+---------
+Nothing in the body carries a number. A paragraph is tagged
+`$\claim{<obligation id>}$` and a declaration is cited
+`$\decl{<fully qualified Lean name>}$`; which letter and which `[Dn]`
+those print as is decided here, by position, and written to
+`_tag-map.txt` for the filter to read. Letters follow the markers in
+document order; numbers follow the declarations in order of first use,
+the body first and then the guide's own backing column, which is where
+a declaration named only in a marker is first shown to a reader. Both
+appendices are emitted in those orders, so "in order of first use" holds
+because that order is what assigned the tags — and moving a paragraph
+renumbers everything it should, with no edit to any tag.
+
+A `\claim` pairs with a marker carrying its id IN ITS OWN FILE: an
+obligation can be marked in the abstract and again in the section that
+argues it. One that pairs with no marker stops this script, and so does
+a `\decl` naming a declaration Lean does not know.
 
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
 markers and includes), the Lean source tree and the index `lake` builds
@@ -69,35 +92,39 @@ Two shapes appear in the section files, one marker per line:
         r"\s*-->"
     )
 
-This EXTENDS a precedent `MARKER_RE` kept in step with this one (read as
-precedent, not imported — that regex lives in a sibling location this
-script does not depend on) by one alternative: that regex captures a
-trailing `via:` only after a `status:`/`target:` pair, never after
-`final:`. The marker grammar's own ruling says a `final:` marker MAY
-carry `via:`, confirmed at the model's merge to master — and real
-markers on this branch use exactly that form, e.g. `_02-model.qmd:62`:
-`<!-- obl:model-closure final:proved/machine via:Ceiling.distance,
-... -->`. Verified empirically (2026-09-10): the precedent regex fails
-to match that line at all (`re.search` returns `None` against it) — so
-today it silently drops every `final:...via:...` marker's via list
-rather than flagging it. That gap has been reported for fixing where
-that regex lives; it is out of this script's surface to fix (that code
-is not in this repository at all). This generator's regex does not
-touch the status/target branch — only widens the final: branch to admit
-the same optional trailing `via:` the status/target branch already had.
+What that admits, and why each piece is there:
 
-ANCHOR CONVENTION (for a later prose-retrofit pass — this script
-touches no section file's prose; it only reads the markers already there)
-------------------------------------------------------------------------
-  - Each marked paragraph is assumed to end with `\claim{tag}` — invoked
-    inside math, i.e. literally `...text.$\claim{tag}$`, matching how the
-    existing `\lean{...}` macro is used (see MACRO MECHANISM below) — and
-    to carry a `{#p-<tag>}` anchor on the paragraph, where `tag` is this
-    script's own claim-tag column for that marker occurrence.
+  - `obl:<id>` — letters, digits, `_` and `-`. This is the id a
+    `\claim` tag names, so it has to be writable inside a math macro's
+    braces; the character class is that constraint.
+  - EITHER `status:<s> target:<t>` — a claim on its way somewhere, whose
+    target is an aspiration and not yet a backing (see grade_marker) —
+    OR `final:<grade>`, one of the four the guide renders. The two are
+    alternatives because a marker is one or the other, never both, and
+    an unrecognized `final:` is reported rather than quietly graded.
+  - an OPTIONAL trailing `via:<text>` on either branch, running to the
+    marker's close. It is free prose on purpose: it carries Lean names,
+    citation keys, and the drafter's own notes about where a backing is
+    to come from, and the two extractors below (`lean_names_in`,
+    `citation_keys_in`) pick out what they recognise and leave the rest.
+    Anchoring it to `-->` rather than to a word list is what lets a note
+    be written there at all.
+
+One marker per line, and `finditer` runs per line, so a line carrying
+two markers yields two rows — which is how one paragraph answers for
+two obligations.
+
+ANCHOR CONVENTION
+-----------------
+  - A marked paragraph carries `$\claim{<obligation id>}$`, invoked
+    inside math the way the existing `\lean{...}` macro is (see MACRO
+    MECHANISM below). The paragraph anchor the guide links back to is
+    emitted by the filter, not written here, so there is nothing in the
+    prose to keep in step with the row.
   - Wherever a Lean declaration name is itself the content — a displayed
     law, a theorem display, a table's declaration column, a figure
-    caption's declaration list — it is followed by `\decl{Dn}`, `Dn`
-    being that name's tag in the generated Declarations appendix.
+    caption's declaration list — it is followed by
+    `$\decl{<fully qualified name>}$`.
 
 MACRO MECHANISM (see index.qmd for the macro definitions)
 ----------------------------------------------------------------------
@@ -112,30 +139,28 @@ bare in prose vanishes entirely from every output format, which is why
 every existing use in the section files wraps it in `$...$`, and why
 `\claim`/`\decl` must be used the same way.
 
-A KaTeX math macro alone cannot produce a real `<a href>` in HTML (KaTeX
-has no supported `\href` without an explicit "trust" opt-in this project
-does not set), and the ruling's hyperlink requirement is itself HTML-
-scoped ("Hyperlinked in HTML..."). So HTML needs a Lua filter
-(`_claim-filter.lua`, registered under `format.html.filters` in
-`_quarto.yml`) to turn each occurrence into `<sup class="claim">`/
-`<sup class="decl">` with a real link. The PDF path needs no filter: the
-plain expanded math already compiles correctly in pdflatex (verified
-with a throwaway `quarto render --to pdf`) — `\color`, `\mathsf` are
-genuine KaTeX- and LaTeX-safe primitives, unlike `\textsuperscript`
-(not a KaTeX primitive at all; an earlier attempt using it silently
-mis-rendered under KaTeX, which is why the macro body uses `{}^{...}`
-instead).
+What the macro expands to is not what prints, because the body names a
+declaration and the reader sees `[Dn]`. So every format needs the
+substitution, and `_claim-filter.lua` is registered for both HTML and
+PDF in `_quarto.yml`. HTML additionally gets a real hyperlink, which a
+KaTeX math macro cannot produce on its own (KaTeX has no supported
+`\href` without an explicit "trust" opt-in this project does not set),
+and the paragraph anchor the guide links back to. LaTeX keeps the
+expanded math — `\color` and `\mathsf` are genuine primitives there,
+unlike `\textsuperscript` (not a KaTeX primitive at all; an earlier
+attempt using it silently mis-rendered under KaTeX, which is why the
+macro body uses `{}^{...}` instead) — plus a `\hypertarget` for the
+same anchor.
 
 One consequence worth documenting: Pandoc's texmath reader pre-expands a
 document's bare `\newcommand` definitions into every math span AT PARSE
 TIME, before any Lua filter ever sees the AST — so `_claim-filter.lua`
 cannot match the literal text "\claim{tag}"; it has to match what the
-macro body expands TO (`{}^{\color{gray}\mathsf{tag}}`). The filter and
-this script's `CLAIM_MACRO`/`DECL_MACRO` constants below must therefore
-stay in lock-step with `_claim-filter.lua`'s two match patterns; if one
-changes, the other breaks silently (no exception, just no HTML link) —
-there is no evaluator for that coupling beyond re-running the render
-check below after touching either file.
+macro body expands TO (`{}^{\color{gray}\mathsf{tag}}`). Its two
+patterns and the `\newcommand` bodies in index.qmd must therefore stay
+in lock-step; if one changes, the other breaks silently (no exception,
+just no link) — there is no evaluator for that coupling beyond
+re-running the render check below after touching either file.
 
 USAGE
 -----
