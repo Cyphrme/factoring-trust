@@ -108,9 +108,11 @@ separately, in `Effective/Lifting.lean`, built on this module's `lift`.
 `embed : CommA → EB` is a hypothesis throughout `CorePart`, in the
 same position as `Effective`'s `[Denumerable Entry]` section variable — `EB`
 carries no inhabitant of its own, so an `embed` into it must be supplied, never
-manufactured. Non-vacuity is witnessed only at the generic level, by
-`readsLift_nonvacuous`; nothing in `CorePart` re-derives it for a concrete
-`embed`.
+manufactured. Non-vacuity is witnessed at the generic level by
+`readsLift_nonvacuous`; `Checks.lean` separately instantiates
+`readsLift_of`/`liftingScheme_enduringSound` at concrete alphabets with a
+genuine, non-constant verifier — the concrete witness this module's own
+generic result does not restate.
 
 No declaration quantifies over chain length. The deepest case proved here is
 `readsLift_lifted`, one alphabet past the first lift; a fourth alphabet and
@@ -270,7 +272,7 @@ theorem not_lift_not_monotone :
     ∃ (embed : Record Unit → Record Unit) (ψ : Record Unit → Prop),
       ¬ Monotone (fun (wB : Record (Record Unit)) (_ : Context) => ¬ lift embed id ψ wB) := by
   refine ⟨id, fun _ => True, fun hm => ?_⟩
-  have := hm [] [[]] (arbitraryOf Context) (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
+  have := hm [] [[]] (Classical.ofNonempty) (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
   exact this ⟨[], by simp, [], rfl, trivial⟩
 
 /-! ## Chains compose -/
@@ -370,7 +372,7 @@ theorem lift_single (embed : CommA → EB)
     (ψ : Record EA → Prop) (wA : Record EA) :
     lift embed CA ψ [embed (CA wA)] ↔ ψ wA := by
   simpa [liftC_record] using
-    liftC_single embed hinjE CA hinjC (Context := Unit) (fun w _ => ψ w) wA (arbitraryOf Unit)
+    liftC_single embed hinjE CA hinjC (Context := Unit) (fun w _ => ψ w) wA (Classical.ofNonempty)
 
 end Generic
 
@@ -624,7 +626,7 @@ theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EB Comm)
     soundness says nothing at values outside the commitment's image. -/
 theorem enduringScheme_not_imageSound :
     ∃ (Γ : EonEalm.Commitment EB (Option (EonEalm.Record EB))) (hnp : ∀ w,
-        EonEalm.determinedProj (Context := Unit) (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔
+        EonEalm.determinedProj (Context := Context) (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔
           ∃ _t : Unit, True),
       ∃ c, (schemeVerifier (EonEalm.enduringScheme Γ (fun _ _ => True) (fun _ _ _ => Iff.rfl)
           Unit (fun _ _ => True) hnp)).V none c ∧ ¬ ∃ w, Γ.C w = none := by
