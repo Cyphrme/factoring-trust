@@ -130,9 +130,17 @@ genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
 `LiftChain` quantifies over chain length at the reading level only: its base
-case is a bare `Verifier`, never one of `CorePart`'s Core-level schemes, so a
-chain of `liftingScheme`/`liftingChainScheme` instances at scheme level is not
-addressed.
+case is a bare `Verifier`, never one of `CorePart`'s Core-level schemes. That
+no longer leaves the scheme level unaddressed, though: `LiftChain.scheme`
+packages `ch.verifierOf` and `verifierOf_spec` as one `liftingScheme`
+application into any further Core commitment, so at any depth the scheme is
+the lifting scheme over the iterated base verifier, with
+`LiftChain.scheme_enduringSound` giving its `EnduringSound` the same way — no
+second induction is needed once the verifier is explicit. What is not
+addressed is a *chain* of scheme-level constructions mirroring `LiftChain`
+itself — composing several `liftingScheme`/`liftingChainScheme` steps the way
+`LiftChain` composes verifiers — since one application already reaches every
+depth.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
@@ -511,6 +519,25 @@ theorem liftingScheme_V_iff (embed : CommA → EB) (CA : Record EA → CommA)
     (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof) :
     (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ).V h c ↔
       (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
+
+/-- **The chain's own scheme, at any depth.** `verifierOf`/`verifierOf_spec`
+    already name the explicit iterated verifier, so packaging it through
+    `liftingScheme` needs no further induction on the chain: one application
+    reaches every depth. At any depth the scheme is the lifting scheme over
+    the iterated base verifier. -/
+def LiftChain.scheme {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop}
+    (ch : LiftChain E Comm C ψ) (embed : Comm → EB) (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.Scheme Γ (liftedClaim (Context := Context) embed C ψ) :=
+  liftingScheme (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
+    ch.verifierOf_spec.2 Γ
+
+/-- `LiftChain.scheme`'s `EnduringSound`, the same way. -/
+theorem LiftChain.scheme_enduringSound {E Comm : Type} {C : Record E → Comm}
+    {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ) (embed : Comm → EB)
+    (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.EnduringSound (ch.scheme (Context := Context) embed Γ) :=
+  liftingScheme_enduringSound (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
+    ch.verifierOf_spec.2 Γ
 
 /-- **Necessity at the snapshot scheme level.** A verifier whose certificate
     carries a B record, an A commitment, and an A certificate — accepted when
