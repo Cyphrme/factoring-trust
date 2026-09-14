@@ -31,39 +31,49 @@ under the union of the hypotheses each direction needs.
 `stuck_lift_not_computableMembership` composes reflection with
 `Effective.NonCertifiable.stuckClaim_not_computableMembership`: a claim
 already proved to have no computable-membership checker stays without one
-under every computable injective lift. `stuck_lift_no_snapshot_scheme`
-restates that at the scheme level, through
-`TrichotomyComp.trichotomy_snap_COMP_iff` — no snapshot-sound scheme with a
-`ComputablePred` verifier exists for the lifted claim, over any commitment
-with a `Computable` commitment function. `exists_computable_injective_embed`
-and `stuck_lift_hypotheses_inhabited` show every hypothesis both results
-need — a computable injective carrier, a computable injective commitment, and
-a B commitment with a computable commitment function — is jointly
-satisfiable, so both results have inhabited hypotheses.
+under every computable injective lift. `stuck_lift_no_snapshot_scheme` is the
+same fact one level up, through `membership_of_lift_snapshot_scheme` rather
+than `computableMembership_of_lift`: a snapshot-sound scheme with a
+`ComputablePred` verifier for the lifted claim would recover computable
+membership for `stuckClaim`'s own projection, so no such scheme exists, over
+any commitment with a `Computable` commitment function.
+`exists_computable_injective_embed` and `stuck_lift_hypotheses_inhabited`
+show every hypothesis both results need — a computable injective carrier, a
+computable injective commitment, and a B commitment with a computable
+commitment function — is jointly satisfiable, so both results have inhabited
+hypotheses.
 
 `lift_snapshot_scheme_iff` states the positive link these stuck results are
-the contrapositive of: over a B commitment with computable `C`, a computable
-snapshot-sound scheme for the lifted claim exists exactly when A's claim has
-computable membership, through `TrichotomyComp.trichotomy_snap_COMP_iff`. The
-snapshot biconditional at the computable stratum turns membership-level
-invariance into scheme-level invariance.
+the contrapositive of, as the pair of its two halves: over a B commitment
+with computable `C`, a computable snapshot-sound scheme for the lifted claim
+exists exactly when A's claim has computable membership.
+`lift_snapshot_scheme_of_membership` is the forward direction and
+`membership_of_lift_snapshot_scheme` the reverse, each built through
+`TrichotomyComp.trichotomy_snap_COMP_iff`. The snapshot biconditional at the
+computable stratum turns membership-level invariance into scheme-level
+invariance.
 
 ## Why injectivity and computability are needed, and in which direction
 
-Preservation (`computableMembership_lift`) needs `embed` and `CA`
-**computable**, not injective: the lift's checker only ever applies them
-forward, to build `embed (CA wA)` from a witness `wA` the checker already
-carries, so nothing is inverted.
+Preservation (`computableMembership_lift`, and at scheme level
+`lift_snapshot_scheme_of_membership`) needs `embed` and `CA` **computable**,
+not injective: the lift's checker only ever applies them forward, to build
+`embed (CA wA)` from a witness `wA` the checker already carries, so nothing
+is inverted.
 
-Reflection (`computableMembership_of_lift`) needs both **computability** (to
-build a checker for `ψ` by composing the lift's checker with the computable
-map `wA ↦ [embed (CA wA)]`) and **injectivity** (`Trichotomy.Transport.
+Reflection (`computableMembership_of_lift`, and at scheme level
+`membership_of_lift_snapshot_scheme`) needs both **computability** (to build
+a checker for `ψ` by composing the lift's checker with the computable map
+`wA ↦ [embed (CA wA)]`) and **injectivity** (`Trichotomy.Transport.
 lift_single`), against two separate failures. A non-injective `CA` shares
 `[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
 non-injective `embed` makes that same entry name other commitments besides
 `CA wA`'s. Either failure keeps the restriction from reading back as `ψ wA`
-itself. `computableMembership_lift_iff` therefore needs the full hypothesis
-set both directions ask for.
+itself: reflection reads A's claim back off a single carried commitment, so
+it needs both maps one-to-one, while preservation never inverts anything, so
+it needs neither. `computableMembership_lift_iff` and `lift_snapshot_scheme_iff`
+therefore each carry the full hypothesis set their two directions ask for,
+even though only one direction of each uses the injectivity.
 
 ## The standing alphabet hypothesis
 
@@ -160,10 +170,44 @@ theorem computableMembership_lift_iff [Primcodable EA] [Primcodable EB] [Primcod
   ⟨computableMembership_of_lift embed hE hinjE CA hC hinjC,
     computableMembership_lift embed hE CA hC⟩
 
+/-- Preservation at scheme level needs no injectivity: `computableMembership_lift`
+    builds the checker, and `trichotomy_snap_COMP_iff` turns determination plus
+    that checker into the scheme. -/
+theorem lift_snapshot_scheme_of_membership [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (CA : Record EA → CommA) (hC : Computable CA)
+    (ψ : Record EA → Prop) (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C)
+    (h : ComputableMembershipOf ψ) :
+    ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
+        (_ : Primcodable S.Proof),
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+  (TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mpr
+    ⟨liftedClaim_determined (Context := Context) embed CA ψ,
+      computableMembership_lift embed hE CA hC h⟩
+
+/-- Reflection at scheme level: injectivity is what it needs, for the same
+    reason `computableMembership_of_lift` needs it — reading the scheme's
+    membership witness back at the single-entry record `[embed (CA wA)]` only
+    recovers `ψ wA` when neither `embed` nor `CA` collapses distinct inputs. -/
+theorem membership_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ψ : Record EA → Prop) (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C)
+    (h : ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
+        (_ : Primcodable S.Proof),
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) :
+    ComputableMembershipOf ψ := by
+  obtain ⟨_, hm⟩ := (TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mp h
+  exact computableMembership_of_lift embed hE hinjE CA hC hinjC hm
+
 /-- At the computable stratum, a record over Core's alphabet carrying A's commitments
     has a computable snapshot-sound scheme for the lifted claim exactly when A's claim
-    has computable membership. The snapshot biconditional at the computable stratum
-    turns membership-level invariance into scheme-level invariance. -/
+    has computable membership, as the pair of `lift_snapshot_scheme_of_membership` and
+    `membership_of_lift_snapshot_scheme`. The snapshot biconditional at the computable
+    stratum turns membership-level invariance into scheme-level invariance. -/
 theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     [Primcodable CommA] {CommB : Type} [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
@@ -173,14 +217,9 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     (∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
         EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
-      ComputableMembershipOf ψ := by
-  rw [TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB]
-  constructor
-  · rintro ⟨_, h⟩
-    exact (computableMembership_lift_iff embed hE hinjE CA hC hinjC).mp h
-  · intro h
-    exact ⟨liftedClaim_determined (Context := Context) embed CA ψ,
-      (computableMembership_lift_iff embed hE hinjE CA hC hinjC).mpr h⟩
+      ComputableMembershipOf ψ :=
+  ⟨membership_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB,
+   lift_snapshot_scheme_of_membership embed hE CA hC ψ ΓB hCB⟩
 
 variable [Denumerable Entry]
 
@@ -218,10 +257,11 @@ theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primco
           (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
             (Effective.NonCertifiable.stuckClaim_determined Context))))
         (_ : Primcodable S.Proof),
-        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) := by
-  intro hS
-  obtain ⟨_, hcm⟩ := (TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mp hS
-  exact stuck_lift_not_computableMembership embed hE hinjE CA hC hinjC hcm
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+  fun hS => Effective.NonCertifiable.stuckClaim_not_computableMembership Context
+    (membership_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC
+      (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+        (Effective.NonCertifiable.stuckClaim_determined Context)) ΓB hCB hS)
 
 /-- The hypotheses are jointly satisfiable: the identity commitment on records and the
     coding carrier make every one of them hold, including `stuck_lift_no_snapshot_scheme`'s

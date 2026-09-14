@@ -65,7 +65,19 @@ hop away is exactly as complete and image-sound as the one it wraps.
 *twice*-lifted claim from a third alphabet: one further lift past the first,
 stated here for three records. The preservation lemmas make no assumption about
 how many times a verifier has already been lifted, so a fourth alphabet and
-beyond follow the same way, by re-instantiating them again.
+beyond follow the same way, by re-instantiating them again — and `LiftChain`
+mechanizes exactly that: an inductive sequence of lifts from a base claim with
+a complete, image-sound verifier, at any finite depth. `LiftChain.verifierOf`
+names the verifier this construction actually produces — `liftedVerifier`
+iterated over the base verifier, one application per `step`, visible in the
+statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
+proves it complete and image-sound for the claim the chain reaches, by
+induction from the base verifier through `liftedVerifier` at each step.
+`LiftChain.scheme` packages `ch.verifierOf` and `verifierOf_spec` as one
+`liftingScheme` application into any further Core commitment, and
+`LiftChain.scheme_enduringSound` gives its `EnduringSound`: at any depth the
+scheme is the lifting scheme over the iterated base verifier, with no second
+induction once the verifier is explicit.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -93,11 +105,19 @@ commitment that `S` accepts. Both reduce to `forced_of_readsLift`.
 `EonEalm.snapshotScheme`'s own verifier is complete and image-sound for any
 determined claim with an explicit checker — no lift involved yet.
 `verified_lifts` combines that with `liftingScheme`: every claim the
-snapshot construction verifies over A lifts, through that same scheme, to an
-enduringly sound claim over B. `enduringScheme_not_imageSound` is the reason
-the link runs through the snapshot construction and not the enduring one
-directly: the enduring verifier's `VC`-soundness says nothing at values
-outside the commitment's image, so it is not image-sound in general.
+snapshot construction verifies over A, ranging over A's own alphabet rather
+than forced to share B's, lifts through that same scheme to an enduringly
+sound claim over B.
+
+**When is the enduring construction's own verifier image-sound?** `VCImageSound`
+names the condition directly on the commitment: a proof `Γ.VC` accepted from a
+committed value `Γ.C w₀` names a value `h` that some record commits to.
+`enduringScheme_imageSound_iff` is the characterization: the enduring
+construction's verifier is image-sound for every monotone determined claim
+exactly when `Γ` has that property. `enduringScheme_not_imageSound`
+demonstrates the condition is not automatic — a lawful commitment whose `VC`
+accepts outside its own image — which is why `verified_lifts` runs the link
+through the snapshot construction rather than the enduring one directly.
 
 ## What this module does NOT show
 
@@ -114,11 +134,11 @@ manufactured. Non-vacuity is witnessed at the generic level by
 genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
-No declaration quantifies over chain length. The deepest case proved here is
-`readsLift_lifted`, one alphabet past the first lift; a fourth alphabet and
-beyond follow by re-instantiating `liftedVerifier_complete`/
-`liftedVerifier_imageSound` again, an argument stated here in prose and never
-mechanized as an induction.
+For chains of pure lifts no multi-step scheme composition is needed, since
+`LiftChain.scheme` reaches every depth in one application. A chain that
+conjoins a claim native to each record at each hop is not a `LiftChain`
+(`LiftChain.step` carries only `lift embed CA ψ`), so no declaration here
+composes `liftingChainScheme` across depths.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
@@ -309,9 +329,11 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → Com
 /-- **The three-record theorem.** A C record carrying B commitments reads the
     twice-lifted A-claim through the lifted verifier: image soundness is
     *preserved* under a further lift (the two lemmas above). This is one further
-    lift past the first, stated here for three records; a fourth alphabet follows the
-    same way, by re-instantiating the two lemmas above again — an argument not
-    mechanized beyond this depth. -/
+    lift past the first, stated here for three records; `LiftChain.verifierOf`
+    below mechanizes a fourth alphabet and beyond, iterating `liftedVerifier`
+    once per step of a chain of any finite depth, with `verifierOf_spec`
+    proving the iterated verifier complete and image-sound by re-instantiating
+    the two lemmas above at each step. -/
 theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → CommA)
     (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
@@ -320,6 +342,46 @@ theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → 
   readsLift_of embed' CB (liftedVerifier embed CB S)
     (liftedVerifier_complete embed CA CB S hcomplete)
     (liftedVerifier_imageSound embed CA CB S himageSound)
+
+/-- A claim reachable by finitely many lifts from a claim with a complete,
+    image-sound verifier, carried with the commitment each record uses. -/
+inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (Record E → Prop) → Type 1
+  | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop) (S : Verifier Comm)
+      (complete : ∀ w, ψ w → ∃ c, S.V (C w) c)
+      (imageSound : ∀ h c, S.V h c → ∃ w, C w = h ∧ ψ w) : LiftChain E Comm C ψ
+  | step {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
+      (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
+      LiftChain EB CommB CB (lift embed CA ψ)
+
+/-- The verifier at any depth: structural recursion over the chain — `base`
+    gives the base verifier, `step` gives `liftedVerifier` applied to the
+    previous depth's verifier — so the construction is visible in the
+    statement, not merely asserted to exist. -/
+def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
+    LiftChain E Comm C ψ → Verifier Comm
+  | _, _, _, _, .base _ _ S _ _ => S
+  | _, _, _, _, .step prev embed CB => liftedVerifier embed CB prev.verifierOf
+
+/-- The step case computes to `liftedVerifier` applied to the previous depth's
+    verifier — `rfl`, so `verifierOf`'s recursive shape is checked, not just
+    described. -/
+theorem LiftChain.verifierOf_step {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    (CB : Record EB → CommB) :
+    (LiftChain.step prev embed CB).verifierOf = liftedVerifier embed CB prev.verifierOf := rfl
+
+/-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
+    — the explicit iterated verifier itself, never merely its existence —
+    complete and image-sound for it. Proved by induction on the chain, from
+    the base verifier through `liftedVerifier` at each `step`. -/
+theorem LiftChain.verifierOf_spec :
+    ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ),
+      (∀ w, ψ w → ∃ c, ch.verifierOf.V (C w) c) ∧
+        (∀ h c, ch.verifierOf.V h c → ∃ w, C w = h ∧ ψ w)
+  | _, _, _, _, .base _ _ _ hc hi => ⟨hc, hi⟩
+  | _, _, _, _, .step prev embed CB =>
+      ⟨liftedVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1,
+        liftedVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2⟩
 
 /-! ## Determination, preserved and reflected -/
 
@@ -455,6 +517,25 @@ theorem liftingScheme_V_iff (embed : CommA → EB) (CA : Record EA → CommA)
     (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof) :
     (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ).V h c ↔
       (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
+
+/-- **The chain's own scheme, at any depth.** `verifierOf`/`verifierOf_spec`
+    already name the explicit iterated verifier, so packaging it through
+    `liftingScheme` needs no further induction on the chain: one application
+    reaches every depth. At any depth the scheme is the lifting scheme over
+    the iterated base verifier. -/
+def LiftChain.scheme {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop}
+    (ch : LiftChain E Comm C ψ) (embed : Comm → EB) (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.Scheme Γ (liftedClaim (Context := Context) embed C ψ) :=
+  liftingScheme (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
+    ch.verifierOf_spec.2 Γ
+
+/-- `LiftChain.scheme`'s `EnduringSound`, the same way. -/
+theorem LiftChain.scheme_enduringSound {E Comm : Type} {C : Record E → Comm}
+    {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ) (embed : Comm → EB)
+    (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.EnduringSound (ch.scheme (Context := Context) embed Γ) :=
+  liftingScheme_enduringSound (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
+    ch.verifierOf_spec.2 Γ
 
 /-- **Necessity at the snapshot scheme level.** A verifier whose certificate
     carries a B record, an A commitment, and an A certificate — accepted when
@@ -611,19 +692,68 @@ theorem snapshotScheme_imageSound (Γ : EonEalm.Commitment EB Comm) (φ : EonEal
   exact ⟨w, hC, (hnp w).mpr ⟨t, ht⟩⟩
 
 /-- Every claim the snapshot construction verifies over A lifts, through that same
-    scheme, to an enduringly verifiable claim over B. -/
-theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EB Comm)
-    (φ : EonEalm.Claim EB Context) (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+    scheme, to an enduringly verifiable claim over B. A's commitment and claim range
+    over their own alphabet `EA`, never forced to share B's. -/
+theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EA Comm)
+    (φ : EonEalm.Claim EA Context) (hd : EonEalm.Determined φ) (W : Type)
+    (Chk : EonEalm.Record EA → W → Prop)
     (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) (ΓB : EonEalm.Commitment EB CommB) :
     EonEalm.EnduringSound
-      (liftingScheme (EA := EB) (Context := Context) embed Γ.C
+      (liftingScheme (EA := EA) (Context := Context) embed Γ.C
         (schemeVerifier (EonEalm.snapshotScheme Γ φ hd W Chk hnp))
         (snapshotScheme_complete Γ φ hd W Chk hnp)
         (snapshotScheme_imageSound Γ φ hd W Chk hnp) ΓB) :=
   liftingScheme_enduringSound _ _ _ _ _ ΓB
 
+/-- The extension proof is image-sound in its target: a proof accepted from a
+    committed value names a value some record commits to. -/
+def VCImageSound {E Comm : Type} (Γ : EonEalm.Commitment E Comm) : Prop :=
+  ∀ w₀ h π, Γ.VC (Γ.C w₀) h π → ∃ w, Γ.C w = h
+
+theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : EonEalm.Commitment E Comm)
+    (hΓ : VCImageSound Γ) (φ : EonEalm.Claim E Context) (hd : EonEalm.Determined φ)
+    (hm : EonEalm.Monotone φ) (W : Type) (Chk : EonEalm.Record E → W → Prop)
+    (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) :
+    ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ hd W Chk hnp)).V h c →
+      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w := by
+  rintro h ⟨w₀, t, π⟩ ⟨hchk, hvc⟩
+  obtain ⟨w, rfl⟩ := hΓ w₀ _ _ hvc
+  have hext : w₀ ⊑ w := Γ.soundness w₀ w _ _ π hvc rfl rfl
+  have h0 : EonEalm.determinedProj φ hd w₀ := (hnp w₀).mpr ⟨t, hchk⟩
+  refine ⟨w, rfl, ?_⟩
+  exact (EonEalm.determinedProj_iff hd w Classical.ofNonempty).mpr
+    (hm w₀ w _ ((EonEalm.determinedProj_iff hd w₀ _).mp h0) hext)
+
+theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
+    (Γ : EonEalm.Commitment E Comm)
+    (h : ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ (Context := Context) (fun _ _ => True)
+        (fun _ _ _ => Iff.rfl) Unit (fun _ _ => True)
+        (fun _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))).V h c →
+      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj (Context := Context) (fun _ _ => True)
+        (fun _ _ _ => Iff.rfl) w) :
+    VCImageSound Γ := by
+  intro w₀ hh π hvc
+  obtain ⟨w, hw, _⟩ := h hh (w₀, (), π) ⟨trivial, hvc⟩
+  exact ⟨w, hw⟩
+
+/-- The characterization: the enduring construction's verifier is image-sound for
+    every monotone determined claim exactly when the extension proof is image-sound
+    from committed values. -/
+theorem enduringScheme_imageSound_iff {E Comm : Type} (Γ : EonEalm.Commitment E Comm) :
+    VCImageSound Γ ↔
+      ∀ (φ : EonEalm.Claim E Context) (hd : EonEalm.Determined φ), EonEalm.Monotone φ →
+        ∀ (W : Type) (Chk : EonEalm.Record E → W → Prop)
+          (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t),
+        ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ hd W Chk hnp)).V h c →
+          ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w :=
+  ⟨fun hΓ φ hd hm W Chk hnp => enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hnp,
+   fun h => vcImageSound_of_enduringScheme_imageSound Γ
+     (h _ _ (fun _ _ _ hx _ => hx) Unit _ _)⟩
+
 /-- The enduring construction's verifier is NOT image-sound in general: `VC`
-    soundness says nothing at values outside the commitment's image. -/
+    soundness says nothing at values outside the commitment's image. The
+    characterization above names exactly what closes this gap; this is the
+    demonstration that the gap is not automatically closed. -/
 theorem enduringScheme_not_imageSound :
     ∃ (Γ : EonEalm.Commitment EB (Option (EonEalm.Record EB))) (hnp : ∀ w,
         EonEalm.determinedProj (Context := Context) (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔

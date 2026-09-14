@@ -35,16 +35,16 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these nine
+text recorded above it, so a foreign axiom entering any of these twelve
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
-`Context := Bool`, `Entry := ℕ`, and two concrete alphabets for the
-transport/lifting witnesses — the same parameters whose axiom-freedom this
-file's first section establishes are also shown here to admit a real
-inhabitant. The `run_cmd` at the end closes the wider directive directly,
-independent of the nine flagships: no `axiom` anywhere in this project's own
-modules, reachable or not.
+`Context := Bool`, `Entry := ℕ`, and concrete alphabet chains of varying
+depth for the transport/lifting witnesses — the same parameters whose
+axiom-freedom this file's first section establishes are also shown here to
+admit a real inhabitant. The `run_cmd` at the end closes the wider
+directive directly, independent of the twelve flagships: no `axiom`
+anywhere in this project's own modules, reachable or not.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -104,6 +104,24 @@ info: 'Trichotomy.Transport.neutral_cannot_cure' depends on axioms: [propext, Qu
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.neutral_cannot_cure
+
+/--
+info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
+
+/--
+info: 'Trichotomy.Transport.LiftChain.verifierOf_spec' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.LiftChain.verifierOf_spec
+
+/--
+info: 'Effective.Lifting.lift_snapshot_scheme_of_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Lifting.lift_snapshot_scheme_of_membership
 
 /-! ## Non-vacuity by instance -/
 
@@ -181,11 +199,105 @@ example : Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
     Monotone (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
   ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
 
+/-- (e) the positive side of `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
+    lifted inclusion claim (A's claim "entry 3 is in the record"), with the
+    computable injective carrier `Encodable.encode` and `idCommitmentComp` —
+    B then has a computable snapshot-sound scheme. With (b)'s `stuckClaim`
+    instance above, both sides of the iff occur. -/
+example :
+    ∃ (S : Scheme (idCommitmentComp (Entry := ℕ))
+          (Trichotomy.Transport.liftedClaim (Context := Bool)
+            (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
+            (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+              (TrichotomyComp.inclusionClaim_determined Bool 3))))
+        (_ : Primcodable S.Proof),
+        SnapshotSound S ∧ ComputablePred (fun p : Record ℕ × S.Proof => S.V p.1 p.2) :=
+  (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
+      (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
+      (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim_determined Bool 3))
+      (idCommitmentComp (Entry := ℕ)) Computable.id).mpr
+    (TrichotomyComp.inclusionClaim_computableMembership (Entry := ℕ) Bool 3)
+
+/-- (f) `VCImageSound` holds for the identity commitment: the
+    characterization's condition is satisfiable, while
+    `enduringScheme_not_imageSound` shows it is not automatic. This is
+    satisfied only by surjectivity, though: `idCommitment.C = id` commits
+    every value, so `VCImageSound` holds here whatever `VC` does. Instance
+    (f′) below gives the condition's genuine content, where `C` is not
+    surjective. -/
+example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
+  fun _ h _ _ => ⟨h, rfl⟩
+
+/-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
+    narrowed to accept only between `some` values — never to the target
+    `none`. It shares `C := some` with `enduringScheme_not_imageSound`'s
+    witness and differs only in `VC`: that witness's `VC` also accepts to the
+    target `none` from any source, and `none` is no record's commitment, which
+    is exactly what breaks image soundness there. -/
+def someImageSoundCommitment : Commitment Bool (Option (Record Bool)) where
+  VCProof := Unit
+  C := some
+  VC := fun h₀ h _ => ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
+  binding := fun _ _ h => Option.some.inj h
+  soundness := by
+    rintro w₀ w h₀ h _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
+    simp at h0 hh; subst h0; subst hh; exact hab
+  completeness := fun w₀ w hext => ⟨(), w₀, w, rfl, rfl, hext⟩
+
+open Trichotomy.Transport in
+/-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
+example : VCImageSound someImageSoundCommitment := by
+  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
+  exact ⟨w, rfl⟩
+
+open Trichotomy.Transport in
+/-- (g) a concrete `LiftChain` of depth two — base, step, step — at concrete
+    alphabets, with the non-constant base claim and rejecting verifier from
+    (c) above, threaded through two further `id` lifts. -/
+def liftChainDepthTwo :
+    LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
+      (lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (lift (id : Record Bool → Record Bool) id (fun w => w = [true]))) :=
+  .step (.step (.base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
+      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)) id id) id id
+
+open Trichotomy.Transport in
+/-- (g), first half: `verifierOf_spec` applied to the depth-two chain — the
+    *explicit* verifier `liftChainDepthTwo.verifierOf`, not a bare
+    existential, is complete and image-sound for the twice-lifted claim. -/
+example :
+    (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
+            (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w →
+      ∃ c, liftChainDepthTwo.verifierOf.V (id w) c) ∧
+    ∀ h c, liftChainDepthTwo.verifierOf.V h c → ∃ w, id w = h ∧
+      lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w :=
+  liftChainDepthTwo.verifierOf_spec
+
+open Trichotomy.Transport in
+/-- (g), second half: the explicit depth-two verifier is not the
+    always-accepting verifier — it provably rejects `[[[false]]]`. What makes
+    the chain result contentful is the first half's statement, which names
+    `liftChainDepthTwo.verifierOf` itself; this rejection shows that named
+    verifier discriminates. -/
+example : ¬ ∃ c, liftChainDepthTwo.verifierOf.V [[[false]]] c := by
+  rintro ⟨⟨wB, hA, wB1, hA1, _⟩, hwB, hA_mem, hwB1, hA1_mem, hA1_eq⟩
+  simp only [LiftChain.verifierOf, id] at hwB hA_mem hwB1 hA1_mem hA1_eq
+  subst hwB
+  have hA_eq : hA = [[false]] := List.mem_singleton.mp hA_mem
+  subst hA_eq
+  subst hwB1
+  have hA1_eq' : hA1 = [false] := List.mem_singleton.mp hA1_mem
+  rw [hA1_eq'] at hA1_eq
+  exact absurd hA1_eq (by decide)
+
 end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the nine named
+The footprint scan above only sees axioms reachable from the twelve named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
