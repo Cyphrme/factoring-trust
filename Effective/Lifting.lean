@@ -41,6 +41,13 @@ need — a computable injective carrier, a computable injective commitment, and
 a B commitment with a computable commitment function — is jointly
 satisfiable, so both results have inhabited hypotheses.
 
+`lift_snapshot_scheme_iff` states the positive link these stuck results are
+the contrapositive of: over a B commitment with computable `C`, a computable
+snapshot-sound scheme for the lifted claim exists exactly when A's claim has
+computable membership, through `TrichotomyComp.trichotomy_snap_COMP_iff`. The
+snapshot biconditional at the computable stratum turns membership-level
+invariance into scheme-level invariance.
+
 ## Why injectivity and computability are needed, and in which direction
 
 Preservation (`computableMembership_lift`) needs `embed` and `CA`
@@ -151,6 +158,27 @@ theorem computableMembership_lift_iff [Primcodable EA] [Primcodable EB] [Primcod
     ComputableMembershipOf (lift embed CA ψ) ↔ ComputableMembershipOf ψ :=
   ⟨computableMembership_of_lift embed hE hinjE CA hC hinjC,
     computableMembership_lift embed hE CA hC⟩
+
+/-- At the computable stratum, a record over Core's alphabet carrying A's commitments
+    has a computable snapshot-sound scheme for the lifted claim exactly when A's claim
+    has computable membership. The snapshot biconditional at the computable stratum
+    turns membership-level invariance into scheme-level invariance. -/
+theorem lift_snapshot_scheme_iff [Primcodable EonEalm.Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → EonEalm.Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : RecordOf EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ψ : RecordOf EA → Prop) (ΓB : EonEalm.Commitment CommB) (hCB : Computable ΓB.C) :
+    (∃ (S : EonEalm.Scheme ΓB (liftedClaim embed CA ψ)) (_ : Primcodable S.Proof),
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
+      ComputableMembershipOf ψ := by
+  rw [TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB]
+  constructor
+  · rintro ⟨_, h⟩
+    exact (computableMembership_lift_iff embed hE hinjE CA hC hinjC).mp h
+  · intro h
+    exact ⟨liftedClaim_determined embed CA ψ,
+      (computableMembership_lift_iff embed hE hinjE CA hC hinjC).mpr h⟩
 
 variable [Denumerable EonEalm.Entry]
 
