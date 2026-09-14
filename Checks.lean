@@ -371,12 +371,22 @@ section HeadChain
 open Trichotomy.Transport
 open Witness.Composition
 
-/-- A's claim: four distinct, non-constant, decidable record predicates,
-    conjoined. -/
-def headChainψ (w : Record Bool) : Prop :=
-  w.length = 1 ∧ w.head? = some true ∧ true ∈ w ∧ false ∉ w
+/-- A's four readings: whether the record's entries 0 through 3 are `true`
+    (`List.getD` defaults a missing entry to `false`, so a record shorter
+    than the position in question fails that reading). -/
+def headChainP0 (w : Record Bool) : Prop := w.getD 0 false = true
+def headChainP1 (w : Record Bool) : Prop := w.getD 1 false = true
+def headChainP2 (w : Record Bool) : Prop := w.getD 2 false = true
+def headChainP3 (w : Record Bool) : Prop := w.getD 3 false = true
 
-/-- A's verifier: checks all four conjuncts of `headChainψ`. -/
+/-- A's claim: the four readings above, conjoined — four independent,
+    non-constant, decidable record predicates (the four
+    `headChainP*`-independence examples below each exhibit a record where
+    the other three hold and it alone fails). -/
+def headChainψ (w : Record Bool) : Prop :=
+  headChainP0 w ∧ headChainP1 w ∧ headChainP2 w ∧ headChainP3 w
+
+/-- A's verifier: checks all four readings of `headChainψ`. -/
 def headChainS : Verifier (Record Bool) := ⟨Unit, fun h _ => headChainψ h⟩
 
 /-- The base link of the head's chain: one record, `headChainS` checking the
@@ -385,19 +395,47 @@ def headChainPrev : LiftChain Bool (Record Bool) id headChainψ :=
   .base id headChainψ headChainS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
 
 /-- `headChainS` is not the always-accepting verifier: it provably rejects
-    `[false]` — its second conjunct, `head? = some true`, fails. -/
+    `[false]` — its first reading, entry 0, is `false`, not `true`. -/
 example : ¬ headChainS.V [false] () := by
-  show ¬ headChainψ [false]
-  rintro ⟨_, h2, _, _⟩
-  simp at h2
+  unfold headChainS headChainψ headChainP0 headChainP1 headChainP2 headChainP3
+  decide
+
+/-- Independence: `headChainP0` can fail while the other three hold. -/
+example :
+    ¬ headChainP0 [false, true, true, true] ∧ headChainP1 [false, true, true, true] ∧
+      headChainP2 [false, true, true, true] ∧ headChainP3 [false, true, true, true] := by
+  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+
+/-- Independence: `headChainP1` can fail while the other three hold. -/
+example :
+    headChainP0 [true, false, true, true] ∧ ¬ headChainP1 [true, false, true, true] ∧
+      headChainP2 [true, false, true, true] ∧ headChainP3 [true, false, true, true] := by
+  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+
+/-- Independence: `headChainP2` can fail while the other three hold. -/
+example :
+    headChainP0 [true, true, false, true] ∧ headChainP1 [true, true, false, true] ∧
+      ¬ headChainP2 [true, true, false, true] ∧ headChainP3 [true, true, false, true] := by
+  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+
+/-- Independence: `headChainP3` can fail while the other three hold. -/
+example :
+    headChainP0 [true, true, true, false] ∧ headChainP1 [true, true, true, false] ∧
+      headChainP2 [true, true, true, false] ∧ ¬ headChainP3 [true, true, true, false] := by
+  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
 
 /-- B's alphabet: entries are A-commitments, `Record Bool` itself (the identity
     carrier `id`, injective). -/
 abbrev HeadChainB := Record Bool
 
-def headChainE1 : HeadChainB := [true]
+/-- The A commitment all four of `headChainψ`'s readings hold at — carried by
+    B's record below as the value the lift is witnessed through. -/
+def headChainE1 : HeadChainB := [true, true, true, true]
 def headChainE2 : HeadChainB := [false]
 def headChainE3 : HeadChainB := [true, true]
+
+theorem headChainψ_E1 : headChainψ headChainE1 := by
+  unfold headChainψ headChainP0 headChainP1 headChainP2 headChainP3 headChainE1; decide
 
 /-- B's three native claims, the `inclusionClaim` shape
     (`Effective/Trichotomy.lean`): membership of a fixed A-commitment. -/
@@ -415,6 +453,29 @@ theorem headChainC2_mono : Monotone headChainC2 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
 theorem headChainC3_mono : Monotone headChainC3 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+
+/-- Independence: B's first native claim can fail while the other two hold —
+    a record carrying `headChainE2` and `headChainE3`, not `headChainE1`. -/
+example :
+    ¬ headChainC1 [headChainE2, headChainE3] true ∧ headChainC2 [headChainE2, headChainE3] true ∧
+      headChainC3 [headChainE2, headChainE3] true := by
+  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
+
+/-- Independence: B's second native claim can fail while the other two
+    hold — a record carrying `headChainE1` and `headChainE3`, not
+    `headChainE2`. -/
+example :
+    headChainC1 [headChainE1, headChainE3] true ∧ ¬ headChainC2 [headChainE1, headChainE3] true ∧
+      headChainC3 [headChainE1, headChainE3] true := by
+  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
+
+/-- Independence: B's third native claim can fail while the other two
+    hold — the same record (i)'s rejection below uses, carrying
+    `headChainE1` and `headChainE2`, not `headChainE3`. -/
+example :
+    headChainC1 [headChainE1, headChainE2] true ∧ headChainC2 [headChainE1, headChainE2] true ∧
+      ¬ headChainC3 [headChainE1, headChainE2] true := by
+  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
 
 /-- B's native Core claim: the conjunction of the three. -/
 def headChainφ : Claim HeadChainB Bool :=
@@ -449,11 +510,28 @@ theorem headChainScheme_enduringSound : EnduringSound headChainScheme :=
   headChainPrev.andScheme_enduringSound (Context := Bool) id headChainφ_det headChainφ_mono
     Unit headChainChk headChainφ_hnp (idCommitment (Entry := HeadChainB))
 
+/-- (i), at the rejected record: A's lifted claim holds there, carried by
+    `headChainE1`, which satisfies all four of A's readings
+    (`headChainψ_E1`). -/
+example :
+    lift (id : Record Bool → HeadChainB) id headChainψ
+      ([headChainE1, headChainE2] : Record HeadChainB) :=
+  ⟨headChainE1, (by unfold headChainE1 headChainE2; decide), headChainE1, rfl, headChainψ_E1⟩
+
+/-- (i), at the rejected record: B's first native claim holds there. -/
+example : headChainC1 ([headChainE1, headChainE2] : Record HeadChainB) true := by
+  unfold headChainC1 headChainE1 headChainE2; decide
+
+/-- (i), at the rejected record: B's second native claim holds there. -/
+example : headChainC2 ([headChainE1, headChainE2] : Record HeadChainB) true := by
+  unfold headChainC2 headChainE1 headChainE2; decide
+
 /-- (i), second half: the scheme's verifier rejects a concrete certificate at a
     concrete commitment where the third of B's three native claims fails —
-    `headChainE3` is absent from `[headChainE1, headChainE2]`, and every
-    A-record-carrying prefix of it inherits that absence
-    (`List.mem_append_left`). -/
+    A's lifted claim and B's first two native claims all hold at that
+    record (the three facts just above), and only `headChainE3` is absent
+    from `[headChainE1, headChainE2]`; every A-record-carrying prefix of it
+    inherits that absence (`List.mem_append_left`). -/
 example : ¬ ∃ c, headChainScheme.V ([headChainE1, headChainE2] : Record HeadChainB) c := by
   intro ⟨c, hacc⟩
   obtain ⟨wB, ⟨⟨_cA, _sp⟩, _w⟩, _vc⟩ := c
