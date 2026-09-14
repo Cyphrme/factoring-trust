@@ -416,39 +416,6 @@ theorem windowScheme_certLen (D : Decomposition) (Context : Type) (μ : Entry �
   rw [hlen]
   exact D.count a b
 
-/-! ## Why `pinsEnd` cannot be dropped
-
-The counterexample: a `cover`-like function supplying **no**
-blocks for a positive, empty window (`cover b b = []`, `b > 0`) — which can still
-satisfy `consecutive` (vacuously: the empty list is consecutive and sums to
-`b - b = 0`) and `count` (`0 ≤` anything) — lets a `windowScheme`-shaped verifier
-accept the empty certificate against the commitment of the **empty** record,
-while `windowClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].
-length`). Stated directly over the empty certificate and an arbitrary `cover`
-hypothesis `cover b b = []`, isolating `pinsEnd` as the field that forecloses it
-without needing a full `Decomposition` missing that one field. -/
-
-/-- **The counterexample.** Given only `cover b b = []` (no `pinsEnd`), the
-    empty certificate is accepted by a `windowScheme`-shaped verifier for
-    `cover` at the commitment of the empty record, yet `windowClaim b b
-    (finalize Γm.e)` fails there whenever `b > 0` — `pinsEnd`'s absence is
-    exactly what a sound scheme cannot survive. -/
-theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
-    (finalize : M → V) (cover : Nat → Nat → List Block) (b : Nat) (hb : 0 < b)
-    (hempty : cover b b = []) (ξ : Context) :
-    (fun (h : Comm) (c : List (Block × M)) =>
-        c.map Prod.fst = cover b b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
-          finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
-      (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
-      ¬ windowClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
-  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
-  · simpa using hempty.symm
-  · intro p hp; simp at hp
-  · rfl
-  · rintro ⟨hble, -⟩
-    simp only [List.length_nil] at hble
-    omega
-
 /-! ## Aligned blocks, and the canonical binary cover
 
 `Instance.QueryProof.blocks` lays its blocks low-bit-first (`blockLens`,
@@ -1133,6 +1100,65 @@ theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ 
     have hb0 : b = 0 := by omega
     subst hb0
     simp
+
+/-! ## Why `pinsEnd` cannot be dropped
+
+A `cover`-like function supplying **no** blocks for a positive, empty window
+(`cover b b = []`, `b > 0`) lets a `windowScheme`-shaped verifier accept the
+empty certificate against the commitment of the **empty** record, while
+`windowClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].length`).
+That alone leaves open whether such a `cover` could ever satisfy `consecutive`,
+the first half of `pinsEnd` and `count` genuinely, or only by also being
+malformed elsewhere. `windowScheme_pinsEnd_needed` below settles it with a
+witness: `binaryCover.cover`, with its diagonal entries replaced by `[]`. Away
+from the diagonal it is `binaryCover.cover` outright, so it inherits
+`consecutive`, `pinsEnd`'s first conjunct and `count` there directly; on the
+diagonal the empty list satisfies all three of those vacuously. Only `pinsEnd`'s
+second conjunct — some block reaches exactly `b` — fails, at every `b > 0`, and
+that is exactly where the counterexample bites. -/
+
+/-- **The counterexample, with a witness proving the other fields
+    satisfiable.** A cover function exists that satisfies `consecutive`, the
+    first conjunct of `pinsEnd` (every block ends at or before the window's
+    own right endpoint) and a count bound of `2 * Nat.log2 (y - x) + 2`, for
+    *every* `x y` — yet, lacking the second conjunct of `pinsEnd`, lets a
+    `windowScheme`-shaped verifier accept the empty certificate at the
+    commitment of the empty record for window `[b, b)` while `windowClaim b b
+    (finalize Γm.e)` fails there, for every `b > 0`. The witness is
+    `binaryCover.cover` off the diagonal and `[]` on it. -/
+theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
+    (finalize : M → V) (b : Nat) (hb : 0 < b) (ξ : Context) :
+    ∃ cover : Nat → Nat → List Block,
+      (∀ x y, Consecutive ((cover x y).filter (fun blk => 0 < blk.2)) x ∧
+        (((cover x y).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = y - x) ∧
+      (∀ x y, ∀ blk ∈ cover x y, blk.1 + blk.2 ≤ y) ∧
+      (∀ x y, (cover x y).length ≤ 2 * Nat.log2 (y - x) + 2) ∧
+      ¬ (∃ blk ∈ cover b b, blk.1 + blk.2 = b) ∧
+      (fun (h : Comm) (c : List (Block × M)) =>
+          c.map Prod.fst = cover b b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
+            finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
+        (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
+      ¬ windowClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
+  refine ⟨fun x y => if x = y then [] else binaryCover.cover x y, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x y
+    by_cases hxy : x = y
+    · subst hxy; simp [Consecutive]
+    · simpa [hxy] using binaryCover.consecutive x y
+  · intro x y blk hblk
+    by_cases hxy : x = y
+    · simp [hxy] at hblk
+    · simp only [if_neg hxy] at hblk
+      exact (binaryCover.pinsEnd x y).1 blk hblk
+  · intro x y
+    by_cases hxy : x = y
+    · simp [hxy]
+    · simpa [hxy] using binaryCover.count x y
+  · simp
+  · refine ⟨by simp, ?_, rfl⟩
+    intro p hp; simp at hp
+  · rintro ⟨hble, -⟩
+    simp only [List.length_nil] at hble
+    omega
 
 /-! ## Concrete covers, for the reviewer
 
