@@ -29,7 +29,7 @@ mechanized here. Both inhabit the same cell, and the cell needs one inhabitant.
 
 ## The alphabet hypothesis, and why some hypothesis is unavoidable
 
-`Core.Model.Entry` is an opaque `axiom`, so a claim over `Record = List Entry` can
+`Core.Model.Entry` is a bare parameter, so a claim over `Record = List Entry` can
 only reach a non-Σ₁ predicate if the alphabet is rich enough to name programs.
 `[Denumerable Entry]` — the alphabet is countably infinite under a computable
 coding, exactly what `Core.Model.Entry`'s own doc-comment already asserts of Σ — is
@@ -52,6 +52,8 @@ namespace Effective.NonCertifiable
 
 open EonEalm TrichotomyComp
 
+variable {Entry Context : Type} [Nonempty Context]
+
 /-! ## Σ₁ membership *is* recursive enumerability -/
 
 /-- `ComputableMembership` — a Σ₁-witness checker that is `ComputablePred`, existentially
@@ -60,7 +62,7 @@ open EonEalm TrichotomyComp
     type's `Primcodable` coding: `Nat.rfind` scans ℕ, decodes each index as a candidate
     witness, and halts on the first one the checker accepts. Without this, no
     computable-stratum claim can be *refuted*, only established. -/
-theorem computableMembership_rePred [Primcodable Entry] {ψ : Record → Prop}
+theorem computableMembership_rePred [Primcodable Entry] {ψ : Record Entry → Prop}
     (h : ComputableMembership ψ) : REPred ψ := by
   obtain ⟨W, hWPC, Chk, hChk, hiff⟩ := h
   letI := hWPC
@@ -69,10 +71,10 @@ theorem computableMembership_rePred [Primcodable Entry] {ψ : Record → Prop}
   -- be threaded through the search below (where it would be needed at a *different*
   -- argument shape than the one the bundle carries).
   obtain ⟨g, hg, hgeq⟩ := ComputablePred.computable_iff.1 hChk
-  have hgiff : ∀ (w : Record) (t : W), Chk w t ↔ g (w, t) = true := fun w t =>
+  have hgiff : ∀ (w : Record Entry) (t : W), Chk w t ↔ g (w, t) = true := fun w t =>
     (congrFun hgeq (w, t)).to_iff
   -- The search predicate: index `n` succeeds iff it codes a witness the checker accepts.
-  have hqc : Computable₂ fun (w : Record) (n : ℕ) =>
+  have hqc : Computable₂ fun (w : Record Entry) (n : ℕ) =>
       ((Encodable.decode (α := W) n).map fun t => g (w, t)).getD false :=
     Computable.option_getD
       (Computable.option_map (Computable.decode.comp Computable.snd)
@@ -110,15 +112,15 @@ theorem rePred_comp {α β} [Primcodable α] [Primcodable β] {p : β → Prop} 
     alphabet's richness, not any choice of claim, that makes non-certifiability
     reachable at all. -/
 theorem computableMembership_of_isEmpty [Primcodable Entry] [IsEmpty Entry]
-    (ψ : Record → Prop) : ComputableMembership ψ := by
+    (ψ : Record Entry → Prop) : ComputableMembership ψ := by
   classical
-  have hnil : ∀ w : Record, w = [] := fun w => match w with
+  have hnil : ∀ w : Record Entry, w = [] := fun w => match w with
     | [] => rfl
     | e :: _ => (IsEmpty.false e).elim
   refine ⟨Unit, inferInstance, fun w _ => ψ w, ?_,
     fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   refine ComputablePred.computable_iff.2
-    ⟨fun _ => decide (ψ ([] : Record)), Computable.const _, funext fun p => propext ?_⟩
+    ⟨fun _ => decide (ψ ([] : Record Entry)), Computable.const _, funext fun p => propext ?_⟩
   rw [hnil p.1]
   exact (decide_eq_true_iff).symm
 
@@ -142,7 +144,8 @@ def entryCode (e : Entry) : Nat.Partrec.Code :=
 def codeEntry (c : Nat.Partrec.Code) : Entry :=
   Denumerable.ofNat Entry (Encodable.encode c)
 
-theorem entryCode_codeEntry (c : Nat.Partrec.Code) : entryCode (codeEntry c) = c := by
+theorem entryCode_codeEntry (c : Nat.Partrec.Code) :
+    entryCode (codeEntry (Entry := Entry) c) = c := by
   simp [entryCode, codeEntry, Denumerable.encode_ofNat, Denumerable.ofNat_encode]
 
 theorem codeEntry_computable : Computable (codeEntry : Nat.Partrec.Code → Entry) :=
@@ -151,7 +154,7 @@ theorem codeEntry_computable : Computable (codeEntry : Nat.Partrec.Code → Entr
 /-- A single-entry record, as a computable function of the program it names. This is
     the embedding along which both claims restrict to the halting predicate. -/
 theorem singletonRecord_computable :
-    Computable fun c : Nat.Partrec.Code => ([codeEntry c] : Record) :=
+    Computable fun c : Nat.Partrec.Code => ([codeEntry (Entry := Entry) c] : Record Entry) :=
   Computable₂.comp Computable.list_cons codeEntry_computable (Computable.const [])
 
 /-- The entry's build never terminates: the program it names diverges on input `0`.
@@ -162,7 +165,8 @@ def Diverges (e : Entry) : Prop := ¬ (Nat.Partrec.Code.eval (entryCode e) 0).Do
 /-- A settled build, exhibited: `Code.zero` halts on every input, so the entry naming
     it is a concrete non-`Diverges` entry. This is what makes the non-monotone
     witness's flip a construction rather than an existence claim. -/
-theorem not_diverges_settledEntry : ¬ Diverges (codeEntry Nat.Partrec.Code.zero) := by
+theorem not_diverges_settledEntry :
+    ¬ Diverges (codeEntry (Entry := Entry) Nat.Partrec.Code.zero) := by
   intro h
   refine h ?_
   rw [entryCode_codeEntry]
@@ -181,13 +185,16 @@ section Witnesses
 variable [Denumerable Entry]
 
 /-- The `(D, ¬C, M)` witness: the record contains an entry whose build diverges. -/
-def stuckClaim : Claim := fun w _ => ∃ e ∈ w, Diverges e
+def stuckClaim (Context : Type) : Claim Entry Context := fun w _ => ∃ e ∈ w, Diverges e
 
-theorem stuckClaim_determined : Determined stuckClaim := fun _ _ _ => Iff.rfl
+theorem stuckClaim_determined (Context : Type) :
+    Determined (stuckClaim (Entry := Entry) Context) :=
+  fun _ _ _ => Iff.rfl
 
 /-- Appending can only add entries, so a divergent entry present in `w` is still
     present in any `w'` extending it. -/
-theorem stuckClaim_monotone : Monotone stuckClaim := by
+theorem stuckClaim_monotone (Context : Type) :
+    Monotone (stuckClaim (Entry := Entry) Context) := by
   rintro w w' _ ⟨e, hmem, hdiv⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hdiv⟩
 
@@ -195,8 +202,9 @@ theorem stuckClaim_monotone : Monotone stuckClaim := by
     `c ↦ [codeEntry c]` gives exactly `¬(eval c 0).Dom`, which is not r.e.
     (`ComputablePred.halting_problem_not_re`); `computableMembership_rePred` carries
     that back to `ComputableMembership`. -/
-theorem stuckClaim_not_computableMembership :
-    ¬ ComputableMembership (determinedProj stuckClaim stuckClaim_determined) := by
+theorem stuckClaim_not_computableMembership (Context : Type) [Nonempty Context] :
+    ¬ ComputableMembership
+      (determinedProj (stuckClaim (Entry := Entry) Context) (stuckClaim_determined Context)) := by
   intro h
   refine ComputablePred.halting_problem_not_re 0 ?_
   refine REPred.of_eq
@@ -210,25 +218,27 @@ the same reason, but refuted by the next append that lands a settled build — t
 monotonicity failure is exhibited, not assumed. -/
 
 /-- The `(D, ¬C, ¬M)` witness: every entry in the record names a divergent build. -/
-def unsettledClaim : Claim := fun w _ => ∀ e ∈ w, Diverges e
+def unsettledClaim (Context : Type) : Claim Entry Context := fun w _ => ∀ e ∈ w, Diverges e
 
-theorem unsettledClaim_determined : Determined unsettledClaim :=
+theorem unsettledClaim_determined (Context : Type) :
+    Determined (unsettledClaim (Entry := Entry) Context) :=
   fun _ _ _ => Iff.rfl
 
+omit [Nonempty Context] in
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
 theorem unsettledClaim_not_monotone (ξ : Context) :
-    ¬ Monotone unsettledClaim := by
+    ¬ Monotone (unsettledClaim (Entry := Entry) Context) := by
   intro hmono
-  have h0 : unsettledClaim ([] : Record) ξ := by simp [unsettledClaim]
-  have hext : ([] : Record) ⊑ [codeEntry Nat.Partrec.Code.zero] :=
-    ⟨[codeEntry Nat.Partrec.Code.zero], by simp⟩
+  have h0 : unsettledClaim Context ([] : Record Entry) ξ := by simp [unsettledClaim]
+  have hext : ([] : Record Entry) ⊑ [codeEntry (Entry := Entry) Nat.Partrec.Code.zero] :=
+    ⟨[codeEntry (Entry := Entry) Nat.Partrec.Code.zero], by simp⟩
   exact not_diverges_settledEntry
     (hmono [] _ ξ h0 hext _ (List.mem_singleton_self _))
 
-theorem unsettledClaim_not_computableMembership :
+theorem unsettledClaim_not_computableMembership (Context : Type) [Nonempty Context] :
     ¬ ComputableMembership
-      (determinedProj unsettledClaim unsettledClaim_determined) := by
+      (determinedProj (unsettledClaim (Entry := Entry) Context) (unsettledClaim_determined Context)) := by
   intro h
   refine ComputablePred.halting_problem_not_re 0 ?_
   refine REPred.of_eq
@@ -244,33 +254,33 @@ refutes enduring soundness too. -/
 
 /-- Row 4's cell, closed: `stuckClaim` admits no snapshot-sound scheme with a
     `ComputablePred` verifier over any computable commitment. -/
-theorem stuckClaim_no_snapshot_scheme {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm)
-    (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ stuckClaim) (_ : Primcodable S.Proof),
+theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
+    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
+    ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   intro hS
-  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ stuckClaim hCComp).mp hS
-  exact stuckClaim_not_computableMembership hcm
+  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ (stuckClaim Context) hCComp).mp hS
+  exact stuckClaim_not_computableMembership Context hcm
 
 /-- The enduring form of row 4's cell, which is the one the row's monotonicity would
     otherwise buy: `EnduringSound` implies `SnapshotSound`, so the same refutation
     covers it. -/
-theorem stuckClaim_no_enduring_scheme {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm)
-    (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ stuckClaim) (_ : Primcodable S.Proof),
+theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm : Type}
+    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
+    ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
         EnduringSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   rintro ⟨S, hSPC, hsound, hVComp⟩
-  exact stuckClaim_no_snapshot_scheme Γ hCComp
+  exact stuckClaim_no_snapshot_scheme Context Γ hCComp
     ⟨S, hSPC, enduringSound_snapshotSound hsound, hVComp⟩
 
 /-- Row 6's cell, closed by the identical route. -/
-theorem unsettledClaim_no_snapshot_scheme {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm)
-    (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ unsettledClaim) (_ : Primcodable S.Proof),
+theorem unsettledClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
+    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
+    ¬ ∃ (S : Scheme Γ (unsettledClaim Context)) (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   intro hS
-  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ unsettledClaim hCComp).mp hS
-  exact unsettledClaim_not_computableMembership hcm
+  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ (unsettledClaim Context) hCComp).mp hS
+  exact unsettledClaim_not_computableMembership Context hcm
 
 end Witnesses
 

@@ -82,36 +82,36 @@ theorem ComputablePred.and {α} [Primcodable α] {p q : α → Prop}
   exact (@Bool.decide_and (p a) (q a)
     (@instDecidableAnd (p a) (q a) (hpd a) (hqd a)) (hpd a) (hqd a)).symm
 
-variable [Primcodable Entry]
+variable {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
 
 /-- The computable-stratum analogue of `HasChecker`: a Σ₁-witness checker whose ↔ is
     the same shape, with the checker itself `ComputablePred` — Turing-computable, not
     merely Lean-`Decidable`. -/
-def ComputableMembership (ψ : Record → Prop) : Prop :=
-  ∃ (Witness : Type) (_ : Primcodable Witness) (Chk : Record → Witness → Prop),
-    ComputablePred (fun p : Record × Witness => Chk p.1 p.2) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
+def ComputableMembership (ψ : Record Entry → Prop) : Prop :=
+  ∃ (Witness : Type) (_ : Primcodable Witness) (Chk : Record Entry → Witness → Prop),
+    ComputablePred (fun p : Record Entry × Witness => Chk p.1 p.2) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
 
 /-- The enduring construction at the computable stratum (⟸ direction). The
     construction itself (`enduringScheme`) is untouched; only the verifier's
     computability proof is new. -/
 theorem comp_P1
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm) [Primcodable Γ.VCProof]
-    (φ : Claim) (hd : Determined φ)
-    (Witness : Type) [Primcodable Witness] (Chk : Record → Witness → Prop)
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) [Primcodable Γ.VCProof]
+    (φ : Claim Entry Context) (hd : Determined φ)
+    (Witness : Type) [Primcodable Witness] (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t)
     (hm : Monotone φ)
-    (hChkComp : ComputablePred (fun p : Record × Witness => Chk p.1 p.2))
+    (hChkComp : ComputablePred (fun p : Record Entry × Witness => Chk p.1 p.2))
     (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
       ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   refine ⟨enduringScheme Γ φ hd Witness Chk hnp,
-    (inferInstance : Primcodable (Record × Witness × Γ.VCProof)),
+    (inferInstance : Primcodable (Record Entry × Witness × Γ.VCProof)),
     enduringScheme_enduringSound Γ φ hd hm Witness Chk hnp, ?_⟩
   -- `enduringScheme`'s `V h c := Chk c.1 c.2.1 ∧ Γ.VC (Γ.C c.1) h c.2.2` (certificate
   -- type `Record × Witness × Γ.VCProof`); `show` unfolds the `def`-hidden `V`/`Proof`
   -- to this defeq form.
-  show ComputablePred (fun p : Comm × (Record × Witness × Γ.VCProof) =>
+  show ComputablePred (fun p : Comm × (Record Entry × Witness × Γ.VCProof) =>
     Chk p.2.1 p.2.2.1 ∧ Γ.VC (Γ.C p.2.1) p.1 p.2.2.2)
   apply ComputablePred.and
   · -- `Chk p.2.1 p.2.2.1`: `hChkComp` composed with the computable projection
@@ -136,7 +136,7 @@ theorem comp_P1
     is a bare hypothesis here (unlike `comp_P1`, `S` is an abstract input, not a
     concrete construction whose `Proof` field unfolds). -/
 theorem comp_P1_forward
-    {Comm : Type} [Primcodable Comm] {Γ : Commitment Comm} {φ : Claim}
+    {Comm : Type} [Primcodable Comm] {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) [Primcodable S.Proof] (hsound : EnduringSound S)
     (hCComp : Computable Γ.C)
     (hVComp : ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) :
@@ -147,15 +147,15 @@ theorem comp_P1_forward
     intro w
     constructor
     · intro hφproj
-      have hφ : φ w default := (determinedProj_iff hd w default).mp hφproj
-      exact S.completeness w default hφ
+      have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
+      exact S.completeness w (arbitraryOf Context) hφ
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w default).mpr (hssound w t ht default)
+      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hssound w t ht (arbitraryOf Context))
   have hmono : Monotone φ := by
     intro w w' ξ hφ hww'
     obtain ⟨c, hc⟩ := S.completeness w ξ hφ
     exact hsound w c hc w' ξ hww'
-  have hChkComp : ComputablePred (fun p : Record × S.Proof => S.V (Γ.C p.1) p.2) :=
+  have hChkComp : ComputablePred (fun p : Record Entry × S.Proof => S.V (Γ.C p.1) p.2) :=
     ComputablePred.comp hVComp
       (Computable.pair (Computable.comp hCComp Computable.fst) Computable.snd)
   exact ⟨hd, ⟨S.Proof, inferInstance, fun w t => S.V (Γ.C w) t, hChkComp, hiff⟩, hmono⟩
@@ -166,7 +166,7 @@ theorem comp_P1_forward
     iff `φ` is `Determined`, `ComputableMembership` at its determined projection, and
     `Monotone`. -/
 theorem comp_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm) [Primcodable Γ.VCProof] (φ : Claim)
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
     (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
@@ -192,20 +192,20 @@ theorem comp_COMP_iff
     `Comm`-equality hypothesis either, since equality on a `[Primcodable Comm]`
     type is `ComputablePred` for free via `Primrec.eq`. -/
 theorem comp_snap_P1
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm)
-    (φ : Claim) (hd : Determined φ)
-    (Witness : Type) [Primcodable Witness] (Chk : Record → Witness → Prop)
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
+    (φ : Claim Entry Context) (hd : Determined φ)
+    (Witness : Type) [Primcodable Witness] (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t)
-    (hChkComp : ComputablePred (fun p : Record × Witness => Chk p.1 p.2))
+    (hChkComp : ComputablePred (fun p : Record Entry × Witness => Chk p.1 p.2))
     (hCComp : Computable Γ.C) :
     ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
       ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   refine ⟨snapshotScheme Γ φ hd Witness Chk hnp,
-    (inferInstance : Primcodable (Record × Witness)),
+    (inferInstance : Primcodable (Record Entry × Witness)),
     snapshotScheme_snapshotSound Γ φ hd Witness Chk hnp, ?_⟩
   -- `snapshotScheme`'s `V h c := Γ.C c.1 = h ∧ Chk c.1 c.2` (certificate type
   -- `Record × Witness`).
-  show ComputablePred (fun p : Comm × (Record × Witness) => Γ.C p.2.1 = p.1 ∧ Chk p.2.1 p.2.2)
+  show ComputablePred (fun p : Comm × (Record Entry × Witness) => Γ.C p.2.1 = p.1 ∧ Chk p.2.1 p.2.2)
   apply ComputablePred.and
   · have hEqComp : ComputablePred (fun q : Comm × Comm => q.1 = q.2) :=
       PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))
@@ -215,7 +215,7 @@ theorem comp_snap_P1
 
 /-- The snapshot-only construction at the computable stratum (⟹ direction). -/
 theorem comp_snap_P1_forward
-    {Comm : Type} [Primcodable Comm] {Γ : Commitment Comm} {φ : Claim}
+    {Comm : Type} [Primcodable Comm] {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) [Primcodable S.Proof] (hssound : SnapshotSound S)
     (hCComp : Computable Γ.C)
     (hVComp : ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) :
@@ -225,11 +225,11 @@ theorem comp_snap_P1_forward
     intro w
     constructor
     · intro hφproj
-      have hφ : φ w default := (determinedProj_iff hd w default).mp hφproj
-      exact S.completeness w default hφ
+      have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
+      exact S.completeness w (arbitraryOf Context) hφ
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w default).mpr (hssound w t ht default)
-  have hChkComp : ComputablePred (fun p : Record × S.Proof => S.V (Γ.C p.1) p.2) :=
+      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hssound w t ht (arbitraryOf Context))
+  have hChkComp : ComputablePred (fun p : Record Entry × S.Proof => S.V (Γ.C p.1) p.2) :=
     ComputablePred.comp hVComp
       (Computable.pair (Computable.comp hCComp Computable.fst) Computable.snd)
   exact ⟨hd, ⟨S.Proof, inferInstance, fun w t => S.V (Γ.C w) t, hChkComp, hiff⟩⟩
@@ -240,7 +240,7 @@ theorem comp_snap_P1_forward
     at its determined projection — no `Monotone` conjunct on either side, and no
     `Comm`-equality hypothesis (it dissolves, see the module doc-comment). -/
 theorem trichotomy_snap_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm) (φ : Claim)
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hCComp : Computable Γ.C) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
@@ -262,19 +262,19 @@ factors through a computably-membership, up-closed record predicate. -/
 
 /-- The factorization display: `φ ∈ π*(Σ₁ ∩ Up(⊑))` at the computable stratum. -/
 theorem factorization_COMP
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Comm) [Primcodable Γ.VCProof] (φ : Claim)
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
     (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      ∃ ψ : Record → Prop, ComputableMembership ψ ∧ UpClosed ψ ∧ φ = fun w _ => ψ w := by
+      ∃ ψ : Record Entry → Prop, ComputableMembership ψ ∧ UpClosed ψ ∧ φ = fun w _ => ψ w := by
   rw [comp_COMP_iff Γ φ hCComp hVCComp]
   constructor
   · rintro ⟨hd, hcomp, hm⟩
     exact ⟨determinedProj φ hd, hcomp, (monotone_iff_projUpClosed hd).mp hm,
       determined_eq_proj hd⟩
   · rintro ⟨ψ, hcomp, hup, rfl⟩
-    have hd : Determined (fun w _ => ψ w) := fun _ _ _ => Iff.rfl
+    have hd : Determined (fun w (_ : Context) => ψ w) := fun _ _ _ => Iff.rfl
     exact ⟨hd, hcomp, (monotone_iff_projUpClosed hd).mpr hup⟩
 
 /-! ## Non-vacuity — a contentful computable-stratum witness -/
@@ -285,7 +285,7 @@ theorem factorization_COMP
     Composed with `PrimrecRel.exists_mem_list` and reindexed to a fixed `e`, this
     gives list membership as `ComputablePred` without ever invoking `Decidable`. -/
 theorem entryMemComputable (e : Entry) :
-    ComputablePred (fun p : Record × Unit => e ∈ p.1) := by
+    ComputablePred (fun p : Record Entry × Unit => e ∈ p.1) := by
   have hMem : PrimrecRel (fun (L : List Entry) (b : Entry) => ∃ a ∈ L, a = b) :=
     PrimrecRel.exists_mem_list Primrec.eq
   have hMemComp : ComputablePred (fun q : List Entry × Entry => ∃ a ∈ q.1, a = q.2) :=
@@ -295,7 +295,7 @@ theorem entryMemComputable (e : Entry) :
   -- `hf` already pinned) lets elaboration's expected-type pass on
   -- `ComputablePred.comp`'s conclusion `fun a => ?p (?f a)` unify `?p := Exists`
   -- directly against `∃ a ∈ p.1, a = e` before `hMemComp`'s own type is consulted.
-  have hf : Computable (fun p : Record × Unit => (p.1, e)) :=
+  have hf : Computable (fun p : Record Entry × Unit => (p.1, e)) :=
     Computable.pair Computable.fst (Computable.const e)
   have hComp := ComputablePred.comp hMemComp hf
   -- `hComp`'s predicate is the un-beta-reduced `(fun q => ∃ x ∈ q.1, x = q.2) (p.1,
@@ -316,7 +316,7 @@ omit [Primcodable Entry] in
     w`, `List.take_append_drop` exhibits `w'.drop w.length` as the extension witness
     once `w'.take w.length` is rewritten to `w`. This reformulation — not `⊑`'s own
     `∃`-shaped definition — is what `extComputable` below shows `ComputablePred`. -/
-theorem ext_iff_take (w w' : Record) : w ⊑ w' ↔ w'.take w.length = w := by
+theorem ext_iff_take (w w' : Record Entry) : w ⊑ w' ↔ w'.take w.length = w := by
   constructor
   · rintro ⟨u, rfl⟩
     exact List.take_left
@@ -333,14 +333,14 @@ theorem ext_iff_take (w w' : Record) : w ⊑ w' ↔ w'.take w.length = w := by
     `ComputablePred` via `ext_iff_take` and `Primrec.list_take`/`Primrec.list_length`/
     `Primrec.eq` — all `[Primcodable Entry]`-only, no `[DecidableEq Entry]`. -/
 theorem extComputable :
-    ComputablePred (fun p : Record × Record × Unit => p.1 ⊑ p.2.1) := by
-  have htake : Computable (fun p : Record × Record × Unit => p.2.1.take p.1.length) :=
+    ComputablePred (fun p : Record Entry × Record Entry × Unit => p.1 ⊑ p.2.1) := by
+  have htake : Computable (fun p : Record Entry × Record Entry × Unit => p.2.1.take p.1.length) :=
     Computable₂.comp Primrec.list_take.to_comp
       (Primrec.list_length.to_comp.comp Computable.fst)
       (Computable.fst.comp Computable.snd)
-  have hEqComp : ComputablePred (fun q : Record × Record => q.1 = q.2) :=
-    PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Record))
-  have hf : Computable (fun p : Record × Record × Unit => (p.2.1.take p.1.length, p.1)) :=
+  have hEqComp : ComputablePred (fun q : Record Entry × Record Entry => q.1 = q.2) :=
+    PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))
+  have hf : Computable (fun p : Record Entry × Record Entry × Unit => (p.2.1.take p.1.length, p.1)) :=
     Computable.pair htake Computable.fst
   -- `hComp` left unascribed — see `entryMemComputable`'s identical note.
   have hComp := ComputablePred.comp hEqComp hf
@@ -350,7 +350,7 @@ theorem extComputable :
     `EonEalm.idCommitment`/`idCommitmentComp`, but built here rather than reused: its
     `VC`-decidability proof is `[DecidableEq Entry]`-sourced; `binding`/`soundness`/
     `completeness` are copied verbatim since they carry no computability content. -/
-def idCommitmentPC : Commitment Record where
+def idCommitmentPC : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
   binding := fun _ _ h => h
@@ -363,55 +363,61 @@ def idCommitmentPC : Commitment Record where
 -- `Primcodable idCommitmentPC.VCProof` on demand does not reliably unfold the
 -- `def`-hidden `VCProof` field to `Unit`; naming the instance up front sidesteps
 -- that.
-instance : Primcodable idCommitmentPC.VCProof := inferInstanceAs (Primcodable Unit)
+instance : Primcodable (idCommitmentPC (Entry := Entry)).VCProof :=
+  inferInstanceAs (Primcodable Unit)
 
-theorem idCommitmentPC_C_computable : Computable idCommitmentPC.C := by
-  show Computable (@id Record)
+theorem idCommitmentPC_C_computable : Computable (idCommitmentPC (Entry := Entry)).C := by
+  show Computable (@id (Record Entry))
   exact Computable.id
 
 theorem idCommitmentPC_VC_computablePred :
-    ComputablePred (fun p : Record × Record × Unit => idCommitmentPC.VC p.1 p.2.1 p.2.2) := by
-  show ComputablePred (fun p : Record × Record × Unit => p.1 ⊑ p.2.1)
+    ComputablePred (fun p : Record Entry × Record Entry × Unit =>
+      (idCommitmentPC (Entry := Entry)).VC p.1 p.2.1 p.2.2) := by
+  show ComputablePred (fun p : Record Entry × Record Entry × Unit => p.1 ⊑ p.2.1)
   exact extComputable
 
 /-- The computable-stratum mirror of the inclusion claim: the identical claim,
     reproved here since `Determined`/`Monotone` are cheap and the payload this file
     needs is `ComputableMembership`, not the oracle stratum's trivial witness. -/
-def inclusionClaim (e : Entry) : Claim := fun w _ => e ∈ w
+def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
 
 omit [Primcodable Entry] in
-theorem inclusionClaim_determined (e : Entry) : Determined (inclusionClaim e) :=
+theorem inclusionClaim_determined (Context : Type) (e : Entry) :
+    Determined (inclusionClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 omit [Primcodable Entry] in
 /-- List-append can only add entries, so a membership witness for `w` survives to any
     `w'` extending it. -/
-theorem inclusionClaim_monotone (e : Entry) : Monotone (inclusionClaim e) := by
+theorem inclusionClaim_monotone (Context : Type) (e : Entry) :
+    Monotone (inclusionClaim Context e) := by
   intro w w' _ hmem hext
   obtain ⟨u, hu⟩ := hext
   rw [hu]
   exact List.mem_append_left u hmem
 
 omit [Primcodable Entry] in
-theorem inclusionClaim_hnp (e : Entry) :
-    ∀ w, determinedProj (inclusionClaim e) (inclusionClaim_determined e) w ↔
+theorem inclusionClaim_hnp (Context : Type) [Nonempty Context] (e : Entry) :
+    ∀ w, determinedProj (inclusionClaim Context e) (inclusionClaim_determined Context e) w ↔
       ∃ _ : Unit, e ∈ w :=
   fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
 
-theorem inclusionClaim_computableMembership (e : Entry) :
-    ComputableMembership (determinedProj (inclusionClaim e) (inclusionClaim_determined e)) :=
-  ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e, inclusionClaim_hnp e⟩
+theorem inclusionClaim_computableMembership (Context : Type) [Nonempty Context] (e : Entry) :
+    ComputableMembership
+      (determinedProj (inclusionClaim Context e) (inclusionClaim_determined Context e)) :=
+  ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e, inclusionClaim_hnp Context e⟩
 
 /-- The computable-stratum contentful non-vacuity witness: the inclusion claim
     admits an enduring-sound scheme with a `ComputablePred` verifier over
     `idCommitmentPC` — via `comp_COMP_iff`'s ⟸ direction, so `comp_COMP_iff` genuinely
     bites on a claim with real content, not just a vacuous one. -/
-theorem comp_COMP_nonvacuous (e : Entry) :
-    ∃ (S : Scheme idCommitmentPC (inclusionClaim e)) (_ : Primcodable S.Proof),
-      EnduringSound S ∧ ComputablePred (fun p : Record × S.Proof => S.V p.1 p.2) :=
-  (comp_COMP_iff idCommitmentPC (inclusionClaim e)
+theorem comp_COMP_nonvacuous (Context : Type) [Nonempty Context] (e : Entry) :
+    ∃ (S : Scheme (idCommitmentPC (Entry := Entry)) (inclusionClaim Context e))
+      (_ : Primcodable S.Proof),
+      EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) :=
+  (comp_COMP_iff (idCommitmentPC (Entry := Entry)) (inclusionClaim Context e)
       idCommitmentPC_C_computable idCommitmentPC_VC_computablePred).mpr
-    ⟨inclusionClaim_determined e, inclusionClaim_computableMembership e,
-      inclusionClaim_monotone e⟩
+    ⟨inclusionClaim_determined Context e, inclusionClaim_computableMembership Context e,
+      inclusionClaim_monotone Context e⟩
 
 end TrichotomyComp
