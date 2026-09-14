@@ -63,25 +63,29 @@ namespace Composition
 
 open EonEalm
 
+variable {Entry Context : Type} [Nonempty Context]
+
 /-! ## Composition, defined -/
 
 /-- Conjunction of claims, pointwise: `Claim.and φ ψ w ξ := φ w ξ ∧ ψ w ξ`. Exactly
     `Prop`'s own `∧`, applied at every world — the grammar's `c ∧ c` needs no syntax
     of its own to exist. -/
-def Claim.and (φ ψ : Claim) : Claim := fun w ξ => φ w ξ ∧ ψ w ξ
+def Claim.and (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ => φ w ξ ∧ ψ w ξ
 
 /-- Disjunction of claims, pointwise — the grammar's `c ∨ c`, the same sugar-not-
     core status as `Claim.and`. -/
-def Claim.or (φ ψ : Claim) : Claim := fun w ξ => φ w ξ ∨ ψ w ξ
+def Claim.or (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ => φ w ξ ∨ ψ w ξ
 
 /-! ## Positive closure, axis by axis -/
 
-theorem and_determined {φ ψ : Claim} (hφ : Determined φ) (hψ : Determined ψ) :
+omit [Nonempty Context] in
+theorem and_determined {φ ψ : Claim Entry Context} (hφ : Determined φ) (hψ : Determined ψ) :
     Determined (Claim.and φ ψ) := fun w ξ ξ' =>
   ⟨fun ⟨h1, h2⟩ => ⟨(hφ w ξ ξ').mp h1, (hψ w ξ ξ').mp h2⟩,
    fun ⟨h1, h2⟩ => ⟨(hφ w ξ ξ').mpr h1, (hψ w ξ ξ').mpr h2⟩⟩
 
-theorem or_determined {φ ψ : Claim} (hφ : Determined φ) (hψ : Determined ψ) :
+omit [Nonempty Context] in
+theorem or_determined {φ ψ : Claim Entry Context} (hφ : Determined φ) (hψ : Determined ψ) :
     Determined (Claim.or φ ψ) := fun w ξ ξ' => by
   constructor
   · intro h
@@ -93,12 +97,14 @@ theorem or_determined {φ ψ : Claim} (hφ : Determined φ) (hψ : Determined ψ
     | inl h1 => exact Or.inl ((hφ w ξ ξ').mpr h1)
     | inr h2 => exact Or.inr ((hψ w ξ ξ').mpr h2)
 
-theorem and_monotone {φ ψ : Claim} (hφ : Monotone φ) (hψ : Monotone ψ) :
+omit [Nonempty Context] in
+theorem and_monotone {φ ψ : Claim Entry Context} (hφ : Monotone φ) (hψ : Monotone ψ) :
     Monotone (Claim.and φ ψ) := by
   intro w w' ξ h hext
   exact ⟨hφ w w' ξ h.1 hext, hψ w w' ξ h.2 hext⟩
 
-theorem or_monotone {φ ψ : Claim} (hφ : Monotone φ) (hψ : Monotone ψ) :
+omit [Nonempty Context] in
+theorem or_monotone {φ ψ : Claim Entry Context} (hφ : Monotone φ) (hψ : Monotone ψ) :
     Monotone (Claim.or φ ψ) := by
   intro w w' ξ h hext
   cases h with
@@ -107,16 +113,16 @@ theorem or_monotone {φ ψ : Claim} (hφ : Monotone φ) (hψ : Monotone ψ) :
 
 /-- `determinedProj (Claim.and φ ψ)` unfolds, definitionally, to the pointwise `∧`
     of the two components' own projections — both sides reduce to
-    `φ w default ∧ ψ w default`. Stated as its own lemma so `and_hasChecker` below
+    `φ w (arbitraryOf Context) ∧ ψ w (arbitraryOf Context)`. Stated as its own lemma so `and_hasChecker` below
     can `show` its way to the shape `hasChecker_and` produces, rather than relying
     on the reader to re-derive the unfolding. -/
-theorem determinedProj_and {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
-    (hand : Determined (Claim.and φ ψ)) (w : Record) :
+theorem determinedProj_and {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
+    (hand : Determined (Claim.and φ ψ)) (w : Record Entry) :
     determinedProj (Claim.and φ ψ) hand w ↔
       determinedProj φ hφd w ∧ determinedProj ψ hψd w := Iff.rfl
 
-theorem determinedProj_or {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
-    (hor : Determined (Claim.or φ ψ)) (w : Record) :
+theorem determinedProj_or {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
+    (hor : Determined (Claim.or φ ψ)) (w : Record Entry) :
     determinedProj (Claim.or φ ψ) hor w ↔
       determinedProj φ hφd w ∨ determinedProj ψ hψd w := Iff.rfl
 
@@ -126,7 +132,7 @@ theorem determinedProj_or {φ ψ : Claim} (hφd : Determined φ) (hψd : Determi
     pairing witnesses, independent of any stratum. This is the "certificate for the
     composite constructible from the parts" obligation — real rather than obvious;
     it is discharged by an explicit construction, not asserted. -/
-theorem hasChecker_and {ψ₁ ψ₂ : Record → Prop} (h₁ : HasChecker ψ₁) (h₂ : HasChecker ψ₂) :
+theorem hasChecker_and {ψ₁ ψ₂ : Record Entry → Prop} (h₁ : HasChecker ψ₁) (h₂ : HasChecker ψ₂) :
     HasChecker (fun w => ψ₁ w ∧ ψ₂ w) := by
   obtain ⟨W₁, Chk₁, hiff₁⟩ := h₁
   obtain ⟨W₂, Chk₂, hiff₂⟩ := h₂
@@ -140,7 +146,7 @@ theorem hasChecker_and {ψ₁ ψ₂ : Record → Prop} (h₁ : HasChecker ψ₁)
 
 /-- Disjunction's witness composition — the sum type, dual to `hasChecker_and`: a
     checker for `ψ₁ ∨ ψ₂` picks whichever side's witness actually fired. -/
-theorem hasChecker_or {ψ₁ ψ₂ : Record → Prop} (h₁ : HasChecker ψ₁) (h₂ : HasChecker ψ₂) :
+theorem hasChecker_or {ψ₁ ψ₂ : Record Entry → Prop} (h₁ : HasChecker ψ₁) (h₂ : HasChecker ψ₂) :
     HasChecker (fun w => ψ₁ w ∨ ψ₂ w) := by
   obtain ⟨W₁, Chk₁, hiff₁⟩ := h₁
   obtain ⟨W₂, Chk₂, hiff₂⟩ := h₂
@@ -160,14 +166,14 @@ theorem hasChecker_or {ψ₁ ψ₂ : Record → Prop} (h₁ : HasChecker ψ₁) 
     this is moot (`hasChecker_trivial` gives the conclusion for free, from nothing),
     flagged in the module doc; the construction here is the genuine one, not the
     vacuous one, and is what a non-vacuous stratum would actually need. -/
-theorem and_hasChecker {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
+theorem and_hasChecker {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
     (hand : Determined (Claim.and φ ψ))
     (hφc : HasChecker (determinedProj φ hφd)) (hψc : HasChecker (determinedProj ψ hψd)) :
     HasChecker (determinedProj (Claim.and φ ψ) hand) := by
   show HasChecker (fun w => determinedProj φ hφd w ∧ determinedProj ψ hψd w)
   exact hasChecker_and hφc hψc
 
-theorem or_hasChecker {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
+theorem or_hasChecker {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
     (hor : Determined (Claim.or φ ψ))
     (hφc : HasChecker (determinedProj φ hφd)) (hψc : HasChecker (determinedProj ψ hψd)) :
     HasChecker (determinedProj (Claim.or φ ψ) hor) := by
@@ -177,7 +183,7 @@ theorem or_hasChecker {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined 
 /-- **Positive closure, `∧`.** Two claims each carrying Row 1's full
     triple compose to a claim carrying the same triple. Unconditional: no side
     condition on `φ`/`ψ` beyond membership in the triple. -/
-theorem and_closed_row1 {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
+theorem and_closed_row1 {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
     (hφc : HasChecker (determinedProj φ hφd)) (hψc : HasChecker (determinedProj ψ hψd))
     (hφm : Monotone φ) (hψm : Monotone ψ) :
     ∃ hand : Determined (Claim.and φ ψ),
@@ -186,7 +192,7 @@ theorem and_closed_row1 {φ ψ : Claim} (hφd : Determined φ) (hψd : Determine
     and_monotone hφm hψm⟩
 
 /-- The `∨` counterpart of `and_closed_row1`, identical shape. -/
-theorem or_closed_row1 {φ ψ : Claim} (hφd : Determined φ) (hψd : Determined ψ)
+theorem or_closed_row1 {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
     (hφc : HasChecker (determinedProj φ hφd)) (hψc : HasChecker (determinedProj ψ hψd))
     (hφm : Monotone φ) (hψm : Monotone ψ) :
     ∃ hor : Determined (Claim.or φ ψ),
@@ -207,39 +213,45 @@ for `Determined`, literally `Core.Axes.exists_undetermined_claim`'s own witness.
 
 /-- The cheapest `Monotone` claim: never holds, so extension has nothing to
     preserve. -/
-def falseClaim : Claim := fun _ _ => False
+def falseClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => False
 
 /-- The other cheapest `Monotone` claim: always holds, so extension is a no-op. -/
-def trueClaim : Claim := fun _ _ => True
+def trueClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
-theorem falseClaim_monotone : Monotone falseClaim := fun _ _ _ h _ => h.elim
+omit [Nonempty Context] in
+theorem falseClaim_monotone : Monotone (falseClaim Entry Context) := fun _ _ _ h _ => h.elim
 
-theorem trueClaim_monotone : Monotone trueClaim := fun _ _ _ _ _ => trivial
+omit [Nonempty Context] in
+theorem trueClaim_monotone : Monotone (trueClaim Entry Context) := fun _ _ _ _ _ => trivial
 
-theorem falseClaim_determined : Determined falseClaim := fun _ _ _ => Iff.rfl
+omit [Nonempty Context] in
+theorem falseClaim_determined : Determined (falseClaim Entry Context) := fun _ _ _ => Iff.rfl
 
-theorem trueClaim_determined : Determined trueClaim := fun _ _ _ => Iff.rfl
+omit [Nonempty Context] in
+theorem trueClaim_determined : Determined (trueClaim Entry Context) := fun _ _ _ => Iff.rfl
 
 /-- "The record is empty" — genuinely non-monotone: extension by any entry flips
     it. -/
-def emptyClaim : Claim := fun w _ => w = []
+def emptyClaim (Entry Context : Type) : Claim Entry Context := fun w _ => w = []
 
-theorem emptyClaim_not_monotone (e : Entry) : ¬ Monotone emptyClaim := by
+theorem emptyClaim_not_monotone (e : Entry) : ¬ Monotone (emptyClaim Entry Context) := by
   intro hmono
-  have h0 : emptyClaim [] default := rfl
-  have h1 : emptyClaim [e] default := hmono [] [e] default h0 ⟨[e], rfl⟩
+  have h0 : emptyClaim Entry Context [] (arbitraryOf Context) := rfl
+  have h1 : emptyClaim Entry Context [e] (arbitraryOf Context) := hmono [] [e] (arbitraryOf Context) h0 ⟨[e], rfl⟩
   injection h1
 
-theorem emptyClaim_cons_ne (e : Entry) : ¬ emptyClaim [e] default := by
+theorem emptyClaim_cons_ne (e : Entry) : ¬ emptyClaim Entry Context [e] (arbitraryOf Context) := by
   intro h
   injection h
 
 /-- The world-reading witness `Core.Axes.exists_undetermined_claim` already builds
     — reused here, not re-derived, for the `Determined` boundary. -/
-def contextClaim (ξ₁ : Context) : Claim := fun _ ξ => ξ = ξ₁
+def contextClaim (Entry : Type) (ξ₁ : Context) : Claim Entry Context := fun _ ξ => ξ = ξ₁
 
-theorem contextClaim_not_determined : ∃ ξ₁ : Context, ¬ Determined (contextClaim ξ₁) := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := Context.nontrivial
+omit [Nonempty Context] in
+theorem contextClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ ξ₁ : Context, ¬ Determined (contextClaim Entry ξ₁) := by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   exact ⟨ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm)⟩
 
 /-! ### The naive universal is FALSE
@@ -250,17 +262,20 @@ the other side — a partner whose truth never overlaps the failure witness resc
 the composite. -/
 
 theorem and_contamination_not_universal (e : Entry) :
-    Monotone falseClaim ∧ ¬ Monotone emptyClaim ∧ Monotone (Claim.and falseClaim emptyClaim) :=
+    Monotone (falseClaim Entry Context) ∧ ¬ Monotone (emptyClaim Entry Context) ∧
+      Monotone (Claim.and (falseClaim Entry Context) (emptyClaim Entry Context)) :=
   ⟨falseClaim_monotone, emptyClaim_not_monotone e, fun _ _ _ h _ => h.1.elim⟩
 
 theorem or_contamination_not_universal (e : Entry) :
-    Monotone trueClaim ∧ ¬ Monotone emptyClaim ∧ Monotone (Claim.or trueClaim emptyClaim) :=
+    Monotone (trueClaim Entry Context) ∧ ¬ Monotone (emptyClaim Entry Context) ∧
+      Monotone (Claim.or (trueClaim Entry Context) (emptyClaim Entry Context)) :=
   ⟨trueClaim_monotone, emptyClaim_not_monotone e, fun _ _ _ _ _ => Or.inl trivial⟩
 
-theorem and_determined_contamination_not_universal :
-    ∃ ξ₁ : Context, Determined falseClaim ∧ ¬ Determined (contextClaim ξ₁) ∧
-      Determined (Claim.and falseClaim (contextClaim ξ₁)) := by
-  obtain ⟨ξ₁, hnd⟩ := contextClaim_not_determined
+omit [Nonempty Context] in
+theorem and_determined_contamination_not_universal (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ ξ₁ : Context, Determined (falseClaim Entry Context) ∧ ¬ Determined (contextClaim Entry ξ₁) ∧
+      Determined (Claim.and (falseClaim Entry Context) (contextClaim Entry ξ₁)) := by
+  obtain ⟨ξ₁, hnd⟩ := contextClaim_not_determined hnt
   exact ⟨ξ₁, falseClaim_determined, hnd, fun _ _ _ => ⟨fun h => h.1.elim, fun h => h.1.elim⟩⟩
 
 /-! ### The honest conditional form
@@ -273,20 +288,22 @@ finding — **the surviving partner's own class membership is never used**:
 composite is overlap with the break point, not which axis the intact partner
 belongs to. -/
 
+omit [Nonempty Context] in
 /-- **`Monotone`, contaminated exactly on overlap.** If `ψ` fails `Monotone` at a
     concrete witness `(w, w', ξ)` and `φ` merely happens to hold at that SAME base
     point, the composite inherits `ψ`'s own failure verbatim — with nothing more
     assumed about `φ`. -/
-theorem and_contamination {φ ψ : Claim} {w w' : Record} {ξ : Context}
+theorem and_contamination {φ ψ : Claim Entry Context} {w w' : Record Entry} {ξ : Context}
     (hφw : φ w ξ) (hψw : ψ w ξ) (hψw' : ¬ ψ w' ξ) (hext : w ⊑ w') :
     ¬ Monotone (Claim.and φ ψ) := by
   intro hmono
   exact hψw' (hmono w w' ξ ⟨hφw, hψw⟩ hext).2
 
+omit [Nonempty Context] in
 /-- The `∨` dual: contamination needs `φ` to FAIL at the extension point where `ψ`
     breaks, rather than to hold at the base point — the mirror condition, since `∨`
     only needs one disjunct at each end. -/
-theorem or_contamination {φ ψ : Claim} {w w' : Record} {ξ : Context}
+theorem or_contamination {φ ψ : Claim Entry Context} {w w' : Record Entry} {ξ : Context}
     (hψw : ψ w ξ) (hψw' : ¬ ψ w' ξ) (hφw' : ¬ φ w' ξ) (hext : w ⊑ w') :
     ¬ Monotone (Claim.or φ ψ) := by
   intro hmono
@@ -294,9 +311,10 @@ theorem or_contamination {φ ψ : Claim} {w w' : Record} {ξ : Context}
   | inl h => exact hφw' h
   | inr h => exact hψw' h
 
+omit [Nonempty Context] in
 /-- **`Determined`, contaminated exactly on overlap** — the identical structure at
     the other axis, over a context pair instead of a record extension. -/
-theorem and_determined_contamination {φ ψ : Claim} {w : Record} {ξ₁ ξ₂ : Context}
+theorem and_determined_contamination {φ ψ : Claim Entry Context} {w : Record Entry} {ξ₁ ξ₂ : Context}
     (hφ : φ w ξ₁) (hψ1 : ψ w ξ₁) (hψ2 : ¬ ψ w ξ₂) :
     ¬ Determined (Claim.and φ ψ) := by
   intro hdet
@@ -307,8 +325,8 @@ theorem and_determined_contamination {φ ψ : Claim} {w : Record} {ξ₁ ξ₂ :
     it, whether or not `φ` is itself `Monotone` — carried as `_hφm` only to state
     the expected shape (a Row-1-style, `Monotone` partner); the proof below never
     uses it, which is the point. -/
-theorem and_contamination_emptyClaim {φ : Claim} (_hφm : Monotone φ) (e : Entry)
-    (hφ0 : φ [] default) : ¬ Monotone (Claim.and φ emptyClaim) :=
+theorem and_contamination_emptyClaim {φ : Claim Entry Context} (_hφm : Monotone φ) (e : Entry)
+    (hφ0 : φ [] (arbitraryOf Context)) : ¬ Monotone (Claim.and φ (emptyClaim Entry Context)) :=
   and_contamination hφ0 rfl (emptyClaim_cons_ne e) ⟨[e], rfl⟩
 
 end Composition

@@ -27,10 +27,11 @@ half is not evidence the two interact.
 
 `Scheme Γ φ_bind`'s only surface is `Comm`/`Proof` (`V : Comm → Proof →
 Prop`); nothing in `Node Payload` — abstract, carrying no `Record` — can
-reach it without a map. `EonEalm.Entry` is `axiom Entry : Type`, opaque by
-construction, so the neutral core cannot manufacture one: domain-neutrality
-working as designed, not a gap: the neutral core never manufactures a
-domain value. The fix is `RecordRealization` below:
+reach it without a map. `EonEalm.Entry` is a parameter, opaque to this
+neutral core (it never appears applied to a concrete type here), so the
+neutral core cannot manufacture one: domain-neutrality working as designed,
+not a gap: the neutral core never manufactures a domain value. The fix is
+`RecordRealization` below:
 the junction is now PARAMETERIZED on a domain-supplied record map, exactly
 the shape `Ceiling.Commitment`-style structures already take (see
 `Core.Commitment`) — a function bundled with the properties it must satisfy,
@@ -38,7 +39,7 @@ supplied per domain, never manufactured in the neutral core.
 
 ## `RecordRealization` — the missing embedding, named and required
 
-A **record realization** `ρ : RecordRealization Payload` is `recordOf : Node
+A **record realization** `ρ : RecordRealization Payload Entry` is `recordOf : Node
 Payload → Record` satisfying:
 - **(R1) faithful** — dependency-order faithfulness: `m ∈ depclosure n →
   recordOf m ⊑ recordOf n`, so building atop an artifact EXTENDS its record.
@@ -48,9 +49,9 @@ Payload → Record` satisfying:
   seed flag to a scheme-side FACT ABOUT THE RECORD, not to a bare Boolean
   sitting next to an unrelated one.
 
-`countRealization` below (parametric in one `Entry`, since the axiom carries
-no inhabitedness) proves R1+R2 jointly satisfiable — the structure itself is
-non-vacuous before anything is built on it.
+`countRealization` below (parametric in one `Entry`, since the parameter
+carries no inhabitedness assumption) proves R1+R2 jointly satisfiable — the
+structure itself is non-vacuous before anything is built on it.
 
 ## `Discharges`, second attempt — a genuine relation
 
@@ -88,7 +89,7 @@ namespace Ceiling
 
 open EonEalm
 
-variable {Payload : Type}
+variable {Payload Entry Context : Type}
 
 -- ===========================================================================
 -- RecordRealization — the missing embedding
@@ -112,10 +113,10 @@ variable {Payload : Type}
     function plus the properties it must satisfy — mirroring
     `EonEalm.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the instance whose record it is. -/
-structure RecordRealization (Payload : Type) (a : Node Payload) where
+structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself — a total function; only its BEHAVIOR on
       `depclosure a` is constrained below. -/
-  recordOf : Node Payload → Record
+  recordOf : Node Payload → Record Entry
   /-- (R1) Dependency-order faithfulness, scoped to `a`'s closure: for every
       `n` in it, everything `n` depends on (within that same closure)
       records a genuine prefix of `n`'s own record. `m ∈ depclosure a` is
@@ -222,10 +223,10 @@ decreasing_by
 
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
     in a single `Entry` — `Core.Model.Entry` carries no inhabitedness
-    axiom, so this (like every entry-parametric witness in the corpus,
+    assumption, so this (like every entry-parametric witness in the corpus,
     e.g. `Witness.Cells.inclusionClaim`) takes one as a hypothesis rather
     than manufacturing it. -/
-def countRecordOf (e : Entry) (m : Node Payload) : Record := List.replicate (recCount m) e
+def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
 theorem countRecordOf_seedBoundary (e : Entry) (m : Node Payload) :
     m.seed? = true ↔ countRecordOf e m = [] := by
@@ -247,7 +248,7 @@ theorem countRecordOf_faithful (e : Entry) :
     hypothesis on `a` needed at all, since `countRecordOf_faithful`/
     `countRecordOf_seedBoundary` already hold for the FULL `Node Payload`
     type, a fortiori for any `depclosure a` restriction of it. -/
-def countRealization (e : Entry) (a : Node Payload) : RecordRealization Payload a where
+def countRealization (e : Entry) (a : Node Payload) : RecordRealization Payload Entry a where
   recordOf := countRecordOf e
   faithful := fun n _ m hmem => countRecordOf_faithful e m n hmem
   seedBoundary := fun m _ => countRecordOf_seedBoundary e m
@@ -310,7 +311,7 @@ regardless of payload. Recovering genuine payload-faithfulness needs a
 THIRD hypothesis (id-injectivity keyed to payload identity) that neither
 instance discharges below — flagged, not silently dropped. -/
 
-def logRecordOf (globalLog : Nat → Entry) (m : Node Payload) : Record :=
+def logRecordOf (globalLog : Nat → Entry) (m : Node Payload) : Record Entry :=
   (List.range m.id).map globalLog
 
 theorem range_eq_nil_iff (a : Nat) : List.range a = [] ↔ a = 0 := by
@@ -336,11 +337,11 @@ theorem logRecordOf_seedBoundary (globalLog : Nat → Entry) (a : Node Payload)
   exact List.map_eq_nil_iff.symm
 
 /-- The conditional, content-varying construction — GIVEN (H1)/(H2) scoped
-    to `a`'s own closure, a genuine `RecordRealization Payload a`, distinct
+    to `a`'s own closure, a genuine `RecordRealization Payload Entry a`, distinct
     from `countRealization`'s content-neutral one. -/
 def logRealization (globalLog : Nat → Entry) (a : Node Payload)
     (hMono : ∀ n ∈ depclosure a, ∀ m ∈ depclosure n, m.id ≤ n.id)
-    (hSeedZero : ∀ m ∈ depclosure a, m.seed? = true ↔ m.id = 0) : RecordRealization Payload a where
+    (hSeedZero : ∀ m ∈ depclosure a, m.seed? = true ↔ m.id = 0) : RecordRealization Payload Entry a where
   recordOf := logRecordOf globalLog
   faithful := fun n hn m hmem => logRecordOf_faithful globalLog a hMono n hn m hmem
   seedBoundary := logRecordOf_seedBoundary globalLog a hSeedZero
@@ -359,8 +360,8 @@ end LogRealization
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
-def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Comm) (φ_bind : Claim)
-    (ρ : RecordRealization Payload a) (S : Scheme Γ φ_bind) (m : Node Payload) : Prop :=
+def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
+    (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload) : Prop :=
   SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m)) c
 
 /-- **The joint-consumption witness.** `hsound` (from the FIRST conjunct) is
@@ -370,8 +371,8 @@ def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Comm) (φ_bind 
     genuinely needs both halves of `Discharges` — the first half alone is a
     function with nothing to apply it to, the second alone is an
     unauthenticated acceptance with no guarantee it means anything. -/
-theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitment Comm)
-    (φ_bind : Claim) (ρ : RecordRealization Payload a) (S : Scheme Γ φ_bind) (m : Node Payload)
+theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (h : Discharges Γ φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
   obtain ⟨hsound, c, hc⟩ := h
   exact hsound (ρ.recordOf m) c hc
@@ -384,8 +385,8 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitm
     scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
     the accounting-side flag and the realization's own law combining to
     produce a scheme-world fact, not decoration. -/
-theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Commitment Comm)
-    (φ_bind : Claim) (ρ : RecordRealization Payload a) (S : Scheme Γ φ_bind) (m : Node Payload)
+theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
     Discharges Γ φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (Γ.C []) c := by
   have hrec : ρ.recordOf m = [] := (ρ.seedBoundary m hm).mp hseed
@@ -402,8 +403,8 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
-theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Comm)
-    (φ_bind : Claim) (hfiber : ¬ Determined φ_bind) (ρ : RecordRealization Payload a)
+theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (ρ : RecordRealization Payload Entry a)
     (S : Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
   fun h => binding_admits_no_scheme φ_bind hfiber Γ ⟨S, h.1⟩
@@ -420,12 +421,12 @@ section DischargesNonvacuity
     machinery below would need. Used only to witness that `Discharges` is
     genuinely SATISFIABLE in general (contrast `ceiling_nonvacuous` below,
     where `hfiber` makes it never hold). -/
-def trivialClaim : Claim := fun _ _ => True
+def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
 /-- **Hand-built, not routed through `snapshot_characterization_backward`.**
     That general machinery goes through `Core.Axes.determinedProj`, which is
-    `noncomputable` and picks a canonical `Context` witness from
-    `EonEalm.Context.inhabited`'s bare `Nonempty` — i.e. `Classical.choice`,
+    `noncomputable` and picks a canonical `Context` witness from the
+    `[Nonempty Context]` instance it takes — i.e. `Classical.choice`,
     unconditionally, for ANY claim routed through it. `trivialClaim` never
     needs to inspect `ξ` at all, so the always-accepting verifier below is
     `SnapshotSound` by a one-line `trivial`, with no canonical-witness
@@ -433,17 +434,17 @@ def trivialClaim : Claim := fun _ _ => True
     the difference between "a scheme exists because SOME claim is
     `Determined`" (needs choice to name a representative world) and "THIS
     claim needs no representative at all." -/
-def trivialScheme {Comm : Type} (Γ : Commitment Comm) : Scheme Γ trivialClaim where
+def trivialScheme {Comm : Type} (Γ : Commitment Entry Comm) : Scheme Γ (trivialClaim Entry Context) where
   Proof := Unit
   V := fun _ _ => True
   completeness := fun _ _ _ => ⟨(), trivial⟩
 
-theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Commitment Comm) :
-    SnapshotSound (trivialScheme Γ) :=
+theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Commitment Entry Comm) :
+    SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme Γ) :=
   fun _ _ _ _ => trivial
 
-theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Comm) :
-    ∃ S : Scheme Γ trivialClaim, SnapshotSound S :=
+theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
+    ∃ S : Scheme Γ (trivialClaim Entry Context), SnapshotSound S :=
   ⟨trivialScheme Γ, trivialScheme_snapshotSound Γ⟩
 
 /-- `Discharges` is inhabited FOR ANY node `m` and ANY realization `ρ` — not
@@ -455,12 +456,12 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Comm) :
     would say anything. **`ξ` is an explicit parameter, not `default`**: the
     conclusion never mentions `ξ` (`Discharges` has none), so manufacturing
     one internally would only be for `S.completeness`'s sake — and manufacturing
-    a `Context` value from the bare `Nonempty` `Context.inhabited` needs
+    a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
     everything in `Ceiling/` that depends on it, in that choice's absence. -/
-theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Commitment Comm)
-    (ρ : RecordRealization Payload a) (m : Node Payload) (ξ : Context) :
-    ∃ S : Scheme Γ trivialClaim, Discharges Γ trivialClaim ρ S m := by
+theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+    (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
+    ∃ S : Scheme Γ (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
   obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
   obtain ⟨c, hc⟩ := S.completeness (ρ.recordOf m) ξ trivial
   exact ⟨S, hS, c, hc⟩
@@ -484,9 +485,9 @@ variable {Tag Signer : Type} [DecidableEq Tag]
     statement to negate. The genuine node/scheme interaction lives in
     `discharges_forces_binding`, not here; what IS new here is `φ_bind` and
     `a` co-occurring in one theorem's conclusion for the first time. -/
-theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Comm)
-    (φ_bind : Claim) (hfiber : ¬ Determined φ_bind) (a : Node Payload)
-    (ρ : RecordRealization Payload a)
+theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (a : Node Payload)
+    (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
     ∀ S : Scheme Γ φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
@@ -572,8 +573,8 @@ directly in `depclosure`'s own vocabulary rather than a bare `⊑` hypothesis. -
     `a`'s closure with `m` in its dependency closure — accounting-world
     growth (`depclosure` membership) forces scheme-world growth (`⊑`) via
     (R1), and `Monotone` does the rest. -/
-theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim)
-    (hmono : Monotone φ_bind) (ρ : RecordRealization Payload a)
+theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim Entry Context)
+    (hmono : Monotone φ_bind) (ρ : RecordRealization Payload Entry a)
     (n : Node Payload) (hn : n ∈ depclosure a) (m : Node Payload) (hmem : m ∈ depclosure n)
     (ξ : Context) (h : φ_bind (ρ.recordOf m) ξ) :
     φ_bind (ρ.recordOf n) ξ :=
@@ -591,8 +592,8 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim)
     vouch its own `tagOf` payload besides). `ρ` is threaded through
     for `Discharges` to be well-typed — supplied by the caller (an instance)
     or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
-theorem ceiling {Comm : Type} (Γ : Commitment Comm) (φ_bind : Claim)
-    (hfiber : ¬ Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload a)
+theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
+    (hfiber : ¬ Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
     (¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S) ∧
@@ -646,22 +647,24 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
     (`comp_COMP_nonvacuous`, `Effective/Trichotomy.lean:410`; the axios
     `SuretyCeiling/Nonvacuity.lean` pattern): a genuinely undetermined
     `φ_bind` — `Core.Axes.exists_undetermined_claim`'s witness, reused
-    rather than re-extracted, so this file adds no new consumption site for
-    `Context.nontrivial` (`Core.lean`'s three-site accounting stays
-    accurate) — over a genuine `Total` closure (`wNode_total`) and a genuine
+    rather than re-extracted: this theorem threads the separating-pair
+    hypothesis `hnt` through to that call rather than destructuring it
+    itself, so it adds no new destructuring site for the kind of pair the
+    former `Context.nontrivial` axiom supplied — over a genuine `Total`
+    closure (`wNode_total`) and a genuine
     `RecordRealization` (`countRealization e`, parametric in one `Entry`),
     with the restated `ceiling`'s first three conjuncts firing on real data.
     The fourth (completeness) is witnessed separately, over this same
     closure, by `total_pins_to_its_member` below. -/
-theorem ceiling_nonvacuous (e : Entry) :
-    ∃ (φ_bind : Claim), ¬ Determined φ_bind ∧
+theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+    ∃ (φ_bind : Claim Entry Context), ¬ Determined φ_bind ∧
       (¬ ∃ S : Scheme idCommitment φ_bind, SnapshotSound S) ∧
       (∀ S : Scheme idCommitment φ_bind, ∀ m ∈ depclosure wNode, m.seed? = true →
         ¬ Discharges idCommitment φ_bind (countRealization e wNode) S m ∧
           m ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode) ∧
       trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode =
         (depclosure wNode).filter (fun m => m.seed?) := by
-  obtain ⟨φ_bind, hnd⟩ := exists_undetermined_claim
+  obtain ⟨φ_bind, hnd⟩ := exists_undetermined_claim hnt
   exact ⟨φ_bind, hnd, binding_admits_no_scheme φ_bind hnd idCommitment,
     seeds_undischargeable_and_residual idCommitment φ_bind hnd wNode (countRealization e wNode)
       wGate wTagOf wClosureOk wPolicy wSnap,
@@ -903,8 +906,8 @@ theorem wNode_wUntargeted_trustSurface_ne :
     `EonEalm.Record` — see the section docstring above for what this claim
     does and does not cover. -/
 theorem trustSurface_not_function_of_record (e : Entry) :
-    ¬ ∃ F : Record → List (Node Unit),
-        ∀ (a : Node Unit) (ρ : RecordRealization Unit a),
+    ¬ ∃ F : Record Entry → List (Node Unit),
+        ∀ (a : Node Unit) (ρ : RecordRealization Unit Entry a),
           trustSurface wGate wTagOf wClosureOk wPolicy wSnap a = F (ρ.recordOf a) := by
   rintro ⟨F, hF⟩
   apply wNode_wUntargeted_trustSurface_ne

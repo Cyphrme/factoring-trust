@@ -31,19 +31,23 @@ of a committed build — which needs Mathlib's halting problem and so lands
 at the computable stratum (`Effective.NonCertifiable`), cited from here
 rather than restated, since this file stays Core-only.
 
-## Where `Context.nontrivial` is consumed in this file
+## Where the former `Context.nontrivial` axiom is consumed in this file
 
 Exactly twice — rows 2 and 5 below — each stating a *fresh* concrete
 witness of the `Core.Axes.exists_undetermined_claim` shape (rather than
 extracting the existential's opaque witness, which would not expose the
-shape a monotonicity proof needs). This footprint is documented in
-`Core.lean`'s own module note, which names all three consuming sites:
-`Core.Axes.exists_undetermined_claim` and these two rows.
+shape a monotonicity proof needs), now taking the separating pair as the
+explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'` that replaced it. This
+footprint is documented in `Core.lean`'s own module note, which names all
+three consuming sites: `Core.Axes.exists_undetermined_claim` and these two
+rows.
 -/
 
 namespace Witness.Cells
 
 open EonEalm
+
+variable {Entry Context : Type}
 
 /-! ## Row 1 — (D, C, M), the verifiable cell -/
 
@@ -51,14 +55,14 @@ open EonEalm
     `TrichotomyComp.inclusionClaim` proves at the computable stratum in
     `Effective.Trichotomy`, reproved here since this file stays
     Core-only). -/
-def inclusionClaim (e : Entry) : Claim := fun w _ => e ∈ w
+def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
 
-theorem inclusionClaim_determined (e : Entry) : Determined (inclusionClaim e) :=
+theorem inclusionClaim_determined (e : Entry) : Determined (inclusionClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 /-- List-append can only add entries, so a membership witness for `w`
     survives to any `w'` extending it. -/
-theorem inclusionClaim_monotone (e : Entry) : Monotone (inclusionClaim e) := by
+theorem inclusionClaim_monotone (e : Entry) : Monotone (inclusionClaim Context e) := by
   intro w w' _ hmem hext
   obtain ⟨u, hu⟩ := hext
   rw [hu]
@@ -79,8 +83,9 @@ Core-only and does not reproduce it. -/
     `bindingClaim`/`genuineness`, `hfiber`-carried
     (`Instance.Identity.bindingClaim`, `Instance.SuretyLite.bindingClaim`)
     — cited from there, not reproduced here. -/
-theorem exists_undetermined_monotone : ∃ φ : Claim, ¬ Determined φ ∧ Monotone φ := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := Context.nontrivial
+theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ φ : Claim Entry Context, ¬ Determined φ ∧ Monotone φ := by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm), ?_⟩
   intro w w' ξ h _hext
   exact h
@@ -97,18 +102,18 @@ free coordinate here. -/
     given entry `e` (`Core.Model.Entry` carries no inhabitedness axiom, so
     every witness extending a record takes its entry as a parameter — the
     landed `inclusionClaim`/`revokedClaim` idiom). -/
-def absenceClaim (e : Entry) : Claim := fun w _ => e ∉ w
+def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
-theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim e) :=
+theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 /-- Non-monotone: `e` is absent from `[]`, but appending `e` makes it
     present — the `[] → [e]` flip. -/
 theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
-    ¬ Monotone (absenceClaim e) := by
+    ¬ Monotone (absenceClaim Context e) := by
   intro hmono
-  have h0 : absenceClaim e [] ξ := by simp [absenceClaim]
-  have hext : ([] : Record) ⊑ [e] := ⟨[e], by simp⟩
+  have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
+  have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
   exact (hmono [] [e] ξ h0 hext) (by simp)
 
 /-! Certifiability is annotated in `Effective.Cells` (this file stays
@@ -134,15 +139,15 @@ this row: both witnesses live elsewhere. -/
 /-! ## Row 5 — (¬D, –, ¬M), "authored-by-A and currently-absent" -/
 
 /-- The composed history+freshness trust, parametric in a given entry `e`
-    and a `Context.nontrivial` pair `ξ₁ ≠ ξ₂`: authored-by-`ξ₁` and
-    `e`-absent. -/
-def authoredAbsentClaim (ξ₁ : Context) (e : Entry) : Claim := fun w ξ => ξ = ξ₁ ∧ e ∉ w
+    and a separating pair `ξ₁ ≠ ξ₂` of the kind the former `Context.nontrivial`
+    axiom supplied: authored-by-`ξ₁` and `e`-absent. -/
+def authoredAbsentClaim (ξ₁ : Context) (e : Entry) : Claim Entry Context := fun w ξ => ξ = ξ₁ ∧ e ∉ w
 
 /-- ¬D at `w = []`: the conjunct varies with `ξ` there (`e ∉ []` holds
     unconditionally, so only the `ξ = ξ₁` half distinguishes contexts). -/
-theorem authoredAbsentClaim_not_determined (e : Entry) :
+theorem authoredAbsentClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context, ¬ Determined (authoredAbsentClaim ξ₁ e) := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := Context.nontrivial
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨ξ₁, fun hdet => ?_⟩
   have h1 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
   have h2 := (hdet [] ξ₁ ξ₂).mp h1
@@ -153,7 +158,7 @@ theorem authoredAbsentClaim_not_monotone (ξ₁ : Context) (e : Entry) :
     ¬ Monotone (authoredAbsentClaim ξ₁ e) := by
   intro hmono
   have h0 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
-  have hext : ([] : Record) ⊑ [e] := ⟨[e], by simp⟩
+  have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
   exact (hmono [] [e] ξ₁ h0 hext).2 (by simp)
 
 /-! Certifiability is annotated in `Effective.Cells` (this file stays
@@ -182,7 +187,7 @@ elsewhere. -/
     wrapper so the paper's table can cite a Lean name for each nominal
     cell rather than the shared theorem twice under different names. This
     is Result 1's content, not an accident of the table shape. -/
-theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
@@ -190,7 +195,7 @@ theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Comm) (φ : Claim
     `¬Monotone` hypothesis carried only so the table can cite a distinct
     name for the distinct nominal cell; the gate itself never inspects
     it. -/
-theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hnd : ¬ Determined φ) (_hnm : ¬ Monotone φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
