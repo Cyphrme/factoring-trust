@@ -3,6 +3,7 @@ import Effective
 import Transport
 import Witness
 import Ceiling
+import Lean.Elab.Command
 
 /-!
 # Checks — the axiom footprint evaluator and non-vacuity instances
@@ -17,27 +18,31 @@ hypotheses are jointly satisfiable rather than vacuous.
 
 ## Why this library, and not one of the six
 
-The flagships checked below span all six libraries (`Core`, `Witness`,
-`Ceiling`, `Instance`'s domain lives one level down but is not itself
-checked here, `Effective`, `Transport`), and each of the six is layered so
-that none imports all the others — `Core` in particular stays import-free
-of everything downstream, by design (`Core.lean`'s own TCB note). A file
-living inside any one of them could not import the rest without breaking
-that layering. `Checks` sits above all six instead, imports the ones the
-flagship list actually needs, and is its own default-built `lean_lib`
-target (`lakefile.toml`) so `lake build` always re-runs it.
+The flagships checked below span five of the project's six libraries
+(`Core`, `Witness`, `Ceiling`, `Effective`, `Transport` — `Instance`'s domain
+lives one level down and is not itself checked here, nor imported), and each
+of the six is layered so that none imports all the others — `Core` in
+particular stays import-free of everything downstream, by design
+(`Core.lean`'s own TCB note). A file living inside any one of them could not
+import the rest without breaking that layering. `Checks` sits above all six
+instead, imports the ones the flagship list actually needs, and is its own
+default-built `lean_lib` target (`lakefile.toml`) so `lake build` always
+re-runs it.
 
-## Reading the two sections
+## Reading the three sections
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any flagship's proof
-term is a build failure, not a silent regression. The instances afterward
-are `theorem`/`example` declarations that apply a non-vacuity witness at
-concrete types with every hypothesis discharged — `Context := Bool`,
-`Entry := ℕ`, and two concrete alphabets for the transport/lifting
-witnesses — the same parameters whose axiom-freedom this file's first
-half establishes are also shown here to admit a real inhabitant.
+text recorded above it, so a foreign axiom entering any of these nine
+flagships' proof terms is a build failure, not a silent regression. The
+instances afterward are `theorem`/`example` declarations that apply a
+non-vacuity witness at concrete types with every hypothesis discharged —
+`Context := Bool`, `Entry := ℕ`, and two concrete alphabets for the
+transport/lifting witnesses — the same parameters whose axiom-freedom this
+file's first section establishes are also shown here to admit a real
+inhabitant. The `run_cmd` at the end closes the wider directive directly,
+independent of the nine flagships: no `axiom` anywhere in this project's own
+modules, reachable or not.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -138,26 +143,34 @@ example :
 
 open Trichotomy.Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
-    `EB := Record Bool`) with a concrete injective carrier (`id`) and the
-    trivial always-accepting verifier — every hypothesis discharged, not
-    merely named. -/
+    `EB := Record Bool`) with a concrete injective carrier (`id`) and a
+    non-constant verifier that accepts exactly the record `[true]` — every
+    hypothesis discharged, not merely named. The verifier genuinely
+    discriminates: it rejects `[false]` (below), so this is not the
+    always-accepting verifier in disguise. -/
 example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
-    id id (fun _ => True) ⟨Unit, fun _ _ => True⟩ :=
-  readsLift_of id id ⟨Unit, fun _ _ => True⟩
-    (fun _ _ => ⟨(), trivial⟩) (fun h _ _ => ⟨h, rfl, trivial⟩)
+    id id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩ :=
+  readsLift_of id id ⟨Unit, fun h _ => h = [true]⟩
+    (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+
+/-- The witness verifier above is not the always-accepting one: it provably
+    rejects `[false]`. -/
+example :
+    ¬ (⟨Unit, fun h (_ : Unit) => h = [true]⟩ :
+        Trichotomy.Transport.Verifier (Record Bool)).V [false] () := by decide
 
 open Trichotomy.Transport in
 /-- (c), second half: `liftingScheme_enduringSound` at the same concrete
-    alphabets and verifier, over the computable identity commitment as the
-    concrete `Γ`. -/
+    alphabets and non-constant verifier, over the computable identity
+    commitment as the concrete `Γ`. -/
 example :
     EnduringSound
       (liftingScheme (Context := Unit) (EA := Bool) (EB := Record Bool)
-        id id (S := ⟨Unit, fun _ _ => True⟩) (ψ := fun _ => True)
-        (fun _ _ => ⟨(), trivial⟩) (fun h _ _ => ⟨h, rfl, trivial⟩)
+        id id (S := ⟨Unit, fun h _ => h = [true]⟩) (ψ := fun w => w = [true])
+        (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
         (idCommitmentComp (Entry := Record Bool))) :=
-  liftingScheme_enduringSound (Context := Unit) id id ⟨Unit, fun _ _ => True⟩
-    (fun _ _ => ⟨(), trivial⟩) (fun h _ _ => ⟨h, rfl, trivial⟩)
+  liftingScheme_enduringSound (Context := Unit) id id ⟨Unit, fun h _ => h = [true]⟩
+    (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitmentComp (Entry := Record Bool))
 
 /-- (d) one inclusion-claim witness at `Entry := ℕ`: row 1's verifiable
@@ -167,3 +180,31 @@ example : Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
   ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
 
 end Checks
+
+/-! ## The directive, closed independent of the flagships
+
+The footprint scan above only sees axioms reachable from the nine named
+flagships; a foreign `axiom` sitting in a module nothing here calls would
+pass it untouched. `#print axioms` cannot answer "does an axiom exist
+anywhere in this project," only "does this one declaration depend on one."
+The command below closes that directive directly: it walks every constant
+in the current environment whose *module* falls under this project's own
+prefixes (`Core`, `Witness`, `Ceiling`, `Instance`, `Effective`, `Transport`,
+`Checks`) — independent of whether any flagship reaches it — and fails
+elaboration, hence `lake build`, the moment one of them is an `axiom`. -/
+
+open Lean Elab Meta in
+run_cmd do
+  let env ← getEnv
+  let prefixes : List String :=
+    ["Core", "Witness", "Ceiling", "Instance", "Effective", "Transport", "Checks"]
+  let ownModule (n : Name) : Bool :=
+    match env.getModuleIdxFor? n with
+    | some idx => prefixes.any (fun p => (toString env.header.moduleNames[idx]!).startsWith p)
+    | none => true -- declared directly in this file
+  let axioms := env.constants.toList.filterMap fun (n, ci) =>
+    if ci.isAxiom && ownModule n then some n else none
+  if axioms.isEmpty then
+    logInfo "no axiom declarations anywhere in this project"
+  else
+    throwError "axiom declarations remain in project modules: {axioms}"
