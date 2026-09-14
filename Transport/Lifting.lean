@@ -61,23 +61,30 @@ and a verifier `S` reading A's claim, `liftedVerifier` builds a verifier over
 `S`-certificate. `liftedVerifier_complete`/`liftedVerifier_imageSound` show
 completeness and image soundness both **survive a further lift**: a verifier one
 hop away is exactly as complete and image-sound as the one it wraps.
-`readsLift_lifted` feeds that straight back into `readsLift_of` to read the
-*twice*-lifted claim from a third alphabet: one further lift past the first,
-stated here for three records. The preservation lemmas make no assumption about
-how many times a verifier has already been lifted, so a fourth alphabet and
-beyond follow the same way, by re-instantiating them again — and `LiftChain`
-mechanizes exactly that: an inductive sequence of lifts from a base claim with
-a complete, image-sound verifier, at any finite depth. `LiftChain.verifierOf`
-names the verifier this construction actually produces — `liftedVerifier`
-iterated over the base verifier, one application per `step`, visible in the
+`liftedAndVerifier` builds the analogous verifier for a hop that also conjoins a
+claim `φ` native to B, its certificate carrying an extra witness for `φ`'s own
+explicit checker `Chk`; `liftedAndVerifier_complete`/`liftedAndVerifier_imageSound`
+show the same survival for that conjoined claim. `readsLift_lifted` feeds the
+pure-lift pair straight back into `readsLift_of` to read the *twice*-lifted claim
+from a third alphabet: one further lift past the first, stated here for three
+records. The preservation lemmas make no assumption about how many times a
+verifier has already been lifted, so a fourth alphabet and beyond follow the
+same way, by re-instantiating them again — and `LiftChain` mechanizes exactly
+that, at any finite depth: an inductive sequence of hops from a base claim with
+a complete, image-sound verifier, where each hop either lifts alone (`step`) or
+conjoins a claim native to the new record with its own explicit checker
+(`stepAnd`). `LiftChain.verifierOf` names the verifier this construction
+actually produces — `liftedVerifier` for a `step`, `liftedAndVerifier` for a
+`stepAnd`, each applied to the previous depth's verifier, visible in the
 statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
 proves it complete and image-sound for the claim the chain reaches, by
-induction from the base verifier through `liftedVerifier` at each step.
-`LiftChain.scheme` packages `ch.verifierOf` and `verifierOf_spec` as one
-`liftingScheme` application into any further Core commitment, and
+induction from the base verifier through `liftedVerifier` or `liftedAndVerifier`
+at each step. `LiftChain.scheme` packages `ch.verifierOf` and `verifierOf_spec`
+as one `liftingScheme` application into any further Core commitment, and
 `LiftChain.scheme_enduringSound` gives its `EnduringSound`: at any depth the
-scheme is the lifting scheme over the iterated base verifier, with no second
-induction once the verifier is explicit.
+scheme is the lifting scheme over the iterated verifier, with no second
+induction once the verifier is explicit — `stepAnd` hops included, since
+neither declaration inspects which constructor built `ch.verifierOf`.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -134,11 +141,15 @@ manufactured. Non-vacuity is witnessed at the generic level by
 genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
-For chains of pure lifts no multi-step scheme composition is needed, since
-`LiftChain.scheme` reaches every depth in one application. A chain that
-conjoins a claim native to each record at each hop is not a `LiftChain`
-(`LiftChain.step` carries only `lift embed CA ψ`), so no declaration here
-composes `liftingChainScheme` across depths.
+No multi-step scheme composition is needed for a chain of any mix of `step`
+and `stepAnd` hops, since `LiftChain.scheme` reaches every depth in one
+application once `ch.verifierOf` is explicit. What is not shown is a chain
+built from `liftingChainScheme` itself: that declaration conjoins the lift
+with a native Core claim at the `Scheme`/`Claim.and` level (`Determined`,
+`Monotone`, `EonEalm.determinedProj`), and nothing here iterates it — a
+`LiftChain.stepAnd` hop instead conjoins at the plainer `Verifier`/`Chk`
+level of `liftedAndVerifier`, wrapped into a Core scheme only once, by
+`LiftChain.scheme`, after the whole chain's verifier is built.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
@@ -343,8 +354,42 @@ theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → 
     (liftedVerifier_complete embed CA CB S hcomplete)
     (liftedVerifier_imageSound embed CA CB S himageSound)
 
-/-- A claim reachable by finitely many lifts from a claim with a complete,
-    image-sound verifier, carried with the commitment each record uses. -/
+/-- The verifier over `CommB` for `lift ψ ∧ φ`: A's verifier through the carried
+    commitment, exactly as `liftedVerifier`, plus φ's own explicit checker `Chk`
+    on the certificate's B record. -/
+def liftedAndVerifier (embed : CommA → EB) (CB : Record EB → CommB) (S : Verifier CommA)
+    (W : Type) (Chk : Record EB → W → Prop) : Verifier CommB where
+  Proof := Record EB × CommA × S.Proof × W
+  V := fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2.1 ∧ Chk c.1 c.2.2.2
+
+/-- Completeness survives a further lift conjoined with a native claim carrying
+    its own explicit checker. -/
+theorem liftedAndVerifier_complete (embed : CommA → EB) (CA : Record EA → CommA)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c) {φ : Record EB → Prop} (W : Type)
+    (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+    ∀ wB, (lift embed CA ψ wB ∧ φ wB) → ∃ c, (liftedAndVerifier embed CB S W Chk).V (CB wB) c := by
+  rintro wB ⟨⟨h, hm, wA, rfl, hψ⟩, hφw⟩
+  obtain ⟨cS, hcS⟩ := hcomplete wA hψ
+  obtain ⟨t, ht⟩ := (hφ wB).mp hφw
+  exact ⟨(wB, CA wA, cS, t), rfl, hm, hcS, ht⟩
+
+/-- Image soundness survives a further lift conjoined with a native claim
+    carrying its own explicit checker. -/
+theorem liftedAndVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
+    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) {φ : Record EB → Prop} (W : Type)
+    (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+    ∀ hB c, (liftedAndVerifier embed CB S W Chk).V hB c →
+      ∃ wB, CB wB = hB ∧ (lift embed CA ψ wB ∧ φ wB) := by
+  rintro hB ⟨wB, h, cS, t⟩ ⟨hcb, hm, hv, ht⟩
+  obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
+  exact ⟨wB, hcb, ⟨h, hm, wA, hca, hψ⟩, (hφ wB).mpr ⟨t, ht⟩⟩
+
+/-- A claim reachable by finitely many hops from a claim with a complete,
+    image-sound verifier, carried with the commitment each record uses. Each
+    hop either lifts alone (`step`) or conjoins a claim native to the new
+    record with its own explicit checker (`stepAnd`). -/
 inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (Record E → Prop) → Type 1
   | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop) (S : Verifier Comm)
       (complete : ∀ w, ψ w → ∃ c, S.V (C w) c)
@@ -352,15 +397,22 @@ inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (
   | step {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
       (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
       LiftChain EB CommB CB (lift embed CA ψ)
+  | stepAnd {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
+      (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB)
+      (φ : Record EB → Prop) (W : Type) (Chk : Record EB → W → Prop)
+      (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+      LiftChain EB CommB CB (fun w => lift embed CA ψ w ∧ φ w)
 
 /-- The verifier at any depth: structural recursion over the chain — `base`
     gives the base verifier, `step` gives `liftedVerifier` applied to the
-    previous depth's verifier — so the construction is visible in the
+    previous depth's verifier, `stepAnd` gives `liftedAndVerifier` applied to
+    it and the hop's own checker — so the construction is visible in the
     statement, not merely asserted to exist. -/
 def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
     LiftChain E Comm C ψ → Verifier Comm
   | _, _, _, _, .base _ _ S _ _ => S
   | _, _, _, _, .step prev embed CB => liftedVerifier embed CB prev.verifierOf
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk _ => liftedAndVerifier embed CB prev.verifierOf W Chk
 
 /-- The step case computes to `liftedVerifier` applied to the previous depth's
     verifier — `rfl`, so `verifierOf`'s recursive shape is checked, not just
@@ -370,10 +422,21 @@ theorem LiftChain.verifierOf_step {EA CommA EB CommB : Type} {CA : Record EA →
     (CB : Record EB → CommB) :
     (LiftChain.step prev embed CB).verifierOf = liftedVerifier embed CB prev.verifierOf := rfl
 
+/-- The stepAnd case computes to `liftedAndVerifier` applied to the previous
+    depth's verifier — `rfl`, so this case of `verifierOf`'s recursive shape
+    is checked too, not just described. -/
+theorem LiftChain.verifierOf_stepAnd {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    (CB : Record EB → CommB) (φ : Record EB → Prop) (W : Type) (Chk : Record EB → W → Prop)
+    (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+    (LiftChain.stepAnd prev embed CB φ W Chk hφ).verifierOf =
+      liftedAndVerifier embed CB prev.verifierOf W Chk := rfl
+
 /-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
     — the explicit iterated verifier itself, never merely its existence —
     complete and image-sound for it. Proved by induction on the chain, from
-    the base verifier through `liftedVerifier` at each `step`. -/
+    the base verifier through `liftedVerifier` at each `step` and
+    `liftedAndVerifier` at each `stepAnd`. -/
 theorem LiftChain.verifierOf_spec :
     ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ),
       (∀ w, ψ w → ∃ c, ch.verifierOf.V (C w) c) ∧
@@ -382,6 +445,9 @@ theorem LiftChain.verifierOf_spec :
   | _, _, _, _, .step prev embed CB =>
       ⟨liftedVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1,
         liftedVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2⟩
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ =>
+      ⟨liftedAndVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1 W Chk hφ,
+        liftedAndVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2 W Chk hφ⟩
 
 /-! ## Determination, preserved and reflected -/
 
