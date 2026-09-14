@@ -17,8 +17,8 @@ trust flavors, each with its own witness claim, grade, and minimal cure.
 ## Grades
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
-in a given `Entry`/`Context` where `Core.Model.Entry` carries no
-inhabitedness axiom — the landed `inclusionClaim`/`revokedClaim` idiom) or
+in a given `Entry`/`Context`, type parameters that carry no assumed
+inhabitant — the landed `inclusionClaim`/`revokedClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves;
 see `Witness.Generator`'s module doc for why no computation model is built
@@ -99,7 +99,7 @@ free coordinate here. -/
 /-- The landed witness is `Trichotomy.Transport.revokedClaim`/
     `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
     This row adds the cleaner single-record absence form, parametric in a
-    given entry `e` (`Core.Model.Entry` carries no inhabitedness axiom, so
+    given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
     landed `inclusionClaim`/`revokedClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w

@@ -29,11 +29,10 @@ mechanized here. Both inhabit the same cell, and the cell needs one inhabitant.
 
 ## The alphabet hypothesis, and why some hypothesis is unavoidable
 
-`Core.Model.Entry` is a bare parameter, so a claim over `Record = List Entry` can
+`Entry` is a bare type parameter, so a claim over `Record Entry = List Entry` can
 only reach a non-Σ₁ predicate if the alphabet is rich enough to name programs.
 `[Denumerable Entry]` — the alphabet is countably infinite under a computable
-coding, exactly what `Core.Model.Entry`'s own doc-comment already asserts of Σ — is
-the hypothesis taken here, and it is a hypothesis about the *alphabet*, never about
+coding — is the hypothesis taken here, and it is a hypothesis about the *alphabet*, never about
 certifiability.
 
 Some such hypothesis is forced, and `computableMembership_of_isEmpty` proves it: over
