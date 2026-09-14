@@ -105,6 +105,24 @@ info: 'Trichotomy.Transport.neutral_cannot_cure' depends on axioms: [propext, Qu
 #guard_msgs in
 #print axioms Trichotomy.Transport.neutral_cannot_cure
 
+/--
+info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
+
+/--
+info: 'Trichotomy.Transport.LiftChain.verifier' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.LiftChain.verifier
+
+/--
+info: 'Effective.Lifting.lift_snapshot_scheme_of_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Lifting.lift_snapshot_scheme_of_membership
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -180,6 +198,58 @@ example :
 example : Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
     Monotone (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
   ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
+
+/-- (e) the positive side of `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
+    lifted inclusion claim (A's claim "entry 3 is in the record"), with the
+    computable injective carrier `Encodable.encode` and `idCommitmentComp` —
+    B then has a computable snapshot-sound scheme. With (b)'s `stuckClaim`
+    instance above, both sides of the iff occur. -/
+example :
+    ∃ (S : Scheme (idCommitmentComp (Entry := ℕ))
+          (Trichotomy.Transport.liftedClaim (Context := Bool)
+            (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
+            (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+              (TrichotomyComp.inclusionClaim_determined Bool 3))))
+        (_ : Primcodable S.Proof),
+        SnapshotSound S ∧ ComputablePred (fun p : Record ℕ × S.Proof => S.V p.1 p.2) :=
+  (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
+      (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
+      (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim_determined Bool 3))
+      (idCommitmentComp (Entry := ℕ)) Computable.id).mpr
+    (TrichotomyComp.inclusionClaim_computableMembership (Entry := ℕ) Bool 3)
+
+/-- (f) `VCImageSound` holds for the identity commitment: the
+    characterization's condition is satisfiable, while
+    `enduringScheme_not_imageSound` shows it is not automatic. -/
+example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
+  fun _ h _ _ => ⟨h, rfl⟩
+
+open Trichotomy.Transport in
+/-- (g) a concrete `LiftChain` of depth two — base, step, step — at concrete
+    alphabets, with the non-constant base claim and rejecting verifier from
+    (c) above, threaded through two further `id` lifts. `LiftChain.verifier`
+    extracts a single verifier reading the twice-lifted claim. -/
+example :
+    ∃ S : Verifier (Record (Record (Record Bool))),
+      (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
+              (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w →
+        ∃ c, S.V (id w) c) ∧
+      ∀ h c, S.V h c → ∃ w, id w = h ∧
+        lift (id : Record (Record Bool) → Record (Record Bool)) id
+          (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w := by
+  have base : LiftChain Bool (Record Bool) id (fun w => w = [true]) :=
+    .base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
+      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+  have step1 : LiftChain (Record Bool) (Record (Record Bool)) id
+      (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) :=
+    .step base id id
+  have step2 : LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
+      (lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (lift (id : Record Bool → Record Bool) id (fun w => w = [true]))) :=
+    .step step1 id id
+  exact step2.verifier
 
 end Checks
 
