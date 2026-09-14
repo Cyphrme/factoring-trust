@@ -82,7 +82,7 @@ decl	EonEalm.asOf_monotone	D27
 decl	EonEalm.asOf_enduring	D28
 decl	Witness.Grammar.checkedFixed_sound	D29
 decl	Instance.QueryProof.foldAll_append	D30
-decl	Instance.QueryProof.blockScheme_certLen	D31
+decl	Instance.Window.prefixScheme_certLen	D31
 decl	Witness.Composition.and_closed_row1	D32
 decl	Witness.Composition.or_closed_row1	D33
 decl	Witness.Composition.Claim.and	D34
