@@ -640,22 +640,22 @@ theorem jointConsistent_not_monotone (ξ : Context) :
     rw [← heq1, ← heq2]; exact hfail
   exact consistency_flips.2 hcontra
 
-/-! ## The tag-split witness — the endurance conclusion, at the real alphabet
+/-! ## The tag-split witness — the endurance conclusion, at `Entry`
 
-`jointConsistent_not_monotone` above is non-monotone in the alphabet-parametric
-copy of the model, at `E := Bool` — not at `EonEalm.Entry`, the model's own
-alphabet, and not a statement in `EonEalm.Claim`. The two constructions
-coexist rather than compete: the joint-record encoding above is the general
-statement of view consistency as a single claim over any alphabet `E` (its
-adequacy is exactly what `toJoint`/`proj1`/`proj2` and their lemmas establish:
-they are the encoding's adequacy argument, load-bearing even though
-`jointConsistent_not_monotone` itself never calls them, so a reachability
-sweep should not mistake their silence for dead code); this construction
-reaches the *same* kind
-of instability at the real `EonEalm.Claim`, by splitting one record by a
-domain-supplied tag rather than carrying two separate records — this
-package's own established idiom (`RecordRealization` in `Ceiling.Junction`,
-`refutes` in `Instance.QueryProof`). The two-element-alphabet need
+`jointConsistent_not_monotone` above is non-monotone in `jointConsistentClaim`
+instantiated at the convenience alphabet `E := Bool` — already a genuine
+`EonEalm.Claim`, per the doc above, just not at `Entry`, this development's
+own alphabet parameter. The two constructions coexist rather than compete:
+the joint-record encoding above is the general statement of view consistency
+as a single claim over any alphabet `E` (its adequacy is exactly what
+`toJoint`/`proj1`/`proj2` and their lemmas establish: they are the encoding's
+adequacy argument, load-bearing even though `jointConsistent_not_monotone`
+itself never calls them, so a reachability sweep should not mistake their
+silence for dead code); this construction reaches the *same* kind of
+instability directly at `Entry`, by splitting one record by a domain-supplied
+tag rather than carrying two separate records — this package's own
+established idiom (`RecordRealization` in `Ceiling.Junction`, `refutes` in
+`Instance.QueryProof`). The two-element-alphabet need
 `jointConsistent_not_monotone` sidesteps by choosing `E := Bool` is stated
 here as a HYPOTHESIS on `Entry` instead (`e1 ≠ e2`): `Entry` is a bare type
 parameter with no cardinality assumption, so nothing here manufactures such a
@@ -712,9 +712,10 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     consistency, in this model's own `Claim` type, admits no enduring-sound
     scheme, under the stated two-distinct-tagged-entries hypothesis. -/
 theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment Entry Comm)
-    [Nonempty Context] (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
+    (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
     (hne : e1 ≠ e2) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (splitClaim (Context := Context) tag), EnduringSound S := by
+  haveI : Nonempty Context := ⟨ξ⟩
   intro hex
   have hd : Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
   have hnp : HasChecker (determinedProj (splitClaim (Context := Context) tag) hd) :=
@@ -725,7 +726,7 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment E
 
 /-! ## A decidable checker for `splitClaim`
 
-`viewsConsistent` is `ExtOf w₁ w₂ ∨ ExtOf w₂ w₁` — a bare existential, undecidable in
+`viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
 general over the abstract `Entry`. `Core.Commitment.extDec`/`extDec_iff` already
 supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
 `splitClaimDec` below reuses that procedure rather than re-deriving prefix
@@ -744,17 +745,18 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     (`splitClaim_determined`), so the context argument is immaterial; the
     equivalence is stated for an arbitrary `ξ`.
 
-    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`) is
-    a bare, uninterpreted `Type` parameter — no constructors, no case-splitting
-    principle, and no equality decision procedure derivable from its own
-    declaration alone. `Entry` carries no `DecidableEq` instance, and none can be
-    manufactured without either committing to a concrete representation (this
-    file's own `Nonvacuity`/`SplitView` witnesses do exactly that, at `Unit`/
-    `Bool`) or, as here, taking decidability as an explicit hypothesis so the
-    lemma stays general over whichever `Entry` a caller supplies. So the
-    hypothesis is *assumed* on every caller who needs this checker to run, never
-    discharged, and there is nothing in the development it could be discharged
-    from. -/
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`'s
+    own type parameter) is bare and uninterpreted — no constructors, no
+    case-splitting principle, and no equality decision procedure derivable from
+    its own declaration alone. So `[DecidableEq Entry]` is never manufactured
+    *for the abstract parameter itself* — this file's own `Nonvacuity`/
+    `SplitView` witnesses discharge it only by committing to a concrete
+    representation (`Unit`/`Bool`), not by deriving it from `Entry` in general.
+    Taking decidability as an explicit hypothesis, as here, is what keeps the
+    lemma general over whichever `Entry` a caller supplies: the hypothesis is
+    *assumed* on every caller who needs this checker to run at that
+    generality, and discharged only when a caller commits to a concrete,
+    decidable `Entry` — exactly what `Unit`/`Bool` already do above. -/
 theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
     (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
   unfold splitClaimDec splitClaim viewsConsistent

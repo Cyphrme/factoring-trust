@@ -626,8 +626,8 @@ theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := C
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
     `w₀ ++ [e]` — the `[] → [e]` flip idiom `Witness.Cells.absenceClaim_not_monotone`
-    uses, parametric in `e` since `Core.Model.Entry` carries no inhabitedness
-    assumption. -/
+    uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
+    carries no inhabitedness assumption. -/
 theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
     ¬ Monotone (isTip (Context := Context) w₀) := by
   intro hmono
@@ -640,10 +640,11 @@ theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
     applied, the query scheme's positive result mirrored by its negative complement. -/
-theorem isTip_no_enduring_scheme [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Entry Comm)
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
+  haveI : Nonempty Context := ⟨ξ⟩
   eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (hasChecker_trivial _)
     (isTip_not_monotone w₀ e ξ)
 
