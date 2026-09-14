@@ -45,16 +45,17 @@ six-constructor type, and every metatheorem below would carry two dead cases.
 `Instance.QueryProof.foldAll` and the proof technique behind `queryClaim`'s
 three theorems (`_determined`, `_monotone`, `_hnp`) plus
 `queryClaim_enduring_exists` are the base case, already proved and reused
-here. `Instance.QueryProof` itself stays a **prefix** instance
-(`Σ_μ [0, b)`, `blockScheme` included) by design — generalizing its own scheme
-is out of scope here, and would blur the line between "the grammar's window"
-and "the one concrete verification scheme `Witness.Cells` exhibits for it."
-So the fixed-window rows below fold over `[a, b)` via a small range-fold
-family (`rangeFold`/`rangeClaim`) local to this file, built the same way
-`queryClaim` is — `foldAll` plus `endurance_construction`/`hasChecker_trivial`
-— rather than by editing `Instance.QueryProof`. The moving-window cases still
-reuse `foldAll` directly (no truncation, matching `movingAbsenceClaim`'s own
-shape); the world-read cases reuse `rangeFold`/`foldAll` at the measure
+here. `Instance.QueryProof.queryClaim` stays a **prefix** instance
+(`Σ_μ [0, b)`); its own bounded scheme, `Instance.Window.prefixScheme`, is
+`Instance.Window.windowScheme` specialized to `a = 0` — a different module's
+concern, not this file's. So the fixed-window rows below fold over `[a, b)`
+via a small range-fold family (`rangeFold`/`rangeClaim`) local to this file,
+built the same way `queryClaim` is — `foldAll` plus `endurance_construction`/
+`hasChecker_trivial` — keeping "the grammar's window" and "the one concrete
+verification scheme `Witness.Cells` exhibits for it" from blurring together.
+The moving-window cases still reuse `foldAll` directly (no truncation,
+matching `movingAbsenceClaim`'s own shape); the world-read cases reuse
+`rangeFold`/`foldAll` at the measure
 `fun e => μ e ξ`, holding `ξ` fixed for one fold. No new `induction`: every
 proof below is the same shape `queryClaim_monotone` already used, one extra
 rewrite for the added lower bound.
@@ -125,10 +126,10 @@ inductive Term {M : Type} (Γm : FoldMonoid M) {V : Type} : Type where
 
 /-! ## The range fold `[a, b)`, local to this file
 
-`Instance.QueryProof` stays a prefix (`[0, b)`) instance by design (see the
-module doc) — the range-fold family below is `Term`'s own, built the same way
-`queryClaim` is (`foldAll` plus `endurance_construction`/`hasChecker_trivial`),
-never by editing `Instance.QueryProof`. -/
+`Instance.QueryProof.queryClaim` stays a prefix (`[0, b)`) instance by design
+(see the module doc) — the range-fold family below is `Term`'s own, built the
+same way `queryClaim` is (`foldAll` plus `endurance_construction`/
+`hasChecker_trivial`), never by editing `Instance.QueryProof`. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first
     `a` of those. Framed this way (rather than `(w.drop a).take (b - a)`) so
@@ -858,7 +859,7 @@ is future work this file does not claim. -/
 
 /-! ## WINDOWS — a bounded scheme reaching `checkedFixed`'s own claim
 
-`Instance.QueryProof.blockScheme` is bounded (`≤ Nat.log2 b + 1` certificate
+`Instance.Window.prefixScheme` is bounded (`≤ Nat.log2 b + 1` certificate
 entries) but reaches only `[0, b)`; `checkedFixed`'s own claim (`rangeClaim`,
 via `denote`) ranges over `[a, b)` (see `Instance.Window`'s own module doc for
 the full argument). `Instance.Window.windowScheme` at `Instance.Window.
@@ -890,7 +891,7 @@ theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid
     accepted certificates have length `≤ 2 * Nat.log2 (b - a) + 2`
     (`Instance.Window.windowScheme_certLen` plus `binaryCover`'s own `bound`).
     The bound alone would say nothing about what an accepted certificate
-    proves; `Instance.QueryProof.blockScheme` supplies soundness and a bound
+    proves; `Instance.Window.prefixScheme` supplies soundness and a bound
     together for `[0, b)`, and this is the same pairing for every `[a, b)`.
     Stated as a conjunction over `Instance.Window`'s own concrete types
     (rather than an existential over an abstract `Scheme`) because
