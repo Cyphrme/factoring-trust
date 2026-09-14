@@ -1,0 +1,202 @@
+import Effective.NonCertifiable
+import Transport.Lifting
+
+/-!
+# Effective.Lifting — computable certifiability, invariant on the factoring
+
+`Transport.Lifting`'s `lift` carries a claim `ψ`, settled over one record
+alphabet, into a second alphabet through a carrier `embed` and a commitment
+`CA`. This module shows that the computable-stratum evidence relation
+`TrichotomyComp.ComputableMembership` — generalized here to
+`ComputableMembershipOf`, over an arbitrary `Primcodable` alphabet rather than
+Core's fixed `Entry` — is preserved and reflected by that same lift, and that
+a claim no computable procedure certifies stays uncertifiable under every
+computable injective lift.
+
+## What this module shows
+
+`ComputableMembershipOf` generalizes `TrichotomyComp.ComputableMembership` off
+`Entry`; `computableMembershipOf_entry` identifies the two there, so nothing
+already proved for `ComputableMembership` is reproved here under a new name.
+
+`computableMembership_lift` is preservation: if `ψ` carries a
+computable-membership checker `(W, Chk)`, so does its lift, via the checker
+`embed (CA wA) ∈ wB ∧ Chk wA t` over the paired witness `RecordOf EA × W` —
+the lift's own carried record `wA`, alongside `ψ`'s witness for it.
+`computableMembership_of_lift` is reflection: a checker for the lift
+restricts, along `wA ↦ [embed (CA wA)]`, to a checker for `ψ` itself.
+`computableMembership_lift_iff` packages both directions as one biconditional,
+under the union of the hypotheses each direction needs.
+
+`stuck_lift_not_computableMembership` composes reflection with
+`Effective.NonCertifiable.stuckClaim_not_computableMembership`: a claim
+already proved to have no computable-membership checker stays without one
+under every computable injective lift. `stuck_lift_no_snapshot_scheme`
+restates that at the scheme level, through
+`TrichotomyComp.trichotomy_snap_COMP_iff` — no snapshot-sound scheme with a
+`ComputablePred` verifier exists for the lifted claim, over any commitment
+with a `Computable` commitment function. `exists_computable_injective_embed`
+and `stuck_lift_hypotheses_inhabited` show the hypotheses these two results
+need — a computable injective carrier, a computable injective commitment —
+are jointly satisfiable, so neither result is vacuous.
+
+## Why injectivity and computability are needed, and in which direction
+
+Preservation (`computableMembership_lift`) needs `embed` and `CA`
+**computable**, not injective: the lift's checker only ever applies them
+forward, to build `embed (CA wA)` from a witness `wA` the checker already
+carries, so nothing is inverted.
+
+Reflection (`computableMembership_of_lift`) needs both **computability** (to
+build a checker for `ψ` by composing the lift's checker with the computable
+map `wA ↦ [embed (CA wA)]`) and **injectivity** (`Trichotomy.Transport.
+lift_single` — without it, `[embed (CA wA)]` could carry more than `wA`'s own
+commitment, and the restriction would not read back as `ψ wA` itself).
+`computableMembership_lift_iff` therefore needs the full hypothesis set both
+directions ask for.
+
+## The standing alphabet hypothesis
+
+`[Denumerable Entry]`, in scope for every result quantifying over
+`EonEalm.Record`, is the same hypothesis `Effective.NonCertifiable` stands on:
+the alphabet is countably infinite under a computable coding. No result here
+strengthens or weakens it.
+
+## What this module does NOT show
+
+No polynomial stratum: every checker here is a bare `ComputablePred`
+existence claim, never bounded by a resource measure. The reading- and
+scheme-level necessity results for the lift, and chain length past one
+further lift, are `Transport.Lifting`'s; neither is restated at this stratum.
+-/
+
+namespace Effective.Lifting
+
+open Trichotomy.Transport
+
+variable {EA EB CommA : Type}
+
+/-- `ComputableMembership`, over an arbitrary alphabet. -/
+def ComputableMembershipOf {E : Type} [Primcodable E] (ψ : RecordOf E → Prop) : Prop :=
+  ∃ (W : Type) (_ : Primcodable W) (Chk : RecordOf E → W → Prop),
+    ComputablePred (fun p : RecordOf E × W => Chk p.1 p.2) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
+
+theorem computableMembershipOf_entry [Primcodable EonEalm.Entry] (ψ : EonEalm.Record → Prop) :
+    ComputableMembershipOf (E := EonEalm.Entry) ψ ↔ TrichotomyComp.ComputableMembership ψ :=
+  Iff.rfl
+
+/-- Lifting preserves computable certifiability. -/
+theorem computableMembership_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA]
+    (embed : CommA → EB) (hE : Computable embed) (CA : RecordOf EA → CommA)
+    (hC : Computable CA) {ψ : RecordOf EA → Prop} (h : ComputableMembershipOf ψ) :
+    ComputableMembershipOf (lift embed CA ψ) := by
+  obtain ⟨W, hW, Chk, hChk, hiff⟩ := h
+  letI := hW
+  refine ⟨RecordOf EA × W, inferInstance,
+    fun wB p => embed (CA p.1) ∈ wB ∧ Chk p.1 p.2, ?_, fun wB => ?_⟩
+  · have hMem : PrimrecRel (fun (L : List EB) (b : EB) => ∃ a ∈ L, a = b) :=
+      PrimrecRel.exists_mem_list Primrec.eq
+    have hMemComp : ComputablePred (fun q : List EB × EB => ∃ a ∈ q.1, a = q.2) :=
+      PrimrecPred.computablePred hMem
+    have hf : Computable
+        (fun p : RecordOf EB × (RecordOf EA × W) => (p.1, embed (CA p.2.1))) :=
+      Computable.pair Computable.fst (hE.comp (hC.comp (Computable.fst.comp Computable.snd)))
+    have hMemPred : ComputablePred
+        (fun p : RecordOf EB × (RecordOf EA × W) => embed (CA p.2.1) ∈ p.1) := by
+      have hComp := TrichotomyComp.ComputablePred.comp hMemComp hf
+      refine hComp.of_eq (fun p => ?_)
+      dsimp only
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        exact ha
+      · intro hmem
+        exact ⟨embed (CA p.2.1), hmem, rfl⟩
+    have hChkPred : ComputablePred
+        (fun p : RecordOf EB × (RecordOf EA × W) => Chk p.2.1 p.2.2) :=
+      TrichotomyComp.ComputablePred.comp hChk Computable.snd
+    exact TrichotomyComp.ComputablePred.and hMemPred hChkPred
+  · constructor
+    · rintro ⟨h, hm, wA, rfl, hψ⟩
+      obtain ⟨t, ht⟩ := (hiff wA).1 hψ
+      exact ⟨(wA, t), hm, ht⟩
+    · rintro ⟨⟨wA, t⟩, hm, ht⟩
+      exact ⟨CA wA, hm, wA, rfl, (hiff wA).2 ⟨t, ht⟩⟩
+
+/-- Lifting reflects computable certifiability: it cannot create it. -/
+theorem computableMembership_of_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA]
+    (embed : CommA → EB) (hE : Computable embed) (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : RecordOf EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    {ψ : RecordOf EA → Prop} (h : ComputableMembershipOf (lift embed CA ψ)) :
+    ComputableMembershipOf ψ := by
+  obtain ⟨W, hW, Chk, hChk, hiff⟩ := h
+  letI := hW
+  refine ⟨W, hW, fun wA t => Chk [embed (CA wA)] t, ?_, fun wA => ?_⟩
+  · have hf : Computable (fun p : RecordOf EA × W => (([embed (CA p.1)] : RecordOf EB), p.2)) :=
+      Computable.pair
+        (Computable₂.comp Computable.list_cons (hE.comp (hC.comp Computable.fst))
+          (Computable.const []))
+        Computable.snd
+    exact TrichotomyComp.ComputablePred.comp hChk hf
+  · rw [← lift_single embed hinjE CA hinjC ψ wA]; exact hiff _
+
+/-- Preservation and reflection together, under injective, computable `embed`
+    and `CA`. -/
+theorem computableMembership_lift_iff [Primcodable EA] [Primcodable EB] [Primcodable CommA]
+    (embed : CommA → EB) (hE : Computable embed) (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : RecordOf EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    {ψ : RecordOf EA → Prop} :
+    ComputableMembershipOf (lift embed CA ψ) ↔ ComputableMembershipOf ψ :=
+  ⟨computableMembership_of_lift embed hE hinjE CA hC hinjC,
+    computableMembership_lift embed hE CA hC⟩
+
+variable [Denumerable EonEalm.Entry]
+
+/-- A claim no computable procedure certifies stays so under every computable,
+    injective lift. -/
+theorem stuck_lift_not_computableMembership [Primcodable EB] [Primcodable CommA]
+    (embed : CommA → EB) (hE : Computable embed) (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : EonEalm.Record → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w') :
+    ¬ ComputableMembershipOf
+        (lift (EA := EonEalm.Entry) embed CA
+          (EonEalm.determinedProj Effective.NonCertifiable.stuckClaim
+            Effective.NonCertifiable.stuckClaim_determined)) := fun h =>
+  Effective.NonCertifiable.stuckClaim_not_computableMembership
+    (computableMembership_of_lift embed hE hinjE CA hC hinjC h)
+
+/-- Non-vacuity: a computable injective carrier from any `Primcodable` codomain into entries. -/
+theorem exists_computable_injective_embed (CommA : Type) [Primcodable CommA] :
+    ∃ embed : CommA → EonEalm.Entry, Computable embed ∧ ∀ h h', embed h = embed h' → h = h' := by
+  refine ⟨fun h => Denumerable.ofNat EonEalm.Entry (Encodable.encode h), ?_, ?_⟩
+  · exact (Computable.ofNat EonEalm.Entry).comp Computable.encode
+  · intro h h' heq
+    have := congrArg Encodable.encode heq
+    simp at this
+    exact this
+
+/-- The scheme form: a record over Core's alphabet that carries `stuckClaim`'s
+    commitments has no snapshot-sound scheme with a computable verifier for the
+    lifted claim, over any computable commitment. -/
+theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primcodable CommB]
+    (embed : CommA → EonEalm.Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : EonEalm.Record → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ΓB : EonEalm.Commitment CommB) (hCB : Computable ΓB.C) :
+    ¬ ∃ (S : EonEalm.Scheme ΓB (liftedClaim (EA := EonEalm.Entry) embed CA
+          (EonEalm.determinedProj Effective.NonCertifiable.stuckClaim
+            Effective.NonCertifiable.stuckClaim_determined)))
+        (_ : Primcodable S.Proof),
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) := by
+  intro hS
+  obtain ⟨_, hcm⟩ := (TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mp hS
+  exact stuck_lift_not_computableMembership embed hE hinjE CA hC hinjC hcm
+
+/-- The hypotheses are jointly satisfiable: the identity commitment on records and the
+    coding carrier make every one of them hold. -/
+theorem stuck_lift_hypotheses_inhabited :
+    ∃ (embed : EonEalm.Record → EonEalm.Entry) (CA : EonEalm.Record → EonEalm.Record),
+      Computable embed ∧ (∀ h h', embed h = embed h' → h = h') ∧
+      Computable CA ∧ (∀ w w', CA w = CA w' → w = w') := by
+  obtain ⟨embed, hE, hinj⟩ := exists_computable_injective_embed EonEalm.Record
+  exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h⟩
+
+end Effective.Lifting

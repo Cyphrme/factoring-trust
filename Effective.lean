@@ -1,6 +1,7 @@
 import Effective.Trichotomy
 import Effective.Cells
 import Effective.NonCertifiable
+import Effective.Lifting
 
 /-!
 # Effective — the computable stratum
@@ -12,4 +13,7 @@ vocabulary in place of Lean-internal `Decidable`. `Effective.Cells` annotates th
 cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 `Effective.NonCertifiable` inhabits the two certifiability-failure rows with
 `Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
+`Effective.Lifting` shows computable certifiability is preserved and reflected by
+`Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
+under every computable injective lift.
 -/
