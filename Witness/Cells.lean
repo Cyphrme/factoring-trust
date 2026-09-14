@@ -31,16 +31,15 @@ of a committed build — which needs Mathlib's halting problem and so lands
 at the computable stratum (`Effective.NonCertifiable`), cited from here
 rather than restated, since this file stays Core-only.
 
-## Where the former `Context.nontrivial` axiom is consumed in this file
+## Where the separating-pair hypothesis is taken in this file
 
 Exactly twice — rows 2 and 5 below — each stating a *fresh* concrete
 witness of the `Core.Axes.exists_undetermined_claim` shape (rather than
 extracting the existential's opaque witness, which would not expose the
-shape a monotonicity proof needs), now taking the separating pair as the
-explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'` that replaced it. This
-footprint is documented in `Core.lean`'s own module note, which names all
-three consuming sites: `Core.Axes.exists_undetermined_claim` and these two
-rows.
+shape a monotonicity proof needs), taking the separating pair as the
+explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`. This footprint is
+documented in `Core.lean`'s own module note, which names all three sites
+that take `hnt`: `Core.Axes.exists_undetermined_claim` and these two rows.
 -/
 
 namespace Witness.Cells
@@ -139,8 +138,8 @@ this row: both witnesses live elsewhere. -/
 /-! ## Row 5 — (¬D, –, ¬M), "authored-by-A and currently-absent" -/
 
 /-- The composed history+freshness trust, parametric in a given entry `e`
-    and a separating pair `ξ₁ ≠ ξ₂` of the kind the former `Context.nontrivial`
-    axiom supplied: authored-by-`ξ₁` and `e`-absent. -/
+    and a genuinely separating pair `ξ₁ ≠ ξ₂`: authored-by-`ξ₁` and
+    `e`-absent. -/
 def authoredAbsentClaim (ξ₁ : Context) (e : Entry) : Claim Entry Context := fun w ξ => ξ = ξ₁ ∧ e ∉ w
 
 /-- ¬D at `w = []`: the conjunct varies with `ξ` there (`e ∉ []` holds

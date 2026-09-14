@@ -425,9 +425,8 @@ Stated over `EonEalm.Record E` at `E := Bool` (design fact 1: divergence
 between two views needs a genuinely two-element alphabet — over the
 abstract `Entry` parameter it is unprovable, since a unary alphabet is
 totally ordered by prefix). `Record`/`Ext` are Core's own generic
-definitions — this file no longer needs a separate `Transport`-bridged copy
-of them, since `Core.Model.Record` already takes its alphabet as a genuine
-parameter. -/
+definitions, used directly here since `Core.Model.Record` takes its alphabet
+as a genuine parameter. -/
 
 section SplitView
 
@@ -600,11 +599,9 @@ theorem jointConsistent_determined {E : Type} :
   fun _ _ _ => Iff.rfl
 
 /-- **The flip, at a convenience two-element alphabet.** `jointConsistentClaim`
-    is `Claim (Joint E) Context` — already Core's own generic `Claim`, not a
-    separate bridged copy (`Record`/`Claim`/`Determined`/`Monotone` all take
-    their alphabet as a genuine parameter now, so there is no longer a
-    distinction between "the model's own `Claim`" and "a `Transport`-bridged
-    `Claim`" to draw). What this witness IS specific to is which alphabet it
+    is `Claim (Joint E) Context` — Core's own generic `Claim`, since
+    `Record`/`Claim`/`Determined`/`Monotone` all take their alphabet as a
+    genuine parameter. What this witness IS specific to is which alphabet it
     is instantiated at: `E := Bool`, i.e. `Claim (Bool ⊕ Bool) Context`, chosen
     purely for convenience — `divergence_permanent`/`consistency_flips` need a
     genuinely two-element alphabet (design fact 1, above), and `Bool` is the

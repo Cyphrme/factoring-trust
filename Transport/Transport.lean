@@ -4,13 +4,9 @@ import Core.Axes
 /-!
 # Transport — the R-conservation transport law
 
-`RecordOf`/`ExtOf`/`ClaimOf`/`DeterminedOf`/`MonotoneOf` used to be a parameterized
-copy of `Core.Model`'s records/extension order and `Core.Axes`'s determination/
-monotonicity, generic over an abstract entry-type argument instead of `Core`'s
-single fixed `Entry` axiom — needed only because `Core` was not itself generic over
-its entry alphabet. `Core` is generic now, so this law is stated directly in
-`Core`'s own `Record`/`Ext`/`Claim`/`Determined`/`Monotone`, instantiated at two
-different entry types (`EntryR`, `EntryR'`) that share one ambient `Context`:
+This law is stated directly in `Core`'s own `Record`/`Ext`/`Claim`/`Determined`/
+`Monotone`, instantiated at two different entry types (`EntryR`, `EntryR'`) that
+share one ambient `Context`:
 `Context` is never touched by `R`, which is exactly what licenses sharing one
 `Context` type parameter across both schemas rather than splitting it into a
 separate parameter for each. The transport

@@ -9,9 +9,8 @@ import Lean.Elab.Command
 /-!
 # Checks — the axiom footprint evaluator and non-vacuity instances
 
-`Entry`, `Context`, and the former `Context.inhabited`/`Context.nontrivial`
-are parameters now (`Core.lean`'s module doc), so nothing in this
-development should add an axiom of its own: `#print axioms` on any
+`Entry` and `Context` are parameters (`Core.lean`'s module doc), so nothing
+in this development should add an axiom of its own: `#print axioms` on any
 declaration should show only a subset of Lean's own three
 (`propext`, `Classical.choice`, `Quot.sound`). This file is the evaluator
 for that claim, plus the kernel-checked instances showing the parameters'

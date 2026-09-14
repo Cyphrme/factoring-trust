@@ -649,8 +649,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
     `φ_bind` — `Core.Axes.exists_undetermined_claim`'s witness, reused
     rather than re-extracted: this theorem threads the separating-pair
     hypothesis `hnt` through to that call rather than destructuring it
-    itself, so it adds no new destructuring site for the kind of pair the
-    former `Context.nontrivial` axiom supplied — over a genuine `Total`
+    itself, so it adds no new destructuring site — over a genuine `Total`
     closure (`wNode_total`) and a genuine
     `RecordRealization` (`countRealization e`, parametric in one `Entry`),
     with the restated `ceiling`'s first three conjuncts firing on real data.

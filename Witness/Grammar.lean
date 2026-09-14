@@ -541,7 +541,7 @@ This section supplies, for each row, a witness whose measure genuinely reads its
 record (an embedding, not a constant) and — for rows 2, 3, 5, 6, whose tags include
 a negative half that is not unconditional in the term's abstract fields — a
 concrete separating datum (a supplied entry, or a concrete pair discharging the
-former `Context.nontrivial` axiom's hypothesis) discharging that negative half
+separating-pair hypothesis `hnt`) discharging that negative half
 from actual fold behavior. Rows 1 and 4 need
 no separating datum (`rangeClaim_determined`/`_monotone` never inspect `μ`/
 `finalize`), so their witness below simply avoids the degenerate shape for
