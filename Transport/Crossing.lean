@@ -15,40 +15,39 @@ it belongs beside it rather than in a sub-namespace.
 
 ## What this module shows
 
-`section Generic` (items 1–4, over two abstract alphabets `EA`/`EB`, ported from the
-scratch proof `.ledger/log/2026-09-13-relative-determination-chain.lean` with every
-statement unchanged): the lift of an A-claim into B, its free determination and
-monotonicity, a bare `Verifier` over A's commitments, and `ReadsLift` — the
-characterization of when a verifier over A's commitments reads the lift, stated as
-an iff naming only B's record, the carrier entry, and the verifier (never `CA`, an A
-record, or `ψ` — a bare `HasChecker` would be vacuous at this stratum,
-`Core/Corollaries.lean:42`). `readsLift_of`/`forced_of_readsLift` give both
-directions; `imageSound_not_implied` and `readsLift_nonvacuous` bound the
-characterization; the Boolean lemmas and the head's four-into-three chain
+`section Generic` (over two abstract alphabets `EA`/`EB`): the lift of an A-claim
+into B, its free determination and monotonicity, a bare `Verifier` over A's
+commitments, and `ReadsLift` — the characterization of when a verifier over A's
+commitments reads the lift, stated as an iff naming only B's record, the carrier
+entry, and the verifier (never `CA`, an A record, or `ψ` — a bare `HasChecker`
+would be vacuous at this stratum, `Core/Corollaries.lean:42`). `readsLift_of`/
+`forced_of_readsLift` give both directions; `imageSound_not_implied` and
+`readsLift_nonvacuous` bound the characterization; the Boolean lemmas and the
+chain of four results settled in A and three claims native to B
 (`chain_reads`/`chain_monotone`) show ∧ crosses conditionally and ¬ does not cross
 at all.
 
-**NEW — item 4, chains compose.** Given a second commitment `CB` on B (no
-injectivity needed) and a verifier `S` reading A's claim, `crossedVerifier` builds a
-verifier over `CommB` whose certificate carries a B record, an A commitment, and an
+**Chains compose.** Given a second commitment `CB` on B (no injectivity needed)
+and a verifier `S` reading A's claim, `crossedVerifier` builds a verifier over
+`CommB` whose certificate carries a B record, an A commitment, and an
 `S`-certificate. `crossedVerifier_complete`/`crossedVerifier_imageSound` show
-completeness and image soundness both **survive crossing**: a verifier one hop away
-is exactly as complete and image-sound as the one it wraps. `readsLift_crossed`
-feeds that straight back into `readsLift_of` to read the *twice*-lifted claim from a
-third alphabet — since the preservation lemmas make no assumption about how many
-times a verifier has already crossed, the same argument reapplies at any depth, so
-chains of any length close by induction on their crossings, not only two.
+completeness and image soundness both **survive crossing**: a verifier one hop
+away is exactly as complete and image-sound as the one it wraps.
+`readsLift_crossed` feeds that straight back into `readsLift_of` to read the
+*twice*-lifted claim from a third alphabet: one further hop past the crossing,
+stated here for three records. The preservation lemmas make no assumption about
+how many times a verifier has already crossed, so a fourth alphabet and beyond
+follow the same way, by re-instantiating them again.
 
-`section CorePart` (items 5–6, B specialized to Core's own alphabet
-`EonEalm.Entry`, licensed by `Transport/Transport.lean:306`'s `rfl`,
-`RecordOf EonEalm.Entry = EonEalm.Record`, so every Core theorem applies to B's
-claims with no translation): **item 5**, `crossingScheme` — the crossing packaged as
-a genuine `enduringScheme` over any Core commitment `Γ`, with an explicit witness
-type (`CommA × S.Proof`) and checker naming only `embed` and `S.V`
-(`crossingScheme_V_iff` exhibits it: never `CA`, an A record, or `ψ`), and its
-`EnduringSound`. **Item 6**, `crossingChainScheme` — the crossing conjoined, at
-scheme level, with a native Core claim `φ` carrying its own explicit checker, again
-with an explicit paired witness and its `EnduringSound`.
+`section CorePart` (B specialized to Core's own alphabet `EonEalm.Entry`, licensed
+by `Transport/Transport.lean:306`'s `rfl`, `RecordOf EonEalm.Entry =
+EonEalm.Record`, so every Core theorem applies to B's claims with no translation):
+`crossingScheme` — the crossing packaged as a genuine `enduringScheme` over any
+Core commitment `Γ`, with an explicit witness type (`CommA × S.Proof`) and checker
+naming only `embed` and `S.V` (`crossingScheme_V_iff` exhibits it: never `CA`, an
+A record, or `ψ`), and its `EnduringSound`. `crossingChainScheme` — the crossing
+conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
+checker, again with an explicit paired witness and its `EnduringSound`.
 
 ## What this module does NOT show
 
@@ -59,6 +58,14 @@ is a hypothesis throughout `CorePart`, in the same position as `Effective`'s
 is or can be exhibited here. Non-vacuity is witnessed only at the generic level,
 by `readsLift_nonvacuous`; nothing in `CorePart` re-derives it for a concrete
 `embed`.
+
+No declaration quantifies over chain length. The deepest case proved here is
+`readsLift_crossed`, one alphabet past the crossing; a fourth alphabet and beyond
+follow by re-instantiating `crossedVerifier_complete`/`crossedVerifier_imageSound`
+again, an argument stated here in prose and never mechanized as an induction.
+
+Every A-claim `ψ` that crosses is a bare `RecordOf EA → Prop`, with no context
+argument. A context-dependent claim crossing between alphabets is not addressed.
 -/
 
 namespace Trichotomy.Transport
@@ -69,7 +76,7 @@ section Generic
 
 variable {EA EB CommA : Type}
 
-/-! ## The lift, and its free properties (item 1) -/
+/-! ## The lift, and its free properties -/
 
 /-- ψ about A, read in B: some recorded commitment names an A record satisfying ψ. -/
 def lift (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ : RecordOf EA → Prop) :
@@ -85,7 +92,7 @@ theorem lift_monotone (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ) :
   rintro wB wB' _ ⟨h, hm, rest⟩ ⟨u, rfl⟩
   exact ⟨h, List.mem_append_left u hm, rest⟩
 
-/-! ## The verifier and `ReadsLift` (item 2) -/
+/-! ## The verifier and `ReadsLift` -/
 
 /-- A verifier over all of `CommA`, no soundness clause bundled. -/
 structure Verifier (CommA : Type) where
@@ -143,12 +150,11 @@ theorem readsLift_nonvacuous (embed : RecordOf EA → EB) (ψ : RecordOf EA → 
   ⟨⟨Unit, fun h _ => ψ h⟩, readsLift_of embed id _
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)⟩
 
-/-! ## The Boolean structure, and the head's chain (item 3) -/
+/-! ## The Boolean structure, and four A-results crossing to three B-claims -/
 
-/-- **The head's chain, 2026-09-13**: "a claim rests on 4 true results in one record,
-    we pass that true over to the next record to verify three more claims."
-    ψ₁..ψ₄ settled in A, φ₁..φ₃ native to B. Over B the composite is exactly
-    "A's verifier accepts some recorded commitment for the four, and B's three hold". -/
+/-- **Four results settled in A, three claims native to B**: ψ₁..ψ₄ settled in A,
+    φ₁..φ₃ native to B. Over B the composite is exactly "A's verifier accepts some
+    recorded commitment for the four, and B's three hold". -/
 theorem chain_reads (embed : CommA → EB) (CA : RecordOf EA → CommA)
     {ψ₁ ψ₂ ψ₃ ψ₄ : RecordOf EA → Prop} {φ₁ φ₂ φ₃ : RecordOf EB → Prop} (S : Verifier CommA)
     (hr : ReadsLift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) S) (wB : RecordOf EB) :
@@ -187,7 +193,7 @@ theorem not_lift_not_monotone :
   have := hm [] [[]] default (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
   exact this ⟨[], by simp, [], rfl, trivial⟩
 
-/-! ## NEW — chains compose (item 4) -/
+/-! ## Chains compose -/
 
 variable {CommB : Type}
 
@@ -220,9 +226,10 @@ theorem crossedVerifier_imageSound (embed : CommA → EB) (CA : RecordOf EA → 
 
 /-- **The three-record theorem.** A C record carrying B commitments reads the
     twice-lifted A-claim through the crossed verifier: image soundness is
-    *preserved* by crossing (the two lemmas above), so the same argument reapplies
-    at the next alphabet with no new hypothesis — chains of any length close by
-    induction on their crossings. -/
+    *preserved* by crossing (the two lemmas above). This is one further hop past
+    the crossing, stated here for three records; a fourth alphabet follows the
+    same way, by re-instantiating the two lemmas above again — an argument not
+    mechanized beyond this depth. -/
 theorem readsLift_crossed {EC : Type} (embed : CommA → EB) (CA : RecordOf EA → CommA)
     (CB : RecordOf EB → CommB) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
@@ -236,15 +243,13 @@ end Generic
 
 section CorePart
 
-/-! ## NEW — the crossing as an enduring scheme (item 5)
+/-! ## The crossing as an enduring scheme
 
 `EB` is specialized to Core's own alphabet `EonEalm.Entry`: `RecordOf EonEalm.Entry`
 is *the same type* as `EonEalm.Record` (`recordOf_entry_eq`,
 `Transport/Transport.lean:306`, `rfl`), so `lift embed CA ψ` already has the type a
 Core `Claim`'s record argument expects, and every Core theorem below applies to it
 untranslated. -/
-
-open EonEalm
 
 variable {EA CommA CommB : Type}
 
@@ -311,7 +316,7 @@ theorem crossingScheme_V_iff (embed : CommA → EonEalm.Entry) (CA : RecordOf EA
     (crossingScheme embed CA S hcomplete himageSound Γ).V h c ↔
       (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
 
-/-! ## NEW — the chain at scheme level (item 6)
+/-! ## The chain at scheme level
 
 `Witness.Composition.Claim.and` conjoins the crossing with a native Core claim; no
 import cycle arises (`Witness.Composition` never imports `Transport`), so the
