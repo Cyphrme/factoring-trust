@@ -222,9 +222,34 @@ example :
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
     characterization's condition is satisfiable, while
-    `enduringScheme_not_imageSound` shows it is not automatic. -/
+    `enduringScheme_not_imageSound` shows it is not automatic. This is
+    satisfied only by surjectivity, though: `idCommitment.C = id` commits
+    every value, so `VCImageSound` holds here whatever `VC` does. Instance
+    (f′) below gives the condition's genuine content, where `C` is not
+    surjective. -/
 example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
+
+/-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
+    narrowed to accept only between `some` values — never from `none`. It
+    shares `C := some` with `enduringScheme_not_imageSound`'s witness and
+    differs only in `VC`: that witness's `VC` also accepts from `none`, which
+    is exactly what breaks image soundness there. -/
+def someImageSoundCommitment : Commitment Bool (Option (Record Bool)) where
+  VCProof := Unit
+  C := some
+  VC := fun h₀ h _ => ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
+  binding := fun _ _ h => Option.some.inj h
+  soundness := by
+    rintro w₀ w h₀ h _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
+    simp at h0 hh; subst h0; subst hh; exact hab
+  completeness := fun w₀ w hext => ⟨(), w₀, w, rfl, rfl, hext⟩
+
+open Trichotomy.Transport in
+/-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
+example : VCImageSound someImageSoundCommitment := by
+  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
+  exact ⟨w, rfl⟩
 
 open Trichotomy.Transport in
 /-- (g) a concrete `LiftChain` of depth two — base, step, step — at concrete
