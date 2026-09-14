@@ -68,9 +68,8 @@ theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entr
 
 /-- Oracle-certifiability is forced by any scheme existing (via completeness's
     certificate existence, not an efficient prover), not an added scope condition.
-    A witness context (`[Nonempty Context]`, discharging the former
-    `Context.inhabited` axiom) is needed here to pick the arbitrary context
-    `determinedProj` projects along. -/
+    A witness context (`[Nonempty Context]`) is needed here to pick the
+    arbitrary context `determinedProj` projects along. -/
 theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hd : Determined φ) (S : Scheme Γ φ) (hsound : SnapshotSound S) :
     HasChecker (determinedProj φ hd) := by
