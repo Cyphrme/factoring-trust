@@ -1,5 +1,5 @@
 import Transport.Transport
-import Transport.Crossing
+import Transport.Lifting
 
 /-!
 # Transport — the R-conservation transport law
