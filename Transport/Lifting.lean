@@ -45,9 +45,11 @@ does not lift at all.
 
 **Determination is preserved and reflected.** `liftC` lifts a
 context-dependent A-claim (`ClaimOf EA`, unlike `lift`'s bare
-`RecordOf EA → Prop`); `liftC_record` shows it agrees with `lift` when the
-A-claim ignores context, and `liftC_single`, under injective `embed` and `CA`,
-reduces it to `φ` itself over the single-entry record `[embed (CA wA)]`.
+`RecordOf EA → Prop`), reading φ at the same context `ξ` as B's claim, since
+both alphabets share `EonEalm.Context`. `liftC_record` shows it agrees with
+`lift` when the A-claim ignores context, and `liftC_single`, under injective
+`embed` and `CA`, reduces it to `φ` itself over the single-entry record
+`[embed (CA wA)]`.
 `liftC_determined_iff` uses that reduction both ways: the lift is determined
 iff `φ` is — lifting can neither cure nor introduce a determination failure.
 `liftC_monotone` gives monotonicity unconditionally, as `lift_monotone` does
@@ -115,9 +117,11 @@ beyond follow by re-instantiating `liftedVerifier_complete`/
 `liftedVerifier_imageSound` again, an argument stated here in prose and never
 mechanized as an induction.
 
-`liftC` addresses a context-dependent A-claim (see What this module shows);
-the bare `lift` behind every Boolean, chain, and verifier result above still
-takes no context argument, and none of those results is restated for `liftC`.
+`liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
+share `EonEalm.Context`. A claim whose A-side context differs from B's is not
+addressed. The bare `lift` behind every Boolean, chain, and verifier result
+above still takes no context argument, and none of those results is restated
+for `liftC`.
 -/
 
 namespace Trichotomy.Transport
@@ -601,7 +605,7 @@ theorem verified_lifts (embed : Comm → EonEalm.Entry) (Γ : EonEalm.Commitment
 
 /-- The enduring construction's verifier is NOT image-sound in general: `VC`
     soundness says nothing at values outside the commitment's image. -/
-theorem enduringScheme_not_imageSound (e : EonEalm.Entry) :
+theorem enduringScheme_not_imageSound :
     ∃ (Γ : EonEalm.Commitment (Option EonEalm.Record)) (hnp : ∀ w,
         EonEalm.determinedProj (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔ ∃ _t : Unit, True),
       ∃ c, (schemeVerifier (EonEalm.enduringScheme Γ (fun _ _ => True) (fun _ _ _ => Iff.rfl)
@@ -616,7 +620,7 @@ theorem enduringScheme_not_imageSound (e : EonEalm.Entry) :
         · simp at hh
         · simp at h0 hh; subst h0; subst hh; exact hab
       completeness := fun w₀ w hext => ⟨(), Or.inr ⟨w₀, w, rfl, rfl, hext⟩⟩ }
-  refine ⟨Γ, fun w => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩, ([e], (), ()),
+  refine ⟨Γ, fun w => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩, ([], (), ()),
     ⟨trivial, Or.inl rfl⟩, ?_⟩
   rintro ⟨w, hw⟩; simp [Γ] at hw
 

@@ -36,9 +36,10 @@ restates that at the scheme level, through
 `TrichotomyComp.trichotomy_snap_COMP_iff` — no snapshot-sound scheme with a
 `ComputablePred` verifier exists for the lifted claim, over any commitment
 with a `Computable` commitment function. `exists_computable_injective_embed`
-and `stuck_lift_hypotheses_inhabited` show the hypotheses these two results
-need — a computable injective carrier, a computable injective commitment —
-are jointly satisfiable, so neither result is vacuous.
+and `stuck_lift_hypotheses_inhabited` show every hypothesis both results
+need — a computable injective carrier, a computable injective commitment, and
+a B commitment with a computable commitment function — is jointly
+satisfiable, so both results have inhabited hypotheses.
 
 ## Why injectivity and computability are needed, and in which direction
 
@@ -50,10 +51,12 @@ carries, so nothing is inverted.
 Reflection (`computableMembership_of_lift`) needs both **computability** (to
 build a checker for `ψ` by composing the lift's checker with the computable
 map `wA ↦ [embed (CA wA)]`) and **injectivity** (`Trichotomy.Transport.
-lift_single` — without it, `[embed (CA wA)]` could carry more than `wA`'s own
-commitment, and the restriction would not read back as `ψ wA` itself).
-`computableMembership_lift_iff` therefore needs the full hypothesis set both
-directions ask for.
+lift_single`), against two separate failures. A non-injective `CA` shares
+`[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
+non-injective `embed` makes that same entry name other commitments besides
+`CA wA`'s. Either failure keeps the restriction from reading back as `ψ wA`
+itself. `computableMembership_lift_iff` therefore needs the full hypothesis
+set both directions ask for.
 
 ## The standing alphabet hypothesis
 
@@ -191,12 +194,15 @@ theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primco
   exact stuck_lift_not_computableMembership embed hE hinjE CA hC hinjC hcm
 
 /-- The hypotheses are jointly satisfiable: the identity commitment on records and the
-    coding carrier make every one of them hold. -/
+    coding carrier make every one of them hold, including `stuck_lift_no_snapshot_scheme`'s
+    B commitment with a computable commitment function. -/
 theorem stuck_lift_hypotheses_inhabited :
     ∃ (embed : EonEalm.Record → EonEalm.Entry) (CA : EonEalm.Record → EonEalm.Record),
       Computable embed ∧ (∀ h h', embed h = embed h' → h = h') ∧
-      Computable CA ∧ (∀ w w', CA w = CA w' → w = w') := by
+      Computable CA ∧ (∀ w w', CA w = CA w' → w = w') ∧
+      ∃ ΓB : EonEalm.Commitment EonEalm.Record, Computable ΓB.C := by
   obtain ⟨embed, hE, hinj⟩ := exists_computable_injective_embed EonEalm.Record
-  exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h⟩
+  exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,
+    EonEalm.idCommitment, Computable.id⟩
 
 end Effective.Lifting
