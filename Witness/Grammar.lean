@@ -1,4 +1,5 @@
 import Instance.QueryProof
+import Instance.Window
 
 /-!
 # Witness.Grammar — the query term language, its denotation, and honesty
@@ -79,7 +80,13 @@ This file lives in the existing `Witness` `lean_lib` (already Mathlib-free, and
 already in `lakefile.toml`'s `defaultTargets`) rather than a new one, and
 `import Instance.QueryProof` only reaches `Core` transitively
 (`Instance/QueryProof.lean` imports `Core` alone), so `Witness`'s
-Mathlib-freedom is preserved, not merely unbroken by accident.
+Mathlib-freedom is preserved, not merely unbroken by accident. `import
+Instance.Window` (added for the bridging lemma and `checkedFixed_bounded_
+scheme` below, per that module's own import-order constraint — it cannot
+import `Witness.Grammar` without inverting the layering, so the reverse
+import lands here instead) reaches no further: `Instance/Window.lean` itself
+imports only `Instance.QueryProof`, the same `Core`-alone leaf this file
+already depended on.
 -/
 
 namespace Witness
@@ -848,6 +855,64 @@ sense the three legs above establish jointly:
 Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
 (`∴ c ∵ ⟨Σ|B⟩`) — `Term`'s own module doc explains why extending `Term` to them
 is future work this file does not claim. -/
+
+/-! ## WINDOWS — a bounded scheme reaching `checkedFixed`'s own claim
+
+`Instance.QueryProof.blockScheme` is bounded (`≤ Nat.log2 b + 1` certificate
+entries) but reaches only `[0, b)`; `checkedFixed`'s own claim (`rangeClaim`,
+via `denote`) ranges over `[a, b)` (see the module doc's own citation of [LC7]
+above, and `Instance.Window`'s module doc for the full argument). `Instance.
+Window.windowScheme` at `Instance.Window.binaryCover` is the bounded
+construction that reaches it; the two declarations below carry it over to
+`denote`'s own claim — first by identity of the underlying fold (`windowFold_
+eq_rangeFold`), then as the coverage theorem itself
+(`checkedFixed_bounded_scheme`). Both proofs are `sorry`, matching `Instance.
+Window`'s own "statements first" dispatch: this file's existing declarations
+above are unchanged, and these two are new, added because `Instance.Window`
+cannot import `Witness.Grammar` (see this file's own "Mathlib-free" section)
+so the bridge has to be stated from this side. -/
+
+/-- **The bridging lemma.** `Instance.Window.windowFold` and `rangeFold` are
+    the identical fold, `foldAll Γm μ ((w.take b).drop a)` stated verbatim in
+    each of two modules that cannot import one another (`Instance.Window`
+    sits below `Witness.Grammar` in the import order, by design — see both
+    modules' doc comments) — this identifies them by name so `checkedFixed_
+    bounded_scheme` can transport `Instance.Window.windowScheme`'s certificate
+    across the boundary. Provable by `rfl` (both sides share one definition,
+    unfolded), left `sorry` to keep this file's own contribution to the
+    red suite uniform with `Instance.Window`'s: nothing here is proved before
+    the composer reviews the statements. -/
+theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid M)
+    (μ : Entry → M) (w : Record Entry) (a b : Nat) :
+    Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := by
+  sorry
+
+/-- **Coverage of the calculus's own window terms** ([LC7], [LC8]). A
+    `checkedFixed` term's denotation is exactly `Instance.Window.windowClaim`
+    (via `windowFold_eq_rangeFold`, since `rangeClaim` and `windowClaim` are
+    the identical `b ≤ w.length ∧ finalize (· w a b) = v` shape over the same
+    fold under different names), and `Instance.Window.windowScheme` at
+    `Instance.Window.binaryCover` is a scheme for it whose accepted
+    certificates have length `≤ 2 * Nat.log2 (b - a) + 2`
+    (`Instance.Window.windowScheme_certLen` plus `binaryCover`'s own `bound`).
+    This is what `Instance.QueryProof.blockScheme` alone could not supply: a
+    bounded scheme reaching every `[a, b)`, not only `[0, b)`. Stated as a
+    conjunction over `Instance.Window`'s own concrete types (rather than an
+    existential over an abstract `Scheme`) because `Scheme.Proof` is not fixed
+    to `List (Block × M)` for an arbitrary scheme — quantifying `∀ c : List
+    (Block × M), S.V h c → …` for an abstract `S` would not type-check; naming
+    `windowScheme … binaryCover …` concretely sidesteps that. -/
+theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
+    (Γm : Instance.QueryProof.FoldMonoid M) (Γ : Commitment Entry Comm)
+    (Op : Instance.QueryProof.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
+    (a b : Nat) (v : V) (hc : Instance.QueryProof.OpeningComplete Γm μ Γ Op) :
+    (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)
+        = Instance.Window.windowClaim Γm Context μ finalize a b v) ∧
+      (∀ h (c : List (Instance.QueryProof.Block × M)),
+          (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
+              hc).V h c →
+            c.length ≤ 2 * Nat.log2 (b - a) + 2) := by
+  sorry
 
 end Grammar
 end Witness

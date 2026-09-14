@@ -2,6 +2,7 @@ import Instance.Identity
 import Instance.SuretyLite
 import Instance.QueryProof
 import Instance.Trace
+import Instance.Window
 
 /-!
 # Instance — the three generality witnesses over Core (two, over the neutral ceiling)
