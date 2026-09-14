@@ -66,12 +66,12 @@ The calculus supplies eligibility; the construction supplies the bound. Given a 
 
 $$h\,(x \mathbin{+\!\!+} y) = h\,x \oplus h\,y$$
 
-Iterated, it splits the window $[0,b)$ into dyadic blocks $\beta_i$, one per set bit of $b$, and a certificate carries their summaries alone. Write $|\pi|$ for the number of monoid elements a certificate carries, the bars as elsewhere for a collection's size$\decl{Instance.QueryProof.blockScheme_certLen}$:
+Iterated, it splits the window $[0,b)$ into dyadic blocks $\beta_i$, one per set bit of $b$, and a certificate carries their summaries alone. Write $|\pi|$ for the number of monoid elements a certificate carries, the bars as elsewhere for a collection's size$\decl{Instance.Window.prefixScheme_certLen}$:
 
 $$h\,[0,b) \;=\; \bigoplus_{i \,\le\, |\pi|} h\,\beta_i \qquad\quad |\pi| \;\le\; \log_2 b + 1$$
 
 Homomorphic form buys the bound by structure alone; succinct interactive arguments buy it with a hardness assumption [@kilian-1992], and no succinct non-interactive argument for NP rests on a falsifiable assumption by a black-box reduction [@gentry-wichs-2011].$\claim{gram-eligibility}$$\claim{gram-eligibility}$
-<!-- obl:gram-eligibility final:proved/machine via:Witness.Grammar.checkedFixed_sound, Instance.QueryProof.foldAll_append, Instance.QueryProof.blockScheme_certLen, EonEalm.Scheme -->
+<!-- obl:gram-eligibility final:proved/machine via:Witness.Grammar.checkedFixed_sound, Instance.QueryProof.foldAll_append, Instance.Window.prefixScheme_certLen, EonEalm.Scheme -->
 <!-- obl:gram-eligibility status:dispatchable target:cited via:citation register (kilian-1992 read at its publication record, gentry-wichs-2011 at the ePrint 2010/610 abstract, 2026-09-10; micali-2000 not reached) -->
 
 **Composition**$\decl{Witness.Composition.and_closed_row1}$$\decl{Witness.Composition.or_closed_row1}$. *The verifiable row is closed under conjunction and disjunction on all three axes.* Endurance composes; the bound is the protocol author's, over their monoid. @fig-compose demonstrates the closure, and bounds the failure it does not license.$\claim{gram-composition}$
