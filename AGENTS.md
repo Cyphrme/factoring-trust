@@ -48,13 +48,18 @@ A single self-contained Lean workspace:
 - `Ceiling/` — the general (domain-neutral) verification ceiling.
 - `Witness/` — the forced generator and the cell table.
 - `Instance/` — the identity and light-surety witnesses.
+- `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
+  instances; it imports every library, so it is its own library.
 - `docs/` — the paper.
 
 ## Toolchain, build, acceptance
 Lean `leanprover/lean4:v4.29.1` (pinned in `lean-toolchain`); build with
-`lake build`. Acceptance bar for any change: `lake build` clean, and
-`#print axioms` on the flagship theorems shows only the declared axioms — never
-`sorryAx`.
+`lake build`. Acceptance bar for any change: `lake build` clean with zero
+warnings. `Entry` and `Context` are parameters, so the development declares no
+axiom of its own, and `Checks.lean` enforces that inside the build: it guards
+the flagship theorems' `#print axioms` footprints (Lean's own three at most,
+never `sorryAx`) and fails on any axiom declaration in a project module. A
+change that adds a flagship adds its guard there.
 
 ## Names
 "Trichotomy" is the theorem; "Factoring Trust" is the work; "verification
