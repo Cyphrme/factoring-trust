@@ -4,51 +4,36 @@ import Core.Axes
 /-!
 # Transport — the R-conservation transport law
 
-A parameterized copy of `Core.Model`'s records/extension order and `Core.Axes`'s
-determination/monotonicity, generic over an abstract entry-type argument instead of
-`Core`'s single fixed `Entry` axiom. The transport law is a statement about **two**
-alphabets related by an inclusion (`R ⊑ R'`, pinned as the coproduct
-`Entry_R' ≅ Entry_R ⊕ New`); parameterizing `Core.Model` itself over `Entry` would
-destabilize every downstream theorem for a fact only this transport law needs.
-`RecordOf`/`ExtOf`/`DeterminedOf`/`MonotoneOf` below are that parameterized copy —
-same definitions, same proofs, generic over the entry type — reusing only
-`EonEalm.Context` unchanged (imported, never copied): `Context` is never touched by
-`R`, which is exactly what licenses sharing the one `Context` type across both
-schemas rather than parameterizing it too.
+`RecordOf`/`ExtOf`/`ClaimOf`/`DeterminedOf`/`MonotoneOf` used to be a parameterized
+copy of `Core.Model`'s records/extension order and `Core.Axes`'s determination/
+monotonicity, generic over an abstract entry-type argument instead of `Core`'s
+single fixed `Entry` axiom — needed only because `Core` was not itself generic over
+its entry alphabet. `Core` is generic now, so this law is stated directly in
+`Core`'s own `Record`/`Ext`/`Claim`/`Determined`/`Monotone`, instantiated at two
+different entry types (`EntryR`, `EntryR'`) that share one ambient `Context`:
+`Context` is never touched by `R`, which is exactly what licenses sharing the one
+`Context` type across both schemas rather than parameterizing it too. The transport
+law is a statement about **two** alphabets related by an inclusion (`R ⊑ R'`, pinned
+as the coproduct `Entry_R' ≅ Entry_R ⊕ New`).
 -/
 
 namespace Trichotomy.Transport
 
-open EonEalm (Context)
+open EonEalm
 
-/-! ## Records and the extension order, parameterized over an abstract entry type -/
+variable {Context : Type}
 
-/-- Records over an arbitrary entry alphabet `E` (`Core.Model.Record`,
-    parameterized). -/
-abbrev RecordOf (E : Type) := List E
+/-! ## The extension order, restated over `Core.Model`'s own `Ext`
 
-/-- The extension order, parameterized (`Core.Model.Ext`, verbatim). -/
-def ExtOf {E : Type} (w w' : RecordOf E) : Prop := ∃ u : List E, w' = w ++ u
+`extOf_refl`/`extOf_trans` no longer prove anything `Core.Model.ext_refl`/
+`ext_trans` doesn't already — kept under their own names since nothing in this
+item's scope licenses cutting them, applied directly to `Core`'s `Ext`. -/
 
-@[inherit_doc] scoped infix:50 " ⊑ " => ExtOf
+theorem extOf_refl {E : Type} (w : Record E) : w ⊑ w := ext_refl w
 
-theorem extOf_refl {E : Type} (w : RecordOf E) : w ⊑ w := ⟨[], by simp⟩
-
-theorem extOf_trans {E : Type} {w w' w'' : RecordOf E}
-    (h1 : w ⊑ w') (h2 : w' ⊑ w'') : w ⊑ w'' := by
-  obtain ⟨u, hu⟩ := h1
-  obtain ⟨u', hu'⟩ := h2
-  exact ⟨u ++ u', by rw [hu', hu, List.append_assoc]⟩
-
-/-! ## Claims, determination, monotonicity, parameterized (`Context` itself is
-`EonEalm.Context`, unparameterized — see the module doc-comment). -/
-
-abbrev ClaimOf (E : Type) := RecordOf E → Context → Prop
-
-def DeterminedOf {E : Type} (φ : ClaimOf E) : Prop := ∀ w ξ ξ', φ w ξ ↔ φ w ξ'
-
-def MonotoneOf {E : Type} (φ : ClaimOf E) : Prop :=
-  ∀ w w' ξ, φ w ξ → w ⊑ w' → φ w' ξ
+theorem extOf_trans {E : Type} {w w' w'' : Record E} (h1 : w ⊑ w') (h2 : w' ⊑ w'') :
+    w ⊑ w'' :=
+  ext_trans h1 h2
 
 section CoproductExtension
 
@@ -68,28 +53,28 @@ def iota : EntryR → EntryR' EntryR New := Sum.inl
 
 /-- The record embedding `ι̂ : Record_R → Record_R'` — elementwise, preserves `++`
     for free (`List.map` always does). -/
-def iotaHat (w : RecordOf EntryR) : RecordOf (EntryR' EntryR New) :=
+def iotaHat (w : Record EntryR) : Record (EntryR' EntryR New) :=
   w.map (iota EntryR New)
 
 /-- The erasure `π : Record_R' → Record_R` — strip `New`-tagged entries, map
     `Entry_R`-tagged ones back along `ι⁻¹` (trivial: they already are `Entry_R`
     values under `Sum.inl`). -/
-def pi (w' : RecordOf (EntryR' EntryR New)) : RecordOf EntryR :=
+def pi (w' : Record (EntryR' EntryR New)) : Record EntryR :=
   w'.filterMap fun e => match e with
     | Sum.inl a => some a
     | Sum.inr _ => none
 
-theorem iotaHat_append (w u : RecordOf EntryR) :
+theorem iotaHat_append (w u : Record EntryR) :
     iotaHat EntryR New (w ++ u) = iotaHat EntryR New w ++ iotaHat EntryR New u := by
   simp [iotaHat]
 
-theorem pi_append (w' u' : RecordOf (EntryR' EntryR New)) :
+theorem pi_append (w' u' : Record (EntryR' EntryR New)) :
     pi EntryR New (w' ++ u') = pi EntryR New w' ++ pi EntryR New u' := by
   simp [pi, List.filterMap_append]
 
 /-- `π` is `⊑`-order-preserving: `w' ⊑ w'' ⟹ π(w') ⊑ π(w'')` — the sole fact the
     preservation theorem below needs. -/
-theorem pi_monotone_ext {w' w'' : RecordOf (EntryR' EntryR New)}
+theorem pi_monotone_ext {w' w'' : Record (EntryR' EntryR New)}
     (h : w' ⊑ w'') : pi EntryR New w' ⊑ pi EntryR New w'' := by
   obtain ⟨u', hu'⟩ := h
   exact ⟨pi EntryR New u', by rw [hu', pi_append]⟩
@@ -97,14 +82,14 @@ theorem pi_monotone_ext {w' w'' : RecordOf (EntryR' EntryR New)}
 /-- `ι̂` is `⊑`-order-preserving — the mirror of `pi_monotone_ext`, needed for the
     reflection direction below: embedding a pure-R extension along `ι̂` stays an
     extension after embedding. -/
-theorem iotaHat_monotone_ext {w w' : RecordOf EntryR}
+theorem iotaHat_monotone_ext {w w' : Record EntryR}
     (h : w ⊑ w') : iotaHat EntryR New w ⊑ iotaHat EntryR New w' := by
   obtain ⟨u, hu⟩ := h
   exact ⟨iotaHat EntryR New u, by rw [hu, iotaHat_append]⟩
 
 /-- **Reflection**: `π ∘ ι̂ = id` — erasing `New`-entries after embedding a
     pure-R record is the identity, since every embedded entry is `Sum.inl`. -/
-theorem pi_iotaHat (w : RecordOf EntryR) :
+theorem pi_iotaHat (w : Record EntryR) :
     pi EntryR New (iotaHat EntryR New w) = w := by
   induction w with
   | nil => rfl
@@ -120,25 +105,25 @@ variable (EntryR New : Type)
 
 /-- **Restriction** `ρ : Claim_R' → Claim_R` — "what does the R'-claim say about
     pure-R records." Always exists; needs nothing beyond `ι̂`. -/
-def rho (φ' : ClaimOf (EntryR' EntryR New)) : ClaimOf EntryR :=
+def rho (φ' : Claim (EntryR' EntryR New) Context) : Claim EntryR Context :=
   fun w ξ => φ' (iotaHat EntryR New w) ξ
 
 /-- **Erasure-pullback** `φ ↦ φ∘π : Claim_R → Claim_R'` — needs the coproduct
     (`π`). -/
-def erasurePullback (φ : ClaimOf EntryR) : ClaimOf (EntryR' EntryR New) :=
+def erasurePullback (φ : Claim EntryR Context) : Claim (EntryR' EntryR New) Context :=
   fun w' ξ => φ (pi EntryR New w') ξ
 
 /-- **Preservation, monotonicity half**: erasure-pullback can never destroy
     `Monotone`. -/
-theorem erasurePullback_monotone {φ : ClaimOf EntryR} (hm : MonotoneOf φ) :
-    MonotoneOf (erasurePullback EntryR New φ) := by
+theorem erasurePullback_monotone {φ : Claim EntryR Context} (hm : Monotone φ) :
+    Monotone (erasurePullback EntryR New φ) := by
   intro w' w'' ξ hφ hext
   exact hm (pi EntryR New w') (pi EntryR New w'') ξ hφ (pi_monotone_ext EntryR New hext)
 
 /-- **Preservation, determination half**: erasure-pullback inherits `Determined` for
     free — `π` never touches `ξ`. -/
-theorem erasurePullback_determined {φ : ClaimOf EntryR} (hd : DeterminedOf φ) :
-    DeterminedOf (erasurePullback EntryR New φ) :=
+theorem erasurePullback_determined {φ : Claim EntryR Context} (hd : Determined φ) :
+    Determined (erasurePullback EntryR New φ) :=
   fun w' ξ ξ' => hd (pi EntryR New w') ξ ξ'
 
 /-! ## Reflection — Neutral cures are uninhabited off the complexity axis
@@ -152,8 +137,8 @@ land exactly where it started. -/
     so was `φ` — the converse of `erasurePullback_monotone`, via `ι̂`'s
     order-preservation (`iotaHat_monotone_ext`) and the section `π ∘ ι̂ = id`
     (`pi_iotaHat`). -/
-theorem erasurePullback_reflects_monotone {φ : ClaimOf EntryR}
-    (hrefl : MonotoneOf (erasurePullback EntryR New φ)) : MonotoneOf φ := by
+theorem erasurePullback_reflects_monotone {φ : Claim EntryR Context}
+    (hrefl : Monotone (erasurePullback EntryR New φ)) : Monotone φ := by
   intro w w' ξ hφ hext
   -- The `have`'s type ascription unfolds `erasurePullback` by defeq (delta+beta
   -- only — no induction, valid for a free variable); the further reduction
@@ -170,8 +155,8 @@ theorem erasurePullback_reflects_monotone {φ : ClaimOf EntryR}
 /-- **Reflection, determination half**: if the erasure-pullback of `φ` is
     `Determined`, so was `φ` — instantiate at `ι̂ w` and erase back via
     `π ∘ ι̂ = id`. -/
-theorem erasurePullback_reflects_determined {φ : ClaimOf EntryR}
-    (hrefl : DeterminedOf (erasurePullback EntryR New φ)) : DeterminedOf φ := by
+theorem erasurePullback_reflects_determined {φ : Claim EntryR Context}
+    (hrefl : Determined (erasurePullback EntryR New φ)) : Determined φ := by
   intro w ξ ξ'
   -- Ascribed type unfolds `erasurePullback` by defeq (delta+beta); `at` doesn't
   -- apply to `show`, so the unfold is done via the `have`'s type annotation
@@ -183,14 +168,14 @@ theorem erasurePullback_reflects_determined {φ : ClaimOf EntryR}
 
 /-- Erasure-pullback preserves AND reflects `Monotone` — a π-coherent claim's
     monotonicity status is exactly its pre-image's, in both directions. -/
-theorem erasurePullback_monotone_iff {φ : ClaimOf EntryR} :
-    MonotoneOf (erasurePullback EntryR New φ) ↔ MonotoneOf φ :=
+theorem erasurePullback_monotone_iff {φ : Claim EntryR Context} :
+    Monotone (erasurePullback EntryR New φ) ↔ Monotone φ :=
   ⟨erasurePullback_reflects_monotone EntryR New, erasurePullback_monotone EntryR New⟩
 
 /-- Erasure-pullback preserves AND reflects `Determined` — a π-coherent claim's
     determination status is exactly its pre-image's, in both directions. -/
-theorem erasurePullback_determined_iff {φ : ClaimOf EntryR} :
-    DeterminedOf (erasurePullback EntryR New φ) ↔ DeterminedOf φ :=
+theorem erasurePullback_determined_iff {φ : Claim EntryR Context} :
+    Determined (erasurePullback EntryR New φ) ↔ Determined φ :=
   ⟨erasurePullback_reflects_determined EntryR New, erasurePullback_determined EntryR New⟩
 
 /-- **Neutral cannot cure**: since erasure-pullback both preserves and reflects
@@ -199,9 +184,9 @@ theorem erasurePullback_determined_iff {φ : ClaimOf EntryR} :
     inherits every determination and monotonicity failure of `φ` exactly, so a
     Neutral "cure" is uninhabited for those two axes; every genuine cure for them is
     entailment-shaped, never Neutral. -/
-theorem neutral_cannot_cure {φ : ClaimOf EntryR} :
-    (¬ DeterminedOf φ → ¬ DeterminedOf (erasurePullback EntryR New φ)) ∧
-    (¬ MonotoneOf φ → ¬ MonotoneOf (erasurePullback EntryR New φ)) :=
+theorem neutral_cannot_cure {φ : Claim EntryR Context} :
+    (¬ Determined φ → ¬ Determined (erasurePullback EntryR New φ)) ∧
+    (¬ Monotone φ → ¬ Monotone (erasurePullback EntryR New φ)) :=
   ⟨fun h hc => h ((erasurePullback_determined_iff EntryR New).mp hc),
    fun h hc => h ((erasurePullback_monotone_iff EntryR New).mp hc)⟩
 
@@ -221,12 +206,12 @@ abbrev Revoke (EntryR : Type) := EntryR
 /-- `φ` over R: "`e` is present." Trivially `Determined` (`ξ` unused) and `Monotone`
     (list-append never removes a membership witness) — the monotone-determined
     cell. -/
-def presentClaim : ClaimOf EntryR := fun w _ => e ∈ w
+def presentClaim (Context : Type) : Claim EntryR Context := fun w _ => e ∈ w
 
-theorem presentClaim_determined : DeterminedOf (presentClaim e) :=
+theorem presentClaim_determined (Context : Type) : Determined (presentClaim e Context) :=
   fun _ _ _ => Iff.rfl
 
-theorem presentClaim_monotone : MonotoneOf (presentClaim e) := by
+theorem presentClaim_monotone (Context : Type) : Monotone (presentClaim e Context) := by
   rintro w w' _ hφ ⟨u, rfl⟩
   exact List.mem_append_left u hφ
 
@@ -234,13 +219,13 @@ theorem presentClaim_monotone : MonotoneOf (presentClaim e) := by
     revocation of `e` anywhere in `w'`" (sufficient to exhibit the non-monotonicity
     the destroys-case names; the "later than last occurrence" reading only makes the
     failure easier to witness, never harder). -/
-def revokedClaim (w' : RecordOf (EntryR' EntryR (Revoke EntryR))) (_ : Context) : Prop :=
+def revokedClaim (w' : Record (EntryR' EntryR (Revoke EntryR))) (_ : Context) : Prop :=
   Sum.inl e ∈ w' ∧ Sum.inr e ∉ w'
 
 /-- **ρ-coherent**: at `w' = ι̂(w)` (no revocation entries at all — every embedded
     entry is `Sum.inl`), `φ'` collapses to exactly `φ`. -/
-theorem revokedClaim_rho_coherent (w : RecordOf EntryR) (ξ : Context) :
-    revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ presentClaim e w ξ := by
+theorem revokedClaim_rho_coherent (w : Record EntryR) (ξ : Context) :
+    revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ presentClaim e Context w ξ := by
   simp only [revokedClaim, presentClaim, iotaHat, iota, List.mem_map]
   constructor
   · rintro ⟨⟨a, ha, haa⟩, -⟩
@@ -252,10 +237,10 @@ theorem revokedClaim_rho_coherent (w : RecordOf EntryR) (ξ : Context) :
     simp at h
 
 /-- The witness record `[ι e]` — `e` present, nothing revoked yet. -/
-def revokedWitness : RecordOf (EntryR' EntryR (Revoke EntryR)) := [Sum.inl e]
+def revokedWitness : Record (EntryR' EntryR (Revoke EntryR)) := [Sum.inl e]
 
 /-- Extending the witness by a single revocation of `e`. -/
-def revokedExtended : RecordOf (EntryR' EntryR (Revoke EntryR)) :=
+def revokedExtended : Record (EntryR' EntryR (Revoke EntryR)) :=
   revokedWitness e ++ [Sum.inr e]
 
 theorem revokedWitness_ext_revokedExtended :
@@ -267,7 +252,7 @@ theorem revokedWitness_ext_revokedExtended :
     `presentClaim`) IS `Monotone`; hence `φ' ≠ φ ∘ π`, the destroys-case's exact
     typing (ρ-coherent, not π-coherent). -/
 theorem revokedClaim_not_monotone (ξ : Context) :
-    ¬ MonotoneOf (revokedClaim (EntryR := EntryR) e) := by
+    ¬ Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
   intro hmono
   have hwit : revokedClaim e (revokedWitness e) ξ := by
     constructor
@@ -282,62 +267,45 @@ theorem revokedClaim_not_monotone (ξ : Context) :
     `presentClaim e` (previous lemma) yet not equal to its erasure-pullback, since
     the erasure-pullback of a `Monotone` claim is always `Monotone` (the
     preservation theorem) while `revokedClaim e` provably is not. -/
-theorem revokedClaim_not_pi_coherent (ξ : Context) :
-    revokedClaim (EntryR := EntryR) e ≠
-      erasurePullback EntryR (Revoke EntryR) (presentClaim e) := by
+theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
+    revokedClaim (EntryR := EntryR) (Context := Context) e ≠
+      erasurePullback EntryR (Revoke EntryR) (presentClaim e Context) := by
   intro heq
-  have : MonotoneOf (revokedClaim (EntryR := EntryR) e) := by
+  have : Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
     rw [heq]
-    exact erasurePullback_monotone EntryR (Revoke EntryR) (presentClaim_monotone e)
+    exact erasurePullback_monotone EntryR (Revoke EntryR) (presentClaim_monotone e Context)
   exact revokedClaim_not_monotone e ξ this
 
 end DestroysCase
-
-section EonEalmBridge
-
-/-! ## Closing the seam: the parameterized copy IS EON/EALM's own
-
-At `E := EonEalm.Entry`, every parameterized notion above is **definitionally** (not
-merely propositionally) equal to the fixed-`Entry` original it copies, because
-substituting the one axiom for the parameter is the *only* difference the copy
-introduces. Each bridge is `rfl`: no unfolding lemma, no induction, nothing to
-diverge on. -/
-
-theorem recordOf_entry_eq : RecordOf EonEalm.Entry = EonEalm.Record := rfl
-
-theorem extOf_entry_eq : (ExtOf (E := EonEalm.Entry)) = EonEalm.Ext := rfl
-
-theorem claimOf_entry_eq : ClaimOf EonEalm.Entry = EonEalm.Claim := rfl
-
-theorem determinedOf_entry_eq :
-    (DeterminedOf (E := EonEalm.Entry)) = EonEalm.Determined := rfl
-
-theorem monotoneOf_entry_eq :
-    (MonotoneOf (E := EonEalm.Entry)) = EonEalm.Monotone := rfl
-
-end EonEalmBridge
 
 section GenuinePayoff
 
 /-! ## The genuine EON/EALM payoff
 
-The bridge above means `EntryR := EonEalm.Entry` is not merely "a stand-in alphabet
-the same size as `Entry`" — it *is* `Entry`, so a hypothesis stated as
-`EonEalm.Determined`/`EonEalm.Monotone` (an actual claim over actual EON/EALM
-records) already has the type the transport theorems need, and their conclusions
-already read as actual `EonEalm.Determined`/`Monotone` statements. -/
+Before `Core` was generic, this section's theorem bridged the parameterized copy at
+`EntryR := EonEalm.Entry` to the paper's fixed-`Entry` axiom, via the
+`*_entry_eq` bridges `Transport/Transport.lean` used to carry — a genuine
+specialization, since `Entry` named one fixed axiomatized type among the many
+`EntryR` this file's laws hold for generically. `Core.Model.Entry` is a bare
+parameter now, not a fixed axiom to specialize to, so there is no longer a
+distinguished `Entry` for this theorem to single out: what it states is the
+identical fact `erasurePullback_determined_iff`/`_monotone_iff` already state for
+*every* `EntryR`, merely read with the bound type variable spelled `Entry`. Kept
+under its own name since nothing in this item's scope licenses cutting it — only
+its types change, from the fixed axiom to a universally quantified parameter, the
+same change every other declaration in this development underwent. -/
 
 /-- **Transport applies to genuine EON/EALM claims**: for any real `φ :
-    EonEalm.Claim`, erasure-pullback along the coproduct extension `Entry ⊕ New`
-    both preserves and reflects `EonEalm.Determined` and `EonEalm.Monotone` — the
-    destroys-case (`revokedClaim_not_pi_coherent`) is the demonstration that this is
-    the tightest true statement: preserved for π-coherent claims, and NOT provable
-    for the wider ρ-coherent class the destroys-case inhabits. -/
-theorem transport_applies_to_eonEalm (New : Type) {φ : EonEalm.Claim} :
-    (DeterminedOf (erasurePullback EonEalm.Entry New φ) ↔ EonEalm.Determined φ) ∧
-    (MonotoneOf (erasurePullback EonEalm.Entry New φ) ↔ EonEalm.Monotone φ) :=
-  ⟨erasurePullback_determined_iff EonEalm.Entry New,
-   erasurePullback_monotone_iff EonEalm.Entry New⟩
+    EonEalm.Claim Entry Context`, erasure-pullback along the coproduct extension
+    `Entry ⊕ New` both preserves and reflects `EonEalm.Determined` and
+    `EonEalm.Monotone` — the destroys-case (`revokedClaim_not_pi_coherent`) is the
+    demonstration that this is the tightest true statement: preserved for
+    π-coherent claims, and NOT provable for the wider ρ-coherent class the
+    destroys-case inhabits. -/
+theorem transport_applies_to_eonEalm {Entry : Type} (New : Type) {φ : Claim Entry Context} :
+    (Determined (erasurePullback Entry New φ) ↔ Determined φ) ∧
+    (Monotone (erasurePullback Entry New φ) ↔ Monotone φ) :=
+  ⟨erasurePullback_determined_iff Entry New, erasurePullback_monotone_iff Entry New⟩
 
 end GenuinePayoff
 
