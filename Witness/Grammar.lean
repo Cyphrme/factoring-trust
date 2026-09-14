@@ -865,10 +865,9 @@ the full argument). `Instance.Window.windowScheme` at `Instance.Window.
 binaryCover` is the bounded construction that reaches it; the two declarations
 below carry it over to `denote`'s own claim — first by identity of the
 underlying fold (`windowFold_eq_rangeFold`), then as the coverage theorem
-itself (`checkedFixed_bounded_scheme`). Both are proved: this file's existing
-declarations above are unchanged, and these two are new, added because
-`Instance.Window` cannot import `Witness.Grammar` (see this file's own
-"Mathlib-free" section) so the bridge has to be stated from this side. -/
+itself (`checkedFixed_bounded_scheme`). The bridge is stated from this side
+because `Instance.Window` cannot import `Witness.Grammar` (see this file's own
+"Mathlib-free" section). -/
 
 /-- **The bridging lemma.** `Instance.Window.windowFold` and `rangeFold` are
     the identical fold, `foldAll Γm μ ((w.take b).drop a)` stated verbatim in
