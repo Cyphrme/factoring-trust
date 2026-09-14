@@ -3,6 +3,7 @@ import Effective
 import Transport
 import Witness
 import Ceiling
+import Instance
 import Lean.Elab.Command
 
 /-!
@@ -20,12 +21,14 @@ hypotheses are jointly satisfiable rather than vacuous.
 
 The flagships checked below span five of the project's six libraries
 (`Core`, `Witness`, `Ceiling`, `Effective`, `Transport` — `Instance`'s domain
-lives one level down and is not itself checked here, nor imported), and each
+lives one level down and is not itself checked among them), and each
 of the six is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all six
-instead, imports the ones the flagship list actually needs, and is its own
+instead, and imports every one of them: `Core`, `Witness`, `Ceiling`,
+`Effective` and `Transport` for the flagship footprints above, and `Instance`
+so the wider axiom scan below actually sees its declarations. It is its own
 default-built `lean_lib` target (`lakefile.toml`) so `lake build` always
 re-runs it.
 
