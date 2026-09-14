@@ -880,36 +880,44 @@ theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid
     (μ : Entry → M) (w : Record Entry) (a b : Nat) :
     Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := rfl
 
-/-- **Coverage of the calculus's own window terms.** A
+/-- **Coverage of the calculus's own window terms, sound and bounded.** A
     `checkedFixed` term's denotation is exactly `Instance.Window.windowClaim`
     (via `windowFold_eq_rangeFold`, since `rangeClaim` and `windowClaim` are
     the identical `b ≤ w.length ∧ finalize (· w a b) = v` shape over the same
-    fold under different names), and `Instance.Window.windowScheme` at
-    `Instance.Window.binaryCover` is a scheme for it whose accepted
-    certificates have length `≤ 2 * Nat.log2 (b - a) + 2`
+    fold under different names). `Instance.Window.windowScheme` at
+    `Instance.Window.binaryCover` is `EnduringSound` for it under
+    `H : OpeningSound` (`Instance.Window.windowScheme_enduringSound`), and its
+    accepted certificates have length `≤ 2 * Nat.log2 (b - a) + 2`
     (`Instance.Window.windowScheme_certLen` plus `binaryCover`'s own `bound`).
-    This is what `Instance.QueryProof.blockScheme` alone could not supply: a
-    bounded scheme reaching every `[a, b)`, not only `[0, b)`. Stated as a
-    conjunction over `Instance.Window`'s own concrete types (rather than an
-    existential over an abstract `Scheme`) because `Scheme.Proof` is not fixed
-    to `List (Block × M)` for an arbitrary scheme — quantifying `∀ c : List
-    (Block × M), S.V h c → …` for an abstract `S` would not type-check; naming
-    `windowScheme … binaryCover …` concretely sidesteps that. -/
+    The bound alone would say nothing about what an accepted certificate
+    proves; `Instance.QueryProof.blockScheme` supplies soundness and a bound
+    together for `[0, b)`, and this is the same pairing for every `[a, b)`.
+    Stated as a conjunction over `Instance.Window`'s own concrete types
+    (rather than an existential over an abstract `Scheme`) because
+    `Scheme.Proof` is not fixed to `List (Block × M)` for an arbitrary scheme
+    — quantifying `∀ c : List (Block × M), S.V h c → …` for an abstract `S`
+    would not type-check; naming `windowScheme … binaryCover …` concretely
+    sidesteps that. -/
 theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
     (Γm : Instance.QueryProof.FoldMonoid M) (Γ : Commitment Entry Comm)
     (Op : Instance.QueryProof.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) (hc : Instance.QueryProof.OpeningComplete Γm μ Γ Op) :
+    (a b : Nat) (v : V) (hc : Instance.QueryProof.OpeningComplete Γm μ Γ Op)
+    (H : Instance.QueryProof.OpeningSound Γm μ Γ Op) :
     (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)
         = Instance.Window.windowClaim Γm Context μ finalize a b v) ∧
+      EnduringSound (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ
+        finalize a b v hc) ∧
       (∀ h (c : List (Instance.QueryProof.Block × M)),
           (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
               hc).V h c →
             c.length ≤ 2 * Nat.log2 (b - a) + 2) := by
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · funext w ξ
     show (b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v)
         = (b ≤ w.length ∧ finalize (Instance.Window.windowFold Γm μ w a b) = v)
     rw [windowFold_eq_rangeFold]
+  · exact Instance.Window.windowScheme_enduringSound Γm Γ Op Instance.Window.binaryCover Context μ
+      finalize a b v hc H
   · intro h c hacc
     exact Instance.Window.windowScheme_certLen Γm Γ Op Instance.Window.binaryCover Context μ
       finalize a b v hc h c hacc
