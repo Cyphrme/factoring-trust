@@ -155,10 +155,19 @@ def Consecutive : List Block → Nat → Prop
     `a ≤ b`: the empty-window counterexample (`windowScheme_pinsEnd_needed`)
     needs it to constrain `cover b b` specifically, and `a > b` needs no
     separate carve-out since a decomposition is free to supply the same
-    zero-length pin there too. `consecutive` is scoped to `a ≤ b` (`b - a` is
-    Nat-truncating otherwise, so the sum equation would be vacuous or false
-    for `a > b` depending on the supplied lengths — scoping avoids relying on
-    that truncation to make the field trivially true).
+    zero-length pin there too. `consecutive` is likewise stated **over all
+    `a b`**, not scoped to `a ≤ b`: `b - a` is Nat's *truncating* subtraction,
+    so for `a > b` the field's sum equation reads `… = 0`, forcing the
+    positive-length blocks to be empty — exactly the constraint an inverted
+    window needs (a `cover a b` with `a > b` that still supplies a positive-
+    length block, e.g. `cover a b := [(0, b)]` whenever `a > b`, is otherwise
+    unconstrained by every other field, and is exactly the counterexample that
+    makes an `a ≤ b`-scoped version of `windowScheme_snapshotSound` false —
+    see that theorem's own doc comment). The truncation is not a gap this
+    field must dodge; it is what forbids stray positive blocks in an inverted
+    window, so the unconditional form is both the stronger statement and the
+    one `binaryCover` (whose `cover` is the degenerate pin `(b, 0)` for every
+    `a ≥ b`) satisfies for free.
 
     `pinsEnd` carries **two** conjuncts, not merely "some block of `cover a b`
     ends exactly at `b`": `consecutive` alone bounds only the *positive*-length
@@ -179,14 +188,19 @@ structure Decomposition where
   /-- The certificate-length bound this decomposition promises, consumed by
       `windowScheme_certLen`. -/
   bound : Nat → Nat → Nat
-  /-- **Coverage.** For `a ≤ b`, the positive-length blocks of `cover a b` are
-      laid out consecutively from `a` and their lengths sum to exactly `b - a` —
-      the fact `windowScheme`'s `completeness` needs to exhibit a certificate
-      whose recombination equals `windowFold w a b` (`blockScheme`'s own
-      `completeness` uses `blocks_fold_eq`, this field's analogue). Restricted
-      to positive-length blocks so a decomposition may still supply a
-      zero-length pin (for `pinsEnd`) without it disturbing the sum. -/
-  consecutive : ∀ a b, a ≤ b →
+  /-- **Coverage.** For every `a b` — not only `a ≤ b`, see the structure's own
+      doc comment for why the unconditional form is both required and free —
+      the positive-length blocks of `cover a b` are laid out consecutively
+      from `a` and their lengths sum to exactly `b - a` (Nat-truncating, `0`
+      when `a > b`) — the fact `windowScheme`'s `completeness` needs to
+      exhibit a certificate whose recombination equals `windowFold w a b`
+      (`blockScheme`'s own `completeness` uses `blocks_fold_eq`, this field's
+      analogue), and the fact `windowScheme_snapshotSound` needs to rule out a
+      `cover` that supplies stray positive-length blocks for an inverted
+      window `a > b`. Restricted to positive-length blocks so a decomposition
+      may still supply a zero-length pin (for `pinsEnd`) without it disturbing
+      the sum. -/
+  consecutive : ∀ a b,
     Consecutive ((cover a b).filter (fun blk => 0 < blk.2)) a ∧
       (((cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = b - a
   /-- **Reach**, two halves (see the structure's own doc comment for why the
@@ -390,16 +404,23 @@ def binaryCover : Decomposition where
 theorem binaryCover_aligned (a b : Nat) : ∀ blk ∈ binaryCover.cover a b, Aligned blk := by
   sorry
 
-/-- `binaryCover` recovers the prefix bound at `a = 0`: no pin is needed there
-    (`greedyCover 0 b`'s own last block already ends at `b` whenever `b > 0`,
-    and `binaryCover.cover 0 0 = [(0,0)]` trivially satisfies the bound), and
-    `chooseExp 0 b`'s unconstrained-alignment branch makes the greedy pass
-    identical in *count* to `Instance.QueryProof.blockLens`'s own popcount
-    decomposition (same set-bit correspondence, opposite bit order) — so the
-    single-phase bound `Nat.log2 b + 1` applies, not the two-phase `2 *
-    Nat.log2 b`; `+ 2` here is slack against `binaryCover.bound 0 b`'s own
-    (unverified) `+ 1` beyond that. -/
-theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ Nat.log2 b + 2 := by
+/-- `binaryCover` recovers the prefix bound at `a = 0` **exactly**, the same
+    `Nat.log2 b + 1` `blockScheme_certLen` publishes, not a weaker one: no pin
+    is needed there (`greedyCover 0 b`'s own last block already ends at `b`
+    whenever `b > 0`, and `binaryCover.cover 0 0 = [(0,0)]` trivially
+    satisfies the bound at `Nat.log2 0 + 1 = 1`), and `chooseExp 0 b`'s
+    unconstrained-alignment branch (`if a = 0 then Nat.log2 (b - a) else …`)
+    makes the greedy pass identical in *count* to `Instance.QueryProof.
+    blockLens`'s own popcount decomposition of `b`: both peel off exactly one
+    block per set bit of `b`, high-bit-first here against `blockLens`'
+    low-bit-first, so `(greedyCover 0 b).length = (blockLens b).length` — the
+    bit order differs, the popcount does not — and `blockLens_length_le`
+    already publishes the bound this equality inherits. This is a later
+    change's own load-bearing fact (the module doc's "why it matters"): a
+    later change retires `Instance.QueryProof.blocks` in favour of this
+    construction, and any bound looser than `Nat.log2 b + 1` would lose the
+    published prefix bound rather than merely restate it. -/
+theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ Nat.log2 b + 1 := by
   sorry
 
 /-! ## Concrete covers, for the reviewer
