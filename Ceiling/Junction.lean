@@ -537,7 +537,7 @@ theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
       exact absurd hnotseed (by simp)
 
 -- ===========================================================================
--- Growth alignment (item 5) — resolved in two halves
+-- Growth alignment — resolved in two halves
 -- ===========================================================================
 
 /-! The accounting-internal half — `SnapshotExt`, `corroborated_mono_snapshot`,
