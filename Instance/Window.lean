@@ -538,12 +538,6 @@ theorem trailingZerosAux_fuel_invariant :
         have := ih (a / 2) hlt f f' h2 h2'
         omega
 
-/-- Any sufficient fuel computes `trailingZeros` itself — `trailingZerosAux`
-    specialized against `trailingZeros`'s own self-fuelled call. -/
-theorem trailingZerosAux_eq_of_le (a fuel : Nat) (h : a ≤ fuel) :
-    trailingZerosAux fuel a = trailingZeros a :=
-  trailingZerosAux_fuel_invariant a fuel a h (Nat.le_refl a)
-
 /-- `trailingZeros` unfolds one step, purely in terms of itself (not
     `trailingZerosAux`'s fuel), for `a ≠ 0` — the recursive characterization
     every downstream fact about `trailingZeros` (its odd-cofactor
@@ -564,7 +558,7 @@ theorem trailingZeros_unfold (a : Nat) (ha : a ≠ 0) :
     simp only [trailingZerosAux, hnot, if_false]
     congr 1
     have hle : a / 2 ≤ f := by omega
-    exact trailingZerosAux_eq_of_le (a / 2) f hle
+    exact trailingZerosAux_fuel_invariant (a / 2) f (a / 2) hle (Nat.le_refl (a / 2))
 
 /-- The 2-adic decomposition `trailingZeros` names: `a = 2 ^ (trailingZeros a)
     · m` for an odd cofactor `m`. Needed to show an alignment-bound greedy
