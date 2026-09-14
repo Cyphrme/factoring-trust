@@ -8,7 +8,7 @@ import Ceiling
 # Checks — the axiom footprint evaluator and non-vacuity instances
 
 `Entry`, `Context`, and the former `Context.inhabited`/`Context.nontrivial`
-axioms are parameters now (`Core.lean`'s module doc), so nothing in this
+are parameters now (`Core.lean`'s module doc), so nothing in this
 development should add an axiom of its own: `#print axioms` on any
 declaration should show only a subset of Lean's own three
 (`propext`, `Classical.choice`, `Quot.sound`). This file is the evaluator
@@ -36,8 +36,8 @@ term is a build failure, not a silent regression. The instances afterward
 are `theorem`/`example` declarations that apply a non-vacuity witness at
 concrete types with every hypothesis discharged — `Context := Bool`,
 `Entry := ℕ`, and two concrete alphabets for the transport/lifting
-witnesses — so the parameters this file's first half exonerates of adding
-axioms are also shown, here, to admit a real inhabitant.
+witnesses — the same parameters whose axiom-freedom this file's first
+half establishes are also shown here to admit a real inhabitant.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
