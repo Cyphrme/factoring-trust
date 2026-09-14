@@ -80,10 +80,10 @@ identity instance builds `logRealization` from a `globalLog : Nat → Entry`, an
 the surety instance builds `countRealization` from one entry `e0`. Neither
 instance's LOCAL model (`KeyEvent`/`chain`, `LitePayload`) imports the eml
 bridge or the axios atom DAG — both stay self-contained, vendoring nothing.
-`Instance.Identity.identity_recCount_chain` additionally checks the
-construction against the domain's own closure characterization
-(`depclosure_chain`-shaped induction on `chain`), not just cites the
-general bound.
+The identity construction's two obligations are discharged against the
+domain's own closure characterization, by induction on `chain`, not cited
+from a general bound: `Instance.Identity.identity_id_mono` and
+`Instance.Identity.identity_id_seedBoundary`.
 -/
 
 namespace Ceiling
