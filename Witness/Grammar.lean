@@ -865,8 +865,7 @@ the full argument). `Instance.Window.windowScheme` at `Instance.Window.
 binaryCover` is the bounded construction that reaches it; the two declarations
 below carry it over to `denote`'s own claim — first by identity of the
 underlying fold (`windowFold_eq_rangeFold`), then as the coverage theorem
-itself (`checkedFixed_bounded_scheme`). Both proofs are `sorry`, matching
-`Instance.Window`'s own statements-first content: this file's existing
+itself (`checkedFixed_bounded_scheme`). Both are proved: this file's existing
 declarations above are unchanged, and these two are new, added because
 `Instance.Window` cannot import `Witness.Grammar` (see this file's own
 "Mathlib-free" section) so the bridge has to be stated from this side. -/
@@ -877,14 +876,10 @@ declarations above are unchanged, and these two are new, added because
     sits below `Witness.Grammar` in the import order, by design — see both
     modules' doc comments) — this identifies them by name so `checkedFixed_
     bounded_scheme` can transport `Instance.Window.windowScheme`'s certificate
-    across the boundary. Provable by `rfl` (both sides share one definition,
-    unfolded), left `sorry` here to keep every new proof obligation in both
-    files uniform: nothing added by this change is proved yet, pending
-    review of the statements alone. -/
+    across the boundary. `rfl`: both sides share one definition, unfolded. -/
 theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid M)
     (μ : Entry → M) (w : Record Entry) (a b : Nat) :
-    Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := by
-  sorry
+    Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := rfl
 
 /-- **Coverage of the calculus's own window terms.** A
     `checkedFixed` term's denotation is exactly `Instance.Window.windowClaim`
@@ -911,7 +906,25 @@ theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
           (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
               hc).V h c →
             c.length ≤ 2 * Nat.log2 (b - a) + 2) := by
-  sorry
+  refine ⟨?_, ?_⟩
+  · funext w ξ
+    show (b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v)
+        = (b ≤ w.length ∧ finalize (Instance.Window.windowFold Γm μ w a b) = v)
+    rw [windowFold_eq_rangeFold]
+  · intro h c hacc
+    exact Instance.Window.windowScheme_certLen Γm Γ Op Instance.Window.binaryCover Context μ
+      finalize a b v hc h c hacc
+
+/-! `Entry`/`Context`/`M`/`V`/`Comm` are parameters (`Core.lean`'s own module
+doc), so this proof should add no axiom of its own — `#guard_msgs`
+(`Checks.lean`'s own idiom) fails the build the moment the printed axiom list
+stops matching the exact text recorded below. -/
+
+/--
+info: 'Witness.Grammar.checkedFixed_bounded_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms checkedFixed_bounded_scheme
 
 end Grammar
 end Witness
