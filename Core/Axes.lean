@@ -10,16 +10,17 @@ would collapse the two axes together at `w' = w`.
 `Context.inhabited` and `Context.nontrivial` are no longer axioms. The former's
 role — a witness context to project a determined claim onto — becomes the
 instance argument `[Nonempty Context]` on `determinedProj` and its lemmas,
-supplied concretely via `arbitraryOf`. `arbitraryOf` is a plain
-`noncomputable def` taking `[Nonempty α]` explicitly rather than an
-`Inhabited α` instance: unlike the paper's fixed axiomatized `Context`, this
-`Context` is a parameter, so a global `Inhabited Context` instance would fire
-for *any* `Nonempty` type in any importing file, silently making that type's
-own `default` noncomputable. Spelling the witness out at each call site keeps
-it out of instance search entirely. The latter's role — a separating pair of
-contexts to exhibit `¬Determined` — becomes the explicit hypothesis
-`hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'` on `exists_undetermined_claim`, the only
-theorem that consumed it.
+discharged concretely via `Classical.ofNonempty`, Lean's own noncomputable
+witness of any `Nonempty` type. This development's own former axiom-era
+global `Inhabited Context` instance (derived from `Context.inhabited`, read
+off as `default`) is gone along with the axiom; `Classical.ofNonempty` needs
+no instance of its own to supply the witness, since `[Nonempty Context]` is
+already a hypothesis in scope wherever `determinedProj` is used. The latter's
+role — a separating pair of contexts to exhibit `¬Determined` — becomes the
+explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, taken by
+`exists_undetermined_claim` below and by every other theorem across the
+corpus that needs a genuinely separating context pair, rather than a single
+consumer.
 -/
 
 namespace EonEalm
@@ -37,29 +38,23 @@ section DeterminedProj
 
 variable {Entry Context : Type} [Nonempty Context]
 
-/-- A noncomputable witness of a `Nonempty` type — the same `Classical.choice`
-    construction `Context.inhabited` licensed via the paper's global `default`,
-    spelled out as a plain function of `[Nonempty α]` so it never enters
-    instance search (see the module doc). -/
-noncomputable def arbitraryOf (α : Type) [Nonempty α] : α := Classical.choice ‹Nonempty α›
-
 /-- The unique record-only projection `φ̂` of a determined claim (`[Nonempty Context]`
-    licenses picking any witness context). -/
+    licenses picking any witness context, via `Classical.ofNonempty`). -/
 noncomputable def determinedProj (φ : Claim Entry Context) (_hd : Determined φ) :
     Record Entry → Prop :=
-  fun w => φ w (arbitraryOf Context)
+  fun w => φ w Classical.ofNonempty
 
 theorem determinedProj_iff {φ : Claim Entry Context} (hd : Determined φ)
     (w : Record Entry) (ξ : Context) : determinedProj φ hd w ↔ φ w ξ :=
-  hd w (arbitraryOf Context) ξ
+  hd w Classical.ofNonempty ξ
 
 /-- For a determined `φ`, monotonicity lifts along `⊑` on the record-only projection
     `φ̂`. -/
 theorem determinedProj_monotone {φ : Claim Entry Context} (hd : Determined φ)
     (hm : Monotone φ) (w w' : Record Entry) (h : determinedProj φ hd w) (hext : w ⊑ w') :
     determinedProj φ hd w' :=
-  (determinedProj_iff hd w' (arbitraryOf Context)).mpr
-    (hm w w' (arbitraryOf Context) ((determinedProj_iff hd w (arbitraryOf Context)).mp h) hext)
+  (determinedProj_iff hd w' Classical.ofNonempty).mpr
+    (hm w w' Classical.ofNonempty ((determinedProj_iff hd w Classical.ofNonempty).mp h) hext)
 
 end DeterminedProj
 

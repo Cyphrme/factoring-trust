@@ -201,9 +201,9 @@ theorem snapshot_characterization_orderfree {Comm : Type}
         exact hsound w c hc ξ
     refine ⟨hd, Proof, fun w t => V (C w) t, fun w => ⟨?_, ?_⟩⟩
     · intro hφproj
-      exact hcomplete w (arbitraryOf Context) ((determinedProj_iff hd w (arbitraryOf Context)).mp hφproj)
+      exact hcomplete w (Classical.ofNonempty) ((determinedProj_iff hd w (Classical.ofNonempty)).mp hφproj)
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hsound w t ht (arbitraryOf Context))
+      exact (determinedProj_iff hd w (Classical.ofNonempty)).mpr (hsound w t ht (Classical.ofNonempty))
   · rintro ⟨hd, Witness, Chk, hchk⟩
     refine ⟨Record Entry × Witness, fun h c => C c.1 = h ∧ Chk c.1 c.2, ?_, ?_⟩
     · intro w ξ hφ
@@ -266,12 +266,12 @@ theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Determined φ)
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   refine ⟨Witness, fun w t => w_t ⊑ w ∧ Chk w_t t, fun w => ⟨?_, ?_⟩⟩
   · intro h
-    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w (arbitraryOf Context)).mp h
-    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t (arbitraryOf Context)).mpr hφ)
+    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w (Classical.ofNonempty)).mp h
+    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t (Classical.ofNonempty)).mpr hφ)
     exact ⟨t, hext, ht⟩
   · rintro ⟨t, hext, ht⟩
-    refine (determinedProj_iff (asOf_determined hd w_t) w (arbitraryOf Context)).mpr ⟨hext, ?_⟩
-    exact (determinedProj_iff hd w_t (arbitraryOf Context)).mp ((hchk w_t).mpr ⟨t, ht⟩)
+    refine (determinedProj_iff (asOf_determined hd w_t) w (Classical.ofNonempty)).mpr ⟨hext, ?_⟩
+    exact (determinedProj_iff hd w_t (Classical.ofNonempty)).mp ((hchk w_t).mpr ⟨t, ht⟩)
 
 /-- **Every determined, certifiable claim has a monotone as-of-`t` restriction,
     hence an enduring scheme** — the restriction cure composed with

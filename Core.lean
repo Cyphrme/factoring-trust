@@ -12,13 +12,15 @@ import Core.Growth
 /-!
 # Core — the trichotomy's logical model, Mathlib-free
 
-`EonEalm.Entry` (the abstract entry alphabet) and `EonEalm.Context` (the
-ambient-context type) are parameters, not axioms: every declaration that needs
-them takes `{Entry Context : Type}` implicitly, so `Core` adds no axiom of its
-own beyond Lean's built-ins (`propext`, `Classical.choice`, `Quot.sound`).
-Where a declaration needs a witness context — the role the former
-`Context.inhabited` axiom played — it takes `[Nonempty Context]`
-(`Core.Axes.arbitraryOf` and `determinedProj`). Where a declaration needs two
+`Entry` (the abstract entry alphabet) and `Context` (the ambient-context type)
+are parameters, not axioms: every declaration that needs them takes them as a
+type argument — `{Entry Context : Type}` implicitly on most, explicitly where
+a theorem's own statement names them (`Core/Model.lean`'s `Record`/`World`/
+`Claim`, for instance) — so `Core` adds no axiom of its own beyond Lean's
+built-ins (`propext`, `Classical.choice`, `Quot.sound`). Where a declaration
+needs a witness context — the role the former `Context.inhabited` axiom
+played — it takes `[Nonempty Context]`, discharged via Lean's own
+`Classical.ofNonempty` (`Core.Axes.determinedProj`). Where a declaration needs two
 distinct contexts — what
 `Context.nontrivial` (`|Ξ| ≥ 2`) used to license — it takes an explicit
 hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, consumed by
@@ -26,7 +28,11 @@ hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, consumed by
 genuine restriction rather than vacuous truth, and — by design — by the cell
 table's two `¬D` rows (`Witness.Cells.exists_undetermined_monotone`,
 `Witness.Cells.authoredAbsentClaim_not_determined`), which are that same
-witness shape carried into the table; it appears nowhere else. Kernel-checked
+witness shape carried into the table. The same separating-pair shape recurs
+wherever a construction needs a genuinely distinguishing context pair rather
+than being unique to these three sites — `Witness.Composition`'s
+non-degenerate contamination witnesses, `Witness.Grammar`'s row 2/5/nominative
+witnesses, and `Ceiling.Junction.ceiling_nonvacuous` among them. Kernel-checked
 instances (`Context := Bool` and others) discharge these hypotheses concretely.
 
 ## Module map

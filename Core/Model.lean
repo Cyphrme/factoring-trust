@@ -6,16 +6,20 @@ and proved reflexive/transitive/antisymmetric directly rather than borrowed from
 `Preorder`/`List.IsPrefix` typeclass.
 
 `Entry` (the entry alphabet Σ) and `Context` (the ambient-context type Ξ) are
-parameters, not axioms: every declaration that needs them takes them as an
-implicit type argument, so the development adds no axiom of its own beyond
-Lean's own (`propext`, `Classical.choice`, `Quot.sound`). Where a declaration
-needs a witness context, it takes `[Nonempty Context]` (or, for
-`Context.nontrivial`'s former role, an explicit hypothesis
-`∃ ξ ξ' : Context, ξ ≠ ξ'`) rather than an axiom — see `Core/Axes.lean`'s
-`arbitraryOf`, where the two theorems that consumed those axioms are the only
-declarations that need this. `Context := Bool` and `Entry := ℕ` are among the
-kernel-checked concrete instances that discharge those hypotheses (see the
-non-vacuity checks and the axiom evaluator).
+parameters, not axioms: every declaration that needs them takes them as a
+type argument — implicit on most, explicit where the declaration's own
+statement names them (`Record`/`World`/`Claim` below) — so the development
+adds no axiom of its own beyond Lean's own (`propext`, `Classical.choice`,
+`Quot.sound`). Where a declaration needs a witness context, it takes
+`[Nonempty Context]`, discharged via `Classical.ofNonempty`
+(`Core/Axes.lean`'s `determinedProj`) — this reaches every declaration that
+needs a witness context, not only the theorem that first consumed
+`Context.inhabited`. `Context.nontrivial`'s former role becomes an explicit
+hypothesis `∃ ξ ξ' : Context, ξ ≠ ξ'`, taken by every theorem across the
+corpus that needs a genuinely separating context pair, rather than an axiom.
+`Context := Bool` and `Entry := ℕ` are among the kernel-checked concrete
+instances that discharge those hypotheses (see the non-vacuity checks and the
+axiom evaluator).
 -/
 
 namespace EonEalm

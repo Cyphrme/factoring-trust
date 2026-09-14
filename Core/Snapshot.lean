@@ -76,10 +76,10 @@ theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Entry Comm} 
     HasChecker (determinedProj φ hd) := by
   refine ⟨S.Proof, fun w t => S.V (Γ.C w) t, fun w => ⟨?_, ?_⟩⟩
   · intro hφproj
-    have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
-    exact S.completeness w (arbitraryOf Context) hφ
+    have hφ : φ w (Classical.ofNonempty) := (determinedProj_iff hd w (Classical.ofNonempty)).mp hφproj
+    exact S.completeness w (Classical.ofNonempty) hφ
   · rintro ⟨t, ht⟩
-    exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hsound w t ht (arbitraryOf Context))
+    exact (determinedProj_iff hd w (Classical.ofNonempty)).mpr (hsound w t ht (Classical.ofNonempty))
 
 /-- Snapshot characterization, packaged as a single iff (both directions). -/
 theorem snapshot_characterization {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
