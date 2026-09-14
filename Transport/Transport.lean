@@ -11,8 +11,9 @@ single fixed `Entry` axiom — needed only because `Core` was not itself generic
 its entry alphabet. `Core` is generic now, so this law is stated directly in
 `Core`'s own `Record`/`Ext`/`Claim`/`Determined`/`Monotone`, instantiated at two
 different entry types (`EntryR`, `EntryR'`) that share one ambient `Context`:
-`Context` is never touched by `R`, which is exactly what licenses sharing the one
-`Context` type across both schemas rather than parameterizing it too. The transport
+`Context` is never touched by `R`, which is exactly what licenses sharing one
+`Context` type parameter across both schemas rather than splitting it into a
+separate parameter for each. The transport
 law is a statement about **two** alphabets related by an inclusion (`R ⊑ R'`, pinned
 as the coproduct `Entry_R' ≅ Entry_R ⊕ New`).
 -/
@@ -22,18 +23,6 @@ namespace Trichotomy.Transport
 open EonEalm
 
 variable {Context : Type}
-
-/-! ## The extension order, restated over `Core.Model`'s own `Ext`
-
-`extOf_refl`/`extOf_trans` no longer prove anything `Core.Model.ext_refl`/
-`ext_trans` doesn't already — kept under their own names since nothing in this
-item's scope licenses cutting them, applied directly to `Core`'s `Ext`. -/
-
-theorem extOf_refl {E : Type} (w : Record E) : w ⊑ w := ext_refl w
-
-theorem extOf_trans {E : Type} {w w' w'' : Record E} (h1 : w ⊑ w') (h2 : w' ⊑ w'') :
-    w ⊑ w'' :=
-  ext_trans h1 h2
 
 section CoproductExtension
 
@@ -277,36 +266,5 @@ theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
   exact revokedClaim_not_monotone e ξ this
 
 end DestroysCase
-
-section GenuinePayoff
-
-/-! ## The genuine EON/EALM payoff
-
-Before `Core` was generic, this section's theorem bridged the parameterized copy at
-`EntryR := EonEalm.Entry` to the paper's fixed-`Entry` axiom, via the
-`*_entry_eq` bridges `Transport/Transport.lean` used to carry — a genuine
-specialization, since `Entry` named one fixed axiomatized type among the many
-`EntryR` this file's laws hold for generically. `Core.Model.Entry` is a bare
-parameter now, not a fixed axiom to specialize to, so there is no longer a
-distinguished `Entry` for this theorem to single out: what it states is the
-identical fact `erasurePullback_determined_iff`/`_monotone_iff` already state for
-*every* `EntryR`, merely read with the bound type variable spelled `Entry`. Kept
-under its own name since nothing in this item's scope licenses cutting it — only
-its types change, from the fixed axiom to a universally quantified parameter, the
-same change every other declaration in this development underwent. -/
-
-/-- **Transport applies to genuine EON/EALM claims**: for any real `φ :
-    EonEalm.Claim Entry Context`, erasure-pullback along the coproduct extension
-    `Entry ⊕ New` both preserves and reflects `EonEalm.Determined` and
-    `EonEalm.Monotone` — the destroys-case (`revokedClaim_not_pi_coherent`) is the
-    demonstration that this is the tightest true statement: preserved for
-    π-coherent claims, and NOT provable for the wider ρ-coherent class the
-    destroys-case inhabits. -/
-theorem transport_applies_to_eonEalm {Entry : Type} (New : Type) {φ : Claim Entry Context} :
-    (Determined (erasurePullback Entry New φ) ↔ Determined φ) ∧
-    (Monotone (erasurePullback Entry New φ) ↔ Monotone φ) :=
-  ⟨erasurePullback_determined_iff Entry New, erasurePullback_monotone_iff Entry New⟩
-
-end GenuinePayoff
 
 end Trichotomy.Transport
