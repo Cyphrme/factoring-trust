@@ -12,14 +12,22 @@ import Core.Growth
 /-!
 # Core — the trichotomy's logical model, Mathlib-free
 
-Three axioms beyond Lean's built-ins (`propext`, `Classical.choice`, `Quot.sound`):
-`EonEalm.Entry` (the abstract entry alphabet), `EonEalm.Context` and
-`EonEalm.Context.inhabited` (the ambient-context type and its non-vacuity).
-`EonEalm.Context.nontrivial` (`|Ξ| ≥ 2`) is consumed by `Core.Axes.exists_undetermined_claim`,
-which witnesses that `Determined` is a genuine restriction rather than vacuous truth, and —
-by design — by the cell table's two `¬D` rows (`Witness.Cells.exists_undetermined_monotone`,
-`Witness.Cells.authoredAbsentClaim_not_determined`), which are that same witness shape
-carried into the table; it appears nowhere else.
+`EonEalm.Entry` (the abstract entry alphabet) and `EonEalm.Context` (the
+ambient-context type) are parameters, not axioms: every declaration that needs
+them takes `{Entry Context : Type}` implicitly, so `Core` adds no axiom of its
+own beyond Lean's built-ins (`propext`, `Classical.choice`, `Quot.sound`).
+Where a declaration needs a witness context — the role the former
+`Context.inhabited` axiom played — it takes `[Nonempty Context]`
+(`Core.Axes.arbitraryOf` and `determinedProj`). Where a declaration needs two
+distinct contexts — what
+`Context.nontrivial` (`|Ξ| ≥ 2`) used to license — it takes an explicit
+hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, consumed by
+`Core.Axes.exists_undetermined_claim`, which witnesses that `Determined` is a
+genuine restriction rather than vacuous truth, and — by design — by the cell
+table's two `¬D` rows (`Witness.Cells.exists_undetermined_monotone`,
+`Witness.Cells.authoredAbsentClaim_not_determined`), which are that same
+witness shape carried into the table; it appears nowhere else. Kernel-checked
+instances (`Context := Bool` and others) discharge these hypotheses concretely.
 
 ## Module map
 * `Core.Model` — records, the extension order `⊑`, worlds, claims.

@@ -3,35 +3,45 @@
 
 No Mathlib dependency: the extension order `⊑` is the list-prefix relation, defined
 and proved reflexive/transitive/antisymmetric directly rather than borrowed from a
-`Preorder`/`List.IsPrefix` typeclass, keeping `Core`'s trust base to exactly the
-axioms declared below.
+`Preorder`/`List.IsPrefix` typeclass.
+
+`Entry` (the entry alphabet Σ) and `Context` (the ambient-context type Ξ) are
+parameters, not axioms: every declaration that needs them takes them as an
+implicit type argument, so the development adds no axiom of its own beyond
+Lean's own (`propext`, `Classical.choice`, `Quot.sound`). Where a declaration
+needs a witness context, it takes `[Nonempty Context]` (or, for
+`Context.nontrivial`'s former role, an explicit hypothesis
+`∃ ξ ξ' : Context, ξ ≠ ξ'`) rather than an axiom — see `Core/Axes.lean`'s
+`arbitraryOf`, where the two theorems that consumed those axioms are the only
+declarations that need this. `Context := Bool` and `Entry := ℕ` are among the
+kernel-checked concrete instances that discharge those hypotheses (see the
+non-vacuity checks and the axiom evaluator).
 -/
 
 namespace EonEalm
 
-/-- The entry alphabet Σ, abstract (countable, poly-time-computable length measure
-    `|·|` — the length measure itself is not modeled here; it is the effective
+/-- Record space `R = Σ*` over an entry alphabet `Entry`: records are finite lists
+    of entries; `(R, ⊑)` is a poset with least element `[]`. (`|·|`, the
+    poly-time-computable length measure, is not modeled here; it is the effective
     stratum's proof-size bound, and this package does not encode complexity bounds
-    at all). -/
-axiom Entry : Type
-
-/-- Record space `R = Σ*`, records are finite lists of entries; `(R, ⊑)` is a poset
-    with least element `[]`. -/
-abbrev Record := List Entry
+    at all.) -/
+abbrev Record (Entry : Type) := List Entry
 
 /-- Extension order `⊑` = prefix order (what a Merkle log realizes). -/
-def Ext (w w' : Record) : Prop := ∃ u : List Entry, w' = w ++ u
+def Ext {Entry : Type} (w w' : Record Entry) : Prop := ∃ u : List Entry, w' = w ++ u
 
 @[inherit_doc] scoped infix:50 " ⊑ " => Ext
 
-theorem ext_refl (w : Record) : w ⊑ w := ⟨[], by simp⟩
+theorem ext_refl {Entry : Type} (w : Record Entry) : w ⊑ w := ⟨[], by simp⟩
 
-theorem ext_trans {w w' w'' : Record} (h1 : w ⊑ w') (h2 : w' ⊑ w'') : w ⊑ w'' := by
+theorem ext_trans {Entry : Type} {w w' w'' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w'') :
+    w ⊑ w'' := by
   obtain ⟨u, hu⟩ := h1
   obtain ⟨u', hu'⟩ := h2
   exact ⟨u ++ u', by rw [hu', hu, List.append_assoc]⟩
 
-theorem ext_antisymm {w w' : Record} (h1 : w ⊑ w') (h2 : w' ⊑ w) : w = w' := by
+theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w) :
+    w = w' := by
   obtain ⟨u, hu⟩ := h1
   obtain ⟨u', hu'⟩ := h2
   have hlen : w.length = w'.length := by
@@ -44,20 +54,11 @@ theorem ext_antisymm {w w' : Record} (h1 : w ⊑ w') (h2 : w' ⊑ w) : w = w' :=
     exact List.length_eq_zero_iff.mp this
   rw [hu, this, List.append_nil]
 
-/-- Ambient contexts Ξ — authorship facts, intentions, key custody, other artifacts.
-    Inhabited (licenses non-vacuity of the axes below) and non-trivial (`|Ξ| ≥ 2`, so
-    "record-determined" is a genuine restriction rather than vacuously true). No
-    order is imposed on Ξ. -/
-axiom Context : Type
-axiom Context.inhabited : Nonempty Context
-axiom Context.nontrivial : ∃ ξ ξ' : Context, ξ ≠ ξ'
-
-noncomputable instance : Inhabited Context := ⟨Classical.choice Context.inhabited⟩
-
-/-- Worlds = R × Ξ. -/
-abbrev World := Record × Context
+/-- Worlds = R × Ξ, over an entry alphabet `Entry` and an ambient-context type
+    `Context`. -/
+abbrev World (Entry Context : Type) := Record Entry × Context
 
 /-- A claim is a predicate over worlds. -/
-abbrev Claim := Record → Context → Prop
+abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
 
 end EonEalm

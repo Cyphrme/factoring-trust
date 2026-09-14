@@ -14,16 +14,18 @@ exactly that witness.
 
 namespace EonEalm
 
+variable {Entry : Type}
+
 /-- An abstract commitment scheme over codomain `Comm` — the commitment function, its
     binding axiom, and the extension-verification relation `VC` with its
     soundness/completeness obligations. `VC h₀ h π` reads "`π` certifies that the
     record committing to `h₀` is a prefix of the record committing to `h`." -/
-structure Commitment (Comm : Type) where
+structure Commitment (Entry Comm : Type) where
   /-- The extension-proof witness type. -/
   VCProof : Type
   /-- The commitment function, poly-time-computable at the effective stratum (not
       modeled here). -/
-  C : Record → Comm
+  C : Record Entry → Comm
   /-- The extension-verification relation itself. -/
   VC : Comm → Comm → VCProof → Prop
   /-- Binding: `C(w) = C(w′) ⟹ w = w′`. The *only* axiom licensed on `C` — do NOT
@@ -40,7 +42,7 @@ structure Commitment (Comm : Type) where
 /-- Non-vacuity witness: `Comm := Record`, `C := id`. Binding is `rfl`-immediate;
     `VC` is the extension relation itself (no cryptography, no compression). Confirms
     the `Commitment` structure's axioms are jointly satisfiable. -/
-noncomputable def idCommitment : Commitment Record where
+noncomputable def idCommitment : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
   binding := fun _ _ h => h
@@ -61,13 +63,13 @@ already makes the record space larger than any two-element codomain. -/
 
 /-- Incompressibility, abstract form: a `Commitment` codomain receives all of
     `Record` injectively. Compression is not merely unassumed — it is excluded. -/
-theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Commitment Comm) :
-    ∃ f : Record → Comm, ∀ w w', f w = f w' → w = w' :=
+theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Commitment Entry Comm) :
+    ∃ f : Record Entry → Comm, ∀ w w', f w = f w' → w = w' :=
   ⟨Γ.C, Γ.binding⟩
 
 /-- Pigeonhole at the smallest digest space: given one entry, `[]`, `[e]`, `[e, e]`
     are three distinct records and `Bool` has two values, so two must collide. -/
-theorem no_injection_record_to_bool (e : Entry) (f : Record → Bool)
+theorem no_injection_record_to_bool (e : Entry) (f : Record Entry → Bool)
     (hinj : ∀ w w', f w = f w' → w = w') : False := by
   have key : ∀ a b c : Bool, a = b ∨ a = c ∨ b = c := by decide
   rcases key (f []) (f [e]) (f [e, e]) with h | h | h
@@ -78,7 +80,7 @@ theorem no_injection_record_to_bool (e : Entry) (f : Record → Bool)
 /-- A one-bit digest space hosts no commitment. The obstruction is `binding`
     itself, so it survives every reformulation that keeps that field: to express a
     hash, a development must weaken the *structure*, not strengthen a proof. -/
-theorem no_commitment_over_bool (e : Entry) (Γ : Commitment Bool) : False :=
+theorem no_commitment_over_bool (e : Entry) (Γ : Commitment Entry Bool) : False :=
   no_injection_record_to_bool e Γ.C Γ.binding
 
 /-! ## The converse — binding is forced, not chosen
@@ -121,10 +123,10 @@ information-theoretic soundness. Stating that quantitatively needs a size measur
     constructs. Neither derives the other — they sit on opposite sides of the same
     assumption. -/
 theorem no_soundness_at_a_collision {Comm Proof : Type}
-    (Cw : Record → Comm) (V : Comm → Proof → Prop) (ψ : Record → Prop)
+    (Cw : Record Entry → Comm) (V : Comm → Proof → Prop) (ψ : Record Entry → Prop)
     (hcomplete : ∀ w, ψ w → ∃ c, V (Cw w) c)
     (hsound : ∀ w c, V (Cw w) c → ψ w)
-    {w₁ w₂ : Record} (hcol : Cw w₁ = Cw w₂)
+    {w₁ w₂ : Record Entry} (hcol : Cw w₁ = Cw w₂)
     (h₁ : ψ w₁) (h₂ : ¬ ψ w₂) : False := by
   obtain ⟨c, hc⟩ := hcomplete w₁ h₁
   exact h₂ (hsound w₂ c (hcol ▸ hc))
@@ -133,8 +135,8 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
     verification for *every* record-determined claim is injective — the converse of
     `Commitment.binding`, which the structure takes as an axiom. The separating claim
     is the sharpest determined one available, `fun u => u = w`. -/
-theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record → Comm)
-    (huniform : ∀ ψ : Record → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
+theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry → Comm)
+    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
     ∀ w w', Cw w = Cw w' → w = w' := by
   intro w w' hcol
@@ -149,8 +151,8 @@ theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record → Comm)
     `Commitment` structure's binding field replaced by the soundness hypothesis that
     entails it, so nothing is assumed about the commitment beyond what verification
     is asked to deliver. -/
-theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record → Bool)
-    (huniform : ∀ ψ : Record → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
+theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
+    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
   no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
 
@@ -165,13 +167,13 @@ built on it — additive only, `idCommitment` itself is untouched. -/
 
 /-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
     `w'` iff they agree element-wise up to `w`'s length. -/
-def extDec [DecidableEq Entry] : Record → Record → Bool
+def extDec [DecidableEq Entry] : Record Entry → Record Entry → Bool
   | [], _ => true
   | _ :: _, [] => false
   | a :: as, b :: bs => if a = b then extDec as bs else false
 
 theorem extDec_iff [DecidableEq Entry] :
-    ∀ w w' : Record, extDec w w' = true ↔ w ⊑ w'
+    ∀ w w' : Record Entry, extDec w w' = true ↔ w ⊑ w'
   | [], w' => by simp [extDec, Ext]
   | _ :: _, [] => by
       simp only [extDec, Bool.false_eq_true, false_iff]
@@ -195,13 +197,13 @@ theorem extDec_iff [DecidableEq Entry] :
         exact hab hu.1.symm
 
 /-- `⊑` is decidable given decidable equality on `Entry`. -/
-instance instDecidableExt [DecidableEq Entry] (w w' : Record) : Decidable (w ⊑ w') :=
+instance instDecidableExt [DecidableEq Entry] (w w' : Record Entry) : Decidable (w ⊑ w') :=
   decidable_of_iff (extDec w w' = true) (extDec_iff w w')
 
 /-- A computable commitment witness: same `C := id`, no-compression shape as
     `idCommitment`, but under `[DecidableEq Entry]`, where `VC` resolves through
     `instDecidableExt` rather than being merely propositional. -/
-def idCommitmentComp [DecidableEq Entry] : Commitment Record where
+def idCommitmentComp [DecidableEq Entry] : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
   binding := fun _ _ h => h
@@ -212,7 +214,7 @@ def idCommitmentComp [DecidableEq Entry] : Commitment Record where
 
 /-- `idCommitmentComp`'s `VC` is decidable. -/
 instance instDecidableIdCommitmentCompVC [DecidableEq Entry]
-    (h₀ h : Record) (π : Unit) : Decidable (idCommitmentComp.VC h₀ h π) := by
+    (h₀ h : Record Entry) (π : Unit) : Decidable (idCommitmentComp.VC h₀ h π) := by
   show Decidable (h₀ ⊑ h)
   infer_instance
 

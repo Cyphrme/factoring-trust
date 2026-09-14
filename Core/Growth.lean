@@ -30,6 +30,8 @@ prefix order and is the order CALM's monotonicity actually lives over.
 
 namespace EonEalm
 
+variable {Entry Context : Type} [Nonempty Context]
+
 /-- **`Core.Endurance`'s biconditional over an arbitrary growth relation.**
 
 The commitment is taken apart into the two obligations that face the order — `VC`'s
@@ -39,12 +41,12 @@ never uses it.
 
 `hrefl` is the *only* property of `grow` required. -/
 theorem endurance_iff_monotone_over
-    (grow : Record → Record → Prop) (hrefl : ∀ w, grow w w)
-    {Comm : Type} (C : Record → Comm) (VCProof : Type)
+    (grow : Record Entry → Record Entry → Prop) (hrefl : ∀ w, grow w w)
+    {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → grow w₀ w)
     (vc_complete : ∀ w₀ w, grow w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (φ : Claim Entry Context) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
@@ -59,7 +61,7 @@ theorem endurance_iff_monotone_over
   · -- ⟸ : the construction. Certificate `(w, t, π)` with `π` the *reflexive*
     -- completeness proof — the single use of `hrefl` in the development.
     intro hm
-    refine ⟨Record × Witness × VCProof,
+    refine ⟨Record Entry × Witness × VCProof,
       fun h c => Chk c.1 c.2.1 ∧ VC (C c.1) h c.2.2, ?_, ?_⟩
     · intro w ξ hφ
       obtain ⟨t, ht⟩ := (hchk w).mp ((determinedProj_iff hd w ξ).mpr hφ)
@@ -79,7 +81,7 @@ theorem endurance_iff_monotone_over
     `Core.Endurance.endurance_iff_monotone`, this is the same statement with the
     `Commitment` bundle opened up. -/
 theorem endurance_iff_monotone_prefix
-    {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+    {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (Γ.C w) c) ∧
@@ -97,15 +99,15 @@ antisymmetric — so it is not a partial order at all, and `Core.Model`'s
 the genericity claim made concrete. -/
 
 /-- Element inclusion: every entry of `w` occurs in `w'`. -/
-def Incl (w w' : Record) : Prop := ∀ e, e ∈ w → e ∈ w'
+def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
 
-theorem incl_refl (w : Record) : Incl w w := fun _ he => he
+theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 
 /-- Inclusion is strictly weaker than prefix: `[e]` includes into `[e, e]` and back,
     so inclusion is not antisymmetric, while prefix is (`ext_antisymm`). The two
     orders are therefore genuinely different, not a renaming. -/
 theorem incl_not_antisymm (e : Entry) :
-    ∃ w w' : Record, Incl w w' ∧ Incl w' w ∧ w ≠ w' := by
+    ∃ w w' : Record Entry, Incl w w' ∧ Incl w' w ∧ w ≠ w' := by
   refine ⟨[e], [e, e], ?_, ?_, ?_⟩
   · intro a ha; simp at ha; simp [ha]
   · intro a ha; simp at ha; simp [ha]
@@ -117,7 +119,7 @@ theorem incl_not_antisymm (e : Entry) :
     hypothesis set nothing is known to satisfy, and `Core.Commitment`'s own
     doc-comment is explicit that an unwitnessed structure is not a result. -/
 theorem incl_obligations_satisfiable :
-    ∃ (VCProof : Type) (VC : Record → Record → VCProof → Prop),
+    ∃ (VCProof : Type) (VC : Record Entry → Record Entry → VCProof → Prop),
       (∀ w₀ w h₀ h π, VC h₀ h π → h₀ = id w₀ → h = id w → Incl w₀ w) ∧
       (∀ w₀ w, Incl w₀ w → ∃ π, VC (id w₀) (id w) π) :=
   ⟨Unit, fun h₀ h _ => Incl h₀ h,
@@ -128,11 +130,11 @@ theorem incl_obligations_satisfiable :
 /-- The biconditional over inclusion. Nothing in the proof noticed the change of
     order. Inhabited by `incl_obligations_satisfiable`. -/
 theorem endurance_iff_monotone_incl
-    {Comm : Type} (C : Record → Comm) (VCProof : Type)
+    {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → Incl w₀ w)
     (vc_complete : ∀ w₀ w, Incl w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (φ : Claim Entry Context) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
@@ -149,6 +151,7 @@ stated for an arbitrary entry predicate `p` since this file carries no refutatio
 vocabulary of its own to specialize against; the calculus instantiates `p` to
 its own refutation predicate on entries. -/
 
+omit [Nonempty Context] in
 /-- **`existsEntry_monotone`**: for any entry predicate `p`, "some entry of the
     record satisfies `p`" is `Monotone` — the same two-line append argument
     `Effective.NonCertifiable.stuckClaim_monotone` and
@@ -167,8 +170,8 @@ The endurance leg needed a theorem (`endurance_iff_monotone_over`) because `Mono
 and `EnduringSound` both mention `⊑`. The snapshot leg needs none:
 `Core.Snapshot.snapshot_characterization` consumes only `Γ.C` and `Γ.binding` and never
 reaches `Γ.VC`, `Γ.soundness`, or `Γ.completeness` — the three order-facing fields. The
-statement below makes that visible by taking the commitment function and its binding
-axiom directly, with **no growth relation anywhere in the signature**.
+statement below makes that visible by taking the commitment function and its
+binding axiom directly, with **no growth relation anywhere in the signature**.
 
 So the two legs are generic for different reasons, and saying so is more honest than
 claiming a uniform generalization: endurance is generic *because monotonicity absorbs
@@ -180,7 +183,7 @@ what transitivity would supply*; snapshot is generic *because the order never en
     `Commitment` bundle opened, and the opening is the point: the surviving hypotheses
     are `C` and injectivity, nothing else. -/
 theorem snapshot_characterization_orderfree {Comm : Type}
-    (C : Record → Comm) (hbind : ∀ w w', C w = C w' → w = w') (φ : Claim) :
+    (C : Record Entry → Comm) (hbind : ∀ w w', C w = C w' → w = w') (φ : Claim Entry Context) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
@@ -198,11 +201,11 @@ theorem snapshot_characterization_orderfree {Comm : Type}
         exact hsound w c hc ξ
     refine ⟨hd, Proof, fun w t => V (C w) t, fun w => ⟨?_, ?_⟩⟩
     · intro hφproj
-      exact hcomplete w default ((determinedProj_iff hd w default).mp hφproj)
+      exact hcomplete w (arbitraryOf Context) ((determinedProj_iff hd w (arbitraryOf Context)).mp hφproj)
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w default).mpr (hsound w t ht default)
+      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hsound w t ht (arbitraryOf Context))
   · rintro ⟨hd, Witness, Chk, hchk⟩
-    refine ⟨Record × Witness, fun h c => C c.1 = h ∧ Chk c.1 c.2, ?_, ?_⟩
+    refine ⟨Record Entry × Witness, fun h c => C c.1 = h ∧ Chk c.1 c.2, ?_, ?_⟩
     · intro w ξ hφ
       obtain ⟨t, ht⟩ := (hchk w).mp ((determinedProj_iff hd w ξ).mpr hφ)
       exact ⟨(w, t), rfl, ht⟩
@@ -223,13 +226,15 @@ claim made mechanical, not merely asserted: `endurance_iff_monotone_over` consum
 
 /-- The as-of-`t` restriction of `φ`: true at `w` once the anchor record `w_t` has
     already been reached (`w_t ⊑ w`) and `φ` held there. -/
-def asOf (w_t : Record) (φ : Claim) : Claim := fun w ξ => w_t ⊑ w ∧ φ w_t ξ
+def asOf (w_t : Record Entry) (φ : Claim Entry Context) : Claim Entry Context := fun w ξ => w_t ⊑ w ∧ φ w_t ξ
 
+omit [Nonempty Context] in
 /-- **The restriction cure.** `asOf w_t φ` is `Monotone` for every `φ`, by
     transitivity of `⊑` alone: extending past `w` extends past `w_t` too. -/
-theorem asOf_monotone (w_t : Record) (φ : Claim) : Monotone (asOf w_t φ) :=
+theorem asOf_monotone (w_t : Record Entry) (φ : Claim Entry Context) : Monotone (asOf w_t φ) :=
   fun _w _w' _ξ ⟨hwt, hφ⟩ hww' => ⟨ext_trans hwt hww', hφ⟩
 
+omit [Nonempty Context] in
 /-- **The restriction's missing half.** `asOf_monotone` shows the restricted
     claim is cheap in the sense that monotone claims are cheap in general
     (`fun _ _ => True` is monotone too); this closes the vacuity objection
@@ -238,13 +243,14 @@ theorem asOf_monotone (w_t : Record) (φ : Claim) : Monotone (asOf w_t φ) :=
     to `φ`, not merely implied by it. `ext_refl` supplies the forward
     direction (reflexivity, the complement to `asOf_monotone`'s transitivity),
     and the backward direction is definitional. -/
-theorem asOf_at_anchor (w_t : Record) (φ : Claim) (ξ : Context) :
+theorem asOf_at_anchor (w_t : Record Entry) (φ : Claim Entry Context) (ξ : Context) :
     asOf w_t φ w_t ξ ↔ φ w_t ξ :=
   ⟨fun h => h.2, fun h => ⟨ext_refl w_t, h⟩⟩
 
+omit [Nonempty Context] in
 /-- `asOf w_t φ` inherits `Determined` from `φ`: the first conjunct never
     mentions `ξ`, and the second is `hd` applied at the single fixed point `w_t`. -/
-theorem asOf_determined {φ : Claim} (hd : Determined φ) (w_t : Record) :
+theorem asOf_determined {φ : Claim Entry Context} (hd : Determined φ) (w_t : Record Entry) :
     Determined (asOf w_t φ) := by
   intro w ξ ξ'
   constructor
@@ -254,18 +260,18 @@ theorem asOf_determined {φ : Claim} (hd : Determined φ) (w_t : Record) :
 /-- `asOf w_t φ` inherits `HasChecker` from `φ`'s: the same witness/checker
     pair for `φ`'s determined projection at the single point `w_t`, guarded by
     `w_t ⊑ w`. -/
-theorem asOf_hasChecker {φ : Claim} (hd : Determined φ)
-    (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
+theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Determined φ)
+    (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
     HasChecker (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   refine ⟨Witness, fun w t => w_t ⊑ w ∧ Chk w_t t, fun w => ⟨?_, ?_⟩⟩
   · intro h
-    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w default).mp h
-    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t default).mpr hφ)
+    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w (arbitraryOf Context)).mp h
+    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t (arbitraryOf Context)).mpr hφ)
     exact ⟨t, hext, ht⟩
   · rintro ⟨t, hext, ht⟩
-    refine (determinedProj_iff (asOf_determined hd w_t) w default).mpr ⟨hext, ?_⟩
-    exact (determinedProj_iff hd w_t default).mp ((hchk w_t).mpr ⟨t, ht⟩)
+    refine (determinedProj_iff (asOf_determined hd w_t) w (arbitraryOf Context)).mpr ⟨hext, ?_⟩
+    exact (determinedProj_iff hd w_t (arbitraryOf Context)).mp ((hchk w_t).mpr ⟨t, ht⟩)
 
 /-- **Every determined, certifiable claim has a monotone as-of-`t` restriction,
     hence an enduring scheme** — the restriction cure composed with
@@ -273,8 +279,8 @@ theorem asOf_hasChecker {φ : Claim} (hd : Determined φ)
     monotonicity for free by transitivity, and the enduring scheme follows with
     no further hypothesis on `φ` itself (in particular `φ` need not be
     `Monotone`). -/
-theorem asOf_enduring {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record) :
+theorem asOf_enduring {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
   endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)
     (asOf_monotone w_t φ) (asOf_hasChecker hd hnp w_t)

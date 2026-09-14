@@ -15,13 +15,15 @@ any `w' ⊒ w`.
 
 namespace EonEalm
 
+variable {Entry Context : Type} [Nonempty Context]
+
 /-- The verified enduring-scheme construction. Completeness exhibits `c` directly from
     the oracle witness and the reflexive `VC`-completeness proof — no prover function
     is bundled. -/
-def enduringScheme {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (Witness : Type) (Chk : Record → Witness → Prop)
+def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record × Witness × Γ.VCProof
+  Proof := Record Entry × Witness × Γ.VCProof
   V := fun h c => Chk c.1 c.2.1 ∧ Γ.VC (Γ.C c.1) h c.2.2
   completeness := fun w ξ hφ => by
     have hφ' : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
@@ -29,8 +31,8 @@ def enduringScheme {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
     obtain ⟨π, hπ⟩ := Γ.completeness w w (ext_refl w)
     exact ⟨(w, t, π), ht, hπ⟩
 
-theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (hm : Monotone φ) (Witness : Type) (Chk : Record → Witness → Prop)
+theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hd : Determined φ) (hm : Monotone φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) :
     EnduringSound (enduringScheme Γ φ hd Witness Chk hnp) := by
   intro w c hacc w' ξ hww'
@@ -42,7 +44,7 @@ theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Comm) (φ : 
   exact hm w w' ξ hφw hww'
 
 /-- Endurance construction, packaged. -/
-theorem endurance_construction {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hm : Monotone φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, EnduringSound S := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
@@ -54,7 +56,7 @@ theorem endurance_construction {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
     `φ` to every `w' ⊒ w` at the *same* `ξ`, which is `Monotone` verbatim. Neither `hd`
     nor `hnp` is needed for this direction — they are carried only so the signature
     matches `endurance_iff_monotone`'s other leg. -/
-theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
+theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hd : Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
     (hsound : EnduringSound S) : Monotone φ := by
   intro w w' ξ hφ hww'
@@ -62,7 +64,7 @@ theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Comm} {φ : Cla
   exact hsound w c hc w' ξ hww'
 
 /-- Endurance, packaged as a single iff. -/
-theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone φ := by
   constructor

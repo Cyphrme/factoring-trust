@@ -16,22 +16,24 @@ named where it is taken.
 
 namespace EonEalm
 
+variable {Entry Context : Type} [Nonempty Context]
+
 /-- The witness/checker construction: `c := (w, t)`, `t` an oracle witness for `φ̂(w)`;
     `V` checks `C(w) = h ∧ Chk(w, t)`. Includes non-monotone determined claims (e.g.
     sparse-Merkle non-membership). Completeness exhibits `c` directly from the oracle
     witness — no prover function is bundled. -/
-def snapshotScheme {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (Witness : Type) (Chk : Record → Witness → Prop)
+def snapshotScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record × Witness
+  Proof := Record Entry × Witness
   V := fun h c => Γ.C c.1 = h ∧ Chk c.1 c.2
   completeness := fun w ξ hφ => by
     have hφ' : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
     obtain ⟨t, ht⟩ := (hnp w).mp hφ'
     exact ⟨(w, t), rfl, ht⟩
 
-theorem snapshotScheme_snapshotSound {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
-    (hd : Determined φ) (Witness : Type) (Chk : Record → Witness → Prop)
+theorem snapshotScheme_snapshotSound {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) :
     SnapshotSound (snapshotScheme Γ φ hd Witness Chk hnp) := by
   intro w c hacc ξ
@@ -41,17 +43,19 @@ theorem snapshotScheme_snapshotSound {Comm : Type} (Γ : Commitment Comm) (φ : 
   exact (determinedProj_iff hd w ξ).mp hφ'
 
 /-- Snapshot characterization, backward direction. -/
-theorem snapshot_characterization_backward {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem snapshot_characterization_backward {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, SnapshotSound S := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
   exact ⟨snapshotScheme Γ φ hd Witness Chk hchk,
     snapshotScheme_snapshotSound Γ φ hd Witness Chk hchk⟩
 
+omit [Nonempty Context] in
 /-- Any scheme's snapshot-soundness forces `φ` to be record-determined: completeness
     gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
-    `ξ′`. -/
-theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
+    `ξ′`. No witness context is needed here (unlike its neighbors, which route through
+    `determinedProj`): this reasons at the two contexts a use already supplies. -/
+theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) (hsound : SnapshotSound S) : Determined φ := by
   intro w ξ ξ'
   constructor
@@ -63,19 +67,22 @@ theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Comm
     exact hsound w c hc ξ
 
 /-- Oracle-certifiability is forced by any scheme existing (via completeness's
-    certificate existence, not an efficient prover), not an added scope condition. -/
-theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
+    certificate existence, not an efficient prover), not an added scope condition.
+    A witness context (`[Nonempty Context]`, discharging the former
+    `Context.inhabited` axiom) is needed here to pick the arbitrary context
+    `determinedProj` projects along. -/
+theorem snapshot_characterization_np {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hd : Determined φ) (S : Scheme Γ φ) (hsound : SnapshotSound S) :
     HasChecker (determinedProj φ hd) := by
   refine ⟨S.Proof, fun w t => S.V (Γ.C w) t, fun w => ⟨?_, ?_⟩⟩
   · intro hφproj
-    have hφ : φ w default := (determinedProj_iff hd w default).mp hφproj
-    exact S.completeness w default hφ
+    have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
+    exact S.completeness w (arbitraryOf Context) hφ
   · rintro ⟨t, ht⟩
-    exact (determinedProj_iff hd w default).mpr (hsound w t ht default)
+    exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hsound w t ht (arbitraryOf Context))
 
 /-- Snapshot characterization, packaged as a single iff (both directions). -/
-theorem snapshot_characterization {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
+theorem snapshot_characterization {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔
       ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
   constructor
