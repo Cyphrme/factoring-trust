@@ -35,16 +35,16 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these nine
+text recorded above it, so a foreign axiom entering any of these twelve
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
-`Context := Bool`, `Entry := ℕ`, and two concrete alphabets for the
-transport/lifting witnesses — the same parameters whose axiom-freedom this
-file's first section establishes are also shown here to admit a real
-inhabitant. The `run_cmd` at the end closes the wider directive directly,
-independent of the nine flagships: no `axiom` anywhere in this project's own
-modules, reachable or not.
+`Context := Bool`, `Entry := ℕ`, and concrete alphabet chains of varying
+depth for the transport/lifting witnesses — the same parameters whose
+axiom-freedom this file's first section establishes are also shown here to
+admit a real inhabitant. The `run_cmd` at the end closes the wider
+directive directly, independent of the twelve flagships: no `axiom`
+anywhere in this project's own modules, reachable or not.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -255,7 +255,7 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the nine named
+The footprint scan above only sees axioms reachable from the twelve named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
