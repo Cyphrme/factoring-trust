@@ -62,12 +62,14 @@ naming only `embed` and `S.V` (`liftingScheme_V_iff` exhibits it: never `CA`, an
 A record, or `ψ`), and its `EnduringSound`. `liftingChainScheme` — the lift
 conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
 checker, again with an explicit paired witness and its `EnduringSound`.
-`forced_at_scheme_level` gives necessity at that level: a verifier whose
-certificate carries a B record, an A commitment and an A certificate, accepted
-when that record commits to the same value as B's record (`Γ.C c.1 = Γ.C w`) and
-carries the A commitment that `S` accepts — the commitment-equality form, not
-`liftingScheme`'s extension-proof form, which `forced_at_enduring_scheme_level`
-gives instead.
+`forced_at_scheme_level` gives necessity at that level for the commitment-equality
+form: a verifier whose certificate carries a B record, an A commitment and an A
+certificate, accepted when that record commits to the same value as B's record
+(`Γ.C c.1 = Γ.C w`) and carries the A commitment that `S` accepts.
+`forced_at_enduring_scheme_level` gives the same necessity for `liftingScheme`'s
+own extension-proof form: a certificate carrying a B record, an A commitment
+with its certificate, and an extension proof, accepted on an extension proof
+from that record to B's. Both reduce to `forced_of_readsLift`.
 
 ## What this module does NOT show
 
@@ -383,6 +385,35 @@ theorem forced_at_scheme_level (embed : CommA → EonEalm.Entry)
     exact ⟨h, c, hm, hv⟩
   · rintro ⟨h, c, hm, hv⟩
     exact hsound w (w, h, c) ⟨rfl, hm, hv⟩
+
+/-- **Necessity at the enduring scheme level.** A verifier whose certificate
+    takes `liftingScheme`'s own form — a B record, an A commitment with its
+    certificate, and an extension proof — accepted on an extension proof from
+    that record to B's, that is complete and sound for the lifted claim over
+    genuine commitments forces A's own verifier complete and image-sound.
+    `Γ.soundness` puts the carried A commitment inside B's record, and
+    `Γ.completeness` at reflexivity supplies the proof in the other direction,
+    which reduces it to `forced_of_readsLift`. -/
+theorem forced_at_enduring_scheme_level (embed : CommA → EonEalm.Entry)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : RecordOf EA → CommA)
+    {ψ : RecordOf EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment CommB)
+    (hcomplete : ∀ w, lift embed CA ψ w →
+      ∃ c : EonEalm.Record × (CommA × S.Proof) × Γ.VCProof,
+        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
+    (hsound : ∀ (w : EonEalm.Record) (c : EonEalm.Record × (CommA × S.Proof) × Γ.VCProof),
+        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
+        lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+  apply forced_of_readsLift embed hinj CA S
+  intro w
+  constructor
+  · intro hl
+    obtain ⟨⟨w', ⟨h, c⟩, π⟩, ⟨hm, hv⟩, hvc⟩ := hcomplete w hl
+    obtain ⟨u, rfl⟩ := Γ.soundness w' w (Γ.C w') (Γ.C w) π hvc rfl rfl
+    exact ⟨h, c, List.mem_append_left u hm, hv⟩
+  · rintro ⟨h, c, hm, hv⟩
+    obtain ⟨π, hπ⟩ := Γ.completeness w w (EonEalm.ext_refl w)
+    exact hsound w (w, (h, c), π) ⟨⟨hm, hv⟩, hπ⟩
 
 /-! ## The chain at scheme level
 
