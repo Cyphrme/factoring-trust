@@ -37,9 +37,9 @@ Exactly twice — rows 2 and 5 below — each stating a *fresh* concrete
 witness of the `Core.Axes.exists_undetermined_claim` shape (rather than
 extracting the existential's opaque witness, which would not expose the
 shape a monotonicity proof needs), taking the separating pair as the
-explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`. This footprint is
-documented in `Core.lean`'s own module note, which names all three sites
-that take `hnt`: `Core.Axes.exists_undetermined_claim` and these two rows.
+explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`. The same hypothesis
+is taken outside this file too, wherever a construction needs a genuinely
+separating pair; `Core.lean`'s module note names those sites.
 -/
 
 namespace Witness.Cells

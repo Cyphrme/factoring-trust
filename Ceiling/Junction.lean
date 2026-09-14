@@ -74,9 +74,10 @@ in L1.
 
 An unconstructed `ρ` only shows the ceiling holds IF a realization exists;
 it never shows one does. `Instance.Identity.identityRealization` and
-`Instance.SuretyLite.suretyRealization` both build `countRealization`
-concretely — `identity_ceiling`/`surety_ceiling` no longer take `ρ` as an
-argument at all, only the one `Entry` `countRealization` needs. Neither
+`Instance.SuretyLite.suretyRealization` both build their realization
+concretely, so `identity_ceiling`/`surety_ceiling` take no `ρ` argument: the
+identity instance builds `logRealization` from a `globalLog : Nat → Entry`, and
+the surety instance builds `countRealization` from one entry `e0`. Neither
 instance's LOCAL model (`KeyEvent`/`chain`, `LitePayload`) imports the eml
 bridge or the axios atom DAG — both stay self-contained, vendoring nothing.
 `Instance.Identity.identity_recCount_chain` additionally checks the

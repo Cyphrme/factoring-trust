@@ -7,10 +7,10 @@ and proved reflexive/transitive/antisymmetric directly rather than borrowed from
 
 `Entry` (the entry alphabet Σ) and `Context` (the ambient-context type Ξ) are
 parameters, not axioms: every declaration that needs them takes them as a
-type argument — implicit on most, explicit where the declaration's own
-statement names them (`Record`/`World`/`Claim` below) — so the development
-adds no axiom of its own beyond Lean's own (`propext`, `Classical.choice`,
-`Quot.sound`). Where a declaration needs a witness context, it takes
+type argument — implicit on most, explicit where inference cannot recover
+them from the rest of the signature (`Record`/`World`/`Claim` below) — so the
+development adds no axiom of its own beyond Lean's own (`propext`,
+`Classical.choice`, `Quot.sound`). Where a declaration needs a witness context, it takes
 `[Nonempty Context]`, which `Classical.ofNonempty` consumes to produce the
 witness (`Core/Axes.lean`'s `determinedProj`) — this reaches every
 declaration in the corpus that needs one. A declaration that needs two
