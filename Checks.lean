@@ -35,7 +35,7 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these thirteen
+text recorded above it, so a foreign axiom entering any of these fourteen
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
@@ -43,7 +43,7 @@ non-vacuity witness at concrete types with every hypothesis discharged —
 depth for the transport/lifting witnesses — the same parameters whose
 axiom-freedom this file's first section establishes are also shown here to
 admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the thirteen flagships: no `axiom`
+directive directly, independent of the fourteen flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -128,6 +128,12 @@ info: 'Trichotomy.Transport.liftedAndVerifier_imageSound' does not depend on any
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.liftedAndVerifier_imageSound
+
+/--
+info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
 
 /-! ## Non-vacuity by instance -/
 
@@ -357,11 +363,114 @@ example : ¬ ∃ c, liftChainStepAndOnly.verifierOf.V [[true], [true]] c := by
   subst hwB
   simp at hlen
 
+/-! ### (i) the head's example: four results settled in one record, three more
+verified by the next record's own scheme -/
+
+section HeadChain
+
+open Trichotomy.Transport
+open Witness.Composition
+
+/-- A's claim: four distinct, non-constant, decidable record predicates,
+    conjoined. -/
+def headChainψ (w : Record Bool) : Prop :=
+  w.length = 1 ∧ w.head? = some true ∧ true ∈ w ∧ false ∉ w
+
+/-- A's verifier: checks all four conjuncts of `headChainψ`. -/
+def headChainS : Verifier (Record Bool) := ⟨Unit, fun h _ => headChainψ h⟩
+
+/-- The base link of the head's chain: one record, `headChainS` checking the
+    four-conjunct claim. -/
+def headChainPrev : LiftChain Bool (Record Bool) id headChainψ :=
+  .base id headChainψ headChainS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+
+/-- `headChainS` is not the always-accepting verifier: it provably rejects
+    `[false]` — its second conjunct, `head? = some true`, fails. -/
+example : ¬ headChainS.V [false] () := by
+  show ¬ headChainψ [false]
+  rintro ⟨_, h2, _, _⟩
+  simp at h2
+
+/-- B's alphabet: entries are A-commitments, `Record Bool` itself (the identity
+    carrier `id`, injective). -/
+abbrev HeadChainB := Record Bool
+
+def headChainE1 : HeadChainB := [true]
+def headChainE2 : HeadChainB := [false]
+def headChainE3 : HeadChainB := [true, true]
+
+/-- B's three native claims, the `inclusionClaim` shape
+    (`Effective/Trichotomy.lean`): membership of a fixed A-commitment. -/
+def headChainC1 : Claim HeadChainB Bool := fun w _ => headChainE1 ∈ w
+def headChainC2 : Claim HeadChainB Bool := fun w _ => headChainE2 ∈ w
+def headChainC3 : Claim HeadChainB Bool := fun w _ => headChainE3 ∈ w
+
+theorem headChainC1_det : Determined headChainC1 := fun _ _ _ => Iff.rfl
+theorem headChainC2_det : Determined headChainC2 := fun _ _ _ => Iff.rfl
+theorem headChainC3_det : Determined headChainC3 := fun _ _ _ => Iff.rfl
+
+theorem headChainC1_mono : Monotone headChainC1 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+theorem headChainC2_mono : Monotone headChainC2 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+theorem headChainC3_mono : Monotone headChainC3 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+
+/-- B's native Core claim: the conjunction of the three. -/
+def headChainφ : Claim HeadChainB Bool :=
+  Claim.and (Claim.and headChainC1 headChainC2) headChainC3
+
+theorem headChainφ_det : Determined headChainφ :=
+  and_determined (and_determined headChainC1_det headChainC2_det) headChainC3_det
+theorem headChainφ_mono : Monotone headChainφ :=
+  and_monotone (and_monotone headChainC1_mono headChainC2_mono) headChainC3_mono
+
+/-- The explicit paired checker for `headChainφ`'s three conjuncts. -/
+def headChainChk (w : Record HeadChainB) (_ : Unit) : Prop :=
+  (headChainE1 ∈ w ∧ headChainE2 ∈ w) ∧ headChainE3 ∈ w
+
+theorem headChainφ_hnp :
+    ∀ w, determinedProj headChainφ headChainφ_det w ↔ ∃ t, headChainChk w t :=
+  fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
+
+/-- The head's chain, verified at its own last record: `LiftChain.andScheme` at
+    `idCommitment` over B's alphabet. -/
+noncomputable def headChainScheme :
+    Scheme (idCommitment (Entry := HeadChainB))
+      (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → HeadChainB) id headChainψ)
+        headChainφ) :=
+  headChainPrev.andScheme (Context := Bool) id headChainφ_det Unit headChainChk headChainφ_hnp
+    (idCommitment (Entry := HeadChainB))
+
+/-- (i), first half: `LiftChain.andScheme_enduringSound` at the concrete instance
+    above — the head's example, four results settled in one record and three
+    more in the next, verified by the next record's own scheme. -/
+theorem headChainScheme_enduringSound : EnduringSound headChainScheme :=
+  headChainPrev.andScheme_enduringSound (Context := Bool) id headChainφ_det headChainφ_mono
+    Unit headChainChk headChainφ_hnp (idCommitment (Entry := HeadChainB))
+
+/-- (i), second half: the scheme's verifier rejects a concrete certificate at a
+    concrete commitment where the third of B's three native claims fails —
+    `headChainE3` is absent from `[headChainE1, headChainE2]`, and every
+    A-record-carrying prefix of it inherits that absence
+    (`List.mem_append_left`). -/
+example : ¬ ∃ c, headChainScheme.V ([headChainE1, headChainE2] : Record HeadChainB) c := by
+  intro ⟨c, hacc⟩
+  obtain ⟨wB, ⟨⟨_cA, _sp⟩, _w⟩, _vc⟩ := c
+  have he3 : headChainE3 ∈ wB := hacc.1.2.2
+  have hvc : wB ⊑ ([headChainE1, headChainE2] : Record HeadChainB) := hacc.2
+  obtain ⟨u, hu⟩ := hvc
+  have hin : headChainE3 ∈ wB ++ u := List.mem_append_left u he3
+  rw [← hu] at hin
+  exact absurd hin (by decide)
+
+end HeadChain
+
 end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the thirteen named
+The footprint scan above only sees axioms reachable from the fourteen named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
