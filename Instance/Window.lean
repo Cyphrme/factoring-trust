@@ -4,22 +4,22 @@ import Instance.QueryProof
 # Instance.Window — a bounded scheme over any window `[a, b)`, not only `[0, b)`
 
 **Every theorem and every proof-carrying structure field below is proved** — no
-`sorry` remains anywhere in this module. Two amendments to the statements-first
-draft were required before proving: `Decomposition.consecutive` is stated over
-*all* `a b`, not only `a ≤ b` (the `a ≤ b`-scoped form made
+`sorry` remains anywhere in this module. `Decomposition.consecutive` is stated
+over *all* `a b`, not only `a ≤ b`: the `a ≤ b`-scoped form makes
 `windowScheme_snapshotSound` false, admitting an inverted-window `cover` with
-stray positive-length blocks Nat's truncating subtraction alone should have
-forbidden), and `binaryCover_prefix_bound` tightens to `Nat.log2 b + 1`, the
-exact bound `blockScheme_certLen` publishes, rather than a `+ 2`-slack
-restatement of it. Every other statement is unchanged from the draft. The
-`decide`-closed `example`s at the end verify `binaryCover.cover`'s concrete
-output directly, against the literal covers a reviewer can read.
+stray positive-length blocks Nat's truncating subtraction alone should
+forbid. `binaryCover_prefix_bound` states `Nat.log2 b + 1`, the exact bound
+`blockScheme_certLen` publishes. The `decide`-closed `example`s at the end
+verify `binaryCover.cover`'s concrete output directly, against the literal
+covers a reviewer can read.
 
 ## Why this module exists
 
 The calculus's own fixed-window terms range over `[a, b)`: `Witness.Grammar.
-Term.checkedFixed` unfolds to `rangeClaim` over `rangeFold … a b := foldAll Γm μ
-((w.take b).drop a)` (`Witness/Grammar.lean:105-141`). The only *bounded*
+Term.checkedFixed` unfolds to `Witness.Grammar.rangeClaim`
+(`Witness/Grammar.lean`'s `denote`, `:197`) over `Witness.Grammar.rangeFold
+… a b := foldAll Γm μ ((w.take b).drop a)` (`Witness/Grammar.lean:137-139`).
+The only *bounded*
 (certificate-length-`O(log)`) construction this package has,
 `Instance.QueryProof.blockScheme`, is stated for the prefix `queryClaim` over
 `[0, b)` only (`Instance/QueryProof.lean:293-434`), with at most `Nat.log2 b + 1`
@@ -44,7 +44,9 @@ The target, in three layers:
    scope here**: this module states the interface and the aligned instance
    only, leaving `Op : BlockOpener Comm M` abstract throughout, exactly as
    `Instance.QueryProof` does ("No Merkle hashing anywhere,"
-   `Instance/QueryProof.lean:44`).
+   `Instance/QueryProof.lean:44`). `Aligned`'s zero-length pin (`blk.2 = 0`,
+   below) is not a subtree; a concrete opener built for a real tree must open
+   it as a size proof at `b`, not as a hash.
 
 Generalizing the prefix scheme to windows also exposes a soundness condition the
 prefix form hides for free: the prefix scheme recovers `queryClaim`'s
@@ -93,8 +95,8 @@ variable {Entry Context : Type}
 /-! ## The window fold `[a, b)`, local to this module
 
 Identical in body to `Witness.Grammar.rangeFold` — see the module doc for why it
-cannot simply be imported, and `windowFold_eq_rangeFold` (`Witness/Grammar.lean`,
-added by this module's own item 10) for the bridging lemma identifying them. -/
+cannot simply be imported, and `windowFold_eq_rangeFold` (`Witness/Grammar.lean`)
+for the bridging lemma identifying them. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
     of those — the same take-then-drop framing `Witness.Grammar.rangeFold` uses,
@@ -484,9 +486,9 @@ def Aligned (blk : Block) : Prop := blk.2 = 0 ∨ ∃ j k, blk = (k * 2 ^ j, 2 ^
     (and therefore `trailingZeros`, `chooseExp`, `greedyAux`'s block lengths,
     and `binaryCover.cover` built from them) reduces by the kernel's own
     iota rule: the `decide`-closed `example`s below need exactly this, since a
-    well-founded-recursive `trailingZeros` (this module's first draft) leaves
-    `decide`/`rfl` stuck mid-reduction, a known gap between Lean's
-    well-founded-recursion compilation and definitional unfolding. -/
+    well-founded-recursive definition leaves `decide`/`rfl` stuck mid-reduction,
+    a known gap between Lean's well-founded-recursion compilation and
+    definitional unfolding. -/
 def trailingZerosAux : Nat → Nat → Nat
   | 0, _ => 0
   | fuel + 1, a => if a % 2 = 1 ∨ a = 0 then 0 else trailingZerosAux fuel (a / 2) + 1
@@ -522,16 +524,16 @@ def greedyAux : Nat → Nat → Nat → List Block
 
 /-- The greedy canonical dyadic decomposition of `[a, b)`: repeatedly peel off
     the largest aligned block fitting at the current offset, fuelled by
-    `b - a` itself. -/
+    `b - a` itself. Supplies `binaryCover.cover`'s `a < b` branch; the
+    degenerate `a ≥ b` pin is `binaryCover.cover`'s own `else`. -/
 def greedyCover (a b : Nat) : List Block := greedyAux (b - a) a b
 
 /-! ## `trailingZeros`, `chooseExp` and `greedyAux`: the arithmetic behind the count bound
 
-The declarations above are the module's original, `sorry`-free computational
-content. What follows is new: the number-theoretic facts `binaryCover.count`
-needs to discharge `2 * Nat.log2 (b - a) + 2` for real, rather than merely
-observe it holds up to `b < 2000`. The shape of the argument (stated in full at
-`greedyAux_length_bound` below): `chooseExp` always picks the smaller of two
+The theorems below prove the number-theoretic facts `binaryCover.count` needs
+to discharge `2 * Nat.log2 (b - a) + 2`. The shape of the argument (stated in
+full at `greedyAux_length_bound` below): `chooseExp` always picks the smaller
+of two
 exponents, `trailingZeros a` (how aligned the current offset already is) and
 `Nat.log2 (b - a)` (how much room remains) — call the first the "alignment"
 case and the second the "remaining" case. A remaining-case step provably
@@ -712,7 +714,10 @@ theorem trailingZeros_advance_gt (a j : Nat) (ha : a ≠ 0) (hj : trailingZeros 
 /-- `Nat.log2` is monotone — core Lean states its two bounding inequalities
     (`log2_self_le`, `lt_log2_self`) but not monotonicity directly; needed
     throughout the count bound to compare the remaining room before and after
-    a greedy step (`b - a'` against `b - a`, for `a' ≥ a`). -/
+    a greedy step (`b - a'` against `b - a`, for `a' ≥ a`). Mathlib already has
+    this lemma, but this module imports only `Instance.QueryProof`, which
+    imports `Core` alone — Mathlib-free — so it is restated here rather than
+    pulled in through a Mathlib import. -/
 theorem log2_mono {n n' : Nat} (h : n ≤ n') : Nat.log2 n ≤ Nat.log2 n' := by
   rcases Nat.eq_zero_or_pos n with hn0 | hn0
   · subst hn0; simp
@@ -722,7 +727,10 @@ theorem log2_mono {n n' : Nat} (h : n ≤ n') : Nat.log2 n ≤ Nat.log2 n' := by
     exact (Nat.le_log2 hn'0).mpr hle'
 
 /-- `chooseExp` never exceeds the remaining-room bound — both its branches are
-    literally `Nat.log2 (b - a)` or a `min` against it. -/
+    literally `Nat.log2 (b - a)` or a `min` against it. Consumed throughout the
+    count-bound argument (`greedyAux_length_bound`, `greedyAux_sum`,
+    `greedyAux_last_reaches`, and `binaryCover.count` directly) to cap each
+    greedy step's exponent by the room that step must still fit inside. -/
 theorem chooseExp_le_log2 (a b : Nat) : chooseExp a b ≤ Nat.log2 (b - a) := by
   unfold chooseExp
   split
@@ -730,7 +738,9 @@ theorem chooseExp_le_log2 (a b : Nat) : chooseExp a b ≤ Nat.log2 (b - a) := by
   · exact Nat.min_le_right _ _
 
 /-- `chooseExp`'s `a = 0` branch, restated without the `if` — the value a
-    prefix (`a = 0`) greedy step always picks. -/
+    prefix (`a = 0`) greedy step always picks. Consumed at `greedyAux_length_
+    bound`'s own `a = 0` case and at `binaryCover_prefix_bound`, which
+    specializes the count bound to the prefix at `a = 0`. -/
 theorem chooseExp_eq_log2_of_zero (b : Nat) : chooseExp 0 b = Nat.log2 b := by
   unfold chooseExp; simp
 
@@ -1121,11 +1131,9 @@ theorem binaryCover_aligned (a b : Nat) : ∀ blk ∈ binaryCover.cover a b, Ali
     specialization of `greedyAux_length_bound`'s own general potential:
     `chooseExp 0 b = Nat.log2 b` (`chooseExp_eq_log2_of_zero`) collapses
     `2 * Nat.log2 b + 1 - chooseExp 0 b` to `Nat.log2 b + 1` directly, with no
-    separate popcount argument needed. This is a later change's own
-    load-bearing fact (the module doc's "why it matters"): a later change
-    retires `Instance.QueryProof.blocks` in favour of this construction, and
-    any bound looser than `Nat.log2 b + 1` would lose the published prefix
-    bound rather than merely restate it. -/
+    separate popcount argument needed. The bound equals `blockScheme_certLen`'s
+    own `Nat.log2 b + 1` exactly: any bound looser than that would fail to
+    match the published prefix bound rather than merely restate it. -/
 theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ Nat.log2 b + 1 := by
   show (if (0:Nat) < b then greedyCover 0 b else [(b, 0)]).length ≤ Nat.log2 b + 1
   by_cases hb : (0:Nat) < b
@@ -1157,7 +1165,7 @@ example : binaryCover.cover 2 6 = [(2, 2), (4, 2)] := by decide
 example : binaryCover.cover 0 6 = [(0, 4), (4, 2)] := by decide
 example : binaryCover.cover 5 13 = [(5, 1), (6, 2), (8, 4), (12, 1)] := by decide
 
-/-! ## The axiom footprint, on the theorems this file's proving pass discharged
+/-! ## The axiom footprint, on this module's theorems
 
 `Entry`/`Context`/`M`/`V`/`Comm` are parameters (per `Core.lean`'s own module
 doc, cited by `Checks.lean`), so nothing here should add an axiom of its own —
