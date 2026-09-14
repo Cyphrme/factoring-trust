@@ -113,7 +113,7 @@ theorem or_monotone {φ ψ : Claim Entry Context} (hφ : Monotone φ) (hψ : Mon
 
 /-- `determinedProj (Claim.and φ ψ)` unfolds, definitionally, to the pointwise `∧`
     of the two components' own projections — both sides reduce to
-    `φ w (arbitraryOf Context) ∧ ψ w (arbitraryOf Context)`. Stated as its own lemma so `and_hasChecker` below
+    `φ w Classical.ofNonempty ∧ ψ w Classical.ofNonempty`. Stated as its own lemma so `and_hasChecker` below
     can `show` its way to the shape `hasChecker_and` produces, rather than relying
     on the reader to re-derive the unfolding. -/
 theorem determinedProj_and {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
@@ -206,9 +206,9 @@ theorem or_closed_row1 {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψ
 `False` never holds to violate anything; `True` always holds so extension is a
 no-op). `emptyClaim` is a genuine, non-degenerate non-monotone claim — "the record
 is empty" — true at `[]`, false the instant any entry is appended, driven by the
-record's own content at a supplied `e : Entry` (never manufactured: `Core.Model.
-Entry` carries no inhabitant of its own, matching `Witness.Grammar`'s
-`row3_witness_nondegenerate` idiom). `contextClaim` is the world-reading analogue
+record's own content at a supplied `e : Entry` (never manufactured: `Entry`,
+`Core.Model`'s own type parameter, carries no inhabitant of its own, matching
+`Witness.Grammar`'s `row3_witness_nondegenerate` idiom). `contextClaim` is the world-reading analogue
 for `Determined`, literally `Core.Axes.exists_undetermined_claim`'s own witness. -/
 
 /-- The cheapest `Monotone` claim: never holds, so extension has nothing to
@@ -236,11 +236,11 @@ def emptyClaim (Entry Context : Type) : Claim Entry Context := fun w _ => w = []
 
 theorem emptyClaim_not_monotone (e : Entry) : ¬ Monotone (emptyClaim Entry Context) := by
   intro hmono
-  have h0 : emptyClaim Entry Context [] (arbitraryOf Context) := rfl
-  have h1 : emptyClaim Entry Context [e] (arbitraryOf Context) := hmono [] [e] (arbitraryOf Context) h0 ⟨[e], rfl⟩
+  have h0 : emptyClaim Entry Context [] (Classical.ofNonempty) := rfl
+  have h1 : emptyClaim Entry Context [e] (Classical.ofNonempty) := hmono [] [e] (Classical.ofNonempty) h0 ⟨[e], rfl⟩
   injection h1
 
-theorem emptyClaim_cons_ne (e : Entry) : ¬ emptyClaim Entry Context [e] (arbitraryOf Context) := by
+theorem emptyClaim_cons_ne (e : Entry) : ¬ emptyClaim Entry Context [e] (Classical.ofNonempty) := by
   intro h
   injection h
 
@@ -326,7 +326,7 @@ theorem and_determined_contamination {φ ψ : Claim Entry Context} {w : Record E
     the expected shape (a Row-1-style, `Monotone` partner); the proof below never
     uses it, which is the point. -/
 theorem and_contamination_emptyClaim {φ : Claim Entry Context} (_hφm : Monotone φ) (e : Entry)
-    (hφ0 : φ [] (arbitraryOf Context)) : ¬ Monotone (Claim.and φ (emptyClaim Entry Context)) :=
+    (hφ0 : φ [] (Classical.ofNonempty)) : ¬ Monotone (Claim.and φ (emptyClaim Entry Context)) :=
   and_contamination hφ0 rfl (emptyClaim_cons_ne e) ⟨[e], rfl⟩
 
 end Composition

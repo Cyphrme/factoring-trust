@@ -613,8 +613,9 @@ theorem row4_witness_nondegenerate :
 The same embedding measure, now exhibiting the negative half: at `w := []` the
 fold is empty (`isEmpty = true`); appending any single entry `e` makes it
 nonempty (`isEmpty = false`) — a genuine flip driven by the record's own content,
-parametric in `e : Entry` alone (`Core.Model.Entry` carries no inhabitant, so `e`
-is supplied, never manufactured, matching the `isTip_not_monotone`/
+parametric in `e : Entry` alone (`Entry`, `Core.Model`'s own type parameter,
+carries no inhabitant, so `e` is supplied, never manufactured, matching the
+`isTip_not_monotone`/
 `absenceClaim_not_monotone` idiom already in this corpus). -/
 
 theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
@@ -626,7 +627,7 @@ theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
         (fun e' => [e']) List.isEmpty true)) := by
   refine ⟨rfl, checkedMoving_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty true, ?_⟩
   apply checkedMoving_not_monotone_of_separating (listMonoid Entry)
-    (fun e' => [e']) List.isEmpty true [] e (arbitraryOf Context)
+    (fun e' => [e']) List.isEmpty true [] e (Classical.ofNonempty)
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) []) = true
     rfl
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) ([] ++ [e])) ≠ true
@@ -642,7 +643,7 @@ theorem row6_witness_nondegenerate [Nonempty Context] (e : Entry) :
         (fun e' => [e']) List.isEmpty true)) := by
   refine ⟨rfl, uncheckedMoving_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty true, ?_⟩
   apply uncheckedMoving_not_monotone_of_separating (listMonoid Entry)
-    (fun e' => [e']) List.isEmpty true [] e (arbitraryOf Context)
+    (fun e' => [e']) List.isEmpty true [] e (Classical.ofNonempty)
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) []) = true
     rfl
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) ([] ++ [e])) ≠ true

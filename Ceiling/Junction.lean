@@ -27,9 +27,9 @@ half is not evidence the two interact.
 
 `Scheme Γ φ_bind`'s only surface is `Comm`/`Proof` (`V : Comm → Proof →
 Prop`); nothing in `Node Payload` — abstract, carrying no `Record` — can
-reach it without a map. `EonEalm.Entry` is a parameter, opaque to this
-neutral core (it never appears applied to a concrete type here), so the
-neutral core cannot manufacture one: domain-neutrality working as designed,
+reach it without a map. `Entry` is a parameter, opaque to this neutral core
+(it never appears applied to a concrete type here), so the neutral core
+cannot manufacture one: domain-neutrality working as designed,
 not a gap: the neutral core never manufactures a domain value. The fix is
 `RecordRealization` below:
 the junction is now PARAMETERIZED on a domain-supplied record map, exactly
@@ -222,10 +222,10 @@ decreasing_by
   omega
 
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
-    in a single `Entry` — `Core.Model.Entry` carries no inhabitedness
-    assumption, so this (like every entry-parametric witness in the corpus,
-    e.g. `Witness.Cells.inclusionClaim`) takes one as a hypothesis rather
-    than manufacturing it. -/
+    in a single `Entry` — `Entry`, `Core.Model`'s own type parameter, carries
+    no inhabitedness assumption, so this (like every entry-parametric witness
+    in the corpus, e.g. `Witness.Cells.inclusionClaim`) takes one as a
+    hypothesis rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
 theorem countRecordOf_seedBoundary (e : Entry) (m : Node Payload) :
@@ -504,7 +504,7 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry 
     the closure — not merely bounded below by them (`seeds_always_residual`
     gives that unconditionally) but equal, the "minimality attained" reading
     of the total ceiling (`docs/calculus.qmd`'s Grounded rule). Promotes
-    `total_iff_every_nonseed_closed` (`Ceiling/Accounting.lean:72`, today
+    `Ceiling.Accounting.total_iff_every_nonseed_closed` (today
     accounting-internal) to the companion theorem's own vocabulary
     (`trustSurface`/seed-filter over `depclosure`). -/
 theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
