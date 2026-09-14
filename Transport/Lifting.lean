@@ -86,7 +86,7 @@ scheme is the lifting scheme over the iterated verifier, with no second
 induction once the verifier is explicit — `stepAnd` hops included, since
 neither declaration inspects which constructor built `ch.verifierOf`.
 **Both schemes verify one hop past the chain they are given:**
-`LiftChain.andScheme` instead packages `ch.verifierOf` through
+`LiftChain.andScheme` instead packages `prev.verifierOf` through
 `liftingChainScheme`, conjoining a native Core claim `φ` at that record — the
 record a final `stepAnd` hop would reach, which is the sense in which the
 chain is verified "at its own last record" — and
