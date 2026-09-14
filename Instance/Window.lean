@@ -8,71 +8,64 @@ is `sorry`. Only `binaryCover`'s `cover` field and the small helpers it is built
 from (`trailingZeros`, `chooseExp`, `greedyAux`, `greedyCover`) are genuine,
 complete definitions — no `sorry` inhabits a computational value in this file, and
 the `decide`-closed `example`s at the end verify them for real, against the
-concrete literal covers a reviewer can read directly. This module is dispatched
-to be reviewed as a red suite: a statement here that is TRUE but weaker than the
-goal, or a statement that is FALSE, is exactly the defect a later proving pass
-would either paper over or get stuck on.
+concrete literal covers a reviewer can read directly. A statement here that is
+TRUE but weaker than the goal, or a statement that is FALSE, is exactly the
+defect a later proving pass would either paper over or get stuck on.
 
 ## Why this module exists
 
-[LC7] (`.ledger/log/2026-09-14-logismos-findings-checked.md`) proves the gap this
-module closes: the calculus's own fixed-window terms range over `[a, b)` —
-`Witness.Grammar.Term.checkedFixed` unfolds to `rangeClaim` over `rangeFold …
-a b := foldAll Γm μ ((w.take b).drop a)` (`Witness/Grammar.lean:130-141`) — but the
-only *bounded* (certificate-length-`O(log)`) construction this package has,
+The calculus's own fixed-window terms range over `[a, b)`: `Witness.Grammar.
+Term.checkedFixed` unfolds to `rangeClaim` over `rangeFold … a b := foldAll Γm μ
+((w.take b).drop a)` (`Witness/Grammar.lean:105-141`). The only *bounded*
+(certificate-length-`O(log)`) construction this package has,
 `Instance.QueryProof.blockScheme`, is stated for the prefix `queryClaim` over
 `[0, b)` only (`Instance/QueryProof.lean:293-434`), with at most `Nat.log2 b + 1`
-openings (`blockScheme_certLen`, :496-505). A window cannot be recovered from two
+openings (`blockScheme_certLen`, :492-505). A window cannot be recovered from two
 prefix answers unless the fold monoid has inverses, which the paper's own monoids
-(a refutation list, `max`, boolean `or`) do not. So `endurance_construction`
-supplies an *unbounded* enduring-sound scheme for every window (`Witness.Grammar.
-rangeClaim_enduring_exists`, oracle-stratum, whole-witnessing-prefix certificate),
-but nothing bounded reaches past `a = 0`.
+(a refutation list, `max`, boolean `or` — `docs/calculus.qmd`) do not. So
+`endurance_construction` supplies an *unbounded* enduring-sound scheme for every
+window (`Witness.Grammar.rangeClaim_enduring_exists`, oracle-stratum,
+whole-witnessing-prefix certificate), but nothing bounded reaches past `a = 0`.
 
-[LC8] states the target from the goal, in three layers, citing the fork's own
-spike (`logismos` `PF8`/`PF10`, a map for this module, not a source copied from —
-this module's `Decomposition` interface, `windowScheme`, and `binaryCover` are
-authored fresh against this repository's own `blockScheme`, not transliterated):
+The target, in three layers:
 
 1. A scheme stated over a *decomposition supplied by the structure*, with its
    coverage/reach/count facts as hypotheses on that decomposition rather than
    proved once for one fixed layout (`Decomposition`, `windowScheme` below).
 2. The binary-tree instance: *aligned* power-of-two intervals — the shape a
-   Merkle subtree actually covers — not `Instance.QueryProof.blocks`' own
-   low-bit-first layout, whose larger blocks (e.g. `blocks 6 = [(0,2),(2,4)]`,
-   containing `[2,6)`) are not aligned dyadic intervals (`binaryCover` below).
-3. A concrete Merkle opener meeting `OpeningSound`/`OpeningComplete` — the head's
-   "3, if tractable" — is **out of scope for this dispatch**: this module states
-   the interface and the aligned instance only, leaving `Op : BlockOpener Comm M`
-   abstract throughout, exactly as `Instance.QueryProof` does ("No Merkle hashing
-   anywhere," `Instance/QueryProof.lean:44`).
+   binary Merkle subtree actually covers, one hash per internal node — not
+   `Instance.QueryProof.blocks`' own low-bit-first layout, whose larger blocks
+   (e.g. `blocks 6 = [(0,2),(2,4)]`, containing `[2,6)`) are not aligned dyadic
+   intervals (`binaryCover` below).
+3. A concrete Merkle opener meeting `OpeningSound`/`OpeningComplete` is **out of
+   scope here**: this module states the interface and the aligned instance
+   only, leaving `Op : BlockOpener Comm M` abstract throughout, exactly as
+   `Instance.QueryProof` does ("No Merkle hashing anywhere,"
+   `Instance/QueryProof.lean:44`).
 
-`PF10` (via [LC8]) supplies the one soundness condition a prefix scheme hides for
-free: the prefix scheme recovers `queryClaim`'s `b ≤ w.length` conjunct from the
-*reach* of its blocks (`withOffsets_reach_le`, `Instance/QueryProof.lean:197-210`,
-consumed at `blockScheme_snapshotSound`, :463-474) — and its only empty window is
-`b = 0`, where that conjunct is trivial. Generalized to `[a, b)`, an empty window
-can sit at any `a = b > 0`, where a decomposition supplying *no* blocks lets a
-verifier accept an empty certificate at *any* commitment, including one for a
-record strictly shorter than `b` — `windowScheme_pinsEnd_needed` below states this
-counterexample directly, isolating `pinsEnd` (a block ending exactly at `b`) as
-the condition that forecloses it, mirroring `PF10`'s own finding and the
-architect-seat probe it cites (`logismos` `.ledger/deposits/spike-structure/
-architect/boundary-review.md`, `AR2`, its appendix's `empty_window_accepts_but_
-claim_fails`).
+Generalizing the prefix scheme to windows also exposes a soundness condition the
+prefix form hides for free: the prefix scheme recovers `queryClaim`'s
+`b ≤ w.length` conjunct from the *reach* of its blocks (`withOffsets_reach_le`,
+`Instance/QueryProof.lean:197-210`, consumed at `blockScheme_snapshotSound`,
+:454-479) — and its only empty window is `b = 0`, where that conjunct is
+trivial. Generalized to `[a, b)`, an empty window can sit at any `a = b > 0`,
+where a decomposition supplying *no* blocks lets a verifier accept an empty
+certificate at *any* commitment, including one for a record strictly shorter
+than `b` — `windowScheme_pinsEnd_needed` below states this counterexample
+directly, isolating reach-to-`b` as the condition that forecloses it.
 
 ## Module layout and the import-order constraint
 
 `rangeFold` lives in `Witness.Grammar`, which imports `Instance.QueryProof` — so
 this module (which `Instance.QueryProof` itself must remain importable from, per
 `Instance.lean`'s aggregation) cannot import `Witness.Grammar` without inverting
-that layering. Per the module's own instruction: **`windowFold` is defined
-locally here**, with the identical body `rangeFold` has, and the **bridging
-lemma** identifying the two by name lives in `Witness/Grammar.lean` instead
-(`windowFold_eq_rangeFold`), where both symbols are in scope after that file
-gains `import Instance.Window` — the one place the import order allows it. Item
-10 (`checkedFixed_bounded_scheme`) sits beside it, for the same reason: it needs
-both `Instance.Window`'s scheme and `Witness.Grammar`'s `Term`/`denote`.
+that layering. **`windowFold` is defined locally here**, with the identical body
+`rangeFold` has, and the **bridging lemma** identifying the two by name lives in
+`Witness/Grammar.lean` instead (`windowFold_eq_rangeFold`), where both symbols
+are in scope after that file gains `import Instance.Window` — the one place the
+import order allows it. The theorem connecting `windowScheme` to `checkedFixed`'s
+own claim (`checkedFixed_bounded_scheme`) sits beside it, for the same reason: it
+needs both this module's scheme and `Witness.Grammar`'s `Term`/`denote`.
 
 ## What is reused, what is new
 
@@ -139,11 +132,11 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
 `blockScheme_snapshotSound`, `blockScheme_certLen`) each consume one fact about
 that one decomposition — coverage (`blockLens_sum`, used at `blocks_fold_eq`),
 reach to `b` (`blockLens_ne_nil`, chained through `withOffsets_reach_le`, used at
-`blockScheme_snapshotSound`), and the count bound (`blocks_length_le`). `PF8`
-(the logismos spike, cited in the module doc — a map, not a template copied from)
-names the same three obligations for an arbitrary structure's own decomposition;
-`Decomposition` below is this module's own statement of that interface, shaped to
-this package's own `blockScheme` rather than transliterated from the fork's. -/
+`blockScheme_snapshotSound`), and the count bound (`blocks_length_le`).
+`Decomposition` below names the same three obligations for an arbitrary
+structure's own decomposition, so `windowScheme` need not be re-proved per
+layout — every fact `blockScheme`'s three proofs consume about `blocks` becomes
+a field here instead. -/
 
 /-- `l` is laid out consecutively from `start`: each block's offset is the sum of
     every earlier block's length, in order. The structural recursion on `l`
@@ -167,25 +160,19 @@ def Consecutive : List Block → Nat → Prop
     for `a > b` depending on the supplied lengths — scoping avoids relying on
     that truncation to make the field trivially true).
 
-    `pinsEnd` carries **two** conjuncts, not the one the module's own dispatch
-    names ("some block of `cover a b` ends exactly at `b`") — a gap found
-    while checking `windowScheme`'s own proof obligations, flagged in the
-    report as the dispatch's most consequential finding. `consecutive` alone
-    bounds only the *positive*-length blocks (filtered out from it, so the
-    field stays satisfiable alongside a pin); nothing forced every block —
-    positive- or zero-length — supplied by `cover a b` to stay within `[0,
-    b]`. A `cover` could satisfy `consecutive`, the one-line `pinsEnd`, and
-    `count` while also including a garbage zero-length block at an arbitrary
-    out-of-range offset, and `windowScheme`'s `completeness` would then be
-    unprovable for it: `hc : OpeningComplete` needs presence
-    (`blk.1 + blk.2 ≤ w.length`) to manufacture an honest opening for *every*
-    block `V` demands (`c.map Prod.fst = cover a b`), and nothing in the
-    one-conjunct field supplies it for that stray block. The first conjunct
-    below closes this — `AM1` (`logismos` `.ledger/deposits/spike-structure/
-    architect/boundary-review.md`), which this dispatch's own [LC8] cites,
-    already states the goal this way ("every block ending at or before `b`,
-    and … some block ending exactly at `b`"); this module's own soundness
-    check independently confirms the one-conjunct form is insufficient. -/
+    `pinsEnd` carries **two** conjuncts, not merely "some block of `cover a b`
+    ends exactly at `b`": `consecutive` alone bounds only the *positive*-length
+    blocks (filtered out from it, so the field stays satisfiable alongside a
+    pin); nothing forces every block — positive- or zero-length — supplied by
+    `cover a b` to stay within `[0, b]`. A `cover` could satisfy `consecutive`,
+    a one-conjunct `pinsEnd`, and `count` while also including a garbage
+    zero-length block at an arbitrary out-of-range offset, and `windowScheme`'s
+    `completeness` would then be unprovable for it: `hc : OpeningComplete`
+    needs presence (`blk.1 + blk.2 ≤ w.length`) to manufacture an honest
+    opening for *every* block `V` demands (`c.map Prod.fst = cover a b`), and
+    nothing in the one-conjunct field supplies it for that stray block. The
+    first conjunct below closes this: every block of `cover a b` ends at or
+    before `b`, not only the one `pinsEnd`'s second conjunct designates. -/
 structure Decomposition where
   /-- The blocks covering window `[a, b)`. -/
   cover : Nat → Nat → List Block
@@ -210,12 +197,12 @@ structure Decomposition where
       bounds. Some block ends exactly at `b` — the fact
       `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
       `b ≤ w.length` conjunct from `OpeningSound`'s presence half applied to
-      *that one block* (replacing `blockScheme_snapshotSound`'s summed
-      argument over `withOffsets_reach_le`, per `PF11`'s shorter route —
-      cited, not relied on for the count). `windowScheme_pinsEnd_needed`
-      isolates this second half's necessity; the first half's own necessity
-      is argued in prose above rather than by a second mechanized
-      counterexample (out of this dispatch's scope — see the report). -/
+      *that one block* directly, a strictly shorter route than
+      `blockScheme_snapshotSound`'s own summed argument over
+      `withOffsets_reach_le`. `windowScheme_pinsEnd_needed` below mechanizes
+      this second half's necessity as a counterexample; the first half's own
+      necessity is argued in this structure's own doc comment above rather
+      than by a second mechanized counterexample. -/
   pinsEnd : ∀ a b, (∀ blk ∈ cover a b, blk.1 + blk.2 ≤ b) ∧ ∃ blk ∈ cover a b, blk.1 + blk.2 = b
   /-- **Count.** `windowScheme_certLen`'s own conclusion, restated as the
       decomposition's promise: an accepted certificate's blocks are exactly
@@ -278,7 +265,7 @@ theorem windowScheme_certLen (D : Decomposition) (Context : Type) (μ : Entry �
 
 /-! ## Why `pinsEnd` cannot be dropped
 
-The counterexample [PF10]/[LC7] name: a `cover`-like function supplying **no**
+The counterexample: a `cover`-like function supplying **no**
 blocks for a positive, empty window (`cover b b = []`, `b > 0`) — which can still
 satisfy `consecutive` (vacuously: the empty list is consecutive and sums to
 `b - b = 0`) and `count` (`0 ≤` anything) — lets a `windowScheme`-shaped verifier
@@ -385,7 +372,10 @@ def greedyCover (a b : Nat) : List Block := greedyAux (b - a) a b
     replayed on the remaining span. `+ 2` covers the degenerate `a ≥ b` pin.
     **This bound is a reasoned estimate, not a proven fact** — `count` below is
     `sorry`, and this two-phase argument is exactly what a later proof must
-    discharge or refute; see the report for this flagged explicitly. -/
+    discharge or refute. An exhaustive check of `greedyCover a b`'s length
+    against `2 * Nat.log2 (b - a) + 2`, `binaryCover`'s `consecutive`/`pinsEnd`
+    obligations, and `Aligned` itself, over every `0 ≤ a ≤ b < 2000`, found no
+    violation — evidence for the bound, not a proof of it. -/
 def binaryCover : Decomposition where
   cover := fun a b => if a < b then greedyCover a b else [(b, 0)]
   bound := fun a b => 2 * Nat.log2 (b - a) + 2

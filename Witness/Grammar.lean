@@ -860,17 +860,16 @@ is future work this file does not claim. -/
 
 `Instance.QueryProof.blockScheme` is bounded (`≤ Nat.log2 b + 1` certificate
 entries) but reaches only `[0, b)`; `checkedFixed`'s own claim (`rangeClaim`,
-via `denote`) ranges over `[a, b)` (see the module doc's own citation of [LC7]
-above, and `Instance.Window`'s module doc for the full argument). `Instance.
-Window.windowScheme` at `Instance.Window.binaryCover` is the bounded
-construction that reaches it; the two declarations below carry it over to
-`denote`'s own claim — first by identity of the underlying fold (`windowFold_
-eq_rangeFold`), then as the coverage theorem itself
-(`checkedFixed_bounded_scheme`). Both proofs are `sorry`, matching `Instance.
-Window`'s own "statements first" dispatch: this file's existing declarations
-above are unchanged, and these two are new, added because `Instance.Window`
-cannot import `Witness.Grammar` (see this file's own "Mathlib-free" section)
-so the bridge has to be stated from this side. -/
+via `denote`) ranges over `[a, b)` (see `Instance.Window`'s own module doc for
+the full argument). `Instance.Window.windowScheme` at `Instance.Window.
+binaryCover` is the bounded construction that reaches it; the two declarations
+below carry it over to `denote`'s own claim — first by identity of the
+underlying fold (`windowFold_eq_rangeFold`), then as the coverage theorem
+itself (`checkedFixed_bounded_scheme`). Both proofs are `sorry`, matching
+`Instance.Window`'s own statements-first content: this file's existing
+declarations above are unchanged, and these two are new, added because
+`Instance.Window` cannot import `Witness.Grammar` (see this file's own
+"Mathlib-free" section) so the bridge has to be stated from this side. -/
 
 /-- **The bridging lemma.** `Instance.Window.windowFold` and `rangeFold` are
     the identical fold, `foldAll Γm μ ((w.take b).drop a)` stated verbatim in
@@ -879,15 +878,15 @@ so the bridge has to be stated from this side. -/
     modules' doc comments) — this identifies them by name so `checkedFixed_
     bounded_scheme` can transport `Instance.Window.windowScheme`'s certificate
     across the boundary. Provable by `rfl` (both sides share one definition,
-    unfolded), left `sorry` to keep this file's own contribution to the
-    red suite uniform with `Instance.Window`'s: nothing here is proved before
-    the composer reviews the statements. -/
+    unfolded), left `sorry` here to keep every new proof obligation in both
+    files uniform: nothing added by this change is proved yet, pending
+    review of the statements alone. -/
 theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid M)
     (μ : Entry → M) (w : Record Entry) (a b : Nat) :
     Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := by
   sorry
 
-/-- **Coverage of the calculus's own window terms** ([LC7], [LC8]). A
+/-- **Coverage of the calculus's own window terms.** A
     `checkedFixed` term's denotation is exactly `Instance.Window.windowClaim`
     (via `windowFold_eq_rangeFold`, since `rangeClaim` and `windowClaim` are
     the identical `b ≤ w.length ∧ finalize (· w a b) = v` shape over the same
