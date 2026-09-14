@@ -93,11 +93,19 @@ commitment that `S` accepts. Both reduce to `forced_of_readsLift`.
 `EonEalm.snapshotScheme`'s own verifier is complete and image-sound for any
 determined claim with an explicit checker — no lift involved yet.
 `verified_lifts` combines that with `liftingScheme`: every claim the
-snapshot construction verifies over A lifts, through that same scheme, to an
-enduringly sound claim over B. `enduringScheme_not_imageSound` is the reason
-the link runs through the snapshot construction and not the enduring one
-directly: the enduring verifier's `VC`-soundness says nothing at values
-outside the commitment's image, so it is not image-sound in general.
+snapshot construction verifies over A, ranging over A's own alphabet rather
+than forced to share B's, lifts through that same scheme to an enduringly
+sound claim over B.
+
+**When is the enduring construction's own verifier image-sound?** `VCImageSound`
+names the condition directly on the commitment: a proof `Γ.VC` accepts from a
+committed value `Γ.C w₀` names a value `h` that some record commits to.
+`enduringScheme_imageSound_iff` is the characterization: the enduring
+construction's verifier is image-sound for every monotone determined claim
+exactly when `Γ` has that property. `enduringScheme_not_imageSound`
+demonstrates the condition is not automatic — a lawful commitment whose `VC`
+accepts outside its own image — which is why `verified_lifts` runs the link
+through the snapshot construction rather than the enduring one directly.
 
 ## What this module does NOT show
 
@@ -611,19 +619,68 @@ theorem snapshotScheme_imageSound (Γ : EonEalm.Commitment EB Comm) (φ : EonEal
   exact ⟨w, hC, (hnp w).mpr ⟨t, ht⟩⟩
 
 /-- Every claim the snapshot construction verifies over A lifts, through that same
-    scheme, to an enduringly verifiable claim over B. -/
-theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EB Comm)
-    (φ : EonEalm.Claim EB Context) (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+    scheme, to an enduringly verifiable claim over B. A's commitment and claim range
+    over their own alphabet `EA`, never forced to share B's. -/
+theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EA Comm)
+    (φ : EonEalm.Claim EA Context) (hd : EonEalm.Determined φ) (W : Type)
+    (Chk : EonEalm.Record EA → W → Prop)
     (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) (ΓB : EonEalm.Commitment EB CommB) :
     EonEalm.EnduringSound
-      (liftingScheme (EA := EB) (Context := Context) embed Γ.C
+      (liftingScheme (EA := EA) (Context := Context) embed Γ.C
         (schemeVerifier (EonEalm.snapshotScheme Γ φ hd W Chk hnp))
         (snapshotScheme_complete Γ φ hd W Chk hnp)
         (snapshotScheme_imageSound Γ φ hd W Chk hnp) ΓB) :=
   liftingScheme_enduringSound _ _ _ _ _ ΓB
 
+/-- The extension proof is image-sound in its target: a proof accepted from a
+    committed value names a value some record commits to. -/
+def VCImageSound {E Comm : Type} (Γ : EonEalm.Commitment E Comm) : Prop :=
+  ∀ w₀ h π, Γ.VC (Γ.C w₀) h π → ∃ w, Γ.C w = h
+
+theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : EonEalm.Commitment E Comm)
+    (hΓ : VCImageSound Γ) (φ : EonEalm.Claim E Context) (hd : EonEalm.Determined φ)
+    (hm : EonEalm.Monotone φ) (W : Type) (Chk : EonEalm.Record E → W → Prop)
+    (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) :
+    ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ hd W Chk hnp)).V h c →
+      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w := by
+  rintro h ⟨w₀, t, π⟩ ⟨hchk, hvc⟩
+  obtain ⟨w, rfl⟩ := hΓ w₀ _ _ hvc
+  have hext : w₀ ⊑ w := Γ.soundness w₀ w _ _ π hvc rfl rfl
+  have h0 : EonEalm.determinedProj φ hd w₀ := (hnp w₀).mpr ⟨t, hchk⟩
+  refine ⟨w, rfl, ?_⟩
+  exact (EonEalm.determinedProj_iff hd w Classical.ofNonempty).mpr
+    (hm w₀ w _ ((EonEalm.determinedProj_iff hd w₀ _).mp h0) hext)
+
+theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
+    (Γ : EonEalm.Commitment E Comm)
+    (h : ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ (Context := Context) (fun _ _ => True)
+        (fun _ _ _ => Iff.rfl) Unit (fun _ _ => True)
+        (fun _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))).V h c →
+      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj (Context := Context) (fun _ _ => True)
+        (fun _ _ _ => Iff.rfl) w) :
+    VCImageSound Γ := by
+  intro w₀ hh π hvc
+  obtain ⟨w, hw, _⟩ := h hh (w₀, (), π) ⟨trivial, hvc⟩
+  exact ⟨w, hw⟩
+
+/-- The characterization: the enduring construction's verifier is image-sound for
+    every monotone determined claim exactly when the extension proof is image-sound
+    from committed values. -/
+theorem enduringScheme_imageSound_iff {E Comm : Type} (Γ : EonEalm.Commitment E Comm) :
+    VCImageSound Γ ↔
+      ∀ (φ : EonEalm.Claim E Context) (hd : EonEalm.Determined φ), EonEalm.Monotone φ →
+        ∀ (W : Type) (Chk : EonEalm.Record E → W → Prop)
+          (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t),
+        ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ hd W Chk hnp)).V h c →
+          ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w :=
+  ⟨fun hΓ φ hd hm W Chk hnp => enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hnp,
+   fun h => vcImageSound_of_enduringScheme_imageSound Γ
+     (h _ _ (fun _ _ _ hx _ => hx) Unit _ _)⟩
+
 /-- The enduring construction's verifier is NOT image-sound in general: `VC`
-    soundness says nothing at values outside the commitment's image. -/
+    soundness says nothing at values outside the commitment's image. The
+    characterization above names exactly what closes this gap; this is the
+    demonstration that the gap is not automatically closed. -/
 theorem enduringScheme_not_imageSound :
     ∃ (Γ : EonEalm.Commitment EB (Option (EonEalm.Record EB))) (hnp : ∀ w,
         EonEalm.determinedProj (Context := Context) (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔
