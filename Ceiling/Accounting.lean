@@ -225,7 +225,7 @@ theorem provenanceFloor_basis_keyed_admits_anonymous :
     payload to gate or vouch for, so it can never satisfy the existential
     below — the same exclusion `ProvenanceFloorByBasis` and `Total` both
     make, now forced by `m`'s shape rather than by `basis`'s match. -/
-def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
@@ -457,7 +457,7 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
 theorem total_subset_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (a : Node Payload) (hTotal : Total gate tagOf closureOk P σ a) :
-    ProvenanceFloor gate tagOf closureOk P σ a := by
+    ProvenanceFloor gate tagOf P σ a := by
   intro m hmem hnotSeed
   have hclosed : classify gate tagOf closureOk P σ m = .closed :=
     (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mp hTotal m hmem hnotSeed
@@ -523,7 +523,7 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     `basis` indirection `ProvenanceFloorByBasis` used to need. -/
 theorem provenance_floor_not_total :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
-      ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a ∧
+      ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
       ¬ Total (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
   refine ⟨⟨fun _ => false, fun _ => true⟩, [Evidence.vouch () 1 ()], Node.derived 1 () [], ?_, ?_⟩
   · intro m hmem hnotSeed
@@ -584,7 +584,7 @@ theorem provenance_floor_not_total :
     "bounded interval a system CLIMBS" language actually describes. -/
 theorem provenance_floor_interior_climbing :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      ProvenanceFloor (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
+      ProvenanceFloor (fun _ : Bool => true) (fun _ : Bool => ()) P σ a ∧
       ¬ Total (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
       trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a =
         [Node.derived 2 false [Node.derived 1 true []]] := by
@@ -920,7 +920,7 @@ private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (t
     gives the same list, not merely the same length. -/
 theorem distance_eq_nonseed_surface_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
-    (hCeil : ProvenanceFloor gate tagOf closureOk P σ a) :
+    (hCeil : ProvenanceFloor gate tagOf P σ a) :
     distance gate tagOf closureOk P σ a =
       ((trustSurface gate tagOf closureOk P σ a).filter fun m => !m.seed?).length := by
   simp only [distance]
@@ -986,7 +986,7 @@ private theorem distance_eq_depclosure_filter_attestGap (gate : Payload → Bool
 theorem distance_anti_snapshot_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : SnapshotExt σ σ') (a : Node Payload)
-    (hCeil : ProvenanceFloor gate tagOf closureOk P σ a) :
+    (hCeil : ProvenanceFloor gate tagOf P σ a) :
     distance gate tagOf closureOk P σ' a ≤ distance gate tagOf closureOk P σ a := by
   rw [distance_eq_depclosure_filter_attestGap, distance_eq_depclosure_filter_attestGap]
   apply List.Sublist.length_le

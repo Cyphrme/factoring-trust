@@ -88,6 +88,8 @@ namespace Grammar
 open EonEalm
 open Instance.QueryProof
 
+variable {Entry Context : Type}
+
 /-- A query term: the fold triple `⟨μ ; M ; f⟩` at a range, tagged by exactly the
     six combinations the cell table's determination gate leaves realizable — see
     the module doc for why there is no seventh or eighth constructor.
@@ -125,7 +127,7 @@ never by editing `Instance.QueryProof`. -/
     `a` of those. Framed this way (rather than `(w.drop a).take (b - a)`) so
     that `rangeClaim_monotone` extends `queryClaim_monotone`'s own proof by one
     rewrite — see the module doc. -/
-def rangeFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record) (a b : Nat) :
+def rangeFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
     M :=
   foldAll Γm μ ((w.take b).drop a)
 
@@ -134,18 +136,19 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 /-- The range-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
     `b` is actually available (`b ≤ w.length`). Ignores `ξ` (`Determined`) by
     construction, exactly as `queryClaim` does. -/
-def rangeClaim (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) : Claim :=
+def rangeClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
+    Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v
 
-theorem rangeClaim_determined (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Determined (rangeClaim Γm μ finalize a b v) :=
+theorem rangeClaim_determined (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
+    (v : V) : Determined (rangeClaim Γm Context μ finalize a b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'[a, b) = w[a, b)` for `b ≤ w.length`: extending the
     record cannot touch entries below `b`, for any `a` — the one-rewrite
     extension of `queryClaim_monotone` the module doc promises. -/
-theorem rangeClaim_monotone (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Monotone (rangeClaim Γm μ finalize a b v) := by
+theorem rangeClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
+    (v : V) : Monotone (rangeClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -160,20 +163,21 @@ theorem rangeClaim_monotone (μ : Entry → M) (finalize : M → V) (a b : Nat) 
 
 /-- `C`, at the oracle stratum: trivially satisfiable, exactly as
     `queryClaim_hnp` is. -/
-theorem rangeClaim_hnp (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    HasChecker (determinedProj (rangeClaim Γm μ finalize a b v)
-      (rangeClaim_determined Γm μ finalize a b v)) :=
+theorem rangeClaim_hnp (Context : Type) [Nonempty Context] (μ : Entry → M) (finalize : M → V)
+    (a b : Nat) (v : V) :
+    HasChecker (determinedProj (rangeClaim Γm Context μ finalize a b v)
+      (rangeClaim_determined Γm Context μ finalize a b v)) :=
   hasChecker_trivial _
 
 /-- The scheme, obtained the same way `queryClaim_enduring_exists` is —
     `endurance_construction` applied to `rangeClaim`'s `Determined`/`Monotone`/
     `HasChecker` facts, no new induction. -/
-theorem rangeClaim_enduring_exists {Comm : Type} (μ : Entry → M) (finalize : M → V)
-    (Γ : Commitment Comm) (a b : Nat) (v : V) :
-    ∃ S : Scheme Γ (rangeClaim Γm μ finalize a b v), EnduringSound S :=
-  endurance_construction Γ (rangeClaim Γm μ finalize a b v)
-    (rangeClaim_determined Γm μ finalize a b v) (rangeClaim_monotone Γm μ finalize a b v)
-    (rangeClaim_hnp Γm μ finalize a b v)
+theorem rangeClaim_enduring_exists (Context : Type) [Nonempty Context] {Comm : Type}
+    (μ : Entry → M) (finalize : M → V) (Γ : Commitment Entry Comm) (a b : Nat) (v : V) :
+    ∃ S : Scheme Γ (rangeClaim Γm Context μ finalize a b v), EnduringSound S :=
+  endurance_construction Γ (rangeClaim Γm Context μ finalize a b v)
+    (rangeClaim_determined Γm Context μ finalize a b v) (rangeClaim_monotone Γm Context μ finalize a b v)
+    (rangeClaim_hnp Γm Context μ finalize a b v)
 
 /-! ## The denotation `⟦·⟧` -/
 
@@ -182,9 +186,9 @@ theorem rangeClaim_enduring_exists {Comm : Type} (μ : Entry → M) (finalize : 
     `uncheckedFixed` unfold to `rangeClaim` verbatim, on purpose: it is what
     lets `checkedFixed_sound` below reuse `rangeClaim_enduring_exists` with no
     rewriting. -/
-def denote {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Claim
-  | .checkedFixed μ finalize a b v => rangeClaim Γm μ finalize a b v
-  | .uncheckedFixed μ finalize a b v => rangeClaim Γm μ finalize a b v
+def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Context M Γm V → Claim Entry Context
+  | .checkedFixed μ finalize a b v => rangeClaim Γm Context μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => rangeClaim Γm Context μ finalize a b v
   | .checkedMoving μ finalize v => fun w _ => finalize (foldAll Γm μ w) = v
   | .uncheckedMoving μ finalize v => fun w _ => finalize (foldAll Γm μ w) = v
   | .worldFixed μ finalize a b v =>
@@ -203,13 +207,14 @@ def denote {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Claim
     this is `rangeClaim_{determined,monotone,enduring_exists}` applied at the
     term's own fields — no new induction, exactly "the general statement over
     the term structure" the already-proved base case licenses. -/
-theorem checkedFixed_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitment Comm)
+theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
+    (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Determined (denote (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Monotone (denote (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      ∃ S : Scheme Γ (denote (Term.checkedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
-  ⟨rangeClaim_determined Γm μ finalize a b v, rangeClaim_monotone Γm μ finalize a b v,
-    rangeClaim_enduring_exists Γm μ finalize Γ a b v⟩
+    Determined (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      Monotone (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      ∃ S : Scheme Γ (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
+  ⟨rangeClaim_determined Γm Context μ finalize a b v, rangeClaim_monotone Γm Context μ finalize a b v,
+    rangeClaim_enduring_exists Γm Context μ finalize Γ a b v⟩
 
 /-- **Caveat, not a contradiction of the settled shape.** At this Mathlib-free,
     oracle-stratum package, `uncheckedFixed` (Row 4) reaches the *identical*
@@ -224,13 +229,14 @@ theorem checkedFixed_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitme
     checker tag becomes load-bearing only once a genuine, non-trivial checker
     replaces `hasChecker_trivial` at a computable stratum — `Effective/`,
     outside this Mathlib-free package by construction (`AGENTS.md`). -/
-theorem uncheckedFixed_also_sound {M V Comm : Type} (Γm : FoldMonoid M) (Γ : Commitment Comm)
+theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
+    (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Determined (denote (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Monotone (denote (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
-      ∃ S : Scheme Γ (denote (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
-  ⟨rangeClaim_determined Γm μ finalize a b v, rangeClaim_monotone Γm μ finalize a b v,
-    rangeClaim_enduring_exists Γm μ finalize Γ a b v⟩
+    Determined (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
+      Monotone (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
+      ∃ S : Scheme Γ (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
+  ⟨rangeClaim_determined Γm Context μ finalize a b v, rangeClaim_monotone Γm Context μ finalize a b v,
+    rangeClaim_enduring_exists Γm Context μ finalize Γ a b v⟩
 
 /-! ## SOUNDNESS — the remaining rows, honestly
 
@@ -251,9 +257,9 @@ fold changes the finalized answer, for the two moving rows) or a **separating
 context pair** (two contexts whose measures disagree at some record, for the two
 world-measure rows). This generalizes the `Core.Axes.exists_undetermined_claim` /
 `Witness.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
-term's abstract fields — the witness must be supplied because nothing in
-`Entry`/`Context`'s own axioms manufactures one (`Core.Model` grants no inhabitant
-of either beyond `Context.inhabited`, which is not enough to separate two values).
+term's abstract fields — the witness must be supplied because `Entry` and
+`Context` are bare parameters (`Core.Model` grants no inhabitant of either, and
+`[Nonempty Context]` alone is not enough to separate two values).
 
 **This is the honest gap**: `Term` as built admits
 tag-dishonest instantiations — nothing in the type forces a `checkedMoving` term's
@@ -267,12 +273,12 @@ inspects `ξ`, exactly as the fixed-window rows don't). -/
 
 theorem checkedMoving_determined {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → M) (finalize : M → V) (v : V) :
-    Determined (denote (Term.checkedMoving (Γm := Γm) μ finalize v)) :=
+    Determined (denote Context (Term.checkedMoving (Γm := Γm) μ finalize v)) :=
   fun _ _ _ => Iff.rfl
 
 theorem uncheckedMoving_determined {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → M) (finalize : M → V) (v : V) :
-    Determined (denote (Term.uncheckedMoving (Γm := Γm) μ finalize v)) :=
+    Determined (denote Context (Term.uncheckedMoving (Γm := Γm) μ finalize v)) :=
   fun _ _ _ => Iff.rfl
 
 /-- **Row 3, the ¬M half, honestly.** A `checkedMoving` term fails `Monotone` given a
@@ -281,21 +287,21 @@ theorem uncheckedMoving_determined {M V : Type} (Γm : FoldMonoid M)
     `movingAbsence_not_monotone` idiom, transported from those concrete claims to the
     abstract fold. -/
 theorem checkedMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
-    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record) (e : Entry) (ξ : Context)
+    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record Entry) (e : Entry) (ξ : Context)
     (heq : finalize (foldAll Γm μ w) = v) (hne : finalize (foldAll Γm μ (w ++ [e])) ≠ v) :
-    ¬ Monotone (denote (Term.checkedMoving (Γm := Γm) μ finalize v)) := by
+    ¬ Monotone (denote Context (Term.checkedMoving (Γm := Γm) μ finalize v)) := by
   intro hmono
-  have h0 : denote (Term.checkedMoving (Γm := Γm) μ finalize v) w ξ := heq
+  have h0 : denote Context (Term.checkedMoving (Γm := Γm) μ finalize v) w ξ := heq
   exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
 
 /-- Row 6's ¬M half, the identical proof (`denote` unfolds `uncheckedMoving` to the
     same shape as `checkedMoving`, differing only in the tag). -/
 theorem uncheckedMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
-    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record) (e : Entry) (ξ : Context)
+    (μ : Entry → M) (finalize : M → V) (v : V) (w : Record Entry) (e : Entry) (ξ : Context)
     (heq : finalize (foldAll Γm μ w) = v) (hne : finalize (foldAll Γm μ (w ++ [e])) ≠ v) :
-    ¬ Monotone (denote (Term.uncheckedMoving (Γm := Γm) μ finalize v)) := by
+    ¬ Monotone (denote Context (Term.uncheckedMoving (Γm := Γm) μ finalize v)) := by
   intro hmono
-  have h0 : denote (Term.uncheckedMoving (Γm := Γm) μ finalize v) w ξ := heq
+  have h0 : denote Context (Term.uncheckedMoving (Γm := Γm) μ finalize v) w ξ := heq
   exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
 
 /-! ### Row 2 / Row 5 — world-measure terms
@@ -307,9 +313,9 @@ it fails *both* axes, each given its own separating witness. -/
 
 theorem worldFixed_monotone {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Monotone (denote (Term.worldFixed (Γm := Γm) μ finalize a b v)) := by
+    Monotone (denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v)) := by
   intro w w' ξ hφ hext
-  exact rangeClaim_monotone Γm (fun e => μ e ξ) finalize a b v w w' ξ hφ hext
+  exact rangeClaim_monotone Γm Context (fun e => μ e ξ) finalize a b v w w' ξ hφ hext
 
 /-- **Row 2, the ¬D half, honestly.** A `worldFixed` term fails `Determined` given a
     *separating context pair* at some record `w`: two contexts whose ξ-fixed measures
@@ -318,20 +324,20 @@ theorem worldFixed_monotone {M V : Type} (Γm : FoldMonoid M)
     section doc names, so this hypothesis cannot be dropped. -/
 theorem worldFixed_not_determined_of_separating {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (a b : Nat) (v : V)
-    (w : Record) (ξ₁ ξ₂ : Context)
+    (w : Record Entry) (ξ₁ ξ₂ : Context)
     (hsep : ¬ (b ≤ w.length ∧ finalize (rangeFold Γm (fun e => μ e ξ₁) w a b) = v ↔
                b ≤ w.length ∧ finalize (rangeFold Γm (fun e => μ e ξ₂) w a b) = v)) :
-    ¬ Determined (denote (Term.worldFixed (Γm := Γm) μ finalize a b v)) :=
+    ¬ Determined (denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v)) :=
   fun hdet => hsep (hdet w ξ₁ ξ₂)
 
 /-- Row 5 fails `Determined` by the identical argument, at the moving-window
     denotation (no `b ≤ w.length` conjunct to carry). -/
 theorem worldMoving_not_determined_of_separating {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (v : V)
-    (w : Record) (ξ₁ ξ₂ : Context)
+    (w : Record Entry) (ξ₁ ξ₂ : Context)
     (hsep : ¬ (finalize (foldAll Γm (fun e => μ e ξ₁) w) = v ↔
                finalize (foldAll Γm (fun e => μ e ξ₂) w) = v)) :
-    ¬ Determined (denote (Term.worldMoving (Γm := Γm) μ finalize v)) :=
+    ¬ Determined (denote Context (Term.worldMoving (Γm := Γm) μ finalize v)) :=
   fun hdet => hsep (hdet w ξ₁ ξ₂)
 
 /-- **Row 5, the ¬M half, honestly.** Row 5's window is moving, so — unlike Row 2 —
@@ -340,12 +346,12 @@ theorem worldMoving_not_determined_of_separating {M V : Type} (Γm : FoldMonoid 
     measure. -/
 theorem worldMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (v : V)
-    (w : Record) (e : Entry) (ξ : Context)
+    (w : Record Entry) (e : Entry) (ξ : Context)
     (heq : finalize (foldAll Γm (fun e' => μ e' ξ) w) = v)
     (hne : finalize (foldAll Γm (fun e' => μ e' ξ) (w ++ [e])) ≠ v) :
-    ¬ Monotone (denote (Term.worldMoving (Γm := Γm) μ finalize v)) := by
+    ¬ Monotone (denote Context (Term.worldMoving (Γm := Γm) μ finalize v)) := by
   intro hmono
-  have h0 : denote (Term.worldMoving (Γm := Γm) μ finalize v) w ξ := heq
+  have h0 : denote Context (Term.worldMoving (Γm := Γm) μ finalize v) w ξ := heq
   exact hne (hmono w (w ++ [e]) ξ h0 ⟨[e], rfl⟩)
 
 /-! ## The mode-vector ↔ inhabited-cell bijection -/
@@ -360,7 +366,7 @@ inductive Cell where
 /-- **The term-to-cell half.** The mode a term carries, read off
     its constructor — total by construction, and definitional: every case
     is a one-line tag, no proof obligation. -/
-def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Cell
+def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term Entry Context M Γm V → Cell
   | .checkedFixed .. => .row1
   | .worldFixed .. => .row2
   | .checkedMoving .. => .row3
@@ -377,7 +383,7 @@ def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Cell
     inhabitants) is exactly the image of `Term.cell`, and no eighth or seventh
     class exists on either side to quotient away. -/
 theorem Term.cell_surjective {M V : Type} (Γm : FoldMonoid M) (v₀ : V) :
-    ∀ c : Cell, ∃ t : @Term M Γm V, t.cell = c
+    ∀ c : Cell, ∃ t : @Term Entry Context M Γm V, t.cell = c
   | .row1 => ⟨.checkedFixed (fun _ => Γm.e) (fun _ => v₀) 0 0 v₀, rfl⟩
   | .row2 => ⟨.worldFixed (fun _ _ => Γm.e) (fun _ => v₀) 0 0 v₀, rfl⟩
   | .row3 => ⟨.checkedMoving (fun _ => Γm.e) (fun _ => v₀) v₀, rfl⟩
@@ -416,7 +422,7 @@ itself the content, not an artifact of how the statement is packaged:
     instantiation, with no separating witness required. Row 5 guarantees nothing
     unconditionally (both of its axes need a witness — see the SOUNDNESS section),
     hence `True`. -/
-def Cell.positiveSignature : Cell → Claim → Prop
+def Cell.positiveSignature : Cell → Claim Entry Context → Prop
   | .row1 => fun φ => Determined φ ∧ Monotone φ
   | .row2 => fun φ => Monotone φ
   | .row3 => fun φ => Determined φ
@@ -429,13 +435,15 @@ def Cell.positiveSignature : Cell → Claim → Prop
     each case discharged by a SOUNDNESS-section lemma (or, for Rows 1/4, directly by
     `rangeClaim`'s own theorems, as `checkedFixed_sound`/`uncheckedFixed_also_sound`
     already establish). No new proof content: the SOUNDNESS section, assembled. -/
-theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) :
-    Cell.positiveSignature t.cell (denote t) := by
+theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V) :
+    Cell.positiveSignature t.cell (denote Context t) := by
   cases t with
   | checkedFixed μ finalize a b v =>
-      exact ⟨rangeClaim_determined Γm μ finalize a b v, rangeClaim_monotone Γm μ finalize a b v⟩
+      exact ⟨rangeClaim_determined Γm Context μ finalize a b v,
+        rangeClaim_monotone Γm Context μ finalize a b v⟩
   | uncheckedFixed μ finalize a b v =>
-      exact ⟨rangeClaim_determined Γm μ finalize a b v, rangeClaim_monotone Γm μ finalize a b v⟩
+      exact ⟨rangeClaim_determined Γm Context μ finalize a b v,
+        rangeClaim_monotone Γm Context μ finalize a b v⟩
   | checkedMoving μ finalize v => exact checkedMoving_determined Γm μ finalize v
   | uncheckedMoving μ finalize v => exact uncheckedMoving_determined Γm μ finalize v
   | worldFixed μ finalize a b v => exact worldFixed_monotone Γm μ finalize a b v
@@ -470,11 +478,11 @@ refuted where it fails. -/
     families (checked/unchecked-fixed, world-fixed) or the whole-record fold for the
     two moving-window families. Each case is `denote`'s own defining equation
     (`rfl`/`Iff.rfl`) — no new fold lemma, exactly as the module doc promises. -/
-theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) (ξ : Context) :
+theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V) (ξ : Context) :
     (∃ (μ' : Entry → M) (finalize' : M → V) (a b : Nat) (v' : V),
-        ∀ w, denote t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
+        ∀ w, denote Context t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
     (∃ (μ' : Entry → M) (finalize' : M → V) (v' : V),
-        ∀ w, denote t w ξ ↔ finalize' (foldAll Γm μ' w) = v') := by
+        ∀ w, denote Context t w ξ ↔ finalize' (foldAll Γm μ' w) = v') := by
   cases t with
   | checkedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ => Iff.rfl⟩
   | uncheckedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ => Iff.rfl⟩
@@ -491,14 +499,14 @@ theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V) (ξ 
     never mentions `ξ`), contradicting `worldFixed_not_determined_of_separating`. -/
 theorem worldFixed_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (a b : Nat) (v : V)
-    (w : Record) (ξ₁ ξ₂ : Context)
+    (w : Record Entry) (ξ₁ ξ₂ : Context)
     (hsep : ¬ (b ≤ w.length ∧ finalize (rangeFold Γm (fun e => μ e ξ₁) w a b) = v ↔
                b ≤ w.length ∧ finalize (rangeFold Γm (fun e => μ e ξ₂) w a b) = v)) :
     ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (a' b' : Nat) (v' : V), ∀ w' ξ,
-        denote (Term.worldFixed (Γm := Γm) μ finalize a b v) w' ξ
+        denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v) w' ξ
           ↔ b' ≤ w'.length ∧ finalize' (rangeFold Γm μ' w' a' b') = v' := by
   rintro ⟨μ', finalize', a', b', v', hrep⟩
-  have hdet : Determined (denote (Term.worldFixed (Γm := Γm) μ finalize a b v)) :=
+  have hdet : Determined (denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v)) :=
     fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
   exact worldFixed_not_determined_of_separating Γm μ finalize a b v w ξ₁ ξ₂ hsep hdet
 
@@ -506,14 +514,14 @@ theorem worldFixed_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
     `worldMoving` term's denotation, given a separating context pair. -/
 theorem worldMoving_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
     (μ : Entry → Context → M) (finalize : M → V) (v : V)
-    (w : Record) (ξ₁ ξ₂ : Context)
+    (w : Record Entry) (ξ₁ ξ₂ : Context)
     (hsep : ¬ (finalize (foldAll Γm (fun e => μ e ξ₁) w) = v ↔
                finalize (foldAll Γm (fun e => μ e ξ₂) w) = v)) :
     ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (v' : V), ∀ w' ξ,
-        denote (Term.worldMoving (Γm := Γm) μ finalize v) w' ξ
+        denote Context (Term.worldMoving (Γm := Γm) μ finalize v) w' ξ
           ↔ finalize' (foldAll Γm μ' w') = v' := by
   rintro ⟨μ', finalize', v', hrep⟩
-  have hdet : Determined (denote (Term.worldMoving (Γm := Γm) μ finalize v)) :=
+  have hdet : Determined (denote Context (Term.worldMoving (Γm := Γm) μ finalize v)) :=
     fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
   exact worldMoving_not_determined_of_separating Γm μ finalize v w ξ₁ ξ₂ hsep hdet
 
@@ -532,8 +540,9 @@ the *opposite* of what row 5's tag (`¬D ∧ ¬M`) asserts.
 This section supplies, for each row, a witness whose measure genuinely reads its
 record (an embedding, not a constant) and — for rows 2, 3, 5, 6, whose tags include
 a negative half that is not unconditional in the term's abstract fields — a
-concrete separating datum (a supplied entry, or the concrete `Context.nontrivial`
-pair) discharging that negative half from actual fold behavior. Rows 1 and 4 need
+concrete separating datum (a supplied entry, or a concrete pair discharging the
+separating-pair hypothesis `hnt`) discharging that negative half
+from actual fold behavior. Rows 1 and 4 need
 no separating datum (`rangeClaim_determined`/`_monotone` never inspect `μ`/
 `finalize`), so their witness below simply avoids the degenerate shape for
 consistency with the other five and with what adequacy's nominative leg cites. -/
@@ -545,10 +554,12 @@ consistency with the other five and with what adequacy's nominative leg cites. -
     regardless of `w` or `ξ`. This is the mechanized form of why `cell_surjective`
     cannot be the witness adequacy cites: a "nominative" theorem built on it would
     hold vacuously, true because the underlying claim says nothing. -/
-theorem degenerate_row5_witness_determined_and_monotone {M V : Type} (Γm : FoldMonoid M)
-    (v₀ : V) :
-    Determined (denote (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) v₀)) ∧
-    Monotone (denote (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) v₀)) :=
+theorem degenerate_row5_witness_determined_and_monotone {Entry Context M V : Type}
+    (Γm : FoldMonoid M) (v₀ : V) :
+    Determined (denote (Entry := Entry) Context
+      (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) v₀)) ∧
+    Monotone (denote (Entry := Entry) Context
+      (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) v₀)) :=
   ⟨fun _ _ _ => Iff.rfl, fun _ _ _ h _ => h⟩
 
 /-- A fold over a one-entry record is just the measure at that entry — the
@@ -557,7 +568,7 @@ theorem degenerate_row5_witness_determined_and_monotone {M V : Type} (Γm : Fold
     rather than inline six times. -/
 theorem foldAll_singleton {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (e : Entry) :
     foldAll Γm μ [e] = μ e := by
-  show ([e] : Record).foldl (fun acc e' => Γm.op acc (μ e')) Γm.e = μ e
+  show ([e] : Record Entry).foldl (fun acc e' => Γm.op acc (μ e')) Γm.e = μ e
   simp [Γm.id_left]
 
 /-- `rangeFold_singleton`'s companion at the `[0, 1)` window: the range fold over a
@@ -565,7 +576,7 @@ theorem foldAll_singleton {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (e 
     entry. -/
 theorem rangeFold_singleton {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (e : Entry) :
     rangeFold Γm μ [e] 0 1 = μ e := by
-  show foldAll Γm μ ((([e] : Record).take 1).drop 0) = μ e
+  show foldAll Γm μ ((([e] : Record Entry).take 1).drop 0) = μ e
   simp [foldAll_singleton]
 
 /-! ### Rows 1 / 4 — record-reading, unconditionally sound
@@ -578,60 +589,61 @@ choice by the same unconditional argument `checkedFixed_sound`/
 neither property depends on the measure at all. -/
 
 theorem row1_witness_nondegenerate :
-    Term.cell (Term.checkedFixed (Γm := listMonoid Entry)
+    Term.cell (Context := Context) (Term.checkedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row1 ∧
-    Determined (denote (Term.checkedFixed (Γm := listMonoid Entry)
+    Determined (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-    Monotone (denote (Term.checkedFixed (Γm := listMonoid Entry)
+    Monotone (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false)) :=
-  ⟨rfl, rangeClaim_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty 0 1 false,
-    rangeClaim_monotone (listMonoid Entry) (fun e' => [e']) List.isEmpty 0 1 false⟩
+  ⟨rfl, rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false,
+    rangeClaim_monotone (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false⟩
 
 theorem row4_witness_nondegenerate :
-    Term.cell (Term.uncheckedFixed (Γm := listMonoid Entry)
+    Term.cell (Context := Context) (Term.uncheckedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row4 ∧
-    Determined (denote (Term.uncheckedFixed (Γm := listMonoid Entry)
+    Determined (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-    Monotone (denote (Term.uncheckedFixed (Γm := listMonoid Entry)
+    Monotone (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false)) :=
-  ⟨rfl, rangeClaim_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty 0 1 false,
-    rangeClaim_monotone (listMonoid Entry) (fun e' => [e']) List.isEmpty 0 1 false⟩
+  ⟨rfl, rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false,
+    rangeClaim_monotone (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false⟩
 
 /-! ### Rows 3 / 6 — the separating entry, concretely
 
 The same embedding measure, now exhibiting the negative half: at `w := []` the
 fold is empty (`isEmpty = true`); appending any single entry `e` makes it
 nonempty (`isEmpty = false`) — a genuine flip driven by the record's own content,
-parametric in `e : Entry` alone (`Core.Model.Entry` carries no inhabitant, so `e`
-is supplied, never manufactured, matching the `isTip_not_monotone`/
+parametric in `e : Entry` alone (`Entry`, `Core.Model`'s own type parameter,
+carries no inhabitant, so `e` is supplied, never manufactured, matching the
+`isTip_not_monotone`/
 `absenceClaim_not_monotone` idiom already in this corpus). -/
 
-theorem row3_witness_nondegenerate (e : Entry) :
-    Term.cell (Term.checkedMoving (Γm := listMonoid Entry)
+theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
+    Term.cell (Context := Context) (Term.checkedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true) = .row3 ∧
-    Determined (denote (Term.checkedMoving (Γm := listMonoid Entry)
+    Determined (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true)) ∧
-    ¬ Monotone (denote (Term.checkedMoving (Γm := listMonoid Entry)
+    ¬ Monotone (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true)) := by
   refine ⟨rfl, checkedMoving_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty true, ?_⟩
   apply checkedMoving_not_monotone_of_separating (listMonoid Entry)
-    (fun e' => [e']) List.isEmpty true [] e default
+    (fun e' => [e']) List.isEmpty true [] e (Classical.ofNonempty)
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) []) = true
     rfl
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) ([] ++ [e])) ≠ true
     rw [List.nil_append, foldAll_singleton]
     simp
 
-theorem row6_witness_nondegenerate (e : Entry) :
-    Term.cell (Term.uncheckedMoving (Γm := listMonoid Entry)
+theorem row6_witness_nondegenerate [Nonempty Context] (e : Entry) :
+    Term.cell (Context := Context) (Term.uncheckedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true) = .row6 ∧
-    Determined (denote (Term.uncheckedMoving (Γm := listMonoid Entry)
+    Determined (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true)) ∧
-    ¬ Monotone (denote (Term.uncheckedMoving (Γm := listMonoid Entry)
+    ¬ Monotone (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty true)) := by
   refine ⟨rfl, uncheckedMoving_determined (listMonoid Entry) (fun e' => [e']) List.isEmpty true, ?_⟩
   apply uncheckedMoving_not_monotone_of_separating (listMonoid Entry)
-    (fun e' => [e']) List.isEmpty true [] e default
+    (fun e' => [e']) List.isEmpty true [] e (Classical.ofNonempty)
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) []) = true
     rfl
   · show List.isEmpty (foldAll (listMonoid Entry) (fun e' => [e']) ([] ++ [e])) ≠ true
@@ -643,23 +655,23 @@ theorem row6_witness_nondegenerate (e : Entry) :
 `μ := fun _ ξ => [ξ]` over `listMonoid Context` reads the *ambient context* into
 the fold (ignoring which entry triggered it — appropriate, since rows 2/5's
 distinguishing behavior is about `ξ`, not about which entry is present). At a
-one-entry record, two different contexts `ξ₁ ≠ ξ₂` (`Context.nontrivial`, the same
-existential `Witness.Cells` rows 2/5 already consume) fold to `[ξ₁]` and `[ξ₂]`
+one-entry record, two different contexts `ξ₁ ≠ ξ₂` (the same separating-pair
+hypothesis `Witness.Cells` rows 2/5 already consume) fold to `[ξ₁]` and `[ξ₂]`
 respectively — genuinely different answers, driven by which context is supplied,
 not by which constructor built the term. Row 5 additionally needs the moving
 window to fail `Monotone`: at the *same* fixed context, extending `[e]` to `[e, e]`
 doubles the fold (`[ξ₁, ξ₁]` vs `[ξ₁]`), a length mismatch independent of any
 property of `e`. -/
 
-theorem row2_witness_nondegenerate (e : Entry) :
+theorem row2_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
-      Term.cell (Term.worldFixed (Γm := listMonoid Context)
+      Term.cell (Context := Context) (Term.worldFixed (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]) = .row2 ∧
-      Monotone (denote (Term.worldFixed (Γm := listMonoid Context)
+      Monotone (denote Context (Term.worldFixed (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁])) ∧
-      ¬ Determined (denote (Term.worldFixed (Γm := listMonoid Context)
+      ¬ Determined (denote Context (Term.worldFixed (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁])) := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := Context.nontrivial
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨ξ₁, rfl,
     worldFixed_monotone (listMonoid Context) (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁], ?_⟩
   apply worldFixed_not_determined_of_separating (listMonoid Context)
@@ -670,15 +682,15 @@ theorem row2_witness_nondegenerate (e : Entry) :
   injection hQ with h
   exact hne h.symm
 
-theorem row5_witness_nondegenerate (e : Entry) :
+theorem row5_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
-      Term.cell (Term.worldMoving (Γm := listMonoid Context)
+      Term.cell (Context := Context) (Term.worldMoving (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id [ξ₁]) = .row5 ∧
-      ¬ Determined (denote (Term.worldMoving (Γm := listMonoid Context)
+      ¬ Determined (denote Context (Term.worldMoving (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id [ξ₁])) ∧
-      ¬ Monotone (denote (Term.worldMoving (Γm := listMonoid Context)
+      ¬ Monotone (denote Context (Term.worldMoving (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id [ξ₁])) := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := Context.nontrivial
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨ξ₁, rfl, ?_, ?_⟩
   · apply worldMoving_not_determined_of_separating (listMonoid Context)
       (fun (_ : Entry) ξ => [ξ]) id [ξ₁] [e] ξ₁ ξ₂
@@ -705,7 +717,7 @@ theorem row5_witness_nondegenerate (e : Entry) :
     rows. Made explicit so `denote_isFold_uniform` below can state the fragment
     restriction rather than leave it implicit in which cases the proof happens to
     cover. -/
-def Term.RecordMeasure {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Prop
+def Term.RecordMeasure {M V : Type} {Γm : FoldMonoid M} : @Term Entry Context M Γm V → Prop
   | .checkedFixed .. => True
   | .uncheckedFixed .. => True
   | .checkedMoving .. => True
@@ -721,12 +733,12 @@ def Term.RecordMeasure {M V : Type} {Γm : FoldMonoid M} : @Term M Γm V → Pro
     and `worldMoving_no_uniform_fold` below refute exactly this strong reading for
     the two excluded rows, given a separating context pair — supplied concretely by
     `row2_witness_nondegenerate`/`row5_witness_nondegenerate` above. -/
-theorem denote_isFold_uniform {M V : Type} {Γm : FoldMonoid M} (t : @Term M Γm V)
+theorem denote_isFold_uniform {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V)
     (hfrag : t.RecordMeasure) :
     (∃ (μ' : Entry → M) (finalize' : M → V) (a b : Nat) (v' : V),
-        ∀ w ξ, denote t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
+        ∀ w ξ, denote Context t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
     (∃ (μ' : Entry → M) (finalize' : M → V) (v' : V),
-        ∀ w ξ, denote t w ξ ↔ finalize' (foldAll Γm μ' w) = v') := by
+        ∀ w ξ, denote Context t w ξ ↔ finalize' (foldAll Γm μ' w) = v') := by
   cases t with
   | checkedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ _ => Iff.rfl⟩
   | uncheckedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ _ => Iff.rfl⟩
@@ -769,47 +781,47 @@ witnesses above — whose denotation carries exactly the full two-sided signatur
 names, discharged from actual fold behavior rather than from which constructor
 built the term. -/
 
-theorem adequacy_nominative (e : Entry) :
-    (Term.cell (Term.checkedFixed (Γm := listMonoid Entry)
+theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+    (Term.cell (Context := Context) (Term.checkedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false) = .row1 ∧
-        Determined (denote (Term.checkedFixed (Γm := listMonoid Entry)
+        Determined (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-        Monotone (denote (Term.checkedFixed (Γm := listMonoid Entry)
+        Monotone (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false))) ∧
     (∃ ξ₁ : Context,
-        Term.cell (Term.worldFixed (Γm := listMonoid Context)
+        Term.cell (Context := Context) (Term.worldFixed (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]) = .row2 ∧
-        Monotone (denote (Term.worldFixed (Γm := listMonoid Context)
+        Monotone (denote Context (Term.worldFixed (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁])) ∧
-        ¬ Determined (denote (Term.worldFixed (Γm := listMonoid Context)
+        ¬ Determined (denote Context (Term.worldFixed (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]))) ∧
-    (Term.cell (Term.checkedMoving (Γm := listMonoid Entry)
+    (Term.cell (Context := Context) (Term.checkedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true) = .row3 ∧
-        Determined (denote (Term.checkedMoving (Γm := listMonoid Entry)
+        Determined (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true)) ∧
-        ¬ Monotone (denote (Term.checkedMoving (Γm := listMonoid Entry)
+        ¬ Monotone (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true))) ∧
-    (Term.cell (Term.uncheckedFixed (Γm := listMonoid Entry)
+    (Term.cell (Context := Context) (Term.uncheckedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false) = .row4 ∧
-        Determined (denote (Term.uncheckedFixed (Γm := listMonoid Entry)
+        Determined (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-        Monotone (denote (Term.uncheckedFixed (Γm := listMonoid Entry)
+        Monotone (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty 0 1 false))) ∧
     (∃ ξ₁ : Context,
-        Term.cell (Term.worldMoving (Γm := listMonoid Context)
+        Term.cell (Context := Context) (Term.worldMoving (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id [ξ₁]) = .row5 ∧
-        ¬ Determined (denote (Term.worldMoving (Γm := listMonoid Context)
+        ¬ Determined (denote Context (Term.worldMoving (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id [ξ₁])) ∧
-        ¬ Monotone (denote (Term.worldMoving (Γm := listMonoid Context)
+        ¬ Monotone (denote Context (Term.worldMoving (Γm := listMonoid Context)
             (fun (_ : Entry) ξ => [ξ]) id [ξ₁]))) ∧
-    (Term.cell (Term.uncheckedMoving (Γm := listMonoid Entry)
+    (Term.cell (Context := Context) (Term.uncheckedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true) = .row6 ∧
-        Determined (denote (Term.uncheckedMoving (Γm := listMonoid Entry)
+        Determined (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true)) ∧
-        ¬ Monotone (denote (Term.uncheckedMoving (Γm := listMonoid Entry)
+        ¬ Monotone (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
           (fun e' => [e']) List.isEmpty true))) :=
-  ⟨row1_witness_nondegenerate, row2_witness_nondegenerate e, row3_witness_nondegenerate e,
-    row4_witness_nondegenerate, row5_witness_nondegenerate e, row6_witness_nondegenerate e⟩
+  ⟨row1_witness_nondegenerate, row2_witness_nondegenerate hnt e, row3_witness_nondegenerate e,
+    row4_witness_nondegenerate, row5_witness_nondegenerate hnt e, row6_witness_nondegenerate e⟩
 
 /-! ## ADEQUACY, assembled
 

@@ -91,6 +91,8 @@ open EonEalm
 open Instance.QueryProof
 open Witness.Grammar
 
+variable {Entry Context : Type}
+
 /-! ## The target class, independent of `Term`/`denote` -/
 
 /-- **The target class.** `h : Record → M` is a list homomorphism when `Record`
@@ -101,8 +103,8 @@ open Witness.Grammar
     for why that independence is the entire point, and for why reusing
     `FoldMonoid` here (a bare algebraic structure, not a `Term`-shaped one)
     does not reintroduce it. -/
-def IsListHom {M : Type} (h : Record → M) : Prop :=
-  ∃ Γm : FoldMonoid M, h [] = Γm.e ∧ ∀ xs ys : Record, h (xs ++ ys) = Γm.op (h xs) (h ys)
+def IsListHom {M : Type} (h : Record Entry → M) : Prop :=
+  ∃ Γm : FoldMonoid M, h [] = Γm.e ∧ ∀ xs ys : Record Entry, h (xs ++ ys) = Γm.op (h xs) (h ys)
 
 /-! ## The reconstruction, by induction on the record -/
 
@@ -115,9 +117,9 @@ def IsListHom {M : Type} (h : Record → M) : Prop :=
     `foldAll_append` (`Instance/QueryProof.lean:105`) and `foldAll_singleton`
     (`Witness/Grammar.lean`) supply the two rewrites the `cons` step needs; no
     new machinery beyond those and `happ`/`h0` themselves. -/
-theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record → M)
-    (h0 : h [] = Γm.e) (happ : ∀ xs ys : Record, h (xs ++ ys) = Γm.op (h xs) (h ys))
-    (w : Record) :
+theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entry → M)
+    (h0 : h [] = Γm.e) (happ : ∀ xs ys : Record Entry, h (xs ++ ys) = Γm.op (h xs) (h ys))
+    (w : Record Entry) :
     foldAll Γm (fun e => h [e]) w = h w := by
   induction w with
   | nil => rw [foldAll_nil, h0]
@@ -140,9 +142,9 @@ theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record → 
     witnessing monoid, and the resulting proof term stays inside this
     package's existing axiom footprint (`#print axioms` shows no
     `Classical.choice`). -/
-theorem coverage {M : Type} {h : Record → M} (hh : IsListHom h) (v : M) :
-    ∃ (Γm : FoldMonoid M) (t : @Term M Γm M),
-      ∀ w ξ, denote t w ξ ↔ h w = v := by
+theorem coverage {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v : M) :
+    ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
+      ∀ w (ξ : Context), denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
   refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id v, fun w ξ => ?_⟩
   show foldAll Γm (fun e => h [e]) w = v ↔ h w = v

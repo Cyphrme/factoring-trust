@@ -27,11 +27,14 @@ and `Core.Endurance`:
 
 namespace EonEalm
 
+variable {Entry Context : Type} [Nonempty Context]
+
+omit [Nonempty Context] in
 /-- A claim that is not record-determined admits no snapshot-sound scheme over any
     commitment — the contrapositive of `snapshot_characterization_determined`, and
     hence a fortiori no enduring-sound scheme either (via
     `enduringSound_snapshotSound`). -/
-theorem determination_gate {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
+theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   fun ⟨S, hsound⟩ => hnd (snapshot_characterization_determined S hsound)
 
@@ -39,7 +42,7 @@ theorem determination_gate {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
     witnessed by `Unit` and `Chk w _ := ψ w`. The results built on `HasChecker`
     (`snapshot_characterization`, `endurance_iff_monotone`, `eon_trilemma_impossibility`)
     sit at the oracle stratum until a non-vacuous witness replaces this checker. -/
-theorem hasChecker_trivial (ψ : Record → Prop) : HasChecker ψ :=
+theorem hasChecker_trivial (ψ : Record Entry → Prop) : HasChecker ψ :=
   ⟨Unit, fun w _ => ψ w, fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 /-- **`DecMembership`** (C2): the decidable-stratum analogue of `HasChecker` —
@@ -65,8 +68,8 @@ theorem hasChecker_trivial (ψ : Record → Prop) : HasChecker ψ :=
     the decision procedure carried as *data*, in a `Type`-valued structure
     rather than erased under `Nonempty`; this definition is deliberately the
     weaker, non-data-carrying one. -/
-def DecMembership (ψ : Record → Prop) : Prop :=
-  ∃ (Witness : Type) (Chk : Record → Witness → Prop),
+def DecMembership (ψ : Record Entry → Prop) : Prop :=
+  ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop),
     Nonempty (∀ w, Decidable (∃ t, Chk w t)) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
 
 /-- **`dec_is_not_stronger`** (C2): the mechanical form of `DecMembership`'s
@@ -74,7 +77,7 @@ def DecMembership (ψ : Record → Prop) : Prop :=
     `ψ`. Forward: drop the `Nonempty` conjunct. Backward: supply it via
     `Classical.propDecidable`, exactly as `decMembership_trivial` already
     does for its own witness. -/
-theorem dec_is_not_stronger (ψ : Record → Prop) : DecMembership ψ ↔ HasChecker ψ := by
+theorem dec_is_not_stronger (ψ : Record Entry → Prop) : DecMembership ψ ↔ HasChecker ψ := by
   constructor
   · rintro ⟨Witness, Chk, _, hiff⟩
     exact ⟨Witness, Chk, hiff⟩
@@ -103,7 +106,7 @@ theorem dec_is_not_stronger (ψ : Record → Prop) : DecMembership ψ ↔ HasChe
     stated over `DecMembership` rather than `HasChecker`) exists in this
     package for `decMembership_trivial` to fold into. The omission is a
     missing ancestor, not a proof this package failed to carry over. -/
-theorem decMembership_trivial (ψ : Record → Prop) : DecMembership ψ :=
+theorem decMembership_trivial (ψ : Record Entry → Prop) : DecMembership ψ :=
   ⟨Unit, fun w _ => ψ w, ⟨fun _w => Classical.propDecidable _⟩,
     fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
@@ -111,7 +114,7 @@ theorem decMembership_trivial (ψ : Record → Prop) : DecMembership ψ :=
     `hasChecker_trivial`: `φ` admits a snapshot-sound scheme iff `φ` is
     `Determined` — no separate certifiability conjunct, since it never restricts
     anything at this stratum. -/
-theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
+theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Determined φ := by
   constructor
   · rintro ⟨S, hsound⟩
@@ -124,7 +127,7 @@ theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Comm) (φ : C
     and `Monotone` — assembled from `snapshot_characterization_determined`/`_np`,
     `endurance_forces_monotone`, and `endurance_construction`, with no external `hd`
     hypothesis threaded in from outside the statement. -/
-theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
+theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
       ∃ hd : Determined φ, HasChecker (determinedProj φ hd) ∧ Monotone φ := by
   constructor
@@ -140,7 +143,7 @@ theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. A direct two-line consequence of `endurance_iff_monotone`'s forward
     direction. -/
-theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Comm) (φ : Claim)
+theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (hnm : ¬ Monotone φ) :
     ¬ ∃ S : Scheme Γ φ, EnduringSound S := by
   intro hex
@@ -178,7 +181,7 @@ open Classical in
     every theorem's axiom budget here, and consumed by this `def` for the
     branching alone. `failureMode` is a function of `φ` alone; the theorems
     below still quantify over a `Commitment Γ` because `Scheme Γ φ` does. -/
-noncomputable def failureMode (φ : Claim) : Option Axis :=
+noncomputable def failureMode (φ : Claim Entry Context) : Option Axis :=
   if hd : Determined φ then
     if _hnp : HasChecker (determinedProj φ hd) then
       if Monotone φ then none else some .monotonicity
@@ -189,7 +192,7 @@ noncomputable def failureMode (φ : Claim) : Option Axis :=
     nesting by hand (no `split_ifs` — `Core` stays Mathlib-free, and that
     tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
     case-splits on this rather than re-unfolding `failureMode` itself. -/
-theorem failureMode_cases (φ : Claim) :
+theorem failureMode_cases (φ : Claim Entry Context) :
     (¬ Determined φ ∧ failureMode φ = some .determination) ∨
     (∃ hd : Determined φ, ¬ HasChecker (determinedProj φ hd) ∧
       failureMode φ = some .certifiability) ∨
@@ -211,8 +214,8 @@ theorem failureMode_cases (φ : Claim) :
     `determination_gate` directly, and enduring-soundness fails a fortiori
     (`enduringSound_snapshotSound` would otherwise hand `determination_gate`
     a snapshot-sound witness). -/
-theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Comm)
-    (φ : Claim) (h : failureMode φ = some .determination) :
+theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Entry Comm)
+    (φ : Claim Entry Context) (h : failureMode φ = some .determination) :
     (¬ ∃ S : Scheme Γ φ, SnapshotSound S) ∧ (¬ ∃ S : Scheme Γ φ, EnduringSound S) := by
   rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨hd, _, heq⟩ | ⟨hd, _, _, heq⟩ | ⟨hd, _, _, heq⟩
   · exact ⟨determination_gate hnd,
@@ -225,8 +228,8 @@ theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Comm)
     not stopped at `.determination` or `.certifiability` — i.e. is `none` or
     `.monotonicity`, the one axis snapshot-soundness never depends on. Exactly
     `Core.Snapshot.snapshot_characterization`, repackaged through `failureMode`. -/
-theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Comm)
-    (φ : Claim) :
+theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Entry Comm)
+    (φ : Claim Entry Context) :
     (failureMode φ = none ∨ failureMode φ = some .monotonicity) ↔
       ∃ S : Scheme Γ φ, SnapshotSound S := by
   rw [snapshot_characterization]
@@ -245,7 +248,7 @@ theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Comm)
 /-- **Enduring level.** An enduring-sound scheme exists iff every gate passes
     — `failureMode` is `none`. Exactly `trichotomy_ALL_iff`, repackaged
     through `failureMode`. -/
-theorem failureMode_eq_none_iff {Comm : Type} (Γ : Commitment Comm) (φ : Claim) :
+theorem failureMode_eq_none_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     failureMode φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
   rw [trichotomy_ALL_iff]
   rcases failureMode_cases φ with

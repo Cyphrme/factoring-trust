@@ -111,8 +111,8 @@ def ceilingB (σ : Snapshot Unit Unit) : Bool :=
     (surfaceAnonymous gate tagOf closureOk P σ root).isEmpty
 
 theorem floorB_iff (σ : Snapshot Unit Unit) :
-    floorB σ = true ↔ ProvenanceFloor gate tagOf closureOk P σ root := by
-  rw [provenance_floor_iff_no_anonymous]
+    floorB σ = true ↔ ProvenanceFloor gate tagOf P σ root := by
+  rw [provenance_floor_iff_no_anonymous gate tagOf closureOk P σ root]
   simp [floorB, List.isEmpty_iff]
 
 theorem ceilingB_iff (σ : Snapshot Unit Unit) :
@@ -191,12 +191,12 @@ def table : List Counts := trace.map counts
 /-! ## Instance theorems, kernel-checked -/
 
 /-- The provenance floor holds at snapshot 8 … -/
-theorem floor_at_eight : ProvenanceFloor gate tagOf closureOk P (σ 8) root :=
+theorem floor_at_eight : ProvenanceFloor gate tagOf P (σ 8) root :=
   (floorB_iff _).mp (by decide +kernel)
 
 /-- … and at no earlier snapshot. -/
 theorem no_floor_before_eight (k : Nat) (hk : k < 8) :
-    ¬ ProvenanceFloor gate tagOf closureOk P (σ k) root := fun h => by
+    ¬ ProvenanceFloor gate tagOf P (σ k) root := fun h => by
   have h1 := (floorB_iff _).mpr h
   have h2 : ∀ k < 8, floorB (σ k) = false := by decide +kernel
   rw [h2 k hk] at h1

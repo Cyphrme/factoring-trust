@@ -1,7 +1,7 @@
 name = "FactoringTrust"
 version = "0.1.0"
 keywords = ["math", "formal-verification"]
-defaultTargets = ["Core", "Effective", "Transport", "Witness", "Ceiling", "Instance"]
+defaultTargets = ["Core", "Effective", "Transport", "Witness", "Ceiling", "Instance", "Checks"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -33,3 +33,6 @@ name = "Ceiling"
 
 [[lean_lib]]
 name = "Instance"
+
+[[lean_lib]]
+name = "Checks"

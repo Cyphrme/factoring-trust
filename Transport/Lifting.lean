@@ -10,7 +10,7 @@ verified in a second record's alphabet (B) through A's verifier alone — B neve
 interprets A's claim language, only a recorded commitment and A's verdict on it.
 
 Namespace `Trichotomy.Transport`, same as `Transport.Transport`: the lift is
-built entirely from that module's `RecordOf`/`ExtOf`/`DeterminedOf`/`MonotoneOf`, so
+built entirely from that module's `Record`/`Ext`/`Determined`/`Monotone`, so
 it belongs beside it rather than in a sub-namespace.
 
 The lift is the existential image of ψ along `Carries` (`lift_iff_exists_carries`):
@@ -44,9 +44,9 @@ native to B (`chain_reads`/`chain_monotone`) show ∧ lifts conditionally and ¬
 does not lift at all.
 
 **Determination is preserved and reflected.** `liftC` lifts a
-context-dependent A-claim (`ClaimOf EA`, unlike `lift`'s bare
-`RecordOf EA → Prop`), reading φ at the same context `ξ` as B's claim, since
-both alphabets share `EonEalm.Context`. `liftC_record` shows it agrees with
+context-dependent A-claim (`Claim EA Context`, unlike `lift`'s bare
+`Record EA → Prop`), reading φ at the same context `ξ` as B's claim, since
+both alphabets share the one ambient `Context` parameter. `liftC_record` shows it agrees with
 `lift` when the A-claim ignores context, and `liftC_single`, under injective
 `embed` and `CA`, reduces it to `φ` itself over the single-entry record
 `[embed (CA wA)]`.
@@ -67,9 +67,10 @@ stated here for three records. The preservation lemmas make no assumption about
 how many times a verifier has already been lifted, so a fourth alphabet and
 beyond follow the same way, by re-instantiating them again.
 
-`section CorePart` (B specialized to Core's own alphabet `EonEalm.Entry`, licensed
-by `Transport/Transport.lean:306`'s `rfl`, `RecordOf EonEalm.Entry =
-EonEalm.Record`, so every Core theorem applies to B's claims with no translation):
+`section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
+type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
+directly, since they are generic now too, so every Core theorem applies to B's
+claims with no translation and no bridge lemma is needed):
 `liftingScheme` — the lift packaged as a genuine `enduringScheme` over any Core
 commitment `Γ`, with an explicit witness type (`CommA × S.Proof`) and checker
 naming only `embed` and `S.V` (`liftingScheme_V_iff` exhibits it: never `CA`, an
@@ -104,12 +105,14 @@ No polynomial stratum: every witness/checker pair here is a bare existence
 claim, never bounded by a resource measure. The computable stratum — a
 checker that is not just an existence claim but `ComputablePred` — is shown
 separately, in `Effective/Lifting.lean`, built on this module's `lift`.
-`embed : CommA → EonEalm.Entry` is a hypothesis throughout `CorePart`, in the
-same position as `Effective`'s `[Denumerable Entry]` section variable — no
-inhabitant of the opaque `Entry` axiom is or can be exhibited here.
-Non-vacuity is witnessed only at the generic level, by
-`readsLift_nonvacuous`; nothing in `CorePart` re-derives it for a concrete
-`embed`.
+`embed : CommA → EB` is a hypothesis throughout `CorePart`, in the
+same position as `Effective`'s `[Denumerable Entry]` section variable — `EB`
+carries no inhabitant of its own, so an `embed` into it must be supplied, never
+manufactured. Non-vacuity is witnessed at the generic level by
+`readsLift_nonvacuous`; `Checks.lean` separately instantiates
+`readsLift_of`/`liftingScheme_enduringSound` at concrete alphabets with a
+genuine, non-constant verifier — the concrete witness this module's own
+generic result does not restate.
 
 No declaration quantifies over chain length. The deepest case proved here is
 `readsLift_lifted`, one alphabet past the first lift; a fourth alphabet and
@@ -118,7 +121,7 @@ beyond follow by re-instantiating `liftedVerifier_complete`/
 mechanized as an induction.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
-share `EonEalm.Context`. A claim whose A-side context differs from B's is not
+share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
 addressed. The bare `lift` behind every Boolean, chain, and verifier result
 above still takes no context argument, and none of those results is restated
 for `liftC`.
@@ -126,7 +129,9 @@ for `liftC`.
 
 namespace Trichotomy.Transport
 
-open EonEalm (Context)
+open EonEalm
+
+variable {Context : Type} [Nonempty Context]
 
 section Generic
 
@@ -135,16 +140,18 @@ variable {EA EB CommA : Type}
 /-! ## The lift, and its free properties -/
 
 /-- ψ about A, read in B: some recorded commitment names an A record satisfying ψ. -/
-def lift (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ : RecordOf EA → Prop) :
-    RecordOf EB → Prop := fun wB => ∃ h, embed h ∈ wB ∧ ∃ wA, CA wA = h ∧ ψ wA
+def lift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
+    Record EB → Prop := fun wB => ∃ h, embed h ∈ wB ∧ ∃ wA, CA wA = h ∧ ψ wA
 
+omit [Nonempty Context] in
 /-- Determination of the lift is free: it never mentions a context. -/
-theorem lift_determined (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ) :
-    DeterminedOf (fun wB (_ : Context) => lift embed CA ψ wB) := fun _ _ _ => Iff.rfl
+theorem lift_determined (embed : CommA → EB) (CA : Record EA → CommA) (ψ) :
+    Determined (fun wB (_ : Context) => lift embed CA ψ wB) := fun _ _ _ => Iff.rfl
 
+omit [Nonempty Context] in
 /-- Monotonicity of the lift is free: no hypothesis on ψ. -/
-theorem lift_monotone (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ) :
-    MonotoneOf (fun wB (_ : Context) => lift embed CA ψ wB) := by
+theorem lift_monotone (embed : CommA → EB) (CA : Record EA → CommA) (ψ) :
+    Monotone (fun wB (_ : Context) => lift embed CA ψ wB) := by
   rintro wB wB' _ ⟨h, hm, rest⟩ ⟨u, rfl⟩
   exact ⟨h, List.mem_append_left u hm, rest⟩
 
@@ -152,13 +159,13 @@ theorem lift_monotone (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ) :
 
 /-- `wB` carries an A record `wA`: some entry of `wB` is `embed`'s image of the
     commitment `CA` assigns to `wA`. -/
-def Carries (embed : CommA → EB) (CA : RecordOf EA → CommA) (wB : RecordOf EB)
-    (wA : RecordOf EA) : Prop := ∃ h, embed h ∈ wB ∧ CA wA = h
+def Carries (embed : CommA → EB) (CA : Record EA → CommA) (wB : Record EB)
+    (wA : Record EA) : Prop := ∃ h, embed h ∈ wB ∧ CA wA = h
 
 /-- **The lift is the existential image of ψ along `Carries`.** `wB` satisfies the
     lift of ψ iff some A record `wA` it carries satisfies ψ. -/
-theorem lift_iff_exists_carries (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ)
-    (wB : RecordOf EB) : lift embed CA ψ wB ↔ ∃ wA, Carries embed CA wB wA ∧ ψ wA := by
+theorem lift_iff_exists_carries (embed : CommA → EB) (CA : Record EA → CommA) (ψ)
+    (wB : Record EB) : lift embed CA ψ wB ↔ ∃ wA, Carries embed CA wB wA ∧ ψ wA := by
   unfold lift Carries
   constructor
   · rintro ⟨h, hm, wA, hc, hψ⟩
@@ -177,12 +184,12 @@ structure Verifier (CommA : Type) where
     `embed`, and `V` only — never `CA`, an A record, or ψ. This iff is the content;
     a bare `HasChecker` would be vacuous, since it holds of every predicate at this
     stratum (`hasChecker_trivial`, Core/Corollaries.lean:42). -/
-def ReadsLift (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ : RecordOf EA → Prop)
+def ReadsLift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
     (S : Verifier CommA) : Prop :=
   ∀ wB, lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c
 
 /-- **The lift, sufficiency.** Complete and image-sound ⟹ the verifier reads the lift. -/
-theorem readsLift_of (embed : CommA → EB) (CA : RecordOf EA → CommA) {ψ : RecordOf EA → Prop}
+theorem readsLift_of (embed : CommA → EB) (CA : Record EA → CommA) {ψ : Record EA → Prop}
     (S : Verifier CommA)
     (complete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (imageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :
@@ -197,7 +204,7 @@ theorem readsLift_of (embed : CommA → EB) (CA : RecordOf EA → CommA) {ψ : R
 /-- **The lift, necessity.** If B's carrier entry is injective, a verifier that
     reads the lift is complete and image-sound. Neither clause is a modeling choice. -/
 theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = embed h' → h = h')
-    (CA : RecordOf EA → CommA) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+    (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hr : ReadsLift embed CA ψ S) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
   constructor
@@ -212,15 +219,15 @@ theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = e
 
 /-- Plain soundness (over genuine commitments only) does not give image soundness. -/
 theorem imageSound_not_implied :
-    ∃ (CA : RecordOf Unit → Option (RecordOf Unit)) (V : Option (RecordOf Unit) → Unit → Prop)
-      (ψ : RecordOf Unit → Prop),
+    ∃ (CA : Record Unit → Option (Record Unit)) (V : Option (Record Unit) → Unit → Prop)
+      (ψ : Record Unit → Prop),
       (∀ w c, V (CA w) c → ψ w) ∧ V none () ∧ ¬ ∃ w, CA w = none ∧ ψ w :=
   ⟨some, fun h _ => h = none, fun _ => False,
    fun w _ hv => by simp at hv, rfl, fun ⟨w, hw, _⟩ => by simp at hw⟩
 
 /-- Non-vacuity: a verifier that reads the lift exists (identity commitment). -/
-theorem readsLift_nonvacuous (embed : RecordOf EA → EB) (ψ : RecordOf EA → Prop) :
-    ∃ S : Verifier (RecordOf EA), ReadsLift embed id ψ S :=
+theorem readsLift_nonvacuous (embed : Record EA → EB) (ψ : Record EA → Prop) :
+    ∃ S : Verifier (Record EA), ReadsLift embed id ψ S :=
   ⟨⟨Unit, fun h _ => ψ h⟩, readsLift_of embed id _
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)⟩
 
@@ -229,29 +236,30 @@ theorem readsLift_nonvacuous (embed : RecordOf EA → EB) (ψ : RecordOf EA → 
 /-- **Four results settled in A, three claims native to B**: ψ₁..ψ₄ settled in A,
     φ₁..φ₃ native to B. Over B the composite is exactly "A's verifier accepts some
     recorded commitment for the four, and B's three hold". -/
-theorem chain_reads (embed : CommA → EB) (CA : RecordOf EA → CommA)
-    {ψ₁ ψ₂ ψ₃ ψ₄ : RecordOf EA → Prop} {φ₁ φ₂ φ₃ : RecordOf EB → Prop} (S : Verifier CommA)
-    (hr : ReadsLift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) S) (wB : RecordOf EB) :
+theorem chain_reads (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ₁ ψ₂ ψ₃ ψ₄ : Record EA → Prop} {φ₁ φ₂ φ₃ : Record EB → Prop} (S : Verifier CommA)
+    (hr : ReadsLift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) S) (wB : Record EB) :
     (lift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) wB ∧ φ₁ wB ∧ φ₂ wB ∧ φ₃ wB) ↔
       ((∃ h c, embed h ∈ wB ∧ S.V h c) ∧ φ₁ wB ∧ φ₂ wB ∧ φ₃ wB) := by
   rw [hr wB]
 
+omit [Nonempty Context] in
 /-- The chain is monotone in B whenever B's own part is: A's part is never the obstacle. -/
-theorem chain_monotone (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ : RecordOf EA → Prop)
-    {φ : ClaimOf EB} (hφ : MonotoneOf φ) :
-    MonotoneOf (fun wB ξ => lift embed CA ψ wB ∧ φ wB ξ) :=
+theorem chain_monotone (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
+    {φ : Claim EB Context} (hφ : Monotone φ) :
+    Monotone (fun wB ξ => lift embed CA ψ wB ∧ φ wB ξ) :=
   fun wB wB' ξ ⟨hl, hp⟩ hext =>
     ⟨lift_monotone embed CA ψ wB wB' ξ hl hext, hφ wB wB' ξ hp hext⟩
 
-theorem lift_and_imp (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ χ) (wB) :
+theorem lift_and_imp (embed : CommA → EB) (CA : Record EA → CommA) (ψ χ) (wB) :
     lift embed CA (fun w => ψ w ∧ χ w) wB → lift embed CA ψ wB ∧ lift embed CA χ wB :=
   fun ⟨h, hm, wA, hc, hψ, hχ⟩ => ⟨⟨h, hm, wA, hc, hψ⟩, ⟨h, hm, wA, hc, hχ⟩⟩
 
 /-- The converse fails: two A snapshots recorded in B can each satisfy one conjunct
     while no single snapshot satisfies both. -/
 theorem lift_and_not_of_and :
-    ∃ (embed : RecordOf Unit → RecordOf Unit) (CA : RecordOf Unit → RecordOf Unit)
-      (ψ χ : RecordOf Unit → Prop) (wB : RecordOf (RecordOf Unit)),
+    ∃ (embed : Record Unit → Record Unit) (CA : Record Unit → Record Unit)
+      (ψ χ : Record Unit → Prop) (wB : Record (Record Unit)),
       lift embed CA ψ wB ∧ lift embed CA χ wB ∧ ¬ lift embed CA (fun w => ψ w ∧ χ w) wB := by
   refine ⟨id, id, fun w => w.length = 1, fun w => w.length = 2, [[()], [(), ()]], ?_, ?_, ?_⟩
   · exact ⟨[()], by simp, [()], rfl, rfl⟩
@@ -261,10 +269,10 @@ theorem lift_and_not_of_and :
 
 /-- Negation does not lift: "no recorded A snapshot satisfies ψ" is not monotone in B. -/
 theorem not_lift_not_monotone :
-    ∃ (embed : RecordOf Unit → RecordOf Unit) (ψ : RecordOf Unit → Prop),
-      ¬ MonotoneOf (fun (wB : RecordOf (RecordOf Unit)) (_ : Context) => ¬ lift embed id ψ wB) := by
+    ∃ (embed : Record Unit → Record Unit) (ψ : Record Unit → Prop),
+      ¬ Monotone (fun (wB : Record (Record Unit)) (_ : Context) => ¬ lift embed id ψ wB) := by
   refine ⟨id, fun _ => True, fun hm => ?_⟩
-  have := hm [] [[]] default (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
+  have := hm [] [[]] (Classical.ofNonempty) (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
   exact this ⟨[], by simp, [], rfl, trivial⟩
 
 /-! ## Chains compose -/
@@ -275,14 +283,14 @@ variable {CommB : Type}
     record, an A commitment, and an `S`-certificate for it; acceptance checks the B
     record's commitment and that the record actually carries the lifted A
     commitment. No injectivity of `CB` is needed anywhere below. -/
-def liftedVerifier (embed : CommA → EB) (CB : RecordOf EB → CommB) (S : Verifier CommA) :
+def liftedVerifier (embed : CommA → EB) (CB : Record EB → CommB) (S : Verifier CommA) :
     Verifier CommB where
-  Proof := RecordOf EB × CommA × S.Proof
+  Proof := Record EB × CommA × S.Proof
   V := fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2
 
 /-- Completeness survives a further lift. -/
-theorem liftedVerifier_complete (embed : CommA → EB) (CA : RecordOf EA → CommA)
-    (CB : RecordOf EB → CommB) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftedVerifier_complete (embed : CommA → EB) (CA : Record EA → CommA)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c) :
     ∀ wB, lift embed CA ψ wB → ∃ c, (liftedVerifier embed CB S).V (CB wB) c := by
   rintro wB ⟨h, hm, wA, rfl, hψ⟩
@@ -290,8 +298,8 @@ theorem liftedVerifier_complete (embed : CommA → EB) (CA : RecordOf EA → Com
   exact ⟨(wB, CA wA, cS), rfl, hm, hcS⟩
 
 /-- Image soundness survives a further lift. -/
-theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : RecordOf EA → CommA)
-    (CB : RecordOf EB → CommB) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :
     ∀ hB c, (liftedVerifier embed CB S).V hB c → ∃ wB, CB wB = hB ∧ lift embed CA ψ wB := by
   rintro hB ⟨wB, h, cS⟩ ⟨hcb, hm, hv⟩
@@ -304,8 +312,8 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : RecordOf EA → C
     lift past the first, stated here for three records; a fourth alphabet follows the
     same way, by re-instantiating the two lemmas above again — an argument not
     mechanized beyond this depth. -/
-theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : RecordOf EA → CommA)
-    (CB : RecordOf EB → CommB) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → CommA)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (embed' : CommB → EC) :
     ReadsLift embed' CB (lift embed CA ψ) (liftedVerifier embed CB S) :=
@@ -316,15 +324,17 @@ theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : RecordOf EA �
 /-! ## Determination, preserved and reflected -/
 
 /-- The lift of a claim that may read the context. -/
-def liftC (embed : CommA → EB) (CA : RecordOf EA → CommA) (φ : ClaimOf EA) : ClaimOf EB :=
+def liftC (embed : CommA → EB) (CA : Record EA → CommA) (φ : Claim EA Context) : Claim EB Context :=
   fun wB ξ => ∃ h, embed h ∈ wB ∧ ∃ wA, CA wA = h ∧ φ wA ξ
 
-theorem liftC_record (embed : CommA → EB) (CA : RecordOf EA → CommA) (ψ : RecordOf EA → Prop) :
-    liftC embed CA (fun w _ => ψ w) = fun wB _ => lift embed CA ψ wB := rfl
+omit [Nonempty Context] in
+theorem liftC_record (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
+    liftC (Context := Context) embed CA (fun w _ => ψ w) = fun wB _ => lift embed CA ψ wB := rfl
 
+omit [Nonempty Context] in
 theorem liftC_single (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : RecordOf EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (φ : ClaimOf EA) (wA : RecordOf EA) (ξ : Context) :
+    (CA : Record EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (φ : Claim EA Context) (wA : Record EA) (ξ : Context) :
     liftC embed CA φ [embed (CA wA)] ξ ↔ φ wA ξ := by
   constructor
   · rintro ⟨h, hm, wA', hc, hφ⟩
@@ -334,9 +344,10 @@ theorem liftC_single (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h
   · intro hφ
     exact ⟨CA wA, by simp, wA, rfl, hφ⟩
 
+omit [Nonempty Context] in
 theorem liftC_determined_iff (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : RecordOf EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w') (φ : ClaimOf EA) :
-    DeterminedOf (liftC embed CA φ) ↔ DeterminedOf φ := by
+    (CA : Record EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w') (φ : Claim EA Context) :
+    Determined (liftC embed CA φ) ↔ Determined φ := by
   constructor
   · intro hd wA ξ ξ'
     rw [← liftC_single embed hinjE CA hinjC φ wA ξ, ← liftC_single embed hinjE CA hinjC φ wA ξ']
@@ -346,19 +357,22 @@ theorem liftC_determined_iff (embed : CommA → EB) (hinjE : ∀ h h', embed h =
     · rintro ⟨h, hm, wA, hc, hφ⟩; exact ⟨h, hm, wA, hc, (hd wA ξ ξ').mp hφ⟩
     · rintro ⟨h, hm, wA, hc, hφ⟩; exact ⟨h, hm, wA, hc, (hd wA ξ ξ').mpr hφ⟩
 
-theorem liftC_monotone (embed : CommA → EB) (CA : RecordOf EA → CommA) (φ : ClaimOf EA) :
-    MonotoneOf (liftC embed CA φ) := by
+omit [Nonempty Context] in
+theorem liftC_monotone (embed : CommA → EB) (CA : Record EA → CommA) (φ : Claim EA Context) :
+    Monotone (liftC embed CA φ) := by
   rintro wB wB' ξ ⟨h, hm, rest⟩ ⟨u, rfl⟩
   exact ⟨h, List.mem_append_left u hm, rest⟩
 
 /-- `lift`'s single-record reduction, derived from `liftC_single` and
     `liftC_record` rather than reproved: `lift`'s context-free claim is
     `liftC`'s over an A-claim ignoring context, so the two share one proof. -/
-theorem lift_single (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : RecordOf EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ψ : RecordOf EA → Prop) (wA : RecordOf EA) :
+theorem lift_single (embed : CommA → EB)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : Record EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ψ : Record EA → Prop) (wA : Record EA) :
     lift embed CA ψ [embed (CA wA)] ↔ ψ wA := by
-  simpa [liftC_record] using liftC_single embed hinjE CA hinjC (fun w _ => ψ w) wA default
+  simpa [liftC_record] using
+    liftC_single embed hinjE CA hinjC (Context := Unit) (fun w _ => ψ w) wA (Classical.ofNonempty)
 
 end Generic
 
@@ -366,33 +380,37 @@ section CorePart
 
 /-! ## The lift as an enduring scheme
 
-`EB` is specialized to Core's own alphabet `EonEalm.Entry`: `RecordOf EonEalm.Entry`
-is *the same type* as `EonEalm.Record` (`recordOf_entry_eq`,
-`Transport/Transport.lean:306`, `rfl`), so `lift embed CA ψ` already has the type a
-Core `Claim`'s record argument expects, and every Core theorem below applies to it
-untranslated. -/
+`lift embed CA ψ : Record EB → Prop` already has the type a Core `Claim`'s record
+argument expects, for *any* `EB` — `Core`'s own `Record`/`Claim`/`Determined`/
+`Monotone`/`Scheme` are generic now, so every Core theorem below applies to it
+directly, with no bridge lemma and no translation. -/
 
-variable {EA CommA CommB : Type}
+variable {EA EB CommA CommB : Type}
 
 /-- The lifted Core claim: ψ settled in A, read through `embed` in Core's alphabet. -/
-def liftedClaim (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    (ψ : RecordOf EA → Prop) : EonEalm.Claim := fun w _ => lift embed CA ψ w
+def liftedClaim (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) : EonEalm.Claim EB Context := fun w _ => lift embed CA ψ w
 
-theorem liftedClaim_determined (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    (ψ : RecordOf EA → Prop) : EonEalm.Determined (liftedClaim embed CA ψ) :=
+omit [Nonempty Context] in
+theorem liftedClaim_determined (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) :
+    EonEalm.Determined (liftedClaim (Context := Context) embed CA ψ) :=
   lift_determined embed CA ψ
 
-theorem liftedClaim_monotone (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    (ψ : RecordOf EA → Prop) : EonEalm.Monotone (liftedClaim embed CA ψ) :=
+omit [Nonempty Context] in
+theorem liftedClaim_monotone (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) :
+    EonEalm.Monotone (liftedClaim (Context := Context) embed CA ψ) :=
   lift_monotone embed CA ψ
 
 /-- The explicit checker `hnp` `enduringScheme` needs, curried out of `ReadsLift` at
     `readsLift_of`'s own hypotheses — no existential `HasChecker` anywhere. -/
-theorem liftedClaim_hnp (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftedClaim_hnp (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : EonEalm.Record) :
-    EonEalm.determinedProj (liftedClaim embed CA ψ) (liftedClaim_determined embed CA ψ) w ↔
+    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : EonEalm.Record EB) :
+    EonEalm.determinedProj (liftedClaim (Context := Context) embed CA ψ)
+        (liftedClaim_determined embed CA ψ) w ↔
       ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2 := by
   have hreads := readsLift_of embed CA S hcomplete himageSound
   show lift embed CA ψ w ↔ ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2
@@ -406,21 +424,22 @@ theorem liftedClaim_hnp (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → 
 /-- **The lift as a Core enduring scheme.** Explicit witness `CommA × S.Proof`,
     explicit checker `embed t.1 ∈ w ∧ S.V t.1 t.2` — see `liftingScheme_V_iff` for
     what its verifier actually names. -/
-def liftingScheme (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : EonEalm.Commitment CommB) : EonEalm.Scheme Γ (liftedClaim embed CA ψ) :=
+    (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.Scheme Γ (liftedClaim (Context := Context) embed CA ψ) :=
   EonEalm.enduringScheme Γ (liftedClaim embed CA ψ) (liftedClaim_determined embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_hnp embed CA S hcomplete himageSound)
 
-theorem liftingScheme_enduringSound (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : EonEalm.Commitment CommB) :
-    EonEalm.EnduringSound (liftingScheme embed CA S hcomplete himageSound Γ) :=
+    (Γ : EonEalm.Commitment EB CommB) :
+    EonEalm.EnduringSound (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ) :=
   EonEalm.enduringScheme_enduringSound Γ (liftedClaim embed CA ψ)
     (liftedClaim_determined embed CA ψ) (liftedClaim_monotone embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
@@ -428,13 +447,13 @@ theorem liftingScheme_enduringSound (embed : CommA → EonEalm.Entry) (CA : Reco
 
 /-- `liftingScheme`'s verifier, exhibited: it names only `embed`, `S.V`, and `Γ`
     (through `Γ.C`/`Γ.VC`) — never `CA`, an A record, or `ψ`. -/
-theorem liftingScheme_V_iff (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftingScheme_V_iff (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : EonEalm.Commitment CommB) (h : CommB)
-    (c : EonEalm.Record × (CommA × S.Proof) × Γ.VCProof) :
-    (liftingScheme embed CA S hcomplete himageSound Γ).V h c ↔
+    (Γ : EonEalm.Commitment EB CommB) (h : CommB)
+    (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof) :
+    (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ).V h c ↔
       (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
 
 /-- **Necessity at the snapshot scheme level.** A verifier whose certificate
@@ -447,13 +466,13 @@ theorem liftingScheme_V_iff (embed : CommA → EonEalm.Entry) (CA : RecordOf EA 
     `forced_at_enduring_scheme_level` gives instead. Γ's binding identifies
     the certificate's B record with the committed one, which reduces the
     scheme level to `forced_of_readsLift`. -/
-theorem forced_at_snapshot_scheme_level (embed : CommA → EonEalm.Entry)
-    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment CommB)
+theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment EB CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : EonEalm.Record × CommA × S.Proof,
+      ∃ c : EonEalm.Record EB × CommA × S.Proof,
         Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2)
-    (hsound : ∀ (w : EonEalm.Record) (c : EonEalm.Record × CommA × S.Proof),
+    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × CommA × S.Proof),
         Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2 → lift embed CA ψ w) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
   apply forced_of_readsLift embed hinj CA S
@@ -476,13 +495,13 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EonEalm.Entry)
     A commitment inside B's record, and `Γ.completeness` at reflexivity
     supplies the proof in the other direction, which reduces it to
     `forced_of_readsLift`. -/
-theorem forced_at_enduring_scheme_level (embed : CommA → EonEalm.Entry)
-    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment CommB)
+theorem forced_at_enduring_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment EB CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : EonEalm.Record × (CommA × S.Proof) × Γ.VCProof,
+      ∃ c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof,
         (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
-    (hsound : ∀ (w : EonEalm.Record) (c : EonEalm.Record × (CommA × S.Proof) × Γ.VCProof),
+    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof),
         (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
         lift embed CA ψ w) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
@@ -508,13 +527,13 @@ open Witness.Composition
 /-- The explicit paired checker `enduringScheme` needs for
     `Claim.and (liftedClaim embed CA ψ) φ`: the lift's checker paired with `φ`'s
     own, curried the same way `liftedClaim_hnp` is. -/
-theorem liftingChain_hnp (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftingChain_hnp (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim} (hdφ : EonEalm.Determined φ) (W : Type)
-    (Chk : EonEalm.Record → W → Prop)
-    (hnpφ : ∀ w, EonEalm.determinedProj φ hdφ w ↔ ∃ t, Chk w t) (w : EonEalm.Record) :
+    {φ : EonEalm.Claim EB Context} (hdφ : EonEalm.Determined φ) (W : Type)
+    (Chk : EonEalm.Record EB → W → Prop)
+    (hnpφ : ∀ w, EonEalm.determinedProj φ hdφ w ↔ ∃ t, Chk w t) (w : EonEalm.Record EB) :
     EonEalm.determinedProj (Claim.and (liftedClaim embed CA ψ) φ)
         (and_determined (liftedClaim_determined embed CA ψ) hdφ) w ↔
       ∃ t : (CommA × S.Proof) × W, (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2 := by
@@ -530,14 +549,14 @@ theorem liftingChain_hnp (embed : CommA → EonEalm.Entry) (CA : RecordOf EA →
 /-- **The chain at scheme level.** A native Core claim `φ`, `Determined` with an
     explicit checker `(W, Chk, hnpφ)`, conjoined with the lift: a named enduring
     scheme for `Claim.and (liftedClaim embed CA ψ) φ`. -/
-def liftingChainScheme (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → CommA)
-    {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim} (hdφ : EonEalm.Determined φ) (W : Type)
-    (Chk : EonEalm.Record → W → Prop)
+    {φ : EonEalm.Claim EB Context} (hdφ : EonEalm.Determined φ) (W : Type)
+    (Chk : EonEalm.Record EB → W → Prop)
     (hnpφ : ∀ w, EonEalm.determinedProj φ hdφ w ↔ ∃ t, Chk w t)
-    (Γ : EonEalm.Commitment CommB) :
+    (Γ : EonEalm.Commitment EB CommB) :
     EonEalm.Scheme Γ (Claim.and (liftedClaim embed CA ψ) φ) :=
   EonEalm.enduringScheme Γ (Claim.and (liftedClaim embed CA ψ) φ)
     (and_determined (liftedClaim_determined embed CA ψ) hdφ)
@@ -546,14 +565,14 @@ def liftingChainScheme (embed : CommA → EonEalm.Entry) (CA : RecordOf EA → C
 
 /-- `liftingChainScheme`'s `EnduringSound`: `φ`'s own monotonicity is the only
     further hypothesis needed, since the lift half is free (`liftedClaim_monotone`). -/
-theorem liftingChainScheme_enduringSound (embed : CommA → EonEalm.Entry)
-    (CA : RecordOf EA → CommA) {ψ : RecordOf EA → Prop} (S : Verifier CommA)
+theorem liftingChainScheme_enduringSound (embed : CommA → EB)
+    (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim} (hdφ : EonEalm.Determined φ) (hmφ : EonEalm.Monotone φ) (W : Type)
-    (Chk : EonEalm.Record → W → Prop)
+    {φ : EonEalm.Claim EB Context} (hdφ : EonEalm.Determined φ) (hmφ : EonEalm.Monotone φ) (W : Type)
+    (Chk : EonEalm.Record EB → W → Prop)
     (hnpφ : ∀ w, EonEalm.determinedProj φ hdφ w ↔ ∃ t, Chk w t)
-    (Γ : EonEalm.Commitment CommB) :
+    (Γ : EonEalm.Commitment EB CommB) :
     EonEalm.EnduringSound
       (liftingChainScheme embed CA S hcomplete himageSound hdφ W Chk hnpφ Γ) :=
   EonEalm.enduringScheme_enduringSound Γ (Claim.and (liftedClaim embed CA ψ) φ)
@@ -571,11 +590,11 @@ an enduringly sound claim over B. -/
 
 variable {Comm : Type}
 
-def schemeVerifier {Γ : EonEalm.Commitment Comm} {φ : EonEalm.Claim}
+def schemeVerifier {Γ : EonEalm.Commitment EB Comm} {φ : EonEalm.Claim EB Context}
     (S : EonEalm.Scheme Γ φ) : Verifier Comm := ⟨S.Proof, S.V⟩
 
-theorem snapshotScheme_complete (Γ : EonEalm.Commitment Comm) (φ : EonEalm.Claim)
-    (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record → W → Prop)
+theorem snapshotScheme_complete (Γ : EonEalm.Commitment EB Comm) (φ : EonEalm.Claim EB Context)
+    (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
     (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) :
     ∀ w, EonEalm.determinedProj φ hd w →
       ∃ c, (schemeVerifier (EonEalm.snapshotScheme Γ φ hd W Chk hnp)).V (Γ.C w) c := by
@@ -583,8 +602,8 @@ theorem snapshotScheme_complete (Γ : EonEalm.Commitment Comm) (φ : EonEalm.Cla
   obtain ⟨t, ht⟩ := (hnp w).mp hw
   exact ⟨(w, t), rfl, ht⟩
 
-theorem snapshotScheme_imageSound (Γ : EonEalm.Commitment Comm) (φ : EonEalm.Claim)
-    (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record → W → Prop)
+theorem snapshotScheme_imageSound (Γ : EonEalm.Commitment EB Comm) (φ : EonEalm.Claim EB Context)
+    (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
     (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) :
     ∀ h c, (schemeVerifier (EonEalm.snapshotScheme Γ φ hd W Chk hnp)).V h c →
       ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w := by
@@ -593,11 +612,11 @@ theorem snapshotScheme_imageSound (Γ : EonEalm.Commitment Comm) (φ : EonEalm.C
 
 /-- Every claim the snapshot construction verifies over A lifts, through that same
     scheme, to an enduringly verifiable claim over B. -/
-theorem verified_lifts (embed : Comm → EonEalm.Entry) (Γ : EonEalm.Commitment Comm)
-    (φ : EonEalm.Claim) (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record → W → Prop)
-    (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) (ΓB : EonEalm.Commitment CommB) :
+theorem verified_lifts (embed : Comm → EB) (Γ : EonEalm.Commitment EB Comm)
+    (φ : EonEalm.Claim EB Context) (hd : EonEalm.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+    (hnp : ∀ w, EonEalm.determinedProj φ hd w ↔ ∃ t, Chk w t) (ΓB : EonEalm.Commitment EB CommB) :
     EonEalm.EnduringSound
-      (liftingScheme (EA := EonEalm.Entry) embed Γ.C
+      (liftingScheme (EA := EB) (Context := Context) embed Γ.C
         (schemeVerifier (EonEalm.snapshotScheme Γ φ hd W Chk hnp))
         (snapshotScheme_complete Γ φ hd W Chk hnp)
         (snapshotScheme_imageSound Γ φ hd W Chk hnp) ΓB) :=
@@ -606,11 +625,12 @@ theorem verified_lifts (embed : Comm → EonEalm.Entry) (Γ : EonEalm.Commitment
 /-- The enduring construction's verifier is NOT image-sound in general: `VC`
     soundness says nothing at values outside the commitment's image. -/
 theorem enduringScheme_not_imageSound :
-    ∃ (Γ : EonEalm.Commitment (Option EonEalm.Record)) (hnp : ∀ w,
-        EonEalm.determinedProj (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔ ∃ _t : Unit, True),
+    ∃ (Γ : EonEalm.Commitment EB (Option (EonEalm.Record EB))) (hnp : ∀ w,
+        EonEalm.determinedProj (Context := Context) (fun _ _ => True) (fun _ _ _ => Iff.rfl) w ↔
+          ∃ _t : Unit, True),
       ∃ c, (schemeVerifier (EonEalm.enduringScheme Γ (fun _ _ => True) (fun _ _ _ => Iff.rfl)
           Unit (fun _ _ => True) hnp)).V none c ∧ ¬ ∃ w, Γ.C w = none := by
-  let Γ : EonEalm.Commitment (Option EonEalm.Record) :=
+  let Γ : EonEalm.Commitment EB (Option (EonEalm.Record EB)) :=
     { VCProof := Unit
       C := some
       VC := fun h₀ h _ => h = none ∨ ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ EonEalm.Ext w₀ w

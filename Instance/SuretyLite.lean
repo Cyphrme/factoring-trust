@@ -29,6 +29,8 @@ namespace Instance.SuretyLite
 open EonEalm
 open Ceiling
 
+variable {Entry Context : Type}
+
 variable (ClassName : Type) [DecidableEq ClassName]
 
 /-- The surety-lite payload — one `Tag` field plus two opaque gate-shaped
@@ -70,13 +72,13 @@ abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer ClassName)
 
 /-! ## The binding claim (the axios `SuretyEonEalm` pattern, verbatim) -/
 
-variable (Genuine : Record → Context → Prop)
+variable (Genuine : Record Entry → Context → Prop)
 
 /-- Genuineness as an `EonEalm.Claim` — the direct identification the axios
     `SuretyEonEalm.genuineness` states: `w` is the committed source bytes,
     `ξ` is the unrecorded authorship/provenance context they were actually
     produced under. -/
-def bindingClaim : Claim := fun w ξ => Genuine w ξ
+def bindingClaim : Claim Entry Context := fun w ξ => Genuine w ξ
 
 /-! `hfiber : ¬ Determined (bindingClaim Genuine)` — a **modeling
 hypothesis, never a theorem**, the same discipline `Instance.Identity` and
@@ -107,7 +109,7 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
     their realization. `countRealization` stays the honest choice here:
     unconditional, and it does not overclaim what `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
-    Ceiling.RecordRealization (LitePayload ClassName) a :=
+    Ceiling.RecordRealization (LitePayload ClassName) Entry a :=
   Ceiling.countRealization e0 a
 
 /-- **`surety_ceiling`** — the surety ceiling: one application of
@@ -119,8 +121,8 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     (`Ceiling.seeds_undischargeable_and_residual`): for every scheme
     `S : Scheme Γ (bindingClaim Genuine)`, the toolchain genesis seed is
     both undischargeable by `S` and resident regardless. -/
-theorem surety_ceiling {Comm : Type} (Γ : Commitment Comm)
-    (Genuine : Record → Context → Prop) (hfiber : ¬ Determined (bindingClaim Genuine))
+theorem surety_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
+    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : Snapshot Signer ClassName) :
     (¬ ∃ S : Scheme Γ (bindingClaim Genuine), SnapshotSound S) ∧

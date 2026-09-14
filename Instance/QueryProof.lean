@@ -58,6 +58,8 @@ namespace Instance.QueryProof
 
 open EonEalm
 
+variable {Entry Context : Type}
+
 /-! ## The fold monoid
 
 No Mathlib: a bare structure standing in for Mathlib's `Monoid`, carrying exactly the
@@ -79,14 +81,14 @@ variable {M : Type} (Γm : FoldMonoid M) (μ : Entry → M)
 
 /-- The list-homomorphic fold over a whole record: `foldAll μ w = μ(w₀) ⊕ … ⊕ μ(w_{n-1})`,
     left-to-right, seeded at `ε`. -/
-def foldAll (w : Record) : M := w.foldl (fun acc e => Γm.op acc (μ e)) Γm.e
+def foldAll (w : Record Entry) : M := w.foldl (fun acc e => Γm.op acc (μ e)) Γm.e
 
 theorem foldAll_nil : foldAll Γm μ [] = Γm.e := rfl
 
 /-- Folding from an arbitrary accumulator `acc` is `acc` combined with folding from
     `ε` — the single induction every other fold-splitting fact in this file reduces
     to (associativity absorbing the accumulator one step at a time). -/
-theorem foldAll_acc_eq (l : Record) (acc : M) :
+theorem foldAll_acc_eq (l : Record Entry) (acc : M) :
     l.foldl (fun a e => Γm.op a (μ e)) acc = Γm.op acc (foldAll Γm μ l) := by
   induction l generalizing acc with
   | nil => simp [foldAll, Γm.id_right]
@@ -102,7 +104,7 @@ theorem foldAll_acc_eq (l : Record) (acc : M) :
 /-- The list-homomorphism property itself (fold-closed-log §3's `Σ_μ` split, Lemma 3.3,
     specialized to the whole-list case): folding a concatenation is the combine of the
     two folds. -/
-theorem foldAll_append (xs ys : Record) :
+theorem foldAll_append (xs ys : Record Entry) :
     foldAll Γm μ (xs ++ ys) = Γm.op (foldAll Γm μ xs) (foldAll Γm μ ys) := by
   show (xs ++ ys).foldl (fun a e => Γm.op a (μ e)) Γm.e = _
   rw [List.foldl_append]
@@ -110,7 +112,7 @@ theorem foldAll_append (xs ys : Record) :
 
 /-- The prefix-range query `Σ_μ [0, b)` — the object this instance exhibits a
     verification scheme for. -/
-def prefixFold (w : Record) (b : Nat) : M := foldAll Γm μ (w.take b)
+def prefixFold (w : Record Entry) (b : Nat) : M := foldAll Γm μ (w.take b)
 
 /-! ## Dyadic block decomposition of `b`
 
@@ -249,14 +251,14 @@ theorem blockLens_ne_nil (n : Nat) : n ≠ 0 → blockLens n ≠ [] := by
 
 /-- The true fold of a single block within a given record — what an honest opening
     must equal, and what `blockScheme`'s completeness supplies directly. -/
-def blockFold (w : Record) (blk : Block) : M := foldAll Γm μ ((w.drop blk.1).take blk.2)
+def blockFold (w : Record Entry) (blk : Block) : M := foldAll Γm μ ((w.drop blk.1).take blk.2)
 
 /-- The block-combination telescoping lemma, general in the starting offset and fold
     accumulator: combining `blockFold` over `withOffsets start ls` (in order) matches
     folding `w` directly over the range `[start, start + ls.sum)`. This is where
     associativity of `Γm.op` does the list-homomorphism work fold-closed-log §3
     attributes to `⊕`. -/
-theorem combineBlocks_eq (w : Record) (start : Nat) (ls : List Nat) (acc : M) :
+theorem combineBlocks_eq (w : Record Entry) (start : Nat) (ls : List Nat) (acc : M) :
     (withOffsets start ls).foldl (fun a blk => Γm.op a (blockFold Γm μ w blk)) acc
       = Γm.op acc (foldAll Γm μ ((w.drop start).take ls.sum)) := by
   induction ls generalizing start acc with
@@ -273,7 +275,7 @@ theorem combineBlocks_eq (w : Record) (start : Nat) (ls : List Nat) (acc : M) :
 
 /-- `combineBlocks_eq` specialized to the canonical decomposition of `[0, b)`: combining
     the true block folds recovers `prefixFold` exactly. -/
-theorem blocks_fold_eq (w : Record) (b : Nat) :
+theorem blocks_fold_eq (w : Record Entry) (b : Nat) :
     (blocks b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
       = prefixFold Γm μ w b := by
   show (withOffsets 0 (blockLens b)).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
@@ -288,16 +290,17 @@ variable {V : Type} (finalize : M → V)
 /-- The prefix-range query claim: the fold over `w`'s first `b` entries, finalized,
     equals `v` — and `b` is actually available (`b ≤ w.length`). Ignores `ξ`
     (`Determined`) by construction. -/
-def queryClaim (b : Nat) (v : V) : Claim :=
+def queryClaim (Context : Type) (b : Nat) (v : V) : Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (prefixFold Γm μ w b) = v
 
-theorem queryClaim_determined (b : Nat) (v : V) : Determined (queryClaim Γm μ finalize b v) :=
+theorem queryClaim_determined (b : Nat) (v : V) :
+    Determined (queryClaim Γm μ finalize Context b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (fold-closed-log's
     monotone-boundary fact, Theorem 6.2, specialized to a fixed prefix length): the
     query's answer about a committed prefix survives every extension. -/
-theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize b v) := by
+theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize Context b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -313,8 +316,9 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ fina
     hasChecker_trivial` — the same triviality every instance in this corpus cites
     rather than re-derives (a genuinely certifiable witness is a follow-up-paper
     concern, per `Instance.SuretyLite`'s own module doc). -/
-theorem queryClaim_hnp (b : Nat) (v : V) :
-    HasChecker (determinedProj (queryClaim Γm μ finalize b v) (queryClaim_determined Γm μ finalize b v)) :=
+theorem queryClaim_hnp [Nonempty Context] (b : Nat) (v : V) :
+    HasChecker (determinedProj (queryClaim Γm μ finalize Context b v)
+      (queryClaim_determined Γm μ finalize b v)) :=
   hasChecker_trivial _
 
 /-! ## The scheme, obtained from the biconditional's reverse leg
@@ -326,9 +330,10 @@ generic one (`Record × Unit × Γ.VCProof`, from `hasChecker_trivial`'s `Witnes
 Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete scheme below is exhibited separately. -/
 
-theorem queryClaim_enduring_exists {Comm : Type} (Γ : Commitment Comm) (b : Nat) (v : V) :
-    ∃ S : Scheme Γ (queryClaim Γm μ finalize b v), EnduringSound S :=
-  endurance_construction Γ (queryClaim Γm μ finalize b v) (queryClaim_determined Γm μ finalize b v)
+theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) (v : V) :
+    ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
+  endurance_construction Γ (queryClaim Γm μ finalize Context b v)
+    (queryClaim_determined Γm μ finalize b v)
     (queryClaim_monotone Γm μ finalize b v) (queryClaim_hnp Γm μ finalize b v)
 
 /-! ## The concrete block-summary scheme
@@ -347,7 +352,7 @@ structure BlockOpener (Comm : Type) (M : Type) where
       opens against commitment `h`." -/
   openBlock : Comm → Block → M → Prop
 
-variable {Comm : Type} (Γ : Commitment Comm) (Op : BlockOpener Comm M)
+variable {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm M)
 
 /-- **H** — block-opening soundness, the collision-freeness grant made local: every
     accepted opening (a) equals the true fold of that block within the record that
@@ -396,8 +401,8 @@ theorem canonicalOpener_complete : OpeningComplete Γm μ Γ (canonicalOpener Γ
 /-- The concrete block-summary scheme: a certificate is a list of `(block, summary)`
     pairs matching the canonical decomposition exactly, each summary opened, and the
     finalized recombination equal to the claimed answer. -/
-def blockScheme (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op) :
-    Scheme Γ (queryClaim Γm μ finalize b v) where
+def blockScheme (Context : Type) (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op) :
+    Scheme Γ (queryClaim Γm μ finalize Context b v) where
   Proof := List (Block × M)
   V := fun h c =>
     c.map Prod.fst = blocks b ∧
@@ -446,13 +451,13 @@ theorem foldl_congr_of_pointwise {α β : Type} (l : List α) (f : α → β) (g
     presence of every opened block, hence `b ≤ w.length` (via `withOffsets_reach_le`),
     and (b) the finalized combination of the *true* block folds to equal `v`, which
     `blocks_fold_eq` identifies with `prefixFold`. -/
-theorem blockScheme_snapshotSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
+theorem blockScheme_snapshotSound (Context : Type) (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (H : OpeningSound Γm μ Γ Op) :
-    SnapshotSound (blockScheme Γm μ finalize Γ Op b v hc) := by
+    SnapshotSound (blockScheme Γm μ finalize Γ Op Context b v hc) := by
   show ∀ w (c : List (Block × M)),
       (c.map Prod.fst = blocks b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
         finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
-      ∀ ξ, queryClaim Γm μ finalize b v w ξ
+      ∀ ξ, queryClaim Γm μ finalize Context b v w ξ
   intro w c hacc ξ
   obtain ⟨hmap, hopen, hfin⟩ := hacc
   have hpresent : ∀ blk ∈ blocks b, blk.1 + blk.2 ≤ w.length := by
@@ -477,20 +482,20 @@ theorem blockScheme_snapshotSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ
     along the claim's own monotonicity, not the scheme's) — the complementary
     direction to `Core.Schemes.enduringSound_snapshotSound`, proved inline here
     rather than as a general lemma in `Core/Schemes.lean`. -/
-theorem blockScheme_enduringSound (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
+theorem blockScheme_enduringSound (Context : Type) (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (H : OpeningSound Γm μ Γ Op) :
-    EnduringSound (blockScheme Γm μ finalize Γ Op b v hc) := by
+    EnduringSound (blockScheme Γm μ finalize Γ Op Context b v hc) := by
   intro w c hacc w' ξ hext
   exact queryClaim_monotone Γm μ finalize b v w w' ξ
-    (blockScheme_snapshotSound Γm μ finalize Γ Op b v hc H w c hacc ξ) hext
+    (blockScheme_snapshotSound Γm μ finalize Γ Op Context b v hc H w c hacc ξ) hext
 
 /-- The certificate-length bound, on `blockScheme`'s own `Proof` — the module's
     headline claim: any certificate `V` accepts has at most `Nat.log2 b + 1` block
     summaries. Needs neither `H` nor `hc`: it is a structural fact about acceptance
     (`c.map Prod.fst = blocks b` forces the length), not a soundness consequence. -/
-theorem blockScheme_certLen (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
+theorem blockScheme_certLen (Context : Type) (b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
     (h : Comm) (c : List (Block × M))
-    (hacc : (blockScheme Γm μ finalize Γ Op b v hc).V h c) :
+    (hacc : (blockScheme Γm μ finalize Γ Op Context b v hc).V h c) :
     c.length ≤ Nat.log2 b + 1 := by
   obtain ⟨hmap, _, _⟩ := hacc
   have hlen : c.length = (blocks b).length := by
@@ -530,27 +535,27 @@ def refuteMeasure (refutes : Entry → Bool) (e : Entry) : List Entry :=
 /-- **Absence of refutation, fixed window**: "no entry in `[0, b)` refutes c," as
     a `queryClaim` instance — the fold accumulates every refuting entry seen so
     far, finalized by `List.isEmpty`. -/
-def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim :=
-  queryClaim (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
+def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Context :=
+  queryClaim (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Context b true
 
 theorem refutationAbsence_determined (refutes : Entry → Bool) (b : Nat) :
-    Determined (refutationAbsenceClaim refutes b) :=
+    Determined (refutationAbsenceClaim (Context := Context) refutes b) :=
   queryClaim_determined (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
 theorem refutationAbsence_monotone (refutes : Entry → Bool) (b : Nat) :
-    Monotone (refutationAbsenceClaim refutes b) :=
+    Monotone (refutationAbsenceClaim (Context := Context) refutes b) :=
   queryClaim_monotone (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
-theorem refutationAbsence_hnp (refutes : Entry → Bool) (b : Nat) :
-    HasChecker (determinedProj (refutationAbsenceClaim refutes b)
+theorem refutationAbsence_hnp [Nonempty Context] (refutes : Entry → Bool) (b : Nat) :
+    HasChecker (determinedProj (refutationAbsenceClaim (Context := Context) refutes b)
       (refutationAbsence_determined refutes b)) :=
   queryClaim_hnp (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
 
 /-- The enduring scheme, at the oracle stratum, exactly as `queryClaim_enduring_exists`
     hands it to every instance of the query class. -/
-theorem refutationAbsence_enduring_exists (refutes : Entry → Bool)
-    {Comm : Type} (Γ : Commitment Comm) (b : Nat) :
-    ∃ S : Scheme Γ (refutationAbsenceClaim refutes b), EnduringSound S :=
+theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
+    {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) :
+    ∃ S : Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b), EnduringSound S :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
 /-- The bound on the number of block **openings** — `c.length` for
@@ -558,14 +563,14 @@ theorem refutationAbsence_enduring_exists (refutes : Entry → Bool)
     each opening still carries a `List Entry` payload — falls out of
     `blockScheme_certLen` for free: a direct application at this instance's
     own `(M, μ, finalize)`, no new proof content. -/
-theorem refutationAbsence_certLen (refutes : Entry → Bool) (b : Nat)
-    {Comm : Type} (Γ : Commitment Comm) (Op : BlockOpener Comm (List Entry))
+theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
+    {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm (List Entry))
     (hc : OpeningComplete (listMonoid Entry) (refuteMeasure refutes) Γ Op)
     (h : Comm) (c : List (Block × List Entry))
-    (hacc : (blockScheme (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op b true
+    (hacc : (blockScheme (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op Context b true
       hc).V h c) :
     c.length ≤ Nat.log2 b + 1 :=
-  blockScheme_certLen (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op b true hc h c
+  blockScheme_certLen (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ Op Context b true hc h c
     hacc
 
 /-! ## The contrast — the same measure over the moving window
@@ -578,11 +583,11 @@ absence over `[0, now)` does not. -/
 /-- **Absence of refutation, moving window**: "no entry anywhere in the record
     refutes c" — the same measure, folded over the whole record rather than a
     fixed prefix. -/
-def movingAbsenceClaim (refutes : Entry → Bool) : Claim :=
+def movingAbsenceClaim (refutes : Entry → Bool) : Claim Entry Context :=
   fun w _ => foldAll (listMonoid Entry) (refuteMeasure refutes) w = []
 
 theorem movingAbsence_determined (refutes : Entry → Bool) :
-    Determined (movingAbsenceClaim refutes) :=
+    Determined (movingAbsenceClaim (Context := Context) refutes) :=
   fun _ _ _ => Iff.rfl
 
 /-- **The contrast itself**: not `Monotone` — appending a single refuting entry `e`
@@ -591,15 +596,15 @@ theorem movingAbsence_determined (refutes : Entry → Bool) :
     inhabitant may be assumed. -/
 theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
     (he : refutes e = true) (ξ : Context) :
-    ¬ Monotone (movingAbsenceClaim refutes) := by
+    ¬ Monotone (movingAbsenceClaim (Context := Context) refutes) := by
   intro hmono
   have h0 : movingAbsenceClaim refutes [] ξ := by
     show foldAll (listMonoid Entry) (refuteMeasure refutes) [] = []
     rfl
-  have hext : ([] : Record) ⊑ [e] := ⟨[e], rfl⟩
+  have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], rfl⟩
   have hfail : movingAbsenceClaim refutes [e] ξ := hmono [] [e] ξ h0 hext
   have hcompute : foldAll (listMonoid Entry) (refuteMeasure refutes) [e] = refuteMeasure refutes e := by
-    show ([e] : Record).foldl
+    show ([e] : Record Entry).foldl
         (fun acc x => (listMonoid Entry).op acc (refuteMeasure refutes x)) (listMonoid Entry).e
       = refuteMeasure refutes e
     simp [listMonoid]
@@ -614,16 +619,17 @@ currency," restated in this model's own `Claim` type. -/
 
 /-- "The record is exactly `w₀`" — `Determined` (ignores `ξ`), refuted by the very next
     append. -/
-def isTip (w₀ : Record) : Claim := fun w _ => w = w₀
+def isTip (w₀ : Record Entry) : Claim Entry Context := fun w _ => w = w₀
 
-theorem isTip_determined (w₀ : Record) : Determined (isTip w₀) :=
+theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := Context) w₀) :=
   fun _ _ _ => Iff.rfl
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
     `w₀ ++ [e]` — the `[] → [e]` flip idiom `Witness.Cells.absenceClaim_not_monotone`
-    uses, parametric in `e` since `Core.Model.Entry` carries no inhabitedness axiom. -/
-theorem isTip_not_monotone (w₀ : Record) (e : Entry) (ξ : Context) :
-    ¬ Monotone (isTip w₀) := by
+    uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
+    carries no inhabitedness assumption. -/
+theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
+    ¬ Monotone (isTip (Context := Context) w₀) := by
   intro hmono
   have h0 : isTip w₀ w₀ ξ := rfl
   have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
@@ -634,9 +640,11 @@ theorem isTip_not_monotone (w₀ : Record) (e : Entry) (ξ : Context) :
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
     applied, the query scheme's positive result mirrored by its negative complement. -/
-theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Comm) (w₀ : Record)
+theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Entry Comm)
+    (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
-    ¬ ∃ S : Scheme Γ (isTip w₀), EnduringSound S :=
+    ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
+  haveI : Nonempty Context := ⟨ξ⟩
   eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (hasChecker_trivial _)
     (isTip_not_monotone w₀ e ξ)
 

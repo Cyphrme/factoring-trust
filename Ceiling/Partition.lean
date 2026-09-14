@@ -291,7 +291,7 @@ private theorem establishGap_forces_unestablished (gate : Payload → Bool) (tag
     `.derived`-shaped existential. -/
 theorem provenance_floor_iff_no_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
-    ProvenanceFloor gate tagOf closureOk P σ a ↔
+    ProvenanceFloor gate tagOf P σ a ↔
       surfaceAnonymous gate tagOf closureOk P σ a = [] := by
   constructor
   · intro hpf

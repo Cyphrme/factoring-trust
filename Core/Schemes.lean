@@ -23,15 +23,17 @@ Mathlib-free package does not encode.
 
 namespace EonEalm
 
+variable {Entry Context : Type}
+
 /-- Idealized ("`ψ ∈ NP`"): existence of a witness type and a checker whose ∃-closure
     is `ψ`. Poly-time boundedness is not modeled (see the module doc-comment); this
     captures the *shape* the oracle stratum contributes, not the complexity bound. -/
-def HasChecker (ψ : Record → Prop) : Prop :=
-  ∃ (Witness : Type) (Chk : Record → Witness → Prop), ∀ w, ψ w ↔ ∃ t, Chk w t
+def HasChecker (ψ : Record Entry → Prop) : Prop :=
+  ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop), ∀ w, ψ w ↔ ∃ t, Chk w t
 
 /-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate
     form — no bundled prover. -/
-structure Scheme {Comm : Type} (Γ : Commitment Comm) (φ : Claim) where
+structure Scheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) where
   /-- The certificate type. -/
   Proof : Type
   /-- The verifier. -/
@@ -42,16 +44,18 @@ structure Scheme {Comm : Type} (Γ : Commitment Comm) (φ : Claim) where
 
 /-- Snapshot soundness (context-independence): acceptance forces `φ` at every
     context, for the record it names. -/
-def SnapshotSound {Comm : Type} {Γ : Commitment Comm} {φ : Claim} (S : Scheme Γ φ) : Prop :=
+def SnapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+    (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ ξ, φ w ξ
 
 /-- Enduring soundness (temporal): acceptance forces `φ` at every extension and
     every context. -/
-def EnduringSound {Comm : Type} {Γ : Commitment Comm} {φ : Claim} (S : Scheme Γ φ) : Prop :=
+def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+    (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ
 
 /-- Enduring soundness implies snapshot soundness via `w′ := w`. -/
-theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment Comm} {φ : Claim}
+theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     {S : Scheme Γ φ} (h : EnduringSound S) : SnapshotSound S :=
   fun w c hacc ξ => h w c hacc w ξ (ext_refl w)
 

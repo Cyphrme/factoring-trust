@@ -24,6 +24,8 @@ that supersedes the old three-fact bundle this module used to hold.
 
 namespace Ceiling
 
+variable {Entry Context : Type}
+
 open EonEalm
 
 /-- **The binding-admits-no-scheme gate**, stated once generically for any
@@ -33,8 +35,8 @@ open EonEalm
     (itself `snapshot_characterization_determined`'s contrapositive) — kept
     so instance authors never need to reach past this package into `Core`'s
     own vocabulary. -/
-theorem binding_admits_no_scheme (φ_bind : Claim) (hfiber : ¬ Determined φ_bind)
-    {Comm : Type} (Γ : Commitment Comm) :
+theorem binding_admits_no_scheme (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind)
+    {Comm : Type} (Γ : Commitment Entry Comm) :
     ¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S :=
   determination_gate hfiber
 
