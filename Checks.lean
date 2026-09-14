@@ -35,7 +35,7 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these twelve
+text recorded above it, so a foreign axiom entering any of these thirteen
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
@@ -43,7 +43,7 @@ non-vacuity witness at concrete types with every hypothesis discharged —
 depth for the transport/lifting witnesses — the same parameters whose
 axiom-freedom this file's first section establishes are also shown here to
 admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the twelve flagships: no `axiom`
+directive directly, independent of the thirteen flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -122,6 +122,12 @@ info: 'Effective.Lifting.lift_snapshot_scheme_of_membership' depends on axioms: 
 -/
 #guard_msgs in
 #print axioms Effective.Lifting.lift_snapshot_scheme_of_membership
+
+/--
+info: 'Trichotomy.Transport.liftedAndVerifier_imageSound' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Trichotomy.Transport.liftedAndVerifier_imageSound
 
 /-! ## Non-vacuity by instance -/
 
@@ -293,11 +299,69 @@ example : ¬ ∃ c, liftChainDepthTwo.verifierOf.V [[[false]]] c := by
   rw [hA1_eq'] at hA1_eq
   exact absurd hA1_eq (by decide)
 
+open Trichotomy.Transport in
+/-- (h) a concrete `LiftChain` of depth two mixing `stepAnd` and `step`: `base`
+    (Bool, the non-constant claim and rejecting verifier from (c) above),
+    `stepAnd` (Record Bool, conjoining the native claim "the record has
+    exactly one entry" with its own checker), then a further `step` (Record
+    (Record Bool)). -/
+def liftChainStepAndThenStep :
+    LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
+      (lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
+          w.length = 1)) :=
+  .step (.stepAnd (.base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
+      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩))
+    id id (fun w => w.length = 1) Unit (fun w _ => w.length = 1)
+    (fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩)) id id
+
+open Trichotomy.Transport in
+/-- (h), first half: `verifierOf_spec` applied to the mixed depth-two chain —
+    the *explicit* verifier `liftChainStepAndThenStep.verifierOf`, built from
+    `liftedAndVerifier` at the `stepAnd` hop and `liftedVerifier` at the
+    `step` hop, not a bare existential, is complete and image-sound for the
+    claim the chain reaches. -/
+example :
+    (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
+            (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
+              w.length = 1) w →
+      ∃ c, liftChainStepAndThenStep.verifierOf.V (id w) c) ∧
+    ∀ h c, liftChainStepAndThenStep.verifierOf.V h c → ∃ w, id w = h ∧
+      lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
+          w.length = 1) w :=
+  liftChainStepAndThenStep.verifierOf_spec
+
+open Trichotomy.Transport in
+/-- (h′) A concrete depth-one `stepAnd` chain, isolating the native conjunct:
+    A's records are over `Bool`, B's over `Record Bool`; B carries A's
+    commitments (A records themselves, `CA := id`) and adds the native claim
+    "B's record has exactly one entry". -/
+def liftChainStepAndOnly :
+    LiftChain (Record Bool) (Record (Record Bool)) id
+      (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
+        w.length = 1) :=
+  .stepAnd (.base (id : Record Bool → Record Bool) (fun w => w = [true])
+      ⟨Unit, fun h _ => h = [true]⟩ (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩))
+    id id (fun w => w.length = 1) Unit (fun w _ => w.length = 1)
+    (fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩)
+
+open Trichotomy.Transport in
+/-- (h′), the rejection: the native conjunct bites. A B record carrying the
+    right A commitment twice satisfies the lift but not the native claim
+    "exactly one entry", and the chain's verifier rejects it — the same
+    probe as (g)'s, now against `stepAnd`'s verifier rather than a pure lift. -/
+example : ¬ ∃ c, liftChainStepAndOnly.verifierOf.V [[true], [true]] c := by
+  rintro ⟨⟨wB, _, _, _⟩, hwB, _, _, hlen⟩
+  simp only [id] at hwB hlen
+  subst hwB
+  simp at hlen
+
 end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the twelve named
+The footprint scan above only sees axioms reachable from the thirteen named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
