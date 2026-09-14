@@ -134,9 +134,11 @@ manufactured. Non-vacuity is witnessed at the generic level by
 genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
-No declaration composes several scheme-level steps (`liftingScheme`,
-`liftingChainScheme`) the way `LiftChain` composes verifiers; none is needed,
-since `LiftChain.scheme` reaches every depth in one application.
+For chains of pure lifts no multi-step scheme composition is needed, since
+`LiftChain.scheme` reaches every depth in one application. A chain that
+conjoins a claim native to each record at each hop is not a `LiftChain`
+(`LiftChain.step` carries only `lift embed CA ψ`), so no declaration here
+composes `liftingChainScheme` across depths.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
