@@ -9,7 +9,7 @@ alphabet, into a second alphabet through a carrier `embed` and a commitment
 `CA`. This module shows that the computable-stratum evidence relation
 `TrichotomyComp.ComputableMembership` — generalized here to
 `ComputableMembershipOf`, over an arbitrary `Primcodable` alphabet rather than
-Core's fixed `Entry` — is preserved and reflected by that same lift, and that
+Core's own `Entry` parameter — is preserved and reflected by that same lift, and that
 a claim no computable procedure certifies stays uncertifiable under every
 computable injective lift.
 

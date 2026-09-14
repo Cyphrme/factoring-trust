@@ -147,10 +147,10 @@ theorem comp_P1_forward
     intro w
     constructor
     · intro hφproj
-      have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
-      exact S.completeness w (arbitraryOf Context) hφ
+      have hφ : φ w (Classical.ofNonempty) := (determinedProj_iff hd w (Classical.ofNonempty)).mp hφproj
+      exact S.completeness w (Classical.ofNonempty) hφ
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hssound w t ht (arbitraryOf Context))
+      exact (determinedProj_iff hd w (Classical.ofNonempty)).mpr (hssound w t ht (Classical.ofNonempty))
   have hmono : Monotone φ := by
     intro w w' ξ hφ hww'
     obtain ⟨c, hc⟩ := S.completeness w ξ hφ
@@ -225,10 +225,10 @@ theorem comp_snap_P1_forward
     intro w
     constructor
     · intro hφproj
-      have hφ : φ w (arbitraryOf Context) := (determinedProj_iff hd w (arbitraryOf Context)).mp hφproj
-      exact S.completeness w (arbitraryOf Context) hφ
+      have hφ : φ w (Classical.ofNonempty) := (determinedProj_iff hd w (Classical.ofNonempty)).mp hφproj
+      exact S.completeness w (Classical.ofNonempty) hφ
     · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w (arbitraryOf Context)).mpr (hssound w t ht (arbitraryOf Context))
+      exact (determinedProj_iff hd w (Classical.ofNonempty)).mpr (hssound w t ht (Classical.ofNonempty))
   have hChkComp : ComputablePred (fun p : Record Entry × S.Proof => S.V (Γ.C p.1) p.2) :=
     ComputablePred.comp hVComp
       (Computable.pair (Computable.comp hCComp Computable.fst) Computable.snd)
