@@ -245,33 +245,18 @@ variable {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm M)
 
 `Instance.QueryProof.blockScheme` is built directly against `blocks b`; the
 three lemmas below mirror its own `combineBlocks_eq`/`blocks_fold_eq`,
-mirror `Instance.QueryProof.combineBlocks_eq`/`blocks_fold_eq`, generalized from
-a list built by `withOffsets` to any list satisfying the structure's own
-`Consecutive` obligation — `Decomposition.cover` supplies blocks directly rather
-than through `withOffsets`, so the combination lemma needs the same
-generalization. -/
-
-/-- `windowFold`'s `take`-then-`drop` framing equals `drop`-then-`take`, for
-    every `a b` — not only `a ≤ b` (Nat's truncating subtraction keeps both
-    sides `[]` once `a ≥ b`). Needed to identify `windowFold` with a block
-    combination, which is naturally `drop`-then-`take` shaped since blocks are
-    laid out starting from an offset. -/
-theorem take_drop_eq_take_take {α : Type} (w : List α) (a b : Nat) :
-    (w.drop a).take (b - a) = (w.take b).drop a := by
-  by_cases h : a ≤ b
-  · rw [List.take_drop]
-    have hab : a + (b - a) = b := by omega
-    rw [hab]
-  · have hba : b - a = 0 := by omega
-    rw [hba, List.take_zero]
-    have hlen := List.length_take (l := w) (i := b)
-    exact (List.drop_eq_nil_of_le (by omega)).symm
+generalized from a list built by `withOffsets` to any list satisfying the
+structure's own `Consecutive` obligation — `Decomposition.cover` supplies
+blocks directly rather than through `withOffsets`, so the combination lemma
+needs the same generalization. -/
 
 /-- Analogue of `Instance.QueryProof.combineBlocks_eq`: combining `blockFold`
     over a `Consecutive`-laid-out block list matches folding `w` directly over
     the range the list's lengths sum to — the same telescoping argument
     `combineBlocks_eq` gives for a `withOffsets`-built list, replayed for an
-    arbitrary list a `Decomposition` supplies. -/
+    arbitrary list a `Decomposition` supplies. Consumed at its one call site,
+    `cover_fold_eq_windowFold`, to fold `D.cover a b`'s positive-length blocks
+    once `foldl_filter_pos_eq` has stripped the pin. -/
 theorem combineConsecutive_eq (μ : Entry → M) (w : Record Entry) :
     ∀ (l : List Block) (start : Nat) (acc : M), Consecutive l start →
       l.foldl (fun a blk => Γm.op a (blockFold Γm μ w blk)) acc
@@ -324,7 +309,7 @@ theorem foldl_filter_pos_eq (μ : Entry → M) (w : Record Entry) :
     `D.consecutive`'s positive-length sum, carried through
     `foldl_filter_pos_eq` (to drop back to the unfiltered list `V` actually
     demands) and `combineConsecutive_eq` (to fold it), then identified with
-    `windowFold` by `take_drop_eq_take_take`. The `Instance.QueryProof`
+    `windowFold` by `List.drop_take`. The `Instance.QueryProof`
     analogue of `blocks_fold_eq`, generalized to a supplied `Decomposition`. -/
 theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Record Entry) (a b : Nat) :
     (D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
@@ -332,7 +317,7 @@ theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Rec
   obtain ⟨hcons, hsum⟩ := D.consecutive a b
   rw [foldl_filter_pos_eq Γm μ w (D.cover a b) Γm.e,
     combineConsecutive_eq Γm μ w ((D.cover a b).filter (fun blk => 0 < blk.2)) a Γm.e hcons,
-    Γm.id_left, hsum, take_drop_eq_take_take]
+    Γm.id_left, hsum, ← List.drop_take]
   rfl
 
 /-! ## The window scheme, over a supplied `Decomposition`
