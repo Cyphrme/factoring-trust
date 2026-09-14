@@ -65,7 +65,10 @@ hop away is exactly as complete and image-sound as the one it wraps.
 *twice*-lifted claim from a third alphabet: one further lift past the first,
 stated here for three records. The preservation lemmas make no assumption about
 how many times a verifier has already been lifted, so a fourth alphabet and
-beyond follow the same way, by re-instantiating them again.
+beyond follow the same way, by re-instantiating them again — and `LiftChain`
+mechanizes exactly that: an inductive sequence of lifts from a base claim with
+a complete, image-sound verifier, at any finite depth, and `LiftChain.verifier`
+proves by induction that every claim the chain reaches has one too.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -122,11 +125,10 @@ manufactured. Non-vacuity is witnessed at the generic level by
 genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
-No declaration quantifies over chain length. The deepest case proved here is
-`readsLift_lifted`, one alphabet past the first lift; a fourth alphabet and
-beyond follow by re-instantiating `liftedVerifier_complete`/
-`liftedVerifier_imageSound` again, an argument stated here in prose and never
-mechanized as an induction.
+`LiftChain` quantifies over chain length at the reading level only: its base
+case is a bare `Verifier`, never one of `CorePart`'s Core-level schemes, so a
+chain of `liftingScheme`/`liftingChainScheme` instances at scheme level is not
+addressed.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
@@ -317,9 +319,9 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → Com
 /-- **The three-record theorem.** A C record carrying B commitments reads the
     twice-lifted A-claim through the lifted verifier: image soundness is
     *preserved* under a further lift (the two lemmas above). This is one further
-    lift past the first, stated here for three records; a fourth alphabet follows the
-    same way, by re-instantiating the two lemmas above again — an argument not
-    mechanized beyond this depth. -/
+    lift past the first, stated here for three records; `LiftChain` below
+    mechanizes a fourth alphabet and beyond, by re-instantiating the two lemmas
+    above at each step of a chain of any finite depth. -/
 theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → CommA)
     (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
@@ -328,6 +330,28 @@ theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → 
   readsLift_of embed' CB (liftedVerifier embed CB S)
     (liftedVerifier_complete embed CA CB S hcomplete)
     (liftedVerifier_imageSound embed CA CB S himageSound)
+
+/-- A claim reachable by finitely many lifts from a claim with a complete,
+    image-sound verifier, carried with the commitment each record uses. -/
+inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (Record E → Prop) → Type 1
+  | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop) (S : Verifier Comm)
+      (complete : ∀ w, ψ w → ∃ c, S.V (C w) c)
+      (imageSound : ∀ h c, S.V h c → ∃ w, C w = h ∧ ψ w) : LiftChain E Comm C ψ
+  | step {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
+      (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
+      LiftChain EB CommB CB (lift embed CA ψ)
+
+/-- Every claim a `LiftChain` reaches, at any finite depth, has a complete,
+    image-sound verifier — proved by induction on the chain, from the base
+    verifier through `liftedVerifier` at each `step`. -/
+theorem LiftChain.verifier : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
+    LiftChain E Comm C ψ →
+      ∃ S : Verifier Comm, (∀ w, ψ w → ∃ c, S.V (C w) c) ∧ (∀ h c, S.V h c → ∃ w, C w = h ∧ ψ w)
+  | _, _, _, _, .base _ _ S hc hi => ⟨S, hc, hi⟩
+  | _, _, _, _, .step prev embed CB => by
+      obtain ⟨S, hc, hi⟩ := prev.verifier
+      exact ⟨liftedVerifier embed CB S, liftedVerifier_complete embed _ CB S hc,
+        liftedVerifier_imageSound embed _ CB S hi⟩
 
 /-! ## Determination, preserved and reflected -/
 
