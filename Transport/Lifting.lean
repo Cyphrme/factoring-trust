@@ -16,11 +16,12 @@ it belongs beside it rather than in a sub-namespace.
 The lift is the existential image of ψ along `Carries` (`lift_iff_exists_carries`):
 `wB` carries an A record `wA` when some entry of `wB` is `embed`'s image of the
 commitment `CA` assigns to `wA`, and the lift of ψ holds of `wB` exactly when some
-A record it carries satisfies ψ. That is the diamond of modal logic, so its
-Boolean behaviour (`lift_and_imp`, `lift_and_not_of_and`, `not_lift_not_monotone`)
-is that operator's standard behaviour: it distributes over ∧ one way only, and it
-is not closed under ¬. The content specific to this module is on the verifier
-side: which verifiers read the lift, forced complete and image-sound at the
+A record it carries satisfies ψ. That is the diamond of modal logic: `lift_and_imp`
+and `lift_and_not_of_and` state that the lift of a conjunction implies the
+conjunction of lifts and not conversely — it distributes over ∧ one way only —
+and `not_lift_not_monotone` states that the negated lift is not monotone as B's
+record grows. The rest of the module concerns the verifier side: which
+verifiers read the lift, forced complete and image-sound at the
 reading level (`forced_of_readsLift`) and the scheme level
 (`forced_at_scheme_level`), the schemes built from A's verifier alone, and
 preservation under a further lift.
@@ -61,10 +62,12 @@ naming only `embed` and `S.V` (`liftingScheme_V_iff` exhibits it: never `CA`, an
 A record, or `ψ`), and its `EnduringSound`. `liftingChainScheme` — the lift
 conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
 checker, again with an explicit paired witness and its `EnduringSound`.
-`forced_at_scheme_level` gives necessity at that level: a scheme-shaped verifier
-complete and sound for the lifted claim over genuine commitments forces A's own
-verifier complete and image-sound, Γ's binding reducing the claim to the reading
-level.
+`forced_at_scheme_level` gives necessity at that level: a verifier whose
+certificate carries a B record, an A commitment and an A certificate, accepted
+when that record commits to the same value as B's record (`Γ.C c.1 = Γ.C w`) and
+carries the A commitment that `S` accepts — the commitment-equality form, not
+`liftingScheme`'s extension-proof form, which `forced_at_enduring_scheme_level`
+gives instead.
 
 ## What this module does NOT show
 
@@ -352,13 +355,15 @@ theorem liftingScheme_V_iff (embed : CommA → EonEalm.Entry) (CA : RecordOf EA 
     (liftingScheme embed CA S hcomplete himageSound Γ).V h c ↔
       (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
 
-/-- **Necessity at the scheme level.** A B-side verifier shaped like
-    `liftingScheme` — it sees B's commitment and a certificate carrying a B
-    record, an A commitment, and an A certificate — that is complete and sound
-    for the lifted claim over genuine commitments forces A's own verifier
-    complete and image-sound. Γ's binding identifies the certificate's B record
-    with the committed one, which reduces the scheme level to
-    `forced_of_readsLift`. -/
+/-- **Necessity at the scheme level.** A verifier whose certificate carries a B
+    record, an A commitment, and an A certificate — accepted when that record
+    commits to the same value as B's record (`Γ.C c.1 = Γ.C w`) and carries the
+    A commitment that `S` accepts — that is complete and sound for the lifted
+    claim over genuine commitments forces A's own verifier complete and
+    image-sound. This is the commitment-equality form, not `liftingScheme`'s
+    extension-proof form, which `forced_at_enduring_scheme_level` gives instead.
+    Γ's binding identifies the certificate's B record with the committed one,
+    which reduces the scheme level to `forced_of_readsLift`. -/
 theorem forced_at_scheme_level (embed : CommA → EonEalm.Entry)
     (hinj : ∀ h h', embed h = embed h' → h = h') (CA : RecordOf EA → CommA)
     {ψ : RecordOf EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment CommB)
