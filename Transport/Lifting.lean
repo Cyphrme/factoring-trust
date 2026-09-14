@@ -67,8 +67,12 @@ stated here for three records. The preservation lemmas make no assumption about
 how many times a verifier has already been lifted, so a fourth alphabet and
 beyond follow the same way, by re-instantiating them again — and `LiftChain`
 mechanizes exactly that: an inductive sequence of lifts from a base claim with
-a complete, image-sound verifier, at any finite depth, and `LiftChain.verifier`
-proves by induction that every claim the chain reaches has one too.
+a complete, image-sound verifier, at any finite depth. `LiftChain.verifierOf`
+names the verifier this construction actually produces — `liftedVerifier`
+iterated over the base verifier, one application per `step`, visible in the
+statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
+proves it complete and image-sound for the claim the chain reaches, by
+induction from the base verifier through `liftedVerifier` at each step.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -319,9 +323,11 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → Com
 /-- **The three-record theorem.** A C record carrying B commitments reads the
     twice-lifted A-claim through the lifted verifier: image soundness is
     *preserved* under a further lift (the two lemmas above). This is one further
-    lift past the first, stated here for three records; `LiftChain` below
-    mechanizes a fourth alphabet and beyond, by re-instantiating the two lemmas
-    above at each step of a chain of any finite depth. -/
+    lift past the first, stated here for three records; `LiftChain.verifierOf`
+    below mechanizes a fourth alphabet and beyond, iterating `liftedVerifier`
+    once per step of a chain of any finite depth, with `verifierOf_spec`
+    proving the iterated verifier complete and image-sound by re-instantiating
+    the two lemmas above at each step. -/
 theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → CommA)
     (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
@@ -341,17 +347,35 @@ inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (
       (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
       LiftChain EB CommB CB (lift embed CA ψ)
 
-/-- Every claim a `LiftChain` reaches, at any finite depth, has a complete,
-    image-sound verifier — proved by induction on the chain, from the base
-    verifier through `liftedVerifier` at each `step`. -/
-theorem LiftChain.verifier : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
-    LiftChain E Comm C ψ →
-      ∃ S : Verifier Comm, (∀ w, ψ w → ∃ c, S.V (C w) c) ∧ (∀ h c, S.V h c → ∃ w, C w = h ∧ ψ w)
-  | _, _, _, _, .base _ _ S hc hi => ⟨S, hc, hi⟩
-  | _, _, _, _, .step prev embed CB => by
-      obtain ⟨S, hc, hi⟩ := prev.verifier
-      exact ⟨liftedVerifier embed CB S, liftedVerifier_complete embed _ CB S hc,
-        liftedVerifier_imageSound embed _ CB S hi⟩
+/-- The verifier at any depth: structural recursion over the chain — `base`
+    gives the base verifier, `step` gives `liftedVerifier` applied to the
+    previous depth's verifier — so the construction is visible in the
+    statement, not merely asserted to exist. -/
+def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
+    LiftChain E Comm C ψ → Verifier Comm
+  | _, _, _, _, .base _ _ S _ _ => S
+  | _, _, _, _, .step prev embed CB => liftedVerifier embed CB prev.verifierOf
+
+/-- The step case computes to `liftedVerifier` applied to the previous depth's
+    verifier — `rfl`, so `verifierOf`'s recursive shape is checked, not just
+    described. -/
+theorem LiftChain.verifierOf_step {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    (CB : Record EB → CommB) :
+    (LiftChain.step prev embed CB).verifierOf = liftedVerifier embed CB prev.verifierOf := rfl
+
+/-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
+    — the explicit iterated verifier itself, never merely its existence —
+    complete and image-sound for it. Proved by induction on the chain, from
+    the base verifier through `liftedVerifier` at each `step`. -/
+theorem LiftChain.verifierOf_spec :
+    ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ),
+      (∀ w, ψ w → ∃ c, ch.verifierOf.V (C w) c) ∧
+        (∀ h c, ch.verifierOf.V h c → ∃ w, C w = h ∧ ψ w)
+  | _, _, _, _, .base _ _ _ hc hi => ⟨hc, hi⟩
+  | _, _, _, _, .step prev embed CB =>
+      ⟨liftedVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1,
+        liftedVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2⟩
 
 /-! ## Determination, preserved and reflected -/
 

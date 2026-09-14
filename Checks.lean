@@ -112,10 +112,10 @@ info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [p
 #print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
 
 /--
-info: 'Trichotomy.Transport.LiftChain.verifier' does not depend on any axioms
+info: 'Trichotomy.Transport.LiftChain.verifierOf_spec' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.LiftChain.verifier
+#print axioms Trichotomy.Transport.LiftChain.verifierOf_spec
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_of_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -229,27 +229,44 @@ example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
 open Trichotomy.Transport in
 /-- (g) a concrete `LiftChain` of depth two — base, step, step — at concrete
     alphabets, with the non-constant base claim and rejecting verifier from
-    (c) above, threaded through two further `id` lifts. `LiftChain.verifier`
-    extracts a single verifier reading the twice-lifted claim. -/
-example :
-    ∃ S : Verifier (Record (Record (Record Bool))),
-      (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
-              (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w →
-        ∃ c, S.V (id w) c) ∧
-      ∀ h c, S.V h c → ∃ w, id w = h ∧
-        lift (id : Record (Record Bool) → Record (Record Bool)) id
-          (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w := by
-  have base : LiftChain Bool (Record Bool) id (fun w => w = [true]) :=
-    .base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
-      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
-  have step1 : LiftChain (Record Bool) (Record (Record Bool)) id
-      (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) :=
-    .step base id id
-  have step2 : LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
+    (c) above, threaded through two further `id` lifts. -/
+def liftChainDepthTwo :
+    LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
       (lift (id : Record (Record Bool) → Record (Record Bool)) id
         (lift (id : Record Bool → Record Bool) id (fun w => w = [true]))) :=
-    .step step1 id id
-  exact step2.verifier
+  .step (.step (.base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
+      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)) id id) id id
+
+open Trichotomy.Transport in
+/-- (g), first half: `verifierOf_spec` applied to the depth-two chain — the
+    *explicit* verifier `liftChainDepthTwo.verifierOf`, not a bare
+    existential, is complete and image-sound for the twice-lifted claim. -/
+example :
+    (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
+            (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w →
+      ∃ c, liftChainDepthTwo.verifierOf.V (id w) c) ∧
+    ∀ h c, liftChainDepthTwo.verifierOf.V h c → ∃ w, id w = h ∧
+      lift (id : Record (Record Bool) → Record (Record Bool)) id
+        (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w :=
+  liftChainDepthTwo.verifierOf_spec
+
+open Trichotomy.Transport in
+/-- (g), second half: the explicit depth-two verifier genuinely discriminates
+    — it provably rejects `[[[false]]]`. The bare existential
+    `∃ S, complete ∧ imageSound` this branch replaced could never witness a
+    rejection like this: it is satisfied by the always-accepting verifier for
+    any `C` and `ψ`, so it cannot distinguish the chain from that trivial
+    witness. -/
+example : ¬ ∃ c, liftChainDepthTwo.verifierOf.V [[[false]]] c := by
+  rintro ⟨⟨wB, hA, wB1, hA1, _⟩, hwB, hA_mem, hwB1, hA1_mem, hA1_eq⟩
+  simp only [LiftChain.verifierOf, id] at hwB hA_mem hwB1 hA1_mem hA1_eq
+  subst hwB
+  have hA_eq : hA = [[false]] := List.mem_singleton.mp hA_mem
+  subst hA_eq
+  subst hwB1
+  have hA1_eq' : hA1 = [false] := List.mem_singleton.mp hA1_mem
+  rw [hA1_eq'] at hA1_eq
+  exact absurd hA1_eq (by decide)
 
 end Checks
 
