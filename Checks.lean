@@ -231,9 +231,10 @@ example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
 
 /-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
-    narrowed to accept only between `some` values — never from `none`. It
-    shares `C := some` with `enduringScheme_not_imageSound`'s witness and
-    differs only in `VC`: that witness's `VC` also accepts from `none`, which
+    narrowed to accept only between `some` values — never to the target
+    `none`. It shares `C := some` with `enduringScheme_not_imageSound`'s
+    witness and differs only in `VC`: that witness's `VC` also accepts to the
+    target `none` from any source, and `none` is no record's commitment, which
     is exactly what breaks image soundness there. -/
 def someImageSoundCommitment : Commitment Bool (Option (Record Bool)) where
   VCProof := Unit
@@ -276,12 +277,11 @@ example :
   liftChainDepthTwo.verifierOf_spec
 
 open Trichotomy.Transport in
-/-- (g), second half: the explicit depth-two verifier genuinely discriminates
-    — it provably rejects `[[[false]]]`. The bare existential
-    `∃ S, complete ∧ imageSound` this branch replaced could never witness a
-    rejection like this: it is satisfied by the always-accepting verifier for
-    any `C` and `ψ`, so it cannot distinguish the chain from that trivial
-    witness. -/
+/-- (g), second half: the explicit depth-two verifier is not the
+    always-accepting verifier — it provably rejects `[[[false]]]`. What makes
+    the chain result contentful is the first half's statement, which names
+    `liftChainDepthTwo.verifierOf` itself; this rejection shows that named
+    verifier discriminates. -/
 example : ¬ ∃ c, liftChainDepthTwo.verifierOf.V [[[false]]] c := by
   rintro ⟨⟨wB, hA, wB1, hA1, _⟩, hwB, hA_mem, hwB1, hA1_mem, hA1_eq⟩
   simp only [LiftChain.verifierOf, id] at hwB hA_mem hwB1 hA1_mem hA1_eq

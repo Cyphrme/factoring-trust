@@ -73,6 +73,11 @@ iterated over the base verifier, one application per `step`, visible in the
 statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
 proves it complete and image-sound for the claim the chain reaches, by
 induction from the base verifier through `liftedVerifier` at each step.
+`LiftChain.scheme` packages `ch.verifierOf` and `verifierOf_spec` as one
+`liftingScheme` application into any further Core commitment, and
+`LiftChain.scheme_enduringSound` gives its `EnduringSound`: at any depth the
+scheme is the lifting scheme over the iterated base verifier, with no second
+induction once the verifier is explicit.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -105,7 +110,7 @@ than forced to share B's, lifts through that same scheme to an enduringly
 sound claim over B.
 
 **When is the enduring construction's own verifier image-sound?** `VCImageSound`
-names the condition directly on the commitment: a proof `Γ.VC` accepts from a
+names the condition directly on the commitment: a proof `Γ.VC` accepted from a
 committed value `Γ.C w₀` names a value `h` that some record commits to.
 `enduringScheme_imageSound_iff` is the characterization: the enduring
 construction's verifier is image-sound for every monotone determined claim
@@ -129,18 +134,9 @@ manufactured. Non-vacuity is witnessed at the generic level by
 genuine, non-constant verifier — the concrete witness this module's own
 generic result does not restate.
 
-`LiftChain` quantifies over chain length at the reading level only: its base
-case is a bare `Verifier`, never one of `CorePart`'s Core-level schemes. That
-no longer leaves the scheme level unaddressed, though: `LiftChain.scheme`
-packages `ch.verifierOf` and `verifierOf_spec` as one `liftingScheme`
-application into any further Core commitment, so at any depth the scheme is
-the lifting scheme over the iterated base verifier, with
-`LiftChain.scheme_enduringSound` giving its `EnduringSound` the same way — no
-second induction is needed once the verifier is explicit. What is not
-addressed is a *chain* of scheme-level constructions mirroring `LiftChain`
-itself — composing several `liftingScheme`/`liftingChainScheme` steps the way
-`LiftChain` composes verifiers — since one application already reaches every
-depth.
+No declaration composes several scheme-level steps (`liftingScheme`,
+`liftingChainScheme`) the way `LiftChain` composes verifiers; none is needed,
+since `LiftChain.scheme` reaches every depth in one application.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
