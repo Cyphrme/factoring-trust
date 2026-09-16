@@ -901,14 +901,14 @@ theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid
     sidesteps that. -/
 theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
     (Γm : Instance.QueryProof.FoldMonoid M) (Γ : Commitment Entry Comm)
-    (Op : Instance.QueryProof.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) (hc : Instance.QueryProof.OpeningComplete Γm μ Γ Op)
-    (H : Instance.QueryProof.OpeningSound Γm μ Γ Op) :
+    (Op : Instance.Window.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
+    (a b : Nat) (v : V) (hc : Instance.Window.OpeningComplete Γm Γ Op μ)
+    (H : Instance.Window.OpeningSound Γm Γ Op μ) :
     (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)
         = Instance.Window.windowClaim Γm Context μ finalize a b v) ∧
       EnduringSound (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ
         finalize a b v hc) ∧
-      (∀ h (c : List (Instance.QueryProof.Block × M)),
+      (∀ h (c : List (Instance.Window.Block × M)),
           (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
               hc).V h c →
             c.length ≤ 2 * Nat.log2 (b - a) + 2) := by

@@ -25,29 +25,14 @@ The bounded, succinct scheme for this same claim — a certificate of at most
 **abstract** opening relation `openBlock` — lives in `Instance.Window`
 (`Instance.Window.prefixScheme`, the `a = 0` specialization of `Instance.Window.
 windowScheme` at `Instance.Window.binaryCover`, which reaches every window `[a, b)`,
-not only `[0, b)`). This module supplies the shared infrastructure that scheme is
-built from: `Block`, `blockFold`, the abstract relation `BlockOpener`, its two
-external hypotheses `OpeningSound`/`OpeningComplete`, and their non-vacuity witness
-`canonicalOpener`.
-
-`OpeningSound` (**H**) is the collision-freeness grant made local to `openBlock`
-alone — every accepted opening (a) equals the block's true fold and (b) is only ever
-accepted for a block genuinely present in the record — rather than assumed of
-`Commitment` itself, plus the presence half needed to recover `queryClaim`'s own
-`b ≤ w.length` conjunct from acceptance alone. `H` is never a field of
-`BlockOpener` and never an axiom: it is threaded on every theorem that needs it,
-exactly as `hfiber` is threaded through `Instance.Identity`/`Instance.SuretyLite`.
-`OpeningComplete`'s own quantifier is scoped to present blocks for the same
-reason, and is not merely a stylistic match: left unscoped it would be jointly
-unsatisfiable with `H`'s presence conjunct for *any* `openBlock` (a present-block
-opening and an unconditional one collide on every out-of-range block), which
-`canonicalOpener_sound`/`canonicalOpener_complete` confirm is not the case for the
-scoped form — a non-vacuity check in the same spirit as `Core.Commitment.
-idCommitment`.
-
-No Merkle hashing anywhere: `openBlock`'s soundness stands on `H` alone, not on a
-concrete authentication-path construction — cryptography is the floor this artifact
-does not descend to (see `AGENTS.md`).
+not only `[0, b)`). The block infrastructure that scheme is built from — `Block`,
+`blockFold`, the abstract relation `BlockOpener`, its external hypotheses
+`OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `canonicalOpener`
+— lives in `Instance.Window` too, not here: `Instance.Window` is its only user, and,
+through it, `Witness.Grammar`'s (`Instance.Window`'s own module doc explains the
+opening relation's rationale). This module supplies what `Instance.Window` is built
+from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
+`queryClaim` itself, and the refutation and tip instances.
 
 Row 3's witness sits beside the query scheme rather than inside it: `isTip` is the
 "currency" claim of the query-proofs model (Cor. 6.3) — `Determined` (a record either
@@ -118,22 +103,6 @@ theorem foldAll_append (xs ys : Record Entry) :
     verification scheme for. -/
 def prefixFold (w : Record Entry) (b : Nat) : M := foldAll Γm μ (w.take b)
 
-/-! ## The block infrastructure shared with `Instance.Window`
-
-`Block` and `blockFold` are the vocabulary the abstract opening relation below is
-stated over — reused verbatim by `Instance.Window`'s `Decomposition`/`windowScheme`,
-which supplies the concrete, aligned decomposition and the bounded scheme, both for
-this module's own `queryClaim` (`Instance.Window.prefixScheme`) and for every window
-`[a, b)`. -/
-
-/-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
-abbrev Block := Nat × Nat
-
-/-- The true fold of a single block within a given record — what an honest opening
-    must equal, and what an opening-complete `BlockOpener` supplies directly
-    (`OpeningComplete`). -/
-def blockFold (w : Record Entry) (blk : Block) : M := foldAll Γm μ ((w.drop blk.1).take blk.2)
-
 /-! ## The claim -/
 
 variable {V : Type} (finalize : M → V)
@@ -188,86 +157,6 @@ theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Commit
     (queryClaim_determined Γm μ finalize b v)
     (queryClaim_monotone Γm μ finalize b v) (queryClaim_hnp Γm μ finalize b v)
 
-/-! ## The abstract opening relation
-
-`BlockOpener` carries the abstract opening relation alone — "a small structure," per
-the design note this module implements — and nothing else: soundness (`H`,
-`OpeningSound`) and opening-completeness (`OpeningComplete`) are both external
-hypotheses on the theorems that consume them, never fields, exactly as `Core.
-Commitment`'s module doc distinguishes `binding` (a field, unconditionally required)
-from the collision extraction that discharges `Commitment.soundness` at the effective
-stratum (cited, conditional). `Instance.Window.windowScheme` is the concrete scheme
-built against this relation; `canonicalOpener` below is this module's own non-vacuity
-witness that `OpeningSound` and `OpeningComplete` are jointly satisfiable. -/
-
-/-- The abstract block-opening relation, bundled alone. -/
-structure BlockOpener (Comm : Type) (M : Type) where
-  /-- `openBlock h blk m` reads "the certificate's claim that block `blk` folds to `m`
-      opens against commitment `h`." -/
-  openBlock : Comm → Block → M → Prop
-
-variable {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm M)
-
-/-- **H** — block-opening soundness, the collision-freeness grant made local: every
-    accepted opening (a) equals the true fold of that block within the record that
-    produced the commitment, and (b) is only ever accepted for a block genuinely
-    *present* in that record (`blk.1 + blk.2 ≤ w.length`) — the abstract analogue of
-    "an authentication path cannot be produced for a leaf the tree does not yet
-    have," and exactly what recovers `queryClaim`'s own `b ≤ w.length` conjunct from
-    acceptance alone (`Instance.Window.prefixScheme_snapshotSound`). A hypothesis,
-    never a field, never an axiom. -/
-def OpeningSound : Prop :=
-  ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
-
-/-- Opening completeness: the true fold of every *present* block (`blk.1 + blk.2 ≤
-    w.length` — an out-of-range block is not something an honest prover ever holds a
-    genuine opening for, so completeness is scoped to it, exactly the blocks `H`'s
-    presence conjunct concerns) opens against the record's own commitment. Scoping to
-    presence is load-bearing, not cosmetic: an unscoped `∀ w blk` here would demand
-    acceptance for a block `H` simultaneously forbids (`blk.1 + blk.2 > w.length`),
-    making `OpeningSound ∧ OpeningComplete` jointly unsatisfiable by *any* `openBlock`
-    — `canonicalOpener_sound`/`canonicalOpener_complete` below are the non-vacuity
-    check that this scoped form is not itself vacuous. -/
-def OpeningComplete : Prop :=
-  ∀ w blk, blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
-
-/-- The canonical block opener: an opening is accepted exactly when it is the true
-    fold of a genuinely present block of *some* record committing to the given
-    commitment — well-defined (in the sense of forcing a unique witnessing record)
-    by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
-    `OpeningSound` and `OpeningComplete` are jointly satisfiable, not merely
-    individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
-    for `Commitment` itself. -/
-def canonicalOpener : BlockOpener Comm M where
-  openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
-
-theorem canonicalOpener_sound : OpeningSound Γm μ Γ (canonicalOpener Γm μ Γ) := by
-  intro w blk m hopen
-  obtain ⟨w', hw', hpresent, hm⟩ := hopen
-  have hww' : w' = w := Γ.binding w' w hw'
-  subst hww'
-  exact ⟨hpresent, hm⟩
-
-theorem canonicalOpener_complete : OpeningComplete Γm μ Γ (canonicalOpener Γm μ Γ) := by
-  intro w blk hpresent
-  exact ⟨w, rfl, hpresent, rfl⟩
-
-/-- The pointwise foldl-congruence step a snapshot-soundness proof over opened block
-    certificates needs — `Instance.Window.windowScheme_snapshotSound` is its consumer,
-    nothing in this module uses it locally: if every element's summary agrees with
-    `g'` applied to its image under `f`, folding by the summary directly matches
-    folding the image list by `g'`. -/
-theorem foldl_congr_of_pointwise {α β : Type} (l : List α) (f : α → β) (g : α → M)
-    (g' : β → M) (init : M) (h : ∀ p ∈ l, g p = g' (f p)) :
-    l.foldl (fun acc p => Γm.op acc (g p)) init
-      = (l.map f).foldl (fun acc x => Γm.op acc (g' x)) init := by
-  induction l generalizing init with
-  | nil => simp
-  | cons p ps ih =>
-      simp only [List.foldl_cons, List.map_cons]
-      rw [h p List.mem_cons_self]
-      exact ih (Γm.op init (g' (f p))) (fun q hq => h q (List.mem_cons_of_mem p hq))
-
 /-! ## Provable absence of refutation, as a query proof
 
 The grammar's own worked sentence for this instance: "I hold every refutation of c" —
@@ -276,8 +165,8 @@ on `c` up to that point is already in hand. The measure is parametric in an abst
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
 only that whether a given entry constitutes one is decidable per-entry — the semantics
 of `refutes` is the domain's business, kept out of this generality witness exactly as
-`openBlock`'s soundness is kept external (`OpeningSound`) rather than baked into
-`BlockOpener`. -/
+`openBlock`'s soundness is kept external (`Instance.Window.OpeningSound`) rather than
+baked into `Instance.Window.BlockOpener`. -/
 
 /-- The list-valued monoid `(List E, ++, [])` — a Mathlib-free stand-in for "the set
     of entries collected so far": union is `++` (duplicates never affect the `= []`
