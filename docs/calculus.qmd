@@ -228,7 +228,7 @@ Each sentence names the row it lands in and the declaration that carries it. Whe
 **Inclusion**, the digest fibre, with $\delta$ the per-entry digest and $\mathit{Digest}$ the domain's digest monoid.
 
 $$
-R \vdash^{+} \langle \delta ; \mathit{Digest} ; \mathit{id} \rangle [i,i{+}1) = h(e) \mathbin{\triangleleft} \pi \qquad \text{row 1}
+R \vdash^{+} \langle \delta ; \mathit{Digest} ; \mathit{id} \rangle [i,i{+}1) = \delta(e) \mathbin{\triangleleft} \pi \qquad \text{row 1}
 $$
 
 The membership form is `Witness.Cells.inclusionClaim`, determined and monotone (`Witness.Cells.inclusionClaim_determined`, `Witness.Cells.inclusionClaim_monotone`) and certifiable at the computable stratum (`TrichotomyComp.inclusionClaim_computableMembership`); the row-1 term is `Witness.Grammar.row1_witness_nondegenerate`.
