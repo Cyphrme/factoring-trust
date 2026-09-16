@@ -35,8 +35,10 @@ is wrong for this artifact.
   unmechanized (and said so).
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
-minimal: the full surety/build model, the deployment (eml) bridge, and any
-empirical demonstration. Those are follow-up work.
+minimal: the full surety/build model, the deployment (eml) bridge, and the
+companion engine. The paper reports the engine's scale run of the bounded
+construction in one paragraph, cited as a companion artifact, measured rather
+than proved; everything else those artifacts do is follow-up work.
 
 ## Structure — target
 A single self-contained Lean workspace:
