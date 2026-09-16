@@ -78,9 +78,7 @@ verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
 changes for windows. `Block`, `blockFold`, the abstract opening relation
 `BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
 are defined **here**, not in `Instance.QueryProof`: this module, and through it
-`Witness.Grammar`, is their only user, so they moved rather than staying
-reused-by-reference (`Instance.QueryProof`'s own module doc explains the same
-move from its side). `OpeningCompleteOn` is scoped to a predicate `P` on
+`Witness.Grammar`, is their only user. `OpeningCompleteOn` is scoped to a predicate `P` on
 blocks, rather than unconditional over every present block: no hashed tree
 satisfies an unconditional grant, since a Merkle tree opens only aligned
 blocks — see `OpeningCompleteOn`'s own doc comment below for the full
