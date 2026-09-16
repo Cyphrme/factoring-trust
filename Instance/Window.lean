@@ -39,13 +39,15 @@ The target, in three layers:
 2. The binary-tree instance: *aligned* power-of-two intervals — the shape a
    binary Merkle subtree actually covers, one hash per internal node, laid out
    high-bit/maximal-fit first (`binaryCover` below).
-3. A concrete Merkle opener meeting `OpeningSound`/`OpeningComplete` is **out of
-   scope here**: this module states the interface and the aligned instance
-   only, leaving `Op : BlockOpener Comm M` abstract throughout, exactly as
-   `Instance.QueryProof` does ("No Merkle hashing anywhere,"
-   `Instance/QueryProof.lean:44`). `Aligned`'s zero-length pin (`blk.2 = 0`,
-   below) is not a subtree; a concrete opener built for a real tree must open
-   it as a size proof at `b`, not as a hash.
+3. A concrete Merkle opener meeting `OpeningSound`/`OpeningCompleteOn` is **out
+   of scope here**: this module states the interface (`BlockOpener`,
+   `OpeningSound`, `OpeningCompleteOn`) and the aligned instance only, leaving
+   `Op : BlockOpener Comm M` abstract throughout. No Merkle hashing anywhere: `openBlock`'s
+   soundness stands on `OpeningSound` alone, not on a concrete
+   authentication-path construction — cryptography is the floor this artifact
+   does not descend to (see `AGENTS.md`). `Aligned`'s zero-length pin
+   (`blk.2 = 0`, below) is not a subtree; a concrete opener built for a real
+   tree must open it as a size proof at `b`, not as a hash.
 
 Generalizing to windows also exposes a soundness condition the prefix form
 hides for free: at `a = 0`, the only empty window is `b = 0`, where
@@ -71,17 +73,24 @@ needs both this module's scheme and `Witness.Grammar`'s `Term`/`denote`.
 
 ## What is reused, what is new
 
-`FoldMonoid`, `foldAll`, `foldAll_append`, `Block`, `blockFold`, `BlockOpener`,
-`OpeningSound`, `OpeningComplete` are `Instance.QueryProof`'s, reused verbatim
-(`open Instance.QueryProof` below) — nothing about the fold algebra or the
-abstract opening relation changes for windows. What is new is the *decomposition*
-layer: `Decomposition` names the coverage/reach/count obligations any block
-supplier must meet, `windowScheme` is the scheme built generically against one,
-and `binaryCover` is the one instance this module supplies, built to be
-genuinely *aligned* — every block a dyadic interval `[k·2ʲ, (k+1)·2ʲ)` —
-justified against `Aligned` below. `prefixScheme`, at the end of the module,
-specializes `windowScheme … binaryCover … 0 b` to `Instance.QueryProof.
-queryClaim`, defeq to it via `queryClaim_eq_windowClaim`.
+`FoldMonoid`, `foldAll`, `foldAll_append` are `Instance.QueryProof`'s, reused
+verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
+changes for windows. `Block`, `blockFold`, the abstract opening relation
+`BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
+are defined **here**, not in `Instance.QueryProof`: this module, and through it
+`Witness.Grammar`, is their only user. `OpeningCompleteOn` is scoped to a predicate `P` on
+blocks, rather than unconditional over every present block: no hashed tree
+satisfies an unconditional grant, since a Merkle tree opens only aligned
+blocks — see `OpeningCompleteOn`'s own doc comment below for the full
+argument. Beyond that scoping, what this module adds is the
+*decomposition* layer: `Decomposition` names the coverage/reach/count
+obligations any block supplier must meet, `windowScheme` is the scheme built
+generically against one (at `P := Aligned` for `binaryCover`, `hP :=
+binaryCover_aligned`), and `binaryCover` is the one instance this module
+supplies, built to be genuinely *aligned* — every block a dyadic interval
+`[k·2ʲ, (k+1)·2ʲ)` — justified against `Aligned` below. `prefixScheme`, at the
+end of the module, specializes `windowScheme … binaryCover … 0 b` to
+`Instance.QueryProof.queryClaim`, defeq to it via `queryClaim_eq_windowClaim`.
 -/
 
 namespace Instance.Window
@@ -139,6 +148,22 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
   rw [hrange]
   exact heq
 
+/-! ## The block infrastructure
+
+`Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
+and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
+`OpeningCompleteOn`) is stated over. They live here because this module, and
+through it `Witness.Grammar`, is their only user. -/
+
+/-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
+abbrev Block := Nat × Nat
+
+/-- The true fold of a single block within a given record — what an honest opening
+    must equal, and what an opening-complete `BlockOpener` supplies directly
+    (`OpeningCompleteOn`). -/
+def blockFold (μ : Entry → M) (w : Record Entry) (blk : Block) : M :=
+  foldAll Γm μ ((w.drop blk.1).take blk.2)
+
 /-! ## `Decomposition` — the block-supply interface `windowScheme` is generic over
 
 `windowScheme` below is stated over an arbitrary block supplier meeting three
@@ -184,7 +209,7 @@ def Consecutive : List Block → Nat → Prop
     `cover a b` to stay within `[0, b]`. A `cover` could satisfy `consecutive`,
     a one-conjunct `pinsEnd`, and `count` while also including a garbage
     zero-length block at an arbitrary out-of-range offset, and `windowScheme`'s
-    `completeness` would then be unprovable for it: `hc : OpeningComplete`
+    `completeness` would then be unprovable for it: `hc : OpeningCompleteOn`
     needs presence (`blk.1 + blk.2 ≤ w.length`) to manufacture an honest
     opening for *every* block `V` demands (`c.map Prod.fst = cover a b`), and
     nothing in the one-conjunct field supplies it for that stray block. The
@@ -213,7 +238,7 @@ structure Decomposition where
   /-- **Reach**, two halves (see the structure's own doc comment for why the
       first is here at all). Every block of `cover a b` ends at or before
       `b` — the fact `windowScheme`'s `completeness` needs so that `hc :
-      OpeningComplete`'s presence precondition is met for *every* block the
+      OpeningCompleteOn`'s presence precondition is met for *every* block the
       certificate must open, not only the positive-length ones `consecutive`
       bounds. Some block ends exactly at `b` — the fact
       `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
@@ -230,7 +255,112 @@ structure Decomposition where
       is `(cover a b).length`, bounded here by `bound a b`. -/
   count : ∀ a b, (cover a b).length ≤ bound a b
 
-variable {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm M)
+variable {Comm : Type} (Γ : Commitment Entry Comm)
+
+/-! ## The abstract opening relation
+
+`BlockOpener` carries the abstract opening relation alone — "a small structure,"
+per the design note this module implements — and nothing else: soundness (`H`,
+`OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
+hypotheses on the theorems that consume them, never fields, exactly as `Core.
+Commitment`'s module doc distinguishes `binding` (a field, unconditionally
+required) from the collision extraction that discharges `Commitment.soundness`
+at the effective stratum (cited, conditional). `windowScheme` below is the
+concrete scheme built against this relation; `canonicalOpener` below is this
+module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
+jointly satisfiable. They live here because this module, and through it
+`Witness.Grammar`, is their only user.
+
+**Why completeness is scoped to a predicate.** No hashed
+tree satisfies an unconditional grant: a Merkle tree opens only *aligned*
+blocks (`Aligned` below), and a real path opener genuinely cannot supply an
+opening for an arbitrary present block that happens not to be a subtree.
+`OpeningCompleteOn μ P` narrows the quantifier to blocks satisfying a supplied
+predicate `P`, so `windowScheme`'s own completeness hypothesis asks only for
+what the decomposition's blocks actually are (`hP` below, `binaryCover_aligned`
+supplying `P := Aligned` for `prefixScheme`). Unconditional completeness over
+present blocks is the case `P := fun _ => True`, where the `P blk` conjunct is
+vacuous. -/
+
+/-- The abstract block-opening relation, bundled alone. -/
+structure BlockOpener (Comm : Type) (M : Type) where
+  /-- `openBlock h blk m` reads "the certificate's claim that block `blk` folds to `m`
+      opens against commitment `h`." -/
+  openBlock : Comm → Block → M → Prop
+
+variable (Op : BlockOpener Comm M)
+
+/-- **H** — block-opening soundness, the collision-freeness grant made local: every
+    accepted opening (a) equals the true fold of that block within the record that
+    produced the commitment, and (b) is only ever accepted for a block genuinely
+    *present* in that record (`blk.1 + blk.2 ≤ w.length`) — the abstract analogue of
+    "an authentication path cannot be produced for a leaf the tree does not yet
+    have," and exactly what recovers `windowClaim`'s own `b ≤ w.length` conjunct
+    from acceptance alone (`windowScheme_snapshotSound` below). A hypothesis,
+    never a field, never an axiom. -/
+def OpeningSound (μ : Entry → M) : Prop :=
+  ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
+
+/-- Opening completeness, restricted to blocks satisfying `P`: the true fold of
+    every *present* block satisfying `P` (`blk.1 + blk.2 ≤ w.length` — an
+    out-of-range block is not something an honest prover ever holds a genuine
+    opening for, so completeness is scoped to it, exactly the blocks `H`'s
+    presence conjunct concerns) opens against the record's own commitment.
+    Scoping to presence is load-bearing, not cosmetic: an unscoped `∀ w blk`
+    here would demand acceptance for a block `H` simultaneously forbids
+    (`blk.1 + blk.2 > w.length`), making `OpeningSound ∧ OpeningCompleteOn`
+    jointly unsatisfiable by *any* `openBlock` — `canonicalOpener_sound`/
+    `canonicalOpener_complete` below are the non-vacuity check that this scoped
+    form is not itself vacuous, for every `P`. Scoping to `P` besides presence
+    is what lets a genuine Merkle-shaped opener, which opens only aligned
+    blocks, satisfy this hypothesis at all (`P := Aligned`, the module doc's
+    own "why" above); `P := fun _ => True` gives unconditional completeness
+    over present blocks. -/
+def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
+  ∀ w blk, P blk → blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
+
+/-- The canonical block opener: an opening is accepted exactly when it is the true
+    fold of a genuinely present block of *some* record committing to the given
+    commitment — well-defined (in the sense of forcing a unique witnessing record)
+    by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
+    `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
+    individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
+    for `Commitment` itself. -/
+def canonicalOpener (μ : Entry → M) : BlockOpener Comm M where
+  openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
+
+theorem canonicalOpener_sound (μ : Entry → M) :
+    OpeningSound Γm Γ (canonicalOpener Γm Γ μ) μ := by
+  intro w blk m hopen
+  obtain ⟨w', hw', hpresent, hm⟩ := hopen
+  have hww' : w' = w := Γ.binding w' w hw'
+  subst hww'
+  exact ⟨hpresent, hm⟩
+
+/-- Holds for **every** `P`, not only `Aligned`: `canonicalOpener` opens every
+    genuinely present block outright, so the `P blk` conjunct `OpeningCompleteOn`
+    demands is never the obstacle — the non-vacuity witness scoping to `P` did
+    not narrow. -/
+theorem canonicalOpener_complete (μ : Entry → M) (P : Block → Prop) :
+    OpeningCompleteOn Γm Γ (canonicalOpener Γm Γ μ) μ P := by
+  intro w blk _ hpresent
+  exact ⟨w, rfl, hpresent, rfl⟩
+
+/-- The pointwise foldl-congruence step a snapshot-soundness proof over opened block
+    certificates needs — `windowScheme_snapshotSound` below is its consumer,
+    nothing here uses it locally: if every element's summary agrees with
+    `g'` applied to its image under `f`, folding by the summary directly matches
+    folding the image list by `g'`. -/
+theorem foldl_congr_of_pointwise {α β : Type} (l : List α) (f : α → β) (g : α → M)
+    (g' : β → M) (init : M) (h : ∀ p ∈ l, g p = g' (f p)) :
+    l.foldl (fun acc p => Γm.op acc (g p)) init
+      = (l.map f).foldl (fun acc x => Γm.op acc (g' x)) init := by
+  induction l generalizing init with
+  | nil => simp
+  | cons p ps ih =>
+      simp only [List.foldl_cons, List.map_cons]
+      rw [h p List.mem_cons_self]
+      exact ih (Γm.op init (g' (f p))) (fun q hq => h q (List.mem_cons_of_mem p hq))
 
 /-! ## The block-combination bridge
 
@@ -313,9 +443,14 @@ theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Rec
 /-- The window-summary scheme: a certificate is a list of `(block, summary)`
     pairs matching `D.cover a b` exactly, each summary opened against the
     commitment through `Op`, and the finalized recombination equal to the
-    claimed answer. -/
+    claimed answer. Completeness needs only `OpeningCompleteOn Γm Γ Op μ P` for
+    the blocks the cover actually names, not an unconditional grant: `hP`
+    (quantified over every `a b` to match a decomposition's own `cover`, e.g.
+    `binaryCover_aligned`) supplies exactly that every block `D.cover a b`
+    names satisfies `P`. -/
 def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op) :
+    (a b : Nat) (v : V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
     Scheme Γ (windowClaim Γm Context μ finalize a b v) where
   Proof := List (Block × M)
   V := fun h c =>
@@ -339,7 +474,7 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
       subst hpblk
       have hpresent : blk.1 + blk.2 ≤ w.length :=
         Nat.le_trans ((D.pinsEnd a b).1 blk hblk) hble
-      exact hc w blk hpresent
+      exact hc w blk (hP a b blk hblk) hpresent
     · rw [List.foldl_map]
       show finalize ((D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
       rw [cover_fold_eq_windowFold Γm μ D w a b]
@@ -351,9 +486,10 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
     and the finalized combination of the *true* block folds equal to `v`,
     which `D.consecutive` identifies with `windowFold`. -/
 theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
-    (H : OpeningSound Γm μ Γ Op) :
-    SnapshotSound (windowScheme Γm Γ Op D Context μ finalize a b v hc) := by
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound Γm Γ Op μ) :
+    SnapshotSound (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   show ∀ w (c : List (Block × M)),
       (c.map Prod.fst = D.cover a b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
         finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
@@ -376,20 +512,22 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
 
 /-- Snapshot-sound plus `windowClaim_monotone` gives enduring-sound directly. -/
 theorem windowScheme_enduringSound (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op)
-    (H : OpeningSound Γm μ Γ Op) :
-    EnduringSound (windowScheme Γm Γ Op D Context μ finalize a b v hc) := by
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound Γm Γ Op μ) :
+    EnduringSound (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   intro w c hacc w' ξ hext
   exact windowClaim_monotone Γm Context μ finalize a b v w w' ξ
-    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v hc H w c hacc ξ) hext
+    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc ξ) hext
 
 /-- The certificate-length bound, structural (needs neither `H` nor `hc`): an
     accepted certificate's blocks are `D.cover a b` by `V`'s own definition, so
     its length is bounded by `D.bound a b` via `D.count`. -/
 theorem windowScheme_certLen (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm μ Γ Op) (h : Comm)
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (h : Comm)
     (c : List (Block × M))
-    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v hc).V h c) :
+    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
     c.length ≤ D.bound a b := by
   obtain ⟨hmap, _, _⟩ := hacc
   have hlen : c.length = (D.cover a b).length := by
@@ -1068,6 +1206,321 @@ theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ 
     subst hb0
     simp
 
+/-! ## The count bound, exact: one block per set bit of `b`
+
+The paper's own claim about the prefix cover — "one block per set bit of
+`b`" — has only been swept until now; `binaryCover_prefix_bound` above proves
+only an upper bound, loose by design (the general `Decomposition` bound
+`windowScheme` needs to hold for every window, not only the prefix). At
+`a = 0` the greedy walk never leaves the "remaining-bound" phase
+`greedyAux_length_bound`'s own proof names (`chooseExp_eq_log2_of_zero`
+starts it, `trailingZeros_advance_ge` keeps it there every step after): each
+step peels off the *largest* aligned block that still fits, which is exactly
+the standard "binary greedy" decomposition of `b` into distinct powers of
+two — one term per set bit, most-significant first. `popcount` below counts
+set bits the same way this greedy walk peels off blocks (most-significant
+bit first, via `Nat.log2`), which is what makes `greedyAux_length_eq_popcount`
+below line up with the walk's own recursion, no translation needed between a
+least-significant-bit popcount and a most-significant-bit walk. -/
+
+/-- `fuel` steps of "strip the highest set bit and count it" — the same
+    self-fuelled idiom `trailingZerosAux`/`trailingZeros` use, needed for the
+    identical reason: a well-founded-recursive definition leaves
+    `decide`/`rfl` stuck mid-reduction (`trailingZerosAux`'s own doc comment),
+    so `popcountAux`/`popcount` stay structural on `fuel` alone. -/
+def popcountAux : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, n => if n = 0 then 0 else 1 + popcountAux fuel (n - 2 ^ Nat.log2 n)
+
+/-- The number of set bits of `n` — `0` at `n = 0`, matching `popcountAux`'s
+    own base case; a value `binaryCover_prefix_popcount_zero` does not use
+    (`binaryCover.cover 0 0` has length `1`, the zero-length pin, not
+    `popcount 0`). -/
+def popcount (n : Nat) : Nat := popcountAux n n
+
+/-- `popcountAux`'s own `fuel` parameter is bookkeeping, not content — the
+    same invariant `trailingZerosAux_fuel_invariant` states, needed for the
+    same reason: `popcount`'s single self-fuelled call must be related to a
+    *recursive* call at a smaller value carrying its own, unrelated fuel
+    (`popcount_unfold` below), without re-deriving termination. -/
+theorem popcountAux_fuel_invariant :
+    ∀ n fuel fuel', n ≤ fuel → n ≤ fuel' → popcountAux fuel n = popcountAux fuel' n := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro fuel fuel' hf hf'
+    match fuel, fuel', hf, hf' with
+    | 0, 0, _, _ => rfl
+    | 0, f' + 1, hf, hf' =>
+        have hn : n = 0 := by omega
+        subst hn
+        simp [popcountAux]
+    | f + 1, 0, hf, hf' =>
+        have hn : n = 0 := by omega
+        subst hn
+        simp [popcountAux]
+    | f + 1, f' + 1, hf, hf' =>
+      by_cases hn0 : n = 0
+      · simp [popcountAux, hn0]
+      · show popcountAux (f + 1) n = popcountAux (f' + 1) n
+        simp only [popcountAux, hn0, if_false]
+        have hlt : n - 2 ^ Nat.log2 n < n := by
+          have h1 : 1 ≤ 2 ^ Nat.log2 n := Nat.one_le_two_pow
+          have h2 : 2 ^ Nat.log2 n ≤ n := Nat.log2_self_le hn0
+          omega
+        have h2 : n - 2 ^ Nat.log2 n ≤ f := by omega
+        have h2' : n - 2 ^ Nat.log2 n ≤ f' := by omega
+        have := ih (n - 2 ^ Nat.log2 n) hlt f f' h2 h2'
+        omega
+
+/-- `popcount` unfolds one step, purely in terms of itself, for `n ≠ 0` — the
+    recursive characterization the main theorem below is driven by, the same
+    role `trailingZeros_unfold` plays for `trailingZeros`. -/
+theorem popcount_unfold (n : Nat) (hn : n ≠ 0) :
+    popcount n = 1 + popcount (n - 2 ^ Nat.log2 n) := by
+  obtain ⟨f, hf⟩ : ∃ f, n = f + 1 := ⟨n - 1, by omega⟩
+  have hstep : popcountAux n n = popcountAux (f + 1) n := by
+    have h := congrArg (fun x => popcountAux x n) hf
+    simpa using h
+  show popcountAux n n = _
+  rw [hstep]
+  show (if n = 0 then 0 else 1 + popcountAux f (n - 2 ^ Nat.log2 n))
+      = 1 + popcount (n - 2 ^ Nat.log2 n)
+  rw [if_neg hn]
+  congr 1
+  have hlt : n - 2 ^ Nat.log2 n < n := by
+    have h1 : 1 ≤ 2 ^ Nat.log2 n := Nat.one_le_two_pow
+    have h2 : 2 ^ Nat.log2 n ≤ n := Nat.log2_self_le hn
+    omega
+  have hle : n - 2 ^ Nat.log2 n ≤ f := by omega
+  exact popcountAux_fuel_invariant (n - 2 ^ Nat.log2 n) f (n - 2 ^ Nat.log2 n) hle (Nat.le_refl _)
+
+/-- Every block `greedyAux` emits is bounded by the room available at the
+    walk's OWN starting offset `a`, not merely its own step's: room only
+    shrinks as the walk proceeds, so this bounds every block in the tail, not
+    only the one that emitted it. General over every `fuel a b` — no `hRB`
+    needed, unlike the two theorems below. -/
+theorem greedyAux_snd_le_log2 :
+    ∀ fuel a b blk, blk ∈ greedyAux fuel a b → blk.2 ≤ 2 ^ Nat.log2 (b - a) := by
+  intro fuel
+  induction fuel with
+  | zero => intro a b blk hmem; simp [greedyAux] at hmem
+  | succ fuel ih =>
+    intro a b blk hmem
+    unfold greedyAux at hmem
+    split at hmem
+    · rw [List.mem_cons] at hmem
+      rcases hmem with heq | hmem
+      · subst heq
+        exact Nat.pow_le_pow_right (by omega) (chooseExp_le_log2 a b)
+      · have hrec := ih _ _ _ hmem
+        have h2pow : 0 < 2 ^ chooseExp a b := Nat.two_pow_pos _
+        have hle : b - (a + 2 ^ chooseExp a b) ≤ b - a := by omega
+        have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+          log2_mono hle
+        exact Nat.le_trans hrec (Nat.pow_le_pow_right (by omega) hmono)
+    · simp at hmem
+
+/-- **One block per set bit.** `greedyAux`'s exact length, once the walk is
+    confined to the remaining-bound phase throughout (`hRB`, matching the
+    hypothesis `greedyAux_length_bound`'s own `ha0`/`hge` cases already
+    isolate): the number of blocks equals the popcount of the room to cover.
+    The alignment-bound phase that theorem's third case handles is excluded
+    by `hRB` — exactly the phase whose exponents merely *increase* rather
+    than exactly track `Nat.log2`, which is what would break the popcount
+    identity below (`harith`). -/
+theorem greedyAux_length_eq_popcount :
+    ∀ fuel a b, b - a ≤ fuel → (a = 0 ∨ Nat.log2 (b - a) ≤ trailingZeros a) →
+      (greedyAux fuel a b).length = popcount (b - a) := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro a b hf _
+    have hba : b - a = 0 := by omega
+    simp [greedyAux, hba, popcount, popcountAux]
+  | succ fuel ih =>
+    intro a b hf hRB
+    by_cases hab : a < b
+    · have hjeq : chooseExp a b = Nat.log2 (b - a) := by
+        rcases hRB with ha0 | hge
+        · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+        · by_cases ha0 : a = 0
+          · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+          · exact chooseExp_eq_log2_of_ge a b ha0 hge
+      have hunfold : greedyAux (fuel + 1) a b
+          = (a, 2 ^ chooseExp a b) :: greedyAux fuel (a + 2 ^ chooseExp a b) b := by
+        simp [greedyAux, hab]
+      have h2pow : 0 < 2 ^ chooseExp a b := Nat.two_pow_pos _
+      have hRB' : (a + 2 ^ chooseExp a b) = 0 ∨
+          Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ trailingZeros (a + 2 ^ chooseExp a b) := by
+        right
+        rcases hRB with ha0 | hge
+        · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+            trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+          have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+            log2_mono (by omega)
+          omega
+        · by_cases ha0 : a = 0
+          · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+          · have hdvd : 2 ^ (chooseExp a b) ∣ a := by
+              rw [hjeq]
+              exact (trailingZeros_dvd_iff (Nat.log2 (b - a)) a ha0).mpr hge
+            have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inr hdvd)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+      have hn' : b - (a + 2 ^ chooseExp a b) ≤ fuel := by omega
+      have IH := ih (a + 2 ^ chooseExp a b) b hn' hRB'
+      have hbane0 : b - a ≠ 0 := by omega
+      have hpu : popcount (b - a) = 1 + popcount ((b - a) - 2 ^ Nat.log2 (b - a)) :=
+        popcount_unfold (b - a) hbane0
+      have harith : (b - a) - 2 ^ Nat.log2 (b - a) = b - (a + 2 ^ chooseExp a b) := by
+        have hle2 : 2 ^ Nat.log2 (b - a) ≤ b - a := Nat.log2_self_le hbane0
+        rw [hjeq]
+        omega
+      rw [hunfold, List.length_cons, IH, hpu, harith]
+      omega
+    · have hba : b - a = 0 := by omega
+      have heq : greedyAux (fuel + 1) a b = [] := by
+        show (if a < b then (a, 2 ^ chooseExp a b) :: greedyAux fuel (a + 2 ^ chooseExp a b) b
+          else []) = []
+        rw [if_neg hab]
+      show (greedyAux (fuel + 1) a b).length = popcount (b - a)
+      rw [heq, hba]
+      show (0 : Nat) = popcount 0
+      rfl
+
+/-- **Distinct powers of two.** The prefix cover's block lengths strictly
+    decrease along the list, once the walk is confined to the remaining-bound
+    phase (`hRB`, the same condition `greedyAux_length_eq_popcount` needs):
+    each step's block is strictly larger than every block after it, since
+    `greedyAux_snd_le_log2` bounds the tail by the *shrunk* room and the
+    walk's own exponent strictly drops once room remains
+    (`remaining_step_halves`, the same fact `greedyAux_length_bound`'s own
+    remaining-bound case computes). Strict pairwise decrease gives
+    distinctness for free (`binaryCover_prefix_lengths_nodup` below): no two
+    elements of a strictly-decreasing list can be equal. -/
+theorem greedyAux_lengths_pairwise_gt :
+    ∀ fuel a b, (a = 0 ∨ Nat.log2 (b - a) ≤ trailingZeros a) →
+      ((greedyAux fuel a b).map Prod.snd).Pairwise (· > ·) := by
+  intro fuel
+  induction fuel with
+  | zero => intro a b _; simp [greedyAux]
+  | succ fuel ih =>
+    intro a b hRB
+    by_cases hab : a < b
+    · have hjeq : chooseExp a b = Nat.log2 (b - a) := by
+        rcases hRB with ha0 | hge
+        · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+        · by_cases ha0 : a = 0
+          · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+          · exact chooseExp_eq_log2_of_ge a b ha0 hge
+      have hunfold : greedyAux (fuel + 1) a b
+          = (a, 2 ^ chooseExp a b) :: greedyAux fuel (a + 2 ^ chooseExp a b) b := by
+        simp [greedyAux, hab]
+      have h2pow : 0 < 2 ^ chooseExp a b := Nat.two_pow_pos _
+      have hRB' : (a + 2 ^ chooseExp a b) = 0 ∨
+          Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ trailingZeros (a + 2 ^ chooseExp a b) := by
+        right
+        rcases hRB with ha0 | hge
+        · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+            trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+          have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+            log2_mono (by omega)
+          omega
+        · by_cases ha0 : a = 0
+          · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+          · have hdvd : 2 ^ (chooseExp a b) ∣ a := by
+              rw [hjeq]
+              exact (trailingZeros_dvd_iff (Nat.log2 (b - a)) a ha0).mpr hge
+            have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inr hdvd)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+      have hIH := ih (a + 2 ^ chooseExp a b) b hRB'
+      rw [hunfold]
+      simp only [List.map_cons]
+      refine List.Pairwise.cons ?_ hIH
+      intro y hy
+      rw [List.mem_map] at hy
+      obtain ⟨blk, hblk, hyeq⟩ := hy
+      subst hyeq
+      by_cases hlt : a + 2 ^ chooseExp a b < b
+      · have hble := greedyAux_snd_le_log2 fuel (a + 2 ^ chooseExp a b) b blk hblk
+        have hhalve : (b - a) - 2 ^ chooseExp a b < 2 ^ chooseExp a b :=
+          remaining_step_halves (b - a) (chooseExp a b) (by omega) hjeq
+        have hstrict : Nat.log2 (b - (a + 2 ^ chooseExp a b)) < chooseExp a b := by
+          rw [Nat.log2_lt (by omega)]
+          omega
+        exact Nat.lt_of_le_of_lt hble (Nat.pow_lt_pow_right (by omega) hstrict)
+      · exfalso
+        have heqnil : greedyAux fuel (a + 2 ^ chooseExp a b) b = [] :=
+          greedyAux_eq_nil_of_ge fuel _ b (by omega)
+        rw [heqnil] at hblk
+        exact absurd hblk (by simp)
+    · have heq : greedyAux (fuel + 1) a b = [] := by simp [greedyAux, hab]
+      rw [heq]
+      simp
+
+/-- **One block per set bit, stated on `binaryCover` itself.** `binaryCover.
+    cover 0 b` has exactly `popcount b` blocks, for `b > 0` — the greedy walk
+    from `a = 0` never leaves the remaining-bound phase (`Or.inl rfl`
+    instantiates `greedyAux_length_eq_popcount`'s own `hRB` at `a = 0`
+    trivially, per that theorem's own doc comment). -/
+theorem binaryCover_prefix_popcount (b : Nat) (hb : 0 < b) :
+    (binaryCover.cover 0 b).length = popcount b := by
+  show (if (0:Nat) < b then greedyCover 0 b else [(b, 0)]).length = popcount b
+  rw [if_pos hb]
+  show (greedyAux (b - 0) 0 b).length = popcount b
+  have h := greedyAux_length_eq_popcount (b - 0) 0 b (Nat.le_refl _) (Or.inl rfl)
+  rw [h]
+  congr 1
+
+/-- The `b = 0` case `binaryCover_prefix_popcount` excludes: the cover is the
+    single zero-length pin, length `1`, not `popcount 0 = 0` — the pin is not
+    a set bit. -/
+theorem binaryCover_prefix_popcount_zero : (binaryCover.cover 0 0).length = 1 := by decide
+
+/-- **The prefix cover's block lengths are pairwise distinct.** From
+    `greedyAux_lengths_pairwise_gt` for `b > 0`; at `b = 0` the cover is the
+    single pin. With `binaryCover_prefix_lengths_pow2` below, the blocks are
+    distinct powers of two summing to `b`, which are exactly its set bits. -/
+theorem binaryCover_prefix_lengths_nodup (b : Nat) :
+    ((binaryCover.cover 0 b).map Prod.snd).Nodup := by
+  show ((if (0:Nat) < b then greedyCover 0 b else [(b, 0)]).map Prod.snd).Nodup
+  by_cases hb : (0:Nat) < b
+  · simp only [hb, if_true]
+    show ((greedyAux (b - 0) 0 b).map Prod.snd).Nodup
+    have h := greedyAux_lengths_pairwise_gt (b - 0) 0 b (Or.inl rfl)
+    exact h.imp (fun {_ _} hxy => Nat.ne_of_gt hxy)
+  · simp only [hb, if_false]
+    simp
+
+/-- **Every block of a nonempty prefix cover has power-of-two length.** Each
+    block is `Aligned` (`binaryCover_aligned`), and for `b > 0` no block is
+    the zero-length pin, since every block of `greedyAux` has positive length
+    (`greedyAux_pos`). -/
+theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
+    ∀ blk ∈ binaryCover.cover 0 b, ∃ j, blk.2 = 2 ^ j := by
+  intro blk hblk
+  have hpos : 0 < blk.2 := by
+    have hmem : blk ∈ greedyAux (b - 0) 0 b := by
+      simpa [binaryCover, greedyCover, hb] using hblk
+    exact greedyAux_pos _ _ _ _ hmem
+  rcases binaryCover_aligned 0 b blk hblk with h0 | ⟨j, k, rfl⟩
+  · omega
+  · exact ⟨j, rfl⟩
+
 /-! ## The prefix specialization, `windowScheme … binaryCover … 0 b`
 
 `Instance.QueryProof.queryClaim` only ever answers a fixed prefix, `[0, b)` —
@@ -1088,21 +1541,28 @@ theorem queryClaim_eq_windowClaim (Context : Type) (μ : Entry → M) (finalize 
     queryClaim Γm μ finalize Context b v = windowClaim Γm Context μ finalize 0 b v := rfl
 
 /-- `queryClaim`'s own bounded scheme: `windowScheme … binaryCover … 0 b`,
-    defeq to a scheme for `queryClaim` via `queryClaim_eq_windowClaim`. -/
+    defeq to a scheme for `queryClaim` via `queryClaim_eq_windowClaim`.
+    Instantiates `windowScheme`'s predicate at `P := Aligned`, `hP :=
+    binaryCover_aligned`: `binaryCover`'s own blocks are exactly what
+    `Aligned` names, so `hc` need only complete aligned blocks, not every
+    present one — the form a genuine Merkle-tree opener can actually
+    satisfy. -/
 def prefixScheme (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
-    (hc : OpeningComplete Γm μ Γ Op) :
+    (hc : OpeningCompleteOn Γm Γ Op μ Aligned) :
     Scheme Γ (queryClaim Γm μ finalize Context b v) :=
-  windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v hc
+  windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc binaryCover_aligned
 
 theorem prefixScheme_snapshotSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) (hc : OpeningComplete Γm μ Γ Op) (H : OpeningSound Γm μ Γ Op) :
+    (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
     SnapshotSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
-  windowScheme_snapshotSound Γm Γ Op binaryCover Context μ finalize 0 b v hc H
+  windowScheme_snapshotSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
+    binaryCover_aligned H
 
 theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) (hc : OpeningComplete Γm μ Γ Op) (H : OpeningSound Γm μ Γ Op) :
+    (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
     EnduringSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
-  windowScheme_enduringSound Γm Γ Op binaryCover Context μ finalize 0 b v hc H
+  windowScheme_enduringSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
+    binaryCover_aligned H
 
 /-- The certificate-length bound, on `prefixScheme`'s own `Proof`: any
     certificate `V` accepts has at most `Nat.log2 b + 1` block summaries —
@@ -1110,7 +1570,7 @@ theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize
     `c.map Prod.fst = binaryCover.cover 0 b` conjunct and
     `binaryCover_prefix_bound`. -/
 theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
-    (hc : OpeningComplete Γm μ Γ Op) (h : Comm) (c : List (Block × M))
+    (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (h : Comm) (c : List (Block × M))
     (hacc : (prefixScheme Γm Γ Op Context μ finalize b v hc).V h c) :
     c.length ≤ Nat.log2 b + 1 := by
   obtain ⟨hmap, _, _⟩ := hacc
@@ -1127,7 +1587,7 @@ theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M �
     own `(M, μ, finalize)`, no new proof content. -/
 theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
     {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm (List Entry))
-    (hc : OpeningComplete (listMonoid Entry) (refuteMeasure refutes) Γ Op)
+    (hc : OpeningCompleteOn (listMonoid Entry) Γ Op (refuteMeasure refutes) Aligned)
     (h : Comm) (c : List (Block × List Entry))
     (hacc : (prefixScheme (listMonoid Entry) Γ Op Context (refuteMeasure refutes) List.isEmpty b
       true hc).V h c) :
@@ -1210,6 +1670,16 @@ example : binaryCover.cover 2 6 = [(2, 2), (4, 2)] := by decide
 example : binaryCover.cover 0 6 = [(0, 4), (4, 2)] := by decide
 example : binaryCover.cover 5 13 = [(5, 1), (6, 2), (8, 4), (12, 1)] := by decide
 
+/-- `binaryCover.cover 0 6`'s own two blocks above, `[(0,4),(4,2)]`, against
+    `6`'s two set bits (`110₂`) — the same `decide`-checked idiom, now for
+    `binaryCover_prefix_popcount`'s own claim. -/
+example : popcount 6 = 2 := by decide
+
+/-- `13`'s three set bits (`1101₂`); no cover literal above shares `b = 13`
+    with the prefix (`5 13` above starts at `a = 5`, not `0`), so this checks
+    `popcount` alone, against the count a reviewer can verify by hand. -/
+example : popcount 13 = 3 := by decide
+
 /-! ## The axiom footprint, on this module's theorems
 
 `Entry`/`Context`/`M`/`V`/`Comm` are parameters (per `Core.lean`'s own module
@@ -1237,5 +1707,17 @@ info: 'Instance.Window.binaryCover_prefix_bound' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms binaryCover_prefix_bound
+
+/--
+info: 'Instance.Window.binaryCover_prefix_popcount' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms binaryCover_prefix_popcount
+
+/--
+info: 'Instance.Window.binaryCover_prefix_lengths_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms binaryCover_prefix_lengths_nodup
 
 end Instance.Window
