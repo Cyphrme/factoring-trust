@@ -39,10 +39,10 @@ The target, in three layers:
 2. The binary-tree instance: *aligned* power-of-two intervals — the shape a
    binary Merkle subtree actually covers, one hash per internal node, laid out
    high-bit/maximal-fit first (`binaryCover` below).
-3. A concrete Merkle opener meeting `OpeningSound`/`OpeningComplete` is **out of
-   scope here**: this module states the interface (`BlockOpener`, `OpeningSound`,
-   `OpeningComplete`) and the aligned instance only, leaving `Op : BlockOpener
-   Comm M` abstract throughout. No Merkle hashing anywhere: `openBlock`'s
+3. A concrete Merkle opener meeting `OpeningSound`/`OpeningCompleteOn` is **out
+   of scope here**: this module states the interface (`BlockOpener`,
+   `OpeningSound`, `OpeningCompleteOn`) and the aligned instance only, leaving
+   `Op : BlockOpener Comm M` abstract throughout. No Merkle hashing anywhere: `openBlock`'s
    soundness stands on `OpeningSound` alone, not on a concrete
    authentication-path construction — cryptography is the floor this artifact
    does not descend to (see `AGENTS.md`). `Aligned`'s zero-length pin
@@ -76,18 +76,23 @@ needs both this module's scheme and `Witness.Grammar`'s `Term`/`denote`.
 `FoldMonoid`, `foldAll`, `foldAll_append` are `Instance.QueryProof`'s, reused
 verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
 changes for windows. `Block`, `blockFold`, the abstract opening relation
-`BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningComplete`
+`BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
 are defined **here**, not in `Instance.QueryProof`: this module, and through it
 `Witness.Grammar`, is their only user, so they moved rather than staying
 reused-by-reference (`Instance.QueryProof`'s own module doc explains the same
-move from its side). What is new beyond that relocation is the *decomposition*
-layer: `Decomposition` names the coverage/reach/count obligations any block
-supplier must meet, `windowScheme` is the scheme built generically against one,
-and `binaryCover` is the one instance this module supplies, built to be
-genuinely *aligned* — every block a dyadic interval `[k·2ʲ, (k+1)·2ʲ)` —
-justified against `Aligned` below. `prefixScheme`, at the end of the module,
-specializes `windowScheme … binaryCover … 0 b` to `Instance.QueryProof.
-queryClaim`, defeq to it via `queryClaim_eq_windowClaim`.
+move from its side). `OpeningCompleteOn` is scoped to a predicate `P` on
+blocks, rather than unconditional over every present block: no hashed tree
+satisfies an unconditional grant, since a Merkle tree opens only aligned
+blocks — see `OpeningCompleteOn`'s own doc comment below for the full
+argument. What is new beyond the relocation and that scoping is the
+*decomposition* layer: `Decomposition` names the coverage/reach/count
+obligations any block supplier must meet, `windowScheme` is the scheme built
+generically against one (at `P := Aligned` for `binaryCover`, `hP :=
+binaryCover_aligned`), and `binaryCover` is the one instance this module
+supplies, built to be genuinely *aligned* — every block a dyadic interval
+`[k·2ʲ, (k+1)·2ʲ)` — justified against `Aligned` below. `prefixScheme`, at the
+end of the module, specializes `windowScheme … binaryCover … 0 b` to
+`Instance.QueryProof.queryClaim`, defeq to it via `queryClaim_eq_windowClaim`.
 -/
 
 namespace Instance.Window
@@ -149,7 +154,7 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
 
 `Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
 and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
-`OpeningComplete`) is stated over — moved here, from `Instance.QueryProof`,
+`OpeningCompleteOn`) is stated over — moved here, from `Instance.QueryProof`,
 because this module is their only user, and, through it, `Witness.Grammar`'s
 (`Instance.QueryProof`'s own module doc explains the same move from its
 side). -/
@@ -159,7 +164,7 @@ abbrev Block := Nat × Nat
 
 /-- The true fold of a single block within a given record — what an honest opening
     must equal, and what an opening-complete `BlockOpener` supplies directly
-    (`OpeningComplete`). -/
+    (`OpeningCompleteOn`). -/
 def blockFold (μ : Entry → M) (w : Record Entry) (blk : Block) : M :=
   foldAll Γm μ ((w.drop blk.1).take blk.2)
 
@@ -208,7 +213,7 @@ def Consecutive : List Block → Nat → Prop
     `cover a b` to stay within `[0, b]`. A `cover` could satisfy `consecutive`,
     a one-conjunct `pinsEnd`, and `count` while also including a garbage
     zero-length block at an arbitrary out-of-range offset, and `windowScheme`'s
-    `completeness` would then be unprovable for it: `hc : OpeningComplete`
+    `completeness` would then be unprovable for it: `hc : OpeningCompleteOn`
     needs presence (`blk.1 + blk.2 ≤ w.length`) to manufacture an honest
     opening for *every* block `V` demands (`c.map Prod.fst = cover a b`), and
     nothing in the one-conjunct field supplies it for that stray block. The
@@ -237,7 +242,7 @@ structure Decomposition where
   /-- **Reach**, two halves (see the structure's own doc comment for why the
       first is here at all). Every block of `cover a b` ends at or before
       `b` — the fact `windowScheme`'s `completeness` needs so that `hc :
-      OpeningComplete`'s presence precondition is met for *every* block the
+      OpeningCompleteOn`'s presence precondition is met for *every* block the
       certificate must open, not only the positive-length ones `consecutive`
       bounds. Some block ends exactly at `b` — the fact
       `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
@@ -260,15 +265,26 @@ variable {Comm : Type} (Γ : Commitment Entry Comm)
 
 `BlockOpener` carries the abstract opening relation alone — "a small structure,"
 per the design note this module implements — and nothing else: soundness (`H`,
-`OpeningSound`) and opening-completeness (`OpeningComplete`) are both external
+`OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
 hypotheses on the theorems that consume them, never fields, exactly as `Core.
 Commitment`'s module doc distinguishes `binding` (a field, unconditionally
 required) from the collision extraction that discharges `Commitment.soundness`
 at the effective stratum (cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `canonicalOpener` below is this
-module's own non-vacuity witness that `OpeningSound` and `OpeningComplete` are
+module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
 jointly satisfiable. Moved here, from `Instance.QueryProof`, because this
-module, and through it `Witness.Grammar`, is the only user. -/
+module, and through it `Witness.Grammar`, is the only user.
+
+**Why `OpeningCompleteOn`, not an unconditional `OpeningComplete`.** No hashed
+tree satisfies an unconditional grant: a Merkle tree opens only *aligned*
+blocks (`Aligned` below), and a real path opener genuinely cannot supply an
+opening for an arbitrary present block that happens not to be a subtree.
+`OpeningCompleteOn μ P` narrows the quantifier to blocks satisfying a supplied
+predicate `P`, so `windowScheme`'s own completeness hypothesis asks only for
+what the decomposition's blocks actually are (`hP` below, `binaryCover_aligned`
+supplying `P := Aligned` for `prefixScheme`). The old unconditional form is not
+lost, only named differently: `OpeningCompleteOn μ (fun _ => True)` is the same
+grant `OpeningComplete` used to be, modulo the now-vacuous `P blk` conjunct. -/
 
 /-- The abstract block-opening relation, bundled alone. -/
 structure BlockOpener (Comm : Type) (M : Type) where
@@ -289,23 +305,29 @@ variable (Op : BlockOpener Comm M)
 def OpeningSound (μ : Entry → M) : Prop :=
   ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
 
-/-- Opening completeness: the true fold of every *present* block (`blk.1 + blk.2 ≤
-    w.length` — an out-of-range block is not something an honest prover ever holds a
-    genuine opening for, so completeness is scoped to it, exactly the blocks `H`'s
-    presence conjunct concerns) opens against the record's own commitment. Scoping to
-    presence is load-bearing, not cosmetic: an unscoped `∀ w blk` here would demand
-    acceptance for a block `H` simultaneously forbids (`blk.1 + blk.2 > w.length`),
-    making `OpeningSound ∧ OpeningComplete` jointly unsatisfiable by *any* `openBlock`
-    — `canonicalOpener_sound`/`canonicalOpener_complete` below are the non-vacuity
-    check that this scoped form is not itself vacuous. -/
-def OpeningComplete (μ : Entry → M) : Prop :=
-  ∀ w blk, blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
+/-- Opening completeness, restricted to blocks satisfying `P`: the true fold of
+    every *present* block satisfying `P` (`blk.1 + blk.2 ≤ w.length` — an
+    out-of-range block is not something an honest prover ever holds a genuine
+    opening for, so completeness is scoped to it, exactly the blocks `H`'s
+    presence conjunct concerns) opens against the record's own commitment.
+    Scoping to presence is load-bearing, not cosmetic: an unscoped `∀ w blk`
+    here would demand acceptance for a block `H` simultaneously forbids
+    (`blk.1 + blk.2 > w.length`), making `OpeningSound ∧ OpeningCompleteOn`
+    jointly unsatisfiable by *any* `openBlock` — `canonicalOpener_sound`/
+    `canonicalOpener_complete` below are the non-vacuity check that this scoped
+    form is not itself vacuous, for every `P`. Scoping to `P` besides presence
+    is what lets a genuine Merkle-shaped opener, which opens only aligned
+    blocks, satisfy this hypothesis at all (`P := Aligned`, the module doc's
+    own "why" above); `P := fun _ => True` recovers the old unconditional
+    grant exactly. -/
+def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
+  ∀ w blk, P blk → blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
 
 /-- The canonical block opener: an opening is accepted exactly when it is the true
     fold of a genuinely present block of *some* record committing to the given
     commitment — well-defined (in the sense of forcing a unique witnessing record)
     by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
-    `OpeningSound` and `OpeningComplete` are jointly satisfiable, not merely
+    `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
     individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
     for `Commitment` itself. -/
 def canonicalOpener (μ : Entry → M) : BlockOpener Comm M where
@@ -319,9 +341,13 @@ theorem canonicalOpener_sound (μ : Entry → M) :
   subst hww'
   exact ⟨hpresent, hm⟩
 
-theorem canonicalOpener_complete (μ : Entry → M) :
-    OpeningComplete Γm Γ (canonicalOpener Γm Γ μ) μ := by
-  intro w blk hpresent
+/-- Holds for **every** `P`, not only `Aligned`: `canonicalOpener` opens every
+    genuinely present block outright, so the `P blk` conjunct `OpeningCompleteOn`
+    demands is never the obstacle — the non-vacuity witness scoping to `P` did
+    not narrow. -/
+theorem canonicalOpener_complete (μ : Entry → M) (P : Block → Prop) :
+    OpeningCompleteOn Γm Γ (canonicalOpener Γm Γ μ) μ P := by
+  intro w blk _ hpresent
   exact ⟨w, rfl, hpresent, rfl⟩
 
 /-- The pointwise foldl-congruence step a snapshot-soundness proof over opened block
@@ -421,9 +447,14 @@ theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Rec
 /-- The window-summary scheme: a certificate is a list of `(block, summary)`
     pairs matching `D.cover a b` exactly, each summary opened against the
     commitment through `Op`, and the finalized recombination equal to the
-    claimed answer. -/
+    claimed answer. Completeness needs only `OpeningCompleteOn Γm Γ Op μ P` for
+    the blocks the cover actually names, not an unconditional grant: `hP`
+    (quantified over every `a b` to match a decomposition's own `cover`, e.g.
+    `binaryCover_aligned`) supplies exactly that every block `D.cover a b`
+    names satisfies `P`. -/
 def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) (hc : OpeningComplete Γm Γ Op μ) :
+    (a b : Nat) (v : V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
     Scheme Γ (windowClaim Γm Context μ finalize a b v) where
   Proof := List (Block × M)
   V := fun h c =>
@@ -447,7 +478,7 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
       subst hpblk
       have hpresent : blk.1 + blk.2 ≤ w.length :=
         Nat.le_trans ((D.pinsEnd a b).1 blk hblk) hble
-      exact hc w blk hpresent
+      exact hc w blk (hP a b blk hblk) hpresent
     · rw [List.foldl_map]
       show finalize ((D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
       rw [cover_fold_eq_windowFold Γm μ D w a b]
@@ -459,9 +490,10 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
     and the finalized combination of the *true* block folds equal to `v`,
     which `D.consecutive` identifies with `windowFold`. -/
 theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm Γ Op μ)
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
-    SnapshotSound (windowScheme Γm Γ Op D Context μ finalize a b v hc) := by
+    SnapshotSound (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   show ∀ w (c : List (Block × M)),
       (c.map Prod.fst = D.cover a b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
         finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
@@ -484,20 +516,22 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
 
 /-- Snapshot-sound plus `windowClaim_monotone` gives enduring-sound directly. -/
 theorem windowScheme_enduringSound (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm Γ Op μ)
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
-    EnduringSound (windowScheme Γm Γ Op D Context μ finalize a b v hc) := by
+    EnduringSound (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   intro w c hacc w' ξ hext
   exact windowClaim_monotone Γm Context μ finalize a b v w w' ξ
-    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v hc H w c hacc ξ) hext
+    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc ξ) hext
 
 /-- The certificate-length bound, structural (needs neither `H` nor `hc`): an
     accepted certificate's blocks are `D.cover a b` by `V`'s own definition, so
     its length is bounded by `D.bound a b` via `D.count`. -/
 theorem windowScheme_certLen (D : Decomposition) (Context : Type) (μ : Entry → M)
-    (finalize : M → V) (a b : Nat) (v : V) (hc : OpeningComplete Γm Γ Op μ) (h : Comm)
+    (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (h : Comm)
     (c : List (Block × M))
-    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v hc).V h c) :
+    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
     c.length ≤ D.bound a b := by
   obtain ⟨hmap, _, _⟩ := hacc
   have hlen : c.length = (D.cover a b).length := by
@@ -1196,21 +1230,28 @@ theorem queryClaim_eq_windowClaim (Context : Type) (μ : Entry → M) (finalize 
     queryClaim Γm μ finalize Context b v = windowClaim Γm Context μ finalize 0 b v := rfl
 
 /-- `queryClaim`'s own bounded scheme: `windowScheme … binaryCover … 0 b`,
-    defeq to a scheme for `queryClaim` via `queryClaim_eq_windowClaim`. -/
+    defeq to a scheme for `queryClaim` via `queryClaim_eq_windowClaim`.
+    Instantiates `windowScheme`'s predicate at `P := Aligned`, `hP :=
+    binaryCover_aligned`: `binaryCover`'s own blocks are exactly what
+    `Aligned` names, so `hc` need only complete aligned blocks, not every
+    present one — the form a genuine Merkle-tree opener can actually
+    satisfy. -/
 def prefixScheme (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
-    (hc : OpeningComplete Γm Γ Op μ) :
+    (hc : OpeningCompleteOn Γm Γ Op μ Aligned) :
     Scheme Γ (queryClaim Γm μ finalize Context b v) :=
-  windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v hc
+  windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc binaryCover_aligned
 
 theorem prefixScheme_snapshotSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) (hc : OpeningComplete Γm Γ Op μ) (H : OpeningSound Γm Γ Op μ) :
+    (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
     SnapshotSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
-  windowScheme_snapshotSound Γm Γ Op binaryCover Context μ finalize 0 b v hc H
+  windowScheme_snapshotSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
+    binaryCover_aligned H
 
 theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) (hc : OpeningComplete Γm Γ Op μ) (H : OpeningSound Γm Γ Op μ) :
+    (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
     EnduringSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
-  windowScheme_enduringSound Γm Γ Op binaryCover Context μ finalize 0 b v hc H
+  windowScheme_enduringSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
+    binaryCover_aligned H
 
 /-- The certificate-length bound, on `prefixScheme`'s own `Proof`: any
     certificate `V` accepts has at most `Nat.log2 b + 1` block summaries —
@@ -1218,7 +1259,7 @@ theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize
     `c.map Prod.fst = binaryCover.cover 0 b` conjunct and
     `binaryCover_prefix_bound`. -/
 theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
-    (hc : OpeningComplete Γm Γ Op μ) (h : Comm) (c : List (Block × M))
+    (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (h : Comm) (c : List (Block × M))
     (hacc : (prefixScheme Γm Γ Op Context μ finalize b v hc).V h c) :
     c.length ≤ Nat.log2 b + 1 := by
   obtain ⟨hmap, _, _⟩ := hacc
@@ -1235,7 +1276,7 @@ theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M �
     own `(M, μ, finalize)`, no new proof content. -/
 theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
     {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm (List Entry))
-    (hc : OpeningComplete (listMonoid Entry) Γ Op (refuteMeasure refutes))
+    (hc : OpeningCompleteOn (listMonoid Entry) Γ Op (refuteMeasure refutes) Aligned)
     (h : Comm) (c : List (Block × List Entry))
     (hacc : (prefixScheme (listMonoid Entry) Γ Op Context (refuteMeasure refutes) List.isEmpty b
       true hc).V h c) :

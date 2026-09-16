@@ -902,15 +902,16 @@ theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid
 theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
     (Γm : Instance.QueryProof.FoldMonoid M) (Γ : Commitment Entry Comm)
     (Op : Instance.Window.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) (hc : Instance.Window.OpeningComplete Γm Γ Op μ)
+    (a b : Nat) (v : V)
+    (hc : Instance.Window.OpeningCompleteOn Γm Γ Op μ Instance.Window.Aligned)
     (H : Instance.Window.OpeningSound Γm Γ Op μ) :
     (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)
         = Instance.Window.windowClaim Γm Context μ finalize a b v) ∧
       EnduringSound (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ
-        finalize a b v hc) ∧
+        finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned) ∧
       (∀ h (c : List (Instance.Window.Block × M)),
           (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
-              hc).V h c →
+              Instance.Window.Aligned hc Instance.Window.binaryCover_aligned).V h c →
             c.length ≤ 2 * Nat.log2 (b - a) + 2) := by
   refine ⟨?_, ?_, ?_⟩
   · funext w ξ
@@ -918,10 +919,10 @@ theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
         = (b ≤ w.length ∧ finalize (Instance.Window.windowFold Γm μ w a b) = v)
     rw [windowFold_eq_rangeFold]
   · exact Instance.Window.windowScheme_enduringSound Γm Γ Op Instance.Window.binaryCover Context μ
-      finalize a b v hc H
+      finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned H
   · intro h c hacc
     exact Instance.Window.windowScheme_certLen Γm Γ Op Instance.Window.binaryCover Context μ
-      finalize a b v hc h c hacc
+      finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned h c hacc
 
 /-! `Entry`/`Context`/`M`/`V`/`Comm` are parameters (`Core.lean`'s own module
 doc), so this proof should add no axiom of its own — `#guard_msgs`
