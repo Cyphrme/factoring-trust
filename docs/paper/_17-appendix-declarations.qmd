@@ -27,7 +27,7 @@ Every Lean declaration a `[Dn]` superscript points to, in order of first use. Th
 | [D15]{#decl-D15} |  | `EonEalm.hasChecker_trivial` | [`Core/Corollaries.lean:45`](../../Core/Corollaries.lean#L45) |
 | [D16]{#decl-D16} |  | `Effective.NonCertifiable.unsettledClaim_not_computableMembership` | [`Effective/NonCertifiable.lean:238`](../../Effective/NonCertifiable.lean#L238) |
 | [D17]{#decl-D17} |  | `EonEalm.snapshot_iff_determined_ALL` | [`Core/Corollaries.lean:117`](../../Core/Corollaries.lean#L117) |
-| [D18]{#decl-D18} |  | `Witness.Grammar.Term` | [`Witness/Grammar.lean:122`](../../Witness/Grammar.lean#L122) |
+| [D18]{#decl-D18} |  | `Witness.Grammar.Term` | [`Witness/Grammar.lean:121`](../../Witness/Grammar.lean#L121) |
 | [D19]{#decl-D19} |  | `Instance.QueryProof.isTip_not_monotone` | [`Instance/QueryProof.lean:274`](../../Instance/QueryProof.lean#L274) |
 | [D20]{#decl-D20} |  | `Ceiling.seeds_always_residual` | [`Ceiling/Accounting.lean:306`](../../Ceiling/Accounting.lean#L306) |
 | [D21]{#decl-D21} |  | `Ceiling.no_seed_discharged` | [`Ceiling/Junction.lean:407`](../../Ceiling/Junction.lean#L407) |
@@ -35,24 +35,24 @@ Every Lean declaration a `[Dn]` superscript points to, in order of first use. Th
 | [D23]{#decl-D23} |  | `Ceiling.basis_mono_snapshot` | [`Ceiling/Accounting.lean:670`](../../Ceiling/Accounting.lean#L670) |
 | [D24]{#decl-D24} | **`basis_mono_closure`**: the assumption basis is monotone in closure membership — an artifact's basis contains its inputs' bases. | `Ceiling.basis_mono_closure` | [`Ceiling/Accounting.lean:97`](../../Ceiling/Accounting.lean#L97) |
 | [D25]{#decl-D25} | Every `closed` member of `a`'s closure carries a policy-admitted vouch **for that member's own `id` at that member's own tag** enumerated in `basis a` — the asserted-species half. | `Ceiling.closed_carries_vouch_in_basis` | [`Ceiling/Accounting.lean:390`](../../Ceiling/Accounting.lean#L390) |
-| [D26]{#decl-D26} |  | `Witness.Grammar.rangeClaim_monotone` | [`Witness/Grammar.lean:167`](../../Witness/Grammar.lean#L167) |
+| [D26]{#decl-D26} |  | `Witness.Grammar.rangeClaim_monotone` | [`Witness/Grammar.lean:166`](../../Witness/Grammar.lean#L166) |
 | [D27]{#decl-D27} |  | `EonEalm.asOf_monotone` | [`Core/Growth.lean:234`](../../Core/Growth.lean#L234) |
 | [D28]{#decl-D28} |  | `EonEalm.asOf_enduring` | [`Core/Growth.lean:282`](../../Core/Growth.lean#L282) |
-| [D29]{#decl-D29} | **SOUNDNESS.** A term tagged `checkedFixed` (Row 1) denotes a claim that is `Determined` and `Monotone`, and — `HasChecker` being trivially satisfiable at the oracle stratum this Mathlib-free package works at (`hasChecker_trivial`, consumed inside `rangeClaim_enduring_exists`) — admits an enduring-sound scheme over *any* commitment. | `Witness.Grammar.checkedFixed_sound` | [`Witness/Grammar.lean:227`](../../Witness/Grammar.lean#L227) |
+| [D29]{#decl-D29} | **SOUNDNESS.** A term tagged `checkedFixed` (Row 1) denotes a claim that is `Determined` and `Monotone`, and — `HasChecker` being trivially satisfiable at the oracle stratum this Mathlib-free package works at (`hasChecker_trivial`, consumed inside `rangeClaim_enduring_exists`) — admits an enduring-sound scheme over *any* commitment. | `Witness.Grammar.checkedFixed_sound` | [`Witness/Grammar.lean:226`](../../Witness/Grammar.lean#L226) |
 | [D30]{#decl-D30} |  | `Instance.QueryProof.foldAll_append` | [`Instance/QueryProof.lean:96`](../../Instance/QueryProof.lean#L96) |
-| [D31]{#decl-D31} | The certificate-length bound, on `prefixScheme`'s own `Proof`: any certificate `V` accepts has at most `Nat.log2 b + 1` block summaries — structural (needs neither `H` nor `hc`), read directly off acceptance's `c.map Prod.fst = binaryCover.cover 0 b` conjunct and `binaryCover_prefix_bound`. | `Instance.Window.prefixScheme_certLen` | [`Instance/Window.lean:1561`](../../Instance/Window.lean#L1561) |
+| [D31]{#decl-D31} | The certificate-length bound, on `prefixScheme`'s own `Proof`: any certificate `V` accepts has at most `Nat.log2 b + 1` block summaries — structural (needs neither `H` nor `hc`), read directly off acceptance's `c.map Prod.fst = binaryCover.cover 0 b` conjunct and `binaryCover_prefix_bound`. | `Instance.Window.prefixScheme_certLen` | [`Instance/Window.lean:1574`](../../Instance/Window.lean#L1574) |
 | [D32]{#decl-D32} |  | `Witness.Composition.and_closed_row1` | [`Witness/Composition.lean:186`](../../Witness/Composition.lean#L186) |
 | [D33]{#decl-D33} |  | `Witness.Composition.or_closed_row1` | [`Witness/Composition.lean:195`](../../Witness/Composition.lean#L195) |
 | [D34]{#decl-D34} |  | `Witness.Composition.Claim.and` | [`Witness/Composition.lean:73`](../../Witness/Composition.lean#L73) |
 | [D35]{#decl-D35} |  | `Witness.Composition.Claim.or` | [`Witness/Composition.lean:77`](../../Witness/Composition.lean#L77) |
 | [D36]{#decl-D36} |  | `Witness.Composition.and_contamination` | [`Witness/Composition.lean:296`](../../Witness/Composition.lean#L296) |
 | [D37]{#decl-D37} |  | `Witness.Composition.and_contamination_not_universal` | [`Witness/Composition.lean:264`](../../Witness/Composition.lean#L264) |
-| [D38]{#decl-D38} |  | `Witness.Grammar.denote_isFold_uniform` | [`Witness/Grammar.lean:763`](../../Witness/Grammar.lean#L763) |
-| [D39]{#decl-D39} |  | `Witness.Grammar.worldFixed_no_uniform_fold` | [`Witness/Grammar.lean:522`](../../Witness/Grammar.lean#L522) |
+| [D38]{#decl-D38} |  | `Witness.Grammar.denote_isFold_uniform` | [`Witness/Grammar.lean:762`](../../Witness/Grammar.lean#L762) |
+| [D39]{#decl-D39} |  | `Witness.Grammar.worldFixed_no_uniform_fold` | [`Witness/Grammar.lean:521`](../../Witness/Grammar.lean#L521) |
 | [D40]{#decl-D40} |  | `Witness.Coverage.IsListHom` | [`Witness/Coverage.lean:106`](../../Witness/Coverage.lean#L106) |
 | [D41]{#decl-D41} | **COVERAGE.** Every list homomorphism `h` is denoted by a term: for *every* comparison value `v`, the claim "`h w = v`" — a predicate over the record stated with no reference to `Term` — is exactly `denote` of the `checkedMoving` term built from `IsListHom h`'s own witnessing monoid, `h`'s own singleton values as measure, the identity function as finalizer, and lower bound `a := 0` (`h w` reads the whole record, so the term's own `[a, now)` window is `[0, now)` here). | `Witness.Coverage.coverage` | [`Witness/Coverage.lean:146`](../../Witness/Coverage.lean#L146) |
-| [D42]{#decl-D42} |  | `Witness.Grammar.adequacy_nominative` | [`Witness/Grammar.lean:811`](../../Witness/Grammar.lean#L811) |
-| [D43]{#decl-D43} |  | `Witness.Grammar.degenerate_row5_witness_determined_and_monotone` | [`Witness/Grammar.lean:581`](../../Witness/Grammar.lean#L581) |
+| [D42]{#decl-D42} |  | `Witness.Grammar.adequacy_nominative` | [`Witness/Grammar.lean:810`](../../Witness/Grammar.lean#L810) |
+| [D43]{#decl-D43} |  | `Witness.Grammar.degenerate_row5_witness_determined_and_monotone` | [`Witness/Grammar.lean:580`](../../Witness/Grammar.lean#L580) |
 | [D44]{#decl-D44} | An undeclared leaf — a `ground` node the domain never flagged a seed — classifies `establishGap`: it carries no payload, so nothing in the cascade can gate or vouch for it. | `Ceiling.nonseed_ground_anonymous` | [`Ceiling/Classify.lean:122`](../../Ceiling/Classify.lean#L122) |
 | [D45]{#decl-D45} | **`ProvenanceFloor(a)`** (formerly `ProvenanceCeiling`; the bounded interval has two ends and this is the lower): the provenance floor, stated NODE-WISE — every non-seed member of `a`'s closure is itself `established`: its own `gate` passes over its own payload, and an admitted vouch names its own `id` at its own `tagOf` payload. | `Ceiling.ProvenanceFloor` | [`Ceiling/Accounting.lean:228`](../../Ceiling/Accounting.lean#L228) |
 | [D46]{#decl-D46} |  | `Ceiling.total_subset_provenance_floor` | [`Ceiling/Accounting.lean:457`](../../Ceiling/Accounting.lean#L457) |
@@ -84,7 +84,7 @@ Every Lean declaration a `[Dn]` superscript points to, in order of first use. Th
 | [D72]{#decl-D72} | An abstract commitment scheme over codomain `Comm` — the commitment function, its binding axiom, and the extension-verification relation `VC` with its soundness/completeness obligations. | `EonEalm.Commitment` | [`Core/Commitment.lean:23`](../../Core/Commitment.lean#L23) |
 | [D73]{#decl-D73} |  | `EonEalm.Scheme` | [`Core/Schemes.lean:36`](../../Core/Schemes.lean#L36) |
 | [D74]{#decl-D74} |  | `EonEalm.SnapshotSound` | [`Core/Schemes.lean:47`](../../Core/Schemes.lean#L47) |
-| [D75]{#decl-D75} | **The term-to-cell half.** The mode a term carries, read off its constructor — total by construction, and definitional: every case is a one-line tag, no proof obligation. | `Witness.Grammar.Term.cell` | [`Witness/Grammar.lean:390`](../../Witness/Grammar.lean#L390) |
+| [D75]{#decl-D75} | **The term-to-cell half.** The mode a term carries, read off its constructor — total by construction, and definitional: every case is a one-line tag, no proof obligation. | `Witness.Grammar.Term.cell` | [`Witness/Grammar.lean:389`](../../Witness/Grammar.lean#L389) |
 | [D76]{#decl-D76} |  | `EonEalm.failureMode` | [`Core/Corollaries.lean:184`](../../Core/Corollaries.lean#L184) |
 | [D77]{#decl-D77} | A policy admitting no vouchers at all forbids every non-seed `Total`: establishment always requires an admitted vouch, so no non-seed node can classify `closed`, and `total_iff_every_nonseed_closed` then forces every non-seed `a` out of `Total`. | `Ceiling.no_vouchers_no_total` | [`Ceiling/Accounting.lean:479`](../../Ceiling/Accounting.lean#L479) |
 | [D78]{#decl-D78} | **`existsEntry_monotone`**: for any entry predicate `p`, "some entry of the record satisfies `p`" is `Monotone` — the same two-line append argument `Effective.NonCertifiable.stuckClaim_monotone` and `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate, generalized to an arbitrary one. | `EonEalm.existsEntry_monotone` | [`Core/Growth.lean:162`](../../Core/Growth.lean#L162) |
