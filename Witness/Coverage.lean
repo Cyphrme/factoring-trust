@@ -133,22 +133,23 @@ theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entr
     comparison value `v`, the claim "`h w = v`" — a predicate over the record
     stated with no reference to `Term` — is exactly `denote` of the
     `checkedMoving` term built from `IsListHom h`'s own witnessing monoid,
-    `h`'s own singleton values as measure, and the identity function as
-    finalizer. The equality this closes on (`foldAll_eq_of_isListHom`) is a
-    genuine induction over the `++` equation, not `rfl` — see the module doc's
-    "what this does and does not establish." Destructures `hh`'s existential
-    by pattern match rather than `Exists.choose`, deliberately: the goal is
-    itself a `Prop`, so no choice principle is needed to extract the
-    witnessing monoid, and the resulting proof term stays inside this
-    package's existing axiom footprint (`#print axioms` shows no
-    `Classical.choice`). -/
+    `h`'s own singleton values as measure, the identity function as
+    finalizer, and lower bound `a := 0` (`h w` reads the whole record, so the
+    term's own `[a, now)` window is `[0, now)` here). The equality this closes
+    on (`foldAll_eq_of_isListHom`) is a genuine induction over the `++`
+    equation, not `rfl` — see the module doc's "what this does and does not
+    establish." Destructures `hh`'s existential by pattern match rather than
+    `Exists.choose`, deliberately: the goal is itself a `Prop`, so no choice
+    principle is needed to extract the witnessing monoid, and the resulting
+    proof term stays inside this package's existing axiom footprint
+    (`#print axioms` shows no `Classical.choice`). -/
 theorem coverage {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
       ∀ w (ξ : Context), denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
-  refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id v, fun w ξ => ?_⟩
-  show foldAll Γm (fun e => h [e]) w = v ↔ h w = v
-  rw [foldAll_eq_of_isListHom Γm h h0 happ w]
+  refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v, fun w ξ => ?_⟩
+  show foldAll Γm (fun e => h [e]) (w.drop 0) = v ↔ h w = v
+  rw [List.drop_zero, foldAll_eq_of_isListHom Γm h h0 happ w]
 
 end Coverage
 end Witness
