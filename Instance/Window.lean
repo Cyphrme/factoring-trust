@@ -84,7 +84,7 @@ move from its side). `OpeningCompleteOn` is scoped to a predicate `P` on
 blocks, rather than unconditional over every present block: no hashed tree
 satisfies an unconditional grant, since a Merkle tree opens only aligned
 blocks — see `OpeningCompleteOn`'s own doc comment below for the full
-argument. What is new beyond the relocation and that scoping is the
+argument. Beyond that scoping, what this module adds is the
 *decomposition* layer: `Decomposition` names the coverage/reach/count
 obligations any block supplier must meet, `windowScheme` is the scheme built
 generically against one (at `P := Aligned` for `binaryCover`, `hP :=
@@ -150,14 +150,12 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
   rw [hrange]
   exact heq
 
-/-! ## The block infrastructure, moved from `Instance.QueryProof`
+/-! ## The block infrastructure
 
 `Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
 and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
-`OpeningCompleteOn`) is stated over — moved here, from `Instance.QueryProof`,
-because this module is their only user, and, through it, `Witness.Grammar`'s
-(`Instance.QueryProof`'s own module doc explains the same move from its
-side). -/
+`OpeningCompleteOn`) is stated over. They live here because this module, and
+through it `Witness.Grammar`, is their only user. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
@@ -261,7 +259,7 @@ structure Decomposition where
 
 variable {Comm : Type} (Γ : Commitment Entry Comm)
 
-/-! ## The abstract opening relation, moved from `Instance.QueryProof`
+/-! ## The abstract opening relation
 
 `BlockOpener` carries the abstract opening relation alone — "a small structure,"
 per the design note this module implements — and nothing else: soundness (`H`,
@@ -272,19 +270,19 @@ required) from the collision extraction that discharges `Commitment.soundness`
 at the effective stratum (cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `canonicalOpener` below is this
 module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
-jointly satisfiable. Moved here, from `Instance.QueryProof`, because this
-module, and through it `Witness.Grammar`, is the only user.
+jointly satisfiable. They live here because this module, and through it
+`Witness.Grammar`, is their only user.
 
-**Why `OpeningCompleteOn`, not an unconditional `OpeningComplete`.** No hashed
+**Why completeness is scoped to a predicate.** No hashed
 tree satisfies an unconditional grant: a Merkle tree opens only *aligned*
 blocks (`Aligned` below), and a real path opener genuinely cannot supply an
 opening for an arbitrary present block that happens not to be a subtree.
 `OpeningCompleteOn μ P` narrows the quantifier to blocks satisfying a supplied
 predicate `P`, so `windowScheme`'s own completeness hypothesis asks only for
 what the decomposition's blocks actually are (`hP` below, `binaryCover_aligned`
-supplying `P := Aligned` for `prefixScheme`). The old unconditional form is not
-lost, only named differently: `OpeningCompleteOn μ (fun _ => True)` is the same
-grant `OpeningComplete` used to be, modulo the now-vacuous `P blk` conjunct. -/
+supplying `P := Aligned` for `prefixScheme`). Unconditional completeness over
+present blocks is the case `P := fun _ => True`, where the `P blk` conjunct is
+vacuous. -/
 
 /-- The abstract block-opening relation, bundled alone. -/
 structure BlockOpener (Comm : Type) (M : Type) where
@@ -318,8 +316,8 @@ def OpeningSound (μ : Entry → M) : Prop :=
     form is not itself vacuous, for every `P`. Scoping to `P` besides presence
     is what lets a genuine Merkle-shaped opener, which opens only aligned
     blocks, satisfy this hypothesis at all (`P := Aligned`, the module doc's
-    own "why" above); `P := fun _ => True` recovers the old unconditional
-    grant exactly. -/
+    own "why" above); `P := fun _ => True` gives unconditional completeness
+    over present blocks. -/
 def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
   ∀ w blk, P blk → blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
 
@@ -1495,10 +1493,10 @@ theorem binaryCover_prefix_popcount (b : Nat) (hb : 0 < b) :
     a set bit. -/
 theorem binaryCover_prefix_popcount_zero : (binaryCover.cover 0 0).length = 1 := by decide
 
-/-- **Each block's length is a distinct power of two.** Immediate from
-    `binaryCover_aligned` (each block's length is `2 ^ j` for some `j`, or the
-    cover is the zero-length pin at `b = 0`) and `greedyAux_lengths_pairwise_gt`
-    (the lengths are pairwise distinct, `b > 0`): no length repeats. -/
+/-- **The prefix cover's block lengths are pairwise distinct.** From
+    `greedyAux_lengths_pairwise_gt` for `b > 0`; at `b = 0` the cover is the
+    single pin. With `binaryCover_prefix_lengths_pow2` below, the blocks are
+    distinct powers of two summing to `b`, which are exactly its set bits. -/
 theorem binaryCover_prefix_lengths_nodup (b : Nat) :
     ((binaryCover.cover 0 b).map Prod.snd).Nodup := by
   show ((if (0:Nat) < b then greedyCover 0 b else [(b, 0)]).map Prod.snd).Nodup
@@ -1509,6 +1507,21 @@ theorem binaryCover_prefix_lengths_nodup (b : Nat) :
     exact h.imp (fun {_ _} hxy => Nat.ne_of_gt hxy)
   · simp only [hb, if_false]
     simp
+
+/-- **Every block of a nonempty prefix cover has power-of-two length.** Each
+    block is `Aligned` (`binaryCover_aligned`), and for `b > 0` no block is
+    the zero-length pin, since every block of `greedyAux` has positive length
+    (`greedyAux_pos`). -/
+theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
+    ∀ blk ∈ binaryCover.cover 0 b, ∃ j, blk.2 = 2 ^ j := by
+  intro blk hblk
+  have hpos : 0 < blk.2 := by
+    have hmem : blk ∈ greedyAux (b - 0) 0 b := by
+      simpa [binaryCover, greedyCover, hb] using hblk
+    exact greedyAux_pos _ _ _ _ hmem
+  rcases binaryCover_aligned 0 b blk hblk with h0 | ⟨j, k, rfl⟩
+  · omega
+  · exact ⟨j, rfl⟩
 
 /-! ## The prefix specialization, `windowScheme … binaryCover … 0 b`
 

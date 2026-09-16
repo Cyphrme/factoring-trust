@@ -78,8 +78,7 @@ identically for any `a`, so the argument that made `[0, b)` monotone makes
 The three moving-window constructors (`checkedMoving`/`uncheckedMoving`/
 `worldMoving`) carry the same lower bound `a`, over `[a, now)`: `denote` folds
 `w.drop a` (or, for `worldMoving`, the context-fixed measure over `w.drop a`)
-rather than the whole record, so only `a = 0` was mechanized before this
-lower bound was added. Every theorem about these three rows carries `a`
+rather than the whole record, matching the calculus's `[a, now)`. Every theorem about these three rows carries `a`
 through unchanged in its logical content — a separating witness still
 separates, a determinacy argument still ignores `ξ`, monotonicity still fails
 at the same append — the fold's domain is just `w.drop a` instead of `w`.
