@@ -82,7 +82,7 @@ date: 2026-07-24
 
 {{< include _04-trichotomy.qmd >}}
 
-<!-- include _05-floor.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _05-corollaries.qmd >}}
 
 <!-- include _06-cell-table.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
