@@ -2,7 +2,7 @@
 r"""check_tags.py — acceptance checks for the paper's derived tag numbering.
 
 The body writes `$\decl{<Lean name>}$` and `$\claim{<obligation id>}$`; the
-render assigns the printed `[Dn]` and letter from position alone. Six
+render assigns the printed `[Dn]` and letter from position alone. Seven
 checks hold that machinery to its promise, each runnable on its own:
 
     python3 tools/check_tags.py order       # numbering follows first use
@@ -11,6 +11,7 @@ checks hold that machinery to its promise, each runnable on its own:
     python3 tools/check_tags.py break       # a name that does not exist fails
     python3 tools/check_tags.py unbacked    # a grade with no backing fails
     python3 tools/check_tags.py filebacked  # a whole-file backing resolves
+    python3 tools/check_tags.py pdf         # the PDF renders what the HTML renders
 
 `order` and `links` read an already-rendered `index.html`. `move` and
 `break` edit a section file, re-render, assert, and put the file back
@@ -18,7 +19,10 @@ byte-for-byte — they are the expensive pair and each costs two renders.
 `unbacked` and `filebacked` edit a section file, run
 `make_appendices.py --check` (no render needed — the FATALs they target
 fire before rendering is relevant), assert, and restore the file,
-verifying the restore against a hash of the original.
+verifying the restore against a hash of the original. `pdf` renders the
+PDF (keep-tex), extracts its visible text with `pdftotext -layout`, and
+separately re-runs `pdflatex`/`bibtex` directly on the kept `.tex` for a
+real `.log` (Quarto's own render discards it) — needs `FT_LEAN_DIR` set.
 
 Every check exits 0 when it holds and 1 when it does not, printing the
 evidence either way.
@@ -30,8 +34,10 @@ import argparse
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SUP_RE = re.compile(r'<sup class="(claim|decl)"[^>]*>\s*<a href="#([^"]+)"')
@@ -501,10 +507,145 @@ def check_filebacked(paper: Path, section: str) -> int:
 
 
 # ---------------------------------------------------------------------------
+# pdf
+# ---------------------------------------------------------------------------
+
+# A [Dn] declaration tag or a reviewer's-guide claim letter is short and
+# plain; only an UNSUBSTITUTED \decl{<Lean name>} leaves a dotted,
+# module-qualified name sitting inside brackets in the rendered text.
+UNSUBSTITUTED_TAG_RE = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\.[A-Za-z0-9_.]*\]")
+RAW_MACRO_RE = re.compile(r"\\(?:claim|decl|mathsf)\{[^}]*\}")
+OVERFULL_HBOX_RE = re.compile(
+    r"Overfull \\hbox \((\d+(?:\.\d+)?)pt too wide\)[^\n]*? at lines (\d+)--(\d+)")
+TABLE_ENV_RE = re.compile(r"\\(begin|end)\{(tabular|longtable)\}")
+
+
+def table_line_ranges(tex_text: str) -> list[tuple[int, int]]:
+    """(first, last) 1-indexed line of every tabular/longtable environment
+    in the kept .tex, nesting-aware (a table body can itself contain a
+    nested tabular, e.g. a multi-line cell)."""
+    ranges: list[tuple[int, int]] = []
+    depth = 0
+    start = None
+    for lineno, line in enumerate(tex_text.splitlines(), start=1):
+        for kind, _env in TABLE_ENV_RE.findall(line):
+            if kind == "begin":
+                if depth == 0:
+                    start = lineno
+                depth += 1
+            else:
+                depth -= 1
+                if depth == 0 and start is not None:
+                    ranges.append((start, lineno))
+                    start = None
+    return ranges
+
+
+def render_log(tex_dir: Path) -> str:
+    """Quarto's own render discards pdflatex's .log (only the .tex survives
+    `keep-tex: true`), so re-run pdflatex/bibtex directly on the kept .tex
+    in a scratch copy to get a real one, exactly enough passes for
+    cross-references and the bibliography to settle."""
+    work = Path(tempfile.mkdtemp(prefix="check-tags-pdf-"))
+    try:
+        for name in ("index.tex", "references.bib"):
+            src = tex_dir / name
+            if src.is_file():
+                shutil.copy(src, work / name)
+        # The figures the model section \input's, alongside index.tex.
+        for fig in tex_dir.parent.parent.glob("fig-*.tex"):
+            shutil.copy(fig, work / fig.name)
+
+        def pdflatex() -> subprocess.CompletedProcess:
+            return subprocess.run(
+                ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "index.tex"],
+                cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+        pdflatex()
+        subprocess.run(["bibtex", "index"], cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        pdflatex()
+        pdflatex()
+        log_path = work / "index.log"
+        return log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def check_pdf(paper: Path) -> int:
+    """RED at 392dd5f for reason (a): the PDF build ran `_table-filter.lua`
+    before `_claim-filter.lua`, so a table cell's `\\claim`/`\\decl` Math
+    node was serialized to raw LaTeX before the claim filter ever saw it,
+    leaving the full Lean name (not the short tag) sitting in the cell.
+    Fails for (a) unsubstituted tags or raw macro text in the rendered
+    PDF's visible text, or (b) an Overfull \\hbox over 5pt whose line
+    range falls inside a tabular/longtable in the kept .tex.
+    """
+    pdf = paper / "_output" / "index.pdf"
+    tex_dir = paper / "_output" / "_tex"
+
+    r = subprocess.run(["quarto", "render", ".", "--to", "pdf"],
+                        cwd=paper, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    print(f"quarto render --to pdf EXIT={r.returncode}")
+    if r.returncode != 0:
+        print(r.stdout)
+        print(r.stderr)
+        print("\nFAIL: the render itself failed")
+        return 1
+    if not pdf.is_file():
+        print(f"FAIL: {pdf} was not produced")
+        return 1
+
+    pt = subprocess.run(["pdftotext", "-layout", str(pdf), "-"],
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if pt.returncode != 0:
+        print(f"FATAL: pdftotext failed\n{pt.stderr}")
+        return 1
+    text = pt.stdout
+
+    unsubstituted = UNSUBSTITUTED_TAG_RE.findall(text)
+    raw_macros = RAW_MACRO_RE.findall(text)
+    print(f"(a) unsubstituted [Namespace.name] tags in the rendered text: "
+          f"{len(unsubstituted)} {unsubstituted[:5]}")
+    print(f"(a) raw macro text in the rendered text: "
+          f"{len(raw_macros)} {raw_macros[:5]}")
+
+    tex_text = (tex_dir / "index.tex").read_text(encoding="utf-8")
+    ranges = table_line_ranges(tex_text)
+    log = render_log(tex_dir)
+    tall_in_table = []
+    for m in OVERFULL_HBOX_RE.finditer(log):
+        pts, a, b = float(m.group(1)), int(m.group(2)), int(m.group(3))
+        if pts > 5.0 and any(a >= lo and b <= hi for lo, hi in ranges):
+            tall_in_table.append((pts, a, b))
+    print(f"(b) table/longtable line ranges in the kept .tex: {len(ranges)}")
+    print(f"(b) Overfull \\hbox over 5pt inside one of them: "
+          f"{len(tall_in_table)} {tall_in_table[:10]}")
+
+    problems = []
+    if unsubstituted:
+        problems.append(f"(a) unsubstituted tag(s) leaked into the PDF: {unsubstituted}")
+    if raw_macros:
+        problems.append(f"(a) raw macro text leaked into the PDF: {raw_macros}")
+    if tall_in_table:
+        problems.append(f"(b) {len(tall_in_table)} Overfull \\hbox(es) over 5pt "
+                        f"inside a table, e.g. {tall_in_table[:10]}")
+
+    if problems:
+        print("\nFAIL")
+        for p in problems:
+            print(f"  {p}")
+        return 1
+    print("\nOK: no unsubstituted tag or raw macro text, and no table "
+          "Overfull \\hbox over 5pt.")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("check", choices=("order", "links", "move", "break", "unbacked", "filebacked"))
+    p.add_argument("check", choices=("order", "links", "move", "break", "unbacked",
+                                      "filebacked", "pdf"))
     p.add_argument("--paper-dir", default=None,
                    help="default: the directory this script's parent lives in")
     p.add_argument("--site-dir", default="_site",
@@ -527,6 +668,8 @@ def main(argv: list[str] | None = None) -> int:
         return check_unbacked(paper, args.section)
     if args.check == "filebacked":
         return check_filebacked(paper, args.section)
+    if args.check == "pdf":
+        return check_pdf(paper)
     return check_break(paper, args.section, args.site_dir)
 
 
