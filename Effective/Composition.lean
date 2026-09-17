@@ -1,4 +1,5 @@
 import Effective.Trichotomy
+import Effective.HonestGrammar
 import Witness.Composition
 
 /-!
@@ -17,22 +18,17 @@ carrying a `ComputablePred` proof for the paired/summed checker rather than
 nothing at all. `and_closed_row1_comp`/`or_closed_row1_comp` assemble them with
 `Witness.Composition`'s own `and_determined`/`and_monotone`/`determinedProj_and`
 (unchanged, reused), exactly mirroring `and_closed_row1`'s own assembly.
+
+The pointwise-iff transport lemma both closures need (`computableMembership_congr`)
+is `Effective.HonestGrammar`'s own — imported rather than redeclared, since the two
+modules would otherwise carry identical copies of it.
 -/
 
 namespace Effective.Composition
 
-open EonEalm TrichotomyComp Witness.Composition
+open EonEalm TrichotomyComp Witness.Composition Effective.HonestGrammar
 
 variable {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
-
-/-- `ComputableMembership` travels along a pointwise iff — needed below to
-    transport `computableMembership_and`/`_or` (stated on the raw pointwise
-    `∧`/`∨`) across `determinedProj_and`/`_or`'s own iff onto the composite
-    claim's actual projection. -/
-theorem computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : ComputableMembership ψ') : ComputableMembership ψ := by
-  obtain ⟨W, hW, Chk, hChk, hiff⟩ := hc
-  exact ⟨W, hW, Chk, hChk, fun w => (h w).trans (hiff w)⟩
 
 /-! ## The checker pairs/sums, now `ComputablePred` -/
 

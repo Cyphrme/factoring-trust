@@ -142,10 +142,22 @@ info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms
 #print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
 
 /--
-info: 'Effective.HonestGrammar.CTerm_adequate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.HonestGrammar.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.HonestGrammar.CTerm_adequate
+#print axioms Effective.HonestGrammar.CTerm_no_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row1_cannot_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row3_cannot_overclaim
 
 /--
 info: 'Effective.Composition.and_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -597,37 +609,12 @@ example :
       ⟨true, false, by decide⟩ (0 : ℕ)
   exact ⟨ξ₁, hndet⟩
 
-/-! ### (k) the six honest tags, inhabited at concrete types
-
-`Effective.HonestGrammar.CTerm`'s six constructions, each at `Entry := ℕ`,
-`Context := Bool` — every tag's cell matches its own row by `rfl`, `Term.cell`'s
-defining equation. -/
-
-example : (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term.cell
-    = .row1 := rfl
-
-example : (Effective.HonestGrammar.row3CTerm (Entry := ℕ) (Context := Bool) 3).term.cell
-    = .row3 := rfl
-
-example : (Effective.HonestGrammar.row4CTerm (Entry := ℕ) (Context := Bool)).term.cell
-    = .row4 := rfl
-
-example : (Effective.HonestGrammar.row6CTerm (Entry := ℕ) (Context := Bool)).term.cell
-    = .row6 := rfl
-
-example :
-    (Effective.HonestGrammar.row2CTerm (Entry := ℕ) (Context := Bool)
-      (Instance.QueryProof.listMonoid Bool) ([] : List Bool)).term.cell = .row2 := rfl
-
-example :
-    (Effective.HonestGrammar.row5CTerm (Entry := ℕ) (Context := Bool)
-      (Instance.QueryProof.listMonoid Bool) ([] : List Bool)).term.cell = .row5 := rfl
-
-/-! ### (l) item 4's vacuity probe: a checked and an unchecked term whose
-certifiability genuinely differs -/
+/-! ### (k) the checked/unchecked certifiability probe: a checked and an
+unchecked term whose certifiability genuinely differs -/
 
 /-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation's
-    determined projection genuinely IS `ComputableMembership`. -/
+    determined projection genuinely IS `ComputableMembership` — the proof its
+    tag is required to carry. -/
 example :
     ∃ hd : Determined (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)),
@@ -635,17 +622,19 @@ example :
   (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-- Row 4 (unchecked, same concrete types): its denotation's determined
-    projection genuinely is NOT `ComputableMembership` — the same tag
-    coordinate ("checked"/"unchecked") that Row 1 above discharges positively
-    is discharged negatively here, so the tags are not trivially equal. -/
+    projection genuinely is NOT `ComputableMembership` — the tag is not
+    required to prove this (an "unchecked" row carries no certifiability
+    obligation, `certSignature .row4 = True`), but the fact holds of this
+    particular witness regardless, so the two tags are not trivially
+    interchangeable. -/
 example :
     ∃ hd : Determined (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
       ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
-  (Effective.HonestGrammar.row4CTerm (Entry := ℕ) (Context := Bool)).honest
+  Effective.HonestGrammar.row4_not_certifiable
 
-/-! ### (m) item 5's vacuity probe: two computably certifiable claims whose
-conjunction is not trivially true -/
+/-! ### (l) the computable-∧ closure probe: two computably certifiable claims
+whose conjunction is not trivially true -/
 
 open Witness.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
