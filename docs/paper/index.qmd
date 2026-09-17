@@ -24,7 +24,7 @@ abstract: |
   <!-- obl:abs-jointly-necessary final:proved/machine via:EonEalm.snapshot_characterization, EonEalm.endurance_iff_monotone -->
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar final:proved/machine via:Ceiling.trustSurface, Ceiling.basis, Witness.Grammar.denote_isFold_uniform, Witness.Coverage.foldAll_eq_of_isListHom, Witness.Grammar.adequacy_nominative -->
-  <!-- obl:gram-composition status:dispatchable target:proved/machine via:pending Lean (feat/honest-tags) for the computable stratum; Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
+  <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Effective.Composition.and_closed_row1_comp, Effective.Composition.or_closed_row1_comp, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
   <!-- obl:gram-interval final:proved/machine via:Ceiling.total_subset_provenance_floor, Ceiling.provenance_floor_interior_climbing, Ceiling.provenance_floor_not_total, Ceiling.ProvenanceFloor, Ceiling.distance_eq_nonseed_surface_of_provenance_floor, Ceiling.distance_anti_snapshot_of_provenance_floor -->
   <!-- obl:gram-two-calculi final:proved/machine via:Ceiling.trustSurface_not_function_of_record -->
   <!-- obl:abs-demonstration final:proved/machine via:Instance.QueryProof.queryClaim_enduring_exists, Instance.QueryProof.isTip_not_monotone -->
