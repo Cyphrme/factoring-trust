@@ -187,6 +187,16 @@ USAGE
                  paper is ready to be submitted, which it is not until
                  every claim is closed, cited or stipulated.
 
+A row graded "closed (mechanized)" with no Lean name in its via:, one
+graded "cited" with no recognized citation key, or a marker whose final:
+matches none of the four known grades, is FATAL in every mode above
+(plain write, --check, and --floor alike) — printed and exit 1 before any
+output file is written. An anonymous row is not this failure (that is
+--floor's own business), and neither is "closed (reasoning)" or
+"stipulated": a grade the guide claims to have machine-checked or cited,
+with nothing behind it, is a false claim the venue would reject the paper
+over, so this never degrades to a warning.
+
 Either way the Lean tree must have been built: without the index this
 script cannot say where a declaration is, nor that a name is absent.
 
@@ -744,6 +754,7 @@ class GuideRow:
     obl_id: str
     section: str
     grade: GradeResult
+    loc: str = ""  # "<file>:<line>" of the marker, for FATAL reporting
     backing_cell: str = ""
     backing_problem: str | None = None
     # The paragraph that carries this row's tag, as the filter counts its
@@ -783,7 +794,8 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
     for m in markers:
         n = in_file.get((m.file, m.obl_id), 0) + 1
         in_file[(m.file, m.obl_id)] = n
-        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m))
+        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m),
+                       loc=f"{m.file.name}:{m.line}")
         guide_rows.append(row)
         by_file[(m.file, m.obl_id, n)] = row
 
@@ -1053,6 +1065,26 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {where}: {name} — {diag}", file=sys.stderr)
         return 1
 
+    # A closed or cited grade the guide cannot back is a false claim: the
+    # paper tells reviewers to trust the grade, so this is FATAL in every
+    # mode (plain write, --check, --floor), before anything is written —
+    # in the same style as the dangling/unresolved FATALs above. Anonymous
+    # rows are excluded on purpose (that is --floor's own gate: a marker
+    # can carry an unrecognized non-final status and still grade
+    # "anonymous" with a note — see grade_marker), and "reader"/"directive"
+    # rows never reach here at all, since backing_problem and grade.problem
+    # are only ever set on a "machine"/"cited" row or an unrecognized
+    # final: grade.
+    unbacked = [r for r in guide_rows
+                if r.grade.kind != "anonymous" and (r.backing_problem or r.grade.problem)]
+    if unbacked:
+        print(f"FATAL: {len(unbacked)} claim(s) grade lacks the backing it "
+              "needs:", file=sys.stderr)
+        for r in unbacked:
+            reason = r.grade.problem or r.backing_problem
+            print(f"  {r.loc}: obl:{r.obl_id} — {reason}", file=sys.stderr)
+        return 1
+
     outputs = (
         (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
@@ -1102,12 +1134,6 @@ def main(argv: list[str] | None = None) -> int:
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
     print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
-    problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
-    if problems:
-        print(f"rows needing a look ({len(problems)}):")
-        for r in problems:
-            reason = r.grade.problem or r.backing_problem
-            print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section}): {reason}")
     for path, _ in outputs:
         print(f"wrote {path}")
     return 0
