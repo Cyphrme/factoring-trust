@@ -23,8 +23,8 @@ format:
     fig-pos: "tbp"
     tbl-cap-location: top
     filters:
-      - _table-filter.lua
       - _claim-filter.lua
+      - _table-filter.lua
     include-in-header:
       - _preamble.tex
   html:
