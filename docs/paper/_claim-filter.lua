@@ -103,6 +103,17 @@ local function printed(kind, key, wrote)
   return tag
 end
 
+-- The two forms a substituted tag takes in LaTeX, shared by the Math-node
+-- path below (handle) and the raw-text path (handle_raw) a raw `{=latex}`
+-- block needs instead — see that function's header comment for why.
+local function claim_latex(letter)
+  return "{}^{\\color{gray}\\mathsf{" .. letter .. "}}"
+end
+
+local function decl_latex(dtag)
+  return "{}^{[\\mathsf{" .. dtag .. "}]}"
+end
+
 local function claim(wrote)
   met[wrote] = (met[wrote] or 0) + 1
   local letter = printed("claim", wrote .. "#" .. met[wrote], wrote)
@@ -111,7 +122,7 @@ local function claim(wrote)
       '<sup class="claim" id="p-' .. letter .. '"><a href="#rg-' .. letter ..
       '">' .. letter .. "</a></sup>")
   end
-  local math = pandoc.Math("InlineMath", "{}^{\\color{gray}\\mathsf{" .. letter .. "}}")
+  local math = pandoc.Math("InlineMath", claim_latex(letter))
   if quarto.doc.is_format("latex") then
     return { pandoc.RawInline("latex", "\\protect\\hypertarget{p-" .. letter .. "}{}"),
              math }
@@ -125,7 +136,7 @@ local function decl(wrote)
     return pandoc.RawInline("html",
       '<sup class="decl"><a href="#decl-' .. dtag .. '">[' .. dtag .. "]</a></sup>")
   end
-  return pandoc.Math("InlineMath", "{}^{[\\mathsf{" .. dtag .. "}]}")
+  return pandoc.Math("InlineMath", decl_latex(dtag))
 end
 
 local function handle(el)
@@ -140,4 +151,41 @@ local function handle(el)
   return nil
 end
 
-return { { Math = handle } }
+-- A raw `{=latex}` block or inline span (a figure caption, or any other
+-- LaTeX island a section writes) is never walked as a Math node: Pandoc
+-- treats its content as opaque text and passes it straight to the LaTeX
+-- writer, so `handle` above — which only fires on a parsed Math AST
+-- node — never sees a `\claim`/`\decl` written inside one, and it reaches
+-- pdflatex unsubstituted (docs/paper/tools/check_tags.py's `pdf` check
+-- catches the symptom: the bare Lean name, still fed to \mathsf, gets its
+-- underscores eaten as TeX subscripts and comes out mangled). This runs
+-- the same substitution over that raw text directly, sharing load_map,
+-- printed and met with the Math-node path so numbering stays one
+-- assignment across both — the ANCHOR CONVENTION above still applies: a
+-- tag must sit in its own `$...$` span, exactly as make_appendices.py's
+-- find_anchor_violations already requires everywhere else. HTML never
+-- reaches this: Pandoc drops a `{=latex}` raw node entirely when the
+-- output format isn't latex, which is why a caption meant for both
+-- formats is written as plain Markdown for HTML and raw LaTeX for PDF
+-- (_03-grammar.qmd's paired .content-visible blocks).
+local function substitute_raw(text)
+  text = text:gsub("%$\\decl{([^}]-)}%$", function(wrote)
+    return "$" .. decl_latex(printed("decl", wrote, wrote)) .. "$"
+  end)
+  text = text:gsub("%$\\claim{([^}]-)}%$", function(wrote)
+    met[wrote] = (met[wrote] or 0) + 1
+    local letter = printed("claim", wrote .. "#" .. met[wrote], wrote)
+    return "\\protect\\hypertarget{p-" .. letter .. "}{}$" .. claim_latex(letter) .. "$"
+  end)
+  return text
+end
+
+local function handle_raw(el)
+  if el.format ~= "latex" or not quarto.doc.is_format("latex") then return nil end
+  local substituted = substitute_raw(el.text)
+  if substituted == el.text then return nil end
+  if el.t == "RawBlock" then return pandoc.RawBlock("latex", substituted) end
+  return pandoc.RawInline("latex", substituted)
+end
+
+return { { Math = handle, RawBlock = handle_raw, RawInline = handle_raw } }
