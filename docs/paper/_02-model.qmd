@@ -7,7 +7,7 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 
 ## Records, claims, and schemes
 
-@tbl-record lists the monimic calculus's objects. Entries and contexts are opaque types, and the Lean development assumes only that a context exists and a second differs from it; those four declarations are every axiom it adds to Lean's own, so any domain fits. Because two contexts differ, some claim is undetermined: determination restricts.$\claim{model-record}$$\claim{model-strata}$
+@tbl-record lists the monimic calculus's objects. Entries and contexts are type parameters, so any domain fits; the proofs rest on Lean's logic and its three standard axioms and add none, and a theorem that needs a witness context, or two that differ, takes that as its own hypothesis. Where two contexts differ, some claim is undetermined$\decl{EonEalm.exists_undetermined_claim}$: determination restricts.$\claim{model-record}$$\claim{model-strata}$
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
@@ -23,12 +23,13 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
 | at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
 | at *computable* | such a relation, Turing-computable | &dagger; |
-| at *polynomial* | verifier and certificate bounded; not mechanized | — |
+| at *polynomial* | verifier and certificate bounded in the record's length with the claim held fixed; cost in the claim's size is out of scope; not mechanized$\claim{model-data-complexity}$ | — |
 
 : The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.ComputableMembership}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
-<!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl -->
+<!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl, EonEalm.exists_undetermined_claim, Checks.lean -->
 <!-- obl:model-strata final:proved/machine via:EonEalm.HasChecker -->
+<!-- obl:model-data-complexity final:directive -->
 
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.$\claim{model-claim-determined}$
 <!-- obl:model-claim-determined final:proved/machine via:EonEalm.Determined, EonEalm.determined_iff_factors -->
@@ -45,14 +46,17 @@ Its certificate is anchored where it was made; the monimic verdict is that a cla
 
 ## Where cryptography enters
 
-Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective, so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision; computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$
-<!-- obl:model-floor final:proved/machine -->
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective$\decl{EonEalm.binding_forced_of_uniform_soundness}$, so the model is information-theoretic: every bound it proves is bought by structure alone. Replay the verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision$\decl{EonEalm.collision_extraction_reduction}$; computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$
+<!-- obl:model-floor final:proved/machine via:EonEalm.Commitment, EonEalm.binding_forced_of_uniform_soundness, EonEalm.collision_extraction_reduction, EonEalm.collision_extraction_reduction_of_noCollision -->
 
 ## Terms of art
 
 A *monimograph* is a record whose states form a chain in $\sqsubseteq$, the property "append-only" gestures at: redact a state and the chain breaks, and enduring soundness, quantified over extensions alone, falls silent. The tether can be tested (*elenchos*, cross-examination): any later entry may refute the claim, and the refutation is itself an entry, never a deletion. *Eusynoptic* takes Aristotle's *eusynoptos*, his measure for a city that can be grasped whole [@aristotle-politics, 1326b]: for the claims the monimic calculus admits, the record stays within a bounded verifier's reach.$\claim{model-coinages}$$\claim{model-etymology}$
 <!-- obl:model-coinages final:directive -->
 <!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
+
+The chain excludes redaction and nothing else. Monotonicity is stated entry by entry along $\sqsubseteq$$\decl{EonEalm.Monotone}$, so a claim true at a common ancestor is true in every branch above it and, a join of branches extending each, in every join; how many states a record has at once is not asked. A record forked by design and one forked by equivocation have the same shape, and both cost the same single claim, that two views agree$\decl{Instance.Identity.viewsConsistent}$: it is fixed by the two records$\decl{Instance.Identity.jointConsistent_determined}$ and not monotone, since further entries can unmake it$\decl{Instance.Identity.jointConsistent_not_monotone}$, so over any alphabet with two distinct entries no enduring scheme exists for it$\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, and once two views diverge no extension of either reconciles them$\decl{Instance.Identity.divergence_permanent}$. The instances place that claim in its cell and name its cure.$\claim{model-branching}$
+<!-- obl:model-branching final:proved/machine via:EonEalm.Monotone, Instance.Identity.viewsConsistent, Instance.Identity.jointConsistent_determined, Instance.Identity.jointConsistent_not_monotone, Instance.Identity.no_enduring_scheme_for_view_consistency, Instance.Identity.divergence_permanent -->
 
 ## Closures and evidence
 
