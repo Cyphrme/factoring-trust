@@ -11,7 +11,7 @@ import Lean.Elab.Command
 
 The development adds no axiom to Lean's own three (`propext`,
 `Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins fourteen flagship theorems' `#print axioms` footprints within those
+it pins twenty flagship theorems' `#print axioms` footprints within those
 three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
@@ -35,7 +35,7 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these fourteen
+text recorded above it, so a foreign axiom entering any of these twenty
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
@@ -43,7 +43,7 @@ non-vacuity witness at concrete types with every hypothesis discharged —
 depth for the transport/lifting witnesses — the same parameters whose
 axiom-freedom this file's first section establishes are also shown here to
 admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the fourteen flagships: no `axiom`
+directive directly, independent of the twenty flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -80,6 +80,12 @@ info: 'Witness.Grammar.Term.cell_surjective' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms Witness.Grammar.Term.cell_surjective
+
+/--
+info: 'Witness.Grammar.no_term_denotes_context_claim' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Witness.Grammar.no_term_denotes_context_claim
 
 /--
 info: 'Ceiling.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
@@ -134,6 +140,36 @@ info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
+
+/--
+info: 'Effective.HonestGrammar.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.CTerm_no_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row1_cannot_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row3_cannot_overclaim
+
+/--
+info: 'Effective.Composition.and_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Composition.and_closed_row1_comp
+
+/--
+info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Composition.or_closed_row1_comp
 
 /-! ## Non-vacuity by instance -/
 
@@ -544,11 +580,102 @@ example : ¬ ∃ c, headChainScheme.V ([headChainE1, headChainE2] : Record HeadC
 
 end HeadChain
 
+/-- (j), first half: `no_term_denotes_context_claim` at `Context := Bool` —
+    no term of the language denotes the claim `fun _ ξ => ξ = true`
+    (`EonEalm.exists_undetermined_claim`'s own witness), at any `Entry`,
+    `M`, `Γm`, `V` the language admits. Non-vacuity: `true ≠ false`
+    genuinely separates `Bool`, so the hypothesis is satisfiable, and the
+    conclusion is the nontrivial "no such `t` exists," not a claim about an
+    empty type. -/
+example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
+    ¬ ∃ t : @Witness.Grammar.Term Entry Bool M Γm V,
+        Witness.Grammar.denote Bool t = fun _ ξ => ξ = true :=
+  Witness.Grammar.no_term_denotes_context_claim true false (by decide)
+
+/-- (j), second half: the contrast — a term genuinely IS context-dependent
+    at a nonempty record, so (j)'s first half is not "terms ignore context
+    altogether" in disguise. `row2_witness_nondegenerate` at `Entry := ℕ`,
+    `Context := Bool` already discharges `¬ Determined` from actual fold
+    behavior at the one-entry record `[0]` (its own proof, in
+    `Witness/Grammar.lean`, exhibits the separating record concretely). -/
+example :
+    ∃ ξ₁ : Bool,
+      ¬ EonEalm.Determined
+        (Witness.Grammar.denote Bool
+          (Witness.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
+            (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
+  obtain ⟨ξ₁, _, _, hndet⟩ :=
+    Witness.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
+      ⟨true, false, by decide⟩ (0 : ℕ)
+  exact ⟨ξ₁, hndet⟩
+
+/-! ### (k) the checked/unchecked certifiability probe: a checked and an
+unchecked term whose certifiability genuinely differs -/
+
+/-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation's
+    determined projection genuinely IS `ComputableMembership` — the proof its
+    tag is required to carry. -/
+example :
+    ∃ hd : Determined (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)),
+      TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+  (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+
+/-- Row 4 (unchecked, same concrete types): its denotation's determined
+    projection genuinely is NOT `ComputableMembership` — the tag is not
+    required to prove this (an "unchecked" row carries no certifiability
+    obligation, `certSignature .row4 = True`), but the fact holds of this
+    particular witness regardless, so the two tags are not trivially
+    interchangeable. -/
+example :
+    ∃ hd : Determined (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
+      ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+  Effective.HonestGrammar.row4_not_certifiable
+
+/-! ### (l) the computable-∧ closure probe: two computably certifiable claims
+whose conjunction is not trivially true -/
+
+open Witness.Composition in
+/-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
+    close under `∧` at the computable stratum. -/
+example :
+    ∃ hand : Determined (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)),
+      TrichotomyComp.ComputableMembership (determinedProj _ hand) ∧
+        Monotone (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+          (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
+  Effective.Composition.and_closed_row1_comp
+    (TrichotomyComp.inclusionClaim_determined Bool 3)
+    (TrichotomyComp.inclusionClaim_determined Bool 5)
+    (TrichotomyComp.inclusionClaim_computableMembership Bool 3)
+    (TrichotomyComp.inclusionClaim_computableMembership Bool 5)
+    (TrichotomyComp.inclusionClaim_monotone Bool 3)
+    (TrichotomyComp.inclusionClaim_monotone Bool 5)
+
+open Witness.Composition in
+/-- The conjunction is refuted by the empty record — not the trivially-true
+    claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
+    for. -/
+example :
+    ¬ Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([] : Record ℕ) true := by
+  rintro ⟨h3, _⟩
+  simp [TrichotomyComp.inclusionClaim] at h3
+
+open Witness.Composition in
+/-- ...and satisfied by a record carrying both entries — genuinely
+    non-trivial in both directions. -/
+example :
+    Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+      (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([3, 5] : Record ℕ) true := by
+  constructor <;> simp [TrichotomyComp.inclusionClaim]
+
 end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the fourteen named
+The footprint scan above only sees axioms reachable from the twenty named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
