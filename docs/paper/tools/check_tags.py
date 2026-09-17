@@ -512,8 +512,24 @@ def check_filebacked(paper: Path, section: str) -> int:
 
 # A [Dn] declaration tag or a reviewer's-guide claim letter is short and
 # plain; only an UNSUBSTITUTED \decl{<Lean name>} leaves a dotted,
-# module-qualified name sitting inside brackets in the rendered text.
-UNSUBSTITUTED_TAG_RE = re.compile(r"\[[A-Za-z][A-Za-z0-9_]*\.[A-Za-z0-9_.]*\]")
+# module-qualified name sitting inside brackets in the rendered text — the
+# literal `[`/`]` are the \decl macro's OWN rendering
+# (`\newcommand{\decl}[1]{{}^{[\mathsf{#1}]}}`), so they bound the match to
+# an unsubstituted \decl leak specifically and never a legitimate full name
+# elsewhere: `declaration_tags` (paper-type.yaml) keeps the full name inline
+# only in a table's declaration column or the Declarations appendix's own
+# name column, both plain `\texttt{}`/`\textsf{}` cells with no surrounding
+# brackets. When the leaked name reaches pdflatex still inside \mathsf's
+# math-mode argument, `_` is TeX's subscript operator, consumed rather than
+# drawn as a glyph, and pdftotext's -layout column heuristic then scatters
+# stray spaces through the remaining run at points that do not line up with
+# word or underscore boundaries — confirmed empirically against the unfixed
+# caption: `[Ceiling.trustSurface_length_anti_snapshot]` extracts as
+# `[Ceiling.trustSurfacel engtha ntis napshot]`. The character class below
+# tolerates one such stray space after any letter/digit/underscore or the
+# name's dot, which a short substituted tag ([D24], no dot) never has.
+UNSUBSTITUTED_TAG_RE = re.compile(
+    r"\[[A-Za-z](?:\s?[A-Za-z0-9_])*\s?\.(?:\s?[A-Za-z0-9_.])*\]")
 RAW_MACRO_RE = re.compile(r"\\(?:claim|decl|mathsf)\{[^}]*\}")
 OVERFULL_HBOX_RE = re.compile(
     r"Overfull \\hbox \((\d+(?:\.\d+)?)pt too wide\)[^\n]*? at lines (\d+)--(\d+)")
@@ -577,8 +593,17 @@ def check_pdf(paper: Path) -> int:
     node was serialized to raw LaTeX before the claim filter ever saw it,
     leaving the full Lean name (not the short tag) sitting in the cell.
     Fails for (a) unsubstituted tags or raw macro text in the rendered
-    PDF's visible text, or (b) an Overfull \\hbox over 5pt whose line
-    range falls inside a tabular/longtable in the kept .tex.
+    PDF's visible text, or (b) an Overfull \\hbox over 5pt whose line range
+    falls inside a tabular/longtable in the kept .tex. RED at 0b652cb for
+    reason (a) too, on a second defect: a raw-LaTeX figure caption
+    (_03-grammar.qmd's fig-interval) sits inside a `{=latex}` block, which
+    Pandoc passes straight through as opaque text — never walked as a Math
+    AST node — so `_claim-filter.lua`'s substitution never sees its
+    `\\decl{<name>}` calls, and they reach pdflatex unsubstituted. There
+    the full name sits inside \\mathsf, still in math mode, so `_` is
+    consumed as TeX's subscript operator rather than drawn as a glyph,
+    and pdftotext's -layout column heuristic scatters stray spaces
+    through what remains — `UNSUBSTITUTED_TAG_RE` tolerates exactly that.
     """
     pdf = paper / "_output" / "index.pdf"
     tex_dir = paper / "_output" / "_tex"
