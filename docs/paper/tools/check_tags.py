@@ -2,22 +2,23 @@
 r"""check_tags.py — acceptance checks for the paper's derived tag numbering.
 
 The body writes `$\decl{<Lean name>}$` and `$\claim{<obligation id>}$`; the
-render assigns the printed `[Dn]` and letter from position alone. Five
+render assigns the printed `[Dn]` and letter from position alone. Six
 checks hold that machinery to its promise, each runnable on its own:
 
-    python3 tools/check_tags.py order      # numbering follows first use
-    python3 tools/check_tags.py links      # no superscript points at nothing
-    python3 tools/check_tags.py move       # moving a paragraph renumbers it
-    python3 tools/check_tags.py break      # a name that does not exist fails
-    python3 tools/check_tags.py unbacked   # a grade with no backing fails
+    python3 tools/check_tags.py order       # numbering follows first use
+    python3 tools/check_tags.py links       # no superscript points at nothing
+    python3 tools/check_tags.py move        # moving a paragraph renumbers it
+    python3 tools/check_tags.py break       # a name that does not exist fails
+    python3 tools/check_tags.py unbacked    # a grade with no backing fails
+    python3 tools/check_tags.py filebacked  # a whole-file backing resolves
 
 `order` and `links` read an already-rendered `index.html`. `move` and
 `break` edit a section file, re-render, assert, and put the file back
 byte-for-byte — they are the expensive pair and each costs two renders.
-`unbacked` edits a section file, runs `make_appendices.py --check` (no
-render needed — the FATAL it targets fires before rendering is relevant),
-asserts, and restores the file, verifying the restore against a hash of
-the original.
+`unbacked` and `filebacked` edit a section file, run
+`make_appendices.py --check` (no render needed — the FATALs they target
+fire before rendering is relevant), assert, and restore the file,
+verifying the restore against a hash of the original.
 
 Every check exits 0 when it holds and 1 when it does not, printing the
 evidence either way.
@@ -405,11 +406,105 @@ def check_unbacked(paper: Path, section: str) -> int:
     return rc
 
 
+def check_filebacked(paper: Path, section: str) -> int:
+    """A `.lean` FILE path in via: can back a machine grade as a whole —
+    see FILE BACKING in make_appendices.py's docstring: Checks.lean's
+    build-time footprint guards are the motivating case, no single
+    declaration carries that claim. Three scenarios, each a temporary
+    marker added to a section file and restored byte-for-byte (verified
+    by hash):
+
+      (a) via:Checks.lean — a real file in a defaultTargets library —
+          must NOT be reported as unbacked or unresolved.
+      (b) via: names a `.lean` file that does not exist — FATAL.
+      (c) via: names a real `.lean` file OUTSIDE every defaultTargets
+          library — FATAL. Every `.lean` file tracked by this project is
+          in a defaultTargets library (see lakefile.toml), so no such
+          file can be created inside the checkout; the vendored
+          `.lake/packages/mathlib/Mathlib.lean` — a real file, but never
+          named in any `[[lean_lib]]` here — plays that role. If it is
+          not present (Mathlib not yet fetched), (c) is skipped and
+          says so, rather than failing on an environment gap this check
+          does not exist to catch.
+
+    (a) runs in its own pass so its signal is not blurred by (b)/(c),
+    which are combined into one pass since both are expected to fail and
+    both land in the same unresolved-file FATAL list.
+    """
+    src = paper / section
+    original = src.read_text(encoding="utf-8")
+    original_hash = hashlib.sha256(original.encode("utf-8")).hexdigest()
+
+    def restored() -> bool:
+        src.write_text(original, encoding="utf-8")
+        return hashlib.sha256(
+            src.read_text(encoding="utf-8").encode("utf-8")).hexdigest() == original_hash
+
+    problems: list[str] = []
+
+    # (a)
+    ok_id = "zzz-filebacked-check-ok"
+    src.write_text(original + f"\n<!-- obl:{ok_id} final:proved/machine "
+                   "via:Checks.lean -->\n", encoding="utf-8")
+    print(f"added a machine marker citing via:Checks.lean (obl:{ok_id})")
+    r = run([sys.executable, "tools/make_appendices.py", "--check"], paper)
+    output = r.stdout + r.stderr
+    print(f"(a) make_appendices.py --check EXIT={r.returncode}")
+    for line in output.splitlines():
+        print(f"  | {line}")
+    # The real paper independently carries pre-existing unbacked rows
+    # (the retroactive pass this branch is waiting on), so a bare "FATAL"
+    # in output proves nothing about OUR marker — check that neither its
+    # own obligation id nor the file it cites appears in any diagnostic.
+    if ok_id in output or "Checks.lean" in output:
+        problems.append("(a) via:Checks.lean was reported as unbacked or unresolved")
+    if not restored():
+        print(f"FATAL: {section} was not restored byte-for-byte after (a)")
+        return 1
+
+    # (b) + (c)
+    missing_id, missing_path = "zzz-filebacked-check-missing", "zzz-filebacked-check-missing.lean"
+    offtarget_id, offtarget_path = "zzz-filebacked-check-offtarget", ".lake/packages/mathlib/Mathlib.lean"
+    lean_dir = Path(os.environ.get("FT_LEAN_DIR", paper.parent.parent))
+    have_offtarget = (lean_dir / offtarget_path).is_file()
+    addition = f"\n<!-- obl:{missing_id} final:proved/machine via:{missing_path} -->\n"
+    if have_offtarget:
+        addition += f"<!-- obl:{offtarget_id} final:proved/machine via:{offtarget_path} -->\n"
+    else:
+        print(f"(c) skipped: {lean_dir / offtarget_path} not present "
+              "(Mathlib not fetched) — this check does not itself require it")
+    src.write_text(original + addition, encoding="utf-8")
+    print("added machine marker(s) citing a missing/off-target .lean file")
+    r = run([sys.executable, "tools/make_appendices.py", "--check"], paper)
+    output = r.stdout + r.stderr
+    print(f"(b)/(c) make_appendices.py --check EXIT={r.returncode}")
+    for line in output.splitlines():
+        print(f"  | {line}")
+    if r.returncode != 1:
+        problems.append(f"(b)/(c) expected exit 1, got {r.returncode}")
+    if "no such file" not in output or missing_path not in output:
+        problems.append(f"(b) stderr never named the missing file {missing_path} as such")
+    if have_offtarget and ("defaultTargets" not in output or offtarget_path not in output):
+        problems.append(f"(c) stderr never named the off-target file {offtarget_path} as such")
+    if not restored():
+        print(f"FATAL: {section} was not restored byte-for-byte after (b)/(c)")
+        return 1
+
+    if problems:
+        print("\nFAIL")
+        for p in problems:
+            print(f"  {p}")
+        return 1
+    print("\nOK: a whole-file backing in a defaultTargets library is "
+          "accepted; a missing or off-target file is FATAL by name.")
+    return 0
+
+
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("check", choices=("order", "links", "move", "break", "unbacked"))
+    p.add_argument("check", choices=("order", "links", "move", "break", "unbacked", "filebacked"))
     p.add_argument("--paper-dir", default=None,
                    help="default: the directory this script's parent lives in")
     p.add_argument("--site-dir", default="_site",
@@ -430,6 +525,8 @@ def main(argv: list[str] | None = None) -> int:
         return check_move(paper, args.section, args.site_dir)
     if args.check == "unbacked":
         return check_unbacked(paper, args.section)
+    if args.check == "filebacked":
+        return check_filebacked(paper, args.section)
     return check_break(paper, args.section, args.site_dir)
 
 
