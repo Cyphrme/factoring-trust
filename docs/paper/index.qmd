@@ -84,7 +84,7 @@ date: 2026-07-24
 
 {{< include _05-corollaries.qmd >}}
 
-<!-- include _06-cell-table.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _06-instances.qmd >}}
 
 <!-- include _08-instances.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 

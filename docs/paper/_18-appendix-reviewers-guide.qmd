@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 15 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 23 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -103,5 +103,26 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cm](#p-cm){#rg-cm} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.total_mono_snapshot}$, $\decl{Ceiling.total_carries_both_species}$ |
 | [cn](#p-cn){#rg-cn} | cor-restriction | corollaries | closed (mechanized) | $\decl{EonEalm.asOf}$, $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$ |
 | [co](#p-co){#rg-co} | cor-lifting | corollaries | closed (mechanized) | $\decl{Trichotomy.Transport.lift}$, $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.lift_iff_exists_carries}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$, $\decl{Trichotomy.Transport.verified_lifts}$, $\decl{Trichotomy.Transport.enduringScheme_not_imageSound}$, $\decl{Trichotomy.Transport.enduringScheme_imageSound_iff}$, $\decl{Trichotomy.Transport.LiftChain.andScheme_enduringSound}$, $\decl{Trichotomy.Transport.lift_and_imp}$, $\decl{Trichotomy.Transport.lift_and_not_of_and}$ |
+| [cp](#p-cp){#rg-cp} | instances-engage | instances | stipulated | — |
+| [cq](#p-cq){#rg-cq} | inst-class-named | instances | anonymous | — |
+| [cr](#p-cr){#rg-cr} | inst-class | instances | stipulated | — |
+| [cs](#p-cs){#rg-cs} | inst-class | instances | anonymous | — |
+| [ct](#p-ct){#rg-ct} | inst-axes | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_determined}$, $\decl{Instance.QueryProof.queryClaim_monotone}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$ |
+| [cu](#p-cu){#rg-cu} | inst-constructed | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{EonEalm.endurance_construction}$ |
+| [cv](#p-cv){#rg-cv} | inst-bound | instances | closed (mechanized) | $\decl{Instance.Window.prefixScheme_certLen}$, $\decl{Instance.Window.windowScheme_certLen}$, $\decl{Instance.Window.windowScheme_enduringSound}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Instance.Window.OpeningSound}$, $\decl{Instance.Window.OpeningCompleteOn}$, $\decl{Instance.Window.Aligned}$ |
+| [cw](#p-cw){#rg-cw} | inst-bound | instances | anonymous | — |
+| [cx](#p-cx){#rg-cx} | inst-scale | instances | anonymous | — |
+| [cy](#p-cy){#rg-cy} | inst-currency | instances | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Instance.QueryProof.isTip_no_enduring_scheme}$ |
+| [cz](#p-cz){#rg-cz} | inst-currency | instances | anonymous | — |
+| [da](#p-da){#rg-da} | inst-why-eusynoptic-proofs | instances | closed (reasoning) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$ |
+| [db](#p-db){#rg-db} | inst-ads-line | instances | anonymous | — |
+| [dc](#p-dc){#rg-dc} | inst-practical-natural | instances | anonymous | — |
+| [dd](#p-dd){#rg-dd} | inst-identity | instances | closed (mechanized) | $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [de](#p-de){#rg-de} | inst-identity | instances | anonymous | — |
+| [df](#p-df){#rg-df} | inst-identity-residue | instances | closed (reasoning) | $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{EonEalm.hasChecker_trivial}$ |
+| [dg](#p-dg){#rg-dg} | inst-identity-joint | instances | closed (mechanized) | $\decl{Instance.Identity.jointConsistentClaim}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [dh](#p-dh){#rg-dh} | inst-surety | instances | closed (mechanized) | $\decl{Instance.SuretyLite.surety_ceiling}$, $\decl{Instance/SuretyLite.lean}$ |
+| [di](#p-di){#rg-di} | inst-ceiling-nesting | instances | closed (mechanized) | $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Instance.SuretyLite.w4_no_vouchers_no_total}$ |
+| [dj](#p-dj){#rg-dj} | inst-ceiling-objective | instances | closed (reasoning) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_length_vouched}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
