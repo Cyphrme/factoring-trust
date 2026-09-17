@@ -1,4 +1,5 @@
 import Witness.Coverage
+import Instance.Window
 
 /-!
 # Witness.Positional — the positional generalization, spiked
@@ -216,6 +217,66 @@ theorem positional_hom_can_ignore_entries (f : Nat → Bool) :
   · intro a b c _ _ _
     show Bool.xor (f a) (f c) = Bool.xor (Bool.xor (f a) (f b)) (Bool.xor (f b) (f c))
     cases f a <;> cases f b <;> cases f c <;> rfl
+
+/-! ## Obligation 2 — Representation ([PM4].4), stated and reported blocked
+
+**The target, made precise.** From a scheme answering arbitrary windows
+soundly through opened block summaries — `Instance.Window.BlockOpener`,
+`Instance.Window.OpeningSound` (`:301`, `:286`) — extract a `PositionalMonoid`
+`M` and an `h` with `IsPositionalHom Γm h`, so that every such scheme is one
+of ours: its accepted certificate value at `[a, b)` equals `positionalFold Γm
+μ w a b` for that `h`'s own single-entry measure. That is the theorem this
+section would need to state and prove.
+
+**Obstruction 1 — the interface's codomain carries no position.**
+`Instance.Window.BlockOpener (Comm M : Type)`'s one field,
+`openBlock : Comm → Block → M → Prop` (`:286`), types the opened value by a
+single, ordinary `M : Type` — the *same* type for a block at offset `0` and
+one at offset `10^9`. `OpeningSound` (`:301`) and `blockFold` (`:164`) inherit
+this: nowhere in the interface does a block's own bounds select *which
+type* its summary lives in. So there is nothing in `M` for a positional
+extraction to read a position-indexed codomain *out of* — the only
+`PositionalMonoid` constructible from this data is the one that forgets
+positions entirely, `flatPositionalMonoid` below, which is [PM4].2's
+territory (excluded from this spike) rather than a genuine instance of
+[PM4].4's target. Closing [PM4].4 for real needs `Instance.Window` itself
+generalized first — `BlockOpener`/`OpeningSound`/`blockFold` retyped over a
+positional `M : Nat → Nat → Type` — which is a change to a file outside this
+spike's surface, not a proof this file could carry regardless of effort.
+
+**Obstruction 2 — [PM3]'s `h` is total where the fold is partial.** Even
+granting a hypothetically-positional opener, [PM4].4 wants to *exhibit* a
+positional homomorphism — a **total** `h : (a b : Nat) → Record Entry → M a
+b`, per [PM3]'s own definition and `IsPositionalHom` above, with no side
+condition on `a`, `b`, or `w`. The natural witness is `positionalFold`, but
+`positionalFold` is not total: it is only ever defined given `a ≤ b` **and**
+`b ≤ w.length` (`positionalFold`'s own two hypotheses above), because — as
+`positionalFoldAux`'s own module doc already notes — a bare `PositionalMonoid`
+supplies no junk value of `M a b` to fall back on when `a > b` or the window
+runs past `w`. So even with a positional opener in hand, "extract a
+positional homomorphism" cannot land on [PM3]'s literal total-`h` shape
+without either (a) inventing junk values `M a b` has no obligation to supply,
+or (b) relaxing `IsPositionalHom` itself to a partial notion, scoped to `a ≤
+b ≤ w.length`, which is the more honest fix but is a correction to [PM3],
+not a proof carried out against it. Positional Bird ([PM4].1) above never hit
+this: it only ever *consumes* a total `h` handed to it, never *produces* one. -/
+
+/-- **The only positional monoid extractable from the current interface.**
+    Positions forgotten, `M' a b := M` for every `a b`, `op`/`e` inherited
+    unchanged from the given `Instance.QueryProof.FoldMonoid` — exactly
+    Obstruction 1's own witness that the degenerate embedding is the
+    *ceiling* of what `Instance.Window.BlockOpener`'s position-free codomain
+    can supply, not a step toward [PM4].4's genuine positional target. This is
+    the one artifact of [PM4].2's shape this file states — a bridging
+    construction, not a restatement of any of [PM4].2's own corollaries,
+    which stay out of scope per the dispatch. -/
+def flatPositionalMonoid {M : Type} (Γflat : Instance.QueryProof.FoldMonoid M) :
+    PositionalMonoid (fun _ _ => M) where
+  op := Γflat.op
+  e := fun _ => Γflat.e
+  assoc := fun x y z => Γflat.assoc x y z
+  id_left := fun x => Γflat.id_left x
+  id_right := fun x => Γflat.id_right x
 
 end Positional
 end Witness
