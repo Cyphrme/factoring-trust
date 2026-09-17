@@ -71,7 +71,8 @@ Iterated, it splits a window into aligned dyadic blocks $\beta_i$, the intervals
 $$
 \begin{gathered}
 h\,[a,b) \;=\; \bigoplus_{i \,\le\, |\pi|} h\,\beta_i \\[4pt]
-|\pi| \;\le\; \log_2 b + 1 \;\text{ on } [0,b) \qquad\qquad |\pi| \;\le\; 2\log_2 (b-a) + 2 \;\text{ on } [a,b)
+|\pi| \;\le\; \log_2 b + 1 \;\text{ on } [0,b) \\[2pt]
+|\pi| \;\le\; 2\log_2 (b-a) + 2 \;\text{ on } [a,b)
 \end{gathered}
 $$
 
