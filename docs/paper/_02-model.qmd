@@ -23,12 +23,14 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
 | at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
 | at *computable* | such a relation, Turing-computable | &dagger; |
-| at *polynomial* | verifier and certificate bounded in the record's length with the claim held fixed; cost in the claim's size is out of scope; not mechanized$\claim{model-data-complexity}$ | — |
+| at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
 : The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.ComputableMembership}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
 <!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl, EonEalm.exists_undetermined_claim, Checks.lean -->
 <!-- obl:model-strata final:proved/machine via:EonEalm.HasChecker -->
+
+The polynomial bound is in the record's length with the claim held fixed; cost in the claim's size is out of scope.$\claim{model-data-complexity}$
 <!-- obl:model-data-complexity final:directive -->
 
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.$\claim{model-claim-determined}$
