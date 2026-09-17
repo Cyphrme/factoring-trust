@@ -2,17 +2,22 @@
 r"""check_tags.py — acceptance checks for the paper's derived tag numbering.
 
 The body writes `$\decl{<Lean name>}$` and `$\claim{<obligation id>}$`; the
-render assigns the printed `[Dn]` and letter from position alone. Four
+render assigns the printed `[Dn]` and letter from position alone. Five
 checks hold that machinery to its promise, each runnable on its own:
 
-    python3 tools/check_tags.py order   # numbering follows first use
-    python3 tools/check_tags.py links   # no superscript points at nothing
-    python3 tools/check_tags.py move    # moving a paragraph renumbers it
-    python3 tools/check_tags.py break   # a name that does not exist fails
+    python3 tools/check_tags.py order      # numbering follows first use
+    python3 tools/check_tags.py links      # no superscript points at nothing
+    python3 tools/check_tags.py move       # moving a paragraph renumbers it
+    python3 tools/check_tags.py break      # a name that does not exist fails
+    python3 tools/check_tags.py unbacked   # a grade with no backing fails
 
 `order` and `links` read an already-rendered `index.html`. `move` and
 `break` edit a section file, re-render, assert, and put the file back
 byte-for-byte — they are the expensive pair and each costs two renders.
+`unbacked` edits a section file, runs `make_appendices.py --check` (no
+render needed — the FATAL it targets fires before rendering is relevant),
+asserts, and restores the file, verifying the restore against a hash of
+the original.
 
 Every check exits 0 when it holds and 1 when it does not, printing the
 evidence either way.
@@ -21,6 +26,7 @@ evidence either way.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import subprocess
@@ -348,11 +354,62 @@ def check_break(paper: Path, section: str, site_dir: str) -> int:
     return rc
 
 
+def check_unbacked(paper: Path, section: str) -> int:
+    """A machine-graded marker with no via: and a cited marker with no
+    citation key each name a grade the guide cannot back — the defect
+    `make_appendices.py --check` must refuse before writing anything (see
+    its module docstring, REQUIRED BEHAVIOUR). Neither marker is reached
+    by any `\\claim` tag in the body, so this never trips the dangling- or
+    unresolved-name FATALs; it isolates the one FATAL under test."""
+    src = paper / section
+    original = src.read_text(encoding="utf-8")
+    original_hash = hashlib.sha256(original.encode("utf-8")).hexdigest()
+    machine_id = "zzz-unbacked-check-machine"
+    cited_id = "zzz-unbacked-check-cited"
+    addition = (
+        f"\n<!-- obl:{machine_id} final:proved/machine -->\n"
+        f"<!-- obl:{cited_id} final:cited -->\n"
+    )
+    rc = 1
+    try:
+        src.write_text(original + addition, encoding="utf-8")
+        print(f"added an unbacked machine marker (obl:{machine_id}) and an "
+              f"unbacked cited marker (obl:{cited_id}) to {section}")
+        r = run([sys.executable, "tools/make_appendices.py", "--check"], paper)
+        output = r.stdout + r.stderr
+        print(f"make_appendices.py --check EXIT={r.returncode}")
+        for line in output.splitlines():
+            print(f"  | {line}")
+        problems = []
+        if r.returncode != 1:
+            problems.append(f"expected exit 1, got {r.returncode}")
+        if machine_id not in output:
+            problems.append(f"stderr never named {machine_id}")
+        if cited_id not in output:
+            problems.append(f"stderr never named {cited_id}")
+        if problems:
+            print("\nFAIL")
+            for p in problems:
+                print(f"  {p}")
+        else:
+            print("\nOK: an unbacked grade fails make_appendices.py --check "
+                  "by name, before anything is written.")
+            rc = 0
+    finally:
+        src.write_text(original, encoding="utf-8")
+        restored_hash = hashlib.sha256(
+            src.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
+        if restored_hash != original_hash:
+            print(f"FATAL: {section} was not restored byte-for-byte")
+            rc = 1
+    return rc
+
+
 # ---------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("check", choices=("order", "links", "move", "break"))
+    p.add_argument("check", choices=("order", "links", "move", "break", "unbacked"))
     p.add_argument("--paper-dir", default=None,
                    help="default: the directory this script's parent lives in")
     p.add_argument("--site-dir", default="_site",
@@ -371,6 +428,8 @@ def main(argv: list[str] | None = None) -> int:
         return check_links(site)
     if args.check == "move":
         return check_move(paper, args.section, args.site_dir)
+    if args.check == "unbacked":
+        return check_unbacked(paper, args.section)
     return check_break(paper, args.section, args.site_dir)
 
 
