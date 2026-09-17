@@ -12,3 +12,10 @@
 % and the calc/decorations/patterns libraries; these two are the ones it
 % does not, and the figure needs both.
 \usetikzlibrary{arrows.meta,positioning}
+
+% Every table used to be converted longtable → tabular for twocolumn
+% compatibility (_table-filter.lua), so nothing ever needed longtable
+% itself. A table too tall for one page now keeps its native longtable,
+% unfloated, in a one-column island (see that filter) — the only LaTeX
+% construct that paginates a table across pages.
+\usepackage{longtable}

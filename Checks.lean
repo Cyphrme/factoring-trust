@@ -9,12 +9,12 @@ import Lean.Elab.Command
 /-!
 # Checks — the axiom footprint evaluator and non-vacuity instances
 
-`Entry` and `Context` are parameters (`Core.lean`'s module doc), so nothing
-in this development should add an axiom of its own: `#print axioms` on any
-declaration should show only a subset of Lean's own three
-(`propext`, `Classical.choice`, `Quot.sound`). This file is the evaluator
-for that claim, plus the kernel-checked instances showing the parameters'
-hypotheses are jointly satisfiable rather than vacuous.
+The development adds no axiom to Lean's own three (`propext`,
+`Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
+it pins twenty flagship theorems' `#print axioms` footprints within those
+three and rejects any axiom declared in a project module. `Entry` and
+`Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
+instances here show the parameters' hypotheses are jointly satisfiable.
 
 ## Why this library, and not one of the six
 
@@ -35,7 +35,7 @@ re-runs it.
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these fourteen
+text recorded above it, so a foreign axiom entering any of these twenty
 flagships' proof terms is a build failure, not a silent regression. The
 instances afterward are `theorem`/`example` declarations that apply a
 non-vacuity witness at concrete types with every hypothesis discharged —
@@ -43,7 +43,7 @@ non-vacuity witness at concrete types with every hypothesis discharged —
 depth for the transport/lifting witnesses — the same parameters whose
 axiom-freedom this file's first section establishes are also shown here to
 admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the fourteen flagships: no `axiom`
+directive directly, independent of the twenty flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -675,7 +675,7 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the fourteen named
+The footprint scan above only sees axioms reachable from the twenty named
 flagships; a foreign `axiom` sitting in a module nothing here calls would
 pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."

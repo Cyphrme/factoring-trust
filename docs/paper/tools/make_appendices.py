@@ -11,14 +11,18 @@ WHAT THIS GENERATES (three files, each stamped GENERATED — DO NOT EDIT):
     the grade in the paper's own vocabulary, and its backing.
 
   - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
-    name named in any marker's `via:` list, in order of first use across
-    the whole paper. Columns: D-tag (D1, D2, ...), a one-line statement
-    (filled from the declaration's own doc-comment when one exists, left
-    empty otherwise — the script reports which), the module-qualified
-    name, and its `path:line`, read from Lean's own index (see
-    DECLARATION INDEX below). A name the index does not carry stops this
-    script rather than reaching the page: a superscript that points at a
-    declaration the reader cannot open is worse than no superscript.
+    name OR whole-file backing named in any marker's `via:` list, in
+    order of first use across the whole paper. Columns: D-tag (D1, D2,
+    ...), a one-line statement (filled from the declaration's own
+    doc-comment, or a file's own module doc-comment, when one exists,
+    left empty otherwise — the script reports which), the module-
+    qualified name or file path, and its `path:line`, read from Lean's
+    own index for a declaration (see DECLARATION INDEX below) or from
+    the file itself (line 1) for a whole-file backing (see FILE BACKING
+    below). A name the index does not carry, or a `.lean` path that does
+    not exist or is outside every defaultTargets library, stops this
+    script rather than reaching the page: a superscript that points at
+    something the reader cannot open is worse than no superscript.
 
   - _tag-map.txt — what the render needs to do the same: which printed
     tag each obligation and each declaration name was given. Read by
@@ -104,11 +108,41 @@ What that admits, and why each piece is there:
     an unrecognized `final:` is reported rather than quietly graded.
   - an OPTIONAL trailing `via:<text>` on either branch, running to the
     marker's close. It is free prose on purpose: it carries Lean names,
-    citation keys, and the drafter's own notes about where a backing is
-    to come from, and the two extractors below (`lean_names_in`,
+    `.lean` file paths (see FILE BACKING below), citation keys, and the
+    drafter's own notes about where a backing is to come from, and the
+    three extractors below (`lean_names_in`, `lean_files_in`,
     `citation_keys_in`) pick out what they recognise and leave the rest.
     Anchoring it to `-->` rather than to a word list is what lets a note
     be written there at all.
+
+FILE BACKING
+------------
+Some claims are proved by an entire Lean file rather than by one named
+declaration — Checks.lean's build-time `#guard_msgs in #print axioms`
+footprints and its whole-project axiom scan are the motivating case: no
+single declaration carries "this development adds no axiom beyond
+Lean's own three," the file as a whole does. A marker's `via:` may
+therefore name a `.lean` file by its repository-relative path (e.g.
+`via:Checks.lean`) instead of, or alongside, a declaration name. It
+counts as machine backing only if BOTH hold:
+
+  - the file exists under `--lean-dir`, and
+  - it belongs to a library named in `lakefile.toml`'s top-level
+    `defaultTargets` array — the libraries `lake build` actually
+    elaborates, which can be a strict subset of `[[lean_lib]]` in
+    general even though every declared library happens to be default
+    in this project today.
+
+A `.lean` path failing either test is FATAL, in the same style and at
+the same point as an unresolved declaration name (see the
+_17-appendix-declarations.qmd bullet above): naming the marker's
+`file:line`, before any output is written.
+
+A file that resolves gets its own row in the Declarations appendix,
+tagged and numbered by first use exactly like a declaration, with its
+statement taken from the file's own module doc comment (`/-! ... -/`,
+the same safety filters as a declaration's `/-- ... -/`) and its link
+opening the file at line 1.
 
 One marker per line, and `finditer` runs per line, so a line carrying
 two markers yields two rows — which is how one paragraph answers for
@@ -187,6 +221,21 @@ USAGE
                  paper is ready to be submitted, which it is not until
                  every claim is closed, cited or stipulated.
 
+A row graded "closed (mechanized)" with no Lean name or `.lean` file in
+its via:, one graded "cited" with no recognized citation key, or a
+marker whose final: matches none of the four known grades, is FATAL in
+every mode above (plain write, --check, and --floor alike) — printed and
+exit 1 before any output file is written. An anonymous row is not this
+failure (that is --floor's own business), and neither is "closed
+(reasoning)" or "stipulated": a grade the guide claims to have
+machine-checked or cited, with nothing behind it, is a false claim the
+venue would reject the paper over, so this never degrades to a warning.
+
+A `.lean` file named in via: that does not exist, or that exists outside
+every library in lakefile.toml's defaultTargets, is FATAL alongside an
+unresolved declaration name (see FILE BACKING above) — naming the
+marker's file:line, before any output is written.
+
 Either way the Lean tree must have been built: without the index this
 script cannot say where a declaration is, nor that a name is absent.
 
@@ -225,6 +274,13 @@ INCLUDE_RE = re.compile(r"\{\{<\s*include\s+(\S+)\s*>\}\}")
 # out of scope by construction rather than by blacklist.
 LEAN_LIB_RE = re.compile(r"\[\[lean_lib\]\][^\[]*?name\s*=\s*\"([^\"]+)\"", re.DOTALL)
 
+# The top-level `defaultTargets = [...]` array — see FILE BACKING in this
+# module's docstring: a `.lean` file backs a claim only if `lake build`
+# actually elaborates it, which is scoped by this array and not by
+# `[[lean_lib]]` alone (a declared library need not be a default target).
+DEFAULT_TARGETS_RE = re.compile(r"^defaultTargets\s*=\s*\[(.*?)\]",
+                                re.MULTILINE | re.DOTALL)
+
 # A declaration name is spotted inside a marker's free-form `via:` prose by
 # its root namespace, and the roots are not listed here: they are whatever
 # the declared libraries turn out to declare, read off the index. Lean's
@@ -233,7 +289,16 @@ LEAN_LIB_RE = re.compile(r"\[\[lean_lib\]\][^\[]*?name\s*=\s*\"([^\"]+)\"", re.D
 LEAN_NAME_TAIL = r"(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*"
 IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
+# A `.lean` FILE path in `via:` prose (see FILE BACKING) — spotted by its
+# own extension rather than by a root namespace, since a whole-file
+# backing has no declaration name to anchor on. Masked out of the via:
+# text before `lean_names_in` runs (see there): a path like `Checks.lean`
+# would otherwise also match `index.name_re` whenever the file's own
+# namespace ("Checks") happens to be a real root, and resolve to nothing.
+LEAN_FILE_RE = re.compile(r"[\w./-]+\.lean\b")
+
 DOC_COMMENT_RE = re.compile(r"/--(.*?)-/", re.DOTALL)
+MODULE_DOC_RE = re.compile(r"/-!(.*?)-/", re.DOTALL)
 BIB_KEY_RE = re.compile(r"^@\w+\{\s*([^,\s]+)\s*,", re.MULTILINE)
 
 GENERATED_HEADER = (
@@ -472,6 +537,9 @@ class DeclIndex:
     name_re: re.Pattern[str]
     unindexed: list[Path]   # library sources with no `.ilean` beside them
     touched: list[Path]     # library sources newer than their `.ilean`
+    default_sources: frozenset[Path]  # every source `lake build` elaborates
+                                       # (a defaultTargets library) — see
+                                       # FILE BACKING in the module docstring
 
 
 def declared_libraries(lean_dir: Path) -> list[str]:
@@ -483,6 +551,27 @@ def declared_libraries(lean_dir: Path) -> list[str]:
     if not libs:
         raise SystemExit(f"FATAL: {lakefile} declares no [[lean_lib]]")
     return libs
+
+
+def default_targets(lean_dir: Path) -> list[str]:
+    """The names in lakefile.toml's top-level `defaultTargets` array — see
+    FILE BACKING in this module's docstring. A `[[lean_lib]]` not named
+    here is still a declaration source for the index (a name inside it
+    can still be `\\decl`-cited), but a `.lean` FILE backing needs more:
+    proof that `lake build` — no target arguments — actually elaborates
+    it, which only `defaultTargets` membership establishes. Missing the
+    array entirely is treated as empty (no file backing resolves) rather
+    than as "everything is default": silence should never be read as the
+    more permissive reading of a build guarantee."""
+    lakefile = lean_dir / "lakefile.toml"
+    if not lakefile.is_file():
+        raise SystemExit(f"FATAL: {lakefile} not found; defaultTargets "
+                         "scopes which libraries `lake build` actually "
+                         "elaborates")
+    m = DEFAULT_TARGETS_RE.search(lakefile.read_text(encoding="utf-8"))
+    if not m:
+        return []
+    return re.findall(r'"([^"]+)"', m.group(1))
 
 
 def library_sources(lean_dir: Path, libs: list[str]) -> list[Path]:
@@ -515,6 +604,9 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
     comment, which is where the statement column is read from below.
     """
     libs = declared_libraries(lean_dir)
+    targets = set(default_targets(lean_dir))
+    default_sources = frozenset(
+        library_sources(lean_dir, [lib for lib in libs if lib in targets]))
     decls: dict[str, DeclHit] = {}
     unindexed: list[Path] = []
     touched: list[Path] = []
@@ -533,7 +625,7 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
     # an empty alternation would match everywhere.
     name_re = re.compile(
         (r"\b(?:" + "|".join(roots) + r")" + LEAN_NAME_TAIL + r"\b") if roots else r"(?!)")
-    return DeclIndex(decls, roots, name_re, unindexed, touched)
+    return DeclIndex(decls, roots, name_re, unindexed, touched, default_sources)
 
 
 def source_lines(lean_dir: Path, path: Path, cache: dict[Path, list[str]]) -> list[str]:
@@ -688,6 +780,52 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     return sentence, "docstring"
 
 
+def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
+                                      cache: dict[Path, list[str]]) -> tuple[str | None, str]:
+    """Read a whole-file backing's statement out of the file's OWN module
+    doc comment (`/-! ... -/`), the first one in the file — the
+    conventional file header, opened right after the imports (see
+    Checks.lean). The same three safety filters as a declaration's
+    doc-comment apply (see extract_docstring_first_sentence above): PDF
+    ASCII-safety, table-safety, and this project's own record-vocabulary
+    screen.
+
+    A module doc conventionally opens with a markdown heading
+    (`# Title`) before its prose; that heading is a title, not a
+    sentence, so it is dropped before the first-sentence cut rather than
+    fused onto whatever prose follows it."""
+    lines = source_lines(lean_dir, path, cache)
+    m = MODULE_DOC_RE.search("\n".join(lines))
+    if not m:
+        return None, "no-docstring"
+    body = re.sub(r"^\s*#[^\n]*\n", "", m.group(1), count=1)
+    text = " ".join(body.split())
+    if not text:
+        return None, "no-docstring"
+    sentence = first_sentence(text)
+    if not is_pdf_safe_text(sentence) or not is_table_safe_text(sentence):
+        return None, "unsafe"
+    if not is_content_safe_text(sentence):
+        return None, "content-unsafe"
+    return sentence, "docstring"
+
+
+def resolve_file(via_path: str, lean_dir: Path,
+                 index: DeclIndex) -> tuple[Path | None, str]:
+    """A `.lean` path in via: names a whole-file backing rather than one
+    declaration — see FILE BACKING in the module docstring. It resolves
+    only if the file exists AND `lake build` actually elaborates it (its
+    library is in lakefile.toml's defaultTargets); either failure is
+    FATAL, in the same style as an unresolved declaration name."""
+    rel = Path(via_path)
+    if not (lean_dir / rel).is_file():
+        return None, f"no such file under {lean_dir}"
+    if rel not in index.default_sources:
+        return None, ("exists, but its library is not in lakefile.toml's "
+                      "defaultTargets, so `lake build` never elaborates it")
+    return rel, via_path
+
+
 def resolve_name(name: str, index: DeclIndex,
                  cache: dict[Path, list[str]], lean_dir: Path) -> tuple[DeclHit | None, str]:
     """Lean's index is keyed by the fully qualified constant name, so the
@@ -709,10 +847,29 @@ def resolve_name(name: str, index: DeclIndex,
 # ---------------------------------------------------------------------------
 
 def lean_names_in(via: str, index: DeclIndex) -> list[str]:
+    # A `.lean` file path (e.g. `Checks.lean`) is masked out first: its own
+    # namespace can be a real root (`Checks` names a real declaration
+    # elsewhere in the file), which would otherwise make `index.name_re`
+    # spot "Checks.lean" as a bogus declaration name and fail to resolve
+    # it. Masking preserves length (and so via's positions) but has no
+    # word characters left for `name_re` to catch.
+    masked = LEAN_FILE_RE.sub(lambda m: "\0" * len(m.group(0)), via)
     seen: list[str] = []
-    for m in index.name_re.finditer(via):
+    for m in index.name_re.finditer(masked):
         if m.group(0) not in seen:
             seen.append(m.group(0))
+    return seen
+
+
+def lean_files_in(via: str) -> list[str]:
+    """`.lean` file paths named in a marker's via: — see FILE BACKING in
+    this module's docstring: a whole checked file can back a claim no
+    single declaration carries."""
+    seen: list[str] = []
+    for m in LEAN_FILE_RE.finditer(via):
+        tok = m.group(0)
+        if tok not in seen:
+            seen.append(tok)
     return seen
 
 
@@ -744,6 +901,7 @@ class GuideRow:
     obl_id: str
     section: str
     grade: GradeResult
+    loc: str = ""  # "<file>:<line>" of the marker, for FATAL reporting
     backing_cell: str = ""
     backing_problem: str | None = None
     # The paragraph that carries this row's tag, as the filter counts its
@@ -783,7 +941,8 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
     for m in markers:
         n = in_file.get((m.file, m.obl_id), 0) + 1
         in_file[(m.file, m.obl_id)] = n
-        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m))
+        row = GuideRow(next(tags), m.obl_id, section_label(m.file), grade_marker(m),
+                       loc=f"{m.file.name}:{m.line}")
         guide_rows.append(row)
         by_file[(m.file, m.obl_id, n)] = row
 
@@ -835,6 +994,25 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
         return dtag
 
+    def number_file(path_str: str, where: str) -> str | None:
+        """Give a `.lean` whole-file backing its own D-tag the first time
+        the document cites it — see FILE BACKING in the module docstring.
+        A file's "declaration" is the file itself: its statement comes
+        from its own module doc comment rather than a declaration's, and
+        it opens at line 1 rather than at a resolved name's own line."""
+        if path_str in decl_order:
+            return decl_order[path_str]
+        rel, diag = resolve_file(path_str, lean_dir, index)
+        if rel is None:
+            unresolved.append((path_str, where, diag))
+            return None
+        dtag = f"D{len(decl_rows) + 1}"
+        decl_order[path_str] = dtag
+        hit = DeclHit(path=rel, line=1, start=1, name_span=(0, 0))
+        stmt, reason = extract_module_doc_first_sentence(lean_dir, rel, cache)
+        decl_rows.append(DeclRow(dtag, path_str, stmt or "", reason, hit))
+        return dtag
+
     for tag in body_tags:
         if tag.kind == "decl":
             number(tag.key, tag.where())
@@ -850,16 +1028,20 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
             row.backing_cell = "—"  # em dash
             continue
         names = lean_names_in(m.via, index) if m.via else []
+        files = lean_files_in(m.via) if m.via else []
         keys = citation_keys_in(m.via, bib_keys) if m.via else []
         for name in names:
             number(name, f"{m.file.name}:{m.line}")
-        cells = [f"$\\decl{{{name}}}$" for name in names]
+        for path_str in files:
+            number_file(path_str, f"{m.file.name}:{m.line}")
+        cells = ([f"$\\decl{{{name}}}$" for name in names]
+                 + [f"$\\decl{{{path_str}}}$" for path_str in files])
         if keys:
             cells.append("[" + "; ".join(f"@{k}" for k in keys) + "]")
         row.backing_cell = ", ".join(cells) if cells else "—"
-        if row.grade.kind == "machine" and not names:
+        if row.grade.kind == "machine" and not names and not files:
             row.backing_problem = ("final:proved/machine with no via: "
-                                   "(or via: carries no Lean name)")
+                                   "(or via: carries no Lean name or file)")
         elif row.grade.kind == "cited" and not keys:
             row.backing_problem = "cited grade with no recognized citation key in via:"
 
@@ -1046,11 +1228,31 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {tag.where()}: \\claim{{{tag.key}}} — {diag}", file=sys.stderr)
         return 1
     if unresolved:
-        print(f"FATAL: {len(unresolved)} declaration name(s) resolve to "
-              "nothing; a superscript must never point at a declaration the "
-              "reader cannot open:", file=sys.stderr)
+        print(f"FATAL: {len(unresolved)} declaration name(s) or file(s) "
+              "resolve to nothing; a superscript must never point at "
+              "backing the reader cannot open:", file=sys.stderr)
         for name, where, diag in unresolved:
             print(f"  {where}: {name} — {diag}", file=sys.stderr)
+        return 1
+
+    # A closed or cited grade the guide cannot back is a false claim: the
+    # paper tells reviewers to trust the grade, so this is FATAL in every
+    # mode (plain write, --check, --floor), before anything is written —
+    # in the same style as the dangling/unresolved FATALs above. Anonymous
+    # rows are excluded on purpose (that is --floor's own gate: a marker
+    # can carry an unrecognized non-final status and still grade
+    # "anonymous" with a note — see grade_marker), and "reader"/"directive"
+    # rows never reach here at all, since backing_problem and grade.problem
+    # are only ever set on a "machine"/"cited" row or an unrecognized
+    # final: grade.
+    unbacked = [r for r in guide_rows
+                if r.grade.kind != "anonymous" and (r.backing_problem or r.grade.problem)]
+    if unbacked:
+        print(f"FATAL: {len(unbacked)} claim(s) grade lacks the backing it "
+              "needs:", file=sys.stderr)
+        for r in unbacked:
+            reason = r.grade.problem or r.backing_problem
+            print(f"  {r.loc}: obl:{r.obl_id} — {reason}", file=sys.stderr)
         return 1
 
     outputs = (
@@ -1102,12 +1304,6 @@ def main(argv: list[str] | None = None) -> int:
     if content_unsafe:
         print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
     print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
-    problems = [r for r in guide_rows if r.backing_problem or r.grade.problem]
-    if problems:
-        print(f"rows needing a look ({len(problems)}):")
-        for r in problems:
-            reason = r.grade.problem or r.backing_problem
-            print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section}): {reason}")
     for path, _ in outputs:
         print(f"wrote {path}")
     return 0
