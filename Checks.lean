@@ -82,6 +82,12 @@ info: 'Witness.Grammar.Term.cell_surjective' does not depend on any axioms
 #print axioms Witness.Grammar.Term.cell_surjective
 
 /--
+info: 'Witness.Grammar.no_term_denotes_context_claim' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Witness.Grammar.no_term_denotes_context_claim
+
+/--
 info: 'Ceiling.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
@@ -543,6 +549,35 @@ example : ¬ ∃ c, headChainScheme.V ([headChainE1, headChainE2] : Record HeadC
   exact absurd hin (by decide)
 
 end HeadChain
+
+/-- (j), first half: `no_term_denotes_context_claim` at `Context := Bool` —
+    no term of the language denotes the claim `fun _ ξ => ξ = true`
+    (`EonEalm.exists_undetermined_claim`'s own witness), at any `Entry`,
+    `M`, `Γm`, `V` the language admits. Non-vacuity: `true ≠ false`
+    genuinely separates `Bool`, so the hypothesis is satisfiable, and the
+    conclusion is the nontrivial "no such `t` exists," not a claim about an
+    empty type. -/
+example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
+    ¬ ∃ t : @Witness.Grammar.Term Entry Bool M Γm V,
+        Witness.Grammar.denote Bool t = fun _ ξ => ξ = true :=
+  Witness.Grammar.no_term_denotes_context_claim true false (by decide)
+
+/-- (j), second half: the contrast — a term genuinely IS context-dependent
+    at a nonempty record, so (j)'s first half is not "terms ignore context
+    altogether" in disguise. `row2_witness_nondegenerate` at `Entry := ℕ`,
+    `Context := Bool` already discharges `¬ Determined` from actual fold
+    behavior at the one-entry record `[0]` (its own proof, in
+    `Witness/Grammar.lean`, exhibits the separating record concretely). -/
+example :
+    ∃ ξ₁ : Bool,
+      ¬ EonEalm.Determined
+        (Witness.Grammar.denote Bool
+          (Witness.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
+            (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
+  obtain ⟨ξ₁, _, _, hndet⟩ :=
+    Witness.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
+      ⟨true, false, by decide⟩ (0 : ℕ)
+  exact ⟨ξ₁, hndet⟩
 
 end Checks
 

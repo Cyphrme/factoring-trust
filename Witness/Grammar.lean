@@ -875,6 +875,86 @@ Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
 (`∴ c ∵ ⟨Σ|B⟩`) — `Term`'s own module doc explains why extending `Term` to them
 is future work this file does not claim. -/
 
+/-! ## CONTEXT-BLIND AT THE EMPTY RECORD — no term expresses "the world is this one"
+
+The paper's trichotomy section answers a reviewer's attack — "three axes from
+three parameters of a query is definitional" — by exhibiting a claim no query
+expresses: `EonEalm.exists_undetermined_claim`'s own witness, `fun _ ξ => ξ =
+ξ₁` (`Core/Axes.lean:63`), the claim "the ambient context *is* `ξ₁`" verbatim,
+with no reference to the record at all. This section mechanizes why: every
+`Term`'s denotation, restricted to the empty record, is the same `Prop` in
+every context. `denote`'s six equations at `w := []` either never mention `ξ`
+to begin with (`checkedFixed`/`uncheckedFixed`/`checkedMoving`/
+`uncheckedMoving` — see `denote` above, each right-hand side is `fun w _ =>
+…`), or fold over `([] : Record Entry).take b |>.drop a` / `([] :
+Record Entry).drop a`, both `[]` for any `a`/`b`, collapsing `rangeFold`/
+`foldAll` to the monoid unit `Γm.e` (`foldAll_nil`) regardless of which
+measure `fun e => μ e ξ` was supplied — so `worldFixed`/`worldMoving` are
+context-blind there too, even though they are genuinely context-*dependent*
+at a nonempty record (`row2_witness_nondegenerate`/`row5_witness_nondegenerate`
+above already exhibit that, concretely, at `[e]`).
+
+This is a fact about the **term language's** denotations specifically — the
+empty-record collapse is a property of `rangeFold`/`foldAll` at `[]`, not a
+claim that no `Claim Entry Context` whatsoever can read `ξ` at the empty
+record: `fun _ ξ => ξ = ξ₁` itself is such a claim, and is exactly the point
+— it is a claim the term language cannot express. -/
+
+/-- **Context-blind at the empty record.** Every term's denotation at the
+    empty record is the same `Prop` in every context — the six-case content
+    behind the module doc's claim above. The four record-measure rows never
+    mention `ξ` in `denote`'s defining equation at all, at any `w` (`Iff.rfl`,
+    not merely at `[]`); the two world-measure rows do mention `ξ`, but
+    `rangeFold`/`foldAll` collapse to `Γm.e` at `[]` (`foldAll_nil`, after
+    `[].take b = []` / `[].drop a = []`) whatever measure was folded, so each
+    side reduces to a `ξ`-independent proposition. -/
+theorem denote_context_blind_empty {M V : Type} {Γm : FoldMonoid M}
+    (t : @Term Entry Context M Γm V) (ξ ξ' : Context) :
+    denote Context t [] ξ ↔ denote Context t [] ξ' := by
+  cases t with
+  | checkedFixed μ finalize a b v => exact Iff.rfl
+  | uncheckedFixed μ finalize a b v => exact Iff.rfl
+  | checkedMoving μ finalize a v => exact Iff.rfl
+  | uncheckedMoving μ finalize a v => exact Iff.rfl
+  | worldFixed μ finalize a b v =>
+      have h : ∀ ζ : Context, rangeFold Γm (fun e => μ e ζ) [] a b = Γm.e := by
+        intro ζ
+        show foldAll Γm (fun e => μ e ζ) ((([] : Record Entry).take b).drop a) = Γm.e
+        simp [foldAll_nil]
+      show (b ≤ ([] : Record Entry).length ∧
+              finalize (rangeFold Γm (fun e => μ e ξ) [] a b) = v) ↔
+           (b ≤ ([] : Record Entry).length ∧
+              finalize (rangeFold Γm (fun e => μ e ξ') [] a b) = v)
+      rw [h ξ, h ξ']
+  | worldMoving μ finalize a v =>
+      have h : ∀ ζ : Context,
+          foldAll Γm (fun e => μ e ζ) (([] : Record Entry).drop a) = Γm.e := by
+        intro ζ
+        simp [foldAll_nil]
+      show finalize (foldAll Γm (fun e => μ e ξ) (([] : Record Entry).drop a)) = v ↔
+           finalize (foldAll Γm (fun e => μ e ξ') (([] : Record Entry).drop a)) = v
+      rw [h ξ, h ξ']
+
+/-- **No term expresses "the world is this one."** For any separating pair
+    `ξ₁ ≠ ξ₂`, no term of the language — at any `M`, `Γm`, `V` the language
+    admits — denotes the claim `fun _ ξ => ξ = ξ₁`
+    (`EonEalm.exists_undetermined_claim`'s own witness, `Core/Axes.lean:63`).
+    That claim is undetermined already at the empty record (`ξ₁ = ξ₁` holds
+    there, `ξ₂ = ξ₁` does not, since `ξ₁ ≠ ξ₂`), while
+    `denote_context_blind_empty` says every term's denotation is determined
+    at the empty record — so no term can equal it. This is a statement about
+    the **term language's** denotations, not about claims in general: it
+    rules out one function `Claim Entry Context` from arising as some
+    `⟦t⟧`, not that context-reading claims cannot be written down at all. -/
+theorem no_term_denotes_context_claim {M V : Type} {Γm : FoldMonoid M}
+    (ξ₁ ξ₂ : Context) (hne : ξ₁ ≠ ξ₂) :
+    ¬ ∃ t : @Term Entry Context M Γm V, denote Context t = fun _ ξ => ξ = ξ₁ := by
+  rintro ⟨t, ht⟩
+  have hiff := denote_context_blind_empty t ξ₁ ξ₂
+  rw [ht] at hiff
+  have h2 : ξ₂ = ξ₁ := hiff.mp rfl
+  exact hne h2.symm
+
 /-! ## WINDOWS — a bounded scheme reaching `checkedFixed`'s own claim
 
 `Instance.Window.prefixScheme` is bounded (`≤ Nat.log2 b + 1` certificate
