@@ -244,7 +244,13 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag becomes load-bearing only once a genuine, non-trivial checker
     replaces `hasChecker_trivial` at a computable stratum — `Effective/`,
-    outside this Mathlib-free package by construction (`AGENTS.md`). -/
+    outside this Mathlib-free package by construction (`AGENTS.md`). That
+    stratum now exists: `Effective.HonestGrammar.CTerm` refines `Term` by a
+    proof field tying "checked"/"unchecked" to `TrichotomyComp.
+    ComputableMembership` of the term's own denotation, so the two tags can no
+    longer share one proof — `Effective.HonestGrammar.row1_honest`/
+    `row4_honest` exhibit a `checkedFixed`/`uncheckedFixed` pair whose
+    certifiability genuinely differs at the same concrete types. -/
 theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
     (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
