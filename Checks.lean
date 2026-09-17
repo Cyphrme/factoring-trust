@@ -9,12 +9,12 @@ import Lean.Elab.Command
 /-!
 # Checks — the axiom footprint evaluator and non-vacuity instances
 
-`Entry` and `Context` are parameters (`Core.lean`'s module doc), so nothing
-in this development should add an axiom of its own: `#print axioms` on any
-declaration should show only a subset of Lean's own three
-(`propext`, `Classical.choice`, `Quot.sound`). This file is the evaluator
-for that claim, plus the kernel-checked instances showing the parameters'
-hypotheses are jointly satisfiable rather than vacuous.
+The development adds no axiom to Lean's own three (`propext`,
+`Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
+it pins fourteen flagship theorems' `#print axioms` footprints within those
+three and rejects any axiom declared in a project module. `Entry` and
+`Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
+instances here show the parameters' hypotheses are jointly satisfiable.
 
 ## Why this library, and not one of the six
 
