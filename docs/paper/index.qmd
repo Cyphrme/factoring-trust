@@ -80,7 +80,7 @@ date: 2026-07-24
 
 {{< include _03-grammar.qmd >}}
 
-<!-- include _04-factorization.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _04-trichotomy.qmd >}}
 
 <!-- include _05-floor.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 
