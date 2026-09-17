@@ -242,9 +242,21 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     computability; it makes the lie checkable" — and it is exactly why
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
-    checker tag becomes load-bearing only once a genuine, non-trivial checker
-    replaces `hasChecker_trivial` at a computable stratum — `Effective/`,
-    outside this Mathlib-free package by construction (`AGENTS.md`). -/
+    checker tag is load-bearing at the computable stratum (`Effective/`,
+    outside this Mathlib-free package by construction — `AGENTS.md`):
+    `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
+    "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
+    computable-membership proof of the term's own denotation — and requires
+    nothing of an "unchecked" tag, since asking for more trust than a claim
+    needs is conservative, never dishonest. The resulting theorem,
+    `Effective.HonestGrammar.CTerm_no_overclaim`, is exactly the honest
+    reading of this caveat: no tag ever claims MORE verifiability than its
+    denotation has, on any of the three axes, though it may honestly claim
+    less. `Effective.HonestGrammar.row1_cannot_overclaim`/
+    `row3_cannot_overclaim` exhibit the failure this rules out: a claim
+    genuinely lacking a computable checker (the same one
+    `Effective.HonestGrammar.row4_not_certifiable`/`row6_not_certifiable`
+    exhibit) cannot be honestly tagged "checked" at all. -/
 theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
     (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :

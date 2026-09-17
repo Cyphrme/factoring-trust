@@ -2,6 +2,8 @@ import Effective.Trichotomy
 import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
+import Effective.HonestGrammar
+import Effective.Composition
 
 /-!
 # Effective — the computable stratum

@@ -141,6 +141,36 @@ info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms
 #guard_msgs in
 #print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
 
+/--
+info: 'Effective.HonestGrammar.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.CTerm_no_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row1_cannot_overclaim
+
+/--
+info: 'Effective.HonestGrammar.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.HonestGrammar.row3_cannot_overclaim
+
+/--
+info: 'Effective.Composition.and_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Composition.and_closed_row1_comp
+
+/--
+info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Composition.or_closed_row1_comp
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -578,6 +608,68 @@ example :
     Witness.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
       ⟨true, false, by decide⟩ (0 : ℕ)
   exact ⟨ξ₁, hndet⟩
+
+/-! ### (k) the checked/unchecked certifiability probe: a checked and an
+unchecked term whose certifiability genuinely differs -/
+
+/-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation's
+    determined projection genuinely IS `ComputableMembership` — the proof its
+    tag is required to carry. -/
+example :
+    ∃ hd : Determined (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)),
+      TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+  (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+
+/-- Row 4 (unchecked, same concrete types): its denotation's determined
+    projection genuinely is NOT `ComputableMembership` — the tag is not
+    required to prove this (an "unchecked" row carries no certifiability
+    obligation, `certSignature .row4 = True`), but the fact holds of this
+    particular witness regardless, so the two tags are not trivially
+    interchangeable. -/
+example :
+    ∃ hd : Determined (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
+      ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+  Effective.HonestGrammar.row4_not_certifiable
+
+/-! ### (l) the computable-∧ closure probe: two computably certifiable claims
+whose conjunction is not trivially true -/
+
+open Witness.Composition in
+/-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
+    close under `∧` at the computable stratum. -/
+example :
+    ∃ hand : Determined (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)),
+      TrichotomyComp.ComputableMembership (determinedProj _ hand) ∧
+        Monotone (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+          (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
+  Effective.Composition.and_closed_row1_comp
+    (TrichotomyComp.inclusionClaim_determined Bool 3)
+    (TrichotomyComp.inclusionClaim_determined Bool 5)
+    (TrichotomyComp.inclusionClaim_computableMembership Bool 3)
+    (TrichotomyComp.inclusionClaim_computableMembership Bool 5)
+    (TrichotomyComp.inclusionClaim_monotone Bool 3)
+    (TrichotomyComp.inclusionClaim_monotone Bool 5)
+
+open Witness.Composition in
+/-- The conjunction is refuted by the empty record — not the trivially-true
+    claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
+    for. -/
+example :
+    ¬ Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([] : Record ℕ) true := by
+  rintro ⟨h3, _⟩
+  simp [TrichotomyComp.inclusionClaim] at h3
+
+open Witness.Composition in
+/-- ...and satisfied by a record carrying both entries — genuinely
+    non-trivial in both directions. -/
+example :
+    Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+      (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([3, 5] : Record ℕ) true := by
+  constructor <;> simp [TrichotomyComp.inclusionClaim]
 
 end Checks
 
