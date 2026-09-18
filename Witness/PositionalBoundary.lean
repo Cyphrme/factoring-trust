@@ -18,11 +18,12 @@ conclusion to manufacture them; `sound_unsatisfiable`, restated against the
 old (existential) shape, is why — that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
 `w.length`. `representation`/`representation_fold` re-prove unchanged over
-the repair, so they are applicable, not merely valid in isolation. Whether
-`Instance.PositionalWindow`'s own construction satisfies the repaired
-`Sound` — [PM20]'s obligation (2), the reason the old shape was found
-unsatisfiable in the first place — is not attempted here; the repair only
-restores the premise to one a real scheme *could* discharge.
+the repair, so they are applicable, not merely valid in isolation — and
+applied: `Instance.PositionalWindow.sound_of_openingSound` discharges the
+repaired `Sound` for that module's construction from its `OpeningSound`
+alone, `complete_of_openingCompleteOn` its `Complete`, and
+`compactWindow_representation` there instantiates the theorem at
+`compactMonoid`, so it covers an exhibited construction.
 
 The compact-range obligation **is discharged**, positionally: `mergePeaksFuel`
 ("The compact range: why 'merging with carrying' cannot be a positional
@@ -475,6 +476,17 @@ def NonOverRevealing (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     (finalize : ∀ {a b : Nat}, M a b → Val) : Prop :=
   ∀ (a b : Nat) (m m' : M a b), Realized Γm Γ Op m → Realized Γm Γ Op m' →
     finalize m = finalize m' → m = m'
+
+/-- A finalizer injective at every window is non-over-revealing outright —
+    the `Realized` restriction is slack it never needs. This is the case of
+    a verifier that compares the summaries themselves (the compact range's
+    peak list, `Instance.PositionalWindow.compactFinalize`). -/
+theorem nonOverRevealing_of_injective (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+    (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
+    (finalize : ∀ {a b : Nat}, M a b → Val)
+    (hinj : ∀ {a b : Nat} (m m' : M a b), finalize m = finalize m' → m = m') :
+    NonOverRevealing Γm Γ Op finalize :=
+  fun _ _ m m' _ _ h => hinj m m' h
 
 section Extraction
 

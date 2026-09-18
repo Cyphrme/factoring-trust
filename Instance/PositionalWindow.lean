@@ -71,6 +71,17 @@ on why an `a ≤ b`-scoped `Decomposition.consecutive` would be unsound) —
 an inverted window exists. `positionalWindowClaim_flat_iff` states the
 recovery at its honest scope, `a ≤ b`, which is every window that is a
 window.
+
+## Under the boundary theorem
+
+The closing section puts this construction under
+`Witness.PositionalBoundary.representation`: `Sound` from `OpeningSound`
+alone, `Complete` from `OpeningCompleteOn` on the decomposition's blocks,
+locality of the query from `positionalFold_local`, and `NonOverRevealing`
+for any finalizer injective at each window — the compact range's peak list
+is one, and `compactWindow_representation` is the exhibited instance.
+`accepted_verifies` bridges the two verifiers: a concretely accepted
+certificate, its zero-length blocks dropped, is a `Verify`-accepted one.
 -/
 
 namespace Instance.PositionalWindow
@@ -558,5 +569,173 @@ theorem positionalWindowClaim_flat_iff (Γflat : FoldMonoid M') (μ' : Entry →
     exact ⟨hb, by rw [← hbridge hb]; exact heq⟩
   · rintro ⟨hb, heq⟩
     exact ⟨hab, hb, by rw [hbridge hb]; exact heq⟩
+
+/-! ## Under the boundary theorem
+
+`Witness.PositionalBoundary.representation` is stated over a scheme shape —
+`Verify`: any `Consecutive` tiling whose blocks open, recombined through the
+monoid and finalized — and four hypotheses. The construction above
+discharges three of them from its own two opening hypotheses, and the
+fourth is a property of the finalizer alone:
+- `windowQuery_local`: the query the construction answers, `finalize` of
+  the positional fold, is local in its window (`positionalFold_local`).
+- `sound_of_openingSound`: `Sound` follows from `OpeningSound` alone. Every
+  block of an accepted `Verify` tiling opens honestly, so the tiling's
+  recombination *is* the positional fold (`recombine_eq_positionalFold`
+  read through `boundaryRecombine_eq`); no cover shape is consulted. That
+  is also why the concrete verifier's exact-cover match is *stricter* than
+  `Verify`, never weaker — `Verify` accepts every honest tiling, `V` one.
+- `complete_of_openingCompleteOn`: `Complete` follows from
+  `OpeningCompleteOn` on the blocks the decomposition supplies, the
+  certificate being `buildCert` over the positive-length blocks of
+  `D.cover a b` — the only blocks `Decomposition.consecutive` lays out.
+- `NonOverRevealing` is discharged for any finalizer injective at each
+  window (`Witness.PositionalBoundary.nonOverRevealing_of_injective`);
+  `compactFinalize`, the peak list itself, is one.
+
+`accepted_verifies` is the bridge in the other direction: a certificate the
+concrete verifier accepts is, with its zero-length blocks dropped, a
+certificate `Verify` accepts at the same value. The filter weakens neither
+side. `Decomposition` constrains its cover only through the positive-length
+blocks (`consecutive` filters them, and a zero-length pin may sit at any
+offset), so the unfiltered certificate need not be `Consecutive` at all;
+`Verify` already admits width-zero blocks wherever they sit consecutively,
+`binaryCover`'s own `(b, 0)` at `a = b` included. Nothing on the abstract
+side needed generalizing.
+
+`positionalWindow_representation` assembles the four and applies the
+theorem to this construction; `compactWindow_representation` instantiates
+it at `compactMonoid`, so the boundary theorem covers an exhibited
+construction whose summary is bounded
+(`Witness.PositionalBoundary.compactFold_length_le`). -/
+
+/-- The window query the construction answers: the positional fold,
+    finalized. -/
+def windowQuery (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (a b : Nat) (w : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length) : V :=
+  finalize (positionalFold Γm μ w a b hab hb)
+
+theorem windowQuery_local (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) :
+    Witness.PositionalBoundary.QueryLocal (windowQuery Γm μ finalize) := by
+  intro a b w w' hab hb hb' hs
+  show finalize (positionalFold Γm μ w a b hab hb) = finalize (positionalFold Γm μ w' a b hab hb')
+  rw [positionalFold_local Γm μ w w' hab hb hb' hs]
+
+/-- `Witness.PositionalBoundary.recombine` of an honestly opened tiling of
+    `[a, b)` is the positional fold of `[a, b)` — `recombine_eq_positionalFold`
+    carried across `boundaryRecombine_eq`, with the endpoint cast
+    discharged. -/
+theorem boundaryRecombine_honest (μ : PositionalMeasure M Entry) (w : Record Entry)
+    (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (a b : Nat)
+    (hcons : Consecutive (c.map Sigma.fst) a) (heq : a + Witness.PositionalBoundary.sumLen c = b)
+    (hhonest : ∀ p ∈ c, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp)
+    (hb : b ≤ w.length) :
+    Witness.PositionalBoundary.recombine Γm c a b hcons heq
+      = positionalFold Γm μ w a b (by omega) hb := by
+  have heq' : a + (c.map (fun p => p.1.2)).sum = b := heq
+  have hbound : a + (c.map (fun p => p.1.2)).sum ≤ w.length := by omega
+  rw [boundaryRecombine_eq Γm c a b hcons heq,
+    recombine_eq_positionalFold Γm μ w c a hcons hhonest hbound]
+  exact castEnd_positionalFold Γm μ w heq' (Nat.le_add_right _ _) hbound (by omega) hb
+
+/-- **`Sound`, from `OpeningSound` alone.** -/
+theorem sound_of_openingSound (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (H : OpeningSound Γm Γ Op μ) :
+    Witness.PositionalBoundary.Sound Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
+  intro w a b hab hb c v hV
+  obtain ⟨hcons, heq, hopen, hfin⟩ := hV
+  rw [← hfin]
+  show finalize (Witness.PositionalBoundary.recombine Γm c a b hcons heq)
+    = finalize (positionalFold Γm μ w a b hab hb)
+  rw [boundaryRecombine_honest Γm μ w c a b hcons heq (fun p hp => H w p.1 p.2 (hopen p hp)) hb]
+
+/-- **`Complete`, from `OpeningCompleteOn` on the decomposition's blocks.**
+    The certificate is `buildCert` over the positive-length blocks of
+    `D.cover a b`, whose tiling and span `Decomposition.consecutive`
+    supplies. -/
+theorem complete_of_openingCompleteOn (D : Decomposition) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
+    Witness.PositionalBoundary.Complete Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
+  intro w a b hab hb
+  have hpresent : ∀ blk ∈ (D.cover a b).filter (fun blk => 0 < blk.2), blk.1 + blk.2 ≤ w.length :=
+    fun blk hblk => Nat.le_trans ((D.pinsEnd a b).1 blk (List.mem_filter.mp hblk).1) hb
+  have hmap := buildCert_map_fst Γm μ w _ hpresent
+  have hcons : Consecutive ((buildCert Γm μ w _ hpresent).map Sigma.fst) a := by
+    rw [hmap]; exact (D.consecutive a b).1
+  have hsum : Witness.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b - a := by
+    rw [Witness.PositionalBoundary.sumLen_eq, hmap]; exact (D.consecutive a b).2
+  have heq : a + Witness.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b := by omega
+  refine ⟨buildCert Γm μ w _ hpresent, hcons, heq,
+    buildCert_open Γm Γ Op μ w P hc _ hpresent (fun blk hblk => hP a b blk (List.mem_filter.mp hblk).1), ?_⟩
+  rw [boundaryRecombine_honest Γm μ w _ a b hcons heq (buildCert_honest Γm μ w _ hpresent) hb]
+  rfl
+
+/-- **The bridge.** A certificate the concrete verifier accepts is, with
+    its zero-length blocks dropped, one `Verify` accepts at the same value:
+    the tiling, span, and recombination `V` demands of the filtered list
+    are exactly `Verify`'s own, and every filtered block opened already. -/
+theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (h : Comm) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
+    (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
+    Witness.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
+      (c.filter (fun p => 0 < p.1.2)) v := by
+  obtain ⟨_, hopen, hcons, heq, hfin⟩ := hacc
+  refine ⟨hcons, heq, fun p hp => hopen p (List.mem_filter.mp hp).1, ?_⟩
+  rw [boundaryRecombine_eq Γm _ a b hcons heq]
+  exact hfin
+
+/-- **The boundary theorem, applied to this construction.** Locality,
+    soundness and completeness come from the construction's own opening
+    hypotheses; `NonOverRevealing` is the theorem's named property of the
+    finalizer, taken as given. -/
+theorem positionalWindow_representation (D : Decomposition) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (H : OpeningSound Γm Γ Op μ)
+    (hfaithful : Witness.PositionalBoundary.NonOverRevealing Γm Γ Op.openBlock finalize) :
+    ∃ hh : Summary M Entry, IsLocalPositionalHom Γm hh ∧
+      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        windowQuery Γm μ finalize a b w hab hb = finalize (hh a b w hab hb) :=
+  Witness.PositionalBoundary.representation Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize)
+    (windowQuery_local Γm μ finalize) (sound_of_openingSound Γm Γ Op μ finalize H)
+    (complete_of_openingCompleteOn Γm Γ Op D μ finalize P hc hP) hfaithful
+
+/-! ### The compact range, under the theorem -/
+
+/-- The compact range's own finalizer: the peak list itself — the summary
+    is what the verifier compares, so nothing is hidden. -/
+def compactFinalize {Dg : Type} {a b : Nat} (m : Witness.PositionalBoundary.CompactRange Dg a b) :
+    List (Block × Dg) :=
+  m.1
+
+theorem compact_nonOverRevealing {Dg : Type} (comb : Dg → Dg → Dg)
+    (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) :
+    Witness.PositionalBoundary.NonOverRevealing (Witness.PositionalBoundary.compactMonoid comb) Γ
+      Op'.openBlock compactFinalize :=
+  Witness.PositionalBoundary.nonOverRevealing_of_injective _ _ _ _ (fun _ _ h => Subtype.ext h)
+
+/-- **An exhibited construction under the boundary theorem.** The window
+    scheme over `compactMonoid`, with any opener sound and complete for a
+    decomposition's blocks, meets all four of `representation`'s
+    hypotheses; its summary is the compact range, bounded by
+    `Witness.PositionalBoundary.compactFold_length_le`. -/
+theorem compactWindow_representation {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+    (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) (D : Decomposition)
+    (P : Block → Prop)
+    (hc : OpeningCompleteOn (Witness.PositionalBoundary.compactMonoid comb) Γ Op'
+      (Witness.PositionalBoundary.compactMeasure leafOf) P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound (Witness.PositionalBoundary.compactMonoid comb) Γ Op'
+      (Witness.PositionalBoundary.compactMeasure leafOf)) :
+    ∃ hh : Summary (Witness.PositionalBoundary.CompactRange Dg) Entry,
+      IsLocalPositionalHom (Witness.PositionalBoundary.compactMonoid comb) hh ∧
+      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        windowQuery (Witness.PositionalBoundary.compactMonoid comb)
+          (Witness.PositionalBoundary.compactMeasure leafOf) compactFinalize a b w hab hb
+          = compactFinalize (hh a b w hab hb) :=
+  positionalWindow_representation _ Γ Op' D _ compactFinalize P hc hP H
+    (compact_nonOverRevealing Γ comb Op')
 
 end Instance.PositionalWindow
