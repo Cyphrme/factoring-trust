@@ -3,25 +3,38 @@ import Witness.Positional
 /-!
 # Witness.PositionalBoundary — strictness, the compact range, and the boundary theorem
 
-Three obligations from `.ledger/state/positional-model.md` [PM11] (the "and
-no more" formulation), [PM4].3 (strictness), and [PM19]/[PM20] (a genuinely
-window-varying carrier of the compact-range shape), against the composer's
+Four obligations from `.ledger/state/positional-model.md` [PM11] (the "and
+no more" formulation), [PM4].3 (strictness), [PM19]/[PM20] (a genuinely
+window-varying carrier of the compact-range shape), and [PM22] (`Sound`
+scoped to windows a scheme can actually answer for), against the composer's
 ruling of 2026-09-17: recombination is **definitional** in the scheme shape
 below (not a hypothesis bolted onto an arbitrary verifier), and the
 over-revealing condition (`NonOverRevealing`) is a **named property** of
 schemes, stated and used exactly where the proof needs it, never hidden in a
-side condition. The compact-range obligation is **not discharged**: "The
-compact range: why 'merging with carrying' cannot be a positional monoid"
-below is a mechanized counterexample, not a construction, and the module doc
-there states precisely what it refutes and what it leaves open. Stage 4's
-third obligation ([PM20] (2), an instance of this shape) is likewise **not
-discharged**, and not for the reason [PM20] posed it: `sound_unsatisfiable`,
-just after `Sound`'s own definition, shows `Sound` cannot be proved by *any*
-scheme — the empty certificate accepts window `[a, a)` for every `a`, not
-only `a ≤ w.length` — so `representation`/`representation_fold` (PM18),
-while individually still valid, can never actually be applied. That is
-found and reported, not fixed: the fix reaches into PM18's already-landed
-proof and sits outside this stage's surface.
+side condition.
+
+`Sound` takes `a ≤ b` and `b ≤ w.length` as hypotheses rather than asking its
+conclusion to manufacture them; `sound_unsatisfiable`, restated against the
+old (existential) shape, is why — that shape holds for no scheme at all, the
+empty certificate accepting window `[a, a)` for every `a` regardless of
+`w.length`. `representation`/`representation_fold` re-prove unchanged over
+the repair, so they are applicable, not merely valid in isolation.
+
+The compact-range obligation **is discharged**, positionally: `mergePeaksFuel`
+("The compact range: why 'merging with carrying' cannot be a positional
+monoid", below) refutes a merge that reads only peak SIZES, and the
+refutation stands — but `Sibling`/`insertMerge`/`compactMonoid` (further
+below, "The position-aware compact range") build the merge that reads real
+POSITIONS instead, and it *is* a `PositionalMonoid`: `compactOp_assoc`
+closes associativity via confluence of the underlying rewrite system
+(Newman's Lemma, proved from scratch), `compactOp_id_left`/`_id_right` close
+the identity laws, and `compactRange_shape_varies` exhibits strictness in
+the sense proper to a carrier whose own *type* varies with the window (as
+opposed to `parity`'s carrier, whose type is flat and whose *value* varies).
+One obligation named in `.ledger/state/positional-model.md` [PM19]/[PM20] is
+left open and reported as such, not attempted here: a tight `O(log(b - a))`
+bound on `compactOp`'s own certificate size, in the shape of
+`Instance.Window.binaryCover.count`.
 
 ## Strictness ([PM4].3)
 
@@ -1246,6 +1259,225 @@ theorem mergeStep_confluent : ∀ {l l1 l2 : List (Block × D)},
       ∃ w, RTC (MergeStep comb) l1 w ∧ RTC (MergeStep comb) l2 w :=
   confluence (MergeStep comb) List.length (fun _ _ => MergeStep.length_lt comb)
     (fun h1 h2 => mergeStep_diamond comb h1 h2)
+
+/-! ### `compactOp` reaches the confluent normal form
+
+`insertMerge_reaches`/`foldInsertMerge_reaches` show `compactOp`'s own
+computation *is* a genuine `RTC (MergeStep comb)` reduction from the raw
+concatenation; `mergeStep_irreducible` shows a `ValidCompact` list admits no
+further step; together with `mergeStep_confluent` and context-closure
+(`RTC.append_left`/`RTC.append_right`, list `++` unaffected) they give
+`compactOp`'s associativity: both association orders reach the same
+irreducible normal form from `x.1 ++ y.1 ++ z.1`. -/
+
+theorem MergeStep.append_right {l l' : List (Block × D)} (h : MergeStep comb l l')
+    (suf : List (Block × D)) : MergeStep comb (l ++ suf) (l' ++ suf) := by
+  obtain ⟨pre0, suf0, blk1, d1, blk2, d2, hpos, hl, hsib, hl'⟩ := h
+  refine ⟨pre0, suf0 ++ suf, blk1, d1, blk2, d2, hpos, ?_, hsib, ?_⟩
+  · rw [hl]; simp
+  · rw [hl']; simp
+
+theorem RTC.append_right {l l' : List (Block × D)} (h : RTC (MergeStep comb) l l')
+    (suf : List (Block × D)) : RTC (MergeStep comb) (l ++ suf) (l' ++ suf) := by
+  induction h with
+  | refl x => exact RTC.refl _
+  | head hxy _ ih => exact RTC.head (MergeStep.append_right comb hxy suf) ih
+
+theorem MergeStep.append_left {l l' : List (Block × D)} (h : MergeStep comb l l')
+    (pre : List (Block × D)) : MergeStep comb (pre ++ l) (pre ++ l') := by
+  obtain ⟨pre0, suf0, blk1, d1, blk2, d2, hpos, hl, hsib, hl'⟩ := h
+  refine ⟨pre ++ pre0, suf0, blk1, d1, blk2, d2, hpos, ?_, hsib, ?_⟩
+  · rw [hl]; simp
+  · rw [hl']; simp
+
+theorem RTC.append_left {l l' : List (Block × D)} (h : RTC (MergeStep comb) l l')
+    (pre : List (Block × D)) : RTC (MergeStep comb) (pre ++ l) (pre ++ l') := by
+  induction h with
+  | refl x => exact RTC.refl _
+  | head hxy _ ih => exact RTC.head (MergeStep.append_left comb hxy pre) ih
+
+/-- **A single insertion is an `RTC` reduction.** Either it pushes (no
+    step) or it merges — exactly one `MergeStep`, exposing the stack's own
+    top and the new item as the redex, then no more (the merged block is
+    the whole result). -/
+theorem insertMerge_reaches (s : List (Block × D)) (hspos : ∀ blk ∈ s.map Prod.fst, blk.2 > 0)
+    (item : Block × D) :
+    RTC (MergeStep comb) (s.reverse ++ [item]) (insertMerge comb s item).reverse := by
+  induction s generalizing item with
+  | nil => exact RTC.refl _
+  | cons hd rest ih =>
+    obtain ⟨blk0, d0⟩ := hd
+    have hpos0 : blk0.2 > 0 := hspos blk0 (by simp)
+    have hspos' : ∀ blk ∈ rest.map Prod.fst, blk.2 > 0 :=
+      fun blk hblk => hspos blk (List.mem_cons_of_mem _ hblk)
+    by_cases hsib : Sibling blk0 item.1
+    · have hstep : insertMerge comb ((blk0, d0) :: rest) item
+          = insertMerge comb rest ((blk0.1, 2 * blk0.2), comb d0 item.2) := by
+        show (if Sibling blk0 item.1 then _ else _) = _
+        rw [if_pos hsib]
+      rw [hstep]
+      have hms : MergeStep comb (rest.reverse ++ (blk0, d0) :: [item])
+          (rest.reverse ++ ((blk0.1, 2 * blk0.2), comb d0 item.2) :: []) := by
+        refine ⟨rest.reverse, [], blk0, d0, item.1, item.2, hpos0, ?_, hsib, ?_⟩
+        · simp
+        · obtain ⟨ib, id⟩ := item; simp
+      have hlist : (((blk0, d0) :: rest : List (Block × D)).reverse ++ [item])
+          = rest.reverse ++ (blk0, d0) :: [item] := by simp
+      rw [hlist]
+      refine RTC.head hms ?_
+      have := ih hspos' (item := ((blk0.1, 2 * blk0.2), comb d0 item.2))
+      simpa using this
+    · have hstep : insertMerge comb ((blk0, d0) :: rest) item = item :: (blk0, d0) :: rest := by
+        show (if Sibling blk0 item.1 then _ else _) = _
+        rw [if_neg hsib]
+      rw [hstep]
+      have hrev : (item :: (blk0, d0) :: rest : List (Block × D)).reverse
+          = ((blk0, d0) :: rest : List (Block × D)).reverse ++ [item] := by simp
+      rw [hrev]
+      exact RTC.refl _
+
+/-- **The fold-level reduction.** `compactOp`'s own computation — the
+    `insertMerge` cascade folded over the second range's blocks — is a
+    genuine `RTC (MergeStep comb)` reduction from the raw concatenation of
+    the two ranges' block lists. -/
+theorem foldInsertMerge_reaches :
+    ∀ (l2 s : List (Block × D)) {a y c : Nat}, ValidCompact s.reverse a y → ValidCompact l2 y c →
+      RTC (MergeStep comb) (s.reverse ++ l2) (l2.foldl (insertMerge comb) s).reverse
+  | [], s, a, y, c, _, _ => by simpa using RTC.refl (s.reverse)
+  | (blk, d) :: tl, s, a, y, c, hs, hl2 => by
+      obtain ⟨hoff, hpos, halign, htl⟩ := ValidCompact_cons_inv hl2
+      have hsposb : ∀ blk ∈ s.map Prod.fst, blk.2 > 0 := by
+        intro blk' hblk'
+        exact hs.2.2.2.1 blk' (by rw [List.map_reverse, List.mem_reverse]; exact hblk')
+      have hstep1 := insertMerge_reaches comb s hsposb (blk, d)
+      have hstep1' : RTC (MergeStep comb) (s.reverse ++ [(blk, d)] ++ tl)
+          ((insertMerge comb s (blk, d)).reverse ++ tl) := by
+        simpa using RTC.append_right comb hstep1 tl
+      have hs2 := insertMerge_preserves comb s (d := d) hs hpos halign hoff
+      have hstep2 := foldInsertMerge_reaches tl (insertMerge comb s (blk, d)) hs2 htl
+      have hchain := RTC.trans hstep1' hstep2
+      have hlisteq : s.reverse ++ [(blk, d)] ++ tl = s.reverse ++ ((blk, d) :: tl) := by simp
+      rw [hlisteq] at hchain
+      simpa [List.foldl_cons] using hchain
+
+/-- **`compactOp` reaches from the raw concatenation.** `x.1 ++ y.1` reduces
+    to `(compactOp comb x y).1` by a genuine `RTC (MergeStep comb)` chain. -/
+theorem compactOp_reaches {a b c : Nat} (x : CompactRange D a b) (y : CompactRange D b c) :
+    RTC (MergeStep comb) (x.1 ++ y.1) (compactOp comb x y).1 := by
+  have := foldInsertMerge_reaches comb y.1 x.1.reverse (a := a) (y := b) (c := c)
+    (by rw [List.reverse_reverse]; exact x.2) y.2
+  simpa using this
+
+/-- **A `MergeStep` never applies to a sibling-free list.** `NoAdjacentSiblings`
+    rules out the exposed redex at *every* position (`NoAdjacentSiblings_adjacent_pair`). -/
+theorem mergeStep_irreducible {l : List (Block × D)} (h : NoAdjacentSiblings (l.map Prod.fst)) :
+    ∀ w, ¬ MergeStep comb l w := by
+  rintro w ⟨pre, suf, blk1, d1, blk2, d2, _, hl, hsib, _⟩
+  have hmap : l.map Prod.fst = pre.map Prod.fst ++ blk1 :: blk2 :: suf.map Prod.fst := by
+    rw [hl]; simp
+  rw [hmap] at h
+  exact NoAdjacentSiblings_adjacent_pair (pre.map Prod.fst) blk1 blk2 (suf.map Prod.fst) h hsib
+
+/-- **`RTC` from an irreducible list only reaches itself.** -/
+theorem RTC_irreducible_eq {l w : List (Block × D)}
+    (hirr : ∀ w, ¬ MergeStep comb l w) (h : RTC (MergeStep comb) l w) : w = l := by
+  cases h with
+  | refl => rfl
+  | head hstep _ => exact absurd hstep (hirr _)
+
+/-- **`compactOp` is associative.** Both association orders reach an
+    irreducible list from the same starting concatenation `x.1 ++ y.1 ++
+    z.1` — `compactOp_reaches` chained with context-closure on one side,
+    `foldInsertMerge_preserves`'s own `NoAdjacentSiblings` making both ends
+    irreducible — so `mergeStep_confluent` forces them equal. -/
+theorem compactOp_assoc {a b c d : Nat} (x : CompactRange D a b) (y : CompactRange D b c)
+    (z : CompactRange D c d) :
+    compactOp comb (compactOp comb x y) z = compactOp comb x (compactOp comb y z) := by
+  apply Subtype.ext
+  have hleft : RTC (MergeStep comb) (x.1 ++ y.1 ++ z.1) (compactOp comb (compactOp comb x y) z).1 := by
+    have h1 : RTC (MergeStep comb) (x.1 ++ y.1) (compactOp comb x y).1 := compactOp_reaches comb x y
+    have h2 : RTC (MergeStep comb) ((x.1 ++ y.1) ++ z.1) ((compactOp comb x y).1 ++ z.1) :=
+      RTC.append_right comb h1 z.1
+    have h3 : RTC (MergeStep comb) ((compactOp comb x y).1 ++ z.1) (compactOp comb (compactOp comb x y) z).1 :=
+      compactOp_reaches comb (compactOp comb x y) z
+    have := RTC.trans h2 h3
+    simpa [List.append_assoc] using this
+  have hright : RTC (MergeStep comb) (x.1 ++ y.1 ++ z.1) (compactOp comb x (compactOp comb y z)).1 := by
+    have h1 : RTC (MergeStep comb) (y.1 ++ z.1) (compactOp comb y z).1 := compactOp_reaches comb y z
+    have h2 : RTC (MergeStep comb) (x.1 ++ (y.1 ++ z.1)) (x.1 ++ (compactOp comb y z).1) :=
+      RTC.append_left comb h1 x.1
+    have h3 : RTC (MergeStep comb) (x.1 ++ (compactOp comb y z).1) (compactOp comb x (compactOp comb y z)).1 :=
+      compactOp_reaches comb x (compactOp comb y z)
+    have := RTC.trans h2 h3
+    simpa [List.append_assoc] using this
+  obtain ⟨_, _, _, _, _, hnsLeft⟩ := (compactOp comb (compactOp comb x y) z).2
+  obtain ⟨_, _, _, _, _, hnsRight⟩ := (compactOp comb x (compactOp comb y z)).2
+  obtain ⟨w, hw1, hw2⟩ := mergeStep_confluent comb hleft hright
+  have he1 := RTC_irreducible_eq comb (mergeStep_irreducible comb hnsLeft) hw1
+  have he2 := RTC_irreducible_eq comb (mergeStep_irreducible comb hnsRight) hw2
+  rw [← he1, he2]
+
+/-- **The compact range is a `PositionalMonoid`.** `compactOp`'s
+    associativity and `compactE`'s identity laws, assembled — the
+    obligation [PM19]/[PM20] posed, discharged over the ordered-position
+    scoping this module's own `PositionalMonoid` already carries. -/
+def compactMonoid (comb : D → D → D) : PositionalMonoid (CompactRange D) where
+  op := compactOp comb
+  e := compactE D
+  assoc := fun _ _ _ x y z => compactOp_assoc comb x y z
+  id_left := fun _ x => compactOp_id_left comb x
+  id_right := fun _ x => compactOp_id_right comb x
+
+/-- The measure placing one entry's own digest at its own position, as a
+    singleton compact range — the generating arrows `compactMonoid`'s own
+    fold recombines. -/
+def compactMeasure (leafOf : Entry → D) : PositionalMeasure (CompactRange D) Entry :=
+  fun i e => ⟨[((i, 1), leafOf e)], by
+    have hcons : Consecutive (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst) i :=
+      ⟨rfl, trivial⟩
+    have hsum : ((([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst).map Prod.snd).sum
+        = (i + 1) - i := by simp
+    have hpos : ∀ blk ∈ (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst), blk.2 > 0 := by
+      intro blk hblk; simp at hblk; subst hblk; omega
+    have halign : ∀ blk ∈ (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst), Aligned blk := by
+      intro blk hblk; simp at hblk; subst hblk; exact Or.inr ⟨0, i, by simp⟩
+    exact ⟨Nat.le_succ i, hcons, hsum, hpos, halign, trivial⟩⟩
+
+/-- **Strictness, the shape a genuinely window-varying carrier takes.**
+    `parity_not_induced`'s witness varies its *value* with position over a
+    carrier that is still `flat` (the same type at every window);
+    `compactMonoid`'s carrier varies its *shape*: the type `CompactRange
+    Bool a b` itself is not the same at every window, so no single
+    `FoldMonoid` — whose own carrier `flat` always sets to one fixed type —
+    could ever stand in for it. Two adjacent windows exhibit it concretely,
+    with the same record and the same combine, `Bool.xor`: `[0, 3)`'s fold
+    carries two peaks (`2` and `1` do not merge, `1` odd), `[0, 4)`'s
+    carries one (the merge cascades all the way up) — a fact about the
+    *carrier itself*, checked by `decide` on the underlying lists' own
+    lengths, not about any particular digest values. -/
+theorem compactRange_shape_varies (w : Record Bool) (hw : 4 ≤ w.length) :
+    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 3 (by omega)
+        (by omega)).1.length = 2 ∧
+    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 4 (by omega)
+        hw).1.length = 1 := by
+  have h3 : positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 3 (by omega) (by omega)
+      = compactOp Bool.xor (compactOp Bool.xor (compactMeasure id 0 (w[0]'(by omega)))
+          (compactMeasure id 1 (w[1]'(by omega)))) (compactMeasure id 2 (w[2]'(by omega))) := by
+    rw [positionalFold_eq_aux (n := 3)]
+    show positionalFoldAux (compactMonoid Bool.xor) (compactMeasure id) w 0 3 _ = _
+    rfl
+  have h4 : positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 4 (by omega) hw
+      = compactOp Bool.xor (compactOp Bool.xor (compactOp Bool.xor
+          (compactMeasure id 0 (w[0]'(by omega))) (compactMeasure id 1 (w[1]'(by omega))))
+          (compactMeasure id 2 (w[2]'(by omega)))) (compactMeasure id 3 (w[3]'(by omega))) := by
+    rw [positionalFold_eq_aux (n := 4)]
+    show positionalFoldAux (compactMonoid Bool.xor) (compactMeasure id) w 0 4 _ = _
+    rfl
+  constructor
+  · rw [h3]; cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;> decide
+  · rw [h4]
+    cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;>
+      cases w[3]'(by omega) <;> decide
 
 end PositionalBoundary
 end Witness
