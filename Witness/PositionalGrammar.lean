@@ -95,9 +95,13 @@ directive — an unused artifact is not a saved convenience).
 `coverage_flat`'s proof now takes the identical route. `coverage_moving` at
 `flat Γm` over `hh := ofListHom h` names
 `PositionalTerm.checkedMoving (measureOf (ofListHom h)) finalize 0 v`, which
-unfolds — through `ofFlat`'s and `denote`'s own pattern-match equations — to
-exactly `ofFlat` of `Term.checkedMoving (fun e => h [e]) id 0 v`, defeq
-rather than merely propositionally equal. So `denote_ofFlat`, at `a := 0`
+takes the same shape `ofFlat` produces for
+`Term.checkedMoving (fun e => h [e]) id 0 v`: the constructor and the
+finalizer agree definitionally, through `ofFlat`'s and `denote`'s own
+pattern-match equations, and the measures are identified by
+`measureOf_ofListHom`, which is a propositional equality proved by
+`funext` — hence the `rw` the proof performs, rather than a `rfl`. So
+`denote_ofFlat`, at `a := 0`
 where `Ordered` is `0 ≤ w.length` and hence unconditional, carries the
 positional claim `coverage_moving` supplies back to the flat one;
 `measureOf_ofListHom` identifies the measure it names with `fun e => h [e]`;
