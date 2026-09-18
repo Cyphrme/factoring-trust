@@ -11,39 +11,38 @@ import Lean.Elab.Command
 
 The development adds no axiom to Lean's own three (`propext`,
 `Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins twenty flagship theorems' `#print axioms` footprints within those
-three and rejects any axiom declared in a project module. `Entry` and
+it pins twenty-nine flagship theorems' `#print axioms` footprints within
+those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
 
 ## Why this library, and not one of the six
 
-The flagships checked below span five of the project's six libraries
-(`Core`, `Witness`, `Ceiling`, `Effective`, `Transport` — `Instance`'s domain
-lives one level down and is not itself checked among them), and each
-of the six is layered so that none imports all the others — `Core` in
+The flagships checked below span all six of the project's libraries
+(`Core`, `Witness`, `Ceiling`, `Effective`, `Transport`, `Instance`), and
+each of the six is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all six
 instead, and imports every one of them: `Core`, `Witness`, `Ceiling`,
-`Effective` and `Transport` for the flagship footprints above, and `Instance`
-so the wider axiom scan below actually sees its declarations. It is its own
-default-built `lean_lib` target (`lakefile.toml`) so `lake build` always
-re-runs it.
+`Effective`, `Transport` and `Instance` for the flagship footprints above,
+the same `Instance` import also letting the wider axiom scan below actually
+see its declarations. It is its own default-built `lean_lib` target
+(`lakefile.toml`) so `lake build` always re-runs it.
 
 ## Reading the three sections
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these twenty
-flagships' proof terms is a build failure, not a silent regression. The
-instances afterward are `theorem`/`example` declarations that apply a
-non-vacuity witness at concrete types with every hypothesis discharged —
-`Context := Bool`, `Entry := ℕ`, and concrete alphabet chains of varying
-depth for the transport/lifting witnesses — the same parameters whose
-axiom-freedom this file's first section establishes are also shown here to
-admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the twenty flagships: no `axiom`
+text recorded above it, so a foreign axiom entering any of these
+twenty-nine flagships' proof terms is a build failure, not a silent
+regression. The instances afterward are `theorem`/`example` declarations
+that apply a non-vacuity witness at concrete types with every hypothesis
+discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
+of varying depth for the transport/lifting witnesses — the same parameters
+whose axiom-freedom this file's first section establishes are also shown
+here to admit a real inhabitant. The `run_cmd` at the end closes the wider
+directive directly, independent of the twenty-nine flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -170,6 +169,60 @@ info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, C
 -/
 #guard_msgs in
 #print axioms Effective.Composition.or_closed_row1_comp
+
+/--
+info: 'Witness.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.Positional.isLocalHom_iff_fold
+
+/--
+info: 'Witness.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalBoundary.representation
+
+/--
+info: 'Witness.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalBoundary.representation_fold
+
+/--
+info: 'Witness.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalBoundary.compactMonoid
+
+/--
+info: 'Witness.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalBoundary.compactRange_prefix_le
+
+/--
+info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.Consistency.compactPrefixClaim
+
+/--
+info: 'Instance.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.Consistency.compactPrefixScheme_certLen
+
+/--
+info: 'Instance.Consistency.compactRoot' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Instance.Consistency.compactRoot
+
+/--
+info: 'Instance.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.Consistency.extends_of_accepted
 
 /-! ## Non-vacuity by instance -/
 
@@ -675,9 +728,9 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the twenty named
-flagships; a foreign `axiom` sitting in a module nothing here calls would
-pass it untouched. `#print axioms` cannot answer "does an axiom exist
+The footprint scan above only sees axioms reachable from the twenty-nine
+named flagships; a foreign `axiom` sitting in a module nothing here calls
+would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
 The command below closes that directive directly: it walks every constant
 in the current environment whose *module* falls under this project's own

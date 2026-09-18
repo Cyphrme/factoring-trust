@@ -3,6 +3,8 @@ import Witness.Cells
 import Witness.Grammar
 import Witness.Composition
 import Witness.Coverage
+import Witness.Positional
+import Witness.PositionalBoundary
 
 /-!
 # Witness — the domain-neutral generator, the cell table, and the query grammar
