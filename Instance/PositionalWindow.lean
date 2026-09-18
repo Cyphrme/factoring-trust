@@ -5,15 +5,14 @@ import Witness.PositionalBoundary
 /-!
 # Instance.PositionalWindow — the window construction, positionally
 
-Stage 2 of the positional generalization (`.ledger/state/positional-model.md`
-[PM12]): the bounded block-opening scheme `Instance.Window.windowScheme`
-built again over a `Witness.Positional.PositionalMonoid` instead of a flat
-`Instance.QueryProof.FoldMonoid`, generic in the same `Instance.Window.
-Decomposition` interface. [PM15] found the block arithmetic itself —
-`Block`, `Consecutive`, every `Decomposition` field, `binaryCover`,
-`Aligned`, and the counting lemmas — mentions positions and lengths only,
-never the summary type, so none of it is touched here; only the three
-declarations that name the carrier (`BlockOpener`, `OpeningSound`/
+Stage 2 of the positional generalization: the bounded block-opening scheme
+`Instance.Window.windowScheme` built again over a `Witness.Positional.
+PositionalMonoid` instead of a flat `Instance.QueryProof.FoldMonoid`,
+generic in the same `Instance.Window.Decomposition` interface. The block
+arithmetic itself — `Block`, `Consecutive`, every `Decomposition` field,
+`binaryCover`, `Aligned`, and the counting lemmas — mentions positions and
+lengths only, never the summary type, so none of it is touched here; only
+the three declarations that name the carrier (`BlockOpener`, `OpeningSound`/
 `OpeningCompleteOn`, `blockFold`) are retyped, plus the certificate's own
 recombination, which becomes dependent on a `Consecutive` proof rather than
 a plain `List.foldl`.
@@ -39,7 +38,7 @@ closes a cycle).
 `positionalWindowClaim` is `Instance.Window.windowClaim`'s positional
 counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
 existential witnesses rather than conjuncts, because `positionalFold`
-supplies no value without them ([PM10], `Witness.Positional`'s "Bounds-scoped,
+supplies no value without them (`Witness.Positional`'s "Bounds-scoped,
 not total"). `BlockOpener`, `blockFold`, `OpeningSound`, `OpeningCompleteOn`
 are exactly the interface `Witness.Positional`'s own module doc sketches.
 The certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 + blk.2))`, and
@@ -363,7 +362,8 @@ theorem boundaryRecombine_eq (Γm : PositionalMonoid M) :
 
 The positional analogue of `Instance.Window.windowScheme`, generic in the
 same `Decomposition` — `D.cover`, `D.consecutive`, `D.pinsEnd`, `D.count`
-carry over verbatim ([PM15]). A certificate matches `D.cover a b` exactly
+carry over verbatim, since the block arithmetic mentions positions and
+lengths only, never the summary type. A certificate matches `D.cover a b` exactly
 (so `windowScheme_certLen`'s argument survives unchanged), opens every one
 of its blocks, and recombines its positive-length blocks — via `recombine`
 along the `Consecutive` proof `D.consecutive` supplies — to the claimed

@@ -35,7 +35,7 @@ mechanizes.
 Three statements nest, and only the innermost is mechanized here.
 
 1. **Bird's homomorphism lemma** (R.S. Bird, *An Introduction to the Theory of
-   Lists*, PRG-56, 1987, §2.3, Lemma 1): a function on lists respecting `++`
+   Lists*, PRG-56, 1986, §2.3, Lemma 1): a function on lists respecting `++`
    is a map then a reduce. It is the universal property of the free monoid
    — the one-object case of what follows — and `Witness.Coverage.
    foldAll_eq_of_isListHom` mechanizes it for this development's records.
@@ -174,9 +174,9 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
     width as the *empty* window `M 5 5`. Stating the laws unconditionally
     forces every such carrier to supply a value there anyway, and the
     identity laws (which the disordered case still has to satisfy) then pin
-    that value down to a projection — the obstruction `.ledger/state/
-    positional-model.md` [PM19] names, found trying to build a carrier that
-    genuinely varies with the window. Scoping the laws to ordered positions
+    that value down to a projection — the obstruction found trying to build
+    a carrier that genuinely varies with the window. Scoping the laws to
+    ordered positions
     removes the obligation to have any opinion on a window that is not one:
     the same stance `Summary`'s partiality already takes (module doc,
     "Bounds-scoped, not total"). Every existing use in this development

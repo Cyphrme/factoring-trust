@@ -3,12 +3,14 @@ import Witness.Positional
 /-!
 # Witness.PositionalBoundary — strictness, the compact range, and the boundary theorem
 
-Four obligations from `.ledger/state/positional-model.md` [PM11] (the "and
-no more" formulation), [PM4].3 (strictness), [PM19]/[PM20] (a genuinely
-window-varying carrier of the compact-range shape), and [PM22] (`Sound`
-scoped to windows a scheme can actually answer for), against the composer's
-ruling of 2026-09-17: recombination is **definitional** in the scheme shape
-below (not a hypothesis bolted onto an arbitrary verifier), and the
+Four obligations drive this module: the "and no more" formulation of the
+boundary theorem, extracting a local positional homomorphism from any
+sound, complete, non-over-revealing scheme over arbitrary windows;
+strictness, one local positional homomorphism that no monoid homomorphism
+induces; a carrier of the compact-range shape whose type genuinely varies
+with the window; and scoping `Sound` to windows a scheme can actually
+answer for. Recombination is **definitional** in the scheme shape below
+(not a hypothesis bolted onto an arbitrary verifier), and the
 over-revealing condition (`NonOverRevealing`) is a **named property** of
 schemes, stated and used exactly where the proof needs it, never hidden in a
 side condition.
@@ -43,11 +45,10 @@ Its summary is small: `compactRange_length_le` bounds a compact range of
 `a = 0`, matching `Instance.Window.binaryCover_prefix_bound`
 ("The compact range's size bound", below).
 
-## Strictness ([PM4].3)
+## Strictness
 
-`.ledger/state/positional-model.md` [PM13]'s own correction to the spike
-already identifies the axis that separates the positional class from the
-flat one: **translation invariance**. `Witness.Positional`'s own module doc
+The axis that separates the positional class from the flat one is
+**translation invariance**. `Witness.Positional`'s own module doc
 (the "Conservativity" section) states it directly — "a list homomorphism's
 window summaries are translation-invariant … its measure is the same at
 every position. A local positional homomorphism may carry a different
@@ -72,7 +73,7 @@ positional homomorphism is not a monoid homomorphism in disguise — without
 claiming any particular real scheme (compact ranges included) lives in the
 gap.
 
-## The boundary theorem ([PM11])
+## The boundary theorem
 
 The scheme shape, following the ruling: a certificate is a `Cert M` — a list
 of *opened ranges*, each an offset/length block paired with its own
@@ -92,17 +93,18 @@ with no `Nat.add_assoc` transport visible in any statement.
 decision is exactly what its summaries carry, so two summaries of the *same
 window* that the finalizer cannot tell apart really are the same summary.
 Under it — plus `Sound`/`Complete` (soundness and completeness against an
-externally given, window-local query `q`, exactly [PM11]'s "a verifier is
-any predicate of the commitment and that list; soundness holds over every
-record" and the scheme's own definition of "a window query") —
-`representation` extracts a genuine `Summary M Entry` from `q` alone (via
-`Classical.choose` over completeness) and shows it is a local positional
-homomorphism whose finalization *is* `q`. Stage 1's `IsLocalPositionalHom.
-of_localAtOne` is used exactly as [PM11] anticipates: only width-one
-locality is established from `NonOverRevealing`, and the general law comes
-for free. Combined with `isLocalHom_iff_fold` (stage 1), `representation_fold`
-restates the conclusion as [PM11] itself phrases it: the query is a
-finalized positional fold.
+externally given, window-local query `q`, exactly the "and no more"
+formulation's own reading, "a verifier is any predicate of the commitment
+and that list; soundness holds over every record," and the scheme's own
+definition of "a window query") — `representation` extracts a genuine
+`Summary M Entry` from `q` alone (via `Classical.choose` over completeness)
+and shows it is a local positional homomorphism whose finalization *is* `q`.
+Stage 1's `IsLocalPositionalHom.of_localAtOne` is used exactly as this
+formulation calls for: only width-one locality is established from
+`NonOverRevealing`, and the general law comes for free. Combined with
+`isLocalHom_iff_fold` (stage 1), `representation_fold` restates the
+conclusion in that formulation's own phrasing: the query is a finalized
+positional fold.
 
 No third hypothesis was needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
@@ -174,8 +176,8 @@ theorem parity_not_induced :
 
 /-! ## The compact range: why "merging with carrying" cannot be a positional monoid
 
-`.ledger/state/positional-model.md` [PM19]/[PM20] ask for a carrier that
-genuinely varies with the window, of the compact-range shape: "a summary of
+The obligation asks for a carrier that genuinely varies with the window,
+of the compact-range shape: "a summary of
 `[a,b)` is a list of at most `log(b-a)+1` digests (the peaks of the perfect
 subtrees tiling that range), composed by merging with carrying." That is the
 Merkle Mountain Range construction — a peak's *size* is a power of two, and
@@ -206,17 +208,14 @@ this obligation asks for is not associative even under the scoped law.
 So "merging with carrying" answers the sizes correctly for *prefix growth*
 — appending one entry at a time, which is what a Merkle Mountain Range and
 Certificate Transparency's own tree actually do — but for arbitrary window
-composition, the one shape a `PositionalMonoid` must supply
-(`[PM10]`/`[PM3]`'s "the recombination is associative with the empty range
-as identity" is exactly `[PM2]`'s derivation of the vocabulary from
-answering *arbitrary* windows), it is not associative. This is the first
-result this stage found rather than confirmed: **[PM20]'s obligation (1) is
-open**, and the paper cannot claim the compact-range summary of [PM19]
-answers arbitrary windows as one of the calculus's positional monoids. What
-remains true and available is the narrower claim [PM2] already named: a
-compact range answering *prefix-relative* windows, where recombination
-follows CT's own fixed tree shape rather than being forced by
-`PositionalMonoid`'s laws at all. -/
+composition, the one shape a `PositionalMonoid` must supply (associativity,
+with the empty range as identity — forced by requiring the recombination to
+answer every way of splitting an arbitrary window), it is not associative
+when the merge reads only sizes. This refutes only the position-blind carry
+above (`mergePeaksFuel`): the merge that reads real positions instead of
+sizes alone — `Sibling`/`insertMerge`/`compactMonoid`, further below — is
+associative and *is* a `PositionalMonoid`, so the compact range does answer
+arbitrary windows as one of the calculus's positional monoids. -/
 
 /-- A binary tree, used only to distinguish *which* leaves a "carrying"
     merge paired: `PeakTree.node` remembers the pairing that produced it, so
@@ -464,7 +463,7 @@ def Realized (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
   ∃ (w : Record Entry) (c : Cert M) (hcons : Consecutive (c.map Sigma.fst) a)
     (heq : a + sumLen c = b), (∀ p ∈ c, Op (Γ.C w) p.1 p.2) ∧ recombine Γm c a b hcons heq = m
 
-/-- **The named property ([PM14].2, the over-revealing condition).** The
+/-- **The named property (the over-revealing condition).** The
     verifier's decision is exactly what its summaries are: two realized
     summaries of the *same* window that the finalizer cannot distinguish
     really are the same summary. A scheme whose finalizer hides genuine
@@ -628,7 +627,8 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
 
 /-- **`h` is a local positional homomorphism.** Only width-one locality is
     established (`h_localAtOne`); `IsLocalPositionalHom.of_localAtOne`
-    (stage 1) derives the rest, exactly as [PM11] anticipates. -/
+    (stage 1) derives the rest, exactly as the boundary theorem's shape
+    calls for. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     IsLocalPositionalHom Γm (h Γm Γ Op finalize q hcomp) :=
@@ -637,7 +637,7 @@ theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (h_split Γm Γ Op finalize q hsound hcomp hfaithful)
     (h_localAtOne Γm Γ Op finalize q hcomp hfaithful hloc)
 
-/-- **The boundary theorem ([PM11]).** From any scheme of this shape — a
+/-- **The boundary theorem.** From any scheme of this shape — a
     query, sound and complete over arbitrary windows against certificates
     whose acceptance is definitionally a recombination, and not
     over-revealing — the summaries (`h`) form a local positional
@@ -650,8 +650,9 @@ theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize 
   ⟨h Γm Γ Op finalize q hcomp, h_isLocalHom Γm Γ Op finalize q hloc hsound hcomp hfaithful,
     fun w a b hab hb => (h_finalize Γm Γ Op finalize q hcomp a b w hab hb).symm⟩
 
-/-- **[PM11] as it is phrased**: the query is a *finalized positional fold*
-    — `representation` plus stage 1's `isLocalHom_iff_fold`. -/
+/-- **The "and no more" formulation, in its own phrasing**: the query is a
+    *finalized positional fold* — `representation` plus stage 1's
+    `isLocalHom_iff_fold`. -/
 theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     ∃ μ : PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b)
@@ -662,7 +663,7 @@ theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op fina
 
 end Extraction
 
-/-! ## The position-aware compact range ([PM19]/[PM20], task 2)
+/-! ## The position-aware compact range
 
 `mergePeaksFuel` above refutes a merge that reads only peak SIZES. Here the
 merge reads real POSITIONS: `Sibling` checks genuine dyadic alignment (using
@@ -1435,8 +1436,9 @@ theorem compactOp_assoc {a b c d : Nat} (x : CompactRange D a b) (y : CompactRan
 
 /-- **The compact range is a `PositionalMonoid`.** `compactOp`'s
     associativity and `compactE`'s identity laws, assembled — the
-    obligation [PM19]/[PM20] posed, discharged over the ordered-position
-    scoping this module's own `PositionalMonoid` already carries. -/
+    obligation a genuinely window-varying carrier posed, discharged over the
+    ordered-position scoping this module's own `PositionalMonoid` already
+    carries. -/
 def compactMonoid (comb : D → D → D) : PositionalMonoid (CompactRange D) where
   op := compactOp comb
   e := compactE D
@@ -1524,7 +1526,7 @@ the ascending step close under `log2_mono` alone.
 (`binaryCover.count` pads it to `+ 2`). It is NOT the prefix form
 `Nat.log2 (b - a) + 1`: `compact_count_not_prefix_form` exhibits `[1, 15)`
 with six peaks against `Nat.log2 14 + 1 = 4`. The prefix form does hold at
-`a = 0` (`compactRange_prefix_bound`, matching `binaryCover_prefix_bound`),
+`a = 0` (`compactRange_prefix_le`, matching `binaryCover_prefix_bound`),
 because a block at offset `0` is even-aligned and the whole range descends.
 The true maximum for `b - a ≥ 2` is `2 · Nat.log2 (b - a)` (attained by
 `[1, 2^k - 1)`), one below what is proved here; closing that unit needs a
