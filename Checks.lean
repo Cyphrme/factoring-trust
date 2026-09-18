@@ -11,7 +11,7 @@ import Lean.Elab.Command
 
 The development adds no axiom to Lean's own three (`propext`,
 `Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins twenty-nine flagship theorems' `#print axioms` footprints within
+it pins thirty-eight flagship theorems' `#print axioms` footprints within
 those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
@@ -35,14 +35,14 @@ see its declarations. It is its own default-built `lean_lib` target
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
 text recorded above it, so a foreign axiom entering any of these
-twenty-nine flagships' proof terms is a build failure, not a silent
+thirty-eight flagships' proof terms is a build failure, not a silent
 regression. The instances afterward are `theorem`/`example` declarations
 that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
 whose axiom-freedom this file's first section establishes are also shown
 here to admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the twenty-nine flagships: no `axiom`
+directive directly, independent of the thirty-eight flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -223,6 +223,60 @@ info: 'Instance.Consistency.extends_of_accepted' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Instance.Consistency.extends_of_accepted
+
+/--
+info: 'Instance.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.positionalWindow_representation
+
+/--
+info: 'Instance.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.compactWindow_representation
+
+/--
+info: 'Instance.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.accepted_verifies
+
+/--
+info: 'Instance.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.compact_nonOverRevealing
+
+/--
+info: 'Witness.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.coverage
+
+/--
+info: 'Witness.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.coverage_moving
+
+/--
+info: 'Witness.PositionalGrammar.coverage_flat' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.coverage_flat
+
+/--
+info: 'Witness.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.adequacy_nominative
+
+/--
+info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.checkedFixed_sound
 
 /-! ## Non-vacuity by instance -/
 
@@ -728,7 +782,7 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the twenty-nine
+The footprint scan above only sees axioms reachable from the thirty-eight
 named flagships; a foreign `axiom` sitting in a module nothing here calls
 would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
