@@ -48,8 +48,15 @@ A single self-contained Lean workspace:
   (`factorization_COMP`).
 - `Transport/` — the record-transport law.
 - `Ceiling/` — the general (domain-neutral) verification ceiling.
-- `Witness/` — the forced generator and the cell table.
-- `Instance/` — the identity and light-surety witnesses.
+- `Witness/` — the forced generator and the cell table; the query term
+  grammar and its coverage/nominative adequacy legs, over a flat fold monoid
+  and, widened, over positional summaries typed by their window's endpoints;
+  and the positional boundary theorem (extracting a local positional
+  homomorphism from any sound, complete, non-over-revealing window scheme).
+- `Instance/` — the identity and light-surety witnesses; the prefix/window
+  bounded schemes and their positional generalization; and the
+  Certificate-Transparency-style consistency claim, exhibited as a member of
+  the positional grammar.
 - `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
   instances; it imports every library, so it is its own library.
 - `docs/` — the paper.
