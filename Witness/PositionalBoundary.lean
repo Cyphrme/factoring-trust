@@ -1,14 +1,19 @@
 import Witness.Positional
 
 /-!
-# Witness.PositionalBoundary — strictness, and the boundary theorem
+# Witness.PositionalBoundary — strictness, the compact range, and the boundary theorem
 
-Two obligations from `.ledger/state/positional-model.md` [PM11] (the "and no
-more" formulation) and [PM4].3 (strictness), against the composer's ruling of
-2026-09-17: recombination is **definitional** in the scheme shape below (not a
-hypothesis bolted onto an arbitrary verifier), and the over-revealing
-condition (`NonOverRevealing`) is a **named property** of schemes, stated and
-used exactly where the proof needs it, never hidden in a side condition.
+Three obligations from `.ledger/state/positional-model.md` [PM11] (the "and
+no more" formulation), [PM4].3 (strictness), and [PM19]/[PM20] (a genuinely
+window-varying carrier of the compact-range shape), against the composer's
+ruling of 2026-09-17: recombination is **definitional** in the scheme shape
+below (not a hypothesis bolted onto an arbitrary verifier), and the
+over-revealing condition (`NonOverRevealing`) is a **named property** of
+schemes, stated and used exactly where the proof needs it, never hidden in a
+side condition. The compact-range obligation is **not discharged**: "The
+compact range: why 'merging with carrying' cannot be a positional monoid"
+below is a mechanized counterexample, not a construction, and the module doc
+there states precisely what it refutes and what it leaves open.
 
 ## Strictness ([PM4].3)
 
@@ -138,6 +143,130 @@ theorem parity_not_induced :
   have hval := hinj _ _ heqf
   rw [parity_at_0, parity_at_1] at hval
   exact Bool.false_ne_true hval
+
+/-! ## The compact range: why "merging with carrying" cannot be a positional monoid
+
+`.ledger/state/positional-model.md` [PM19]/[PM20] ask for a carrier that
+genuinely varies with the window, of the compact-range shape: "a summary of
+`[a,b)` is a list of at most `log(b-a)+1` digests (the peaks of the perfect
+subtrees tiling that range), composed by merging with carrying." That is the
+Merkle Mountain Range construction — a peak's *size* is a power of two, and
+composing two peak lists ripples a carry through equal-size peaks exactly as
+binary addition does, so the peak *sizes* after composing always match the
+binary representation of the combined width. The obstruction is not there:
+`Nat` addition is associative, so the sizes alone would compose fine. It is
+in *which entries end up paired*, which is where the construction is asked
+to do more than count.
+
+Three single-entry windows are enough. Composing `[0, 1)` then `[1, 2)`
+carries their two size-one peaks into one size-two peak covering both
+entries, leaving nothing over; composing that with `[2, 3)` then leaves
+entry `2` as the odd size-one peak out (`entry_two_survives`). Composing
+`[1, 2)` and `[2, 3)` first instead carries *them* together, leaving entry
+`0` as the odd one out (`entry_zero_survives`). Both composition orders
+answer the same window `[0, 3)`, both correctly report peak sizes `{2, 1}`
+(binary `11`), and yet they disagree on which entry the surviving size-one
+peak names — a disagreement `mergePeaks_not_assoc` reaches without ever
+using a property of `comb` (here `PeakTree.node`, chosen only to keep the
+two groupings visibly distinct): the two peak lists differ in their
+*leftover*, before any question of how the *combined* peaks were built.
+`mergePeaks_not_positional_op` restates this against `PositionalMonoid.assoc`
+itself, at the ordered indices `0 ≤ 1 ≤ 2 ≤ 3` — so this module's own fix
+(scoping the laws to ordered positions) buys nothing here: the composition
+this obligation asks for is not associative even under the scoped law.
+
+So "merging with carrying" answers the sizes correctly for *prefix growth*
+— appending one entry at a time, which is what a Merkle Mountain Range and
+Certificate Transparency's own tree actually do — but for arbitrary window
+composition, the one shape a `PositionalMonoid` must supply
+(`[PM10]`/`[PM3]`'s "the recombination is associative with the empty range
+as identity" is exactly `[PM2]`'s derivation of the vocabulary from
+answering *arbitrary* windows), it is not associative. This is the first
+result this stage found rather than confirmed: **[PM20]'s obligation (1) is
+open**, and the paper cannot claim the compact-range summary of [PM19]
+answers arbitrary windows as one of the calculus's positional monoids. What
+remains true and available is the narrower claim [PM2] already named: a
+compact range answering *prefix-relative* windows, where recombination
+follows CT's own fixed tree shape rather than being forced by
+`PositionalMonoid`'s laws at all. -/
+
+/-- A binary tree, used only to distinguish *which* leaves a "carrying"
+    merge paired: `PeakTree.node` remembers the pairing that produced it, so
+    two different groupings of the same three leaves are told apart by which
+    tree they build, not by any algebraic property `comb` would need. -/
+inductive PeakTree where
+  | leaf : Nat → PeakTree
+  | node : PeakTree → PeakTree → PeakTree
+  deriving DecidableEq
+
+/-- A peak: its size (a power of two in a genuine cover, though nothing
+    below needs that invariant) paired with its digest, ordered ascending by
+    size — the direction a ripple carry propagates, least-significant
+    first. -/
+abbrev Peak := Nat × PeakTree
+
+/-- One entry's own peak: size one, digest its own leaf. -/
+def peakOf (i : Nat) : Peak := (1, PeakTree.leaf i)
+
+/-- Ripple-carry merge of two ascending-by-size peak lists: equal leading
+    sizes combine via `PeakTree.node` and the carry continues into the
+    combined peak against the shorter list's remainder; unequal leading
+    sizes let the smaller stand, since (once sorted) sizes only grow apart
+    from there. `fuel` only bounds the recursion — every step strictly
+    shrinks the pair (an emptied list, or one fewer element overall when no
+    carry fires) — and is ample below for the depth-two carries three
+    width-one peaks can ever need. -/
+def mergePeaksFuel : Nat → List Peak → List Peak → List Peak
+  | _, [], ys => ys
+  | _, xs, [] => xs
+  | 0, xs, ys => xs ++ ys
+  | fuel + 1, (sx, dx) :: xs, (sy, dy) :: ys =>
+      if sx < sy then (sx, dx) :: mergePeaksFuel fuel xs ((sy, dy) :: ys)
+      else if sy < sx then (sy, dy) :: mergePeaksFuel fuel ((sx, dx) :: xs) ys
+      else mergePeaksFuel fuel ((2 * sx, PeakTree.node dx dy) :: xs) ys
+
+/-- The candidate composition, `op`'s would-be definition: merge with fuel
+    ample for every call in this section. -/
+def mergePeaks (x y : List Peak) : List Peak := mergePeaksFuel 4 x y
+
+/-- Composing left-first: entries `0` and `1` carry together, leaving `2`
+    the surviving size-one peak. -/
+theorem entry_two_survives :
+    mergePeaks (mergePeaks [peakOf 0] [peakOf 1]) [peakOf 2]
+      = [(1, PeakTree.leaf 2), (2, PeakTree.node (PeakTree.leaf 0) (PeakTree.leaf 1))] := by
+  decide
+
+/-- Composing right-first: entries `1` and `2` carry together, leaving `0`
+    the surviving size-one peak — the *same* window `[0, 3)`, a different
+    survivor. -/
+theorem entry_zero_survives :
+    mergePeaks [peakOf 0] (mergePeaks [peakOf 1] [peakOf 2])
+      = [(1, PeakTree.leaf 0), (2, PeakTree.node (PeakTree.leaf 1) (PeakTree.leaf 2))] := by
+  decide
+
+/-- **The compact range's own merge is not associative.** Already at three
+    entries, and before any property of `PeakTree.node` is used: the two
+    groupings disagree on which leaf survives unpaired. -/
+theorem mergePeaks_not_assoc :
+    mergePeaks (mergePeaks [peakOf 0] [peakOf 1]) [peakOf 2]
+      ≠ mergePeaks [peakOf 0] (mergePeaks [peakOf 1] [peakOf 2]) := by
+  rw [entry_two_survives, entry_zero_survives]
+  decide
+
+/-- **The obstruction, stated against the scoped law itself.** `0 ≤ 1 ≤ 2 ≤
+    3`: the windows above are already ordered, so this module's own fix
+    (scoping `PositionalMonoid`'s laws to ordered positions) changes
+    nothing here. No `PositionalMonoid` over a position-forgetting carrier
+    can take `mergePeaks` as its `op`, because `assoc`'s conclusion at
+    exactly these indices is the equation `mergePeaks_not_assoc` refutes. -/
+theorem mergePeaks_not_positional_op :
+    ¬ ∃ Γ : PositionalMonoid (fun _ _ => List Peak),
+        ∀ {a b c : Nat} (x y : List Peak), Γ.op (a := a) (b := b) (c := c) x y = mergePeaks x y := by
+  rintro ⟨Γ, hop⟩
+  apply mergePeaks_not_assoc
+  have h := Γ.assoc (a := 0) (b := 1) (c := 2) (d := 3) (by omega) (by omega) (by omega)
+    [peakOf 0] [peakOf 1] [peakOf 2]
+  rwa [hop, hop, hop, hop] at h
 
 /-! ## The boundary theorem -/
 
