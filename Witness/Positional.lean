@@ -163,20 +163,43 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
 
 /-- A *positional monoid*: `M : Nat → Nat → Type`, composition typed by shared
     endpoints, an identity at every position, and associativity/identity laws
-    stated only where the types already agree — no relabeling needed, since
-    `op (op x y) z` and `op x (op y z)` share the type `M a d` outright. A
-    `FoldMonoid` is the instance whose carrier ignores both positions
-    (`flat`); a genuinely positional instance may carry different summaries
-    at different offsets. -/
+    stated only where the types already agree *and the positions are
+    ordered* — no relabeling needed for the types, since `op (op x y) z` and
+    `op x (op y z)` share the type `M a d` outright, but the ordering
+    hypotheses (`a ≤ b`, `b ≤ c`, `c ≤ d` for `assoc`; `a ≤ b` for the
+    identity laws) are genuine extra content: `Nat`'s truncating subtraction
+    means a carrier built from the *width* `b - a` (a counting or
+    concatenation carrier, say) is not free to behave sensibly on a
+    disordered window like `M 5 2`, where `2 - 5 = 0` collapses to the same
+    width as the *empty* window `M 5 5`. Stating the laws unconditionally
+    forces every such carrier to supply a value there anyway, and the
+    identity laws (which the disordered case still has to satisfy) then pin
+    that value down to a projection — the obstruction `.ledger/state/
+    positional-model.md` [PM19] names, found trying to build a carrier that
+    genuinely varies with the window. Scoping the laws to ordered positions
+    removes the obligation to have any opinion on a window that is not one:
+    the same stance `Summary`'s partiality already takes (module doc,
+    "Bounds-scoped, not total"). Every existing use in this development
+    composes only along windows that are already ordered by construction —
+    `positionalFoldAux_add`'s three points are `a ≤ a + n ≤ a + (n + m)`, and
+    every certificate concatenation in `Witness.PositionalBoundary` and
+    `Instance.PositionalWindow` chains through `Consecutive`-laid-out
+    ranges — so the hypotheses are supplied by `omega` from context at every
+    call site and nothing stage 1 through 3 proved is lost (the "Rebuilding
+    stage 1 through 3" section below is the record of that). A `FoldMonoid`
+    is the instance whose carrier ignores both positions (`flat`, whose laws
+    hold unconditionally and simply discard the new hypotheses); a genuinely
+    positional instance may carry different summaries at different
+    offsets. -/
 structure PositionalMonoid (M : Nat → Nat → Type) where
   /-- The composition `op : M a b → M b c → M a c`. -/
   op : {a b c : Nat} → M a b → M b c → M a c
   /-- The identity `e a : M a a`. -/
   e : (a : Nat) → M a a
-  assoc : ∀ {a b c d : Nat} (x : M a b) (y : M b c) (z : M c d),
-      op (op x y) z = op x (op y z)
-  id_left : ∀ {a b : Nat} (x : M a b), op (e a) x = x
-  id_right : ∀ {a b : Nat} (x : M a b), op x (e b) = x
+  assoc : ∀ {a b c d : Nat} (_hab : a ≤ b) (_hbc : b ≤ c) (_hcd : c ≤ d)
+      (x : M a b) (y : M b c) (z : M c d), op (op x y) z = op x (op y z)
+  id_left : ∀ {a b : Nat} (_hab : a ≤ b) (x : M a b), op (e a) x = x
+  id_right : ∀ {a b : Nat} (_hab : a ≤ b) (x : M a b), op x (e b) = x
 
 variable {M : Nat → Nat → Type} (Γm : PositionalMonoid M)
 
@@ -266,7 +289,7 @@ theorem positionalFold_one (μ : PositionalMeasure M Entry) (w : Record Entry) (
     (hw : i < w.length) :
     positionalFold Γm μ w i (i + 1) (Nat.le_succ i) hw = μ i (w[i]'hw) := by
   rw [positionalFold_eq_aux Γm μ w i 1 (Nat.le_succ i) hw]
-  exact Γm.id_left _
+  exact Γm.id_left (Nat.le_succ i) _
 
 theorem positionalFold_eq_castEnd_aux (μ : PositionalMeasure M Entry) (w : Record Entry)
     {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) (n : Nat) (h : a + n = b) :
@@ -293,7 +316,7 @@ theorem positionalFoldAux_add (μ : PositionalMeasure M Entry) (w : Record Entry
   | zero =>
       show positionalFoldAux Γm μ w a n hb
         = Γm.op (positionalFoldAux Γm μ w a n hb) (Γm.e (a + n))
-      exact (Γm.id_right _).symm
+      exact (Γm.id_right (Nat.le_add_right a n) _).symm
   | succ m ih =>
       show Γm.op (positionalFoldAux Γm μ w a (n + m) (by omega))
           (μ (a + (n + m)) (w[a + (n + m)]'(by omega)))
@@ -301,7 +324,7 @@ theorem positionalFoldAux_add (μ : PositionalMeasure M Entry) (w : Record Entry
             (Γm.op (positionalFoldAux Γm μ w a n (by omega))
               (Γm.op (positionalFoldAux Γm μ w (a + n) m (by omega))
                 (μ (a + n + m) (w[a + n + m]'(by omega)))))
-      rw [ih (by omega), ← Γm.assoc]
+      rw [ih (by omega), ← Γm.assoc (Nat.le_add_right a n) (Nat.le_add_right (a + n) m) (by omega)]
       exact (castEnd_op_measure Γm μ w (Nat.add_assoc a n m) _ _ _).symm
 
 /-- **The fold splits at any interior position** — the positional
@@ -517,9 +540,9 @@ earned by it and by nothing weaker. -/
 def xorMonoid : PositionalMonoid (fun _ _ => Bool) where
   op := fun x y => Bool.xor x y
   e := fun _ => false
-  assoc := by intro _ _ _ _ x y z; simp
-  id_left := by intro _ _ x; simp
-  id_right := by intro _ _ x; simp
+  assoc := by intros; simp
+  id_left := by intros; simp
+  id_right := by intros; simp
 
 /-- The telescope `f a xor f b`: satisfies the empty and split laws by
     cancellation and reads no entry at all. -/
@@ -623,9 +646,9 @@ anything of interest lives in that gap is not this module's claim. -/
 def flat {M : Type} (Γflat : FoldMonoid M) : PositionalMonoid (fun _ _ => M) where
   op := Γflat.op
   e := fun _ => Γflat.e
-  assoc := fun x y z => Γflat.assoc x y z
-  id_left := fun x => Γflat.id_left x
-  id_right := fun x => Γflat.id_right x
+  assoc := fun _ _ _ x y z => Γflat.assoc x y z
+  id_left := fun _ x => Γflat.id_left x
+  id_right := fun _ x => Γflat.id_right x
 
 theorem positionalFoldAux_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
     (w : Record Entry) (a n : Nat) (hb : a + n ≤ w.length) :

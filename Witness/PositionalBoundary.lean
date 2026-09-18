@@ -190,7 +190,7 @@ theorem recombine_append (Γm : PositionalMonoid M) :
       have hab : a = b := by simpa [sumLen_nil] using heq1
       subst hab
       show recombine Γm c2 a c hconsApp heqApp = Γm.op (Γm.e a) (recombine Γm c2 a c hcons2 heq2)
-      rw [Γm.id_left]
+      rw [Γm.id_left (by omega)]
   | ⟨blk, m⟩ :: rest, c2, a, b, c, hcons1, heq1, hcons2, heq2, hconsApp, heqApp => by
       obtain ⟨hoff, hrest1⟩ := hcons1
       subst hoff
@@ -214,7 +214,7 @@ theorem recombine_append (Γm : PositionalMonoid M) :
         = Γm.op (Γm.op (m : M blk.1 (blk.1 + blk.2))
             (recombine Γm rest (blk.1 + blk.2) b hrest1 heq1'))
             (recombine Γm c2 b c hcons2 heq2)
-      rw [ih, ← Γm.assoc]
+      rw [ih, ← Γm.assoc (Nat.le_add_right blk.1 blk.2) (by omega) (by omega)]
 
 theorem sumLen_eq (c : Cert M) : sumLen c = ((c.map Sigma.fst).map Prod.snd).sum := by
   unfold sumLen; rw [List.map_map]; rfl
