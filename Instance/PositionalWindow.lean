@@ -1,5 +1,6 @@
 import Instance.Window
 import Witness.Positional
+import Witness.PositionalBoundary
 
 /-!
 # Instance.PositionalWindow — the window construction, positionally
@@ -314,6 +315,38 @@ theorem recombine_eq_positionalFold (μ : PositionalMeasure M Entry) (w : Record
           (Nat.le_add_right (a + blk.2) (rest.map (fun p => p.1.2)).sum) hrestBound]
       exact castEnd_positionalFold Γm μ w (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
         _ hrestBound _ hb'
+
+/-! ## The two `recombine`s agree
+
+`Witness.PositionalBoundary.recombine` and this module's own `recombine` are
+the same fold — an explicit target endpoint cast into place against one
+computed directly in the type — needed for the same reason
+`positionalFold`/`positionalFoldAux` needed the analogous bridge: two
+independently-typed statements of "fold a `Consecutive`-laid-out list by
+`op`," proved equal once so `Witness.PositionalBoundary.Verify`'s
+certificates can be compared against this module's own without re-deriving
+the fold's algebra a third time. -/
+
+theorem boundaryRecombine_eq (Γm : PositionalMonoid M) :
+    ∀ (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (a b : Nat)
+      (hcons : Consecutive (c.map Sigma.fst) a)
+      (heq : a + Witness.PositionalBoundary.sumLen c = b),
+      Witness.PositionalBoundary.recombine Γm c a b hcons heq
+        = castEnd heq (recombine Γm c a hcons)
+  | [], a, b, _, heq => by
+      subst heq
+      rfl
+  | ⟨blk, m⟩ :: rest, a, b, hcons, heq => by
+      have hoff : blk.1 = a := hcons.1
+      have hs := Witness.PositionalBoundary.sumLen_cons blk m rest
+      have heqRest : (a + blk.2) + Witness.PositionalBoundary.sumLen rest = b := by omega
+      have ih := boundaryRecombine_eq Γm rest (a + blk.2) b hcons.2 heqRest
+      show Γm.op (hcons.1 ▸ m : M a (a + blk.2))
+          (Witness.PositionalBoundary.recombine Γm rest (a + blk.2) b hcons.2 heqRest)
+        = castEnd heq (castEnd (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
+            (Γm.op (hoff ▸ m : M a (a + blk.2)) (recombine Γm rest (a + blk.2) hcons.2)))
+      rw [ih, castEnd_castEnd, castEnd_op_right]
+      rfl
 
 /-! ## The positional window scheme
 

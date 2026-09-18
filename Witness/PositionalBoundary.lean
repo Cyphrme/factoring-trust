@@ -13,7 +13,15 @@ schemes, stated and used exactly where the proof needs it, never hidden in a
 side condition. The compact-range obligation is **not discharged**: "The
 compact range: why 'merging with carrying' cannot be a positional monoid"
 below is a mechanized counterexample, not a construction, and the module doc
-there states precisely what it refutes and what it leaves open.
+there states precisely what it refutes and what it leaves open. Stage 4's
+third obligation ([PM20] (2), an instance of this shape) is likewise **not
+discharged**, and not for the reason [PM20] posed it: `sound_unsatisfiable`,
+just after `Sound`'s own definition, shows `Sound` cannot be proved by *any*
+scheme — the empty certificate accepts window `[a, a)` for every `a`, not
+only `a ≤ w.length` — so `representation`/`representation_fold` (PM18),
+while individually still valid, can never actually be applied. That is
+found and reported, not fixed: the fix reaches into PM18's already-landed
+proof and sits outside this stage's surface.
 
 ## Strictness ([PM4].3)
 
@@ -391,6 +399,48 @@ def Sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
   ∀ (w : Record Entry) (a b : Nat) (c : Cert M) (v : Val),
     Verify Γm Op finalize (Γ.C w) a b c v → ∃ (hab : a ≤ b) (hb : b ≤ w.length), v = q a b w hab hb
+
+/-- **`Sound` is unconditionally unsatisfiable — no scheme, of any shape,
+    can ever prove it.** Found while attempting stage 4's third obligation
+    ([PM20] (2), `Instance.PositionalWindow` an instance of this module's
+    shape): the empty certificate `[]` `Verify`s window `[a, a)` — trivially,
+    since `Consecutive [] a` and `a + sumLen [] = a` hold for *every* `a`,
+    with no block to open and `recombine`'s nil case never touching `w` —
+    for *any* `a` whatsoever, not only `a ≤ w.length`. `Sound`'s conclusion
+    then owes a proof of `b ≤ w.length` it cannot always have: take `w := []`
+    and `a := b := 1`, where `Verify` holds at `v := finalize (Γm.e 1)`
+    (`hv` below) but no `1 ≤ ([] : Record Entry).length` proof exists. This
+    is not a property of any particular `Op`/`finalize`/`q`; the refutation
+    below never inspects them.
+
+    **What this means for stage 4's third obligation.** `representation`/
+    `representation_fold` remain individually valid theorems — their proofs
+    are unaffected — but their hypotheses can never be jointly discharged by
+    *any* concrete scheme, `Instance.PositionalWindow`'s included: whatever
+    is built to satisfy `Sound` fails here before the question of matching
+    `Verify`'s certificate shape (the mismatch [PM20] actually anticipated —
+    raw vs. filtered recombination, [PM20]'s own concern) is ever reached.
+    Obligation (2) is therefore blocked earlier and more fundamentally than
+    [PM20] posed it: not by a shape mismatch between the two `recombine`s
+    (this module gained the machinery for that bridge regardless —
+    `Instance.PositionalWindow.boundaryRecombine_eq` — and it is sound and
+    reusable), but by `Sound` itself. Fixing `Sound` — scoping its outer
+    quantifier, or adding `b ≤ w.length` as a hypothesis rather than asking
+    the conclusion to manufacture it — reaches into stage 3's already-landed
+    `representation`/`representation_fold` (PM18) and is outside this stage's
+    surface; it is reported here rather than attempted, per this stage's own
+    instruction to stop and report a result that decides what the paper may
+    claim. -/
+theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+    (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
+    (finalize : ∀ {a b : Nat}, M a b → Val)
+    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) :
+    ¬ Sound Γm Γ Op finalize q := by
+  intro hsound
+  have hv : Verify Γm Op finalize (Γ.C ([] : Record Entry)) 1 1 [] (finalize (Γm.e 1)) :=
+    ⟨trivial, by simp [sumLen_nil], fun p hp => by simp at hp, rfl⟩
+  obtain ⟨_, hb, _⟩ := hsound [] 1 1 [] (finalize (Γm.e 1)) hv
+  simp at hb
 
 /-- **Completeness**, over arbitrary windows: every window the record has
     has an accepting certificate for the query's own value. -/
