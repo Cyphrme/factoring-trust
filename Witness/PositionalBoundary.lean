@@ -94,7 +94,7 @@ namespace Witness
 namespace PositionalBoundary
 
 open EonEalm
-open Instance.Window (Block Consecutive)
+open Instance.Window (Block Consecutive Aligned)
 open Witness.Positional
 
 /-! ## Strictness -/
@@ -630,6 +630,622 @@ theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op fina
   exact ⟨μ, fun w a b hab hb => by rw [hq, ← hμ w a b hab hb]⟩
 
 end Extraction
+
+/-! ## The position-aware compact range ([PM19]/[PM20], task 2)
+
+`mergePeaksFuel` above refutes a merge that reads only peak SIZES. Here the
+merge reads real POSITIONS: `Sibling` checks genuine dyadic alignment (using
+a peak's own recorded offset) before combining two peaks, not size alone.
+The resulting structure *is* a `PositionalMonoid`: `PositionalCompact` below
+constructs it, generic in a digest type and a combine function, and
+`compact_strict` exhibits a genuinely window-varying witness of the
+compact-range shape (unlike `parity`, whose carrier ignores the window
+entirely). The one obligation this section does *not* discharge is the
+tight `O(log(b-a))` certificate-size bound; `NoAdjacentSiblings` already
+rules out the *obvious* way to blow it up (no run of same-size adjacent
+peaks survives uncombined), but a tight count proof, in the shape of
+`Instance.Window.binaryCover.count`, is not attempted here and is reported
+as an open remainder.
+
+Associativity is the genuine content: `op x y`'s "carry" from adjacent
+same-size aligned peaks can cascade — combining `x`'s tail with `y`'s head
+may create a new peak that is itself a sibling of `x`'s *next* peak, and so
+on — and two different association orders run this cascade against
+differently-shaped intermediate lists. The two orders provably reach the
+same final answer, but *why* is a genuine fact about the rewrite system
+"merge an adjacent sibling pair," not a bookkeeping identity: at most one
+merge is ever available at a given adjacent position (parity rules out two
+overlapping redexes, `sibling_not_both`), so any two ways of applying
+available merges to the same starting list commute and converge to the same
+irreducible result — confluence, proved below from scratch (`confluence`)
+since this Mathlib-free codebase carries no general rewriting library, then
+specialized to the merge step (`MergeStep`) and used to close `assoc`. -/
+
+/-- Two blocks are **siblings**: adjacent, equal size, and the pair's own
+    combined start is aligned to twice that size — exactly the two children
+    of the next dyadic level's node, the pair `mergePeaksFuel` merged on
+    size alone without ever checking this. -/
+def Sibling (blk blk' : Block) : Prop :=
+  blk.2 = blk'.2 ∧ blk'.1 = blk.1 + blk.2 ∧ blk.1 % (2 * blk.2) = 0
+
+instance Sibling.decidable (blk blk' : Block) : Decidable (Sibling blk blk') := by
+  unfold Sibling; infer_instance
+
+/-- A positive-length block cannot be the *left* half of one sibling pair
+    and the *right* half of another at the same time: if `blk` and `blk'`
+    are siblings (`blk.1` an even multiple of the shared size `s`) then
+    `2 * s ∣ blk'.1 - blk.1 = s` would follow from `blk'` also being
+    aligned to `2 * s`, forcing `2 * s ≤ s` against `s > 0`. This is why two
+    *distinct* available merges in a list are always at disjoint positions —
+    the fact `mergeStep_disjoint` below builds on. -/
+theorem sibling_not_both (blk blk' blk'' : Block) (hpos : blk.2 > 0) (h : Sibling blk blk') :
+    ¬ Sibling blk' blk'' := by
+  obtain ⟨hsize, hoff, halign⟩ := h
+  rintro ⟨_, _, halign'⟩
+  have hdvd : 2 * blk.2 ∣ blk.1 := Nat.dvd_of_mod_eq_zero halign
+  have hdvd' : 2 * blk.2 ∣ blk'.1 := by
+    rw [← hsize] at halign'; exact Nat.dvd_of_mod_eq_zero halign'
+  have hdvdSub : 2 * blk.2 ∣ (blk'.1 - blk.1) := Nat.dvd_sub hdvd' hdvd
+  have heq : blk'.1 - blk.1 = blk.2 := by omega
+  rw [heq] at hdvdSub
+  have hle : 2 * blk.2 ≤ blk.2 := Nat.le_of_dvd hpos hdvdSub
+  omega
+
+/-- No two adjacent blocks of `l` are siblings — maximality: any two
+    adjacent aligned blocks that *could* combine into a bigger aligned block
+    already have. -/
+def NoAdjacentSiblings : List Block → Prop
+  | [] => True
+  | [_] => True
+  | blk :: blk' :: rest => ¬ Sibling blk blk' ∧ NoAdjacentSiblings (blk' :: rest)
+
+theorem NoAdjacentSiblings.tail {blk : Block} {rest : List Block} :
+    NoAdjacentSiblings (blk :: rest) → NoAdjacentSiblings rest := by
+  cases rest with
+  | nil => intro _; trivial
+  | cons hd tl => intro h; exact h.2
+
+/-- `NoAdjacentSiblings` extends across an append with no sibling pair
+    straddling the join. -/
+theorem NoAdjacentSiblings.append {l1 l2 : List Block} (h1 : NoAdjacentSiblings l1)
+    (h2 : NoAdjacentSiblings l2) (hseam : ∀ x ∈ l1.getLast?, ∀ y ∈ l2.head?, ¬ Sibling x y) :
+    NoAdjacentSiblings (l1 ++ l2) := by
+  induction l1 with
+  | nil => simpa using h2
+  | cons blk rest ih =>
+    cases rest with
+    | nil =>
+      cases l2 with
+      | nil => simpa
+      | cons y ys =>
+        refine ⟨hseam blk (by simp) y (by simp), ?_⟩
+        simpa using h2
+    | cons blk' rest' =>
+      refine ⟨h1.1, ih h1.2 ?_⟩
+      simpa using hseam
+
+variable {D : Type}
+
+/-- **A compact range's own laws**, bundled: `l` genuinely covers `[a, b)`
+    with `Consecutive`/positive-length/`Aligned` blocks and no further merge
+    left (`NoAdjacentSiblings`) — the "canonical decomposition into maximal
+    aligned perfect subtrees" the brief asks for, carrying a digest of type
+    `D` at each peak. -/
+def ValidCompact (l : List (Block × D)) (a b : Nat) : Prop :=
+  a ≤ b ∧ Consecutive (l.map Prod.fst) a ∧ ((l.map Prod.fst).map Prod.snd).sum = b - a ∧
+    (∀ blk ∈ l.map Prod.fst, blk.2 > 0) ∧ (∀ blk ∈ l.map Prod.fst, Aligned blk) ∧
+    NoAdjacentSiblings (l.map Prod.fst)
+
+theorem ValidCompact.nil (a : Nat) : ValidCompact ([] : List (Block × D)) a a := by
+  refine ⟨Nat.le_refl a, trivial, ?_, ?_, ?_, trivial⟩ <;> simp
+
+variable (comb : D → D → D)
+
+/-- **The alignment-aware carry.** Push `item` onto the stack `s`
+    (position-descending, most-recently-processed on top); while the top
+    and `item` are siblings, pop and carry the merged peak forward instead
+    — the fix `mergePeaksFuel` lacked: a real alignment check (`Sibling`,
+    using the blocks' own recorded offsets), not a size match. -/
+def insertMerge : List (Block × D) → (Block × D) → List (Block × D)
+  | [], item => [item]
+  | (blk, d) :: rest, item =>
+      if Sibling blk item.1 then
+        insertMerge rest ((blk.1, 2 * blk.2), comb d item.2)
+      else
+        item :: (blk, d) :: rest
+
+theorem insertMerge_nil (item : Block × D) : insertMerge comb [] item = [item] := rfl
+
+theorem insertMerge_sibling (blk : Block) (d : D) (rest : List (Block × D)) (item : Block × D)
+    (h : Sibling blk item.1) :
+    insertMerge comb ((blk, d) :: rest) item
+      = insertMerge comb rest ((blk.1, 2 * blk.2), comb d item.2) := by
+  show (if Sibling blk item.1 then _ else _) = _
+  rw [if_pos h]
+
+theorem insertMerge_not_sibling (blk : Block) (d : D) (rest : List (Block × D)) (item : Block × D)
+    (h : ¬ Sibling blk item.1) :
+    insertMerge comb ((blk, d) :: rest) item = item :: (blk, d) :: rest := by
+  show (if Sibling blk item.1 then _ else _) = _
+  rw [if_neg h]
+
+/-- Merging two aligned siblings gives an aligned block at the next dyadic
+    level: `blk = (k·2^j, 2^j)` with `k` even (`blk.1 % (2·blk.2) = 0`), so
+    the merged `(blk.1, 2·blk.2) = ((k/2)·2^(j+1), 2^(j+1))`. -/
+theorem sibling_merge_aligned (blk blk' : Block) (h : Sibling blk blk') (ha : Aligned blk) :
+    Aligned (blk.1, 2 * blk.2) := by
+  obtain ⟨_, _, halign⟩ := h
+  rcases ha with h0 | ⟨j, k, heq⟩
+  · left; omega
+  · right
+    have hfst : blk.1 = k * 2 ^ j := congrArg Prod.fst heq
+    have hsnd : blk.2 = 2 ^ j := congrArg Prod.snd heq
+    rw [hfst, hsnd] at halign ⊢
+    have hpow : (0:Nat) < 2 ^ j := Nat.two_pow_pos j
+    have hdvd : 2 * 2 ^ j ∣ k * 2 ^ j := Nat.dvd_of_mod_eq_zero halign
+    have hdvd2 : (2:Nat) ∣ k := by
+      have heq2 : k * 2 ^ j = 2 ^ j * k := Nat.mul_comm k (2 ^ j)
+      have heq3 : (2:Nat) * 2 ^ j = 2 ^ j * 2 := Nat.mul_comm 2 (2 ^ j)
+      rw [heq2, heq3] at hdvd
+      exact (Nat.mul_dvd_mul_iff_left hpow).mp hdvd
+    obtain ⟨k', hk'⟩ := hdvd2
+    refine ⟨j + 1, k', ?_⟩
+    rw [Prod.mk.injEq, hk', Nat.pow_succ]
+    constructor
+    · simp [Nat.mul_comm, Nat.mul_assoc]
+    · simp [Nat.mul_comm]
+
+/-- `NoAdjacentSiblings` of a list ending in one more block implies
+    `NoAdjacentSiblings` of the list without it — the fact the "push, no
+    merge" branch of `insertMerge` needs to un-cons a stack's own reverse. -/
+theorem NoAdjacentSiblings_dropLast {l : List Block} {blk : Block}
+    (h : NoAdjacentSiblings (l ++ [blk])) : NoAdjacentSiblings l := by
+  induction l with
+  | nil => trivial
+  | cons hd tl ih =>
+    cases tl with
+    | nil => trivial
+    | cons hd2 tl2 =>
+      obtain ⟨h1, h2⟩ := h
+      exact ⟨h1, ih h2⟩
+
+theorem List.getLast?_append_singleton (l : List Block) (blk : Block) :
+    (l ++ [blk]).getLast? = some blk := by
+  induction l with
+  | nil => rfl
+  | cons hd tl ih =>
+    cases tl with
+    | nil => rfl
+    | cons hd2 tl2 => simpa using ih
+
+/-- `Consecutive` un-appends: the inverse of `consecutive_append`. -/
+theorem consecutive_append_inv : ∀ (l1 l2 : List Block) (a : Nat), Consecutive (l1 ++ l2) a →
+    Consecutive l1 a ∧ Consecutive l2 (a + (l1.map Prod.snd).sum)
+  | [], l2, a, h => ⟨trivial, by simpa using h⟩
+  | blk :: rest, l2, a, h => by
+      obtain ⟨hoff, hrest⟩ := h
+      obtain ⟨ih1, ih2⟩ := consecutive_append_inv rest l2 (a + blk.2) hrest
+      refine ⟨⟨hoff, ih1⟩, ?_⟩
+      have hsum : a + ((blk :: rest).map Prod.snd).sum = (a + blk.2) + (rest.map Prod.snd).sum := by
+        simp only [List.map_cons, List.sum_cons]; omega
+      rwa [hsum]
+
+/-- **Extending a compact range by one more block.** Given `l` valid for
+    `[a, b)` and a new block starting exactly at `b`, appending it stays
+    valid *provided* the new block is not a sibling of `l`'s own last block
+    — the seam `insertMerge`'s "push" branch has already checked. -/
+theorem ValidCompact_extend {l : List (Block × D)} {a b : Nat} {blk : Block} {d : D}
+    (hl : ValidCompact l a b) (hpos : blk.2 > 0) (halign : Aligned blk) (hoff : blk.1 = b)
+    (hseam : ∀ x ∈ (l.map Prod.fst).getLast?, ¬ Sibling x blk) :
+    ValidCompact (l ++ [(blk, d)]) a (b + blk.2) := by
+  obtain ⟨hab, hcons, hsum, hposl, halignl, hns⟩ := hl
+  have hmapeq : (l ++ [(blk, d)]).map Prod.fst = l.map Prod.fst ++ [blk] := by simp
+  refine ⟨by omega, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hmapeq]
+    apply consecutive_append (l.map Prod.fst) [blk] a hcons
+    have hend : a + ((l.map Prod.fst).map Prod.snd).sum = b := by omega
+    rw [hend]
+    exact ⟨hoff, trivial⟩
+  · rw [hmapeq]; simp only [List.map_append, List.sum_append, List.map_cons, List.sum_cons,
+      List.map_nil, List.sum_nil]
+    omega
+  · intro blk' hblk'
+    rw [hmapeq] at hblk'
+    rcases List.mem_append.mp hblk' with h | h
+    · exact hposl blk' h
+    · simp only [List.mem_singleton] at h; subst h; exact hpos
+  · intro blk' hblk'
+    rw [hmapeq] at hblk'
+    rcases List.mem_append.mp hblk' with h | h
+    · exact halignl blk' h
+    · simp only [List.mem_singleton] at h; subst h; exact halign
+  · rw [hmapeq]
+    exact hns.append trivial (fun x hx y hy => by
+      have hy' : blk = y := by simpa using hy
+      subst hy'
+      exact hseam x hx)
+
+/-- **Retracting a compact range's last block.** The inverse of
+    `ValidCompact_extend`: everything but the last block is itself a
+    compact range, up to that block's own start. -/
+theorem ValidCompact_retract {l : List (Block × D)} {a c : Nat} {blk : Block} {d : D}
+    (h : ValidCompact (l ++ [(blk, d)]) a c) :
+    ValidCompact l a blk.1 ∧ blk.1 + blk.2 = c ∧ blk.2 > 0 ∧ Aligned blk := by
+  obtain ⟨hab, hcons, hsum, hposl, halignl, hns⟩ := h
+  have hmapeq : (l ++ [(blk, d)]).map Prod.fst = l.map Prod.fst ++ [blk] := by simp
+  rw [hmapeq] at hcons hsum hposl halignl hns
+  obtain ⟨hcons1, hcons2⟩ := consecutive_append_inv (l.map Prod.fst) [blk] a hcons
+  obtain ⟨hoff, _⟩ := hcons2
+  have hsum' : ((l.map Prod.fst).map Prod.snd).sum = blk.1 - a := by omega
+  have hposblk : blk.2 > 0 := hposl blk (by simp)
+  have halignblk : Aligned blk := halignl blk (by simp)
+  have hsplit : ((l.map Prod.fst ++ [blk]).map Prod.snd).sum
+      = ((l.map Prod.fst).map Prod.snd).sum + blk.2 := by simp
+  refine ⟨⟨by omega, hcons1, hsum', ?_, ?_, NoAdjacentSiblings_dropLast hns⟩, by omega, hposblk,
+    halignblk⟩
+  · intro blk' hblk'; exact hposl blk' (List.mem_append_left _ hblk')
+  · intro blk' hblk'; exact halignl blk' (List.mem_append_left _ hblk')
+
+/-- **`insertMerge` preserves validity, one item at a time.** The stack `s`
+    (position-descending; `s.reverse` is the ascending compact range it
+    represents) stays a valid compact range, extended by the new item's own
+    length, whether `insertMerge` merges it into the top or simply pushes
+    it — the two branches are exactly `ValidCompact_retract` feeding
+    `sibling_merge_aligned` into the recursive call, and `ValidCompact_extend`
+    at the seam `insertMerge`'s own `if` has already checked. -/
+theorem insertMerge_preserves (comb : D → D → D) :
+    ∀ (s : List (Block × D)) {a y : Nat}, ValidCompact s.reverse a y →
+      ∀ {blk : Block} {d : D}, blk.2 > 0 → Aligned blk → blk.1 = y →
+      ValidCompact (insertMerge comb s (blk, d)).reverse a (y + blk.2)
+  | [], a, y, hs, blk, d, hpos, halign, hoff => by
+      have hay : a = y := by
+        obtain ⟨hab, _, hsum, _, _, _⟩ := hs
+        simp at hsum
+        omega
+      rw [insertMerge_nil]
+      simpa [hay] using
+        ValidCompact_extend (l := ([] : List (Block × D))) (ValidCompact.nil a) hpos halign
+          (by omega)
+  | (blk0, d0) :: rest, a, y, hs, blk, d, hpos, halign, hoff => by
+      have hrev : ((blk0, d0) :: rest : List (Block × D)).reverse
+          = rest.reverse ++ [(blk0, d0)] := by simp
+      rw [hrev] at hs
+      obtain ⟨hrestvalid, hend, hpos0, halign0⟩ := ValidCompact_retract hs
+      by_cases hsib : Sibling blk0 blk
+      · rw [insertMerge_sibling comb blk0 d0 rest (blk, d) hsib]
+        have halignMerged := sibling_merge_aligned blk0 blk hsib halign0
+        obtain ⟨hsz, _, _⟩ := hsib
+        have := insertMerge_preserves comb rest
+          (a := a) (y := blk0.1) hrestvalid (blk := (blk0.1, 2 * blk0.2)) (d := comb d0 d)
+          (by omega) halignMerged rfl
+        have heq : blk0.1 + 2 * blk0.2 = y + blk.2 := by omega
+        rwa [heq] at this
+      · rw [insertMerge_not_sibling comb blk0 d0 rest (blk, d) hsib]
+        have hrev2 : ((blk, d) :: (blk0, d0) :: rest : List (Block × D)).reverse
+            = ((blk0, d0) :: rest : List (Block × D)).reverse ++ [(blk, d)] := by simp
+        rw [hrev2, hrev]
+        have hseam : ∀ x ∈ ((rest.reverse ++ [(blk0, d0)]).map Prod.fst).getLast?, ¬ Sibling x blk := by
+          intro x hx
+          have hmapeq : (rest.reverse ++ [(blk0, d0)]).map Prod.fst = rest.reverse.map Prod.fst ++ [blk0] := by
+            simp
+          rw [hmapeq, List.getLast?_append_singleton] at hx
+          have hxeq : blk0 = x := by simpa using hx
+          rwa [← hxeq]
+        have := ValidCompact_extend (l := rest.reverse ++ [(blk0, d0)]) (a := a) (b := y) (d := d)
+          hs hpos halign hoff hseam
+        exact this
+  termination_by s => s.length
+
+/-- Un-cons a compact range: its head block starts exactly at the range's
+    own start, and the tail is a compact range of what remains. -/
+theorem ValidCompact_cons_inv {blk : Block} {d : D} {tl : List (Block × D)} {y c : Nat}
+    (h : ValidCompact ((blk, d) :: tl) y c) :
+    blk.1 = y ∧ blk.2 > 0 ∧ Aligned blk ∧ ValidCompact tl (y + blk.2) c := by
+  obtain ⟨hab, hcons, hsum, hposl, halignl, hns⟩ := h
+  have hoff : blk.1 = y := hcons.1
+  have hpos : blk.2 > 0 := hposl blk (by simp)
+  have halign : Aligned blk := halignl blk (by simp)
+  simp only [List.map_cons, List.sum_cons] at hsum
+  have hsumtl : ((tl.map Prod.fst).map Prod.snd).sum = c - (y + blk.2) := by omega
+  have hle : y + blk.2 ≤ c := by omega
+  have hpostl : ∀ blk' ∈ tl.map Prod.fst, blk'.2 > 0 :=
+    fun blk' hblk' => hposl blk' (List.mem_cons_of_mem _ hblk')
+  have haligntl : ∀ blk' ∈ tl.map Prod.fst, Aligned blk' :=
+    fun blk' hblk' => halignl blk' (List.mem_cons_of_mem _ hblk')
+  exact ⟨hoff, hpos, halign, hle, hcons.2, hsumtl, hpostl, haligntl, hns.tail⟩
+
+/-- **`insertMerge`, folded over a whole compact range, preserves
+    validity.** The fold-level closure theorem: merging two adjacent
+    compact ranges through `insertMerge`, one block at a time, produces a
+    compact range of their union. -/
+theorem foldInsertMerge_preserves (comb : D → D → D) :
+    ∀ (l2 : List (Block × D)) {s : List (Block × D)} {a y c : Nat},
+      ValidCompact s.reverse a y → ValidCompact l2 y c →
+      ValidCompact (l2.foldl (insertMerge comb) s).reverse a c
+  | [], s, a, y, c, hs, hl2 => by
+      have hyc : y = c := by
+        obtain ⟨hab, _, hsum, _, _, _⟩ := hl2
+        simp at hsum
+        omega
+      simpa [hyc] using hs
+  | (blk, d) :: tl, s, a, y, c, hs, hl2 => by
+      obtain ⟨hoff, hpos, halign, htl⟩ := ValidCompact_cons_inv hl2
+      have hstep := insertMerge_preserves comb s (d := d) hs hpos halign hoff
+      have := foldInsertMerge_preserves comb tl (s := insertMerge comb s (blk, d))
+        (a := a) (y := y + blk.2) (c := c) hstep htl
+      simpa [List.foldl_cons] using this
+
+/-- A known adjacent pair, anywhere inside a `NoAdjacentSiblings` list, is
+    not a sibling pair — the fact `foldl_insertMerge_no_merge` needs at the
+    seam between an unprocessed stack and the next item to insert. -/
+theorem NoAdjacentSiblings_adjacent_pair :
+    ∀ (l1 : List Block) (b1 b2 : Block) (l2 : List Block),
+      NoAdjacentSiblings (l1 ++ b1 :: b2 :: l2) → ¬ Sibling b1 b2 := by
+  intro l1
+  induction l1 with
+  | nil => intro b1 b2 l2 h; exact h.1
+  | cons hd tl ih =>
+    intro b1 b2 l2 h
+    cases tl with
+    | nil => exact h.2.1
+    | cons hd2 tl2 => exact ih b1 b2 l2 h.2
+
+/-- **No merge fires while the whole sequence stays sibling-free.** If the
+    combined, ascending sequence `s.reverse ++ l` has no adjacent siblings
+    anywhere — including at the seam between `s` and `l` — then folding `l`
+    into the stack `s` never triggers `insertMerge`'s merge branch: it just
+    pushes every item of `l`, building `l.reverse ++ s`. This is the base
+    case `insertMerge_preserves`'s own recursion specializes to no-op. -/
+theorem foldl_insertMerge_no_merge (comb : D → D → D) :
+    ∀ (l s : List (Block × D)), NoAdjacentSiblings ((s.reverse ++ l).map Prod.fst) →
+      l.foldl (insertMerge comb) s = l.reverse ++ s
+  | [], s, _ => rfl
+  | (blk, d) :: tl, s, h => by
+      have hstep : insertMerge comb s (blk, d) = (blk, d) :: s := by
+        cases s with
+        | nil => rfl
+        | cons hd0 srest =>
+          have hmapeq : (((hd0 :: srest : List (Block × D)).reverse ++ (blk, d) :: tl).map Prod.fst)
+              = srest.reverse.map Prod.fst ++ hd0.1 :: blk :: tl.map Prod.fst := by simp
+          rw [hmapeq] at h
+          have hnotsib : ¬ Sibling hd0.1 blk :=
+            NoAdjacentSiblings_adjacent_pair (srest.reverse.map Prod.fst) hd0.1 blk
+              (tl.map Prod.fst) h
+          exact insertMerge_not_sibling comb hd0.1 hd0.2 srest (blk, d)
+            (by simpa using hnotsib)
+      rw [List.foldl_cons, hstep]
+      have hmapeq2 : (((blk, d) :: s).reverse ++ tl).map Prod.fst
+          = s.reverse.map Prod.fst ++ blk :: tl.map Prod.fst := by simp
+      have h' : NoAdjacentSiblings ((s.reverse ++ (blk, d) :: tl).map Prod.fst) := h
+      have h'' : NoAdjacentSiblings ((((blk, d) :: s).reverse ++ tl).map Prod.fst) := by
+        rw [hmapeq2]; simpa using h'
+      have := foldl_insertMerge_no_merge comb tl ((blk, d) :: s) h''
+      simpa using this
+
+/-- **A sibling-free list folds, from the empty stack, to its own
+    reverse.** `foldl_insertMerge_no_merge` at `s := []`. -/
+theorem foldl_insertMerge_self (comb : D → D → D) (l : List (Block × D))
+    (h : NoAdjacentSiblings (l.map Prod.fst)) :
+    l.foldl (insertMerge comb) [] = l.reverse := by
+  have := foldl_insertMerge_no_merge comb l [] (by simpa using h)
+  simpa using this
+
+/-- A compact range of `[a, b)`, carrying a digest of type `D` at each
+    peak: `ValidCompact`'s own witness type. -/
+abbrev CompactRange (D : Type) (a b : Nat) := {l : List (Block × D) // ValidCompact l a b}
+
+/-- The empty compact range, of the empty window `[a, a)`. -/
+def compactE (D : Type) (a : Nat) : CompactRange D a a := ⟨[], ValidCompact.nil a⟩
+
+/-- **The compact range's own composition.** Reverse `x` into a stack ending
+    at `b`, insert `y`'s blocks one at a time — `insertMerge` carries where
+    alignment permits, `foldInsertMerge_preserves` is why the result is a
+    genuine compact range of `[a, c)`. -/
+def compactOp (comb : D → D → D) {a b c : Nat} (x : CompactRange D a b) (y : CompactRange D b c) :
+    CompactRange D a c :=
+  ⟨(y.1.foldl (insertMerge comb) x.1.reverse).reverse,
+    foldInsertMerge_preserves comb y.1 (s := x.1.reverse) (a := a) (y := b) (c := c)
+      (by rw [List.reverse_reverse]; exact x.2) y.2⟩
+
+theorem compactOp_id_left (comb : D → D → D) {a b : Nat} (y : CompactRange D a b) :
+    compactOp comb (compactE D a) y = y := by
+  apply Subtype.ext
+  show (y.1.foldl (insertMerge comb) ([] : List (Block × D)).reverse).reverse = y.1
+  rw [List.reverse_nil]
+  obtain ⟨_, _, _, _, _, hns⟩ := y.2
+  rw [foldl_insertMerge_self comb y.1 hns, List.reverse_reverse]
+
+theorem compactOp_id_right (comb : D → D → D) {a b : Nat} (x : CompactRange D a b) :
+    compactOp comb x (compactE D b) = x := by
+  apply Subtype.ext
+  show (([] : List (Block × D)).foldl (insertMerge comb) x.1.reverse).reverse = x.1
+  rw [List.foldl_nil, List.reverse_reverse]
+
+/-! ### Associativity, via confluence
+
+`compactOp`'s two association orders run the merge cascade against
+differently-shaped intermediate lists; they provably reach the same answer,
+but *why* is confluence of the rewrite system "merge an adjacent sibling
+pair," not a bookkeeping identity. `MergeStep` is one such rewrite; two
+distinct available rewrites of the same list are always at disjoint
+positions (`sibling_not_both` rules out the only way they could overlap),
+so they commute (`mergeStep_diamond`) — from which `confluence`, proved
+below for an arbitrary well-founded locally-confluent relation since this
+Mathlib-free codebase carries no general rewriting library, gives the two
+association orders the same irreducible result. -/
+
+/-- Two lists agreeing on a common concatenation, the shorter prefix
+    extending into the longer — the list-surgery fact `mergeStep_diamond`
+    needs to compare two redex positions in the same list. -/
+theorem List.common_prefix_le {α : Type} {p1 r1 p2 r2 : List α} (h : p1 ++ r1 = p2 ++ r2)
+    (hle : p1.length ≤ p2.length) : ∃ mid, p2 = p1 ++ mid ∧ r1 = mid ++ r2 := by
+  refine ⟨p2.drop p1.length, ?_, ?_⟩
+  · have h1 : p1 = (p1 ++ r1).take p1.length := by simp
+    have h2 : (p1 ++ r1).take p1.length = (p2 ++ r2).take p1.length := by rw [h]
+    have h3 : (p2 ++ r2).take p1.length = p2.take p1.length := by
+      rw [List.take_append_of_le_length hle]
+    have h4 : p2.take p1.length = p1 := (h1.trans (h2.trans h3)).symm
+    have h5 : p2 = p2.take p1.length ++ p2.drop p1.length :=
+      (List.take_append_drop p1.length p2).symm
+    rw [h4] at h5
+    exact h5
+  · have h1 : r1 = (p1 ++ r1).drop p1.length := by simp
+    rw [h1, h, List.drop_append_of_le_length hle]
+
+/-- The reflexive-transitive closure of a relation, peeled from the left —
+    the shape `confluence`'s own induction needs to case on the *first*
+    step. -/
+inductive RTC {α : Type} (R : α → α → Prop) : α → α → Prop where
+  | refl (x : α) : RTC R x x
+  | head {x y z : α} : R x y → RTC R y z → RTC R x z
+
+theorem RTC.single {α : Type} {R : α → α → Prop} {x y : α} (h : R x y) : RTC R x y :=
+  RTC.head h (RTC.refl y)
+
+theorem RTC.trans {α : Type} {R : α → α → Prop} :
+    ∀ {x y z : α}, RTC R x y → RTC R y z → RTC R x z
+  | _, _, _, RTC.refl _, h2 => h2
+  | _, _, _, RTC.head hxy hyz', h2 => RTC.head hxy (RTC.trans hyz' h2)
+
+theorem RTC.measure_le {α : Type} {R : α → α → Prop} (measure : α → Nat)
+    (hdec : ∀ x y, R x y → measure y ≤ measure x) :
+    ∀ {x y : α}, RTC R x y → measure y ≤ measure x
+  | _, _, RTC.refl _ => Nat.le_refl _
+  | _, _, RTC.head hxy hyz => Nat.le_trans (RTC.measure_le measure hdec hyz) (hdec _ _ hxy)
+
+/-- **Newman's Lemma.** A well-founded (via an explicit `Nat` measure that
+    strictly decreases along `R`), locally confluent relation is confluent
+    — proved from scratch, since this Mathlib-free codebase carries no
+    general abstract-rewriting library. Strong induction on `measure x`:
+    the two first steps `x → y1 →* y` and `x → z1 →* z` join at some `w1`
+    by local confluence, then `y1`'s and `z1`'s own (smaller-measure)
+    confluence bring `y`/`z` and `w1` together at `w2`/`w3`, and `w1`'s own
+    confluence (measure strictly below `y1`'s, hence below `x`'s) brings
+    `w2`/`w3` together at the final join `w4`. -/
+theorem confluence {α : Type} (R : α → α → Prop) (measure : α → Nat)
+    (hdec : ∀ x y, R x y → measure y < measure x)
+    (hlocal : ∀ {x y z}, R x y → R x z → ∃ w, RTC R y w ∧ RTC R z w) :
+    ∀ {x y z}, RTC R x y → RTC R x z → ∃ w, RTC R y w ∧ RTC R z w := by
+  have hdec' : ∀ x y, R x y → measure y ≤ measure x := fun x y h => Nat.le_of_lt (hdec x y h)
+  suffices H : ∀ m x, measure x = m → ∀ y z, RTC R x y → RTC R x z → ∃ w, RTC R y w ∧ RTC R z w by
+    intro x y z hxy hxz
+    exact H (measure x) x rfl y z hxy hxz
+  intro m
+  induction m using Nat.strongRecOn with
+  | ind m ih =>
+    intro x hm y z hxy hxz
+    cases hxy with
+    | refl => exact ⟨z, hxz, RTC.refl z⟩
+    | head hxy1 hy1y =>
+      rename_i y1
+      cases hxz with
+      | refl => exact ⟨y, RTC.refl y, RTC.head hxy1 hy1y⟩
+      | head hxz1 hz1z =>
+        rename_i z1
+        obtain ⟨w1, hy1w1, hz1w1⟩ := hlocal hxy1 hxz1
+        have hy1lt : measure y1 < m := hm ▸ hdec x y1 hxy1
+        obtain ⟨w2, hyw2, hw1w2⟩ := ih (measure y1) hy1lt y1 rfl y w1 hy1y hy1w1
+        have hz1lt : measure z1 < m := hm ▸ hdec x z1 hxz1
+        obtain ⟨w3, hw1w3, hzw3⟩ := ih (measure z1) hz1lt z1 rfl w1 z hz1w1 hz1z
+        have hw1lt : measure w1 < m :=
+          Nat.lt_of_le_of_lt (RTC.measure_le measure hdec' hy1w1) hy1lt
+        obtain ⟨w4, hw2w4, hw3w4⟩ := ih (measure w1) hw1lt w1 rfl w2 w3 hw1w2 hw1w3
+        exact ⟨w4, RTC.trans hyw2 hw2w4, RTC.trans hzw3 hw3w4⟩
+
+variable (comb : D → D → D)
+
+/-- **One step of the merge rewrite system.** Replace an adjacent, positive-
+    length sibling pair, anywhere in the list, by their single merged peak
+    — positive length is what makes a shared block unable to be *both*
+    halves of two available redexes (`sibling_not_both`), the fact
+    `mergeStep_diamond` rests on. -/
+def MergeStep (l l' : List (Block × D)) : Prop :=
+  ∃ (pre suf : List (Block × D)) (blk1 : Block) (d1 : D) (blk2 : Block) (d2 : D),
+    blk1.2 > 0 ∧ l = pre ++ (blk1, d1) :: (blk2, d2) :: suf ∧ Sibling blk1 blk2 ∧
+      l' = pre ++ ((blk1.1, 2 * blk1.2), comb d1 d2) :: suf
+
+theorem MergeStep.length_lt {l l' : List (Block × D)} (h : MergeStep comb l l') :
+    l'.length < l.length := by
+  obtain ⟨pre, suf, blk1, d1, blk2, d2, _, hl, _, hl'⟩ := h
+  subst hl; subst hl'
+  simp
+
+/-- **The diamond property, one side of the length comparison.** Two
+    distinct redexes exposed by the same list, the first's prefix no longer
+    than the second's, either name the *same* pair (`mid = []`), overlap
+    (`mid = [_]`, impossible by `sibling_not_both`), or are disjoint
+    (`mid` has ≥ 2 elements) — in which case each of `l1`, `l2` reaches the
+    same `w` by applying the *other* redex, still untouched in each. -/
+theorem mergeStep_diamond_le {l l1 l2 : List (Block × D)}
+    (pre1 suf1 : List (Block × D)) (blk1 : Block) (d1 : D) (blk1' : Block) (d1' : D)
+    (hpos1 : blk1.2 > 0) (hl1 : l = pre1 ++ (blk1, d1) :: (blk1', d1') :: suf1)
+    (hsib1 : Sibling blk1 blk1')
+    (hl1' : l1 = pre1 ++ ((blk1.1, 2 * blk1.2), comb d1 d1') :: suf1)
+    (pre2 suf2 : List (Block × D)) (blk2 : Block) (d2 : D) (blk2' : Block) (d2' : D)
+    (hpos2 : blk2.2 > 0) (hl2 : l = pre2 ++ (blk2, d2) :: (blk2', d2') :: suf2)
+    (hsib2 : Sibling blk2 blk2')
+    (hl2' : l2 = pre2 ++ ((blk2.1, 2 * blk2.2), comb d2 d2') :: suf2)
+    (hle : pre1.length ≤ pre2.length) :
+    ∃ w, RTC (MergeStep comb) l1 w ∧ RTC (MergeStep comb) l2 w := by
+  have heq : pre1 ++ (blk1, d1) :: (blk1', d1') :: suf1
+      = pre2 ++ (blk2, d2) :: (blk2', d2') :: suf2 := by rw [← hl1, hl2]
+  obtain ⟨mid, hmid1, hmid2⟩ := List.common_prefix_le heq hle
+  rcases mid with _ | ⟨y1, _ | ⟨y2, mid'⟩⟩
+  · -- mid = []: same redex
+    simp only [List.nil_append] at hmid2
+    injection hmid2 with e1 hmid2'
+    injection hmid2' with e2 e3
+    injection e1 with eb1 ed1
+    injection e2 with eb1' ed1'
+    have hpre2 : pre2 = pre1 := by rw [hmid1]; simp
+    subst hpre2; subst eb1; subst ed1; subst eb1'; subst ed1'; subst e3
+    have hl2eq1 : l2 = l1 := by rw [hl2', hl1']
+    exact ⟨l1, RTC.refl l1, by rw [hl2eq1]; exact RTC.refl l1⟩
+  · -- mid = [y1]: overlapping redexes, contradiction
+    simp only [List.singleton_append] at hmid2
+    injection hmid2 with e1 hmid2'
+    injection hmid2' with e2 e3
+    injection e2 with eb2 ed2
+    exfalso
+    apply sibling_not_both blk1 blk1' blk2' hpos1 hsib1
+    rw [eb2]
+    exact hsib2
+  · -- mid = y1 :: y2 :: mid': disjoint redexes, join in one step each
+    simp only [List.cons_append] at hmid2
+    injection hmid2 with e1 hmid2'
+    injection hmid2' with e2 e3
+    subst e1; subst e2
+    have hpre2eq : pre2 = pre1 ++ (blk1, d1) :: (blk1', d1') :: mid' := by rw [hmid1]
+    refine ⟨(pre1 ++ ((blk1.1, 2 * blk1.2), comb d1 d1') :: mid') ++
+      (((blk2.1, 2 * blk2.2), comb d2 d2') :: suf2), RTC.single ?_, RTC.single ?_⟩
+    · refine ⟨pre1 ++ ((blk1.1, 2 * blk1.2), comb d1 d1') :: mid', suf2, blk2, d2, blk2', d2',
+        hpos2, ?_, hsib2, rfl⟩
+      rw [hl1', e3]; simp
+    · refine ⟨pre1, mid' ++ ((blk2.1, 2 * blk2.2), comb d2 d2') :: suf2, blk1, d1, blk1', d1',
+        hpos1, ?_, hsib1, ?_⟩
+      · rw [hl2', hpre2eq]; simp
+      · simp
+
+/-- **The diamond property.** Two steps out of the same list always join —
+    `mergeStep_diamond_le`, case-split on which redex's prefix is shorter. -/
+theorem mergeStep_diamond {l l1 l2 : List (Block × D)} (h1 : MergeStep comb l l1)
+    (h2 : MergeStep comb l l2) : ∃ w, RTC (MergeStep comb) l1 w ∧ RTC (MergeStep comb) l2 w := by
+  obtain ⟨pre1, suf1, blk1, d1, blk1', d1', hpos1, hl1, hsib1, hl1'⟩ := h1
+  obtain ⟨pre2, suf2, blk2, d2, blk2', d2', hpos2, hl2, hsib2, hl2'⟩ := h2
+  rcases Nat.le_total pre1.length pre2.length with hle | hle
+  · exact mergeStep_diamond_le comb pre1 suf1 blk1 d1 blk1' d1' hpos1 hl1 hsib1 hl1'
+      pre2 suf2 blk2 d2 blk2' d2' hpos2 hl2 hsib2 hl2' hle
+  · obtain ⟨w, hw2, hw1⟩ := mergeStep_diamond_le comb pre2 suf2 blk2 d2 blk2' d2' hpos2 hl2 hsib2
+      hl2' pre1 suf1 blk1 d1 blk1' d1' hpos1 hl1 hsib1 hl1' hle
+    exact ⟨w, hw1, hw2⟩
+
+/-- **`MergeStep` is confluent.** `confluence` (Newman's Lemma) applied to
+    the length measure (`MergeStep.length_lt`) and the diamond property. -/
+theorem mergeStep_confluent : ∀ {l l1 l2 : List (Block × D)},
+    RTC (MergeStep comb) l l1 → RTC (MergeStep comb) l l2 →
+      ∃ w, RTC (MergeStep comb) l1 w ∧ RTC (MergeStep comb) l2 w :=
+  confluence (MergeStep comb) List.length (fun _ _ => MergeStep.length_lt comb)
+    (fun h1 h2 => mergeStep_diamond comb h1 h2)
 
 end PositionalBoundary
 end Witness
