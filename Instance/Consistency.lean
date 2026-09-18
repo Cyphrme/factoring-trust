@@ -108,6 +108,29 @@ step. So under the root the clause is a hypothesis (`RootInjective`, which
 `compactRootWindow_representation` carries it. The claim's *membership* —
 scheme, soundness, bounds — never needed the clause; only its place under
 the representation theorem does.
+
+## Both hypotheses are satisfiable, and by what
+
+A hypothesis nobody has instantiated leaves the theorems carrying it open
+to the worst reading: that they are vacuous, true because nothing meets
+their antecedent. Two sections at the end of this file close that reading.
+`entriesComb_peakBinding` satisfies `PeakBinding` at the carrier of the
+entries themselves, where a compact range's peaks concatenate back to the
+window they summarise. `freeDigest_rootInjective` satisfies
+`RootInjective` over a free binary tree of digests, which works because
+`Witness.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
+ranges of the same window always share a block list, so bagging only ever
+has to tell digests apart at matching positions. Between them,
+`entriesComb_not_rootInjective` records that the first carrier does *not*
+satisfy the second hypothesis, for a reason that is structural rather than
+cryptographic — which is why the two are genuinely different obligations
+and not one fact at two finalizers.
+
+Neither carrier compresses. Both are satisfiability witnesses and neither
+is a scheme to deploy; a real carrier buys compression and pays in
+collision resistance. What they settle is only that these hypotheses can
+be met at all, which is the question their absence would otherwise leave
+hanging over every theorem above.
 -/
 
 namespace Instance.Consistency
@@ -771,6 +794,9 @@ fold ever produces — are exactly what `RootInjective` is required to
 distinguish and `PeakBinding` above was never asked to. Left alone, as
 asked: no witness for `RootInjective` is exhibited here, and the
 definition is untouched.
+
+This refutes THIS CARRIER's bagging, never the hypothesis: the section
+below exhibits `freeDigest_rootInjective`, a carrier that does satisfy it.
 -/
 
 section RootInjectiveNonWitness
@@ -812,7 +838,21 @@ closes that question at the source: two compact ranges of the same
 recover the digests at that shared shape makes `RootInjective` hold. A
 free binary tree does exactly that — `FreeDigest.node`'s own constructor
 injectivity, nothing about hashes or collision resistance, peels one
-digest at a time off two bags built from the same blocks. -/
+digest at a time off two bags built from the same blocks.
+
+**What this does not show**, exactly as the `PeakBinding` witness above
+does not: `FreeDigest` is a satisfiability check, never a scheme anyone
+would deploy. It carries no compression at all — a free syntax tree of
+digests is isomorphic to the block structure it records, so its "root" is
+as large as everything beneath it, and a commitment to it commits to
+nothing smaller than the record. Its non-compression is less visible than
+the entries-carrier's, which is transparently the entries themselves, and
+so is worth stating rather than leaving to be noticed. What it settles is
+the one question a hypothesis with no instance cannot answer: whether the
+theorems carrying `RootInjective` say anything at all. They do. A
+deployable carrier buys compression and pays for it in collision
+resistance, which is the trade the strata describe and which no witness
+here discharges. -/
 
 section RootInjectiveWitness
 
