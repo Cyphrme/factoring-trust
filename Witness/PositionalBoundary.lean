@@ -391,51 +391,36 @@ def QueryLocal (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.l
   ∀ (a b : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length) (hb' : b ≤ w'.length),
     slice w a b = slice w' a b → q a b w hab hb = q a b w' hab hb'
 
-/-- **Soundness**, over every record: every accepted certificate's finalized
-    value is the query's own. -/
+/-- **Soundness**, scoped to windows that lie inside the record: `hab`/`hb`
+    are hypotheses the caller supplies, not an existential the conclusion
+    must produce. `sound_unsatisfiable` (below) is why: asking the
+    conclusion to manufacture them is unconditionally unsatisfiable, by
+    *any* scheme. -/
 def Sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
-  ∀ (w : Record Entry) (a b : Nat) (c : Cert M) (v : Val),
-    Verify Γm Op finalize (Γ.C w) a b c v → ∃ (hab : a ≤ b) (hb : b ≤ w.length), v = q a b w hab hb
+  ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) (c : Cert M) (v : Val),
+    Verify Γm Op finalize (Γ.C w) a b c v → v = q a b w hab hb
 
-/-- **`Sound` is unconditionally unsatisfiable — no scheme, of any shape,
-    can ever prove it.** Found while attempting stage 4's third obligation
-    ([PM20] (2), `Instance.PositionalWindow` an instance of this module's
-    shape): the empty certificate `[]` `Verify`s window `[a, a)` — trivially,
-    since `Consecutive [] a` and `a + sumLen [] = a` hold for *every* `a`,
-    with no block to open and `recombine`'s nil case never touching `w` —
-    for *any* `a` whatsoever, not only `a ≤ w.length`. `Sound`'s conclusion
-    then owes a proof of `b ≤ w.length` it cannot always have: take `w := []`
-    and `a := b := 1`, where `Verify` holds at `v := finalize (Γm.e 1)`
-    (`hv` below) but no `1 ≤ ([] : Record Entry).length` proof exists. This
-    is not a property of any particular `Op`/`finalize`/`q`; the refutation
-    below never inspects them.
-
-    **What this means for stage 4's third obligation.** `representation`/
-    `representation_fold` remain individually valid theorems — their proofs
-    are unaffected — but their hypotheses can never be jointly discharged by
-    *any* concrete scheme, `Instance.PositionalWindow`'s included: whatever
-    is built to satisfy `Sound` fails here before the question of matching
-    `Verify`'s certificate shape (the mismatch [PM20] actually anticipated —
-    raw vs. filtered recombination, [PM20]'s own concern) is ever reached.
-    Obligation (2) is therefore blocked earlier and more fundamentally than
-    [PM20] posed it: not by a shape mismatch between the two `recombine`s
-    (this module gained the machinery for that bridge regardless —
-    `Instance.PositionalWindow.boundaryRecombine_eq` — and it is sound and
-    reusable), but by `Sound` itself. Fixing `Sound` — scoping its outer
-    quantifier, or adding `b ≤ w.length` as a hypothesis rather than asking
-    the conclusion to manufacture it — reaches into stage 3's already-landed
-    `representation`/`representation_fold` (PM18) and is outside this stage's
-    surface; it is reported here rather than attempted, per this stage's own
-    instruction to stop and report a result that decides what the paper may
-    claim. -/
+/-- **The shape that does not work: asking the conclusion to manufacture
+    `a ≤ b` and `b ≤ w.length` is unconditionally unsatisfiable — no scheme,
+    of any shape, can ever prove it.** The empty certificate `[]` `Verify`s
+    window `[a, a)` — trivially, since `Consecutive [] a` and `a + sumLen []
+    = a` hold for *every* `a`, with no block to open and `recombine`'s nil
+    case never touching `w` — for *any* `a` whatsoever, not only `a ≤
+    w.length`. Take `w := []` and `a := b := 1`: `Verify` holds at `v :=
+    finalize (Γm.e 1)` (`hv` below), but no `1 ≤ ([] : Record Entry).length`
+    proof exists for the conclusion to produce. This is not a property of
+    any particular `Op`/`finalize`/`q`; the refutation never inspects them.
+    It is why `Sound` above takes `hab`/`hb` as hypotheses instead. -/
 theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) :
-    ¬ Sound Γm Γ Op finalize q := by
+    ¬ (∀ (w : Record Entry) (a b : Nat) (c : Cert M) (v : Val),
+        Verify Γm Op finalize (Γ.C w) a b c v →
+          ∃ (hab : a ≤ b) (hb : b ≤ w.length), v = q a b w hab hb) := by
   intro hsound
   have hv : Verify Γm Op finalize (Γ.C ([] : Record Entry)) 1 1 [] (finalize (Γm.e 1)) :=
     ⟨trivial, by simp [sumLen_nil], fun p hp => by simp at hp, rfl⟩
@@ -540,7 +525,8 @@ theorem e_realized (a : Nat) (w : Record Entry) : Realized Γm Γ Op (Γm.e a) :
 theorem h_empty (hsound : Sound Γm Γ Op finalize q) (hcomp : Complete Γm Γ Op finalize q)
     (hfaithful : NonOverRevealing Γm Γ Op finalize) (a : Nat) (w : Record Entry)
     (ha : a ≤ w.length) : h Γm Γ Op finalize q hcomp a a w (Nat.le_refl a) ha = Γm.e a := by
-  obtain ⟨_, _, hnil⟩ := hsound w a a [] (finalize (Γm.e a)) (verify_nil Γm Γ Op finalize a w)
+  have hnil := hsound w a a (Nat.le_refl a) ha [] (finalize (Γm.e a))
+    (verify_nil Γm Γ Op finalize a w)
   have hhq : finalize (h Γm Γ Op finalize q hcomp a a w (Nat.le_refl a) ha)
       = q a a w (Nat.le_refl a) ha := h_finalize Γm Γ Op finalize q hcomp a a w (Nat.le_refl a) ha
   exact (hfaithful a a _ _ (e_realized Γm Γ Op a w)
@@ -583,7 +569,7 @@ theorem h_split (hsound : Sound Γm Γ Op finalize q) (hcomp : Complete Γm Γ O
       (finalize (Γm.op (h Γm Γ Op finalize q hcomp a b w hab (Nat.le_trans hbc hc))
         (h Γm Γ Op finalize q hcomp b c w hbc hc))) :=
     ⟨hconsApp, heqApp, hopenApp, by rw [hrec]⟩
-  obtain ⟨_, _, hqeq⟩ := hsound w a c (c1 ++ c2) _ hVerifyApp
+  have hqeq := hsound w a c (Nat.le_trans hab hbc) hc (c1 ++ c2) _ hVerifyApp
   have hhq : finalize (h Γm Γ Op finalize q hcomp a c w (Nat.le_trans hab hbc) hc)
       = q a c w (Nat.le_trans hab hbc) hc :=
     h_finalize Γm Γ Op finalize q hcomp a c w (Nat.le_trans hab hbc) hc
