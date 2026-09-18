@@ -1,0 +1,541 @@
+import Instance.Window
+import Witness.Positional
+
+/-!
+# Instance.PositionalWindow — the window construction, positionally
+
+Stage 2 of the positional generalization (`.ledger/state/positional-model.md`
+[PM12]): the bounded block-opening scheme `Instance.Window.windowScheme`
+built again over a `Witness.Positional.PositionalMonoid` instead of a flat
+`Instance.QueryProof.FoldMonoid`, generic in the same `Instance.Window.
+Decomposition` interface. [PM15] found the block arithmetic itself —
+`Block`, `Consecutive`, every `Decomposition` field, `binaryCover`,
+`Aligned`, and the counting lemmas — mentions positions and lengths only,
+never the summary type, so none of it is touched here; only the three
+declarations that name the carrier (`BlockOpener`, `OpeningSound`/
+`OpeningCompleteOn`, `blockFold`) are retyped, plus the certificate's own
+recombination, which becomes dependent on a `Consecutive` proof rather than
+a plain `List.foldl`.
+
+## What is new here, and why it lives in `Instance` rather than `Witness`
+
+`Instance.Window` keeps `windowFold` local rather than importing `Witness.
+Grammar`'s `rangeFold`, to avoid inverting the layering `Witness` builds on
+`Instance` — this module is the one place that convention relaxes: the
+positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
+`castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Witness.
+Positional`, built there because it is the generalization of `Witness.
+Coverage`'s `IsListHom`. Re-deriving it here under `Instance` would
+duplicate stage 1's four hundred lines for no reason beyond keeping
+`Instance` a leaf; importing it instead is a genuine, deliberate exception,
+not an oversight — see this module's own report for why it does not
+recreate the import cycle `Instance.Window`'s own module doc actually
+guards against (`Witness.lean` never imports `Instance`, so nothing here
+closes a cycle).
+
+## The construction, and its cost
+
+`positionalWindowClaim` is `Instance.Window.windowClaim`'s positional
+counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
+existential witnesses rather than conjuncts, because `positionalFold`
+supplies no value without them ([PM10], `Witness.Positional`'s "Bounds-scoped,
+not total"). `BlockOpener`, `blockFold`, `OpeningSound`, `OpeningCompleteOn`
+are exactly the interface `Witness.Positional`'s own module doc sketches.
+The certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 + blk.2))`, and
+its recombination (`recombine`) is a dependent fold along the `Consecutive`
+proof `Decomposition.consecutive` already supplies — the one place this
+module's proofs cost more than `Instance.Window`'s plain `List.foldl`:
+`recombine`'s own split step needs the same `castEnd`-along-`Nat.add_assoc`
+transport `Witness.Positional.positionalFoldAux_add` needed, and a
+zero-length pin's summary must be filtered out before recombining, exactly
+as `Instance.Window.foldl_filter_pos_eq` filters it from the flat fold, for
+the same reason: `Decomposition.consecutive` states its sum only over the
+positive-length blocks.
+
+## Recovery
+
+The closing section instantiates `Γm := flat Γflat` and a position-ignoring
+measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
+`Instance.Window.blockFold` (via `positionalFold_flat_blockFold`, stage 1's
+bridge). `ofFlatOpener` converts an `Instance.Window.BlockOpener` into this
+module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
+`openingCompleteOn_flat_iff` show the two opening hypotheses coincide
+exactly — no scoping needed, since a single block's presence is meaningful
+at every `a b`. The claim itself does not coincide unconditionally:
+`Instance.Window.windowClaim` is total over every `a b`, including `a > b`,
+where `Decomposition`'s own fields are deliberately unconditional (see
+`Decomposition`'s module doc, and `windowScheme_snapshotSound`'s doc comment
+on why an `a ≤ b`-scoped `Decomposition.consecutive` would be unsound) —
+`positionalWindowClaim` cannot speak of `a > b` at all, since no summary of
+an inverted window exists. `positionalWindowClaim_flat_iff` states the
+recovery at its honest scope, `a ≤ b`, which is every window that is a
+window.
+-/
+
+namespace Instance.PositionalWindow
+
+open EonEalm
+open Instance.QueryProof
+open Instance.Window
+open Witness.Positional
+
+variable {Entry Context : Type}
+
+/-! ## The positional window claim -/
+
+variable {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type}
+
+/-- The positional window-query claim: the positional fold over `[a, b)` of
+    `w`, finalized, equals `v`. Both bound proofs are existential witnesses
+    rather than conjuncts — the same shift `OpeningSound`'s presence conjunct
+    makes below — since `positionalFold` supplies no value without them. -/
+def positionalWindowClaim (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : Claim Entry Context :=
+  fun w _ => ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (positionalFold Γm μ w a b hab hb) = v
+
+/-- `Determined`, exactly as `windowClaim_determined`: the claim ignores `ξ`
+    by construction. -/
+theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
+    Determined (positionalWindowClaim Γm Context μ finalize a b v) :=
+  fun _ _ _ => Iff.rfl
+
+/-- `Monotone`: extending the record cannot touch entries below `b`, exactly
+    `windowClaim_monotone`'s argument with `positionalFold_local` standing in
+    for the flat fold's own take/drop congruence. -/
+theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
+    Monotone (positionalWindowClaim Γm Context μ finalize a b v) := by
+  intro w w' ξ hφ hext
+  obtain ⟨u, hu⟩ := hext
+  subst hu
+  obtain ⟨hab, hb, heq⟩ := hφ
+  have hb' : b ≤ (w ++ u).length := by rw [List.length_append]; omega
+  have hslice : slice (w ++ u) a b = slice w a b := by
+    unfold slice
+    rw [List.take_append_of_le_length hb]
+  refine ⟨hab, hb', ?_⟩
+  rw [positionalFold_local Γm μ (w ++ u) w hab hb' hb hslice]
+  exact heq
+
+/-! ## The positional block-opening interface
+
+Exactly `Witness.Positional`'s own interface sketch (module doc, "The
+positional window interface"). -/
+
+variable {Comm : Type} (Γ : EonEalm.Commitment Entry Comm)
+
+/-- The abstract positional block-opening relation: an opened value typed by
+    the block's own endpoints. -/
+structure BlockOpener (Comm : Type) (M : Nat → Nat → Type) where
+  /-- `openBlock h blk m` reads "the certificate's claim that block `blk`
+      folds to `m` opens against commitment `h`," `m` now typed at `blk`'s
+      own endpoints. -/
+  openBlock : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop
+
+variable (Op : BlockOpener Comm M)
+
+/-- The true positional fold of a single block — the positional analogue of
+    `Instance.Window.blockFold`, present only under `blk.1 + blk.2 ≤
+    w.length` since a positional monoid supplies no junk value outside it. -/
+def blockFold (μ : PositionalMeasure M Entry) (w : Record Entry) (blk : Block)
+    (hp : blk.1 + blk.2 ≤ w.length) : M blk.1 (blk.1 + blk.2) :=
+  positionalFold Γm μ w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
+
+/-- Positional opening soundness: every accepted opening is genuinely
+    present, and equals the true positional fold of that block — presence is
+    the witness of an existential, since `blockFold`'s value has a type only
+    under it (the same shift `positionalWindowClaim` makes). -/
+def OpeningSound (μ : PositionalMeasure M Entry) : Prop :=
+  ∀ w blk m, Op.openBlock (Γ.C w) blk m →
+    ∃ hp : blk.1 + blk.2 ≤ w.length, m = blockFold Γm μ w blk hp
+
+/-- Positional opening completeness, scoped to `P` exactly as `Instance.
+    Window.OpeningCompleteOn` is, for the same reason (no hashed tree opens
+    an unconditional grant). -/
+def OpeningCompleteOn (μ : PositionalMeasure M Entry) (P : Block → Prop) : Prop :=
+  ∀ w blk, P blk → ∀ hp : blk.1 + blk.2 ≤ w.length,
+    Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk hp)
+
+/-! ## Building a certificate for a list of blocks, dependently
+
+`Instance.Window.windowScheme`'s own completeness builds its certificate as
+`(D.cover a b).map (fun blk => (blk, blockFold Γm μ w blk))` — a plain
+`List.map`, since every block's summary has the *same* type `M`. Positionally
+a block's summary is typed by the block itself, so building the list needs
+each block's own presence proof threaded through — `buildCert` is that
+dependent map. -/
+
+/-- Build a certificate for exactly the blocks of `l`, each honestly folded,
+    given that every block of `l` is present in `w`. -/
+def buildCert (μ : PositionalMeasure M Entry) (w : Record Entry) :
+    (l : List Block) → (∀ blk ∈ l, blk.1 + blk.2 ≤ w.length) →
+    List (Σ blk : Block, M blk.1 (blk.1 + blk.2))
+  | [], _ => []
+  | blk :: rest, h =>
+      ⟨blk, blockFold Γm μ w blk (h blk List.mem_cons_self)⟩ ::
+        buildCert μ w rest (fun blk' hmem => h blk' (List.mem_cons_of_mem blk hmem))
+
+/-- `buildCert` supplies exactly the blocks it was given — the positional
+    analogue of `windowScheme`'s own `hid`. -/
+theorem buildCert_map_fst (μ : PositionalMeasure M Entry) (w : Record Entry) :
+    ∀ (l : List Block) (h : ∀ blk ∈ l, blk.1 + blk.2 ≤ w.length),
+      (buildCert Γm μ w l h).map Sigma.fst = l := by
+  intro l
+  induction l with
+  | nil => intro _; rfl
+  | cons blk rest ih =>
+      intro h
+      show blk :: (buildCert Γm μ w rest _).map Sigma.fst = blk :: rest
+      rw [ih]
+
+/-- Every entry `buildCert` produces opens honestly, given opening
+    completeness on every block of `l` satisfying `P`. -/
+theorem buildCert_open (μ : PositionalMeasure M Entry) (w : Record Entry) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) :
+    ∀ (l : List Block) (h : ∀ blk ∈ l, blk.1 + blk.2 ≤ w.length), (∀ blk ∈ l, P blk) →
+      ∀ p ∈ buildCert Γm μ w l h, Op.openBlock (Γ.C w) p.1 p.2 := by
+  intro l
+  induction l with
+  | nil => intro _ _ p hp; cases hp
+  | cons blk rest ih =>
+      intro h hP p hp
+      have hp' : p ∈ (⟨blk, blockFold Γm μ w blk (h blk List.mem_cons_self)⟩ ::
+          buildCert Γm μ w rest (fun blk' hmem => h blk' (List.mem_cons_of_mem blk hmem))) := hp
+      rcases List.mem_cons.mp hp' with heq | hmem
+      · subst heq
+        exact hc w blk (hP blk List.mem_cons_self) (h blk List.mem_cons_self)
+      · exact ih (fun blk' hmem' => h blk' (List.mem_cons_of_mem blk hmem'))
+          (fun blk' hmem' => hP blk' (List.mem_cons_of_mem blk hmem')) p hmem
+
+/-- Every entry `buildCert` produces is honestly the true positional fold of
+    the block it names — the hypothesis `recombine_eq_positionalFold` needs
+    to recombine a `buildCert`-built certificate. -/
+theorem buildCert_honest (μ : PositionalMeasure M Entry) (w : Record Entry) :
+    ∀ (l : List Block) (h : ∀ blk ∈ l, blk.1 + blk.2 ≤ w.length),
+      ∀ p ∈ buildCert Γm μ w l h, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp := by
+  intro l
+  induction l with
+  | nil => intro _ p hp; cases hp
+  | cons blk rest ih =>
+      intro h p hp
+      have hp' : p ∈ (⟨blk, blockFold Γm μ w blk (h blk List.mem_cons_self)⟩ ::
+          buildCert Γm μ w rest (fun blk' hmem => h blk' (List.mem_cons_of_mem blk hmem))) := hp
+      rcases List.mem_cons.mp hp' with heq | hmem
+      · subst heq
+        exact ⟨h blk List.mem_cons_self, rfl⟩
+      · exact ih (fun blk' hmem' => h blk' (List.mem_cons_of_mem blk hmem')) p hmem
+
+/-! ## A generic fact about filtering after a recorded map -/
+
+theorem filter_map_congr {α β : Type} (f : α → β) (Q : β → Bool) (c : List α) (l : List β)
+    (hmap : c.map f = l) : (c.filter (fun x => Q (f x))).map f = l.filter Q := by
+  subst hmap
+  induction c with
+  | nil => rfl
+  | cons x xs ih =>
+      cases hqx : Q (f x) with
+      | false => simp [hqx, ih]
+      | true => simp [hqx, ih]
+
+/-! ## The dependent recombination
+
+`recombine` folds a `Consecutive`-laid-out certificate the way `positionalFold`
+folds a record's entries — the certificate rather than the record, one
+summary per block instead of one summary per entry. Its split step needs
+the identical `castEnd`-along-`Nat.add_assoc` transport `positionalFoldAux_add`
+needed, for the identical reason: `Γm.op`'s two associations land at
+`(a + blk.2) + restSum` and `a + (blk.2 + restSum)`, equal only
+propositionally. -/
+
+/-- Recombine a `Consecutive`-laid-out certificate into the summary of the
+    range its lengths sum to. -/
+def recombine :
+    (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) → (a : Nat) →
+    Consecutive (c.map Sigma.fst) a → M a (a + (c.map (fun p => p.1.2)).sum)
+  | [], a, _ => Γm.e a
+  | ⟨blk, m⟩ :: rest, a, hcons =>
+      castEnd (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
+        (Γm.op (hcons.1 ▸ m : M a (a + blk.2)) (recombine rest (a + blk.2) hcons.2))
+
+/-- The lengths `recombine` sums over a `buildCert`-built certificate are
+    exactly the underlying block list's own lengths — `p.1.2` is `blk.2` for
+    the block `buildCert` folded, and `buildCert_map_fst` says which block
+    that was. -/
+theorem buildCert_map_snd (μ : PositionalMeasure M Entry) (w : Record Entry) (l : List Block)
+    (h : ∀ blk ∈ l, blk.1 + blk.2 ≤ w.length) :
+    (buildCert Γm μ w l h).map (fun p => p.1.2) = l.map Prod.snd := by
+  have hcomp : (buildCert Γm μ w l h).map (fun p => p.1.2)
+      = ((buildCert Γm μ w l h).map Sigma.fst).map Prod.snd := by
+    simp [List.map_map, Function.comp]
+  rw [hcomp, buildCert_map_fst]
+
+/-- A `castEnd` along a proof of equal end indices commutes past
+    `positionalFold`: both sides reduce, after substituting the equality, to
+    the same fold at the same (now shared) endpoint, differing only in which
+    bound proof each carries — irrelevant by proof irrelevance. -/
+theorem castEnd_positionalFold (μ : PositionalMeasure M Entry) (w : Record Entry) {a b b' : Nat}
+    (heq : b = b') (hab : a ≤ b) (hb : b ≤ w.length) (hab' : a ≤ b') (hb' : b' ≤ w.length) :
+    castEnd heq (positionalFold Γm μ w a b hab hb) = positionalFold Γm μ w a b' hab' hb' := by
+  subst heq; rfl
+
+/-- **The bridge.** `recombine` over a `Consecutive`-laid-out certificate
+    every one of whose entries honestly opens (`p.2` is the true `blockFold`
+    of `p.1`) is the positional fold of `w` over the range those blocks'
+    lengths sum to — the dependent analogue of `Instance.Window.
+    combineConsecutive_eq`. Stated directly over the certificate `c` rather
+    than through `buildCert`'s intermediate block list, so both sides of the
+    equation share the identical sum expression and no cast is needed in the
+    *statement* — only inside the proof, exactly where `positionalFoldAux_add`
+    needed one. -/
+theorem recombine_eq_positionalFold (μ : PositionalMeasure M Entry) (w : Record Entry) :
+    ∀ (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (a : Nat)
+      (hcons : Consecutive (c.map Sigma.fst) a)
+      (_hhonest : ∀ p ∈ c, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp)
+      (hb : a + (c.map (fun p => p.1.2)).sum ≤ w.length),
+      recombine Γm c a hcons
+        = positionalFold Γm μ w a (a + (c.map (fun p => p.1.2)).sum) (Nat.le_add_right _ _) hb
+  | [], a, _, _, hb => by
+      show Γm.e a = positionalFold Γm μ w a (a + 0) (Nat.le_add_right _ _) hb
+      exact (positionalFold_eq_aux Γm μ w a 0 (Nat.le_add_right _ _) hb).symm
+  | ⟨blk, m⟩ :: rest, a, hcons, hhonest, hb => by
+      have hoff : blk.1 = a := hcons.1
+      have hrest : Consecutive (rest.map Sigma.fst) (a + blk.2) := hcons.2
+      have hhead := hhonest ⟨blk, m⟩ List.mem_cons_self
+      have hpblk : blk.1 + blk.2 ≤ w.length := hhead.1
+      have hmeq : m = blockFold Γm μ w blk hpblk := hhead.2
+      have hrestHonest : ∀ p ∈ rest, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp :=
+        fun p hp => hhonest p (List.mem_cons_of_mem _ hp)
+      have hsum_unfold : ((⟨blk, m⟩ :: rest).map (fun p => p.1.2)).sum
+          = blk.2 + (rest.map (fun p => p.1.2)).sum := rfl
+      have hb' : a + (blk.2 + (rest.map (fun p => p.1.2)).sum) ≤ w.length := by
+        rw [← hsum_unfold]; exact hb
+      have hrestBound : (a + blk.2) + (rest.map (fun p => p.1.2)).sum ≤ w.length := by omega
+      have ih := recombine_eq_positionalFold μ w rest (a + blk.2) hrest hrestHonest hrestBound
+      have hcastHead : (hoff ▸ m : M a (a + blk.2))
+          = positionalFold Γm μ w a (a + blk.2) (Nat.le_add_right _ _) (by omega) := by
+        subst hoff
+        simp only [hmeq]
+        rfl
+      show castEnd (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
+          (Γm.op (hoff ▸ m : M a (a + blk.2)) (recombine Γm rest (a + blk.2) hrest))
+        = positionalFold Γm μ w a (a + (blk.2 + (rest.map (fun p => p.1.2)).sum))
+            (Nat.le_add_right _ _) hb'
+      rw [hcastHead, ih,
+        ← positionalFold_split Γm μ w (Nat.le_add_right a blk.2)
+          (Nat.le_add_right (a + blk.2) (rest.map (fun p => p.1.2)).sum) hrestBound]
+      exact castEnd_positionalFold Γm μ w (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
+        _ hrestBound _ hb'
+
+/-! ## The positional window scheme
+
+The positional analogue of `Instance.Window.windowScheme`, generic in the
+same `Decomposition` — `D.cover`, `D.consecutive`, `D.pinsEnd`, `D.count`
+carry over verbatim ([PM15]). A certificate matches `D.cover a b` exactly
+(so `windowScheme_certLen`'s argument survives unchanged), opens every one
+of its blocks, and recombines its positive-length blocks — via `recombine`
+along the `Consecutive` proof `D.consecutive` supplies — to the claimed
+value `v`, up to the cast identifying the recombination's own endpoint
+`a + Σlen` with `b`. -/
+
+variable {D : Decomposition} {P : Block → Prop}
+
+/-- The positive-length blocks of a certificate matching `D.cover a b`
+    recombine to `positionalFold Γm μ w a b` — `windowScheme`'s own
+    `cover_fold_eq_windowFold`, positionally. Needs only that the
+    certificate's blocks honestly open (`OpeningSound`), and it discharges
+    both the recombination's own `Consecutive` proof and its endpoint
+    equation from `D.consecutive` and `hab`/`hble` alone. -/
+theorem recombine_cover_eq (D : Decomposition) (μ : PositionalMeasure M Entry) (w : Record Entry)
+    (a b : Nat) (hab : a ≤ b) (hble : b ≤ w.length)
+    (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (hmap : c.map Sigma.fst = D.cover a b)
+    (hhonest : ∀ p ∈ c, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp) :
+    ∃ hcons : Consecutive ((c.filter (fun p => 0 < p.1.2)).map Sigma.fst) a,
+      ∃ heq : a + ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum = b,
+        castEnd heq (recombine Γm (c.filter (fun p => 0 < p.1.2)) a hcons)
+          = positionalFold Γm μ w a b hab hble := by
+  have hfiltmap : (c.filter (fun p => 0 < p.1.2)).map Sigma.fst
+      = (D.cover a b).filter (fun blk => 0 < blk.2) :=
+    filter_map_congr Sigma.fst (fun blk => decide (0 < blk.2)) c (D.cover a b) hmap
+  have hcons : Consecutive ((c.filter (fun p => 0 < p.1.2)).map Sigma.fst) a := by
+    rw [hfiltmap]; exact (D.consecutive a b).1
+  have hsndeq : (c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)
+      = ((D.cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd := by
+    have hcomp : (c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)
+        = ((c.filter (fun p => 0 < p.1.2)).map Sigma.fst).map Prod.snd := by
+      simp [List.map_map, Function.comp]
+    rw [hcomp, hfiltmap]
+  have hsum : ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum = b - a := by
+    rw [hsndeq]; exact (D.consecutive a b).2
+  have heq : a + ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum = b := by omega
+  have hboundc : a + ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum ≤ w.length := by omega
+  have hhonestFilt : ∀ p ∈ c.filter (fun p => 0 < p.1.2),
+      ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp :=
+    fun p hp => hhonest p ((List.mem_filter.mp hp).1)
+  refine ⟨hcons, heq, ?_⟩
+  rw [recombine_eq_positionalFold Γm μ w (c.filter (fun p => 0 < p.1.2)) a hcons hhonestFilt hboundc]
+  exact castEnd_positionalFold Γm μ w heq (Nat.le_add_right _ _) hboundc hab hble
+
+/-- The positional window-summary scheme: a certificate is a list of
+    `(block, summary)` pairs matching `D.cover a b` exactly, each summary
+    opened against the commitment through `Op`, and its positive-length
+    blocks' recombination equal to the claimed answer once cast to `M a b`. -/
+def positionalWindowScheme (D : Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
+    Scheme Γ (positionalWindowClaim Γm Context μ finalize a b v) where
+  Proof := List (Σ blk : Block, M blk.1 (blk.1 + blk.2))
+  V := fun h c =>
+    c.map Sigma.fst = D.cover a b ∧
+      (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
+      ∃ (hcons : Consecutive ((c.filter (fun p => 0 < p.1.2)).map Sigma.fst) a)
+        (heq : a + ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum = b),
+        finalize (castEnd heq (recombine Γm (c.filter (fun p => 0 < p.1.2)) a hcons)) = v
+  completeness := by
+    intro w ξ hφ
+    obtain ⟨hab, hble, heqv⟩ := hφ
+    have hpresent : ∀ blk ∈ D.cover a b, blk.1 + blk.2 ≤ w.length :=
+      fun blk hblk => Nat.le_trans ((D.pinsEnd a b).1 blk hblk) hble
+    refine ⟨buildCert Γm μ w (D.cover a b) hpresent, buildCert_map_fst Γm μ w (D.cover a b) hpresent,
+      buildCert_open Γm Γ Op μ w P hc (D.cover a b) hpresent (hP a b), ?_⟩
+    obtain ⟨hcons, heq, hrec⟩ := recombine_cover_eq Γm D μ w a b hab hble
+      (buildCert Γm μ w (D.cover a b) hpresent) (buildCert_map_fst Γm μ w (D.cover a b) hpresent)
+      (buildCert_honest Γm μ w (D.cover a b) hpresent)
+    exact ⟨hcons, heq, by rw [hrec]; exact heqv⟩
+
+/-- Snapshot-sound under `H` (`OpeningSound`): the same argument
+    `windowScheme_snapshotSound` gives, with `recombine_cover_eq` recovering
+    the recombined value and `D.pinsEnd`'s designated end-block, opened
+    through `H`, recovering `b ≤ w.length` directly. -/
+theorem positionalWindowScheme_snapshotSound (D : Decomposition) (Context : Type)
+    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V)
+    (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound Γm Γ Op μ) :
+    SnapshotSound (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
+  intro w c hacc ξ
+  obtain ⟨hmap, hopen, hcons, heq, hfin⟩ := hacc
+  obtain ⟨blk, hblk, hend⟩ := (D.pinsEnd a b).2
+  have hblk_mem : blk ∈ c.map Sigma.fst := hmap ▸ hblk
+  rw [List.mem_map] at hblk_mem
+  obtain ⟨p, hp, hpblk⟩ := hblk_mem
+  have hble : b ≤ w.length := by
+    obtain ⟨hp', _⟩ := H w p.1 p.2 (hopen p hp)
+    rw [hpblk] at hp'
+    omega
+  have hab : a ≤ b := by omega
+  obtain ⟨hcons', heq', hrec⟩ := recombine_cover_eq Γm D μ w a b hab hble c hmap
+    (fun p hp => H w p.1 p.2 (hopen p hp))
+  refine ⟨hab, hble, ?_⟩
+  have : castEnd heq (recombine Γm (c.filter (fun p => 0 < p.1.2)) a hcons)
+      = castEnd heq' (recombine Γm (c.filter (fun p => 0 < p.1.2)) a hcons') := by
+    congr 1
+  rw [this, hrec] at hfin
+  exact hfin
+
+/-- Snapshot-sound plus `positionalWindowClaim_monotone` gives enduring-sound
+    directly — `windowScheme_enduringSound`'s own argument. -/
+theorem positionalWindowScheme_enduringSound (D : Decomposition) (Context : Type)
+    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V)
+    (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound Γm Γ Op μ) :
+    EnduringSound (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
+  intro w c hacc w' ξ hext
+  exact positionalWindowClaim_monotone Γm Context μ finalize a b v w w' ξ
+    (positionalWindowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc ξ) hext
+
+/-- The certificate-length bound, structural: an accepted certificate's
+    blocks are `D.cover a b` by `V`'s own definition, so its length is
+    bounded by `D.bound a b` via `D.count` — needs neither `H` nor `hc`,
+    exactly `windowScheme_certLen`. -/
+theorem positionalWindowScheme_certLen (D : Decomposition) (Context : Type)
+    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V)
+    (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (h : Comm) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
+    (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
+    c.length ≤ D.bound a b := by
+  obtain ⟨hmap, _, _⟩ := hacc
+  have hlen : c.length = (D.cover a b).length := by
+    have := congrArg List.length hmap
+    simpa using this
+  rw [hlen]
+  exact D.count a b
+
+/-! ## Recovery — the position-forgotten case
+
+Instantiating `Γm := flat Γflat` at a position-ignoring measure recovers
+`Instance.Window`'s own vocabulary exactly, at the one place the two
+genuinely differ honestly stated: the claim only coincides where a window
+*is* a window, `a ≤ b` — `positionalWindowClaim` has no summary, and hence no
+opinion, on an inverted window, while `Instance.Window.windowClaim` is total
+over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
+
+variable {M' : Type}
+
+/-- The positional `blockFold`, at `flat`, is exactly `Instance.Window.
+    blockFold` — stage 1's bridge (`positionalFold_flat_blockFold`), read at
+    a single block. -/
+theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
+    (hp : blk.1 + blk.2 ≤ w.length) :
+    blockFold (flat Γflat) (fun _ e => μ' e) w blk hp = Instance.Window.blockFold Γflat μ' w blk :=
+  positionalFold_flat_blockFold Γflat μ' w blk hp
+
+/-- An `Instance.Window.BlockOpener`, read as a positional one at `flat` —
+    the two structures' field types coincide definitionally once `M` is
+    forgotten (`(fun _ _ => M') blk.1 (blk.1+blk.2)` reduces to `M'`), so this
+    is a bare relabelling of the same relation. -/
+def ofFlatOpener (Op' : Instance.Window.BlockOpener Comm M') : BlockOpener Comm (fun _ _ => M') where
+  openBlock h blk m := Op'.openBlock h blk m
+
+/-- Positional opening soundness at `flat`, through `ofFlatOpener`, coincides
+    exactly with `Instance.Window.OpeningSound` — no scoping needed, since a
+    single block's presence is meaningful at every `a b`. -/
+theorem openingSound_flat_iff (Γflat : FoldMonoid M') (Op' : Instance.Window.BlockOpener Comm M')
+    (μ' : Entry → M') :
+    OpeningSound (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e)
+      ↔ Instance.Window.OpeningSound Γflat Γ Op' μ' := by
+  constructor
+  · intro H w blk m hopen
+    obtain ⟨hp, hm⟩ := H w blk m hopen
+    exact ⟨hp, by rw [hm, blockFold_flat]⟩
+  · intro H' w blk m hopen
+    obtain ⟨hp, hm⟩ := H' w blk m hopen
+    exact ⟨hp, by rw [hm, ← blockFold_flat]⟩
+
+/-- Positional opening completeness at `flat`, through `ofFlatOpener`,
+    coincides exactly with `Instance.Window.OpeningCompleteOn`, for the same
+    reason. -/
+theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Instance.Window.BlockOpener Comm M')
+    (μ' : Entry → M') (P : Block → Prop) :
+    OpeningCompleteOn (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e) P
+      ↔ Instance.Window.OpeningCompleteOn Γflat Γ Op' μ' P := by
+  constructor
+  · intro hcomp w blk hPblk hp
+    have := hcomp w blk hPblk hp
+    rwa [blockFold_flat] at this
+  · intro hcomp w blk hPblk hp
+    have := hcomp w blk hPblk hp
+    rwa [← blockFold_flat] at this
+
+/-- **The claim recovers `windowClaim`, at its honest scope.** At `flat` and
+    a position-ignoring measure, `positionalWindowClaim` and `Instance.
+    Window.windowClaim` agree exactly wherever the positional side can speak
+    at all — `a ≤ b`. `Instance.Window.windowClaim` additionally answers
+    `a > b` (with the fold's Nat-truncating identity), which no positional
+    summary exists to recover: bounds-scoping is not a gap here, it is the
+    class correctly declining to have an opinion on a window that is not
+    one. -/
+theorem positionalWindowClaim_flat_iff (Γflat : FoldMonoid M') (μ' : Entry → M') (finalize : M' → V)
+    {a b : Nat} (hab : a ≤ b) (v : V) (w : Record Entry) (ξ : Context) :
+    positionalWindowClaim (flat Γflat) Context (fun _ e => μ' e) (fun {_ _} x => finalize x) a b v w ξ
+      ↔ Instance.Window.windowClaim Γflat Context μ' finalize a b v w ξ := by
+  have hbridge : ∀ hb : b ≤ w.length,
+      positionalFold (flat Γflat) (fun _ e => μ' e) w a b hab hb
+        = Instance.Window.windowFold Γflat μ' w a b := by
+    intro hb; rw [positionalFold_flat]; rfl
+  constructor
+  · rintro ⟨_, hb, heq⟩
+    exact ⟨hb, by rw [← hbridge hb]; exact heq⟩
+  · rintro ⟨hb, heq⟩
+    exact ⟨hab, hb, by rw [hbridge hb]; exact heq⟩
+
+end Instance.PositionalWindow
