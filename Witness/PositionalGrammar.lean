@@ -71,27 +71,45 @@ position. It preserves the row (`ofFlat_cell`, against
 same six) and the denotation wherever the term's window is a window
 (`denote_ofFlat`). `Witness.Coverage.coverage`, the flat backward generative
 leg, comes back at `coverage_flat`, and the `example` after it checks the
-statement recovered is the original's, binder for binder — but **not** as a
-corollary of `coverage_moving`. `coverage_moving`'s conclusion is
-existential (`∃ t, …`; its own doc notes it does not claim uniqueness of the
-witness), and `Exists` lives in `Prop`: eliminating it into another goal
-gives back an opaque bound variable, not the specific term its proof
-constructed — proof irrelevance erases which witness discharged it, so
-nothing obtained by destructuring `coverage_moving` can be shown equal to an
-independently-built term (`rfl` fails on exactly that equation; this is not
-a missing tactic, it is the semantics of `Prop`-valued `Exists`). Contrast
-`adequacy_nominative` below, whose witnesses genuinely do route through
-`ofFlat`: their source (`Witness.Grammar.row1_witness_nondegenerate` and its
-five siblings) states properties of one *explicit, named* term, not an
-existential, so `ofFlat` of that same term is available to reason about by
-`rfl`. `coverage_flat` has no such non-existential source to route through,
-so its proof is instead an independent construction: it builds
-`Term.checkedMoving (fun e => h [e]) id 0 v` directly and closes with
-`Witness.Positional.foldAll_eq_of_isListHom` — the specialization to `flat`
-of the same reconstruction lemma (`positionalFold_measureOf`, via
-`ofListHom_isLocalHom`) that `coverage_moving`'s own proof uses internally,
-just not reachable by citing `coverage_moving` as a lemma. It is non-circular
-in the sense that is actually available: it never cites
+statement recovered is the original's, binder for binder — now genuinely
+**as** a corollary of `coverage_moving`, not an independent construction.
+
+What unlocked the route is that `coverage` and `coverage_moving` no longer
+conclude an existential. They used to (`∃ t, …`), and `Exists` lives in
+`Prop`: eliminating it into another goal returns an opaque bound variable,
+not the specific term the proof built — proof irrelevance erases which
+witness discharged it, so nothing obtained by destructuring it could be
+shown equal to an independently-built term (`rfl` failed on exactly that
+equation; not a missing tactic, the semantics of `Prop`-valued `Exists`).
+Both theorems now state their property of the *named* term the proof
+already constructs — `PositionalTerm.checkedFixed`/`checkedMoving` at
+`measureOf hh` — the same shape `adequacy_nominative`'s sources
+(`Witness.Grammar.row1_witness_nondegenerate` and its five siblings) always
+had, which is what let *their* witnesses route through `ofFlat` by `rfl` all
+along. This is strictly stronger than the existential: a caller who only
+wants "some term denotes this" recovers it in one line, `⟨_, coverage hhh ..⟩`,
+but nothing downstream in this development needs that weaker form, so no
+such corollary is declared (per `AGENTS.md`'s minimal-representation
+directive — an unused artifact is not a saved convenience).
+
+`coverage_flat`'s proof now takes the identical route. `coverage_moving` at
+`flat Γm` over `hh := ofListHom h` names
+`PositionalTerm.checkedMoving (measureOf (ofListHom h)) finalize 0 v`, which
+takes the same shape `ofFlat` produces for
+`Term.checkedMoving (fun e => h [e]) id 0 v`: the constructor and the
+finalizer agree definitionally, through `ofFlat`'s and `denote`'s own
+pattern-match equations, and the measures are identified by
+`measureOf_ofListHom`, which is a propositional equality proved by
+`funext` — hence the `rw` the proof performs, rather than a `rfl`. So
+`denote_ofFlat`, at `a := 0`
+where `Ordered` is `0 ≤ w.length` and hence unconditional, carries the
+positional claim `coverage_moving` supplies back to the flat one;
+`measureOf_ofListHom` identifies the measure it names with `fun e => h [e]`;
+and unfolding `ofListHom` at the whole record (`slice_full`) collapses the
+leftover `0 ≤ w.length` witness — always available — against `h w`. No
+induction of its own: `Witness.Positional.foldAll_eq_of_isListHom`'s
+induction lives inside `positionalFold_measureOf`, which `coverage_moving`
+already discharges, and the proof still never cites
 `Witness.Coverage.coverage`, the theorem being recovered.
 
 ## Adequacy, restated positionally — what each leg does and does not claim
@@ -99,7 +117,8 @@ in the sense that is actually available: it never cites
 **Coverage** (`coverage`, `coverage_moving`): every claim that is a local
 positional homomorphism's window claim — `finalize (hh a b w) = v`, for `hh`
 satisfying `Witness.Positional.IsLocalPositionalHom` and any finalizer — is
-denoted by a term, at a fixed window and at a moving one. The target class is
+the denotation of the named term `checkedFixed`/`checkedMoving` at
+`measureOf hh`, at a fixed window and at a moving one. The target class is
 `IsLocalPositionalHom`, stated in `Witness.Positional` with no reference to
 any term language, exactly as `Witness.Coverage.IsListHom` is for the flat
 leg; the content is `Witness.Positional.isLocalHom_iff_fold`, which supplies
@@ -108,7 +127,8 @@ the term's measure (`measureOf hh`). Composed with
 the query of any sound, complete, non-over-revealing window scheme is a
 term's denotation. It does **not** claim that every `PositionalTerm` row is
 reached this way — the world-read rows are not, since a `Summary` reads no
-context — nor that the term found is unique.
+context — nor that `measureOf hh` names the only term whose denotation
+agrees.
 
 **Nominative** (`adequacy_nominative`): each of the six rows is realized by a
 term whose denotation carries the full two-sided signature its tag names
@@ -424,60 +444,81 @@ end Conservativity
 /-- **COVERAGE, fixed window.** For a local positional homomorphism `hh`, any
     finalizer, any window `[a, b)` and any value `v`, the claim "the window
     exists and `finalize (hh a b w) = v`" — stated with no reference to
-    `PositionalTerm` — is the denotation of a term: `checkedFixed` at
-    `measureOf hh`. The content is `Witness.Positional.positionalFold_measureOf`
-    (the forward half of `isLocalHom_iff_fold`), which is what identifies the
-    term's fold with `hh` at every record and window. -/
+    `PositionalTerm` — is the denotation of the *named* `checkedFixed` term at
+    `measureOf hh`: not merely of *some* term, but of this one, so that a
+    caller can go on to compute with it (`rfl`, `denote_ofFlat`, …) rather
+    than eliminate an opaque bound variable. The content is
+    `Witness.Positional.positionalFold_measureOf` (the forward half of
+    `isLocalHom_iff_fold`), which is what identifies the term's fold with `hh`
+    at every record and window. -/
 theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    ∃ t : @PositionalTerm Entry Context M Γm V,
-      ∀ (w : Record Entry) (ξ : Context),
-        denote Context t w ξ ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v := by
-  refine ⟨PositionalTerm.checkedFixed (Γm := Γm) (measureOf hh) finalize a b v, fun w ξ => ?_⟩
+    ∀ (w : Record Entry) (ξ : Context),
+      denote Context (PositionalTerm.checkedFixed (Γm := Γm) (measureOf hh) finalize a b v) w ξ
+        ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v := by
+  intro w ξ
   show (∃ (hab : a ≤ b) (hb : b ≤ w.length),
       finalize (positionalFold Γm (measureOf hh) w a b hab hb) = v)
     ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v
   refine exists_congr fun hab => exists_congr fun hb => ?_
   rw [positionalFold_measureOf Γm hhh w hab hb]
 
-/-- **COVERAGE, moving window.** The same at `[a, now)`: the claim "`a ≤
-    w.length` and `finalize (hh a w.length w) = v`" is the denotation of a
-    `checkedMoving` term at `measureOf hh`. This is the positional form of
+/-- **COVERAGE, moving window.** The same at `[a, now)`, and named the same
+    way: the claim "`a ≤ w.length` and `finalize (hh a w.length w) = v`" is
+    the denotation of the specific `checkedMoving` term at `measureOf hh` —
+    not an existential witness, so `coverage_flat` below can build the flat
+    grammar's own term, invoke this at `flat` over `ofListHom h`, and
+    recognize the positional term it names as `ofFlat` of that flat term
+    (`denote_ofFlat`), rather than being handed an opaque one it cannot
+    relate to anything. This is the positional form of
     `Witness.Coverage.coverage`, whose `h : Record → M` is the whole-record
     summary `[0, now)`. -/
 theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) :
-    ∃ t : @PositionalTerm Entry Context M Γm V,
-      ∀ (w : Record Entry) (ξ : Context),
-        denote Context t w ξ ↔
-          ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v := by
-  refine ⟨PositionalTerm.checkedMoving (Γm := Γm) (measureOf hh) finalize a v, fun w ξ => ?_⟩
+    ∀ (w : Record Entry) (ξ : Context),
+      denote Context (PositionalTerm.checkedMoving (Γm := Γm) (measureOf hh) finalize a v) w ξ
+        ↔ ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v := by
+  intro w ξ
   show (∃ ha : a ≤ w.length,
       finalize (positionalFold Γm (measureOf hh) w a w.length ha (Nat.le_refl _)) = v)
     ↔ ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v
   refine exists_congr fun ha => ?_
   rw [positionalFold_measureOf Γm hhh w ha (Nat.le_refl _)]
 
-/-- **`Witness.Coverage.coverage`, recovered.** The flat coverage leg, binder
-    for binder — but, per the module doc's "Conservativity" section, not as a
-    corollary of `coverage_moving`: that theorem's conclusion is an
-    existential, and `Prop` proof irrelevance means a witness obtained by
-    destructuring it cannot be equated with a term built independently, so
-    there is no way to route through it here the way `adequacy_nominative`
-    routes through `ofFlat`. This is instead an independent construction,
-    built directly over `ofListHom h`'s own monoid and closed by
-    `Witness.Positional.foldAll_eq_of_isListHom` — `coverage_moving`'s own
-    reconstruction lemma (`positionalFold_measureOf`) specialized to `flat`,
-    just not reached by citing `coverage_moving` itself. The proof must not
-    cite `Witness.Coverage.coverage`; the `example` below checks the
-    statement is the original's. -/
+/-- **`Witness.Coverage.coverage`, recovered — through `coverage_moving`.**
+    The flat coverage leg, binder for binder, and now (per the module doc's
+    "Conservativity" section) genuinely *as* a corollary of `coverage_moving`
+    rather than an independent construction: `coverage_moving` names its
+    witness term, `PositionalTerm.checkedMoving (measureOf hh) finalize a v`,
+    so `flat Γm` over `hh := ofListHom h` names the very term `ofFlat` builds
+    from `Term.checkedMoving (fun e => h [e]) id 0 v` — the two are related by
+    `rfl` (`ofFlat` and `denote` both unfold by pattern match), where before
+    an existential's witness would have been opaque. The route: `coverage_moving`
+    at `flat Γm` gives the positional claim; `denote_ofFlat` at `a := 0`
+    (`Ordered` there is `0 ≤ w.length`, unconditional) brings it back to the
+    flat one; `measureOf_ofListHom` identifies the measure `coverage_moving`
+    supplies with `fun e => h [e]`; and unfolding `ofListHom` at the whole
+    record (`slice_full`) collapses the leftover `0 ≤ w.length` witness, which
+    is always available, against `h w`. No step cites
+    `Witness.Coverage.coverage` or reproves the induction —
+    `Witness.Positional.foldAll_eq_of_isListHom`, the induction itself, lives
+    inside `positionalFold_measureOf`, which `coverage_moving` already
+    discharges. The `example` below checks the statement is the original's. -/
 theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage.IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
       ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
   refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v, fun w ξ => ?_⟩
-  show foldAll Γm (fun e => h [e]) (w.drop 0) = v ↔ h w = v
-  rw [List.drop_zero, Witness.Positional.foldAll_eq_of_isListHom Γm h h0 happ w]
+  have hloc : IsLocalPositionalHom (flat Γm) (ofListHom h) := ofListHom_isLocalHom Γm h h0 happ
+  have hord : Ordered (Context := Context) (Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v) w :=
+    Nat.zero_le _
+  have hflat := (denote_ofFlat (Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v) w ξ hord).symm
+  have hcov := coverage_moving (flat Γm) hloc (fun {_ _} (x : M) => x) 0 v w ξ
+  rw [measureOf_ofListHom] at hcov
+  refine hflat.trans (hcov.trans ?_)
+  show (∃ _ : (0 : Nat) ≤ w.length, h (slice w 0 w.length) = v) ↔ h w = v
+  rw [slice_full]
+  exact ⟨fun ⟨_, heq⟩ => heq, fun heq => ⟨Nat.zero_le _, heq⟩⟩
 
 /-- The recovered statement is the original's: an equation between two proofs
     typechecks only when their propositions agree, so this is a check on the
