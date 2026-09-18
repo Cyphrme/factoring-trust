@@ -35,10 +35,12 @@ closes associativity via confluence of the underlying rewrite system
 the identity laws, and `compactRange_shape_varies` exhibits strictness in
 the sense proper to a carrier whose own *type* varies with the window (as
 opposed to `parity`'s carrier, whose type is flat and whose *value* varies).
-One obligation named in `.ledger/state/positional-model.md` [PM19]/[PM20] is
-left open and reported as such, not attempted here: a tight `O(log(b - a))`
-bound on `compactOp`'s own certificate size, in the shape of
-`Instance.Window.binaryCover.count`.
+Its summary is small: `compactRange_length_le` bounds a compact range of
+`[a, b)` at `2 * Nat.log2 (b - a) + 1` peaks — the bound
+`Instance.Window.greedyAux_length_bound` proves for the greedy cover — and
+`compactRange_prefix_le` recovers the prefix form `Nat.log2 b + 1` at
+`a = 0`, matching `Instance.Window.binaryCover_prefix_bound`
+("The compact range's size bound", below).
 
 ## Strictness ([PM4].3)
 
@@ -653,16 +655,14 @@ end Extraction
 `mergePeaksFuel` above refutes a merge that reads only peak SIZES. Here the
 merge reads real POSITIONS: `Sibling` checks genuine dyadic alignment (using
 a peak's own recorded offset) before combining two peaks, not size alone.
-The resulting structure *is* a `PositionalMonoid`: `PositionalCompact` below
+The resulting structure *is* a `PositionalMonoid`: `compactMonoid` below
 constructs it, generic in a digest type and a combine function, and
-`compact_strict` exhibits a genuinely window-varying witness of the
-compact-range shape (unlike `parity`, whose carrier ignores the window
-entirely). The one obligation this section does *not* discharge is the
-tight `O(log(b-a))` certificate-size bound; `NoAdjacentSiblings` already
-rules out the *obvious* way to blow it up (no run of same-size adjacent
-peaks survives uncombined), but a tight count proof, in the shape of
-`Instance.Window.binaryCover.count`, is not attempted here and is reported
-as an open remainder.
+`compactRange_shape_varies` exhibits a genuinely window-varying witness of
+the compact-range shape (unlike `parity`, whose carrier ignores the window
+entirely). `NoAdjacentSiblings` rules out the *obvious* way to blow up the
+summary (no run of same-size adjacent peaks survives uncombined); the count
+itself is bounded in the section after this one, "The compact range's size
+bound", at `2 * Nat.log2 (b - a) + 1` peaks.
 
 Associativity is the genuine content: `op x y`'s "carry" from adjacent
 same-size aligned peaks can cascade — combining `x`'s tail with `y`'s head
@@ -1482,6 +1482,297 @@ theorem compactRange_shape_varies (w : Record Bool) (hw : 4 ≤ w.length) :
   · rw [h4]
     cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;>
       cases w[3]'(by omega) <;> decide
+
+
+/-! ## The compact range's size bound
+
+`ValidCompact` forces a *mountain*: block sizes strictly ascend from the
+window's start, meet at most one equal pair at the summit, and strictly
+descend to its end. Two alignment facts drive it, both reading real offsets
+(`Sibling`'s own alignment clause is the fact `mergePeaksFuel` lacked):
+- **Descent persists.** A block smaller than its predecessor starts at a
+  multiple of *twice* its own size (the predecessor's offset and size are
+  both multiples of it), and a block so placed is the *left* child of a
+  dyadic node — its successor cannot equal it (`NoAdjacentSiblings`) and
+  cannot exceed it (the successor's alignment would then divide the block's
+  own size), so it is smaller (`next_smaller_of_even`).
+- **An equal pair descends.** Two adjacent equal blocks that are *not*
+  siblings have an odd left offset (in units of their size), so the right
+  one is even-aligned and the same argument applies.
+
+So the sizes after the first descent are a strictly decreasing run of
+powers of two, of length at most the head's exponent plus one
+(`desc_two_pow_le`); the ascent contributes at most one block per exponent
+below the summit. `compact_count_aux` carries the head's exponent `i` as a
+credit — `length + i ≤ 2 · log₂(width) + 1` — which is exactly what makes
+the ascending step close under `log2_mono` alone.
+
+**The bound is `2 · Nat.log2 (b - a) + 1`, the `+1`-form
+`Instance.Window.greedyAux_length_bound` proves for the greedy cover**
+(`binaryCover.count` pads it to `+ 2`). It is NOT the prefix form
+`Nat.log2 (b - a) + 1`: `compact_count_not_prefix_form` exhibits `[1, 15)`
+with six peaks against `Nat.log2 14 + 1 = 4`. The prefix form does hold at
+`a = 0` (`compactRange_prefix_bound`, matching `binaryCover_prefix_bound`),
+because a block at offset `0` is even-aligned and the whole range descends.
+The true maximum for `b - a ≥ 2` is `2 · Nat.log2 (b - a)` (attained by
+`[1, 2^k - 1)`), one below what is proved here; closing that unit needs a
+finer credit than the head exponent and is not attempted. -/
+
+/-- Sizes strictly decrease along adjacent blocks. -/
+def SizesDesc : List Block → Prop
+  | [] => True
+  | [_] => True
+  | x :: y :: rest => y.2 < x.2 ∧ SizesDesc (y :: rest)
+
+/-- A positive `Aligned` block's size is a power of two. -/
+theorem Aligned.size_two_pow {blk : Block} (h : Aligned blk) (hpos : blk.2 > 0) :
+    ∃ j, blk.2 = 2 ^ j := by
+  rcases h with h0 | ⟨j, _, heq⟩
+  · omega
+  · exact ⟨j, congrArg Prod.snd heq⟩
+
+/-- A positive `Aligned` block's size divides its offset. -/
+theorem Aligned.size_dvd_offset {blk : Block} (h : Aligned blk) (hpos : blk.2 > 0) :
+    blk.2 ∣ blk.1 := by
+  rcases h with h0 | ⟨j, k, heq⟩
+  · omega
+  · rw [congrArg Prod.fst heq, congrArg Prod.snd heq]
+    exact Nat.dvd_mul_left _ _
+
+/-- A smaller power of two, doubled, still divides a larger one. -/
+theorem two_mul_two_pow_dvd {i j : Nat} (h : 2 ^ i < 2 ^ j) : 2 * 2 ^ i ∣ 2 ^ j := by
+  have hij : i < j := (Nat.pow_lt_pow_iff_right (by decide)).mp h
+  have : 2 ^ (i + 1) ∣ 2 ^ j := Nat.pow_dvd_pow 2 hij
+  rwa [Nat.pow_succ, Nat.mul_comm] at this
+
+/-- **A left child's successor is smaller.** A positive aligned block `y`
+    whose offset is a multiple of twice its size, followed consecutively by
+    a positive aligned block `z` that is not its sibling, is strictly larger
+    than `z`: equality would make them siblings, and a larger `z` would be
+    aligned to a multiple of `2 · y.2` that also divides `y.1`, forcing
+    `2 · y.2 ∣ y.2`. -/
+theorem next_smaller_of_even {y z : Block} (hy : Aligned y) (hypos : y.2 > 0) (hz : Aligned z)
+    (hzpos : z.2 > 0) (hadj : z.1 = y.1 + y.2) (heven : 2 * y.2 ∣ y.1) (hns : ¬ Sibling y z) :
+    z.2 < y.2 := by
+  rcases Nat.lt_trichotomy z.2 y.2 with hlt | heq | hgt
+  · exact hlt
+  · exact absurd ⟨heq.symm, hadj, Nat.mod_eq_zero_of_dvd heven⟩ hns
+  · exfalso
+    obtain ⟨jy, hjy⟩ := Aligned.size_two_pow hy hypos
+    obtain ⟨jz, hjz⟩ := Aligned.size_two_pow hz hzpos
+    have hdvd : 2 * y.2 ∣ z.2 := by
+      rw [hjy, hjz]; exact two_mul_two_pow_dvd (by rw [← hjy, ← hjz]; exact hgt)
+    have h1 : 2 * y.2 ∣ z.1 := Nat.dvd_trans hdvd (Aligned.size_dvd_offset hz hzpos)
+    rw [hadj] at h1
+    have h2 : 2 * y.2 ∣ y.2 := (Nat.dvd_add_right heven).mp h1
+    have := Nat.le_of_dvd hypos h2
+    omega
+
+/-- **Descent persists.** A block smaller than its aligned predecessor sits
+    at a multiple of twice its own size. -/
+theorem even_of_smaller {x y : Block} (hx : Aligned x) (hxpos : x.2 > 0) (hy : Aligned y)
+    (hypos : y.2 > 0) (hadj : y.1 = x.1 + x.2) (hlt : y.2 < x.2) : 2 * y.2 ∣ y.1 := by
+  obtain ⟨jx, hjx⟩ := Aligned.size_two_pow hx hxpos
+  obtain ⟨jy, hjy⟩ := Aligned.size_two_pow hy hypos
+  have hdvd : 2 * y.2 ∣ x.2 := by
+    rw [hjy, hjx]; exact two_mul_two_pow_dvd (by rw [← hjy, ← hjx]; exact hlt)
+  rw [hadj]
+  exact Nat.dvd_add (Nat.dvd_trans hdvd (Aligned.size_dvd_offset hx hxpos)) hdvd
+
+/-- **An equal non-sibling pair descends.** Two adjacent equal-size aligned
+    blocks that are not siblings have an odd left offset in units of their
+    size, so the right one sits at a multiple of twice its size. -/
+theorem even_of_equal_not_sibling {x y : Block} (hx : Aligned x) (hxpos : x.2 > 0)
+    (hadj : y.1 = x.1 + x.2) (heq : y.2 = x.2) (hns : ¬ Sibling x y) : 2 * y.2 ∣ y.1 := by
+  obtain ⟨q, hq⟩ := Aligned.size_dvd_offset hx hxpos
+  have hnot : x.1 % (2 * x.2) ≠ 0 := fun h => hns ⟨heq.symm, hadj, h⟩
+  have hmod : x.1 % (2 * x.2) = x.2 * (q % 2) := by
+    rw [hq, Nat.mul_comm 2 x.2, Nat.mul_mod_mul_left]
+  have hodd : q % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one q with h | h
+    · exact absurd (by rw [hmod, h, Nat.mul_zero]) hnot
+    · exact h
+  have hy1 : y.1 = x.2 * (q + 1) := by rw [hadj, hq, Nat.mul_add, Nat.mul_one]
+  have h2 : 2 ∣ q + 1 := Nat.dvd_of_mod_eq_zero (by omega)
+  rw [hy1, heq, Nat.mul_comm 2 x.2]
+  exact Nat.mul_dvd_mul_left x.2 h2
+
+/-- The tail of a compact range whose head is even-aligned strictly
+    descends — `next_smaller_of_even` at every step, each step re-supplying
+    `even_of_smaller` for the next. -/
+theorem sizesDesc_of_even :
+    ∀ (l : List Block) (y : Block) (a : Nat), Consecutive (y :: l) a →
+      (∀ blk ∈ y :: l, blk.2 > 0) → (∀ blk ∈ y :: l, Aligned blk) →
+      NoAdjacentSiblings (y :: l) → 2 * y.2 ∣ y.1 → SizesDesc (y :: l)
+  | [], _, _, _, _, _, _, _ => trivial
+  | z :: l', y, a, hcons, hpos, halign, hns, heven => by
+      have hypos := hpos y (by simp)
+      have hzpos := hpos z (by simp)
+      have hyal := halign y (by simp)
+      have hzal := halign z (by simp)
+      have hadj : z.1 = y.1 + y.2 := by
+        obtain ⟨h1, h2, _⟩ := hcons
+        omega
+      have hlt := next_smaller_of_even hyal hypos hzal hzpos hadj heven hns.1
+      refine ⟨hlt, sizesDesc_of_even l' z (a + y.2) hcons.2 ?_ ?_ hns.2
+        (even_of_smaller hyal hypos hzal hzpos hadj hlt)⟩
+      · intro blk hblk; exact hpos blk (List.mem_cons_of_mem _ hblk)
+      · intro blk hblk; exact halign blk (List.mem_cons_of_mem _ hblk)
+
+/-- A strictly descending run of positive powers of two, `l` long past its
+    head `x`, has `2 ^ l.length ≤ x.2`: each step at least halves. -/
+theorem desc_two_pow_le :
+    ∀ (l : List Block) (x : Block), SizesDesc (x :: l) →
+      (∀ blk ∈ x :: l, blk.2 > 0) → (∀ blk ∈ x :: l, Aligned blk) → 2 ^ l.length ≤ x.2
+  | [], x, _, hpos, _ => hpos x (by simp)
+  | y :: l', x, hdesc, hpos, halign => by
+      obtain ⟨hlt, hdesc'⟩ := hdesc
+      have hpos' : ∀ blk ∈ y :: l', blk.2 > 0 := fun blk h => hpos blk (List.mem_cons_of_mem _ h)
+      have halign' : ∀ blk ∈ y :: l', Aligned blk := fun blk h => halign blk (List.mem_cons_of_mem _ h)
+      have ih := desc_two_pow_le l' y hdesc' hpos' halign'
+      obtain ⟨jx, hjx⟩ := Aligned.size_two_pow (halign x (by simp)) (hpos x (by simp))
+      obtain ⟨jy, hjy⟩ := Aligned.size_two_pow (halign y (by simp)) (hpos y (by simp))
+      have hdvd : 2 * y.2 ∣ x.2 := by
+        rw [hjy, hjx]; exact two_mul_two_pow_dvd (by rw [← hjy, ← hjx]; exact hlt)
+      have hle : 2 * y.2 ≤ x.2 := Nat.le_of_dvd (hpos x (by simp)) hdvd
+      show 2 ^ (l'.length + 1) ≤ x.2
+      rw [Nat.pow_succ]
+      omega
+
+/-- **The count, with the head's exponent as credit.** For a compact range
+    headed by a block of size `2 ^ i`, `length + i ≤ 2 · log₂(width) + 1`.
+    Three cases on the second block: smaller (the whole range descends,
+    `desc_two_pow_le` caps the tail at `i`, and `2 ^ i ≤ width` gives
+    `i ≤ log₂ width`); equal (the tail past the pair descends and the width
+    is at least `2 ^ (i + 1)`); larger (its exponent exceeds `i`, and the
+    induction hypothesis on the tail, read under `log2_mono`, already pays
+    for the extra block). -/
+theorem compact_count_aux :
+    ∀ (l : List Block) (x : Block) (a i : Nat), Consecutive (x :: l) a →
+      (∀ blk ∈ x :: l, blk.2 > 0) → (∀ blk ∈ x :: l, Aligned blk) →
+      NoAdjacentSiblings (x :: l) → x.2 = 2 ^ i →
+      (x :: l).length + i ≤ 2 * Nat.log2 (((x :: l).map Prod.snd).sum) + 1
+  | [], x, _, i, _, _, _, _, hx => by
+      simp only [List.length_singleton, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+        Nat.add_zero, hx, Nat.log2_two_pow]
+      omega
+  | y :: l', x, a, i, hcons, hpos, halign, hns, hx => by
+      have hxpos := hpos x (by simp)
+      have hypos := hpos y (by simp)
+      have hxal := halign x (by simp)
+      have hyal := halign y (by simp)
+      have hadj : y.1 = x.1 + x.2 := by
+        obtain ⟨h1, h2, _⟩ := hcons
+        omega
+      have hpos' : ∀ blk ∈ y :: l', blk.2 > 0 := fun blk h => hpos blk (List.mem_cons_of_mem _ h)
+      have halign' : ∀ blk ∈ y :: l', Aligned blk :=
+        fun blk h => halign blk (List.mem_cons_of_mem _ h)
+      have hsum : ((x :: y :: l').map Prod.snd).sum = x.2 + ((y :: l').map Prod.snd).sum := by
+        simp
+      have hsumpos : ((x :: y :: l').map Prod.snd).sum ≠ 0 := by rw [hsum]; omega
+      rcases Nat.lt_trichotomy y.2 x.2 with hlt | heq | hgt
+      · have heven := even_of_smaller hxal hxpos hyal hypos hadj hlt
+        have hdesc : SizesDesc (x :: y :: l') :=
+          ⟨hlt, sizesDesc_of_even l' y (a + x.2) hcons.2 hpos' halign' hns.2 heven⟩
+        have hpow := desc_two_pow_le (y :: l') x hdesc hpos halign
+        rw [hx] at hpow
+        have hlen : (y :: l').length ≤ i := (Nat.pow_le_pow_iff_right (by decide)).mp hpow
+        have hi : i ≤ Nat.log2 (((x :: y :: l').map Prod.snd).sum) :=
+          (Nat.le_log2 hsumpos).mpr (by rw [hsum, ← hx]; omega)
+        simp only [List.length_cons] at hlen ⊢
+        omega
+      · have heven := even_of_equal_not_sibling hxal hxpos hadj heq hns.1
+        have hdesc : SizesDesc (y :: l') :=
+          sizesDesc_of_even l' y (a + x.2) hcons.2 hpos' halign' hns.2 heven
+        have hpow := desc_two_pow_le l' y hdesc hpos' halign'
+        rw [heq, hx] at hpow
+        have hlen : l'.length ≤ i := (Nat.pow_le_pow_iff_right (by decide)).mp hpow
+        have hi : i + 1 ≤ Nat.log2 (((x :: y :: l').map Prod.snd).sum) :=
+          (Nat.le_log2 hsumpos).mpr (by
+            have hsum2 : ((y :: l').map Prod.snd).sum = y.2 + (l'.map Prod.snd).sum := by simp
+            rw [hsum, hsum2, heq, hx, Nat.pow_succ]
+            omega)
+        simp only [List.length_cons]
+        omega
+      · obtain ⟨i', hi'⟩ := Aligned.size_two_pow hyal hypos
+        have hii' : i < i' :=
+          (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).mp
+            (show 2 ^ i < 2 ^ i' by rw [← hx, ← hi']; exact hgt)
+        have ih := compact_count_aux l' y (a + x.2) i' hcons.2 hpos' halign' hns.2 hi'
+        have hmono := Instance.Window.log2_mono (n := ((y :: l').map Prod.snd).sum)
+          (n' := ((x :: y :: l').map Prod.snd).sum) (by rw [hsum]; omega)
+        simp only [List.length_cons] at ih ⊢
+        omega
+
+/-- **The compact range's peak count, `2 · log₂(b - a) + 1`** — the bound
+    `Instance.Window.greedyAux_length_bound` proves for the greedy cover,
+    read side by side. -/
+theorem ValidCompact.length_le {l : List (Block × D)} {a b : Nat} (h : ValidCompact l a b) :
+    l.length ≤ 2 * Nat.log2 (b - a) + 1 := by
+  obtain ⟨_, hcons, hsum, hpos, halign, hns⟩ := h
+  have hlen : l.length = (l.map Prod.fst).length := by simp
+  cases hl : l.map Prod.fst with
+  | nil => rw [hl] at hlen; simp only [List.length_nil] at hlen; omega
+  | cons x rest =>
+    rw [hl] at hcons hsum hpos halign hns hlen
+    obtain ⟨i, hi⟩ := Aligned.size_two_pow (halign x (by simp)) (hpos x (by simp))
+    have := compact_count_aux rest x a i hcons hpos halign hns hi
+    rw [hsum] at this
+    omega
+
+theorem compactRange_length_le {a b : Nat} (x : CompactRange D a b) :
+    x.1.length ≤ 2 * Nat.log2 (b - a) + 1 :=
+  x.2.length_le
+
+/-- **The prefix form, at `a = 0`: `log₂ b + 1`**, matching
+    `Instance.Window.binaryCover_prefix_bound`. A block at offset `0` is
+    even-aligned, so the whole range descends from its head. -/
+theorem compactRange_prefix_le {b : Nat} (x : CompactRange D 0 b) :
+    x.1.length ≤ Nat.log2 b + 1 := by
+  obtain ⟨_, hcons, hsum, hpos, halign, hns⟩ := x.2
+  have hlen : x.1.length = (x.1.map Prod.fst).length := by simp
+  cases hl : x.1.map Prod.fst with
+  | nil => rw [hl] at hlen; simp only [List.length_nil] at hlen; omega
+  | cons y rest =>
+    rw [hl] at hcons hsum hpos halign hns hlen
+    have heven : 2 * y.2 ∣ y.1 := by rw [hcons.1]; exact Nat.dvd_zero _
+    have hpow := desc_two_pow_le rest y (sizesDesc_of_even rest y 0 hcons hpos halign hns heven)
+      hpos halign
+    have hsum' : b - 0 = y.2 + (rest.map Prod.snd).sum := by rw [← hsum]; simp
+    have hb0 : b ≠ 0 := by have := hpos y (by simp); omega
+    have : rest.length ≤ Nat.log2 b := (Nat.le_log2 hb0).mpr (by omega)
+    simp only [List.length_cons] at hlen
+    omega
+
+/-- **The fold's summary is small.** The positional fold of any window of
+    any record, over `compactMonoid`, holds at most `2 · log₂(b - a) + 1`
+    peaks — `compactRange_length_le` at the fold's own value. -/
+theorem compactFold_length_le (comb : D → D → D) (leafOf : Entry → D) (w : Record Entry)
+    {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
+    (positionalFold (compactMonoid comb) (compactMeasure leafOf) w a b hab hb).1.length
+      ≤ 2 * Nat.log2 (b - a) + 1 :=
+  compactRange_length_le _
+
+/-- **The prefix form fails for arbitrary windows.** `[1, 15)`'s compact
+    range — `1, 2, 4` ascending, `4, 2, 1` descending — has six peaks, and
+    `Nat.log2 14 + 1 = 4`. So `log₂(b - a) + 1` is the *prefix* bound only;
+    the general bound is genuinely `2 · log₂(b - a)`-shaped. -/
+theorem compact_count_not_prefix_form :
+    ∃ l : List (Block × Unit), ValidCompact l 1 15 ∧ l.length = 6 ∧ Nat.log2 (15 - 1) + 1 < 6 := by
+  have hlog : Nat.log2 (15 - 1) = 3 := (Nat.log2_eq_iff (by decide)).mpr ⟨by decide, by decide⟩
+  refine ⟨[((1, 1), ()), ((2, 2), ()), ((4, 4), ()), ((8, 4), ()), ((12, 2), ()), ((14, 1), ())],
+    ⟨by decide, ⟨rfl, rfl, rfl, rfl, rfl, rfl, trivial⟩, by decide, by decide, ?_, ?_⟩, rfl,
+    by omega⟩
+  · intro blk hblk
+    simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hblk
+    rcases hblk with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Or.inr ⟨0, 1, by decide⟩
+    · exact Or.inr ⟨1, 1, by decide⟩
+    · exact Or.inr ⟨2, 1, by decide⟩
+    · exact Or.inr ⟨2, 2, by decide⟩
+    · exact Or.inr ⟨1, 6, by decide⟩
+    · exact Or.inr ⟨0, 14, by decide⟩
+  · exact ⟨by decide, by decide, by decide, by decide, by decide, trivial⟩
 
 end PositionalBoundary
 end Witness
