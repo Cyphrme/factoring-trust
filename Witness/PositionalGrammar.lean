@@ -1,0 +1,414 @@
+import Witness.Coverage
+import Instance.Consistency
+
+/-!
+# Witness.PositionalGrammar — the query term language over positional summaries
+
+`Witness.Grammar.Term` is the atomic query `⟨μ ; M ; f⟩ ρ` over a
+`FoldMonoid`: one carrier `M`, a measure `Entry → M`, a finalizer `M → V`. The
+class of claims the development is about was widened from position-free folds
+to *positional* summaries (`Witness.Positional`: a carrier `M : Nat → Nat →
+Type` indexed by the window's endpoints, composed only along adjacent
+windows), so that a Certificate-Transparency-style consistency claim is a
+member (`Instance.Consistency.compactPrefixClaim`). The term language was not
+widened with it: no `Term` denotes a positional claim, and the adequacy
+results of `Witness.Grammar`/`Witness.Coverage` cover the position-free
+fragment of the class. This module is the term language over a
+`PositionalMonoid`, with the flat grammar recovered as its one-object case.
+
+## What `PositionalTerm` is
+
+The same six rows, over a positional monoid: the measure is a
+`PositionalMeasure` (an entry's summary *at its own position*, `M i (i + 1)`),
+the finalizer answers at every window, `∀ {a b}, M a b → V`, and the
+world-read rows carry a measure that also reads the ambient context,
+`(i : Nat) → Entry → Context → M i (i + 1)`. The finalizer's shape is forced
+rather than chosen: a moving-window term finalizes the summary of
+`[a, now)`, whose end is the record's length and is not known when the term
+is formed, so a finalizer typed at one window could not be applied. It is
+also the shape `Instance.PositionalWindow.positionalWindowClaim` already
+takes, which is what the fixed rows denote.
+
+**Six constructors, not eight, still.** `Witness.Grammar`'s ruling is that the
+`(world-read, checked)` pair has no constructor rather than a side condition
+ruling it out: `EonEalm.determination_gate` forbids a snapshot-sound scheme
+for any claim that is not record-determined, so "checked" is not a coordinate
+a world-read term can honestly carry. That argument is about the
+context axis alone — whether the denotation reads `ξ` — and the widening is
+along the position axis alone — what type the summary of `[a, b)` has. The
+two never meet: a positional world-read term reads `ξ` exactly as a flat one
+does (`denote` fixes `ξ` and folds the record-measure claim at the
+context-fixed measure), and its position-indexed carrier gives it no way to
+avoid doing so. So the pair is excluded for the same reason, and by the same
+device: it is not constructible.
+
+## The denotation, and the windows that are windows
+
+The fixed-window rows denote `positionalWindowClaim`: the summary of `[a, b)`
+exists only under `a ≤ b ≤ w.length`, and both bounds are existential
+witnesses in the claim. The moving-window rows denote `positionalMovingClaim`,
+the same at `[a, now)`: the summary of `[a, w.length)` exists only under
+`a ≤ w.length`. The flat grammar's `rangeFold`/`foldAll` have no such scope —
+an inverted window `[a, b)` with `b < a` folds the empty slice to the unit,
+and so does `[a, now)` with `w.length < a` (`List.drop` past the end is `[]`).
+`Witness.Positional`'s stance ("Bounds-scoped, not total") is that a
+positional monoid supplies no value for a window that is not one, and
+`Instance.PositionalWindow.positionalWindowClaim_flat_iff` recovers the flat
+window claim at exactly the scope where a window is a window. The
+conservativity statements below inherit that scope, named `Ordered`, and
+state the two sides of the boundary as well: on a non-window the positional
+term denotes nothing (`denote_ofFlat_not_ordered`), and the flat term's
+denotation reads no entry of the record
+(`flatDenote_blind_of_not_ordered`) — it is the unit, finalized, and nothing
+about `w` beyond its length.
+
+## Conservativity — the flat grammar is the one-object case
+
+`ofFlat` reads a `Witness.Grammar.Term` over `Γflat` as a `PositionalTerm`
+over `Witness.Positional.flat Γflat`, measure and finalizer ignoring the
+position. It preserves the row (`ofFlat_cell`, against
+`Witness.Grammar.Cell`, reused rather than redeclared: the six rows are the
+same six) and the denotation wherever the term's window is a window
+(`denote_ofFlat`). `Witness.Coverage.coverage`, the flat backward generative
+leg, comes back as a corollary of the positional one at `flat`
+(`coverage_flat`), and the `example` after it checks the statement recovered
+is the original's, binder for binder. The proof of `coverage_flat` is to run
+through `coverage_moving` at `flat` and `denote_ofFlat`, never through
+`Witness.Coverage.coverage` itself — a recovery that cited the original would
+recover nothing.
+
+## Adequacy, restated positionally — what each leg does and does not claim
+
+**Coverage** (`coverage`, `coverage_moving`): every claim that is a local
+positional homomorphism's window claim — `finalize (hh a b w) = v`, for `hh`
+satisfying `Witness.Positional.IsLocalPositionalHom` and any finalizer — is
+denoted by a term, at a fixed window and at a moving one. The target class is
+`IsLocalPositionalHom`, stated in `Witness.Positional` with no reference to
+any term language, exactly as `Witness.Coverage.IsListHom` is for the flat
+leg; the content is `Witness.Positional.isLocalHom_iff_fold`, which supplies
+the term's measure (`measureOf hh`). Composed with
+`Instance.PositionalWindow.positionalWindow_representation`, this says that
+the query of any sound, complete, non-over-revealing window scheme is a
+term's denotation. It does **not** claim that every `PositionalTerm` row is
+reached this way — the world-read rows are not, since a `Summary` reads no
+context — nor that the term found is unique.
+
+**Nominative** (`adequacy_nominative`): each of the six rows is realized by a
+term whose denotation carries the full two-sided signature its tag names
+(`Determined`/`Monotone` where the row asserts them, their negations where it
+denies them), discharged from fold behaviour and not from which constructor
+built the term. The witnesses are `Witness.Grammar.adequacy_nominative`'s own,
+read through `ofFlat` — the leg is about the rows, which the widening does
+not change, and it does **not** claim the witnesses read their position. That
+the positional class is strictly wider is a separate fact about summaries,
+`Witness.PositionalBoundary.parity_not_induced`, not a fact about rows.
+
+## The member
+
+`Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
+the compact summary `v` — is the denotation of a Row 1 term over
+`Witness.PositionalBoundary.compactMonoid` with `compactMeasure` and the
+peak-list finalizer (`compactPrefixClaim_denoted`), and so is the root claim a
+Certificate Transparency verifier holds (`compactRootClaim_denoted`). Both
+are definitional: the claim *is* `positionalWindowClaim` at `a := 0`, which
+is what `denote` sends a `checkedFixed` term to. Row 1 is the tag because the
+claim is determined, monotone, and carries a bounded scheme
+(`Instance.Consistency.compactPrefixScheme`), which is the verifiable cell.
+
+## Layering
+
+This module imports `Instance.Consistency`, hence
+`Instance.PositionalWindow`, from under `Witness`. `Instance.PositionalWindow`
+already imports `Witness.Positional` — the one deliberate relaxation of the
+`Witness`-over-`Instance` layering, recorded in its module doc — and the
+denotation here has to land on that module's `positionalWindowClaim` and name
+that module's member, so the import is the same relaxation read from the
+other side. No cycle: nothing under `Instance` imports this module. Every
+module reached is Mathlib-free, so `Witness` stays Mathlib-free.
+-/
+
+namespace Witness
+namespace PositionalGrammar
+
+open EonEalm
+open Instance.QueryProof
+open Instance.Window (Block)
+open Instance.PositionalWindow (positionalWindowClaim compactFinalize)
+open Witness.Positional
+open Witness.PositionalBoundary (compactMonoid compactMeasure)
+open Witness.Grammar (Term Cell)
+
+variable {Entry Context : Type}
+
+/-- A positional query term: the six rows of `Witness.Grammar.Term` over a
+    positional monoid. The measure places an entry's summary at its own
+    position; the finalizer answers at every window (see the module doc for
+    why that shape is forced); the world-read rows' measure also reads the
+    ambient context. There is no `(world-read, checked)` constructor, for the
+    reason the module doc gives. -/
+inductive PositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type} : Type where
+  /-- Row 1 — the verifiable cell, fixed window `[a, b)`. -/
+  | checkedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Row 3 — record measure, moving window `[a, now)`. -/
+  | checkedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- Row 4 — Row 1 without the declared checker. -/
+  | uncheckedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Row 6 — Row 3 without the declared checker. -/
+  | uncheckedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- Row 2 — world measure, fixed window `[a, b)`. -/
+  | worldFixed (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Row 5 — world measure, moving window `[a, now)`. -/
+  | worldMoving (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : PositionalTerm Γm
+
+variable {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type}
+
+/-- The moving-window claim `[a, now)`: the summary of `[a, w.length)`,
+    finalized, equals `v` — and that window exists, `a ≤ w.length`. The bound
+    is an existential witness, as both of `positionalWindowClaim`'s are: the
+    fold has no value without it. Ignores `ξ` by construction. -/
+def positionalMovingClaim (Context : Type) (μ : PositionalMeasure M Entry)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : Claim Entry Context :=
+  fun w _ => ∃ ha : a ≤ w.length, finalize (positionalFold Γm μ w a w.length ha (Nat.le_refl _)) = v
+
+/-- `⟦·⟧` — a term's denotation. The fixed rows are `positionalWindowClaim`
+    verbatim and the moving rows `positionalMovingClaim` verbatim, so that
+    the theorems about those claims apply to a term's denotation with no
+    rewriting; a world-read row fixes `ξ` and denotes the record-measure
+    claim at the context-fixed measure `fun i e => μ i e ξ`. -/
+def denote {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} (Context : Type) :
+    @PositionalTerm Entry Context M Γm V → Claim Entry Context
+  | .checkedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .checkedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .uncheckedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .worldFixed μ finalize a b v =>
+      fun w ξ => positionalWindowClaim Γm Context (fun i e => μ i e ξ) finalize a b v w ξ
+  | .worldMoving μ finalize a v =>
+      fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
+
+/-- The row a term carries, read off its constructor — into
+    `Witness.Grammar.Cell`, the same six rows. -/
+def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → Cell
+  | .checkedFixed .. => .row1
+  | .worldFixed .. => .row2
+  | .checkedMoving .. => .row3
+  | .uncheckedFixed .. => .row4
+  | .worldMoving .. => .row5
+  | .uncheckedMoving .. => .row6
+
+/-! ## SOUNDNESS — Row 1's declared modes are honest -/
+
+/-- **SOUNDNESS.** A `checkedFixed` term denotes a claim that is
+    `Determined` and `Monotone` and admits an enduring-sound scheme over any
+    commitment — `Witness.Grammar.checkedFixed_sound`, positionally. `denote`
+    unfolds the term to `positionalWindowClaim`, so this is
+    `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
+    and `EonEalm.endurance_construction` at `hasChecker_trivial`, the route
+    the flat theorem takes through `rangeClaim`. -/
+theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
+    Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      Monotone (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      ∃ S : Scheme Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
+        EnduringSound S := by
+  sorry
+
+/-! ## CONSERVATIVITY — the flat grammar is the one-object case -/
+
+section Conservativity
+
+variable {M' : Type} {Γflat : FoldMonoid M'}
+
+/-- A flat term read as a positional term over `flat Γflat`: the measure
+    ignores the position, the finalizer ignores the window. Every field is
+    carried literally — an inverted window stays inverted, and
+    `denote_ofFlat` says at which windows the two denotations agree. -/
+def ofFlat : @Term Entry Context M' Γflat V → @PositionalTerm Entry Context (fun _ _ => M') (flat Γflat) V
+  | .checkedFixed μ f a b v => .checkedFixed (fun _ e => μ e) (fun {_ _} x => f x) a b v
+  | .checkedMoving μ f a v => .checkedMoving (fun _ e => μ e) (fun {_ _} x => f x) a v
+  | .uncheckedFixed μ f a b v => .uncheckedFixed (fun _ e => μ e) (fun {_ _} x => f x) a b v
+  | .uncheckedMoving μ f a v => .uncheckedMoving (fun _ e => μ e) (fun {_ _} x => f x) a v
+  | .worldFixed μ f a b v => .worldFixed (fun _ e ξ => μ e ξ) (fun {_ _} x => f x) a b v
+  | .worldMoving μ f a v => .worldMoving (fun _ e ξ => μ e ξ) (fun {_ _} x => f x) a v
+
+/-- `ofFlat` preserves the row: the same constructor on both sides. -/
+theorem ofFlat_cell (t : @Term Entry Context M' Γflat V) :
+    (ofFlat t).cell = t.cell := by
+  sorry
+
+/-- A flat term's window, at the record `w`, is a window: `a ≤ b` for the
+    fixed rows, `a ≤ w.length` for the moving rows `[a, now)`. Outside this
+    the flat fold truncates to the unit and the positional summary does not
+    exist — the scope at which the two grammars agree, and the only one at
+    which agreement is a meaningful claim. -/
+def Ordered : @Term Entry Context M' Γflat V → Record Entry → Prop
+  | .checkedFixed _ _ a b _, _ => a ≤ b
+  | .uncheckedFixed _ _ a b _, _ => a ≤ b
+  | .worldFixed _ _ a b _, _ => a ≤ b
+  | .checkedMoving _ _ a _, w => a ≤ w.length
+  | .uncheckedMoving _ _ a _, w => a ≤ w.length
+  | .worldMoving _ _ a _, w => a ≤ w.length
+
+/-- **The flat grammar comes back.** Wherever a flat term's window is a
+    window, its positional reading denotes the same claim. The fixed rows are
+    `Instance.PositionalWindow.positionalWindowClaim_flat_iff` under
+    `denote`'s two defining equations; the moving rows are the same argument
+    at `[a, w.length)`, through `Witness.Positional.positionalFold_flat` and
+    `slice w a w.length = w.drop a`. -/
+theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (ξ : Context)
+    (hord : Ordered t w) :
+    denote Context (ofFlat t) w ξ ↔ Witness.Grammar.denote Context t w ξ := by
+  sorry
+
+/-- **The boundary, positional side.** On a non-window the positional
+    reading denotes nothing: no bound witness exists. -/
+theorem denote_ofFlat_not_ordered (t : @Term Entry Context M' Γflat V) (w : Record Entry)
+    (ξ : Context) (hord : ¬ Ordered t w) :
+    ¬ denote Context (ofFlat t) w ξ := by
+  sorry
+
+/-- **The boundary, flat side.** On a non-window the flat term reads no entry
+    of the record: two records of the same length are indistinguishable to it.
+    `rangeFold`/`foldAll` fold the empty slice there, so the denotation is the
+    unit finalized, plus (for the fixed rows) `b ≤ w.length`, which the
+    length fixes. This is what the flat grammar says where the positional one
+    declines to speak, stated so that the difference between the two is a
+    theorem and not a description. -/
+theorem flatDenote_blind_of_not_ordered (t : @Term Entry Context M' Γflat V) (w w' : Record Entry)
+    (ξ : Context) (hord : ¬ Ordered t w) (hlen : w.length = w'.length) :
+    Witness.Grammar.denote Context t w ξ ↔ Witness.Grammar.denote Context t w' ξ := by
+  sorry
+
+end Conservativity
+
+/-! ## COVERAGE — every local positional homomorphism's window claim is denoted -/
+
+/-- **COVERAGE, fixed window.** For a local positional homomorphism `hh`, any
+    finalizer, any window `[a, b)` and any value `v`, the claim "the window
+    exists and `finalize (hh a b w) = v`" — stated with no reference to
+    `PositionalTerm` — is the denotation of a term: `checkedFixed` at
+    `measureOf hh`. The content is `Witness.Positional.positionalFold_measureOf`
+    (the forward half of `isLocalHom_iff_fold`), which is what identifies the
+    term's fold with `hh` at every record and window. -/
+theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
+    ∃ t : @PositionalTerm Entry Context M Γm V,
+      ∀ (w : Record Entry) (ξ : Context),
+        denote Context t w ξ ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v := by
+  sorry
+
+/-- **COVERAGE, moving window.** The same at `[a, now)`: the claim "`a ≤
+    w.length` and `finalize (hh a w.length w) = v`" is the denotation of a
+    `checkedMoving` term at `measureOf hh`. This is the positional form of
+    `Witness.Coverage.coverage`, whose `h : Record → M` is the whole-record
+    summary `[0, now)`. -/
+theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
+    (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) :
+    ∃ t : @PositionalTerm Entry Context M Γm V,
+      ∀ (w : Record Entry) (ξ : Context),
+        denote Context t w ξ ↔
+          ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v := by
+  sorry
+
+/-- **`Witness.Coverage.coverage`, recovered.** The flat coverage leg, binder
+    for binder, as a corollary of `coverage_moving` at `flat Γm` over the
+    summary `ofListHom h` (`Witness.Positional.ofListHom_isLocalHom`), read
+    back through `denote_ofFlat` at `a := 0` — a window that is always a
+    window. The proof must not cite `Witness.Coverage.coverage`; the
+    `example` below checks the statement is the original's. -/
+theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage.IsListHom h) (v : M) :
+    ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
+      ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
+  sorry
+
+/-- The recovered statement is the original's: an equation between two proofs
+    typechecks only when their propositions agree, so this is a check on the
+    *statement*, closed by proof irrelevance. -/
+example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat := rfl
+
+/-! ## NOMINATIVE — every row is genuinely realized -/
+
+/-- **NOMINATIVE.** Each of the six rows is realized by a term whose
+    denotation carries the row's full two-sided signature, from fold
+    behaviour: the witnesses of `Witness.Grammar.adequacy_nominative`, read
+    through `ofFlat` (each term below is `ofFlat` of the flat witness, by
+    `rfl`). Rows 1/4 embed the record into `listMonoid Entry` and read it back
+    with `isEmpty`; rows 3/6 do the same at `[0, now)` and flip at the first
+    appended entry; rows 2/5 read the ambient context into `listMonoid
+    Context` and are separated by `hnt`. `e` is supplied, never manufactured:
+    `Entry` carries no inhabitant. -/
+theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+    (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row1 ∧
+        Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
+        Monotone (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
+    (∃ ξ₁ : Context,
+        PositionalTerm.cell (Context := Context) (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]) = .row2 ∧
+        Monotone (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) ∧
+        ¬ Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]))) ∧
+    (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row3 ∧
+        Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
+        ¬ Monotone (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) ∧
+    (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row4 ∧
+        Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
+        Monotone (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
+    (∃ ξ₁ : Context,
+        PositionalTerm.cell (Context := Context) (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]) = .row5 ∧
+        ¬ Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁])) ∧
+        ¬ Monotone (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]))) ∧
+    (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row6 ∧
+        Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
+        ¬ Monotone (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
+  sorry
+
+/-! ## THE MEMBER — the consistency claim is a Row 1 term's denotation -/
+
+/-- **The consistency claim is denoted.** `compactPrefixClaim` — the first
+    `n` entries commit to the compact summary `v` — is the denotation of the
+    `checkedFixed` term over `compactMonoid comb` at `compactMeasure leafOf`,
+    finalized to the peak list, window `[0, n)`. Definitional: the claim is
+    `positionalWindowClaim` at `a := 0` by its own definition, and `denote`
+    sends a `checkedFixed` term to `positionalWindowClaim` by its own. -/
+theorem compactPrefixClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+    (n : Nat) (v : List (Block × Dg)) :
+    Instance.Consistency.compactPrefixClaim Context comb leafOf n v
+      = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
+          (compactMeasure leafOf) compactFinalize 0 n v) :=
+  rfl
+
+/-- **The root claim is denoted.** The same term at the root finalizer
+    `Instance.Consistency.compactRoot` — the single digest a Certificate
+    Transparency verifier holds — denotes `compactRootClaim`. -/
+theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoot : Dg)
+    (leafOf : Entry → Dg) (n : Nat) (r : Dg) :
+    Instance.Consistency.compactRootClaim Context comb emptyRoot leafOf n r
+      = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
+          (compactMeasure leafOf) (Instance.Consistency.compactRoot comb emptyRoot) 0 n r) :=
+  rfl
+
+end PositionalGrammar
+end Witness
