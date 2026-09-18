@@ -803,4 +803,97 @@ theorem entriesComb_not_rootInjective :
 
 end RootInjectiveNonWitness
 
+/-! ## `RootInjective` is satisfiable
+
+`entriesComb_not_rootInjective` refuted one carrier; it left the hypothesis
+itself unexamined. `Witness.PositionalBoundary.ValidCompact.blocks_unique`
+closes that question at the source: two compact ranges of the same
+`[a, b)` always share a block list, so *any* combiner whose bagging can
+recover the digests at that shared shape makes `RootInjective` hold. A
+free binary tree does exactly that — `FreeDigest.node`'s own constructor
+injectivity, nothing about hashes or collision resistance, peels one
+digest at a time off two bags built from the same blocks. -/
+
+section RootInjectiveWitness
+
+/-- A free binary tree of digests, plus a distinguished empty tree: the
+    plainest carrier whose `node` never collides except with itself, and
+    whose `leaf`/`empty` constructors let it stand in for `compactMeasure`'s
+    own leaf/empty shape (`leafOf := FreeDigest.leaf`,
+    `emptyRoot := FreeDigest.empty`) — a genuine instantiation, not merely
+    an abstract type with nothing to fold. -/
+inductive FreeDigest (Entry : Type) where
+  | leaf : Entry → FreeDigest Entry
+  | node : FreeDigest Entry → FreeDigest Entry → FreeDigest Entry
+  | empty : FreeDigest Entry
+
+/-- **Bagging through `FreeDigest.node` recovers the digest list**, given
+    the block list already agrees — so the two peak lists share the same
+    `[]`/singleton/longer shape at every step, and `node`'s own constructor
+    injectivity (`injection`) peels one digest at a time off the matching
+    shapes. -/
+theorem bagPeaks_freeDigest_inj {Entry : Type} :
+    ∀ {l₁ l₂ : List (Block × FreeDigest Entry)}, l₁.map Prod.fst = l₂.map Prod.fst →
+      bagPeaks FreeDigest.node FreeDigest.empty l₁ = bagPeaks FreeDigest.node FreeDigest.empty l₂ →
+      l₁ = l₂ := by
+  intro l₁
+  induction l₁ with
+  | nil =>
+      intro l₂ hmap _
+      cases l₂ with
+      | nil => rfl
+      | cons p rest => simp at hmap
+  | cons p t ih =>
+      intro l₂ hmap hbag
+      cases t with
+      | nil =>
+          cases l₂ with
+          | nil => simp at hmap
+          | cons p' rest' =>
+              cases rest' with
+              | nil =>
+                  have hfst : p.1 = p'.1 := by simpa using hmap
+                  have hsnd : p.2 = p'.2 := hbag
+                  have hpeq : p = p' := by
+                    obtain ⟨b1, d1⟩ := p
+                    obtain ⟨b2, d2⟩ := p'
+                    simp only [Prod.mk.injEq]
+                    exact ⟨hfst, hsnd⟩
+                  rw [hpeq]
+              | cons p2' rest'' => simp at hmap
+      | cons p2 rest =>
+          cases l₂ with
+          | nil => simp at hmap
+          | cons p' rest' =>
+              cases rest' with
+              | nil => simp at hmap
+              | cons p2' rest'' =>
+                  simp only [List.map_cons, List.cons.injEq] at hmap
+                  obtain ⟨hfst, hfst2, htailraw⟩ := hmap
+                  have htail : (p2 :: rest).map Prod.fst = (p2' :: rest'').map Prod.fst := by
+                    simp only [List.map_cons, List.cons.injEq]
+                    exact ⟨hfst2, htailraw⟩
+                  injection hbag with hsnd htailbag
+                  have htaileq := ih htail htailbag
+                  have hpeq : p = p' := by
+                    obtain ⟨b1, d1⟩ := p
+                    obtain ⟨b2, d2⟩ := p'
+                    simp only [Prod.mk.injEq]
+                    exact ⟨hfst, hsnd⟩
+                  rw [hpeq, htaileq]
+
+/-- **`RootInjective` is satisfiable.** Two compact ranges of the same
+    `[a, b)` share a block list (`ValidCompact.blocks_unique`), and bagging
+    that shared shape through `FreeDigest.node` recovers the digests at
+    each peak (`bagPeaks_freeDigest_inj`) — together, the compact range
+    itself. So the hypothesis every root-carrying theorem in this module
+    carries is not satisfiable by *nothing*; `entriesComb_not_rootInjective`
+    above only ruled out one particular (non-injective) combiner. -/
+theorem freeDigest_rootInjective (Entry : Type) :
+    RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty := by
+  intro a b x y hroot
+  exact Subtype.ext (bagPeaks_freeDigest_inj (ValidCompact.blocks_unique x.2 y.2) hroot)
+
+end RootInjectiveWitness
+
 end Instance.Consistency
