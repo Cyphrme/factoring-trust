@@ -14,7 +14,7 @@ homomorphism into a *specific* monoid, it is denoted by a term of our grammar.
 
 **Attribution.** This narrower leg is not new mathematics: it is a
 mechanization of Bird's **Homomorphism Lemma** (R.S. Bird, *An Introduction to
-the Theory of Lists*, PRG-56, 1987, §2.3, Lemma 1), proved there by exactly the
+the Theory of Lists*, PRG-56, 1986, §2.3, Lemma 1), proved there by exactly the
 construction used below — "Define `f` by the equation `f a = h[a]`. We show
 `h = (⊕/)·(f*)` by induction on the length of sequences." `f` there is `μ :=
 fun e => h [e]` here, `(⊕/)·(f*)` is `foldAll Γm (fun e => h [e])`, and the
