@@ -259,6 +259,15 @@ theorem positionalFold_eq_aux (μ : PositionalMeasure M Entry) (w : Record Entry
     positionalFold Γm μ w a (a + n) hab hb = positionalFoldAux Γm μ w a n hb :=
   castEnd_positionalFoldAux Γm μ w (Nat.add_sub_cancel_left a n) _ _ _
 
+/-- The positional fold of a width-one window is exactly the measure's own
+    value there — the base case any extraction reduces to (used by
+    `Witness.PositionalBoundary`'s strictness witness). -/
+theorem positionalFold_one (μ : PositionalMeasure M Entry) (w : Record Entry) (i : Nat)
+    (hw : i < w.length) :
+    positionalFold Γm μ w i (i + 1) (Nat.le_succ i) hw = μ i (w[i]'hw) := by
+  rw [positionalFold_eq_aux Γm μ w i 1 (Nat.le_succ i) hw]
+  exact Γm.id_left _
+
 theorem positionalFold_eq_castEnd_aux (μ : PositionalMeasure M Entry) (w : Record Entry)
     {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) (n : Nat) (h : a + n = b) :
     positionalFold Γm μ w a b hab hb = castEnd h (positionalFoldAux Γm μ w a n (h ▸ hb)) := by
