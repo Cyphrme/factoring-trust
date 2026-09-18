@@ -1788,5 +1788,146 @@ theorem compact_count_not_prefix_form :
     · exact Or.inr ⟨0, 14, by decide⟩
   · exact ⟨by decide, by decide, by decide, by decide, by decide, trivial⟩
 
+/-! ## Block-list uniqueness
+
+`ValidCompact` is a canonical decomposition, not merely *a* valid one: no
+two lists satisfy it for the same `[a, b)` unless they agree block-for-
+block. The argument turns on one fact about the head: a compact range's
+first block's size is forced, `Aligned`/divisibility ruling out anything
+larger and `NoAdjacentSiblings`, read through `sizesDesc_of_even`, ruling
+out anything smaller — a smaller head would force the *whole* range into a
+strictly descending run of sizes, and `sizesDesc_sum_lt` (below, mirroring
+`desc_two_pow_le`'s own induction) bounds that run's total width under
+twice the head, short of the other list's own (necessarily larger) head
+alone. Symmetric in the two lists, so neither head can be the smaller;
+equal, the tails recurse on a strictly smaller span (`b - a` itself, the
+well-founded measure). -/
+
+/-- **A strictly descending run of positive powers of two sums to less than
+    twice its own head.** Mirrors `desc_two_pow_le`'s own induction: each
+    step at least halves (the same divisibility fact), so the tail's own
+    sum is bounded by the head's own size, and adding the head keeps the
+    total under twice it. -/
+theorem sizesDesc_sum_lt :
+    ∀ (l : List Block) (x : Block), SizesDesc (x :: l) →
+      (∀ blk ∈ x :: l, blk.2 > 0) → (∀ blk ∈ x :: l, Aligned blk) →
+      ((x :: l).map Prod.snd).sum < 2 * x.2
+  | [], x, _, hpos, _ => by
+      have hxpos := hpos x (by simp)
+      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+      omega
+  | y :: l', x, hdesc, hpos, halign => by
+      obtain ⟨hlt, hdesc'⟩ := hdesc
+      have hpos' : ∀ blk ∈ y :: l', blk.2 > 0 := fun blk h => hpos blk (List.mem_cons_of_mem _ h)
+      have halign' : ∀ blk ∈ y :: l', Aligned blk := fun blk h => halign blk (List.mem_cons_of_mem _ h)
+      have ih := sizesDesc_sum_lt l' y hdesc' hpos' halign'
+      obtain ⟨jx, hjx⟩ := Aligned.size_two_pow (halign x (by simp)) (hpos x (by simp))
+      obtain ⟨jy, hjy⟩ := Aligned.size_two_pow (halign y (by simp)) (hpos y (by simp))
+      have hpow : (2 : Nat) ^ jy < 2 ^ jx := by rw [← hjy, ← hjx]; exact hlt
+      have hdvd : 2 * y.2 ∣ x.2 := by rw [hjy, hjx]; exact two_mul_two_pow_dvd hpow
+      have hle : 2 * y.2 ≤ x.2 := Nat.le_of_dvd (hpos x (by simp)) hdvd
+      have hsum : ((x :: y :: l').map Prod.snd).sum = x.2 + ((y :: l').map Prod.snd).sum := by
+        simp
+      rw [hsum]
+      omega
+
+/-- **A smaller head is impossible.** Two compact ranges of the same
+    `[a, b)`: if the first's head block is strictly smaller than the
+    second's, `Aligned` puts the first's own size (a power of two,
+    `Aligned.size_two_pow`) as a divisor of the second's (`two_mul_two_pow_dvd`
+    on the exponents), which divides the shared offset `a`
+    (`Aligned.size_dvd_offset` on the second) — so the first's own head sits
+    at a multiple of *twice* its size, and `sizesDesc_of_even` forces the
+    whole first range's sizes to strictly descend from there.
+    `sizesDesc_sum_lt` then bounds the first range's own total width under
+    `2 * blk1.2 ≤ blk2.2 ≤ b - a`, contradicting the first range's actual
+    width `b - a`. -/
+theorem ValidCompact.head_lt_false {blk1 blk2 : Block} {d1 d2 : D} {tl1 tl2 : List (Block × D)}
+    {a b : Nat} (h₁ : ValidCompact ((blk1, d1) :: tl1) a b)
+    (h₂ : ValidCompact ((blk2, d2) :: tl2) a b) (hlt : blk1.2 < blk2.2) : False := by
+  obtain ⟨hoff1, hpos1, halign1, _⟩ := ValidCompact_cons_inv h₁
+  obtain ⟨hoff2, hpos2, halign2, _⟩ := ValidCompact_cons_inv h₂
+  obtain ⟨j1, hj1⟩ := Aligned.size_two_pow halign1 hpos1
+  obtain ⟨j2, hj2⟩ := Aligned.size_two_pow halign2 hpos2
+  have hpow : (2 : Nat) ^ j1 < 2 ^ j2 := by rw [← hj1, ← hj2]; exact hlt
+  have hdvd12 : 2 * blk1.2 ∣ blk2.2 := by rw [hj1, hj2]; exact two_mul_two_pow_dvd hpow
+  have hdvd2a : blk2.2 ∣ blk2.1 := Aligned.size_dvd_offset halign2 hpos2
+  have heven1 : 2 * blk1.2 ∣ blk1.1 := by
+    rw [hoff1, ← hoff2]; exact Nat.dvd_trans hdvd12 hdvd2a
+  obtain ⟨_, hcons1, hsum1, hposAll1, halignAll1, hns1⟩ := h₁
+  simp only [List.map_cons] at hcons1 hposAll1 halignAll1 hns1
+  simp only [List.map_cons, List.sum_cons] at hsum1
+  have hdesc1 : SizesDesc (blk1 :: tl1.map Prod.fst) :=
+    sizesDesc_of_even (tl1.map Prod.fst) blk1 a hcons1 hposAll1 halignAll1 hns1 heven1
+  have hsumlt : ((blk1 :: tl1.map Prod.fst).map Prod.snd).sum < 2 * blk1.2 :=
+    sizesDesc_sum_lt (tl1.map Prod.fst) blk1 hdesc1 hposAll1 halignAll1
+  simp only [List.map_cons, List.sum_cons] at hsumlt
+  obtain ⟨_, _, hsum2, _, _, _⟩ := h₂
+  simp only [List.map_cons, List.sum_cons] at hsum2
+  have hge12 : 2 * blk1.2 ≤ blk2.2 := Nat.le_of_dvd hpos2 hdvd12
+  omega
+
+/-- **`ValidCompact` determines its own block list.** Two compact ranges of
+    the same `[a, b)` share the same blocks (offsets and lengths; digests
+    may still differ) — the canonical-decomposition property
+    `RootInjective`'s satisfiability rests on (`Instance.Consistency`):
+    without it, no combiner's `bagPeaks` could ever recover a compact range
+    from its bagged root, since two *different* block lists could always be
+    built to bag to the same value regardless of `comb`. Strong induction on
+    `b - a`: the heads agree (`head_lt_false` rules out either being
+    smaller), and the tails recurse on the strictly smaller span left after
+    removing the shared head. -/
+theorem ValidCompact.blocks_unique {l₁ l₂ : List (Block × D)} {a b : Nat}
+    (h₁ : ValidCompact l₁ a b) (h₂ : ValidCompact l₂ a b) :
+    l₁.map Prod.fst = l₂.map Prod.fst := by
+  have H : ∀ n : Nat, ∀ (a b : Nat) (l₁ l₂ : List (Block × D)), b - a = n →
+      ValidCompact l₁ a b → ValidCompact l₂ a b → l₁.map Prod.fst = l₂.map Prod.fst := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro a b l₁ l₂ hn h₁ h₂
+      cases l₁ with
+      | nil =>
+        cases l₂ with
+        | nil => rfl
+        | cons p₂ tl2 =>
+          obtain ⟨blk2, d2⟩ := p₂
+          exfalso
+          obtain ⟨_, _, hsum1, _, _, _⟩ := h₁
+          obtain ⟨_, hpos2, _, htl2⟩ := ValidCompact_cons_inv h₂
+          have hle2 : a + blk2.2 ≤ b := htl2.1
+          simp only [List.map_nil, List.sum_nil] at hsum1
+          omega
+      | cons p₁ tl1 =>
+        obtain ⟨blk1, d1⟩ := p₁
+        cases l₂ with
+        | nil =>
+          exfalso
+          obtain ⟨_, _, hsum2, _, _, _⟩ := h₂
+          obtain ⟨_, hpos1, _, htl1⟩ := ValidCompact_cons_inv h₁
+          have hle1 : a + blk1.2 ≤ b := htl1.1
+          simp only [List.map_nil, List.sum_nil] at hsum2
+          omega
+        | cons p₂ tl2 =>
+          obtain ⟨blk2, d2⟩ := p₂
+          obtain ⟨hoff1, hpos1, _, htl1⟩ := ValidCompact_cons_inv h₁
+          obtain ⟨hoff2, hpos2, _, htl2⟩ := ValidCompact_cons_inv h₂
+          have hsize : blk1.2 = blk2.2 := by
+            rcases Nat.lt_trichotomy blk1.2 blk2.2 with hlt | heq | hgt
+            · exact (ValidCompact.head_lt_false h₁ h₂ hlt).elim
+            · exact heq
+            · exact (ValidCompact.head_lt_false h₂ h₁ hgt).elim
+          have hle1 : a + blk1.2 ≤ b := htl1.1
+          have hn' : b - (a + blk1.2) < n := by omega
+          have htl2adj : ValidCompact tl2 (a + blk1.2) b := by rw [hsize]; exact htl2
+          have hrec := ih (b - (a + blk1.2)) hn' (a + blk1.2) b tl1 tl2 rfl htl1 htl2adj
+          have hblk1eq : blk1 = blk2 := by
+            obtain ⟨o1, s1⟩ := blk1
+            obtain ⟨o2, s2⟩ := blk2
+            simp only [Prod.mk.injEq]
+            exact ⟨hoff1.trans hoff2.symm, hsize⟩
+          simp only [List.map_cons, hblk1eq, hrec]
+  exact H (b - a) a b l₁ l₂ rfl h₁ h₂
+
 end PositionalBoundary
 end Witness
