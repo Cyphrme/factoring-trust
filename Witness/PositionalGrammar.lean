@@ -217,8 +217,13 @@ theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Commitment Ent
     Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Monotone (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       ∃ S : Scheme Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
-        EnduringSound S := by
-  sorry
+        EnduringSound S :=
+  ⟨Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
+    Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
+    endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
+      (Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
+      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)
+      (hasChecker_trivial _)⟩
 
 /-! ## CONSERVATIVITY — the flat grammar is the one-object case -/
 
@@ -241,7 +246,7 @@ def ofFlat : @Term Entry Context M' Γflat V → @PositionalTerm Entry Context (
 /-- `ofFlat` preserves the row: the same constructor on both sides. -/
 theorem ofFlat_cell (t : @Term Entry Context M' Γflat V) :
     (ofFlat t).cell = t.cell := by
-  sorry
+  cases t <;> rfl
 
 /-- A flat term's window, at the record `w`, is a window: `a ≤ b` for the
     fixed rows, `a ≤ w.length` for the moving rows `[a, now)`. Outside this
@@ -265,14 +270,104 @@ def Ordered : @Term Entry Context M' Γflat V → Record Entry → Prop
 theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (ξ : Context)
     (hord : Ordered t w) :
     denote Context (ofFlat t) w ξ ↔ Witness.Grammar.denote Context t w ξ := by
-  sorry
+  cases t with
+  | checkedFixed μ f a b v =>
+      exact Instance.PositionalWindow.positionalWindowClaim_flat_iff Γflat μ f hord v w ξ
+  | uncheckedFixed μ f a b v =>
+      exact Instance.PositionalWindow.positionalWindowClaim_flat_iff Γflat μ f hord v w ξ
+  | worldFixed μ f a b v =>
+      exact Instance.PositionalWindow.positionalWindowClaim_flat_iff Γflat (fun e => μ e ξ) f hord v w ξ
+  | checkedMoving μ f a v =>
+      have hslice : slice w a w.length = w.drop a := by simp [slice]
+      have hstep : ∀ ha : a ≤ w.length,
+          positionalFold (flat Γflat) (fun _ e => μ e) w a w.length ha (Nat.le_refl _)
+            = foldAll Γflat μ (w.drop a) := by
+        intro ha
+        rw [positionalFold_flat, rangeFold_eq_foldAll_slice, hslice]
+      constructor
+      · rintro ⟨ha, heq⟩
+        show f (foldAll Γflat μ (w.drop a)) = v
+        rw [← hstep ha]; exact heq
+      · intro heq
+        exact ⟨hord, by rw [hstep hord]; exact heq⟩
+  | uncheckedMoving μ f a v =>
+      have hslice : slice w a w.length = w.drop a := by simp [slice]
+      have hstep : ∀ ha : a ≤ w.length,
+          positionalFold (flat Γflat) (fun _ e => μ e) w a w.length ha (Nat.le_refl _)
+            = foldAll Γflat μ (w.drop a) := by
+        intro ha
+        rw [positionalFold_flat, rangeFold_eq_foldAll_slice, hslice]
+      constructor
+      · rintro ⟨ha, heq⟩
+        show f (foldAll Γflat μ (w.drop a)) = v
+        rw [← hstep ha]; exact heq
+      · intro heq
+        exact ⟨hord, by rw [hstep hord]; exact heq⟩
+  | worldMoving μ f a v =>
+      have hslice : slice w a w.length = w.drop a := by simp [slice]
+      have hstep : ∀ ha : a ≤ w.length,
+          positionalFold (flat Γflat) (fun _ e => μ e ξ) w a w.length ha (Nat.le_refl _)
+            = foldAll Γflat (fun e => μ e ξ) (w.drop a) := by
+        intro ha
+        rw [positionalFold_flat, rangeFold_eq_foldAll_slice, hslice]
+      constructor
+      · rintro ⟨ha, heq⟩
+        show f (foldAll Γflat (fun e => μ e ξ) (w.drop a)) = v
+        rw [← hstep ha]; exact heq
+      · intro heq
+        exact ⟨hord, by rw [hstep hord]; exact heq⟩
+
+private theorem denote_ofFlat_determined {t : @Term Entry Context M' Γflat V}
+    (hdet : Determined (Witness.Grammar.denote Context t))
+    (hordAll : ∀ w : Record Entry, Ordered t w) :
+    Determined (denote Context (ofFlat t)) := by
+  intro w ξ ξ'
+  rw [denote_ofFlat t w ξ (hordAll w), denote_ofFlat t w ξ' (hordAll w)]
+  exact hdet w ξ ξ'
+
+private theorem denote_ofFlat_monotone {t : @Term Entry Context M' Γflat V}
+    (hmono : Monotone (Witness.Grammar.denote Context t))
+    (hordAll : ∀ w : Record Entry, Ordered t w) :
+    Monotone (denote Context (ofFlat t)) := by
+  intro w w' ξ hφ hext
+  rw [denote_ofFlat t w ξ (hordAll w)] at hφ
+  rw [denote_ofFlat t w' ξ (hordAll w')]
+  exact hmono w w' ξ hφ hext
+
+private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat V}
+    (hndet : ¬ Determined (Witness.Grammar.denote Context t))
+    (hordAll : ∀ w : Record Entry, Ordered t w) :
+    ¬ Determined (denote Context (ofFlat t)) := by
+  intro hdet
+  apply hndet
+  intro w ξ ξ'
+  have h1 := denote_ofFlat t w ξ (hordAll w)
+  have h2 := denote_ofFlat t w ξ' (hordAll w)
+  exact h1.symm.trans ((hdet w ξ ξ').trans h2)
+
+private theorem denote_ofFlat_not_monotone {t : @Term Entry Context M' Γflat V}
+    (hnmono : ¬ Monotone (Witness.Grammar.denote Context t))
+    (hordAll : ∀ w : Record Entry, Ordered t w) :
+    ¬ Monotone (denote Context (ofFlat t)) := by
+  intro hmono
+  apply hnmono
+  intro w w' ξ hφ hext
+  have hφ2 := (denote_ofFlat t w ξ (hordAll w)).mpr hφ
+  have hφ2' := hmono w w' ξ hφ2 hext
+  exact (denote_ofFlat t w' ξ (hordAll w')).mp hφ2'
 
 /-- **The boundary, positional side.** On a non-window the positional
     reading denotes nothing: no bound witness exists. -/
 theorem denote_ofFlat_not_ordered (t : @Term Entry Context M' Γflat V) (w : Record Entry)
     (ξ : Context) (hord : ¬ Ordered t w) :
     ¬ denote Context (ofFlat t) w ξ := by
-  sorry
+  cases t with
+  | checkedFixed μ f a b v => rintro ⟨hab, _, _⟩; exact hord hab
+  | uncheckedFixed μ f a b v => rintro ⟨hab, _, _⟩; exact hord hab
+  | worldFixed μ f a b v => rintro ⟨hab, _, _⟩; exact hord hab
+  | checkedMoving μ f a v => rintro ⟨ha, _⟩; exact hord ha
+  | uncheckedMoving μ f a v => rintro ⟨ha, _⟩; exact hord ha
+  | worldMoving μ f a v => rintro ⟨ha, _⟩; exact hord ha
 
 /-- **The boundary, flat side.** On a non-window the flat term reads no entry
     of the record: two records of the same length are indistinguishable to it.
@@ -284,7 +379,58 @@ theorem denote_ofFlat_not_ordered (t : @Term Entry Context M' Γflat V) (w : Rec
 theorem flatDenote_blind_of_not_ordered (t : @Term Entry Context M' Γflat V) (w w' : Record Entry)
     (ξ : Context) (hord : ¬ Ordered t w) (hlen : w.length = w'.length) :
     Witness.Grammar.denote Context t w ξ ↔ Witness.Grammar.denote Context t w' ξ := by
-  sorry
+  cases t with
+  | checkedFixed μ f a b v =>
+      have hord' : ¬ a ≤ b := hord
+      have he : ∀ ww : Record Entry, Witness.Grammar.rangeFold Γflat μ ww a b = Γflat.e := by
+        intro ww
+        show foldAll Γflat μ ((ww.take b).drop a) = Γflat.e
+        rw [List.drop_eq_nil_of_le (by rw [List.length_take]; omega), foldAll_nil]
+      show (b ≤ w.length ∧ f (Witness.Grammar.rangeFold Γflat μ w a b) = v)
+          ↔ (b ≤ w'.length ∧ f (Witness.Grammar.rangeFold Γflat μ w' a b) = v)
+      rw [he w, he w', hlen]
+  | uncheckedFixed μ f a b v =>
+      have hord' : ¬ a ≤ b := hord
+      have he : ∀ ww : Record Entry, Witness.Grammar.rangeFold Γflat μ ww a b = Γflat.e := by
+        intro ww
+        show foldAll Γflat μ ((ww.take b).drop a) = Γflat.e
+        rw [List.drop_eq_nil_of_le (by rw [List.length_take]; omega), foldAll_nil]
+      show (b ≤ w.length ∧ f (Witness.Grammar.rangeFold Γflat μ w a b) = v)
+          ↔ (b ≤ w'.length ∧ f (Witness.Grammar.rangeFold Γflat μ w' a b) = v)
+      rw [he w, he w', hlen]
+  | worldFixed μ f a b v =>
+      have hord' : ¬ a ≤ b := hord
+      have he : ∀ ww : Record Entry,
+          Witness.Grammar.rangeFold Γflat (fun e => μ e ξ) ww a b = Γflat.e := by
+        intro ww
+        show foldAll Γflat (fun e => μ e ξ) ((ww.take b).drop a) = Γflat.e
+        rw [List.drop_eq_nil_of_le (by rw [List.length_take]; omega), foldAll_nil]
+      show (b ≤ w.length ∧ f (Witness.Grammar.rangeFold Γflat (fun e => μ e ξ) w a b) = v)
+          ↔ (b ≤ w'.length ∧ f (Witness.Grammar.rangeFold Γflat (fun e => μ e ξ) w' a b) = v)
+      rw [he w, he w', hlen]
+  | checkedMoving μ f a v =>
+      have hord' : ¬ a ≤ w.length := hord
+      have he : ∀ ww : Record Entry, ww.length < a → foldAll Γflat μ (ww.drop a) = Γflat.e := by
+        intro ww hww
+        rw [List.drop_eq_nil_of_le (by omega), foldAll_nil]
+      show f (foldAll Γflat μ (w.drop a)) = v ↔ f (foldAll Γflat μ (w'.drop a)) = v
+      rw [he w (by omega), he w' (by omega)]
+  | uncheckedMoving μ f a v =>
+      have hord' : ¬ a ≤ w.length := hord
+      have he : ∀ ww : Record Entry, ww.length < a → foldAll Γflat μ (ww.drop a) = Γflat.e := by
+        intro ww hww
+        rw [List.drop_eq_nil_of_le (by omega), foldAll_nil]
+      show f (foldAll Γflat μ (w.drop a)) = v ↔ f (foldAll Γflat μ (w'.drop a)) = v
+      rw [he w (by omega), he w' (by omega)]
+  | worldMoving μ f a v =>
+      have hord' : ¬ a ≤ w.length := hord
+      have he : ∀ ww : Record Entry, ww.length < a →
+          foldAll Γflat (fun e => μ e ξ) (ww.drop a) = Γflat.e := by
+        intro ww hww
+        rw [List.drop_eq_nil_of_le (by omega), foldAll_nil]
+      show f (foldAll Γflat (fun e => μ e ξ) (w.drop a)) = v
+          ↔ f (foldAll Γflat (fun e => μ e ξ) (w'.drop a)) = v
+      rw [he w (by omega), he w' (by omega)]
 
 end Conservativity
 
@@ -302,7 +448,12 @@ theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     ∃ t : @PositionalTerm Entry Context M Γm V,
       ∀ (w : Record Entry) (ξ : Context),
         denote Context t w ξ ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v := by
-  sorry
+  refine ⟨PositionalTerm.checkedFixed (Γm := Γm) (measureOf hh) finalize a b v, fun w ξ => ?_⟩
+  show (∃ (hab : a ≤ b) (hb : b ≤ w.length),
+      finalize (positionalFold Γm (measureOf hh) w a b hab hb) = v)
+    ↔ ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (hh a b w hab hb) = v
+  refine exists_congr fun hab => exists_congr fun hb => ?_
+  rw [positionalFold_measureOf Γm hhh w hab hb]
 
 /-- **COVERAGE, moving window.** The same at `[a, now)`: the claim "`a ≤
     w.length` and `finalize (hh a w.length w) = v`" is the denotation of a
@@ -315,7 +466,12 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
       ∀ (w : Record Entry) (ξ : Context),
         denote Context t w ξ ↔
           ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v := by
-  sorry
+  refine ⟨PositionalTerm.checkedMoving (Γm := Γm) (measureOf hh) finalize a v, fun w ξ => ?_⟩
+  show (∃ ha : a ≤ w.length,
+      finalize (positionalFold Γm (measureOf hh) w a w.length ha (Nat.le_refl _)) = v)
+    ↔ ∃ ha : a ≤ w.length, finalize (hh a w.length w ha (Nat.le_refl _)) = v
+  refine exists_congr fun ha => ?_
+  rw [positionalFold_measureOf Γm hhh w ha (Nat.le_refl _)]
 
 /-- **`Witness.Coverage.coverage`, recovered.** The flat coverage leg, binder
     for binder, as a corollary of `coverage_moving` at `flat Γm` over the
@@ -326,7 +482,10 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
 theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage.IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
       ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
-  sorry
+  obtain ⟨Γm, h0, happ⟩ := hh
+  refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v, fun w ξ => ?_⟩
+  show foldAll Γm (fun e => h [e]) (w.drop 0) = v ↔ h w = v
+  rw [List.drop_zero, Witness.Positional.foldAll_eq_of_isListHom Γm h h0 happ w]
 
 /-- The recovered statement is the original's: an equation between two proofs
     typechecks only when their propositions agree, so this is a check on the
@@ -383,7 +542,27 @@ theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ �
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
         ¬ Monotone (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
-  sorry
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row1_witness_nondegenerate (Context := Context)
+    exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
+      denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
+  · obtain ⟨ξ₁, hcell, hmono, hndet⟩ :=
+      Witness.Grammar.row2_witness_nondegenerate (Context := Context) hnt e
+    exact ⟨ξ₁, rfl, denote_ofFlat_monotone hmono (fun w => Nat.zero_le _),
+      denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _)⟩
+  · obtain ⟨hcell, hdet, hnmono⟩ := Witness.Grammar.row3_witness_nondegenerate (Context := Context) e
+    exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
+      denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
+  · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row4_witness_nondegenerate (Context := Context)
+    exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
+      denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
+  · obtain ⟨ξ₁, hcell, hndet, hnmono⟩ :=
+      Witness.Grammar.row5_witness_nondegenerate (Context := Context) hnt e
+    exact ⟨ξ₁, rfl, denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _),
+      denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
+  · obtain ⟨hcell, hdet, hnmono⟩ := Witness.Grammar.row6_witness_nondegenerate (Context := Context) e
+    exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
+      denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
 
 /-! ## THE MEMBER — the consistency claim is a Row 1 term's denotation -/
 
