@@ -258,18 +258,6 @@ def recombine :
       castEnd (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
         (Γm.op (hcons.1 ▸ m : M a (a + blk.2)) (recombine rest (a + blk.2) hcons.2))
 
-/-- The lengths `recombine` sums over a `buildCert`-built certificate are
-    exactly the underlying block list's own lengths — `p.1.2` is `blk.2` for
-    the block `buildCert` folded, and `buildCert_map_fst` says which block
-    that was. -/
-theorem buildCert_map_snd (μ : PositionalMeasure M Entry) (w : Record Entry) (l : List Block)
-    (h : ∀ blk ∈ l, blk.1 + blk.2 ≤ w.length) :
-    (buildCert Γm μ w l h).map (fun p => p.1.2) = l.map Prod.snd := by
-  have hcomp : (buildCert Γm μ w l h).map (fun p => p.1.2)
-      = ((buildCert Γm μ w l h).map Sigma.fst).map Prod.snd := by
-    simp [List.map_map, Function.comp]
-  rw [hcomp, buildCert_map_fst]
-
 /-- A `castEnd` along a proof of equal end indices commutes past
     `positionalFold`: both sides reduce, after substituting the equality, to
     the same fold at the same (now shared) endpoint, differing only in which
