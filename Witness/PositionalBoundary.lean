@@ -18,7 +18,11 @@ conclusion to manufacture them; `sound_unsatisfiable`, restated against the
 old (existential) shape, is why — that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
 `w.length`. `representation`/`representation_fold` re-prove unchanged over
-the repair, so they are applicable, not merely valid in isolation.
+the repair, so they are applicable, not merely valid in isolation. Whether
+`Instance.PositionalWindow`'s own construction satisfies the repaired
+`Sound` — [PM20]'s obligation (2), the reason the old shape was found
+unsatisfiable in the first place — is not attempted here; the repair only
+restores the premise to one a real scheme *could* discharge.
 
 The compact-range obligation **is discharged**, positionally: `mergePeaksFuel`
 ("The compact range: why 'merging with carrying' cannot be a positional
