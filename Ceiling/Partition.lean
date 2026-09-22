@@ -11,6 +11,14 @@ statement that the anonymous part is empty; the total ceiling is the
 statement that the surface holds nothing but seeds; the distance to the
 ceiling is the size of the vouched part.
 
+Sizes here are numbers of distinct parts (`Ceiling.card`), a part being a
+`Node` value: the surface is filtered from the tree unfolding `depclosure`,
+which lists a shared part once per build path, and the partition's counts
+count it once. Cover and disjointness are membership facts and need no such
+care; the size identity (`trustSurface_partition_card`) holds for distinct
+counts because the three parts are cut from one list by one function,
+`classify`, so deduplicating commutes with each cut (`nub_filter`).
+
 Homed in its own file — previously the tail of `Ceiling.Accounting` —
 because the partition depends only on `trustSurface`, `classify`,
 `distance`, `ProvenanceFloor`, and `Total`, all imported rather than
@@ -45,7 +53,7 @@ def surfaceSeeds (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk 
 /-- The surface's vouched-not-yet-closed part: every trust-surface member
     `classify` puts in `.attestGap` — established but the closure-mode
     conjunction still fails. This is exactly `distance`'s own filter
-    (`distance_eq_length_vouched`). -/
+    (`distance_eq_card_vouched`). -/
 def surfaceVouched (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : List (Node Payload) :=
   (trustSurface gate tagOf closureOk P σ a).filter fun m =>
@@ -194,17 +202,23 @@ theorem trustSurface_partition_disjoint_vouched_anonymous (gate : Payload → Bo
   rw [h1.2] at h2
   exact absurd h2.2 (by decide)
 
-/-- The length identity the figure draws: the surface's size is the sum of
-    its three named parts' sizes. -/
-theorem trustSurface_partition_length (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
-    (trustSurface gate tagOf closureOk P σ a).length =
-      (surfaceSeeds gate tagOf closureOk P σ a).length +
-      (surfaceVouched gate tagOf closureOk P σ a).length +
-      (surfaceAnonymous gate tagOf closureOk P σ a).length := by
-  unfold surfaceSeeds surfaceVouched surfaceAnonymous
+/-- The size identity the figure draws: the surface's number of distinct
+    parts is the sum of its three named parts' numbers of distinct parts,
+    `|Σ| = |G| + |V| + |A|`. Deduplication commutes with each part's filter
+    (`nub_filter`), so the three parts of the deduplicated surface are the
+    deduplicated parts, and `length_eq_split_three` splits that list. -/
+theorem trustSurface_partition_card [DecidableEq Payload] (gate : Payload → Bool)
+    (tagOf : Payload → Tag) (closureOk : Payload → Bool) (P : Policy Signer)
+    (σ : Snapshot Signer Tag) (a : Node Payload) :
+    card (trustSurface gate tagOf closureOk P σ a) =
+      card (surfaceSeeds gate tagOf closureOk P σ a) +
+      card (surfaceVouched gate tagOf closureOk P σ a) +
+      card (surfaceAnonymous gate tagOf closureOk P σ a) := by
+  unfold surfaceSeeds surfaceVouched surfaceAnonymous card
+  rw [nub_filter, nub_filter, nub_filter]
   apply length_eq_split_three
   intro m hmem
+  have hmem := mem_nub.mp hmem
   simp only [trustSurface, List.mem_filter] at hmem
   simpa using hmem.2
 
@@ -223,11 +237,11 @@ theorem trustSurface_partition_perm (gate : Payload → Bool) (tagOf : Payload �
 
 /-- **`trustSurface_partition`**: the surface is partitioned by its three
     named parts — every member falls into exactly one (cover and pairwise
-    disjointness) and the sizes add up (the length identity the figure
-    draws), bundling `trustSurface_partition_cover`, the three
+    disjointness) and the sizes, as distinct counts, add up (the identity
+    the figure draws), bundling `trustSurface_partition_cover`, the three
     `trustSurface_partition_disjoint_*` lemmas, and
-    `trustSurface_partition_length`. -/
-theorem trustSurface_partition (gate : Payload → Bool) (tagOf : Payload → Tag)
+    `trustSurface_partition_card`. -/
+theorem trustSurface_partition [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
     (∀ m ∈ trustSurface gate tagOf closureOk P σ a,
         m ∈ surfaceSeeds gate tagOf closureOk P σ a ∨
@@ -236,23 +250,25 @@ theorem trustSurface_partition (gate : Payload → Bool) (tagOf : Payload → Ta
     ((∀ m, m ∈ surfaceSeeds gate tagOf closureOk P σ a → m ∉ surfaceVouched gate tagOf closureOk P σ a) ∧
      (∀ m, m ∈ surfaceSeeds gate tagOf closureOk P σ a → m ∉ surfaceAnonymous gate tagOf closureOk P σ a) ∧
      (∀ m, m ∈ surfaceVouched gate tagOf closureOk P σ a → m ∉ surfaceAnonymous gate tagOf closureOk P σ a)) ∧
-    (trustSurface gate tagOf closureOk P σ a).length =
-      (surfaceSeeds gate tagOf closureOk P σ a).length +
-      (surfaceVouched gate tagOf closureOk P σ a).length +
-      (surfaceAnonymous gate tagOf closureOk P σ a).length :=
+    card (trustSurface gate tagOf closureOk P σ a) =
+      card (surfaceSeeds gate tagOf closureOk P σ a) +
+      card (surfaceVouched gate tagOf closureOk P σ a) +
+      card (surfaceAnonymous gate tagOf closureOk P σ a) :=
   ⟨fun m hmem => trustSurface_partition_cover gate tagOf closureOk P σ a m hmem,
     ⟨fun m h1 h2 => trustSurface_partition_disjoint_seeds_vouched gate tagOf closureOk P σ a m h1 h2,
      fun m h1 h2 => trustSurface_partition_disjoint_seeds_anonymous gate tagOf closureOk P σ a m h1 h2,
      fun m h1 h2 => trustSurface_partition_disjoint_vouched_anonymous gate tagOf closureOk P σ a m h1 h2⟩,
-    trustSurface_partition_length gate tagOf closureOk P σ a⟩
+    trustSurface_partition_card gate tagOf closureOk P σ a⟩
 
-/-- **`distance_eq_length_vouched`**: the distance to the ceiling is exactly
-    the size of the vouched-not-yet-closed part — `distance` and
-    `surfaceVouched` filter the same predicate over the same list, so this
-    holds by definition. Lets the paper cite `|V|` directly. -/
-theorem distance_eq_length_vouched (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
-    distance gate tagOf closureOk P σ a = (surfaceVouched gate tagOf closureOk P σ a).length := rfl
+/-- **`distance_eq_card_vouched`**: the distance to the ceiling is exactly
+    the size of the vouched-not-yet-closed part, its number of distinct
+    parts — `distance` and `surfaceVouched` filter the same predicate over
+    the same list, so this holds by definition. Lets the paper cite `|V|`
+    directly. -/
+theorem distance_eq_card_vouched [DecidableEq Payload] (gate : Payload → Bool)
+    (tagOf : Payload → Tag) (closureOk : Payload → Bool) (P : Policy Signer)
+    (σ : Snapshot Signer Tag) (a : Node Payload) :
+    distance gate tagOf closureOk P σ a = card (surfaceVouched gate tagOf closureOk P σ a) := rfl
 
 /-- Step lemma: a `derived` node's `classify` verdict `.establishGap` forces
     its own establishment false — the cascade only reaches `.establishGap`
