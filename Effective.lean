@@ -4,6 +4,7 @@ import Effective.NonCertifiable
 import Effective.Lifting
 import Effective.HonestGrammar
 import Effective.Composition
+import Effective.Necessity
 
 /-!
 # Effective — the computable stratum
@@ -17,5 +18,8 @@ cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 `Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
-under every computable injective lift.
+under every computable injective lift. `Effective.Necessity` shows the model's
+three structural parts — growth order, verifier's bound, and context — are each
+jointly necessary: dropping any one lets some claim the full model leaves to
+trust read as fully verified.
 -/
