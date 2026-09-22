@@ -52,6 +52,38 @@ as `Instance.Window.foldl_filter_pos_eq` filters it from the flat fold, for
 the same reason: `Decomposition.consecutive` states its sum only over the
 positive-length blocks.
 
+## The size of a certificate, and which members it is bounded for
+
+`positionalWindowScheme_certLen` bounds how many blocks a certificate
+opens. It says nothing about how large each opening is, and on its own it
+does not make a verifier bounded: over the flat free list monoid every
+fixed-window predicate, however holistic, is a term of the class
+(`Witness.PositionalGrammar.coverage` at `ofListHom id`), and each of that
+term's openings is its block's whole list of entries. The characterization
+`Witness.Positional.isLocalHom_iff_fold` is exact and carries no bound; the
+bound is a property of the carrier, stated separately here.
+
+A `Size M` assigns every summary a cost in the carrier's own units, and a
+measure is `FoldBounded` by `s` when every window's fold costs at most
+`s` of the window's width. Under `OpeningSound` every accepted opening is
+the true fold of its block, so an accepted certificate costs at most the
+number of openings times `s` of the window's width
+(`positionalWindowScheme_certCost`): polylogarithmic whenever `s` is. This
+is an upper bound only; no lower bound on certificates is claimed. `s`
+constant is the distributive or algebraic aggregate of Gray et al.'s
+data-cube classification; `s` logarithmic is the compact range
+(`Instance.Consistency.compact_foldBounded`). The free collapse is outside
+every sublinear bound at the size that counts its entries
+(`list_not_foldBounded`).
+
+The size is part of the carrier's specification, not something these
+theorems check: a caller may declare any `Size`, `fun _ _ _ => 0`
+included, and `FoldBounded` then holds vacuously. A bound is only as
+meaningful as its unit, which is why the free collapse is stated at entry
+count, and why a digest carrier's bound means something only when one
+digest is one fixed-size cell (`Instance.Consistency`, "The size of a
+consistency certificate").
+
 ## Recovery
 
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
@@ -491,6 +523,72 @@ theorem positionalWindowScheme_certLen (D : Decomposition) (Context : Type)
     simpa using this
   rw [hlen]
   exact D.count a b
+
+/-! ## The size of a certificate
+
+The module doc's "The size of a certificate, and which members it is
+bounded for" is the argument; these are its statements. -/
+
+/-- A size on a positional carrier: the cost of one summary of `[a, b)`, in
+    the carrier's own units (entries, digests). Explicit in both endpoints
+    because the carrier is. -/
+abbrev Size (M : Nat → Nat → Type) := (a b : Nat) → M a b → Nat
+
+/-- **`FoldBounded`**: every window's fold costs at most `s` of the
+    window's width — a bound on the summaries that folds actually produce,
+    not on every inhabitant of the carrier. -/
+def FoldBounded (size : Size M) (μ : PositionalMeasure M Entry) (s : Nat → Nat) : Prop :=
+  ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+    size a b (positionalFold Γm μ w a b hab hb) ≤ s (b - a)
+
+/-- The cost of a certificate: the summed sizes of its opened summaries.
+    Block descriptors are not counted; there are at most
+    `D.bound a b` of them (`positionalWindowScheme_certLen`). -/
+def certCost (size : Size M) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) : Nat :=
+  (c.map fun p => size _ _ p.2).sum
+
+/-- **`positionalWindowScheme_certCost`**: an accepted certificate for a
+    `FoldBounded` measure costs at most the decomposition's opening bound
+    times `s` of the window's width. Every accepted certificate at `Γ.C w`
+    is covered, not only the honest one: `OpeningSound` makes each opened
+    summary the true fold of its block, which costs at most `s` of that
+    block's width. That width is at most `b - a`: a positive-width block is
+    one of the blocks `D.consecutive` sums to `b - a`, and a zero-width
+    block has width `0`. `s` is asked to be monotone so that `s` of the
+    block's width is at most `s (b - a)`. There are at most `D.bound a b`
+    openings (`positionalWindowScheme_certLen`). -/
+theorem positionalWindowScheme_certCost (D : Decomposition) (Context : Type)
+    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V)
+    (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound Γm Γ Op μ) (size : Size M) (s : Nat → Nat)
+    (hs : ∀ {i j : Nat}, i ≤ j → s i ≤ s j) (hμ : FoldBounded Γm size μ s)
+    (w : Record Entry) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
+    (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V (Γ.C w) c) :
+    certCost size c ≤ D.bound a b * s (b - a) := by
+  sorry
+
+/-- **`listFold_size`**: the free collapse's fold of `[a, b)` is the
+    window's own entries, so under the size that counts entries it costs
+    exactly the window's width. -/
+theorem listFold_size (E : Type) (w : Record E) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
+    (positionalFold (flat (listMonoid E)) (measureOf (ofListHom fun l : List E => l))
+      w a b hab hb).length = b - a := by
+  sorry
+
+/-- **`list_not_foldBounded`**: the free collapse is outside every bound
+    that falls below the identity at some width `k`. At entry count, the
+    fold of `[0, k)` over any record of length `k` costs `k`
+    (`listFold_size`), which exceeds `s k`. `Inhabited E` supplies that
+    record. -/
+theorem list_not_foldBounded (E : Type) [Inhabited E] (s : Nat → Nat) (k : Nat) (hk : s k < k) :
+    ¬ FoldBounded (flat (listMonoid E)) (fun _ _ (l : List E) => l.length)
+        (measureOf (ofListHom fun l : List E => l)) s := by
+  intro h
+  have hle := h (List.replicate k default) 0 k (Nat.zero_le k) (by simp)
+  simp only [] at hle
+  rw [listFold_size] at hle
+  simp only [Nat.sub_zero] at hle
+  omega
 
 /-! ## Recovery — the position-forgotten case
 

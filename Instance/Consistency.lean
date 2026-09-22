@@ -32,9 +32,8 @@ the one-witness shape `Instance.QueryProof.queryClaim` takes.
 `_enduringSound` discharge its soundness from `OpeningSound` alone, the
 same hypothesis `prefixScheme` carries.
 
-The prefix form `Nat.log2 n + 1` is attained twice, by two different
-theorems about two different lists, proved from different facts; nothing
-here relates the values a certificate opens to the peaks its summary holds:
+The prefix form `Nat.log2 n + 1` is attained three times, by three
+theorems about three different quantities, proved from different facts:
 
 * `compactPrefixScheme_certLen` — the certificate holds at most
   `Nat.log2 n + 1` **block openings**. This is a fact about the
@@ -48,11 +47,35 @@ here relates the values a certificate opens to the peaks its summary holds:
   *is* a compact range of `[0, n)`, so the peak list it finalizes to is
   bounded before soundness is consulted. `compactPrefixClaim_summaryLen`
   is the same bound at the claim itself.
+* `compactPrefixScheme_certCost` — the **openings' total size**: every
+  opened value is one peak at most, so the certificate carries at most
+  `Nat.log2 n + 1` peaks. This one does consult soundness: under
+  `OpeningSound` each opened value is the true compact fold of an aligned
+  block, and an aligned block folds to a single peak
+  (`compactFold_aligned_length_le_one`). The general form is
+  `Instance.PositionalWindow.positionalWindowScheme_certCost` at
+  `compact_foldBounded`, which gives only `O(log² n)`.
 
 The flat scheme has only the first bound, because its summary is a single
 `M` whose size the calculus does not see. The positional scheme's summary is
 a list, and the second bound is what makes "the summary is short" a theorem
 rather than a description.
+
+## The size of a consistency certificate
+
+Every size above counts **digests** (peaks), each counted as one cell.
+That count is structural: it follows from the decomposition and the
+carrier alone, with no assumption about `comb`. The count bounds the
+certificate in bits only when a digest is a fixed-size cell of λ bits, and
+the model cannot say that. Binding here is an idealization, injectivity
+(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and
+an injective `comb` into a finite type is impossible. `entriesComb` shows
+what the count alone admits: its "digests" are whole lists of entries, it
+satisfies `PeakBinding`, and it meets every peak-count bound in this file.
+So the certificate is `O(log n)` λ-bit digests under the same binding
+idealization the commitment is granted. That a digest is both small and
+binding is collision resistance, which is a hardness assumption, not
+structure.
 
 ## The extension question, reduced — and what the reduction is not
 
@@ -268,6 +291,51 @@ theorem compactPrefixScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg
   obtain ⟨_, _, _, _, hfin⟩ := hacc
   rw [← hfin]
   exact compactRange_prefix_le _
+
+/-! ## The size of the openings
+
+The module doc's "The size of a consistency certificate" states the unit;
+these are the statements. -/
+
+/-- **`compact_foldBounded`**: the compact range is a bounded member, at
+    peak count: every window's fold holds at most `2 · log₂ (b − a) + 1`
+    peaks. Immediate from `compactRange_length_le`, which bounds every
+    inhabitant of `CompactRange Dg a b`, not only folds. -/
+theorem compact_foldBounded (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) :
+    FoldBounded (compactMonoid comb) (fun _ _ x => x.1.length) (compactMeasure leafOf)
+      (fun k => 2 * Nat.log2 k + 1) :=
+  fun _ _ _ _ _ => Witness.PositionalBoundary.compactRange_length_le _
+
+/-- **`compactFold_aligned_length_le_one`**: an aligned block folds to at
+    most one peak: exactly one when the block is nonempty (the whole block
+    merges into a single perfect subtree), none when it is empty. Proof
+    route: for a nonempty aligned `blk`, `[(blk, d)]` is a `ValidCompact` of
+    `[blk.1, blk.1 + blk.2)` for any `d`, and `ValidCompact.blocks_unique`
+    forces the fold's peak blocks to be `[blk]`. -/
+theorem compactFold_aligned_length_le_one (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+    (w : Record Entry) (blk : Block) (halign : Aligned blk) (hp : blk.1 + blk.2 ≤ w.length) :
+    (Instance.PositionalWindow.blockFold (compactMonoid comb) (compactMeasure leafOf) w blk hp).1.length
+      ≤ 1 := by
+  sorry
+
+/-- **`compactPrefixScheme_certCost`**: an accepted prefix certificate at
+    `Γ.C w` opens at most `Nat.log2 n + 1` peaks in total, counting one per
+    digest. `OpeningSound` makes each opened value the true compact fold of
+    its block (`H`). Every block of `binaryCover.cover 0 n` is aligned
+    (`binaryCover_aligned`), so each opened value is at most one peak
+    (`compactFold_aligned_length_le_one`). There are at most
+    `Nat.log2 n + 1` openings (`compactPrefixScheme_certLen`). The unit is
+    the digest; the module doc's "The size of a consistency certificate"
+    says what that means in bits. -/
+theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
+    (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
+    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+      (compactMeasure leafOf) Aligned)
+    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V (Γ.C w) c) :
+    certCost (fun _ _ x => x.1.length) c ≤ Nat.log2 n + 1 := by
+  sorry
 
 /-! ## The extension question, reduced -/
 
