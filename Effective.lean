@@ -19,7 +19,8 @@ cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
 under every computable injective lift. `Effective.Necessity` shows the model's
-three structural parts — growth order, verifier's bound, and context — are each
-jointly necessary: dropping any one lets some claim the full model leaves to
-trust read as fully verified.
+three structural parts — growth order, verifier's bound, and context — are
+jointly necessary: none can be dropped, and for each of the first two plus one
+context shape, dropping it lets some claim the full model leaves to trust read
+as fully verified.
 -/
