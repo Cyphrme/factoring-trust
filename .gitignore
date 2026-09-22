@@ -2,3 +2,10 @@
 /build/
 /.direnv/
 /.worktrees/
+
+# Local Netlify folder
+.netlify
+
+# Working notes, not part of the artifact
+/.ledger/
+/.scratch/
