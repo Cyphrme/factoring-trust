@@ -129,8 +129,8 @@ theorem context_factor_live {Entry Context : Type} {Comm : Type}
     left open over `Context` admits no snapshot-sound scheme at all, by the
     determination gate. The verified form is not deep; the point is that
     the full model, which lets a claim depend on the context a party's word
-    enters through, leaves the open claim undetermined until that party
-    attests which context, `ξ₀` or otherwise, is the one in force. This is
+    enters through, leaves the open claim to that party: whoever attests
+    which context, `ξ₀` or otherwise, is the one in force. This is
     the context leg's own "reads as verified" theorem, the same shape as
     `drop_permanence` and `drop_checkability`. -/
 theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
