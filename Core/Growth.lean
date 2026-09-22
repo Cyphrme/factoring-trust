@@ -171,7 +171,7 @@ and `EnduringSound` both mention `⊑`. The snapshot leg needs none:
 `Core.Snapshot.snapshot_characterization` consumes only `Γ.C` and `Γ.binding` and never
 reaches `Γ.VC`, `Γ.soundness`, or `Γ.completeness` — the three order-facing fields. The
 statement below makes that visible by taking the commitment function and its
-binding axiom directly, with **no growth relation anywhere in the signature**.
+binding hypothesis directly, with **no growth relation anywhere in the signature**.
 
 So the two legs are generic for different reasons, and saying so is more honest than
 claiming a uniform generalization: endurance is generic *because monotonicity absorbs

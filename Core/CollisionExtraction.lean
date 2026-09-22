@@ -7,7 +7,7 @@ The general `accepts → φ ∨ ∃ collision` shape: replay the snapshot verifi
 **arbitrary** commitment function `Cw` — not assumed binding — and show acceptance
 forces either a genuine witness at exactly the claimed record, or a `Cw`-collision.
 This is the pattern a concrete effective-stratum instantiation discharges instead of
-assuming an unconditional binding axiom the way `Core.Commitment`'s idealized
+assuming an unconditional binding hypothesis the way `Core.Commitment`'s idealized
 `Commitment.binding` does.
 
 Two strata live here and must not be conflated.
@@ -175,7 +175,7 @@ theorem parityDigest_false_acceptance (e : Entry) :
       ¬ (([e, e] : Record Entry) = [])) :=
   ⟨⟨by simp [parityDigest], rfl⟩, by simp⟩
 
-/-- So `parityDigest` satisfies no binding axiom, and the proof runs the reduction
+/-- So `parityDigest` satisfies no binding condition, and the proof runs the reduction
     rather than exhibiting a collision by hand: a digest whose verifier accepts a
     false claim cannot be collision-free, because `no_false_acceptance_of_noCollision`
     says collision-free digests have no false acceptances. That is the cryptographic
