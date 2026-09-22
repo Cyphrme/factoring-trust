@@ -3,7 +3,7 @@ import Core.Model
 /-!
 # Commitment — the abstract commitment scheme
 
-Abstract commitment `C` with a **binding axiom** and an extension-verification relation
+Abstract commitment `C` with a **binding hypothesis** and an extension-verification relation
 `VC`, bundled as a `Commitment` structure so a scheme can be built generically over any
 instance. Deliberately **not** a set of bare top-level axioms: binding **without**
 compression (`C = id` is a valid instance; binding-with-compression is unsatisfiable)
@@ -17,7 +17,7 @@ namespace EonEalm
 variable {Entry : Type}
 
 /-- An abstract commitment scheme over codomain `Comm` — the commitment function, its
-    binding axiom, and the extension-verification relation `VC` with its
+    binding hypothesis, and the extension-verification relation `VC` with its
     soundness/completeness obligations. `VC h₀ h π` reads "`π` certifies that the
     record committing to `h₀` is a prefix of the record committing to `h`." -/
 structure Commitment (Entry Comm : Type) where
@@ -28,7 +28,7 @@ structure Commitment (Entry Comm : Type) where
   C : Record Entry → Comm
   /-- The extension-verification relation itself. -/
   VC : Comm → Comm → VCProof → Prop
-  /-- Binding: `C(w) = C(w′) ⟹ w = w′`. The *only* axiom licensed on `C` — do NOT
+  /-- Binding: `C(w) = C(w′) ⟹ w = w′`. The *only* hypothesis licensed on `C` — do NOT
       additionally assume compression. -/
   binding : ∀ w w', C w = C w' → w = w'
   /-- `VC`-soundness: an accepting extension proof forces the genuine prefix relation.
@@ -41,7 +41,7 @@ structure Commitment (Entry Comm : Type) where
 
 /-- Non-vacuity witness: `Comm := Record`, `C := id`. Binding is `rfl`-immediate;
     `VC` is the extension relation itself (no cryptography, no compression). Confirms
-    the `Commitment` structure's axioms are jointly satisfiable. -/
+    the `Commitment` structure's fields are jointly satisfiable. -/
 noncomputable def idCommitment : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
@@ -51,7 +51,7 @@ noncomputable def idCommitment : Commitment Entry (Record Entry) where
     simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
   completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
 
-/-! ## Incompressibility — the binding axiom's price, mechanized
+/-! ## Incompressibility — the binding hypothesis's price, mechanized
 
 The module doc-comment above records "binding-with-compression is unsatisfiable" as
 a design note. It is a theorem. `binding` says `C` is injective, so every
@@ -133,7 +133,7 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
 
 /-- **Binding is forced.** A commitment function admitting complete, sound offline
     verification for *every* record-determined claim is injective — the converse of
-    `Commitment.binding`, which the structure takes as an axiom. The separating claim
+    `Commitment.binding`, which the structure takes as a field. The separating claim
     is the sharpest determined one available, `fun u => u = w`. -/
 theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry → Comm)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),

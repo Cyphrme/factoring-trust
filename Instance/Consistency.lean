@@ -94,7 +94,9 @@ peaks" (`compactRootClaim_summaryLen`). The extension question restates
 verbatim (`extends_of_accepted_root`) under `RootBinding`, the root's own
 prefix-injectivity, which `rootBinding_of_peakBinding` factors as
 `PeakBinding` plus injectivity of the bagging — collision resistance of
-`comb` read through the fold — and which nothing here discharges.
+`comb` read through the fold. The theorems above take `RootBinding` as a
+hypothesis; a carrier discharges it by instantiation, as
+`entriesComb_rootBinding` does below.
 
 What the root costs is one clause of the boundary theorem. At the peak
 list, `NonOverRevealing` held outright: the finalizer was `Subtype.val`,
@@ -109,28 +111,32 @@ step. So under the root the clause is a hypothesis (`RootInjective`, which
 scheme, soundness, bounds — never needed the clause; only its place under
 the representation theorem does.
 
-## Both hypotheses are satisfiable, and by what
+## The hypotheses are satisfiable, and by what
 
 A hypothesis nobody has instantiated leaves the theorems carrying it open
 to the worst reading: that they are vacuous, true because nothing meets
-their antecedent. Two sections at the end of this file close that reading.
-`entriesComb_peakBinding` satisfies `PeakBinding` at the carrier of the
-entries themselves, where a compact range's peaks concatenate back to the
-window they summarise. `freeDigest_rootInjective` satisfies
-`RootInjective` over a free binary tree of digests, which works because
+their antecedent. The sections at the end of this file close that reading
+for all three hypotheses. `entriesComb_peakBinding` satisfies `PeakBinding`
+at the carrier of the entries themselves, where a compact range's peaks
+concatenate back to the window they summarise, and `entriesComb_rootBinding`
+satisfies `RootBinding` at that *same* carrier, directly — without going
+through `RootInjective`. `rootBinding_of_peakBinding` is a sufficient route
+to `RootBinding`, not a necessary one, and this carrier is the
+demonstration: `entriesComb_not_rootInjective` records that it does *not*
+satisfy `RootInjective`, yet it satisfies `RootBinding` anyway, because
+`RootBinding` quantifies only over honest folds of records while
+`RootInjective` quantifies over every compact range, honest or not.
+Separately, `freeDigest_rootInjective` satisfies `RootInjective` itself,
+over a free binary tree of digests, which works because
 `Witness.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
 ranges of the same window always share a block list, so bagging only ever
-has to tell digests apart at matching positions. Between them,
-`entriesComb_not_rootInjective` records that the first carrier does *not*
-satisfy the second hypothesis, for a reason that is structural rather than
-cryptographic — which is why the two are genuinely different obligations
-and not one fact at two finalizers.
+has to tell digests apart at matching positions.
 
-Neither carrier compresses. Both are satisfiability witnesses and neither
-is a scheme to deploy; a real carrier buys compression and pays in
-collision resistance. What they settle is only that these hypotheses can
-be met at all, which is the question their absence would otherwise leave
-hanging over every theorem above.
+Both witness carriers are incompressible. All three witnesses are
+satisfiability checks and none is a scheme to deploy; a real carrier buys
+compression and pays in collision resistance. What they settle is only that
+each hypothesis can be met on its own, which is the question its absence
+would otherwise leave hanging over every theorem above.
 -/
 
 namespace Instance.Consistency
@@ -268,8 +274,11 @@ theorem compactPrefixScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg
 /-- **The peak summary binds the prefix.** Two records with the same
     `[0, n)` compact summary agree on their first `n` entries — the digest's
     `NoCollision` read at a prefix. A property of `comb` and `leafOf`, not of
-    any scheme; the effective stratum's hypothesis, named where it is used
-    and discharged nowhere in this module. -/
+    any scheme; used by `extends_of_accepted` and factored into `RootBinding`
+    by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
+    it satisfiable, at a carrier with nothing to compress; no deployed hash
+    discharges it here, since it is the cryptography's own binding read at
+    this combinator — a grant of the floor, not a theorem. -/
 def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
   ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
     (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n (Nat.zero_le n) h₀).1
@@ -451,7 +460,13 @@ theorem compactRootScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg) 
     agree on their first `n` entries — `PeakBinding`'s statement through the
     bagging, and the hypothesis a verifier's single retained hash rests on:
     collision resistance of `comb` read through `bagPeaks` as well as
-    through the peaks themselves. Discharged nowhere here. -/
+    through the peaks themselves. `entriesComb_rootBinding` below witnesses
+    it satisfiable. `rootBinding_of_peakBinding` factors it into `PeakBinding`
+    and `RootInjective`, but that factoring is sufficient, not necessary: the
+    entries carrier satisfies `RootBinding` while failing `RootInjective`
+    (`entriesComb_not_rootInjective`), because `RootBinding` quantifies only
+    over honest folds of records where `RootInjective` quantifies over every
+    compact range, honest or not. -/
 def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg) : Prop :=
   ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
     compactRoot comb emptyRoot
@@ -463,8 +478,12 @@ def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → D
 /-- **The root determines the peaks**: two compact ranges of the same
     window with the same root are the same range. The hash assumption in
     the shape the boundary theorem consumes — false for a `comb` with a
-    collision (`compactRoot_not_nonOverRevealing`), discharged nowhere
-    here. -/
+    collision (`compactRoot_not_nonOverRevealing`), refuted at the
+    entries-concatenation carrier (`entriesComb_not_rootInjective`) and
+    witnessed satisfiable at a free digest tree (`freeDigest_rootInjective`
+    below); no deployed hash discharges it here, since it is the
+    cryptography's own root-collision resistance — a grant of the floor,
+    not a theorem. -/
 def RootInjective (comb : Dg → Dg → Dg) (emptyRoot : Dg) : Prop :=
   ∀ {a b : Nat} (x y : CompactRange Dg a b),
     compactRoot comb emptyRoot x = compactRoot comb emptyRoot y → x = y
@@ -642,6 +661,9 @@ Those instances pay for that compression with collision resistance of a
 genuine hash `comb` — the trade the paper's strata describe. This carrier
 has no such `comb` to collide, and proves nothing about any carrier that
 does.
+
+This section also carries the non-vacuity witness for `RootBinding`
+(`entriesComb_rootBinding`), at the same carrier.
 -/
 
 section PeakBindingWitness
@@ -769,6 +791,45 @@ theorem entriesComb_peakBinding :
   intro w₀ w₁ n h₀ h₁ heq
   have h0 := compactPrefix_peakEntries_eq_slice w₀ 0 n (Nat.zero_le n) h₀
   have h1 := compactPrefix_peakEntries_eq_slice w₁ 0 n (Nat.zero_le n) h₁
+  have hslice : slice w₀ 0 n = slice w₁ 0 n := by rw [← h0, ← h1, heq]
+  simpa [slice] using hslice
+
+/-- **Bagging this carrier's peaks is exactly `peakEntries`.** `bagPeaks`'s
+    empty and singleton cases already return `emptyRoot`/the lone digest
+    verbatim, matching `peakEntries`'s own base cases, and the cons-cons
+    case bags by the same `comb := (· ++ ·)` that `peakEntries` folds by —
+    so the two coincide on every peak list. -/
+theorem bagPeaks_append_eq_peakEntries :
+    ∀ l : List (Block × List Entry),
+      bagPeaks (fun d1 d2 : List Entry => d1 ++ d2) [] l = peakEntries l
+  | [] => rfl
+  | [(_, d)] => by simp [bagPeaks, peakEntries]
+  | p :: q :: rest => by
+      show p.2 ++ bagPeaks (fun d1 d2 : List Entry => d1 ++ d2) [] (q :: rest)
+        = p.2 ++ peakEntries (q :: rest)
+      rw [bagPeaks_append_eq_peakEntries (q :: rest)]
+
+/-- **`RootBinding` is satisfiable.** At this carrier the root is
+    `peakEntries`'s own concatenation (`bagPeaks_append_eq_peakEntries`),
+    so two `[0, n)` roots agreeing forces the peak lists' concatenations to
+    agree, and `compactPrefix_peakEntries_eq_slice` reads that back as
+    equal prefixes — `entriesComb_peakBinding`'s argument, one layer
+    further up, through the bagging. This is the non-vacuity witness for
+    `RootBinding` itself, and it makes `rootBinding_of_peakBinding` a
+    sufficient route, not a necessary one: this carrier satisfies
+    `RootBinding` directly while failing `RootInjective`
+    (`entriesComb_not_rootInjective` below), because `RootBinding`
+    quantifies only over honest folds of records and `RootInjective` over
+    every compact range, honest or not. Like `entriesComb_peakBinding`,
+    this is a satisfiability check at a carrier with nothing to compress,
+    never a scheme to deploy. -/
+theorem entriesComb_rootBinding :
+    RootBinding (Dg := List Entry) (fun d1 d2 : List Entry => d1 ++ d2) []
+      (fun e : Entry => [e]) := by
+  intro w₀ w₁ n h₀ h₁ heq
+  have h0 := compactPrefix_peakEntries_eq_slice w₀ 0 n (Nat.zero_le n) h₀
+  have h1 := compactPrefix_peakEntries_eq_slice w₁ 0 n (Nat.zero_le n) h₁
+  simp only [compactRoot, bagPeaks_append_eq_peakEntries] at heq
   have hslice : slice w₀ 0 n = slice w₁ 0 n := by rw [← h0, ← h1, heq]
   simpa [slice] using hslice
 
@@ -926,9 +987,10 @@ theorem bagPeaks_freeDigest_inj {Entry : Type} :
     `[a, b)` share a block list (`ValidCompact.blocks_unique`), and bagging
     that shared shape through `FreeDigest.node` recovers the digests at
     each peak (`bagPeaks_freeDigest_inj`) — together, the compact range
-    itself. So the hypothesis every root-carrying theorem in this module
-    carries is not satisfiable by *nothing*; `entriesComb_not_rootInjective`
-    above only ruled out one particular (non-injective) combiner. -/
+    itself. So the hypothesis `rootBinding_of_peakBinding` and
+    `compactRoot_nonOverRevealing_of_injective` carry is not satisfiable by
+    *nothing*; `entriesComb_not_rootInjective` above only ruled out one
+    particular (non-injective) combiner. -/
 theorem freeDigest_rootInjective (Entry : Type) :
     RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty := by
   intro a b x y hroot

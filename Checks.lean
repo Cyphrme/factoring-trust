@@ -225,6 +225,12 @@ info: 'Instance.Consistency.extends_of_accepted' depends on axioms: [propext, Cl
 #print axioms Instance.Consistency.extends_of_accepted
 
 /--
+info: 'Instance.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.Consistency.entriesComb_rootBinding
+
+/--
 info: 'Instance.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
