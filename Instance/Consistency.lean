@@ -132,11 +132,11 @@ over a free binary tree of digests, which works because
 ranges of the same window always share a block list, so bagging only ever
 has to tell digests apart at matching positions.
 
-None of the witness carriers compress. All three are satisfiability
-checks and none is a scheme to deploy; a real carrier buys compression and
-pays in collision resistance. What they settle is only that each
-hypothesis can be met on its own, which is the question its absence would
-otherwise leave hanging over every theorem above.
+Both witness carriers are incompressible. All three witnesses are
+satisfiability checks and none is a scheme to deploy; a real carrier buys
+compression and pays in collision resistance. What they settle is only that
+each hypothesis can be met on its own, which is the question its absence
+would otherwise leave hanging over every theorem above.
 -/
 
 namespace Instance.Consistency
@@ -661,6 +661,9 @@ Those instances pay for that compression with collision resistance of a
 genuine hash `comb` — the trade the paper's strata describe. This carrier
 has no such `comb` to collide, and proves nothing about any carrier that
 does.
+
+This section also carries the non-vacuity witness for `RootBinding`
+(`entriesComb_rootBinding`), at the same carrier.
 -/
 
 section PeakBindingWitness
@@ -795,7 +798,7 @@ theorem entriesComb_peakBinding :
     empty and singleton cases already return `emptyRoot`/the lone digest
     verbatim, matching `peakEntries`'s own base cases, and the cons-cons
     case bags by the same `comb := (· ++ ·)` that `peakEntries` folds by —
-    so the two coincide on every peak list this carrier produces. -/
+    so the two coincide on every peak list. -/
 theorem bagPeaks_append_eq_peakEntries :
     ∀ l : List (Block × List Entry),
       bagPeaks (fun d1 d2 : List Entry => d1 ++ d2) [] l = peakEntries l
@@ -811,14 +814,15 @@ theorem bagPeaks_append_eq_peakEntries :
     so two `[0, n)` roots agreeing forces the peak lists' concatenations to
     agree, and `compactPrefix_peakEntries_eq_slice` reads that back as
     equal prefixes — `entriesComb_peakBinding`'s argument, one layer
-    further down. This is the non-vacuity witness for `RootBinding`
-    itself, and it makes `rootBinding_of_peakBinding` a sufficient route,
-    not a necessary one: this carrier satisfies `RootBinding` directly
-    while failing `RootInjective` (`entriesComb_not_rootInjective` below),
-    because `RootBinding` quantifies only over honest folds of records and
-    `RootInjective` over every compact range, honest or not. Like
-    `entriesComb_peakBinding`, this is a satisfiability check at a carrier
-    with nothing to compress, never a scheme to deploy. -/
+    further up, through the bagging. This is the non-vacuity witness for
+    `RootBinding` itself, and it makes `rootBinding_of_peakBinding` a
+    sufficient route, not a necessary one: this carrier satisfies
+    `RootBinding` directly while failing `RootInjective`
+    (`entriesComb_not_rootInjective` below), because `RootBinding`
+    quantifies only over honest folds of records and `RootInjective` over
+    every compact range, honest or not. Like `entriesComb_peakBinding`,
+    this is a satisfiability check at a carrier with nothing to compress,
+    never a scheme to deploy. -/
 theorem entriesComb_rootBinding :
     RootBinding (Dg := List Entry) (fun d1 d2 : List Entry => d1 ++ d2) []
       (fun e : Entry => [e]) := by
@@ -983,9 +987,10 @@ theorem bagPeaks_freeDigest_inj {Entry : Type} :
     `[a, b)` share a block list (`ValidCompact.blocks_unique`), and bagging
     that shared shape through `FreeDigest.node` recovers the digests at
     each peak (`bagPeaks_freeDigest_inj`) — together, the compact range
-    itself. So the hypothesis every root-carrying theorem in this module
-    carries is not satisfiable by *nothing*; `entriesComb_not_rootInjective`
-    above only ruled out one particular (non-injective) combiner. -/
+    itself. So the hypothesis `rootBinding_of_peakBinding` and
+    `compactRoot_nonOverRevealing_of_injective` carry is not satisfiable by
+    *nothing*; `entriesComb_not_rootInjective` above only ruled out one
+    particular (non-injective) combiner. -/
 theorem freeDigest_rootInjective (Entry : Type) :
     RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty := by
   intro a b x y hroot
