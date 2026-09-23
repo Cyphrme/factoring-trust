@@ -148,6 +148,5 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ef](#p-ef){#rg-ef} | field-table | in the field | anonymous | — |
 | [eg](#p-eg){#rg-eg} | field-nix | in the field | anonymous | — |
 | [eh](#p-eh){#rg-eh} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
-| [ei](#p-ei){#rg-ei} | field-no-fourth-way | in the field | closed (reasoning) | $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
