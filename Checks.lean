@@ -11,7 +11,7 @@ import Lean.Elab.Command
 
 The development adds no axiom to Lean's own three (`propext`,
 `Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins thirty-eight flagship theorems' `#print axioms` footprints within
+it pins forty-four flagship theorems' `#print axioms` footprints within
 those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
@@ -35,14 +35,14 @@ see its declarations. It is its own default-built `lean_lib` target
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
 text recorded above it, so a foreign axiom entering any of these
-thirty-eight flagships' proof terms is a build failure, not a silent
+forty-four flagships' proof terms is a build failure, not a silent
 regression. The instances afterward are `theorem`/`example` declarations
 that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
 whose axiom-freedom this file's first section establishes are also shown
 here to admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the thirty-eight flagships: no `axiom`
+directive directly, independent of the forty-four flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -283,6 +283,36 @@ info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext
 -/
 #guard_msgs in
 #print axioms Witness.PositionalGrammar.checkedFixed_sound
+
+/--
+info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_permanence
+
+/--
+info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_checkability
+
+/--
+info: 'Effective.Necessity.drop_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context
+
+/--
+info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.context_factor_live
+
+/--
+info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context_unsound
 
 /-! ## Non-vacuity by instance -/
 
@@ -788,7 +818,7 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the thirty-eight
+The footprint scan above only sees axioms reachable from the forty-four
 named flagships; a foreign `axiom` sitting in a module nothing here calls
 would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
