@@ -109,6 +109,9 @@ claim	inst-identity-joint#1	dm
 claim	inst-surety#1	dn
 claim	inst-ceiling-nesting#1	do
 claim	inst-ceiling-objective#1	dp
+claim	self-instance-classify#1	dq
+claim	self-instance-basis#1	dr
+claim	self-instance-guard#1	ds
 decl	EonEalm.exists_undetermined_claim	D1
 decl	EonEalm.determined_iff_factors	D2
 decl	EonEalm.monotone_iff_projUpClosed	D3
