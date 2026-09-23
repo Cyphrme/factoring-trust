@@ -12,7 +12,7 @@ can any of the three axes break first?
 ## Composition is an operation, not a constructor
 
 The calculus's syntax gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | k`,
-and treats `∧`/`∨`-closure as "standard fold algebra" —
+and `∧`/`∨`-closure is standard fold algebra —
 borrowed, not yet mechanized. The minimality principle behind `Term` is
 unambiguous about the shape this mechanization must take: `Term`
 (`Witness.Grammar`) gets no new constructor for `∧`/`∨`, because a redundant

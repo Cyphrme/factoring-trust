@@ -240,8 +240,8 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     never inspect a "checked" intent at all, and `rangeClaim_enduring_exists`
     needs only `HasChecker`, trivially available for every predicate here
     (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
-    the grammar's own caveat — "the grammar cannot detect a lie about
-    computability; it makes the lie checkable" — and it is exactly why
+    the point that the grammar cannot detect a lie about computability but
+    makes the lie checkable, and it is exactly why
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
