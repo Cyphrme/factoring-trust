@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 31 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 32 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -148,5 +148,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ef](#p-ef){#rg-ef} | field-table | in the field | anonymous | — |
 | [eg](#p-eg){#rg-eg} | field-nix | in the field | anonymous | — |
 | [eh](#p-eh){#rg-eh} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
+| [ei](#p-ei){#rg-ei} | field-table | in the field | anonymous | — |
+| [ej](#p-ej){#rg-ej} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
