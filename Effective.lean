@@ -20,8 +20,9 @@ cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
 under every computable injective lift. `Effective.HonestGrammar` and
-`Effective.PositionalHonest` show a checked tag carries a computable-membership
-proof, over the flat and the positional term grammars. `Effective.Necessity` shows the model's
+`Effective.PositionalHonest` show a checked `CTerm` carries a
+computable-membership proof, and exhibit checked tags over checker-less claims
+that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Necessity` shows the model's
 three structural parts — growth order, verifier's bound, and context — are
 jointly necessary: none can be dropped, and for each of the first two plus one
 context shape, dropping it lets some claim the full model leaves to trust read

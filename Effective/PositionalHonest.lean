@@ -10,7 +10,9 @@ denotation has: determination and monotonicity by construction
 (`Witness.Grammar.term_cell_positive_sound`), certifiability because a checked
 term carries a computable-membership proof (`CTerm`, `CTerm_no_overclaim`), and
 over an alphabet that can name programs, a claim with no computable checker
-cannot carry the checked tag (`row1_cannot_overclaim`/`row3_cannot_overclaim`).
+cannot be *honestly* tagged "checked": the attempts `row1OverclaimAttempt`/
+`row3OverclaimAttempt` carry the tag, and `row1_cannot_overclaim`/
+`row3_cannot_overclaim` show no `CTerm` carries them.
 This module states the same results for the positional grammar
 `Witness.PositionalGrammar.PositionalTerm`. The flat results are the
 position-blind case, and the statements here have the flat ones' shape and
@@ -20,10 +22,13 @@ hypotheses.
 
 The positive half (`term_cell_positive_sound`) is proved directly, by cases on
 the term. It cannot come through the bridge, because a positional carrier
-`M : Nat → Nat → Type` is in general no `ofFlat` image. The fixed rows denote
-`positionalWindowClaim`, whose `_determined`/`_monotone` theorems close them.
-The moving rows denote `positionalMovingClaim`, which ignores the context by
-construction, so they are determined.
+`M : Nat → Nat → Type` is in general no `ofFlat` image. The checked and
+unchecked fixed rows denote `positionalWindowClaim`, whose `_determined`/
+`_monotone` theorems close them; the world-read fixed row asks only
+monotonicity, which `_monotone` gives at the context-fixed measure. The checked
+and unchecked moving rows denote `positionalMovingClaim`, which ignores the
+context by construction, so they are determined; the world-read moving row asks
+nothing.
 
 The certifiability half reuses `Effective.HonestGrammar.certSignature`
 verbatim. It is a function of the row and the denotation only, so it has no
@@ -68,8 +73,9 @@ variable {Entry Context : Type}
     `Witness.Grammar.term_cell_positive_sound`, which is the position-blind
     case. The fixed rows close by `positionalWindowClaim_determined` and
     `_monotone`, the world-read fixed row by the latter at the context-fixed
-    measure, and the moving rows because `positionalMovingClaim` ignores the
-    context. -/
+    measure, the checked and unchecked moving rows because
+    `positionalMovingClaim` ignores the context, and the world-read moving row
+    because its row asks nothing. -/
 theorem term_cell_positive_sound {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
     (t : @PositionalTerm Entry Context M Γm V) :
     Cell.positiveSignature t.cell (denote Context t) := by
