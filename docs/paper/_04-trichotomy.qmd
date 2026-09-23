@@ -1,6 +1,6 @@
 # The Trichotomy {#sec-trichotomy}
 
-The calculi handed over three forms, $\models$, $\vdash$, and $\vdash^{+}$, six residue terms, and a claim of adequacy to a partition. This section supplies the partition and the proof, in the order a verifier actually fails: first whether the record fixes the claim, then whether a checker can reach it, then whether the answer survives growth. Nothing on the whiteboard is redefined here; it is shown to have legs.$\claim{trichotomy-engage}$
+The calculi handed over three forms, $\models$, $\vdash$, and $\vdash^{+}$, six residue terms, and a claim of adequacy to a partition. This section supplies the partition and the proof, in the order a verifier actually fails: first whether the record fixes the claim, then whether a checker can reach it, then whether the answer survives growth. Nothing from the calculi is redefined here; what they claimed is proved.$\claim{trichotomy-engage}$
 <!-- obl:trichotomy-engage final:directive -->
 
 **Trichotomy**$\decl{EonEalm.snapshot_characterization}$$\decl{EonEalm.trichotomy_ALL_iff}$. *Over a commitment that binds, with a witness context, for any claim $c$, at the oracle and computable strata $s$:*
