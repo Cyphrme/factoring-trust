@@ -1,4 +1,4 @@
-import Core.Endurance
+import Core.Stratum
 
 /-!
 # Corollaries — the determination gate, EON, and the oracle-stratum packagings
@@ -16,7 +16,8 @@ and `Core.Endurance`:
   characterization collapses it to a plain iff with `Determined`, since the
   oracle-certifiability conjunct is never a genuine restriction at this stratum;
 * **`trichotomy_ALL_iff`** — the unfibered oracle-stratum packaging of endurance: no
-  external `hd`/`hnp` hypotheses, existentially quantified instead;
+  external `hd`/`hnp` hypotheses, existentially quantified instead. It is
+  `Core.Stratum.trichotomy_at` at the `oracle` stratum;
 * **the EON trilemma's impossibility corner** — no scheme for a record-determined,
   oracle-certifiable, **non-monotone** claim is both offline and eternal. Offline is
   not a separate hypothesis: `Scheme.V`'s type already excludes record/oracle/clock/`ξ`
@@ -124,21 +125,14 @@ theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (
 
 /-- The unfibered oracle-stratum packaging of endurance: `φ` admits an enduring-sound
     scheme iff `φ` is `Determined`, oracle-certifiable at its determined projection,
-    and `Monotone` — assembled from `snapshot_characterization_determined`/`_np`,
-    `endurance_forces_monotone`, and `endurance_construction`, with no external `hd`
-    hypothesis threaded in from outside the statement. -/
+    and `Monotone`, with no external `hd` hypothesis threaded in from outside the
+    statement. It is `trichotomy_at` at the `oracle` stratum, read through the two
+    adapters that drop the stratum's trivial encodings. -/
 theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
       ∃ hd : Determined φ, HasChecker (determinedProj φ hd) ∧ Monotone φ := by
-  constructor
-  · rintro ⟨S, hsound⟩
-    have hssound : SnapshotSound S := enduringSound_snapshotSound hsound
-    have hd : Determined φ := snapshot_characterization_determined S hssound
-    have hnp : HasChecker (determinedProj φ hd) :=
-      snapshot_characterization_np hd S hssound
-    exact ⟨hd, hnp, endurance_forces_monotone hd hnp hsound⟩
-  · rintro ⟨hd, hnp, hm⟩
-    exact endurance_construction Γ φ hd hm hnp
+  rw [← enduringAt_oracle_iff, trichotomy_at oracle_closed (oracleCommitment Γ)]
+  simp only [certifiable_oracle_iff]
 
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. A direct two-line consequence of `endurance_iff_monotone`'s forward
