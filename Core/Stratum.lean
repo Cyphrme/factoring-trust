@@ -8,8 +8,11 @@ encoding for each type, an encoding of pairs, a class of verifier predicates ove
 encoded types, and a class of admissible maps between them. `Stratum.Closed` asks
 the two classes to be closed under the operations the proof performs: predicates
 under reindexing along admissible maps and under `∧`; maps under composition,
-the two projections, and pairing. In categorical terms the maps form a cartesian
-category and the predicates a primary doctrine over it.
+the two projections, and pairing. In categorical terms these are the parts of
+a cartesian category, with a primary doctrine over it, that the proof uses:
+composition, projections, and pairing for the maps, and reindexing and binary
+meets for the predicates; identities, a terminal object, and a top predicate
+are not asked.
 
 `trichotomy_at` is the one biconditional: over a closed stratum and a commitment
 whose commitment function is admissible and whose `VC` is a verifier predicate,
@@ -45,8 +48,9 @@ A polynomial instance needs two things beyond the fields here. First,
 certificates polynomially bounded in the record: `Certifiable` would bound the
 checker's witnesses, `EnduringAt` the certificates completeness supplies, and
 `CommitmentAt` the reflexive `VC` proof. Without the bound the ∃-closure of
-polynomial-time checkers is every recursively enumerable set (Kleene's normal
-form), which is the computable stratum again. Second, the closure lemmas for
+polynomial-time checkers is exactly the recursively enumerable sets, which is
+the computable stratum again: by Kleene's normal form every such set is the
+projection of a T-predicate, and that predicate is decidable in polynomial time. Second, the closure lemmas for
 Mathlib's `Turing.TM2ComputableInPolyTime`: its composition lemma is stated there
 as `proof_wanted`, and machines for projection, pairing, and `∧` over
 `finEncodingPair` would be needed alongside it. `Enc` is universe-polymorphic
