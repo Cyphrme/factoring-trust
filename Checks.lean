@@ -11,7 +11,7 @@ import Lean.Elab.Command
 
 The development adds no axiom to Lean's own three (`propext`,
 `Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins forty-four flagship theorems' `#print axioms` footprints within
+it pins its flagship theorems' `#print axioms` footprints within
 those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
@@ -35,14 +35,14 @@ see its declarations. It is its own default-built `lean_lib` target
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
 text recorded above it, so a foreign axiom entering any of these
-forty-four flagships' proof terms is a build failure, not a silent
+flagships' proof terms is a build failure, not a silent
 regression. The instances afterward are `theorem`/`example` declarations
 that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
 whose axiom-freedom this file's first section establishes are also shown
 here to admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the forty-four flagships: no `axiom`
+directive directly, independent of the flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 
@@ -91,6 +91,36 @@ info: 'Ceiling.total_subset_provenance_floor' depends on axioms: [propext, Quot.
 -/
 #guard_msgs in
 #print axioms Ceiling.total_subset_provenance_floor
+
+/--
+info: 'Ceiling.trustSurface_partition' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.trustSurface_partition
+
+/--
+info: 'Ceiling.card_trustSurface_anti_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.card_trustSurface_anti_snapshot
+
+/--
+info: 'Ceiling.distance_anti_snapshot_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_anti_snapshot_of_provenance_floor
+
+/--
+info: 'Ceiling.distance_diamond' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_diamond
+
+/--
+info: 'Ceiling.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_diamond_shared
 
 /--
 info: 'Trichotomy.Transport.forced_of_readsLift' depends on axioms: [propext]
@@ -818,7 +848,7 @@ end Checks
 
 /-! ## The directive, closed independent of the flagships
 
-The footprint scan above only sees axioms reachable from the forty-four
+The footprint scan above only sees axioms reachable from the
 named flagships; a foreign `axiom` sitting in a module nothing here calls
 would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
