@@ -94,7 +94,7 @@ date: 2026-07-24
 
 {{< include _09-future-work.qmd >}}
 
-<!-- include _11-conclusion.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _10-conclusion.qmd >}}
 
 <!-- include _12-acknowledgment.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 

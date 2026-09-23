@@ -162,6 +162,9 @@ claim	fw-security#1	fn
 claim	fw-engine#1	fo
 claim	fw-law#1	fp
 claim	fw-companions#1	fq
+claim	conclusion-engage#1	fr
+claim	conclusion-engage#2	fs
+claim	concl-the-line-closed#1	ft
 decl	EonEalm.exists_undetermined_claim	D1
 decl	EonEalm.determined_iff_factors	D2
 decl	EonEalm.monotone_iff_projUpClosed	D3
