@@ -102,7 +102,7 @@ decl	Ceiling.total_mono_snapshot	D17
 decl	Ceiling.distance	D18
 decl	Ceiling.distance_eq_zero_of_total	D19
 decl	Ceiling.distance_interior_climbing	D20
-decl	Ceiling.distance_le_trustSurface_length_anti_snapshot	D21
+decl	Ceiling.distance_le_card_trustSurface_anti_snapshot	D21
 decl	Ceiling.distance_not_anti_snapshot	D22
 decl	Ceiling.trustSurface_not_function_of_record	D23
 decl	EonEalm.hasChecker_trivial	D24
@@ -153,9 +153,9 @@ decl	Ceiling.trustSurface_partition	D68
 decl	Ceiling.provenance_floor_iff_no_anonymous	D69
 decl	Ceiling.total_iff_surface_eq_seeds	D70
 decl	Ceiling.total_iff_no_vouched_no_anonymous	D71
-decl	Ceiling.distance_eq_length_vouched	D72
+decl	Ceiling.distance_eq_card_vouched	D72
 decl	Instance.Trace.table_eq	D73
-decl	Ceiling.trustSurface_length_anti_snapshot	D74
+decl	Ceiling.card_trustSurface_anti_snapshot	D74
 decl	Ceiling.distance_eq_nonseed_surface_of_provenance_floor	D75
 decl	Ceiling.distance_anti_snapshot_of_provenance_floor	D76
 decl	EonEalm.snapshot_characterization	D77

@@ -1,4 +1,5 @@
 import Ceiling.Classify
+import Ceiling.Distinct
 
 /-!
 # Ceiling — Accounting: the trust surface, the assumption basis, and `Total`
@@ -235,10 +236,15 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- Distance to the ceiling
 -- ===========================================================================
 
-/-- **`distance(a)`**: the number of members of `trustSurface … a` that carry
-    an admitted vouch and have not yet closed — the abstract's "the distance
-    remaining is derived: it is the number of parts that carry a vouch and
-    have not yet closed." Formalized as the `attestGap` bucket's count:
+/-- **`distance(a)`**: the number of distinct parts of `trustSurface … a`
+    that carry an admitted vouch and have not yet closed — the abstract's
+    "the distance remaining is derived: it is the number of parts that carry
+    a vouch and have not yet closed." A part is a `Node` value (`Ceiling.Node`,
+    "Node identity"): `trustSurface` lists a part shared along two build
+    paths once per path, and `card` counts it once, so the distance of a
+    diamond whose one shared part is vouched and open is one
+    (`distance_diamond`), not the number of paths to it. Formalized as the
+    distinct count of the `attestGap` bucket:
     `attestGap` is exactly `established` (`Classify.established`, `gate ∧`
     admitted vouch) holding while the closure conjunction (`closureOk ∧`
     corroborated `∧` recursive closure) fails — established-but-not-closed,
@@ -272,10 +278,11 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     once `ProvenanceFloor` holds at `σ`, every non-seed member is already
     established, so growth can only close members out of the count, never
     newly establish one into it. -/
-def distance (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Nat :=
-  ((trustSurface gate tagOf closureOk P σ a).filter fun m =>
-    decide (classify gate tagOf closureOk P σ m = .attestGap)).length
+def distance [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
+    (a : Node Payload) : Nat :=
+  card ((trustSurface gate tagOf closureOk P σ a).filter fun m =>
+    decide (classify gate tagOf closureOk P σ m = .attestGap))
 
 /-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
     `Total` puts every trust-surface member into `.import` alone
@@ -284,11 +291,11 @@ def distance (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Pa
     contrapositive), so no trust-surface member can classify `.attestGap`
     and `distance`'s filter keeps nothing. Serves the abstract's "distance
     remaining" language at the ceiling itself: nothing remains. -/
-theorem distance_eq_zero_of_total (gate : Payload → Bool) (tagOf : Payload → Tag)
+theorem distance_eq_zero_of_total [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
     (hTotal : Total gate tagOf closureOk P σ a) :
     distance gate tagOf closureOk P σ a = 0 := by
-  simp only [distance, List.length_eq_zero_iff, List.filter_eq_nil_iff]
+  simp only [distance, card_eq_zero_iff, List.filter_eq_nil_iff]
   intro m hmem
   simp only [decide_eq_true_eq]
   intro hattest
@@ -638,7 +645,37 @@ theorem distance_interior_climbing :
     simp only [trustSurface, hlist]
     simp [classify, established, corroborated, Node.id]
   simp only [distance, hsurf]
-  simp [classify, established, corroborated, Node.id]
+  simp [classify, established, corroborated, Node.id, card, nub]
+
+/-- **`distance_diamond`**: a shared part counts once. The root (`id = 0`)
+    takes one part (`id = 1`, over a seed) along two input paths, so
+    `depclosure` lists that part twice; it carries an admitted vouch and no
+    corroboration, so it is established and not closed. The root has no
+    vouch and is anonymous. One part is vouched and open, and the distance
+    is one — where a count of paths through the unfolding would give two. -/
+theorem distance_diamond :
+    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
+      ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 1 ()]
+      (Node.derived 0 () [Node.derived 1 () [Node.ground 2 true],
+        Node.derived 1 () [Node.ground 2 true]]) = 1 := by
+  decide +kernel
+
+/-- **`distance_diamond_shared`**: a genuine diamond, not the degenerate one
+    above — two DISTINCT derived nodes (`id = 1`, `id = 2`) each wrap the
+    same shared part (`id = 3`, over a seed), so `depclosure` lists that
+    part twice by two different intermediate build paths, not by one input
+    listed twice as its parent's own two entries. The shared part carries an
+    admitted vouch and no corroboration, so it is established and not
+    closed; the two distinct wrappers and the root carry no evidence at all,
+    so they are `establishGap`, not `attestGap`. One part is vouched and
+    open, and the distance is one. -/
+theorem distance_diamond_shared :
+    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
+      ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 3 ()]
+      (Node.derived 0 ()
+        [Node.derived 1 () [Node.derived 3 () [Node.ground 4 true]],
+         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]) = 1 := by
+  decide +kernel
 
 -- ===========================================================================
 -- Growth — the assumption basis grows as the evidence snapshot grows
@@ -729,13 +766,11 @@ theorem trustSurface_anti_snapshot (gate : Payload → Bool) (tagOf : Payload �
 
 /-- Step lemma for the cardinality corollary below: filtering the SAME list
     by two Bool predicates related by a pointwise implication yields a
-    `Sublist`, not just a `Subset` — the stronger fact `List.length_le` needs.
-    A bare set-`Subset` would not bound the length here without a `Nodup`
-    hypothesis on `depclosure a`, which this development never assumes (a
-    shared dependency reached by two build paths duplicates in `depclosure`);
-    `Sublist` sidesteps that because it tracks POSITION, not just membership,
-    and filtering the one list by two related predicates preserves relative
-    order on both sides by construction. -/
+    `Sublist`, not just a `Subset`. A sublist is stronger than a subset: it
+    also bounds the list's length, counted with multiplicity.
+    `Sublist` tracks POSITION, not just membership, and filtering the one
+    list by two related predicates preserves relative order on both sides
+    by construction. -/
 private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q : α → Bool}
     (himp : ∀ x ∈ l, p x = true → q x = true) :
     List.Sublist (l.filter p) (l.filter q) := by
@@ -758,10 +793,11 @@ private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q :
 /-- Strengthens the two-orders table's "contracts" cell: under growth the
     surface shrinks to a `Sublist` of what it was, not merely a `Subset` —
     honest about `trustSurface` being a `List` that can carry duplicates (a
-    node reachable by two build paths), not a `Finset`, where a bare `⊆`
-    argument would not survive duplication. The table prints no length or
-    cardinality; this and `trustSurface_length_anti_snapshot` below go
-    strictly beyond what it states, rather than restating it. -/
+    node reachable by two build paths), not a `Finset`. A sublist bounds
+    the list's length counted with multiplicity; the distinct count
+    (`card_trustSurface_anti_snapshot`) needs only the subset. The table
+    prints no length or cardinality; this and `card_trustSurface_anti_snapshot`
+    below go strictly beyond what it states, rather than restating it. -/
 theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : SnapshotExt σ σ') (a : Node Payload) :
@@ -776,20 +812,23 @@ theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload
   simp only [trustSurface, List.mem_filter] at hres
   exact hres.2
 
-/-- A further strengthening of the two-orders table's "contracts" cell, read
-    off `trustSurface_sublist_snapshot` via `List.Sublist.length_le`: the
-    table states no length bound, only that the surface contracts. -/
-theorem trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
-    (hext : SnapshotExt σ σ') (a : Node Payload) :
-    (trustSurface gate tagOf closureOk P σ' a).length ≤
-      (trustSurface gate tagOf closureOk P σ a).length :=
-  (trustSurface_sublist_snapshot gate tagOf closureOk P hext a).length_le
+/-- **`card_trustSurface_anti_snapshot`**: the surface's size — its number
+    of distinct parts, `card` — only falls as the evidence snapshot grows.
+    Every part of the later surface is a part of the earlier one
+    (`trustSurface_anti_snapshot`), so the later surface has no more distinct
+    parts (`card_le_of_subset`). A further strengthening of the two-orders
+    table's "contracts" cell, which states no size bound. -/
+theorem card_trustSurface_anti_snapshot [DecidableEq Payload] (gate : Payload → Bool)
+    (tagOf : Payload → Tag) (closureOk : Payload → Bool) (P : Policy Signer)
+    {σ σ' : Snapshot Signer Tag} (hext : SnapshotExt σ σ') (a : Node Payload) :
+    card (trustSurface gate tagOf closureOk P σ' a) ≤
+      card (trustSurface gate tagOf closureOk P σ a) :=
+  card_le_of_subset (trustSurface_anti_snapshot gate tagOf closureOk P hext a)
 
 /-- **`distance_not_anti_snapshot`**: `distance` is **NOT** antitone in the
     evidence snapshot — the natural guess, by analogy with `trustSurface`
     and `Total` (both of which only shrink as `σ` grows,
-    `trustSurface_anti_snapshot`/`trustSurface_length_anti_snapshot`), is
+    `trustSurface_anti_snapshot`/`card_trustSurface_anti_snapshot`), is
     FALSE for `distance`, and this is the refutation. `attestGap` is not a
     monotone filter of `σ` the way `¬ .closed` is: a member can gain an
     admitted vouch as `σ` grows and move OUT of `establishGap` (uncounted)
@@ -814,30 +853,28 @@ theorem distance_not_anti_snapshot :
   · have h0 :
         distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
           ⟨fun _ => true, fun _ => true⟩ ([] : Snapshot Unit Unit) (Node.derived 1 () []) = 0 := by
-      simp [distance, trustSurface, hdc, classify, established]
+      simp [distance, trustSurface, hdc, classify, established, card, nub]
     have h1 :
         distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
           ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 1 ()] (Node.derived 1 () []) = 1 := by
-      simp [distance, trustSurface, hdc, classify, established]
+      simp [distance, trustSurface, hdc, classify, established, card, nub]
     rw [h0, h1]
     decide
 
-/-- **`distance_le_trustSurface_length_anti_snapshot`**: what IS true in
-    place of the false antitone claim above — `distance` at the grown
-    snapshot is still bounded by the trust surface's length at the OLD one.
-    `distance σ' a` is the length of an `attestGap` filter over
-    `trustSurface σ' a` (`List.length_filter_le`), and `trustSurface σ' a`
-    is no longer than `trustSurface σ a` (`trustSurface_length_anti_snapshot`
-    — the genuinely antitone quantity, which `distance_not_anti_snapshot`
-    shows `distance` itself is not). Chains the one antitone growth fact
-    this file proves into the nearest true bound on `distance`. -/
-theorem distance_le_trustSurface_length_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
-    (hext : SnapshotExt σ σ') (a : Node Payload) :
-    distance gate tagOf closureOk P σ' a ≤ (trustSurface gate tagOf closureOk P σ a).length := by
-  simp only [distance]
-  exact Nat.le_trans (List.length_filter_le _ _)
-    (trustSurface_length_anti_snapshot gate tagOf closureOk P hext a)
+/-- **`distance_le_card_trustSurface_anti_snapshot`**: what IS true in place
+    of the false antitone claim above — `distance` at the grown snapshot is
+    still bounded by the trust surface's size (its distinct parts) at the
+    OLD one. `distance σ' a` counts the distinct parts of a filter of
+    `trustSurface σ' a`, so no more than that surface's own distinct parts
+    (`card_le_of_subset`), and those are no more than `trustSurface σ a`'s
+    (`card_trustSurface_anti_snapshot` — the genuinely antitone quantity,
+    which `distance_not_anti_snapshot` shows `distance` itself is not). -/
+theorem distance_le_card_trustSurface_anti_snapshot [DecidableEq Payload]
+    (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+    (P : Policy Signer) {σ σ' : Snapshot Signer Tag} (hext : SnapshotExt σ σ') (a : Node Payload) :
+    distance gate tagOf closureOk P σ' a ≤ card (trustSurface gate tagOf closureOk P σ a) :=
+  Nat.le_trans (card_le_of_subset fun _ hx => (List.mem_filter.mp hx).1)
+    (card_trustSurface_anti_snapshot gate tagOf closureOk P hext a)
 
 /-- **`trustSurface_strict_contraction_witness`**: a non-vacuity witness that
     `trustSurface_anti_snapshot`'s inclusion can be STRICT — growth need not
@@ -908,8 +945,8 @@ private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (t
   · simp [hcascade]
 
 /-- **`distance_eq_nonseed_surface_of_provenance_floor`**: at the floor,
-    `distance` is exactly the count of non-seed members of the trust
-    surface — the plain reading the abstract's "the number of parts that
+    `distance` is exactly the number of distinct non-seed parts of the
+    trust surface — the plain reading the abstract's "the number of parts that
     carry a vouch and have not yet closed" invites, made true by
     `ProvenanceFloor` rather than assumed. Every surface member is either
     a seed (`import`, never `attestGap`, `seeds_are_imports`) or, under the
@@ -917,12 +954,12 @@ private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (t
     surface — not closed, hence `attestGap` by
     `attestGap_of_established_not_closed`. The two predicates `= .attestGap`
     and `= ¬seed` agree pointwise over the surface, so `List.filter_congr`
-    gives the same list, not merely the same length. -/
-theorem distance_eq_nonseed_surface_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
+    gives the same list, and hence the same distinct count. -/
+theorem distance_eq_nonseed_surface_of_provenance_floor [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
     (hCeil : ProvenanceFloor gate tagOf P σ a) :
     distance gate tagOf closureOk P σ a =
-      ((trustSurface gate tagOf closureOk P σ a).filter fun m => !m.seed?).length := by
+      card ((trustSurface gate tagOf closureOk P σ a).filter fun m => !m.seed?) := by
   simp only [distance]
   congr 1
   apply List.filter_congr
@@ -940,7 +977,7 @@ theorem distance_eq_nonseed_surface_of_provenance_floor (gate : Payload → Bool
     have hatt := attestGap_of_established_not_closed gate tagOf closureOk P σ i payload inputs hest hnc'
     simp [hatt, hnotSeed]
 
-/-- Step lemma: `distance` is the length of `depclosure a` filtered by
+/-- Step lemma: `distance` is the distinct count of `depclosure a` filtered by
     `= .attestGap` directly, bypassing `trustSurface`'s own `≠ .closed`
     filter — sound because `attestGap` and `closed` are two distinct
     `Bucket` constructors, so `attestGap` already implies `≠ closed`
@@ -948,10 +985,10 @@ theorem distance_eq_nonseed_surface_of_provenance_floor (gate : Payload → Bool
     floor hypothesis. `List.filter_filter` collapses the two filters into
     one over the same source list, which is what the growth argument below
     needs a single `Sublist` step over. -/
-private theorem distance_eq_depclosure_filter_attestGap (gate : Payload → Bool) (tagOf : Payload → Tag)
+private theorem distance_eq_depclosure_filter_attestGap [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
     distance gate tagOf closureOk P σ a =
-      ((depclosure a).filter fun m => decide (classify gate tagOf closureOk P σ m = .attestGap)).length := by
+      card ((depclosure a).filter fun m => decide (classify gate tagOf closureOk P σ m = .attestGap)) := by
   have hstep : ∀ m : Node Payload,
       (decide (classify gate tagOf closureOk P σ m = .attestGap) &&
         !decide (classify gate tagOf closureOk P σ m = .closed)) =
@@ -978,18 +1015,19 @@ private theorem distance_eq_depclosure_filter_attestGap (gate : Payload → Bool
     (`attestGap_of_established_not_closed`). Every member the later count
     holds, the earlier count already held: a pointwise implication over the
     fixed list `depclosure a`, which `filter_sublist_of_pointwise_imp` turns
-    into a `Sublist`, hence a length bound
-    (`distance_eq_depclosure_filter_attestGap` reduces both sides to that
+    into a `Sublist`, hence an inclusion and a bound on distinct counts
+    (`card_le_of_subset`; `distance_eq_depclosure_filter_attestGap` reduces both sides to that
     same shape first). This is a different proof route than
     `trustSurface_sublist_snapshot`'s (which tracks the surface, not the
     count), though both rest on the same two growth facts. -/
-theorem distance_anti_snapshot_of_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
+theorem distance_anti_snapshot_of_provenance_floor [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : SnapshotExt σ σ') (a : Node Payload)
     (hCeil : ProvenanceFloor gate tagOf P σ a) :
     distance gate tagOf closureOk P σ' a ≤ distance gate tagOf closureOk P σ a := by
   rw [distance_eq_depclosure_filter_attestGap, distance_eq_depclosure_filter_attestGap]
-  apply List.Sublist.length_le
+  apply card_le_of_subset
+  apply List.Sublist.subset
   apply filter_sublist_of_pointwise_imp
   intro m hmem hp
   have hattσ' : classify gate tagOf closureOk P σ' m = .attestGap := by simpa using hp
