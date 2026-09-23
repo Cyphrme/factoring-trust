@@ -3,6 +3,7 @@ import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
 import Effective.HonestGrammar
+import Effective.PositionalHonest
 import Effective.Composition
 import Effective.Necessity
 
@@ -18,7 +19,10 @@ cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 `Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
-under every computable injective lift. `Effective.Necessity` shows the model's
+under every computable injective lift. `Effective.HonestGrammar` and
+`Effective.PositionalHonest` show a checked `CTerm` carries a
+computable-membership proof, and exhibit checked tags over checker-less claims
+that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Necessity` shows the model's
 three structural parts — growth order, verifier's bound, and context — are
 jointly necessary: none can be dropped, and for each of the first two plus one
 context shape, dropping it lets some claim the full model leaves to trust read

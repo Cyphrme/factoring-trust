@@ -189,6 +189,30 @@ info: 'Effective.HonestGrammar.row3_cannot_overclaim' depends on axioms: [propex
 #print axioms Effective.HonestGrammar.row3_cannot_overclaim
 
 /--
+info: 'Effective.PositionalHonest.term_cell_positive_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.PositionalHonest.term_cell_positive_sound
+
+/--
+info: 'Effective.PositionalHonest.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.PositionalHonest.CTerm_no_overclaim
+
+/--
+info: 'Effective.PositionalHonest.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.PositionalHonest.row1_cannot_overclaim
+
+/--
+info: 'Effective.PositionalHonest.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.PositionalHonest.row3_cannot_overclaim
+
+/--
 info: 'Effective.Composition.and_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -829,6 +853,15 @@ example :
         (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
       ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
   Effective.HonestGrammar.row4_not_certifiable
+
+/-- Row 1 over the positional grammar (same concrete types): the flat
+    witness read through `ofFlat` still carries its computable-membership
+    proof, so the positional `CTerm`'s obligation is inhabited. -/
+example :
+    ∃ hd : Determined (Witness.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term),
+      TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+  (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
