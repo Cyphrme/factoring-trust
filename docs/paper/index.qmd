@@ -90,7 +90,7 @@ date: 2026-07-24
 
 {{< include _07-in-the-field.qmd >}}
 
-<!-- include _09-scope-objections.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
+{{< include _08-scope-objections.qmd >}}
 
 <!-- include _11-conclusion.qmd when it is drafted to the type; the old-skeleton file is not part of the paper -->
 

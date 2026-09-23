@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 32 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 34 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -150,5 +150,18 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [eh](#p-eh){#rg-eh} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
 | [ei](#p-ei){#rg-ei} | field-table | in the field | anonymous | — |
 | [ej](#p-ej){#rg-ej} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
+| [ek](#p-ek){#rg-ek} | scope-engage | scope objections | stipulated | — |
+| [el](#p-el){#rg-el} | scope-guard | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
+| [em](#p-em){#rg-em} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
+| [en](#p-en){#rg-en} | scope-guard | scope objections | stipulated | — |
+| [eo](#p-eo){#rg-eo} | scope-one-message | scope objections | anonymous | — |
+| [ep](#p-ep){#rg-ep} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$, $\decl{EonEalm.snapshot_characterization_np}$ |
+| [eq](#p-eq){#rg-eq} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.no_uniform_soundness_over_bool}$ |
+| [er](#p-er){#rg-er} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$ |
+| [es](#p-es){#rg-es} | scope-classifies-nothing | scope objections | anonymous | — |
+| [et](#p-et){#rg-et} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$ |
+| [eu](#p-eu){#rg-eu} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
+| [ev](#p-ev){#rg-ev} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.commitment_codomain_embeds_record}$ |
+| [ew](#p-ew){#rg-ew} | scope-out | scope objections | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
