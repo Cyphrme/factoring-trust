@@ -130,8 +130,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dn](#p-dn){#rg-dn} | inst-surety | instances | closed (mechanized) | $\decl{Instance.SuretyLite.surety_ceiling}$, $\decl{Instance/SuretyLite.lean}$ |
 | [do](#p-do){#rg-do} | inst-ceiling-nesting | instances | closed (mechanized) | $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Instance.SuretyLite.w4_no_vouchers_no_total}$ |
 | [dp](#p-dp){#rg-dp} | inst-ceiling-objective | instances | closed (reasoning) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_card_vouched}$ |
-| [dq](#p-dq){#rg-dq} | self-instance-classify | instances | closed (reasoning) | $\decl{Instance.QueryProof.isTip_no_enduring_scheme}$, $\decl{EonEalm.asOf_enduring}$ |
+| [dq](#p-dq){#rg-dq} | self-instance-classify | instances | closed (reasoning) | $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$ |
 | [dr](#p-dr){#rg-dr} | self-instance-basis | instances | closed (mechanized) | $\decl{Checks.lean}$ |
-| [ds](#p-ds){#rg-ds} | self-instance-guard | instances | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
