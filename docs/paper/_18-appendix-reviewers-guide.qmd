@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 35 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 41 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -166,5 +166,22 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ex](#p-ex){#rg-ex} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
 | [ey](#p-ey){#rg-ey} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
 | [ez](#p-ez){#rg-ez} | scope-out | scope objections | stipulated | — |
+| [fa](#p-fa){#rg-fa} | future-work-engage | future work | stipulated | — |
+| [fb](#p-fb){#rg-fb} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
+| [fc](#p-fc){#rg-fc} | fw-tree-records | future work | stipulated | — |
+| [fd](#p-fd){#rg-fd} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$ |
+| [fe](#p-fe){#rg-fe} | fw-crypto | future work | stipulated | — |
+| [ff](#p-ff){#rg-ff} | fw-crypto | future work | anonymous | — |
+| [fg](#p-fg){#rg-fg} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
+| [fh](#p-fh){#rg-fh} | fw-distsys | future work | stipulated | — |
+| [fi](#p-fi){#rg-fi} | fw-db-kr | future work | anonymous | — |
+| [fj](#p-fj){#rg-fj} | fw-epistemic | future work | anonymous | — |
+| [fk](#p-fk){#rg-fk} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [fl](#p-fl){#rg-fl} | fw-lifting | future work | stipulated | — |
+| [fm](#p-fm){#rg-fm} | fw-growth-model | future work | anonymous | — |
+| [fn](#p-fn){#rg-fn} | fw-security | future work | stipulated | — |
+| [fo](#p-fo){#rg-fo} | fw-engine | future work | anonymous | — |
+| [fp](#p-fp){#rg-fp} | fw-law | future work | anonymous | — |
+| [fq](#p-fq){#rg-fq} | fw-companions | future work | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

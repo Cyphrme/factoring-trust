@@ -1,0 +1,42 @@
+# Future Work {#sec-future-work}
+
+The pieces of this result sat in separate fields, and each field now has a next step. They follow the order in which @sec-related-work read the fields.$\claim{future-work-engage}$
+<!-- obl:future-work-engage final:directive -->
+
+**Data structures.** A record's history can branch: forks, merges, a graph of heads. A monotone claim true at a common ancestor holds in every branch and every join (@sec-model), and the endurance biconditional holds over any reflexive growth relation$\decl{EonEalm.endurance_iff_monotone_over}$, so endurance is already characterized over histories that branch. The open step is a bounded construction over them, the counterpart of the dyadic cover.$\claim{fw-tree-records}$$\claim{fw-tree-records}$
+<!-- obl:fw-tree-records final:proved/reader via:EonEalm.endurance_iff_monotone_over, EonEalm.Monotone -->
+<!-- obl:fw-tree-records final:directive -->
+
+**Cryptography.** The practical trichotomy relaxes two idealizations together: certificates bounded polynomially, for a polynomial stratum with the closure properties the stratum-parametric characterization asks of its verifiers$\decl{EonEalm.trichotomy_at}$, and digests shorter than their records, sound against a bounded adversary. The statement to reach is that a deployed evaluator with short digests and a polynomial-time verifier accepts only true claims under collision resistance. For a snapshot the model has collision extraction$\decl{EonEalm.collision_extraction_reduction}$; the enduring step, through the extension proof, is open. Succinct arguments are the neighbouring results [@kilian-1992; @micali-2000], and no succinct non-interactive argument for NP rests on a falsifiable assumption by a black-box reduction [@gentry-wichs-2011].$\claim{fw-crypto}$$\claim{fw-crypto}$$\claim{fw-crypto}$
+<!-- obl:fw-crypto final:proved/machine via:EonEalm.trichotomy_at, EonEalm.collision_extraction_reduction -->
+<!-- obl:fw-crypto final:directive -->
+<!-- obl:fw-crypto status:dispatchable target:cited via:citation register (kilian-1992 and micali-2000 register-verified; gentry-wichs-2011 at the ePrint 2010/610 abstract) -->
+
+**Distributed systems.** Over element inclusion, a determined claim with a checker has an enduring scheme exactly when it is monotone$\decl{EonEalm.endurance_iff_monotone_incl}$, which is half of a bridge to CALM (@sec-corollaries). The open step is the other half, the coincidence of the two monotonicities under CALM's encoding of a record as a set of facts [@hellerstein-alvaro-2020], and with it the corollary that a record replicates without coordination except for currency, whose holder is the coordination.$\claim{fw-distsys}$$\claim{fw-distsys}$
+<!-- obl:fw-distsys final:proved/machine via:EonEalm.endurance_iff_monotone_incl -->
+<!-- obl:fw-distsys final:directive -->
+
+**Databases and knowledge representation.** Assumption labels in truth maintenance and provenance semirings are ancestors of the standing calculus's accounting [@dekleer-1986; @green-karvounarakis-tannen-2007]. The open step is a provenance-semiring account of the standing basis, with corroborations and vouches as two sorts of variable.$\claim{fw-db-kr}$
+<!-- obl:fw-db-kr status:dispatchable target:cited via:citation register (dekleer-1986 register-verified; green-karvounarakis-tannen-2007 register-sourced, not read by the drafter) -->
+
+**Epistemic logic.** Indexing determination by a frame is the multi-agent Kripke construction, and joining frames is distributed knowledge [@fhmv]. A record that carries another's commitments behaves as a frame in which the carried claims are determined; that is a correspondence, not yet a theorem. The lifting of @sec-corollaries adds what distributed knowledge does not, certifiability carried across under image soundness, and stating the correspondence as a theorem is open.$\claim{fw-epistemic}$
+<!-- obl:fw-epistemic status:dispatchable target:cited via:citation register (fhmv register-sourced, not read by the drafter; the frame correspondence is reasoned and unmechanized) -->
+
+**Lifting.** Lifting through computable verifiers never empties the cell of claims without a computable checker$\decl{Effective.Lifting.computableMembership_lift_iff}$. Which cells an oracle verifier empties when records are composed is open, and so is lifting over records whose histories branch.$\claim{fw-lifting}$$\claim{fw-lifting}$
+<!-- obl:fw-lifting final:proved/machine via:Effective.Lifting.computableMembership_lift_iff -->
+<!-- obl:fw-lifting final:directive -->
+
+**Incremental computation.** Collections that change in both directions, with retraction as a negative multiplicity [@dbsp-2023; @gupta-mumick-ivm], pose what the trichotomy becomes over a record that admits retraction: monotonicity is the condition that moves, and the standing calculus's accounting is where a retraction would be paid for.$\claim{fw-growth-model}$
+<!-- obl:fw-growth-model status:dispatchable target:cited via:citation register (dbsp-2023 register-verified; gupta-mumick-ivm register-sourced, not read by the drafter) -->
+
+**Security and transparency logs.** The open step for a deployed log is to classify each claim it rests on as within the eusynoptic class or as a currency claim that needs a holder (@sec-instances). No system in @tbl-deployed both declares before production and keeps a record that only grows; building one, and measuring what it closes, is open.$\claim{fw-security}$
+<!-- obl:fw-security final:directive -->
+
+**Programming languages.** The calculi are domain-neutral: an entry is opaque, and the domain supplies its measure, summary, node structure, policy, and store. One evaluator of the two calculi, returning each term's value with its row, producing proofs for verifiable terms, and keeping the accounting, therefore serves every system that keeps a record; building it, extracted from or checked against the development, is open.$\claim{fw-engine}$
+<!-- obl:fw-engine status:dispatchable target:proved/reader via:pending (the evaluator is under construction; this sentence is checked against it before submission) -->
+
+**Law.** The rules of evidence already admit the absence of an entry in a record as evidence [@fre-803], a claim this model places as determined and not monotone; reading the rules of evidence by the three conditions is open.$\claim{fw-law}$
+<!-- obl:fw-law status:dispatchable target:cited via:citation register (fre-803: 803(7) and (10), read in the independence survey [I-1b-3]) -->
+
+Claims are also made over records in evidence law, archival science, AI alignment, and the scientific record, and each is a direction.$\claim{fw-companions}$
+<!-- obl:fw-companions final:directive -->
