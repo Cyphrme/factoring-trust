@@ -23,7 +23,7 @@ Term.checkedFixed` unfolds to `Witness.Grammar.rangeClaim`
 `Instance.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
 window cannot be recovered from two prefix answers unless the fold monoid has
 inverses, which the paper's own monoids (a refutation list, `max`, boolean
-`or` — `docs/calculus.qmd`) do not. So `endurance_construction` supplies an
+`or`) do not. So `endurance_construction` supplies an
 *unbounded* enduring-sound scheme for every window (`Witness.Grammar.
 rangeClaim_enduring_exists`, oracle-stratum, whole-witnessing-prefix
 certificate), and this module supplies the *bounded*

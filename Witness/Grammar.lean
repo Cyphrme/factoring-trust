@@ -4,8 +4,9 @@ import Instance.Window
 /-!
 # Witness.Grammar — the query term language, its denotation, and honesty
 
-Mechanizes the grammar's syntax (`docs/calculus.qmd`, its syntax and mode-vector
-sections) as a Lean term language, over the shape that design fixed: **one core
+Mechanizes the grammar's syntax and its six-cell structure
+(`docs/paper/_03-grammar.qmd`) as a Lean term language, over the shape that
+design fixed: **one core
 judgment**, `⊢⁺`/`⊨` as sugar rather than separate constructors, and the
 closure/basis calculus (`∴ c ∵ ⟨Σ|B⟩`) left entirely out of scope — a second
 calculus over different objects (dependency closures paired with evidence),
@@ -62,8 +63,9 @@ rewrite for the added lower bound.
 
 ## The window is `[a, b)`, matching the calculus's range
 
-The calculus's range (`docs/calculus.qmd`) is general, `ρ ::= [a,b) | [a,now)` —
-a lower bound `a` as well as an upper one. The three fixed-window constructors
+The calculus's range (`docs/paper/_03-grammar.qmd`) is general,
+`ρ ::= [a,b) | [a,now)` — a lower bound `a` as well as an upper one. The
+three fixed-window constructors
 carry both:
 `rangeFold Γm μ w a b := foldAll Γm μ ((w.take b).drop a)` — take the record's
 first `b` entries, then drop the first `a` of those, leaving exactly `[a,b)`.
@@ -238,7 +240,7 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     never inspect a "checked" intent at all, and `rangeClaim_enduring_exists`
     needs only `HasChecker`, trivially available for every predicate here
     (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
-    `docs/calculus.qmd`'s own caveat — "the grammar cannot detect a lie about
+    the grammar's own caveat — "the grammar cannot detect a lie about
     computability; it makes the lie checkable" — and it is exactly why
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The

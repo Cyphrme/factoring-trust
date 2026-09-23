@@ -143,8 +143,9 @@ theorem endurance_iff_monotone_incl
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
-`docs/calculus.qmd`'s Refute-endures rule reads "some entry refutes `c`" as a
-monotone claim; this is the theorem behind it. `Ext`/`⊑` only ever appends
+The paper's Refutation law (`docs/paper/_03-grammar.qmd`) reads "some entry
+refutes `c`" as a monotone claim; this is the theorem behind it. `Ext`/`⊑`
+only ever appends
 (`Core.Model.Ext`), so any entry a record already carries survives every
 extension — the general fact below,
 stated for an arbitrary entry predicate `p` since this file carries no refutation
@@ -156,9 +157,9 @@ omit [Nonempty Context] in
     record satisfies `p`" is `Monotone` — the same two-line append argument
     `Effective.NonCertifiable.stuckClaim_monotone` and
     `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate,
-    generalized to an arbitrary one. Serves `docs/calculus.qmd`'s "some entry
-    refutes `c` is monotone" (its Refute-endures rule): that claim is the case
-    `p := refutes · c`. -/
+    generalized to an arbitrary one. Serves the paper's Refutation law
+    (`docs/paper/_03-grammar.qmd`), "some entry refutes `c`" is monotone:
+    that claim is the case `p := refutes · c`. -/
 theorem existsEntry_monotone (p : Entry → Prop) :
     Monotone (fun w (_ : Context) => ∃ e ∈ w, p e) := by
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩

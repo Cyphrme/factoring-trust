@@ -11,8 +11,8 @@ can any of the three axes break first?
 
 ## Composition is an operation, not a constructor
 
-`docs/calculus.qmd`'s syntax gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | k`,
-and its boundary section records `∧`/`∨`-closure as "standard fold algebra" —
+The calculus's syntax gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | k`,
+and treats `∧`/`∨`-closure as "standard fold algebra" —
 borrowed, not yet mechanized. The minimality principle behind `Term` is
 unambiguous about the shape this mechanization must take: `Term`
 (`Witness.Grammar`) gets no new constructor for `∧`/`∨`, because a redundant
@@ -48,8 +48,9 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
 3. **Which axis fails first: `Determined` and `Monotone`, never `HasChecker`, at
    this stratum — and for a reason that has nothing to do with composition.**
    `Core.Corollaries.hasChecker_trivial` already grants every `Record → Prop`
-   predicate a checker, composed or not (`R ⊨ c`'s own def, `docs/calculus.qmd`'s
-   syntax: "certifiability is vacuous"). So `HasChecker` has no boundary to find here
+   predicate a checker, composed or not (`R ⊨ c`'s own def; the paper's calculi
+   section, `docs/paper/_03-grammar.qmd`, states oracle certifiability is
+   vacuous). So `HasChecker` has no boundary to find here
    — not because composition is well-behaved for it, but because the axis itself
    never restricts anything at the oracle stratum this Mathlib-free package works
    at. `hasChecker_and`/`hasChecker_or` below still prove the genuine witness-
