@@ -314,6 +314,36 @@ info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext
 #guard_msgs in
 #print axioms Witness.PositionalGrammar.checkedFixed_sound
 
+/--
+info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_permanence
+
+/--
+info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_checkability
+
+/--
+info: 'Effective.Necessity.drop_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context
+
+/--
+info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.context_factor_live
+
+/--
+info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context_unsound
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
