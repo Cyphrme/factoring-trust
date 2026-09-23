@@ -660,6 +660,23 @@ theorem distance_diamond :
         Node.derived 1 () [Node.ground 2 true]]) = 1 := by
   decide +kernel
 
+/-- **`distance_diamond_shared`**: a genuine diamond, not the degenerate one
+    above — two DISTINCT derived nodes (`id = 1`, `id = 2`) each wrap the
+    same shared part (`id = 3`, over a seed), so `depclosure` lists that
+    part twice by two different intermediate build paths, not by one input
+    listed twice as its parent's own two entries. The shared part carries an
+    admitted vouch and no corroboration, so it is established and not
+    closed; the two distinct wrappers and the root carry no evidence at all,
+    so they are `establishGap`, not `attestGap`. One part is vouched and
+    open, and the distance is one. -/
+theorem distance_diamond_shared :
+    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
+      ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 3 ()]
+      (Node.derived 0 ()
+        [Node.derived 1 () [Node.derived 3 () [Node.ground 4 true]],
+         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]) = 1 := by
+  decide +kernel
+
 -- ===========================================================================
 -- Growth — the assumption basis grows as the evidence snapshot grows
 -- ===========================================================================
@@ -749,13 +766,11 @@ theorem trustSurface_anti_snapshot (gate : Payload → Bool) (tagOf : Payload �
 
 /-- Step lemma for the cardinality corollary below: filtering the SAME list
     by two Bool predicates related by a pointwise implication yields a
-    `Sublist`, not just a `Subset` — the stronger fact `List.length_le` needs.
-    A bare set-`Subset` would not bound the length here without a `Nodup`
-    hypothesis on `depclosure a`, which this development never assumes (a
-    shared dependency reached by two build paths duplicates in `depclosure`);
-    `Sublist` sidesteps that because it tracks POSITION, not just membership,
-    and filtering the one list by two related predicates preserves relative
-    order on both sides by construction. -/
+    `Sublist`, not just a `Subset`. A sublist is stronger than a subset: it
+    also bounds the list's length, counted with multiplicity.
+    `Sublist` tracks POSITION, not just membership, and filtering the one
+    list by two related predicates preserves relative order on both sides
+    by construction. -/
 private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q : α → Bool}
     (himp : ∀ x ∈ l, p x = true → q x = true) :
     List.Sublist (l.filter p) (l.filter q) := by
@@ -778,10 +793,11 @@ private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q :
 /-- Strengthens the two-orders table's "contracts" cell: under growth the
     surface shrinks to a `Sublist` of what it was, not merely a `Subset` —
     honest about `trustSurface` being a `List` that can carry duplicates (a
-    node reachable by two build paths), not a `Finset`, where a bare `⊆`
-    argument would not survive duplication. The table prints no length or
-    cardinality; this and `card_trustSurface_anti_snapshot` below go
-    strictly beyond what it states, rather than restating it. -/
+    node reachable by two build paths), not a `Finset`. A sublist bounds
+    the list's length counted with multiplicity; the distinct count
+    (`card_trustSurface_anti_snapshot`) needs only the subset. The table
+    prints no length or cardinality; this and `card_trustSurface_anti_snapshot`
+    below go strictly beyond what it states, rather than restating it. -/
 theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
     (hext : SnapshotExt σ σ') (a : Node Payload) :

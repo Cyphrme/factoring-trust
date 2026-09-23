@@ -222,8 +222,10 @@ theorem trustSurface_partition_card [DecidableEq Payload] (gate : Payload → Bo
   simp only [trustSurface, List.mem_filter] at hmem
   simpa using hmem.2
 
-/-- The same partition as a `Perm`, not just a length count — the surface is
-    a rearrangement of its three named parts concatenated. -/
+/-- The same partition as a `Perm` of the underlying lists — the surface is
+    a rearrangement of its three named parts concatenated; the partition's
+    size conjunct (`trustSurface_partition_card` above) is stated with the
+    distinct count, not a length. -/
 theorem trustSurface_partition_perm (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
     List.Perm (trustSurface gate tagOf closureOk P σ a)
