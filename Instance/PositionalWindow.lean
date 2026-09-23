@@ -64,16 +64,16 @@ term's openings is its block's whole list of entries. The characterization
 bound is a property of the carrier, stated separately here.
 
 A `Size M` assigns every summary a cost in the carrier's own units, and a
-measure is `FoldBounded` by `s` when every window's fold costs at most
-`s` of the window's width. Under `OpeningSound` every accepted opening is
-the true fold of its block, so an accepted certificate costs at most the
-number of openings times `s` of the window's width
-(`positionalWindowScheme_certCost`): polylogarithmic whenever `s` is. This
-is an upper bound only; no lower bound on certificates is claimed. `s`
-constant is the distributive or algebraic aggregate of Gray et al.'s
-data-cube classification; `s` logarithmic is the compact range
-(`Instance.Consistency.compact_foldBounded`). The free collapse is outside
-every sublinear bound at the size that counts its entries
+measure is `FoldBounded` by `s` when every window's fold costs at most `s` of
+the window's width. Under `OpeningSound` every accepted opening is the true
+fold of its block, so an accepted certificate costs at most the number of
+openings times `s` of the window's width (`positionalWindowScheme_certCost`):
+polylogarithmic whenever both `D.bound` and `s` are, as for `binaryCover`
+(`Instance.Window`). This is an upper bound only; no lower bound on
+certificates is claimed. `s` constant corresponds to the distributive or
+algebraic aggregate of Gray et al.'s data-cube classification; `s` logarithmic
+is the compact range (`Instance.Consistency.compact_foldBounded`). The free
+collapse is outside every sublinear bound at the size that counts its entries
 (`list_not_foldBounded`).
 
 The size is part of the carrier's specification, not something these
@@ -547,6 +547,31 @@ def FoldBounded (size : Size M) (μ : PositionalMeasure M Entry) (s : Nat → Na
 def certCost (size : Size M) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) : Nat :=
   (c.map fun p => size _ _ p.2).sum
 
+/-- The cost of a certificate is at most its length times any per-opening
+    bound. -/
+theorem certCost_le (size : Size M) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (k : Nat)
+    (h : ∀ p ∈ c, size _ _ p.2 ≤ k) : certCost size c ≤ c.length * k := by
+  have hsum_le : ∀ (l : List Nat), (∀ x ∈ l, x ≤ k) → l.sum ≤ l.length * k := by
+    intro l
+    induction l with
+    | nil => intro _; simp
+    | cons y ys ih =>
+        intro hk
+        rw [List.sum_cons, List.length_cons]
+        have hy : y ≤ k := hk y List.mem_cons_self
+        have hys : ys.sum ≤ ys.length * k := ih (fun x hx => hk x (List.mem_cons_of_mem y hx))
+        have hexpand : (ys.length + 1) * k = ys.length * k + k := by
+          rw [Nat.add_mul, Nat.one_mul]
+        omega
+  show (c.map fun p => size _ _ p.2).sum ≤ c.length * k
+  have hle := hsum_le (c.map fun p => size _ _ p.2) (by
+    intro x hx
+    obtain ⟨p, hp, hxeq⟩ := List.mem_map.mp hx
+    subst hxeq
+    exact h p hp)
+  have hmaplen : (c.map fun p => size _ _ p.2).length = c.length := by simp
+  rwa [hmaplen] at hle
+
 /-- **`positionalWindowScheme_certCost`**: an accepted certificate for a
     `FoldBounded` measure costs at most the decomposition's opening bound
     times `s` of the window's width. Every accepted certificate at `Γ.C w`
@@ -578,18 +603,6 @@ theorem positionalWindowScheme_certCost (D : Decomposition) (Context : Type)
         rcases List.mem_cons.mp hx with h | h
         · subst h; omega
         · have := ih x h; omega
-  have hsum_le : ∀ (l : List Nat) (k : Nat), (∀ x ∈ l, x ≤ k) → l.sum ≤ l.length * k := by
-    intro l
-    induction l with
-    | nil => intro k _; simp
-    | cons y ys ih =>
-        intro k hk
-        rw [List.sum_cons, List.length_cons]
-        have hy : y ≤ k := hk y List.mem_cons_self
-        have hys : ys.sum ≤ ys.length * k := ih k (fun x hx => hk x (List.mem_cons_of_mem y hx))
-        have hexpand : (ys.length + 1) * k = ys.length * k + k := by
-          rw [Nat.add_mul, Nat.one_mul]
-        omega
   have hterm : ∀ p ∈ c, size p.1.1 (p.1.1 + p.1.2) p.2 ≤ s (b - a) := by
     intro p hp
     obtain ⟨hp', hmeq⟩ := H w p.1 p.2 (hopen p hp)
@@ -615,16 +628,7 @@ theorem positionalWindowScheme_certCost (D : Decomposition) (Context : Type)
       exact hraw
     calc size p.1.1 (p.1.1 + p.1.2) p.2 ≤ s p.1.2 := hbound
       _ ≤ s (b - a) := hs hwid
-  have hsum_bound : certCost size c ≤ c.length * s (b - a) := by
-    show (c.map fun p => size _ _ p.2).sum ≤ c.length * s (b - a)
-    have hle := hsum_le (c.map fun p => size _ _ p.2) (s (b - a)) (by
-      intro x hx
-      obtain ⟨p, hp, hxeq⟩ := List.mem_map.mp hx
-      subst hxeq
-      exact hterm p hp)
-    have hmaplen : (c.map fun p => size _ _ p.2).length = c.length := by simp
-    rwa [hmaplen] at hle
-  calc certCost size c ≤ c.length * s (b - a) := hsum_bound
+  calc certCost size c ≤ c.length * s (b - a) := certCost_le size c (s (b - a)) hterm
     _ ≤ D.bound a b * s (b - a) := Nat.mul_le_mul_right _ hlen
 
 /-- **`listFold_size`**: the free collapse's fold of `[a, b)` is the

@@ -32,8 +32,9 @@ the one-witness shape `Instance.QueryProof.queryClaim` takes.
 `_enduringSound` discharge its soundness from `OpeningSound` alone, the
 same hypothesis `prefixScheme` carries.
 
-The prefix form `Nat.log2 n + 1` is attained three times, by three
-theorems about three different quantities, proved from different facts:
+The prefix form `Nat.log2 n + 1` appears three times, as an upper bound in
+three theorems about three different quantities, proved from different
+facts:
 
 * `compactPrefixScheme_certLen` — the certificate holds at most
   `Nat.log2 n + 1` **block openings**. This is a fact about the
@@ -63,19 +64,21 @@ rather than a description.
 
 ## The size of a consistency certificate
 
-Every size above counts **digests** (peaks), each counted as one cell.
-That count is structural: it follows from the decomposition and the
-carrier alone, with no assumption about `comb`. The count bounds the
-certificate in bits only when a digest is a fixed-size cell of λ bits, and
-the model cannot say that. Binding here is an idealization, injectivity
-(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and
-an injective `comb` into a finite type is impossible. `entriesComb` shows
-what the count alone admits: its "digests" are whole lists of entries, it
-satisfies `PeakBinding`, and it meets every peak-count bound in this file.
-So the certificate is `O(log n)` λ-bit digests under the same binding
-idealization the commitment is granted. That a digest is both small and
-binding is collision resistance, which is a hardness assumption, not
-structure.
+The summary and opening-size bounds above count **digests** (peaks), each as
+one cell; `compactPrefixScheme_certLen` counts openings, each of which holds at
+most one peak. That count is structural: it follows from the decomposition and
+the carrier alone, with no assumption about `comb`. The count bounds the
+certificate in bits only when a digest is a fixed-size cell of λ bits, and the
+model cannot say that. Binding here is an idealization, injectivity
+(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
+map from records into a finite digest type is injective once `Entry` is
+inhabited, since there are infinitely many records. `entriesComb` shows what
+the count alone admits: its "digests" are whole lists of entries, it satisfies
+`PeakBinding`, and it meets every peak-count bound in this file. So the
+certificate is at most `Nat.log2 n + 1` digests. Reading each as λ bits is the
+floor's grant that the cryptography binds, not something this model proves.
+That a digest is both small and binding is collision resistance, which is a
+hardness assumption, not structure.
 
 ## The extension question, reduced — and what the reduction is not
 
@@ -374,25 +377,9 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     have halign : Aligned p.1 := binaryCover_aligned 0 n p.1 hmem
     rw [hmeq]
     exact compactFold_aligned_length_le_one comb leafOf w p.1 halign hp'
-  have hsum_le_len : ∀ (l : List Nat), (∀ x ∈ l, x ≤ 1) → l.sum ≤ l.length := by
-    intro l
-    induction l with
-    | nil => intro _; simp
-    | cons y ys ih =>
-        intro hk
-        rw [List.sum_cons, List.length_cons]
-        have hy : y ≤ 1 := hk y List.mem_cons_self
-        have hys : ys.sum ≤ ys.length := ih (fun x hx => hk x (List.mem_cons_of_mem y hx))
-        omega
   have hsum : certCost (fun _ _ x => x.1.length) c ≤ c.length := by
-    show (c.map fun p => p.2.1.length).sum ≤ c.length
-    have hle := hsum_le_len (c.map fun p => p.2.1.length) (by
-      intro x hx
-      obtain ⟨p, hp, hxeq⟩ := List.mem_map.mp hx
-      subst hxeq
-      exact hterm p hp)
-    have hmaplen : (c.map fun p => p.2.1.length).length = c.length := by simp
-    rwa [hmaplen] at hle
+    have hle := certCost_le (fun _ _ x => x.1.length) c 1 hterm
+    rwa [Nat.mul_one] at hle
   omega
 
 /-! ## The extension question, reduced -/
