@@ -344,6 +344,8 @@ decl	Witness.Grammar.Term.cell	D196
 decl	EonEalm.existsEntry_monotone	D197
 decl	Ceiling.RecordRealization	D198
 decl	Instance.PositionalWindow.certCost_le	D199
-decl	Witness.Cells.inclusionClaim_determined	D200
-decl	Witness.Cells.absenceClaim_determined	D201
-decl	Instance/SuretyLite.lean	D202
+decl	EonEalm.trichotomy_at	D200
+decl	EonEalm.determined_monotone_of_enduringAt	D201
+decl	Witness.Cells.inclusionClaim_determined	D202
+decl	Witness.Cells.absenceClaim_determined	D203
+decl	Instance/SuretyLite.lean	D204

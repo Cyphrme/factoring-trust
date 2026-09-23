@@ -504,7 +504,8 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry 
 /-- **L3.** Under `Total a`, the trust surface is EXACTLY the seed members of
     the closure — not merely bounded below by them (`seeds_always_residual`
     gives that unconditionally) but equal, the "minimality attained" reading
-    of the total ceiling (`docs/calculus.qmd`'s Grounded rule). Promotes
+    of the total ceiling (`docs/paper/_03-grammar.qmd`'s total-ceiling
+    account). Promotes
     `Ceiling.Accounting.total_iff_every_nonseed_closed` (today
     accounting-internal) to the companion theorem's own vocabulary
     (`trustSurface`/seed-filter over `depclosure`). -/

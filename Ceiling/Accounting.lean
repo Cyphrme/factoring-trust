@@ -50,10 +50,10 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
 
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
-    `d`'s too. Consumed by `basis_mono_closure` below to serve the Basis-closure
-    rule of `docs/calculus.qmd`, "an artifact's basis contains its inputs' bases":
-    every downstream node's closure content is already accounted for in the node
-    depending on it.
+    `d`'s too. Consumed by `basis_mono_closure` below to serve the paper's
+    growth law (`docs/paper/_03-grammar.qmd`), "an artifact's basis contains
+    its inputs' bases": every downstream node's closure content is already
+    accounted for in the node depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
     (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
     through an input `q`, `c`'s membership in `depclosure d` places it inside
@@ -88,9 +88,10 @@ theorem depclosure_mono :
     membership — an artifact's basis contains its inputs' bases. For
     `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
     included), every evidence `basis … c` counts is also counted in `basis … d`.
-    Serves `docs/calculus.qmd`'s reading of `basis` and `depclosure` directly:
-    `basis`'s two clauses only ever ask whether SOME member of
-    `(depclosure a).any …` matches, never which node `a` itself is, so widening
+    Serves the paper's growth law (`docs/paper/_03-grammar.qmd`)'s reading of
+    `basis` and `depclosure` directly: `basis`'s two clauses only ever ask
+    whether SOME member of `(depclosure a).any …` matches, never which node
+    `a` itself is, so widening
     the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
     argument — each evidence species is the same two-line pattern
     `basis_mono_snapshot` (further below) already uses for `σ`-growth, applied

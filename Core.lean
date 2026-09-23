@@ -4,6 +4,7 @@ import Core.Commitment
 import Core.Schemes
 import Core.Snapshot
 import Core.Endurance
+import Core.Stratum
 import Core.CollisionExtraction
 import Core.Corollaries
 import Core.Factorization
@@ -42,6 +43,10 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Schemes` — the verification scheme, snapshot/enduring soundness.
 * `Core.Snapshot` — the snapshot characterization (`snapshot_characterization`).
 * `Core.Endurance` — EALM (`endurance_iff_monotone`).
+* `Core.Stratum` — the trichotomy at any stratum closed under reindexing, `∧`,
+  composition, projections, and pairing (`trichotomy_at`), with the oracle stratum as
+  an instance; determination and monotonicity are necessary with no closure at all
+  (`determined_monotone_of_enduringAt`).
 * `Core.CollisionExtraction` — the collision-extraction reduction, which
   `Core.Snapshot` proves snapshot soundness through, the commitment it constructs from
   a collision-resistance hypothesis, and the compressing digest that shows what the

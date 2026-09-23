@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 37 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 35 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -84,7 +84,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bt](#p-bt){#rg-bt} | gram-line | grammar | anonymous | — |
 | [bu](#p-bu){#rg-bu} | trichotomy-engage | trichotomy | stipulated | — |
 | [bv](#p-bv){#rg-bv} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.snapshot_characterization_orderfree}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$, $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.endurance_forces_monotone}$, $\decl{Checks.lean}$ |
-| [bw](#p-bw){#rg-bw} | tri-snap | trichotomy | anonymous | — |
+| [bw](#p-bw){#rg-bw} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
 | [bx](#p-bx){#rg-bx} | tri-end | trichotomy | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
 | [by](#p-by){#rg-by} | tri-strata | trichotomy | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
 | [bz](#p-bz){#rg-bz} | tri-gates | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.enduringSound_snapshotSound}$, $\decl{EonEalm.failureMode}$, $\decl{EonEalm.failureMode_cases}$, $\decl{EonEalm.failureMode_determination_no_scheme}$, $\decl{EonEalm.failureMode_le_certifiability_iff}$, $\decl{EonEalm.failureMode_eq_none_iff}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$ |
@@ -159,7 +159,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [eq](#p-eq){#rg-eq} | scope-one-message | scope objections | anonymous | — |
 | [er](#p-er){#rg-er} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
 | [es](#p-es){#rg-es} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.endurance_forces_monotone}$ |
-| [et](#p-et){#rg-et} | scope-polynomial-stratum | scope objections | anonymous | — |
+| [et](#p-et){#rg-et} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
 | [eu](#p-eu){#rg-eu} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.collision_extraction_reduction}$ |
 | [ev](#p-ev){#rg-ev} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
 | [ew](#p-ew){#rg-ew} | scope-classifies-nothing | scope objections | anonymous | — |

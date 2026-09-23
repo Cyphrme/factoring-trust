@@ -61,6 +61,18 @@ info: 'EonEalm.endurance_iff_monotone' depends on axioms: [propext, Classical.ch
 #print axioms EonEalm.endurance_iff_monotone
 
 /--
+info: 'EonEalm.trichotomy_at' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.trichotomy_at
+
+/--
+info: 'EonEalm.determined_monotone_of_enduringAt' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms EonEalm.determined_monotone_of_enduringAt
+
+/--
 info: 'TrichotomyComp.trichotomy_snap_COMP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
