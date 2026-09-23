@@ -316,7 +316,35 @@ theorem compactFold_aligned_length_le_one (comb : Dg → Dg → Dg) (leafOf : En
     (w : Record Entry) (blk : Block) (halign : Aligned blk) (hp : blk.1 + blk.2 ≤ w.length) :
     (Instance.PositionalWindow.blockFold (compactMonoid comb) (compactMeasure leafOf) w blk hp).1.length
       ≤ 1 := by
-  sorry
+  generalize Instance.PositionalWindow.blockFold (compactMonoid comb) (compactMeasure leafOf) w blk hp
+    = m
+  rcases halign with h0 | ⟨j, k, heq⟩
+  · have hend : blk.1 + blk.2 = blk.1 := by omega
+    have hnil : ValidCompact ([] : List (Block × Dg)) blk.1 (blk.1 + blk.2) := by
+      rw [hend]; exact ValidCompact.nil blk.1
+    have hmap := ValidCompact.blocks_unique m.2 hnil
+    have hlen : m.1.length = 0 := by
+      have := congrArg List.length hmap
+      simpa using this
+    omega
+  · have hpos : blk.2 > 0 := by
+      have hsnd : blk.2 = 2 ^ j := congrArg Prod.snd heq
+      rw [hsnd]; exact Nat.two_pow_pos j
+    have hne : m.1 ≠ [] := by
+      intro hnil
+      obtain ⟨_, _, hsum, _, _, _⟩ := m.2
+      rw [hnil] at hsum
+      simp only [List.map_nil, List.sum_nil] at hsum
+      omega
+    obtain ⟨p, _rest, _hml⟩ := List.exists_cons_of_ne_nil hne
+    have hone : ValidCompact [(blk, p.2)] blk.1 (blk.1 + blk.2) :=
+      Witness.PositionalBoundary.ValidCompact_extend (ValidCompact.nil blk.1) hpos
+        (Or.inr ⟨j, k, heq⟩) rfl (by simp)
+    have hmap := ValidCompact.blocks_unique m.2 hone
+    have hlen : m.1.length = 1 := by
+      have := congrArg List.length hmap
+      simpa using this
+    omega
 
 /-- **`compactPrefixScheme_certCost`**: an accepted prefix certificate at
     `Γ.C w` opens at most `Nat.log2 n + 1` peaks in total, counting one per
@@ -335,7 +363,37 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     (w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V (Γ.C w) c) :
     certCost (fun _ _ x => x.1.length) c ≤ Nat.log2 n + 1 := by
-  sorry
+  have hclen : c.length ≤ Nat.log2 n + 1 :=
+    compactPrefixScheme_certLen Γ Op Context comb leafOf n v hc (Γ.C w) c hacc
+  obtain ⟨hmap, hopen, _, _, _⟩ := hacc
+  have hterm : ∀ p ∈ c, p.2.1.length ≤ 1 := by
+    intro p hp
+    obtain ⟨hp', hmeq⟩ := H w p.1 p.2 (hopen p hp)
+    have hmem : p.1 ∈ c.map Sigma.fst := List.mem_map_of_mem hp
+    rw [hmap] at hmem
+    have halign : Aligned p.1 := binaryCover_aligned 0 n p.1 hmem
+    rw [hmeq]
+    exact compactFold_aligned_length_le_one comb leafOf w p.1 halign hp'
+  have hsum_le_len : ∀ (l : List Nat), (∀ x ∈ l, x ≤ 1) → l.sum ≤ l.length := by
+    intro l
+    induction l with
+    | nil => intro _; simp
+    | cons y ys ih =>
+        intro hk
+        rw [List.sum_cons, List.length_cons]
+        have hy : y ≤ 1 := hk y List.mem_cons_self
+        have hys : ys.sum ≤ ys.length := ih (fun x hx => hk x (List.mem_cons_of_mem y hx))
+        omega
+  have hsum : certCost (fun _ _ x => x.1.length) c ≤ c.length := by
+    show (c.map fun p => p.2.1.length).sum ≤ c.length
+    have hle := hsum_le_len (c.map fun p => p.2.1.length) (by
+      intro x hx
+      obtain ⟨p, hp, hxeq⟩ := List.mem_map.mp hx
+      subst hxeq
+      exact hterm p hp)
+    have hmaplen : (c.map fun p => p.2.1.length).length = c.length := by simp
+    rwa [hmaplen] at hle
+  omega
 
 /-! ## The extension question, reduced -/
 

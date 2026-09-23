@@ -565,7 +565,67 @@ theorem positionalWindowScheme_certCost (D : Decomposition) (Context : Type)
     (w : Record Entry) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
     (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V (Γ.C w) c) :
     certCost size c ≤ D.bound a b * s (b - a) := by
-  sorry
+  have hlen : c.length ≤ D.bound a b :=
+    positionalWindowScheme_certLen Γm Γ Op D Context μ finalize a b v P hc hP (Γ.C w) c hacc
+  obtain ⟨hmap, hopen, _hcons, _heq, _hfin⟩ := hacc
+  have hmem_le_sum : ∀ (l : List Nat) (x : Nat), x ∈ l → x ≤ l.sum := by
+    intro l
+    induction l with
+    | nil => intro x hx; cases hx
+    | cons y ys ih =>
+        intro x hx
+        rw [List.sum_cons]
+        rcases List.mem_cons.mp hx with h | h
+        · subst h; omega
+        · have := ih x h; omega
+  have hsum_le : ∀ (l : List Nat) (k : Nat), (∀ x ∈ l, x ≤ k) → l.sum ≤ l.length * k := by
+    intro l
+    induction l with
+    | nil => intro k _; simp
+    | cons y ys ih =>
+        intro k hk
+        rw [List.sum_cons, List.length_cons]
+        have hy : y ≤ k := hk y List.mem_cons_self
+        have hys : ys.sum ≤ ys.length * k := ih k (fun x hx => hk x (List.mem_cons_of_mem y hx))
+        have hexpand : (ys.length + 1) * k = ys.length * k + k := by
+          rw [Nat.add_mul, Nat.one_mul]
+        omega
+  have hterm : ∀ p ∈ c, size p.1.1 (p.1.1 + p.1.2) p.2 ≤ s (b - a) := by
+    intro p hp
+    obtain ⟨hp', hmeq⟩ := H w p.1 p.2 (hopen p hp)
+    have hmem_cover : p.1 ∈ D.cover a b := by
+      have hmem : p.1 ∈ c.map Sigma.fst := List.mem_map_of_mem hp
+      rwa [hmap] at hmem
+    have hwid : p.1.2 ≤ b - a := by
+      rcases Nat.eq_zero_or_pos p.1.2 with hz | hpz
+      · omega
+      · have hmemfilt : p.1 ∈ (D.cover a b).filter (fun blk => 0 < blk.2) :=
+          List.mem_filter.mpr ⟨hmem_cover, by simpa using hpz⟩
+        have hmemsnd : p.1.2 ∈ ((D.cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd :=
+          List.mem_map_of_mem hmemfilt
+        have hsum := (D.consecutive a b).2
+        have hle := hmem_le_sum (((D.cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd)
+          p.1.2 hmemsnd
+        omega
+    have hbound : size p.1.1 (p.1.1 + p.1.2) p.2 ≤ s p.1.2 := by
+      have hraw := hμ w p.1.1 (p.1.1 + p.1.2) (Nat.le_add_right _ _) hp'
+      have hw : (p.1.1 + p.1.2) - p.1.1 = p.1.2 := by omega
+      rw [hw] at hraw
+      rw [hmeq]
+      exact hraw
+    calc size p.1.1 (p.1.1 + p.1.2) p.2 ≤ s p.1.2 := hbound
+      _ ≤ s (b - a) := hs hwid
+  have hsum_bound : certCost size c ≤ c.length * s (b - a) := by
+    show (c.map fun p => size _ _ p.2).sum ≤ c.length * s (b - a)
+    have hle := hsum_le (c.map fun p => size _ _ p.2) (s (b - a)) (by
+      intro x hx
+      obtain ⟨p, hp, hxeq⟩ := List.mem_map.mp hx
+      subst hxeq
+      exact hterm p hp)
+    have hmaplen : (c.map fun p => size _ _ p.2).length = c.length := by simp
+    rwa [hmaplen] at hle
+  calc certCost size c ≤ c.length * s (b - a) := hsum_bound
+    _ ≤ D.bound a b * s (b - a) := Nat.mul_le_mul_right _ hlen
 
 /-- **`listFold_size`**: the free collapse's fold of `[a, b)` is the
     window's own entries, so under the size that counts entries it costs
@@ -573,7 +633,17 @@ theorem positionalWindowScheme_certCost (D : Decomposition) (Context : Type)
 theorem listFold_size (E : Type) (w : Record E) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
     (positionalFold (flat (listMonoid E)) (measureOf (ofListHom fun l : List E => l))
       w a b hab hb).length = b - a := by
-  sorry
+  have hmeasure : measureOf (ofListHom (fun l : List E => l)) = fun (_ : Nat) (e : E) => [e] :=
+    measureOf_ofListHom (fun l : List E => l)
+  have hfold : positionalFold (flat (listMonoid E)) (measureOf (ofListHom fun l : List E => l))
+      w a b hab hb = slice w a b := by
+    rw [hmeasure, positionalFold_flat, rangeFold_eq_foldAll_slice]
+    exact foldAll_eq_of_isListHom (listMonoid E) (fun l : List E => l) rfl (fun _ _ => rfl)
+      (slice w a b)
+  rw [hfold]
+  show ((w.take b).drop a).length = b - a
+  rw [List.length_drop, List.length_take]
+  omega
 
 /-- **`list_not_foldBounded`**: the free collapse is outside every bound
     that falls below the identity at some width `k`. At entry count, the
