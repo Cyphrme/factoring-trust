@@ -37,6 +37,7 @@ format:
     code-fold: true
     html-math-method: katex
     embed-resources: true
+    self-contained-math: true
     filters:
       - _claim-filter.lua
 
