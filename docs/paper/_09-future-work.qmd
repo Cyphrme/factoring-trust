@@ -38,5 +38,5 @@ The pieces of this result sat in separate fields, and each field now has a next 
 **Law.** The rules of evidence already admit the absence of an entry in a record as evidence [@fre-803], a claim this model places as determined and not monotone; reading the rules of evidence by the three conditions is open.$\claim{fw-law}$
 <!-- obl:fw-law status:dispatchable target:cited via:citation register (fre-803: 803(7) and (10), read in the independence survey [I-1b-3]) -->
 
-Claims are also made over records in evidence law, archival science, AI alignment, and the scientific record, and each is a direction.$\claim{fw-companions}$
+Claims are also made over records in archival science, AI alignment, and the scientific record; each is a direction this paper leaves open.$\claim{fw-companions}$
 <!-- obl:fw-companions final:directive -->
