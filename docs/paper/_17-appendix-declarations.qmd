@@ -167,7 +167,7 @@ Every Lean declaration a `[Dn]` superscript points to, in order of first use. Th
 | [D155]{#decl-D155} | The development adds no axiom to Lean's own three (`propext`, `Classical.choice`, `Quot.sound`), and this file fails the build otherwise: it pins its flagship theorems' `#print axioms` footprints within those three and rejects any axiom declared in a project module. | `Checks.lean` | [`Checks.lean:1`](../../Checks.lean#L1) |
 | [D156]{#decl-D156} |  | `Witness.Cells.undetermined_cell_empty` | [`Witness/Cells.lean:189`](../../Witness/Cells.lean#L189) |
 | [D157]{#decl-D157} |  | `Witness.Cells.undetermined_cell_empty_nonmonotone` | [`Witness/Cells.lean:197`](../../Witness/Cells.lean#L197) |
-| [D158]{#decl-D158} |  | `Witness.Grammar.checkedFixed_bounded_scheme` | [`Witness/Grammar.lean:1012`](../../Witness/Grammar.lean#L1012) |
+| [D158]{#decl-D158} |  | `Instance.Consistency.compact_foldBounded` | [`Instance/Consistency.lean:307`](../../Instance/Consistency.lean#L307) |
 | [D159]{#decl-D159} |  | `EonEalm.Record` | [`Core/Model.lean:32`](../../Core/Model.lean#L32) |
 | [D160]{#decl-D160} |  | `EonEalm.ext_refl` | [`Core/Model.lean:39`](../../Core/Model.lean#L39) |
 | [D161]{#decl-D161} |  | `TrichotomyComp.ComputableMembership` | [`Effective/Trichotomy.lean:90`](../../Effective/Trichotomy.lean#L90) |

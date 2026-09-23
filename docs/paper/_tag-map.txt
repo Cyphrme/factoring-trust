@@ -242,7 +242,7 @@ decl	Ceiling.provenance_floor_not_total	D154
 decl	Checks.lean	D155
 decl	Witness.Cells.undetermined_cell_empty	D156
 decl	Witness.Cells.undetermined_cell_empty_nonmonotone	D157
-decl	Witness.Grammar.checkedFixed_bounded_scheme	D158
+decl	Instance.Consistency.compact_foldBounded	D158
 decl	EonEalm.Record	D159
 decl	EonEalm.ext_refl	D160
 decl	TrichotomyComp.ComputableMembership	D161
