@@ -50,13 +50,13 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [al](#p-al){#rg-al} | model-claim-determined | model | closed (mechanized) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.determined_iff_factors}$ |
 | [am](#p-am){#rg-am} | model-monotone | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{EonEalm.monotone_iff_projUpClosed}$ |
 | [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
-| [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
+| [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
 | [ap](#p-ap){#rg-ap} | model-floor | model | stipulated | — |
 | [aq](#p-aq){#rg-aq} | model-coinages | model | stipulated | — |
 | [ar](#p-ar){#rg-ar} | model-etymology | model | anonymous | — |
 | [as](#p-as){#rg-as} | model-branching | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
 | [at](#p-at){#rg-at} | model-closure | model | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$ |
-| [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_card_trustSurface_anti_snapshot}$ |
+| [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_card_trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.distance_diamond_shared}$ |
 | [av](#p-av){#rg-av} | model-two-orders | model | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
 | [aw](#p-aw){#rg-aw} | grammar-engage | grammar | stipulated | — |
 | [ax](#p-ax){#rg-ax} | gram-ranges | grammar | anonymous | — |
