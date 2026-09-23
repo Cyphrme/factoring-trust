@@ -147,6 +147,6 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ee](#p-ee){#rg-ee} | field-engage | in the field | stipulated | — |
 | [ef](#p-ef){#rg-ef} | field-table | in the field | anonymous | — |
 | [eg](#p-eg){#rg-eg} | field-nix | in the field | anonymous | — |
-| [eh](#p-eh){#rg-eh} | field-no-fourth-way | in the field | closed (reasoning) | $\decl{EonEalm.failureMode_cases}$ |
+| [eh](#p-eh){#rg-eh} | field-no-fourth-way | in the field | closed (reasoning) | $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
