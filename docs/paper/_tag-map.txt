@@ -126,7 +126,8 @@ claim	rw-lifting#2	ed
 claim	field-engage#1	ee
 claim	field-table#1	ef
 claim	field-nix#1	eg
-claim	field-no-fourth-way#1	eh
+claim	field-nix#2	eh
+claim	field-no-fourth-way#1	ei
 decl	EonEalm.exists_undetermined_claim	D1
 decl	EonEalm.determined_iff_factors	D2
 decl	EonEalm.monotone_iff_projUpClosed	D3
