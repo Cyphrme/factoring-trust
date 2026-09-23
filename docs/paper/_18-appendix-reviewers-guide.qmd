@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 30 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 31 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -138,13 +138,15 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dv](#p-dv){#rg-dv} | rw-question-not-posed | in the field | anonymous | — |
 | [dw](#p-dw){#rg-dw} | rw-by-coordinate | in the field | anonymous | — |
 | [dx](#p-dx){#rg-dx} | rw-concession | in the field | anonymous | — |
-| [dy](#p-dy){#rg-dy} | rw-near-compositions | in the field | anonymous | — |
-| [dz](#p-dz){#rg-dz} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [ea](#p-ea){#rg-ea} | rw-lifting | in the field | anonymous | — |
-| [eb](#p-eb){#rg-eb} | rw-lifting | in the field | closed (mechanized) | $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
-| [ec](#p-ec){#rg-ec} | field-engage | in the field | stipulated | — |
-| [ed](#p-ed){#rg-ed} | field-table | in the field | anonymous | — |
-| [ee](#p-ee){#rg-ee} | field-nix | in the field | anonymous | — |
-| [ef](#p-ef){#rg-ef} | field-no-fourth-way | in the field | closed (reasoning) | $\decl{EonEalm.failureMode_cases}$ |
+| [dy](#p-dy){#rg-dy} | rw-concession | in the field | closed (reasoning) | $\decl{EonEalm.Monotone}$ |
+| [dz](#p-dz){#rg-dz} | rw-trust-literatures | in the field | anonymous | — |
+| [ea](#p-ea){#rg-ea} | rw-near-compositions | in the field | anonymous | — |
+| [eb](#p-eb){#rg-eb} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [ec](#p-ec){#rg-ec} | rw-lifting | in the field | anonymous | — |
+| [ed](#p-ed){#rg-ed} | rw-lifting | in the field | closed (mechanized) | $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
+| [ee](#p-ee){#rg-ee} | field-engage | in the field | stipulated | — |
+| [ef](#p-ef){#rg-ef} | field-table | in the field | anonymous | — |
+| [eg](#p-eg){#rg-eg} | field-nix | in the field | anonymous | — |
+| [eh](#p-eh){#rg-eh} | field-no-fourth-way | in the field | closed (reasoning) | $\decl{EonEalm.failureMode_cases}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
