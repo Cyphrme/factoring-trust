@@ -133,5 +133,6 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dq](#p-dq){#rg-dq} | self-instance-guard | instances | stipulated | — |
 | [dr](#p-dr){#rg-dr} | self-instance-classify | instances | closed (reasoning) | $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$ |
 | [ds](#p-ds){#rg-ds} | self-instance-basis | instances | closed (mechanized) | $\decl{Checks.lean}$ |
+| [dt](#p-dt){#rg-dt} | self-instance-classify | instances | closed (reasoning) | $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
