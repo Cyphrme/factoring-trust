@@ -161,7 +161,7 @@ def row (k : Nat) : Row :=
     seeds := ids (surfaceSeeds gate tagOf closureOk P (σ k) root)
     vouched := ids (surfaceVouched gate tagOf closureOk P (σ k) root)
     anonymous := ids (surfaceAnonymous gate tagOf closureOk P (σ k) root)
-    surface := (trustSurface gate tagOf closureOk P (σ k) root).length
+    surface := card (trustSurface gate tagOf closureOk P (σ k) root)
     distance := distance gate tagOf closureOk P (σ k) root
     floor := floorB (σ k)
     ceiling := ceilingB (σ k) }
@@ -181,8 +181,8 @@ structure Counts where
   deriving DecidableEq, Repr
 
 def counts (r : Row) : Counts :=
-  { closed := r.closed.length, anonymous := r.anonymous.length,
-    vouched := r.vouched.length, seeds := r.seeds.length,
+  { closed := card r.closed, anonymous := card r.anonymous,
+    vouched := card r.vouched, seeds := card r.seeds,
     surface := r.surface, distance := r.distance,
     floor := r.floor, ceiling := r.ceiling }
 
@@ -242,8 +242,8 @@ theorem six_closes_direct :
   decide +kernel
 
 /-- The table the figure draws, pinned: one row per snapshot, with the
-    counts of closed, anonymous, vouched, and seed members, the surface
-    size, the distance, and the two marks. -/
+    distinct counts of closed, anonymous, vouched, and seed members, the
+    surface's distinct-part count, the distance, and the two marks. -/
 theorem table_eq :
     table =
       [ ⟨0, 5, 0, 3, 8, 0, false, false⟩,

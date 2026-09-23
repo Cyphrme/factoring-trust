@@ -524,7 +524,8 @@ def check_filebacked(paper: Path, section: str) -> int:
 # drawn as a glyph, and pdftotext's -layout column heuristic then scatters
 # stray spaces through the remaining run at points that do not line up with
 # word or underscore boundaries — confirmed empirically against the unfixed
-# caption: `[Ceiling.trustSurface_length_anti_snapshot]` extracts as
+# caption: `[Ceiling.trustSurface_length_anti_snapshot]` (a name since
+# renamed) extracts as
 # `[Ceiling.trustSurfacel engtha ntis napshot]`. The character class below
 # tolerates one such stray space after any letter/digit/underscore or the
 # name's dot, which a short substituted tag ([D24], no dot) never has.

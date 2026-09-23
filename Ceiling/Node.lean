@@ -45,8 +45,52 @@ def Node.seed? : Node Payload → Bool
   | .ground _ s => s
   | .derived .. => false
 
+/-! ## Node identity
+
+Two closure members are the same part exactly when they are the same `Node`
+value: same tag, same payload, same inputs. That is the key the distinct
+counts in `Ceiling.Accounting` and `Ceiling.Partition` deduplicate by — not
+`Node.id`, which carries no uniqueness invariant, so two different parts can
+share one (`Ceiling.provenanceFloor_basis_keyed_admits_anonymous`). `deriving
+DecidableEq` does not apply to this nested inductive, so the decision
+procedure is written out: a mutual structural recursion over a node and its
+input list. -/
+
+mutual
+/-- Decidable equality of nodes, by structure. -/
+def Node.decEq [DecidableEq Payload] : (m n : Node Payload) → Decidable (m = n)
+  | .ground i s, .ground j t =>
+      if h : i = j ∧ s = t then isTrue (by obtain ⟨rfl, rfl⟩ := h; rfl)
+      else isFalse (by intro e; cases e; exact h ⟨rfl, rfl⟩)
+  | .ground .., .derived .. => isFalse (by intro e; cases e)
+  | .derived .., .ground .. => isFalse (by intro e; cases e)
+  | .derived i p xs, .derived j q ys =>
+      if h : i = j ∧ p = q then
+        match Node.decEqList xs ys with
+        | isTrue hl => isTrue (by obtain ⟨rfl, rfl⟩ := h; rw [hl])
+        | isFalse hl => isFalse (by intro e; cases e; exact hl rfl)
+      else isFalse (by intro e; cases e; exact h ⟨rfl, rfl⟩)
+/-- Decidable equality of input lists, by structure. -/
+def Node.decEqList [DecidableEq Payload] : (xs ys : List (Node Payload)) → Decidable (xs = ys)
+  | [], [] => isTrue rfl
+  | [], _ :: _ => isFalse (by intro e; cases e)
+  | _ :: _, [] => isFalse (by intro e; cases e)
+  | x :: xs, y :: ys =>
+      match Node.decEq x y with
+      | isTrue hx =>
+          match Node.decEqList xs ys with
+          | isTrue hl => isTrue (by rw [hx, hl])
+          | isFalse hl => isFalse (by intro e; cases e; exact hl rfl)
+      | isFalse hx => isFalse (by intro e; cases e; exact hx rfl)
+end
+
+instance [DecidableEq Payload] : DecidableEq (Node Payload) := Node.decEq
+
 /-- The dependency closure of `m`: reflexive — `m` is always its own head —
-    and the transitive image of `.derived`'s `inputs`. Well-founded by
+    and the transitive image of `.derived`'s `inputs`. It is the tree
+    unfolding, not a set: an input reached along two build paths is listed
+    once per path, so its length counts paths. Every count of parts is taken
+    over its distinct members instead (`Ceiling.card`). Well-founded by
     construction: each `p` drawn from `inputs.attach` is a strictly smaller
     subterm of `m`, discharged by `List.sizeOf_lt_of_mem`. No fuel, no axiom. -/
 def depclosure : Node Payload → List (Node Payload)

@@ -93,6 +93,36 @@ info: 'Ceiling.total_subset_provenance_floor' depends on axioms: [propext, Quot.
 #print axioms Ceiling.total_subset_provenance_floor
 
 /--
+info: 'Ceiling.trustSurface_partition' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.trustSurface_partition
+
+/--
+info: 'Ceiling.card_trustSurface_anti_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.card_trustSurface_anti_snapshot
+
+/--
+info: 'Ceiling.distance_anti_snapshot_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_anti_snapshot_of_provenance_floor
+
+/--
+info: 'Ceiling.distance_diamond' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_diamond
+
+/--
+info: 'Ceiling.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Ceiling.distance_diamond_shared
+
+/--
 info: 'Trichotomy.Transport.forced_of_readsLift' depends on axioms: [propext]
 -/
 #guard_msgs in
@@ -307,6 +337,36 @@ info: 'Instance.Consistency.compactPrefixScheme_certCost' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Instance.Consistency.compactPrefixScheme_certCost
+
+/--
+info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_permanence
+
+/--
+info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_checkability
+
+/--
+info: 'Effective.Necessity.drop_context' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context
+
+/--
+info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.context_factor_live
+
+/--
+info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Necessity.drop_context_unsound
 
 /-! ## Non-vacuity by instance -/
 

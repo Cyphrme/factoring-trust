@@ -1,6 +1,7 @@
 import Ceiling.Node
 import Ceiling.Evidence
 import Ceiling.Classify
+import Ceiling.Distinct
 import Ceiling.Accounting
 import Ceiling.Partition
 import Ceiling.Gate
