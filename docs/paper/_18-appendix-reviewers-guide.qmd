@@ -6,16 +6,16 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 41 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 42 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
 | [a]{#rg-a} | abstract-engage | abstract | stipulated | — |
 | [b]{#rg-b} | abs-line | abstract | anonymous | — |
 | [c]{#rg-c} | abs-grants | abstract | stipulated | — |
-| [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.endurance_iff_monotone}$ |
+| [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.endurance_iff_monotone}$, $\decl{EonEalm.trichotomy_at}$ |
 | [e]{#rg-e} | abs-arity | abstract | closed (reasoning) | — |
-| [f]{#rg-f} | abs-grammar | abstract | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Witness.Grammar.denote_isFold_uniform}$, $\decl{Witness.Coverage.foldAll_eq_of_isListHom}$, $\decl{Witness.Grammar.adequacy_nominative}$ |
+| [f]{#rg-f} | abs-grammar | abstract | closed (mechanized) | $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.PositionalGrammar.adequacy_nominative}$ |
 | [g]{#rg-g} | gram-composition | abstract | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Effective.Composition.and_closed_row1_comp}$, $\decl{Effective.Composition.or_closed_row1_comp}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
 | [h]{#rg-h} | gram-interval | abstract | closed (mechanized) | $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.provenance_floor_not_total}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$ |
 | [i]{#rg-i} | gram-two-calculi | abstract | closed (mechanized) | $\decl{Ceiling.trustSurface_not_function_of_record}$ |
@@ -32,8 +32,8 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stipulated | — |
 | [u](#p-u){#rg-u} | intro-cells | introduction | closed (mechanized) | $\decl{Witness.Cells.undetermined_cell_empty}$, $\decl{Witness.Cells.undetermined_cell_empty_nonmonotone}$ |
 | [v](#p-v){#rg-v} | intro-purpose | introduction | stipulated | — |
-| [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$ |
-| [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$ |
+| [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$, $\decl{EonEalm.trichotomy_at}$ |
+| [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.provenance_floor_interior_climbing}$ |
 | [y](#p-y){#rg-y} | intro-the-line | introduction | anonymous | — |
 | [z](#p-z){#rg-z} | intro-industry | introduction | anonymous | — |
 | [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stipulated | — |
@@ -52,139 +52,147 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
 | [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
 | [ap](#p-ap){#rg-ap} | model-floor | model | stipulated | — |
-| [aq](#p-aq){#rg-aq} | model-coinages | model | stipulated | — |
-| [ar](#p-ar){#rg-ar} | model-etymology | model | anonymous | — |
-| [as](#p-as){#rg-as} | model-branching | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
-| [at](#p-at){#rg-at} | model-closure | model | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$ |
-| [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_card_trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.distance_diamond_shared}$ |
-| [av](#p-av){#rg-av} | model-two-orders | model | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
-| [aw](#p-aw){#rg-aw} | grammar-engage | grammar | stipulated | — |
-| [ax](#p-ax){#rg-ax} | gram-ranges | grammar | anonymous | — |
-| [ay](#p-ay){#rg-ay} | gram-forms | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$ |
-| [az](#p-az){#rg-az} | gram-strata | grammar | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$ |
-| [ba](#p-ba){#rg-ba} | gram-fstar | grammar | anonymous | — |
-| [bb](#p-bb){#rg-bb} | gram-two-calculi | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_not_function_of_record}$ |
-| [bc](#p-bc){#rg-bc} | gram-terms | grammar | closed (mechanized) | $\decl{Witness.Grammar.Term}$, $\decl{Witness.Grammar.Term.cell}$, $\decl{EonEalm.failureMode}$ |
-| [bd](#p-bd){#rg-bd} | gram-sentences | grammar | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.seeds_always_residual}$, $\decl{Ceiling.no_seed_discharged}$ |
-| [be](#p-be){#rg-be} | gram-law-persistence | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$ |
-| [bf](#p-bf){#rg-bf} | gram-law-surface | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$ |
-| [bg](#p-bg){#rg-bg} | gram-law-basis | grammar | closed (mechanized) | $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.basis_mono_closure}$, $\decl{Ceiling.closed_carries_vouch_in_basis}$ |
-| [bh](#p-bh){#rg-bh} | gram-f1-guard | grammar | closed (mechanized) | $\decl{Ceiling.closed_carries_vouch_in_basis}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Ceiling.total_carries_both_species}$ |
-| [bi](#p-bi){#rg-bi} | gram-refutation | grammar | closed (reasoning) | $\decl{EonEalm.existsEntry_monotone}$, $\decl{EonEalm.Monotone}$, $\decl{EonEalm.EnduringSound}$ |
-| [bj](#p-bj){#rg-bj} | gram-healing | grammar | closed (mechanized) | $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$, $\decl{Ceiling.total_mono_snapshot}$ |
-| [bk](#p-bk){#rg-bk} | gram-design-dial | grammar | closed (reasoning) | $\decl{Ceiling.RecordRealization}$, $\decl{Ceiling.trustSurface_not_function_of_record}$, $\decl{EonEalm.determination_gate}$ |
-| [bl](#p-bl){#rg-bl} | gram-eligibility | grammar | closed (mechanized) | $\decl{Witness.PositionalGrammar.checkedFixed_sound}$, $\decl{Witness.Positional.positionalFold_isLocalHom}$, $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Instance.PositionalWindow.FoldBounded}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$, $\decl{Instance.PositionalWindow.certCost_le}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.list_not_foldBounded}$, $\decl{EonEalm.Scheme}$ |
-| [bm](#p-bm){#rg-bm} | gram-eligibility | grammar | anonymous | — |
-| [bn](#p-bn){#rg-bn} | gram-key-expiry | grammar | closed (mechanized) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$, $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.Window.prefixScheme_certLen}$, $\decl{Instance.QueryProof.movingAbsence_not_monotone}$, $\decl{Instance.Window.windowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
-| [bo](#p-bo){#rg-bo} | gram-composition | grammar | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Effective.Composition.and_closed_row1_comp}$, $\decl{Effective.Composition.or_closed_row1_comp}$, $\decl{Witness.Composition.Claim.and}$, $\decl{Witness.Composition.Claim.or}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
-| [bp](#p-bp){#rg-bp} | gram-adequacy-claim | grammar | closed (mechanized) | $\decl{Witness.Positional.IsLocalPositionalHom}$, $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage_flat}$, $\decl{Witness.PositionalGrammar.adequacy_nominative}$, $\decl{Witness.Grammar.degenerate_row5_witness_determined_and_monotone}$ |
-| [bq](#p-bq){#rg-bq} | gram-adequacy-claim | grammar | closed (reasoning) | $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Positional.positionalFold_isLocalHom}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$ |
-| [br](#p-br){#rg-br} | gram-adequacy-claim | grammar | anonymous | — |
-| [bs](#p-bs){#rg-bs} | gram-interval | grammar | closed (mechanized) | $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.provenance_floor_iff_no_anonymous}$, $\decl{Ceiling.total_iff_surface_eq_seeds}$, $\decl{Ceiling.total_iff_no_vouched_no_anonymous}$, $\decl{Ceiling.distance_eq_card_vouched}$, $\decl{Ceiling.nonseed_ground_anonymous}$, $\decl{Instance.Trace.table_eq}$ |
-| [bt](#p-bt){#rg-bt} | gram-line | grammar | anonymous | — |
-| [bu](#p-bu){#rg-bu} | trichotomy-engage | trichotomy | stipulated | — |
-| [bv](#p-bv){#rg-bv} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.snapshot_characterization_orderfree}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$, $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.endurance_forces_monotone}$, $\decl{Checks.lean}$ |
-| [bw](#p-bw){#rg-bw} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
-| [bx](#p-bx){#rg-bx} | tri-end | trichotomy | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
-| [by](#p-by){#rg-by} | tri-strata | trichotomy | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
-| [bz](#p-bz){#rg-bz} | tri-gates | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.enduringSound_snapshotSound}$, $\decl{EonEalm.failureMode}$, $\decl{EonEalm.failureMode_cases}$, $\decl{EonEalm.failureMode_determination_no_scheme}$, $\decl{EonEalm.failureMode_le_certifiability_iff}$, $\decl{EonEalm.failureMode_eq_none_iff}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$ |
-| [ca](#p-ca){#rg-ca} | tri-closure | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{Witness.Cells.inclusionClaim_determined}$, $\decl{Witness.Cells.inclusionClaim_monotone}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{Witness.Cells.absenceClaim_determined}$, $\decl{Witness.Cells.absenceClaim_not_monotone}$, $\decl{Effective.Cells.absenceClaim_computableMembership}$, $\decl{Effective.NonCertifiable.stuckClaim_not_computableMembership}$, $\decl{Witness.Cells.authoredAbsentClaim_not_determined}$, $\decl{Witness.Cells.authoredAbsentClaim_not_monotone}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_monotone}$ |
-| [cb](#p-cb){#rg-cb} | tri-arity | trichotomy | closed (reasoning) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.HasChecker}$, $\decl{EonEalm.Monotone}$, $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.denote_context_blind_empty}$, $\decl{Witness.Grammar.no_term_denotes_context_claim}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{EonEalm.exists_undetermined_claim}$ |
-| [cc](#p-cc){#rg-cc} | tri-adequacy | trichotomy | anonymous | — |
-| [cd](#p-cd){#rg-cd} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage_flat}$ |
-| [ce](#p-ce){#rg-ce} | tri-adequacy | trichotomy | closed (reasoning) | $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$, $\decl{Witness.Grammar.Term.cell_surjective}$, $\decl{Witness.PositionalGrammar.ofFlat_cell}$ |
-| [cf](#p-cf){#rg-cf} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.adequacy_nominative}$, $\decl{Witness.Grammar.Cell.positiveSignature}$, $\decl{Effective.PositionalHonest.term_cell_positive_sound}$, $\decl{Effective.PositionalHonest.CTerm}$, $\decl{Effective.PositionalHonest.CTerm_no_overclaim}$, $\decl{Effective.PositionalHonest.row1_cannot_overclaim}$, $\decl{Effective.PositionalHonest.row3_cannot_overclaim}$ |
-| [cg](#p-cg){#rg-cg} | corollaries-engage | corollaries | stipulated | — |
-| [ch](#p-ch){#rg-ch} | cor-eon | corollaries | closed (mechanized) | $\decl{EonEalm.eon_trilemma_impossibility}$ |
-| [ci](#p-ci){#rg-ci} | cor-ealm | corollaries | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone}$ |
-| [cj](#p-cj){#rg-cj} | cor-calm-cap | corollaries | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$, $\decl{EonEalm.incl_not_antisymm}$ |
-| [ck](#p-ck){#rg-ck} | cor-calm-cap | corollaries | anonymous | — |
-| [cl](#p-cl){#rg-cl} | cor-restriction | corollaries | closed (mechanized) | $\decl{EonEalm.asOf}$, $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$ |
-| [cm](#p-cm){#rg-cm} | cor-break | corollaries | closed (mechanized) | $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.no_uniform_soundness_over_bool}$, $\decl{EonEalm.endurance_forces_monotone}$ |
-| [cn](#p-cn){#rg-cn} | cor-eusynopsis-not-axis | corollaries | closed (mechanized) | $\decl{EonEalm.no_uniform_soundness_over_bool}$, $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$ |
-| [co](#p-co){#rg-co} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
-| [cp](#p-cp){#rg-cp} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.snapshot_characterization_orderfree}$, $\decl{EonEalm.subsingleton_context_trivializes}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
-| [cq](#p-cq){#rg-cq} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.total_mono_snapshot}$, $\decl{Ceiling.total_carries_both_species}$ |
-| [cr](#p-cr){#rg-cr} | cor-lifting | corollaries | closed (mechanized) | $\decl{Trichotomy.Transport.lift}$, $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.lift_iff_exists_carries}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$, $\decl{Trichotomy.Transport.verified_lifts}$, $\decl{Trichotomy.Transport.enduringScheme_not_imageSound}$, $\decl{Trichotomy.Transport.enduringScheme_imageSound_iff}$, $\decl{Trichotomy.Transport.LiftChain.andScheme_enduringSound}$, $\decl{Trichotomy.Transport.lift_and_imp}$, $\decl{Trichotomy.Transport.lift_and_not_of_and}$ |
-| [cs](#p-cs){#rg-cs} | instances-engage | instances | stipulated | — |
-| [ct](#p-ct){#rg-ct} | inst-class-named | instances | anonymous | — |
-| [cu](#p-cu){#rg-cu} | inst-class-named | instances | closed (mechanized) | $\decl{Instance.Consistency.compact_foldBounded}$ |
-| [cv](#p-cv){#rg-cv} | inst-class | instances | stipulated | — |
-| [cw](#p-cw){#rg-cw} | inst-class | instances | closed (mechanized) | $\decl{Witness.PositionalBoundary.mergePeaks_not_positional_op}$ |
-| [cx](#p-cx){#rg-cx} | inst-class | instances | closed (reasoning) | $\decl{Witness.Coverage.coverage}$, $\decl{Instance.Consistency.compactPrefixClaim}$ |
-| [cy](#p-cy){#rg-cy} | inst-class | instances | anonymous | — |
-| [cz](#p-cz){#rg-cz} | inst-axes | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_determined}$, $\decl{Instance.QueryProof.queryClaim_monotone}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$ |
-| [da](#p-da){#rg-da} | inst-constructed | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{EonEalm.endurance_construction}$ |
-| [db](#p-db){#rg-db} | inst-bound | instances | closed (mechanized) | $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Instance.PositionalWindow.OpeningSound}$, $\decl{Instance.PositionalWindow.OpeningCompleteOn}$, $\decl{Instance.Window.Aligned}$ |
-| [dc](#p-dc){#rg-dc} | inst-bound | instances | anonymous | — |
-| [dd](#p-dd){#rg-dd} | inst-consistency | instances | closed (mechanized) | $\decl{Instance.Consistency.compactPrefixClaim}$, $\decl{Witness.PositionalGrammar.compactPrefixClaim_denoted}$, $\decl{Instance.Consistency.compactPrefixScheme_enduringSound}$, $\decl{Instance.Consistency.compactFold_aligned_length_le_one}$, $\decl{Instance.Consistency.compactPrefixScheme_certCost}$, $\decl{Instance.Consistency.compactPrefixScheme_summaryLen}$, $\decl{Instance.Consistency.PeakBinding}$, $\decl{Instance.Consistency.entriesComb_peakBinding}$, $\decl{Instance.Consistency.extends_of_accepted}$ |
-| [de](#p-de){#rg-de} | inst-scale | instances | anonymous | — |
-| [df](#p-df){#rg-df} | inst-currency | instances | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Instance.QueryProof.isTip_no_enduring_scheme}$ |
-| [dg](#p-dg){#rg-dg} | inst-currency | instances | anonymous | — |
-| [dh](#p-dh){#rg-dh} | inst-why-eusynoptic-proofs | instances | closed (reasoning) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$ |
-| [di](#p-di){#rg-di} | inst-ads-line | instances | anonymous | — |
-| [dj](#p-dj){#rg-dj} | inst-practical-natural | instances | anonymous | — |
-| [dk](#p-dk){#rg-dk} | inst-identity | instances | closed (mechanized) | $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [dl](#p-dl){#rg-dl} | inst-identity | instances | anonymous | — |
-| [dm](#p-dm){#rg-dm} | inst-identity-residue | instances | closed (reasoning) | $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{EonEalm.hasChecker_trivial}$ |
-| [dn](#p-dn){#rg-dn} | inst-identity-joint | instances | closed (mechanized) | $\decl{Instance.Identity.jointConsistentClaim}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [do](#p-do){#rg-do} | inst-surety | instances | closed (mechanized) | $\decl{Instance.SuretyLite.surety_ceiling}$, $\decl{Instance/SuretyLite.lean}$ |
-| [dp](#p-dp){#rg-dp} | inst-ceiling-nesting | instances | closed (mechanized) | $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Instance.SuretyLite.w4_no_vouchers_no_total}$ |
-| [dq](#p-dq){#rg-dq} | inst-ceiling-objective | instances | closed (reasoning) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_card_vouched}$ |
-| [dr](#p-dr){#rg-dr} | self-instance-guard | instances | stipulated | — |
-| [ds](#p-ds){#rg-ds} | self-instance-classify | instances | closed (reasoning) | $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$ |
-| [dt](#p-dt){#rg-dt} | self-instance-basis | instances | closed (mechanized) | $\decl{Checks.lean}$ |
-| [du](#p-du){#rg-du} | self-instance-classify | instances | closed (reasoning) | $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
-| [dv](#p-dv){#rg-dv} | related-work-engage | in the field | stipulated | — |
-| [dw](#p-dw){#rg-dw} | rw-question-not-posed | in the field | anonymous | — |
-| [dx](#p-dx){#rg-dx} | rw-by-coordinate | in the field | anonymous | — |
-| [dy](#p-dy){#rg-dy} | rw-concession | in the field | anonymous | — |
-| [dz](#p-dz){#rg-dz} | rw-concession | in the field | closed (reasoning) | $\decl{EonEalm.Monotone}$ |
-| [ea](#p-ea){#rg-ea} | rw-trust-literatures | in the field | anonymous | — |
-| [eb](#p-eb){#rg-eb} | rw-near-compositions | in the field | anonymous | — |
-| [ec](#p-ec){#rg-ec} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [ed](#p-ed){#rg-ed} | rw-lifting | in the field | anonymous | — |
-| [ee](#p-ee){#rg-ee} | rw-lifting | in the field | closed (mechanized) | $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
-| [ef](#p-ef){#rg-ef} | field-engage | in the field | stipulated | — |
-| [eg](#p-eg){#rg-eg} | field-table | in the field | anonymous | — |
-| [eh](#p-eh){#rg-eh} | field-nix | in the field | anonymous | — |
-| [ei](#p-ei){#rg-ei} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
-| [ej](#p-ej){#rg-ej} | field-table | in the field | anonymous | — |
-| [ek](#p-ek){#rg-ek} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
-| [el](#p-el){#rg-el} | scope-engage | scope objections | stipulated | — |
-| [em](#p-em){#rg-em} | scope-guard | scope objections | anonymous | — |
-| [en](#p-en){#rg-en} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
-| [eo](#p-eo){#rg-eo} | scope-guard | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
-| [ep](#p-ep){#rg-ep} | scope-guard | scope objections | stipulated | — |
-| [eq](#p-eq){#rg-eq} | scope-one-message | scope objections | anonymous | — |
-| [er](#p-er){#rg-er} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
-| [es](#p-es){#rg-es} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.endurance_forces_monotone}$ |
-| [et](#p-et){#rg-et} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
-| [eu](#p-eu){#rg-eu} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.collision_extraction_reduction}$ |
-| [ev](#p-ev){#rg-ev} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
-| [ew](#p-ew){#rg-ew} | scope-classifies-nothing | scope objections | anonymous | — |
-| [ex](#p-ex){#rg-ex} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [ey](#p-ey){#rg-ey} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
-| [ez](#p-ez){#rg-ez} | scope-out | scope objections | stipulated | — |
-| [fa](#p-fa){#rg-fa} | future-work-engage | future work | stipulated | — |
-| [fb](#p-fb){#rg-fb} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
-| [fc](#p-fc){#rg-fc} | fw-tree-records | future work | stipulated | — |
-| [fd](#p-fd){#rg-fd} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$ |
-| [fe](#p-fe){#rg-fe} | fw-crypto | future work | stipulated | — |
-| [ff](#p-ff){#rg-ff} | fw-crypto | future work | anonymous | — |
-| [fg](#p-fg){#rg-fg} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
-| [fh](#p-fh){#rg-fh} | fw-distsys | future work | stipulated | — |
-| [fi](#p-fi){#rg-fi} | fw-db-kr | future work | anonymous | — |
-| [fj](#p-fj){#rg-fj} | fw-epistemic | future work | anonymous | — |
-| [fk](#p-fk){#rg-fk} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
-| [fl](#p-fl){#rg-fl} | fw-lifting | future work | stipulated | — |
-| [fm](#p-fm){#rg-fm} | fw-growth-model | future work | anonymous | — |
-| [fn](#p-fn){#rg-fn} | fw-security | future work | stipulated | — |
-| [fo](#p-fo){#rg-fo} | fw-engine | future work | anonymous | — |
-| [fp](#p-fp){#rg-fp} | fw-law | future work | anonymous | — |
-| [fq](#p-fq){#rg-fq} | fw-companions | future work | stipulated | — |
-| [fr](#p-fr){#rg-fr} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
-| [fs](#p-fs){#rg-fs} | conclusion-engage | conclusion | stipulated | — |
-| [ft](#p-ft){#rg-ft} | concl-the-line-closed | conclusion | stipulated | — |
+| [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{EonEalm.preimageVC_soundness_up_to_collision}$, $\decl{EonEalm.collisionCommitment}$ |
+| [ar](#p-ar){#rg-ar} | model-coinages | model | stipulated | — |
+| [as](#p-as){#rg-as} | model-etymology | model | anonymous | — |
+| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
+| [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$ |
+| [av](#p-av){#rg-av} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_card_trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.distance_diamond_shared}$ |
+| [aw](#p-aw){#rg-aw} | model-two-orders | model | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [ax](#p-ax){#rg-ax} | grammar-engage | grammar | stipulated | — |
+| [ay](#p-ay){#rg-ay} | gram-ranges | grammar | anonymous | — |
+| [az](#p-az){#rg-az} | gram-forms | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$ |
+| [ba](#p-ba){#rg-ba} | gram-strata | grammar | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$ |
+| [bb](#p-bb){#rg-bb} | gram-fstar | grammar | anonymous | — |
+| [bc](#p-bc){#rg-bc} | gram-two-calculi | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [bd](#p-bd){#rg-bd} | gram-terms | grammar | closed (mechanized) | $\decl{Witness.Grammar.Term}$, $\decl{Witness.Grammar.Term.cell}$, $\decl{EonEalm.failureMode}$ |
+| [be](#p-be){#rg-be} | gram-sentences | grammar | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.seeds_always_residual}$, $\decl{Ceiling.no_seed_discharged}$ |
+| [bf](#p-bf){#rg-bf} | gram-law-persistence | grammar | closed (mechanized) | $\decl{EonEalm.EnduringSound}$ |
+| [bg](#p-bg){#rg-bg} | gram-law-surface | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$ |
+| [bh](#p-bh){#rg-bh} | gram-law-basis | grammar | closed (mechanized) | $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.basis_mono_closure}$, $\decl{Ceiling.closed_carries_vouch_in_basis}$ |
+| [bi](#p-bi){#rg-bi} | gram-f1-guard | grammar | closed (mechanized) | $\decl{Ceiling.closed_carries_vouch_in_basis}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Ceiling.total_carries_both_species}$ |
+| [bj](#p-bj){#rg-bj} | gram-refutation | grammar | closed (reasoning) | $\decl{EonEalm.existsEntry_monotone}$, $\decl{EonEalm.Monotone}$, $\decl{EonEalm.EnduringSound}$ |
+| [bk](#p-bk){#rg-bk} | gram-healing | grammar | closed (mechanized) | $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$, $\decl{Ceiling.total_mono_snapshot}$ |
+| [bl](#p-bl){#rg-bl} | gram-design-dial | grammar | closed (reasoning) | $\decl{Ceiling.RecordRealization}$, $\decl{Ceiling.trustSurface_not_function_of_record}$, $\decl{EonEalm.determination_gate}$ |
+| [bm](#p-bm){#rg-bm} | gram-eligibility | grammar | closed (reasoning) | $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$ |
+| [bn](#p-bn){#rg-bn} | gram-eligibility | grammar | closed (mechanized) | $\decl{Witness.PositionalGrammar.checkedFixed_sound}$, $\decl{Witness.Positional.positionalFold_isLocalHom}$, $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Instance.PositionalWindow.FoldBounded}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$, $\decl{Instance.PositionalWindow.certCost_le}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.list_not_foldBounded}$, $\decl{EonEalm.Scheme}$ |
+| [bo](#p-bo){#rg-bo} | gram-eligibility | grammar | anonymous | — |
+| [bp](#p-bp){#rg-bp} | gram-key-expiry | grammar | closed (mechanized) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$, $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.Window.prefixScheme_certLen}$, $\decl{Instance.QueryProof.movingAbsence_not_monotone}$, $\decl{Instance.Window.windowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
+| [bq](#p-bq){#rg-bq} | gram-composition | grammar | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Effective.Composition.and_closed_row1_comp}$, $\decl{Effective.Composition.or_closed_row1_comp}$, $\decl{Witness.Composition.Claim.and}$, $\decl{Witness.Composition.Claim.or}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
+| [br](#p-br){#rg-br} | gram-adequacy-claim | grammar | closed (mechanized) | $\decl{Witness.Positional.IsLocalPositionalHom}$, $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage_flat}$, $\decl{Witness.PositionalGrammar.adequacy_nominative}$, $\decl{Witness.Grammar.degenerate_row5_witness_determined_and_monotone}$ |
+| [bs](#p-bs){#rg-bs} | gram-adequacy-claim | grammar | closed (reasoning) | $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Positional.positionalFold_isLocalHom}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$ |
+| [bt](#p-bt){#rg-bt} | gram-adequacy-claim | grammar | anonymous | — |
+| [bu](#p-bu){#rg-bu} | gram-interval | grammar | closed (reasoning) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.import_iff_seed}$, $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.distance_not_anti_snapshot}$ |
+| [bv](#p-bv){#rg-bv} | gram-interval | grammar | closed (mechanized) | $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.provenance_floor_iff_no_anonymous}$, $\decl{Ceiling.total_iff_surface_eq_seeds}$, $\decl{Ceiling.total_iff_no_vouched_no_anonymous}$, $\decl{Ceiling.distance_eq_card_vouched}$, $\decl{Ceiling.nonseed_ground_anonymous}$, $\decl{Instance.Trace.table_eq}$ |
+| [bw](#p-bw){#rg-bw} | gram-line | grammar | anonymous | — |
+| [bx](#p-bx){#rg-bx} | trichotomy-engage | trichotomy | stipulated | — |
+| [by](#p-by){#rg-by} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.snapshot_characterization}$, $\decl{EonEalm.snapshot_characterization_orderfree}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$, $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.endurance_forces_monotone}$, $\decl{Checks.lean}$ |
+| [bz](#p-bz){#rg-bz} | tri-snap | trichotomy | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
+| [ca](#p-ca){#rg-ca} | tri-end | trichotomy | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
+| [cb](#p-cb){#rg-cb} | tri-strata | trichotomy | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
+| [cc](#p-cc){#rg-cc} | tri-gates | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.enduringSound_snapshotSound}$, $\decl{EonEalm.failureMode}$, $\decl{EonEalm.failureMode_cases}$, $\decl{EonEalm.failureMode_determination_no_scheme}$, $\decl{EonEalm.failureMode_le_certifiability_iff}$, $\decl{EonEalm.failureMode_eq_none_iff}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$ |
+| [cd](#p-cd){#rg-cd} | tri-closure | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{Witness.Cells.inclusionClaim_determined}$, $\decl{Witness.Cells.inclusionClaim_monotone}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{Witness.Cells.absenceClaim_determined}$, $\decl{Witness.Cells.absenceClaim_not_monotone}$, $\decl{Effective.Cells.absenceClaim_computableMembership}$, $\decl{Effective.NonCertifiable.stuckClaim_not_computableMembership}$, $\decl{Witness.Cells.authoredAbsentClaim_not_determined}$, $\decl{Witness.Cells.authoredAbsentClaim_not_monotone}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_monotone}$ |
+| [ce](#p-ce){#rg-ce} | tri-arity | trichotomy | closed (reasoning) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.HasChecker}$, $\decl{EonEalm.Monotone}$, $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.denote_context_blind_empty}$, $\decl{Witness.Grammar.no_term_denotes_context_claim}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{EonEalm.exists_undetermined_claim}$ |
+| [cf](#p-cf){#rg-cf} | tri-adequacy | trichotomy | anonymous | — |
+| [cg](#p-cg){#rg-cg} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage_flat}$ |
+| [ch](#p-ch){#rg-ch} | tri-adequacy | trichotomy | closed (reasoning) | $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$, $\decl{Witness.Grammar.Term.cell_surjective}$, $\decl{Witness.PositionalGrammar.ofFlat_cell}$ |
+| [ci](#p-ci){#rg-ci} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.adequacy_nominative}$, $\decl{Witness.Grammar.Cell.positiveSignature}$, $\decl{Effective.PositionalHonest.term_cell_positive_sound}$, $\decl{Effective.PositionalHonest.CTerm}$, $\decl{Effective.PositionalHonest.CTerm_no_overclaim}$, $\decl{Effective.PositionalHonest.row1_cannot_overclaim}$, $\decl{Effective.PositionalHonest.row3_cannot_overclaim}$ |
+| [cj](#p-cj){#rg-cj} | corollaries-engage | corollaries | stipulated | — |
+| [ck](#p-ck){#rg-ck} | cor-eon | corollaries | closed (mechanized) | $\decl{EonEalm.eon_trilemma_impossibility}$ |
+| [cl](#p-cl){#rg-cl} | cor-ealm | corollaries | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone}$ |
+| [cm](#p-cm){#rg-cm} | cor-calm-cap | corollaries | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$, $\decl{EonEalm.incl_not_antisymm}$ |
+| [cn](#p-cn){#rg-cn} | cor-calm-cap | corollaries | anonymous | — |
+| [co](#p-co){#rg-co} | cor-restriction | corollaries | closed (mechanized) | $\decl{EonEalm.asOf}$, $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$ |
+| [cp](#p-cp){#rg-cp} | cor-break | corollaries | closed (mechanized) | $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.no_uniform_soundness_over_bool}$, $\decl{EonEalm.endurance_forces_monotone}$ |
+| [cq](#p-cq){#rg-cq} | cor-eusynopsis-not-axis | corollaries | closed (mechanized) | $\decl{EonEalm.no_uniform_soundness_over_bool}$, $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$ |
+| [cr](#p-cr){#rg-cr} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
+| [cs](#p-cs){#rg-cs} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.snapshot_characterization_orderfree}$, $\decl{EonEalm.subsingleton_context_trivializes}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
+| [ct](#p-ct){#rg-ct} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{EonEalm.EnduringSound}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.total_mono_snapshot}$, $\decl{Ceiling.total_carries_both_species}$ |
+| [cu](#p-cu){#rg-cu} | cor-lifting | corollaries | closed (mechanized) | $\decl{Trichotomy.Transport.lift}$, $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.lift_iff_exists_carries}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$, $\decl{Trichotomy.Transport.verified_lifts}$, $\decl{Trichotomy.Transport.enduringScheme_not_imageSound}$, $\decl{Trichotomy.Transport.enduringScheme_imageSound_iff}$, $\decl{Trichotomy.Transport.LiftChain.andScheme_enduringSound}$, $\decl{Trichotomy.Transport.lift_and_imp}$, $\decl{Trichotomy.Transport.lift_and_not_of_and}$ |
+| [cv](#p-cv){#rg-cv} | instances-engage | instances | stipulated | — |
+| [cw](#p-cw){#rg-cw} | inst-class-named | instances | anonymous | — |
+| [cx](#p-cx){#rg-cx} | inst-class-named | instances | closed (mechanized) | $\decl{Instance.Consistency.compact_foldBounded}$ |
+| [cy](#p-cy){#rg-cy} | inst-class | instances | stipulated | — |
+| [cz](#p-cz){#rg-cz} | inst-class | instances | closed (mechanized) | $\decl{Witness.PositionalBoundary.mergePeaks_not_positional_op}$ |
+| [da](#p-da){#rg-da} | inst-class | instances | closed (reasoning) | $\decl{Witness.Coverage.coverage}$, $\decl{Instance.Consistency.compactPrefixClaim}$ |
+| [db](#p-db){#rg-db} | inst-class | instances | anonymous | — |
+| [dc](#p-dc){#rg-dc} | inst-axes | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_determined}$, $\decl{Instance.QueryProof.queryClaim_monotone}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$ |
+| [dd](#p-dd){#rg-dd} | inst-constructed | instances | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{EonEalm.endurance_construction}$ |
+| [de](#p-de){#rg-de} | inst-bound | instances | closed (reasoning) | $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$ |
+| [df](#p-df){#rg-df} | inst-bound | instances | closed (mechanized) | $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Instance.PositionalWindow.OpeningSound}$, $\decl{Instance.PositionalWindow.OpeningCompleteOn}$, $\decl{Instance.Window.Aligned}$ |
+| [dg](#p-dg){#rg-dg} | inst-bound | instances | anonymous | — |
+| [dh](#p-dh){#rg-dh} | inst-consistency | instances | closed (mechanized) | $\decl{Instance.Consistency.compactPrefixClaim}$, $\decl{Witness.PositionalGrammar.compactPrefixClaim_denoted}$, $\decl{Instance.Consistency.compactPrefixScheme_enduringSound}$, $\decl{Instance.Consistency.compactFold_aligned_length_le_one}$, $\decl{Instance.Consistency.compactPrefixScheme_certCost}$, $\decl{Instance.Consistency.compactPrefixScheme_summaryLen}$, $\decl{Instance.Consistency.PeakBinding}$, $\decl{Instance.Consistency.entriesComb_peakBinding}$, $\decl{Instance.Consistency.extends_of_accepted}$ |
+| [di](#p-di){#rg-di} | inst-scale | instances | anonymous | — |
+| [dj](#p-dj){#rg-dj} | inst-currency | instances | closed (reasoning) | $\decl{Instance.QueryProof.isTip_no_enduring_scheme}$, $\decl{EonEalm.eon_trilemma_impossibility}$ |
+| [dk](#p-dk){#rg-dk} | inst-currency | instances | closed (mechanized) | $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Instance.QueryProof.isTip_no_enduring_scheme}$ |
+| [dl](#p-dl){#rg-dl} | inst-currency | instances | anonymous | — |
+| [dm](#p-dm){#rg-dm} | inst-why-eusynoptic-proofs | instances | closed (reasoning) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$ |
+| [dn](#p-dn){#rg-dn} | inst-ads-line | instances | anonymous | — |
+| [do](#p-do){#rg-do} | inst-practical-natural | instances | anonymous | — |
+| [dp](#p-dp){#rg-dp} | inst-identity | instances | closed (mechanized) | $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [dq](#p-dq){#rg-dq} | inst-identity | instances | anonymous | — |
+| [dr](#p-dr){#rg-dr} | inst-identity-residue | instances | closed (reasoning) | $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{EonEalm.hasChecker_trivial}$ |
+| [ds](#p-ds){#rg-ds} | inst-identity-joint | instances | closed (mechanized) | $\decl{Instance.Identity.jointConsistentClaim}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [dt](#p-dt){#rg-dt} | inst-surety | instances | closed (mechanized) | $\decl{Instance.SuretyLite.surety_ceiling}$, $\decl{Instance/SuretyLite.lean}$ |
+| [du](#p-du){#rg-du} | inst-ceiling-nesting | instances | closed (mechanized) | $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Instance.SuretyLite.w4_no_vouchers_no_total}$ |
+| [dv](#p-dv){#rg-dv} | inst-ceiling-objective | instances | closed (reasoning) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_card_vouched}$ |
+| [dw](#p-dw){#rg-dw} | self-instance-guard | instances | stipulated | — |
+| [dx](#p-dx){#rg-dx} | self-instance-classify | instances | closed (reasoning) | $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$ |
+| [dy](#p-dy){#rg-dy} | self-instance-basis | instances | closed (mechanized) | $\decl{Checks.lean}$ |
+| [dz](#p-dz){#rg-dz} | self-instance-classify | instances | closed (reasoning) | $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [ea](#p-ea){#rg-ea} | related-work-engage | in the field | stipulated | — |
+| [eb](#p-eb){#rg-eb} | rw-question-not-posed | in the field | anonymous | — |
+| [ec](#p-ec){#rg-ec} | rw-by-coordinate | in the field | anonymous | — |
+| [ed](#p-ed){#rg-ed} | rw-concession | in the field | anonymous | — |
+| [ee](#p-ee){#rg-ee} | rw-concession | in the field | closed (reasoning) | $\decl{EonEalm.Monotone}$ |
+| [ef](#p-ef){#rg-ef} | rw-trust-literatures | in the field | anonymous | — |
+| [eg](#p-eg){#rg-eg} | rw-near-compositions | in the field | anonymous | — |
+| [eh](#p-eh){#rg-eh} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [ei](#p-ei){#rg-ei} | rw-lifting | in the field | anonymous | — |
+| [ej](#p-ej){#rg-ej} | rw-lifting | in the field | closed (mechanized) | $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
+| [ek](#p-ek){#rg-ek} | field-engage | in the field | stipulated | — |
+| [el](#p-el){#rg-el} | field-table | in the field | anonymous | — |
+| [em](#p-em){#rg-em} | field-nix | in the field | anonymous | — |
+| [en](#p-en){#rg-en} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
+| [eo](#p-eo){#rg-eo} | field-table | in the field | anonymous | — |
+| [ep](#p-ep){#rg-ep} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
+| [eq](#p-eq){#rg-eq} | scope-engage | scope objections | stipulated | — |
+| [er](#p-er){#rg-er} | scope-guard | scope objections | anonymous | — |
+| [es](#p-es){#rg-es} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
+| [et](#p-et){#rg-et} | scope-guard | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
+| [eu](#p-eu){#rg-eu} | scope-guard | scope objections | stipulated | — |
+| [ev](#p-ev){#rg-ev} | scope-one-message | scope objections | anonymous | — |
+| [ew](#p-ew){#rg-ew} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
+| [ex](#p-ex){#rg-ex} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
+| [ey](#p-ey){#rg-ey} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
+| [ez](#p-ez){#rg-ez} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.collision_extraction_reduction}$ |
+| [fa](#p-fa){#rg-fa} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.QueryLocal}$, $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
+| [fb](#p-fb){#rg-fb} | scope-classifies-nothing | scope objections | anonymous | — |
+| [fc](#p-fc){#rg-fc} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [fd](#p-fd){#rg-fd} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
+| [fe](#p-fe){#rg-fe} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$ |
+| [ff](#p-ff){#rg-ff} | scope-commitment-source | scope objections | anonymous | — |
+| [fg](#p-fg){#rg-fg} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
+| [fh](#p-fh){#rg-fh} | scope-out | scope objections | stipulated | — |
+| [fi](#p-fi){#rg-fi} | future-work-engage | future work | stipulated | — |
+| [fj](#p-fj){#rg-fj} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
+| [fk](#p-fk){#rg-fk} | fw-tree-records | future work | stipulated | — |
+| [fl](#p-fl){#rg-fl} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
+| [fm](#p-fm){#rg-fm} | fw-crypto | future work | stipulated | — |
+| [fn](#p-fn){#rg-fn} | fw-crypto | future work | anonymous | — |
+| [fo](#p-fo){#rg-fo} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
+| [fp](#p-fp){#rg-fp} | fw-distsys | future work | stipulated | — |
+| [fq](#p-fq){#rg-fq} | fw-db-kr | future work | anonymous | — |
+| [fr](#p-fr){#rg-fr} | fw-epistemic | future work | anonymous | — |
+| [fs](#p-fs){#rg-fs} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [ft](#p-ft){#rg-ft} | fw-lifting | future work | stipulated | — |
+| [fu](#p-fu){#rg-fu} | fw-growth-model | future work | anonymous | — |
+| [fv](#p-fv){#rg-fv} | fw-security | future work | stipulated | — |
+| [fw](#p-fw){#rg-fw} | fw-engine | future work | anonymous | — |
+| [fx](#p-fx){#rg-fx} | fw-law | future work | anonymous | — |
+| [fy](#p-fy){#rg-fy} | fw-companions | future work | stipulated | — |
+| [fz](#p-fz){#rg-fz} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
+| [ga](#p-ga){#rg-ga} | conclusion-engage | conclusion | stipulated | — |
+| [gb](#p-gb){#rg-gb} | concl-the-line-closed | conclusion | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

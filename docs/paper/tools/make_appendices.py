@@ -707,6 +707,93 @@ def is_pdf_safe_text(text: str) -> bool:
     return all(ord(ch) < 128 or ch in _PDF_SAFE_EXTRA for ch in text)
 
 
+# Most doc-comments name a claim `φ`, a context `ξ` or the order `⊑`, so
+# rejecting every sentence with math unicode empties most of the column.
+# Instead each such character is carried out as inline TeX math, which
+# both formats typeset (pdflatex natively, KaTeX in HTML). Math cannot sit
+# inside a code span, so a code span holding one is split: its ASCII runs
+# stay code, the symbols between them become math. A character with no
+# entry here still leaves the statement empty.
+_UNICODE_MATH = {
+    "φ": r"\varphi", "ψ": r"\psi", "ξ": r"\xi", "σ": r"\sigma",
+    "μ": r"\mu", "ρ": r"\rho", "Γ": r"\Gamma", "Σ": r"\Sigma",
+    "¬": r"\neg", "∧": r"\wedge", "∨": r"\vee", "→": r"\to",
+    "↔": r"\leftrightarrow", "⟹": r"\Longrightarrow", "↦": r"\mapsto",
+    "∃": r"\exists", "∈": r"\in", "∉": r"\notin", "≠": r"\neq",
+    "≤": r"\leq", "≥": r"\geq", "⊑": r"\sqsubseteq", "⊒": r"\sqsupseteq",
+    "×": r"\times", "·": r"\cdot", "−": "-", "′": "'", "§": r"\S",
+    "⟨": r"\langle", "⟩": r"\rangle", "⟦": r"[\![", "⟧": r"]\!]",
+    "₀": "_0", "₁": "_1", "₂": "_2", "ʲ": "^j",
+}
+_COMBINING_HAT = "̂"
+
+
+def _math_of(chunk: str) -> str | None:
+    """TeX for a run of mapped characters, a combining hat applied to the
+    character before it; None if any character is unmapped."""
+    parts: list[str] = []
+    for ch in chunk:
+        if ch == _COMBINING_HAT:
+            if not parts:
+                return None
+            parts[-1] = r"\hat{" + parts[-1] + "}"
+            continue
+        tex = _UNICODE_MATH.get(ch)
+        if tex is None:
+            return None
+        parts.append(tex)
+    return "$" + " ".join(parts) + "$"
+
+
+def _is_plain(ch: str) -> bool:
+    return (ord(ch) < 128 or ch in _PDF_SAFE_EXTRA) and ch != _COMBINING_HAT
+
+
+def typeset_unicode(text: str) -> str | None:
+    """Rewrite a sentence so every non-ASCII math character is inline TeX
+    math, splitting code spans around it. Returns None when a character
+    has no mapping, which leaves the statement empty as before."""
+    if is_pdf_safe_text(text):
+        return text
+    out: list[str] = []
+    pieces = text.split("`")
+    if len(pieces) % 2 == 0:        # unbalanced backtick: not ours to repair
+        return None
+    for i, piece in enumerate(pieces):
+        in_code = i % 2 == 1
+        # Group into maximal runs of plain and of symbol characters.
+        runs: list[tuple[bool, str]] = []
+        for ch in piece:
+            plain = _is_plain(ch)
+            if runs and runs[-1][0] == plain:
+                runs[-1] = (plain, runs[-1][1] + ch)
+            else:
+                runs.append((plain, ch))
+        for plain, run in runs:
+            if not plain:
+                tex = _math_of(run)
+                if tex is None:
+                    return None
+                out.append(tex)
+            elif not in_code:
+                out.append(run)
+            else:
+                # Spaces at a run's edge go outside the code span, since a
+                # code span trims or keeps them by rules the table does not
+                # need to depend on.
+                core = run.strip(" ")
+                lead = run[:len(run) - len(run.lstrip(" "))]
+                trail = run[len(run.rstrip(" ")):]
+                out.append(lead + (f"`{core}`" if core else "") + trail)
+    # Pandoc will not close inline math followed directly by a digit, so a
+    # space goes between (`§2.3` prints as `§ 2.3`). No span this function
+    # writes opens with a digit, so every `$` before one is a closing one.
+    result = re.sub(r"\$(?=\d)", "$ ", "".join(out))
+    if "$$" in result or not is_pdf_safe_text(result):
+        return None
+    return result
+
+
 # A Lean doc-comment is free to reference this project's own record the
 # way this script's own comments once did (see the module docstring's
 # SOURCE OF TRUTH / SELF-CONTAINMENT paragraphs) — that reference must
@@ -717,9 +804,11 @@ def is_pdf_safe_text(text: str) -> bool:
 # prose (see the module docstring); the words below are the pattern
 # being screened for, not a description of anything — a filter's own
 # data, not process vocabulary about how this script was written.
+# "Reconcile" is left out: it is also plain English, and a statement
+# that two views cannot be reconciled is mathematics, not process.
 _CONTENT_NET_RE = re.compile(
     r"IBC|dispatch|worktree|seat|composer|deposit|obligation marker|"
-    r"reconcile|orchestrat|maintainer|architect|auditor|grammar-syntax|"
+    r"orchestrat|maintainer|architect|auditor|grammar-syntax|"
     r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|the head",
     re.IGNORECASE,
 )
@@ -735,6 +824,8 @@ def first_sentence(text: str) -> str:
     break (`Core.Corollaries. hasChecker_trivial`) would otherwise be cut
     mid-span, leaving an unbalanced backtick in the table cell."""
     for m in re.finditer(r"(?<=[.!?])\s", text):
+        if text[:m.start()].endswith(("i.e.", "e.g.")):
+            continue
         if text.count("`", 0, m.start()) % 2 == 0:
             return text[:m.start()]
     return text
@@ -772,8 +863,8 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     text = " ".join(m.group(1).split())
     if not text:
         return None, "no-docstring"
-    sentence = first_sentence(text)
-    if not is_pdf_safe_text(sentence) or not is_table_safe_text(sentence):
+    sentence = typeset_unicode(first_sentence(text))
+    if sentence is None or not is_table_safe_text(sentence):
         return None, "unsafe"
     if not is_content_safe_text(sentence):
         return None, "content-unsafe"
@@ -802,8 +893,8 @@ def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
     text = " ".join(body.split())
     if not text:
         return None, "no-docstring"
-    sentence = first_sentence(text)
-    if not is_pdf_safe_text(sentence) or not is_table_safe_text(sentence):
+    sentence = typeset_unicode(first_sentence(text))
+    if sentence is None or not is_table_safe_text(sentence):
         return None, "unsafe"
     if not is_content_safe_text(sentence):
         return None, "content-unsafe"
@@ -1106,14 +1197,27 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
     return "".join(out)
 
 
+def empty_statement_note(decl_rows: list[DeclRow]) -> str:
+    """Say why a statement cell is empty, only as far as it is true: the
+    preface must not claim "no doc-comment" for a row whose doc-comment
+    was found and set aside."""
+    set_aside = [r for r in decl_rows
+                 if not r.statement and r.statement_source != "no-docstring"]
+    if set_aside:
+        return ("where it is empty, the declaration has no doc-comment, or "
+                f"its first sentence could not be set in the table "
+                f"({len(set_aside)} of {len(decl_rows)} rows).")
+    return "where it is empty, the declaration has no doc-comment."
+
+
 def render_declarations(decl_rows: list[DeclRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
         "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
         "Every Lean declaration a `[Dn]` superscript points to, "
-        "in order of first use. The statement column is filled from the "
-        "declaration's own doc-comment where one exists; where it is "
-        "empty, none was found and it is left for the drafter.\n\n"
+        "in order of first use. The statement column is the first "
+        "sentence of the declaration's own doc-comment; "
+        + empty_statement_note(decl_rows) + "\n\n"
     )
     out.append("| Tag | Statement | Name | File |\n")
     out.append("|:----|:----------|:-----|:-----|\n")
