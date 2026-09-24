@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 44 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 45 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -159,44 +159,47 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [eq](#p-eq){#rg-eq} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
 | [er](#p-er){#rg-er} | field-table | in the field | anonymous | — |
 | [es](#p-es){#rg-es} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
-| [et](#p-et){#rg-et} | scope-engage | scope objections | stipulated | — |
-| [eu](#p-eu){#rg-eu} | scope-guard | scope objections | anonymous | — |
-| [ev](#p-ev){#rg-ev} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
-| [ew](#p-ew){#rg-ew} | scope-guard | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
-| [ex](#p-ex){#rg-ex} | scope-guard | scope objections | stipulated | — |
-| [ey](#p-ey){#rg-ey} | scope-one-message | scope objections | anonymous | — |
-| [ez](#p-ez){#rg-ez} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
-| [fa](#p-fa){#rg-fa} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
-| [fb](#p-fb){#rg-fb} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
-| [fc](#p-fc){#rg-fc} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.collision_extraction_reduction}$ |
-| [fd](#p-fd){#rg-fd} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.QueryLocal}$, $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
-| [fe](#p-fe){#rg-fe} | scope-classifies-nothing | scope objections | anonymous | — |
-| [ff](#p-ff){#rg-ff} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [fg](#p-fg){#rg-fg} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
-| [fh](#p-fh){#rg-fh} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$ |
-| [fi](#p-fi){#rg-fi} | scope-commitment-source | scope objections | anonymous | — |
-| [fj](#p-fj){#rg-fj} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
-| [fk](#p-fk){#rg-fk} | scope-out | scope objections | stipulated | — |
-| [fl](#p-fl){#rg-fl} | future-work-engage | future work | stipulated | — |
-| [fm](#p-fm){#rg-fm} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
-| [fn](#p-fn){#rg-fn} | fw-tree-records | future work | stipulated | — |
-| [fo](#p-fo){#rg-fo} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
-| [fp](#p-fp){#rg-fp} | fw-crypto | future work | stipulated | — |
-| [fq](#p-fq){#rg-fq} | fw-crypto | future work | anonymous | — |
-| [fr](#p-fr){#rg-fr} | fw-distsys | future work | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{TrichotomyComp.certifiability_trilemma_impossibility}$, $\decl{EonEalm.eon_trilemma_impossibility}$, $\decl{EonEalm.endurance_iff_monotone_incl}$ |
-| [fs](#p-fs){#rg-fs} | fw-distsys | future work | stipulated | — |
-| [ft](#p-ft){#rg-ft} | fw-distsys | future work | anonymous | — |
-| [fu](#p-fu){#rg-fu} | fw-db-kr | future work | anonymous | — |
-| [fv](#p-fv){#rg-fv} | fw-epistemic | future work | anonymous | — |
-| [fw](#p-fw){#rg-fw} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
-| [fx](#p-fx){#rg-fx} | fw-lifting | future work | stipulated | — |
-| [fy](#p-fy){#rg-fy} | fw-growth-model | future work | anonymous | — |
-| [fz](#p-fz){#rg-fz} | fw-security | future work | stipulated | — |
-| [ga](#p-ga){#rg-ga} | fw-engine | future work | anonymous | — |
-| [gb](#p-gb){#rg-gb} | fw-law | future work | anonymous | — |
-| [gc](#p-gc){#rg-gc} | fw-companions | future work | stipulated | — |
-| [gd](#p-gd){#rg-gd} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
-| [ge](#p-ge){#rg-ge} | conclusion-engage | conclusion | stipulated | — |
-| [gf](#p-gf){#rg-gf} | concl-the-line-closed | conclusion | stipulated | — |
+| [et](#p-et){#rg-et} | scope-guard | scope objections | closed (mechanized) | $\decl{TrichotomyComp.comp_COMP_iff}$, $\decl{EonEalm.determination_gate}$, $\decl{TrichotomyComp.certifiability_trilemma_impossibility}$, $\decl{EonEalm.eon_trilemma_impossibility}$ |
+| [eu](#p-eu){#rg-eu} | scope-guard | scope objections | closed (reasoning) | $\decl{TrichotomyComp.comp_COMP_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
+| [ev](#p-ev){#rg-ev} | scope-guard | scope objections | anonymous | — |
+| [ew](#p-ew){#rg-ew} | scope-engage | scope objections | stipulated | — |
+| [ex](#p-ex){#rg-ex} | scope-guard | scope objections | anonymous | — |
+| [ey](#p-ey){#rg-ey} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
+| [ez](#p-ez){#rg-ez} | scope-guard | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
+| [fa](#p-fa){#rg-fa} | scope-guard | scope objections | stipulated | — |
+| [fb](#p-fb){#rg-fb} | scope-one-message | scope objections | anonymous | — |
+| [fc](#p-fc){#rg-fc} | scope-no-prover | scope objections | closed (reasoning) | $\decl{EonEalm.Scheme}$ |
+| [fd](#p-fd){#rg-fd} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
+| [fe](#p-fe){#rg-fe} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.determined_monotone_of_enduringAt}$ |
+| [ff](#p-ff){#rg-ff} | scope-binding | scope objections | closed (mechanized) | $\decl{EonEalm.collision_extraction_reduction}$ |
+| [fg](#p-fg){#rg-fg} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.QueryLocal}$, $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
+| [fh](#p-fh){#rg-fh} | scope-classifies-nothing | scope objections | anonymous | — |
+| [fi](#p-fi){#rg-fi} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [fj](#p-fj){#rg-fj} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
+| [fk](#p-fk){#rg-fk} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$ |
+| [fl](#p-fl){#rg-fl} | scope-commitment-source | scope objections | anonymous | — |
+| [fm](#p-fm){#rg-fm} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
+| [fn](#p-fn){#rg-fn} | scope-out | scope objections | stipulated | — |
+| [fo](#p-fo){#rg-fo} | future-work-engage | future work | stipulated | — |
+| [fp](#p-fp){#rg-fp} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
+| [fq](#p-fq){#rg-fq} | fw-tree-records | future work | stipulated | — |
+| [fr](#p-fr){#rg-fr} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
+| [fs](#p-fs){#rg-fs} | fw-crypto | future work | stipulated | — |
+| [ft](#p-ft){#rg-ft} | fw-crypto | future work | anonymous | — |
+| [fu](#p-fu){#rg-fu} | fw-distsys | future work | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{TrichotomyComp.certifiability_trilemma_impossibility}$, $\decl{EonEalm.eon_trilemma_impossibility}$, $\decl{EonEalm.endurance_iff_monotone_incl}$ |
+| [fv](#p-fv){#rg-fv} | fw-distsys | future work | stipulated | — |
+| [fw](#p-fw){#rg-fw} | fw-distsys | future work | anonymous | — |
+| [fx](#p-fx){#rg-fx} | fw-db-kr | future work | anonymous | — |
+| [fy](#p-fy){#rg-fy} | fw-epistemic | future work | anonymous | — |
+| [fz](#p-fz){#rg-fz} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [ga](#p-ga){#rg-ga} | fw-lifting | future work | stipulated | — |
+| [gb](#p-gb){#rg-gb} | fw-growth-model | future work | anonymous | — |
+| [gc](#p-gc){#rg-gc} | fw-security | future work | stipulated | — |
+| [gd](#p-gd){#rg-gd} | fw-engine | future work | anonymous | — |
+| [ge](#p-ge){#rg-ge} | fw-law | future work | anonymous | — |
+| [gf](#p-gf){#rg-gf} | fw-companions | future work | stipulated | — |
+| [gg](#p-gg){#rg-gg} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
+| [gh](#p-gh){#rg-gh} | conclusion-engage | conclusion | stipulated | — |
+| [gi](#p-gi){#rg-gi} | concl-the-line-closed | conclusion | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
