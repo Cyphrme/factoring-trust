@@ -3,7 +3,7 @@ import Witness.Grammar
 /-!
 # Witness.Coverage — the backward generative leg, stated non-definitionally
 
-`Witness.Grammar`'s own module doc records the backward generative leg of
+`Witness.Grammar` (section "GENERATIVE, BACKWARD") records the backward generative leg of
 adequacy ("every fold is denoted by some term") as **cited, not mechanized** —
 the third homomorphism theorem (Gibbons 1996). That citation is honest as far
 as it goes, but the leg this file closes is narrower and mechanizable: not
@@ -55,7 +55,7 @@ circular: `FoldMonoid` is a *bare algebraic gadget* — an associative operation
 with a two-sided identity, nothing else — with no reference to `Term`,
 `denote`, `Record`, or any notion of "query." It plays exactly the role
 Mathlib's `Monoid` would play were this package allowed to import it (it is
-not — see `AGENTS.md`'s per-package TCB discipline). Reusing it here is the
+not: `Witness` stays Mathlib-free). Reusing it here is the
 same move as reusing `Nat.log2` or `List.foldl`: borrowing a general-purpose
 structure, not smuggling in the thing under test. What *would* reintroduce
 circularity is defining the target class in terms
