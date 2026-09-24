@@ -25,7 +25,8 @@ three axes survive `∧`/`∨` composition of claims — closed positively and
 unconditionally, contaminated only conditionally at the boundary. See
 `Witness.Connectives` for the cell of a compound claim: one rule from the
 parts' cells (the meet for `∧`/`∨`, determination alone for `¬`) that never
-over-claims, and the proof that no rule from the parts' cells is exact. See
+over-claims at every stratum closed under the connective (`∧` under `Stratum.Closed`,
+`∨` under the added `CertifiableOr`; `¬` needs nothing), and the proof that no rule from the parts' cells is exact. See
 `Witness.Coverage` for adequacy's backward generative leg stated against an
 independently-specified target class (list homomorphisms, by the `++` equation)
 rather than `Term`'s own constructor shape, with a genuine (non-definitional)

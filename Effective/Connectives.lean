@@ -30,8 +30,8 @@ No sound rule from the parts' cells can report more than this one. For every
 pair of cells, `and_optimal` and `or_optimal` exhibit parts with exactly those
 cells whose compound has exactly the meet; for every cell, `not_optimal`
 exhibits a claim with exactly that cell whose negation has exactly its
-`Cell.neg`. `sound_rules_below` draws the consequence: any rule sound on these
-parts reports no bit the rule here does not.
+`Cell.neg`. `sound_rules_below` draws the consequence: any rule sound on every
+claim over this alphabet and context reports no bit the rule here does not.
 
 The witnesses live over the alphabet `ℕ ⊕ ℕ` and the context `Bool × Bool`.
 Each cell has a base claim over `ℕ` and `Bool` (`base`), whose certifiability
@@ -490,8 +490,10 @@ theorem or_optimal (a b : Cell) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)
 /-- **`Cell.neg` is optimal for `¬`.** For every cell, a claim with exactly that
     cell whose negation has exactly its `Cell.neg`. The claim is the cell's
     base claim or "some right entry halts"; its negation is the base claim's
-    negation and "every right entry diverges", which is determined, not
-    certifiable and not monotone, whatever the base claim is. For the two
+    negation and "every right entry diverges"; that conjunct is not
+    certifiable and not monotone, so the negation's certifiability and
+    monotonicity bits are clear whatever the base claim is, and its
+    determination bit is the base claim's. For the two
     certifiable cells this negates a certifiable claim into one that is not. -/
 theorem not_optimal (a : Cell) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     ExactC a φ ∧ ExactC a.neg (Claim.not φ) := by
@@ -514,9 +516,9 @@ theorem not_optimal (a : Cell) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     · exact ⟨(fun h => nomatch h6.2.2.mp h.2), (fun h => nomatch h)⟩
 
 /-- **No sound rule reports more.** A rule for `∧` or `∨` from the parts'
-    cells that is sound on the parts above reports, for every pair of cells,
-    no bit their meet does not; a sound rule for `¬` reports no bit
-    `Cell.neg` does not. -/
+    cells that is sound on every claim over this alphabet and context
+    reports, for every pair of cells, no bit their meet does not; a rule for
+    `¬` sound on the same claims reports no bit `Cell.neg` does not. -/
 theorem sound_rules_below :
     (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       ExactC a φ → ExactC b ψ →

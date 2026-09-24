@@ -2,6 +2,7 @@ import Effective.Trichotomy
 import Effective.Cells
 import Effective.NonCertifiable
 import Witness.Grammar
+import Witness.Connectives
 
 /-!
 # Effective.HonestGrammar — tags that cannot overclaim
@@ -105,10 +106,10 @@ pointwise equivalent, which is all `foldAll_id`'s rewriting above ever produces
 (an `= True`-wrapped equation, not a literal `Claim` equality) — so both
 directions are stated once here rather than reproved at each row. -/
 
+/-- `Witness.Connectives.certifiable_congr` at the computable stratum. -/
 theorem computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : ComputableMembership ψ') : ComputableMembership ψ := by
-  obtain ⟨W, hW, Chk, hChk, hiff⟩ := hc
-  exact ⟨W, hW, Chk, hChk, fun w => (h w).trans (hiff w)⟩
+    (hc : ComputableMembership ψ') : ComputableMembership ψ :=
+  Witness.Connectives.certifiable_congr (S := computable) h hc
 
 theorem not_computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
     (hc : ¬ ComputableMembership ψ') : ¬ ComputableMembership ψ :=

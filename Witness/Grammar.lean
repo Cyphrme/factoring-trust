@@ -25,8 +25,9 @@ by the three modes the cell table's six rows are built from. The connectives
 applied pointwise to claims (`Witness.Composition`'s `Claim.and`, `Claim.or`,
 `Claim.not`). A compound's cell is computed from its parts' cells by one rule,
 the meet of the three guarantee bits for `∧` and `∨` and determination alone
-for `¬`. `Witness.Connectives` proves the rule never over-claims at any
-stratum and that no rule from the parts' cells is exact;
+for `¬`. `Witness.Connectives` proves the rule never over-claims
+at every stratum closed under the connective (`∧` under `Stratum.Closed`,
+`∨` under the added `CertifiableOr`; `¬` needs nothing) and that no rule from the parts' cells is exact;
 `Effective.Connectives` proves it optimal at the computable stratum and
 extends the tags' honesty to every compound (`Tagged.no_overclaim`). The form
 `| k` and the closure judgment are not mechanized here; closure is the

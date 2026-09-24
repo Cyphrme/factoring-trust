@@ -52,8 +52,8 @@ rule asserts no certifiability.
 ## No rule from the parts' cells is exact
 
 `no_exact_rule`: for each connective, no function of the parts' cells gives
-the compound's cell, at any stratum. The witnesses read only the context, so
-their certifiability bit is clear at every stratum. A context-reading claim
+the compound's cell, at any stratum. The witnesses are undetermined, so their
+certifiability bit is clear at every stratum. A context-reading claim
 `κ` and its negation have the same cell, yet `κ ∨ ¬κ` is constant, hence
 determined, while `κ ∨ κ` is `κ`, which is not; `∧` is the same with
 `κ ∧ ¬κ`. For `¬`, `κ` and `κ ∨ (the record is non-empty)` have the same cell,

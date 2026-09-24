@@ -1,6 +1,7 @@
 import Effective.Trichotomy
 import Effective.HonestGrammar
 import Witness.Composition
+import Witness.Connectives
 
 /-!
 # Effective.Composition — composition preserves computable membership
@@ -12,10 +13,11 @@ computable stratum: `HasChecker` replaced by `TrichotomyComp.
 ComputableMembership`, which is genuinely NOT trivial (an arbitrary checker
 need not be `ComputablePred`), so `computableMembership_and`/`_or` below are
 real content — the "certificate for the composite constructible from the
-parts" obligation, discharged by an explicit `Primcodable`-witness-pairing
-construction, the same shape `hasChecker_and`/`hasChecker_or` already use, now
-carrying a `ComputablePred` proof for the paired/summed checker rather than
-nothing at all. `and_closed_row1_comp`/`or_closed_row1_comp` assemble them with
+parts" obligation. `computableMembership_and` is the computable instance of
+`Witness.Connectives.certifiable_and`, which pairs certificates at every
+closed stratum; `computableMembership_or` sums them, a construction `Stratum`
+cannot express, the same shape `hasChecker_or` uses, now carrying a
+`ComputablePred` proof for the summed checker. `and_closed_row1_comp`/`or_closed_row1_comp` assemble them with
 `Witness.Composition`'s own `and_determined`/`and_monotone`/`determinedProj_and`
 (unchanged, reused), exactly mirroring `and_closed_row1`'s own assembly.
 
@@ -32,32 +34,14 @@ variable {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
 
 /-! ## The checker pairs/sums, now `ComputablePred` -/
 
-/-- **`∧`, computably.** A checker pairing `Chk₁`/`Chk₂` (`Witness.Composition.
-    hasChecker_and`'s own construction) is `ComputablePred` when both parts are:
-    the paired predicate `fun p => Chk₁ p.1 p.2.1 ∧ Chk₂ p.1 p.2.2` composes each
-    part with a `Computable` projection, then closes under `∧`
-    (`TrichotomyComp.ComputablePred.and`). -/
+/-- **`∧`, computably.** The computable instance of
+    `Witness.Connectives.certifiable_and`: the checker pairs the parts'
+    certificates and conjoins their checkers, which `computable_closed`
+    keeps `ComputablePred`. -/
 theorem computableMembership_and {ψ₁ ψ₂ : Record Entry → Prop}
     (h₁ : ComputableMembership ψ₁) (h₂ : ComputableMembership ψ₂) :
-    ComputableMembership (fun w => ψ₁ w ∧ ψ₂ w) := by
-  obtain ⟨W₁, hW₁, Chk₁, hChk₁, hiff₁⟩ := h₁
-  obtain ⟨W₂, hW₂, Chk₂, hChk₂, hiff₂⟩ := h₂
-  letI := hW₁
-  letI := hW₂
-  refine ⟨W₁ × W₂, inferInstance, fun w t => Chk₁ w t.1 ∧ Chk₂ w t.2, ?_, fun w => ?_⟩
-  · show ComputablePred (fun p : Record Entry × (W₁ × W₂) => Chk₁ p.1 p.2.1 ∧ Chk₂ p.1 p.2.2)
-    apply ComputablePred.and
-    · exact ComputablePred.comp hChk₁
-        (Computable.pair Computable.fst (Computable.fst.comp Computable.snd))
-    · exact ComputablePred.comp hChk₂
-        (Computable.pair Computable.fst (Computable.snd.comp Computable.snd))
-  · constructor
-    · rintro ⟨h1, h2⟩
-      obtain ⟨t1, ht1⟩ := (hiff₁ w).mp h1
-      obtain ⟨t2, ht2⟩ := (hiff₂ w).mp h2
-      exact ⟨(t1, t2), ht1, ht2⟩
-    · rintro ⟨⟨t1, t2⟩, ht1, ht2⟩
-      exact ⟨(hiff₁ w).mpr ⟨t1, ht1⟩, (hiff₂ w).mpr ⟨t2, ht2⟩⟩
+    ComputableMembership (fun w => ψ₁ w ∧ ψ₂ w) :=
+  Witness.Connectives.certifiable_and computable_closed h₁ h₂
 
 /-- **`∨`, computably.** The dual construction, over the sum witness type
     (`Primcodable.sum`, an automatic instance): the checker's `Bool`-valued
