@@ -95,12 +95,12 @@ free coordinate here. -/
 
 /-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
 
-/-- The landed witness is `Trichotomy.Transport.revokedClaim`/
+/-- The existing witness is `Trichotomy.Transport.revokedClaim`/
     `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
     This row adds the cleaner single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    landed `inclusionClaim`/`revokedClaim` idiom). -/
+    `inclusionClaim`/`revokedClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
 theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
@@ -168,8 +168,9 @@ degenerate"
 
 The composed reading: bytes-fixed (as row 4), but now flips on further
 extension of the record (the current head's generator need not be the
-prior head's), and Rice–Shapiro-blocked exactly as row 4 — cited, citing
-`Witness.Generator` and the statement's T2 floor.
+prior head's), and Rice–Shapiro-blocked exactly as row 4: its
+certifiability failure is cited, from `Witness.Generator`'s degeneracy
+predicate, not mechanized here.
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.unsettledClaim` — "no entry names a build that
