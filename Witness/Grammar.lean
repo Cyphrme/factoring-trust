@@ -20,12 +20,17 @@ already exist — `EonEalm.Determined`/`Scheme`/`SnapshotSound`/`EnduringSound` 
 `EnduringSound` where `⊢` is `SnapshotSound`. What did not exist is the atomic
 query `Q = ⟨μ ; M ; f⟩ˢ ρ` as syntax with a denotation — `Term` below is that,
 and only that: the fold triple (measure, monoid, finalizer) plus a range, tagged
-by the three modes the cell table's six rows are built from. The claim
-connectives (`∧`, `∨`, `| k`) and the closure judgment are genuinely different
-content (finite conjunction/disjunction of `Claim`s is definable in one line from
-`Prop`'s own connectives with no new theory, and closure is the out-of-scope
-second calculus) — extending `Term` to them is future work this file does not
-claim, not an oversight.
+by the three modes the cell table's six rows are built from. The connectives
+`∧`, `∨` and `¬` are not constructors of `Term`: they are `Prop`'s own,
+applied pointwise to claims (`Witness.Composition`'s `Claim.and`, `Claim.or`,
+`Claim.not`). A compound's cell is computed from its parts' cells by one rule,
+the meet of the three guarantee bits for `∧` and `∨` and determination alone
+for `¬`. `Witness.Connectives` proves the rule never over-claims at any
+stratum and that no rule from the parts' cells is exact;
+`Effective.Connectives` proves it optimal at the computable stratum and
+extends the tags' honesty to every compound (`Tagged.no_overclaim`). The form
+`| k` and the closure judgment are not mechanized here; closure is the
+out-of-scope second calculus.
 
 ## Six constructors, not eight, and why that is not a well-formedness side condition
 
