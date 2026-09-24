@@ -5,7 +5,8 @@ import Transport.Lifting
 # Instance.OffImage — the bounded window scheme is not image-sound
 
 A verifier over one record's commitments reads a claim carried into another
-record exactly when it is complete and *image-sound*: every acceptance, at any
+record when it is complete and *image-sound*, and, when the other record's
+carrier entry is injective, only then: every acceptance, at any
 value of the commitment codomain, exhibits a record committing to that value
 and satisfying the claim (`Trichotomy.Transport.readsLift_of`,
 `Trichotomy.Transport.forced_of_readsLift`).
@@ -19,9 +20,10 @@ opener meeting both hypotheses accepts a certificate at such a digest, so the
 scheme built from it is not image-sound, and no injective carrier reads a
 lifted claim through it.
 
-What is shown is existential in the opener: the hypotheses under which the
-bounded schemes are proved sound do not make them image-sound. It is not a
-claim that every opener fails. Reading a lifted claim through a bounded scheme
+What is shown is existential in the opener and in the answer `v`, which is one
+some record realizes: the hypotheses under which the bounded schemes are proved
+sound do not make them image-sound. It is not a claim that every opener, or
+every answer, fails. Reading a lifted claim through a bounded scheme
 therefore needs a guarantee the model does not grant — in deployment,
 knowledge soundness, which asks an efficient extractor to recover a record
 from any accepting prover, closing the gap computationally rather than by
@@ -47,7 +49,7 @@ variable {Entry Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid 
 /-- An opener that answers honestly at every commitment a record produces and
     accepts anything at a digest no record produces. `OpeningSound` and
     `OpeningCompleteOn` both quantify over records, so neither can see the
-    second disjunct. -/
+    first disjunct, the acceptance off the image. -/
 def offImageOpener (μ : PositionalMeasure M Entry) : BlockOpener Comm M where
   openBlock h blk m :=
     (∀ w, Γ.C w ≠ h) ∨ ∃ w, Γ.C w = h ∧ ∃ hp, m = blockFold Γm μ w blk hp
