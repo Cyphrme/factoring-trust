@@ -246,7 +246,9 @@ theorem unsettledClaim_not_computableMembership (Context : Type) [Nonempty Conte
 
 /-! ## The cells, closed against the computable snapshot biconditional
 
-`trichotomy_snap_COMP_iff` turns each `¬ComputableMembership` into the statement the
+The certifiability trilemma's impossibility corner
+(`certifiability_trilemma_impossibility`, the forward direction of
+`trichotomy_snap_COMP_iff`) turns each `¬ComputableMembership` into the statement the
 cell table actually makes: no scheme, over any commitment whose commitment function
 is `Computable`. Snapshot-soundness is the *weaker* obligation, so refuting it
 refutes enduring soundness too. -/
@@ -256,10 +258,9 @@ refutes enduring soundness too. -/
 theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
     [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
     ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
-  intro hS
-  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ (stuckClaim Context) hCComp).mp hS
-  exact stuckClaim_not_computableMembership Context hcm
+        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
+  certifiability_trilemma_impossibility Γ (stuckClaim Context) hCComp
+    (stuckClaim_determined Context) (stuckClaim_not_computableMembership Context)
 
 /-- The enduring form of row 4's cell, which is the one the row's monotonicity would
     otherwise buy: `EnduringSound` implies `SnapshotSound`, so the same refutation
@@ -276,10 +277,9 @@ theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm 
 theorem unsettledClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
     [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
     ¬ ∃ (S : Scheme Γ (unsettledClaim Context)) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
-  intro hS
-  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ (unsettledClaim Context) hCComp).mp hS
-  exact unsettledClaim_not_computableMembership Context hcm
+        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
+  certifiability_trilemma_impossibility Γ (unsettledClaim Context) hCComp
+    (unsettledClaim_determined Context) (unsettledClaim_not_computableMembership Context)
 
 end Witnesses
 

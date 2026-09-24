@@ -79,6 +79,12 @@ info: 'TrichotomyComp.trichotomy_snap_COMP_iff' depends on axioms: [propext, Cla
 #print axioms TrichotomyComp.trichotomy_snap_COMP_iff
 
 /--
+info: 'TrichotomyComp.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.certifiability_trilemma_impossibility
+
+/--
 info: 'Effective.NonCertifiable.stuckClaim_not_computableMembership' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
