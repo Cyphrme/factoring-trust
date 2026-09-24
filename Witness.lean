@@ -2,6 +2,7 @@ import Witness.Generator
 import Witness.Cells
 import Witness.Grammar
 import Witness.Composition
+import Witness.Connectives
 import Witness.Coverage
 import Witness.Positional
 import Witness.PositionalBoundary
@@ -22,6 +23,9 @@ declared modes are honest), and the `Term`-tag ↔ `Cell` bijection over the sam
 six rows `Witness.Cells` witnesses. See `Witness.Composition` for whether the
 three axes survive `∧`/`∨` composition of claims — closed positively and
 unconditionally, contaminated only conditionally at the boundary. See
+`Witness.Connectives` for the cell of a compound claim: one rule from the
+parts' cells (the meet for `∧`/`∨`, determination alone for `¬`) that never
+over-claims, and the proof that no rule from the parts' cells is exact. See
 `Witness.Coverage` for adequacy's backward generative leg stated against an
 independently-specified target class (list homomorphisms, by the `++` equation)
 rather than `Term`'s own constructor shape, with a genuine (non-definitional)
