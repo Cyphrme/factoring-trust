@@ -289,7 +289,7 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     (¬ ∃ f : Cell → Cell, ∀ (a : Cell) (φ : Claim Entry Context),
       Exact S eR a φ → Exact S eR (f a) (Claim.not φ)) := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
-  let κ : Claim Entry Context := fun _ ξ => ξ = ξ₁
+  let κ := contextClaim Entry ξ₁
   let ν : Claim Entry Context := fun w ξ => ξ = ξ₁ ∨ w ≠ []
   have κ_nd : ¬ Determined κ := fun h => hne ((h [] ξ₁ ξ₂).mp rfl).symm
   have nκ_nd : ¬ Determined (Claim.not κ) := fun h => κ_nd (not_determined_iff.mp h)

@@ -205,8 +205,8 @@ theorem haltClaim_computableMembership :
     entry diverges (Row 6). -/
 def base : Cell → Claim ℕ Bool
   | .row1 => haltClaim
-  | .row2 => fun _ ξ => ξ = true
-  | .row3 => fun w _ => w = []
+  | .row2 => contextClaim ℕ true
+  | .row3 => emptyClaim ℕ Bool
   | .row4 => stuckClaim Bool
   | .row5 => fun w ξ => ξ = true ∧ w = []
   | .row6 => unsettledClaim Bool
@@ -226,7 +226,7 @@ theorem exists_diverges : ∃ e : ℕ, Diverges e := by
   exact ⟨fun ⟨e, _, he⟩ => hne ⟨e, he⟩, False.elim⟩
 
 theorem base_exact (c : Cell) : ExactC c (base c) := by
-  have hnd : ¬ Determined (fun (_ : Record ℕ) (ξ : Bool) => ξ = true) :=
+  have hnd : ¬ Determined (contextClaim ℕ true) :=
     fun h => Bool.false_ne_true ((h [] true false).mp rfl)
   cases c
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
@@ -237,8 +237,7 @@ theorem base_exact (c : Cell) : ExactC c (base c) := by
   · exact exact_row2 hnd fun _ _ _ h _ => h
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
       ⟨fun _ => rfl, fun _ => (certified_recordOnly_iff _).mpr emptyRecord_computableMembership⟩,
-      ⟨fun h => ?_, fun h => nomatch h⟩⟩
-    exact (List.cons_ne_nil 0 [] (h [] [0] true rfl ⟨[0], rfl⟩)).elim
+      ⟨fun h => absurd h (emptyClaim_not_monotone 0), fun h => nomatch h⟩⟩
   · exact ⟨⟨fun _ => rfl, fun _ => stuckClaim_determined Bool⟩,
       ⟨fun ⟨_, h⟩ => absurd h (stuckClaim_not_computableMembership Bool), fun h => nomatch h⟩,
       ⟨fun _ => rfl, fun _ => stuckClaim_monotone Bool⟩⟩
