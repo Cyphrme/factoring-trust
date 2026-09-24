@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 43 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 44 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -183,19 +183,20 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [fo](#p-fo){#rg-fo} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
 | [fp](#p-fp){#rg-fp} | fw-crypto | future work | stipulated | — |
 | [fq](#p-fq){#rg-fq} | fw-crypto | future work | anonymous | — |
-| [fr](#p-fr){#rg-fr} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
+| [fr](#p-fr){#rg-fr} | fw-distsys | future work | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{TrichotomyComp.certifiability_trilemma_impossibility}$, $\decl{EonEalm.eon_trilemma_impossibility}$, $\decl{EonEalm.endurance_iff_monotone_incl}$ |
 | [fs](#p-fs){#rg-fs} | fw-distsys | future work | stipulated | — |
-| [ft](#p-ft){#rg-ft} | fw-db-kr | future work | anonymous | — |
-| [fu](#p-fu){#rg-fu} | fw-epistemic | future work | anonymous | — |
-| [fv](#p-fv){#rg-fv} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
-| [fw](#p-fw){#rg-fw} | fw-lifting | future work | stipulated | — |
-| [fx](#p-fx){#rg-fx} | fw-growth-model | future work | anonymous | — |
-| [fy](#p-fy){#rg-fy} | fw-security | future work | stipulated | — |
-| [fz](#p-fz){#rg-fz} | fw-engine | future work | anonymous | — |
-| [ga](#p-ga){#rg-ga} | fw-law | future work | anonymous | — |
-| [gb](#p-gb){#rg-gb} | fw-companions | future work | stipulated | — |
-| [gc](#p-gc){#rg-gc} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
-| [gd](#p-gd){#rg-gd} | conclusion-engage | conclusion | stipulated | — |
-| [ge](#p-ge){#rg-ge} | concl-the-line-closed | conclusion | stipulated | — |
+| [ft](#p-ft){#rg-ft} | fw-distsys | future work | anonymous | — |
+| [fu](#p-fu){#rg-fu} | fw-db-kr | future work | anonymous | — |
+| [fv](#p-fv){#rg-fv} | fw-epistemic | future work | anonymous | — |
+| [fw](#p-fw){#rg-fw} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [fx](#p-fx){#rg-fx} | fw-lifting | future work | stipulated | — |
+| [fy](#p-fy){#rg-fy} | fw-growth-model | future work | anonymous | — |
+| [fz](#p-fz){#rg-fz} | fw-security | future work | stipulated | — |
+| [ga](#p-ga){#rg-ga} | fw-engine | future work | anonymous | — |
+| [gb](#p-gb){#rg-gb} | fw-law | future work | anonymous | — |
+| [gc](#p-gc){#rg-gc} | fw-companions | future work | stipulated | — |
+| [gd](#p-gd){#rg-gd} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
+| [ge](#p-ge){#rg-ge} | conclusion-engage | conclusion | stipulated | — |
+| [gf](#p-gf){#rg-gf} | concl-the-line-closed | conclusion | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
