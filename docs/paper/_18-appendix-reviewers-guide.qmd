@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 45 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 46 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -201,5 +201,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [gg](#p-gg){#rg-gg} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
 | [gh](#p-gh){#rg-gh} | conclusion-engage | conclusion | stipulated | — |
 | [gi](#p-gi){#rg-gi} | concl-the-line-closed | conclusion | stipulated | — |
+| [gj](#p-gj){#rg-gj} | ack-write | acknowledgment | stipulated | — |
+| [gk](#p-gk){#rg-gk} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

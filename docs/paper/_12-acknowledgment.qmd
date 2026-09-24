@@ -1,5 +1,9 @@
-# Acknowledgment {.unnumbered}
+# Acknowledgment on the Use of AI {#sec-acknowledgment .unnumbered}
 
-[AI-DISCLOSURE PLACEHOLDER — to be worded before submission: names the AI
-system, the sections it drafted, and the level of use; note the Lean
-artifact is machine-checked, not generated prose]
+<!-- Camera-ready: credit the colleague whose insight is the
+     attestation-addressed naming of @sec-calculi, by name (the head
+     supplies it). Omitted from the submission build for double-blind. -->
+
+This paper and its Lean development were written with language-model agents, models of Anthropic's Claude family, working inside a record system built to sustain long sessions and to keep track of the claims that mattered: an append-only log of signed claims, each graded by what backs it (a check that ran, a named witness, a derivation, or a directive), kept together with the questions still open. The order of events was sequential: the trichotomy was found first, the record system was built on its structure, and the practice of using that system led to the two calculi. The system is claimed to follow the trichotomy, not to be formally sound against the calculi. The checkable content does not rest on the drafting process: every theorem the paper states as its own is checked by the Lean kernel, and the reviewer's guide gives every claim, theorem or not, its grade and backing.$\claim{ack-write}$ A snapshot of the record will be made available.$\claim{ack-write}$
+<!-- obl:ack-write final:directive -->
+<!-- obl:ack-write status:routed target:directive via:closer:head (whether and when the record's snapshot ships is the head's call) -->

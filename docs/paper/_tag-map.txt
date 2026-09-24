@@ -180,6 +180,8 @@ claim	fw-companions#1	gf
 claim	conclusion-engage#1	gg
 claim	conclusion-engage#2	gh
 claim	concl-the-line-closed#1	gi
+claim	ack-write#1	gj
+claim	ack-write#2	gk
 decl	EonEalm.exists_undetermined_claim	D1
 decl	EonEalm.determined_iff_factors	D2
 decl	EonEalm.monotone_iff_projUpClosed	D3
