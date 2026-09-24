@@ -6,7 +6,7 @@ import Core.Endurance
 # Growth — the endurance biconditional needs only reflexivity
 
 `Core.Model` fixes `⊑` as list-prefix, and the paper's prose leans on records being
-**append-only** in six places. This module shows that premise is doing no work in the
+**append-only**. This module shows that premise is doing no work in the
 central result: `endurance_iff_monotone_over` is `Core.Endurance`'s biconditional
 restated over an *arbitrary* relation `grow` on records, and the only property of
 `grow` it consumes is **reflexivity**.
@@ -157,9 +157,9 @@ omit [Nonempty Context] in
     record satisfies `p`" is `Monotone` — the same two-line append argument
     `Effective.NonCertifiable.stuckClaim_monotone` and
     `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate,
-    generalized to an arbitrary one. Serves the paper's Refutation law
-    (`docs/paper/_03-grammar.qmd`), "some entry refutes `c`" is monotone:
-    that claim is the case `p := refutes · c`. -/
+    generalized to an arbitrary one. Serves the paper's Refutation law,
+    "some entry refutes `c`" is monotone: that claim is the case
+    `p := refutes · c`. -/
 theorem existsEntry_monotone (p : Entry → Prop) :
     Monotone (fun w (_ : Context) => ∃ e ∈ w, p e) := by
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩

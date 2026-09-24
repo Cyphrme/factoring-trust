@@ -4,11 +4,11 @@ import Mathlib.Computability.PartrecCode
 /-!
 # Effective.NonCertifiable — inhabiting the two certifiability-failure cells
 
-`Witness.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells, the
-paper's rows 3 and 4 — carried no Lean content: the only formalized non-certifiable
-property in the workspace, `Witness.Generator.degenerate`, is a predicate over a
-bare `Denote` map with no connection to `EonEalm.Claim`, so those two cells were
-argued rather than exhibited. This module exhibits them: two genuine `Claim`s,
+`Witness.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells — need
+inhabitants, and the only other formalized non-certifiable property in the
+workspace, `Witness.Generator.degenerate`, is a predicate over a bare `Denote` map
+with no connection to `EonEalm.Claim`, so it cannot supply them. This module
+exhibits them: two genuine `Claim`s,
 `Determined`, one `Monotone` and one not, each **proved** — not posited — to admit
 no computable-stratum evidence scheme.
 
@@ -19,12 +19,12 @@ computable trichotomy; `computableMembership_rePred` below identifies it with
 Mathlib's `REPred` (recursive enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
-is then read off the landed biconditional (`trichotomy_snap_COMP_iff`): no
+is then read off the computable snapshot biconditional (`trichotomy_snap_COMP_iff`): no
 commitment with a `Computable` commitment function admits even a *snapshot*-sound
 scheme with a `ComputablePred` verifier for either claim.
 
-This is a different witness from the paper's chosen exemplar. Generator degeneracy
-is Rice–Shapiro-grade and stays cited; divergence of a committed build is Π₁ and is
+This is a different witness from generator degeneracy, which is Rice–Shapiro-grade
+and stays cited; divergence of a committed build is Π₁ and is
 mechanized here. Both inhabit the same cell, and the cell needs one inhabitant.
 
 ## The alphabet hypothesis, and why some hypothesis is unavoidable

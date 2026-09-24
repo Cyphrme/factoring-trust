@@ -35,7 +35,7 @@ into B, its free determination and monotonicity, a bare `Verifier` over A's
 commitments, and `ReadsLift` — the characterization of when a verifier over A's
 commitments reads the lift, stated as an iff naming only B's record, the carrier
 entry, and the verifier (never `CA`, an A record, or `ψ` — a bare `HasChecker`
-would be vacuous at this stratum, `Core/Corollaries.lean:42`). `readsLift_of`/
+would be vacuous at this stratum, `EonEalm.hasChecker_trivial`). `readsLift_of`/
 `forced_of_readsLift` give both directions; `imageSound_not_implied` and
 `readsLift_nonvacuous` bound the characterization; `Carries` and
 `lift_iff_exists_carries` exhibit the lift itself as an existential image; and

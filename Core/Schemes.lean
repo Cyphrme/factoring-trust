@@ -4,7 +4,7 @@ import Core.Commitment
 /-!
 # Schemes — the verification scheme and its soundness flavors
 
-A scheme `(C, V)` for a claim `φ`, with completeness (E1) stated as **certificate
+A scheme `(C, V)` for a claim `φ`, with completeness stated as **certificate
 existence**, never a bundled efficient prover: `∀ (w, ξ) ⊨ φ, ∃ c, |c| ≤ poly(|w|) ∧
 V(C(w), c) = 1`. Bundling a poly-time prover as scheme data would, composed with
 poly-time `C`/`V`, itself be a poly-time decider for `φ̂` — since the snapshot
