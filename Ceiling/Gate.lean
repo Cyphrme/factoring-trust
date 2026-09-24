@@ -18,8 +18,8 @@ fresh axiom.
 
 `Ceiling.Junction` builds on the gate here to prove the actual junction
 between the accounting world (`Node`) and the scheme world
-(`EonEalm.Record`/`Claim`/`Scheme`) — `Discharges` and the `ceiling` display
-that supersedes the old three-fact bundle this module used to hold.
+(`EonEalm.Record`/`Claim`/`Scheme`) — `Discharges` and the `ceiling`
+display.
 -/
 
 namespace Ceiling

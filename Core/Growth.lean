@@ -143,7 +143,7 @@ theorem endurance_iff_monotone_incl
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
-The paper's Refutation law (`docs/paper/_03-grammar.qmd`) reads "some entry
+The paper's Refutation law reads "some entry
 refutes `c`" as a monotone claim; this is the theorem behind it. `Ext`/`⊑`
 only ever appends
 (`Core.Model.Ext`), so any entry a record already carries survives every

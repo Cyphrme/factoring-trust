@@ -271,7 +271,7 @@ GIVEN two named hypotheses. This is genuinely content-VARYING (unlike
 `globalLog` does).
 
 **What Reading B costs, stated precisely, not smuggled — matching (R1)/
-(R2) exactly, and NOW SCOPED to `depclosure a` rather than the
+(R2) exactly, and scoped to `depclosure a` rather than the
 whole type:**
 - **(H1) id-monotonicity, on `a`'s closure**: `∀ n ∈ depclosure a,
   ∀ m ∈ depclosure n, m.id ≤ n.id`.
@@ -339,7 +339,8 @@ end LogRealization
     without admission — `S` is snapshot-sound for the domain's binding
     claim, AND `S`'s verifier accepts a certificate for `m`'s OWN record
     under the realization `ρ`. Both conjuncts are consumed together in
-    `discharges_forces_binding` below — the test the first attempt failed.
+    `discharges_forces_binding` below, which is what makes this a relation
+    rather than two facts in a pair.
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
@@ -376,7 +377,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
   rw [Discharges, hrec]
 
 -- ===========================================================================
--- L1 — gate ⇒ nothing is discharged
+-- The gate: nothing is discharged
 -- ===========================================================================
 
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
@@ -435,9 +436,9 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
     just seeds: `trivialClaim`'s scheme accepts a certificate at every
     record (its completeness is unconditional), so applying `S.completeness`
     AT `ρ.recordOf m` specifically produces the second conjunct. This is the
-    design's falsification signpost — were `Discharges` identically `False`
-    (or the two conjuncts unreachable together), neither L1 nor this witness
-    would say anything. **`ξ` is an explicit parameter, not `default`**: the
+    check that `Discharges` is not vacuous — were it identically `False`
+    (or the two conjuncts unreachable together), neither
+    `no_seed_discharged` nor this witness would say anything. **`ξ` is an explicit parameter, not `default`**: the
     conclusion never mentions `ξ` (`Discharges` has none), so manufacturing
     one internally would only be for `S.completeness`'s sake — and manufacturing
     a `Context` value from a bare `[Nonempty Context]` instance needs
@@ -453,22 +454,23 @@ theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Commitment 
 end DischargesNonvacuity
 
 -- ===========================================================================
--- L2 — surface lower bound, genuinely joint
+-- The seed junction: surface lower bound, genuinely joint
 -- ===========================================================================
 
 variable {Tag Signer : Type} [DecidableEq Tag]
 
-/-- **L2 — the quantified-over-schemes junction claim.** For EVERY
+/-- **The quantified-over-schemes seed junction.** For EVERY
     scheme `S : Scheme Γ φ_bind`, every seed `m` in `a`'s closure is
-    simultaneously (a) undischargeable by `S` (L1, the scheme-world side)
+    simultaneously (a) undischargeable by `S` (`no_seed_discharged`, the
+    scheme-world side)
     and (b) forced into `a`'s trust surface regardless (`seeds_always_
     residual`, the accounting-world side) — the SAME `m`, in the SAME
     theorem, under the SAME hypothesis. Honest about (a): its own proof does
-    not need `ρ` (L1 is `m`-independent, see `no_seed_discharged`'s
-    docstring) — `ρ` enters L2 only to give `Discharges` a well-typed
+    not need `ρ` (`no_seed_discharged` is `m`-independent, see its
+    docstring) — `ρ` enters here only to give `Discharges` a well-typed
     statement to negate. The genuine node/scheme interaction lives in
-    `discharges_forces_binding`, not here; what IS new here is `φ_bind` and
-    `a` co-occurring in one theorem's conclusion for the first time. -/
+    `discharges_forces_binding`, not here; what this theorem adds is `φ_bind`
+    and `a` co-occurring in one theorem's conclusion. -/
 theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
@@ -481,16 +483,15 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry 
      seeds_always_residual gate tagOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================
--- L3 — ceiling: minimality attained, not merely bounded
+-- The ceiling: minimality attained, not merely bounded
 -- ===========================================================================
 
-/-- **L3.** Under `Total a`, the trust surface is EXACTLY the seed members of
+/-- **Minimality attained.** Under `Total a`, the trust surface is EXACTLY the seed members of
     the closure — not merely bounded below by them (`seeds_always_residual`
     gives that unconditionally) but equal, the "minimality attained" reading
-    of the total ceiling (`docs/paper/_03-grammar.qmd`'s total-ceiling
-    account). Promotes
-    `Ceiling.Accounting.total_iff_every_nonseed_closed` (today
-    accounting-internal) to the companion theorem's own vocabulary
+    of the total ceiling. Restates
+    `Ceiling.Accounting.total_iff_every_nonseed_closed` (stated in
+    accounting-internal terms) in the companion theorem's own vocabulary
     (`trustSurface`/seed-filter over `depclosure`). -/
 theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
@@ -569,10 +570,11 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- `ceiling`, restated — φ_bind and a genuinely linked
 -- ===========================================================================
 
-/-- **`ceiling`, superseding `Ceiling.Gate.ceiling`.** The companion display:
-    the gate (i); the quantified-over-schemes seed junction (L2); the
-    ceiling's minimality equality (L3); and completeness (ii,
-    `total_carries_both_species` — per-member: each non-seed closure member
+/-- **`ceiling`.** The companion display: the gate
+    (`binding_admits_no_scheme`); the quantified-over-schemes seed junction
+    (`seeds_undischargeable_and_residual`); the ceiling's minimality
+    equality (`ceiling_minimality`); and completeness
+    (`total_carries_both_species` — per-member: each non-seed closure member
     is `derived`, and both counted items name that member's own `id`, the
     vouch its own `tagOf` payload besides). `ρ` is threaded through
     for `Discharges` to be well-typed — supplied by the caller (an instance)
@@ -604,8 +606,9 @@ theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entr
 section Nonvacuity
 
 /-- The witness closure: a single derived node closing directly onto the
-    genesis seed — the neutral core's own instance of the `SuretyLite`/
-    `Identity` W2 shape, reused here so the junction's non-vacuity does not
+    genesis seed — the neutral core's own instance of the base-bounded
+    `Total` shape `Instance.SuretyLite` and `Instance.Identity` also exhibit,
+    reused here so the junction's non-vacuity does not
     depend on either instance package. -/
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
@@ -628,9 +631,8 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
       wPolicy, wSnap, Node.id, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
-/-- **Non-vacuity for `ceiling` itself**, in the corpus's own style
-    (`comp_COMP_nonvacuous`, `Effective/Trichotomy.lean:410`; the axios
-    `SuretyCeiling/Nonvacuity.lean` pattern): a genuinely undetermined
+/-- **Non-vacuity for `ceiling` itself**, in the development's own style
+    (as `comp_COMP_nonvacuous`): a genuinely undetermined
     `φ_bind` — `Core.Axes.exists_undetermined_claim`'s witness, reused
     rather than re-extracted: this theorem threads the separating-pair
     hypothesis `hnt` through to that call rather than destructuring it
@@ -780,10 +782,11 @@ once a closure branches).
   `logRealization` above is explicitly content-varying (indexed by `id` via
   `globalLog`). What it shows is that `recordOf`'s own type (`Record = List
   Entry`, with no `id` or `Payload` field) need not retain enough to
-  reconstruct `trustSurface`, and `countRealization` is a genuine, R1/R2-
-  discharging witness that it does not — one witness suffices to refute a
+  reconstruct `trustSurface`, and `countRealization` is a genuine
+  `RecordRealization` witnessing that it does not — one witness suffices to refute a
   universally-quantified `∃ F`.
-- It does not touch anything `ceiling`, L1–L3, or growth alignment already
+- It does not touch anything `ceiling`, `no_seed_discharged`,
+  `seeds_undischargeable_and_residual`, `ceiling_minimality`, or growth alignment already
   established; those all consume `RecordRealization` for `Discharges`
   (the scheme-world side), never as a purported *source* for
   `trustSurface` (the accounting-world side). This section is the first

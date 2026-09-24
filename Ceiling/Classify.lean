@@ -127,9 +127,8 @@ theorem nonseed_ground_anonymous (gate : Payload → Bool) (tagOf : Payload → 
   simp [classify]
 
 /-- A `ground` node never classifies `closed`, seed or not — the fact the
-    closure-completeness proof sites actually need from the old
-    `ground_forced_import`, restated now that `.ground`'s own bucket depends
-    on `isSeed`. -/
+    closure-completeness proof sites need about `ground` nodes, whichever
+    bucket `isSeed` puts them in. -/
 theorem ground_never_closed (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (i : Nat) (isSeed : Bool) :

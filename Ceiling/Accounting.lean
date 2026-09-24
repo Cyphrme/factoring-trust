@@ -50,7 +50,7 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
     `d`'s too. Consumed by `basis_mono_closure` below to serve the paper's
-    growth law (`docs/paper/_03-grammar.qmd`), "an artifact's basis contains
+    growth law, "an artifact's basis contains
     its inputs' bases": every downstream node's closure content is already
     accounted for in the node depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
@@ -146,10 +146,10 @@ def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (
 
 /-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
     finding that the basis-keyed floor is id-wise, not node-wise, against
-    `ProvenanceFloorByBasis` — an earlier revision's definition of the floor.
-    The configuration below was first reasoned from the definitions and only
-    afterwards made a theorem; it is the witness the restatement below
-    responds to, landing here so the reader meets the failure before the fix.
+    `ProvenanceFloorByBasis`, the id-keyed form of the floor. The
+    configuration below is the witness the node-wise `ProvenanceFloor`
+    responds to, placed here so the reader meets the failure before the
+    definition that avoids it.
 
     Two `derived` children share `id = 1` with different payloads (`true`,
     `false`) under `gate := id` (`fun p => p`) and a constant `tagOf`. One

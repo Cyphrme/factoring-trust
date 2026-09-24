@@ -1,8 +1,7 @@
 /-!
 # Ceiling — Evidence: the derived/asserted evidence split
 
-`Evidence` mirrors the axios `docs/models/lean-surety/SuretyCeiling/Basic.lean`'s
-derived/asserted split (atom-model §4): a **corroboration** is a re-runnable
+`Evidence` is the derived/asserted split: a **corroboration** is a re-runnable
 record — closing what is certifiable from the record itself — and a
 **vouch** is pure keyed judgment naming a target and a tag — closing what is
 not record-determined and hence closable by testimony only. `Snapshot` is
