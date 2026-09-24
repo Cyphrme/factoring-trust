@@ -41,8 +41,8 @@ that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
 whose axiom-freedom this file's first section establishes are also shown
-here to admit a real inhabitant. The `run_cmd` at the end closes the wider
-directive directly, independent of the flagships: no `axiom`
+here to admit a real inhabitant. The `run_cmd` at the end checks the wider
+requirement directly, independent of the flagships: no `axiom`
 anywhere in this project's own modules, reachable or not.
 -/
 

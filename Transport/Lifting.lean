@@ -35,7 +35,7 @@ into B, its free determination and monotonicity, a bare `Verifier` over A's
 commitments, and `ReadsLift` — the characterization of when a verifier over A's
 commitments reads the lift, stated as an iff naming only B's record, the carrier
 entry, and the verifier (never `CA`, an A record, or `ψ` — a bare `HasChecker`
-would be vacuous at this stratum, `Core/Corollaries.lean:42`). `readsLift_of`/
+would be vacuous at this stratum, `EonEalm.hasChecker_trivial`). `readsLift_of`/
 `forced_of_readsLift` give both directions; `imageSound_not_implied` and
 `readsLift_nonvacuous` bound the characterization; `Carries` and
 `lift_iff_exists_carries` exhibit the lift itself as an existential image; and
@@ -230,7 +230,7 @@ structure Verifier (CommA : Type) where
 /-- B reads the lift through A's verifier. The right-hand side names B's record,
     `embed`, and `V` only — never `CA`, an A record, or ψ. This iff is the content;
     a bare `HasChecker` would be vacuous, since it holds of every predicate at this
-    stratum (`hasChecker_trivial`, Core/Corollaries.lean:42). -/
+    stratum (`hasChecker_trivial`). -/
 def ReadsLift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
     (S : Verifier CommA) : Prop :=
   ∀ wB, lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c

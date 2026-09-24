@@ -111,7 +111,7 @@ information-theoretic soundness. Stating that quantitatively needs a size measur
     is accepted at `w₂` — the verifier cannot tell them apart, it sees only the
     commitment — and soundness turns that acceptance into `ψ w₂`.
 
-    **H3, read against `Core.CollisionExtraction.no_false_acceptance_of_noCollision`:**
+    **Read against `Core.CollisionExtraction.no_false_acceptance_of_noCollision`:**
     the two are related, not duplicated. This theorem is the GENERAL direction —
     an arbitrary verifier `V` *assumed* complete and sound, contradicted by any
     collision that separates a claim, no injectivity hypothesis anywhere. The

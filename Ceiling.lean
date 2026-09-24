@@ -21,7 +21,7 @@ supplies only payload-level predicates. Establishment is
 `gate ∧ admitted-vouch`; closure additionally demands
 `admitted-corroboration ∧ domain-closure ∧ recursive closure`. This is NOT
 domain parochialism promoted to a core — it is the derived/asserted evidence
-partition (the atom-model's evidence split) made structural: every `closed`
+partition made structural: every `closed`
 verdict rests on at least one **derived** item (a corroboration — a
 re-runnable record, closing what is certifiable from the record) and at
 least one **asserted** item (a vouch — keyed judgment, closing what is not
@@ -66,12 +66,11 @@ defeated `Total`; and, when the instance's policy admits no vouchers,
 variables threaded through `Ceiling.Classify`/`Ceiling.Accounting`/
 `Ceiling.Gate` — IS the plug-in point; an instance is a module that opens
 these definitions at concrete types rather than a separate bundling
-structure. `Ceiling.Instance.Identity` and `Ceiling.Instance.SuretyLite` are
-out of this package's scope.
+structure. The instances, `Instance.Identity` and `Instance.SuretyLite`, live
+in the `Instance` library, outside this package.
 
-The light surety witness's scope guard is structural, not a discipline to
-police: this workspace's `lakefile.toml` requires only `mathlib`, so nothing
-under `Instance/` can reach the axios `docs/models/lean-surety/` package's
-gate/generator/RCAS machinery at all — an instance that tried to import it
-would fail to build, not merely fail review.
+The light surety witness's scope is enforced structurally: this workspace's
+`lakefile.toml` requires only `mathlib`, so no fuller build-domain model is
+importable here at all — an instance that tried to import one would fail to
+build, not merely fail review.
 -/

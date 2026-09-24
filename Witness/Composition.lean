@@ -48,9 +48,8 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
 3. **Which axis fails first: `Determined` and `Monotone`, never `HasChecker`, at
    this stratum — and for a reason that has nothing to do with composition.**
    `Core.Corollaries.hasChecker_trivial` already grants every `Record → Prop`
-   predicate a checker, composed or not (`R ⊨ c`'s own def; the paper's calculi
-   section, `docs/paper/_03-grammar.qmd`, states oracle certifiability is
-   vacuous). So `HasChecker` has no boundary to find here
+   predicate a checker, composed or not: oracle certifiability is vacuous.
+   So `HasChecker` has no boundary to find here
    — not because composition is well-behaved for it, but because the axis itself
    never restricts anything at the oracle stratum this Mathlib-free package works
    at. `hasChecker_and`/`hasChecker_or` below still prove the genuine witness-

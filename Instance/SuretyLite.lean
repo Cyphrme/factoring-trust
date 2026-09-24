@@ -3,25 +3,28 @@ import Ceiling
 /-!
 # Instance.SuretyLite — the surety ceiling, a deliberately light second witness
 
-The complementary generality witness to `Instance.Identity`: an abstract,
-vouch-shaped source-establishment predicate, exercising the verifiable case
-and T1 (determination-failure, via the gate) alongside T2
-(certifiability-failure), the complement of identity's T1+T3.
+The second generality witness beside `Instance.Identity`: an abstract,
+vouch-shaped source-establishment predicate. `surety_ceiling` instantiates
+the general verification ceiling at this domain and exercises the
+verifiable case (a closure that reaches `Total`) and the determination
+failure through the gate (`bindingClaim` is not record-determined, so it
+admits no snapshot-sound scheme), together with the ceiling's seed facts:
+no scheme discharges a genesis seed, and every seed stays on the trust
+surface. `Instance.Identity` exercises the verifiable case, the
+determination failure, and the monotonicity failure. Neither instance
+exercises the certifiability failure; its witnesses are the divergence
+claims of `Effective.NonCertifiable`.
 
-`SuretyLite`'s "proper name," wherever the general verification ceiling is
-instantiated to the build domain, is the **surety ceiling** — this instance
-is deliberately light: zero frontier machinery, no format/parse gates, no
-corroboration quorum, no forced-generator or Rice/Rice–Shapiro tightness
-result. The full empirical treatment is a follow-up paper, over the axios
-corpus (`docs/models/lean-surety/`, its companion Alloy models, and the
-full RCAS five-condition model): cited, never reproduced here.
+The general verification ceiling instantiated to the build domain is the
+**surety ceiling**. This instance is deliberately light: no format or parse
+gates, no corroboration quorum, no generator or Rice–Shapiro tightness
+result. The full build-domain treatment is a follow-up paper, cited and not
+reproduced here.
 
-**HARD GUARD:** `LitePayload`'s field list is
-exactly `{declaredClass, gateOk, closureModeOk}`. Growing it, or naming a
-definition after format/parse/reproducibility/RCAS/generator vocabulary,
-is the follow-up paper leaking in. The lakefile already blocks the import
-channel (this workspace requires only `mathlib`); this guard is about
-restatement, not import.
+`LitePayload` has exactly three fields, `declaredClass`, `gateOk` and
+`closureModeOk`, and leaves both gates uninterpreted: giving them a concrete
+format, parse or reproducibility reading belongs to the follow-up treatment,
+not to this witness.
 -/
 
 namespace Instance.SuretyLite
@@ -70,20 +73,19 @@ abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (a : Node (LitePayload ClassName)) : Prop :=
   Ceiling.Total gate tagOf closureOk P σ a
 
-/-! ## The binding claim (the axios `SuretyEonEalm` pattern, verbatim) -/
+/-! ## The binding claim -/
 
 variable (Genuine : Record Entry → Context → Prop)
 
-/-- Genuineness as an `EonEalm.Claim` — the direct identification the axios
-    `SuretyEonEalm.genuineness` states: `w` is the committed source bytes,
+/-- Genuineness as an `EonEalm.Claim`: `w` is the committed source bytes,
     `ξ` is the unrecorded authorship/provenance context they were actually
     produced under. -/
 def bindingClaim : Claim Entry Context := fun w ξ => Genuine w ξ
 
 /-! `hfiber : ¬ Determined (bindingClaim Genuine)` — a **modeling
-hypothesis, never a theorem**, the same discipline `Instance.Identity` and
-the axios `SuretyEonEalm` use: carried explicitly on every theorem that needs it,
-never proved here, never a fresh axiom. -/
+hypothesis, never a theorem**, the same discipline `Instance.Identity` uses:
+carried explicitly on every theorem that needs it, never proved here, never a
+fresh axiom. -/
 
 /-! ## Seeds -/
 
@@ -92,35 +94,35 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
 
 /-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
     CONSTRUCTED, not assumed: `Ceiling.countRealization`, scoped to
-    whichever `a` the caller supplies. **Still content-neutral, unlike
-    `Instance.Identity.identityRealization` — named honestly, not
-    upgraded.** `Ceiling.logRealization` needs (H1)/(H2) discharged from
-    the domain's OWN closure-building structure; `Instance.Identity` has
-    one (`chain`, newest-first, single-input by construction) to discharge
-    them from. `LitePayload` does not: this file has no build-sequence
-    abstraction at all (`LitePayload` is a bare payload — three fields, no
-    generator function — its own `a` is built ad hoc at each call site, per
-    its "deliberately light" scope and the HARD GUARD above forbidding
-    exactly the kind of vocabulary a `chain`-equivalent would need). Without
-    a domain structure to discharge id-monotonicity from, `logRealization`
-    would need it asserted directly on `a` — a hypothesis this file cannot
-    derive from anything, i.e. exactly the unconstructed-`ρ` shape
-    `Ceiling.Junction` rejected when it made both instances CONSTRUCT
-    their realization. `countRealization` stays the honest choice here:
-    unconditional, and it does not overclaim what `LitePayload` supports. -/
+    whichever `a` the caller supplies. Content-neutral, unlike
+    `Instance.Identity.identityRealization`: `Ceiling.logRealization` needs
+    id-monotonicity and the seed boundary on `a`'s closure discharged from
+    the domain's own closure-building structure, and `Instance.Identity`
+    has one (`chain`, newest-first, single-input by construction) to
+    discharge them from. `LitePayload` does not: this file has no
+    build-sequence abstraction (`LitePayload` is a bare payload, and each
+    `a` is built ad hoc at its call site, per the deliberately light scope
+    above). Without one, `logRealization` would need id-monotonicity
+    asserted directly on `a`, a hypothesis this file cannot derive — an
+    unconstructed realization, which `Ceiling.Junction` requires each
+    instance to avoid. `countRealization` is unconditional and claims no
+    more than `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Ceiling.RecordRealization (LitePayload ClassName) Entry a :=
   Ceiling.countRealization e0 a
 
 /-- **`surety_ceiling`** — the surety ceiling: one application of
     `Ceiling.ceiling` at this domain, under the domain's own `hfiber`, over
-    the CONSTRUCTED `suretyRealization`. Cell coverage: the verifiable case
-    (via `Total`/`trustSurface`) + T1 (genuineness = ¬D, this theorem's
-    gate) + T2 (the forced generator's degeneracy = ¬C, cited from
-    `Witness.Generator`, never restated here). The second conjunct is L2
-    (`Ceiling.seeds_undischargeable_and_residual`): for every scheme
-    `S : Scheme Γ (bindingClaim Genuine)`, the toolchain genesis seed is
-    both undischargeable by `S` and resident regardless. -/
+    the constructed `suretyRealization`. It states four things. No
+    snapshot-sound scheme exists for `bindingClaim Genuine`: the
+    determination failure, through the gate. For every scheme
+    `S : Scheme Γ (bindingClaim Genuine)`, every genesis seed in `a`'s
+    closure is undischargeable by `S` and stays on the trust surface
+    regardless (`Ceiling.seeds_undischargeable_and_residual`). Under
+    `Total`, the trust surface is exactly the closure's seeds. And under
+    `Total`, every non-seed member is `derived` and carries, in the
+    assumption basis, both a corroboration and a vouch for its own `id`:
+    the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
@@ -147,14 +149,14 @@ def policyAll : Policy Unit := ⟨fun _ => true, fun _ => true⟩
 
 def snapClosing (i : Nat) : Snapshot Unit Unit := [.vouch () i (), .corroboration () i]
 
-/-- **W1** — a closed artifact: `σ` supplies one admitted vouch and one
+/-- **A closed artifact**: `σ` supplies one admitted vouch and one
     admitted corroboration targeting it. -/
 theorem w1_closed_artifact :
     classifyI policyAll (snapClosing 1) (Node.derived 1 p0 []) = .closed := by
   simp [classifyI, Ceiling.classify, established, corroborated, gate, tagOf, closureOk,
     policyAll, snapClosing, p0, Node.id]
 
-/-- **W2** — base-bounded `Total`: a single artifact closing directly onto
+/-- **Base-bounded `Total`**: a single artifact closing directly onto
     the genesis seed. -/
 theorem w2_base_bounded_total :
     TotalI policyAll (snapClosing 1) (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
@@ -171,7 +173,7 @@ theorem w2_base_bounded_total :
       policyAll, snapClosing, p0, Node.id, genesisSeed, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
-/-- **W3** — defeated `Total`: the same shape, an empty snapshot —
+/-- **Defeated `Total`**: the same shape, an empty snapshot —
     `establishGap` — defeats `Total` via `unclosed_member_defeats_total`. -/
 theorem w3_defeated_total :
     ¬ TotalI policyAll ([] : Snapshot Unit Unit)
@@ -183,8 +185,8 @@ theorem w3_defeated_total :
   · rfl
   · simp [Ceiling.classify, established, gate, tagOf]
 
-/-- **W4** — `no_vouchers_no_total`, instantiated: a policy admitting no
-    vouchers forbids every non-seed `Total`. -/
+/-- **`no_vouchers_no_total`, instantiated**: a policy admitting no
+    vouchers forbids `Total` at a concrete non-seed artifact. -/
 theorem w4_no_vouchers_no_total :
     ¬ TotalI (ClassName := Unit) ⟨fun _ => true, fun _ => false⟩
       ([] : Snapshot Unit Unit) (Node.derived 1 p0 []) :=

@@ -14,10 +14,13 @@ Mathlib-free (imports `Core`/`Ceiling`/`Transport` only, transitively — a
 TCB line the paper states): `Instance.Identity` and `Instance.SuretyLite`
 instantiate `Ceiling`'s domain-neutral verification ceiling over two
 genuinely disjoint domains, chosen to exercise complementary cells of the
-trichotomy rather than the same one twice. Identity inhabits T1+T3
-(binding; freshness/split-view); surety-lite inhabits T1+T2 (genuineness;
-degeneracy) — jointly, every axis has a witness in *some* instance, with
-`Witness.Cells`' cell table as the map. `Instance.QueryProof` sits beside
+trichotomy rather than the same one twice. Identity inhabits the
+determination failure (binding) and the monotonicity failure (freshness,
+split view); surety-lite inhabits the determination failure (genuineness).
+Neither inhabits the certifiability failure: its mechanized witnesses are
+`Effective.NonCertifiable`'s divergence claims, and generator degeneracy
+(`Witness.Generator`) is its cited one. `Witness.Cells`' cell table is the
+map. `Instance.QueryProof` sits beside
 them, over `Core` alone (no `Ceiling`): the query-proof scheme class
 (prefix-range folds) rather than a claim about authorship or
 well-formedness, plus its own Row-3 (currency) witness.

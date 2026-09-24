@@ -5,8 +5,7 @@ import Witness.PositionalBoundary
 /-!
 # Instance.PositionalWindow — the window construction, positionally
 
-Stage 2 of the positional generalization: the bounded block-opening scheme
-`Instance.Window.windowScheme` built again over a `Witness.Positional.
+The bounded block-opening scheme `Instance.Window.windowScheme` built again over a `Witness.Positional.
 PositionalMonoid` instead of a flat `Instance.QueryProof.FoldMonoid`,
 generic in the same `Instance.Window.Decomposition` interface. The block
 arithmetic itself — `Block`, `Consecutive`, every `Decomposition` field,
@@ -26,12 +25,9 @@ positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
 `castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Witness.
 Positional`, built there because it is the generalization of `Witness.
 Coverage`'s `IsListHom`. Re-deriving it here under `Instance` would
-duplicate stage 1's four hundred lines for no reason beyond keeping
-`Instance` a leaf; importing it instead is a genuine, deliberate exception,
-not an oversight — see this module's own report for why it does not
-recreate the import cycle `Instance.Window`'s own module doc actually
-guards against (`Witness.lean` never imports `Instance`, so nothing here
-closes a cycle).
+duplicate that module for no reason beyond keeping `Instance` a leaf;
+importing it instead is a deliberate exception, and it creates no import
+cycle: none of the `Witness` modules this one imports imports it back.
 
 ## The construction, and its cost
 
@@ -88,8 +84,8 @@ consistency certificate").
 
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
 measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
-`Instance.Window.blockFold` (via `positionalFold_flat_blockFold`, stage 1's
-bridge). `ofFlatOpener` converts an `Instance.Window.BlockOpener` into this
+`Instance.Window.blockFold` (via `Witness.Positional`'s bridge,
+`positionalFold_flat_blockFold`). `ofFlatOpener` converts an `Instance.Window.BlockOpener` into this
 module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
 `openingCompleteOn_flat_iff` show the two opening hypotheses coincide
 exactly — no scoping needed, since a single block's presence is meaningful
@@ -676,7 +672,7 @@ over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 variable {M' : Type}
 
 /-- The positional `blockFold`, at `flat`, is exactly `Instance.Window.
-    blockFold` — stage 1's bridge (`positionalFold_flat_blockFold`), read at
+    blockFold` — `Witness.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
     a single block. -/
 theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
     (hp : blk.1 + blk.2 ≤ w.length) :

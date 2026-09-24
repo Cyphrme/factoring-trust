@@ -18,11 +18,11 @@ trust flavors, each with its own witness claim, grade, and minimal cure.
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
-inhabitant — the landed `inclusionClaim`/`revokedClaim` idiom) or
+inhabitant — the `inclusionClaim`/`revokedClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves;
 see `Witness.Generator`'s module doc for why no computation model is built
-there, and `Core.Corollaries`' `npMembership_trivial` for why the oracle
+there, and `Core.Corollaries`' `hasChecker_trivial` for why the oracle
 stratum cannot manufacture a `¬Σ₁` fact either).
 
 The two `¬C` rows carry both grades. Their *cited* witness is degeneracy,
@@ -76,12 +76,12 @@ Core-only and does not reproduce it. -/
 /-- The same construction `Core.Axes.exists_undetermined_claim` uses,
     restated here (not extracted from that existential, whose bound
     witness is opaque and cannot be shown `Monotone`): record-independent
-    claims are `Monotone` for free, since they never inspect `w`. Two
-    grades of the same shape exist: this **unconditional-abstract** one,
-    and an **interpreted-hypothetical** twin — every instance's
-    `bindingClaim`/`genuineness`, `hfiber`-carried
-    (`Instance.Identity.bindingClaim`, `Instance.SuretyLite.bindingClaim`)
-    — cited from there, not reproduced here. -/
+    claims are `Monotone` for free, since they never inspect `w`. The same
+    shape recurs, under a hypothesis rather than unconditionally, as each
+    instance's binding claim (`Instance.Identity.bindingClaim`,
+    `Instance.SuretyLite.bindingClaim`), whose failure of determination is
+    that instance's `hfiber` hypothesis; those are cited from there, not
+    reproduced here. -/
 theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, ¬ Determined φ ∧ Monotone φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
@@ -95,12 +95,12 @@ free coordinate here. -/
 
 /-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
 
-/-- The landed witness is `Trichotomy.Transport.revokedClaim`/
+/-- The existing witness is `Trichotomy.Transport.revokedClaim`/
     `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
     This row adds the cleaner single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    landed `inclusionClaim`/`revokedClaim` idiom). -/
+    `inclusionClaim`/`revokedClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
 theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
@@ -168,8 +168,9 @@ degenerate"
 
 The composed reading: bytes-fixed (as row 4), but now flips on further
 extension of the record (the current head's generator need not be the
-prior head's), and Rice–Shapiro-blocked exactly as row 4 — cited, citing
-`Witness.Generator` and the statement's T2 floor.
+prior head's), and Rice–Shapiro-blocked exactly as row 4: its
+certifiability failure is cited, from `Witness.Generator`'s degeneracy
+predicate, not mechanized here.
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.unsettledClaim` — "no entry names a build that
@@ -184,8 +185,9 @@ elsewhere. -/
     `EonEalm.determination_gate` forces any claim failing determination to
     admit no snapshot-sound scheme regardless of the other axes. Two-line
     wrapper so the paper's table can cite a Lean name for each nominal
-    cell rather than the shared theorem twice under different names. This
-    is Result 1's content, not an accident of the table shape. -/
+    cell rather than the shared theorem twice under different names. The
+    emptiness is the determination gate's content, not an accident of the
+    table shape. -/
 theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd

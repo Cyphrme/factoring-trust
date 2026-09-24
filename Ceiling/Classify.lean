@@ -115,10 +115,11 @@ theorem seed_ground_import (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 /-- An undeclared leaf — a `ground` node the domain never flagged a seed —
     classifies `establishGap`: it carries no payload, so nothing in the
-    cascade can gate or vouch for it. This is the anonymous-leaf half of the
-    split; the misclassification `.import` used to give such a node
-    (`ground_forced_import`) is exactly what made the provenance-floor
-    and total marks one-directional. -/
+    cascade can gate or vouch for it. This is the anonymous-leaf half of
+    `classify`'s split on `isSeed`. Filing such a node `.import` instead
+    would count an undeclared leaf as a named seed, and the provenance-floor
+    and total marks (`Ceiling.Partition`) would then hold in one direction
+    only. -/
 theorem nonseed_ground_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (i : Nat) :
@@ -126,9 +127,8 @@ theorem nonseed_ground_anonymous (gate : Payload → Bool) (tagOf : Payload → 
   simp [classify]
 
 /-- A `ground` node never classifies `closed`, seed or not — the fact the
-    closure-completeness proof sites actually need from the old
-    `ground_forced_import`, restated now that `.ground`'s own bucket depends
-    on `isSeed`. -/
+    closure-completeness proof sites need about `ground` nodes, whichever
+    bucket `isSeed` puts them in. -/
 theorem ground_never_closed (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (i : Nat) (isSeed : Bool) :
@@ -185,11 +185,10 @@ theorem unestablished_never_closed (gate : Payload → Bool) (tagOf : Payload �
   simp [classify, hnp]
 
 /-- **`import_iff_seed`**: `classify` puts `m` in `.import` exactly when `m`
-    is a declared seed. Genuinely an iff only after the split above: under
-    the old cascade a non-seed `ground` node also classified `.import`
-    (`ground_forced_import`), so this failed one direction before —
-    `.import` is now reached only through `.ground`'s `isSeed = true`
-    branch, and `.derived` never reaches `.import` at any cascade outcome. -/
+    is a declared seed. It is an iff because of the split above: `.import`
+    is reached only through `.ground`'s `isSeed = true` branch, a non-seed
+    `ground` node classifies `.establishGap` (`nonseed_ground_anonymous`),
+    and `.derived` never reaches `.import` at any cascade outcome. -/
 theorem import_iff_seed (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (m : Node Payload) :
