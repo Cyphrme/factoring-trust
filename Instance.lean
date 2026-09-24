@@ -5,6 +5,7 @@ import Instance.Trace
 import Instance.Window
 import Instance.PositionalWindow
 import Instance.Consistency
+import Instance.OffImage
 
 /-!
 # Instance — the three generality witnesses over Core (two, over the neutral ceiling)
@@ -35,4 +36,7 @@ well-formedness, plus its own Row-3 (currency) witness.
 * `Instance.Trace` — one concrete eight-member closure over `Ceiling`,
   traced admission by admission: the computed source of the paper's
   interval figure, with the floor and ceiling snapshots kernel-checked.
+* `Instance.OffImage` — the bounded window scheme is not image-sound: an
+  opener meeting its soundness and completeness hypotheses accepts at a
+  digest no record produces.
 -/
