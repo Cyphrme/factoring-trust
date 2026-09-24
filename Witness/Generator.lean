@@ -14,10 +14,11 @@ considered with its nominal, unbounded input signature.
   Rice's theorem itself (and its promise-refinement) is cited evidence elsewhere, not
   mechanized in this package, and this module does not attempt a first mechanization
   of it either — only the **predicate** `degenerate` it ranges over.
-- **No domain-specific wiring.** This is the domain-neutral generator model, used to
-  witness the T2 (genuineness) cell generically; a concrete build-provenance
-  instantiation (source classes, gates, corroboration) is a different, cited
-  follow-up corpus this file does not depend on or reproduce.
+- **No domain-specific wiring.** This is the domain-neutral generator model: its
+  degeneracy predicate is the cited witness of the certifiability-failure cells
+  (`Witness.Cells` rows 4 and 6). A concrete build-provenance instantiation
+  (source classes, gates, corroboration) is follow-up work, cited, that this file
+  does not depend on or reproduce.
 
 ## No Mathlib
 

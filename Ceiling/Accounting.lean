@@ -4,10 +4,9 @@ import Ceiling.Distinct
 /-!
 # Ceiling — Accounting: the trust surface, the assumption basis, and `Total`
 
-Mirrors the axios `docs/models/lean-surety/SuretyCeiling/Ceiling.lean`'s
-accounting layer over `Ceiling.Classify`'s inductive `classify`, generalized off the
-domain-specific field list onto the abstract `Payload`/`gate`/`tagOf`/
-`closureOk` parametrization.
+The accounting layer over `Ceiling.Classify`'s inductive `classify`, stated
+over the abstract `Payload`/`gate`/`tagOf`/`closureOk` parametrization rather
+than any domain's own field list.
 -/
 
 namespace Ceiling
@@ -51,7 +50,7 @@ def basis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
     `d`'s too. Consumed by `basis_mono_closure` below to serve the paper's
-    growth law (`docs/paper/_03-grammar.qmd`), "an artifact's basis contains
+    growth law, "an artifact's basis contains
     its inputs' bases": every downstream node's closure content is already
     accounted for in the node depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
@@ -88,8 +87,8 @@ theorem depclosure_mono :
     membership — an artifact's basis contains its inputs' bases. For
     `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
     included), every evidence `basis … c` counts is also counted in `basis … d`.
-    Serves the paper's growth law (`docs/paper/_03-grammar.qmd`)'s reading of
-    `basis` and `depclosure` directly: `basis`'s two clauses only ever ask
+    Serves the paper's growth law's reading of `basis` and `depclosure`
+    directly: `basis`'s two clauses only ever ask
     whether SOME member of `(depclosure a).any …` matches, never which node
     `a` itself is, so widening
     the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
@@ -147,10 +146,10 @@ def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (
 
 /-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
     finding that the basis-keyed floor is id-wise, not node-wise, against
-    `ProvenanceFloorByBasis` — an earlier revision's definition of the floor.
-    The configuration below was first reasoned from the definitions and only
-    afterwards made a theorem; it is the witness the restatement below
-    responds to, landing here so the reader meets the failure before the fix.
+    `ProvenanceFloorByBasis`, the id-keyed form of the floor. The
+    configuration below is the witness the node-wise `ProvenanceFloor`
+    responds to, placed here so the reader meets the failure before the
+    definition that avoids it.
 
     Two `derived` children share `id = 1` with different payloads (`true`,
     `false`) under `gate := id` (`fun p => p`) and a constant `tagOf`. One
@@ -204,9 +203,8 @@ theorem provenanceFloor_basis_keyed_admits_anonymous :
     · rw [hlist]; simp
     · simp [classify, established]
 
-/-- **`ProvenanceFloor(a)`** (formerly `ProvenanceCeiling`; the bounded
-    interval has two ends and this is the lower): the provenance floor,
-    stated NODE-WISE — every non-seed member of `a`'s closure is itself
+/-- **`ProvenanceFloor(a)`**: the provenance floor, the lower end of the
+    interval whose upper end is `Total`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
     `established`: its own `gate` passes over its own payload, and an
     admitted vouch names its own `id` at its own `tagOf` payload. "Nothing
     anonymous": no non-seed part of the closure stands on testimony that
@@ -238,9 +236,7 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- ===========================================================================
 
 /-- **`distance(a)`**: the number of distinct parts of `trustSurface … a`
-    that carry an admitted vouch and have not yet closed — the abstract's
-    "the distance remaining is derived: it is the number of parts that carry
-    a vouch and have not yet closed." A part is a `Node` value (`Ceiling.Node`,
+    that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Ceiling.Node`,
     "Node identity"): `trustSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
     diamond whose one shared part is vouched and open is one
@@ -249,11 +245,9 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     `attestGap` is exactly `established` (`Classify.established`, `gate ∧`
     admitted vouch) holding while the closure conjunction (`closureOk ∧`
     corroborated `∧` recursive closure) fails — established-but-not-closed,
-    read off `Classify.classify`'s cascade (Classify.lean:65) over its four
-    buckets (Classify.lean:34).
+    read off `classify`'s cascade over its four buckets (`Bucket`).
 
-    Two readings of "carries a vouch" were live here, and were checked
-    against each other, not picked silently: a RAW reading (some admitted
+    "Carries a vouch" admits two readings: a RAW reading (some admitted
     vouch event in `σ` targets this member's `id`/`tag`, `gate` aside) and
     the `attestGap`/`established` reading (`gate` holds too). They diverge
     on a member with an admitted vouch event in `σ` but a failing `gate`: it
@@ -264,8 +258,7 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     false` over any vouched id). The `attestGap` reading is the one taken,
     because it is not a second, competing formalization of "carries a vouch"
     invented for this definition — it is the SAME conjunction the file
-    already uses for that phrase: `basis`'s vouch clause (Accounting.lean:37)
-    and `ProvenanceFloor`'s floor (`def ProvenanceFloor` above) both key
+    already uses for that phrase: `basis`'s vouch clause and `ProvenanceFloor`'s floor (`def ProvenanceFloor` above) both key
     "carries a vouch" on `established`, never on bare σ-membership. Seeds
     are never counted: `seeds_are_imports` puts every seed in `.import`,
     never `.attestGap`, independent of this filter (`trustSurface` itself
@@ -290,8 +283,8 @@ def distance [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload �
     (`m.seed? = true`, and `seeds_are_imports` is the only bucket a seed ever
     reaches — `attestGap` is a non-seed bucket by that same lemma's
     contrapositive), so no trust-surface member can classify `.attestGap`
-    and `distance`'s filter keeps nothing. Serves the abstract's "distance
-    remaining" language at the ceiling itself: nothing remains. -/
+    and `distance`'s filter keeps nothing: at the ceiling, no distance
+    remains. -/
 theorem distance_eq_zero_of_total [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload)
     (hTotal : Total gate tagOf closureOk P σ a) :
@@ -455,13 +448,13 @@ theorem total_carries_both_species (gate : Payload → Bool) (tagOf : Payload �
         closed_carries_corroboration_in_basis gate tagOf closureOk P σ a _ hmem hclosed
 
 /-- **`total_subset_provenance_floor`**: `Total a → ProvenanceFloor a` —
-    the trust-surface ceiling sits inside the provenance floor, the
-    containment half of the paper's bounded interval. Direct from
+    the trust-surface ceiling sits inside the provenance floor, so the two
+    bound an interval. Direct from
     `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
     under `Total`, every non-seed member classifies `closed`, and a `closed`
     member is never `ground` (`ground_never_closed`) and is established at
     its OWN `(id, payload)` — exactly what the node-wise `ProvenanceFloor`
-    now asks for, with no detour through `basis`. -/
+    asks for, with no detour through `basis`. -/
 theorem total_subset_provenance_floor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
     (a : Node Payload) (hTotal : Total gate tagOf closureOk P σ a) :
@@ -528,7 +521,7 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     (`closureOk` is forced `false`, so `classify` lands `.attestGap`, never
     `.closed`). `established` is asked directly at this node's own `(id,
     payload)` — exactly the fact this witness demonstrates, without the
-    `basis` indirection `ProvenanceFloorByBasis` used to need. -/
+    `basis` indirection `ProvenanceFloorByBasis` goes through. -/
 theorem provenance_floor_not_total :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
       ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
@@ -546,8 +539,8 @@ theorem provenance_floor_not_total :
     simp [classify, established, corroborated]
 
 /-- **`provenance_floor_interior_climbing`**: a witness genuinely PARTWAY UP
-    the bounded interval, strictly stronger than `provenance_floor_not_total`
-    along both axes that witness left minimal.
+    the interval from `ProvenanceFloor` to `Total`, strictly stronger than
+    `provenance_floor_not_total` along both axes that witness left minimal.
 
     `closureOk` is **non-constant** — `id : Bool → Bool` on a two-node
     payload, `true` for `child` and `false` for `root` — so the configuration
@@ -581,15 +574,15 @@ theorem provenance_floor_not_total :
     `root` remains because it did not, and nothing else is in the closure to
     pad or hide the count. `root` is precisely the enumerable member that
     meets the floor (`ProvenanceFloor`'s vouch) while failing to close —
-    the corpus-reportable gap the paper claims, demonstrated at size 1 rather
-    than merely shown non-empty.
+    the reportable gap, demonstrated at size 1 rather than merely shown
+    non-empty.
 
-    `provenance_floor_not_total`'s singleton witness is KEPT: it remains
-    the true minimal case — no composition, `closureOk` constantly `false` —
-    useful precisely because it isolates non-vacuity from every other moving
-    part. This theorem is the case built on top of it: same shape of claim,
-    with the composition and the partial-climb structure the paper's
-    "bounded interval a system CLIMBS" language actually describes. -/
+    `provenance_floor_not_total`'s singleton witness remains the minimal
+    case — no composition, `closureOk` constantly `false` — useful precisely
+    because it isolates non-vacuity from every other moving part. This
+    theorem is the case built on top of it: the same shape of claim, with
+    composition, and with one member closed and the other not, which
+    is what climbing the interval means. -/
 theorem provenance_floor_interior_climbing :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
       ProvenanceFloor (fun _ : Bool => true) (fun _ : Bool => ()) P σ a ∧
@@ -626,8 +619,8 @@ theorem provenance_floor_interior_climbing :
     there is `[root]` (that theorem's third conjunct); `root` is `attestGap`
     (established via its own vouch and corroboration, recursively closed
     through `child`, failing only `closureOk`), so `distance`'s filter keeps
-    it alone. Serves the introduction's "a two-node artifact past the floor
-    and short of the ceiling, its distance proved equal to one." -/
+    it alone: a two-node artifact past the floor and short of the ceiling,
+    at distance exactly one. -/
 theorem distance_interior_climbing :
     distance (fun _ : Bool => true) (fun _ : Bool => ()) id
       ⟨fun _ => true, fun _ => true⟩
@@ -737,8 +730,8 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- evidence snapshot grows
 -- ===========================================================================
 
-/-- **`trustSurface_anti_snapshot`** (the surface's half of the two-orders
-    table `docs/paper/_02-model.qmd` prints): the trust surface is ANTITONE in
+/-- **`trustSurface_anti_snapshot`** (the surface's half of the paper's
+    two-orders table): the trust surface is ANTITONE in
     the evidence snapshot — the mirror image of `basis_mono_snapshot`'s
     monotone growth. One growth event moves the two accounting quantities in
     OPPOSITE directions, which is the entire point of carrying a residual
@@ -947,9 +940,9 @@ private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (t
 
 /-- **`distance_eq_nonseed_surface_of_provenance_floor`**: at the floor,
     `distance` is exactly the number of distinct non-seed parts of the
-    trust surface — the plain reading the abstract's "the number of parts that
-    carry a vouch and have not yet closed" invites, made true by
-    `ProvenanceFloor` rather than assumed. Every surface member is either
+    trust surface — the plain reading of "the number of parts that carry a
+    vouch and have not yet closed", made true by `ProvenanceFloor` rather
+    than assumed. Every surface member is either
     a seed (`import`, never `attestGap`, `seeds_are_imports`) or, under the
     floor, established at its own `(id, payload)` and — being in the
     surface — not closed, hence `attestGap` by

@@ -8,9 +8,10 @@ import Transport
 The generality witness: a cryptographic identity system whose record is a
 hash chain of key events and whose genesis is a single binding commitment.
 Instantiates `Ceiling`'s neutral verification ceiling at this domain and
-exercises the verifiable case, T1 (determination-failure, via the gate) and
-T3 (monotonicity, split-view / freshness); its companion
-`Instance.SuretyLite` exercises the verifiable case, T1, and T2.
+exercises the verifiable case, the determination failure (through the gate),
+and the monotonicity failure (split view and freshness); its companion
+`Instance.SuretyLite` exercises the verifiable case and the determination
+failure.
 
 No Mathlib, no `Effective` — a TCB line the paper states: neither of the
 generality witnesses needs a computability library.
@@ -23,7 +24,7 @@ open Ceiling
 
 variable {Entry Context : Type}
 
-/-! ## Domain plug-in (the §3-of-`Ceiling`-design contract) -/
+/-! ## Domain plug-in (the payload predicates `Ceiling` takes) -/
 
 variable (PrincipalId : Type) [DecidableEq PrincipalId]
 
@@ -56,9 +57,8 @@ def closureOk (_ : KeyEvent PrincipalId) : Bool := true
 
 variable {Signer : Type}
 
-/-! Instance-local abbreviations (§G: the architect's rejected-variable-
-    promotion idiom) — collapsing the three fixed domain functions at every
-    call site; `Signer`, the policy, the snapshot, and the node all thread
+/-! Instance-local abbreviations — collapsing the three fixed domain
+    functions at every call site; `Signer`, the policy, the snapshot, and the node all thread
     normally. -/
 
 abbrev classifyI (P : Policy Signer) (σ : Snapshot Signer PrincipalId)
@@ -77,14 +77,13 @@ abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer PrincipalId)
     (a : Node (KeyEvent PrincipalId)) : Prop :=
   Ceiling.Total gate tagOf closureOk P σ a
 
-/-! ## The binding claim (the axios `SuretyEonEalm` pattern, verbatim) -/
+/-! ## The binding claim -/
 
 variable (BindsTo : Record Entry → Context → Prop)
 
 /-- The genesis binding claim as an `EonEalm.Claim` — no new structure, the
-    direct identification the axios `SuretyEonEalm.genuineness` uses for
-    genuineness,
-    read here for binding: `w` is the committed chain bytes, `ξ` is the
+    same direct identification `Instance.SuretyLite.bindingClaim` uses for
+    genuineness, read here for binding: `w` is the committed chain bytes, `ξ` is the
     unrecorded key-custody/provenance context they were actually produced
     under. -/
 def bindingClaim : Claim Entry Context := fun w ξ => BindsTo w ξ
@@ -157,7 +156,7 @@ private theorem chainNodes_not_seed (evs : List (Nat × KeyEvent PrincipalId))
       · rfl
       · exact ih hm
 
-/-- **`principal_trust_bounded`** — the Cyphr display: under `Total (chain
+/-- **`principal_trust_bounded`** — the identity display: under `Total (chain
     evs)`, the trust surface is exactly the genesis binding, nothing more.
     `Total` forces every non-seed closure member `closed`
     (`total_iff_every_nonseed_closed`); `depclosure_chain` splits the
@@ -196,8 +195,8 @@ omit [DecidableEq PrincipalId] in
     characterization of the closure (`chainNodes evs`, all non-seed,
     `chainNodes_not_seed`, plus the one genesis seed) rather than trusted
     from `Ceiling.recCount_mono`'s generic bound alone. Kept as a real,
-    independently useful fact about `chain`, even though `identityRealization`
-    below no longer uses `countRealization`. -/
+    independently useful fact about `chain`, although `identityRealization`
+    below is built from `logRealization`, not `countRealization`. -/
 theorem identity_recCount_chain (evs : List (Nat × KeyEvent PrincipalId)) :
     Ceiling.recCount (chain evs) = evs.length := by
   induction evs with
@@ -209,7 +208,7 @@ theorem identity_recCount_chain (evs : List (Nat × KeyEvent PrincipalId)) :
         List.attach_nil, List.map_nil, List.sum_nil, ih]
       omega
 
-/-! ## Discharging (H1)/(H2) from `chain`'s own structure
+/-! ## Discharging `logRealization`'s obligations from `chain`'s own structure
 
 `chain` takes ids as arbitrary caller-supplied `Nat`s; nothing in its
 definition forces monotonicity. The two obligations `logRealization`
@@ -226,7 +225,7 @@ exactly like `hfiber`. -/
 omit [DecidableEq PrincipalId] in
 /-- Every member of `chain evs`'s closure has id at most `chain evs`'s own
     — the "member ≤ root" half `identity_id_mono` below assembles into the
-    fully general (R1) obligation. -/
+    fully general id-monotonicity obligation `Ceiling.logRealization` takes. -/
 theorem identity_id_le_root (evs : List (Nat × KeyEvent PrincipalId))
     (hSorted : evs.Pairwise (fun p q => q.1 ≤ p.1)) :
     ∀ m ∈ depclosure (chain evs), m.id ≤ (chain evs).id := by
@@ -260,7 +259,7 @@ theorem identity_id_le_root (evs : List (Nat × KeyEvent PrincipalId))
         omega
 
 omit [DecidableEq PrincipalId] in
-/-- **(H1), discharged.** `depclosure (chain evs)`-internal dependency-order
+/-- **Id-monotonicity, discharged.** `depclosure (chain evs)`-internal dependency-order
     faithfulness for `id`: every closure member `n`'s own dependencies (also
     in the closure) have `id ≤ n.id` — the exact shape
     `Ceiling.logRealization` needs. Proved by induction on `evs`, applying
@@ -290,7 +289,7 @@ theorem identity_id_mono (evs : List (Nat × KeyEvent PrincipalId))
       · exact ih hTail n hn m hm
 
 omit [DecidableEq PrincipalId] in
-/-- **(H2), discharged.** `depclosure (chain evs)`-internal seed boundary
+/-- **The id seed boundary, discharged.** `depclosure (chain evs)`-internal seed boundary
     for `id`: `genesisSeed` (id `0`) is the only seed; every event (never a
     seed, `Node.seed?`'s `.derived` case) has `id ≠ 0` under `hPos`. -/
 theorem identity_id_seedBoundary (evs : List (Nat × KeyEvent PrincipalId))
@@ -333,10 +332,11 @@ def identityRealization (globalLog : Nat → Entry) (evs : List (Nat × KeyEvent
     `identityRealization` — scoped to `a := chain evs` (the
     ceiling is always a statement about one specific `a`, and `chain evs`
     is the identity system's own). `hSorted`/`hPos` are the two remaining
-    explicit hypotheses (H1)/(H2), threaded exactly like `hfiber`, never
+    explicit hypotheses, the ones `identity_id_mono` and
+    `identity_id_seedBoundary` consume, threaded exactly like `hfiber`, never
     discharged here because they are facts about the CALLER's own `evs`,
-    not about `chain`'s shape (which is fixed). The second conjunct is L2
-    (`Ceiling.seeds_undischargeable_and_residual`): for every scheme
+    not about `chain`'s shape (which is fixed). The second conjunct is the
+    seed junction (`Ceiling.seeds_undischargeable_and_residual`): for every scheme
     `S : Scheme Γ (bindingClaim BindsTo)`, the genesis seed is both
     undischargeable by `S` and resident in the trust surface regardless. -/
 theorem identity_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
@@ -373,14 +373,14 @@ def policyAll : Policy Unit := ⟨fun _ => true, fun _ => true⟩
 def snapClosing (i : Nat) : Snapshot Unit Unit :=
   [.vouch () i (), .corroboration () i]
 
-/-- **W1** — a closed node: `σ` supplies one admitted vouch and one admitted
+/-- **A closed node**: `σ` supplies one admitted vouch and one admitted
     corroboration targeting it. -/
 theorem w1_closed_event :
     classifyI policyAll (snapClosing 1) (Node.derived 1 w0 []) = .closed := by
   simp [classifyI, Ceiling.classify, established, corroborated, gate, tagOf, closureOk,
     policyAll, snapClosing, Node.id, w0]
 
-/-- **W2** — base-bounded `Total`: a one-link chain, closed by `snapClosing`,
+/-- **Base-bounded `Total`**: a one-link chain, closed by `snapClosing`,
     with `principal_trust_bounded` firing concretely. -/
 theorem w2_base_bounded_total :
     TotalI policyAll (snapClosing 1) (chain [(1, w0)]) := by
@@ -400,7 +400,7 @@ theorem w2_trust_surface_bounded :
     trustSurfaceI policyAll (snapClosing 1) (chain [(1, w0)]) = [genesisSeed] :=
   principal_trust_bounded policyAll (snapClosing 1) [(1, w0)] w2_base_bounded_total
 
-/-- **W3** — defeated `Total`: the same chain, an empty snapshot —
+/-- **Defeated `Total`**: the same chain, an empty snapshot —
     `establishGap` — defeats `Total` via `unclosed_member_defeats_total`. -/
 theorem w3_defeated_total : ¬ TotalI policyAll ([] : Snapshot Unit Unit) (chain [(1, w0)]) := by
   apply unclosed_member_defeats_total gate tagOf closureOk policyAll ([] : Snapshot Unit Unit)
@@ -409,8 +409,8 @@ theorem w3_defeated_total : ¬ TotalI policyAll ([] : Snapshot Unit Unit) (chain
   · rfl
   · simp [Ceiling.classify, established, gate, tagOf]
 
-/-- **W4** — `no_vouchers_no_total`, instantiated: a policy admitting no
-    vouchers forbids every non-seed `Total`. -/
+/-- **`no_vouchers_no_total`, instantiated**: a policy admitting no
+    vouchers forbids `Total` at a concrete non-seed node. -/
 theorem w4_no_vouchers_no_total :
     ¬ TotalI (PrincipalId := Unit) ⟨fun _ => true, fun _ => false⟩
       ([] : Snapshot Unit Unit) (Node.derived 1 w0 []) :=
@@ -419,9 +419,9 @@ theorem w4_no_vouchers_no_total :
 
 end Nonvacuity
 
-/-! ## The split-view exhibit (M8)
+/-! ## The split-view exhibit
 
-Stated over `EonEalm.Record E` at `E := Bool` (design fact 1: divergence
+Stated over `EonEalm.Record E` at `E := Bool` (divergence
 between two views needs a genuinely two-element alphabet — over the
 abstract `Entry` parameter it is unprovable, since a unary alphabet is
 totally ordered by prefix). `Record`/`Ext` are Core's own generic
@@ -589,7 +589,7 @@ theorem toJoint_proj2 {E : Type} (w₁ w₂ : Record E) : proj2 (toJoint w₁ w�
   rw [h1, h2, List.nil_append]
 
 /-- **`jointConsistentClaim`** — view consistency as a genuine `Claim` over the
-    joint record: no longer a relation between two arguments, `Monotone` now has
+    joint record rather than a relation between two views, so `Monotone` has
     a real term of the model's own `Claim` to be instantiated (or refuted) at. -/
 def jointConsistentClaim {E : Type} : Claim (Joint E) Context :=
   fun w' _ => viewsConsistent (proj1 w') (proj2 w')
@@ -604,7 +604,8 @@ theorem jointConsistent_determined {E : Type} :
     genuine parameter. What this witness IS specific to is which alphabet it
     is instantiated at: `E := Bool`, i.e. `Claim (Bool ⊕ Bool) Context`, chosen
     purely for convenience — `divergence_permanent`/`consistency_flips` need a
-    genuinely two-element alphabet (design fact 1, above), and `Bool` is the
+    genuinely two-element alphabet (over a unary one, prefix is a total
+    order and two views never diverge), and `Bool` is the
     smallest one, not this development's own `Entry` parameter. The
     tag-split witness below (`splitClaim`) reaches the same instability
     directly over `Entry`, without switching alphabets.
@@ -699,7 +700,7 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
-/-- **The endurance conclusion, landed at the real alphabet.** No enduring-sound
+/-- **The endurance conclusion, at the real alphabet.** No enduring-sound
     scheme exists for view consistency stated as `splitClaim tag`, for any tag
     that genuinely separates two distinct entries — straight through
     `endurance_iff_monotone` (`splitClaim` is `Determined`, and
@@ -761,15 +762,10 @@ theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record
 
 end SplitView
 
-/-! This is the T3 cell at the meta-record level: equivocation, once real,
+/-! This is the monotonicity-failure cell at the meta-record level: equivocation, once real,
 is *permanent* (`divergence_permanent`), hence affirmable — its evidence
 endures — while honesty is only ever refutative, never provable forever.
 The minimal cure is a witness quorum or gossip protocol (cosigned
-checkpoints), or restriction to "consistent as of time `t`." The eml
-transparency log's own bridge (Cyphrme/Cyphr
-`docs/models/lean-eml-bridge/EonEalmEml.lean`) instantiates this same
-EON/EALM machinery for a concrete k-ary Merkle log — cited here as the
-deployment realization of the record this split-view exhibit is stated
-over, not imported. -/
+checkpoints), or restriction to "consistent as of time `t`." -/
 
 end Instance.Identity

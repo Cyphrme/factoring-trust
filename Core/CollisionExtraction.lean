@@ -155,7 +155,7 @@ def parityDigest : Record Entry → Bool := fun w => decide (w.length % 2 = 0)
     is checked against. This is the reduction's contrapositive and the discriminating
     property below — an injective `Cw` admits no false acceptance at all.
 
-    H3: the SPECIFIC-direction sibling of `Core.Commitment.no_soundness_at_a_collision`
+    The SPECIFIC-direction sibling of `Core.Commitment.no_soundness_at_a_collision`
     (general direction, and the full cross-reference), which is itself related to but
     distinct from `Core.Commitment.binding_forced_of_uniform_soundness` (the converse). -/
 theorem no_false_acceptance_of_noCollision {Comm : Type} (Cw : Record Entry → Comm)

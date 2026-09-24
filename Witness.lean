@@ -11,9 +11,10 @@ import Witness.PositionalGrammar
 # Witness — the domain-neutral generator, the cell table, and the query grammar
 
 Mathlib-free. See `Witness.Generator` for the denotation/degeneracy model, the
-underdetermination witness, and the byte-input non-vacuity transfer — the T2
-(genuineness) cell's witness machinery, reused unchanged across every instance the
-verification ceiling is demonstrated over. See `Witness.Cells` for the corrected
+underdetermination witness, and the byte-input non-vacuity transfer: generator
+degeneracy is the cited certifiability failure of `Witness.Cells` rows 4 and 6,
+and `genuineness_underdetermined` shows the output alone does not settle whether
+a generator is genuine. See `Witness.Cells` for the corrected
 cell table: the six inhabited cells' witnesses and the two empty-by-theorem
 displays. See `Witness.Grammar` for the query term language `Term`, its
 denotation `⟦·⟧` into `Claim`, Row 1's soundness (a `checkedFixed` term's

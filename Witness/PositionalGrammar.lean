@@ -29,7 +29,7 @@ is formed, so a finalizer typed at one window could not be applied. It is
 also the shape `Instance.PositionalWindow.positionalWindowClaim` already
 takes, which is what the fixed rows denote.
 
-**Six constructors, not eight, still.** `Witness.Grammar`'s ruling is that the
+**Six constructors, not eight, still.** In `Witness.Grammar` the
 `(world-read, checked)` pair has no constructor rather than a side condition
 ruling it out: `EonEalm.determination_gate` forbids a snapshot-sound scheme
 for any claim that is not record-determined, so "checked" is not a coordinate
@@ -71,28 +71,25 @@ position. It preserves the row (`ofFlat_cell`, against
 same six) and the denotation wherever the term's window is a window
 (`denote_ofFlat`). `Witness.Coverage.coverage`, the flat backward generative
 leg, comes back at `coverage_flat`, and the `example` after it checks the
-statement recovered is the original's, binder for binder — now genuinely
-**as** a corollary of `coverage_moving`, not an independent construction.
+statement recovered is the original's, binder for binder — **as** a
+corollary of `coverage_moving`, not an independent construction.
 
-What unlocked the route is that `coverage` and `coverage_moving` no longer
-conclude an existential. They used to (`∃ t, …`), and `Exists` lives in
-`Prop`: eliminating it into another goal returns an opaque bound variable,
-not the specific term the proof built — proof irrelevance erases which
-witness discharged it, so nothing obtained by destructuring it could be
-shown equal to an independently-built term (`rfl` failed on exactly that
-equation; not a missing tactic, the semantics of `Prop`-valued `Exists`).
-Both theorems now state their property of the *named* term the proof
-already constructs — `PositionalTerm.checkedFixed`/`checkedMoving` at
+The route exists because `coverage` and `coverage_moving` do not conclude an
+existential. `Exists` lives in `Prop`: eliminating `∃ t, …` into another goal
+returns an opaque bound variable, not the specific term the proof built —
+proof irrelevance erases which witness discharged it, so nothing obtained by
+destructuring it could be shown equal to an independently-built term (not a
+missing tactic, the semantics of `Prop`-valued `Exists`). Both theorems
+instead state their property of the *named* term the proof constructs — `PositionalTerm.checkedFixed`/`checkedMoving` at
 `measureOf hh` — the same shape `adequacy_nominative`'s sources
 (`Witness.Grammar.row1_witness_nondegenerate` and its five siblings) always
 had, which is what let *their* witnesses route through `ofFlat` by `rfl` all
 along. This is strictly stronger than the existential: a caller who only
 wants "some term denotes this" recovers it in one line, `⟨_, coverage hhh ..⟩`,
 but nothing downstream in this development needs that weaker form, so no
-such corollary is declared (per `AGENTS.md`'s minimal-representation
-directive — an unused artifact is not a saved convenience).
+such corollary is declared.
 
-`coverage_flat`'s proof now takes the identical route. `coverage_moving` at
+`coverage_flat`'s proof takes that route. `coverage_moving` at
 `flat Γm` over `hh := ofListHom h` names
 `PositionalTerm.checkedMoving (measureOf (ofListHom h)) finalize 0 v`, which
 takes the same shape `ofFlat` produces for
@@ -486,14 +483,15 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
   rw [positionalFold_measureOf Γm hhh w ha (Nat.le_refl _)]
 
 /-- **`Witness.Coverage.coverage`, recovered — through `coverage_moving`.**
-    The flat coverage leg, binder for binder, and now (per the module doc's
-    "Conservativity" section) genuinely *as* a corollary of `coverage_moving`
-    rather than an independent construction: `coverage_moving` names its
+    The flat coverage leg, binder for binder, *as* a corollary of
+    `coverage_moving` (the module doc's "Conservativity" section) rather
+    than an independent construction: `coverage_moving` names its
     witness term, `PositionalTerm.checkedMoving (measureOf hh) finalize a v`,
-    so `flat Γm` over `hh := ofListHom h` names the very term `ofFlat` builds
-    from `Term.checkedMoving (fun e => h [e]) id 0 v` — the two are related by
-    `rfl` (`ofFlat` and `denote` both unfold by pattern match), where before
-    an existential's witness would have been opaque. The route: `coverage_moving`
+    so `flat Γm` over `hh := ofListHom h` names a term of the shape `ofFlat`
+    builds from `Term.checkedMoving (fun e => h [e]) id 0 v`: constructor and
+    finalizer agree definitionally (`ofFlat` and `denote` both unfold by
+    pattern match) and the measures by `measureOf_ofListHom`, where an
+    existential's witness would be opaque. The route: `coverage_moving`
     at `flat Γm` gives the positional claim; `denote_ofFlat` at `a := 0`
     (`Ordered` there is `0 ≤ w.length`, unconditional) brings it back to the
     flat one; `measureOf_ofListHom` identifies the measure `coverage_moving`

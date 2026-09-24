@@ -72,8 +72,8 @@ certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
 (`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
-inhabited, since there are infinitely many records. `entriesComb` shows what
-the count alone admits: its "digests" are whole lists of entries, it satisfies
+inhabited, since there are infinitely many records. The carrier of
+`entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
 `PeakBinding`, and it meets every peak-count bound in this file. So the
 certificate is at most `Nat.log2 n + 1` digests. Reading each as λ bits is the
 floor's grant that the cryptography binds, not something this model proves.
@@ -652,8 +652,8 @@ theorem compactRoot_nonOverRevealing_of_injective (comb : Dg → Dg → Dg) (emp
 
 /-- **The construction under the boundary theorem, at the root.**
     `Instance.PositionalWindow.compactWindow_representation` with the
-    finalizer swapped and the one clause that no longer comes for free
-    stated as its hypothesis. -/
+    finalizer swapped and the one clause that does not come for free at
+    the root stated as its hypothesis. -/
 theorem compactRootWindow_representation (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (D : Decomposition) (P : Block → Prop)
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op

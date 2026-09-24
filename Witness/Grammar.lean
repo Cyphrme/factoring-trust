@@ -4,9 +4,8 @@ import Instance.Window
 /-!
 # Witness.Grammar — the query term language, its denotation, and honesty
 
-Mechanizes the grammar's syntax and its six-cell structure
-(`docs/paper/_03-grammar.qmd`) as a Lean term language, over the shape that
-design fixed: **one core
+Mechanizes the paper's claim grammar and its six-cell structure as a Lean
+term language, over this shape: **one core
 judgment**, `⊢⁺`/`⊨` as sugar rather than separate constructors, and the
 closure/basis calculus (`∴ c ∵ ⟨Σ|B⟩`) left entirely out of scope — a second
 calculus over different objects (dependency closures paired with evidence),
@@ -17,8 +16,8 @@ never unified with this one.
 The grammar's `c ::= Q = v | c ∧ c | c ∨ c | c | k` and its three judgments
 `R ⊨ c`, `R ⊢ c ◁ π`, `R ⊢⁺ c ◁ π` are **not** re-mechanized here. The judgments
 already exist — `EonEalm.Determined`/`Scheme`/`SnapshotSound`/`EnduringSound` (
-`Core.Schemes`) are exactly `⊨`/`⊢`/`⊢⁺` under other names, per the ruling's own
-citation of `EnduringSound` vs `SnapshotSound`. What did not exist is the atomic
+`Core.Schemes`) are exactly `⊨`/`⊢`/`⊢⁺` under other names, `⊢⁺` being
+`EnduringSound` where `⊢` is `SnapshotSound`. What did not exist is the atomic
 query `Q = ⟨μ ; M ; f⟩ˢ ρ` as syntax with a denotation — `Term` below is that,
 and only that: the fold triple (measure, monoid, finalizer) plus a range, tagged
 by the three modes the cell table's six rows are built from. The claim
@@ -36,8 +35,7 @@ record-determined, checker or no, so "checked" is not a coordinate a world-read
 term could honestly carry. Rather than declare all eight `(read, checker,
 window)` combinations and add a well-formedness predicate ruling two out, `Term`
 below simply has no constructor for them — the excluded pair is not
-constructible, not merely disallowed. This is the minimality ruling applied
-directly: a redundant constructor would force `Term.cell` to be
+constructible, not merely disallowed. The reason is minimality: a redundant constructor would force `Term.cell` to be
 a surjection quotiented down to six classes rather than a total function onto a
 six-constructor type, and every metatheorem below would carry two dead cases.
 
@@ -63,7 +61,7 @@ rewrite for the added lower bound.
 
 ## The window is `[a, b)`, matching the calculus's range
 
-The calculus's range (`docs/paper/_03-grammar.qmd`) is general,
+The calculus's range is general,
 `ρ ::= [a,b) | [a,now)` — a lower bound `a` as well as an upper one. The
 three fixed-window constructors
 carry both:
@@ -117,7 +115,7 @@ variable {Entry Context : Type}
     - `checkedMoving`/`uncheckedMoving` — record measure, moving window
       `[a, now)`, matching the calculus's own general range (Row 3 / Row 6).
     - `worldFixed`/`worldMoving` — world measure (`Entry → Context → M`,
-      curried in place of the design's `E × Ξ → M`), fixed window `[a, b)` /
+      curried in place of an uncurried `Entry × Context → M`), fixed window `[a, b)` /
       moving window `[a, now)` (Row 2 / Row 5); no checked/unchecked split,
       since the checker coordinate is not free here at all. -/
 inductive Term {M : Type} (Γm : FoldMonoid M) {V : Type} : Type where
@@ -245,7 +243,7 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
-    outside this Mathlib-free package by construction — `AGENTS.md`):
+    outside this Mathlib-free package by construction):
     `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
     "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
     computable-membership proof of the term's own denotation — and requires
@@ -527,7 +525,7 @@ theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context
   | worldMoving μ finalize a v =>
       exact Or.inr ⟨fun e => μ e ξ, finalize, a, v, fun _ => Iff.rfl⟩
 
-/-- **The strong reading refuted for Row 2.** No single,
+/-- **No uniform fold represents a Row 2 term.** No single,
     context-independent `(μ', finalize', a', b', v')` can represent a `worldFixed`
     term's denotation at *every* context at once, given a separating context pair:
     such a representation would make the term `Determined` (a fold over `w` alone
@@ -894,7 +892,7 @@ is future work this file does not claim. -/
 The paper's trichotomy section answers a reviewer's attack — "three axes from
 three parameters of a query is definitional" — by exhibiting a claim no query
 expresses: `EonEalm.exists_undetermined_claim`'s own witness, `fun _ ξ => ξ =
-ξ₁` (`Core/Axes.lean:63`), the claim "the ambient context *is* `ξ₁`" verbatim,
+ξ₁`, the claim "the ambient context *is* `ξ₁`" verbatim,
 with no reference to the record at all. This section mechanizes why: every
 `Term`'s denotation, restricted to the empty record, is the same `Prop` in
 every context. `denote`'s six equations at `w := []` either never mention `ξ`
@@ -952,7 +950,7 @@ theorem denote_context_blind_empty {M V : Type} {Γm : FoldMonoid M}
 /-- **No term expresses "the world is this one."** For any separating pair
     `ξ₁ ≠ ξ₂`, no term of the language — at any `M`, `Γm`, `V` the language
     admits — denotes the claim `fun _ ξ => ξ = ξ₁`
-    (`EonEalm.exists_undetermined_claim`'s own witness, `Core/Axes.lean:63`).
+    (the witness of `EonEalm.exists_undetermined_claim`).
     That claim is undetermined already at the empty record (`ξ₁ = ξ₁` holds
     there, `ξ₂ = ξ₁` does not, since `ξ₁ ≠ ξ₂`), while
     `denote_context_blind_empty` says every term's denotation is determined

@@ -3,7 +3,7 @@ import Witness.Grammar
 /-!
 # Witness.Coverage — the backward generative leg, stated non-definitionally
 
-`Witness.Grammar`'s own module doc records the backward generative leg of
+`Witness.Grammar` (section "GENERATIVE, BACKWARD") records the backward generative leg of
 adequacy ("every fold is denoted by some term") as **cited, not mechanized** —
 the third homomorphism theorem (Gibbons 1996). That citation is honest as far
 as it goes, but the leg this file closes is narrower and mechanizable: not
@@ -55,7 +55,7 @@ circular: `FoldMonoid` is a *bare algebraic gadget* — an associative operation
 with a two-sided identity, nothing else — with no reference to `Term`,
 `denote`, `Record`, or any notion of "query." It plays exactly the role
 Mathlib's `Monoid` would play were this package allowed to import it (it is
-not — see `AGENTS.md`'s per-package TCB discipline). Reusing it here is the
+not: `Witness` stays Mathlib-free). Reusing it here is the
 same move as reusing `Nat.log2` or `List.foldl`: borrowing a general-purpose
 structure, not smuggling in the thing under test. What *would* reintroduce
 circularity is defining the target class in terms
@@ -114,7 +114,7 @@ def IsListHom {M : Type} (h : Record Entry → M) : Prop :=
     `nil` discharged by `h`'s identity law and `cons` by splitting `e :: es` as
     `[e] ++ es` and applying `h`'s own `++` law (`happ`) — the hypothesis this
     proof actually uses is that equation, never "`h` already is a `foldAll`."
-    `foldAll_append` (`Instance/QueryProof.lean:105`) and `foldAll_singleton`
+    `foldAll_append` (`Instance.QueryProof`) and `foldAll_singleton`
     (`Witness/Grammar.lean`) supply the two rewrites the `cons` step needs; no
     new machinery beyond those and `happ`/`h0` themselves. -/
 theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entry → M)

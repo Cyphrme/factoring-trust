@@ -16,13 +16,13 @@ schemes, stated and used exactly where the proof needs it, never hidden in a
 side condition.
 
 `Sound` takes `a ≤ b` and `b ≤ w.length` as hypotheses rather than asking its
-conclusion to manufacture them; `sound_unsatisfiable`, restated against the
-old (existential) shape, is why — that shape holds for no scheme at all, the
+conclusion to manufacture them; `sound_unsatisfiable`, stated against the
+existential alternative, is why — that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
-`w.length`. `representation`/`representation_fold` re-prove unchanged over
-the repair, so they are applicable, not merely valid in isolation — and
-applied: `Instance.PositionalWindow.sound_of_openingSound` discharges the
-repaired `Sound` for that module's construction from its `OpeningSound`
+`w.length`. `representation`/`representation_fold` are stated over this
+`Sound`, so they are applicable, not merely valid in isolation — and
+applied: `Instance.PositionalWindow.sound_of_openingSound` discharges
+`Sound` for that module's construction from its `OpeningSound`
 alone, `complete_of_openingCompleteOn` its `Complete`, and
 `compactWindow_representation` there instantiates the theorem at
 `compactMonoid`, so it covers an exhibited construction.
@@ -67,15 +67,14 @@ windows holding the *same entry* at *different positions* — `[true]`'s
 relabeling is the only thing asked of a hypothetical "monoid homomorphism
 induces `parity`" reading: without it, a comparison could paper over the
 very distinction `parity` is built to exhibit, which would prove nothing.
-This is the "smaller witness" the brief allows in place of the compact-range
-carrier: it establishes the class inclusion is strict — some local
+It is a smaller witness than a compact-range carrier would be: it establishes the class inclusion is strict — some local
 positional homomorphism is not a monoid homomorphism in disguise — without
 claiming any particular real scheme (compact ranges included) lives in the
 gap.
 
 ## The boundary theorem
 
-The scheme shape, following the ruling: a certificate is a `Cert M` — a list
+The scheme shape: a certificate is a `Cert M` — a list
 of *opened ranges*, each an offset/length block paired with its own
 position-typed summary (`Σ blk : Block, M blk.1 (blk.1 + blk.2)`, the same
 shape `Instance.PositionalWindow`'s own certificate entry uses) — and
@@ -99,14 +98,14 @@ and that list; soundness holds over every record," and the scheme's own
 definition of "a window query") — `representation` extracts a genuine
 `Summary M Entry` from `q` alone (via `Classical.choose` over completeness)
 and shows it is a local positional homomorphism whose finalization *is* `q`.
-Stage 1's `IsLocalPositionalHom.of_localAtOne` is used exactly as this
-formulation calls for: only width-one locality is established from
+`Witness.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
+as this formulation calls for: only width-one locality is established from
 `NonOverRevealing`, and the general law comes for free. Combined with
-`isLocalHom_iff_fold` (stage 1), `representation_fold` restates the
+`Witness.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
 conclusion in that formulation's own phrasing: the query is a finalized
 positional fold.
 
-No third hypothesis was needed: `QueryLocal` is not an addition either — it
+No third hypothesis is needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
 `Witness/Positional.lean`, which this module mechanizes), not a fact about
 the extraction.
@@ -281,8 +280,8 @@ theorem mergePeaks_not_assoc :
   decide
 
 /-- **The obstruction, stated against the scoped law itself.** `0 ≤ 1 ≤ 2 ≤
-    3`: the windows above are already ordered, so this module's own fix
-    (scoping `PositionalMonoid`'s laws to ordered positions) changes
+    3`: the windows above are already ordered, so this module's scoping
+    of `PositionalMonoid`'s laws to ordered positions changes
     nothing here. No `PositionalMonoid` over a position-forgetting carrier
     can take `mergePeaks` as its `op`, because `assoc`'s conclusion at
     exactly these indices is the equation `mergePeaks_not_assoc` refutes. -/
@@ -627,7 +626,7 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
 
 /-- **`h` is a local positional homomorphism.** Only width-one locality is
     established (`h_localAtOne`); `IsLocalPositionalHom.of_localAtOne`
-    (stage 1) derives the rest, exactly as the boundary theorem's shape
+    (`Witness.Positional`) derives the rest, exactly as the boundary theorem's shape
     calls for. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
@@ -650,9 +649,9 @@ theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize 
   ⟨h Γm Γ Op finalize q hcomp, h_isLocalHom Γm Γ Op finalize q hloc hsound hcomp hfaithful,
     fun w a b hab hb => (h_finalize Γm Γ Op finalize q hcomp a b w hab hb).symm⟩
 
-/-- **The "and no more" formulation, in its own phrasing**: the query is a
-    *finalized positional fold* — `representation` plus stage 1's
-    `isLocalHom_iff_fold`. -/
+/-- **The boundary theorem, as a fold**: the query is a
+    *finalized positional fold* — `representation` plus
+    `Witness.Positional.isLocalHom_iff_fold`. -/
 theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     ∃ μ : PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b)
@@ -759,7 +758,7 @@ variable {D : Type}
 /-- **A compact range's own laws**, bundled: `l` genuinely covers `[a, b)`
     with `Consecutive`/positive-length/`Aligned` blocks and no further merge
     left (`NoAdjacentSiblings`) — the "canonical decomposition into maximal
-    aligned perfect subtrees" the brief asks for, carrying a digest of type
+    aligned perfect subtrees", carrying a digest of type
     `D` at each peak. -/
 def ValidCompact (l : List (Block × D)) (a b : Nat) : Prop :=
   a ≤ b ∧ Consecutive (l.map Prod.fst) a ∧ ((l.map Prod.fst).map Prod.snd).sum = b - a ∧
@@ -774,7 +773,7 @@ variable (comb : D → D → D)
 /-- **The alignment-aware carry.** Push `item` onto the stack `s`
     (position-descending, most-recently-processed on top); while the top
     and `item` are siblings, pop and carry the merged peak forward instead
-    — the fix `mergePeaksFuel` lacked: a real alignment check (`Sibling`,
+    — what `mergePeaksFuel` lacks: a real alignment check (`Sibling`,
     using the blocks' own recorded offsets), not a size match. -/
 def insertMerge : List (Block × D) → (Block × D) → List (Block × D)
   | [], item => [item]

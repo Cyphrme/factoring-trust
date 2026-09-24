@@ -46,7 +46,7 @@ theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Clai
 theorem hasChecker_trivial (ψ : Record Entry → Prop) : HasChecker ψ :=
   ⟨Unit, fun w _ => ψ w, fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- **`DecMembership`** (C2): the decidable-stratum analogue of `HasChecker` —
+/-- **`DecMembership`**: the decidable-stratum analogue of `HasChecker` —
     the same witness/checker shape, with an added conjunct naming the
     checker's ∃-closure decidable at every record. **That conjunct proves no
     stronger than `HasChecker` at this stratum**: `dec_is_not_stronger`
@@ -73,7 +73,7 @@ def DecMembership (ψ : Record Entry → Prop) : Prop :=
   ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop),
     Nonempty (∀ w, Decidable (∃ t, Chk w t)) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
 
-/-- **`dec_is_not_stronger`** (C2): the mechanical form of `DecMembership`'s
+/-- **`dec_is_not_stronger`**: the mechanical form of `DecMembership`'s
     own doc comment — `DecMembership` and `HasChecker` coincide for every
     `ψ`. Forward: drop the `Nonempty` conjunct. Backward: supply it via
     `Classical.propDecidable`, exactly as `decMembership_trivial` already
@@ -85,7 +85,7 @@ theorem dec_is_not_stronger (ψ : Record Entry → Prop) : DecMembership ψ ↔ 
   · rintro ⟨Witness, Chk, hiff⟩
     exact ⟨Witness, Chk, ⟨fun _w => Classical.propDecidable _⟩, hiff⟩
 
-/-- **`decMembership_trivial`** (C2): the honesty mirror of `hasChecker_trivial`
+/-- **`decMembership_trivial`**: the honesty mirror of `hasChecker_trivial`
     — the decidable stratum is likewise satisfied trivially by every predicate,
     `Unit`-witnessed, `Chk w _ := ψ w`, decided by `Classical.propDecidable` (the
     same classical choice already in this package's axiom budget, consumed here
