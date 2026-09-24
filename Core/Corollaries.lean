@@ -8,7 +8,9 @@ and `Core.Endurance`:
 
 * the **determination gate** — a claim that is not record-determined admits no scheme
   at any stratum, since the underlying fact (`snapshot_characterization_determined`)
-  does not depend on the verifier's certifiability at all;
+  does not depend on the verifier's certifiability at all. It is the determination
+  trilemma's impossibility corner (offline, sound, complete: pick two), the CAP
+  reading, as `eon_trilemma_impossibility` below is the monotonicity one;
 * **`hasChecker_trivial`** — oracle-certifiability (`HasChecker`) is vacuously
   satisfiable for *any* predicate, so the results above sit at the oracle stratum until
   a genuinely certifiable witness replaces the checker;
@@ -34,7 +36,15 @@ omit [Nonempty Context] in
 /-- A claim that is not record-determined admits no snapshot-sound scheme over any
     commitment — the contrapositive of `snapshot_characterization_determined`, and
     hence a fortiori no enduring-sound scheme either (via
-    `enduringSound_snapshotSound`). -/
+    `enduringSound_snapshotSound`).
+
+    This is the determination trilemma's impossibility corner: offline, sound,
+    complete, for a claim the record does not determine — pick two. Every `Scheme`
+    is offline by the type of `V` and complete by its `completeness` field, so the
+    statement is the missing soundness. It is the reading behind CAP: a verifier
+    that sees only the commitment cannot tell apart two contexts that leave the
+    record the same, and completeness at one forces acceptance at the other. A
+    direct consequence of `snapshot_characterization`'s forward direction. -/
 theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   fun ⟨S, hsound⟩ => hnd (snapshot_characterization_determined S hsound)
