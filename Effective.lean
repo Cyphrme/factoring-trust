@@ -5,6 +5,7 @@ import Effective.Lifting
 import Effective.HonestGrammar
 import Effective.PositionalHonest
 import Effective.Composition
+import Effective.Connectives
 import Effective.Necessity
 
 /-!
@@ -23,7 +24,10 @@ cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
 under every computable injective lift. `Effective.HonestGrammar` and
 `Effective.PositionalHonest` show a checked `CTerm` carries a
 computable-membership proof, and exhibit checked tags over checker-less claims
-that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Necessity` shows the model's
+that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Connectives`
+extends that honesty to every compound built by `∧`, `∨` and `¬`, each tagged
+by the rule from its parts' cells, and proves the rule optimal at this
+stratum. `Effective.Necessity` shows the model's
 three structural parts — growth order, verifier's bound, and context — are
 jointly necessary: none can be dropped, and for each of the first two plus one
 context shape, dropping it lets some claim the full model leaves to trust read

@@ -243,6 +243,60 @@ info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, C
 #print axioms Effective.Composition.or_closed_row1_comp
 
 /--
+info: 'Witness.Connectives.holds_and' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Witness.Connectives.holds_and
+
+/--
+info: 'Witness.Connectives.holds_or' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Witness.Connectives.holds_or
+
+/--
+info: 'Witness.Connectives.holds_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.Connectives.holds_not
+
+/--
+info: 'Witness.Connectives.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.Connectives.no_exact_rule
+
+/--
+info: 'Effective.Connectives.Tagged.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Connectives.Tagged.no_overclaim
+
+/--
+info: 'Effective.Connectives.and_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Connectives.and_optimal
+
+/--
+info: 'Effective.Connectives.or_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Connectives.or_optimal
+
+/--
+info: 'Effective.Connectives.not_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Connectives.not_optimal
+
+/--
+info: 'Effective.Connectives.sound_rules_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Connectives.sound_rules_below
+
+/--
 info: 'Witness.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
@@ -938,6 +992,17 @@ example :=
     (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
     Instance.Window.Aligned Instance.Window.binaryCover_aligned
     none Instance.OffImage.someCommitment_none_off_image
+
+/-! ### (n) a compound tag: two honest atoms under the connective rule -/
+
+/-- At `Entry := ℕ`, `Context := Bool`: Row 1's window membership conjoined
+    with the negation of Row 3's absence claim, tagged by the rule (the meet
+    of Row 1 and `Cell.neg` of Row 3, which is Row 6), meets its tag. -/
+example :=
+  Effective.Connectives.Tagged.no_overclaim
+    (Effective.Connectives.Tagged.and
+      (.flat (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2))
+      (.not (.flat (Effective.HonestGrammar.row3CTerm (Entry := ℕ) (Context := Bool) 3))))
 
 end Checks
 

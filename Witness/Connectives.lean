@@ -13,7 +13,9 @@ and proves no rule computed from the parts' cells can be exact.
 
 Each of the six rows guarantees a subset of three properties: determination,
 certifiability at the determined projection, and monotonicity (`Cell.det`,
-`Cell.cert`, `Cell.mono`). Certifiability is stated at the determined
+`Cell.cert`, `Cell.mono`). Certifiability here is of the claim over the record,
+a checker that reads the record itself, not a bounded certificate over a
+commitment; no bit is a cost claim. Certifiability is stated at the determined
 projection, so its bit is set only where the determination bit is; the six
 rows are exactly the six bit triples with that property, and `Cell.ofBits`
 reads a triple back as its row. `Holds S eR c φ` says every bit `c` sets holds
@@ -68,7 +70,9 @@ def Cell.det : Cell → Bool
   | .row1 | .row3 | .row4 | .row6 => true
   | .row2 | .row5 => false
 
-/-- The certifiability bit: set on Rows 1 and 3, the checked rows. -/
+/-- The certifiability bit: set on Rows 1 and 3, the checked rows. It names
+    certifiability of the claim over the record, not a bounded certificate
+    over a commitment. -/
 def Cell.cert : Cell → Bool
   | .row1 | .row3 => true
   | .row2 | .row4 | .row5 | .row6 => false
@@ -94,7 +98,10 @@ def Cell.meet (a b : Cell) : Cell :=
   Cell.ofBits (a.det && b.det) (a.cert && b.cert) (a.mono && b.mono)
 
 /-- The rule for `¬`: determination is kept, certifiability and monotonicity
-    are cleared. -/
+    are cleared. Certifiability is of the claim over the record, not a
+    bounded certificate over a commitment, and it is cleared because the
+    complement of a certifiable claim need not be certifiable, whatever the
+    commitment binds. -/
 def Cell.neg (a : Cell) : Cell := Cell.ofBits a.det false false
 
 /-- `a` asserts no bit `b` does not. -/
@@ -110,6 +117,11 @@ def Cell.le (a b : Cell) : Prop :=
 
 @[simp] theorem Cell.meet_mono (a b : Cell) : (a.meet b).mono = (a.mono && b.mono) := by
   cases a <;> cases b <;> rfl
+
+/-- Row 1 sets every bit, so it is the meet's unit. -/
+@[simp] theorem Cell.meet_row1 (a : Cell) : a.meet .row1 = a := by cases a <;> rfl
+
+@[simp] theorem Cell.row1_meet (a : Cell) : Cell.meet .row1 a = a := by cases a <;> rfl
 
 @[simp] theorem Cell.neg_det (a : Cell) : a.neg.det = a.det := by cases a <;> rfl
 
