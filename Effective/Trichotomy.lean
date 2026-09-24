@@ -24,6 +24,8 @@ classical/noncomputable source.
 verifiers, and `Computable` maps, and `computable_closed` is its closure. The two
 biconditionals are then `Core.Stratum`'s theorems at this instance:
 `comp_COMP_iff` is `trichotomy_at` and `trichotomy_snap_COMP_iff` is `snapshot_at`.
+The forward direction of the latter gives the certifiability trilemma's
+impossibility corner (`certifiability_trilemma_impossibility`).
 Their two sides are `EnduringAt`/`SnapshotAt` and `Certifiable` at `computable` by
 definition, so each proof is one application. `hCComp : Computable Γ.C` enters
 both directions: the forward one reindexes the verifier along `(w, t) ↦ (Γ.C w, t)`
@@ -146,6 +148,25 @@ theorem trichotomy_snap_COMP_iff
       ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd) :=
   snapshot_at (S := computable) computable_closed hCComp
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ
+
+/-- The certifiability trilemma's impossibility corner: sound, complete, computable
+    — pick two. A determined claim whose projection has no computable checker admits
+    no snapshot-sound scheme whose verifier is `ComputablePred`, over any commitment
+    with a `Computable` commitment function; completeness is the `Scheme` field, so
+    the statement is the missing soundness-with-computability. It is the reading
+    behind the static-analysis trilemma (Rice): a verifier within the checker's power
+    that is sound and complete would decide a property no computable checker
+    certifies. A direct consequence of `trichotomy_snap_COMP_iff`'s forward
+    direction, and a fortiori no enduring-sound such scheme either. -/
+theorem certifiability_trilemma_impossibility
+    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    (hCComp : Computable Γ.C) (hd : Determined φ)
+    (hnc : ¬ ComputableMembership (determinedProj φ hd)) :
+    ¬ ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
+        ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
+  intro hex
+  obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ φ hCComp).mp hex
+  exact hnc hcm
 
 /-! ## The factorization display, at the computable stratum (M1c)
 
