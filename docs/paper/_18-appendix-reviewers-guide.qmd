@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 41 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the standing calculus's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 42 rows below are still anonymous, so the paper has not yet reached its own provenance floor. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -168,27 +168,30 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ez](#p-ez){#rg-ez} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.QueryLocal}$, $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
 | [fa](#p-fa){#rg-fa} | scope-classifies-nothing | scope objections | anonymous | — |
 | [fb](#p-fb){#rg-fb} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{EonEalm.SnapshotSound}$, $\decl{EonEalm.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [fc](#p-fc){#rg-fc} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
-| [fd](#p-fd){#rg-fd} | scope-out | scope objections | stipulated | — |
-| [fe](#p-fe){#rg-fe} | future-work-engage | future work | stipulated | — |
-| [ff](#p-ff){#rg-ff} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
-| [fg](#p-fg){#rg-fg} | fw-tree-records | future work | stipulated | — |
-| [fh](#p-fh){#rg-fh} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
-| [fi](#p-fi){#rg-fi} | fw-crypto | future work | stipulated | — |
-| [fj](#p-fj){#rg-fj} | fw-crypto | future work | anonymous | — |
-| [fk](#p-fk){#rg-fk} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
-| [fl](#p-fl){#rg-fl} | fw-distsys | future work | stipulated | — |
-| [fm](#p-fm){#rg-fm} | fw-db-kr | future work | anonymous | — |
-| [fn](#p-fn){#rg-fn} | fw-epistemic | future work | anonymous | — |
-| [fo](#p-fo){#rg-fo} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
-| [fp](#p-fp){#rg-fp} | fw-lifting | future work | stipulated | — |
-| [fq](#p-fq){#rg-fq} | fw-growth-model | future work | anonymous | — |
-| [fr](#p-fr){#rg-fr} | fw-security | future work | stipulated | — |
-| [fs](#p-fs){#rg-fs} | fw-engine | future work | anonymous | — |
-| [ft](#p-ft){#rg-ft} | fw-law | future work | anonymous | — |
-| [fu](#p-fu){#rg-fu} | fw-companions | future work | stipulated | — |
-| [fv](#p-fv){#rg-fv} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
-| [fw](#p-fw){#rg-fw} | conclusion-engage | conclusion | stipulated | — |
-| [fx](#p-fx){#rg-fx} | concl-the-line-closed | conclusion | stipulated | — |
+| [fc](#p-fc){#rg-fc} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$ |
+| [fd](#p-fd){#rg-fd} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$ |
+| [fe](#p-fe){#rg-fe} | scope-commitment-source | scope objections | anonymous | — |
+| [ff](#p-ff){#rg-ff} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
+| [fg](#p-fg){#rg-fg} | scope-out | scope objections | stipulated | — |
+| [fh](#p-fh){#rg-fh} | future-work-engage | future work | stipulated | — |
+| [fi](#p-fi){#rg-fi} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
+| [fj](#p-fj){#rg-fj} | fw-tree-records | future work | stipulated | — |
+| [fk](#p-fk){#rg-fk} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
+| [fl](#p-fl){#rg-fl} | fw-crypto | future work | stipulated | — |
+| [fm](#p-fm){#rg-fm} | fw-crypto | future work | anonymous | — |
+| [fn](#p-fn){#rg-fn} | fw-distsys | future work | closed (mechanized) | $\decl{EonEalm.endurance_iff_monotone_incl}$ |
+| [fo](#p-fo){#rg-fo} | fw-distsys | future work | stipulated | — |
+| [fp](#p-fp){#rg-fp} | fw-db-kr | future work | anonymous | — |
+| [fq](#p-fq){#rg-fq} | fw-epistemic | future work | anonymous | — |
+| [fr](#p-fr){#rg-fr} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.computableMembership_lift_iff}$ |
+| [fs](#p-fs){#rg-fs} | fw-lifting | future work | stipulated | — |
+| [ft](#p-ft){#rg-ft} | fw-growth-model | future work | anonymous | — |
+| [fu](#p-fu){#rg-fu} | fw-security | future work | stipulated | — |
+| [fv](#p-fv){#rg-fv} | fw-engine | future work | anonymous | — |
+| [fw](#p-fw){#rg-fw} | fw-law | future work | anonymous | — |
+| [fx](#p-fx){#rg-fx} | fw-companions | future work | stipulated | — |
+| [fy](#p-fy){#rg-fy} | conclusion-engage | conclusion | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.trichotomy_ALL_iff}$, $\decl{TrichotomyComp.comp_COMP_iff}$ |
+| [fz](#p-fz){#rg-fz} | conclusion-engage | conclusion | stipulated | — |
+| [ga](#p-ga){#rg-ga} | concl-the-line-closed | conclusion | stipulated | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
