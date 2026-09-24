@@ -8,10 +8,7 @@ D/C/M trichotomy over two record domains; this third instance stays inside `Core
 alone (no `Ceiling`) and exercises the **scheme** side directly — a list-homomorphic
 query answered against the record's own commitment, rather than a claim about
 authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valued fold
-over the prefix `w.take b`, for an abstract measure `μ : Entry → M`. Inclusion and
-consistency are its two content-free specializations; a `μ = fixed constant` fold over `[0, b)` is
-a third, non-degenerate one, which is why this instance earns its place beside
-`SuretyLite` rather than duplicating a cell the cell table already covers.
+over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
 `Monotone`, so `endurance_construction` (`Core.Endurance`'s reverse leg) hands one
@@ -88,9 +85,8 @@ theorem foldAll_acc_eq (l : Record Entry) (acc : M) :
         rw [ih (Γm.op Γm.e (μ e)), Γm.id_left]
       rw [ih (Γm.op acc (μ e)), hcons, Γm.assoc]
 
-/-- The list-homomorphism property itself (fold-closed-log §3's `Σ_μ` split, Lemma 3.3,
-    specialized to the whole-list case): folding a concatenation is the combine of the
-    two folds. -/
+/-- The list-homomorphism property itself (the `Σ_μ` split, at the whole-list
+    case): folding a concatenation is the combine of the two folds. -/
 theorem foldAll_append (xs ys : Record Entry) :
     foldAll Γm μ (xs ++ ys) = Γm.op (foldAll Γm μ xs) (foldAll Γm μ ys) := by
   show (xs ++ ys).foldl (fun a e => Γm.op a (μ e)) Γm.e = _
@@ -130,10 +126,10 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ fina
   rw [htake]
   exact heq
 
-/-- `C`, at the oracle stratum: trivially satisfiable, per `Core.Corollaries.
-    hasChecker_trivial` — the same triviality every instance in this corpus cites
-    rather than re-derives (a genuinely certifiable witness is a follow-up-paper
-    concern, per `Instance.SuretyLite`'s own module doc). -/
+/-- Certifiability, at the oracle stratum: trivially satisfiable, per
+    `Core.Corollaries.hasChecker_trivial` — the same triviality every instance
+    cites rather than re-derives. Certifiability at the computable stratum is
+    the `Effective` library's concern. -/
 theorem queryClaim_hnp [Nonempty Context] (b : Nat) (v : V) :
     HasChecker (determinedProj (queryClaim Γm μ finalize Context b v)
       (queryClaim_determined Γm μ finalize b v)) :=
@@ -255,8 +251,8 @@ theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
 
 /-! ## Row 3 — the currency witness, beside the query scheme
 
-`isTip w₀` is `queryClaim`'s dual: the query-proofs model's Corollary 6.3, "no proof of
-currency," restated in this model's own `Claim` type. -/
+`isTip w₀` is `queryClaim`'s dual: "no proof of currency," stated in this model's
+own `Claim` type. -/
 
 /-- "The record is exactly `w₀`" — `Determined` (ignores `ξ`), refuted by the very next
     append. -/

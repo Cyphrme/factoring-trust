@@ -626,7 +626,7 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
 
 /-- **`h` is a local positional homomorphism.** Only width-one locality is
     established (`h_localAtOne`); `IsLocalPositionalHom.of_localAtOne`
-    (stage 1) derives the rest, exactly as the boundary theorem's shape
+    (`Witness.Positional`) derives the rest, exactly as the boundary theorem's shape
     calls for. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
@@ -758,7 +758,7 @@ variable {D : Type}
 /-- **A compact range's own laws**, bundled: `l` genuinely covers `[a, b)`
     with `Consecutive`/positive-length/`Aligned` blocks and no further merge
     left (`NoAdjacentSiblings`) — the "canonical decomposition into maximal
-    aligned perfect subtrees" the brief asks for, carrying a digest of type
+    aligned perfect subtrees", carrying a digest of type
     `D` at each peak. -/
 def ValidCompact (l : List (Block × D)) (a b : Nat) : Prop :=
   a ≤ b ∧ Consecutive (l.map Prod.fst) a ∧ ((l.map Prod.fst).map Prod.snd).sum = b - a ∧
@@ -773,7 +773,7 @@ variable (comb : D → D → D)
 /-- **The alignment-aware carry.** Push `item` onto the stack `s`
     (position-descending, most-recently-processed on top); while the top
     and `item` are siblings, pop and carry the merged peak forward instead
-    — the fix `mergePeaksFuel` lacked: a real alignment check (`Sibling`,
+    — what `mergePeaksFuel` lacks: a real alignment check (`Sibling`,
     using the blocks' own recorded offsets), not a size match. -/
 def insertMerge : List (Block × D) → (Block × D) → List (Block × D)
   | [], item => [item]

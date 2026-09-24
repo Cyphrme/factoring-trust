@@ -244,7 +244,7 @@ theorem unsettledClaim_not_computableMembership (Context : Type) [Nonempty Conte
     (rePred_comp (computableMembership_rePred h) singletonRecord_computable) fun c => ?_
   simp [determinedProj, unsettledClaim, Diverges, entryCode_codeEntry]
 
-/-! ## The cells, closed against the landed biconditional
+/-! ## The cells, closed against the computable snapshot biconditional
 
 `trichotomy_snap_COMP_iff` turns each `¬ComputableMembership` into the statement the
 cell table actually makes: no scheme, over any commitment whose commitment function

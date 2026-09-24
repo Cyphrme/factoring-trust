@@ -230,7 +230,7 @@ structure Verifier (CommA : Type) where
 /-- B reads the lift through A's verifier. The right-hand side names B's record,
     `embed`, and `V` only — never `CA`, an A record, or ψ. This iff is the content;
     a bare `HasChecker` would be vacuous, since it holds of every predicate at this
-    stratum (`hasChecker_trivial`, Core/Corollaries.lean:42). -/
+    stratum (`hasChecker_trivial`). -/
 def ReadsLift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
     (S : Verifier CommA) : Prop :=
   ∀ wB, lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c

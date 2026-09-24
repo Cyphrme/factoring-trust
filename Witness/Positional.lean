@@ -185,8 +185,7 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
     every certificate concatenation in `Witness.PositionalBoundary` and
     `Instance.PositionalWindow` chains through `Consecutive`-laid-out
     ranges — so the hypotheses are supplied by `omega` from context at every
-    call site and nothing stage 1 through 3 proved is lost (the "Rebuilding
-    stage 1 through 3" section below is the record of that). A `FoldMonoid`
+    call site and nothing proved over these laws is lost. A `FoldMonoid`
     is the instance whose carrier ignores both positions (`flat`, whose laws
     hold unconditionally and simply discard the new hypotheses); a genuinely
     positional instance may carry different summaries at different
@@ -674,7 +673,7 @@ theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M
 
 /-- Under `flat`, the positional fold of a present block is
     `Instance.Window.blockFold` — the bridge a positional window construction
-    uses to recover today's scheme as its position-forgotten case. -/
+    uses to recover the flat `Instance.Window` scheme as its position-forgotten case. -/
 theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
     (w : Record Entry) (blk : Instance.Window.Block) (hp : blk.1 + blk.2 ≤ w.length) :
     positionalFold (flat Γflat) (fun _ e => μ e) w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
@@ -774,8 +773,8 @@ def recombine : (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) → (a : Na
 ```
 
 `Decomposition.consecutive` already supplies that proof, so the verifier has
-what it needs; the cost is that `recombine` is dependent on it where today's
-`foldl` is not, and that rearranging the sum of lengths meets the same
+what it needs; the cost is that `recombine` is dependent on it where the flat
+scheme's `foldl` is not, and that rearranging the sum of lengths meets the same
 `castEnd` friction `positionalFoldAux_add` does, at the certificate rather
 than at the fold. Zero-length pins `(b, 0)` type as `M b b` and carry `e b`.
 `Consecutive`'s filter to positive-length blocks needs the pin's summary to be

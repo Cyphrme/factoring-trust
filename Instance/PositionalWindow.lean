@@ -672,7 +672,7 @@ over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 variable {M' : Type}
 
 /-- The positional `blockFold`, at `flat`, is exactly `Instance.Window.
-    blockFold` — stage 1's bridge (`positionalFold_flat_blockFold`), read at
+    blockFold` — `Witness.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
     a single block. -/
 theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
     (hp : blk.1 + blk.2 ≤ w.length) :

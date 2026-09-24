@@ -114,7 +114,7 @@ def IsListHom {M : Type} (h : Record Entry → M) : Prop :=
     `nil` discharged by `h`'s identity law and `cons` by splitting `e :: es` as
     `[e] ++ es` and applying `h`'s own `++` law (`happ`) — the hypothesis this
     proof actually uses is that equation, never "`h` already is a `foldAll`."
-    `foldAll_append` (`Instance/QueryProof.lean:105`) and `foldAll_singleton`
+    `foldAll_append` (`Instance.QueryProof`) and `foldAll_singleton`
     (`Witness/Grammar.lean`) supply the two rewrites the `cons` step needs; no
     new machinery beyond those and `happ`/`h0` themselves. -/
 theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entry → M)

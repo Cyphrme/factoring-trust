@@ -259,8 +259,8 @@ variable {Comm : Type} (Γ : Commitment Entry Comm)
 
 /-! ## The abstract opening relation
 
-`BlockOpener` carries the abstract opening relation alone — "a small structure,"
-per the design note this module implements — and nothing else: soundness (`H`,
+`BlockOpener` carries the abstract opening relation alone — a small structure —
+and nothing else: soundness (`H`,
 `OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
 hypotheses on the theorems that consume them, never fields, exactly as `Core.
 Commitment`'s module doc distinguishes `binding` (a field, unconditionally

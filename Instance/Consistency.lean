@@ -652,8 +652,8 @@ theorem compactRoot_nonOverRevealing_of_injective (comb : Dg → Dg → Dg) (emp
 
 /-- **The construction under the boundary theorem, at the root.**
     `Instance.PositionalWindow.compactWindow_representation` with the
-    finalizer swapped and the one clause that no longer comes for free
-    stated as its hypothesis. -/
+    finalizer swapped and the one clause that does not come for free at
+    the root stated as its hypothesis. -/
 theorem compactRootWindow_representation (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (D : Decomposition) (P : Block → Prop)
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op

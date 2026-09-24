@@ -243,7 +243,7 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
     never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
-    outside this Mathlib-free package by construction — `AGENTS.md`):
+    outside this Mathlib-free package by construction):
     `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
     "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
     computable-membership proof of the term's own denotation — and requires
@@ -892,7 +892,7 @@ is future work this file does not claim. -/
 The paper's trichotomy section answers a reviewer's attack — "three axes from
 three parameters of a query is definitional" — by exhibiting a claim no query
 expresses: `EonEalm.exists_undetermined_claim`'s own witness, `fun _ ξ => ξ =
-ξ₁` (`Core/Axes.lean:63`), the claim "the ambient context *is* `ξ₁`" verbatim,
+ξ₁`, the claim "the ambient context *is* `ξ₁`" verbatim,
 with no reference to the record at all. This section mechanizes why: every
 `Term`'s denotation, restricted to the empty record, is the same `Prop` in
 every context. `denote`'s six equations at `w := []` either never mention `ξ`
