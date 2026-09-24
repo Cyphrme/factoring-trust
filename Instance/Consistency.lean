@@ -72,8 +72,8 @@ certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
 (`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
-inhabited, since there are infinitely many records. `entriesComb` shows what
-the count alone admits: its "digests" are whole lists of entries, it satisfies
+inhabited, since there are infinitely many records. The carrier of
+`entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
 `PeakBinding`, and it meets every peak-count bound in this file. So the
 certificate is at most `Nat.log2 n + 1` digests. Reading each as λ bits is the
 floor's grant that the cryptography binds, not something this model proves.

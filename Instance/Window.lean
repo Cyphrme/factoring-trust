@@ -4,7 +4,7 @@ import Instance.QueryProof
 # Instance.Window — a bounded scheme over any window `[a, b)`, including the prefix
 
 **Every theorem and every proof-carrying structure field below is proved** — no
-`sorry` remains anywhere in this module. `Decomposition.consecutive` is stated
+`sorry` anywhere in this module. `Decomposition.consecutive` is stated
 over *all* `a b`, not only `a ≤ b`: the `a ≤ b`-scoped form makes
 `windowScheme_snapshotSound` false, admitting an inverted-window `cover` with
 stray positive-length blocks Nat's truncating subtraction alone should
@@ -18,8 +18,8 @@ reviewer can read.
 
 The calculus's own fixed-window terms range over `[a, b)`: `Witness.Grammar.
 Term.checkedFixed` unfolds to `Witness.Grammar.rangeClaim`
-(`Witness/Grammar.lean`'s `denote`, `:197`) over `Witness.Grammar.rangeFold
-… a b := foldAll Γm μ ((w.take b).drop a)` (`Witness/Grammar.lean:137-139`).
+(by `Witness.Grammar.denote`) over `Witness.Grammar.rangeFold
+… a b := foldAll Γm μ ((w.take b).drop a)`.
 `Instance.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
 window cannot be recovered from two prefix answers unless the fold monoid has
 inverses, which common monoids (a refutation list, `max`, boolean `or`)
@@ -45,7 +45,7 @@ The target, in three layers:
    `Op : BlockOpener Comm M` abstract throughout. No Merkle hashing anywhere: `openBlock`'s
    soundness stands on `OpeningSound` alone, not on a concrete
    authentication-path construction — cryptography is the floor this artifact
-   does not descend to (see `AGENTS.md`). `Aligned`'s zero-length pin
+   does not descend to. `Aligned`'s zero-length pin
    (`blk.2 = 0`, below) is not a subtree; a concrete opener built for a real
    tree must open it as a size proof at `b`, not as a hash.
 

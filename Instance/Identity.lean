@@ -8,9 +8,10 @@ import Transport
 The generality witness: a cryptographic identity system whose record is a
 hash chain of key events and whose genesis is a single binding commitment.
 Instantiates `Ceiling`'s neutral verification ceiling at this domain and
-exercises the verifiable case, T1 (determination-failure, via the gate) and
-T3 (monotonicity, split-view / freshness); its companion
-`Instance.SuretyLite` exercises the verifiable case, T1, and T2.
+exercises the verifiable case, the determination failure (through the gate),
+and the monotonicity failure (split view and freshness); its companion
+`Instance.SuretyLite` exercises the verifiable case and the determination
+failure.
 
 No Mathlib, no `Effective` — a TCB line the paper states: neither of the
 generality witnesses needs a computability library.
@@ -589,7 +590,7 @@ theorem toJoint_proj2 {E : Type} (w₁ w₂ : Record E) : proj2 (toJoint w₁ w�
   rw [h1, h2, List.nil_append]
 
 /-- **`jointConsistentClaim`** — view consistency as a genuine `Claim` over the
-    joint record: no longer a relation between two arguments, `Monotone` now has
+    joint record rather than a relation between two views, so `Monotone` has
     a real term of the model's own `Claim` to be instantiated (or refuted) at. -/
 def jointConsistentClaim {E : Type} : Claim (Joint E) Context :=
   fun w' _ => viewsConsistent (proj1 w') (proj2 w')
@@ -604,7 +605,8 @@ theorem jointConsistent_determined {E : Type} :
     genuine parameter. What this witness IS specific to is which alphabet it
     is instantiated at: `E := Bool`, i.e. `Claim (Bool ⊕ Bool) Context`, chosen
     purely for convenience — `divergence_permanent`/`consistency_flips` need a
-    genuinely two-element alphabet (design fact 1, above), and `Bool` is the
+    genuinely two-element alphabet (over a unary one, prefix is a total
+    order and two views never diverge), and `Bool` is the
     smallest one, not this development's own `Entry` parameter. The
     tag-split witness below (`splitClaim`) reaches the same instability
     directly over `Entry`, without switching alphabets.
@@ -699,7 +701,7 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
-/-- **The endurance conclusion, landed at the real alphabet.** No enduring-sound
+/-- **The endurance conclusion, at the real alphabet.** No enduring-sound
     scheme exists for view consistency stated as `splitClaim tag`, for any tag
     that genuinely separates two distinct entries — straight through
     `endurance_iff_monotone` (`splitClaim` is `Determined`, and

@@ -9,16 +9,14 @@ alone (no `Ceiling`) and exercises the **scheme** side directly — a list-homom
 query answered against the record's own commitment, rather than a claim about
 authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valued fold
 over the prefix `w.take b`, for an abstract measure `μ : Entry → M`. Inclusion and
-consistency (Prop. 2.3/2.4 of the query-proofs model this instance is cited against)
-are its two content-free specializations; a `μ = fixed constant` fold over `[0, b)` is
+consistency are its two content-free specializations; a `μ = fixed constant` fold over `[0, b)` is
 a third, non-degenerate one, which is why this instance earns its place beside
 `SuretyLite` rather than duplicating a cell the cell table already covers.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
 `Monotone`, so `endurance_construction` (`Core.Endurance`'s reverse leg) hands one
-back at the oracle stratum (`hasChecker_trivial`) — "the constructed verifier IS the
-demonstration," per the design note this module implements. Its certificate is the
-whole witnessing prefix, not succinct.
+back at the oracle stratum (`hasChecker_trivial`), and the constructed verifier is the
+demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
 The bounded, succinct scheme for this same claim — a certificate of at most
 `Nat.log2 b + 1` block summaries, each opened against the commitment through an
@@ -35,7 +33,7 @@ from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
 `queryClaim` itself, and the refutation and tip instances.
 
 Row 3's witness sits beside the query scheme rather than inside it: `isTip` is the
-"currency" claim of the query-proofs model (Cor. 6.3) — `Determined` (a record either
+"currency" claim ("`w₀` is the current tip") — `Determined` (a record either
 is `w₀` or it is not, independent of context) but **not** `Monotone` (the very next
 append refutes it), so `eon_trilemma_impossibility` forecloses any enduring-sound
 scheme for it. This is the module's one negative result, stated to show the positive
@@ -117,9 +115,9 @@ theorem queryClaim_determined (b : Nat) (v : V) :
     Determined (queryClaim Γm μ finalize Context b v) :=
   fun _ _ _ => Iff.rfl
 
-/-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (fold-closed-log's
-    monotone-boundary fact, Theorem 6.2, specialized to a fixed prefix length): the
-    query's answer about a committed prefix survives every extension. -/
+/-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (appending
+    never touches a committed prefix): the query's answer about a committed
+    prefix survives every extension. -/
 theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize Context b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
