@@ -363,6 +363,12 @@ info: 'Instance.PositionalWindow.list_not_foldBounded' depends on axioms: [prope
 #print axioms Instance.PositionalWindow.list_not_foldBounded
 
 /--
+info: 'Instance.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.OffImage.positionalWindowScheme_not_imageSound
+
+/--
 info: 'Instance.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -912,6 +918,20 @@ example :
     Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
       (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([3, 5] : Record ℕ) true := by
   constructor <;> simp [TrichotomyComp.inclusionClaim]
+
+/-! ### (m) the off-image counterexample at the paper's instantiation -/
+
+/-- `positionalWindowScheme_not_imageSound` at `binaryCover` with
+    `P := Aligned` — the prefix scheme's own decomposition and completeness
+    predicate — over the flat list monoid at `Entry := Bool`, with
+    `someCommitment`'s `none` as the digest no record produces. -/
+example :=
+  Instance.OffImage.positionalWindowScheme_not_imageSound
+    (Witness.Positional.flat (Instance.QueryProof.listMonoid Bool))
+    Instance.OffImage.someCommitment Instance.Window.binaryCover Bool
+    (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
+    Instance.Window.Aligned Instance.Window.binaryCover_aligned
+    none Instance.OffImage.someCommitment_none_off_image
 
 end Checks
 

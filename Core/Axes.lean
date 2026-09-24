@@ -27,7 +27,8 @@ namespace EonEalm
 def Determined {Entry Context : Type} (φ : Claim Entry Context) : Prop :=
   ∀ w ξ ξ', φ w ξ ↔ φ w ξ'
 
-/-- Monotone (same context): a determined-projection witness survives extension. -/
+/-- Monotone: a claim true at a record, in a context, stays true at every
+    extension of that record, in the same context. -/
 def Monotone {Entry Context : Type} (φ : Claim Entry Context) : Prop :=
   ∀ w w' ξ, φ w ξ → w ⊑ w' → φ w' ξ
 
