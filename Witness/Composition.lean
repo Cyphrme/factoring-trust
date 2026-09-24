@@ -76,6 +76,10 @@ def Claim.and (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ =>
     core status as `Claim.and`. -/
 def Claim.or (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ => φ w ξ ∨ ψ w ξ
 
+/-- Negation of a claim, pointwise: `Claim.not φ w ξ := ¬ φ w ξ`, `Prop`'s own `¬`
+    at every world, with the same status as `Claim.and` and `Claim.or`. -/
+def Claim.not (φ : Claim Entry Context) : Claim Entry Context := fun w ξ => ¬ φ w ξ
+
 /-! ## Positive closure, axis by axis -/
 
 omit [Nonempty Context] in
@@ -96,6 +100,14 @@ theorem or_determined {φ ψ : Claim Entry Context} (hφ : Determined φ) (hψ :
     cases h with
     | inl h1 => exact Or.inl ((hφ w ξ ξ').mpr h1)
     | inr h2 => exact Or.inr ((hψ w ξ ξ').mpr h2)
+
+omit [Nonempty Context] in
+/-- Negation preserves determination, in both directions: `φ w ξ ↔ φ w ξ'` and
+    `¬ φ w ξ ↔ ¬ φ w ξ'` say the same thing. -/
+theorem not_determined_iff {φ : Claim Entry Context} : Determined (Claim.not φ) ↔ Determined φ :=
+  ⟨fun h w ξ ξ' => ⟨fun hp => Classical.byContradiction fun hn => (h w ξ ξ').mpr hn hp,
+      fun hp => Classical.byContradiction fun hn => (h w ξ ξ').mp hn hp⟩,
+    fun h w ξ ξ' => not_congr (h w ξ ξ')⟩
 
 omit [Nonempty Context] in
 theorem and_monotone {φ ψ : Claim Entry Context} (hφ : Monotone φ) (hψ : Monotone ψ) :
