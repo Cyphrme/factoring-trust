@@ -23,9 +23,12 @@ instruction here: the default pull is to preserve prior code, and that default
 is wrong for this artifact.
 
 ## Scope — the flagship
-- The one theorem: `TT-snap` / `TT-end` across the strata oracle ⊃ computable ⊃
-  polynomial (the polynomial stratum stays open, and the statement says so).
-- Corollaries: EON and EALM, as clean specializations of the one theorem.
+- The one theorem: the trichotomy, stated once over any verifier stratum closed
+  under the operations its proof uses (`EonEalm.trichotomy_at`); the oracle and
+  computable strata are its instances. The polynomial stratum is future work,
+  and the statement says so.
+- Corollaries: EON and EALM, as clean specializations of the one theorem, and
+  one impossibility corner ("pick two") per condition.
 - Companion theorem: the general **verification ceiling** — the trust residue is
   minimal and bounded.
 - Two witnesses of generality over ONE neutral core: an identity instance and a
@@ -42,13 +45,17 @@ than proved; everything else those artifacts do is follow-up work.
 
 ## Structure — target
 A single self-contained Lean workspace:
-- `Core/` — no Mathlib: model, axes, scheme, the biconditional, corollaries,
-  the feeding lemmas for the factorization display.
+- `Core/` — no Mathlib: model, axes, scheme, the stratum-parametric
+  biconditional, corollaries, the feeding lemmas for the factorization display.
 - `Effective/` — Mathlib: the computable stratum, the factorization display
-  (`factorization_COMP`).
+  (`factorization_COMP`), the necessity ablations, lifting at the computable
+  stratum, honest tags, and the connective rule for compound claims.
 - `Transport/` — the record-transport law.
-- `Ceiling/` — the general (domain-neutral) verification ceiling.
-- `Witness/` — the forced generator and the cell table; the query term
+- `Ceiling/` — the docimastic calculus: what an artifact stands on (closed,
+  vouched, anonymous parts; distance), and the general (domain-neutral)
+  verification ceiling.
+- `Witness/` — the forced generator and the cell table; the connective rule's
+  soundness, optimality and inexactness; the query term
   grammar and its coverage/nominative adequacy legs, over a flat fold monoid
   and, widened, over positional summaries typed by their window's endpoints;
   and the positional boundary theorem (extracting a local positional
@@ -71,6 +78,8 @@ never `sorryAx`) and fails on any axiom declaration in a project module. A
 change that adds a flagship adds its guard there.
 
 ## Names
-"Trichotomy" is the theorem; "Factoring Trust" is the work; "verification
-ceiling" is the general companion; "surety ceiling" is its build-domain
-specialization (the follow-up paper).
+"Trichotomy" is the theorem; "Factoring Trust" is the work; the two calculi
+are the *monimic* (claims over a record) and the *docimastic* (what an artifact
+stands on); "verification ceiling" is the docimastic calculus's general
+theorem; "surety ceiling" is its build-domain specialization (the follow-up
+paper).
