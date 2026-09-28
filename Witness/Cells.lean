@@ -13,6 +13,11 @@ The two nominal cells `(¬D, scheme-exists, ·)` are therefore **empty by
 theorem** (`undetermined_cell_empty`/`undetermined_cell_empty_nonmonotone`
 below), leaving six inhabited cells: one verifiable cell and five distinct
 trust flavors, each with its own witness claim, grade, and minimal cure.
+Stated on certifiability of the claim itself, a checker reading only the
+record, the same emptiness is `Factoring.Certifiable.determined`, and at the
+computable stratum the whole table is one theorem,
+`Effective.Cells.cells_realized`: a triple of bits is some claim's exactly
+when its certifiability bit implies its determination bit.
 
 ## Grades
 

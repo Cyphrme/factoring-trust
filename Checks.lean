@@ -79,6 +79,30 @@ info: 'TrichotomyComp.trichotomy_over' depends on axioms: [propext, Classical.ch
 #print axioms TrichotomyComp.trichotomy_over
 
 /--
+info: 'Factoring.unique_fibred' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.unique_fibred
+
+/--
+info: 'TrichotomyComp.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.factoring_canonical
+
+/--
+info: 'Witness.Grammar.Cell.bits_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Witness.Grammar.Cell.bits_iff
+
+/--
+info: 'Effective.Cells.cells_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Cells.cells_realized
+
+/--
 info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
@@ -1033,6 +1057,29 @@ example :=
     (Effective.Connectives.Tagged.and
       (.flat (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2))
       (.not (.flat (Effective.HonestGrammar.row3CTerm (Entry := ℕ) (Context := Bool) 3))))
+
+/-! ### (o) the canonical factoring and the eight cells, at `Entry := ℕ` -/
+
+/-- The canonical factoring's existence half at the computable identity
+    commitment: each of the four verification questions is its factors. -/
+example := (TrichotomyComp.factoring_canonical (Context := Bool)
+  (TrichotomyComp.idCommitmentPC (Entry := ℕ)) TrichotomyComp.idCommitmentPC_C_computable
+  TrichotomyComp.idCommitmentPC_VC_computablePred).1
+
+/-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
+example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
+    (Factoring.Certifiable TrichotomyComp.computable
+      (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
+    (Monotone φ ↔ true = true) :=
+  fun h => absurd ((Effective.Cells.cells_realized false true true).mp h rfl) (by decide)
+
+/-- An inhabited cell: some claim over `ℕ` is determined, monotone, and not
+    computably certifiable (row 4). -/
+example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
+    (Factoring.Certifiable TrichotomyComp.computable
+      (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
+    (Monotone φ ↔ true = true) :=
+  (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
 
 end Checks
 

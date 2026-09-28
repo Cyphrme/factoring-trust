@@ -28,6 +28,15 @@ as much as prefix; `comp_COMP_iff` is `trichotomy_at` and
 `trichotomy_snap_COMP_iff` is `snapshot_at`, the list model's forms. The forward
 direction of `trichotomy_snap_COMP_iff` gives the certifiability trilemma's
 impossibility corner (`certifiability_trilemma_impossibility`).
+
+## The factoring is canonical
+
+A claim has four verification questions, snapshot or enduring, at the oracle
+or at this stratum. `factoring_canonical` answers each by the three conditions
+(determination; computable certifiability of the claim; monotonicity), and
+shows by `Factoring.unique_fibred` that any factoring into a condition on the
+claim, one on the power asked only of claims meeting it, and one on growth,
+each vacuous where its part is trivial, has those same factors.
 Their two sides are `EnduringAt`/`SnapshotAt` and `Certifiable` at `computable` by
 definition, so each proof is one application. `hCComp : Computable Γ.C` enters
 both directions: the forward one reindexes the verifier along `(w, t) ↦ (Γ.C w, t)`
@@ -187,6 +196,75 @@ theorem certifiability_trilemma_impossibility
   intro hex
   obtain ⟨_, hcm⟩ := (trichotomy_snap_COMP_iff Γ φ hCComp).mp hex
   exact hnc hcm
+
+/-! ## The factoring is canonical, at the oracle and computable strata
+
+`Factoring.unique_fibred` instantiated with the list model's own marginals: of a
+claim's four verification questions, snapshot or enduring at the oracle or the
+computable stratum, the three conditions are the factors, and any other
+factoring by parts has the same factors. -/
+
+/-- Verification of a list-model claim over `Γ`, indexed by the stratum's power
+    (`false` the oracle, `true` the computable stratum) and by growth (`false`
+    the snapshot, `true` growth by prefix). -/
+def verification {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
+    [Primcodable Γ.VCProof] : Bool → Bool → Claim Entry Context → Prop
+  | false, false, φ => SnapshotAt oracle () Γ φ
+  | true, false, φ => SnapshotAt computable (inferInstance : Primcodable Comm) Γ φ
+  | false, true, φ => EnduringAt oracle () Γ φ
+  | true, true, φ => EnduringAt computable (inferInstance : Primcodable Comm) Γ φ
+
+/-- **The factoring is canonical.** Over a commitment whose function is
+    `Computable` and whose extension check is `ComputablePred`: each of the four
+    verification questions is determination, then computable certifiability
+    of the claim if the stratum is the computable one, then monotonicity if the
+    growth is the record's (existence); and any factoring into a condition `A`
+    on the claim, a condition `B` on the power asked only of claims meeting `A`
+    and vacuous at the oracle, and a condition `C` on growth vacuous for the
+    snapshot, has `A` determination, `B` computable certifiability, and `C`
+    monotonicity on the determined claims (uniqueness). -/
+theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
+    [Primcodable Γ.VCProof] (hCComp : Computable Γ.C)
+    (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
+    (∀ s g (φ : Claim Entry Context), verification Γ s g φ ↔
+        ∃ _ : Determined φ, (s = true → Factoring.Certifiable computable
+          (inferInstance : Primcodable (Record Entry)) φ) ∧ (g = true → Monotone φ)) ∧
+    ∀ (A : Claim Entry Context → Prop) (B : Bool → ∀ φ, A φ → Prop)
+      (C : Bool → Claim Entry Context → Prop),
+      (∀ s g φ, verification Γ s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ) →
+      (∀ φ a, B false φ a) → (∀ φ, C false φ) →
+        (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔
+          Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) ∧
+          (∀ φ, Determined φ → (C true φ ↔ Monotone φ)) := by
+  let Cert : Claim Entry Context → Prop :=
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+  have hcert : ∀ φ : Claim Entry Context, (∃ hd : Determined φ,
+      ComputableMembership (determinedProj φ hd)) ↔ Determined φ ∧ Cert φ := fun φ =>
+    (certifiable_iff_proj (S := computable) (eR := inferInstance) (φ := φ)).symm.trans
+      ⟨fun h => ⟨h.determined, h⟩, And.right⟩
+  have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Determined φ := fun φ =>
+    (snapshotAt_oracle_iff Γ φ).trans (snapshot_iff_determined_ALL Γ φ)
+  have m_co : ∀ φ : Claim Entry Context, verification Γ true false φ ↔ Determined φ ∧ Cert φ := fun φ =>
+    (snapshot_at computable_closed hCComp
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
+  have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔ Determined φ ∧ Monotone φ := fun φ =>
+    (enduringAt_oracle_iff Γ φ).trans ((trichotomy_ALL_iff Γ φ).trans
+      ⟨fun ⟨hd, _, hm⟩ => ⟨hd, hm⟩, fun ⟨hd, hm⟩ => ⟨hd, hasChecker_trivial _, hm⟩⟩)
+  have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔ (Determined φ ∧ Cert φ) ∧ Monotone φ :=
+    fun φ => (trichotomy_at computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ).trans
+      ⟨fun ⟨hd, h, hm⟩ => ⟨(hcert φ).mp ⟨hd, h⟩, hm⟩,
+        fun ⟨h, hm⟩ => let ⟨hd, h⟩ := (hcert φ).mpr h; ⟨hd, h, hm⟩⟩
+  refine ⟨fun s g φ => ?_, fun A B C hfac hB hC =>
+    Factoring.unique_fibred Determined Cert Monotone (verification Γ) m_oo m_co m_oe
+      A B C hfac hB hC⟩
+  cases s <;> cases g
+  · exact (m_oo φ).trans ⟨fun hd => ⟨hd, nofun, nofun⟩, fun ⟨hd, _⟩ => hd⟩
+  · exact (m_oe φ).trans ⟨fun ⟨hd, hm⟩ => ⟨hd, nofun, fun _ => hm⟩,
+      fun ⟨hd, _, hm⟩ => ⟨hd, hm rfl⟩⟩
+  · exact (m_co φ).trans ⟨fun ⟨hd, hc⟩ => ⟨hd, fun _ => hc, nofun⟩,
+      fun ⟨hd, hc, _⟩ => ⟨hd, hc rfl⟩⟩
+  · exact (m_ce φ).trans ⟨fun ⟨⟨hd, hc⟩, hm⟩ => ⟨hd, fun _ => hc, fun _ => hm⟩,
+      fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hc rfl⟩, hm rfl⟩⟩
 
 /-! ## The factorization display, at the computable stratum (M1c)
 

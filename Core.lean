@@ -40,8 +40,8 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Factoring` — the model stated once: records with a reflexive growth relation,
   a commitment whose extension proof is sound and complete for it, a stratum; the
   gate (`Certifiable.determined`), the trichotomy (`trichotomy`) and its snapshot leg
-  (`snapshot`) proved once over them. Namespace `Factoring`, beside
-  `EonEalm.Stratum`.
+  (`snapshot`) proved once over them, and the uniqueness of the factoring
+  (`unique_fibred`). Namespace `Factoring`, beside `EonEalm.Stratum`.
 * `Core.Model` — records, the extension order `⊑`, the prefix growth, worlds, claims.
 * `Core.Axes` — record-determined, monotone, and the non-vacuity of `Determined`.
 * `Core.Commitment` — the abstract commitment scheme, its reading as a commitment to

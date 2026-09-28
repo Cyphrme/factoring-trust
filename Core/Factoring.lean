@@ -47,6 +47,10 @@ soundness is soundness along equality.
 * `certifiable_iff`: certifiability is determination together with a checker
   for the record-only projection. It is the one place a witness context is
   needed, and it is the bridge to the form the list model states.
+* `unique_fibred`: the three conditions are forced. Any factoring of
+  verification into a condition on the claim, a condition on the stratum asked
+  only of claims meeting the first, and a condition on growth, each vacuous
+  where its part is trivial, has exactly these three factors.
 
 ## The polynomial stratum
 
@@ -310,5 +314,46 @@ theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
     exact ⟨W, eW, Chk, hChk, fun w _ => hφ w _⟩
   · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
     exact ⟨W, eW, Chk, hChk, fun w ξ => (hd w ξ _).trans (hφ w ())⟩
+
+/-! ## The factoring is forced
+
+Verification has four marginals, indexed by the stratum's power (the oracle,
+where every predicate is a verifier, or a bounded stratum) and by growth (none,
+the snapshot, or the record's growth): snapshot at the oracle is determination
+(`snapshot` with `certifiable_iff`, every projection certifiable at the oracle);
+snapshot at the stratum adds certifiability; enduring at the oracle adds
+monotonicity (`trichotomy`). `unique_fibred` shows those marginals force the
+factors: a factoring into a condition `A` on the claim, a condition `B` on the
+stratum asked only of claims meeting `A` and vacuous at the oracle, and a
+condition `C` on growth vacuous with no growth, has `A` determination, `B`
+certifiability, and `C` monotonicity on the determined claims. The three
+conditions are the successive marginals of one chain, and no other factoring
+by parts exists. -/
+
+/-- **The factoring is unique.** Given verification `V s g` indexed by power
+    (`s`, false at the oracle) and growth (`g`, false for the snapshot) whose
+    three marginals are determination, determination and certifiability, and
+    determination and monotonicity, any factoring `V s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ`
+    with `B` vacuous at the oracle and `C` vacuous for the snapshot has
+    `A = Det`, `B true = Cert`, and `C true = Mono` on determined claims. -/
+theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
+    (V : Bool → Bool → Claim → Prop)
+    (m_oo : ∀ φ, V false false φ ↔ Det φ)
+    (m_co : ∀ φ, V true false φ ↔ Det φ ∧ Cert φ)
+    (m_oe : ∀ φ, V false true φ ↔ Det φ ∧ Mono φ)
+    (A : Claim → Prop) (B : Bool → ∀ φ, A φ → Prop) (C : Bool → Claim → Prop)
+    (hfac : ∀ s g φ, V s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ)
+    (hB : ∀ φ a, B false φ a) (hC : ∀ φ, C false φ) :
+    (∀ φ, A φ ↔ Det φ) ∧ (∀ φ (a : A φ), B true φ a ↔ Cert φ) ∧
+      (∀ φ, Det φ → (C true φ ↔ Mono φ)) := by
+  have hA : ∀ φ, A φ ↔ Det φ := fun φ => by
+    rw [← m_oo, hfac]; exact ⟨fun h => ⟨h, hB φ h, hC φ⟩, fun ⟨h, _⟩ => h⟩
+  refine ⟨hA, fun φ a => ?_, fun φ hd => ?_⟩
+  · have := (hfac true false φ).symm.trans (m_co φ)
+    exact ⟨fun hb => (this.mp ⟨a, hb, hC φ⟩).2,
+      fun hc => let ⟨_, hb, _⟩ := this.mpr ⟨(hA φ).mp a, hc⟩; hb⟩
+  · have := (hfac false true φ).symm.trans (m_oe φ)
+    exact ⟨fun hc => (this.mp ⟨(hA φ).mpr hd, hB φ _, hc⟩).2,
+      fun hm => (this.mpr ⟨hd, hm⟩).2.2⟩
 
 end Factoring
