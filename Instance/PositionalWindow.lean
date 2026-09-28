@@ -68,13 +68,15 @@ polylogarithmic whenever both `D.bound` and `s` are, as for `binaryCover`
 (`Instance.Window`). This is an upper bound only; no lower bound on
 certificates is claimed. `s` constant corresponds to the distributive or
 algebraic aggregate of Gray et al.'s data-cube classification; `s` logarithmic
-is the compact range (`Instance.Consistency.compact_foldBounded`). The free
+is the compact range (`Instance.Consistency.compact_foldBounded`), and so is a
+count at the size that charges its bits (`count_foldBounded`, with
+`count_certCost` the bound on its certificates). The free
 collapse is outside every sublinear bound at the size that counts its entries
 (`list_not_foldBounded`).
 
 The size is part of the carrier's specification, not something these
-theorems check: a caller may declare any `Size`, `fun _ _ _ => 0`
-included, and `FoldBounded` then holds vacuously. A bound is only as
+theorems check: a caller may declare any `Size`, and at a constant one every
+measure is `FoldBounded` by that constant (`foldBounded_const`). A bound is only as
 meaningful as its unit, which is why the free collapse is stated at entry
 count, and why a digest carrier's bound means something only when one
 digest is one fixed-size cell (`Instance.Consistency`, "The size of a
@@ -659,6 +661,81 @@ theorem list_not_foldBounded (E : Type) [Inhabited E] (s : Nat → Nat) (k : Nat
   rw [listFold_size] at hle
   simp only [Nat.sub_zero] at hle
   omega
+
+/-- **A constant size bounds every measure.** At the size that charges `k` per
+    summary, every measure over every carrier is `FoldBounded` by the constant
+    `k`: a bound says nothing until its unit does. -/
+theorem foldBounded_const (μ : PositionalMeasure M Entry) (k : Nat) :
+    FoldBounded Γm (fun _ _ _ => k) μ (fun _ => k) :=
+  fun _ _ _ _ _ => Nat.le_refl k
+
+/-! ### The count summary
+
+Counting the entries of a window that satisfy a predicate is a fold into
+natural-number addition, position-free. At the size that charges a count its
+bits, every window's count fits in `log₂ (b − a) + 1` bits, a monotone bound,
+so the count's certificates are polylogarithmic in bits: `certCost` at most
+the openings times `log₂ (b − a) + 1`. In machine words holding a count up to
+the record's length, the same summary is constant (`foldBounded_const`). -/
+
+/-- Natural-number addition as a fold monoid: the carrier of a count. -/
+def countMonoid : FoldMonoid Nat where
+  op := (· + ·)
+  e := 0
+  assoc := Nat.add_assoc
+  id_left := Nat.zero_add
+  id_right := Nat.add_zero
+
+/-- The count measure: one for an entry satisfying `p`, zero otherwise, at
+    every position. -/
+def countMeasure (p : Entry → Bool) : PositionalMeasure (fun _ _ => Nat) Entry :=
+  fun _ e => if p e then 1 else 0
+
+/-- A list's count is at most its length. -/
+theorem foldAll_count_le (p : Entry → Bool) (l : Record Entry) :
+    foldAll countMonoid (fun e => if p e then 1 else 0) l ≤ l.length := by
+  induction l with
+  | nil => exact Nat.zero_le _
+  | cons x xs ih =>
+      have h := foldAll_append countMonoid (fun e => if p e then 1 else 0) [x] xs
+      simp only [List.singleton_append] at h
+      rw [h]
+      show 0 + (if p x then 1 else 0) + _ ≤ _
+      simp only [List.length_cons]
+      split <;> omega
+
+/-- **The count is bounded in bits.** Every window's count costs at most
+    `log₂ (b − a) + 1` bits. -/
+theorem count_foldBounded (p : Entry → Bool) :
+    FoldBounded (flat countMonoid) (fun _ _ n => Nat.log2 n + 1) (countMeasure p)
+      (fun k => Nat.log2 k + 1) := by
+  intro w a b hab hb
+  show Nat.log2 (positionalFold (flat countMonoid) (fun _ e => if p e then 1 else 0)
+    w a b hab hb) + 1 ≤ Nat.log2 (b - a) + 1
+  rw [positionalFold_flat, rangeFold_eq_foldAll_slice]
+  have hle := foldAll_count_le p (slice w a b)
+  have hlen : (slice w a b).length = b - a := by
+    simp only [slice, List.length_drop, List.length_take]; omega
+  rw [hlen] at hle
+  have := Instance.Window.log2_mono hle
+  omega
+
+/-- **The count row.** An accepted certificate for a count window over `[a, b)`
+    costs at most the decomposition's opening bound times `log₂ (b − a) + 1`
+    bits: `positionalWindowScheme_certCost` at the count measure, under an
+    opener sound and complete on the decomposition's blocks. -/
+theorem count_certCost (Opc : BlockOpener Comm (fun _ _ => Nat)) (p : Entry → Bool)
+    (Dc : Decomposition) (Context : Type) (finalize : Nat → V) (a b : Nat) (v : V)
+    (Pc : Block → Prop) (hc : OpeningCompleteOn (flat countMonoid) Γ Opc (countMeasure p) Pc)
+    (hP : ∀ a b, ∀ blk ∈ Dc.cover a b, Pc blk)
+    (H : OpeningSound (flat countMonoid) Γ Opc (countMeasure p))
+    (w : Record Entry) (c : List (Σ _ : Block, Nat))
+    (hacc : (positionalWindowScheme (flat countMonoid) Γ Opc Dc Context (countMeasure p)
+      (fun n => finalize n) a b v Pc hc hP).V (Γ.C w) c) :
+    certCost (fun _ _ n => Nat.log2 n + 1) c ≤ Dc.bound a b * (Nat.log2 (b - a) + 1) :=
+  positionalWindowScheme_certCost (flat countMonoid) Γ Opc Dc Context (countMeasure p)
+    (fun n => finalize n) a b v Pc hc hP H _ _
+    (fun h => Nat.succ_le_succ (Instance.Window.log2_mono h)) (count_foldBounded p) w c hacc
 
 /-! ## Recovery — the position-forgotten case
 

@@ -133,6 +133,12 @@ info: 'Witness.PositionalGrammar.no_term_denotes_context_claim' depends on axiom
 #print axioms Witness.PositionalGrammar.no_term_denotes_context_claim
 
 /--
+info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.count_certCost
+
+/--
 info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
@@ -1149,6 +1155,24 @@ example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Witness.Positional.Po
     ¬ ∃ t : @Witness.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
         Witness.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
   Witness.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+
+/-! ### (s) the count row at a concrete opener -/
+
+/-- The count row's hypotheses are met by the honest opener over the identity
+    commitment and the binary cover: an accepted count certificate costs at most
+    the cover's openings times `log₂ (b − a) + 1` bits. -/
+example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
+    (c : List (Σ _ : Instance.Window.Block, Nat))
+    (hacc : (Instance.PositionalWindow.positionalWindowScheme
+      (Witness.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
+      (Instance.Consistency.honestOpener _ idCommitment (Instance.PositionalWindow.countMeasure p))
+      Instance.Window.binaryCover Bool (Instance.PositionalWindow.countMeasure p) (fun n => n)
+      a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
+      (idCommitment.C w) c) :
+    Instance.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Instance.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Instance.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Instance.Consistency.honestOpener_sound _ _ _) w c hacc
 
 end Checks
 
