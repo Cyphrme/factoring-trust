@@ -2,8 +2,7 @@
 
 ## Goal
 The canonical, self-contained, machine-checked Lean artifact and paper for
-**Factoring Trust: A Machine-Checked Characterization of Where Verification Must
-End**. The result: trust is the complement of verifiability, and above a floor
+**Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims**. The result: trust is the complement of verifiability, and above a floor
 that complement FACTORS — verification fails for exactly three reasons
 (determination, certifiability, monotonicity), each failure naming whom you must
 trust and what the cure costs, with the "exactly" carried by a machine-checked

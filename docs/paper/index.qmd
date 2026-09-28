@@ -1,5 +1,5 @@
 ---
-title: 'Factoring Trust: A Machine-Checked Calculus of Where Verification Must End'
+title: 'Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims'
 author:
   - name: Timothy DeHerrera
     affiliations:
