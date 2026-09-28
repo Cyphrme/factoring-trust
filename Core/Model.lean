@@ -38,9 +38,9 @@ def Ext {Entry : Type} (w w' : Record Entry) : Prop := ∃ u : List Entry, w' = 
 
 @[inherit_doc] scoped infix:50 " ⊑ " => Ext
 
-/-- Reflexivity, proved by induction rather than by `simp`, so that nothing
-    built on `prefixGrowth` (the list model's `Monotone` among them) acquires
-    an axiom from it. -/
+/-- Every record extends itself. Proved by induction, so that nothing built on
+    `prefixGrowth` (the list model's `Monotone` among them) acquires an axiom
+    from it. -/
 theorem ext_refl {Entry : Type} (w : Record Entry) : w ⊑ w :=
   ⟨[], by induction w with
     | nil => rfl
