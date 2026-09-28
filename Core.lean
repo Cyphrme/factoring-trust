@@ -63,5 +63,6 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Factorization` — the record-side forms `determined_iff_factors` and
   `monotone_iff_projUpClosed` the factorization display assembles.
 * `Core.Growth` — the list model over an arbitrary reflexive growth relation
-  (`endurance_iff_monotone_over`), with element inclusion as a second instance.
+  (`endurance_iff_monotone_over`), with element inclusion as a second instance, and
+  the erasure lemma (`presence_endures_iff_erases_nothing`).
 -/

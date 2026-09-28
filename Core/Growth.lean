@@ -17,6 +17,8 @@ this module reads it back at the list model with the growth left free.
   order that is not a prefix order, and the order CALM's monotonicity lives over.
 * `snapshot_characterization_orderfree`: the snapshot leg takes the commitment
   function and its injectivity and no growth relation at all.
+* `presence_endures_iff_erases_nothing`: over any reflexive growth, every claim
+  that an entry is present endures exactly when growth erases nothing.
 
 The two legs are generic for different reasons. Endurance is generic because
 monotonicity absorbs what transitivity would supply: the enduring verifier reaches
@@ -103,6 +105,40 @@ theorem endurance_iff_monotone_incl
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
       ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
   endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
+
+/-! ## Presence endures exactly when growth erases nothing
+
+A property monimographs have, not a redefinition of them: over any reflexive
+growth, every claim that an entry is present endures exactly when growth never
+removes an entry, that is, when it is contained in inclusion. Appending erases
+nothing, so a log is such a record; overwriting erases, so a map alone is not,
+and a map backed by a log is, because its record is the log. -/
+
+/-- The claim that the entry `e` is present in the record. -/
+def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
+
+/-- Growth erases nothing exactly when every presence claim is monotone over
+    it. The backward direction reads monotonicity at any one context. -/
+theorem erases_nothing_iff (G : Factoring.Growth (Record Entry)) :
+    (∀ w w', G.grow w w' → Incl w w') ↔ ∀ e, Factoring.Monotone G (present Context e) :=
+  ⟨fun h _ w w' _ he hg => h w w' hg _ he,
+   fun h w w' hg e he => h e w w' Classical.ofNonempty he hg⟩
+
+/-- **Presence endures exactly when growth erases nothing.** For records growing
+    by any reflexive relation `G`, over a commitment whose extension proof is
+    sound and complete for `G`, every claim that an entry is present has an
+    enduring scheme iff `G` is contained in inclusion: `Factoring.trichotomy` at
+    the oracle stratum, where a presence claim is always certifiable, with
+    `erases_nothing_iff`. -/
+theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry))
+    {Comm : Type} (Γ : Factoring.Commitment G Comm) :
+    (∀ w w', G.grow w w' → Incl w w') ↔
+      ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) := by
+  rw [erases_nothing_iff (Context := Context)]
+  refine forall_congr' fun e => ?_
+  rw [Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial]
+  exact ⟨fun hm => ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩, hm⟩, And.right⟩
 
 /-! ## An existential entry-claim, monotone over `Ext`
 

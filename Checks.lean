@@ -115,6 +115,12 @@ info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #print axioms Instance.SelfInstance.grades_readerAdmitting
 
 /--
+info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.presence_endures_iff_erases_nothing
+
+/--
 info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
@@ -1100,6 +1106,29 @@ example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
 example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .cited)] = [.attestGap] ∧
     Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .cited)] = [.attestGap] := by
   decide +kernel
+
+/-! ### (q) the erasure lemma, both ways -/
+
+/-- A log erases nothing: over the identity commitment to records growing by
+    prefix, every presence claim endures. -/
+example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := ℕ)).extension.C
+    (prefixGrowth ℕ).grow (present Bool e) :=
+  (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment.extension).mp
+    fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
+
+/-- Growth that may overwrite the record: any record may follow any other. -/
+def overwriteGrowth : Factoring.Growth (Record ℕ) := ⟨fun _ _ => True, fun _ => trivial⟩
+
+/-- The identity commitment to records that may be overwritten. -/
+def overwriteCommitment : Factoring.Commitment overwriteGrowth (Record ℕ) :=
+  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
+
+/-- A record that may be overwritten erases: some presence claim does not
+    endure, since `[0]` may be followed by `[]`. -/
+example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
+    overwriteGrowth.grow (present Bool e) := fun h =>
+  absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
+    [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 end Checks
 
