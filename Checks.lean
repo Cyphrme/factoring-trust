@@ -103,6 +103,18 @@ info: 'Effective.Cells.cells_realized' depends on axioms: [propext, Classical.ch
 #print axioms Effective.Cells.cells_realized
 
 /--
+info: 'Instance.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.SelfInstance.grades_machineOnly
+
+/--
+info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.SelfInstance.grades_readerAdmitting
+
+/--
 info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
@@ -1080,6 +1092,14 @@ example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
       (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
     (Monotone φ ↔ true = true) :=
   (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
+
+/-! ### (p) the self-instance's cited branch, which the paper does not yet use -/
+
+/-- A cited claim is vouched and not closed under either policy: its source's
+    vouch establishes it, and nothing corroborates it. -/
+example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .cited)] = [.attestGap] ∧
+    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .cited)] = [.attestGap] := by
+  decide +kernel
 
 end Checks
 

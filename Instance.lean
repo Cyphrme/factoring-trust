@@ -6,6 +6,8 @@ import Instance.Window
 import Instance.PositionalWindow
 import Instance.Consistency
 import Instance.OffImage
+import Instance.Grades
+import Instance.SelfInstance
 
 /-!
 # Instance — the three generality witnesses over Core (two, over the neutral ceiling)
@@ -42,4 +44,12 @@ well-formedness, plus its own Row-3 (currency) witness.
 * `Instance.OffImage` — the bounded window scheme is not image-sound: an
   opener meeting its soundness and completeness hypotheses accepts at a
   digest no record produces.
+* `Instance.Grades` — the reviewer's guide's grades read as the standing
+  calculus judging the paper: the paper one derived node over its claims,
+  each claim's node and evidence fixed by its grade, and two admission
+  policies, machine-only and reader-admitting.
+* `Instance.SelfInstance` — generated from the paper's claim markers by
+  `docs/paper/tools/make_appendices.py`: every claim's grade is
+  `Ceiling.classify`'s verdict on it, under both policies, by kernel
+  evaluation.
 -/
