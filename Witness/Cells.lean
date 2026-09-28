@@ -13,6 +13,11 @@ The two nominal cells `(¬D, scheme-exists, ·)` are therefore **empty by
 theorem** (`undetermined_cell_empty`/`undetermined_cell_empty_nonmonotone`
 below), leaving six inhabited cells: one verifiable cell and five distinct
 trust flavors, each with its own witness claim, grade, and minimal cure.
+Stated on certifiability of the claim itself, a checker reading only the
+record, the same emptiness is `Factoring.Certifiable.determined`, and at the
+computable stratum the whole table is one theorem,
+`Effective.Cells.cells_realized`: a triple of bits is some claim's exactly
+when its certifiability bit implies its determination bit.
 
 ## Grades
 
@@ -20,10 +25,9 @@ Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
 inhabitant — the `inclusionClaim`/`revokedClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
-semi-decidability is a theorem this workspace cites rather than proves;
-see `Witness.Generator`'s module doc for why no computation model is built
-there, and `Core.Corollaries`' `hasChecker_trivial` for why the oracle
-stratum cannot manufacture a `¬Σ₁` fact either).
+semi-decidability is a theorem this workspace cites rather than proves,
+modelling no generator; `Core.Corollaries`' `hasChecker_trivial` is why the
+oracle stratum cannot manufacture a `¬Σ₁` fact either).
 
 The two `¬C` rows carry both grades. Their *cited* witness is degeneracy,
 as below. Their *mechanized* inhabitant is a different claim — divergence
@@ -120,14 +124,13 @@ Core-only). -/
 
 /-! ## Row 4 — (D, ¬C, M), "trust the voucher"
 
-The cited witness — `Witness.Generator.degenerate`/`genuine` — is cited,
-never restated: "the committed generator is degenerate" is fixed by the
-bytes (`Witness.Generator.degenerate_extensional`), monotone (a committed
-generator stays committed, so once degenerate, always degenerate under
-further extension of the record), and non-certifiable by Rice–Shapiro (a
-purely semantic property of an unbounded-domain generator's denotation —
-`Witness.Generator`'s module doc explains why this file's package
-mechanizes no computation model to state that theorem about).
+The cited witness is generator degeneracy, cited and not modelled: "the
+committed generator is degenerate" (its denotation has a finite range) is
+fixed by the committed bytes, monotone (a committed generator stays
+committed, so once degenerate, always degenerate under further extension of
+the record), and non-certifiable by Rice–Shapiro (a purely semantic property
+of an unbounded-domain generator's denotation, which no computation model in
+this package is built to state).
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.stuckClaim` — "some entry names a build that
@@ -169,8 +172,8 @@ degenerate"
 The composed reading: bytes-fixed (as row 4), but now flips on further
 extension of the record (the current head's generator need not be the
 prior head's), and Rice–Shapiro-blocked exactly as row 4: its
-certifiability failure is cited, from `Witness.Generator`'s degeneracy
-predicate, not mechanized here.
+certifiability failure is cited, as generator degeneracy, not mechanized
+here.
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.unsettledClaim` — "no entry names a build that

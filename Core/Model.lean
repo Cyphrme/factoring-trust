@@ -1,3 +1,5 @@
+import Core.Factoring
+
 /-!
 # Model — records, worlds, claims
 
@@ -36,7 +38,13 @@ def Ext {Entry : Type} (w w' : Record Entry) : Prop := ∃ u : List Entry, w' = 
 
 @[inherit_doc] scoped infix:50 " ⊑ " => Ext
 
-theorem ext_refl {Entry : Type} (w : Record Entry) : w ⊑ w := ⟨[], by simp⟩
+/-- Every record extends itself. Proved by induction, so that nothing built on
+    `prefixGrowth` (the list model's `Monotone` among them) acquires an axiom
+    from it. -/
+theorem ext_refl {Entry : Type} (w : Record Entry) : w ⊑ w :=
+  ⟨[], by induction w with
+    | nil => rfl
+    | cons a w ih => exact congrArg (a :: ·) ih⟩
 
 theorem ext_trans {Entry : Type} {w w' w'' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w'') :
     w ⊑ w'' := by
@@ -57,6 +65,9 @@ theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : 
     have : u.length = 0 := by omega
     exact List.length_eq_zero_iff.mp this
   rw [hu, this, List.append_nil]
+
+/-- The list model's growth: records grow by appending, `⊑`. -/
+def prefixGrowth (Entry : Type) : Factoring.Growth (Record Entry) := ⟨Ext, ext_refl⟩
 
 /-- Worlds = R × Ξ, over an entry alphabet `Entry` and an ambient-context type
     `Context`. -/

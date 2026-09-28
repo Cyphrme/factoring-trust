@@ -11,12 +11,14 @@ import Effective.Necessity
 /-!
 # Effective — the computable stratum
 
-The one Mathlib-dependent package: `Effective.Trichotomy` instantiates `Core.Stratum`
+The one Mathlib-dependent package: `Effective.Trichotomy` instantiates `EonEalm.Stratum`
 at Turing-computability, using `Mathlib.Computability.Halting`'s
 `Computable`/`ComputablePred`/`Primcodable` vocabulary in place of Lean-internal
 `Decidable`, so `Core`'s snapshot and enduring biconditionals hold there as
 instances. `Effective.Cells` annotates the
-cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses, and
+cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses and
+proves the table as one theorem, eight bit triples of which exactly the six
+rows are realized (`cells_realized`), and
 `Effective.NonCertifiable` inhabits the two certifiability-failure rows with
 `Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
 `Effective.Lifting` shows computable certifiability is preserved and reflected by

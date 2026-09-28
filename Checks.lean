@@ -49,7 +49,97 @@ anywhere in this project's own modules, reachable or not.
 /-! ## The axiom footprint, flagship by flagship -/
 
 /--
-info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.trichotomy' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.trichotomy
+
+/--
+info: 'Factoring.snapshot' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.snapshot
+
+/--
+info: 'Factoring.Certifiable.determined' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.Certifiable.determined
+
+/--
+info: 'EonEalm.certifiable_iff_proj' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.certifiable_iff_proj
+
+/--
+info: 'TrichotomyComp.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.trichotomy_over
+
+/--
+info: 'Factoring.unique_fibred' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.unique_fibred
+
+/--
+info: 'TrichotomyComp.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.factoring_canonical
+
+/--
+info: 'Witness.Grammar.Cell.bits_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Witness.Grammar.Cell.bits_iff
+
+/--
+info: 'Effective.Cells.cells_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Cells.cells_realized
+
+/--
+info: 'Instance.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.SelfInstance.grades_machineOnly
+
+/--
+info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.SelfInstance.grades_readerAdmitting
+
+/--
+info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.presence_endures_iff_erases_nothing
+
+/--
+info: 'Witness.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.denote_context_blind_empty
+
+/--
+info: 'Witness.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.no_term_denotes_context_claim
+
+/--
+info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.PositionalWindow.count_certCost
+
+/--
+info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.snapshot_characterization
@@ -61,13 +151,13 @@ info: 'EonEalm.endurance_iff_monotone' depends on axioms: [propext, Classical.ch
 #print axioms EonEalm.endurance_iff_monotone
 
 /--
-info: 'EonEalm.trichotomy_at' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.trichotomy_at' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.trichotomy_at
 
 /--
-info: 'EonEalm.determined_monotone_of_enduringAt' depends on axioms: [propext]
+info: 'EonEalm.determined_monotone_of_enduringAt' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms EonEalm.determined_monotone_of_enduringAt
@@ -159,7 +249,7 @@ info: 'Trichotomy.Transport.neutral_cannot_cure' depends on axioms: [propext, Qu
 #print axioms Trichotomy.Transport.neutral_cannot_cure
 
 /--
-info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [propext, Classical.choice]
+info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
@@ -1003,6 +1093,86 @@ example :=
     (Effective.Connectives.Tagged.and
       (.flat (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2))
       (.not (.flat (Effective.HonestGrammar.row3CTerm (Entry := ℕ) (Context := Bool) 3))))
+
+/-! ### (o) the canonical factoring and the eight cells, at `Entry := ℕ` -/
+
+/-- The canonical factoring's existence half at the computable identity
+    commitment: each of the four verification questions is its factors. -/
+example := (TrichotomyComp.factoring_canonical (Context := Bool)
+  (TrichotomyComp.idCommitmentPC (Entry := ℕ)) TrichotomyComp.idCommitmentPC_C_computable
+  TrichotomyComp.idCommitmentPC_VC_computablePred).1
+
+/-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
+example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
+    (Factoring.Certifiable TrichotomyComp.computable
+      (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
+    (Monotone φ ↔ true = true) :=
+  fun h => absurd ((Effective.Cells.cells_realized false true true).mp h rfl) (by decide)
+
+/-- An inhabited cell: some claim over `ℕ` is determined, monotone, and not
+    computably certifiable (row 4). -/
+example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
+    (Factoring.Certifiable TrichotomyComp.computable
+      (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
+    (Monotone φ ↔ true = true) :=
+  (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
+
+/-! ### (p) the self-instance's cited branch, which the paper does not yet use -/
+
+/-- A cited claim is vouched and not closed under either policy: its source's
+    vouch establishes it, and nothing corroborates it. -/
+example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .cited)] = [.attestGap] ∧
+    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .cited)] = [.attestGap] := by
+  decide +kernel
+
+/-! ### (q) the erasure lemma, both ways -/
+
+/-- A log erases nothing: over the identity commitment to records growing by
+    prefix, every presence claim endures. -/
+example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := ℕ)).extension.C
+    (prefixGrowth ℕ).grow (present Bool e) :=
+  (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment.extension).mp
+    fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
+
+/-- Growth that may overwrite the record: any record may follow any other. -/
+def overwriteGrowth : Factoring.Growth (Record ℕ) := ⟨fun _ _ => True, fun _ => trivial⟩
+
+/-- The identity commitment to records that may be overwritten. -/
+def overwriteCommitment : Factoring.Commitment overwriteGrowth (Record ℕ) :=
+  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
+
+/-- A record that may be overwritten erases: some presence claim does not
+    endure, since `[0]` may be followed by `[]`. -/
+example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
+    overwriteGrowth.grow (present Bool e) := fun h =>
+  absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
+    [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
+
+/-! ### (r) positional context-blindness at `Context := Bool` -/
+
+/-- No positional term denotes "the context is `true`", at any carrier. -/
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Witness.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Witness.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Witness.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Witness.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+
+/-! ### (s) the count row at a concrete opener -/
+
+/-- The count row's hypotheses are met by the honest opener over the identity
+    commitment and the binary cover: an accepted count certificate costs at most
+    the cover's openings times `log₂ (b − a) + 1` bits. -/
+example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
+    (c : List (Σ _ : Instance.Window.Block, Nat))
+    (hacc : (Instance.PositionalWindow.positionalWindowScheme
+      (Witness.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
+      (Instance.Consistency.honestOpener _ idCommitment (Instance.PositionalWindow.countMeasure p))
+      Instance.Window.binaryCover Bool (Instance.PositionalWindow.countMeasure p) (fun n => n)
+      a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
+      (idCommitment.C w) c) :
+    Instance.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Instance.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Instance.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Instance.Consistency.honestOpener_sound _ _ _) w c hacc
 
 end Checks
 

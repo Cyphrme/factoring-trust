@@ -4,13 +4,14 @@ import Core.Snapshot
 # Endurance — EALM: Endurance As Logical Monotonicity
 
 Scoped inside the snapshot characterization's gate: for record-determined `φ` with
-`φ̂` oracle-certifiable, `φ` admits an **enduring** scheme iff `φ̂` is monotone.
+`φ̂` oracle-certifiable, `φ` admits an **enduring** scheme iff `φ` is monotone. Both
+directions are `trichotomy_ALL_iff`, the trichotomy at the oracle stratum.
 
-The (⟸) direction's construction: `c := (w₀, t, π)` with `w₀ := w` (completeness's own
-witness point), `t` an oracle-witness for `φ̂(w₀)`, `π` a reflexive `VC`-completeness
-proof `VC(C(w₀), C(w₀), π)`. Binding + `VC`-soundness force `c.w₀ ⊑ w` for any *later*
-verification anchor `w`; monotonicity then lifts `φ̂(c.w₀)` to `w` and, transitively, to
-any `w' ⊒ w`.
+The list model's enduring scheme is kept as an object, since `Transport.Lifting`
+studies it: its certificate is `(w₀, t, π)`, an anchor record, an oracle witness for
+`φ̂(w₀)`, and an extension proof from `w₀`'s commitment. Its verifier is
+`Factoring.enduringVerifier` at the list model, and its soundness is
+`Factoring.enduringVerifier_sound`.
 -/
 
 namespace EonEalm
@@ -24,32 +25,27 @@ def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry 
     (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := Record Entry × Witness × Γ.VCProof
-  V := fun h c => Chk c.1 c.2.1 ∧ Γ.VC (Γ.C c.1) h c.2.2
+  V := Factoring.enduringVerifier Γ.extension Chk
   completeness := fun w ξ hφ => by
     have hφ' : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
     obtain ⟨t, ht⟩ := (hnp w).mp hφ'
     obtain ⟨π, hπ⟩ := Γ.completeness w w (ext_refl w)
     exact ⟨(w, t, π), ht, hπ⟩
 
+/-- The enduring scheme is enduring-sound for a monotone claim:
+    `Factoring.enduringVerifier_sound` at prefix growth. -/
 theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hm : Monotone φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) :
-    EnduringSound (enduringScheme Γ φ hd Witness Chk hnp) := by
-  intro w c hacc w' ξ hww'
-  obtain ⟨hchk, hvc⟩ := hacc
-  have hw0w : c.1 ⊑ w := Γ.soundness c.1 w (Γ.C c.1) (Γ.C w) c.2.2 hvc rfl rfl
-  have hφ'c1 : determinedProj φ hd c.1 := (hnp c.1).mpr ⟨c.2.1, hchk⟩
-  have hφc1 : φ c.1 ξ := (determinedProj_iff hd c.1 ξ).mp hφ'c1
-  have hφw : φ w ξ := hm c.1 w ξ hφc1 hw0w
-  exact hm w w' ξ hφw hww'
+    EnduringSound (enduringScheme Γ φ hd Witness Chk hnp) :=
+  Factoring.enduringVerifier_sound Γ.extension
+    (fun w ξ => (determinedProj_iff hd w ξ).symm.trans (hnp w)) (G := prefixGrowth Entry) hm
 
-/-- Endurance construction, packaged. -/
+/-- Endurance construction, packaged: the reverse direction of `trichotomy_ALL_iff`. -/
 theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hm : Monotone φ) (hnp : HasChecker (determinedProj φ hd)) :
-    ∃ S : Scheme Γ φ, EnduringSound S := by
-  obtain ⟨Witness, Chk, hchk⟩ := hnp
-  exact ⟨enduringScheme Γ φ hd Witness Chk hchk,
-    enduringScheme_enduringSound Γ φ hd hm Witness Chk hchk⟩
+    ∃ S : Scheme Γ φ, EnduringSound S :=
+  (trichotomy_ALL_iff Γ φ).mpr ⟨hd, hnp, hm⟩
 
 /-- Immediate from completeness + enduring soundness: `hφ` at `(w,ξ)` gives an
     accepting certificate `c` via completeness; enduring soundness on that `c` lifts
@@ -58,19 +54,14 @@ theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : 
     matches `endurance_iff_monotone`'s other leg. -/
 theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (hd : Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
-    (hsound : EnduringSound S) : Monotone φ := by
-  intro w w' ξ hφ hww'
-  obtain ⟨c, hc⟩ := S.completeness w ξ hφ
-  exact hsound w c hc w' ξ hww'
+    (hsound : EnduringSound S) : Monotone φ :=
+  (determined_monotone_of_enduringAt ((enduringAt_oracle_iff Γ φ).mpr ⟨S, hsound⟩)).2
 
 /-- Endurance, packaged as a single iff. -/
 theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
     (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone φ := by
-  constructor
-  · rintro ⟨S, hS⟩
-    exact endurance_forces_monotone hd hnp hS
-  · intro hm
-    exact endurance_construction Γ φ hd hm hnp
+    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone φ :=
+  ⟨fun ⟨_, hS⟩ => endurance_forces_monotone hd hnp hS,
+    fun hm => endurance_construction Γ φ hd hm hnp⟩
 
 end EonEalm

@@ -1,31 +1,29 @@
-import Core.Schemes
-import Core.CollisionExtraction
 import Core.Endurance
 
 /-!
-# Growth — the endurance biconditional needs only reflexivity
+# Growth — the list model over any reflexive growth relation
 
 `Core.Model` fixes `⊑` as list-prefix, and the paper's prose leans on records being
-**append-only**. This module shows that premise is doing no work in the
-central result: `endurance_iff_monotone_over` is `Core.Endurance`'s biconditional
-restated over an *arbitrary* relation `grow` on records, and the only property of
-`grow` it consumes is **reflexivity**.
+**append-only**. That premise does no work in the central result: `Core.Factoring`
+states the trichotomy over any record type with a reflexive growth relation, and
+this module reads it back at the list model with the growth left free.
 
-Why transitivity is not needed is visible in `Core.Endurance`'s own proof rather than
-hidden: `enduringScheme_enduringSound` reaches `w'` from the certificate's anchor
-`c.1` by applying `Monotone` **twice** — once along `c.1 ⊑ w`, once along `w ⊑ w'` —
-never composing the two order steps. The monotonicity hypothesis absorbs exactly what
-transitivity would otherwise have supplied. Antisymmetry is never reached for at all.
+* `endurance_iff_monotone_over`: over any reflexive relation `grow`, with an
+  extension proof sound and complete for it, a determined, certifiable claim has an
+  enduring scheme iff it is monotone over `grow`. It is `Factoring.trichotomy` at
+  the oracle stratum.
+* **Element inclusion** (`Incl`, `inclGrowth`) is a second instance: a reflexive
+  order that is not a prefix order, and the order CALM's monotonicity lives over.
+* `snapshot_characterization_orderfree`: the snapshot leg takes the commitment
+  function and its injectivity and no growth relation at all.
+* `presence_endures_iff_erases_nothing`: over any reflexive growth, every claim
+  that an entry is present endures exactly when growth erases nothing.
 
-This is stated additively, not by refactoring `Core.Model`. Full parameterization of
-the *carrier* would be false advertising: `Effective.Trichotomy` unfolds `⊑` into
-`w ++ w'.drop w.length`, and `Witness.Cells` / `Effective.NonCertifiable` quantify
-over `e ∈ w`. Those genuinely need `Record = List Entry`. What is generic is the
-**order**, and that is what is claimed here and nowhere more.
-
-Two instantiations follow the theorem: list-prefix, recovering the concrete
-development, and **element-inclusion**, which is a reflexive order that is not a
-prefix order and is the order CALM's monotonicity actually lives over.
+The two legs are generic for different reasons. Endurance is generic because
+monotonicity absorbs what transitivity would supply: the enduring verifier reaches
+the presented record from its anchor by applying monotonicity twice, never composing
+two growth steps (`Factoring.enduringVerifier_sound`). Snapshot is generic because
+growth never enters.
 -/
 
 namespace EonEalm
@@ -33,13 +31,11 @@ namespace EonEalm
 variable {Entry Context : Type} [Nonempty Context]
 
 /-- **`Core.Endurance`'s biconditional over an arbitrary growth relation.**
-
-The commitment is taken apart into the two obligations that face the order — `VC`'s
-soundness and completeness — rather than bundled, so the hypothesis list is exactly
-what the proof consumes and nothing else. `binding` does not appear: the enduring leg
-never uses it.
-
-`hrefl` is the *only* property of `grow` required. -/
+    `Factoring.trichotomy` at the oracle stratum, with the commitment taken apart
+    into the two obligations that face the order — `VC`'s soundness and
+    completeness — so the hypothesis list is exactly what the proof consumes.
+    `binding` does not appear: the enduring leg never uses it, and `hrefl` is the
+    only property of `grow` required. -/
 theorem endurance_iff_monotone_over
     (grow : Record Entry → Record Entry → Prop) (hrefl : ∀ w, grow w w)
     {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
@@ -51,57 +47,29 @@ theorem endurance_iff_monotone_over
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
       ↔ (∀ w w' ξ, φ w ξ → grow w w' → φ w' ξ) := by
-  obtain ⟨Witness, Chk, hchk⟩ := hnp
-  constructor
-  · -- ⟹ : completeness supplies a certificate at `w`; enduring soundness on it
-    -- lifts `φ` to every `w' ⊒ w` at the same `ξ`, which is monotonicity verbatim.
-    rintro ⟨Proof, V, hcomplete, hsound⟩ w w' ξ hφ hww'
-    obtain ⟨c, hc⟩ := hcomplete w ξ hφ
-    exact hsound w c hc w' ξ hww'
-  · -- ⟸ : the construction. Certificate `(w, t, π)` with `π` the *reflexive*
-    -- completeness proof — the single use of `hrefl` in the development.
-    intro hm
-    refine ⟨Record Entry × Witness × VCProof,
-      fun h c => Chk c.1 c.2.1 ∧ VC (C c.1) h c.2.2, ?_, ?_⟩
-    · intro w ξ hφ
-      obtain ⟨t, ht⟩ := (hchk w).mp ((determinedProj_iff hd w ξ).mpr hφ)
-      obtain ⟨π, hπ⟩ := vc_complete w w (hrefl w)
-      exact ⟨(w, t, π), ht, hπ⟩
-    · rintro w c ⟨hcy, hvc⟩ w' ξ hww'
-      have hgrow : grow c.1 w := vc_sound c.1 w (C c.1) (C w) c.2.2 hvc rfl rfl
-      have hφc : φ c.1 ξ :=
-        (determinedProj_iff hd c.1 ξ).mp ((hchk c.1).mpr ⟨c.2.1, hcy⟩)
-      -- `Monotone` applied twice, never `grow` composed: this is why the order
-      -- needs no transitivity.
-      exact hm w w' ξ (hm c.1 w ξ hφc hgrow) hww'
+  let G : Factoring.Growth (Record Entry) := ⟨grow, hrefl⟩
+  let Γ : Factoring.Commitment G Comm :=
+    ⟨C, VCProof, VC, fun w₀ w π h => vc_sound w₀ w _ _ π h rfl rfl, vc_complete⟩
+  have hcert : Factoring.Certifiable oracle () φ :=
+    certifiable_iff_proj.mpr ⟨hd, (certifiable_oracle_iff _).mpr hnp⟩
+  have h := Factoring.trichotomy (eR := ()) (eC := ()) oracle_closed Γ () trivial trivial φ
+  exact ⟨fun ⟨P, V, hc, hs⟩ => (h.mp ⟨P, (), V, trivial, hc, hs⟩).2,
+    fun hm => let ⟨P, _, V, _, hc, hs⟩ := h.mpr ⟨hcert, hm⟩; ⟨P, V, hc, hs⟩⟩
 
-/-! ## Instance 1 — list-prefix, recovering the concrete development -/
-
-/-- The concrete order is one instance: `⊑` with `ext_refl`. Read against
-    `Core.Endurance.endurance_iff_monotone`, this is the same statement with the
-    `Commitment` bundle opened up. -/
-theorem endurance_iff_monotone_prefix
-    {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
-    (∃ (Proof : Type) (V : Comm → Proof → Prop),
-        (∀ w ξ, φ w ξ → ∃ c, V (Γ.C w) c) ∧
-        (∀ w c, V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ))
-      ↔ Monotone φ :=
-  endurance_iff_monotone_over Ext ext_refl Γ.C Γ.VCProof Γ.VC
-    Γ.soundness Γ.completeness φ hd hnp
-
-/-! ## Instance 2 — element inclusion, which is not a prefix order
+/-! ## Element inclusion, which is not a prefix order
 
 The order CALM's monotonicity is stated over is set inclusion on fact bases, not
 prefix on a log. `Incl` is its shape here: reflexive, transitive, and **not**
 antisymmetric — so it is not a partial order at all, and `Core.Model`'s
-`ext_antisymm` has no analogue. The biconditional holds over it regardless, which is
-the genericity claim made concrete. -/
+`ext_antisymm` has no analogue. The biconditional holds over it regardless. -/
 
 /-- Element inclusion: every entry of `w` occurs in `w'`. -/
 def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
 
 theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
+
+/-- The inclusion growth: fact bases grow by inclusion. -/
+def inclGrowth (Entry : Type) : Factoring.Growth (Record Entry) := ⟨Incl, incl_refl⟩
 
 /-- Inclusion is strictly weaker than prefix: `[e]` includes into `[e, e]` and back,
     so inclusion is not antisymmetric, while prefix is (`ext_antisymm`). The two
@@ -114,21 +82,17 @@ theorem incl_not_antisymm (e : Entry) :
   · simp
 
 /-- Non-vacuity witness for the inclusion instance, mirroring
-    `Core.Commitment.idCommitment`'s role: `Comm := Record`, `C := id`, `VC` the
-    inclusion relation itself. Without this the theorem below is conditional on a
-    hypothesis set nothing is known to satisfy, and `Core.Commitment`'s own
-    doc-comment is explicit that an unwitnessed structure is not a result. -/
-theorem incl_obligations_satisfiable :
-    ∃ (VCProof : Type) (VC : Record Entry → Record Entry → VCProof → Prop),
-      (∀ w₀ w h₀ h π, VC h₀ h π → h₀ = id w₀ → h = id w → Incl w₀ w) ∧
-      (∀ w₀ w, Incl w₀ w → ∃ π, VC (id w₀) (id w) π) :=
-  ⟨Unit, fun h₀ h _ => Incl h₀ h,
-    fun _ _ _ _ _ hvc h₀eq heq => by
-      simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc,
-    fun _ _ hincl => ⟨(), hincl⟩⟩
+    `Core.Commitment.idCommitment`: `Comm := Record`, `C := id`, the extension check
+    inclusion itself. -/
+def inclIdCommitment : Factoring.Commitment (inclGrowth Entry) (Record Entry) where
+  C := id
+  VCProof := Unit
+  VC h₀ h _ := Incl h₀ h
+  sound _ _ _ h := h
+  complete _ _ h := ⟨(), h⟩
 
 /-- The biconditional over inclusion. Nothing in the proof noticed the change of
-    order. Inhabited by `incl_obligations_satisfiable`. -/
+    order. Inhabited by `inclIdCommitment`. -/
 theorem endurance_iff_monotone_incl
     {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
     (VC : Comm → Comm → VCProof → Prop)
@@ -140,6 +104,40 @@ theorem endurance_iff_monotone_incl
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
       ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
   endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
+
+/-! ## Presence endures exactly when growth erases nothing
+
+A property monimographs have, not a redefinition of them: over any reflexive
+growth, every claim that an entry is present endures exactly when growth never
+removes an entry, that is, when it is contained in inclusion. Appending erases
+nothing, so a log is such a record; overwriting erases, so a map alone is not,
+and a map backed by a log is, because its record is the log. -/
+
+/-- The claim that the entry `e` is present in the record. -/
+def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
+
+/-- Growth erases nothing exactly when every presence claim is monotone over
+    it. The backward direction reads monotonicity at any one context. -/
+theorem erases_nothing_iff (G : Factoring.Growth (Record Entry)) :
+    (∀ w w', G.grow w w' → Incl w w') ↔ ∀ e, Factoring.Monotone G (present Context e) :=
+  ⟨fun h _ w w' _ he hg => h w w' hg _ he,
+   fun h w w' hg e he => h e w w' Classical.ofNonempty he hg⟩
+
+/-- **Presence endures exactly when growth erases nothing.** For records growing
+    by any reflexive relation `G`, over a commitment whose extension proof is
+    sound and complete for `G`, every claim that an entry is present has an
+    enduring scheme iff `G` is contained in inclusion: `Factoring.trichotomy` at
+    the oracle stratum, where a presence claim is always certifiable, with
+    `erases_nothing_iff`. -/
+theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry))
+    {Comm : Type} (Γ : Factoring.Commitment G Comm) :
+    (∀ w w', G.grow w w' → Incl w w') ↔
+      ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) := by
+  rw [erases_nothing_iff (Context := Context)]
+  refine forall_congr' fun e => ?_
+  rw [Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial]
+  exact ⟨fun hm => ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩, hm⟩, And.right⟩
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
@@ -165,55 +163,27 @@ theorem existsEntry_monotone (p : Entry → Prop) :
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hp⟩
 
-/-! ## The snapshot leg — order-free by construction, not by generalization
-
-The endurance leg needed a theorem (`endurance_iff_monotone_over`) because `Monotone`
-and `EnduringSound` both mention `⊑`. The snapshot leg needs none:
-`Core.Snapshot.snapshot_characterization` consumes only `Γ.C` and `Γ.binding` and never
-reaches `Γ.VC`, `Γ.soundness`, or `Γ.completeness` — the three order-facing fields. The
-statement below makes that visible by taking the commitment function and its
-binding hypothesis directly, with **no growth relation anywhere in the signature**.
-
-So the two legs are generic for different reasons, and saying so is more honest than
-claiming a uniform generalization: endurance is generic *because monotonicity absorbs
-what transitivity would supply*; snapshot is generic *because the order never enters*. -/
+/-! ## The snapshot leg — order-free by construction -/
 
 /-- **The snapshot characterization with no order in sight.** `φ` admits a
-    snapshot-sound scheme over a binding commitment function iff `φ` is record-determined
-    and `φ̂` is certifiable. Mirrors `Core.Snapshot.snapshot_characterization` with the
-    `Commitment` bundle opened, and the opening is the point: the surviving hypotheses
-    are `C` and injectivity, nothing else. -/
+    snapshot-sound scheme over an injective commitment function iff `φ` is
+    record-determined and `φ̂` is certifiable: `Factoring.snapshot` at the oracle
+    stratum. The surviving hypotheses are `C` and injectivity, nothing else. -/
 theorem snapshot_characterization_orderfree {Comm : Type}
     (C : Record Entry → Comm) (hbind : ∀ w w', C w = C w' → w = w') (φ : Claim Entry Context) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
       ↔ ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
-  constructor
-  · rintro ⟨Proof, V, hcomplete, hsound⟩
-    have hd : Determined φ := by
-      intro w ξ ξ'
-      constructor
-      · intro h
-        obtain ⟨c, hc⟩ := hcomplete w ξ h
-        exact hsound w c hc ξ'
-      · intro h
-        obtain ⟨c, hc⟩ := hcomplete w ξ' h
-        exact hsound w c hc ξ
-    refine ⟨hd, Proof, fun w t => V (C w) t, fun w => ⟨?_, ?_⟩⟩
-    · intro hφproj
-      exact hcomplete w (Classical.ofNonempty) ((determinedProj_iff hd w (Classical.ofNonempty)).mp hφproj)
-    · rintro ⟨t, ht⟩
-      exact (determinedProj_iff hd w (Classical.ofNonempty)).mpr (hsound w t ht (Classical.ofNonempty))
-  · rintro ⟨hd, Witness, Chk, hchk⟩
-    refine ⟨Record Entry × Witness, fun h c => C c.1 = h ∧ Chk c.1 c.2, ?_, ?_⟩
-    · intro w ξ hφ
-      obtain ⟨t, ht⟩ := (hchk w).mp ((determinedProj_iff hd w ξ).mpr hφ)
-      exact ⟨(w, t), rfl, ht⟩
-    · intro w c hacc ξ
-      exact (determinedProj_iff hd w ξ).mp
-        (collision_extraction_reduction_of_noCollision C Witness Chk
-          (determinedProj φ hd) hchk hbind w c hacc)
+  have h := Factoring.snapshot (eR := ()) (eC := ()) oracle_closed C hbind trivial trivial φ
+  refine ⟨fun ⟨P, V, hc, hs⟩ => ?_, fun hn => ?_⟩
+  · obtain ⟨hd, hn⟩ := certifiable_iff_proj.mp
+      (h.mp ⟨P, (), V, trivial, hc, fun w c hv _ ξ hw => hw ▸ hs w c hv ξ⟩)
+    exact ⟨hd, (certifiable_oracle_iff _).mp hn⟩
+  · obtain ⟨hd, hn⟩ := hn
+    obtain ⟨P, _, V, _, hc, hs⟩ :=
+      h.mpr (certifiable_iff_proj.mpr ⟨hd, (certifiable_oracle_iff _).mpr hn⟩)
+    exact ⟨P, V, hc, fun w c hv ξ => hs w c hv w ξ rfl⟩
 
 /-! ## The restriction cure
 

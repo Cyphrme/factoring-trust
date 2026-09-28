@@ -5,9 +5,8 @@ import Mathlib.Computability.PartrecCode
 # Effective.NonCertifiable — inhabiting the two certifiability-failure cells
 
 `Witness.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells — need
-inhabitants, and the only other formalized non-certifiable property in the
-workspace, `Witness.Generator.degenerate`, is a predicate over a bare `Denote` map
-with no connection to `EonEalm.Claim`, so it cannot supply them. This module
+inhabitants, and their cited witness, generator degeneracy, is not a `Claim` the
+development models, so it cannot supply them. This module
 exhibits them: two genuine `Claim`s,
 `Determined`, one `Monotone` and one not, each **proved** — not posited — to admit
 no computable-stratum evidence scheme.
@@ -37,9 +36,8 @@ certifiability.
 
 Some such hypothesis is forced, and `computableMembership_of_isEmpty` proves it: over
 an empty alphabet `Record` collapses to `{[]}` and *every* claim's projection is
-`ComputableMembership`, so the `¬C` cells are genuinely empty there. This is the
-`Witness.Generator.bounded_domain_trivializes` idiom — the degenerate case stated as
-a theorem rather than left as a warning.
+`ComputableMembership`, so the `¬C` cells are genuinely empty there: the degenerate
+case stated as a theorem rather than left as a warning.
 
 `[Denumerable Entry]` is satisfiable (nothing in `Core` constrains `Entry`'s
 cardinality; `Entry := ℕ` is a model), so the results below are not vacuous. It is
@@ -106,8 +104,7 @@ theorem rePred_comp {α β} [Primcodable α] [Primcodable β] {p : β → Prop} 
 /-! ## The degenerate alphabet — why the hypothesis below is forced -/
 
 /-- Over an empty alphabet `Record` has exactly one element, so every claim's
-    projection is `ComputableMembership` and the `¬C` cells are empty. The
-    counterpart of `Witness.Generator.bounded_domain_trivializes`: it is the
+    projection is `ComputableMembership` and the `¬C` cells are empty: it is the
     alphabet's richness, not any choice of claim, that makes non-certifiability
     reachable at all. -/
 theorem computableMembership_of_isEmpty [Primcodable Entry] [IsEmpty Entry]

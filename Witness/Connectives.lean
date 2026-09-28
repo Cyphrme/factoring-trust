@@ -93,6 +93,18 @@ def Cell.ofBits : Bool → Bool → Bool → Cell
   | false, _, false => .row5
   | true, false, false => .row6
 
+/-- **The six rows are the bit triples whose certifiability bit implies the
+    determination bit.** Of the eight triples, the two pairing certifiability
+    with its absence of determination are no row's, since a checker reading
+    only the record decides only determined claims
+    (`Factoring.Certifiable.determined`); `Effective.Cells.cells_realized`
+    shows the claims realize exactly these six. -/
+theorem Cell.bits_iff (d c m : Bool) :
+    (∃ x : Cell, x.det = d ∧ x.cert = c ∧ x.mono = m) ↔ (c = true → d = true) := by
+  refine ⟨fun ⟨x, hd, hc, hm⟩ => ?_, fun h => ⟨Cell.ofBits d c m, ?_⟩⟩
+  · subst hd hc; cases x <;> decide
+  · cases d <;> cases c <;> cases m <;> simp_all [Cell.ofBits, Cell.det, Cell.cert, Cell.mono]
+
 /-- The rule for `∧` and `∨`: a bit is set when both parts set it. -/
 def Cell.meet (a b : Cell) : Cell :=
   Cell.ofBits (a.det && b.det) (a.cert && b.cert) (a.mono && b.mono)

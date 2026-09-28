@@ -1,3 +1,4 @@
+import Core.Factoring
 import Core.Model
 import Core.Axes
 import Core.Commitment
@@ -36,28 +37,32 @@ witnesses, and `Ceiling.Junction.ceiling_nonvacuous` among them. Kernel-checked
 instances (`Context := Bool` and others) discharge these hypotheses concretely.
 
 ## Module map
-* `Core.Model` — records, the extension order `⊑`, worlds, claims.
+* `Core.Factoring` — the model stated once: records with a reflexive growth relation,
+  a commitment whose extension proof is sound and complete for it, a stratum; the
+  gate (`Certifiable.determined`), the trichotomy (`trichotomy`) and its snapshot leg
+  (`snapshot`) proved once over them, and the uniqueness of the factoring
+  (`unique_fibred`). Namespace `Factoring`, beside `EonEalm.Stratum`.
+* `Core.Model` — records, the extension order `⊑`, the prefix growth, worlds, claims.
 * `Core.Axes` — record-determined, monotone, and the non-vacuity of `Determined`.
-* `Core.Commitment` — the abstract commitment scheme, its non-vacuity witnesses, and
-  its incompressibility (`no_commitment_over_bool`).
+* `Core.Commitment` — the abstract commitment scheme, its reading as a commitment to
+  the prefix growth, its non-vacuity witnesses, and its incompressibility
+  (`no_commitment_over_bool`).
 * `Core.Schemes` — the verification scheme, snapshot/enduring soundness.
+* `Core.Stratum` — the list model at any closed stratum: `trichotomy_at` and
+  `snapshot_at` as instances of `Core.Factoring`, record-only certifiability as
+  certifiability of the determined projection (`certifiable_iff_proj`), and the
+  oracle stratum's packaging (`trichotomy_ALL_iff`); determination and monotonicity
+  are necessary with no closure at all (`determined_monotone_of_enduringAt`).
 * `Core.Snapshot` — the snapshot characterization (`snapshot_characterization`).
 * `Core.Endurance` — EALM (`endurance_iff_monotone`).
-* `Core.Stratum` — the trichotomy at any stratum closed under reindexing, `∧`,
-  composition, projections, and pairing (`trichotomy_at`), with the oracle stratum as
-  an instance; determination and monotonicity are necessary with no closure at all
-  (`determined_monotone_of_enduringAt`).
-* `Core.CollisionExtraction` — the collision-extraction reduction, which
-  `Core.Snapshot` proves snapshot soundness through, the commitment it constructs from
-  a collision-resistance hypothesis, and the compressing digest that shows what the
-  reduction reaches and `Commitment` cannot.
+* `Core.CollisionExtraction` — the collision-extraction reduction, the commitment it
+  constructs from a collision-resistance hypothesis, and the compressing digest that
+  shows what the reduction reaches and `Commitment` cannot.
 * `Core.Corollaries` — the determination gate, oracle-stratum packagings, and the EON
   trilemma (`eon_trilemma_impossibility`).
 * `Core.Factorization` — the record-side forms `determined_iff_factors` and
   `monotone_iff_projUpClosed` the factorization display assembles.
-* `Core.Growth` — the endurance biconditional over an arbitrary *reflexive* relation
-  (`endurance_iff_monotone_over`), with list-prefix and element-inclusion as two
-  instances. Append-onlyness is not load-bearing in the central result: transitivity
-  and antisymmetry of `⊑` are never reached for, because `Monotone` is applied twice
-  rather than the order composed once.
+* `Core.Growth` — the list model over an arbitrary reflexive growth relation
+  (`endurance_iff_monotone_over`), with element inclusion as a second instance, and
+  the erasure lemma (`presence_endures_iff_erases_nothing`).
 -/

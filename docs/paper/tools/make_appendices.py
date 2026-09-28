@@ -2,7 +2,7 @@
 r"""make_appendices.py — build the reviewer's guide and declarations appendix
 from the paper's claim markers.
 
-WHAT THIS GENERATES (three files, each stamped GENERATED — DO NOT EDIT):
+WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
   - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
     claim-marker OCCURRENCE (not per distinct obligation id — the
@@ -28,9 +28,18 @@ WHAT THIS GENERATES (three files, each stamped GENERATED — DO NOT EDIT):
     tag each obligation and each declaration name was given. Read by
     _claim-filter.lua; see NUMBERING below.
 
+  - Instance/SelfInstance.lean, in the Lean tree — the paper graded by
+    its own standing calculus: one entry per claim, in the guide's
+    order, its obligation id and grade, and two theorems checked by
+    kernel evaluation that each grade is `Ceiling.classify`'s verdict
+    on the claim, under a machine-only admission policy and under one
+    that admits the reader's re-run of an argument (the instantiation
+    is `Instance/Grades.lean`). `lake build` checks it; rebuild after
+    regenerating, since a stale file fails --check like any output.
+
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
 `\claim`/`\decl` tags already present in every section file — never
-hand-edit the three outputs above; regenerate instead. The four grades
+hand-edit the four outputs above; regenerate instead. The four grades
 are fixed by editorial policy, not by this script; do not change them
 here.
 
@@ -55,7 +64,8 @@ a `\decl` naming a declaration Lean does not know.
 
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
 markers and includes), the Lean source tree and the index `lake` builds
-beside it (for declaration locations). It does NOT read the project's
+beside it (for declaration locations), and writes nothing outside
+`docs/paper/` but `Instance/SelfInstance.lean`. It does NOT read the project's
 own record — that is a separate repository that does not ship with this
 one, and a generator that shipped with the paper but depended on it
 would silently break for anyone who clones only this repository.
@@ -1262,6 +1272,72 @@ def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
     return "".join(out)
 
 
+# The Lean grade each guide grade is, in `Instance.Grades.Grade`.
+LEAN_GRADE = {
+    "machine": "mechanized",
+    "reader": "reasoned",
+    "cited": "cited",
+    "directive": "stipulated",
+    "anonymous": "anonymous",
+}
+
+
+def render_self_instance(guide_rows: list[GuideRow]) -> str:
+    """The paper graded by its own calculus, as a Lean module.
+
+    One entry per guide row, in the guide's order, so entry n is claim
+    node n (`Instance.Grades.claimNodes`) and carries that row's letter
+    as a comment. Every row reaching here has one of the five known
+    grades: an unrecognized `final:` is FATAL before any output."""
+    entries = "\n".join(
+        f'  ("{r.obl_id}", .{LEAN_GRADE[r.grade.kind]}){"," if i < len(guide_rows) - 1 else ""}'
+        f'  -- {r.tag}'
+        for i, r in enumerate(guide_rows))
+    return (
+        "-- GENERATED — DO NOT EDIT.\n"
+        "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
+        "--   Source: the claim markers in every section file index.qmd includes.\n"
+        "import Instance.Grades\n"
+        "\n"
+        "/-!\n"
+        "# Instance.SelfInstance — the paper, graded by its own calculus\n"
+        "\n"
+        "Generated from the paper's claim markers: one entry per claim of the\n"
+        "reviewer's guide, in its order, with the claim's obligation id and\n"
+        "grade. The two theorems check by kernel evaluation that every claim's\n"
+        "grade is the standing calculus's verdict on it, under the\n"
+        "instantiation of `Instance.Grades`: once admitting only the build as\n"
+        "corroborator, once admitting the reader's re-run of an argument too.\n"
+        "-/\n"
+        "\n"
+        "namespace Instance.SelfInstance\n"
+        "\n"
+        "open Instance.Grades\n"
+        "\n"
+        "/-- The paper's claims in the guide's order: obligation id and grade. -/\n"
+        "def claims : List (String × Grade) := [\n"
+        f"{entries}\n"
+        "]\n"
+        "\n"
+        "/-- **The grades are the calculus's verdicts, admitting only the\n"
+        "    build.** Stipulated claims are imported, anonymous ones\n"
+        "    unestablished, cited and reasoned ones vouched, mechanized ones\n"
+        "    closed. -/\n"
+        "theorem grades_machineOnly :\n"
+        "    verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by\n"
+        "  decide +kernel\n"
+        "\n"
+        "/-- **The grades are the calculus's verdicts, admitting the reader's\n"
+        "    re-run.** As `grades_machineOnly`, except that reasoned claims\n"
+        "    are closed. -/\n"
+        "theorem grades_readerAdmitting :\n"
+        "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"
+        "  decide +kernel\n"
+        "\n"
+        "end Instance.SelfInstance\n"
+    )
+
+
 def build_argparser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--paper-dir", default=None)
@@ -1363,6 +1439,7 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
+        (lean_dir / "Instance" / "SelfInstance.lean", render_self_instance(guide_rows)),
     )
 
     if args.floor:
