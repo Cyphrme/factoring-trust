@@ -137,6 +137,16 @@ not change, and it does **not** claim the witnesses read their position. That
 the positional class is strictly wider is a separate fact about summaries,
 `Witness.PositionalBoundary.parity_not_induced`, not a fact about rows.
 
+## Context-blindness
+
+`denote_context_blind_empty` and `no_term_denotes_context_claim` are the
+flat grammar's facts of the same names, restated positionally: over the empty
+record every window is empty, so no term's denotation reads the context
+there, and no term denotes "the context is this one". The flat grammar's
+`worldFixed_no_uniform_fold` needs no positional counterpart: that a
+denotation representable without the context is determined is
+`EonEalm.determined_iff_factors`, read at a term.
+
 ## The member
 
 `Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
@@ -435,6 +445,54 @@ theorem flatDenote_blind_of_not_ordered (t : @Term Entry Context M' Γflat V) (w
   | worldMoving μ f a v => exact flatDenote_blind_moving (μ' := fun e => μ e ξ) f a v w w' hord hlen
 
 end Conservativity
+
+/-! ## CONTEXT-BLINDNESS — no term reads the context at the empty record
+
+A world-read row folds a measure that reads the context, but over the empty
+record every window is empty and its fold is the unit whatever the measure
+(`Witness.Positional.positionalFold_nil`). So every term's denotation is
+determined at the empty record, and no term denotes a claim that reads the
+context there, such as "the context is this one". -/
+
+/-- **Context-blind at the empty record.** Every term's denotation at the empty
+    record is the same `Prop` in every context: the four record-measure rows
+    never mention `ξ`, and the two world-read rows fold an empty window, whose
+    summary no measure reaches. -/
+theorem denote_context_blind_empty {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : @PositionalTerm Entry Context M Γm V) (ξ ξ' : Context) :
+    denote Context t [] ξ ↔ denote Context t [] ξ' := by
+  cases t with
+  | checkedFixed => exact Iff.rfl
+  | uncheckedFixed => exact Iff.rfl
+  | checkedMoving => exact Iff.rfl
+  | uncheckedMoving => exact Iff.rfl
+  | worldFixed μ finalize a b v =>
+      show (∃ (hab : a ≤ b) (hb : b ≤ ([] : Record Entry).length),
+              finalize (positionalFold Γm (fun i e => μ i e ξ) [] a b hab hb) = v) ↔
+           (∃ (hab : a ≤ b) (hb : b ≤ ([] : Record Entry).length),
+              finalize (positionalFold Γm (fun i e => μ i e ξ') [] a b hab hb) = v)
+      constructor <;> rintro ⟨hab, hb, h⟩ <;> refine ⟨hab, hb, ?_⟩ <;>
+        rw [positionalFold_nil] <;> exact h
+  | worldMoving μ finalize a v =>
+      show (∃ ha : a ≤ ([] : Record Entry).length,
+              finalize (positionalFold Γm (fun i e => μ i e ξ) [] a _ ha (Nat.le_refl _)) = v) ↔
+           (∃ ha : a ≤ ([] : Record Entry).length,
+              finalize (positionalFold Γm (fun i e => μ i e ξ') [] a _ ha (Nat.le_refl _)) = v)
+      constructor <;> rintro ⟨ha, h⟩ <;> refine ⟨ha, ?_⟩ <;>
+        rw [positionalFold_nil] <;> exact h
+
+/-- **No term expresses "the context is this one."** For a separating pair
+    `ξ₁ ≠ ξ₂`, no term denotes `fun _ ξ => ξ = ξ₁`: that claim reads the context
+    at the empty record, and no term's denotation does
+    (`denote_context_blind_empty`). A statement about the term language's
+    denotations, not about claims in general. -/
+theorem no_term_denotes_context_claim {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (ξ₁ ξ₂ : Context) (hne : ξ₁ ≠ ξ₂) :
+    ¬ ∃ t : @PositionalTerm Entry Context M Γm V, denote Context t = fun _ ξ => ξ = ξ₁ := by
+  rintro ⟨t, ht⟩
+  have h := denote_context_blind_empty t ξ₁ ξ₂
+  rw [ht] at h
+  exact hne (h.mp rfl).symm
 
 /-! ## COVERAGE — every local positional homomorphism's window claim is denoted -/
 

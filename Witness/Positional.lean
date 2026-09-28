@@ -296,6 +296,16 @@ theorem positionalFold_eq_castEnd_aux (μ : PositionalMeasure M Entry) (w : Reco
   subst h
   exact positionalFold_eq_aux Γm μ w a n hab hb
 
+/-- Over the empty record every window is empty, so its positional fold is the
+    same whatever the measure. -/
+theorem positionalFold_nil (μ μ' : PositionalMeasure M Entry) {a b : Nat}
+    (hab : a ≤ b) (hb : b ≤ ([] : Record Entry).length) :
+    positionalFold Γm μ [] a b hab hb = positionalFold Γm μ' [] a b hab hb := by
+  have h : a + 0 = b := by simp at hb; omega
+  rw [positionalFold_eq_castEnd_aux Γm μ [] hab hb 0 h,
+    positionalFold_eq_castEnd_aux Γm μ' [] hab hb 0 h]
+  rfl
+
 theorem castEnd_op_measure (μ : PositionalMeasure M Entry) (w : Record Entry) {a p q : Nat}
     (hpq : p = q) (x : M a p) (hp : p < w.length) (hq : q < w.length) :
     castEnd (congrArg (· + 1) hpq) (Γm.op x (μ p (w[p]'hp)))

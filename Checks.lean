@@ -121,6 +121,18 @@ info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [propext,
 #print axioms EonEalm.presence_endures_iff_erases_nothing
 
 /--
+info: 'Witness.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.denote_context_blind_empty
+
+/--
+info: 'Witness.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Witness.PositionalGrammar.no_term_denotes_context_claim
+
+/--
 info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
@@ -1129,6 +1141,14 @@ example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
     overwriteGrowth.grow (present Bool e) := fun h =>
   absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
     [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
+
+/-! ### (r) positional context-blindness at `Context := Bool` -/
+
+/-- No positional term denotes "the context is `true`", at any carrier. -/
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Witness.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Witness.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Witness.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Witness.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
 
 end Checks
 
