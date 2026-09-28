@@ -23,14 +23,16 @@ corpus that needs a genuinely separating context pair.
 namespace EonEalm
 
 /-- Record-determined: `φ`'s truth does not depend on which ambient context `ξ`
-    witnesses it. -/
+    witnesses it. The model's `Factoring.Determined`, at the list model's
+    records. -/
 def Determined {Entry Context : Type} (φ : Claim Entry Context) : Prop :=
-  ∀ w ξ ξ', φ w ξ ↔ φ w ξ'
+  Factoring.Determined φ
 
 /-- Monotone: a claim true at a record, in a context, stays true at every
-    extension of that record, in the same context. -/
+    extension of that record, in the same context. The model's
+    `Factoring.Monotone`, at growth by prefix (`prefixGrowth`). -/
 def Monotone {Entry Context : Type} (φ : Claim Entry Context) : Prop :=
-  ∀ w w' ξ, φ w ξ → w ⊑ w' → φ w' ξ
+  Factoring.Monotone (prefixGrowth Entry) φ
 
 section DeterminedProj
 

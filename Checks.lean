@@ -151,13 +151,13 @@ info: 'EonEalm.endurance_iff_monotone' depends on axioms: [propext, Classical.ch
 #print axioms EonEalm.endurance_iff_monotone
 
 /--
-info: 'EonEalm.trichotomy_at' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.trichotomy_at' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.trichotomy_at
 
 /--
-info: 'EonEalm.determined_monotone_of_enduringAt' depends on axioms: [propext]
+info: 'EonEalm.determined_monotone_of_enduringAt' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms EonEalm.determined_monotone_of_enduringAt
@@ -249,7 +249,7 @@ info: 'Trichotomy.Transport.neutral_cannot_cure' depends on axioms: [propext, Qu
 #print axioms Trichotomy.Transport.neutral_cannot_cure
 
 /--
-info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [propext, Classical.choice]
+info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
