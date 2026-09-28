@@ -44,16 +44,20 @@ than proved; everything else those artifacts do is follow-up work.
 
 ## Structure — target
 A single self-contained Lean workspace:
-- `Core/` — no Mathlib: model, axes, scheme, the stratum-parametric
-  biconditional, corollaries, the feeding lemmas for the factorization display.
+- `Core/` — no Mathlib: the model stated once (`Core/Factoring.lean`: growth,
+  commitment, the three conditions, one trichotomy over any stratum and growth
+  relation, and the canonical factoring), the list model as its instance,
+  axes, schemes, corollaries, the erasure property, and the feeding lemmas for
+  the factorization display.
 - `Effective/` — Mathlib: the computable stratum, the factorization display
   (`factorization_COMP`), the necessity ablations, lifting at the computable
-  stratum, honest tags, and the connective rule for compound claims.
+  stratum, honest tags, the connective rule for compound claims, and the
+  canonical factoring and its cells at the computable stratum.
 - `Transport/` — the record-transport law.
 - `Ceiling/` — the docimastic calculus: what an artifact stands on (closed,
   vouched, anonymous parts; distance), and the general (domain-neutral)
   verification ceiling.
-- `Witness/` — the forced generator and the cell table; the connective rule's
+- `Witness/` — the cell table; the connective rule's
   soundness, optimality and inexactness; the query term
   grammar and its coverage/nominative adequacy legs, over a flat fold monoid
   and, widened, over positional summaries typed by their window's endpoints;
@@ -62,7 +66,9 @@ A single self-contained Lean workspace:
 - `Instance/` — the identity and light-surety witnesses; the prefix/window
   bounded schemes and their positional generalization; and the
   Certificate-Transparency-style consistency claim, exhibited as a member of
-  the positional grammar.
+  the positional grammar; and the paper's own grades as an instance of the
+  docimastic calculus (`Instance/Grades.lean`, with `Instance/SelfInstance.lean`
+  generated from the paper's claim markers by `docs/paper/tools/make_appendices.py`).
 - `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
   instances; it imports every library, so it is its own library.
 - `docs/` — the paper.
