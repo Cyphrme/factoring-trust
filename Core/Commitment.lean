@@ -39,6 +39,17 @@ structure Commitment (Entry Comm : Type) where
   /-- `VC`-completeness: every genuine extension has a certifying proof. -/
   completeness : ∀ w₀ w, w₀ ⊑ w → ∃ π, VC (C w₀) (C w) π
 
+/-- A commitment to the list model is a commitment to records growing by
+    prefix (`Factoring.Commitment` at `prefixGrowth`), the same data with
+    soundness read at commitments. -/
+def Commitment.extension {Comm : Type} (Γ : Commitment Entry Comm) :
+    Factoring.Commitment (prefixGrowth Entry) Comm where
+  C := Γ.C
+  VCProof := Γ.VCProof
+  VC := Γ.VC
+  sound w₀ w π h := Γ.soundness w₀ w _ _ π h rfl rfl
+  complete := Γ.completeness
+
 /-- Non-vacuity witness: `Comm := Record`, `C := id`. Binding is `rfl`-immediate;
     `VC` is the extension relation itself (no cryptography, no compression). Confirms
     the `Commitment` structure's fields are jointly satisfiable. -/

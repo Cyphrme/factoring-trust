@@ -10,9 +10,10 @@ V(C(w), c) = 1`. Bundling a poly-time prover as scheme data would, composed with
 poly-time `C`/`V`, itself be a poly-time decider for `φ̂` — since the snapshot
 characterization below is claimed for every determined oracle-certifiable `φ̂`, "a
 scheme exists" would force `φ̂ ∈ P` for arbitrary NP `φ̂`, an unconditional `P = NP`
-obligation. Stating completeness as bare witness-existence avoids this; the oracle
-stratum's forced-NP direction (`snapshot_characterization_np`) survives unconditionally
-from `V` poly-time and `|c|` bounded alone, never from a poly prover.
+obligation. Stating completeness as bare witness-existence avoids this; the forced
+direction (`Factoring.Verifiable.certifiable`: the checker is the verifier read at the
+record's commitment) survives unconditionally from `V` poly-time and `|c|` bounded
+alone, never from a poly prover.
 
 Offline (self-containedness) is not a separate hypothesis to discharge: `Scheme.V`'s
 type, `Comm → Proof → Prop`, already excludes record access, oracle access,
@@ -53,6 +54,21 @@ def SnapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry C
 def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ
+
+/-- Any scheme's snapshot-soundness forces `φ` to be record-determined: completeness
+    gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
+    `ξ′`. No witness context is needed: this reasons at the two contexts a use
+    already supplies. -/
+theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entry Comm}
+    {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Determined φ := by
+  intro w ξ ξ'
+  constructor
+  · intro h
+    obtain ⟨c, hc⟩ := S.completeness w ξ h
+    exact hsound w c hc ξ'
+  · intro h
+    obtain ⟨c, hc⟩ := S.completeness w ξ' h
+    exact hsound w c hc ξ
 
 /-- Enduring soundness implies snapshot soundness via `w′ := w`. -/
 theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}

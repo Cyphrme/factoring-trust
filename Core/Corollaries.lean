@@ -1,9 +1,9 @@
-import Core.Stratum
+import Core.Endurance
 
 /-!
 # Corollaries — the determination gate, EON, and the oracle-stratum packagings
 
-Four displays scoped inside the snapshot/endurance characterizations of `Core.Snapshot`
+Displays scoped inside the snapshot/endurance characterizations of `Core.Snapshot`
 and `Core.Endurance`:
 
 * the **determination gate** — a claim that is not record-determined admits no scheme
@@ -17,9 +17,6 @@ and `Core.Endurance`:
 * **`snapshot_iff_determined_ALL`** — folding `hasChecker_trivial` into the snapshot
   characterization collapses it to a plain iff with `Determined`, since the
   oracle-certifiability conjunct is never a genuine restriction at this stratum;
-* **`trichotomy_ALL_iff`** — the unfibered oracle-stratum packaging of endurance: no
-  external `hd`/`hnp` hypotheses, existentially quantified instead. It is
-  `Core.Stratum.trichotomy_at` at the `oracle` stratum;
 * **the EON trilemma's impossibility corner** — no scheme for a record-determined,
   oracle-certifiable, **non-monotone** claim is both offline and eternal. Offline is
   not a separate hypothesis: `Scheme.V`'s type already excludes record/oracle/clock/`ξ`
@@ -56,71 +53,6 @@ theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Clai
 theorem hasChecker_trivial (ψ : Record Entry → Prop) : HasChecker ψ :=
   ⟨Unit, fun w _ => ψ w, fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- **`DecMembership`**: the decidable-stratum analogue of `HasChecker` —
-    the same witness/checker shape, with an added conjunct naming the
-    checker's ∃-closure decidable at every record. **That conjunct proves no
-    stronger than `HasChecker` at this stratum**: `dec_is_not_stronger`
-    below shows `DecMembership ψ ↔ HasChecker ψ` for every `ψ`, because
-    wrapping the decision procedure in `Nonempty` erases which procedure it
-    is and keeps only "some procedure exists" — a demand
-    `Classical.propDecidable` meets for every predicate under this package's
-    own axiom budget, the same way `decMembership_trivial` already meets it
-    for `HasChecker`'s own trivial witness. This is `hChkDec`, one of the
-    two hypotheses that actually define the decidable stratum; the other,
-    `hVCDec` (decidability of the commitment's extension-verification
-    relation `Γ.VC`), is a `Commitment`-level hypothesis this membership
-    predicate does not encode — NOT, as a stray reading of the paper's prose
-    might suggest, "classical decidability of the commitment's equality
-    test," which was never this stratum's defining condition. The mirror is
-    still worth having: it is the honesty companion to `hasChecker_trivial`,
-    showing that a `Nonempty`-wrapped decidability conjunct buys the DEC
-    stratum nothing beyond the oracle stratum — which is the point, not a
-    defect in this definition. A genuinely stronger DEC-stratum notion needs
-    the decision procedure carried as *data*, in a `Type`-valued structure
-    rather than erased under `Nonempty`; this definition is deliberately the
-    weaker, non-data-carrying one. -/
-def DecMembership (ψ : Record Entry → Prop) : Prop :=
-  ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop),
-    Nonempty (∀ w, Decidable (∃ t, Chk w t)) ∧ ∀ w, ψ w ↔ ∃ t, Chk w t
-
-/-- **`dec_is_not_stronger`**: the mechanical form of `DecMembership`'s
-    own doc comment — `DecMembership` and `HasChecker` coincide for every
-    `ψ`. Forward: drop the `Nonempty` conjunct. Backward: supply it via
-    `Classical.propDecidable`, exactly as `decMembership_trivial` already
-    does for its own witness. -/
-theorem dec_is_not_stronger (ψ : Record Entry → Prop) : DecMembership ψ ↔ HasChecker ψ := by
-  constructor
-  · rintro ⟨Witness, Chk, _, hiff⟩
-    exact ⟨Witness, Chk, hiff⟩
-  · rintro ⟨Witness, Chk, hiff⟩
-    exact ⟨Witness, Chk, ⟨fun _w => Classical.propDecidable _⟩, hiff⟩
-
-/-- **`decMembership_trivial`**: the honesty mirror of `hasChecker_trivial`
-    — the decidable stratum is likewise satisfied trivially by every predicate,
-    `Unit`-witnessed, `Chk w _ := ψ w`, decided by `Classical.propDecidable` (the
-    same classical choice already in this package's axiom budget, consumed here
-    to decide `ψ w` rather than to pick a witness).
-
-    **"Adds no content" is true only of this classical iff — the biconditional
-    holds vacuously for every `ψ`, exactly as `HasChecker` does — and it is
-    FALSE of the decidable stratum's actual constructions**, which are
-    Mathlib-free *and* `Classical`-free and carry a genuinely contentful
-    decision procedure this trivial witness does not supply. That distinction
-    is recorded here rather than left to be inferred from the theorem's own
-    triviality, which cannot speak to it either way.
-
-    **Omitted, and said so:** the ancestor package's `dec_rhs_collapses` —
-    which folds `hasChecker_trivial` into `snapshot_characterization` to get
-    `snapshot_iff_determined_ALL` above, at the oracle stratum — has no
-    DEC-stratum counterpart here, because no DEC-stratum characterization
-    biconditional (a `snapshot_characterization`/`trichotomy_ALL_iff` analogue
-    stated over `DecMembership` rather than `HasChecker`) exists in this
-    package for `decMembership_trivial` to fold into. The omission is a
-    missing ancestor, not a proof this package failed to carry over. -/
-theorem decMembership_trivial (ψ : Record Entry → Prop) : DecMembership ψ :=
-  ⟨Unit, fun w _ => ψ w, ⟨fun _w => Classical.propDecidable _⟩,
-    fun _w => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
-
 /-- The snapshot characterization at the oracle stratum, folding in
     `hasChecker_trivial`: `φ` admits a snapshot-sound scheme iff `φ` is
     `Determined` — no separate certifiability conjunct, since it never restricts
@@ -132,17 +64,6 @@ theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (
     exact snapshot_characterization_determined S hsound
   · intro hd
     exact snapshot_characterization_backward Γ φ hd (hasChecker_trivial (determinedProj φ hd))
-
-/-- The unfibered oracle-stratum packaging of endurance: `φ` admits an enduring-sound
-    scheme iff `φ` is `Determined`, oracle-certifiable at its determined projection,
-    and `Monotone`, with no external `hd` hypothesis threaded in from outside the
-    statement. It is `trichotomy_at` at the `oracle` stratum, read through the two
-    adapters that drop the stratum's trivial encodings. -/
-theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔
-      ∃ hd : Determined φ, HasChecker (determinedProj φ hd) ∧ Monotone φ := by
-  rw [← enduringAt_oracle_iff, trichotomy_at oracle_closed (oracleCommitment Γ)]
-  simp only [certifiable_oracle_iff]
 
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. A direct two-line consequence of `endurance_iff_monotone`'s forward
@@ -157,7 +78,7 @@ theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Entry Comm) (�
 
 `determination_gate` above, `Core.Snapshot.snapshot_characterization`, and
 `Core.Endurance.endurance_iff_monotone` (packaged fiber-free as
-`trichotomy_ALL_iff` above) are three separately-stated biconditionals that
+`Core.Stratum.trichotomy_ALL_iff`) are three separately-stated biconditionals that
 happen to share a nesting: determination gates everything, certifiability
 additionally gates snapshot-soundness, monotonicity additionally gates
 enduring-soundness. `failureMode` below is the single evaluator that makes

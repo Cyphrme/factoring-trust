@@ -18,13 +18,15 @@ the halting predicate, yet Mathlib proves that exact predicate is not `Computabl
 derived from a `Decidable` instance, `Classical.propDecidable`, or any
 classical/noncomputable source.
 
-## The computable stratum is an instance of `Core.Stratum`
+## The computable stratum is an instance of `EonEalm.Stratum`
 
 `computable` below is the stratum with `Primcodable` encodings, `ComputablePred`
-verifiers, and `Computable` maps, and `computable_closed` is its closure. The two
-biconditionals are then `Core.Stratum`'s theorems at this instance:
-`comp_COMP_iff` is `trichotomy_at` and `trichotomy_snap_COMP_iff` is `snapshot_at`.
-The forward direction of the latter gives the certifiability trilemma's
+verifiers, and `Computable` maps, and `computable_closed` is its closure. The
+biconditionals are then `Core`'s theorems at this instance: `trichotomy_over` is
+`Factoring.trichotomy`, over any record type and any reflexive growth, inclusion
+as much as prefix; `comp_COMP_iff` is `trichotomy_at` and
+`trichotomy_snap_COMP_iff` is `snapshot_at`, the list model's forms. The forward
+direction of `trichotomy_snap_COMP_iff` gives the certifiability trilemma's
 impossibility corner (`certifiability_trilemma_impossibility`).
 Their two sides are `EnduringAt`/`SnapshotAt` and `Certifiable` at `computable` by
 definition, so each proof is one application. `hCComp : Computable Γ.C` enters
@@ -49,7 +51,7 @@ existential, which is `Stratum.Enc` at this instance.
 ## The snapshot-only leg: raw `Comm` equality, not `VC`
 
 The enduring construction's verifier checks `Γ.VC`; the snapshot-only construction
-(`Core.snapshotScheme`) instead checks `Γ.C c.1 = h` by **raw equality**, since a
+(`Factoring.snapshotVerifier`) instead checks `Γ.C c.1 = h` by **raw equality**, since a
 snapshot verifier commits to *this* record, not one reached from an earlier one via
 monotonicity. At the decidable-Lean waypoint that equality needs its own hypothesis
 (`Decidable (a = b)` on `Comm`, unrelated to `Chk` or `Γ.VC`'s decidability). At the
@@ -132,6 +134,24 @@ theorem comp_COMP_iff
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
       ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd) ∧ Monotone φ :=
   trichotomy_at (S := computable) computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ
+
+/-- **The trichotomy at the computable stratum, over any reflexive growth.** For
+    records of any `Primcodable` type growing by a reflexive relation `G`, and a
+    commitment whose function is `Computable` and whose extension check is
+    `ComputablePred`, a claim has an enduring scheme with a `ComputablePred`
+    verifier iff a `ComputablePred` checker reading only the record decides it and
+    it is monotone over `G`. `Factoring.trichotomy` at this stratum; growth by
+    inclusion (`EonEalm.inclGrowth`) is an instance as much as growth by prefix
+    (`inclusionClaim_enduring_incl` below). -/
+theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
+    {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
+    (hC : Computable Γ.C)
+    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow φ ↔
+      Factoring.Certifiable computable (inferInstance : Primcodable R) φ ∧
+        Factoring.Monotone G φ :=
+  Factoring.trichotomy computable_closed Γ inferInstance hC hVC φ
 
 /-- The snapshot-only biconditional at the computable stratum: fixing a commitment
     `Γ` whose commitment function is `Computable`, `φ` admits a snapshot-sound scheme
@@ -333,5 +353,40 @@ theorem comp_COMP_nonvacuous (Context : Type) [Nonempty Context] (e : Entry) :
       idCommitmentPC_C_computable idCommitmentPC_VC_computablePred).mpr
     ⟨inclusionClaim_determined Context e, inclusionClaim_computableMembership Context e,
       inclusionClaim_monotone Context e⟩
+
+/-! ## Growth by inclusion, at the computable stratum -/
+
+/-- Membership `a ∈ L` is `PrimrecRel`: `Primrec.eq` under
+    `PrimrecRel.exists_mem_list`, arguments swapped. -/
+theorem memRel : PrimrecRel (fun (a : Entry) (L : List Entry) => a ∈ L) := by
+  have h : PrimrecRel (fun (L : List Entry) (b : Entry) => ∃ a ∈ L, a = b) :=
+    PrimrecRel.exists_mem_list Primrec.eq
+  exact (PrimrecPred.comp h
+    (Primrec.pair Primrec.snd Primrec.fst : Primrec (fun p : Entry × List Entry => (p.2, p.1)))).of_eq
+    fun p => by simp
+
+/-- `EonEalm.inclIdCommitment`'s extension check, inclusion, is `ComputablePred`. -/
+theorem inclComputable :
+    ComputablePred (fun p : Record Entry × Record Entry × Unit => Incl p.1 p.2.1) := by
+  have h : PrimrecRel (fun (L L' : List Entry) => ∀ a ∈ L, a ∈ L') :=
+    PrimrecRel.forall_mem_list memRel
+  exact (PrimrecPred.computablePred (PrimrecPred.comp h (Primrec.pair Primrec.fst
+    (Primrec.fst.comp Primrec.snd) :
+      Primrec (fun p : Record Entry × Record Entry × Unit => (p.1, p.2.1))))).of_eq
+    fun _ => Iff.rfl
+
+instance : Primcodable (inclIdCommitment (Entry := Entry)).VCProof :=
+  inferInstanceAs (Primcodable Unit)
+
+/-- Non-vacuity of `trichotomy_over` at inclusion: the inclusion claim has an
+    enduring scheme with a `ComputablePred` verifier over the identity commitment to
+    a record growing by inclusion. -/
+theorem inclusionClaim_enduring_incl (Context : Type) [Nonempty Context] (e : Entry) :
+    Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+      (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (inclusionClaim Context e) :=
+  (trichotomy_over inclIdCommitment Computable.id inclComputable _).mpr
+    ⟨certifiable_iff_proj.mpr ⟨inclusionClaim_determined Context e,
+        inclusionClaim_computableMembership Context e⟩,
+      fun _ _ _ h hincl => hincl e h⟩
 
 end TrichotomyComp

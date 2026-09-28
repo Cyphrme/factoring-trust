@@ -49,7 +49,37 @@ anywhere in this project's own modules, reachable or not.
 /-! ## The axiom footprint, flagship by flagship -/
 
 /--
-info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.trichotomy' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.trichotomy
+
+/--
+info: 'Factoring.snapshot' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.snapshot
+
+/--
+info: 'Factoring.Certifiable.determined' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.Certifiable.determined
+
+/--
+info: 'EonEalm.certifiable_iff_proj' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.certifiable_iff_proj
+
+/--
+info: 'TrichotomyComp.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.trichotomy_over
+
+/--
+info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.snapshot_characterization
