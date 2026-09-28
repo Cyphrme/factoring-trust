@@ -1,6 +1,6 @@
 # Factoring Trust
 
-**A Machine-Checked Characterization of Where Verification Must End**
+**An Exact, Mechanized Characterization of Enduring Claims**
 
 Trust is the complement of verifiability — and above a floor, that complement
 *factors*. Verification fails for exactly three reasons: the fact is not
