@@ -1,5 +1,4 @@
 import Core.Endurance
-import Core.CollisionExtraction
 
 /-!
 # Growth — the list model over any reflexive growth relation
