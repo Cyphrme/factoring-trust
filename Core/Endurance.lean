@@ -25,7 +25,7 @@ def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry 
     (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := Record Entry × Witness × Γ.VCProof
-  V := fun h c => Chk c.1 c.2.1 ∧ Γ.VC (Γ.C c.1) h c.2.2
+  V := Factoring.enduringVerifier Γ.extension Chk
   completeness := fun w ξ hφ => by
     have hφ' : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
     obtain ⟨t, ht⟩ := (hnp w).mp hφ'
