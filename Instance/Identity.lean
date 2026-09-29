@@ -760,6 +760,81 @@ theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record
   unfold splitClaimDec splitClaim viewsConsistent
   rw [Bool.or_eq_true, extDec_iff, extDec_iff]
 
+/-! ## The lone view, and disagreement over the real alphabet
+
+`splitClaim` above states agreement between a record's tag-split halves;
+`splitDiverge` below is its negation, disagreement, over the same tag. The
+declarations here complete the equivocation reading `splitClaim` began: from
+one view alone, whether another view agrees with it is not fixed by
+anything the record carries; recorded side by side, their disagreement —
+once real — survives every extension and has an enduring scheme, at the
+oracle stratum; their agreement is verifiable only as of the record it
+names. -/
+
+/-- **From one view alone, agreement is not determined.** Holding one view
+    as the record and the other as the context, `viewsConsistent` is not
+    fixed by the record alone, for any alphabet with two distinct entries:
+    `[e1]` agrees with itself and not with `[e2]`. -/
+theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
+    ¬ Determined (Context := Record Entry) (fun w ξ => viewsConsistent w ξ) := by
+  intro h
+  have hyes : viewsConsistent ([e1] : Record Entry) [e1] := Or.inl ⟨[], rfl⟩
+  have hno := (h [e1] [e1] [e2]).mp hyes
+  rcases hno with ⟨u, hu⟩ | ⟨u, hu⟩
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1.symm
+  · simp only [List.singleton_append, List.cons.injEq] at hu
+    exact hne hu.1
+
+/-- **No verifier of any power decides one view's agreement.** The
+    determination gate applied to `oneView_agreement_undetermined`: since
+    the record alone does not fix agreement, for any alphabet with two
+    distinct entries, no scheme over any commitment is even snapshot-sound
+    for it. -/
+theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
+    (Γ : Commitment Entry Comm) :
+    ¬ ∃ S : Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
+      SnapshotSound S :=
+  determination_gate (oneView_agreement_undetermined hne)
+
+/-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
+    and `tag`-false halves do not agree. -/
+def splitDiverge (tag : Entry → Bool) : Claim Entry Context :=
+  fun w _ => ¬ viewsConsistent (w.filter tag) (w.filter (fun e => ! tag e))
+
+/-- `splitDiverge` only ever inspects the record, never the context. -/
+theorem splitDiverge_determined (tag : Entry → Bool) :
+    Determined (splitDiverge (Context := Context) tag) :=
+  fun _ _ _ => Iff.rfl
+
+/-- **Disagreement is monotone.** Appending to the record appends to each of
+    its tag-split halves, and divergence, once real, is permanent
+    (`divergence_permanent`). -/
+theorem divergence_monotone (tag : Entry → Bool) :
+    Monotone (splitDiverge (Context := Context) tag) := by
+  rintro w w' ξ hdiv ⟨u, rfl⟩
+  show ¬ viewsConsistent ((w ++ u).filter tag) ((w ++ u).filter (fun e => ! tag e))
+  rw [List.filter_append, List.filter_append]
+  exact divergence_permanent hdiv _ _
+
+/-- **Disagreement has an enduring scheme** over every commitment, at the
+    oracle stratum: it is determined and monotone. -/
+theorem divergence_enduring [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+    (tag : Entry → Bool) :
+    ∃ S : Scheme Γ (splitDiverge (Context := Context) tag), EnduringSound S :=
+  (endurance_iff_monotone Γ _ (splitDiverge_determined tag) (hasChecker_trivial _)).mpr
+    (divergence_monotone tag)
+
+/-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
+    it has a snapshot-sound scheme at the oracle stratum, over any
+    commitment — verifiable only as of the record it names, never enduring
+    (`no_enduring_scheme_for_view_consistency`). -/
+theorem splitClaim_snapshot [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+    (tag : Entry → Bool) :
+    ∃ S : Scheme Γ (splitClaim (Context := Context) tag), SnapshotSound S :=
+  (snapshot_iff_determined_ALL Γ (splitClaim (Context := Context) tag)).mpr
+    (splitClaim_determined tag)
+
 end SplitView
 
 /-! This is the monotonicity-failure cell at the meta-record level: equivocation, once real,
