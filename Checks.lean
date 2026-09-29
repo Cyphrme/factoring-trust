@@ -659,10 +659,10 @@ info: Determination: —
 Certifiability: —
 Endurance: —
 Incompressibility: —
-Erasure: Endurance
+Erasure: Endurance, the characterization's sufficiency
 Admission: Endurance
 Refutation: the characterization's sufficiency
-Equivocation: Determination, Endurance, Incompressibility
+Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
 Grounding: Determination
 Least owed: —
 Conservation: —

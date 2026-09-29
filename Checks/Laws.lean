@@ -50,7 +50,8 @@ For one law `L`, the command traverses the value of each declaration in
    charges nothing and is not entered;
 2. otherwise, if `c` is registered in `halves`, it is not entered: applied
    through `Iff.mp` it charges the entry's `mp` list, through `Iff.mpr` its
-   `mpr` list, and used any other way both lists;
+   `mpr` list, and used any other way both lists (a variable a `let` or
+   `have` binds to `c`'s application is charged the same way at each use);
 3. otherwise, if `c` is declared in a module of this project (`Core`,
    `Effective`, `Transport`, `Witness`, `Ceiling`, `Instance`), its value is
    traversed in turn, once per law;
@@ -170,10 +171,141 @@ def halves : Array Halves :=
     { decl := ``TrichotomyComp.trichotomy_over, mp := enduring, mpr := suff },
     { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
 
+/-! ## The traversal -/
+
+/-- The libraries whose declarations a traversal enters. -/
+def projectRoots : Array Name := #[`Core, `Effective, `Transport, `Witness, `Ceiling, `Instance]
+
+/-- What a constant is to the traversal of one law's proofs. -/
+inductive Role where
+  /-- A declaration of the law being traversed: charges nothing. -/
+  | own
+  /-- A declaration of another node: charges that node. -/
+  | node (name : String)
+  /-- A registered biconditional: charged by the half used. -/
+  | halves (h : Halves)
+  /-- A project declaration outside the registry: its value is traversed. -/
+  | enter
+  /-- Anything else: charges nothing. -/
+  | leaf
+
+/-- The role of `c` in the traversal of `law`, by the first rule of the module
+    documentation that applies. -/
+def role (env : Environment) (law : Law) (c : Name) : Role := Id.run do
+  if law.decls.contains c then return .own
+  for n in laws.push sufficiency do
+    if n.decls.contains c then return .node n.name
+  if let some h := halves.find? (·.decl == c) then return .halves h
+  match env.getModuleIdxFor? c with
+  | some idx =>
+    if projectRoots.contains env.header.moduleNames[idx]!.getRoot then .enter else .leaf
+  | none => .leaf
+
+/-- The traversal state: the nodes charged, the project declarations already
+    entered, and the closed subterms already visited. -/
+structure Walk where
+  charged : Array String := #[]
+  entered : NameSet := {}
+  seen : Std.HashSet Expr := {}
+
+/-- Charge each of `ns`. -/
+def charge (ns : Array String) : StateM Walk Unit :=
+  modify fun w =>
+    { w with charged := ns.foldl (fun a n => if a.contains n then a else a.push n) w.charged }
+
+/-- The registered biconditional `x` is, with the arguments it is applied to:
+    a registered constant at the head, or a variable bound to one by a `let`
+    or `have` (`ctx` holds, innermost first, what each bound variable is). -/
+def halvesAt (env : Environment) (law : Law) (ctx : List (Option Halves)) (x : Expr) :
+    Option (Halves × Array Expr) :=
+  match x.getAppFn with
+  | .const c _ => match role env law c with
+    | .halves h => some (h, x.getAppArgs)
+    | _ => none
+  | .bvar i => ctx[i]?.bind id |>.map (·, x.getAppArgs)
+  | _ => none
+
+/-- Traverse `e`, whose loose bound variables `ctx` describes, innermost first:
+    `some h` for a variable a `let` or `have` binds to the registered
+    biconditional `h`, `none` otherwise. Such a variable applied through
+    `Iff.mp` or `Iff.mpr` is charged as the biconditional itself would be. -/
+partial def visit (env : Environment) (law : Law) (ctx : List (Option Halves)) (e : Expr) :
+    StateM Walk Unit := do
+  let closed := !e.hasLooseBVars
+  if closed then
+    if (← get).seen.contains e then return
+    modify fun w => { w with seen := w.seen.insert e }
+  let go := visit env law ctx
+  -- A value bound by `let` or `have` (both elaborate to `letE`): a registered
+  -- biconditional is charged at each use of the variable, so only its
+  -- arguments are traversed here.
+  let bind (v : Expr) : StateM Walk (Option Halves) := do
+    match halvesAt env law ctx v with
+    | some (h, args) => args.forM go; pure (some h)
+    | none => go v; pure none
+  match e with
+  | .bvar i => if let some (some h) := ctx[i]? then charge (h.mp ++ h.mpr)
+  | .const c _ => visitConst c
+  | .app .. =>
+    let args := e.getAppArgs
+    match e.getAppFn with
+    | .const ``Iff.mp _ | .const ``Iff.mpr _ =>
+      if h : 2 < args.size then
+        match halvesAt env law ctx args[2] with
+        | some (hv, inner) =>
+          charge (if e.isAppOf ``Iff.mp then hv.mp else hv.mpr)
+          inner.forM go
+          (args.eraseIdx 2).forM go
+        | none => args.forM go
+      else args.forM go
+    | f => go f; args.forM go
+  | .lam _ t b _ | .forallE _ t b _ => go t; visit env law (none :: ctx) b
+  | .letE _ t v b _ =>
+    go t
+    let hv ← bind v
+    visit env law (hv :: ctx) b
+  | .mdata _ x => go x
+  | .proj _ _ x => go x
+  | _ => pure ()
+where
+  /-- A constant used other than through `Iff.mp` or `Iff.mpr`. -/
+  visitConst (c : Name) : StateM Walk Unit := do
+    match role env law c with
+    | .own | .leaf => pure ()
+    | .node n => charge #[n]
+    | .halves h => charge (h.mp ++ h.mpr)
+    | .enter =>
+      if (← get).entered.contains c then return
+      modify fun w => { w with entered := w.entered.insert c }
+      if let some v := (env.find? c).bind (·.value?) then visit env law [] v
+
+/-- The nodes `law`'s proofs rest on, in the order of `laws` then
+    `sufficiency`. A declaration of `law` with no value to read is an error,
+    never an empty contribution. -/
+def restsOn (env : Environment) (law : Law) : Except String (Array String) := do
+  let values ← law.decls.mapM fun d =>
+    match (env.find? d).bind (·.value?) with
+    | some v => pure v
+    | none => throw s!"{law.name}: {d} has no proof term to read"
+  let charged := ((values.forM (visit env law [])).run {}).2.charged
+  pure (((laws.push sufficiency).map (·.name)).filter charged.contains)
+
 open Elab Command in
 /-- `#rests_on` prints, for each law in `laws`, the laws it rests on, as the
-    module documentation specifies. Not yet implemented: it fails. -/
-elab "#rests_on" : command =>
-  throwError "#rests_on is not implemented"
+    module documentation specifies. -/
+elab "#rests_on" : command => do
+  let known := (laws.push sufficiency).map (·.name)
+  for h in halves do
+    for n in h.mp ++ h.mpr do
+      unless known.contains n do
+        throwError "#rests_on: {h.decl} charges {n}, which is not a registered node"
+  let env ← getEnv
+  let lines ← laws.mapM fun law => do
+    let nodes ← match restsOn env law with
+      | .ok nodes => pure nodes
+      | .error msg => throwError "#rests_on: {msg}"
+    let list := if nodes.isEmpty then "—" else ", ".intercalate nodes.toList
+    pure s!"{law.name}: {list}"
+  logInfo (String.intercalate "\n" lines.toList)
 
 end Checks.Laws
