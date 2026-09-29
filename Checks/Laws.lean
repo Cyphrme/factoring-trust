@@ -1,0 +1,173 @@
+import Core
+import Effective
+import Transport
+import Witness
+import Ceiling
+import Instance
+import Lean.Elab.Command
+
+/-!
+# Checks.Laws — the laws, and what each rests on
+
+The paper states a system of laws, each a machine-checked theorem, and says of
+each law which other laws it is built from. This module makes that column
+checkable: a registry names the declarations that state each law, and the
+command `#rests_on` computes, from the proof terms, which laws each law's
+proof uses. `Checks.lean` pins its output with `#guard_msgs`, so a proof that
+starts or stops using a law fails the build.
+
+## The registry
+
+* `laws` lists the laws in print order, each with the declarations that state
+  it.
+* `sufficiency` is the characterization's sufficiency: the constructions that
+  build a scheme for a claim meeting the conditions. A law can rest on it, but
+  it is not itself a row.
+* `halves` lists the biconditionals that state the characterization in its
+  several forms. Each is charged by the half a proof uses: the necessity half
+  (`Iff.mp`) charges each condition its right side states, with Determination
+  wherever it states Certifiability, since certifiability entails
+  determination (`Factoring.Certifiable.determined`); the sufficiency half
+  (`Iff.mpr`) charges `sufficiency`.
+
+Every name is a double-backtick literal, so a declaration that is renamed or
+removed fails this module's elaboration.
+
+## What `#rests_on` computes
+
+The dependence it reports is CONTENT dependence: what a proof actually uses,
+not every constant its term mentions. Following every constant would charge a
+proof that uses one half of a biconditional with the other half as well.
+
+For one law `L`, the command traverses the value of each declaration in
+`L.decls`, and at each constant `c` in the term:
+
+1. if `c` is a declaration of another law, or of `sufficiency`, it charges
+   that law and is not entered; if `c` is a declaration of `L` itself, it
+   charges nothing and is not entered;
+2. otherwise, if `c` is registered in `halves`, it is not entered: applied
+   through `Iff.mp` it charges the entry's `mp` list, through `Iff.mpr` its
+   `mpr` list, and used any other way both lists;
+3. otherwise, if `c` is declared in a module of this project (`Core`,
+   `Effective`, `Transport`, `Witness`, `Ceiling`, `Instance`), its value is
+   traversed in turn, once per law;
+4. otherwise (Lean's core library, Mathlib and other dependencies) it charges
+   nothing and is not entered.
+
+The arguments of every application are traversed, including those passed to
+a registered biconditional.
+
+## Output
+
+One `info` message, one line per law in the order of `laws`:
+
+    <law>: <node>, <node>, …
+
+where the nodes are the laws and `sufficiency` that `<law>` rests on, without
+repetition, in the order of `laws` followed by `sufficiency`, and `—` stands
+in place of the list when the law rests on nothing.
+-/
+
+namespace Checks.Laws
+
+open Lean
+
+/-- A node of the laws table: its name, as the paper prints it, and the
+    declarations that state it. -/
+structure Law where
+  /-- The name the paper gives it. -/
+  name : String
+  /-- The declarations that state it. -/
+  decls : Array Name
+
+/-- A biconditional stating the characterization, charged by the half a proof
+    uses: `mp` names the laws its necessity half charges, `mpr` those its
+    sufficiency half charges. -/
+structure Halves where
+  /-- The biconditional. -/
+  decl : Name
+  /-- Charged when the proof uses `Iff.mp` of it. -/
+  mp : Array String
+  /-- Charged when the proof uses `Iff.mpr` of it. -/
+  mpr : Array String
+
+/-- The characterization's sufficiency: the soundness of the two verifiers the
+    reverse legs build, and the packaged enduring construction. -/
+def sufficiency : Law where
+  name := "the characterization's sufficiency"
+  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
+    ``EonEalm.endurance_construction]
+
+/-- The laws, in print order, with the declarations that state each. -/
+def laws : Array Law := #[
+  { name := "Determination"
+    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
+      ``EonEalm.determination_gate] },
+  { name := "Certifiability"
+    decls := #[``Factoring.Verifiable.certifiable] },
+  { name := "Endurance"
+    decls := #[``Factoring.Verifiable.monotone] },
+  { name := "Incompressibility"
+    decls := #[``EonEalm.binding_forced_of_uniform_soundness,
+      ``EonEalm.no_uniform_soundness_over_bool, ``EonEalm.prefix_commitment_binds] },
+  { name := "Erasure"
+    decls := #[``EonEalm.presence_endures_iff_erases_nothing,
+      ``EonEalm.erases_nothing_of_presence_verifiable,
+      ``TrichotomyComp.presence_endures_iff_erases_nothing_COMP] },
+  { name := "Admission"
+    decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
+  { name := "Refutation"
+    decls := #[``EonEalm.asOf_enduring] },
+  { name := "Equivocation"
+    decls := #[``Instance.Identity.oneView_agreement_undetermined,
+      ``Instance.Identity.oneView_agreement_no_scheme,
+      ``Instance.Identity.no_enduring_scheme_for_view_consistency,
+      ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
+      ``Instance.Identity.splitClaim_snapshot] },
+  { name := "Grounding"
+    decls := #[``Ceiling.no_seed_discharged, ``Ceiling.seeds_always_residual] },
+  { name := "Least owed"
+    decls := #[``Factoring.record_all_least_owed] },
+  { name := "Conservation"
+    decls := #[``Trichotomy.Transport.neutral_cannot_cure,
+      ``Trichotomy.Transport.erasurePullback_determined_iff,
+      ``Trichotomy.Transport.erasurePullback_monotone_iff,
+      ``Effective.Conservation.erasurePullback_certifiable_iff] },
+  { name := "Image"
+    decls := #[``Trichotomy.Transport.forced_of_readsLift,
+      ``Trichotomy.Transport.enduringScheme_imageSound_iff] },
+  { name := "Composition"
+    decls := #[``Witness.Connectives.no_exact_rule, ``Effective.Connectives.sound_rules_below] },
+  { name := "Boundary"
+    decls := #[``Witness.PositionalBoundary.representation,
+      ``Witness.PositionalBoundary.representation_fold] }
+]
+
+/-- The characterization's biconditionals, at the model and at each of its
+    instances, with the laws each half charges. -/
+def halves : Array Halves :=
+  let enduring := #["Determination", "Certifiability", "Endurance"]
+  let snapshot := #["Determination", "Certifiability"]
+  let suff := #[sufficiency.name]
+  #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
+    { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.trichotomy_at, mp := enduring, mpr := suff },
+    { decl := ``EonEalm.snapshot_at, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.trichotomy_ALL_iff, mp := enduring, mpr := suff },
+    { decl := ``EonEalm.snapshot_characterization, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.snapshot_characterization_orderfree, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.snapshot_iff_determined_ALL, mp := #["Determination"], mpr := suff },
+    { decl := ``EonEalm.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``EonEalm.endurance_iff_monotone_over, mp := #["Endurance"], mpr := suff },
+    { decl := ``EonEalm.endurance_iff_monotone_incl, mp := #["Endurance"], mpr := suff },
+    { decl := ``TrichotomyComp.comp_COMP_iff, mp := enduring, mpr := suff },
+    { decl := ``TrichotomyComp.trichotomy_over, mp := enduring, mpr := suff },
+    { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := suff }]
+
+open Elab Command in
+/-- `#rests_on` prints, for each law in `laws`, the laws it rests on, as the
+    module documentation specifies. Not yet implemented: it fails. -/
+elab "#rests_on" : command =>
+  throwError "#rests_on is not implemented"
+
+end Checks.Laws
