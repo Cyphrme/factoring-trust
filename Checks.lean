@@ -626,6 +626,24 @@ info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Instance.Identity.divergence_enduring
 
+/--
+info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Conservation.erasurePullback_certifiable_iff
+
+/--
+info: 'EonEalm.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.erases_nothing_of_presence_verifiable
+
+/--
+info: 'TrichotomyComp.presence_endures_iff_erases_nothing_COMP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.presence_endures_iff_erases_nothing_COMP
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
