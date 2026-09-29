@@ -18,8 +18,7 @@ those choices, over the model `Core.Factoring` states.
   certifiability of the claim read over the record extended by that component
   (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the trichotomy
   applies to it.
-* `Residue`: the trust a claim owes under a design, one kind per failed
-  condition.
+* `Residue`: the conditions that fail for a claim under a design.
 
 ## The results
 
@@ -34,8 +33,8 @@ those choices, over the model `Core.Factoring` states.
   produced by record `w` in context `ξ` that the record could carry. Consider
   every design that records an admissible function of the record and those
   facts. Among them, the design that records all of them at every record,
-  each fact when it is produced, owes the least residue, claim by claim:
-  whatever it owes, every such design owes.
+  each fact when it is produced, is least in failed conditions, claim by
+  claim: any condition it leaves failing fails under every such design.
 
 The optimum is relative to `rec`. What a domain can record is its input, not
 something the model derives. Facts outside it, such as custody or intent,
@@ -129,19 +128,18 @@ theorem record_more_gains {o : R → X → D} {o' : R → X → D'} {w : R} {ξ 
   ⟨fun v ζ => o' v ζ = o' w ξ, fun _ _ _ h => by show _ = _ ↔ _ = _; rw [h],
     fun h => hdiff ((h w ξ ξ' hsame).mp rfl).symm⟩
 
-/-- The kinds of trust a claim can owe: a witness, for a context the record
-    does not fix; a voucher, for a decision no checker in the stratum makes; a
-    watcher, for a truth growth can revoke. -/
+/-- The three kinds of trust, one per condition: a witness stands in for
+    determination, a voucher for certifiability, a watcher for
+    monotonicity. -/
 inductive Owed where
   | witness
   | voucher
   | watcher
 
-/-- The residue of `φ` under the design `o`, at the stratum `S` and over the
-    growth `G`: the trust it owes, one kind per failed condition. A claim that
-    owes a witness owes a voucher too (`CertifiableUnder.determinedUnder`), so
-    inclusion orders the first two kinds as a chain, a witness above a
-    voucher. -/
+/-- The conditions that fail for `φ` under the design `o`, at the stratum `S`
+    and over the growth `G`, each named by the kind that stands in for it:
+    determination under the design, certifiability under it, and
+    monotonicity. It records failed conditions, not the trust owed. -/
 def Residue (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (G : Growth R) (o : R → X → D)
     (φ : R → X → Prop) : Owed → Prop
   | .witness => ¬ DeterminedUnder o φ
@@ -153,9 +151,8 @@ def Residue (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (G : Growth R) (o : 
     context `ξ` that the record could carry. A design within the domain records
     `d (w, rec w ξ)` for some `d` admissible in the closed stratum `S`; the
     design `rec` itself, which records all of them at every record, is the one
-    with `d := Prod.snd`. For every claim, whatever `rec` owes, every design
-    within the domain owes. So `rec`'s residue is the least, and no design
-    within the domain removes any of it. -/
+    with `d := Prod.snd`. For every claim, any condition `rec` leaves failing
+    fails under every design within the domain. -/
 theorem record_all_least (hS : S.Closed) (G : Growth R) {A : Type} {eR : S.Enc R}
     {eA : S.Enc A} {eD : S.Enc D} (rec : R → X → A) (d : R × A → D)
     (hd : S.Fn (S.prod eR eA) eD d) (φ : R → X → Prop) (k : Owed) :
