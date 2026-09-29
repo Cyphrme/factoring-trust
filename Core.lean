@@ -11,6 +11,7 @@ import Core.Corollaries
 import Core.Factorization
 import Core.Growth
 import Core.Design
+import Core.Admission
 
 /-!
 # Core — the trichotomy's logical model, Mathlib-free
@@ -69,4 +70,8 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Design` — what the record carries: determination and certifiability under a
   design, the trust a claim owes (`Owes`), and the least design over a domain's
   recordable facts (`record_all_least_owed`).
+* `Core.Admission` — the law of unenforced invariants: a sound and permissive
+  admission check exists iff a claim is certifiable (`enforceable_iff_certifiable`),
+  and checking once at admission keeps it thereafter iff it is moreover monotone
+  (`writeOnce_iff`). Namespace `Factoring`, beside `Core.Factoring`.
 -/

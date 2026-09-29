@@ -602,6 +602,30 @@ info: 'TrichotomyComp.certifiableUnder_iff_given' depends on axioms: [propext, C
 #guard_msgs in
 #print axioms TrichotomyComp.certifiableUnder_iff_given
 
+/--
+info: 'Factoring.enforceable_iff_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.enforceable_iff_certifiable
+
+/--
+info: 'Factoring.writeOnce_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.writeOnce_iff
+
+/--
+info: 'Instance.Identity.oneView_agreement_undetermined' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Instance.Identity.oneView_agreement_undetermined
+
+/--
+info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Classical.choice]
+-/
+#guard_msgs in
+#print axioms Instance.Identity.divergence_enduring
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -1318,6 +1342,40 @@ example : Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : 
       PrimrecPred.computablePred (Primrec.eq.comp
         (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
       fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
+/-! ### (u) Admission (A2) non-vacuity, at the oracle stratum over `ℕ`
+growing by `≤`: the always-true claim is certifiable and monotone; "is `0`"
+is certifiable (any `Unit`-context claim is, at the oracle) but not
+monotone — a genuine restriction on both sides of `writeOnce_iff`'s
+conjunction. -/
+
+open Factoring in
+example :
+    (Certifiable oracle () (fun (_ : ℕ) (_ : Unit) => True) ∧
+      Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (_ : ℕ) (_ : Unit) => True)) ∧
+    (Certifiable oracle () (fun (n : ℕ) (_ : Unit) => n = 0) ∧
+      ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (n : ℕ) (_ : Unit) => n = 0)) :=
+  ⟨⟨⟨Unit, (), fun _ _ => True, trivial, fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩⟩,
+    fun _ _ _ _ _ => trivial⟩,
+   ⟨⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+    fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)⟩⟩
+
+/-! ### (v) Equivocation (Q1–Q3) non-vacuity, at `Entry := Bool`,
+`Context := Unit`: the lone view is undetermined; disagreement under the
+identity tag is determined and monotone, and it has an enduring scheme at
+the oracle stratum over the identity commitment. -/
+
+open Instance.Identity in
+example :
+    ¬ Determined (Entry := Bool) (Context := Record Bool)
+        (fun w ξ => viewsConsistent w ξ) ∧
+    Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    Monotone (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    ∃ S : Scheme (idCommitment (Entry := Bool)) (splitDiverge (Context := Unit) id),
+      EnduringSound S :=
+  ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
+    splitDiverge_determined id, divergence_monotone id,
+    divergence_enduring (idCommitment (Entry := Bool)) id⟩
 
 end Checks
 
