@@ -52,19 +52,19 @@ theorem ext_trans {Entry : Type} {w w' w'' : Record Entry} (h1 : w ⊑ w') (h2 :
   obtain ⟨u', hu'⟩ := h2
   exact ⟨u ++ u', by rw [hu', hu, List.append_assoc]⟩
 
+/-- Prefix is antisymmetric. Proved by induction for the same reason as `ext_refl`:
+    `Commitment.binding` rests on it, so an axiom here would reach every theorem
+    that uses binding. -/
 theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w) :
     w = w' := by
-  obtain ⟨u, hu⟩ := h1
-  obtain ⟨u', hu'⟩ := h2
-  have hlen : w.length = w'.length := by
-    have := congrArg List.length hu'
-    simp only [hu, List.length_append] at this ⊢
-    omega
-  have : u = [] := by
-    have hlu : w.length + u.length = w'.length := by rw [hu]; simp
-    have : u.length = 0 := by omega
-    exact List.length_eq_zero_iff.mp this
-  rw [hu, this, List.append_nil]
+  obtain ⟨u, rfl⟩ := h1
+  obtain ⟨u', h⟩ := h2
+  induction w with
+  | nil =>
+    cases u with
+    | nil => rfl
+    | cons _ _ => cases h
+  | cons a w ih => exact congrArg (a :: ·) (ih (List.cons.inj h).2)
 
 /-- The list model's growth: records grow by appending, `⊑`. -/
 def prefixGrowth (Entry : Type) : Factoring.Growth (Record Entry) := ⟨Ext, ext_refl⟩
