@@ -584,6 +584,18 @@ info: 'Factoring.record_all_least_owed' does not depend on any axioms
 #guard_msgs in
 #print axioms Factoring.record_all_least_owed
 
+/--
+info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.certifiableUnder_iff_given
+
+/--
+info: 'TrichotomyComp.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.certifiableUnder_iff_given
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -1288,6 +1300,19 @@ example (D : Type) (d : Record ℕ × Bool → D) :
       TrichotomyComp.ComputablePred.comp hChk
         ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
       fun w => hφ (w, true) ()⟩
+
+/-- Over the computable design that records the number, the claim that it is
+    `0` is determined, so a checker given the context yields one reading the
+    designed record alone: `Owes` charges no voucher, and none is owed. -/
+example : Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
+  (TrichotomyComp.certifiableUnder_iff_given (o := recNumber)
+      (Computable.fst.comp Computable.snd)
+      fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
+    ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 end Checks
 

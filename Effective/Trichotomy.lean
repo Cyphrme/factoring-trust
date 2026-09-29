@@ -467,4 +467,23 @@ theorem inclusionClaim_enduring_incl (Context : Type) [Nonempty Context] (e : En
         inclusionClaim_computableMembership Context e⟩,
       fun _ _ _ h hincl => hincl e h⟩
 
+
+/-! ## Designs at the computable stratum -/
+
+/-- **Over a computable design, certifiability given the context is
+    certifiability under the design, on the claims the design determines.**
+    `Factoring.certifiableUnder_iff_given` at the computable stratum, where
+    equality of recorded values is decidable for free (`Primrec.eq`). A design
+    within a domain, `d (w, rec w ξ)`, meets the hypothesis when `d` and `rec`
+    are computable. -/
+theorem certifiableUnder_iff_given {R X D : Type} [Primcodable R] [Primcodable X]
+    [Primcodable D] {o : R → X → D} (ho : Computable (fun p : R × X => o p.1 p.2))
+    {φ : R → X → Prop} (hd : Factoring.DeterminedUnder o φ) :
+    Factoring.CertifiableUnder computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable D) o φ ↔
+      Factoring.CertifiableGiven computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable X) φ :=
+  Factoring.certifiableUnder_iff_given computable_closed ho
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq D))) hd
+
 end TrichotomyComp

@@ -39,6 +39,10 @@ those choices, over the model `Core.Factoring` states.
   design that records all of them at every record, each fact when it is
   produced, is least in trust owed, claim by claim: whatever it owes, every
   such design owes.
+* `certifiableUnder_iff_given`: over a design admissible in the stratum, a
+  claim the design determines is certifiable under it exactly when it is
+  certifiable given the context, so over such designs `Owes` is the trust
+  owed.
 
 The optimum is relative to `rec`. What a domain can record is its input, not
 something the model derives. Facts outside it, such as custody or intent,
@@ -148,10 +152,54 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
     Prop :=
   Certifiable S (S.prod eR eX) (fun (p : R × X) (_ : Unit) => φ p.1 p.2)
 
+/-- **Over an admissible design, certifiability given the context is
+    certifiability under the design, on the claims the design determines.** Let
+    the design `o`, read as a map on record and context, be admissible in the
+    closed stratum `S`, and let `S` decide equality of recorded values. For a
+    claim determined under `o`, a checker reading the designed record exists
+    iff one reading the record and the context does. Forward, the checker reads
+    `(w, o w ξ)` off the record and context. Back, its witness carries a
+    context consistent with the recorded value, and determination under `o`
+    transfers the claim from that context to every other the designed record
+    does not tell apart. -/
+theorem certifiableUnder_iff_given (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
+    {eD : S.Enc D} {o : R → X → D} (ho : S.Fn (S.prod eR eX) eD (fun p => o p.1 p.2))
+    (hEq : S.Dec (S.prod eD eD) (fun p => p.1 = p.2)) {φ : R → X → Prop}
+    (hd : DeterminedUnder o φ) :
+    CertifiableUnder S eR eD o φ ↔ CertifiableGiven S eR eX φ := by
+  constructor
+  · rintro ⟨W, eW, Chk, hChk, hφ⟩
+    refine ⟨W, eW, fun p t => Chk (p.1, o p.1 p.2) t, ?_, fun p _ => hφ p.1 p.2⟩
+    exact hS.dec_comp (f := fun q : (R × X) × W => ((q.1.1, o q.1.1 q.1.2), q.2)) hChk
+      (hS.fn_pair (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp ho hS.fn_fst))
+        hS.fn_snd)
+  · rintro ⟨W, eW, Chk, hChk, hφ⟩
+    refine ⟨X × W, S.prod eX eW, fun p c => o p.1 c.1 = p.2 ∧ Chk (p.1, c.1) c.2, ?_,
+      fun w ξ => ⟨fun h => ?_, fun ⟨⟨ξ', t⟩, he, ht⟩ => ?_⟩⟩
+    · have hrx : S.Fn (S.prod (S.prod eR eD) (S.prod eX eW)) (S.prod eR eX)
+          (fun q : (R × D) × (X × W) => (q.1.1, q.2.1)) :=
+        hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp hS.fn_fst hS.fn_snd)
+      exact hS.dec_and
+        (hS.dec_comp (f := fun q : (R × D) × (X × W) => (o q.1.1 q.2.1, q.1.2)) hEq
+          (hS.fn_pair (hS.fn_comp ho hrx) (hS.fn_comp hS.fn_snd hS.fn_fst)))
+        (hS.dec_comp (f := fun q : (R × D) × (X × W) => ((q.1.1, q.2.1), q.2.2)) hChk
+          (hS.fn_pair hrx (hS.fn_comp hS.fn_snd hS.fn_snd)))
+    · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
+      exact ⟨(ξ, t), rfl, ht⟩
+    · exact (hd w ξ' ξ he).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)
+
 /-- The trust `φ` owes under the design `o`, at the stratum `S` and over the
     growth `G`: a witness if the designed record does not fix `φ`; a voucher if
     no checker in `S` decides `φ` even given the context; a watcher if `φ` is
-    not monotone. Only the witness depends on the design. -/
+    not monotone. Only the witness depends on the design.
+
+    Where the design leaves `φ` undetermined, a witness supplies the context,
+    and what is left to check is `CertifiableGiven`. Where the design determines
+    `φ`, no witness enters, and a voucher is owed when no checker reads the
+    designed record (`CertifiableUnder`). For a design admissible in a closed
+    stratum that decides equality of recorded values, the two agree on such
+    claims (`certifiableUnder_iff_given`), so over those designs `Owes` is the
+    trust owed. At the computable stratum those are the computable designs. -/
 def Owes (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (o : R → X → D)
     (φ : R → X → Prop) : Owed → Prop
   | .witness => ¬ DeterminedUnder o φ
@@ -164,7 +212,10 @@ def Owes (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (o : R �
     any function `d`, owes too. The voucher and the watcher do not depend on the
     design, and the witness only shrinks as the design records more
     (`record_more_keeps`), so neither an admissible `d` nor a closed stratum is
-    needed. -/
+    needed. Where `rec` and `d` are admissible (at the computable stratum,
+    computable), `Owes` is the trust owed under each design compared
+    (`certifiableUnder_iff_given`), and `rec` is the design least in trust
+    owed. -/
 theorem record_all_least_owed (G : Growth R) {A : Type} {eR : S.Enc R} {eX : S.Enc X}
     (rec : R → X → A) (d : R × A → D) (φ : R → X → Prop) (k : Owed) :
     Owes S eR eX G rec φ k → Owes S eR eX G (fun w ξ => d (w, rec w ξ)) φ k := by
