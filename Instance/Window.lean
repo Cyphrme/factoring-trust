@@ -262,10 +262,10 @@ variable {Comm : Type} (Γ : Commitment Entry Comm)
 `BlockOpener` carries the abstract opening relation alone — a small structure —
 and nothing else: soundness (`H`,
 `OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
-hypotheses on the theorems that consume them, never fields, exactly as `Core.
-Commitment`'s module doc distinguishes `binding` (a field, unconditionally
-required) from the collision extraction that discharges `Commitment.soundness`
-at the effective stratum (cited, conditional). `windowScheme` below is the
+hypotheses on the theorems that consume them, never fields — the reverse of
+`Core.Commitment`, which takes `Commitment.soundness` as a field, unconditionally
+required, while the collision extraction discharges it at the effective stratum
+(cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `canonicalOpener` below is this
 module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
 jointly satisfiable. They live here because this module, and through it
