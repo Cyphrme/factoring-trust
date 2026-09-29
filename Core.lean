@@ -67,6 +67,6 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   (`endurance_iff_monotone_over`), with element inclusion as a second instance, and
   the erasure lemma (`presence_endures_iff_erases_nothing`).
 * `Core.Design` — what the record carries: determination and certifiability under a
-  design, the residue a claim owes under it, and the least residue over the designs
-  a domain's recordable facts allow (`record_all_least`).
+  design, the trust a claim owes (`Owes`), and the least design over a domain's
+  recordable facts (`record_all_least_owed`).
 -/

@@ -561,12 +561,6 @@ info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Cl
 #print axioms Effective.Necessity.drop_context_unsound
 
 /--
-info: 'Factoring.record_all_least' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.record_all_least
-
-/--
 info: 'Factoring.record_more_keeps' does not depend on any axioms
 -/
 #guard_msgs in
@@ -1225,36 +1219,36 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
-example : ∀ k, ¬ Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
-    (inferInstance : Primcodable ℕ) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
+example : ∀ k, ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
   | .witness => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
-  | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2 = 0,
-      PrimrecPred.computablePred
-        (Primrec.eq.comp (Primrec.snd.comp Primrec.fst) (Primrec.const 0)),
+  | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
       fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   | .watcher => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
-example : Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
-    (inferInstance : Primcodable Unit) counterGrowth (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
-    (fun _ ξ => ξ.1 = 0) .witness :=
+example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .witness :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
 
 /-- The claim that the bit is set owes a witness under every design that
-    records a computable function of the record and the number: the witness
-    for what the domain cannot record is irreducible. -/
-example (D : Type) [Primcodable D] (d : ℕ × ℕ → D) (hd : Computable d) :
-    Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
-      (inferInstance : Primcodable D) counterGrowth (fun w ξ => d (w, recNumber w ξ))
+    records a function of the record and the number: the witness for what the
+    domain cannot record is irreducible. -/
+example (D : Type) (d : ℕ × ℕ → D) :
+    Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
       (fun _ ξ => ξ.2 = true) .witness :=
-  Factoring.record_all_least TrichotomyComp.computable_closed counterGrowth recNumber d hd _
-    .witness fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+  Factoring.record_all_least_owed counterGrowth recNumber d _ .witness
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
 
 /-- A claim about a fact the domain cannot record, such as who holds a key,
     here that the bit is set: under the design that records nothing it owes a
     witness and nothing else, since a checker given the context decides it and
-    growth cannot revoke it. Its failed conditions include certifiability under
-    the design, which is why `Residue` is not the trust owed. -/
+    growth cannot revoke it. Certifiability under the design fails for it, and
+    still no voucher is owed. -/
 example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .witness ∧
@@ -1264,9 +1258,9 @@ example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable 
     ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .watcher ∧
-    Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
-      (inferInstance : Primcodable Unit) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher :=
+    ¬ Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable Unit)
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
   have hw : ¬ Factoring.DeterminedUnder (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
       (fun (_ : ℕ) (ξ : ℕ × Bool) => ξ.2 = true) :=
     fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)

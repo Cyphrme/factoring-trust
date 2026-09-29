@@ -18,7 +18,6 @@ those choices, over the model `Core.Factoring` states.
   certifiability of the claim read over the record extended by that component
   (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the trichotomy
   applies to it.
-* `Residue`: the conditions that fail for a claim under a design.
 * `Owes`: the trust a claim owes under a design. A witness where the designed
   record does not fix it; a voucher where no checker in the stratum decides
   it even given the context, which is what is left to check once a witness
@@ -34,15 +33,12 @@ those choices, over the model `Core.Factoring` states.
   the first certifies, the second certifies.
 * `record_more_gains`: a design that tells apart two contexts at a record
   where another does not determines a claim the other does not.
-* `record_all_least`: fix what the domain can record, `rec w ξ`, the facts
-  produced by record `w` in context `ξ` that the record could carry. Consider
-  every design that records an admissible function of the record and those
-  facts. Among them, the design that records all of them at every record,
-  each fact when it is produced, is least in failed conditions, claim by
-  claim: any condition it leaves failing fails under every such design.
-* `record_all_least_owed`: the same design is least in trust owed, claim by
-  claim, among every design recording any function of the record and those
-  facts: whatever it owes, every such design owes.
+* `record_all_least_owed`: fix what the domain can record, `rec w ξ`, the
+  facts produced by record `w` in context `ξ` that the record could carry.
+  Among the designs that record a function of the record and those facts, the
+  design that records all of them at every record, each fact when it is
+  produced, is least in trust owed, claim by claim: whatever it owes, every
+  such design owes.
 
 The optimum is relative to `rec`. What a domain can record is its input, not
 something the model derives. Facts outside it, such as custody or intent,
@@ -143,33 +139,6 @@ inductive Owed where
   | witness
   | voucher
   | watcher
-
-/-- The conditions that fail for `φ` under the design `o`, at the stratum `S`
-    and over the growth `G`, each named by the kind that stands in for it:
-    determination under the design, certifiability under it, and
-    monotonicity. It records failed conditions, not the trust owed, which is
-    `Owes`. -/
-def Residue (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (G : Growth R) (o : R → X → D)
-    (φ : R → X → Prop) : Owed → Prop
-  | .witness => ¬ DeterminedUnder o φ
-  | .voucher => ¬ CertifiableUnder S eR eD o φ
-  | .watcher => ¬ Monotone G φ
-
-/-- **Recording every recordable fact when it is produced is least.** Fix what
-    the domain can record: `rec w ξ`, the facts produced by record `w` in
-    context `ξ` that the record could carry. A design within the domain records
-    `d (w, rec w ξ)` for some `d` admissible in the closed stratum `S`; the
-    design `rec` itself, which records all of them at every record, is the one
-    with `d := Prod.snd`. For every claim, any condition `rec` leaves failing
-    fails under every design within the domain. -/
-theorem record_all_least (hS : S.Closed) (G : Growth R) {A : Type} {eR : S.Enc R}
-    {eA : S.Enc A} {eD : S.Enc D} (rec : R → X → A) (d : R × A → D)
-    (hd : S.Fn (S.prod eR eA) eD d) (φ : R → X → Prop) (k : Owed) :
-    Residue S eR eA G rec φ k → Residue S eR eD G (fun w ξ => d (w, rec w ξ)) φ k := by
-  cases k
-  · exact mt (record_more_keeps d fun _ _ => rfl)
-  · exact mt (record_more_keeps_certifiable hS d hd fun _ _ => rfl)
-  · exact id
 
 /-- `φ` is certifiable given the context at `S`: a checker in `S` reading the
     record and the context together decides `φ`. This is what is left to check
