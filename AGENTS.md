@@ -47,8 +47,9 @@ A single self-contained Lean workspace:
 - `Core/` — no Mathlib: the model stated once (`Core/Factoring.lean`: growth,
   commitment, the three conditions, one trichotomy over any stratum and growth
   relation, and the canonical factoring), the list model as its instance,
-  axes, schemes, corollaries, the erasure property, and the feeding lemmas for
-  the factorization display.
+  axes, schemes, corollaries, the erasure property, design-level optimality
+  (`Core/Design.lean`: the design that records every recordable fact is least
+  in trust owed), and the feeding lemmas for the factorization display.
 - `Effective/` — Mathlib: the computable stratum, the factorization display
   (`factorization_COMP`), the necessity ablations, lifting at the computable
   stratum, honest tags, the connective rule for compound claims, and the
