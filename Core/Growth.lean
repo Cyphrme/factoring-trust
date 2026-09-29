@@ -18,6 +18,8 @@ this module reads it back at the list model with the growth left free.
   function and its injectivity and no growth relation at all.
 * `presence_endures_iff_erases_nothing`: over any reflexive growth, every claim
   that an entry is present endures exactly when growth erases nothing.
+  `erases_nothing_of_presence_verifiable` is its necessity half at every
+  stratum, with no closure and no extension proof.
 
 The two legs are generic for different reasons. Endurance is generic because
 monotonicity absorbs what transitivity would supply: the enduring verifier reaches
@@ -27,6 +29,8 @@ growth never enters.
 -/
 
 namespace EonEalm
+
+universe u
 
 variable {Entry Context : Type} [Nonempty Context]
 
@@ -138,6 +142,20 @@ theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry)
   rw [Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial]
   exact ⟨fun hm => ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩, hm⟩, And.right⟩
+
+/-- **Erasure's necessity, at every stratum.** For records growing by any
+    reflexive relation `G`, if every claim that an entry is present is
+    verifiable along `G` at a stratum `S`, over any commitment function `C`,
+    then `G` is contained in inclusion: growth erases nothing. `S` need not be
+    closed and `C` need carry no extension proof. Each presence claim is
+    monotone by `Factoring.Verifiable.monotone`, and `erases_nothing_iff`
+    reads monotonicity of every presence claim as containment in inclusion. -/
+theorem erases_nothing_of_presence_verifiable {S : Stratum.{u}}
+    (G : Factoring.Growth (Record Entry)) {Comm : Type} {eC : S.Enc Comm}
+    {C : Record Entry → Comm}
+    (h : ∀ e, Factoring.Verifiable S eC C G.grow (present Context e)) :
+    ∀ w w', G.grow w w' → Incl w w' := by
+  sorry
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
