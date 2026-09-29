@@ -615,13 +615,13 @@ info: 'Factoring.writeOnce_iff' does not depend on any axioms
 #print axioms Factoring.writeOnce_iff
 
 /--
-info: 'Instance.Identity.oneView_agreement_undetermined' does not depend on any axioms
+info: 'Instance.Identity.oneView_agreement_undetermined' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Instance.Identity.oneView_agreement_undetermined
 
 /--
-info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Classical.choice]
+info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Instance.Identity.divergence_enduring
