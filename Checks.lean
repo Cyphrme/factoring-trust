@@ -584,6 +584,12 @@ info: 'Factoring.record_more_gains' does not depend on any axioms
 #guard_msgs in
 #print axioms Factoring.record_more_gains
 
+/--
+info: 'Factoring.record_all_least_owed' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.record_all_least_owed
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -1243,6 +1249,51 @@ example (D : Type) [Primcodable D] (d : ℕ × ℕ → D) (hd : Computable d) :
       (fun _ ξ => ξ.2 = true) .witness :=
   Factoring.record_all_least TrichotomyComp.computable_closed counterGrowth recNumber d hd _
     .witness fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+
+/-- A claim about a fact the domain cannot record, such as who holds a key,
+    here that the bit is set: under the design that records nothing it owes a
+    witness and nothing else, since a checker given the context decides it and
+    growth cannot revoke it. Its failed conditions include certifiability under
+    the design, which is why `Residue` is not the trust owed. -/
+example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .witness ∧
+    ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher ∧
+    ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .watcher ∧
+    Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable Unit) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher :=
+  have hw : ¬ Factoring.DeterminedUnder (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
+      (fun (_ : ℕ) (ξ : ℕ × Bool) => ξ.2 = true) :=
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+  ⟨hw,
+    fun h => h ⟨Unit, inferInstance, fun p _ => p.2.2 = true,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const true)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+    fun h => h fun _ _ _ h _ => h,
+    fun h => hw h.determinedUnder⟩
+
+/-- A claim no checker decides even given its context owes a voucher under
+    every design: that some entry of the record diverges, with a bit the
+    domain can record as context. -/
+example (D : Type) (d : Record ℕ × Bool → D) :
+    Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+      (inferInstance : Primcodable Bool) (prefixGrowth ℕ)
+      (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
+      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .voucher := by
+  refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .voucher ?_
+  rintro ⟨W, eW, Chk, hChk, hφ⟩
+  letI := eW
+  exact Effective.NonCertifiable.stuckClaim_not_computableMembership Bool
+    ⟨W, eW, fun w t => Chk (w, true) t,
+      TrichotomyComp.ComputablePred.comp hChk
+        ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
+      fun w => hφ (w, true) ()⟩
 
 end Checks
 
