@@ -54,8 +54,9 @@ A single self-contained Lean workspace:
   display.
 - `Effective/` — Mathlib: the computable stratum, the factorization display
   (`factorization_COMP`), the necessity ablations, lifting at the computable
-  stratum, honest tags, the connective rule for compound claims, and the
-  canonical factoring and its cells at the computable stratum.
+  stratum, the conservation of certifiability under neutral transport, honest
+  tags, the connective rule for compound claims, and the canonical factoring
+  and its cells at the computable stratum.
 - `Transport/` — the record-transport law.
 - `Ceiling/` — the docimastic calculus: what an artifact stands on (closed,
   vouched, anonymous parts; distance), and the general (domain-neutral)
@@ -73,7 +74,9 @@ A single self-contained Lean workspace:
   docimastic calculus (`Instance/Grades.lean`, with `Instance/SelfInstance.lean`
   generated from the paper's claim markers by `docs/paper/tools/make_appendices.py`).
 - `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
-  instances; it imports every library, so it is its own library.
+  instances; it imports every library, so it is its own library. With it,
+  `Checks/Laws.lean`: the law registry, whose `#rests_on` output, pinned in
+  the build, is what each law rests on.
 - `docs/` — the paper.
 
 ## Toolchain, build, acceptance
