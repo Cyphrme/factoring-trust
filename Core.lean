@@ -10,6 +10,7 @@ import Core.CollisionExtraction
 import Core.Corollaries
 import Core.Factorization
 import Core.Growth
+import Core.Design
 
 /-!
 # Core — the trichotomy's logical model, Mathlib-free
@@ -65,4 +66,7 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Growth` — the list model over an arbitrary reflexive growth relation
   (`endurance_iff_monotone_over`), with element inclusion as a second instance, and
   the erasure lemma (`presence_endures_iff_erases_nothing`).
+* `Core.Design` — what the record carries: determination and certifiability under a
+  design, the residue a claim owes under it, and the least residue over the designs
+  a domain's recordable facts allow (`record_all_least`).
 -/

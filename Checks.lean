@@ -560,6 +560,30 @@ info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Effective.Necessity.drop_context_unsound
 
+/--
+info: 'Factoring.record_all_least' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.record_all_least
+
+/--
+info: 'Factoring.record_more_keeps' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.record_more_keeps
+
+/--
+info: 'Factoring.record_more_keeps_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.record_more_keeps_certifiable
+
+/--
+info: 'Factoring.record_more_gains' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.record_more_gains
+
 /-! ## Non-vacuity by instance -/
 
 namespace Checks
@@ -1173,6 +1197,52 @@ example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
       Instance.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
   Instance.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
     (fun _ _ _ _ => trivial) (Instance.Consistency.honestOpener_sound _ _ _) w c hacc
+
+/-! ### (t) the least design, at the computable stratum
+
+A counter record growing by `≤`, and a context of a number the domain can record
+and a bit it cannot. -/
+
+/-- Growth by `≤` on a counter. -/
+def counterGrowth : Factoring.Growth ℕ := ⟨(· ≤ ·), Nat.le_refl⟩
+
+/-- The domain can record the number, and not the bit. -/
+def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
+
+/-- Recording the number gains a claim that recording nothing does not
+    determine. -/
+example : ∃ φ : ℕ → ℕ × Bool → Prop,
+    Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
+  let ⟨φ, h, hn⟩ := Factoring.record_more_gains (o := fun _ _ => ()) (w := 0)
+    (ξ := (0, true)) (ξ' := (1, true)) rfl (by decide)
+  ⟨φ, h, fun hd => hn (Factoring.determinedUnder_const_iff.mpr hd)⟩
+
+/-- Under the design that records the number, the claim that it is `0` owes
+    nothing. -/
+example : ∀ k, ¬ Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable ℕ) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
+  | .witness => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
+  | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2 = 0,
+      PrimrecPred.computablePred
+        (Primrec.eq.comp (Primrec.snd.comp Primrec.fst) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  | .watcher => fun h => h fun _ _ _ h _ => h
+
+/-- Under the design that records nothing, the same claim owes a witness. -/
+example : Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable Unit) counterGrowth (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
+    (fun _ ξ => ξ.1 = 0) .witness :=
+  fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
+
+/-- The claim that the bit is set owes a witness under every design that
+    records a computable function of the record and the number: the witness
+    for what the domain cannot record is irreducible. -/
+example (D : Type) [Primcodable D] (d : ℕ × ℕ → D) (hd : Computable d) :
+    Factoring.Residue TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable D) counterGrowth (fun w ξ => d (w, recNumber w ξ))
+      (fun _ ξ => ξ.2 = true) .witness :=
+  Factoring.record_all_least TrichotomyComp.computable_closed counterGrowth recNumber d hd _
+    .witness fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
 
 end Checks
 
