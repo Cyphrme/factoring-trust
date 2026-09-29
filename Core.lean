@@ -70,8 +70,9 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Design` — what the record carries: determination and certifiability under a
   design, the trust a claim owes (`Owes`), and the least design over a domain's
   recordable facts (`record_all_least_owed`).
-* `Core.Admission` — the law of unenforced invariants: a sound and permissive
-  admission check exists iff a claim is certifiable (`enforceable_iff_certifiable`),
-  and checking once at admission keeps it thereafter iff it is moreover monotone
-  (`writeOnce_iff`). Namespace `Factoring`, beside `Core.Factoring`.
+* `Core.Admission` — the law of unenforced invariants: left unchecked, a claim
+  that holds is kept exactly when it is monotone; checked once at admission by
+  a certifier — an exact admission check, the same data as a certifiable claim
+  (`enforceable_iff_certifiable`) — it is kept exactly when it is also
+  certifiable (`writeOnce_iff`). Namespace `Factoring`, beside `Core.Factoring`.
 -/

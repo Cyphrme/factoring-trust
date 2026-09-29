@@ -49,7 +49,9 @@ A single self-contained Lean workspace:
   relation, and the canonical factoring), the list model as its instance,
   axes, schemes, corollaries, the erasure property, design-level optimality
   (`Core/Design.lean`: the design that records every recordable fact is least
-  in trust owed), and the feeding lemmas for the factorization display.
+  in trust owed), Admission, the law of unenforced invariants
+  (`Core/Admission.lean`), and the feeding lemmas for the factorization
+  display.
 - `Effective/` — Mathlib: the computable stratum, the factorization display
   (`factorization_COMP`), the necessity ablations, lifting at the computable
   stratum, honest tags, the connective rule for compound claims, and the

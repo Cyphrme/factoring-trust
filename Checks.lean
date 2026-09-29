@@ -1344,21 +1344,28 @@ example : Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : 
       fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 /-! ### (u) Admission (A2) non-vacuity, at the oracle stratum over `ℕ`
-growing by `≤`: the always-true claim is certifiable and monotone; "is `0`"
-is certifiable (any `Unit`-context claim is, at the oracle) but not
-monotone — a genuine restriction on both sides of `writeOnce_iff`'s
-conjunction. -/
+growing by `≤`, exercised THROUGH `writeOnce_iff` rather than its
+`Certifiable`/`Monotone` hypotheses alone: the always-true claim's
+write-once check exists (certifiable and monotone), and "is `0`"'s does
+not (certifiable, but not monotone — a genuine restriction on both sides
+of the conjunction `writeOnce_iff` rearranges). -/
 
 open Factoring in
 example :
-    (Certifiable oracle () (fun (_ : ℕ) (_ : Unit) => True) ∧
-      Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (_ : ℕ) (_ : Unit) => True)) ∧
-    (Certifiable oracle () (fun (n : ℕ) (_ : Unit) => n = 0) ∧
-      ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (n : ℕ) (_ : Unit) => n = 0)) :=
-  ⟨⟨⟨Unit, (), fun _ _ => True, trivial, fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩⟩,
-    fun _ _ _ _ _ => trivial⟩,
-   ⟨⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
-    fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)⟩⟩
+    Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ).grow
+      (fun (_ : ℕ) (_ : Unit) => True) ∧
+    ¬ Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ).grow
+      (fun (n : ℕ) (_ : Unit) => n = 0) := by
+  have hcertTrue : Certifiable oracle () (fun (_ : ℕ) (_ : Unit) => True) :=
+    ⟨Unit, (), fun _ _ => True, trivial, fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩⟩
+  have hmonoTrue : Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (_ : ℕ) (_ : Unit) => True) :=
+    fun _ _ _ _ _ => trivial
+  have hcertZero : Certifiable oracle () (fun (n : ℕ) (_ : Unit) => n = 0) :=
+    ⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hnmonoZero : ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (n : ℕ) (_ : Unit) => n = 0) :=
+    fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)
+  exact ⟨(writeOnce_iff _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
+    fun h => hnmonoZero ((writeOnce_iff _ () _).mp h).2⟩
 
 /-! ### (v) Equivocation (Q1–Q3) non-vacuity, at `Entry := Bool`,
 `Context := Unit`: the lone view is undetermined; disagreement under the

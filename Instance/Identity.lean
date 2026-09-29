@@ -786,6 +786,17 @@ theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
+/-- **No verifier of any power decides one view's agreement.** The
+    determination gate applied to `oneView_agreement_undetermined`: since
+    the record alone does not fix agreement, for any alphabet with two
+    distinct entries, no scheme over any commitment is even snapshot-sound
+    for it. -/
+theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
+    (Γ : Commitment Entry Comm) :
+    ¬ ∃ S : Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
+      SnapshotSound S :=
+  determination_gate (oneView_agreement_undetermined hne)
+
 /-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
     and `tag`-false halves do not agree. -/
 def splitDiverge (tag : Entry → Bool) : Claim Entry Context :=
