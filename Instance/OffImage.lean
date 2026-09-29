@@ -119,7 +119,6 @@ def someCommitment : Commitment Entry (Option (Record Entry)) where
   VCProof := Unit
   C := some
   VC h₀ h _ := ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ w₀ ⊑ w
-  binding _ _ h := Option.some.inj h
   soundness := by
     rintro _ _ _ _ _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
     simp only [Option.some.injEq] at h0 hh

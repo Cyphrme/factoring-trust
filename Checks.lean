@@ -719,7 +719,6 @@ def someImageSoundCommitment : Commitment Bool (Option (Record Bool)) where
   VCProof := Unit
   C := some
   VC := fun h₀ h _ => ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
-  binding := fun _ _ h => Option.some.inj h
   soundness := by
     rintro w₀ w h₀ h _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
     simp at h0 hh; subst h0; subst hh; exact hab

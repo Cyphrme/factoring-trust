@@ -877,7 +877,6 @@ theorem enduringScheme_not_imageSound :
     { VCProof := Unit
       C := some
       VC := fun h₀ h _ => h = none ∨ ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ EonEalm.Ext w₀ w
-      binding := fun _ _ h => Option.some.inj h
       soundness := by
         rintro w₀ w h₀ h _ (rfl | ⟨a, b, rfl, rfl, hab⟩) h0 hh
         · simp at hh

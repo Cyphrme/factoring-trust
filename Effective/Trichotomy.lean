@@ -360,12 +360,11 @@ theorem extComputable :
 
 /-- Non-vacuity's commitment. Same `C := id`, no-compression shape as
     `EonEalm.idCommitment`/`idCommitmentComp`, but built here rather than reused: its
-    `VC`-decidability proof is `[DecidableEq Entry]`-sourced; `binding`/`soundness`/
+    `VC`-decidability proof is `[DecidableEq Entry]`-sourced; `soundness`/
     `completeness` are copied verbatim since they carry no computability content. -/
 def idCommitmentPC : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
-  binding := fun _ _ h => h
   VC := fun h₀ h _ => h₀ ⊑ h
   soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
     simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
