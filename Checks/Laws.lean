@@ -28,7 +28,10 @@ starts or stops using a law fails the build.
   (`Iff.mp`) charges each condition its right side states, with Determination
   wherever it states Certifiability, since certifiability entails
   determination (`Factoring.Certifiable.determined`); the sufficiency half
-  (`Iff.mpr`) charges `sufficiency`.
+  (`Iff.mpr`) charges `sufficiency`. The snapshot forms over the list model's
+  commitment build a verifier that needs that commitment injective, which is
+  `EonEalm.prefix_commitment_binds` read through `Commitment.binding`, so
+  their sufficiency half charges Incompressibility as well.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
@@ -149,20 +152,23 @@ def halves : Array Halves :=
   let enduring := #["Determination", "Certifiability", "Endurance"]
   let snapshot := #["Determination", "Certifiability"]
   let suff := #[sufficiency.name]
+  -- The list model's snapshot verifier recomputes a commitment, so it is
+  -- sound only because the commitment binds (`Commitment.binding`).
+  let bound := #["Incompressibility", sufficiency.name]
   #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
     { decl := ``EonEalm.trichotomy_at, mp := enduring, mpr := suff },
-    { decl := ``EonEalm.snapshot_at, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.snapshot_at, mp := snapshot, mpr := bound },
     { decl := ``EonEalm.trichotomy_ALL_iff, mp := enduring, mpr := suff },
-    { decl := ``EonEalm.snapshot_characterization, mp := snapshot, mpr := suff },
+    { decl := ``EonEalm.snapshot_characterization, mp := snapshot, mpr := bound },
     { decl := ``EonEalm.snapshot_characterization_orderfree, mp := snapshot, mpr := suff },
-    { decl := ``EonEalm.snapshot_iff_determined_ALL, mp := #["Determination"], mpr := suff },
+    { decl := ``EonEalm.snapshot_iff_determined_ALL, mp := #["Determination"], mpr := bound },
     { decl := ``EonEalm.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
     { decl := ``EonEalm.endurance_iff_monotone_over, mp := #["Endurance"], mpr := suff },
     { decl := ``EonEalm.endurance_iff_monotone_incl, mp := #["Endurance"], mpr := suff },
     { decl := ``TrichotomyComp.comp_COMP_iff, mp := enduring, mpr := suff },
     { decl := ``TrichotomyComp.trichotomy_over, mp := enduring, mpr := suff },
-    { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := suff }]
+    { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
 
 open Elab Command in
 /-- `#rests_on` prints, for each law in `laws`, the laws it rests on, as the
