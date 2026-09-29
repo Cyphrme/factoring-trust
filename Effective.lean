@@ -2,6 +2,7 @@ import Effective.Trichotomy
 import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
+import Effective.Conservation
 import Effective.HonestGrammar
 import Effective.PositionalHonest
 import Effective.Composition
@@ -23,7 +24,10 @@ rows are realized (`cells_realized`), and
 `Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
-under every computable injective lift. `Effective.HonestGrammar` and
+under every computable injective lift. `Effective.Conservation` shows the
+neutral erasure pullback of `Transport.Transport` preserves and reflects
+computable certifiability, the third condition beside determination and
+monotonicity. `Effective.HonestGrammar` and
 `Effective.PositionalHonest` show a checked `CTerm` carries a
 computable-membership proof, and exhibit checked tags over checker-less claims
 that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Connectives`

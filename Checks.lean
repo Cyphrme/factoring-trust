@@ -4,6 +4,7 @@ import Transport
 import Witness
 import Ceiling
 import Instance
+import Checks.Laws
 import Lean.Elab.Command
 
 /-!
@@ -30,13 +31,15 @@ the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
 
-## Reading the three sections
+## Reading the four sections
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
 text recorded above it, so a foreign axiom entering any of these
 flagships' proof terms is a build failure, not a silent
-regression. The instances afterward are `theorem`/`example` declarations
+regression. The `#rests_on` block after them pins which laws each law's
+proof is built from (`Checks.Laws`), in the same red/green way. The
+instances afterward are `theorem`/`example` declarations
 that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
@@ -121,7 +124,7 @@ info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #print axioms Instance.SelfInstance.grades_readerAdmitting
 
 /--
-info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.presence_endures_iff_erases_nothing
@@ -625,6 +628,50 @@ info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Instance.Identity.divergence_enduring
+
+/--
+info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Conservation.erasurePullback_certifiable_iff
+
+/--
+info: 'EonEalm.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#print axioms EonEalm.erases_nothing_of_presence_verifiable
+
+/--
+info: 'TrichotomyComp.presence_endures_iff_erases_nothing_COMP' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms TrichotomyComp.presence_endures_iff_erases_nothing_COMP
+
+/-! ## What each law rests on
+
+`#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws
+it is built from, by content: a biconditional of the characterization is
+charged only by the half a proof uses. The block below pins that output, so
+a proof that starts or stops resting on a law fails the build. -/
+
+/--
+info: Determination: —
+Certifiability: —
+Endurance: —
+Incompressibility: —
+Erasure: Endurance, the characterization's sufficiency
+Admission: Endurance
+Refutation: the characterization's sufficiency
+Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
+Grounding: Determination
+Least owed: —
+Conservation: —
+Image: —
+Composition: —
+Boundary: —
+-/
+#guard_msgs in
+#rests_on
 
 /-! ## Non-vacuity by instance -/
 

@@ -27,7 +27,9 @@ biconditionals are then `Core`'s theorems at this instance: `trichotomy_over` is
 as much as prefix; `comp_COMP_iff` is `trichotomy_at` and
 `trichotomy_snap_COMP_iff` is `snapshot_at`, the list model's forms. The forward
 direction of `trichotomy_snap_COMP_iff` gives the certifiability trilemma's
-impossibility corner (`certifiability_trilemma_impossibility`).
+impossibility corner (`certifiability_trilemma_impossibility`). At this stratum
+the erasure lemma holds as at the oracle: every presence claim endures exactly
+when growth erases nothing (`presence_endures_iff_erases_nothing_COMP`).
 
 ## The factoring is canonical
 
@@ -465,6 +467,32 @@ theorem inclusionClaim_enduring_incl (Context : Type) [Nonempty Context] (e : En
     ⟨certifiable_iff_proj.mpr ⟨inclusionClaim_determined Context e,
         inclusionClaim_computableMembership Context e⟩,
       fun _ _ _ h hincl => hincl e h⟩
+
+/-! ## Erasure at the computable stratum -/
+
+/-- **Presence endures exactly when growth erases nothing, at the computable
+    stratum.** For records over a `Primcodable` alphabet growing by any
+    reflexive relation `G`, and a commitment to `G` whose function is
+    `Computable` and whose extension check is `ComputablePred`, every claim
+    that an entry is present has an enduring scheme with a `ComputablePred`
+    verifier iff `G` is contained in inclusion. Necessity is
+    `EonEalm.erases_nothing_of_presence_verifiable`, which holds at every
+    stratum. Sufficiency needs a computable checker for membership, which a
+    `Primcodable` alphabet supplies with no decidable-equality instance
+    (`entryMemComputable`); growth that erases nothing keeps each presence
+    claim monotone, and `trichotomy_over`'s sufficiency builds the scheme. -/
+theorem presence_endures_iff_erases_nothing_COMP (G : Factoring.Growth (Record Entry))
+    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
+    (hC : Computable Γ.C)
+    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
+    (∀ w w', G.grow w w' → Incl w w') ↔
+      ∀ e, Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow
+        (present Context e) :=
+  ⟨fun h e => (trichotomy_over Γ hC hVC _).mpr
+      ⟨⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
+          fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+        fun w w' _ he hg => h w w' hg e he⟩,
+    erases_nothing_of_presence_verifiable G⟩
 
 
 /-! ## Designs at the computable stratum -/
