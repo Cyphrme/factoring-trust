@@ -42,8 +42,9 @@ those choices, over the model `Core.Factoring` states.
 
 The optimum is relative to `rec`. What a domain can record is its input, not
 something the model derives. Facts outside it, such as custody or intent,
-enter only as testimony. A claim that reads such a fact owes a witness under
-the optimal design, and so under every design; `Checks` exhibits one.
+enter only as testimony. A claim the optimal design does not determine, such
+as one reading custody or intent, owes a witness under every design within the
+domain; `Checks` exhibits one.
 -/
 
 namespace Factoring
