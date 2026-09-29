@@ -154,8 +154,8 @@ theorem erases_nothing_of_presence_verifiable {S : Stratum.{u}}
     (G : Factoring.Growth (Record Entry)) {Comm : Type} {eC : S.Enc Comm}
     {C : Record Entry → Comm}
     (h : ∀ e, Factoring.Verifiable S eC C G.grow (present Context e)) :
-    ∀ w w', G.grow w w' → Incl w w' := by
-  sorry
+    ∀ w w', G.grow w w' → Incl w w' :=
+  (erases_nothing_iff G).mpr fun e => (h e).monotone
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
