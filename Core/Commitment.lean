@@ -3,23 +3,29 @@ import Core.Model
 /-!
 # Commitment — the abstract commitment scheme
 
-Abstract commitment `C` with a **binding hypothesis** and an extension-verification relation
-`VC`, bundled as a `Commitment` structure so a scheme can be built generically over any
-instance. Deliberately **not** a set of bare top-level axioms: binding **without**
-compression (`C = id` is a valid instance; binding-with-compression is unsatisfiable)
-only typechecks as a genuine non-vacuity witness if `Commitment` is a first-class
-structure with multiple inhabitants, not a global axiom. `idCommitment` below is
-exactly that witness.
+Abstract commitment `C` with an extension-verification relation `VC` whose proofs are
+sound and complete for growth by prefix, bundled as a `Commitment` structure so a scheme
+can be built generically over any instance. Binding, the injectivity of `C`, is not a
+further hypothesis: prefix is antisymmetric, so those extension proofs already force it
+(`prefix_commitment_binds`, read on the structure as `Commitment.binding`).
+
+Deliberately **not** a set of bare top-level axioms: binding **without** compression
+(`C = id` is a valid instance; binding-with-compression is unsatisfiable) only
+typechecks as a genuine non-vacuity witness if `Commitment` is a first-class structure
+with multiple inhabitants, not a global axiom. `idCommitment` below is exactly that
+witness.
 -/
 
 namespace EonEalm
 
 variable {Entry : Type}
 
-/-- An abstract commitment scheme over codomain `Comm` — the commitment function, its
-    binding hypothesis, and the extension-verification relation `VC` with its
-    soundness/completeness obligations. `VC h₀ h π` reads "`π` certifies that the
-    record committing to `h₀` is a prefix of the record committing to `h`." -/
+/-- An abstract commitment scheme over codomain `Comm` — the commitment function and
+    the extension-verification relation `VC` with its soundness/completeness
+    obligations. `VC h₀ h π` reads "`π` certifies that the record committing to `h₀`
+    is a prefix of the record committing to `h`." No hypothesis is placed on `C`
+    alone: injectivity follows from the two obligations (`Commitment.binding`), and
+    compression is excluded with it (`no_commitment_over_bool`). -/
 structure Commitment (Entry Comm : Type) where
   /-- The extension-proof witness type. -/
   VCProof : Type
@@ -28,9 +34,6 @@ structure Commitment (Entry Comm : Type) where
   C : Record Entry → Comm
   /-- The extension-verification relation itself. -/
   VC : Comm → Comm → VCProof → Prop
-  /-- Binding: `C(w) = C(w′) ⟹ w = w′`. The *only* hypothesis licensed on `C` — do NOT
-      additionally assume compression. -/
-  binding : ∀ w w', C w = C w' → w = w'
   /-- `VC`-soundness: an accepting extension proof forces the genuine prefix relation.
       At the effective stratum this is discharged by collision extraction (accepting
       forgery ⟹ extracted hash collision); see `Core.CollisionExtraction` for the
@@ -50,22 +53,45 @@ def Commitment.extension {Comm : Type} (Γ : Commitment Entry Comm) :
   sound w₀ w π h := Γ.soundness w₀ w _ _ π h rfl rfl
   complete := Γ.completeness
 
-/-- Non-vacuity witness: `Comm := Record`, `C := id`. Binding is `rfl`-immediate;
-    `VC` is the extension relation itself (no cryptography, no compression). Confirms
-    the `Commitment` structure's fields are jointly satisfiable. -/
+/-- **Extension proofs bind at prefix growth.** A commitment whose extension
+    proofs are sound and complete for growth by prefix is injective. At a
+    collision `C w = C w'`, completeness supplies a proof that `w` grew from
+    itself, which the collision presents as a proof from `C w` to `C w'`;
+    soundness reads it as `w ⊑ w'`, symmetrically as `w' ⊑ w`, and prefix is
+    antisymmetric (`ext_antisymm`). So the commitment `Factoring.trichotomy`
+    takes at prefix growth already carries the injectivity `Factoring.snapshot`
+    assumes as its binding hypothesis: binding enters both legs. Antisymmetry is
+    the one property of the order used; over a growth without it, the same
+    argument yields growth both ways and nothing more. -/
+theorem prefix_commitment_binds {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
+    ∀ w w', Γ.C w = Γ.C w' → w = w' := by
+  intro w w' h
+  obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
+  obtain ⟨π', hπ'⟩ := Γ.complete w' w' (ext_refl w')
+  exact ext_antisymm (Γ.sound w w' π (h ▸ hπ)) (Γ.sound w' w π' (h ▸ hπ'))
+
+/-- Binding: `C(w) = C(w′) ⟹ w = w′`. A theorem of the structure, not a hypothesis:
+    `prefix_commitment_binds` read through `Commitment.extension`. -/
+theorem Commitment.binding {Comm : Type} (Γ : Commitment Entry Comm) :
+    ∀ w w', Γ.C w = Γ.C w' → w = w' :=
+  prefix_commitment_binds Γ.extension
+
+/-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
+    itself (no cryptography, no compression). Confirms the `Commitment` structure's
+    fields are jointly satisfiable. -/
 noncomputable def idCommitment : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
-  binding := fun _ _ h => h
   VC := fun h₀ h _ => h₀ ⊑ h
   soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
     simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
   completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
 
-/-! ## Incompressibility — the binding hypothesis's price, mechanized
+/-! ## Incompressibility — binding's price, mechanized
 
 The module doc-comment above records "binding-with-compression is unsatisfiable" as
-a design note. It is a theorem. `binding` says `C` is injective, so every
+a design note. It is a theorem. `Commitment.binding` says `C` is injective, so every
 `Commitment Comm` exhibits an injection `Record ↪ Comm`: the codomain is at least
 as large as the entire record space. A digest space — a codomain *smaller* than
 `Record` — therefore admits no `Commitment` at all, and no construction can supply
@@ -88,21 +114,23 @@ theorem no_injection_record_to_bool (e : Entry) (f : Record Entry → Bool)
   · exact absurd (hinj _ _ h) (by simp)
   · exact absurd (hinj _ _ h) (by simp)
 
-/-- A one-bit digest space hosts no commitment. The obstruction is `binding`
-    itself, so it survives every reformulation that keeps that field: to express a
-    hash, a development must weaken the *structure*, not strengthen a proof. -/
+/-- A one-bit digest space hosts no commitment. The obstruction is injectivity,
+    which sound and complete extension proofs at prefix growth already force
+    (`prefix_commitment_binds`): to express a compressing hash, extension soundness
+    must be weakened to its computational form, sound up to a collision
+    (`Core.CollisionExtraction`). -/
 theorem no_commitment_over_bool (e : Entry) (Γ : Commitment Entry Bool) : False :=
   no_injection_record_to_bool e Γ.C Γ.binding
 
 /-! ## The converse — binding is forced, not chosen
 
-`binding` is a *field* of `Commitment`, so a reader may reasonably take it for a
-modeling convenience the instantiator happens to supply. It is not. Information-
-theoretic soundness **forces** it: a colliding commitment admits no verifier that is
-both complete and sound for a claim separating the colliding pair, and a separating
-claim can always be taken record-determined (`"the record is w"`). So over the class
-of determined claims, admitting sound offline verification is *equivalent* to
-injectivity, and `binding` is a characterization rather than a stipulation.
+`Commitment.binding` reaches injectivity from the extension proofs. Snapshot
+verification **forces** it too, with no extension proof in sight: a colliding
+commitment admits no verifier that is both complete and sound for a claim separating
+the colliding pair, and a separating claim can always be taken record-determined
+(`"the record is w"`). So over the class of determined claims, admitting sound offline
+verification is *equivalent* to injectivity, and binding is a characterization rather
+than a stipulation.
 
 Note what the hypothesis is and is not. **Uniformity** is doing the work: a
 commitment sound for *some* claims need not be injective, which is exactly the
@@ -143,9 +171,9 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
   exact h₂ (hsound w₂ c (hcol ▸ hc))
 
 /-- **Binding is forced.** A commitment function admitting complete, sound offline
-    verification for *every* record-determined claim is injective — the converse of
-    `Commitment.binding`, which the structure takes as a field. The separating claim
-    is the sharpest determined one available, `fun u => u = w`. -/
+    verification for *every* record-determined claim is injective — forced here by
+    snapshot verification, as `Commitment.binding` is by extension proofs. The
+    separating claim is the sharpest determined one available, `fun u => u = w`. -/
 theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry → Comm)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
@@ -159,31 +187,13 @@ theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry →
     injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
     hosts no uniformly-sound offline verification — and the obstruction is *soundness
     itself*, not a missing construction. This is `no_commitment_over_bool` with the
-    `Commitment` structure's binding field replaced by the soundness hypothesis that
-    entails it, so nothing is assumed about the commitment beyond what verification
-    is asked to deliver. -/
+    commitment's extension proofs replaced by uniform snapshot soundness, the other
+    hypothesis that entails injectivity, so nothing is assumed about the commitment
+    beyond what snapshot verification is asked to deliver. -/
 theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
   no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
-
-/-- **Extension proofs bind at prefix growth.** A commitment whose extension
-    proofs are sound and complete for growth by prefix is injective. At a
-    collision `C w = C w'`, completeness supplies a proof that `w` grew from
-    itself, which the collision presents as a proof from `C w` to `C w'`;
-    soundness reads it as `w ⊑ w'`, symmetrically as `w' ⊑ w`, and prefix is
-    antisymmetric (`ext_antisymm`). So the commitment `Factoring.trichotomy`
-    takes at prefix growth already carries the injectivity `Factoring.snapshot`
-    assumes as its binding hypothesis: binding enters both legs. Antisymmetry is
-    the one property of the order used; over a growth without it, the same
-    argument yields growth both ways and nothing more. -/
-theorem prefix_commitment_binds {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ∀ w w', Γ.C w = Γ.C w' → w = w' := by
-  intro w w' h
-  obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
-  obtain ⟨π', hπ'⟩ := Γ.complete w' w' (ext_refl w')
-  exact ext_antisymm (Γ.sound w w' π (h ▸ hπ)) (Γ.sound w' w π' (h ▸ hπ'))
 
 /-! ## A computable commitment witness
 
@@ -235,7 +245,6 @@ instance instDecidableExt [DecidableEq Entry] (w w' : Record Entry) : Decidable 
 def idCommitmentComp [DecidableEq Entry] : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
-  binding := fun _ _ h => h
   VC := fun h₀ h _ => h₀ ⊑ h
   soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
     simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc

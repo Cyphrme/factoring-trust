@@ -7,17 +7,17 @@ The general `accepts → φ ∨ ∃ collision` shape: replay the snapshot verifi
 **arbitrary** commitment function `Cw` — not assumed binding — and show acceptance
 forces either a genuine witness at exactly the claimed record, or a `Cw`-collision.
 This is the pattern a concrete effective-stratum instantiation discharges instead of
-assuming an unconditional binding hypothesis the way `Core.Commitment`'s idealized
-`Commitment.binding` does.
+assuming unconditional extension soundness the way `Core.Commitment`'s idealized
+`Commitment.soundness` does.
 
 Two strata live here and must not be conflated.
 
 *Above* the reduction sits `Commitment`, which is provably incompressible
-(`Core.Commitment.no_commitment_over_bool`): its `binding` field **is** `NoCollision`
-on the nose, so `collisionCommitment` below discharges that field from a
-collision-resistance hypothesis rather than assuming it — an honest routing, but one
-that buys no compression, because no routing can. A hash is not a `Commitment` and
-cannot be made one.
+(`Core.Commitment.no_commitment_over_bool`): its theorem `Commitment.binding` **is**
+`NoCollision` on the nose, so the collision-resistance hypothesis from which
+`collisionCommitment` below derives soundness is necessary as well as sufficient — an
+honest routing, but one that buys no compression, because no routing can. A hash is
+not a `Commitment` and cannot be made one.
 
 *At* the reduction, nothing is assumed: `collision_extraction_reduction` and
 `preimageVC_soundness_up_to_collision` quantify over an arbitrary `Cw`, so a genuinely
@@ -108,18 +108,17 @@ theorem preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry �
     here it is discharged from a stated property of `C`, which is what an
     effective-stratum instance has to do.
 
-    `binding` is the honest exception: `NoCollision Cw` is that field's type on the
-    nose, so routing it through `hnc` renames the hypothesis without weakening it.
-    That is not a defect of this construction but the shape of the obstruction —
-    `Commitment` is incompressible by `Core.Commitment.no_commitment_over_bool`, so
-    *no* constructor can hand back a compressing one, and the reduction's real reach
-    is the hypothesis-free statements above, which never mention `Commitment`. -/
+    `hnc` cannot be weakened: `NoCollision Cw` is `Commitment.binding`'s statement
+    on the nose, which every `Commitment` with `C := Cw` satisfies. That is not a
+    defect of this construction but the shape of the obstruction — `Commitment` is
+    incompressible by `Core.Commitment.no_commitment_over_bool`, so *no* constructor
+    can hand back a compressing one, and the reduction's real reach is the
+    hypothesis-free statements above, which never mention `Commitment`. -/
 def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoCollision Cw) :
     Commitment Entry Comm where
   VCProof := Record Entry × Record Entry
   C := Cw
   VC := preimageVC Cw
-  binding := hnc
   soundness := fun w₀ w _h₀ _h π hvc h₀eq heq => by
     subst h₀eq; subst heq
     rcases preimageVC_soundness_up_to_collision Cw w₀ w π hvc with
