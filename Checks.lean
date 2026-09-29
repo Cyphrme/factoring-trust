@@ -124,7 +124,7 @@ info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #print axioms Instance.SelfInstance.grades_readerAdmitting
 
 /--
-info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
 #print axioms EonEalm.presence_endures_iff_erases_nothing
