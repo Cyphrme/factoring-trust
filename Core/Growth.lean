@@ -127,22 +127,6 @@ theorem erases_nothing_iff (G : Factoring.Growth (Record Entry)) :
   ⟨fun h _ w w' _ he hg => h w w' hg _ he,
    fun h w w' hg e he => h e w w' Classical.ofNonempty he hg⟩
 
-/-- **Presence endures exactly when growth erases nothing.** For records growing
-    by any reflexive relation `G`, over a commitment whose extension proof is
-    sound and complete for `G`, every claim that an entry is present has an
-    enduring scheme iff `G` is contained in inclusion: `Factoring.trichotomy` at
-    the oracle stratum, where a presence claim is always certifiable, with
-    `erases_nothing_iff`. -/
-theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry))
-    {Comm : Type} (Γ : Factoring.Commitment G Comm) :
-    (∀ w w', G.grow w w' → Incl w w') ↔
-      ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) := by
-  rw [erases_nothing_iff (Context := Context)]
-  refine forall_congr' fun e => ?_
-  rw [Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial]
-  exact ⟨fun hm => ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
-    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩, hm⟩, And.right⟩
-
 /-- **Erasure's necessity, at every stratum.** For records growing by any
     reflexive relation `G`, if every claim that an entry is present is
     verifiable along `G` at a stratum `S`, over any commitment function `C`,
@@ -156,6 +140,23 @@ theorem erases_nothing_of_presence_verifiable {S : Stratum.{u}}
     (h : ∀ e, Factoring.Verifiable S eC C G.grow (present Context e)) :
     ∀ w w', G.grow w w' → Incl w w' :=
   (erases_nothing_iff G).mpr fun e => (h e).monotone
+
+/-- **Presence endures exactly when growth erases nothing.** For records growing
+    by any reflexive relation `G`, over a commitment whose extension proof is
+    sound and complete for `G`, every claim that an entry is present has an
+    enduring scheme iff `G` is contained in inclusion. Necessity is
+    `erases_nothing_of_presence_verifiable`. Sufficiency builds the scheme by
+    `Factoring.trichotomy`'s sufficiency at the oracle stratum: a presence claim
+    is always certifiable there, and growth that erases nothing keeps it
+    monotone. -/
+theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry))
+    {Comm : Type} (Γ : Factoring.Commitment G Comm) :
+    (∀ w w', G.grow w w' → Incl w w') ↔
+      ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) :=
+  ⟨fun h e => (Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial _).mpr
+      ⟨⟨Unit, (), fun w _ => e ∈ w, trivial, fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+        fun w w' _ he hg => h w w' hg e he⟩,
+    erases_nothing_of_presence_verifiable G⟩
 
 /-! ## An existential entry-claim, monotone over `Ext`
 
