@@ -167,6 +167,24 @@ theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
   no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
 
+/-- **Extension proofs bind at prefix growth.** A commitment whose extension
+    proofs are sound and complete for growth by prefix is injective. At a
+    collision `C w = C w'`, completeness supplies a proof that `w` grew from
+    itself, which the collision presents as a proof from `C w` to `C w'`;
+    soundness reads it as `w ⊑ w'`, symmetrically as `w' ⊑ w`, and prefix is
+    antisymmetric (`ext_antisymm`). So the commitment `Factoring.trichotomy`
+    takes at prefix growth already carries the injectivity `Factoring.snapshot`
+    assumes as its binding hypothesis: binding enters both legs. Antisymmetry is
+    the one property of the order used; over a growth without it, the same
+    argument yields growth both ways and nothing more. -/
+theorem prefix_commitment_binds {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
+    ∀ w w', Γ.C w = Γ.C w' → w = w' := by
+  intro w w' h
+  obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
+  obtain ⟨π', hπ'⟩ := Γ.complete w' w' (ext_refl w')
+  exact ext_antisymm (Γ.sound w w' π (h ▸ hπ)) (Γ.sound w' w π' (h ▸ hπ'))
+
 /-! ## A computable commitment witness
 
 `idCommitment` above is `noncomputable` and carries no `Decidable` instance, so it

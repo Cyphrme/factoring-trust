@@ -61,6 +61,12 @@ info: 'Factoring.snapshot' does not depend on any axioms
 #print axioms Factoring.snapshot
 
 /--
+info: 'EonEalm.prefix_commitment_binds' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms EonEalm.prefix_commitment_binds
+
+/--
 info: 'Factoring.Certifiable.determined' does not depend on any axioms
 -/
 #guard_msgs in
