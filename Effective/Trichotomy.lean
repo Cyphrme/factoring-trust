@@ -479,15 +479,20 @@ theorem inclusionClaim_enduring_incl (Context : Type) [Nonempty Context] (e : En
     `EonEalm.erases_nothing_of_presence_verifiable`, which holds at every
     stratum. Sufficiency needs a computable checker for membership, which a
     `Primcodable` alphabet supplies with no decidable-equality instance
-    (`memRel`); `trichotomy_over` then builds the scheme. -/
+    (`entryMemComputable`); growth that erases nothing keeps each presence
+    claim monotone, and `trichotomy_over`'s sufficiency builds the scheme. -/
 theorem presence_endures_iff_erases_nothing_COMP (G : Factoring.Growth (Record Entry))
     {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
     (hC : Computable Γ.C)
     (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∀ w w', G.grow w w' → Incl w w') ↔
       ∀ e, Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow
-        (present Context e) := by
-  sorry
+        (present Context e) :=
+  ⟨fun h e => (trichotomy_over Γ hC hVC _).mpr
+      ⟨⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
+          fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+        fun w w' _ he hg => h w w' hg e he⟩,
+    erases_nothing_of_presence_verifiable G⟩
 
 
 /-! ## Designs at the computable stratum -/
