@@ -292,7 +292,12 @@ def restsOn (env : Environment) (law : Law) : Except String (Array String) := do
 
 open Elab Command in
 /-- `#rests_on` prints, for each law in `laws`, the laws it rests on, as the
-    module documentation specifies. -/
+    module documentation specifies. It first checks the `halves` table against
+    the proofs: every node an entry's halves charge, other than Determination,
+    must be reached by the traversal of that biconditional's own proof, or the
+    command fails. Determination is exempt because it is charged by rule, from
+    the statement's Certifiability through `Factoring.Certifiable.determined`,
+    not from a use in the proof. -/
 elab "#rests_on" : command => do
   let known := (laws.push sufficiency).map (·.name)
   for h in halves do
@@ -300,6 +305,17 @@ elab "#rests_on" : command => do
       unless known.contains n do
         throwError "#rests_on: {h.decl} charges {n}, which is not a registered node"
   let env ← getEnv
+  -- A declared half is only as good as the proof behind it: each node it
+  -- charges must be one the biconditional's own proof reaches. Determination
+  -- is exempt, charged by rule wherever Certifiability is
+  -- (`Factoring.Certifiable.determined`).
+  for h in halves do
+    let reached ← match restsOn env { name := toString h.decl, decls := #[h.decl] } with
+      | .ok nodes => pure nodes
+      | .error msg => throwError "#rests_on: {msg}"
+    for n in h.mp ++ h.mpr do
+      unless n == "Determination" || reached.contains n do
+        throwError "#rests_on: {h.decl} is registered to charge {n}, which its proof does not reach"
   let lines ← laws.mapM fun law => do
     let nodes ← match restsOn env law with
       | .ok nodes => pure nodes
