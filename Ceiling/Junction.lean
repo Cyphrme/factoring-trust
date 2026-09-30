@@ -526,7 +526,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
   · simp [Node.seed?] at hnotseed
 
 /-- **Non-vacuity for `ceiling` itself**, in the development's own style
-    (as `comp_COMP_nonvacuous`): a genuinely undetermined
+    (as `Effective.characterization_nonvacuous`): a genuinely undetermined
     `φ_bind` — `Factoring.exists_undetermined_claim`'s witness, reused
     rather than re-extracted: this theorem threads the separating-pair
     hypothesis `hnt` through to that call rather than destructuring it

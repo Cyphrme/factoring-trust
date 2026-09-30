@@ -117,7 +117,7 @@ def laws : Array Law := #[
   { name := "Erasure"
     decls := #[``Factoring.presence_endures_iff_erases_nothing,
       ``Factoring.erases_nothing_of_presence_verifiable,
-      ``Effective.presence_endures_iff_erases_nothing_COMP] },
+      ``Effective.presence_endures_iff_erases_nothing] },
   { name := "Admission"
     decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
   { name := "Refutation"
@@ -156,17 +156,13 @@ def halves : Array Halves :=
   -- The list model's snapshot verifier recomputes a commitment, so it is
   -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
-  #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
+  #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``Factoring.trichotomy_at, mp := enduring, mpr := suff },
-    { decl := ``Factoring.snapshot_at, mp := snapshot, mpr := bound },
     { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
       mpr := suff },
     { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``Effective.comp_COMP_iff, mp := enduring, mpr := suff },
-    { decl := ``Effective.trichotomy_over, mp := enduring, mpr := suff },
-    { decl := ``Effective.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
+    { decl := ``Effective.characterization, mp := enduring, mpr := suff }]
 
 /-! ## The traversal -/
 

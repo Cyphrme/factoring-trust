@@ -18,9 +18,9 @@ the computable trichotomy; `certifiable_rePred` below identifies it with
 Mathlib's `REPred` (recursive enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
-is then read off the computable snapshot biconditional (`trichotomy_snap_COMP_iff`): no
-commitment with a `Computable` commitment function admits even a *snapshot*-sound
-scheme with a `ComputablePred` verifier for either claim.
+is then read off the certifiability trilemma (`certifiability_trilemma_impossibility`):
+no `Computable` commitment function admits even a *snapshot* verifier with a
+`ComputablePred` check for either claim.
 
 This is a different witness from generator degeneracy, which is Rice–Shapiro-grade
 and stays cited; divergence of a committed build is Π₁ and is
@@ -248,34 +248,30 @@ theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
     fun c => ?_
   simp [unsettledClaim, Diverges, entryCode_codeEntry]
 
-/-! ## The cells, closed against the computable snapshot biconditional
+/-! ## The cells, closed against the certifiability trilemma
 
 The certifiability trilemma's impossibility corner
-(`certifiability_trilemma_impossibility`, the forward direction of
-`trichotomy_snap_COMP_iff`) turns each non-certifiability into the statement the
-cell table actually makes: no scheme, over any commitment whose commitment function
-is `Computable`. Snapshot-soundness is the *weaker* obligation, so refuting it
-refutes enduring soundness too. -/
+(`certifiability_trilemma_impossibility`, the contrapositive of
+`Factoring.Verifiable.certifiable`) turns each non-certifiability into the
+statement the cell table actually makes: no verifier with a computable check,
+over any `Computable` commitment function, along equality or along the growth. -/
 
-/-- Row 4's cell, closed: `stuckClaim` admits no snapshot-sound scheme with a
-    `ComputablePred` verifier over any computable commitment. -/
+/-- Row 4's cell, closed: `stuckClaim` has no snapshot verifier with a
+    `ComputablePred` check, over any computable commitment function. -/
 theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
-    [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
-  certifiability_trilemma_impossibility Γ (stuckClaim Context) hCComp
-    (stuckClaim_not_certifiable Context)
+    [Primcodable Comm] (C : Record Entry → Comm) (hC : Computable C) :
+    ¬ Factoring.Verifiable computable (inferInstance : Primcodable Comm) C Eq
+      (stuckClaim Context) :=
+  certifiability_trilemma_impossibility C hC (fun _ => rfl) _ (stuckClaim_not_certifiable Context)
 
 /-- The enduring form of row 4's cell, which is the one the row's monotonicity would
-    otherwise buy: `EnduringSound` implies `SnapshotSound`, so the same refutation
-    covers it. -/
+    otherwise buy: the trilemma covers verification along the growth as much as
+    along equality. -/
 theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm : Type}
-    [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
-        EnduringSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
-  rintro ⟨S, hSPC, hsound, hVComp⟩
-  exact stuckClaim_no_snapshot_scheme Context Γ hCComp
-    ⟨S, hSPC, enduringSound_snapshotSound hsound, hVComp⟩
+    [Primcodable Comm] (C : Record Entry → Comm) (hC : Computable C) :
+    ¬ Factoring.Verifiable computable (inferInstance : Primcodable Comm) C
+      (prefixGrowth Entry).grow (stuckClaim Context) :=
+  certifiability_trilemma_impossibility C hC ext_refl _ (stuckClaim_not_certifiable Context)
 
 end Witnesses
 

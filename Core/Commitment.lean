@@ -25,7 +25,7 @@ variable {Entry : Type}
     collision `C w = C w'`, completeness supplies a proof that `w` grew from
     itself, which the collision presents as a proof from `C w` to `C w'`;
     soundness reads it as `w ⊑ w'`, symmetrically as `w' ⊑ w`, and prefix is
-    antisymmetric (`ext_antisymm`). So the commitment `trichotomy`
+    antisymmetric (`ext_antisymm`). So the commitment `characterization`
     takes at prefix growth already carries the injectivity `snapshot`
     assumes as its binding hypothesis: binding enters both legs. Antisymmetry is
     the one property of the order used; over a growth without it, the same

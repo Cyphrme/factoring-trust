@@ -57,11 +57,13 @@ open Factoring Effective
 theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     (e : Entry) (ξ : Context) :
     ∃ φ : Claim Entry Context,
-      (∃ (S : Scheme (idCommitment (Entry := Entry)) φ) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
+      Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C Eq φ ∧
       ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S := by
   refine ⟨Witness.Cells.absenceClaim Context e, ?_, ?_⟩
-  · exact (trichotomy_snap_COMP_iff idCommitment _ idCommitment_C_computable).mpr
+  · exact (Factoring.snapshot computable_closed idCommitment.C
+      (prefix_commitment_binds idCommitment) idCommitment_C_computable
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · rintro ⟨S, hS⟩
@@ -79,12 +81,12 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
 theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty Context] :
     ∃ φ : Claim Entry Context,
       (∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S) ∧
-      ¬ ∃ (S : Scheme (idCommitment (Entry := Entry)) φ) (_ : Primcodable S.Proof),
-        EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) := by
+      ¬ Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
   refine ⟨Effective.NonCertifiable.stuckClaim Context, ?_, ?_⟩
   · exact endurance_construction _ _ (Effective.NonCertifiable.stuckClaim_determined Context)
       (Effective.NonCertifiable.stuckClaim_monotone Context)
-  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitment
+  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitment.C
       idCommitment_C_computable
 
 /-- **The context factor is live once two values exist.** With a genuinely
@@ -116,14 +118,14 @@ theorem context_factor_live {Entry Context : Type} {Comm : Type}
 theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry]
     (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ (φ : Claim Entry Context) (ξ₀ : Context),
-      (∃ (S : Scheme (idCommitment (Entry := Entry)) (fun w (_ : Context) => φ w ξ₀))
-          (_ : Primcodable S.Proof),
-        EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
+      Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow
+        (fun w (_ : Context) => φ w ξ₀) ∧
       ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, SnapshotSound S := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, ξ₁, ?_, ?_⟩
-  · refine (comp_COMP_iff idCommitment _ idCommitment_C_computable
-      idCommitment_VC_computablePred).mpr ⟨?_, fun _ _ _ h _ => h⟩
+  · refine (characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mpr ⟨?_, fun _ _ _ h _ => h⟩
     refine ⟨Unit, inferInstance, fun _ _ => True, ?_, fun _ _ => ?_⟩
     · exact ComputablePred.computable_iff.2
         ⟨fun _ => true, Computable.const _, funext fun _ => by simp⟩

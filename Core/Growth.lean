@@ -38,7 +38,7 @@ abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
 The order CALM's monotonicity is stated over is set inclusion on fact bases, not
 prefix on a log. `Incl` is its shape here: reflexive, transitive, and **not**
 antisymmetric — so it is not a partial order at all, and prefix's
-antisymmetry (`ext_antisymm`, `Core.Model`) has no analogue. `trichotomy` holds over it regardless. -/
+antisymmetry (`ext_antisymm`, `Core.Model`) has no analogue. `characterization` holds over it regardless. -/
 
 /-- Element inclusion: every entry of `w` occurs in `w'`. -/
 def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
@@ -118,13 +118,13 @@ theorem erases_nothing_of_presence_verifiable [Nonempty Context] {S : Stratum.{u
     sound and complete for `G`, every claim that an entry is present has an
     enduring scheme iff `G` is contained in inclusion. Necessity is
     `erases_nothing_of_presence_verifiable`. Sufficiency builds the scheme by
-    `trichotomy`'s sufficiency at the oracle stratum: a presence claim
+    `characterization`'s sufficiency at the oracle stratum: a presence claim
     is always certifiable there, and growth that erases nothing keeps it
     monotone. -/
 theorem presence_endures_iff_erases_nothing [Nonempty Context] (G : Growth (Record Entry))
     {Comm : Type} (Γ : Commitment G Comm) :
     ErasesNothing G ↔ ∀ e, Verifiable oracle () Γ.C G.grow (present Context e) :=
-  ⟨fun h e => (trichotomy (eR := ()) oracle_closed Γ () trivial trivial _).mpr
+  ⟨fun h e => (characterization (eR := ()) oracle_closed Γ () trivial trivial _).mpr
       ⟨⟨Unit, (), fun w _ => e ∈ w, trivial, fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
         fun w w' _ he hg => h w w' hg e he⟩,
     erases_nothing_of_presence_verifiable G⟩

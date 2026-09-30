@@ -22,14 +22,14 @@ classical/noncomputable source.
 
 `computable` below is the stratum with `Primcodable` encodings, `ComputablePred`
 verifiers, and `Computable` maps, and `computable_closed` is its closure. The
-biconditionals are then `Core`'s theorems at this instance: `trichotomy_over` is
-`Factoring.trichotomy`, over any record type and any reflexive growth, inclusion
-as much as prefix; `comp_COMP_iff` is `trichotomy_at` and
-`trichotomy_snap_COMP_iff` is `snapshot_at`, the list model's forms. The forward
-direction of `trichotomy_snap_COMP_iff` gives the certifiability trilemma's
-impossibility corner (`certifiability_trilemma_impossibility`). At this stratum
-the erasure lemma holds as at the oracle: every presence claim endures exactly
-when growth erases nothing (`presence_endures_iff_erases_nothing_COMP`).
+biconditionals are then `Core`'s theorems at this instance: `characterization`
+is `Factoring.characterization` at this stratum, over any record type and any
+reflexive growth, inclusion as much as prefix, and the snapshot form is
+`Factoring.snapshot` at this stratum. `Factoring.Verifiable.certifiable` gives the
+certifiability trilemma's impossibility corner
+(`certifiability_trilemma_impossibility`). At this stratum the erasure lemma
+holds as at the oracle: every presence claim endures exactly when growth erases
+nothing (`presence_endures_iff_erases_nothing`).
 
 ## The factoring is canonical
 
@@ -39,8 +39,9 @@ or at this stratum. `factoring_canonical` answers each by the three conditions
 shows by `Factoring.unique_fibred` that any factoring into a condition on the
 claim, one on the power asked only of claims meeting it, and one on growth,
 each vacuous where its part is trivial, has those same factors.
-Their two sides are `EnduringAt`/`SnapshotAt` and `Certifiable` at `computable` by
-definition, so each proof is one application. `hCComp : Computable Γ.C` enters
+Each question is `Factoring.Verifiable` at a stratum, along the growth or along
+equality, so each is one application of `Factoring.characterization` or
+`Factoring.snapshot`. `hCComp : Computable Γ.C` enters
 both directions: the forward one reindexes the verifier along `(w, t) ↦ (Γ.C w, t)`
 to get the checker, and the reverse one evaluates `Γ.C` inside the enduring
 verifier's `VC` check (or the snapshot verifier's equality).
@@ -55,9 +56,9 @@ closure lemma, built from `Primrec.and` (`Bool.and` is primitive recursive) and 
 
 The certificate type of any scheme witnessing a computable-stratum existential must
 itself carry a `[Primcodable _]` instance for `ComputablePred` over it to even be
-stated — a requirement `Decidable` never had. `comp_COMP_iff` and
-`trichotomy_snap_COMP_iff` bundle this instance as data inside the witnessing
-existential, which is `Stratum.Enc` at this instance.
+stated — a requirement `Decidable` never had. `Factoring.Verifiable` bundles
+this instance as data inside its existential, which is `Stratum.Enc` at this
+instance.
 
 ## The snapshot-only leg: raw `Comm` equality, not `VC`
 
@@ -68,7 +69,7 @@ monotonicity. At the decidable-Lean waypoint that equality needs its own hypothe
 (`Decidable (a = b)` on `Comm`, unrelated to `Chk` or `Γ.VC`'s decidability). At the
 computable stratum that hypothesis **dissolves**: equality on any `[Primcodable Comm]`
 type is `PrimrecRel` via Mathlib's encode-then-compare construction (`Primrec.eq`),
-needing no case analysis on `Comm` itself — so `trichotomy_snap_COMP_iff` needs no
+needing no case analysis on `Comm` itself — so the snapshot form here needs no
 `Comm`-equality hypothesis at all, a genuinely cheaper antecedent than the
 decidable-waypoint analogue.
 -/
@@ -124,31 +125,15 @@ theorem computable_closed : computable.Closed where
   fn_snd := Computable.snd
   fn_pair hf hg := hf.pair hg
 
-/-- The computable biconditional: fixing a commitment `Γ` whose commitment function
-    is `Computable` and whose `VC` is `ComputablePred`, `φ` admits an enduring-sound
-    scheme with a `ComputablePred` verifier (over some `Primcodable` certificate type)
-    iff a `ComputablePred` checker reading only the record decides `φ`, and `φ` is
-    `Monotone`. Both sides are, by definition, `EnduringAt` and `Certifiable` at the
-    `computable` stratum, so this is `trichotomy_at` there. -/
-theorem comp_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
-    (hCComp : Computable Γ.C)
-    (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
-    (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
-        ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ∧
-        Factoring.Monotone (prefixGrowth Entry) φ :=
-  trichotomy_at (S := computable) computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ
-
-/-- **The trichotomy at the computable stratum, over any reflexive growth.** For
+/-- **The characterization at the computable stratum, over any reflexive growth.** For
     records of any `Primcodable` type growing by a reflexive relation `G`, and a
     commitment whose function is `Computable` and whose extension check is
     `ComputablePred`, a claim has an enduring scheme with a `ComputablePred`
     verifier iff a `ComputablePred` checker reading only the record decides it and
-    it is monotone over `G`. `Factoring.trichotomy` at this stratum; growth by
-    inclusion (`Factoring.inclGrowth`) is an instance as much as growth by prefix
-    (`present_enduring_incl` below). -/
-theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
+    it is monotone over `G`. `Factoring.characterization` at this stratum;
+    growth by inclusion (`Factoring.inclGrowth`, `present_enduring_incl` below)
+    is an instance as much as growth by prefix (`characterization_nonvacuous`). -/
+theorem characterization {R X Comm : Type} [Primcodable R] [Primcodable Comm]
     {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
     (hC : Computable Γ.C)
     (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2))
@@ -156,40 +141,23 @@ theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
     Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow φ ↔
       Factoring.Certifiable computable (inferInstance : Primcodable R) φ ∧
         Factoring.Monotone G φ :=
-  Factoring.trichotomy computable_closed Γ inferInstance hC hVC φ
-
-/-- The snapshot-only biconditional at the computable stratum: fixing a commitment
-    `Γ` whose commitment function is `Computable`, `φ` admits a snapshot-sound scheme
-    with a `ComputablePred` verifier iff a `ComputablePred` checker reading only the
-    record decides `φ` — no `Monotone` conjunct on either side, and no
-    `Comm`-equality hypothesis (it dissolves, see the module doc-comment). This is
-    `snapshot_at` at the `computable` stratum, with `Primrec.eq` supplying the
-    equality. -/
-theorem trichotomy_snap_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hCComp : Computable Γ.C) :
-    (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
-        ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ :=
-  snapshot_at (S := computable) computable_closed hCComp
-    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ
+  Factoring.characterization computable_closed Γ inferInstance hC hVC φ
 
 /-- The certifiability trilemma's impossibility corner: sound, complete, computable
-    — pick two. A claim no computable checker decides admits no snapshot-sound
-    scheme whose verifier is `ComputablePred`, over any commitment
-    with a `Computable` commitment function; completeness is the `Scheme` field, so
-    the statement is the missing soundness-with-computability. It is the reading
-    behind the static-analysis trilemma (Rice): a verifier within the checker's power
-    that is sound and complete would decide a property no computable checker
-    certifies. A direct consequence of `trichotomy_snap_COMP_iff`'s forward
-    direction, and a fortiori no enduring-sound such scheme either. -/
-theorem certifiability_trilemma_impossibility
-    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hCComp : Computable Γ.C)
-    (hnc : ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) :
-    ¬ ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
-        ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
-  fun hex => hnc ((trichotomy_snap_COMP_iff Γ φ hCComp).mp hex)
+    — pick two. A claim no computable checker decides has no verifier with a
+    `ComputablePred` check, over any `Computable` commitment function and along
+    any reflexive relation — equality for a snapshot, the growth for endurance;
+    a verifier's completeness is part of its definition, so the statement is
+    the missing soundness-with-computability. It is the reading behind the
+    static-analysis trilemma (Rice): a verifier within the checker's power that
+    is sound and complete would decide a property no computable checker
+    certifies. The contrapositive of `Factoring.Verifiable.certifiable`. -/
+theorem certifiability_trilemma_impossibility {R X Comm : Type} [Primcodable R]
+    [Primcodable Comm] (C : R → Comm) (hC : Computable C) {reach : R → R → Prop}
+    (hrefl : ∀ w, reach w w) (φ : R → X → Prop)
+    (hnc : ¬ Factoring.Certifiable computable (inferInstance : Primcodable R) φ) :
+    ¬ Factoring.Verifiable computable (inferInstance : Primcodable Comm) C reach φ :=
+  fun hv => hnc (hv.certifiable computable_closed hC hrefl)
 
 /-! ## The factoring is canonical, at the oracle and computable strata
 
@@ -201,12 +169,13 @@ factoring by parts has the same factors. -/
 /-- Verification of a list-model claim over `Γ`, indexed by the stratum's power
     (`false` the oracle, `true` the computable stratum) and by growth (`false`
     the snapshot, `true` growth by prefix). -/
-def verification {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    [Primcodable Γ.VCProof] : Bool → Bool → Claim Entry Context → Prop
-  | false, false, φ => SnapshotAt oracle () Γ φ
-  | true, false, φ => SnapshotAt computable (inferInstance : Primcodable Comm) Γ φ
-  | false, true, φ => EnduringAt oracle () Γ φ
-  | true, true, φ => EnduringAt computable (inferInstance : Primcodable Comm) Γ φ
+def verification {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
+    Bool → Bool → Claim Entry Context → Prop
+  | false, false, φ => Factoring.Verifiable oracle () Γ.C Eq φ
+  | true, false, φ => Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C Eq φ
+  | false, true, φ => Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ
+  | true, true, φ =>
+    Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ
 
 /-- **The factoring is canonical.** Over a commitment whose function is
     `Computable` and whose extension check is `ComputablePred`: each of the four
@@ -235,18 +204,17 @@ theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Factoring.Com
   have hcert : ∀ φ : Claim Entry Context, Cert φ ↔ Factoring.Determined φ ∧ Cert φ :=
     fun _ => ⟨fun h => ⟨h.determined, h⟩, And.right⟩
   have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Factoring.Determined φ :=
-    fun φ => (snapshotAt_oracle_iff Γ φ).trans (snapshot_oracle Γ φ)
+    fun φ => (snapshotSound_iff_verifiable Γ φ).symm.trans (snapshot_oracle Γ φ)
   have m_co : ∀ φ : Claim Entry Context,
       verification Γ true false φ ↔ Factoring.Determined φ ∧ Cert φ := fun φ =>
-    (snapshot_at computable_closed hCComp
+    (Factoring.snapshot computable_closed Γ.C (prefix_commitment_binds Γ) hCComp
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
   have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔
       Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := fun φ =>
-    (enduringAt_oracle_iff Γ φ).trans (characterization_oracle Γ φ)
+    (enduringSound_iff_verifiable Γ φ).symm.trans (characterization_oracle Γ φ)
   have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔
       (Factoring.Determined φ ∧ Cert φ) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
-    fun φ => (trichotomy_at computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ).trans
-      (and_congr_left' (hcert φ))
+    fun φ => (characterization Γ hCComp hVCComp φ).trans (and_congr_left' (hcert φ))
   refine ⟨fun s g φ => ?_, fun A B C hfac hB hC =>
     Factoring.unique_fibred Factoring.Determined Cert (Factoring.Monotone (prefixGrowth Entry)) (verification Γ) m_oo m_co m_oe
       A B C hfac hB hC⟩
@@ -356,16 +324,15 @@ theorem present_certifiable (Context : Type) (e : Entry) :
   ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- The computable-stratum contentful non-vacuity witness: a presence claim
-    admits an enduring-sound scheme with a `ComputablePred` verifier over
-    `idCommitment` — via `comp_COMP_iff`'s ⟸ direction, so `comp_COMP_iff` genuinely
-    bites on a claim with real content, not just a vacuous one. -/
-theorem comp_COMP_nonvacuous (Context : Type) (e : Entry) :
-    ∃ (S : Scheme (idCommitment (Entry := Entry)) (present Context e))
-      (_ : Primcodable S.Proof),
-      EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) :=
-  (comp_COMP_iff (idCommitment (Entry := Entry)) (present Context e)
-      idCommitment_C_computable idCommitment_VC_computablePred).mpr
+/-- The computable-stratum contentful non-vacuity witness: a presence claim has
+    an enduring verifier with a `ComputablePred` check over `idCommitment`, at
+    prefix growth — via `characterization`'s ⟸ direction, so the computable
+    characterization genuinely bites on a claim with real content, not just a
+    vacuous one. -/
+theorem characterization_nonvacuous (Context : Type) (e : Entry) :
+    Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+      (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow (present Context e) :=
+  (characterization idCommitment idCommitment_C_computable idCommitment_VC_computablePred _).mpr
     ⟨present_certifiable Context e, present_monotone e⟩
 
 /-! ## Growth by inclusion, at the computable stratum -/
@@ -392,13 +359,13 @@ theorem inclComputable :
 instance : Primcodable (inclIdCommitment (Entry := Entry)).VCProof :=
   inferInstanceAs (Primcodable Unit)
 
-/-- Non-vacuity of `trichotomy_over` at inclusion: a presence claim has an
+/-- Non-vacuity of `characterization` at inclusion: a presence claim has an
     enduring scheme with a `ComputablePred` verifier over the identity commitment to
     a record growing by inclusion. -/
 theorem present_enduring_incl (Context : Type) (e : Entry) :
     Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
       (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (present Context e) :=
-  (trichotomy_over inclIdCommitment Computable.id inclComputable _).mpr
+  (characterization inclIdCommitment Computable.id inclComputable _).mpr
     ⟨present_certifiable Context e, fun _ _ _ h hincl => hincl e h⟩
 
 /-! ## Erasure at the computable stratum -/
@@ -413,15 +380,15 @@ theorem present_enduring_incl (Context : Type) (e : Entry) :
     stratum. Sufficiency needs a computable checker for membership, which a
     `Primcodable` alphabet supplies with no decidable-equality instance
     (`entryMemComputable`); growth that erases nothing keeps each presence
-    claim monotone, and `trichotomy_over`'s sufficiency builds the scheme. -/
-theorem presence_endures_iff_erases_nothing_COMP [Nonempty Context] (G : Factoring.Growth (Record Entry))
+    claim monotone, and `characterization`'s sufficiency builds the scheme. -/
+theorem presence_endures_iff_erases_nothing [Nonempty Context] (G : Factoring.Growth (Record Entry))
     {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
     (hC : Computable Γ.C)
     (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     ErasesNothing G ↔
       ∀ e, Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow
         (present Context e) :=
-  ⟨fun h e => (trichotomy_over Γ hC hVC _).mpr
+  ⟨fun h e => (characterization Γ hC hVC _).mpr
       ⟨⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
           fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
         fun w w' _ he hg => h w w' hg e he⟩,

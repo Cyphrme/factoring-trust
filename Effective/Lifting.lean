@@ -43,8 +43,8 @@ with computable `C`, a computable snapshot-sound scheme for the lifted claim
 exists exactly when A's claim is computably certifiable.
 `lift_snapshot_scheme_of_certifiable` is the forward direction and
 `certifiable_of_lift_snapshot_scheme` the reverse, each built through
-`Effective.trichotomy_snap_COMP_iff`. The snapshot biconditional at the
-computable stratum turns claim-level invariance into scheme-level invariance.
+`Factoring.snapshot` at the computable stratum, which turns claim-level
+invariance into verifier-level invariance.
 
 ## Why injectivity and computability are needed, and in which direction
 
@@ -165,8 +165,8 @@ theorem certifiable_lift_iff [Primcodable EA] [Primcodable EB] [Primcodable Comm
   ⟨certifiable_of_lift embed hE hinjE CA hC hinjC, certifiable_lift embed hE CA hC⟩
 
 /-- Preservation at scheme level needs no injectivity: `certifiable_lift`
-    builds the checker, and `trichotomy_snap_COMP_iff` turns it into the
-    scheme. -/
+    builds the checker, and `Factoring.snapshot` at the computable stratum
+    turns it into the verifier. -/
 theorem lift_snapshot_scheme_of_certifiable [Primcodable Entry] [Primcodable EA]
     [Primcodable CommA] {CommB : Type} [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
@@ -174,10 +174,11 @@ theorem lift_snapshot_scheme_of_certifiable [Primcodable Entry] [Primcodable EA]
     (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
     (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
       (fun wA (_ : Context) => ψ wA)) :
-    ∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
-        (_ : Primcodable S.Proof),
-        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
-  (Effective.trichotomy_snap_COMP_iff ΓB _ hCB).mpr (certifiable_lift embed hE CA hC h)
+    Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+      (liftedClaim (Context := Context) embed CA ψ) :=
+  (Factoring.snapshot computable_closed ΓB.C (Factoring.prefix_commitment_binds ΓB) hCB
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq CommB))) _).mpr
+    (certifiable_lift embed hE CA hC h)
 
 /-- Reflection at scheme level: injectivity is what it needs, for the same
     reason `certifiable_of_lift` needs it — reading the scheme's checker
@@ -189,13 +190,13 @@ theorem certifiable_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
     (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
-    (h : ∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
-        (_ : Primcodable S.Proof),
-        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) :
+    (h : Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+      (liftedClaim (Context := Context) embed CA ψ)) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
       (fun wA (_ : Context) => ψ wA) :=
   certifiable_of_lift embed hE hinjE CA hC hinjC
-    ((Effective.trichotomy_snap_COMP_iff ΓB _ hCB).mp h)
+    ((Factoring.snapshot computable_closed ΓB.C (Factoring.prefix_commitment_binds ΓB) hCB
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq CommB))) _).mp h)
 
 /-- At the computable stratum, a record over Core's alphabet carrying A's commitments
     has a computable snapshot-sound scheme for the lifted claim exactly when A's claim
@@ -208,9 +209,8 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
     (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
-    (∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
-        (_ : Primcodable S.Proof),
-        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
+    Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (Context := Context) embed CA ψ) ↔
       Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
         (fun wA (_ : Context) => ψ wA) :=
   ⟨certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB,
@@ -248,11 +248,10 @@ theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primco
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Factoring.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
     (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
-    ¬ ∃ (S : Factoring.Scheme ΓB (liftedClaim (EA := Entry) (Context := Context) embed CA
+    ¬ Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (EA := Entry) (Context := Context) embed CA
           (Factoring.determinedProj (Effective.NonCertifiable.stuckClaim Context)
-            (Effective.NonCertifiable.stuckClaim_determined Context))))
-        (_ : Primcodable S.Proof),
-        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+            (Effective.NonCertifiable.stuckClaim_determined Context))) :=
   fun hS => Effective.NonCertifiable.stuckClaim_not_certifiable Context
     (certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC
       (Factoring.determinedProj (Effective.NonCertifiable.stuckClaim Context)

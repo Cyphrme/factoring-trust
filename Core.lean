@@ -36,7 +36,7 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 ## Module map, in reading order
 * `Core.Factoring` — the model stated once: records with a reflexive growth
   relation, a commitment whose extension proof is sound and complete for it, a
-  stratum; the gate (`Certifiable.determined`), the trichotomy (`trichotomy`) and
+  stratum; the gate (`Certifiable.determined`), the characterization (`characterization`) and
   its snapshot leg (`snapshot`) proved once over them, certifiability at the
   oracle (`oracle_certifiable_iff`), and the uniqueness of the factoring
   (`unique_fibred`).
@@ -50,8 +50,8 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   (`prefix_commitment_binds`), the identity commitment as non-vacuity witness,
   and incompressibility (`commitment_codomain_embeds_record`).
 * `Core.Schemes` — the verification scheme, snapshot/enduring soundness, the
-  list model's snapshot and enduring schemes, and the list model at any closed
-  stratum (`trichotomy_at`, `snapshot_at`).
+  list model's snapshot and enduring schemes, and schemes as verifiers at the
+  oracle (`enduringSound_iff_verifiable`, `snapshotSound_iff_verifiable`).
 * `Core.CollisionExtraction` — the collision-extraction reduction, the commitment it
   constructs from a collision-resistance hypothesis, and the compressing digest that
   shows what the reduction reaches and `Commitment` cannot.

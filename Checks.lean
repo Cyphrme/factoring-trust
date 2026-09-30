@@ -57,10 +57,10 @@ what actually catches a stray `sorry`.
 /-! ## The axiom footprint, flagship by flagship -/
 
 /--
-info: 'Factoring.trichotomy' does not depend on any axioms
+info: 'Factoring.characterization' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Factoring.trichotomy
+#print axioms Factoring.characterization
 
 /--
 info: 'Factoring.snapshot' does not depend on any axioms
@@ -87,10 +87,10 @@ info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
 #print axioms Factoring.oracle_certifiable_iff
 
 /--
-info: 'Effective.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.trichotomy_over
+#print axioms Effective.characterization
 
 /--
 info: 'Factoring.unique_fibred' depends on axioms: [propext]
@@ -165,22 +165,16 @@ info: 'Factoring.endurance_iff_monotone' does not depend on any axioms
 #print axioms Factoring.endurance_iff_monotone
 
 /--
-info: 'Factoring.trichotomy_at' does not depend on any axioms
+info: 'Factoring.Verifiable.determined' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Factoring.trichotomy_at
+#print axioms Factoring.Verifiable.determined
 
 /--
-info: 'Factoring.determined_monotone_of_enduringAt' does not depend on any axioms
+info: 'Factoring.Verifiable.monotone' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Factoring.determined_monotone_of_enduringAt
-
-/--
-info: 'Effective.trichotomy_snap_COMP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.trichotomy_snap_COMP_iff
+#print axioms Factoring.Verifiable.monotone
 
 /--
 info: 'Effective.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -633,10 +627,10 @@ info: 'Factoring.erases_nothing_of_presence_verifiable' depends on axioms: [Clas
 #print axioms Factoring.erases_nothing_of_presence_verifiable
 
 /--
-info: 'Effective.presence_endures_iff_erases_nothing_COMP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.presence_endures_iff_erases_nothing_COMP
+#print axioms Effective.presence_endures_iff_erases_nothing
 
 /-! ## What each law rests on
 
@@ -725,14 +719,13 @@ example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
 /-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
     lifted inclusion claim (A's claim "entry 3 is in the record"), with the
     computable injective carrier `Encodable.encode` and `idCommitment` —
-    B then has a computable snapshot-sound scheme. -/
+    B then has a snapshot verifier with a computable check. -/
 example :
-    ∃ (S : Scheme (idCommitment (Entry := ℕ))
-          (Trichotomy.Transport.liftedClaim (Context := Bool)
-            (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
-            (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))))
-        (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Record ℕ × S.Proof => S.V p.1 p.2) :=
+    Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (idCommitment (Entry := ℕ)).C Eq
+      (Trichotomy.Transport.liftedClaim (Context := Bool)
+        (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
+        (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
       (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
       (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)

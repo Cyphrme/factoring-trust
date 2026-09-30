@@ -11,7 +11,7 @@ The characterization's consequences at the list model:
   (`snapshot_oracle`), and for a determined claim endurance is monotonicity
   (`endurance_iff_monotone`, EALM);
 * the **determination gate** — a claim that is not record-determined admits no scheme
-  at any stratum, since the underlying fact (`snapshot_characterization_determined`)
+  at any stratum, since the underlying fact (`SnapshotSound.determined`)
   does not depend on the verifier's certifiability at all. It is the determination
   trilemma's impossibility corner (offline, sound, complete: pick two), the CAP
   reading, as `eon_trilemma_impossibility` below is the monotonicity one;
@@ -35,25 +35,25 @@ section ListModel
 variable {Entry Context : Type}
 
 /-- **The characterization at the oracle.** A claim has an enduring scheme iff
-    it is determined and monotone over prefix growth: `trichotomy` at
+    it is determined and monotone over prefix growth: `characterization` at
     the oracle stratum, where certifiability is determination
     (`oracle_certifiable_iff`). -/
 theorem characterization_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
-  (enduringAt_oracle_iff Γ φ).symm.trans (enduringAt_iff_verifiable.trans
-    ((trichotomy (eR := ()) oracle_closed Γ () trivial trivial φ).trans
-      (and_congr_left' (oracle_certifiable_iff φ))))
+  (enduringSound_iff_verifiable Γ φ).trans
+    ((characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
+      (and_congr_left' (oracle_certifiable_iff φ)))
 
 /-- **The snapshot leg at the oracle.** A claim has a snapshot scheme iff it is
     determined: `snapshot` at the oracle stratum, over the injectivity
     that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
 theorem snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Determined φ :=
-  (snapshotAt_oracle_iff Γ φ).symm.trans (snapshotAt_iff_verifiable.trans
+  (snapshotSound_iff_verifiable Γ φ).trans
     ((snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
-      trivial trivial φ).trans (oracle_certifiable_iff φ)))
+      trivial trivial φ).trans (oracle_certifiable_iff φ))
 
 /-- Endurance construction, packaged: the reverse direction of
     `characterization_oracle`. -/
@@ -70,7 +70,7 @@ theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment (prefixGrowth Entr
   (characterization_oracle Γ φ).trans ⟨And.right, fun hm => ⟨hd, hm⟩⟩
 
 /-- A claim that is not record-determined admits no snapshot-sound scheme over any
-    commitment — the contrapositive of `snapshot_characterization_determined`, and
+    commitment — the contrapositive of `SnapshotSound.determined`, and
     hence a fortiori no enduring-sound scheme either (via
     `enduringSound_snapshotSound`).
 
@@ -80,10 +80,10 @@ theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment (prefixGrowth Entr
     statement is the missing soundness. It is the reading behind CAP: a verifier
     that sees only the commitment cannot tell apart two contexts that leave the
     record the same, and completeness at one forces acceptance at the other. A
-    direct consequence of `snapshot_characterization_determined`. -/
+    direct consequence of `SnapshotSound.determined`. -/
 theorem determination_gate {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
-  fun ⟨S, hsound⟩ => hnd (snapshot_characterization_determined S hsound)
+  fun ⟨_, hsound⟩ => hnd hsound.determined
 
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. An enduring scheme forces monotonicity (`characterization_oracle`), so a
@@ -118,12 +118,12 @@ theorem existsEntry_monotone (p : Entry → Prop) :
 
 /-! ## The restriction cure
 
-`trichotomy` shows *reflexivity* alone builds an enduring scheme once
+`characterization` shows *reflexivity* alone builds an enduring scheme once
 `φ` is already `Monotone`. The complementary fact: fixing a claim to a single
 vantage point `w_t` (its "as-of-`t` restriction") is `Monotone` for **every** `φ`,
 and the property doing that work is *transitivity* of `⊑` — reflexivity never
 appears in the proof below. Stating both side by side is the paper's asymmetry
-claim made mechanical, not merely asserted: `trichotomy` consumes
+claim made mechanical, not merely asserted: `characterization` consumes
 `Growth.refl` and nothing else of growth; `asOf_monotone` consumes `ext_trans` and
 nothing else. -/
 
@@ -173,7 +173,7 @@ end ListModel
 /-! ## `failureMode` — the ordered gates
 
 `Certifiable.determined`, `snapshot`, and
-`trichotomy` are three separately-stated facts that share a
+`characterization` are three separately-stated facts that share a
 nesting: determination gates everything, certifiability additionally gates
 snapshot verification, monotonicity additionally gates enduring
 verification. `failureMode` below is the single evaluator that makes
@@ -273,14 +273,14 @@ theorem failureMode_le_certifiability_iff (hS : S.Closed) {Comm : Type} {eC : S.
     exact ⟨fun _ => hc, fun _ => Or.inl rfl⟩
 
 /-- **Enduring level.** An enduring verifier exists iff every gate passes —
-    `failureMode` is `none`. Exactly `trichotomy`, repackaged
+    `failureMode` is `none`. Exactly `characterization`, repackaged
     through `failureMode`. -/
 theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
     (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
     (φ : R → X → Prop) :
     failureMode S eR G φ = none ↔ Verifiable S eC Γ.C G.grow φ := by
-  rw [trichotomy hS Γ eπ hC hVC φ]
+  rw [characterization hS Γ eπ hC hVC φ]
   rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨_, hnm, heq⟩ | ⟨hc, hm, heq⟩
   · rw [heq]
     exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc.determined hnd⟩

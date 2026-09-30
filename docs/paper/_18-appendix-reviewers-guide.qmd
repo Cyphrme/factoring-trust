@@ -13,7 +13,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [a]{#rg-a} | abstract-engage | abstract | stipulated | — |
 | [b]{#rg-b} | abs-line | abstract | anonymous | — |
 | [c]{#rg-c} | abs-grants | abstract | stipulated | — |
-| [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.endurance_iff_monotone}$, $\decl{Factoring.trichotomy_at}$ |
+| [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.endurance_iff_monotone}$, $\decl{Factoring.characterization}$ |
 | [e]{#rg-e} | abs-arity | abstract | closed (reasoning) | — |
 | [f]{#rg-f} | abs-grammar | abstract | closed (mechanized) | $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.PositionalGrammar.adequacy_nominative}$ |
 | [g]{#rg-g} | gram-composition | abstract | closed (mechanized) | $\decl{Witness.Composition.and_closed_row1}$, $\decl{Witness.Composition.or_closed_row1}$, $\decl{Effective.Composition.and_closed_row1_comp}$, $\decl{Effective.Composition.or_closed_row1_comp}$, $\decl{Witness.Composition.and_contamination}$, $\decl{Witness.Composition.and_contamination_not_universal}$ |
@@ -32,7 +32,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [t](#p-t){#rg-t} | intro-provenance-frame | introduction | stipulated | — |
 | [u](#p-u){#rg-u} | intro-cells | introduction | closed (mechanized) | $\decl{Witness.Cells.undetermined_cell_empty}$, $\decl{Witness.Cells.undetermined_cell_empty_nonmonotone}$ |
 | [v](#p-v){#rg-v} | intro-purpose | introduction | stipulated | — |
-| [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.comp_COMP_iff}$, $\decl{Factoring.trichotomy_at}$ |
+| [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.characterization}$, $\decl{Factoring.characterization}$ |
 | [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Instance.QueryProof.queryClaim_enduring_exists}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.provenance_floor_interior_climbing}$ |
 | [y](#p-y){#rg-y} | intro-the-line | introduction | anonymous | — |
 | [z](#p-z){#rg-z} | intro-industry | introduction | anonymous | — |
@@ -49,7 +49,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ak](#p-ak){#rg-ak} | model-data-complexity | model | stipulated | — |
 | [al](#p-al){#rg-al} | model-claim-determined | model | closed (mechanized) | $\decl{Factoring.Determined}$, $\decl{Factoring.determined_iff_factors}$ |
 | [am](#p-am){#rg-am} | model-monotone | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Factoring.monotone_iff_projUpClosed}$ |
-| [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{Factoring.Commitment}$, $\decl{Factoring.Scheme}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.endurance_construction}$, $\decl{Factoring.trichotomy}$ |
+| [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{Factoring.Commitment}$, $\decl{Factoring.Scheme}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.endurance_construction}$, $\decl{Factoring.characterization}$ |
 | [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{Factoring.Commitment}$, $\decl{Factoring.commitment_codomain_embeds_record}$, $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.collision_extraction_reduction_of_noCollision}$ |
 | [ap](#p-ap){#rg-ap} | model-floor | model | stipulated | — |
 | [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.collisionCommitment}$ |
@@ -87,11 +87,11 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bw](#p-bw){#rg-bw} | gram-interval | grammar | closed (mechanized) | $\decl{Ceiling.ProvenanceFloor}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_subset_provenance_floor}$, $\decl{Ceiling.provenance_floor_interior_climbing}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_eq_nonseed_surface_of_provenance_floor}$, $\decl{Ceiling.distance_anti_snapshot_of_provenance_floor}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.trustSurface_partition}$, $\decl{Ceiling.provenance_floor_iff_no_anonymous}$, $\decl{Ceiling.total_iff_surface_eq_seeds}$, $\decl{Ceiling.total_iff_no_vouched_no_anonymous}$, $\decl{Ceiling.distance_eq_card_vouched}$, $\decl{Ceiling.nonseed_ground_anonymous}$, $\decl{Instance.Trace.table_eq}$ |
 | [bx](#p-bx){#rg-bx} | gram-line | grammar | anonymous | — |
 | [by](#p-by){#rg-by} | trichotomy-engage | trichotomy | stipulated | — |
-| [bz](#p-bz){#rg-bz} | tri-snap | trichotomy | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.snapshot}$, $\decl{Effective.trichotomy_snap_COMP_iff}$, $\decl{Factoring.determination_gate}$, $\decl{Factoring.endurance_iff_monotone}$, $\decl{Checks.lean}$ |
-| [ca](#p-ca){#rg-ca} | tri-snap | trichotomy | closed (mechanized) | $\decl{Factoring.trichotomy_at}$, $\decl{Factoring.determined_monotone_of_enduringAt}$ |
-| [cb](#p-cb){#rg-cb} | tri-end | trichotomy | closed (mechanized) | $\decl{Factoring.endurance_iff_monotone}$, $\decl{Factoring.endurance_construction}$, $\decl{Factoring.trichotomy}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.comp_COMP_iff}$ |
+| [bz](#p-bz){#rg-bz} | tri-snap | trichotomy | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.determination_gate}$, $\decl{Factoring.endurance_iff_monotone}$, $\decl{Checks.lean}$ |
+| [ca](#p-ca){#rg-ca} | tri-snap | trichotomy | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
+| [cb](#p-cb){#rg-cb} | tri-end | trichotomy | closed (mechanized) | $\decl{Factoring.endurance_iff_monotone}$, $\decl{Factoring.endurance_construction}$, $\decl{Factoring.characterization}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.characterization}$ |
 | [cc](#p-cc){#rg-cc} | tri-strata | trichotomy | closed (mechanized) | $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.snapshot_oracle}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_certifiable}$, $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
-| [cd](#p-cd){#rg-cd} | tri-gates | trichotomy | closed (mechanized) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.enduringSound_snapshotSound}$, $\decl{Factoring.failureMode}$, $\decl{Factoring.failureMode_cases}$, $\decl{Factoring.failureMode_determination_no_scheme}$, $\decl{Factoring.failureMode_le_certifiability_iff}$, $\decl{Factoring.failureMode_eq_none_iff}$, $\decl{Effective.trichotomy_snap_COMP_iff}$ |
+| [cd](#p-cd){#rg-cd} | tri-gates | trichotomy | closed (mechanized) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.enduringSound_snapshotSound}$, $\decl{Factoring.failureMode}$, $\decl{Factoring.failureMode_cases}$, $\decl{Factoring.failureMode_determination_no_scheme}$, $\decl{Factoring.failureMode_le_certifiability_iff}$, $\decl{Factoring.failureMode_eq_none_iff}$, $\decl{Factoring.snapshot}$ |
 | [ce](#p-ce){#rg-ce} | tri-closure | trichotomy | closed (mechanized) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.present_determined}$, $\decl{Factoring.present_monotone}$, $\decl{Effective.present_certifiable}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{Witness.Cells.absenceClaim_determined}$, $\decl{Witness.Cells.absenceClaim_not_monotone}$, $\decl{Effective.Cells.absenceClaim_certifiable}$, $\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, $\decl{Witness.Cells.authoredAbsentClaim_not_determined}$, $\decl{Witness.Cells.authoredAbsentClaim_not_monotone}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_certifiable}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_monotone}$ |
 | [cf](#p-cf){#rg-cf} | tri-arity | trichotomy | closed (reasoning) | $\decl{Factoring.Determined}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.Monotone}$, $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.denote_context_blind_empty}$, $\decl{Witness.Grammar.no_term_denotes_context_claim}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{Factoring.exists_undetermined_claim}$ |
 | [cg](#p-cg){#rg-cg} | tri-adequacy | trichotomy | anonymous | — |
@@ -100,17 +100,17 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cj](#p-cj){#rg-cj} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.adequacy_nominative}$, $\decl{Witness.Grammar.Cell.positiveSignature}$, $\decl{Effective.PositionalHonest.term_cell_positive_sound}$, $\decl{Effective.PositionalHonest.CTerm}$, $\decl{Effective.PositionalHonest.CTerm_no_overclaim}$, $\decl{Effective.PositionalHonest.row1_cannot_overclaim}$, $\decl{Effective.PositionalHonest.row3_cannot_overclaim}$ |
 | [ck](#p-ck){#rg-ck} | corollaries-engage | corollaries | stipulated | — |
 | [cl](#p-cl){#rg-cl} | cor-eon | corollaries | closed (mechanized) | $\decl{Factoring.eon_trilemma_impossibility}$ |
-| [cm](#p-cm){#rg-cm} | cor-eon | corollaries | closed (mechanized) | $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$, $\decl{Effective.comp_COMP_iff}$ |
+| [cm](#p-cm){#rg-cm} | cor-eon | corollaries | closed (mechanized) | $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$, $\decl{Effective.characterization}$ |
 | [cn](#p-cn){#rg-cn} | cor-eon | corollaries | anonymous | — |
 | [co](#p-co){#rg-co} | cor-ealm | corollaries | closed (mechanized) | $\decl{Factoring.endurance_iff_monotone}$ |
-| [cp](#p-cp){#rg-cp} | cor-calm-cap | corollaries | closed (mechanized) | $\decl{Factoring.trichotomy}$, $\decl{Factoring.incl_not_antisymm}$ |
-| [cq](#p-cq){#rg-cq} | cor-calm-cap | corollaries | closed (reasoning) | $\decl{Factoring.trichotomy}$, $\decl{Factoring.determination_gate}$ |
+| [cp](#p-cp){#rg-cp} | cor-calm-cap | corollaries | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.incl_not_antisymm}$ |
+| [cq](#p-cq){#rg-cq} | cor-calm-cap | corollaries | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.determination_gate}$ |
 | [cr](#p-cr){#rg-cr} | cor-calm-cap | corollaries | anonymous | — |
 | [cs](#p-cs){#rg-cs} | cor-restriction | corollaries | closed (mechanized) | $\decl{Factoring.asOf}$, $\decl{Factoring.asOf_monotone}$, $\decl{Factoring.asOf_at_anchor}$, $\decl{Factoring.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$ |
 | [ct](#p-ct){#rg-ct} | cor-break | corollaries | closed (mechanized) | $\decl{Factoring.commitment_codomain_embeds_record}$, $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Factoring.endurance_iff_monotone}$ |
 | [cu](#p-cu){#rg-cu} | cor-eusynopsis-not-axis | corollaries | closed (mechanized) | $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Instance.Window.binaryCover_prefix_bound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$ |
 | [cv](#p-cv){#rg-cv} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
-| [cw](#p-cw){#rg-cw} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.trichotomy}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.subsingleton_context_trivializes}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
+| [cw](#p-cw){#rg-cw} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.characterization}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.subsingleton_context_trivializes}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
 | [cx](#p-cx){#rg-cx} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{Factoring.EnduringSound}$, $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.total_mono_snapshot}$, $\decl{Ceiling.total_carries_both_species}$ |
 | [cy](#p-cy){#rg-cy} | cor-lifting | corollaries | closed (mechanized) | $\decl{Trichotomy.Transport.lift}$, $\decl{Trichotomy.Transport.liftC}$, $\decl{Trichotomy.Transport.lift_iff_exists_carries}$, $\decl{Trichotomy.Transport.liftC_determined_iff}$, $\decl{Trichotomy.Transport.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Trichotomy.Transport.readsLift_of}$, $\decl{Trichotomy.Transport.forced_of_readsLift}$, $\decl{Trichotomy.Transport.verified_lifts}$, $\decl{Trichotomy.Transport.enduringScheme_not_imageSound}$, $\decl{Trichotomy.Transport.enduringScheme_imageSound_iff}$, $\decl{Trichotomy.Transport.LiftChain.andScheme_enduringSound}$, $\decl{Trichotomy.Transport.lift_and_imp}$, $\decl{Trichotomy.Transport.lift_and_not_of_and}$ |
 | [cz](#p-cz){#rg-cz} | instances-engage | instances | stipulated | — |
@@ -160,18 +160,18 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [er](#p-er){#rg-er} | field-nix | in the field | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.determined_iff_factors}$ |
 | [es](#p-es){#rg-es} | field-table | in the field | anonymous | — |
 | [et](#p-et){#rg-et} | field-table | in the field | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.Determined}$, $\decl{Factoring.Monotone}$ |
-| [eu](#p-eu){#rg-eu} | scope-guard | scope objections | closed (mechanized) | $\decl{Effective.comp_COMP_iff}$, $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$ |
-| [ev](#p-ev){#rg-ev} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.comp_COMP_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
+| [eu](#p-eu){#rg-eu} | scope-guard | scope objections | closed (mechanized) | $\decl{Effective.characterization}$, $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$ |
+| [ev](#p-ev){#rg-ev} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.characterization}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
 | [ew](#p-ew){#rg-ew} | scope-guard | scope objections | anonymous | — |
 | [ex](#p-ex){#rg-ex} | scope-engage | scope objections | stipulated | — |
 | [ey](#p-ey){#rg-ey} | scope-guard | scope objections | anonymous | — |
-| [ez](#p-ez){#rg-ez} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Factoring.trichotomy}$ |
+| [ez](#p-ez){#rg-ez} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Factoring.characterization}$ |
 | [fa](#p-fa){#rg-fa} | scope-guard | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
 | [fb](#p-fb){#rg-fb} | scope-guard | scope objections | stipulated | — |
 | [fc](#p-fc){#rg-fc} | scope-one-message | scope objections | anonymous | — |
 | [fd](#p-fd){#rg-fd} | scope-no-prover | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
-| [fe](#p-fe){#rg-fe} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.determined_monotone_of_enduringAt}$ |
-| [ff](#p-ff){#rg-ff} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{Factoring.trichotomy_at}$, $\decl{Factoring.determined_monotone_of_enduringAt}$ |
+| [fe](#p-fe){#rg-fe} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
+| [ff](#p-ff){#rg-ff} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
 | [fg](#p-fg){#rg-fg} | scope-binding | scope objections | closed (mechanized) | $\decl{Factoring.collision_extraction_reduction}$ |
 | [fh](#p-fh){#rg-fh} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Witness.PositionalBoundary.QueryLocal}$, $\decl{Witness.PositionalBoundary.representation}$, $\decl{Witness.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Witness.PositionalBoundary.Verify}$, $\decl{Witness.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
 | [fi](#p-fi){#rg-fi} | scope-classifies-nothing | scope objections | anonymous | — |
@@ -182,12 +182,12 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [fn](#p-fn){#rg-fn} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
 | [fo](#p-fo){#rg-fo} | scope-out | scope objections | stipulated | — |
 | [fp](#p-fp){#rg-fp} | future-work-engage | future work | stipulated | — |
-| [fq](#p-fq){#rg-fq} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.trichotomy}$, $\decl{Factoring.Monotone}$ |
+| [fq](#p-fq){#rg-fq} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
 | [fr](#p-fr){#rg-fr} | fw-tree-records | future work | stipulated | — |
-| [fs](#p-fs){#rg-fs} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.trichotomy_at}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
+| [fs](#p-fs){#rg-fs} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
 | [ft](#p-ft){#rg-ft} | fw-crypto | future work | stipulated | — |
 | [fu](#p-fu){#rg-fu} | fw-crypto | future work | anonymous | — |
-| [fv](#p-fv){#rg-fv} | fw-distsys | future work | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$, $\decl{Factoring.trichotomy}$ |
+| [fv](#p-fv){#rg-fv} | fw-distsys | future work | closed (reasoning) | $\decl{Factoring.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Factoring.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
 | [fw](#p-fw){#rg-fw} | fw-distsys | future work | stipulated | — |
 | [fx](#p-fx){#rg-fx} | fw-distsys | future work | anonymous | — |
 | [fy](#p-fy){#rg-fy} | fw-db-kr | future work | anonymous | — |
@@ -199,7 +199,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ge](#p-ge){#rg-ge} | fw-engine | future work | anonymous | — |
 | [gf](#p-gf){#rg-gf} | fw-law | future work | anonymous | — |
 | [gg](#p-gg){#rg-gg} | fw-companions | future work | stipulated | — |
-| [gh](#p-gh){#rg-gh} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.trichotomy_at}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.comp_COMP_iff}$ |
+| [gh](#p-gh){#rg-gh} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.characterization_oracle}$, $\decl{Effective.characterization}$ |
 | [gi](#p-gi){#rg-gi} | conclusion-engage | conclusion | stipulated | — |
 | [gj](#p-gj){#rg-gj} | concl-the-line-closed | conclusion | stipulated | — |
 | [gk](#p-gk){#rg-gk} | ack-write | acknowledgment | stipulated | — |

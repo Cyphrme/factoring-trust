@@ -27,14 +27,13 @@ them and `Transport.Lifting` studies them: the snapshot scheme's verifier
 `Core.CollisionExtraction` reduces to an exhibited collision); the enduring
 scheme's certificate is an anchor record, a checker witness and an extension
 proof, its verifier `enduringVerifier` at the list model.
-`EnduringAt`/`SnapshotAt` read the list model's schemes at a stratum, and
-`trichotomy_at`/`snapshot_at` are `trichotomy`/`snapshot`
-read through them.
+At the oracle a scheme is a verifier (`enduringSound_iff_verifiable`,
+`snapshotSound_iff_verifiable`), so the list model's scheme-level statements are
+`characterization` and `snapshot` at prefix growth; at a bounded stratum the
+list model's verification is `Verifiable` itself.
 -/
 
 namespace Factoring
-
-universe u
 
 variable {Entry Context : Type}
 
@@ -65,8 +64,8 @@ def EnduringSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ 
     gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
     `ξ′`. No witness context is needed: this reasons at the two contexts a use
     already supplies. -/
-theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm}
-    {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Determined φ := by
+theorem SnapshotSound.determined {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm}
+    {φ : Claim Entry Context} {S : Scheme Γ φ} (hsound : SnapshotSound S) : Determined φ := by
   intro w ξ ξ'
   constructor
   · intro h
@@ -116,88 +115,26 @@ theorem enduringScheme_enduringSound {Comm : Type}
     EnduringSound (enduringScheme Γ φ Witness Chk hChk) :=
   enduringVerifier_sound Γ hChk hm
 
-/-- A commitment admissible in `S`: its commitment function is an admissible map
-    and its extension check `VC` a verifier predicate. -/
-structure CommitmentAt (S : Stratum.{u}) {Comm : Type} (eR : S.Enc (Record Entry))
-    (eC : S.Enc Comm) (Γ : Commitment (prefixGrowth Entry) Comm) where
-  /-- The encoding of `VC`'s proofs. -/
-  eπ : S.Enc Γ.VCProof
-  C_fn : S.Fn eR eC Γ.C
-  VC_dec : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2)
+/-! ## Schemes are verifiers at the oracle -/
 
-/-- `φ` admits a snapshot-sound scheme whose verifier lies in `S`. -/
-def SnapshotAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) : Prop :=
-  ∃ (Sc : Scheme Γ φ) (eP : S.Enc Sc.Proof), SnapshotSound Sc ∧
-    S.Dec (S.prod eC eP) (fun p => Sc.V p.1 p.2)
-
-/-- `φ` admits an enduring-sound scheme whose verifier lies in `S`. -/
-def EnduringAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) : Prop :=
-  ∃ (Sc : Scheme Γ φ) (eP : S.Enc Sc.Proof), EnduringSound Sc ∧
-    S.Dec (S.prod eC eP) (fun p => Sc.V p.1 p.2)
-
-section Bridges
-
-variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {Γ : Commitment (prefixGrowth Entry) Comm}
-  {φ : Claim Entry Context}
-
-/-- An enduring scheme in `S` is a verifier in `S` sound along `⊑`. -/
-theorem enduringAt_iff_verifiable :
-    EnduringAt S eC Γ φ ↔ Verifiable S eC Γ.C Ext φ :=
-  ⟨fun ⟨Sc, eP, hs, hV⟩ => ⟨Sc.Proof, eP, Sc.V, hV, Sc.completeness, hs⟩,
-    fun ⟨_, eP, V, hV, hc, hs⟩ => ⟨⟨_, V, hc⟩, eP, hs, hV⟩⟩
-
-/-- A snapshot scheme in `S` is a verifier in `S` sound along equality. -/
-theorem snapshotAt_iff_verifiable :
-    SnapshotAt S eC Γ φ ↔ Verifiable S eC Γ.C Eq φ :=
-  ⟨fun ⟨Sc, eP, hs, hV⟩ => ⟨Sc.Proof, eP, Sc.V, hV, Sc.completeness,
-      fun w c hc _ ξ hw => hw ▸ hs w c hc ξ⟩,
-    fun ⟨_, eP, V, hV, hc, hs⟩ => ⟨⟨_, V, hc⟩, eP, fun w c hc ξ => hs w c hc w ξ rfl, hV⟩⟩
-
-end Bridges
-
-/-- **Determination and monotonicity are necessary at every stratum.** No closure
-    and no commitment hypothesis: completeness at one context and enduring
-    soundness at the same record give determination, and at an extension,
-    monotonicity. Neither reads the verifier's class. -/
-theorem determined_monotone_of_enduringAt {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm}
-    {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context} (h : EnduringAt S eC Γ φ) :
-    Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
-  have h := enduringAt_iff_verifiable.mp h
-  ⟨h.determined ext_refl, h.monotone (G := prefixGrowth Entry)⟩
-
-/-- **The trichotomy at any closed stratum.** `trichotomy` at prefix
-    growth. -/
-theorem trichotomy_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
-    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment (prefixGrowth Entry) Comm}
-    (hΓ : CommitmentAt S eR eC Γ) (φ : Claim Entry Context) :
-    EnduringAt S eC Γ φ ↔
-      Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ :=
-  enduringAt_iff_verifiable.trans (trichotomy hS Γ hΓ.eπ hΓ.C_fn hΓ.VC_dec φ)
-
-/-- **The snapshot leg at any closed stratum.** `snapshot`, whose
-    verifier compares commitments by raw equality, so equality on `Comm` must be
-    a verifier predicate (`hEq`) where the enduring leg asks for `VC`. -/
-theorem snapshot_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
-    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment (prefixGrowth Entry) Comm}
-    (hC : S.Fn eR eC Γ.C) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+/-- **An enduring-sound scheme is a verifier at the oracle, sound along prefix
+    growth.** The scheme is the verifier's data; enduring soundness is soundness
+    along `⊑`. This is how the list model's scheme-level statements read as
+    instances of `characterization`. -/
+theorem enduringSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
-    SnapshotAt S eC Γ φ ↔ Certifiable S eR φ :=
-  snapshotAt_iff_verifiable.trans (snapshot hS Γ.C (prefix_commitment_binds Γ) hC hEq φ)
+    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
+  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness, hs⟩,
+    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, hs⟩⟩
 
-/-! ## The oracle stratum -/
-
-/-- Every commitment is admissible at the oracle stratum. -/
-def oracleCommitment {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) : CommitmentAt oracle () () Γ :=
-  ⟨(), trivial, trivial⟩
-
-theorem enduringAt_oracle_iff {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
-    EnduringAt oracle () Γ φ ↔ ∃ S : Scheme Γ φ, EnduringSound S :=
-  ⟨fun ⟨Sc, _, h, _⟩ => ⟨Sc, h⟩, fun ⟨Sc, h⟩ => ⟨Sc, (), h, trivial⟩⟩
-
-theorem snapshotAt_oracle_iff {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
-    SnapshotAt oracle () Γ φ ↔ ∃ S : Scheme Γ φ, SnapshotSound S :=
-  ⟨fun ⟨Sc, _, h, _⟩ => ⟨Sc, h⟩, fun ⟨Sc, h⟩ => ⟨Sc, (), h, trivial⟩⟩
+/-- **A snapshot-sound scheme is a verifier at the oracle, sound along
+    equality**, the instance of `snapshot` the list model's snapshot statements
+    read as. -/
+theorem snapshotSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) :
+    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Verifiable oracle () Γ.C Eq φ :=
+  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness,
+      fun w c hc _ ξ hw => hw ▸ hs w c hc ξ⟩,
+    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, fun w c hc ξ => hs w c hc w ξ rfl⟩⟩
 
 end Factoring
