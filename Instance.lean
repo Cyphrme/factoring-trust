@@ -12,17 +12,17 @@ import Instance.SelfInstance
 /-!
 # Instance — the three generality witnesses over Core (one, over the neutral ceiling)
 
-Mathlib-free (imports `Core`/`Ceiling`/`Transport` only, transitively — a
-TCB line the paper states): `Instance.SuretyLite` instantiates `Ceiling`'s
+Mathlib-free (imports `Core`/`Docimastic`/`Transport` only, transitively — a
+TCB line the paper states): `Instance.SuretyLite` instantiates `Docimastic`'s
 domain-neutral verification ceiling, over the determination failure
 (genuineness). `Instance.Identity` mechanizes the monotonicity failure
 directly, without a domain instance: two record views, agreement between
 them monotone in neither form it is stated. Neither inhabits the
 certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
-cited and not modelled, is its cited one. `Witness.Cells`' cell table is the
+cited and not modelled, is its cited one. `Monimic.Cells`' cell table is the
 map. `Instance.QueryProof` sits beside
-them, over `Core` alone (no `Ceiling`): the query-proof scheme class
+them, over `Core` alone (no `Docimastic`): the query-proof scheme class
 (prefix-range folds) rather than a claim about authorship or
 well-formedness, plus its own Row-3 (currency) witness.
 
@@ -37,7 +37,7 @@ well-formedness, plus its own Row-3 (currency) witness.
   list-homomorphic fold, its dyadic block-summary scheme (sound under an
   explicit opening hypothesis `H`, certificate length `≤ Nat.log2 b + 1`),
   and the `isTip` currency witness.
-* `Instance.Trace` — one concrete eight-member closure over `Ceiling`,
+* `Instance.Trace` — one concrete eight-member closure over `Docimastic`,
   traced admission by admission: the computed source of the paper's
   interval figure, with the floor and ceiling snapshots kernel-checked.
 * `Instance.OffImage` — the bounded window scheme is not image-sound: an
@@ -49,6 +49,6 @@ well-formedness, plus its own Row-3 (currency) witness.
   policies, machine-only and reader-admitting.
 * `Instance.SelfInstance` — generated from the paper's claim markers by
   `docs/paper/tools/make_appendices.py`: every claim's grade is
-  `Ceiling.classify`'s verdict on it, under both policies, by kernel
+  `Docimastic.classify`'s verdict on it, under both policies, by kernel
   evaluation.
 -/

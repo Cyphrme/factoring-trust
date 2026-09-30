@@ -1,8 +1,8 @@
 import Core
 import Effective
 import Transport
-import Witness
-import Ceiling
+import Monimic
+import Docimastic
 import Instance
 import Lean.Elab.Command
 
@@ -58,7 +58,7 @@ For one law `L`, the command traverses the value of each declaration in
    `mpr` list, and used any other way both lists (a variable a `let` or
    `have` binds to `c`'s application is charged the same way at each use);
 3. otherwise, if `c` is declared in a module of this project (`Core`,
-   `Effective`, `Transport`, `Witness`, `Ceiling`, `Instance`), its value is
+   `Effective`, `Transport`, `Monimic`, `Docimastic`, `Instance`), its value is
    traversed in turn, once per law;
 4. otherwise (Lean's core library, Mathlib and other dependencies) it charges
    nothing and is not entered.
@@ -134,22 +134,22 @@ def laws : Array Law := #[
       ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
       ``Instance.Identity.splitClaim_snapshot] },
   { name := "Grounding"
-    decls := #[``Ceiling.no_seed_discharged, ``Ceiling.seeds_always_residual] },
+    decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Trichotomy.Transport.neutral_cannot_cure,
-      ``Trichotomy.Transport.erasurePullback_determined_iff,
-      ``Trichotomy.Transport.erasurePullback_monotone_iff,
+    decls := #[``Transport.neutral_cannot_cure,
+      ``Transport.erasurePullback_determined_iff,
+      ``Transport.erasurePullback_monotone_iff,
       ``Effective.Conservation.erasurePullback_certifiable_iff] },
   { name := "Image"
-    decls := #[``Trichotomy.Transport.forced_of_readsLift,
-      ``Trichotomy.Transport.enduringScheme_imageSound_iff] },
+    decls := #[``Transport.forced_of_readsLift,
+      ``Transport.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Witness.Connectives.no_exact_rule, ``Effective.Connectives.sound_rules_below] },
+    decls := #[``Monimic.Connectives.no_exact_rule, ``Effective.Connectives.sound_rules_below] },
   { name := "Boundary"
-    decls := #[``Witness.PositionalBoundary.representation,
-      ``Witness.PositionalBoundary.representation_fold] }
+    decls := #[``Monimic.PositionalBoundary.representation,
+      ``Monimic.PositionalBoundary.representation_fold] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
@@ -172,7 +172,7 @@ def halves : Array Halves :=
 /-! ## The traversal -/
 
 /-- The libraries whose declarations a traversal enters. -/
-def projectRoots : Array Name := #[`Core, `Effective, `Transport, `Witness, `Ceiling, `Instance]
+def projectRoots : Array Name := #[`Core, `Effective, `Transport, `Monimic, `Docimastic, `Instance]
 
 /-- What a constant is to the traversal of one law's proofs. -/
 inductive Role where

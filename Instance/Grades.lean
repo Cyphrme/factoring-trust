@@ -1,12 +1,12 @@
-import Ceiling
+import Docimastic
 
 /-!
 # Instance.Grades — the paper's grades as the standing calculus's verdicts
 
-The reviewer's guide grades every claim of the paper: stipulated, anonymous,
-cited, closed by a machine-checked proof, or closed by reasoning the text
+The reviewer's guide grades every claim of the paper: given, anonymous,
+vouched, closed by a machine-checked proof, or closed by reasoning the text
 carries. This module reads those grades as the standing calculus
-(`Ceiling`) judging the paper, and `Instance.SelfInstance`, generated from the
+(`Docimastic`) judging the paper, and `Instance.SelfInstance`, generated from the
 paper's own claim markers, proves by kernel evaluation that each claim's grade
 is `classify`'s verdict on it.
 
@@ -14,13 +14,13 @@ is `classify`'s verdict on it.
 
 * **The paper** is one derived node whose inputs are its claims (`paper`), one
   node per claim marker, numbered in document order from `1`.
-* **A claim's node** follows its grade (`Grade.node`): a stipulated claim is a
+* **A claim's node** follows its grade (`Grade.node`): a given claim is a
   declared seed, an anonymous one an undeclared leaf, and every other claim a
-  derived node with no inputs whose payload is its obligation id. The tag a
+  derived node with no inputs whose payload is its obligation id. The label a
   vouch names is that obligation id, so a vouch stands behind one claim.
 * **Gate and closure test** are the generator's own checks, which pass for
   every claim it emits: it refuses to write any output while a marker is
-  malformed or a closed or cited claim names no backing it can resolve. Here
+  malformed or a closed or vouched claim names no backing it can resolve. Here
   both are therefore constant `true`.
 * **The evidence** (`Grade.evidence`): the authors' marker on a claim is their
   vouch that the sentence says what its backing shows; a cited source vouches
@@ -32,9 +32,9 @@ is `classify`'s verdict on it.
   the reader-admitting policy (`readerAdmitting`) admits the reader's own
   re-run as well.
 
-Under both policies a stipulated claim is imported (given), an anonymous one
-is not established (anonymous), a cited one is established and not
-corroborated (vouched), and a mechanized one is closed. A reasoned claim is
+Under both policies a given claim is given, an anonymous one
+is not established, a vouched one is established and not
+corroborated, and a mechanized one is closed. A reasoned claim is
 vouched under the machine-only policy and closed under the reader-admitting
 one (`Grade.bucket`): what closes it is the reader's admission of their own
 re-run, a relativity the classifier itself never resolves.
@@ -42,11 +42,11 @@ re-run, a relativity the classifier itself never resolves.
 
 namespace Instance.Grades
 
-open Ceiling
+open Docimastic
 
 /-- The guide's grades, with closure split by what corroborates it. -/
 inductive Grade where
-  | stipulated | anonymous | cited | mechanized | reasoned
+  | given | anonymous | vouched | mechanized | reasoned
   deriving DecidableEq, Repr
 
 /-- Who signs evidence about the paper: its authors, a cited source, the build
@@ -55,33 +55,33 @@ inductive Signer where
   | authors | source | build | reader
   deriving DecidableEq, Repr
 
-/-- The node a claim with this grade is: a stipulated claim a declared seed, an
+/-- The node a claim with this grade is: a given claim a declared seed, an
     anonymous one an undeclared leaf, any other a derived node with no inputs
     whose payload is its obligation id. -/
 def Grade.node (i : Nat) (obl : String) : Grade → Node String
-  | .stipulated => .ground i true
+  | .given => .ground i true
   | .anonymous => .ground i false
-  | .cited | .mechanized | .reasoned => .derived i obl []
+  | .vouched | .mechanized | .reasoned => .derived i obl []
 
 /-- The evidence a claim with this grade carries: the authors' vouch on every
     derived claim, with a cited source's vouch, the build's corroboration, or
     the reader's re-run as corroboration, by grade. -/
-def Grade.evidence (i : Nat) (obl : String) : Grade → Snapshot Signer String
-  | .stipulated | .anonymous => []
-  | .cited => [.vouch .authors i obl, .vouch .source i obl]
+def Grade.evidence (i : Nat) (obl : String) : Grade → EvidenceRecord Signer String
+  | .given | .anonymous => []
+  | .vouched => [.vouch .authors i obl, .vouch .source i obl]
   | .mechanized => [.vouch .authors i obl, .corroboration .build i]
   | .reasoned => [.vouch .authors i obl, .corroboration .reader i]
 
 /-- The verdict a grade names, with or without the reader's re-run admitted:
-    stipulated is imported, anonymous unestablished, cited vouched and not
+    given is given, anonymous unestablished, vouched is vouched and not
     corroborated, mechanized closed, and reasoned closed exactly when the
     reader is admitted. -/
 def Grade.bucket (readerAdmitted : Bool) : Grade → Bucket
-  | .stipulated => .import
-  | .anonymous => .establishGap
-  | .cited => .attestGap
+  | .given => .given
+  | .anonymous => .anonymous
+  | .vouched => .vouched
   | .mechanized => .closed
-  | .reasoned => if readerAdmitted then .closed else .attestGap
+  | .reasoned => if readerAdmitted then .closed else .vouched
 
 /-- The machine-only policy: the authors and cited sources vouch, only the
     build corroborates. -/
@@ -103,7 +103,7 @@ def paper (claims : List (String × Grade)) : Node String :=
   .derived 0 "paper" (claimNodes claims)
 
 /-- All the evidence the paper's claims carry. -/
-def evidence (claims : List (String × Grade)) : Snapshot Signer String :=
+def evidence (claims : List (String × Grade)) : EvidenceRecord Signer String :=
   claims.zipIdx.flatMap fun ((obl, g), i) => g.evidence (i + 1) obl
 
 /-- `classify`'s verdict under the policy `P` on each member of the paper's

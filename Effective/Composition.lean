@@ -1,29 +1,29 @@
 import Effective.Computable
 import Effective.HonestGrammar
-import Witness.Composition
-import Witness.Connectives
+import Monimic.Composition
+import Monimic.Connectives
 
 /-!
 # Effective.Composition — composition preserves computable certifiability
 
-`Witness.Composition.and_closed_row1`/`or_closed_row1` close Row 1's full
+`Monimic.Composition.and_closed_row1`/`or_closed_row1` close Row 1's full
 triple (`Determined ∧ Certifiable ∧ Monotone`) under `∧`/`∨` at the oracle
 stratum, where certifiability is determination. This module is the same
 closure at the computable stratum, where certifiability is genuinely not
 trivial (an arbitrary checker need not be `ComputablePred`), so the
 certificate for the composite, constructible from the parts, is real content.
-For `∧` it is `Witness.Connectives.certifiable_and` at `computable_closed`,
+For `∧` it is `Monimic.Connectives.certifiable_and` at `computable_closed`,
 which pairs certificates at every closed stratum; for `∨` it is
 `certifiable_or` below, which sums them, a construction `Stratum` cannot
 express, now carrying a `ComputablePred` proof for the summed checker.
 `and_closed_row1_comp`/`or_closed_row1_comp` assemble them with
-`Witness.Composition`'s own `and_monotone`/`or_monotone`, exactly mirroring
+`Monimic.Composition`'s own `and_monotone`/`or_monotone`, exactly mirroring
 `and_closed_row1`'s own assembly.
 -/
 
 namespace Effective.Composition
 
-open Factoring Effective Witness.Composition
+open Factoring Effective Monimic.Composition
 
 variable {Entry Context : Type} [Primcodable Entry]
 
@@ -75,8 +75,8 @@ theorem certifiable_or {X : Type} {φ ψ : Record Entry → X → Prop}
 
 /-- **Row 1 closes under `∧`, at the computable stratum.** Two claims each
     computably certifiable and monotone compose to a claim that is both.
-    `and_monotone` (`Witness.Composition`, unchanged) closes the monotone half;
-    the certifiable half is `Witness.Connectives.certifiable_and` at the
+    `and_monotone` (`Monimic.Composition`, unchanged) closes the monotone half;
+    the certifiable half is `Monimic.Connectives.certifiable_and` at the
     computable stratum, and determination follows from either
     (`Factoring.Certifiable.determined`). -/
 theorem and_closed_row1_comp {φ ψ : Claim Entry Context}
@@ -85,7 +85,7 @@ theorem and_closed_row1_comp {φ ψ : Claim Entry Context}
     (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) (Claim.and φ ψ) ∧
       Factoring.Monotone (prefixGrowth Entry) (Claim.and φ ψ) :=
-  ⟨Witness.Connectives.certifiable_and computable_closed hφc hψc, and_monotone hφm hψm⟩
+  ⟨Monimic.Connectives.certifiable_and computable_closed hφc hψc, and_monotone hφm hψm⟩
 
 /-- The `∨` counterpart, identical shape, through `certifiable_or`. -/
 theorem or_closed_row1_comp {φ ψ : Claim Entry Context}

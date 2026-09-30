@@ -4,7 +4,7 @@ import Mathlib.Computability.PartrecCode
 /-!
 # Effective.NonCertifiable — inhabiting the two certifiability-failure cells
 
-`Witness.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells — need
+`Monimic.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells — need
 inhabitants, and their cited witness, generator degeneracy, is not a `Claim` the
 development models, so it cannot supply them. This module
 exhibits them: two genuine `Claim`s,

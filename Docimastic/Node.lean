@@ -1,12 +1,12 @@
 /-!
-# Ceiling — Node: the neutral closure-member shape
+# Docimastic — Node: the neutral closure-member shape
 
 A closure member is either `ground` (no domain payload — a raw admitted
 input, a genesis seed when `isSeed = true`, or any other build-recordless
 member) or `derived` (a domain payload plus a list of build inputs). Any
 domain-specific fields (class, mode, gates, …) are collapsed into one
 abstract `Payload` — the domain supplies its own predicates over `Payload`
-in `Ceiling.Classify`, rather than this file baking in any particular
+in `Docimastic.Classify`, rather than this file baking in any particular
 domain's field list.
 
 Acyclicity is by construction, not by axiom: `inputs : List (Node Payload)`
@@ -17,7 +17,7 @@ point; that is a stronger property than a bounded model-checked absence, but
 a different claim, not a re-derivation of one.
 -/
 
-namespace Ceiling
+namespace Docimastic
 
 variable (Payload : Type)
 
@@ -47,7 +47,7 @@ def Node.seed? : Node Payload → Bool
 
 Two closure members are the same part exactly when they are the same `Node`
 value: same tag, same payload, same inputs. That is the key the distinct
-counts in `Ceiling.Accounting` and `Ceiling.Partition` deduplicate by — not
+counts in `Docimastic.Accounting` and `Docimastic.Partition` deduplicate by — not
 `Node.id`, which carries no uniqueness invariant, so two different parts can
 share one. `deriving
 DecidableEq` does not apply to this nested inductive, so the decision
@@ -88,7 +88,7 @@ instance [DecidableEq Payload] : DecidableEq (Node Payload) := Node.decEq
     and the transitive image of `.derived`'s `inputs`. It is the tree
     unfolding, not a set: an input reached along two build paths is listed
     once per path, so its length counts paths. Every count of parts is taken
-    over its distinct members instead (`Ceiling.card`). Well-founded by
+    over its distinct members instead (`Docimastic.card`). Well-founded by
     construction: each `p` drawn from `inputs.attach` is a strictly smaller
     subterm of `m`, discharged by `List.sizeOf_lt_of_mem`. No fuel, no axiom. -/
 def depclosure : Node Payload → List (Node Payload)
@@ -105,4 +105,4 @@ decreasing_by
 theorem self_mem_depclosure (m : Node Payload) : m ∈ depclosure m := by
   cases m <;> simp [depclosure]
 
-end Ceiling
+end Docimastic

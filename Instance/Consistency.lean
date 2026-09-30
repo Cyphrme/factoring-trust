@@ -3,7 +3,7 @@ import Instance.PositionalWindow
 /-!
 # Instance.Consistency — the consistency-style claim, exhibited as a member
 
-`Witness.PositionalBoundary.compactMonoid` proved the compact range a
+`Monimic.PositionalBoundary.compactMonoid` proved the compact range a
 positional monoid, `compactRange_prefix_le` bounded its prefix form, and
 `Instance.PositionalWindow.compactWindow_representation` put the
 construction under the boundary theorem — but nothing in the tree yet
@@ -153,7 +153,7 @@ satisfy `RootInjective`, yet it satisfies `RootBinding` anyway, because
 `RootInjective` quantifies over every compact range, honest or not.
 Separately, `freeDigest_rootInjective` satisfies `RootInjective` itself,
 over a free binary tree of digests, which works because
-`Witness.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
+`Monimic.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
 ranges of the same window always share a block list, so bagging only ever
 has to tell digests apart at matching positions.
 
@@ -171,8 +171,8 @@ open Instance.QueryProof
 open Instance.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
   binaryCover_prefix_bound)
 open Instance.PositionalWindow
-open Witness.Positional
-open Witness.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le
+open Monimic.Positional
+open Monimic.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le
   Cert sumLen Realized NonOverRevealing nonOverRevealing_of_injective ValidCompact Sibling compactOp
   compactE insertMerge insertMerge_nil insertMerge_sibling insertMerge_not_sibling)
 
@@ -294,7 +294,7 @@ these are the statements. -/
 theorem compact_foldBounded (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) :
     FoldBounded (compactMonoid comb) (fun _ _ x => x.1.length) (compactMeasure leafOf)
       (fun k => 2 * Nat.log2 k + 1) :=
-  fun _ _ _ _ _ => Witness.PositionalBoundary.compactRange_length_le _
+  fun _ _ _ _ _ => Monimic.PositionalBoundary.compactRange_length_le _
 
 /-- **`compactFold_aligned_length_le_one`**: an aligned block folds to at
     most one peak: exactly one when the block is nonempty (the whole block
@@ -328,7 +328,7 @@ theorem compactFold_aligned_length_le_one (comb : Dg → Dg → Dg) (leafOf : En
       omega
     obtain ⟨p, _rest, _hml⟩ := List.exists_cons_of_ne_nil hne
     have hone : ValidCompact [(blk, p.2)] blk.1 (blk.1 + blk.2) :=
-      Witness.PositionalBoundary.ValidCompact_extend (ValidCompact.nil blk.1) hpos
+      Monimic.PositionalBoundary.ValidCompact_extend (ValidCompact.nil blk.1) hpos
         (Or.inr ⟨j, k, heq⟩) rfl (by simp)
     have hmap := ValidCompact.blocks_unique m.2 hone
     have hlen : m.1.length = 1 := by
@@ -690,7 +690,7 @@ theorem compactRoot_not_nonOverRevealing :
 /-! ## A non-vacuity witness for `PeakBinding`
 
 Every other hypothesis this development states has a witness somewhere in
-the tree — the opener's hypotheses have `canonicalOpener` (`Instance.
+the tree — the opener's hypotheses have `exactOpener` (`Instance.
 Window`) and `honestOpener` (above); `PeakBinding` had none. This section
 exhibits one, over the plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry
@@ -944,7 +944,7 @@ end RootInjectiveNonWitness
 /-! ## `RootInjective` is satisfiable
 
 `entriesComb_not_rootInjective` refuted one carrier; it left the hypothesis
-itself unexamined. `Witness.PositionalBoundary.ValidCompact.blocks_unique`
+itself unexamined. `Monimic.PositionalBoundary.ValidCompact.blocks_unique`
 closes that question at the source: two compact ranges of the same
 `[a, b)` always share a block list, so *any* combiner whose bagging can
 recover the digests at that shared shape makes `RootInjective` hold. A

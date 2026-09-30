@@ -1,23 +1,23 @@
-import Ceiling.Node
-import Ceiling.Evidence
-import Ceiling.Classify
-import Ceiling.Distinct
-import Ceiling.Accounting
-import Ceiling.Partition
-import Ceiling.Junction
+import Docimastic.Node
+import Docimastic.Evidence
+import Docimastic.Classify
+import Docimastic.Distinct
+import Docimastic.Accounting
+import Docimastic.Partition
+import Docimastic.Ceiling
 
 /-!
-# Ceiling — the neutral verification ceiling
+# Docimastic — the neutral verification ceiling
 
 The general (domain-neutral) companion to the trichotomy: the trust residue
 is minimal and bounded. No Mathlib dependency anywhere in this package;
-`Ceiling.Junction` is the only module that imports `Core`.
+`Docimastic.Ceiling` is the only module that imports `Core`.
 
 ## The one principled decision
 
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates. Establishment is
-`gate ∧ admitted-vouch`; closure additionally demands
+`wellFormed ∧ admitted-vouch`; closure additionally demands
 `admitted-corroboration ∧ domain-closure ∧ recursive closure`. This is NOT
 domain parochialism promoted to a core — it is the derived/asserted evidence
 partition made structural: every `closed`
@@ -37,31 +37,31 @@ second instance — one instance, one fixed shape.
 
 ## Module map
 
-* `Ceiling.Node` — `Node`, `depclosure`, seeds.
-* `Ceiling.Evidence` — `Evidence`, `Snapshot`, `Policy`.
-* `Ceiling.Classify` — `established`, `corroborated`, `classify`, and the
+* `Docimastic.Node` — `Node`, `depclosure`, seeds.
+* `Docimastic.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
+* `Docimastic.Classify` — `established`, `corroborated`, `classify`, and the
   cascade lemmas.
-* `Ceiling.Accounting` — `trustSurface`, `basis`, `Total`, and the
+* `Docimastic.Accounting` — `openSurface`, `basis`, `Total`, and the
   completeness/non-vacuity theorems.
-* `Ceiling.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
+* `Docimastic.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-floor/total marks as
   biconditionals over it.
-* `Ceiling.Junction` — `Discharges` and the `ceiling` display: the actual
+* `Docimastic.Ceiling` — `Discharges` and the `ceiling` display: the actual
   junction between the accounting world (`Node`) and the scheme world
   (`Record`/`Claim`/`Scheme`) (imports `Core`, for the determination gate).
 
 ## The instance interface
 
-Each instance over this one neutral core supplies: concrete `Payload`, `Tag`,
-`Signer` types (with `[DecidableEq Tag]`); the three payload predicates
-`gate`, `tagOf`, `closureOk`; its own binding claim `φ_bind : Factoring.Claim`
+Each instance over this one neutral core supplies: concrete `Payload`, `Label`,
+`Signer` types (with `[DecidableEq Label]`); the three payload predicates
+`wellFormed`, `labelOf`, `closureOk`; its own binding claim `φ_bind : Factoring.Claim`
 with its `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit,
 never proved, never a fresh axiom); a seed inventory; and the four
 non-vacuity witnesses (a closed node; a `Total` closure through a seed; a
 defeated `Total`; and, when the instance's policy admits no vouchers,
 `no_vouchers_no_total`'s witness). The parametrization itself — the section
-variables threaded through `Ceiling.Classify`/`Ceiling.Accounting`/
-`Ceiling.Junction` — IS the plug-in point; an instance is a module that opens
+variables threaded through `Docimastic.Classify`/`Docimastic.Accounting`/
+`Docimastic.Ceiling` — IS the plug-in point; an instance is a module that opens
 these definitions at concrete types rather than a separate bundling
 structure. The instance, `Instance.SuretyLite`, lives
 in the `Instance` library, outside this package.

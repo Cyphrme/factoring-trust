@@ -1,12 +1,12 @@
-import Witness.Grammar
+import Monimic.Grammar
 import Instance.Window
 
 /-!
-# Witness.Positional — summaries typed by where they sit
+# Monimic.Positional — summaries typed by where they sit
 
 The position-free development summarizes a window of a record by a value of
 one type `M`, the same type wherever the window sits: `Instance.QueryProof.
-FoldMonoid` supplies the combine, `foldAll`/`Witness.Grammar.rangeFold`/
+FoldMonoid` supplies the combine, `foldAll`/`Monimic.Grammar.rangeFold`/
 `Instance.Window.blockFold` fold a measure `μ : Entry → M` over the window's
 entries, and `IsListHom` (below) names the functions those folds are — the
 monoid homomorphisms out of the free monoid `Record`. This module
@@ -100,12 +100,12 @@ definitionally equal reduces away by Lean's K-like reduction for `Eq`, which
 is what lets `positionalFold_split` close with `rfl` after the rewrites.
 -/
 
-namespace Witness
+namespace Monimic
 namespace Positional
 
 open Factoring
 open Instance.QueryProof
-open Witness.Grammar
+open Monimic.Grammar
 
 variable {Entry : Type}
 
@@ -121,7 +121,7 @@ window is `[]`, the whole record is one slice, adjacent slices concatenate,
 and a window grows on the right by one entry. -/
 
 /-- The entries of `w` in the window `[a, b)`, framed take-then-drop exactly as
-    `Witness.Grammar.rangeFold` frames the entries it folds, so `rangeFold` is
+    `Monimic.Grammar.rangeFold` frames the entries it folds, so `rangeFold` is
     `foldAll` over a slice by `rfl` (`rangeFold_eq_foldAll_slice`). -/
 def slice (w : Record Entry) (a b : Nat) : Record Entry := (w.take b).drop a
 
@@ -182,7 +182,7 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
     "Bounds-scoped, not total"). Every existing use in this development
     composes only along windows that are already ordered by construction —
     `positionalFoldAux_add`'s three points are `a ≤ a + n ≤ a + (n + m)`, and
-    every certificate concatenation in `Witness.PositionalBoundary` and
+    every certificate concatenation in `Monimic.PositionalBoundary` and
     `Instance.PositionalWindow` chains through `Consecutive`-laid-out
     ranges — so the hypotheses are supplied by `omega` from context at every
     call site and nothing proved over these laws is lost. A `FoldMonoid`
@@ -283,7 +283,7 @@ theorem positionalFold_eq_aux (μ : PositionalMeasure M Entry) (w : Record Entry
 
 /-- The positional fold of a width-one window is exactly the measure's own
     value there — the base case any extraction reduces to (used by
-    `Witness.PositionalBoundary`'s strictness witness). -/
+    `Monimic.PositionalBoundary`'s strictness witness). -/
 theorem positionalFold_one (μ : PositionalMeasure M Entry) (w : Record Entry) (i : Nat)
     (hw : i < w.length) :
     positionalFold Γm μ w i (i + 1) (Nat.le_succ i) hw = μ i (w[i]'hw) := by
@@ -636,7 +636,7 @@ theorem positionalFoldAux_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry �
       rw [ih (by omega), slice_succ w (Nat.le_add_right a n) (by omega), foldAll_append,
         foldAll_singleton]
 
-/-- Under `flat`, the positional fold is `Witness.Grammar.rangeFold`. -/
+/-- Under `flat`, the positional fold is `Monimic.Grammar.rangeFold`. -/
 theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
     (w : Record Entry) {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
     positionalFold (flat Γflat) (fun _ e => μ e) w a b hab hb = rangeFold Γflat μ w a b := by
@@ -766,7 +766,7 @@ the identity for the recombination to ignore it, which `e` is.
 The obligation the calculus's boundary claim rests on: from *any* sound
 scheme over arbitrary windows extract a local positional homomorphism, so
 every such scheme is one of the calculus's. Its shape here is
-`Witness.PositionalGrammar.coverage_flat`'s with `IsLocalPositionalHom` in place of
+`Monimic.PositionalGrammar.coverage_flat`'s with `IsLocalPositionalHom` in place of
 `IsListHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
 and a value type `Val`:
 
@@ -820,4 +820,4 @@ own, since `finalize (σ a b w) = q a b w = q a b w' = finalize (σ a b w')`.
 -/
 
 end Positional
-end Witness
+end Monimic

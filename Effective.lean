@@ -17,7 +17,7 @@ at Turing-computability, using `Mathlib.Computability.Halting`'s
 `Computable`/`ComputablePred`/`Primcodable` vocabulary in place of Lean-internal
 `Decidable`, so `Core`'s snapshot and enduring biconditionals hold there as
 instances. `Effective.Cells` annotates the
-cell table's (`Witness.Cells`) fibered rows with `ComputablePred` witnesses and
+cell table's (`Monimic.Cells`) fibered rows with `ComputablePred` witnesses and
 proves the table as one theorem, eight bit triples of which exactly the six
 rows are realized (`cells_realized`), and
 `Effective.NonCertifiable` inhabits the two certifiability-failure rows with
@@ -25,12 +25,13 @@ rows are realized (`cells_realized`), and
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
 under every computable injective lift. `Effective.Conservation` shows the
-neutral erasure pullback of `Transport.Transport` preserves and reflects
+neutral erasure pullback of `Transport.Conservation` preserves and reflects
 computable certifiability, the third condition beside determination and
 monotonicity. `Effective.HonestGrammar` and
-`Effective.PositionalHonest` show a checked `CTerm` carries a computable
-certifiability proof, and exhibit checked tags over checker-less claims
-that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Connectives`
+`Effective.PositionalHonest` show a checked term (`HonestTerm`,
+`HonestPositionalTerm`) carries a computable certifiability proof, and
+exhibit checked tags over checker-less claims that no such term carries,
+over the flat and the positional term grammars. `Effective.Connectives`
 extends that honesty to every compound built by `∧`, `∨` and `¬`, each tagged
 by the rule from its parts' cells, and proves the rule optimal at this
 stratum. `Effective.Necessity` shows the model's

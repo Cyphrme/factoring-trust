@@ -1,14 +1,14 @@
 import Effective.Computable
 import Effective.Cells
 import Effective.NonCertifiable
-import Witness.Grammar
-import Witness.Connectives
+import Monimic.Grammar
+import Monimic.Connectives
 
 /-!
 # Effective.HonestGrammar — tags that cannot overclaim
 
-`Witness.Grammar.Term`'s `checkedFixed`/`uncheckedFixed` (and their moving twins)
-`denote` to the *identical* claim (`Witness/Grammar.lean`'s `denote` equations): at
+`Monimic.Grammar.Term`'s `checkedFixed`/`uncheckedFixed` (and their moving twins)
+`denote` to the *identical* claim (`Monimic/Grammar.lean`'s `denote` equations): at
 the oracle stratum, where certifiability is determination
 (`Factoring.oracle_certifiable_iff`), the "checked" tag is a label a term's own `denote`
 never inspects, so nothing in the term's structure can make it a lie either —
@@ -35,47 +35,47 @@ happens to be certifiable, or "not monotone" over a claim that happens to be
 monotone — is conservative: falsifiable by exhibiting the stronger property,
 never dishonest.
 
-`CTerm` below rules out only the unsafe direction. Its one proof obligation,
+`HonestTerm` below rules out only the unsafe direction. Its one proof obligation,
 `certSignature`, demands a certifiability witness precisely where the tag says
 "checked" (Rows 1 and 3): a proof that a computable checker decides the term's
 own denotation. Every other row (2, 4, 5, 6) carries no certifiability
 requirement at all — a term may be tagged any of them regardless of what its
-denotation actually is, and still type-check as a `CTerm`. `Cell.positiveSignature`/
-`term_cell_positive_sound` (`Witness.Grammar`, unchanged) already give the same
+denotation actually is, and still type-check as a `HonestTerm`. `Cell.positiveSignature`/
+`term_cell_positive_sound` (`Monimic.Grammar`, unchanged) already give the same
 one-directional guarantee on determination and monotonicity, unconditionally, for
 every term: a tag can never *overclaim* determined-ness or monotonicity either,
-though nothing rules out under-claiming it. `CTerm_no_overclaim` below assembles
+though nothing rules out under-claiming it. `HonestTerm.no_overclaim` below assembles
 both halves into the one theorem this module exists to state; `row1_cannot_overclaim`/
 `row3_cannot_overclaim` are the evaluator showing the unsafe direction is genuinely
 foreclosed, not merely unexercised.
 
 ## The representation
 
-`CTerm` (below) is `Witness.Grammar.Term` refined by one extra proof field: a term
+`HonestTerm` (below) is `Monimic.Grammar.Term` refined by one extra proof field: a term
 plus a proof that its own tag's cell (`Term.cell`, unchanged) agrees with
 `certSignature` at its denotation's certifiability. This is the "refinement
 subtype" option, chosen over the other two for one reason: `Term`'s own six
 constructors, `denote`, and every existing D/M theorem (`uncheckedFixed_also_sound`,
 `rangeClaim_monotone`, `Term.cell`, `term_cell_positive_sound`, …) are reused
-**verbatim** — `CTerm.term : Term` is literally a `Term`, so `denote Context
+**verbatim** — `HonestTerm.term : Term` is literally a `Term`, so `denote Context
 t.term` unfolds exactly as it always did, and `term_cell_positive_sound t.term`
 closes the D/M half of the no-overclaiming theorem with zero new proof content. A
 fresh six-constructor inductive would duplicate every one of those theorems' case
-splits (exactly the cost `Witness.Grammar`'s own module doc gives for rejecting a
+splits (exactly the cost `Monimic.Grammar`'s own module doc gives for rejecting a
 redundant `Term` constructor); proof-carrying constructors *inside* `Term` are
-unavailable without editing `Witness.Grammar` itself, outside this module's
+unavailable without editing `Monimic.Grammar` itself, outside this module's
 surface. Refinement costs one field and reuses everything else.
 -/
 
 namespace Effective.HonestGrammar
 
-open Factoring Witness.Grammar Effective Instance.QueryProof
+open Factoring Monimic.Grammar Effective Instance.QueryProof
 
 variable {Entry Context : Type}
 
 /-! ## The record-reading embedding folds to the identity
 
-`Witness.Grammar.foldAll_singleton` proves this at a one-entry record; every
+`Monimic.Grammar.foldAll_singleton` proves this at a one-entry record; every
 honest witness below needs it at an *arbitrary* one (each row's window/whole
 record collapses to this fold), so it is proved once here by list induction,
 one step beyond `foldAll_singleton`, using nothing but `foldAll_append`. This
@@ -95,7 +95,7 @@ theorem foldAll_id (w : Record Entry) :
       rw [foldAll_append, ih]
       rfl
 
-section CTermCore
+section HonestTermCore
 
 variable [Primcodable Entry]
 
@@ -117,17 +117,17 @@ def certSignature : Cell → Claim Entry Context → Prop
   | .row5 => fun _ => True
   | .row6 => fun _ => True
 
-/-! ## `CTerm` — a term whose tag cannot overclaim -/
+/-! ## `HonestTerm` — a term whose tag cannot overclaim -/
 
-/-- A `Witness.Grammar.Term`, refined by a proof that its own tag's cell agrees
+/-- A `Monimic.Grammar.Term`, refined by a proof that its own tag's cell agrees
     with `certSignature` at its denotation — the certifiability half of
     no-overclaiming that `checkedFixed`/`uncheckedFixed` cannot carry on their own
-    (see the note on `uncheckedFixed_also_sound`, `Witness/Grammar.lean`), now
-    closed by construction: no `CTerm` tagged "checked" can be built without
+    (see the note on `uncheckedFixed_also_sound`, `Monimic/Grammar.lean`), now
+    closed by construction: no `HonestTerm` tagged "checked" can be built without
     discharging a genuine computable certifiability proof. -/
-structure CTerm {M V : Type} (Γm : FoldMonoid M) : Type where
+structure HonestTerm {M V : Type} (Γm : FoldMonoid M) : Type where
   /-- The underlying term — `denote`, `Term.cell`, and every D/M theorem about
-      it are `Witness.Grammar`'s own, unchanged. -/
+      it are `Monimic.Grammar`'s own, unchanged. -/
   term : @Term Entry Context M Γm V
   /-- The proof obligation "checked" carries: a genuine computable certifiability
       proof on Rows 1 and 3, none at all on every other row (`certSignature`). -/
@@ -135,14 +135,14 @@ structure CTerm {M V : Type} (Γm : FoldMonoid M) : Type where
 
 variable {M V : Type} {Γm : FoldMonoid M}
 
-/-- **No-overclaiming, all three axes.** A `CTerm`'s tag never asserts more
+/-- **No-overclaiming, all three axes.** A `HonestTerm`'s tag never asserts more
     verifiability than its denotation has: if the tag says "determined," the
     denotation is determined; if it says "monotone," the denotation is monotone
-    (`Cell.positiveSignature`/`term_cell_positive_sound`, `Witness.Grammar`'s own,
+    (`Cell.positiveSignature`/`term_cell_positive_sound`, `Monimic.Grammar`'s own,
     unconditional for every term, whatever its tag); if it says "checked," a
     computable checker genuinely decides the denotation (`certSignature`, this
     module's — `t.honest`, the proof obligation
-    every `CTerm` already discharges at construction).
+    every `HonestTerm` already discharges at construction).
 
     What this deliberately leaves open: a tag's "no" is never required to hold.
     A term may be tagged ¬determined, ¬monotone, or "unchecked" while its
@@ -151,19 +151,19 @@ variable {M V : Type} {Γm : FoldMonoid M}
     nothing here rules it out. `row1_cannot_overclaim`/`row3_cannot_overclaim`
     are the results ruling out the other direction: a claim genuinely lacking a
     computable checker cannot be honestly tagged "checked" at all. -/
-theorem CTerm_no_overclaim (t : CTerm (V := V) Γm) :
+theorem HonestTerm.no_overclaim (t : HonestTerm (V := V) Γm) :
     Cell.positiveSignature t.term.cell (denote Context t.term) ∧
       certSignature (Entry := Entry) (Context := Context) t.term.cell (denote Context t.term) :=
   ⟨term_cell_positive_sound t.term, t.honest⟩
 
-end CTermCore
+end HonestTermCore
 
 /-! ## The six honest inhabitants
 
 Every row's witness is exhibited at `M := Record Entry`, `Γm := listMonoid
 Entry`, `V := Prop` (`Prop : Type`, so a legal `V`) with `μ := fun e' =>
-[e']` — the same non-degenerate embedding `Witness.Grammar`'s own
-`row1_witness_nondegenerate`/`row3`/`row4`/`row6` already use — so that
+[e']` — the same non-degenerate embedding `Monimic.Grammar`'s own
+`row1_nondegenerate`/`row3`/`row4`/`row6` already use — so that
 `foldAll_id` collapses the fold back to the record (or its window)
 verbatim, and the term's denotation is exactly (up to the unavoidable
 `_ = True` wrapping `finalize`-as-a-`Prop`-test introduces) the claim whose
@@ -227,10 +227,10 @@ theorem row1_window_certifiable {X : Type} (e : Entry) (a b : Nat) :
 
 theorem row1_honest (e : Entry) (a b : Nat) :
     certSignature (Entry := Entry) (Context := Context) .row1 (denote Context (row1Term e a b)) :=
-  Witness.Connectives.certifiable_congr (row1_denote_iff e a b) (row1_window_certifiable e a b)
+  Monimic.Connectives.certifiable_congr (row1_denote_iff e a b) (row1_window_certifiable e a b)
 
-def row1CTerm (e : Entry) (a b : Nat) :
-    @CTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
+def row1HonestTerm (e : Entry) (a b : Nat) :
+    @HonestTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
   term := row1Term e a b
   honest := row1_honest e a b
 
@@ -265,10 +265,10 @@ theorem row3_denote_iff (e : Entry) (w : Record Entry) (ξ : Context) :
 
 theorem row3_honest (e : Entry) :
     certSignature (Entry := Entry) (Context := Context) .row3 (denote Context (row3Term e)) :=
-  Witness.Connectives.certifiable_congr (row3_denote_iff e)
+  Monimic.Connectives.certifiable_congr (row3_denote_iff e)
     (Effective.Cells.absenceClaim_certifiable Context e)
 
-def row3CTerm (e : Entry) : @CTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
+def row3HonestTerm (e : Entry) : @HonestTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
   term := row3Term e
   honest := row3_honest e
 
@@ -331,7 +331,7 @@ theorem row4_not_certifiable [Nonempty Context] :
       ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
         (denote Context (row4Term (Entry := Entry))) :=
   ⟨row4_det, fun h => row4_window_not_certifiable
-    (Witness.Connectives.certifiable_congr (fun w ξ => (row4_denote_iff w ξ).symm) h)⟩
+    (Monimic.Connectives.certifiable_congr (fun w ξ => (row4_denote_iff w ξ).symm) h)⟩
 
 end StuckWindow
 
@@ -371,7 +371,7 @@ variable [Denumerable Entry]
 
 /-- A `checkedFixed` term (Row 1's tag) built from `row4Term`'s own fields.
     `denote` folds `checkedFixed` and `uncheckedFixed` to the identical
-    `rangeClaim` (`Witness/Grammar.lean`'s `denote` equations), so this term's
+    `rangeClaim` (`Monimic/Grammar.lean`'s `denote` equations), so this term's
     denotation is `row4Term`'s, unchanged — only the tag is swapped to
     "checked". -/
 def row1OverclaimAttempt : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
@@ -385,7 +385,7 @@ theorem row1OverclaimAttempt_denote :
 /-- **No-overclaiming, exhibited.** `row1OverclaimAttempt` is syntactically
     tagged "checked" (Row 1), but its denotation is `row4_window_not_certifiable`'s
     — a claim genuinely lacking a computable checker. `certSignature .row1` is
-    false there, so no `CTerm` can carry this term at Row 1: the "checked" tag
+    false there, so no `HonestTerm` can carry this term at Row 1: the "checked" tag
     cannot be forced to overclaim by construction, only refused. -/
 theorem row1_cannot_overclaim [Nonempty Context] :
     ¬ certSignature (Entry := Entry) (Context := Context) .row1
@@ -411,7 +411,7 @@ theorem row3_cannot_overclaim [Nonempty Context] :
       (denote Context (row3OverclaimAttempt (Entry := Entry))) := by
   rw [row3OverclaimAttempt_denote]
   exact fun h => Effective.NonCertifiable.unsettledClaim_not_certifiable Context
-    (Witness.Connectives.certifiable_congr (fun w ξ => (row6_denote_iff w ξ).symm) h)
+    (Monimic.Connectives.certifiable_congr (fun w ξ => (row6_denote_iff w ξ).symm) h)
 
 end Overclaiming
 

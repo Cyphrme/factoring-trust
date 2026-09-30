@@ -1,5 +1,5 @@
 import Effective.NonCertifiable
-import Witness.Cells
+import Monimic.Cells
 
 /-!
 # Effective.Necessity — three structural parts, jointly necessary: none can be dropped
@@ -23,19 +23,19 @@ it removes nothing, giving a monotone claim no scheme
 reaches at any stratum, over any commitment.
 
 The three ablation theorems each pair with a specific residue the cell
-table (`Witness.Cells`) or the non-certifiability module
+table (`Monimic.Cells`) or the non-certifiability module
 (`Effective.NonCertifiable`) already names, and each proof is short because
 the witness is not new: `drop_permanence` reuses Row 3's absence claim
 (the currency-holder residue — verified at a snapshot, not enduringly
 sound), `drop_checkability` reuses the stuck-divergence claim (the voucher
 residue — enduringly sound at the oracle stratum, not computably
 certifiable), and `drop_context_unsound` reuses
-`Witness.Cells.exists_undetermined_monotone`'s separating-context witness,
+`Monimic.Cells.exists_undetermined_monotone`'s separating-context witness,
 restated inline rather than cited, composed directly with the
 determination gate (the witness-to-history residue: no scheme, at any
 stratum, discharges a claim the record alone does not fix). The supporting
 theorem takes its own route: `context_factor_live` composes
-`Witness.Cells.exists_undetermined_monotone`
+`Monimic.Cells.exists_undetermined_monotone`
 with the determination gate directly. The necessity is carried entirely by
 claims the development already exhibits; nothing new is posited to prove
 it.
@@ -46,10 +46,10 @@ namespace Effective.Necessity
 open Factoring Effective
 
 /-- **Drop the growth order — verify at a snapshot only.** Row 3's
-    single-record absence claim (`Witness.Cells.absenceClaim`) has a
+    single-record absence claim (`Monimic.Cells.absenceClaim`) has a
     computable snapshot-sound scheme, so under snapshot-only verification it
     reads as fully verified; yet it is not `Monotone`
-    (`Witness.Cells.absenceClaim_not_monotone`), so it admits no
+    (`Monimic.Cells.absenceClaim_not_monotone`), so it admits no
     enduringly-sound scheme at all. The full model — which verifies across
     growth, not at one snapshot — leaves this claim to whoever currently
     holds the currency the absence claim is about: the party who must
@@ -60,14 +60,14 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
       Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C Eq φ ∧
       ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S := by
-  refine ⟨Witness.Cells.absenceClaim Context e, ?_, ?_⟩
+  refine ⟨Monimic.Cells.absenceClaim Context e, ?_, ?_⟩
   · exact (Factoring.snapshot computable_closed idCommitment.C
       (prefix_commitment_binds idCommitment) idCommitment_C_computable
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · rintro ⟨S, hS⟩
-    exact Witness.Cells.absenceClaim_not_monotone e ξ
+    exact Monimic.Cells.absenceClaim_not_monotone e ξ
       ((characterization_oracle idCommitment _).mp ⟨S, hS⟩).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence
@@ -90,7 +90,7 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
       idCommitment_C_computable
 
 /-- **The context factor is live once two values exist.** With a genuinely
-    separating context pair, `Witness.Cells.exists_undetermined_monotone`
+    separating context pair, `Monimic.Cells.exists_undetermined_monotone`
     already gives a `Monotone` claim that is not record-`Determined`, and
     the determination gate then forbids *any* scheme from reaching it, at
     any stratum, over any commitment: given two distinct contexts, some
@@ -100,7 +100,7 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
 theorem context_factor_live {Entry Context : Type} {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, Factoring.Monotone (prefixGrowth Entry) φ ∧ ¬ ∃ S : Scheme Γ φ, SnapshotSound S := by
-  obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
+  obtain ⟨φ, hnd, hm⟩ := Monimic.Cells.exists_undetermined_monotone (Entry := Entry) hnt
   exact ⟨φ, hm, determination_gate hnd⟩
 
 /-- **Drop the context — fix it to one value, erasing whose word it carries.**

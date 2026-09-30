@@ -1,18 +1,18 @@
-import Witness.Positional
+import Monimic.Positional
 import Instance.Consistency
 
 /-!
-# Witness.PositionalGrammar — the query term language over positional summaries
+# Monimic.PositionalGrammar — the query term language over positional summaries
 
-`Witness.Grammar.Term` is the atomic query `⟨μ ; M ; f⟩ ρ` over a
+`Monimic.Grammar.Term` is the atomic query `⟨μ ; M ; f⟩ ρ` over a
 `FoldMonoid`: one carrier `M`, a measure `Entry → M`, a finalizer `M → V`. The
 class of claims the development is about was widened from position-free folds
-to *positional* summaries (`Witness.Positional`: a carrier `M : Nat → Nat →
+to *positional* summaries (`Monimic.Positional`: a carrier `M : Nat → Nat →
 Type` indexed by the window's endpoints, composed only along adjacent
 windows), so that a Certificate-Transparency-style consistency claim is a
 member (`Instance.Consistency.compactPrefixClaim`). The term language was not
 widened with it: no `Term` denotes a positional claim, and the adequacy
-results of `Witness.Grammar` and `coverage_flat` cover the position-free
+results of `Monimic.Grammar` and `coverage_flat` cover the position-free
 fragment of the class. This module is the term language over a
 `PositionalMonoid`, with the flat grammar recovered as its one-object case.
 
@@ -29,7 +29,7 @@ is formed, so a finalizer typed at one window could not be applied. It is
 also the shape `Instance.PositionalWindow.positionalWindowClaim` already
 takes, which is what the fixed rows denote.
 
-**Six constructors, not eight, still.** In `Witness.Grammar` the
+**Six constructors, not eight, still.** In `Monimic.Grammar` the
 `(world-read, checked)` pair has no constructor rather than a side condition
 ruling it out: `Factoring.determination_gate` forbids a snapshot-sound scheme
 for any claim that is not record-determined, so "checked" is not a coordinate
@@ -51,7 +51,7 @@ the same at `[a, now)`: the summary of `[a, w.length)` exists only under
 `a ≤ w.length`. The flat grammar's `rangeFold`/`foldAll` have no such scope —
 an inverted window `[a, b)` with `b < a` folds the empty slice to the unit,
 and so does `[a, now)` with `w.length < a` (`List.drop` past the end is `[]`).
-`Witness.Positional`'s stance ("Bounds-scoped, not total") is that a
+`Monimic.Positional`'s stance ("Bounds-scoped, not total") is that a
 positional monoid supplies no value for a window that is not one, and
 `Instance.PositionalWindow.positionalWindowClaim_flat_iff` recovers the flat
 window claim at exactly the scope where a window is a window. The
@@ -61,10 +61,10 @@ term denotes nothing (`denote_ofFlat_not_ordered`).
 
 ## Conservativity — the flat grammar is the one-object case
 
-`ofFlat` reads a `Witness.Grammar.Term` over `Γflat` as a `PositionalTerm`
-over `Witness.Positional.flat Γflat`, measure and finalizer ignoring the
+`ofFlat` reads a `Monimic.Grammar.Term` over `Γflat` as a `PositionalTerm`
+over `Monimic.Positional.flat Γflat`, measure and finalizer ignoring the
 position. It preserves the row (`ofFlat_cell`, against
-`Witness.Grammar.Cell`, reused rather than redeclared: the six rows are the
+`Monimic.Grammar.Cell`, reused rather than redeclared: the six rows are the
 same six) and the denotation wherever the term's window is a window
 (`denote_ofFlat`). The flat backward generative leg is `coverage_flat`,
 **as** a corollary of `coverage_moving`, not an independent construction.
@@ -77,7 +77,7 @@ destructuring it could be shown equal to an independently-built term (not a
 missing tactic, the semantics of `Prop`-valued `Exists`). Both theorems
 instead state their property of the *named* term the proof constructs — `PositionalTerm.checkedFixed`/`checkedMoving` at
 `measureOf hh` — the same shape `adequacy_nominative`'s sources
-(`Witness.Grammar.row1_witness_nondegenerate` and its five siblings) always
+(`Monimic.Grammar.row1_nondegenerate` and its five siblings) always
 had, which is what let *their* witnesses route through `ofFlat` by `rfl` all
 along. This is strictly stronger than the existential: a caller who only
 wants "some term denotes this" recovers it in one line, `⟨_, coverage hhh ..⟩`,
@@ -106,12 +106,12 @@ which `coverage_moving` already discharges.
 
 **Coverage** (`coverage`, `coverage_moving`): every claim that is a local
 positional homomorphism's window claim — `finalize (hh a b w) = v`, for `hh`
-satisfying `Witness.Positional.IsLocalPositionalHom` and any finalizer — is
+satisfying `Monimic.Positional.IsLocalPositionalHom` and any finalizer — is
 the denotation of the named term `checkedFixed`/`checkedMoving` at
 `measureOf hh`, at a fixed window and at a moving one. The target class is
-`IsLocalPositionalHom`, stated in `Witness.Positional` with no reference to
-any term language, exactly as `Witness.Positional.IsListHom` is for the flat
-leg; the content is `Witness.Positional.isLocalHom_iff_fold`, which supplies
+`IsLocalPositionalHom`, stated in `Monimic.Positional` with no reference to
+any term language, exactly as `Monimic.Positional.IsListHom` is for the flat
+leg; the content is `Monimic.Positional.isLocalHom_iff_fold`, which supplies
 the term's measure (`measureOf hh`). Composed with
 `Instance.PositionalWindow.positionalWindow_representation`, this says that
 the query of any sound, complete, non-over-revealing window scheme is a
@@ -124,12 +124,12 @@ agrees.
 term whose denotation carries the full two-sided signature its tag names
 (`Determined`/`Monotone` where the row asserts them, their negations where it
 denies them), discharged from fold behaviour and not from which constructor
-built the term. The witnesses are `Witness.Grammar`'s own row-nondegeneracy
+built the term. The witnesses are `Monimic.Grammar`'s own row-nondegeneracy
 lemmas,
 read through `ofFlat` — the leg is about the rows, which the widening does
 not change, and it does **not** claim the witnesses read their position. That
 the positional class is strictly wider is a separate fact about summaries,
-`Witness.PositionalBoundary.parity_not_induced`, not a fact about rows.
+`Monimic.PositionalBoundary.parity_not_induced`, not a fact about rows.
 
 ## Context-blindness
 
@@ -145,7 +145,7 @@ denotation representable without the context is determined is
 
 `Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
 the compact summary `v` — is the denotation of a Row 1 term over
-`Witness.PositionalBoundary.compactMonoid` with `compactMeasure` and the
+`Monimic.PositionalBoundary.compactMonoid` with `compactMeasure` and the
 peak-list finalizer (`compactPrefixClaim_denoted`), and so is the root claim a
 Certificate Transparency verifier holds (`compactRootClaim_denoted`). Both
 are definitional: the claim *is* `positionalWindowClaim` at `a := 0`, which
@@ -156,29 +156,29 @@ claim is determined, monotone, and carries a bounded scheme
 ## Layering
 
 This module imports `Instance.Consistency`, hence
-`Instance.PositionalWindow`, from under `Witness`. `Instance.PositionalWindow`
-already imports `Witness.Positional` — the one deliberate relaxation of the
-`Witness`-over-`Instance` layering, recorded in its module doc — and the
+`Instance.PositionalWindow`, from under `Monimic`. `Instance.PositionalWindow`
+already imports `Monimic.Positional` — the one deliberate relaxation of the
+`Monimic`-over-`Instance` layering, recorded in its module doc — and the
 denotation here has to land on that module's `positionalWindowClaim` and name
 that module's member, so the import is the same relaxation read from the
 other side. No cycle: nothing under `Instance` imports this module. Every
-module reached is Mathlib-free, so `Witness` stays Mathlib-free.
+module reached is Mathlib-free, so `Monimic` stays Mathlib-free.
 -/
 
-namespace Witness
+namespace Monimic
 namespace PositionalGrammar
 
 open Factoring
 open Instance.QueryProof
 open Instance.Window (Block)
 open Instance.PositionalWindow (positionalWindowClaim compactFinalize)
-open Witness.Positional
-open Witness.PositionalBoundary (compactMonoid compactMeasure)
-open Witness.Grammar (Term Cell)
+open Monimic.Positional
+open Monimic.PositionalBoundary (compactMonoid compactMeasure)
+open Monimic.Grammar (Term Cell)
 
 variable {Entry Context : Type}
 
-/-- A positional query term: the six rows of `Witness.Grammar.Term` over a
+/-- A positional query term: the six rows of `Monimic.Grammar.Term` over a
     positional monoid. The measure places an entry's summary at its own
     position; the finalizer answers at every window (see the module doc for
     why that shape is forced); the world-read rows' measure also reads the
@@ -231,7 +231,7 @@ def denote {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} (Con
       fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
 
 /-- The row a term carries, read off its constructor — into
-    `Witness.Grammar.Cell`, the same six rows. -/
+    `Monimic.Grammar.Cell`, the same six rows. -/
 def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
     @PositionalTerm Entry Context M Γm V → Cell
   | .checkedFixed .. => .row1
@@ -324,12 +324,12 @@ private theorem denote_ofFlat_moving {μ' : Entry → M'} (f : M' → V) (a : Na
     window, its positional reading denotes the same claim. The fixed rows are
     `Instance.PositionalWindow.positionalWindowClaim_flat_iff` under
     `denote`'s two defining equations; the moving rows are the same argument
-    at `[a, w.length)`, through `Witness.Positional.positionalFold_flat` and
+    at `[a, w.length)`, through `Monimic.Positional.positionalFold_flat` and
     `slice w a w.length = w.drop a` (`denote_ofFlat_moving`, shared across the
     three moving rows). -/
 theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (ξ : Context)
     (hord : Ordered t w) :
-    denote Context (ofFlat t) w ξ ↔ Witness.Grammar.denote Context t w ξ := by
+    denote Context (ofFlat t) w ξ ↔ Monimic.Grammar.denote Context t w ξ := by
   cases t with
   | checkedFixed μ f a b v =>
       exact Instance.PositionalWindow.positionalWindowClaim_flat_iff Γflat μ f hord v w ξ
@@ -342,7 +342,7 @@ theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (
   | worldMoving μ f a v => exact denote_ofFlat_moving (μ' := fun e => μ e ξ) f a v w hord
 
 private theorem denote_ofFlat_determined {t : @Term Entry Context M' Γflat V}
-    (hdet : Factoring.Determined (Witness.Grammar.denote Context t))
+    (hdet : Factoring.Determined (Monimic.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
     Factoring.Determined (denote Context (ofFlat t)) := by
   intro w ξ ξ'
@@ -350,7 +350,7 @@ private theorem denote_ofFlat_determined {t : @Term Entry Context M' Γflat V}
   exact hdet w ξ ξ'
 
 private theorem denote_ofFlat_monotone {t : @Term Entry Context M' Γflat V}
-    (hmono : Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
+    (hmono : Factoring.Monotone (prefixGrowth Entry) (Monimic.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
     Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro w w' ξ hφ hext
@@ -359,7 +359,7 @@ private theorem denote_ofFlat_monotone {t : @Term Entry Context M' Γflat V}
   exact hmono w w' ξ hφ hext
 
 private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat V}
-    (hndet : ¬ Factoring.Determined (Witness.Grammar.denote Context t))
+    (hndet : ¬ Factoring.Determined (Monimic.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
     ¬ Factoring.Determined (denote Context (ofFlat t)) := by
   intro hdet
@@ -370,7 +370,7 @@ private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat 
   exact h1.symm.trans ((hdet w ξ ξ').trans h2)
 
 private theorem denote_ofFlat_not_monotone {t : @Term Entry Context M' Γflat V}
-    (hnmono : ¬ Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
+    (hnmono : ¬ Factoring.Monotone (prefixGrowth Entry) (Monimic.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
     ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro hmono
@@ -399,7 +399,7 @@ end Conservativity
 
 A world-read row folds a measure that reads the context, but over the empty
 record every window is empty and its fold is the unit whatever the measure
-(`Witness.Positional.positionalFold_nil`). So every term's denotation is
+(`Monimic.Positional.positionalFold_nil`). So every term's denotation is
 determined at the empty record, and no term denotes a claim that reads the
 context there, such as "the context is this one". -/
 
@@ -452,7 +452,7 @@ theorem no_term_denotes_context_claim {M : Nat → Nat → Type} {Γm : Position
     `measureOf hh`: not merely of *some* term, but of this one, so that a
     caller can go on to compute with it (`rfl`, `denote_ofFlat`, …) rather
     than eliminate an opaque bound variable. The content is
-    `Witness.Positional.positionalFold_measureOf` (the forward half of
+    `Monimic.Positional.positionalFold_measureOf` (the forward half of
     `isLocalHom_iff_fold`), which is what identifies the term's fold with `hh`
     at every record and window. -/
 theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
@@ -511,7 +511,7 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
     discharges. -/
 theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
-      ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
+      ∀ w (ξ : Context), Monimic.Grammar.denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
   refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v, fun w ξ => ?_⟩
   have hloc : IsLocalPositionalHom (flat Γm) (ofListHom h) := ofListHom_isLocalHom Γm h h0 happ
@@ -529,7 +529,7 @@ theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v 
 
 /-- **NOMINATIVE.** Each of the six rows is realized by a term whose
     denotation carries the row's full two-sided signature, from fold
-    behaviour: the witnesses of `Witness.Grammar`'s own row-nondegeneracy
+    behaviour: the witnesses of `Monimic.Grammar`'s own row-nondegeneracy
     lemmas, read
     through `ofFlat` (each term below is `ofFlat` of the flat witness, by
     `rfl`). Rows 1/4 embed the record into `listMonoid Entry` and read it back
@@ -577,24 +577,24 @@ theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ �
         ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row1_witness_nondegenerate (Context := Context)
+  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row1_nondegenerate (Context := Context)
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
   · obtain ⟨ξ₁, hcell, hmono, hndet⟩ :=
-      Witness.Grammar.row2_witness_nondegenerate (Context := Context) hnt e
+      Monimic.Grammar.row2_nondegenerate (Context := Context) hnt e
     exact ⟨ξ₁, rfl, denote_ofFlat_monotone hmono (fun w => Nat.zero_le _),
       denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hnmono⟩ := Witness.Grammar.row3_witness_nondegenerate (Context := Context) e
+  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row3_nondegenerate (Context := Context) e
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row4_witness_nondegenerate (Context := Context)
+  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row4_nondegenerate (Context := Context)
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
   · obtain ⟨ξ₁, hcell, hndet, hnmono⟩ :=
-      Witness.Grammar.row5_witness_nondegenerate (Context := Context) hnt e
+      Monimic.Grammar.row5_nondegenerate (Context := Context) hnt e
     exact ⟨ξ₁, rfl, denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hnmono⟩ := Witness.Grammar.row6_witness_nondegenerate (Context := Context) e
+  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row6_nondegenerate (Context := Context) e
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
 
@@ -624,4 +624,4 @@ theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoo
   rfl
 
 end PositionalGrammar
-end Witness
+end Monimic

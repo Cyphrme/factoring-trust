@@ -1,10 +1,10 @@
 import Core.Corollaries
 
 /-!
-# Witness.Composition — does verifiability compose?
+# Monimic.Composition — does verifiability compose?
 
 **The question**: if each of two claims is individually enduringly verifiable
-(`Determined ∧ Certifiable ∧ Monotone` — Row 1 of `Witness.Cells`' table), is
+(`Determined ∧ Certifiable ∧ Monotone` — Row 1 of `Monimic.Cells`' table), is
 their conjunction? Their disjunction? And where composition leaves the
 class, does it cost exactly `Monotone`, as the moving-window intuition suggests, or
 can any of the three axes break first?
@@ -15,7 +15,7 @@ The calculus's syntax gives claim syntax `c ::= Q = v | c ∧ c | c ∨ c | c | 
 and `∧`/`∨`-closure is standard fold algebra —
 borrowed, not yet mechanized. The minimality principle behind `Term` is
 unambiguous about the shape this mechanization must take: `Term`
-(`Witness.Grammar`) gets no new constructor for `∧`/`∨`, because a redundant
+(`Monimic.Grammar`) gets no new constructor for `∧`/`∨`, because a redundant
 constructor costs a case in every metatheorem forever and complicates the very
 bijection adequacy states. `Claim := Record → Context → Prop` already has `∧`/`∨` —
 they are `Prop`'s own connectives, applied pointwise — so composition is defined
@@ -52,11 +52,11 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
    find here — not because composition is well-behaved for it, but because the
    axis adds nothing to determination at the oracle stratum this Mathlib-free
    package works at. The genuine witness-pairing and witness-sum constructions,
-   the shape a bounded stratum needs, are `Witness.Connectives.certifiable_and`
+   the shape a bounded stratum needs, are `Monimic.Connectives.certifiable_and`
    and `Effective.Composition.certifiable_or`.
 -/
 
-namespace Witness
+namespace Monimic
 namespace Composition
 
 open Factoring
@@ -122,7 +122,7 @@ theorem or_monotone {φ ψ : Claim Entry Context} (hφ : Factoring.Monotone (pre
     condition on `φ`/`ψ` beyond membership in the triple. At the oracle,
     certifiability is determination (`Factoring.oracle_certifiable_iff`), so
     the certifiability half is `and_determined`; the pairing construction a
-    bounded stratum needs is `Witness.Connectives.certifiable_and`. -/
+    bounded stratum needs is `Monimic.Connectives.certifiable_and`. -/
 theorem and_closed_row1 {φ ψ : Claim Entry Context}
     (hφc : Factoring.Certifiable oracle () φ) (hψc : Factoring.Certifiable oracle () ψ)
     (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
@@ -148,7 +148,7 @@ no-op). `emptyClaim` is a genuine, non-degenerate non-monotone claim — "the re
 is empty" — true at `[]`, false the instant any entry is appended, driven by the
 record's own content at a supplied `e : Entry` (never manufactured: `Entry`,
 `Core.Model`'s own type parameter, carries no inhabitant of its own, matching
-`Witness.Grammar`'s `row3_witness_nondegenerate` idiom). `contextClaim` is the world-reading analogue
+`Monimic.Grammar`'s `row3_nondegenerate` idiom). `contextClaim` is the world-reading analogue
 for `Determined`, literally `Factoring.exists_undetermined_claim`'s own witness. -/
 
 /-- The cheapest `Monotone` claim: never holds, so extension has nothing to
@@ -248,4 +248,4 @@ theorem and_determined_contamination {φ ψ : Claim Entry Context} {w : Record E
   exact hψ2 ((hdet w ξ₁ ξ₂).mp ⟨hφ, hψ1⟩).2
 
 end Composition
-end Witness
+end Monimic

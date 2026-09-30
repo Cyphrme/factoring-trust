@@ -8,8 +8,8 @@ A verifier over one record's commitments reads a claim carried into another
 record when it is complete and *image-sound*, and, when the other record's
 carrier entry is injective, only then: every acceptance, at any
 value of the commitment codomain, exhibits a record committing to that value
-and satisfying the claim (`Trichotomy.Transport.readsLift_of`,
-`Trichotomy.Transport.forced_of_readsLift`).
+and satisfying the claim (`Transport.readsLift_of`,
+`Transport.forced_of_readsLift`).
 
 The bounded window scheme `Instance.PositionalWindow.positionalWindowScheme`
 is enduring-sound under `OpeningSound`, and complete under `OpeningCompleteOn`
@@ -41,7 +41,7 @@ namespace Instance.OffImage
 
 open Factoring
 open Instance.PositionalWindow
-open Witness.Positional
+open Monimic.Positional
 
 variable {Entry Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid M)
   (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
@@ -90,7 +90,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
       (∃ c, S.V h c) ∧
       (∀ ψ : Record Entry → Prop, ¬ ∀ h' c, S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
       (∀ {EB : Type} (embed : Comm → EB), (∀ x y, embed x = embed y → x = y) →
-        ∀ ψ, ¬ Trichotomy.Transport.ReadsLift embed Γ.C ψ ⟨S.Proof, S.V⟩) := by
+        ∀ ψ, ¬ Transport.ReadsLift embed Γ.C ψ ⟨S.Proof, S.V⟩) := by
   let w₀ : Record Entry := List.replicate b default
   have hb : b ≤ w₀.length := by simp [w₀]
   let Op := offImageOpener Γm Γ μ
@@ -109,7 +109,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
     obtain ⟨w, hw, _⟩ := himg h c hacc
     exact hout w hw
   · intro EB embed hinj ψ hr
-    obtain ⟨w, hw, _⟩ := (Trichotomy.Transport.forced_of_readsLift embed hinj Γ.C _ hr).2 h c hacc
+    obtain ⟨w, hw, _⟩ := (Transport.forced_of_readsLift embed hinj Γ.C _ hr).2 h c hacc
     exact hout w hw
 
 /-- A lawful commitment whose codomain is strictly larger than its image:

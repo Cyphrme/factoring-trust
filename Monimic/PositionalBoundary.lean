@@ -1,7 +1,7 @@
-import Witness.Positional
+import Monimic.Positional
 
 /-!
-# Witness.PositionalBoundary — strictness, the compact range, and the boundary theorem
+# Monimic.PositionalBoundary — strictness, the compact range, and the boundary theorem
 
 Four obligations drive this module: the "and no more" formulation of the
 boundary theorem, extracting a local positional homomorphism from any
@@ -48,7 +48,7 @@ Its summary is small: `compactRange_length_le` bounds a compact range of
 ## Strictness
 
 The axis that separates the positional class from the flat one is
-**translation invariance**. `Witness.Positional`'s own module doc
+**translation invariance**. `Monimic.Positional`'s own module doc
 (the "Conservativity" section) states it directly — "a list homomorphism's
 window summaries are translation-invariant … its measure is the same at
 every position. A local positional homomorphism may carry a different
@@ -98,25 +98,25 @@ and that list; soundness holds over every record," and the scheme's own
 definition of "a window query") — `representation` extracts a genuine
 `Summary M Entry` from `q` alone (via `Classical.choose` over completeness)
 and shows it is a local positional homomorphism whose finalization *is* `q`.
-`Witness.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
+`Monimic.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
 as this formulation calls for: only width-one locality is established from
 `NonOverRevealing`, and the general law comes for free. Combined with
-`Witness.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
+`Monimic.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
 conclusion in that formulation's own phrasing: the query is a finalized
 positional fold.
 
 No third hypothesis is needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
-`Witness/Positional.lean`, which this module mechanizes), not a fact about
+`Monimic/Positional.lean`, which this module mechanizes), not a fact about
 the extraction.
 -/
 
-namespace Witness
+namespace Monimic
 namespace PositionalBoundary
 
 open Factoring
 open Instance.Window (Block Consecutive Aligned)
-open Witness.Positional
+open Monimic.Positional
 
 /-! ## Strictness -/
 
@@ -145,7 +145,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
   rfl
 
 /-- **No monoid homomorphism induces `parity`.** There is no type `M'`, no
-    list homomorphism `h' : Record Bool → M'` (`Witness.Positional.IsListHom`,
+    list homomorphism `h' : Record Bool → M'` (`Monimic.Positional.IsListHom`,
     the position-free target class), and no *injective* relabeling
     `f : Bool → M'` agreeing with `parity` through it: injectivity is what
     keeps the comparison from papering over the very distinction the witness
@@ -153,7 +153,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
     values and "agree" with a translation-invariant `h'` vacuously. -/
 theorem parity_not_induced :
     ¬ ∃ (M' : Type) (h' : Record Bool → M') (f : Bool → M'),
-        Witness.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
+        Monimic.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
           ∀ (a b : Nat) (w : Record Bool) (hab : a ≤ b) (hb : b ≤ w.length),
             f (parity a b w hab hb) = ofListHom h' a b w hab hb := by
   rintro ⟨M', h', f, _hlh, hinj, hagree⟩
@@ -626,7 +626,7 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
 
 /-- **`h` is a local positional homomorphism.** Only width-one locality is
     established (`h_localAtOne`); `IsLocalPositionalHom.of_localAtOne`
-    (`Witness.Positional`) derives the rest, exactly as the boundary theorem's shape
+    (`Monimic.Positional`) derives the rest, exactly as the boundary theorem's shape
     calls for. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
@@ -651,7 +651,7 @@ theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize 
 
 /-- **The boundary theorem, as a fold**: the query is a
     *finalized positional fold* — `representation` plus
-    `Witness.Positional.isLocalHom_iff_fold`. -/
+    `Monimic.Positional.isLocalHom_iff_fold`. -/
 theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     ∃ μ : PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b)
@@ -1919,4 +1919,4 @@ theorem ValidCompact.blocks_unique {l₁ l₂ : List (Block × D)} {a b : Nat}
   exact H (b - a) a b l₁ l₂ rfl h₁ h₂
 
 end PositionalBoundary
-end Witness
+end Monimic

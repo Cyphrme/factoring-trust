@@ -1,11 +1,11 @@
 import Instance.Window
-import Witness.Positional
-import Witness.PositionalBoundary
+import Monimic.Positional
+import Monimic.PositionalBoundary
 
 /-!
 # Instance.PositionalWindow — the window construction, positionally
 
-The bounded block-opening scheme `Instance.Window.windowScheme` built again over a `Witness.Positional.
+The bounded block-opening scheme `Instance.Window.windowScheme` built again over a `Monimic.Positional.
 PositionalMonoid` instead of a flat `Instance.QueryProof.FoldMonoid`,
 generic in the same `Instance.Window.Decomposition` interface. The block
 arithmetic itself — `Block`, `Consecutive`, every `Decomposition` field,
@@ -16,33 +16,33 @@ the three declarations that name the carrier (`BlockOpener`, `OpeningSound`/
 recombination, which becomes dependent on a `Consecutive` proof rather than
 a plain `List.foldl`.
 
-## What is new here, and why it lives in `Instance` rather than `Witness`
+## What is new here, and why it lives in `Instance` rather than `Monimic`
 
-`Instance.Window` keeps `windowFold` local rather than importing `Witness.
-Grammar`'s `rangeFold`, to avoid inverting the layering `Witness` builds on
+`Instance.Window` keeps `windowFold` local rather than importing `Monimic.
+Grammar`'s `rangeFold`, to avoid inverting the layering `Monimic` builds on
 `Instance` — this module is the one place that convention relaxes: the
 positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
-`castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Witness.
+`castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Monimic.
 Positional`, built there because it is the generalization of the list
 homomorphisms `IsListHom` names. Re-deriving it here under `Instance` would
 duplicate that module for no reason beyond keeping `Instance` a leaf;
 importing it instead is a deliberate exception, and it creates no import
-cycle: none of the `Witness` modules this one imports imports it back.
+cycle: none of the `Monimic` modules this one imports imports it back.
 
 ## The construction, and its cost
 
 `positionalWindowClaim` is `Instance.Window.windowClaim`'s positional
 counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
 existential witnesses rather than conjuncts, because `positionalFold`
-supplies no value without them (`Witness.Positional`'s "Bounds-scoped,
+supplies no value without them (`Monimic.Positional`'s "Bounds-scoped,
 not total"). `BlockOpener`, `blockFold`, `OpeningSound`, `OpeningCompleteOn`
-are exactly the interface `Witness.Positional`'s own module doc sketches.
+are exactly the interface `Monimic.Positional`'s own module doc sketches.
 The certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 + blk.2))`, and
 its recombination (`recombine`) is a dependent fold along the `Consecutive`
 proof `Decomposition.consecutive` already supplies — the one place this
 module's proofs cost more than `Instance.Window`'s plain `List.foldl`:
 `recombine`'s own split step needs the same `castEnd`-along-`Nat.add_assoc`
-transport `Witness.Positional.positionalFoldAux_add` needed, and a
+transport `Monimic.Positional.positionalFoldAux_add` needed, and a
 zero-length pin's summary must be filtered out before recombining, exactly
 as `Instance.Window.foldl_filter_pos_eq` filters it from the flat fold, for
 the same reason: `Decomposition.consecutive` states its sum only over the
@@ -54,9 +54,9 @@ positive-length blocks.
 opens. It says nothing about how large each opening is, and on its own it
 does not make a verifier bounded: over the flat free list monoid every
 fixed-window predicate, however holistic, is a term of the class
-(`Witness.PositionalGrammar.coverage` at `ofListHom id`), and each of that
+(`Monimic.PositionalGrammar.coverage` at `ofListHom id`), and each of that
 term's openings is its block's whole list of entries. The characterization
-`Witness.Positional.isLocalHom_iff_fold` is exact and carries no bound; the
+`Monimic.Positional.isLocalHom_iff_fold` is exact and carries no bound; the
 bound is a property of the carrier, stated separately here.
 
 A `Size M` assigns every summary a cost in the carrier's own units, and a
@@ -85,7 +85,7 @@ consistency certificate").
 
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
 measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
-`Instance.Window.blockFold` (via `Witness.Positional`'s bridge,
+`Instance.Window.blockFold` (via `Monimic.Positional`'s bridge,
 `positionalFold_flat_blockFold`). `ofFlatOpener` converts an `Instance.Window.BlockOpener` into this
 module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
 `openingCompleteOn_flat_iff` show the two opening hypotheses coincide
@@ -103,7 +103,7 @@ window.
 ## Under the boundary theorem
 
 The closing section puts this construction under
-`Witness.PositionalBoundary.representation`: `Sound` from `OpeningSound`
+`Monimic.PositionalBoundary.representation`: `Sound` from `OpeningSound`
 alone, `Complete` from `OpeningCompleteOn` on the decomposition's blocks,
 locality of the query from `positionalFold_local`, and `NonOverRevealing`
 for any finalizer injective at each window — the compact range's peak list
@@ -117,7 +117,7 @@ namespace Instance.PositionalWindow
 open Factoring
 open Instance.QueryProof
 open Instance.Window
-open Witness.Positional
+open Monimic.Positional
 
 variable {Entry Context : Type}
 
@@ -160,7 +160,7 @@ theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure 
 
 /-! ## The positional block-opening interface
 
-Exactly `Witness.Positional`'s own interface sketch (module doc, "The
+Exactly `Monimic.Positional`'s own interface sketch (module doc, "The
 positional window interface"). -/
 
 variable {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
@@ -357,31 +357,31 @@ theorem recombine_eq_positionalFold (μ : PositionalMeasure M Entry) (w : Record
 
 /-! ## The two `recombine`s agree
 
-`Witness.PositionalBoundary.recombine` and this module's own `recombine` are
+`Monimic.PositionalBoundary.recombine` and this module's own `recombine` are
 the same fold — an explicit target endpoint cast into place against one
 computed directly in the type — needed for the same reason
 `positionalFold`/`positionalFoldAux` needed the analogous bridge: two
 independently-typed statements of "fold a `Consecutive`-laid-out list by
-`op`," proved equal once so `Witness.PositionalBoundary.Verify`'s
+`op`," proved equal once so `Monimic.PositionalBoundary.Verify`'s
 certificates can be compared against this module's own without re-deriving
 the fold's algebra a third time. -/
 
 theorem boundaryRecombine_eq (Γm : PositionalMonoid M) :
     ∀ (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (a b : Nat)
       (hcons : Consecutive (c.map Sigma.fst) a)
-      (heq : a + Witness.PositionalBoundary.sumLen c = b),
-      Witness.PositionalBoundary.recombine Γm c a b hcons heq
+      (heq : a + Monimic.PositionalBoundary.sumLen c = b),
+      Monimic.PositionalBoundary.recombine Γm c a b hcons heq
         = castEnd heq (recombine Γm c a hcons)
   | [], a, b, _, heq => by
       subst heq
       rfl
   | ⟨blk, m⟩ :: rest, a, b, hcons, heq => by
       have hoff : blk.1 = a := hcons.1
-      have hs := Witness.PositionalBoundary.sumLen_cons blk m rest
-      have heqRest : (a + blk.2) + Witness.PositionalBoundary.sumLen rest = b := by omega
+      have hs := Monimic.PositionalBoundary.sumLen_cons blk m rest
+      have heqRest : (a + blk.2) + Monimic.PositionalBoundary.sumLen rest = b := by omega
       have ih := boundaryRecombine_eq Γm rest (a + blk.2) b hcons.2 heqRest
       show Γm.op (hcons.1 ▸ m : M a (a + blk.2))
-          (Witness.PositionalBoundary.recombine Γm rest (a + blk.2) b hcons.2 heqRest)
+          (Monimic.PositionalBoundary.recombine Γm rest (a + blk.2) b hcons.2 heqRest)
         = castEnd heq (castEnd (Nat.add_assoc a blk.2 (rest.map (fun p => p.1.2)).sum)
             (Γm.op (hoff ▸ m : M a (a + blk.2)) (recombine Γm rest (a + blk.2) hcons.2)))
       rw [ih, castEnd_castEnd, castEnd_op_right]
@@ -740,7 +740,7 @@ over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 variable {M' : Type}
 
 /-- The positional `blockFold`, at `flat`, is exactly `Instance.Window.
-    blockFold` — `Witness.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
+    blockFold` — `Monimic.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
     a single block. -/
 theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
     (hp : blk.1 + blk.2 ≤ w.length) :
@@ -808,7 +808,7 @@ theorem positionalWindowClaim_flat_iff (Γflat : FoldMonoid M') (μ' : Entry →
 
 /-! ## Under the boundary theorem
 
-`Witness.PositionalBoundary.representation` is stated over a scheme shape —
+`Monimic.PositionalBoundary.representation` is stated over a scheme shape —
 `Verify`: any `Consecutive` tiling whose blocks open, recombined through the
 monoid and finalized — and four hypotheses. The construction above
 discharges three of them from its own two opening hypotheses, and the
@@ -826,7 +826,7 @@ fourth is a property of the finalizer alone:
   certificate being `buildCert` over the positive-length blocks of
   `D.cover a b` — the only blocks `Decomposition.consecutive` lays out.
 - `NonOverRevealing` is discharged for any finalizer injective at each
-  window (`Witness.PositionalBoundary.nonOverRevealing_of_injective`);
+  window (`Monimic.PositionalBoundary.nonOverRevealing_of_injective`);
   `compactFinalize`, the peak list itself, is one.
 
 `accepted_verifies` is the bridge in the other direction: a certificate the
@@ -843,7 +843,7 @@ side needed generalizing.
 theorem to this construction; `compactWindow_representation` instantiates
 it at `compactMonoid`, so the boundary theorem covers an exhibited
 construction whose summary is bounded
-(`Witness.PositionalBoundary.compactRange_length_le`). -/
+(`Monimic.PositionalBoundary.compactRange_length_le`). -/
 
 /-- The window query the construction answers: the positional fold,
     finalized. -/
@@ -852,21 +852,21 @@ def windowQuery (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M 
   finalize (positionalFold Γm μ w a b hab hb)
 
 theorem windowQuery_local (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) :
-    Witness.PositionalBoundary.QueryLocal (windowQuery Γm μ finalize) := by
+    Monimic.PositionalBoundary.QueryLocal (windowQuery Γm μ finalize) := by
   intro a b w w' hab hb hb' hs
   show finalize (positionalFold Γm μ w a b hab hb) = finalize (positionalFold Γm μ w' a b hab hb')
   rw [positionalFold_local Γm μ w w' hab hb hb' hs]
 
-/-- `Witness.PositionalBoundary.recombine` of an honestly opened tiling of
+/-- `Monimic.PositionalBoundary.recombine` of an honestly opened tiling of
     `[a, b)` is the positional fold of `[a, b)` — `recombine_eq_positionalFold`
     carried across `boundaryRecombine_eq`, with the endpoint cast
     discharged. -/
 theorem boundaryRecombine_honest (μ : PositionalMeasure M Entry) (w : Record Entry)
     (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) (a b : Nat)
-    (hcons : Consecutive (c.map Sigma.fst) a) (heq : a + Witness.PositionalBoundary.sumLen c = b)
+    (hcons : Consecutive (c.map Sigma.fst) a) (heq : a + Monimic.PositionalBoundary.sumLen c = b)
     (hhonest : ∀ p ∈ c, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm μ w p.1 hp)
     (hb : b ≤ w.length) :
-    Witness.PositionalBoundary.recombine Γm c a b hcons heq
+    Monimic.PositionalBoundary.recombine Γm c a b hcons heq
       = positionalFold Γm μ w a b (by omega) hb := by
   have heq' : a + (c.map (fun p => p.1.2)).sum = b := heq
   have hbound : a + (c.map (fun p => p.1.2)).sum ≤ w.length := by omega
@@ -877,11 +877,11 @@ theorem boundaryRecombine_honest (μ : PositionalMeasure M Entry) (w : Record En
 /-- **`Sound`, from `OpeningSound` alone.** -/
 theorem sound_of_openingSound (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
     (H : OpeningSound Γm Γ Op μ) :
-    Witness.PositionalBoundary.Sound Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
+    Monimic.PositionalBoundary.Sound Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
   intro w a b hab hb c v hV
   obtain ⟨hcons, heq, hopen, hfin⟩ := hV
   rw [← hfin]
-  show finalize (Witness.PositionalBoundary.recombine Γm c a b hcons heq)
+  show finalize (Monimic.PositionalBoundary.recombine Γm c a b hcons heq)
     = finalize (positionalFold Γm μ w a b hab hb)
   rw [boundaryRecombine_honest Γm μ w c a b hcons heq (fun p hp => H w p.1 p.2 (hopen p hp)) hb]
 
@@ -892,16 +892,16 @@ theorem sound_of_openingSound (μ : PositionalMeasure M Entry) (finalize : ∀ {
 theorem complete_of_openingCompleteOn (D : Decomposition) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
-    Witness.PositionalBoundary.Complete Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
+    Monimic.PositionalBoundary.Complete Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize) := by
   intro w a b hab hb
   have hpresent : ∀ blk ∈ (D.cover a b).filter (fun blk => 0 < blk.2), blk.1 + blk.2 ≤ w.length :=
     fun blk hblk => Nat.le_trans ((D.pinsEnd a b).1 blk (List.mem_filter.mp hblk).1) hb
   have hmap := buildCert_map_fst Γm μ w _ hpresent
   have hcons : Consecutive ((buildCert Γm μ w _ hpresent).map Sigma.fst) a := by
     rw [hmap]; exact (D.consecutive a b).1
-  have hsum : Witness.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b - a := by
-    rw [Witness.PositionalBoundary.sumLen_eq, hmap]; exact (D.consecutive a b).2
-  have heq : a + Witness.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b := by omega
+  have hsum : Monimic.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b - a := by
+    rw [Monimic.PositionalBoundary.sumLen_eq, hmap]; exact (D.consecutive a b).2
+  have heq : a + Monimic.PositionalBoundary.sumLen (buildCert Γm μ w _ hpresent) = b := by omega
   refine ⟨buildCert Γm μ w _ hpresent, hcons, heq,
     buildCert_open Γm Γ Op μ w P hc _ hpresent (fun blk hblk => hP a b blk (List.mem_filter.mp hblk).1), ?_⟩
   rw [boundaryRecombine_honest Γm μ w _ a b hcons heq (buildCert_honest Γm μ w _ hpresent) hb]
@@ -916,7 +916,7 @@ theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : PositionalM
     (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (h : Comm) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
     (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
-    Witness.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
+    Monimic.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
       (c.filter (fun p => 0 < p.1.2)) v := by
   obtain ⟨_, hopen, hcons, heq, hfin⟩ := hacc
   refine ⟨hcons, heq, fun p hp => hopen p (List.mem_filter.mp hp).1, ?_⟩
@@ -930,11 +930,11 @@ theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : PositionalM
 theorem positionalWindow_representation (D : Decomposition) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (H : OpeningSound Γm Γ Op μ)
-    (hfaithful : Witness.PositionalBoundary.NonOverRevealing Γm Γ Op.openBlock finalize) :
+    (hfaithful : Monimic.PositionalBoundary.NonOverRevealing Γm Γ Op.openBlock finalize) :
     ∃ hh : Summary M Entry, IsLocalPositionalHom Γm hh ∧
       ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
         windowQuery Γm μ finalize a b w hab hb = finalize (hh a b w hab hb) :=
-  Witness.PositionalBoundary.representation Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize)
+  Monimic.PositionalBoundary.representation Γm Γ Op.openBlock finalize (windowQuery Γm μ finalize)
     (windowQuery_local Γm μ finalize) (sound_of_openingSound Γm Γ Op μ finalize H)
     (complete_of_openingCompleteOn Γm Γ Op D μ finalize P hc hP) hfaithful
 
@@ -942,34 +942,34 @@ theorem positionalWindow_representation (D : Decomposition) (μ : PositionalMeas
 
 /-- The compact range's own finalizer: the peak list itself — the summary
     is what the verifier compares, so nothing is hidden. -/
-def compactFinalize {Dg : Type} {a b : Nat} (m : Witness.PositionalBoundary.CompactRange Dg a b) :
+def compactFinalize {Dg : Type} {a b : Nat} (m : Monimic.PositionalBoundary.CompactRange Dg a b) :
     List (Block × Dg) :=
   m.1
 
 theorem compact_nonOverRevealing {Dg : Type} (comb : Dg → Dg → Dg)
-    (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) :
-    Witness.PositionalBoundary.NonOverRevealing (Witness.PositionalBoundary.compactMonoid comb) Γ
+    (Op' : BlockOpener Comm (Monimic.PositionalBoundary.CompactRange Dg)) :
+    Monimic.PositionalBoundary.NonOverRevealing (Monimic.PositionalBoundary.compactMonoid comb) Γ
       Op'.openBlock compactFinalize :=
-  Witness.PositionalBoundary.nonOverRevealing_of_injective _ _ _ _ (fun _ _ h => Subtype.ext h)
+  Monimic.PositionalBoundary.nonOverRevealing_of_injective _ _ _ _ (fun _ _ h => Subtype.ext h)
 
 /-- **An exhibited construction under the boundary theorem.** The window
     scheme over `compactMonoid`, with any opener sound and complete for a
     decomposition's blocks, meets all four of `representation`'s
     hypotheses; its summary is the compact range, bounded by
-    `Witness.PositionalBoundary.compactRange_length_le`. -/
+    `Monimic.PositionalBoundary.compactRange_length_le`. -/
 theorem compactWindow_representation {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-    (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) (D : Decomposition)
+    (Op' : BlockOpener Comm (Monimic.PositionalBoundary.CompactRange Dg)) (D : Decomposition)
     (P : Block → Prop)
-    (hc : OpeningCompleteOn (Witness.PositionalBoundary.compactMonoid comb) Γ Op'
-      (Witness.PositionalBoundary.compactMeasure leafOf) P)
+    (hc : OpeningCompleteOn (Monimic.PositionalBoundary.compactMonoid comb) Γ Op'
+      (Monimic.PositionalBoundary.compactMeasure leafOf) P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (H : OpeningSound (Witness.PositionalBoundary.compactMonoid comb) Γ Op'
-      (Witness.PositionalBoundary.compactMeasure leafOf)) :
-    ∃ hh : Summary (Witness.PositionalBoundary.CompactRange Dg) Entry,
-      IsLocalPositionalHom (Witness.PositionalBoundary.compactMonoid comb) hh ∧
+    (H : OpeningSound (Monimic.PositionalBoundary.compactMonoid comb) Γ Op'
+      (Monimic.PositionalBoundary.compactMeasure leafOf)) :
+    ∃ hh : Summary (Monimic.PositionalBoundary.CompactRange Dg) Entry,
+      IsLocalPositionalHom (Monimic.PositionalBoundary.compactMonoid comb) hh ∧
       ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
-        windowQuery (Witness.PositionalBoundary.compactMonoid comb)
-          (Witness.PositionalBoundary.compactMeasure leafOf) compactFinalize a b w hab hb
+        windowQuery (Monimic.PositionalBoundary.compactMonoid comb)
+          (Monimic.PositionalBoundary.compactMeasure leafOf) compactFinalize a b w hab hb
           = compactFinalize (hh a b w hab hb) :=
   positionalWindow_representation _ Γ Op' D _ compactFinalize P hc hP H
     (compact_nonOverRevealing Γ comb Op')

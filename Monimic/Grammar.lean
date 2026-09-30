@@ -2,7 +2,7 @@ import Instance.QueryProof
 import Instance.Window
 
 /-!
-# Witness.Grammar — the query term language, its denotation, and honesty
+# Monimic.Grammar — the query term language, its denotation, and honesty
 
 Mechanizes the paper's claim grammar and its six-cell structure as a Lean
 term language, over this shape: **one core
@@ -22,10 +22,10 @@ query `Q = ⟨μ ; M ; f⟩ˢ ρ` as syntax with a denotation — `Term` below i
 and only that: the fold triple (measure, monoid, finalizer) plus a range, tagged
 by the three modes the cell table's six rows are built from. The connectives
 `∧`, `∨` and `¬` are not constructors of `Term`: they are `Prop`'s own,
-applied pointwise to claims (`Witness.Composition`'s `Claim.and`, `Claim.or`,
+applied pointwise to claims (`Monimic.Composition`'s `Claim.and`, `Claim.or`,
 `Claim.not`). A compound's cell is computed from its parts' cells by one rule,
 the meet of the three guarantee bits for `∧` and `∨` and determination alone
-for `¬`. `Witness.Connectives` proves the rule never over-claims
+for `¬`. `Monimic.Connectives` proves the rule never over-claims
 at every stratum closed under the connective (`∧` under `Stratum.Closed`,
 `∨` under the added `CertifiableOr`; `¬` needs nothing) and that no rule from the parts' cells is exact;
 `Effective.Connectives` proves it optimal at the computable stratum and
@@ -57,7 +57,7 @@ concern, not this file's. So the fixed-window rows below fold over `[a, b)`
 via a small range-fold family (`rangeFold`/`rangeClaim`) local to this file,
 built the same way `queryClaim` is — `foldAll` plus `endurance_construction` —
 keeping "the grammar's window" and "the one concrete
-verification scheme `Witness.Cells` exhibits for it" from blurring together.
+verification scheme `Monimic.Cells` exhibits for it" from blurring together.
 The moving-window cases still reuse `foldAll` directly (no truncation,
 matching `movingAbsenceClaim`'s own shape); the world-read cases reuse
 `rangeFold`/`foldAll` at the measure
@@ -89,22 +89,22 @@ through unchanged in its logical content — a separating witness still
 separates, a determinacy argument still ignores `ξ`, monotonicity still fails
 at the same append — the fold's domain is just `w.drop a` instead of `w`.
 
-## Mathlib-free: `Witness`, unchanged
+## Mathlib-free: `Monimic`, unchanged
 
-This file lives in the existing `Witness` `lean_lib` (already Mathlib-free, and
+This file lives in the existing `Monimic` `lean_lib` (already Mathlib-free, and
 already in `lakefile.toml`'s `defaultTargets`) rather than a new one, and
 `import Instance.QueryProof` only reaches `Core` transitively
-(`Instance/QueryProof.lean` imports `Core` alone), so `Witness`'s
+(`Instance/QueryProof.lean` imports `Core` alone), so `Monimic`'s
 Mathlib-freedom is preserved, not merely unbroken by accident. `import
 Instance.Window` (added for the bridging lemma and `checkedFixed_bounded_
 scheme` below, per that module's own import-order constraint — it cannot
-import `Witness.Grammar` without inverting the layering, so the reverse
+import `Monimic.Grammar` without inverting the layering, so the reverse
 import lands here instead) reaches no further: `Instance/Window.lean` itself
 imports only `Instance.QueryProof`, the same `Core`-alone leaf this file
 already depended on.
 -/
 
-namespace Witness
+namespace Monimic
 namespace Grammar
 
 open Factoring
@@ -224,12 +224,12 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
     this is never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
     outside this Mathlib-free package by construction):
-    `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
+    `Effective.HonestGrammar.HonestTerm` refines `Term` by a proof field that a
     "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
     computable certifiability proof of the term's own denotation — and requires
     nothing of an "unchecked" tag, since asking for more trust than a claim
     needs is conservative, never dishonest. The resulting theorem,
-    `Effective.HonestGrammar.CTerm_no_overclaim`, is exactly the honest
+    `Effective.HonestGrammar.HonestTerm.no_overclaim`, is exactly the honest
     reading of this caveat: no tag ever claims MORE verifiability than its
     denotation has, on any of the three axes, though it may honestly claim
     less. `Effective.HonestGrammar.row1_cannot_overclaim`/
@@ -264,7 +264,7 @@ instantiation is not degenerate: a **separating entry** (one whose presence in t
 fold changes the finalized answer, for the two moving rows) or a **separating
 context pair** (two contexts whose measures disagree at some record, for the two
 world-measure rows). This generalizes the `Factoring.exists_undetermined_claim` /
-`Witness.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
+`Monimic.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
 term's abstract fields — the witness must be supplied because `Entry` and
 `Context` are bare parameters (`Core.Model` grants no inhabitant of either, and
 `[Nonempty Context]` alone is not enough to separate two values).
@@ -368,7 +368,7 @@ theorem worldMoving_not_monotone_of_separating {M V : Type} (Γm : FoldMonoid M)
 
 /-! ## The mode-vector ↔ inhabited-cell bijection -/
 
-/-- The six inhabited cells, named to match `Witness.Cells`' six rows in the same
+/-- The six inhabited cells, named to match `Monimic.Cells`' six rows in the same
     order. Not eight: see the module doc and `Term`'s own doc comment for why a
     world-read/checked combination has no representative to map from. -/
 inductive Cell where
@@ -391,7 +391,7 @@ def Term.cell {M V : Type} {Γm : FoldMonoid M} : @Term Entry Context M Γm V �
     witnessing terms (`μ` constant at the monoid's own unit, `finalize` constant
     at a supplied `v₀`). Together with
     `Term.cell`'s totality and `Cell`'s six named constructors matching
-    `Witness.Cells`' six rows one-for-one, this is the bijection: `Cell` (six
+    `Monimic.Cells`' six rows one-for-one, this is the bijection: `Cell` (six
     inhabitants) is exactly the image of `Term.cell`, and no eighth or seventh
     class exists on either side to quotient away. -/
 theorem Term.cell_surjective {M V : Type} (Γm : FoldMonoid M) (v₀ : V) :
@@ -418,7 +418,7 @@ itself the content, not an artifact of how the statement is packaged:
   for every instantiation of a term's fields, and is exactly what
   `Cell.positiveSignature`/`term_cell_positive_sound` below state as one theorem,
   proved by cases on `Term`;
-* the **negative** half — the properties a tag's row entry in `Witness.Cells`
+* the **negative** half — the properties a tag's row entry in `Monimic.Cells`
   additionally *denies* (Row 2's ¬D, Row 3/6's ¬M, Row 5's ¬D∧¬M) — is exactly the
   four `*_of_separating` theorems in the SOUNDNESS section, each conditioned on an
   explicit witness. They are not folded into one uniform theorem here: the witness
@@ -429,7 +429,7 @@ itself the content, not an artifact of how the statement is packaged:
   as the four lemmas they already are, beside the one assembled positive theorem, is
   the honest packaging, not a shortfall against "one theorem." -/
 
-/-- The unconditional positive half of each row's D/M signature, read off `Witness.
+/-- The unconditional positive half of each row's D/M signature, read off `Monimic.
     Cells`' table: what a term's tag guarantees about its denotation for **every**
     instantiation, with no separating witness required. Row 5 guarantees nothing
     unconditionally (both of its axes need a witness — see the SOUNDNESS section),
@@ -518,7 +518,7 @@ consistency with the other five and with what adequacy's nominative leg cites. -
     regardless of `w` or `ξ`. This is the mechanized form of why `cell_surjective`
     cannot be the witness adequacy cites: a "nominative" theorem built on it would
     hold vacuously, true because the underlying claim says nothing. -/
-theorem degenerate_row5_witness_determined_and_monotone {Entry Context M V : Type}
+theorem row5_degenerate_determined_and_monotone {Entry Context M V : Type}
     (Γm : FoldMonoid M) (a : Nat) (v₀ : V) :
     Factoring.Determined (denote (Entry := Entry) Context
       (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) a v₀)) ∧
@@ -552,7 +552,7 @@ choice by the same unconditional argument `uncheckedFixed_also_sound`
 already gives — no separating datum needed, since
 neither property depends on the measure at all. -/
 
-theorem row1_witness_nondegenerate :
+theorem row1_nondegenerate :
     Term.cell (Context := Context) (Term.checkedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row1 ∧
     Factoring.Determined (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
@@ -562,7 +562,7 @@ theorem row1_witness_nondegenerate :
   ⟨rfl, rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false,
     rangeClaim_monotone (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false⟩
 
-theorem row4_witness_nondegenerate :
+theorem row4_nondegenerate :
     Term.cell (Context := Context) (Term.uncheckedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row4 ∧
     Factoring.Determined (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
@@ -582,7 +582,7 @@ carries no inhabitant, so `e` is supplied, never manufactured, matching the
 `isTip_not_monotone`/
 `absenceClaim_not_monotone` idiom already in this corpus). -/
 
-theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
+theorem row3_nondegenerate [Nonempty Context] (e : Entry) :
     Term.cell (Context := Context) (Term.checkedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 true) = .row3 ∧
     Factoring.Determined (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
@@ -598,7 +598,7 @@ theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
     rw [List.drop_zero, List.nil_append, foldAll_singleton]
     simp
 
-theorem row6_witness_nondegenerate [Nonempty Context] (e : Entry) :
+theorem row6_nondegenerate [Nonempty Context] (e : Entry) :
     Term.cell (Context := Context) (Term.uncheckedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 true) = .row6 ∧
     Factoring.Determined (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
@@ -620,14 +620,14 @@ theorem row6_witness_nondegenerate [Nonempty Context] (e : Entry) :
 the fold (ignoring which entry triggered it — appropriate, since rows 2/5's
 distinguishing behavior is about `ξ`, not about which entry is present). At a
 one-entry record, two different contexts `ξ₁ ≠ ξ₂` (the same separating-pair
-hypothesis `Witness.Cells` rows 2/5 already consume) fold to `[ξ₁]` and `[ξ₂]`
+hypothesis `Monimic.Cells` rows 2/5 already consume) fold to `[ξ₁]` and `[ξ₂]`
 respectively — genuinely different answers, driven by which context is supplied,
 not by which constructor built the term. Row 5 additionally needs the moving
 window to fail `Monotone`: at the *same* fixed context, extending `[e]` to `[e, e]`
 doubles the fold (`[ξ₁, ξ₁]` vs `[ξ₁]`), a length mismatch independent of any
 property of `e`. -/
 
-theorem row2_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+theorem row2_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
       Term.cell (Context := Context) (Term.worldFixed (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]) = .row2 ∧
@@ -646,7 +646,7 @@ theorem row2_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e :
   injection hQ with h
   exact hne h.symm
 
-theorem row5_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+theorem row5_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
       Term.cell (Context := Context) (Term.worldMoving (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 [ξ₁]) = .row5 ∧
@@ -705,19 +705,19 @@ its behavior") is **false** as an unconditional statement, since a constant `μ`
 `finalize` makes every row's positive half hold and every row's negative half
 fail regardless of tag. That each row also has a *genuine* instantiation, built
 from the non-degenerate witnesses above, whose denotation carries exactly the
-full two-sided signature its own tag names, is `Witness.PositionalGrammar.
+full two-sided signature its own tag names, is `Monimic.PositionalGrammar.
 adequacy_nominative`'s content, cited from there rather than restated here. -/
 
 /-! ## ADEQUACY
 
 The grammar's full adequacy argument — generative (forward and backward) and
 nominative — is stated and cited over the positional grammar
-(`Witness.PositionalGrammar`), which the paper cites; this file's own legs are
+(`Monimic.PositionalGrammar`), which the paper cites; this file's own legs are
 not restated there. What stays mechanized here, over the flat grammar
 directly: `worldFixed_no_uniform_fold` — the world-measure rows (2, 5)
 genuinely need the ambient context, so no single context-independent fold
 represents a `worldFixed` term, given a separating context pair — and
-`degenerate_row5_witness_determined_and_monotone`, the counterexample showing
+`row5_degenerate_determined_and_monotone`, the counterexample showing
 nominative realization is false as an unconditional universal.
 
 Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
@@ -740,7 +740,7 @@ Record Entry).drop a`, both `[]` for any `a`/`b`, collapsing `rangeFold`/
 `foldAll` to the monoid unit `Γm.e` (`foldAll_nil`) regardless of which
 measure `fun e => μ e ξ` was supplied — so `worldFixed`/`worldMoving` are
 context-blind there too, even though they are genuinely context-*dependent*
-at a nonempty record (`row2_witness_nondegenerate`/`row5_witness_nondegenerate`
+at a nonempty record (`row2_nondegenerate`/`row5_nondegenerate`
 above already exhibit that, concretely, at `[e]`).
 
 This is a fact about the **term language's** denotations specifically — the
@@ -805,4 +805,4 @@ theorem no_term_denotes_context_claim {M V : Type} {Γm : FoldMonoid M}
   exact hne h2.symm
 
 end Grammar
-end Witness
+end Monimic

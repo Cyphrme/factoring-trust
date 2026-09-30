@@ -85,9 +85,9 @@ theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment (prefixGrowth
     determined claims (e.g. sparse-Merkle non-membership). Completeness exhibits
     `c` directly from the checker witness — no prover function is bundled. -/
 def snapshotScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (φ : Claim Entry Context) (Cert : Type) (Chk : Record Entry → Cert → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record Entry × Witness
+  Proof := Record Entry × Cert
   V := snapshotVerifier Γ.C Chk
   completeness := fun w ξ hφ =>
     let ⟨t, ht⟩ := (hChk w ξ).mp hφ
@@ -97,9 +97,9 @@ def snapshotScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     the checker witness and the reflexive `VC`-completeness proof — no prover function
     is bundled. -/
 def enduringScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (φ : Claim Entry Context) (Cert : Type) (Chk : Record Entry → Cert → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record Entry × Witness × Γ.VCProof
+  Proof := Record Entry × Cert × Γ.VCProof
   V := enduringVerifier Γ Chk
   completeness := fun w ξ hφ =>
     let ⟨t, ht⟩ := (hChk w ξ).mp hφ
@@ -110,9 +110,9 @@ def enduringScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     `enduringVerifier_sound` at prefix growth. -/
 theorem enduringScheme_enduringSound {Comm : Type}
     (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hm : Monotone (prefixGrowth Entry) φ) (Witness : Type)
-    (Chk : Record Entry → Witness → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    EnduringSound (enduringScheme Γ φ Witness Chk hChk) :=
+    (hm : Monotone (prefixGrowth Entry) φ) (Cert : Type)
+    (Chk : Record Entry → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    EnduringSound (enduringScheme Γ φ Cert Chk hChk) :=
   enduringVerifier_sound Γ hChk hm
 
 /-! ## Schemes are verifiers at the oracle -/
