@@ -23,14 +23,19 @@ starts or stops using a law fails the build.
 * `sufficiency` is the characterization's sufficiency: the constructions that
   build a scheme for a claim meeting the conditions. A law can rest on it, but
   it is not itself a row.
-* `halves` lists the biconditionals that state the characterization in its
-  several forms. Each is charged by the half a proof uses: the necessity half
-  (`Iff.mp`) charges each condition its right side states, with Determination
-  wherever it states Certifiability, since certifiability entails
-  determination (`Factoring.Certifiable.determined`); the sufficiency half
-  (`Iff.mpr`) charges `sufficiency`. The snapshot forms over the list model's
-  commitment build a verifier that needs that commitment injective, which is
-  `Factoring.prefix_commitment_binds`, so their sufficiency half charges
+* `halves` lists the biconditionals that state the characterization: the
+  model's own (`Factoring.characterization`, `Factoring.snapshot`), its
+  computable instance (`Effective.characterization`), and the list model's
+  forms at the oracle (`Factoring.characterization_oracle`,
+  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`). Each is
+  charged by the half a proof uses: the necessity half (`Iff.mp`) charges
+  each condition its right side states, with Determination wherever it
+  states Certifiability, since certifiability entails determination
+  (`Factoring.Certifiable.determined`); the sufficiency half (`Iff.mpr`)
+  charges `sufficiency`. At the oracle certifiability is determination, so
+  the oracle forms state no Certifiability. The list model's snapshot form
+  builds a verifier that needs the commitment injective, which is
+  `Factoring.prefix_commitment_binds`, so its sufficiency half charges
   Incompressibility as well.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
@@ -147,8 +152,8 @@ def laws : Array Law := #[
       ``Witness.PositionalBoundary.representation_fold] }
 ]
 
-/-- The characterization's biconditionals, at the model and at each of its
-    instances, with the laws each half charges. -/
+/-- The characterization's biconditionals, at the model and at its instances,
+    with the laws each half charges. -/
 def halves : Array Halves :=
   let enduring := #["Determination", "Certifiability", "Endurance"]
   let snapshot := #["Determination", "Certifiability"]
