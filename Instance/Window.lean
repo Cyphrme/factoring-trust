@@ -309,7 +309,8 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
 /-- The canonical block opener: an opening is accepted exactly when it is the true
     fold of a genuinely present block of *some* record committing to the given
     commitment — well-defined (in the sense of forcing a unique witnessing record)
-    by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
+    by the injectivity `prefix_commitment_binds Γ` gives, which is also exactly what
+    makes it sound. Confirms
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
     individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
     for `Commitment` itself. -/
