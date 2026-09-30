@@ -12,11 +12,11 @@ and proves no rule computed from the parts' cells can be exact.
 ## A cell is three guarantee bits
 
 Each of the six rows guarantees a subset of three properties: determination,
-certifiability at the determined projection, and monotonicity (`Cell.det`,
-`Cell.cert`, `Cell.mono`). Certifiability here is of the claim over the record,
-a checker that reads the record itself, not a bounded certificate over a
-commitment; no bit is a cost claim. Certifiability is stated at the determined
-projection, so its bit is set only where the determination bit is; the six
+certifiability, and monotonicity (`Cell.det`, `Cell.cert`, `Cell.mono`).
+Certifiability here is of the claim over the record, a checker that reads the
+record itself, not a bounded certificate over a commitment; no bit is a cost
+claim. The certifiability bit names `Certified`, determination together with
+certifiability, so its bit is set only where the determination bit is; the six
 rows are exactly the six bit triples with that property, and `Cell.ofBits`
 reads a triple back as its row. `Holds S eR c φ` says every bit `c` sets holds
 of `φ` at the stratum `S`; `Exact S eR c φ` says `c` is `φ`'s cell, each bit set
@@ -149,7 +149,7 @@ open EonEalm Witness.Grammar Witness.Composition
 
 universe u
 
-variable {Entry Context : Type} [Nonempty Context]
+variable {Entry Context : Type}
 
 /-! ## What a cell asserts of a claim, at a stratum -/
 
@@ -157,10 +157,12 @@ section Semantics
 
 variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 
-/-- Certified in `S`: determined, and certifiable in `S` at the determined
-    projection. The property the certifiability bit names. -/
+/-- Certified in `S`: determined, and certifiable in `S`. The property the
+    certifiability bit names, which carries the determination bit with it by
+    definition: the six rows are the bit triples whose certifiability bit
+    implies the determination bit (`Cell.bits_iff`). -/
 def Certified (φ : Claim Entry Context) : Prop :=
-  ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd)
+  Factoring.Determined φ ∧ Factoring.Certifiable S eR φ
 
 /-- Every bit `c` sets holds of `φ`: the cell may under-claim, never
     over-claim. -/
@@ -197,26 +199,28 @@ section Certifiability
 
 variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)}
 
-theorem certifiable_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : Certifiable S eR ψ') : Certifiable S eR ψ := by
+/-- Certifiability transports along pointwise agreement of claims. -/
+theorem certifiable_congr {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h : ∀ w ξ, φ w ξ ↔ ψ w ξ) (hc : Factoring.Certifiable S eR ψ) :
+    Factoring.Certifiable S eR φ := by
   obtain ⟨W, eW, Chk, hChk, hiff⟩ := hc
-  exact ⟨W, eW, Chk, hChk, fun w => (h w).trans (hiff w)⟩
+  exact ⟨W, eW, Chk, hChk, fun w ξ => (h w ξ).trans (hiff w ξ)⟩
 
 /-- **Certifiability closes under `∧` at every closed stratum.** The checker
     takes a pair of certificates and conjoins the parts' checkers, each
     reindexed along a projection. -/
-theorem certifiable_and (hS : S.Closed) {ψ₁ ψ₂ : Record Entry → Prop}
-    (h₁ : Certifiable S eR ψ₁) (h₂ : Certifiable S eR ψ₂) :
-    Certifiable S eR (fun w => ψ₁ w ∧ ψ₂ w) := by
+theorem certifiable_and (hS : S.Closed) {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h₁ : Factoring.Certifiable S eR φ) (h₂ : Factoring.Certifiable S eR ψ) :
+    Factoring.Certifiable S eR (fun w ξ => φ w ξ ∧ ψ w ξ) := by
   obtain ⟨W₁, e₁, C₁, hC₁, hi₁⟩ := h₁
   obtain ⟨W₂, e₂, C₂, hC₂, hi₂⟩ := h₂
-  refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∧ C₂ w t.2, ?_, fun w => ?_⟩
+  refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∧ C₂ w t.2, ?_, fun w ξ => ?_⟩
   · exact hS.dec_and
       (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.1)) hC₁
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd)))
       (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.2)) hC₂
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd)))
-  · show ψ₁ w ∧ ψ₂ w ↔ ∃ t : W₁ × W₂, C₁ w t.1 ∧ C₂ w t.2
+  · show φ w ξ ∧ ψ w ξ ↔ ∃ t : W₁ × W₂, C₁ w t.1 ∧ C₂ w t.2
     rw [hi₁, hi₂]
     exact ⟨fun ⟨⟨t₁, h₁⟩, ⟨t₂, h₂⟩⟩ => ⟨(t₁, t₂), h₁, h₂⟩,
       fun ⟨t, h₁, h₂⟩ => ⟨⟨t.1, h₁⟩, ⟨t.2, h₂⟩⟩⟩
@@ -226,13 +230,14 @@ variable (S eR) in
     `Stratum` encodes pairs but not sums, so the checker accepting either
     part's certificate cannot be built from `Stratum.Closed`. -/
 def CertifiableOr : Prop :=
-  ∀ ψ₁ ψ₂ : Record Entry → Prop, Certifiable S eR ψ₁ → Certifiable S eR ψ₂ →
-    Certifiable S eR (fun w => ψ₁ w ∨ ψ₂ w)
+  ∀ (X : Type) (φ ψ : Record Entry → X → Prop), Factoring.Certifiable S eR φ →
+    Factoring.Certifiable S eR ψ → Factoring.Certifiable S eR (fun w ξ => φ w ξ ∨ ψ w ξ)
 
-/-- The oracle stratum meets `CertifiableOr`: every predicate is certifiable
-    there. -/
+/-- The oracle stratum meets `CertifiableOr`: there certifiability is
+    determination (`Factoring.oracle_certifiable_iff`), which `∨` keeps. -/
 theorem oracle_certifiableOr : CertifiableOr (Entry := Entry) oracle () :=
-  fun _ _ _ _ => (certifiable_oracle_iff _).mpr (hasChecker_trivial _)
+  fun _ _ _ h₁ h₂ => (Factoring.oracle_certifiable_iff _).mpr fun w ξ ξ' =>
+    or_congr (h₁.determined w ξ ξ') (h₂.determined w ξ ξ')
 
 end Certifiability
 
@@ -254,8 +259,7 @@ theorem holds_and (hS : S.Closed) (ha : Holds S eR a φ) (hb : Holds S eR b ψ) 
     fun h => and_monotone (am h.1) (bm h.2)⟩
   obtain ⟨hd₁, c₁⟩ := ac h.1
   obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨and_determined hd₁ hd₂,
-    certifiable_congr (fun w => determinedProj_and hd₁ hd₂ _ w) (certifiable_and hS c₁ c₂)⟩
+  exact ⟨and_determined hd₁ hd₂, certifiable_and hS c₁ c₂⟩
 
 /-- **`∨` is sound at the meet**, at every stratum where certifiability closes
     under `∨`. -/
@@ -268,8 +272,7 @@ theorem holds_or (hS : CertifiableOr S eR) (ha : Holds S eR a φ) (hb : Holds S 
     fun h => or_monotone (am h.1) (bm h.2)⟩
   obtain ⟨hd₁, c₁⟩ := ac h.1
   obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨or_determined hd₁ hd₂,
-    certifiable_congr (fun w => determinedProj_or hd₁ hd₂ _ w) (hS _ _ c₁ c₂)⟩
+  exact ⟨or_determined hd₁ hd₂, hS _ _ _ c₁ c₂⟩
 
 /-- **`¬` is sound at `Cell.neg`**, at every stratum, closed or not: the rule
     asserts only determination, which negation preserves. -/

@@ -51,11 +51,10 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   (`commitment_codomain_embeds_record`).
 * `Core.Schemes` — the verification scheme, snapshot/enduring soundness.
 * `Core.Stratum` — the list model at any closed stratum: `trichotomy_at` and
-  `snapshot_at` as instances of `Core.Factoring`, record-only certifiability as
-  certifiability of the determined projection (`certifiable_iff_proj`), and the
-  oracle stratum's packaging (`trichotomy_ALL_iff`); determination and monotonicity
+  `snapshot_at` as instances of `Core.Factoring`, and the oracle stratum's forms
+  (`characterization_oracle`, `snapshot_oracle`); determination and monotonicity
   are necessary with no closure at all (`determined_monotone_of_enduringAt`).
-* `Core.Snapshot` — the snapshot characterization (`snapshot_characterization`).
+* `Core.Snapshot` — the list model's snapshot scheme (`snapshotScheme`).
 * `Core.Endurance` — EALM (`endurance_iff_monotone`).
 * `Core.CollisionExtraction` — the collision-extraction reduction, the commitment it
   constructs from a collision-resistance hypothesis, and the compressing digest that
@@ -64,9 +63,10 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   trilemma (`eon_trilemma_impossibility`).
 * `Core.Factorization` — the record-side forms `determined_iff_factors` and
   `monotone_iff_projUpClosed` the factorization display assembles.
-* `Core.Growth` — the list model over an arbitrary reflexive growth relation
-  (`endurance_iff_monotone_over`), with element inclusion as a second instance, and
-  the erasure lemma (`presence_endures_iff_erases_nothing`).
+* `Core.Growth` — the list model over an arbitrary reflexive growth relation, with
+  element inclusion as a second instance, and the erasure lemma
+  (`presence_endures_iff_erases_nothing`) over the class of growths that erase
+  nothing (`ErasesNothing`).
 * `Core.Design` — what the record carries: determination and certifiability under a
   design, the trust a claim owes (`Owes`), and the least design over a domain's
   recordable facts (`record_all_least_owed`).

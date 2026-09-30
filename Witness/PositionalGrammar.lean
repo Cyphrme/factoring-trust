@@ -252,9 +252,9 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
     commitment, positionally. `denote`
     unfolds the term to `positionalWindowClaim`, so this is
     `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `EonEalm.endurance_construction` at `hasChecker_trivial`, the route
-    the flat theorem takes through `rangeClaim`. -/
-theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    and `EonEalm.endurance_construction`, the route the flat theorem takes
+    through `rangeClaim`. -/
+theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
     Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
@@ -264,8 +264,7 @@ theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Factoring.Comm
     Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
     endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
       (Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
-      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)
-      (hasChecker_trivial _)⟩
+      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
 
 /-! ## CONSERVATIVITY — the flat grammar is the one-object case -/
 

@@ -307,17 +307,13 @@ section DischargesNonvacuity
     where `hfiber` makes it never hold). -/
 def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
-/-- **Hand-built, not routed through `snapshot_characterization_backward`.**
-    That general machinery goes through `Core.Axes.determinedProj`, which is
-    `noncomputable` and picks a canonical `Context` witness from the
-    `[Nonempty Context]` instance it takes — i.e. `Classical.choice`,
-    unconditionally, for ANY claim routed through it. `trivialClaim` never
-    needs to inspect `ξ` at all, so the always-accepting verifier below is
-    `SnapshotSound` by a one-line `trivial`, with no canonical-witness
-    machinery and no `Classical.choice` anywhere in reach — this is exactly
-    the difference between "a scheme exists because SOME claim is
-    `Determined`" (needs choice to name a representative world) and "THIS
-    claim needs no representative at all." -/
+/-- **Hand-built, not routed through `snapshot_oracle`.** That general
+    machinery builds a verifier that recomputes the commitment and checks a
+    certificate carrying a context at which the claim holds. `trivialClaim`
+    never needs to inspect `ξ` at all, so the always-accepting verifier below
+    is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
+    the difference between "a scheme exists because the claim is
+    `Determined`" and "THIS claim needs no certificate at all." -/
 def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme Γ (trivialClaim Entry Context) where
   Proof := Unit
   V := fun _ _ => True

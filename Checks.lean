@@ -81,10 +81,10 @@ info: 'Factoring.Certifiable.determined' does not depend on any axioms
 #print axioms Factoring.Certifiable.determined
 
 /--
-info: 'EonEalm.certifiable_iff_proj' depends on axioms: [Classical.choice]
+info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.certifiable_iff_proj
+#print axioms Factoring.oracle_certifiable_iff
 
 /--
 info: 'TrichotomyComp.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -153,19 +153,19 @@ info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Qu
 #print axioms Instance.PositionalWindow.count_certCost
 
 /--
-info: 'EonEalm.snapshot_characterization' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.snapshot_oracle' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.snapshot_characterization
+#print axioms EonEalm.snapshot_oracle
 
 /--
-info: 'EonEalm.endurance_iff_monotone' depends on axioms: [propext, Classical.choice]
+info: 'EonEalm.endurance_iff_monotone' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms EonEalm.endurance_iff_monotone
 
 /--
-info: 'EonEalm.trichotomy_at' depends on axioms: [Classical.choice]
+info: 'EonEalm.trichotomy_at' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms EonEalm.trichotomy_at
@@ -189,12 +189,10 @@ info: 'TrichotomyComp.certifiability_trilemma_impossibility' depends on axioms: 
 #print axioms TrichotomyComp.certifiability_trilemma_impossibility
 
 /--
-info: 'Effective.NonCertifiable.stuckClaim_not_computableMembership' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
+info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.NonCertifiable.stuckClaim_not_computableMembership
+#print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
 info: 'Witness.Grammar.Term.cell_surjective' does not depend on any axioms
@@ -269,10 +267,10 @@ info: 'Trichotomy.Transport.LiftChain.verifierOf_spec' does not depend on any ax
 #print axioms Trichotomy.Transport.LiftChain.verifierOf_spec
 
 /--
-info: 'Effective.Lifting.lift_snapshot_scheme_of_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Lifting.lift_snapshot_scheme_of_membership
+#print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
 
 /--
 info: 'Trichotomy.Transport.liftedAndVerifier_imageSound' does not depend on any axioms
@@ -281,7 +279,7 @@ info: 'Trichotomy.Transport.liftedAndVerifier_imageSound' does not depend on any
 #print axioms Trichotomy.Transport.liftedAndVerifier_imageSound
 
 /--
-info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext, Classical.choice]
+info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
@@ -341,13 +339,13 @@ info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, C
 #print axioms Effective.Composition.or_closed_row1_comp
 
 /--
-info: 'Witness.Connectives.holds_and' depends on axioms: [propext, Classical.choice]
+info: 'Witness.Connectives.holds_and' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Witness.Connectives.holds_and
 
 /--
-info: 'Witness.Connectives.holds_or' depends on axioms: [propext, Classical.choice]
+info: 'Witness.Connectives.holds_or' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Witness.Connectives.holds_or
@@ -503,7 +501,7 @@ info: 'Witness.PositionalGrammar.adequacy_nominative' depends on axioms: [propex
 #print axioms Witness.PositionalGrammar.adequacy_nominative
 
 /--
-info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Witness.PositionalGrammar.checkedFixed_sound
@@ -617,7 +615,7 @@ info: 'Instance.Identity.oneView_agreement_undetermined' depends on axioms: [pro
 #print axioms Instance.Identity.oneView_agreement_undetermined
 
 /--
-info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Instance.Identity.divergence_enduring
@@ -682,10 +680,9 @@ example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Factoring.Determined φ :
     `Entry := ℕ` under Mathlib's `Denumerable ℕ` — the alphabet hypothesis
     `Effective.NonCertifiable` needs is met by the simplest possible
     alphabet. -/
-example : ¬ TrichotomyComp.ComputableMembership
-    (determinedProj (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool)
-      (Effective.NonCertifiable.stuckClaim_determined Bool)) :=
-  Effective.NonCertifiable.stuckClaim_not_computableMembership Bool
+example : ¬ Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
+  Effective.NonCertifiable.stuckClaim_not_certifiable Bool
 
 open Trichotomy.Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
@@ -743,7 +740,7 @@ example :
       (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
         (TrichotomyComp.inclusionClaim_determined Bool 3))
       (idCommitmentComp (Entry := ℕ)) Computable.id).mpr
-    (TrichotomyComp.inclusionClaim_computableMembership (Entry := ℕ) Bool 3)
+    (TrichotomyComp.inclusionClaim_certifiable (Entry := ℕ) Bool 3)
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
     characterization's condition is satisfiable, while
@@ -905,9 +902,8 @@ theorem headChainφ_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChai
 def headChainChk (w : Record HeadChainB) (_ : Unit) : Prop :=
   (headChainE1 ∈ w ∧ headChainE2 ∈ w) ∧ headChainE3 ∈ w
 
-theorem headChainφ_hnp :
-    ∀ w, determinedProj headChainφ headChainφ_det w ↔ ∃ t, headChainChk w t :=
-  fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
+theorem headChainφ_checker : ∀ w ξ, headChainφ w ξ ↔ ∃ t, headChainChk w t :=
+  fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
 
 /-- The head's chain, verified at its own last record: `LiftChain.andScheme` at
     `idCommitment` over B's alphabet. -/
@@ -915,15 +911,15 @@ noncomputable def headChainScheme :
     Scheme (idCommitment (Entry := HeadChainB))
       (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → HeadChainB) id headChainψ)
         headChainφ) :=
-  headChainPrev.andScheme (Context := Bool) id headChainφ_det Unit headChainChk headChainφ_hnp
+  headChainPrev.andScheme (Context := Bool) id Unit headChainChk headChainφ_checker
     (idCommitment (Entry := HeadChainB))
 
 /-- (i), first half: `LiftChain.andScheme_enduringSound` at the concrete instance
     above — the head's example, four results settled in one record and three
     more in the next, verified by the next record's own scheme. -/
 theorem headChainScheme_enduringSound : EnduringSound headChainScheme :=
-  headChainPrev.andScheme_enduringSound (Context := Bool) id headChainφ_det headChainφ_mono
-    Unit headChainChk headChainφ_hnp (idCommitment (Entry := HeadChainB))
+  headChainPrev.andScheme_enduringSound (Context := Bool) id headChainφ_mono
+    Unit headChainChk headChainφ_checker (idCommitment (Entry := HeadChainB))
 
 /-- (i), at the rejected record: A's lifted claim holds there, carried by
     `headChainE1`, which satisfies all four of A's readings
@@ -991,34 +987,34 @@ example :
 /-! ### (k) the checked/unchecked certifiability probe: a checked and an
 unchecked term whose certifiability genuinely differs -/
 
-/-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation's
-    determined projection genuinely IS `ComputableMembership` — the proof its
-    tag is required to carry. -/
+/-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation genuinely
+    IS computably certifiable — the proof its tag is required to carry. -/
 example :
-    ∃ hd : Factoring.Determined (Witness.Grammar.denote Bool
-        (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)),
-      TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+      (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)) :=
   (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
-/-- Row 4 (unchecked, same concrete types): its denotation's determined
-    projection genuinely is NOT `ComputableMembership` — the tag is not
-    required to prove this (an "unchecked" row carries no certifiability
-    obligation, `certSignature .row4 = True`), but the fact holds of this
-    particular witness regardless, so the two tags are not trivially
-    interchangeable. -/
+/-- Row 4 (unchecked, same concrete types): its denotation is determined and
+    genuinely NOT computably certifiable — the tag is not required to prove
+    this (an "unchecked" row carries no certifiability obligation,
+    `certSignature .row4 = True`), but the fact holds of this particular
+    witness regardless, so the two tags are not trivially interchangeable. -/
 example :
-    ∃ hd : Factoring.Determined (Witness.Grammar.denote Bool
-        (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
-      ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+    Factoring.Determined (Witness.Grammar.denote Bool
+        (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) ∧
+      ¬ Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+        (Witness.Grammar.denote Bool
+          (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) :=
   Effective.HonestGrammar.row4_not_certifiable
 
 /-- Row 1 over the positional grammar (same concrete types): the flat
-    witness read through `ofFlat` still carries its computable-membership
+    witness read through `ofFlat` still carries its computable certifiability
     proof, so the positional `CTerm`'s obligation is inhabited. -/
 example :
-    ∃ hd : Factoring.Determined (Witness.PositionalGrammar.denote Bool
-        (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term),
-      TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
+    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+      (Witness.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
   (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
@@ -1028,16 +1024,14 @@ open Witness.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
-    ∃ hand : Factoring.Determined (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)),
-      TrichotomyComp.ComputableMembership (determinedProj _ hand) ∧
-        Factoring.Monotone (prefixGrowth ℕ) (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-          (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
+    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+        (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+          (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) ∧
+      Factoring.Monotone (prefixGrowth ℕ) (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
   Effective.Composition.and_closed_row1_comp
-    (TrichotomyComp.inclusionClaim_determined Bool 3)
-    (TrichotomyComp.inclusionClaim_determined Bool 5)
-    (TrichotomyComp.inclusionClaim_computableMembership Bool 3)
-    (TrichotomyComp.inclusionClaim_computableMembership Bool 5)
+    (TrichotomyComp.inclusionClaim_certifiable Bool 3)
+    (TrichotomyComp.inclusionClaim_certifiable Bool 5)
     (TrichotomyComp.inclusionClaim_monotone Bool 3)
     (TrichotomyComp.inclusionClaim_monotone Bool 5)
 
@@ -1263,11 +1257,11 @@ example (D : Type) (d : Record ℕ × Bool → D) :
   refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .voucher ?_
   rintro ⟨W, eW, Chk, hChk, hφ⟩
   letI := eW
-  exact Effective.NonCertifiable.stuckClaim_not_computableMembership Bool
+  exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool
     ⟨W, eW, fun w t => Chk (w, true) t,
       TrichotomyComp.ComputablePred.comp hChk
         ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
-      fun w => hφ (w, true) ()⟩
+      fun w _ => hφ (w, true) ()⟩
 
 /-- Over the computable design that records the number, the claim that it is
     `0` is determined, so a checker given the context yields one reading the

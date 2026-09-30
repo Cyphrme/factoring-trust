@@ -13,8 +13,8 @@ no computable-stratum evidence scheme.
 
 ## Where the non-certifiability comes from
 
-Not from a hypothesis. `TrichotomyComp.ComputableMembership` is the Σ₁ side of the
-computable trichotomy; `computableMembership_rePred` below identifies it with
+Not from a hypothesis. Certifiability at the computable stratum is the Σ₁ side of
+the computable trichotomy; `certifiable_rePred` below identifies it with
 Mathlib's `REPred` (recursive enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
@@ -34,9 +34,9 @@ only reach a non-Σ₁ predicate if the alphabet is rich enough to name programs
 coding — is the hypothesis taken here, and it is a hypothesis about the *alphabet*, never about
 certifiability.
 
-Some such hypothesis is forced, and `computableMembership_of_isEmpty` proves it: over
-an empty alphabet `Record` collapses to `{[]}` and *every* claim's projection is
-`ComputableMembership`, so the `¬C` cells are genuinely empty there: the degenerate
+Some such hypothesis is forced, and `certifiable_of_isEmpty` proves it: over
+an empty alphabet `Record` collapses to `{[]}` and *every* claim that reads only
+the record is computably certifiable, so the `¬C` cells are genuinely empty there: the degenerate
 case stated as a theorem rather than left as a warning.
 
 `[Denumerable Entry]` is satisfiable (nothing in `Core` constrains `Entry`'s
@@ -49,18 +49,20 @@ namespace Effective.NonCertifiable
 
 open EonEalm TrichotomyComp
 
-variable {Entry Context : Type} [Nonempty Context]
+variable {Entry Context : Type}
 
 /-! ## Σ₁ membership *is* recursive enumerability -/
 
-/-- `ComputableMembership` — a Σ₁-witness checker that is `ComputablePred`, existentially
-    quantified over the witness type — implies Mathlib's `REPred`, the domain of a
-    partial computable function. The bridge is an unbounded search over the witness
+/-- Certifiability at the computable stratum — a Σ₁-witness checker that is
+    `ComputablePred`, existentially quantified over the witness type — makes the
+    claim, read at any one context, Mathlib's `REPred`, the domain of a partial
+    computable function. The bridge is an unbounded search over the witness
     type's `Primcodable` coding: `Nat.rfind` scans ℕ, decodes each index as a candidate
     witness, and halts on the first one the checker accepts. Without this, no
     computable-stratum claim can be *refuted*, only established. -/
-theorem computableMembership_rePred [Primcodable Entry] {ψ : Record Entry → Prop}
-    (h : ComputableMembership ψ) : REPred ψ := by
+theorem certifiable_rePred [Primcodable Entry] {X : Type} {φ : Record Entry → X → Prop}
+    (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (ξ : X) : REPred fun w => φ w ξ := by
   obtain ⟨W, hWPC, Chk, hChk, hiff⟩ := h
   letI := hWPC
   -- The checker as a `Bool`-valued computable function. `computable_iff` supplies it
@@ -82,13 +84,13 @@ theorem computableMembership_rePred [Primcodable Entry] {ψ : Record Entry → P
   · intro hdom
     obtain ⟨n, hn, -⟩ := Nat.rfind_dom.1 hdom
     simp only [PFun.coe_val, Part.mem_some_iff] at hn
-    refine (hiff w).2 ?_
+    refine (hiff w ξ).2 ?_
     rcases hdec : Encodable.decode (α := W) n with - | t
     · rw [hdec] at hn; simp at hn
     · rw [hdec] at hn
       exact ⟨t, (hgiff w t).2 (by simpa using hn.symm)⟩
   · intro hψ
-    obtain ⟨t, ht⟩ := (hiff w).1 hψ
+    obtain ⟨t, ht⟩ := (hiff w ξ).1 hψ
     -- `encode t` is an index the search accepts, and every earlier index is total.
     refine Nat.rfind_dom.2 ⟨Encodable.encode t, ?_, fun {_} _ => trivial⟩
     simp [PFun.coe_val, Encodable.encodek, (hgiff w t).1 ht]
@@ -103,18 +105,20 @@ theorem rePred_comp {α β} [Primcodable α] [Primcodable β] {p : β → Prop} 
 
 /-! ## The degenerate alphabet — why the hypothesis below is forced -/
 
-/-- Over an empty alphabet `Record` has exactly one element, so every claim's
-    projection is `ComputableMembership` and the `¬C` cells are empty: it is the
-    alphabet's richness, not any choice of claim, that makes non-certifiability
-    reachable at all. -/
-theorem computableMembership_of_isEmpty [Primcodable Entry] [IsEmpty Entry]
-    (ψ : Record Entry → Prop) : ComputableMembership ψ := by
+/-- Over an empty alphabet `Record` has exactly one element, so every claim that
+    reads only the record is computably certifiable and the `¬C` cells are empty:
+    it is the alphabet's richness, not any choice of claim, that makes
+    non-certifiability reachable at all. -/
+theorem certifiable_of_isEmpty [Primcodable Entry] [IsEmpty Entry] {X : Type}
+    (ψ : Record Entry → Prop) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w (_ : X) => ψ w) := by
   classical
   have hnil : ∀ w : Record Entry, w = [] := fun w => match w with
     | [] => rfl
     | e :: _ => (IsEmpty.false e).elim
   refine ⟨Unit, inferInstance, fun w _ => ψ w, ?_,
-    fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   refine ComputablePred.computable_iff.2
     ⟨fun _ => decide (ψ ([] : Record Entry)), Computable.const _, funext fun p => propext ?_⟩
   rw [hnil p.1]
@@ -194,18 +198,19 @@ theorem stuckClaim_monotone (Context : Type) :
   rintro w w' _ ⟨e, hmem, hdiv⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hdiv⟩
 
-/-- **The non-certifiability, proved.** Restricting the claim's projection along
-    `c ↦ [codeEntry c]` gives exactly `¬(eval c 0).Dom`, which is not r.e.
-    (`ComputablePred.halting_problem_not_re`); `computableMembership_rePred` carries
-    that back to `ComputableMembership`. -/
-theorem stuckClaim_not_computableMembership (Context : Type) [Nonempty Context] :
-    ¬ ComputableMembership
-      (determinedProj (stuckClaim (Entry := Entry) Context) (stuckClaim_determined Context)) := by
+/-- **The non-certifiability, proved.** Restricting the claim, at any context,
+    along `c ↦ [codeEntry c]` gives exactly `¬(eval c 0).Dom`, which is not r.e.
+    (`ComputablePred.halting_problem_not_re`); `certifiable_rePred` carries that
+    back to certifiability. -/
+theorem stuckClaim_not_certifiable (Context : Type) [Nonempty Context] :
+    ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (stuckClaim (Entry := Entry) Context) := by
   intro h
   refine ComputablePred.halting_problem_not_re 0 ?_
   refine REPred.of_eq
-    (rePred_comp (computableMembership_rePred h) singletonRecord_computable) fun c => ?_
-  simp [determinedProj, stuckClaim, Diverges, entryCode_codeEntry]
+    (rePred_comp (certifiable_rePred h Classical.ofNonempty) singletonRecord_computable)
+    fun c => ?_
+  simp [stuckClaim, Diverges, entryCode_codeEntry]
 
 /-! ## Row 6 — `(D, ¬C, ¬M)`, the same failure composed with expiry
 
@@ -220,7 +225,6 @@ theorem unsettledClaim_determined (Context : Type) :
     Factoring.Determined (unsettledClaim (Entry := Entry) Context) :=
   fun _ _ _ => Iff.rfl
 
-omit [Nonempty Context] in
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
 theorem unsettledClaim_not_monotone (ξ : Context) :
@@ -232,20 +236,23 @@ theorem unsettledClaim_not_monotone (ξ : Context) :
   exact not_diverges_settledEntry
     (hmono [] _ ξ h0 hext _ (List.mem_singleton_self _))
 
-theorem unsettledClaim_not_computableMembership (Context : Type) [Nonempty Context] :
-    ¬ ComputableMembership
-      (determinedProj (unsettledClaim (Entry := Entry) Context) (unsettledClaim_determined Context)) := by
+/-- Row 6's non-certifiability, by the same restriction as
+    `stuckClaim_not_certifiable`. -/
+theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
+    ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (unsettledClaim (Entry := Entry) Context) := by
   intro h
   refine ComputablePred.halting_problem_not_re 0 ?_
   refine REPred.of_eq
-    (rePred_comp (computableMembership_rePred h) singletonRecord_computable) fun c => ?_
-  simp [determinedProj, unsettledClaim, Diverges, entryCode_codeEntry]
+    (rePred_comp (certifiable_rePred h Classical.ofNonempty) singletonRecord_computable)
+    fun c => ?_
+  simp [unsettledClaim, Diverges, entryCode_codeEntry]
 
 /-! ## The cells, closed against the computable snapshot biconditional
 
 The certifiability trilemma's impossibility corner
 (`certifiability_trilemma_impossibility`, the forward direction of
-`trichotomy_snap_COMP_iff`) turns each `¬ComputableMembership` into the statement the
+`trichotomy_snap_COMP_iff`) turns each non-certifiability into the statement the
 cell table actually makes: no scheme, over any commitment whose commitment function
 is `Computable`. Snapshot-soundness is the *weaker* obligation, so refuting it
 refutes enduring soundness too. -/
@@ -257,7 +264,7 @@ theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm 
     ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
   certifiability_trilemma_impossibility Γ (stuckClaim Context) hCComp
-    (stuckClaim_determined Context) (stuckClaim_not_computableMembership Context)
+    (stuckClaim_not_certifiable Context)
 
 /-- The enduring form of row 4's cell, which is the one the row's monotonicity would
     otherwise buy: `EnduringSound` implies `SnapshotSound`, so the same refutation

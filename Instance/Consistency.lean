@@ -389,7 +389,7 @@ def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
     Soundness (`H`, through `compactPrefixScheme_snapshotSound`) supplies
     that `w`'s `[0, w₀.length)` summary is `w₀`'s; `PeakBinding` carries
     that equality to the entries. `Nonempty Context` only instantiates the
-    `Determined` claim once, as `queryClaim_hnp` does. -/
+    `Determined` claim once. -/
 theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg)
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op

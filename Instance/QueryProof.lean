@@ -12,7 +12,7 @@ over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
 `Monotone`, so `endurance_construction` (`Core.Endurance`'s reverse leg) hands one
-back at the oracle stratum (`hasChecker_trivial`), and the constructed verifier is the
+back at the oracle stratum, and the constructed verifier is the
 demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
 The bounded, succinct scheme for this same claim — a certificate of at most
@@ -126,30 +126,21 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Factoring.Monotone (prefixGrowth
   rw [htake]
   exact heq
 
-/-- Certifiability, at the oracle stratum: trivially satisfiable, per
-    `Core.Corollaries.hasChecker_trivial` — the same triviality every instance
-    cites rather than re-derives. Certifiability at the computable stratum is
-    the `Effective` library's concern. -/
-theorem queryClaim_hnp [Nonempty Context] (b : Nat) (v : V) :
-    HasChecker (determinedProj (queryClaim Γm μ finalize Context b v)
-      (queryClaim_determined Γm μ finalize b v)) :=
-  hasChecker_trivial _
-
 /-! ## The scheme, obtained from the biconditional's reverse leg
 
 `queryClaim` is `Determined` and `Monotone`; `endurance_construction` (`Core.
 Endurance`'s ⟸ direction) therefore hands back an enduring-sound scheme with no
 further work — the constructed verifier IS the demonstration. Its certificate is the
-generic one (`Record × Unit × Γ.VCProof`, from `hasChecker_trivial`'s `Witness :=
-Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
+generic one (`Record × Unit × Γ.VCProof`, over the checker
+`Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete, bounded scheme is exhibited separately
 (`Instance.Window.prefixScheme`). -/
 
-theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
+theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
   endurance_construction Γ (queryClaim Γm μ finalize Context b v)
     (queryClaim_determined Γm μ finalize b v)
-    (queryClaim_monotone Γm μ finalize b v) (queryClaim_hnp Γm μ finalize b v)
+    (queryClaim_monotone Γm μ finalize b v)
 
 /-! ## Provable absence of refutation, as a query proof
 
@@ -264,8 +255,6 @@ theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefi
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
-  haveI : Nonempty Context := ⟨ξ⟩
-  eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (hasChecker_trivial _)
-    (isTip_not_monotone w₀ e ξ)
+  eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof

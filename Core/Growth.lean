@@ -8,14 +8,12 @@ import Core.Endurance
 states the trichotomy over any record type with a reflexive growth relation, and
 this module reads it back at the list model with the growth left free.
 
-* `endurance_iff_monotone_over`: over any reflexive relation `grow`, with an
-  extension proof sound and complete for it, a determined, certifiable claim has an
-  enduring scheme iff it is monotone over `grow`. It is `Factoring.trichotomy` at
-  the oracle stratum.
+* `Factoring.trichotomy` holds over any reflexive growth: with an extension
+  proof sound and complete for it, a certifiable claim has an enduring scheme
+  iff it is monotone over that growth. `Factoring.snapshot` takes the
+  commitment function and its injectivity and no growth relation at all.
 * **Element inclusion** (`Incl`, `inclGrowth`) is a second instance: a reflexive
   order that is not a prefix order, and the order CALM's monotonicity lives over.
-* `snapshot_characterization_orderfree`: the snapshot leg takes the commitment
-  function and its injectivity and no growth relation at all.
 * `presence_endures_iff_erases_nothing`: over any reflexive growth, every claim
   that an entry is present endures exactly when growth erases nothing.
   `erases_nothing_of_presence_verifiable` is its necessity half at every
@@ -34,38 +32,12 @@ universe u
 
 variable {Entry Context : Type} [Nonempty Context]
 
-/-- **`Core.Endurance`'s biconditional over an arbitrary growth relation.**
-    `Factoring.trichotomy` at the oracle stratum, with the commitment taken apart
-    into the two obligations that face the order — `VC`'s soundness and
-    completeness — so the hypothesis list is exactly what the proof consumes.
-    `binding` does not appear: the enduring leg never uses it, and `hrefl` is the
-    only property of `grow` required. -/
-theorem endurance_iff_monotone_over
-    (grow : Record Entry → Record Entry → Prop) (hrefl : ∀ w, grow w w)
-    {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
-    (VC : Comm → Comm → VCProof → Prop)
-    (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → grow w₀ w)
-    (vc_complete : ∀ w₀ w, grow w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim Entry Context) (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
-    (∃ (Proof : Type) (V : Comm → Proof → Prop),
-        (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
-        (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
-      ↔ (∀ w w' ξ, φ w ξ → grow w w' → φ w' ξ) := by
-  let G : Factoring.Growth (Record Entry) := ⟨grow, hrefl⟩
-  let Γ : Factoring.Commitment G Comm :=
-    ⟨C, VCProof, VC, fun w₀ w π h => vc_sound w₀ w _ _ π h rfl rfl, vc_complete⟩
-  have hcert : Factoring.Certifiable oracle () φ :=
-    certifiable_iff_proj.mpr ⟨hd, (certifiable_oracle_iff _).mpr hnp⟩
-  have h := Factoring.trichotomy (eR := ()) (eC := ()) oracle_closed Γ () trivial trivial φ
-  exact ⟨fun ⟨P, V, hc, hs⟩ => (h.mp ⟨P, (), V, trivial, hc, hs⟩).2,
-    fun hm => let ⟨P, _, V, _, hc, hs⟩ := h.mpr ⟨hcert, hm⟩; ⟨P, V, hc, hs⟩⟩
-
 /-! ## Element inclusion, which is not a prefix order
 
 The order CALM's monotonicity is stated over is set inclusion on fact bases, not
 prefix on a log. `Incl` is its shape here: reflexive, transitive, and **not**
 antisymmetric — so it is not a partial order at all, and `Core.Model`'s
-`ext_antisymm` has no analogue. The biconditional holds over it regardless. -/
+`ext_antisymm` has no analogue. `Factoring.trichotomy` holds over it regardless. -/
 
 /-- Element inclusion: every entry of `w` occurs in `w'`. -/
 def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
@@ -94,20 +66,6 @@ def inclIdCommitment : Factoring.Commitment (inclGrowth Entry) (Record Entry) wh
   VC h₀ h _ := Incl h₀ h
   sound _ _ _ h := h
   complete _ _ h := ⟨(), h⟩
-
-/-- The biconditional over inclusion. Nothing in the proof noticed the change of
-    order. Inhabited by `inclIdCommitment`. -/
-theorem endurance_iff_monotone_incl
-    {Comm : Type} (C : Record Entry → Comm) (VCProof : Type)
-    (VC : Comm → Comm → VCProof → Prop)
-    (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → Incl w₀ w)
-    (vc_complete : ∀ w₀ w, Incl w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim Entry Context) (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
-    (∃ (Proof : Type) (V : Comm → Proof → Prop),
-        (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
-        (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
-      ↔ (∀ w w' ξ, φ w ξ → Incl w w' → φ w' ξ) :=
-  endurance_iff_monotone_over Incl incl_refl C VCProof VC vc_sound vc_complete φ hd hnp
 
 /-! ## Presence endures exactly when growth erases nothing
 
@@ -190,37 +148,16 @@ theorem existsEntry_monotone (p : Entry → Prop) :
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hp⟩
 
-/-! ## The snapshot leg — order-free by construction -/
-
-/-- **The snapshot characterization with no order in sight.** `φ` admits a
-    snapshot-sound scheme over an injective commitment function iff `φ` is
-    record-determined and `φ̂` is certifiable: `Factoring.snapshot` at the oracle
-    stratum. The surviving hypotheses are `C` and injectivity, nothing else. -/
-theorem snapshot_characterization_orderfree {Comm : Type}
-    (C : Record Entry → Comm) (hbind : ∀ w w', C w = C w' → w = w') (φ : Claim Entry Context) :
-    (∃ (Proof : Type) (V : Comm → Proof → Prop),
-        (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
-        (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
-      ↔ ∃ hd : Factoring.Determined φ, HasChecker (determinedProj φ hd) := by
-  have h := Factoring.snapshot (eR := ()) (eC := ()) oracle_closed C hbind trivial trivial φ
-  refine ⟨fun ⟨P, V, hc, hs⟩ => ?_, fun hn => ?_⟩
-  · obtain ⟨hd, hn⟩ := certifiable_iff_proj.mp
-      (h.mp ⟨P, (), V, trivial, hc, fun w c hv _ ξ hw => hw ▸ hs w c hv ξ⟩)
-    exact ⟨hd, (certifiable_oracle_iff _).mp hn⟩
-  · obtain ⟨hd, hn⟩ := hn
-    obtain ⟨P, _, V, _, hc, hs⟩ :=
-      h.mpr (certifiable_iff_proj.mpr ⟨hd, (certifiable_oracle_iff _).mpr hn⟩)
-    exact ⟨P, V, hc, fun w c hv ξ => hs w c hv w ξ rfl⟩
-
 /-! ## The restriction cure
 
-`endurance_iff_monotone_over` above shows *reflexivity* alone builds an enduring
-scheme once `φ` is already `Monotone`. The complementary fact: fixing a claim to a
-single vantage point `w_t` (its "as-of-`t` restriction") is `Monotone` for **every**
-`φ`, and the property doing that work is *transitivity* of `⊑` — reflexivity never
+`Factoring.trichotomy` shows *reflexivity* alone builds an enduring scheme once
+`φ` is already `Monotone`. The complementary fact: fixing a claim to a single
+vantage point `w_t` (its "as-of-`t` restriction") is `Monotone` for **every** `φ`,
+and the property doing that work is *transitivity* of `⊑` — reflexivity never
 appears in the proof below. Stating both side by side is the paper's asymmetry
-claim made mechanical, not merely asserted: `endurance_iff_monotone_over` consumes
-`hrefl` and nothing else; `asOf_monotone` consumes `ext_trans` and nothing else. -/
+claim made mechanical, not merely asserted: `Factoring.trichotomy` consumes
+`Growth.refl` and nothing else of growth; `asOf_monotone` consumes `ext_trans` and
+nothing else. -/
 
 /-- The as-of-`t` restriction of `φ`: true at `w` once the anchor record `w_t` has
     already been reached (`w_t ⊑ w`) and `φ` held there. -/
@@ -236,7 +173,7 @@ omit [Nonempty Context] in
 /-- **The restriction's missing half.** `asOf_monotone` shows the restricted
     claim is cheap in the sense that monotone claims are cheap in general
     (`fun _ _ => True` is monotone too); this closes the vacuity objection
-    `hasChecker_trivial` exists to pre-empt, by tying the restriction back
+    by tying the restriction back
     to `φ` itself: at the anchor `w_t` exactly, `asOf w_t φ` is *equivalent*
     to `φ`, not merely implied by it. `ext_refl` supplies the forward
     direction (reflexivity, the complement to `asOf_monotone`'s transitivity),
@@ -255,32 +192,16 @@ theorem asOf_determined {φ : Claim Entry Context} (hd : Factoring.Determined φ
   · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mp hφ⟩
   · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mpr hφ⟩
 
-/-- `asOf w_t φ` inherits `HasChecker` from `φ`'s: the same witness/checker
-    pair for `φ`'s determined projection at the single point `w_t`, guarded by
-    `w_t ⊑ w`. -/
-theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Factoring.Determined φ)
-    (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
-    HasChecker (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
-  obtain ⟨Witness, Chk, hchk⟩ := hnp
-  refine ⟨Witness, fun w t => w_t ⊑ w ∧ Chk w_t t, fun w => ⟨?_, ?_⟩⟩
-  · intro h
-    obtain ⟨hext, hφ⟩ := (determinedProj_iff (asOf_determined hd w_t) w (Classical.ofNonempty)).mp h
-    obtain ⟨t, ht⟩ := (hchk w_t).mp ((determinedProj_iff hd w_t (Classical.ofNonempty)).mpr hφ)
-    exact ⟨t, hext, ht⟩
-  · rintro ⟨t, hext, ht⟩
-    refine (determinedProj_iff (asOf_determined hd w_t) w (Classical.ofNonempty)).mpr ⟨hext, ?_⟩
-    exact (determinedProj_iff hd w_t (Classical.ofNonempty)).mp ((hchk w_t).mpr ⟨t, ht⟩)
-
-/-- **Every determined, certifiable claim has a monotone as-of-`t` restriction,
-    hence an enduring scheme** — the restriction cure composed with
-    `endurance_construction`: pin `φ` to a fixed vantage point, get
+omit [Nonempty Context] in
+/-- **Every determined claim has a monotone as-of-`t` restriction, hence an
+    enduring scheme** — the restriction cure composed with
+    `endurance_iff_monotone`: pin `φ` to a fixed vantage point, get
     monotonicity for free by transitivity, and the enduring scheme follows with
     no further hypothesis on `φ` itself (in particular `φ` need not be
     `Monotone`). -/
-theorem asOf_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
+theorem asOf_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) (hd : Factoring.Determined φ) (w_t : Record Entry) :
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
-  endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)
-    (asOf_monotone w_t φ) (asOf_hasChecker hd hnp w_t)
+  (endurance_iff_monotone Γ (asOf w_t φ) (asOf_determined hd w_t)).mpr (asOf_monotone w_t φ)
 
 end EonEalm

@@ -26,8 +26,9 @@ in a given `Entry`/`Context`, type parameters that carry no assumed
 inhabitant — the `inclusionClaim`/`absenceClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves,
-modelling no generator; `Core.Corollaries`' `hasChecker_trivial` is why the
-oracle stratum cannot manufacture a `¬Σ₁` fact either).
+modelling no generator; certifiability at the oracle is determination
+(`Factoring.oracle_certifiable_iff`), which is why the oracle stratum cannot
+manufacture a `¬Σ₁` fact either).
 
 The two `¬C` rows carry both grades. Their *cited* witness is degeneracy,
 as below. Their *mechanized* inhabitant is a different claim — divergence
@@ -72,7 +73,7 @@ theorem inclusionClaim_monotone (e : Entry) : Factoring.Monotone (prefixGrowth E
   exact List.mem_append_left u hmem
 
 /-! Certifiability is **mechanized**, cited from `Effective.Trichotomy`
-(`TrichotomyComp.inclusionClaim_computableMembership`) — this file stays
+(`TrichotomyComp.inclusionClaim_certifiable`) — this file stays
 Core-only and does not reproduce it. -/
 
 /-! ## Row 2 — (¬D, –, M), "trust the witness-of-history" -/
@@ -131,8 +132,8 @@ this package is built to state).
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.stuckClaim` — "some entry names a build that
-never terminates" — `Determined`, `Monotone`, and proved to fail
-`ComputableMembership` from the halting problem. No new Lean content in
+never terminates" — `Determined`, `Monotone`, and proved not computably
+certifiable from the halting problem. No new Lean content in
 this row: both witnesses live elsewhere. -/
 
 /-! ## Row 5 — (¬D, –, ¬M), "authored-by-A and currently-absent" -/

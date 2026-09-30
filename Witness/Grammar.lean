@@ -48,15 +48,15 @@ six-constructor type, and every metatheorem below would carry two dead cases.
 ## Base case reused, not re-derived
 
 `Instance.QueryProof.foldAll` and the proof technique behind `queryClaim`'s
-three theorems (`_determined`, `_monotone`, `_hnp`) plus
+two theorems (`_determined`, `_monotone`) plus
 `queryClaim_enduring_exists` are the base case, already proved and reused
 here. `Instance.QueryProof.queryClaim` stays a **prefix** instance
 (`Σ_μ [0, b)`); its own bounded scheme, `Instance.Window.prefixScheme`, is
 `Instance.Window.windowScheme` specialized to `a = 0` — a different module's
 concern, not this file's. So the fixed-window rows below fold over `[a, b)`
 via a small range-fold family (`rangeFold`/`rangeClaim`) local to this file,
-built the same way `queryClaim` is — `foldAll` plus `endurance_construction`/
-`hasChecker_trivial` — keeping "the grammar's window" and "the one concrete
+built the same way `queryClaim` is — `foldAll` plus `endurance_construction` —
+keeping "the grammar's window" and "the one concrete
 verification scheme `Witness.Cells` exhibits for it" from blurring together.
 The moving-window cases still reuse `foldAll` directly (no truncation,
 matching `movingAbsenceClaim`'s own shape); the world-read cases reuse
@@ -142,8 +142,8 @@ inductive Term {M : Type} (Γm : FoldMonoid M) {V : Type} : Type where
 
 `Instance.QueryProof.queryClaim` stays a prefix (`[0, b)`) instance by design
 (see the module doc) — the range-fold family below is `Term`'s own, built the
-same way `queryClaim` is (`foldAll` plus `endurance_construction`/
-`hasChecker_trivial`), never by editing `Instance.QueryProof`. -/
+same way `queryClaim` is (`foldAll` plus `endurance_construction`), never by
+editing `Instance.QueryProof`. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first
     `a` of those. Framed this way (rather than `(w.drop a).take (b - a)`) so
@@ -183,23 +183,14 @@ theorem rangeClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
   rw [hrange]
   exact heq
 
-/-- `C`, at the oracle stratum: trivially satisfiable, exactly as
-    `queryClaim_hnp` is. -/
-theorem rangeClaim_hnp (Context : Type) [Nonempty Context] (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V) :
-    HasChecker (determinedProj (rangeClaim Γm Context μ finalize a b v)
-      (rangeClaim_determined Γm Context μ finalize a b v)) :=
-  hasChecker_trivial _
-
 /-- The scheme, obtained the same way `queryClaim_enduring_exists` is —
-    `endurance_construction` applied to `rangeClaim`'s `Determined`/`Monotone`/
-    `HasChecker` facts, no new induction. -/
-theorem rangeClaim_enduring_exists (Context : Type) [Nonempty Context] {Comm : Type}
+    `endurance_construction` applied to `rangeClaim`'s `Determined`/`Monotone`
+    facts, no new induction. -/
+theorem rangeClaim_enduring_exists (Context : Type) {Comm : Type}
     (μ : Entry → M) (finalize : M → V) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (a b : Nat) (v : V) :
     ∃ S : Scheme Γ (rangeClaim Γm Context μ finalize a b v), EnduringSound S :=
   endurance_construction Γ (rangeClaim Γm Context μ finalize a b v)
     (rangeClaim_determined Γm Context μ finalize a b v) (rangeClaim_monotone Γm Context μ finalize a b v)
-    (rangeClaim_hnp Γm Context μ finalize a b v)
 
 /-! ## The denotation `⟦·⟧` -/
 
@@ -225,8 +216,9 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
     conclusion a `checkedFixed` (Row 1) term does, by the identical proof:
     `rangeClaim_determined`/`_monotone`
     never inspect a "checked" intent at all, and `rangeClaim_enduring_exists`
-    needs only `HasChecker`, trivially available for every predicate here
-    (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
+    needs only determination and monotonicity, since certifiability at the
+    oracle is determination (`Factoring.oracle_certifiable_iff`). This
+    mechanizes, rather than contradicts,
     the point that the grammar cannot detect a lie about computability but
     makes the lie checkable, and it is exactly why
     this is never claimed as "Row 1 is the only tag reaching this conclusion." The
@@ -234,7 +226,7 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
     outside this Mathlib-free package by construction):
     `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
     "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
-    computable-membership proof of the term's own denotation — and requires
+    computable certifiability proof of the term's own denotation — and requires
     nothing of an "unchecked" tag, since asking for more trust than a claim
     needs is conservative, never dishonest. The resulting theorem,
     `Effective.HonestGrammar.CTerm_no_overclaim`, is exactly the honest

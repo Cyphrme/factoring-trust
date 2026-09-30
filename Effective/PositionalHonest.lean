@@ -8,7 +8,7 @@ import Witness.PositionalGrammar
 `Witness.Grammar.Term`, that a tag never asserts more verifiability than its
 denotation has: determination and monotonicity by construction
 (`Witness.Grammar.term_cell_positive_sound`), certifiability because a checked
-term carries a computable-membership proof (`CTerm`, `CTerm_no_overclaim`), and
+term carries a computable certifiability proof (`CTerm`, `CTerm_no_overclaim`), and
 over an alphabet that can name programs, a claim with no computable checker
 cannot be *honestly* tagged "checked": the attempts `row1OverclaimAttempt`/
 `row3OverclaimAttempt` carry the tag, and `row1_cannot_overclaim`/
@@ -40,8 +40,8 @@ The witnesses come through `Witness.PositionalGrammar.ofFlat`. The positional
 reading of a flat term denotes that term's window being a window (`Ordered`)
 conjoined with the flat denotation (`denote_ofFlat_iff`). `Ordered` compares a
 window's bounds, or a bound with the record's length, so it is computable
-(`ordered_computable`). A computable conjunct preserves computable membership
-(`computableMembership_and`), so every honest flat `CTerm` reads as an honest
+(`ordered_computable`). A computable conjunct preserves computable certifiability
+(`certifiable_and_computable`), so every honest flat `CTerm` reads as an honest
 positional one (`CTerm.ofFlat`), with no hypothesis beyond the flat term's own.
 Rows 1 and 3 are the rows where `certSignature` demands a proof, and
 `row1CTerm` is the flat module's witness at that row, read
@@ -60,7 +60,8 @@ open EonEalm TrichotomyComp Instance.QueryProof
 open Witness.Positional
 open Witness.Grammar (Term Cell)
 open Witness.PositionalGrammar (PositionalTerm denote ofFlat Ordered)
-open Effective.HonestGrammar (certSignature computableMembership_congr)
+open Effective.HonestGrammar (certSignature)
+open Witness.Connectives (certifiable_congr)
 
 variable {Entry Context : Type}
 
@@ -135,28 +136,26 @@ theorem ordered_computable (t : @Term Entry Context M' Γflat V) :
   | uncheckedMoving _ _ a _ => exact hlen a
   | worldMoving _ _ a _ => exact hlen a
 
-/-- A computable conjunct preserves computable membership. The checker
+/-- A computable conjunct preserves computable certifiability. The checker
     evaluates the conjunct beside the original checker, on the same
     certificate. -/
-theorem computableMembership_and {χ ψ : Record Entry → Prop} (hχ : ComputablePred χ)
-    (hψ : ComputableMembership ψ) : ComputableMembership (fun w => χ w ∧ ψ w) := by
+theorem certifiable_and_computable {X : Type} {χ : Record Entry → Prop}
+    {ψ : Record Entry → X → Prop} (hχ : ComputablePred χ)
+    (hψ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w ξ => χ w ∧ ψ w ξ) := by
   obtain ⟨W, hW, Chk, hChk, hiff⟩ := hψ
   refine ⟨W, hW, fun w c => χ w ∧ Chk w c,
-    ComputablePred.and (ComputablePred.comp hχ Computable.fst) hChk, fun w => ?_⟩
-  show χ w ∧ ψ w ↔ ∃ c, χ w ∧ Chk w c
-  rw [hiff w]
+    ComputablePred.and (ComputablePred.comp hχ Computable.fst) hChk, fun w ξ => ?_⟩
+  show χ w ∧ ψ w ξ ↔ ∃ c, χ w ∧ Chk w c
+  rw [hiff w ξ]
   exact ⟨fun ⟨hx, c, hc⟩ => ⟨c, hx, hc⟩, fun ⟨c, hx, hc⟩ => ⟨hx, c, hc⟩⟩
-
-variable [Nonempty Context]
 
 /-- `certSignature` transports along pointwise agreement of denotations. -/
 theorem certSignature_congr {c : Cell} {φ ψ : Claim Entry Context} (h : ∀ w ξ, φ w ξ ↔ ψ w ξ)
     (hs : certSignature c ψ) : certSignature c φ := by
   cases c
-  case row1 | row3 =>
-    obtain ⟨hd, hcm⟩ := hs
-    exact ⟨fun w ξ ξ' => (h w ξ).trans ((hd w ξ ξ').trans (h w ξ').symm),
-      computableMembership_congr (fun w => h w _) hcm⟩
+  case row1 | row3 => exact certifiable_congr h hs
   all_goals trivial
 
 /-- **Honest flat tags stay honest positionally.** If a flat term's tag meets
@@ -164,7 +163,7 @@ theorem certSignature_congr {c : Cell} {φ ψ : Claim Entry Context} (h : ∀ w 
     it at the positional denotation. The row is preserved (`ofFlat_cell`), and
     the positional denotation is the flat one under the computable conjunct
     `Ordered` (`denote_ofFlat_iff`, `ordered_computable`,
-    `computableMembership_and`). -/
+    `certifiable_and_computable`). -/
 theorem certSignature_ofFlat (t : @Term Entry Context M' Γflat V)
     (hs : certSignature t.cell (Witness.Grammar.denote Context t)) :
     certSignature (ofFlat t).cell (denote Context (ofFlat t)) := by
@@ -172,10 +171,8 @@ theorem certSignature_ofFlat (t : @Term Entry Context M' Γflat V)
   revert hs
   cases t.cell
   case row1 | row3 =>
-    rintro ⟨hd, hcm⟩
-    exact ⟨fun w ξ ξ' => by rw [denote_ofFlat_iff, denote_ofFlat_iff, hd w ξ ξ'],
-      computableMembership_congr (fun w => denote_ofFlat_iff t w _)
-        (computableMembership_and (ordered_computable t) hcm)⟩
+    exact fun hs => certifiable_congr (denote_ofFlat_iff t)
+      (certifiable_and_computable (ordered_computable t) hs)
   all_goals exact fun _ => trivial
 
 end Bridge
@@ -184,24 +181,24 @@ end Bridge
 
 section CTermCore
 
-variable [Nonempty Context] [Primcodable Entry]
+variable [Primcodable Entry]
 
 /-- A `Witness.PositionalGrammar.PositionalTerm`, refined by a proof that its
     own tag's cell agrees with `certSignature` at its denotation. This is
     `Effective.HonestGrammar.CTerm` over the positional grammar, the same one
     field: no positional term tagged "checked" becomes a `CTerm` without a
-    computable-membership proof for its determined projection. -/
+    computable certifiability proof for its denotation. -/
 structure CTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
   /-- The underlying positional term. -/
   term : @PositionalTerm Entry Context M Γm V
-  /-- A computable-membership proof on Rows 1 and 3, none on the others. -/
+  /-- A computable certifiability proof on Rows 1 and 3, none on the others. -/
   honest : certSignature term.cell (denote Context term)
 
 /-- **No-overclaiming, all three axes, positionally.** A positional `CTerm`'s
     tag never asserts more verifiability than its denotation has. Where it
     says "determined" or "monotone", the denotation is
-    (`term_cell_positive_sound`). Where it says "checked", the denotation's
-    determined projection has a computable-membership checker (`t.honest`).
+    (`term_cell_positive_sound`). Where it says "checked", a computable checker
+    decides the denotation (`t.honest`).
     A tag's "no" is not required to hold, exactly as for the flat grammar.
     `Effective.HonestGrammar.CTerm_no_overclaim` is the position-blind
     case. -/
@@ -215,7 +212,7 @@ theorem CTerm_no_overclaim {M : Nat → Nat → Type} {Γm : PositionalMonoid M}
     `Witness.Positional.flat`, with no hypothesis beyond the flat term's own
     (`certSignature_ofFlat`). -/
 def CTerm.ofFlat {M' V : Type} {Γflat : FoldMonoid M'}
-    (t : @Effective.HonestGrammar.CTerm Entry Context _ _ M' V Γflat) :
+    (t : @Effective.HonestGrammar.CTerm Entry Context _ M' V Γflat) :
     CTerm (Entry := Entry) (Context := Context) (flat Γflat) V where
   term := Witness.PositionalGrammar.ofFlat t.term
   honest := certSignature_ofFlat t.term t.honest
@@ -242,8 +239,8 @@ def row1OverclaimAttempt :
   ofFlat Effective.HonestGrammar.row1OverclaimAttempt
 
 /-- **No-overclaiming, exhibited, positionally.** `row1OverclaimAttempt` is
-    tagged "checked" (Row 1), but its denotation has no computable-membership
-    checker, so `certSignature .row1` fails there and no `CTerm` carries this
+    tagged "checked" (Row 1), but no computable checker decides its
+    denotation, so `certSignature .row1` fails there and no `CTerm` carries this
     term. Its window `[0, 1)` is a window, so its denotation agrees pointwise
     with the flat attempt's, and this is
     `Effective.HonestGrammar.row1_cannot_overclaim` through

@@ -21,14 +21,14 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
 | enduring-sound | acceptance forces $\Claim$ at every extension of it | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
-| at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
+| at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{oracle\_certifiable\_iff}$ |
 | at *computable* | such a relation, Turing-computable | &dagger; |
 | at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
-: The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.ComputableMembership}$. {#tbl-record tbl-colwidths="[18,41,41]"}
+: The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.computable}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
 <!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl, EonEalm.exists_undetermined_claim, Checks.lean -->
-<!-- obl:model-strata final:proved/machine via:EonEalm.HasChecker, TrichotomyComp.ComputableMembership -->
+<!-- obl:model-strata final:proved/machine via:Factoring.oracle_certifiable_iff, TrichotomyComp.computable -->
 
 The polynomial row is a definition, not a theorem: its bound is in the record's length with the claim held fixed, and cost in the claim's size is out of scope.$\claim{model-data-complexity}$
 <!-- obl:model-data-complexity final:directive -->
@@ -43,8 +43,8 @@ A scheme's verifier reads a committed value and a certificate, never the record,
 
 **Enduring construction**$\decl{EonEalm.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{EonEalm.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{EonEalm.endurance_iff_monotone_over}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
-<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, EonEalm.endurance_iff_monotone_over -->
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{EonEalm.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{Factoring.trichotomy}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
+<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, Factoring.trichotomy -->
 
 ## Where cryptography enters
 

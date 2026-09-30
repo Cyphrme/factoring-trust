@@ -8,7 +8,7 @@ A scheme `(C, V)` for a claim `φ`, with completeness stated as **certificate
 existence**, never a bundled efficient prover: `∀ (w, ξ) ⊨ φ, ∃ c, |c| ≤ poly(|w|) ∧
 V(C(w), c) = 1`. Bundling a poly-time prover as scheme data would, composed with
 poly-time `C`/`V`, itself be a poly-time decider for `φ̂` — since the snapshot
-characterization below is claimed for every determined oracle-certifiable `φ̂`, "a
+characterization is claimed for every determined claim at the oracle, "a
 scheme exists" would force `φ̂ ∈ P` for arbitrary NP `φ̂`, an unconditional `P = NP`
 obligation. Stating completeness as bare witness-existence avoids this; the forced
 direction (`Factoring.Verifiable.certifiable`: the checker is the verifier read at the
@@ -25,12 +25,6 @@ Mathlib-free package does not encode.
 namespace EonEalm
 
 variable {Entry Context : Type}
-
-/-- Idealized ("`ψ ∈ NP`"): existence of a witness type and a checker whose ∃-closure
-    is `ψ`. Poly-time boundedness is not modeled (see the module doc-comment); this
-    captures the *shape* the oracle stratum contributes, not the complexity bound. -/
-def HasChecker (ψ : Record Entry → Prop) : Prop :=
-  ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop), ∀ w, ψ w ↔ ∃ t, Chk w t
 
 /-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate
     form — no bundled prover. -/
