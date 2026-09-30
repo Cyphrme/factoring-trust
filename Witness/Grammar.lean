@@ -206,8 +206,8 @@ theorem rangeClaim_enduring_exists (Context : Type) [Nonempty Context] {Comm : T
 /-- `⟦·⟧` — a term's denotation, folding over the record (and, for a world-read
     term, over the record at a fixed ambient context). `checkedFixed`/
     `uncheckedFixed` unfold to `rangeClaim` verbatim, on purpose: it is what
-    lets `checkedFixed_sound` below reuse `rangeClaim_enduring_exists` with no
-    rewriting. -/
+    lets `uncheckedFixed_also_sound` below reuse `rangeClaim_enduring_exists`
+    with no rewriting. -/
 def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Context M Γm V → Claim Entry Context
   | .checkedFixed μ finalize a b v => rangeClaim Γm Context μ finalize a b v
   | .uncheckedFixed μ finalize a b v => rangeClaim Γm Context μ finalize a b v
@@ -220,34 +220,16 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
 
 /-! ## SOUNDNESS — Row 1's declared modes are honest -/
 
-/-- **SOUNDNESS.** A term tagged `checkedFixed` (Row 1) denotes a
-    claim that is `Determined` and `Monotone`, and — `HasChecker` being
-    trivially satisfiable at the oracle stratum this Mathlib-free package works
-    at (`hasChecker_trivial`, consumed inside `rangeClaim_enduring_exists`) —
-    admits an enduring-sound scheme over *any* commitment. `denote` unfolds a
-    `checkedFixed` term to `rangeClaim` by definition (see `denote` above), so
-    this is `rangeClaim_{determined,monotone,enduring_exists}` applied at the
-    term's own fields — no new induction, exactly "the general statement over
-    the term structure" the already-proved base case licenses. -/
-theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
-    (Γ : Commitment Entry Comm)
-    (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Determined (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Monotone (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      ∃ S : Scheme Γ (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
-  ⟨rangeClaim_determined Γm Context μ finalize a b v, rangeClaim_monotone Γm Context μ finalize a b v,
-    rangeClaim_enduring_exists Γm Context μ finalize Γ a b v⟩
-
 /-- **Caveat, not a contradiction of the settled shape.** At this Mathlib-free,
     oracle-stratum package, `uncheckedFixed` (Row 4) reaches the *identical*
-    conclusion, by the identical proof: `rangeClaim_determined`/`_monotone`
+    conclusion a `checkedFixed` (Row 1) term does, by the identical proof:
+    `rangeClaim_determined`/`_monotone`
     never inspect a "checked" intent at all, and `rangeClaim_enduring_exists`
     needs only `HasChecker`, trivially available for every predicate here
     (`EonEalm.hasChecker_trivial`). This mechanizes, rather than contradicts,
     the point that the grammar cannot detect a lie about computability but
     makes the lie checkable, and it is exactly why
-    `checkedFixed_sound` is stated about the `checkedFixed` tag specifically and
-    never claimed as "Row 1 is the only tag reaching this conclusion." The
+    this is never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
     outside this Mathlib-free package by construction):
     `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
@@ -261,8 +243,8 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     less. `Effective.HonestGrammar.row1_cannot_overclaim`/
     `row3_cannot_overclaim` exhibit the failure this rules out: a claim
     genuinely lacking a computable checker (the same one
-    `Effective.HonestGrammar.row4_not_certifiable`/`row6_not_certifiable`
-    exhibit) cannot be honestly tagged "checked" at all. -/
+    `Effective.HonestGrammar.row4_not_certifiable`
+    exhibits) cannot be honestly tagged "checked" at all. -/
 theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
     (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
@@ -471,8 +453,8 @@ def Cell.positiveSignature : Cell → Claim Entry Context → Prop
 /-- **The positive half, assembled.** Every term's denotation
     satisfies the positive signature its own tag names — proved by cases on `t`,
     each case discharged by a SOUNDNESS-section lemma (or, for Rows 1/4, directly by
-    `rangeClaim`'s own theorems, as `checkedFixed_sound`/`uncheckedFixed_also_sound`
-    already establish). No new proof content: the SOUNDNESS section, assembled. -/
+    `rangeClaim`'s own `determined`/`monotone` theorems, as `uncheckedFixed_also_sound`
+    already establishes). No new proof content: the SOUNDNESS section, assembled. -/
 theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V) :
     Cell.positiveSignature t.cell (denote Context t) := by
   cases t with
@@ -487,49 +469,15 @@ theorem term_cell_positive_sound {M V : Type} {Γm : FoldMonoid M} (t : @Term En
   | worldFixed μ finalize a b v => exact worldFixed_monotone Γm μ finalize a b v
   | worldMoving _ _ _ _ => trivial
 
-/-! ## GENERATIVE, FORWARD — every term denotes a fold over the record
+/-! ## GENERATIVE, FORWARD — a world-measure term admits no uniform fold
 
-Two readings of "denotes a fold over the record" are possible, and they are **not**
-equivalent for a world-measure term — this divergence is recorded rather than
-papered over:
-
-* **weak / context-indexed**: at each *fixed* ambient context `ξ`, `w ↦ ⟦t⟧ w ξ` is a
-  fold-derived predicate over `w` alone. This holds **uniformly for all six rows**,
-  with no hypothesis — `denote_isFold` below.
-* **strong / context-independent**: a *single* fold representation (one `μ'`, chosen
-  before `ξ` is) works for every context at once. This holds for the four
-  record-measure rows (`denote` never inspects `ξ` there in the first place, so the
-  weak witness already is the strong one), but **fails for the two world-measure
-  rows** whenever a separating context pair exists — `worldFixed_no_uniform_fold`
-  and `worldMoving_no_uniform_fold` below prove the failure outright, from the same
-  ¬D witness the SOUNDNESS section already needed, rather than merely asserting it.
-
-So "generative, forward" holds without qualification only in the weak reading;
-in the strong reading it holds exactly for the record-measure rows and fails
-(demonstrably, not just plausibly) for the world-measure ones. The statement below
-is not weakened to make this true — both readings are stated, and the strong one is
-refuted where it fails. -/
-
-/-- **The weak/context-indexed reading, assembled over the term
-    structure.** At every fixed context `ξ`, a term's denotation restricted to `w`
-    is exactly a fold: the `b`-bounded prefix fold for the two fixed-window row
-    families (checked/unchecked-fixed, world-fixed) or the whole-record fold for the
-    two moving-window families. Each case is `denote`'s own defining equation
-    (`rfl`/`Iff.rfl`) — no new fold lemma, exactly as the module doc promises. -/
-theorem denote_isFold {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V) (ξ : Context) :
-    (∃ (μ' : Entry → M) (finalize' : M → V) (a b : Nat) (v' : V),
-        ∀ w, denote Context t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
-    (∃ (μ' : Entry → M) (finalize' : M → V) (a : Nat) (v' : V),
-        ∀ w, denote Context t w ξ ↔ finalize' (foldAll Γm μ' (w.drop a)) = v') := by
-  cases t with
-  | checkedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ => Iff.rfl⟩
-  | uncheckedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ => Iff.rfl⟩
-  | checkedMoving μ finalize a v => exact Or.inr ⟨μ, finalize, a, v, fun _ => Iff.rfl⟩
-  | uncheckedMoving μ finalize a v => exact Or.inr ⟨μ, finalize, a, v, fun _ => Iff.rfl⟩
-  | worldFixed μ finalize a b v =>
-      exact Or.inl ⟨fun e => μ e ξ, finalize, a, b, v, fun _ => Iff.rfl⟩
-  | worldMoving μ finalize a v =>
-      exact Or.inr ⟨fun e => μ e ξ, finalize, a, v, fun _ => Iff.rfl⟩
+A *single* fold representation (one `μ'`, chosen
+before `ξ` is) working for every context at once holds for the four
+record-measure rows (`denote` never inspects `ξ` there, so a fold at any fixed
+context already is the uniform one), but **fails for the world-fixed row**
+whenever a separating context pair exists — `worldFixed_no_uniform_fold` below
+proves the failure outright, from the same
+¬D witness the SOUNDNESS section already needed, rather than merely asserting it. -/
 
 /-- **No uniform fold represents a Row 2 term.** No single,
     context-independent `(μ', finalize', a', b', v')` can represent a `worldFixed`
@@ -548,23 +496,6 @@ theorem worldFixed_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
   have hdet : Determined (denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v)) :=
     fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
   exact worldFixed_not_determined_of_separating Γm μ finalize a b v w ξ₁ ξ₂ hsep hdet
-
-/-- Row 5's analogue: no context-independent lower-bounded fold represents a
-    `worldMoving` term's denotation, given a separating context pair. The
-    representation's own `a'` ranges freely — a uniform fold at any lower
-    bound is refuted, not only one matching the term's own `a`. -/
-theorem worldMoving_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
-    (μ : Entry → Context → M) (finalize : M → V) (a : Nat) (v : V)
-    (w : Record Entry) (ξ₁ ξ₂ : Context)
-    (hsep : ¬ (finalize (foldAll Γm (fun e => μ e ξ₁) (w.drop a)) = v ↔
-               finalize (foldAll Γm (fun e => μ e ξ₂) (w.drop a)) = v)) :
-    ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (a' : Nat) (v' : V), ∀ w' ξ,
-        denote Context (Term.worldMoving (Γm := Γm) μ finalize a v) w' ξ
-          ↔ finalize' (foldAll Γm μ' (w'.drop a')) = v' := by
-  rintro ⟨μ', finalize', a', v', hrep⟩
-  have hdet : Determined (denote Context (Term.worldMoving (Γm := Γm) μ finalize a v)) :=
-    fun w' ξ ξ' => (hrep w' ξ).trans (hrep w' ξ').symm
-  exact worldMoving_not_determined_of_separating Γm μ finalize a v w ξ₁ ξ₂ hsep hdet
 
 /-! ## NON-DEGENERATE WITNESSES — the behavioral realization of the six rows
 
@@ -625,8 +556,8 @@ theorem rangeFold_singleton {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (
 `μ := fun e' => [e']` over `listMonoid Entry` literally embeds the window's own
 content into the fold (contrast the degenerate constant-`Γm.e` measure); `finalize
 := List.isEmpty` reads that embedding back out. Row 1/4's `D ∧ M` holds for this
-choice by the same unconditional argument `checkedFixed_sound`/
-`uncheckedFixed_also_sound` already give — no separating datum needed, since
+choice by the same unconditional argument `uncheckedFixed_also_sound`
+already gives — no separating datum needed, since
 neither property depends on the measure at all. -/
 
 theorem row1_witness_nondegenerate :
@@ -753,48 +684,10 @@ theorem row5_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e :
       have hlen := congrArg List.length hcontra
       simp [listMonoid] at hlen
 
-/-! ## GENERATIVE, FORWARD — the record-measure fragment folds uniformly -/
-
-/-- The record-measure fragment: the four rows whose measure never reads the
-    ambient context in the first place (`checkedFixed`/`uncheckedFixed`/
-    `checkedMoving`/`uncheckedMoving`) — everything but the two world-measure
-    rows. Made explicit so `denote_isFold_uniform` below can state the fragment
-    restriction rather than leave it implicit in which cases the proof happens to
-    cover. -/
-def Term.RecordMeasure {M V : Type} {Γm : FoldMonoid M} : @Term Entry Context M Γm V → Prop
-  | .checkedFixed .. => True
-  | .uncheckedFixed .. => True
-  | .checkedMoving .. => True
-  | .uncheckedMoving .. => True
-  | .worldFixed .. => False
-  | .worldMoving .. => False
-
-/-- **Adequacy, generative/forward, strong reading.** Every term of the
-    record-measure fragment denotes a *single*, context-independent fold — one
-    `(μ', finalize', ...)` that works at *every* `ξ` at once, not merely at each
-    `ξ` taken separately (`denote_isFold`'s weaker, unconditional-over-all-six-rows
-    reading). The fragment restriction is not cosmetic: `worldFixed_no_uniform_fold`
-    and `worldMoving_no_uniform_fold` below refute exactly this strong reading for
-    the two excluded rows, given a separating context pair — supplied concretely by
-    `row2_witness_nondegenerate`/`row5_witness_nondegenerate` above. -/
-theorem denote_isFold_uniform {M V : Type} {Γm : FoldMonoid M} (t : @Term Entry Context M Γm V)
-    (hfrag : t.RecordMeasure) :
-    (∃ (μ' : Entry → M) (finalize' : M → V) (a b : Nat) (v' : V),
-        ∀ w ξ, denote Context t w ξ ↔ b ≤ w.length ∧ finalize' (rangeFold Γm μ' w a b) = v') ∨
-    (∃ (μ' : Entry → M) (finalize' : M → V) (a : Nat) (v' : V),
-        ∀ w ξ, denote Context t w ξ ↔ finalize' (foldAll Γm μ' (w.drop a)) = v') := by
-  cases t with
-  | checkedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ _ => Iff.rfl⟩
-  | uncheckedFixed μ finalize a b v => exact Or.inl ⟨μ, finalize, a, b, v, fun _ _ => Iff.rfl⟩
-  | checkedMoving μ finalize a v => exact Or.inr ⟨μ, finalize, a, v, fun _ _ => Iff.rfl⟩
-  | uncheckedMoving μ finalize a v => exact Or.inr ⟨μ, finalize, a, v, fun _ _ => Iff.rfl⟩
-  | worldFixed _ _ _ _ _ => exact absurd hfrag (by simp [Term.RecordMeasure])
-  | worldMoving _ _ _ _ => exact absurd hfrag (by simp [Term.RecordMeasure])
-
 /-! ## GENERATIVE, BACKWARD — cited, not mechanized
 
 **Every fold over the record is denoted by some term of the record-measure
-fragment** — the converse of `denote_isFold_uniform`: given an arbitrary
+fragment** — the converse direction: given an arbitrary
 list-homomorphic `(μ', finalize', v')` (or its `[a,b)`-windowed variant), a term
 exists whose denotation matches it exactly. This is *not* proved here. It is the
 third homomorphism theorem (Gibbons, "The Third Homomorphism Theorem," 1996 —
@@ -812,82 +705,28 @@ declared axiom, no placeholder-tactic stand-in, no hand-rolled proof of a
 homomorphism-representation fact this package does not need in order to state
 its own results. -/
 
-/-! ## NOMINATIVE — every row is genuinely realized, for genuine instantiations
+/-! ## NOMINATIVE — cited over the positional grammar
 
 The six rows classify *some* term's denotation — but only conditionally: the
 degenerate witness above shows the naive universal ("every term's own tag matches
 its behavior") is **false** as an unconditional statement, since a constant `μ`/
 `finalize` makes every row's positive half hold and every row's negative half
-fail regardless of tag. What is true, and is adequacy's nominative content, is
-that each row has a *genuine* instantiation — built from the non-degenerate
-witnesses above — whose denotation carries exactly the full two-sided signature
-(`Witness.Cells`' table: D/M where asserted, ¬D/¬M where asserted) its own tag
-names, discharged from actual fold behavior rather than from which constructor
-built the term. -/
+fail regardless of tag. That each row also has a *genuine* instantiation, built
+from the non-degenerate witnesses above, whose denotation carries exactly the
+full two-sided signature its own tag names, is `Witness.PositionalGrammar.
+adequacy_nominative`'s content, cited from there rather than restated here. -/
 
-theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    (Term.cell (Context := Context) (Term.checkedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false) = .row1 ∧
-        Determined (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-        Monotone (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false))) ∧
-    (∃ ξ₁ : Context,
-        Term.cell (Context := Context) (Term.worldFixed (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]) = .row2 ∧
-        Monotone (denote Context (Term.worldFixed (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁])) ∧
-        ¬ Determined (denote Context (Term.worldFixed (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]))) ∧
-    (Term.cell (Context := Context) (Term.checkedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true) = .row3 ∧
-        Determined (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true)) ∧
-        ¬ Monotone (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true))) ∧
-    (Term.cell (Context := Context) (Term.uncheckedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false) = .row4 ∧
-        Determined (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false)) ∧
-        Monotone (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 1 false))) ∧
-    (∃ ξ₁ : Context,
-        Term.cell (Context := Context) (Term.worldMoving (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 [ξ₁]) = .row5 ∧
-        ¬ Determined (denote Context (Term.worldMoving (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 [ξ₁])) ∧
-        ¬ Monotone (denote Context (Term.worldMoving (Γm := listMonoid Context)
-            (fun (_ : Entry) ξ => [ξ]) id 0 [ξ₁]))) ∧
-    (Term.cell (Context := Context) (Term.uncheckedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true) = .row6 ∧
-        Determined (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true)) ∧
-        ¬ Monotone (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
-          (fun e' => [e']) List.isEmpty 0 true))) :=
-  ⟨row1_witness_nondegenerate, row2_witness_nondegenerate hnt e, row3_witness_nondegenerate e,
-    row4_witness_nondegenerate, row5_witness_nondegenerate hnt e, row6_witness_nondegenerate e⟩
+/-! ## ADEQUACY
 
-/-! ## ADEQUACY, assembled
-
-**The grammar's terms are adequate for the six-row cell table**, in the precise
-sense the three legs above establish jointly:
-
-* generative, forward (`denote_isFold_uniform`): every record-measure term
-  (rows 1, 3, 4, 6) denotes a single fold uniform in the context — mechanized;
-* generative, forward, refuted outside the fragment
-  (`worldFixed_no_uniform_fold`/`worldMoving_no_uniform_fold`): the two
-  world-measure rows (2, 5) genuinely need the ambient context, so the fragment
-  restriction above is forced, not a convenience — mechanized;
-* generative, backward ("every fold is denoted by some term"): the third
-  homomorphism theorem (Gibbons 1996) — **cited**, not mechanized (see the module
-  doc above; no Lean statement stands in for it);
-* nominative (`adequacy_nominative`): every one of the six rows is genuinely
-  realized — its full D/M signature discharged from actual fold behavior at a
-  concrete non-degenerate witness, not merely from which constructor built the
-  term — mechanized, and false as an unconditional universal
-  (`degenerate_row5_witness_determined_and_monotone` mechanizes the
-  counterexample), true for the genuine instantiations `adequacy_nominative`
-  exhibits.
+The grammar's full adequacy argument — generative (forward and backward) and
+nominative — is stated and cited over the positional grammar
+(`Witness.PositionalGrammar`), which the paper cites; this file's own legs are
+not restated there. What stays mechanized here, over the flat grammar
+directly: `worldFixed_no_uniform_fold` — the world-measure rows (2, 5)
+genuinely need the ambient context, so no single context-independent fold
+represents a `worldFixed` term, given a separating context pair — and
+`degenerate_row5_witness_determined_and_monotone`, the counterexample showing
+nominative realization is false as an unconditional universal.
 
 Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
 (`∴ c ∵ ⟨Σ|B⟩`) — `Term`'s own module doc explains why extending `Term` to them
@@ -972,84 +811,6 @@ theorem no_term_denotes_context_claim {M V : Type} {Γm : FoldMonoid M}
   rw [ht] at hiff
   have h2 : ξ₂ = ξ₁ := hiff.mp rfl
   exact hne h2.symm
-
-/-! ## WINDOWS — a bounded scheme reaching `checkedFixed`'s own claim
-
-`Instance.Window.prefixScheme` is bounded (`≤ Nat.log2 b + 1` certificate
-entries) but reaches only `[0, b)`; `checkedFixed`'s own claim (`rangeClaim`,
-via `denote`) ranges over `[a, b)` (see `Instance.Window`'s own module doc for
-the full argument). `Instance.Window.windowScheme` at `Instance.Window.
-binaryCover` is the bounded construction that reaches it; the two declarations
-below carry it over to `denote`'s own claim — first by identity of the
-underlying fold (`windowFold_eq_rangeFold`), then as the coverage theorem
-itself (`checkedFixed_bounded_scheme`). The bridge is stated from this side
-because `Instance.Window` cannot import `Witness.Grammar` (see this file's own
-"Mathlib-free" section). -/
-
-/-- **The bridging lemma.** `Instance.Window.windowFold` and `rangeFold` are
-    the identical fold, `foldAll Γm μ ((w.take b).drop a)` stated verbatim in
-    each of two modules that cannot import one another (`Instance.Window`
-    sits below `Witness.Grammar` in the import order, by design — see both
-    modules' doc comments) — this identifies them by name so `checkedFixed_
-    bounded_scheme` can transport `Instance.Window.windowScheme`'s certificate
-    across the boundary. `rfl`: both sides share one definition, unfolded. -/
-theorem windowFold_eq_rangeFold {M : Type} (Γm : Instance.QueryProof.FoldMonoid M)
-    (μ : Entry → M) (w : Record Entry) (a b : Nat) :
-    Instance.Window.windowFold Γm μ w a b = rangeFold Γm μ w a b := rfl
-
-/-- **Coverage of the calculus's own window terms, sound and bounded.** A
-    `checkedFixed` term's denotation is exactly `Instance.Window.windowClaim`
-    (via `windowFold_eq_rangeFold`, since `rangeClaim` and `windowClaim` are
-    the identical `b ≤ w.length ∧ finalize (· w a b) = v` shape over the same
-    fold under different names). `Instance.Window.windowScheme` at
-    `Instance.Window.binaryCover` is `EnduringSound` for it under
-    `H : OpeningSound` (`Instance.Window.windowScheme_enduringSound`), and its
-    accepted certificates have length `≤ 2 * Nat.log2 (b - a) + 2`
-    (`Instance.Window.windowScheme_certLen` plus `binaryCover`'s own `bound`).
-    The bound alone would say nothing about what an accepted certificate
-    proves; `Instance.Window.prefixScheme` supplies soundness and a bound
-    together for `[0, b)`, and this is the same pairing for every `[a, b)`.
-    Stated as a conjunction over `Instance.Window`'s own concrete types
-    (rather than an existential over an abstract `Scheme`) because
-    `Scheme.Proof` is not fixed to `List (Block × M)` for an arbitrary scheme
-    — quantifying `∀ c : List (Block × M), S.V h c → …` for an abstract `S`
-    would not type-check; naming `windowScheme … binaryCover …` concretely
-    sidesteps that. -/
-theorem checkedFixed_bounded_scheme [Nonempty Context] {M V Comm : Type}
-    (Γm : Instance.QueryProof.FoldMonoid M) (Γ : Commitment Entry Comm)
-    (Op : Instance.Window.BlockOpener Comm M) (μ : Entry → M) (finalize : M → V)
-    (a b : Nat) (v : V)
-    (hc : Instance.Window.OpeningCompleteOn Γm Γ Op μ Instance.Window.Aligned)
-    (H : Instance.Window.OpeningSound Γm Γ Op μ) :
-    (denote Context (Term.checkedFixed (Γm := Γm) μ finalize a b v)
-        = Instance.Window.windowClaim Γm Context μ finalize a b v) ∧
-      EnduringSound (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ
-        finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned) ∧
-      (∀ h (c : List (Instance.Window.Block × M)),
-          (Instance.Window.windowScheme Γm Γ Op Instance.Window.binaryCover Context μ finalize a b v
-              Instance.Window.Aligned hc Instance.Window.binaryCover_aligned).V h c →
-            c.length ≤ 2 * Nat.log2 (b - a) + 2) := by
-  refine ⟨?_, ?_, ?_⟩
-  · funext w ξ
-    show (b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v)
-        = (b ≤ w.length ∧ finalize (Instance.Window.windowFold Γm μ w a b) = v)
-    rw [windowFold_eq_rangeFold]
-  · exact Instance.Window.windowScheme_enduringSound Γm Γ Op Instance.Window.binaryCover Context μ
-      finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned H
-  · intro h c hacc
-    exact Instance.Window.windowScheme_certLen Γm Γ Op Instance.Window.binaryCover Context μ
-      finalize a b v Instance.Window.Aligned hc Instance.Window.binaryCover_aligned h c hacc
-
-/-! `Entry`/`Context`/`M`/`V`/`Comm` are parameters (`Core.lean`'s own module
-doc), so this proof should add no axiom of its own — `#guard_msgs`
-(`Checks.lean`'s own idiom) fails the build the moment the printed axiom list
-stops matching the exact text recorded below. -/
-
-/--
-info: 'Witness.Grammar.checkedFixed_bounded_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms checkedFixed_bounded_scheme
 
 end Grammar
 end Witness

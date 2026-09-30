@@ -46,8 +46,7 @@ facts:
   recombined value's own type `CompactRange Dg 0 n`. It needs neither
   opening hypothesis: whatever the certificate opened, its recombination
   *is* a compact range of `[0, n)`, so the peak list it finalizes to is
-  bounded before soundness is consulted. `compactPrefixClaim_summaryLen`
-  is the same bound at the claim itself.
+  bounded before soundness is consulted.
 * `compactPrefixScheme_certCost` — the **openings' total size**: every
   opened value is one peak at most, so the certificate carries at most
   `Nat.log2 n + 1` peaks. This one does consult soundness: under
@@ -185,7 +184,7 @@ variable {Entry Comm Dg : Type}
     `v`.** The positional fold of `[0, n)` under `compactMonoid`, finalized
     to its peak list, equals `v` — `positionalWindowClaim` at `a := 0`, the
     positional counterpart of `Instance.Window.windowClaim … 0 b`, which
-    `queryClaim_eq_windowClaim` identifies with `queryClaim`. -/
+    is defeq to `queryClaim`. -/
 def compactPrefixClaim (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg)) : Claim Entry Context :=
   positionalWindowClaim (compactMonoid comb) Context (compactMeasure leafOf) compactFinalize 0 n v
@@ -205,18 +204,6 @@ theorem compactPrefixClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (leafO
     exact ⟨hn, h⟩
   · rintro ⟨hn, h⟩
     exact ⟨Nat.zero_le n, hn, h⟩
-
-/-- Whenever the claim holds, the summary it names is short: at most
-    `Nat.log2 n + 1` peaks — `compactRange_prefix_le` at the fold's own
-    value, the bound `compactRange_length_le` would put at `2 · log₂ n + 1`
-    collapsing because the window is a prefix. -/
-theorem compactPrefixClaim_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-    (n : Nat) (v : List (Block × Dg)) (w : Record Entry) (ξ : Context)
-    (hφ : compactPrefixClaim Context comb leafOf n v w ξ) :
-    v.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨_, _, heq⟩ := hφ
-  rw [← heq]
-  exact compactRange_prefix_le _
 
 /-! ## The scheme -/
 
@@ -496,17 +483,6 @@ theorem compactRootClaim_iff_bag (Context : Type) (comb : Dg → Dg → Dg) (emp
       from hv]
     exact hr
 
-/-- **One digest, bagged from at most `Nat.log2 n + 1` peaks.** The summary
-    is a single `Dg` by type, so there is no length to bound; what
-    `compactPrefixClaim_summaryLen` becomes is a bound on what the root is
-    bagged *from* — the recomputation a verifier performs to check it. -/
-theorem compactRootClaim_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg) (w : Record Entry) (ξ : Context)
-    (hφ : compactRootClaim Context comb emptyRoot leafOf n r w ξ) :
-    ∃ v : List (Block × Dg), v.length ≤ Nat.log2 n + 1 ∧ bagPeaks comb emptyRoot v = r := by
-  obtain ⟨v, hv, hr⟩ := (compactRootClaim_iff_bag Context comb emptyRoot leafOf n r w ξ).mp hφ
-  exact ⟨v, compactPrefixClaim_summaryLen Context comb leafOf n v w ξ hv, hr⟩
-
 /-! ## The root scheme -/
 
 /-- The root claim's bounded scheme: `compactPrefixScheme`'s own
@@ -528,44 +504,6 @@ theorem compactRootScheme_snapshotSound (Context : Type) (comb : Dg → Dg → D
     SnapshotSound (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc) :=
   positionalWindowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
     (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned H
-
-theorem compactRootScheme_enduringSound (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
-    EnduringSound (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc) :=
-  positionalWindowScheme_enduringSound (compactMonoid comb) Γ Op binaryCover Context
-    (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned H
-
-/-- **`Nat.log2 n + 1` block openings**, exactly `compactPrefixScheme_certLen`:
-    the count is the decomposition's, and the finalizer never enters it. -/
-theorem compactRootScheme_certLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
-    (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc).V h c) :
-    c.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨hmap, _, _⟩ := hacc
-  have hlen : c.length = (binaryCover.cover 0 n).length := by
-    have := congrArg List.length hmap
-    simpa using this
-  rw [hlen]
-  exact binaryCover_prefix_bound n
-
-/-- **One digest, bagged from at most `Nat.log2 n + 1` peaks**, at the
-    scheme: the accepted certificate's recombination is a `CompactRange Dg 0
-    n`, and the claimed root is its bagging. -/
-theorem compactRootScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
-    (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc).V h c) :
-    ∃ v : List (Block × Dg), v.length ≤ Nat.log2 n + 1 ∧ bagPeaks comb emptyRoot v = r := by
-  obtain ⟨_, _, _, _, hfin⟩ := hacc
-  exact ⟨_, compactRange_prefix_le _, hfin⟩
 
 /-! ## The extension question, at the root -/
 

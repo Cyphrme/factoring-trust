@@ -521,21 +521,10 @@ theorem IsLocalPositionalHom.of_localAtOne (h : Summary M Entry)
 
 /-! ## Locality is a condition, not a consequence
 
-Two witnesses, because the first is the one a reader reaches for and it does
-not do the job. Both live over the two-element group `(Bool, xor, false)`,
-the sharpest carrier available without assuming inverses of a general
-positional monoid.
+A witness over the two-element group `(Bool, xor, false)`, the sharpest
+carrier available without assuming inverses of a general positional monoid.
 
-**The telescope** `h a b w := f a xor f b` satisfies the empty and split
-laws for every `w` (telescoping cancels `f b`), reads *no* entry of `w`, and
-so shows that the two laws do not force a summary to read its record. But a
-summary that ignores its record depends on the slice trivially — it *is*
-local — and is the fold of the constant measure `μ i _ := f i xor f (i + 1)`
-(`telescope_eq_positionalFold`). It separates nothing: a witness that
-distinguishes "the laws force locality" from "they do not" must read an
-entry *outside* its window.
-
-**The leak** does. `leak a b w` reads `w[0]` from every window whose start is
+**The leak** `leak a b w` reads `w[0]` from every window whose start is
 odd: it satisfies the empty and split laws for every record (`leak_empty`,
 `leak_split`), and it is the fold of no positional measure whatever
 (`leak_not_fold`): at the window `[1, 2)` of `[false, true]` and of `[true,
@@ -552,30 +541,6 @@ def xorMonoid : PositionalMonoid (fun _ _ => Bool) where
   assoc := by intros; simp
   id_left := by intros; simp
   id_right := by intros; simp
-
-/-- The telescope `f a xor f b`: satisfies the empty and split laws by
-    cancellation and reads no entry at all. -/
-def telescope (f : Nat → Bool) : Summary (fun _ _ => Bool) Entry :=
-  fun a b _ _ _ => Bool.xor (f a) (f b)
-
-/-- The telescope is a positional fold, of the constant measure
-    `μ i _ := f i xor f (i + 1)` — so ignoring the record does not separate
-    the laws from locality. -/
-theorem telescope_eq_positionalFold (f : Nat → Bool) (w : Record Entry) {a b : Nat}
-    (hab : a ≤ b) (hb : b ≤ w.length) :
-    positionalFold xorMonoid (fun i (_ : Entry) => Bool.xor (f i) (f (i + 1))) w a b hab hb
-      = telescope f a b w hab hb := by
-  obtain ⟨n, rfl⟩ := Nat.le.dest hab
-  rw [positionalFold_eq_aux]
-  induction n with
-  | zero => show false = Bool.xor (f a) (f a); simp
-  | succ n ih =>
-      show Bool.xor (positionalFoldAux xorMonoid _ w a n (by omega))
-          (Bool.xor (f (a + n)) (f (a + n + 1))) = Bool.xor (f a) (f (a + n + 1))
-      rw [ih (by omega) (by omega)]
-      show Bool.xor (Bool.xor (f a) (f (a + n))) (Bool.xor (f (a + n)) (f (a + n + 1)))
-        = Bool.xor (f a) (f (a + n + 1))
-      cases f a <;> cases f (a + n) <;> cases f (a + n + 1) <;> rfl
 
 /-- The entry at position `0`, or `false` when there is none. -/
 def peek (w : Record Bool) : Bool := w[0]?.getD false

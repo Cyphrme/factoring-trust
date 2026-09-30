@@ -44,7 +44,7 @@ window's bounds, or a bound with the record's length, so it is computable
 (`computableMembership_and`), so every honest flat `CTerm` reads as an honest
 positional one (`CTerm.ofFlat`), with no hypothesis beyond the flat term's own.
 Rows 1 and 3 are the rows where `certSignature` demands a proof, and
-`row1CTerm`/`row3CTerm` are the flat module's witnesses at those rows, read
+`row1CTerm` is the flat module's witness at that row, read
 this way. The other four rows ask for nothing, so any term inhabits them.
 
 The overclaim attempts are the flat ones read through `ofFlat`. Their windows
@@ -226,13 +226,6 @@ def CTerm.ofFlat {M' V : Type} {Γflat : FoldMonoid M'}
 def row1CTerm (e : Entry) (a b : Nat) :
     CTerm (Entry := Entry) (Context := Context) (flat (listMonoid Entry)) Prop :=
   CTerm.ofFlat (Effective.HonestGrammar.row1CTerm e a b)
-
-/-- **Row 3's honest witness, positionally.** Whether entry `e` is absent
-    from the record: `Effective.HonestGrammar.row3CTerm` read through
-    `CTerm.ofFlat`. -/
-def row3CTerm (e : Entry) :
-    CTerm (Entry := Entry) (Context := Context) (flat (listMonoid Entry)) Prop :=
-  CTerm.ofFlat (Effective.HonestGrammar.row3CTerm e)
 
 end CTermCore
 

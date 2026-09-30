@@ -1,13 +1,14 @@
 import Core
-import Ceiling.Gate
+import Ceiling.Accounting
 
 /-!
 # Ceiling — Junction: the gate's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
-`Ceiling.Gate` proves a scheme-world fact about a binding claim
-`φ_bind : Claim` and the accounting works over a closure `a : Node Payload`;
-nothing in either relates the two. This file builds that junction: a map from
+The determination gate (`EonEalm.determination_gate`) proves a scheme-world
+fact about a binding claim `φ_bind : Claim` and the accounting works over a
+closure `a : Node Payload`; nothing in either relates the two. This file
+builds that junction: a map from
 the accounting world into the scheme world, and a notion of a scheme
 discharging a node that genuinely consumes both.
 
@@ -52,20 +53,13 @@ because that fact — `hfiber` rules out every `SnapshotSound` scheme for
 `discharges_forces_binding` and `discharges_seed_iff_certifies_empty`, not in
 `no_seed_discharged`.
 
-## Both instances construct their realization
+## The instance constructs its realization
 
 An unconstructed `ρ` only shows the ceiling holds IF a realization exists;
-it never shows one does. `Instance.Identity.identityRealization` and
-`Instance.SuretyLite.suretyRealization` both build their realization
-concretely, so `identity_ceiling`/`surety_ceiling` take no `ρ` argument: the
-identity instance builds `logRealization` from a `globalLog : Nat → Entry`, and
-the surety instance builds `countRealization` from one entry `e0`. Each
-instance's model (`KeyEvent`/`chain`, `LitePayload`) is local to this
-repository and self-contained.
-The identity construction's two obligations are discharged against the
-domain's own closure characterization, by induction on `chain`, not cited
-from a general bound: `Instance.Identity.identity_id_mono` and
-`Instance.Identity.identity_id_seedBoundary`.
+it never shows one does. `Instance.SuretyLite.suretyRealization` builds its
+realization concretely from one entry `e0`, so `surety_ceiling` takes no `ρ`
+argument. The instance's model (`LitePayload`) is local to this repository
+and self-contained.
 -/
 
 namespace Ceiling
@@ -92,7 +86,7 @@ variable {Payload Entry Context : Type}
     `Node.derived` — the type's OWN constructors — allow. Scoping to
     `depclosure a` weakens nothing the ceiling depends on and makes the
     obligation exactly the theorem a real builder's structure can prove
-    (`Instance.Identity.identity_id_mono`). Bundled as a structure —
+    (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
     function plus the properties it must satisfy — mirroring
     `EonEalm.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the instance whose record it is. -/
@@ -134,9 +128,9 @@ context to arrange it. Nothing about two independently-encoded, unrelated
 payloads' entries guarantees that. The only escape is for `recordOf`'s
 non-seed range to be intrinsically totally ordered regardless of content —
 exactly what a LENGTH (count) does, and exactly what `encode` collapsing to
-one entry does. `Instance.Identity`/`Instance.SuretyLite` never build such
-siblings in practice (`chain` and every witness use single-input
-`.derived` nodes only), so scoping `RecordRealization` to `depclosure a`
+one entry does. `Instance.SuretyLite` never builds such siblings in practice
+(every witness uses single-input `.derived` nodes only), so scoping
+`RecordRealization` to `depclosure a`
 does not rescue content-informative `encode` either — a
 domain whose OWN closure genuinely branches would still hit this, scoped
 or not; the neutral core cannot assume otherwise. This is the "obstruction,
@@ -238,99 +232,6 @@ def countRealization (e : Entry) (a : Node Payload) : RecordRealization Payload 
 
 end RecordRealizationNonvacuity
 
-section LogRealization
-
-/-! ## `logRealization` — content-VARYING, but conditional, and here is exactly why
-
-**The proposed fix, checked precisely.** "`recordOf m` is the log prefix up
-to `m`'s position" reads two ways, and only one survives.
-
-**Reading A (rejected) — `recordOf m` built from `m`'s OWN `depclosure`,
-sorted by `id`.** Take `n` with non-seed siblings `c₁ (id 5) ≠ c₂ (id 7)`,
-both leaves, `n.id = 10`. Even granting id-monotonicity (dependencies have
-lower ids than dependents — `5, 7 < 10` here), `recordOf n` (built from
-`n`'s full closure `{c₁, c₂, n}`, id-sorted) is `[encode c₁, encode c₂,
-encode n]`. But `recordOf c₂` is built from `c₂`'s OWN closure, `{c₂}`
-alone — `[encode c₂]`. `[encode c₂] ⊑ [encode c₁, encode c₂, …]` fails
-(it does not even start with `encode c₂`) UNLESS `encode c₁ = encode c₂`,
-collapsing content exactly as before. `recordOf`, computed via ordinary
-structural recursion on `c₂` ALONE, has no way to know `c₁` exists — `c₁`
-is `c₂`'s sibling, not `c₂`'s dependency, so nothing about id-monotonicity
-(an ordering fact) puts `c₁`'s content INSIDE `c₂`'s own record. Same
-obstruction, id-sorted dressing.
-
-**Reading B (works) — `recordOf m` is a prefix of ONE AMBIENT,
-externally-supplied log, indexed by `id`, not assembled from `m`'s own
-subtree at all.** `logRecordOf globalLog m := (List.range m.id).map
-globalLog` for a domain-supplied `globalLog : Nat → Entry`. Two siblings
-under `n` are now both literal prefixes of the SAME `globalLog`-indexed
-sequence, so they ARE comparable — proved below
-(`logRecordOf_faithful`/`logRecordOf_seedBoundary`), unconditionally
-GIVEN two named hypotheses. This is genuinely content-VARYING (unlike
-`countRealization`, two different ids get different entries whenever
-`globalLog` does).
-
-**What Reading B costs, stated precisely, not smuggled — matching (R1)/
-(R2) exactly, and scoped to `depclosure a` rather than the
-whole type:**
-- **(H1) id-monotonicity, on `a`'s closure**: `∀ n ∈ depclosure a,
-  ∀ m ∈ depclosure n, m.id ≤ n.id`.
-- **(H2) the seed boundary transported to `id`, on `a`'s closure**:
-  `∀ m ∈ depclosure a, m.seed? = true ↔ m.id = 0`.
-
-Scoping matters here specifically because the UNSCOPED forms are
-REFUTABLE, not merely undischarged (`Node.ground 5 true` refutes unscoped
-H2; `Node.derived 3 () [Node.ground 99 true]` refutes unscoped H1 — both
-values `chain`/`LitePayload` never build but the open `Node` type still
-contains). Scoped to `depclosure a`, both become theorems about a REAL
-closure's own structure — `Instance.Identity.identity_id_mono`/
-`identity_id_seedBoundary` discharge them for `a := chain evs`.
-
-**What Reading B does NOT deliver, honestly**: `globalLog : Nat → Entry`
-is indexed by POSITION, not by PAYLOAD — it is not literally `encode :
-Payload → Entry` applied to `m`'s own content. Two DIFFERENT non-seed
-nodes sharing an `id` (`Node`'s type does not forbid this) would collide
-regardless of payload. Recovering genuine payload-faithfulness needs a
-THIRD hypothesis (id-injectivity keyed to payload identity) that neither
-instance discharges below — flagged, not silently dropped. -/
-
-def logRecordOf (globalLog : Nat → Entry) (m : Node Payload) : Record Entry :=
-  (List.range m.id).map globalLog
-
-theorem range_eq_nil_iff (a : Nat) : List.range a = [] ↔ a = 0 := by
-  cases a <;> simp [List.range_succ]
-
-theorem logRecordOf_faithful (globalLog : Nat → Entry) (a : Node Payload)
-    (hMono : ∀ n ∈ depclosure a, ∀ m ∈ depclosure n, m.id ≤ n.id)
-    (n : Node Payload) (hn : n ∈ depclosure a) (m : Node Payload) (hmem : m ∈ depclosure n) :
-    logRecordOf globalLog m ⊑ logRecordOf globalLog n := by
-  obtain ⟨k, hk⟩ := Nat.le.dest (hMono n hn m hmem)
-  refine ⟨(List.range k).map (fun x => globalLog (m.id + x)), ?_⟩
-  show logRecordOf globalLog n = logRecordOf globalLog m ++ (List.range k).map (fun x => globalLog (m.id + x))
-  unfold logRecordOf
-  rw [← hk, List.range_add, List.map_append, List.map_map]
-  rfl
-
-theorem logRecordOf_seedBoundary (globalLog : Nat → Entry) (a : Node Payload)
-    (hSeedZero : ∀ m ∈ depclosure a, m.seed? = true ↔ m.id = 0)
-    (m : Node Payload) (hm : m ∈ depclosure a) :
-    m.seed? = true ↔ logRecordOf globalLog m = [] := by
-  rw [hSeedZero m hm, ← range_eq_nil_iff]
-  unfold logRecordOf
-  exact List.map_eq_nil_iff.symm
-
-/-- The conditional, content-varying construction — GIVEN (H1)/(H2) scoped
-    to `a`'s own closure, a genuine `RecordRealization Payload Entry a`, distinct
-    from `countRealization`'s content-neutral one. -/
-def logRealization (globalLog : Nat → Entry) (a : Node Payload)
-    (hMono : ∀ n ∈ depclosure a, ∀ m ∈ depclosure n, m.id ≤ n.id)
-    (hSeedZero : ∀ m ∈ depclosure a, m.seed? = true ↔ m.id = 0) : RecordRealization Payload Entry a where
-  recordOf := logRecordOf globalLog
-  faithful := fun n hn m hmem => logRecordOf_faithful globalLog a hMono n hn m hmem
-  seedBoundary := logRecordOf_seedBoundary globalLog a hSeedZero
-
-end LogRealization
-
 -- ===========================================================================
 -- Discharges, second attempt — a genuine relation
 -- ===========================================================================
@@ -338,9 +239,7 @@ end LogRealization
 /-- **`Discharges`**: `S : Scheme Γ φ_bind` discharges `m`'s establishment
     without admission — `S` is snapshot-sound for the domain's binding
     claim, AND `S`'s verifier accepts a certificate for `m`'s OWN record
-    under the realization `ρ`. Both conjuncts are consumed together in
-    `discharges_forces_binding` below, which is what makes this a relation
-    rather than two facts in a pair.
+    under the realization `ρ`.
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
@@ -383,7 +282,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
     discharges `m` —
     genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via `binding_admits_no_scheme`, rules out every
+    `hfiber`, via `EonEalm.determination_gate`, rules out every
     `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
@@ -392,7 +291,7 @@ theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Ent
     (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (ρ : RecordRealization Payload Entry a)
     (S : Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
-  fun h => binding_admits_no_scheme φ_bind hfiber Γ ⟨S, h.1⟩
+  fun h => determination_gate hfiber ⟨S, h.1⟩
 
 -- ===========================================================================
 -- Discharges — non-vacuity (positively inhabited, for any realization)
@@ -530,9 +429,9 @@ theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
 /-! The accounting-internal half — `SnapshotExt`, `corroborated_mono_snapshot`,
 `established_mono_snapshot`, `classify_closed_mono_snapshot` — now lives in
 `Ceiling.Classify`, where `corroborated`/`established`/`classify` themselves
-are defined; this file consumes it (via `Gate` → `Accounting` → `Classify`)
-rather than restating it. Only the `Total` corollary below, whose subject is
-this file's own `Total`, stays here. -/
+are defined; this file consumes it (via `Accounting` → `Classify`) rather
+than restating it. Only the `Total` corollary below, whose subject is this
+file's own `Total`, stays here. -/
 
 /-- The `Total` corollary: totality, once achieved, survives every further
     extension of the evidence snapshot. -/
@@ -571,7 +470,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- ===========================================================================
 
 /-- **`ceiling`.** The companion display: the gate
-    (`binding_admits_no_scheme`); the quantified-over-schemes seed junction
+    (`EonEalm.determination_gate`); the quantified-over-schemes seed junction
     (`seeds_undischargeable_and_residual`); the ceiling's minimality
     equality (`ceiling_minimality`); and completeness
     (`total_carries_both_species` — per-member: each non-seed closure member
@@ -593,7 +492,7 @@ theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entr
         ∃ i payload inputs, m = .derived i payload inputs ∧
           (∃ s, Evidence.corroboration (Tag := Tag) s i ∈ basis gate tagOf closureOk P σ a) ∧
           (∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a)) :=
-  ⟨binding_admits_no_scheme φ_bind hfiber Γ,
+  ⟨determination_gate hfiber,
    seeds_undischargeable_and_residual Γ φ_bind hfiber a ρ gate tagOf closureOk P σ,
    fun hTotal => (ceiling_minimality gate tagOf closureOk P σ a).mp hTotal,
    fun hTotal m hmem hnotSeed =>
@@ -607,9 +506,8 @@ section Nonvacuity
 
 /-- The witness closure: a single derived node closing directly onto the
     genesis seed — the neutral core's own instance of the base-bounded
-    `Total` shape `Instance.SuretyLite` and `Instance.Identity` also exhibit,
-    reused here so the junction's non-vacuity does not
-    depend on either instance package. -/
+    `Total` shape `Instance.SuretyLite` also exhibits, reused here so the
+    junction's own witnesses do not depend on that instance package. -/
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
 def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩
@@ -651,7 +549,7 @@ theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) 
       trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode =
         (depclosure wNode).filter (fun m => m.seed?) := by
   obtain ⟨φ_bind, hnd⟩ := exists_undetermined_claim hnt
-  exact ⟨φ_bind, hnd, binding_admits_no_scheme φ_bind hnd idCommitment,
+  exact ⟨φ_bind, hnd, determination_gate hnd,
     seeds_undischargeable_and_residual idCommitment φ_bind hnd wNode (countRealization e wNode)
       wGate wTagOf wClosureOk wPolicy wSnap,
     (ceiling_minimality wGate wTagOf wClosureOk wPolicy wSnap wNode).mp wNode_total⟩
@@ -778,9 +676,9 @@ once a closure branches).
   closureOk, P, σ)` — the five arguments it is literally applied to. The claim
   concerns only whether it *additionally* factors through the strictly
   smaller quotient `recordOf` induces on `Node Payload`.
-- It does not show every `RecordRealization` collapses `id`/`payload` —
-  `logRealization` above is explicitly content-varying (indexed by `id` via
-  `globalLog`). What it shows is that `recordOf`'s own type (`Record = List
+- It does not show every `RecordRealization` collapses `id`/`payload` — a
+  content-varying instance is admissible in general. What it shows is that
+  `recordOf`'s own type (`Record = List
   Entry`, with no `id` or `Payload` field) need not retain enough to
   reconstruct `trustSurface`, and `countRealization` is a genuine
   `RecordRealization` witnessing that it does not — one witness suffices to refute a
@@ -818,22 +716,9 @@ theorem wUntargeted_mem_own_trustSurface :
   refine ⟨self_mem_depclosure wUntargeted, ?_⟩
   simp [wUntargeted_establishGap]
 
-/-- `wNode` closes under the SAME `wGate`/`wTagOf`/`wClosureOk`/`wPolicy`/
-    `wSnap` (the same computation `wNode_total` already performs), so it is
-    absent from its own trust surface — the other visible half. -/
-theorem wNode_not_mem_own_trustSurface :
-    wNode ∉ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode := by
-  have hclosed : classify wGate wTagOf wClosureOk wPolicy wSnap wNode = .closed := by
-    show classify wGate wTagOf wClosureOk wPolicy wSnap (Node.derived 1 () [Node.ground 0 true]) = _
-    simp [classify, established, corroborated, wGate, wTagOf, wClosureOk, wPolicy, wSnap,
-      Node.id, Node.seed?]
-  simp only [trustSurface, List.mem_filter, hclosed, decide_true, Bool.not_true,
-    Bool.false_eq_true, and_false, not_false_eq_true]
-
 /-- **The record is the same VALUE, by the same function, at both roots.**
     `countRealization e a`'s `recordOf` field is `countRecordOf e`, which
-    never consults `a` at all (`wNode_wUntargeted_recordOf_agree` below records
-    that function-level fact) — and the two roots also happen to share the
+    never consults `a` at all — and the two roots also happen to share the
     same `recCount` (both are one `.derived` node over one seed input), so
     the SAME function returns the SAME value at both. This is not "two
     records that happen to compute equal by coincidence of content," it is
@@ -850,14 +735,6 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     show recCount (Node.derived 2 () [Node.ground 0 true]) = 1
     simp [recCount]
   simp [countRecordOf, h1, h2]
-
-/-- `countRealization e a`'s `recordOf` field, `countRecordOf e`, never
-    consults its scoping argument `a` — so this is literally one function,
-    not two functions that happen to agree. Strictly stronger than
-    `wNode_wUntargeted_recordOf_eq` (which is the one instance of this
-    the final theorem below actually consumes). -/
-theorem wNode_wUntargeted_recordOf_agree (e : Entry) :
-    (countRealization e wNode).recordOf = (countRealization e wUntargeted).recordOf := rfl
 
 /-- **The trust surfaces genuinely differ**, `wGate`/`wTagOf`/`wClosureOk`/
     `wPolicy`/`wSnap` held fixed throughout (vacuity guard 2): `wUntargeted`

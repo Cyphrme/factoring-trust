@@ -270,14 +270,6 @@ theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm 
   exact stuckClaim_no_snapshot_scheme Context Γ hCComp
     ⟨S, hSPC, enduringSound_snapshotSound hsound, hVComp⟩
 
-/-- Row 6's cell, closed by the identical route. -/
-theorem unsettledClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
-    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
-    ¬ ∃ (S : Scheme Γ (unsettledClaim Context)) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
-  certifiability_trilemma_impossibility Γ (unsettledClaim Context) hCComp
-    (unsettledClaim_determined Context) (unsettledClaim_not_computableMembership Context)
-
 end Witnesses
 
 end Effective.NonCertifiable

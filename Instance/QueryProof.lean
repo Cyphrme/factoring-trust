@@ -185,19 +185,6 @@ def refuteMeasure (refutes : Entry → Bool) (e : Entry) : List Entry :=
 def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Context :=
   queryClaim (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Context b true
 
-theorem refutationAbsence_determined (refutes : Entry → Bool) (b : Nat) :
-    Determined (refutationAbsenceClaim (Context := Context) refutes b) :=
-  queryClaim_determined (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
-
-theorem refutationAbsence_monotone (refutes : Entry → Bool) (b : Nat) :
-    Monotone (refutationAbsenceClaim (Context := Context) refutes b) :=
-  queryClaim_monotone (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
-
-theorem refutationAbsence_hnp [Nonempty Context] (refutes : Entry → Bool) (b : Nat) :
-    HasChecker (determinedProj (refutationAbsenceClaim (Context := Context) refutes b)
-      (refutationAbsence_determined refutes b)) :=
-  queryClaim_hnp (listMonoid Entry) (refuteMeasure refutes) List.isEmpty b true
-
 /-- The enduring scheme, at the oracle stratum, exactly as `queryClaim_enduring_exists`
     hands it to every instance of the query class. -/
 theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
@@ -222,10 +209,6 @@ absence over `[0, now)` does not. -/
     fixed prefix. -/
 def movingAbsenceClaim (refutes : Entry → Bool) : Claim Entry Context :=
   fun w _ => foldAll (listMonoid Entry) (refuteMeasure refutes) w = []
-
-theorem movingAbsence_determined (refutes : Entry → Bool) :
-    Determined (movingAbsenceClaim (Context := Context) refutes) :=
-  fun _ _ _ => Iff.rfl
 
 /-- **The contrast itself**: not `Monotone` — appending a single refuting entry `e`
     flips the claim from holding (at `[]`) to failing (at `[e]`). Parametric in the

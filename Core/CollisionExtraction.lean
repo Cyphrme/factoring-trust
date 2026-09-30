@@ -12,8 +12,8 @@ assuming unconditional extension soundness the way `Core.Commitment`'s idealized
 
 Two strata live here and must not be conflated.
 
-*Above* the reduction sits `Commitment`, which is provably incompressible
-(`Core.Commitment.no_commitment_over_bool`): its theorem `Commitment.binding` **is**
+*Above* the reduction sits `Commitment`, which is provably incompressible: its
+theorem `Commitment.binding` **is**
 `NoCollision` on the nose, so the collision-resistance hypothesis from which
 `collisionCommitment` below derives soundness is necessary as well as sufficient — an
 honest routing, but one that buys no compression, because no routing can. A hash is
@@ -22,9 +22,7 @@ not a `Commitment` and cannot be made one.
 *At* the reduction, nothing is assumed: `collision_extraction_reduction` and
 `preimageVC_soundness_up_to_collision` quantify over an arbitrary `Cw`, so a genuinely
 compressing digest is expressible there, and the collision disjunct is exactly the
-price it pays. `parityDigest` at the end of this file is such a digest, and the
-reduction run against it lands in the collision branch on a real forgery. That is the
-whole difference between the two strata, mechanized.
+price it pays. That is the whole difference between the two strata, mechanized.
 -/
 
 namespace EonEalm
@@ -111,7 +109,8 @@ theorem preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry �
     `hnc` cannot be weakened: `NoCollision Cw` is `Commitment.binding`'s statement
     on the nose, which every `Commitment` with `C := Cw` satisfies. That is not a
     defect of this construction but the shape of the obstruction — `Commitment` is
-    incompressible by `Core.Commitment.no_commitment_over_bool`, so *no* constructor
+    incompressible (`Core.Commitment.commitment_codomain_embeds_record` and the
+    Bool pigeonhole), so *no* constructor
     can hand back a compressing one, and the reduction's real reach is the
     hypothesis-free statements above, which never mention `Commitment`. -/
 def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoCollision Cw) :
@@ -135,59 +134,5 @@ def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoColl
     `Commitment` can move from `id`, incompressibility being a theorem. -/
 def optionCommitment : Commitment Entry (Option (Record Entry)) :=
   collisionCommitment Option.some (fun _ _ h => Option.some.inj h)
-
-/-! ## A compressing commitment function
-
-`Commitment` cannot host one; the reduction never needed it to. A one-bit digest is
-the extreme case — it retains nothing but a record's length parity — and every
-statement above applies to it verbatim, reporting exactly how weak it is: its
-`NoCollision` hypothesis is outright false, and the reduction's collision branch is
-reachable by an explicit forgery. A real hash sits between this and `id`, and the
-model now has somewhere to put it. -/
-
-/-- A one-bit digest: the parity of a record's length. Genuinely compressing — the
-    domain is all of `Record`, the codomain is `Bool`. -/
-def parityDigest : Record Entry → Bool := fun w => decide (w.length % 2 = 0)
-
-/-- What `NoCollision` actually forbids, stated on the verifier rather than on the
-    digest: no accepting certificate can name a claim that is false at the target it
-    is checked against. This is the reduction's contrapositive and the discriminating
-    property below — an injective `Cw` admits no false acceptance at all.
-
-    The SPECIFIC-direction sibling of `Core.Commitment.no_soundness_at_a_collision`
-    (general direction, and the full cross-reference), which is itself related to but
-    distinct from `Core.Commitment.binding_forced_of_uniform_soundness` (the converse). -/
-theorem no_false_acceptance_of_noCollision {Comm : Type} (Cw : Record Entry → Comm)
-    (Witness : Type) (Chk : Record Entry → Witness → Prop) (φ' : Record Entry → Prop)
-    (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (hnc : NoCollision Cw) (target : Record Entry)
-    (c : Record Entry × Witness) : ¬ ((Cw c.1 = Cw target ∧ Chk c.1 c.2) ∧ ¬ φ' target) :=
-  fun ⟨hacc, hnφ⟩ =>
-    hnφ (collision_extraction_reduction_of_noCollision Cw Witness Chk φ' hφ' hnc target c hacc)
-
-/-- Compression admits a false acceptance. Take the claim "the record is empty",
-    certified by the record itself: the certificate naming `[]` is accepted against
-    the target `[e, e]`, because a one-bit digest cannot tell them apart, and the
-    claim is false at that target. Nothing here is a statement about `parityDigest`'s
-    collisions — it is a statement about what a verifier built over it accepts. -/
-theorem parityDigest_false_acceptance (e : Entry) :
-    ((parityDigest ([] : Record Entry) = parityDigest [e, e] ∧ ([] : Record Entry) = []) ∧
-      ¬ (([e, e] : Record Entry) = [])) :=
-  ⟨⟨by simp [parityDigest], rfl⟩, by simp⟩
-
-/-- So `parityDigest` satisfies no binding condition, and the proof runs the reduction
-    rather than exhibiting a collision by hand: a digest whose verifier accepts a
-    false claim cannot be collision-free, because `no_false_acceptance_of_noCollision`
-    says collision-free digests have no false acceptances. That is the cryptographic
-    argument in its usual direction — from a broken scheme to a broken hash — and it
-    is what wires the reduction to a concrete compressing commitment.
-
-    Combined with `Core.Commitment.no_commitment_over_bool`, this is the boundary in
-    full: `parityDigest` is expressible as a commitment *function* and reasoned about
-    soundly, and is provably not a `Commitment`. -/
-theorem parityDigest_not_noCollision (e : Entry) : ¬ NoCollision (Entry := Entry) parityDigest :=
-  fun hnc =>
-    no_false_acceptance_of_noCollision parityDigest Unit (fun w _ => w = [])
-      (fun w => w = []) (fun _ => ⟨fun hw => ⟨(), hw⟩, fun ⟨_, hw⟩ => hw⟩) hnc
-      [e, e] ([], ()) (parityDigest_false_acceptance e)
 
 end EonEalm

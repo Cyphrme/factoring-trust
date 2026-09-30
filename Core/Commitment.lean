@@ -25,7 +25,7 @@ variable {Entry : Type}
     obligations. `VC h₀ h π` reads "`π` certifies that the record committing to `h₀`
     is a prefix of the record committing to `h`." No hypothesis is placed on `C`
     alone: injectivity follows from the two obligations (`Commitment.binding`), and
-    compression is excluded with it (`no_commitment_over_bool`). -/
+    compression is excluded with it (`no_injection_record_to_bool`). -/
 structure Commitment (Entry Comm : Type) where
   /-- The extension-proof witness type. -/
   VCProof : Type
@@ -114,14 +114,6 @@ theorem no_injection_record_to_bool (e : Entry) (f : Record Entry → Bool)
   · exact absurd (hinj _ _ h) (by simp)
   · exact absurd (hinj _ _ h) (by simp)
 
-/-- A one-bit digest space hosts no commitment. The obstruction is injectivity,
-    which sound and complete extension proofs at prefix growth already force
-    (`prefix_commitment_binds`): to express a compressing hash, extension soundness
-    must be weakened to its computational form, sound up to a collision
-    (`Core.CollisionExtraction`). -/
-theorem no_commitment_over_bool (e : Entry) (Γ : Commitment Entry Bool) : False :=
-  no_injection_record_to_bool e Γ.C Γ.binding
-
 /-! ## The converse — binding is forced, not chosen
 
 `Commitment.binding` reaches injectivity from the extension proofs. Snapshot
@@ -148,19 +140,9 @@ information-theoretic soundness. Stating that quantitatively needs a size measur
 /-- No verifier is both complete and sound at a collision. If `Cw w₁ = Cw w₂` while
     `ψ` separates `w₁` from `w₂`, then the certificate completeness supplies at `w₁`
     is accepted at `w₂` — the verifier cannot tell them apart, it sees only the
-    commitment — and soundness turns that acceptance into `ψ w₂`.
-
-    **Read against `Core.CollisionExtraction.no_false_acceptance_of_noCollision`:**
-    the two are related, not duplicated. This theorem is the GENERAL direction —
-    an arbitrary verifier `V` *assumed* complete and sound, contradicted by any
-    collision that separates a claim, no injectivity hypothesis anywhere. The
-    `CollisionExtraction` theorem is the SPECIFIC direction — the one witness/checker
-    verifier this package actually builds schemes from, *derived* sound from
-    `NoCollision` (injectivity) via `collision_extraction_reduction`, rather than
-    assumed. Read together: this theorem says what a collision costs any scheme;
-    that one says what buys soundness back for the one scheme this package
-    constructs. Neither derives the other — they sit on opposite sides of the same
-    assumption. -/
+    commitment — and soundness turns that acceptance into `ψ w₂`. The GENERAL
+    direction: an arbitrary verifier `V` *assumed* complete and sound, contradicted
+    by any collision that separates a claim, no injectivity hypothesis anywhere. -/
 theorem no_soundness_at_a_collision {Comm Proof : Type}
     (Cw : Record Entry → Comm) (V : Comm → Proof → Prop) (ψ : Record Entry → Prop)
     (hcomplete : ∀ w, ψ w → ∃ c, V (Cw w) c)
@@ -186,9 +168,9 @@ theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry →
 /-- The chain closed at the smallest digest space: uniform soundness forces
     injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
     hosts no uniformly-sound offline verification — and the obstruction is *soundness
-    itself*, not a missing construction. This is `no_commitment_over_bool` with the
-    commitment's extension proofs replaced by uniform snapshot soundness, the other
-    hypothesis that entails injectivity, so nothing is assumed about the commitment
+    itself*, not a missing construction. Extension proofs at prefix growth force the
+    same injectivity via `Commitment.binding`; here it is uniform snapshot soundness,
+    the other hypothesis that entails it, so nothing is assumed about the commitment
     beyond what snapshot verification is asked to deliver. -/
 theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
@@ -197,12 +179,12 @@ theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
 
 /-! ## A computable commitment witness
 
-`idCommitment` above is `noncomputable` and carries no `Decidable` instance, so it
-cannot witness a decidable-verifier stratum's "`VC` decidable" requirement. `⊑` (`Ext`)
-is a bare `∃`, not decidable in general over an abstract `Entry`; under
-`[DecidableEq Entry]` a prefix check is a standard structural walk, so this section
-adds a genuinely computable decision procedure for `⊑` and a decidable `Commitment`
-built on it — additive only, `idCommitment` itself is untouched. -/
+`idCommitment` above is `noncomputable`. `⊑` (`Ext`) is a bare `∃`, not
+decidable in general over an abstract `Entry`; under `[DecidableEq Entry]` a
+prefix check is a standard structural walk, so this section adds a genuinely
+computable decision procedure for `⊑` (`extDec`/`extDec_iff`) and a second,
+computable commitment witness built on the same hypothesis — additive only,
+`idCommitment` itself is untouched. -/
 
 /-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
     `w'` iff they agree element-wise up to `w`'s length. -/
@@ -235,13 +217,8 @@ theorem extDec_iff [DecidableEq Entry] :
         simp at hu
         exact hab hu.1.symm
 
-/-- `⊑` is decidable given decidable equality on `Entry`. -/
-instance instDecidableExt [DecidableEq Entry] (w w' : Record Entry) : Decidable (w ⊑ w') :=
-  decidable_of_iff (extDec w w' = true) (extDec_iff w w')
-
 /-- A computable commitment witness: same `C := id`, no-compression shape as
-    `idCommitment`, but under `[DecidableEq Entry]`, where `VC` resolves through
-    `instDecidableExt` rather than being merely propositional. -/
+    `idCommitment`. -/
 def idCommitmentComp [DecidableEq Entry] : Commitment Entry (Record Entry) where
   VCProof := Unit
   C := id
@@ -249,11 +226,5 @@ def idCommitmentComp [DecidableEq Entry] : Commitment Entry (Record Entry) where
   soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
     simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
   completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
-
-/-- `idCommitmentComp`'s `VC` is decidable. -/
-instance instDecidableIdCommitmentCompVC [DecidableEq Entry]
-    (h₀ h : Record Entry) (π : Unit) : Decidable (idCommitmentComp.VC h₀ h π) := by
-  show Decidable (h₀ ⊑ h)
-  infer_instance
 
 end EonEalm

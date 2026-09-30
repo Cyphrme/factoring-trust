@@ -1496,7 +1496,6 @@ theorem compactRange_shape_varies (w : Record Bool) (hw : 4 ≤ w.length) :
     cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;>
       cases w[3]'(by omega) <;> decide
 
-
 /-! ## The compact range's size bound
 
 `ValidCompact` forces a *mountain*: block sizes strictly ascend from the
@@ -1756,15 +1755,6 @@ theorem compactRange_prefix_le {b : Nat} (x : CompactRange D 0 b) :
     have : rest.length ≤ Nat.log2 b := (Nat.le_log2 hb0).mpr (by omega)
     simp only [List.length_cons] at hlen
     omega
-
-/-- **The fold's summary is small.** The positional fold of any window of
-    any record, over `compactMonoid`, holds at most `2 · log₂(b - a) + 1`
-    peaks — `compactRange_length_le` at the fold's own value. -/
-theorem compactFold_length_le (comb : D → D → D) (leafOf : Entry → D) (w : Record Entry)
-    {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
-    (positionalFold (compactMonoid comb) (compactMeasure leafOf) w a b hab hb).1.length
-      ≤ 2 * Nat.log2 (b - a) + 1 :=
-  compactRange_length_le _
 
 /-- **The prefix form fails for arbitrary windows.** `[1, 15)`'s compact
     range — `1, 2, 4` ascending, `4, 2, 1` descending — has six peaks, and

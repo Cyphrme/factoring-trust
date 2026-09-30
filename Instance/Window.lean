@@ -28,8 +28,7 @@ do not. So `endurance_construction` supplies an
 rangeClaim_enduring_exists`, oracle-stratum, whole-witnessing-prefix
 certificate), and this module supplies the *bounded*
 (certificate-length-`O(log)`) one — for every `[a, b)` (`windowScheme`) and,
-as its `a = 0` specialization, for `queryClaim` itself (`prefixScheme`,
-`queryClaim_eq_windowClaim`).
+as its `a = 0` specialization, for `queryClaim` itself (`prefixScheme`).
 
 The target, in three layers:
 
@@ -64,12 +63,7 @@ isolating reach-to-`b` as the condition that forecloses it.
 this module (which `Instance.QueryProof` itself must remain importable from, per
 `Instance.lean`'s aggregation) cannot import `Witness.Grammar` without inverting
 that layering. **`windowFold` is defined locally here**, with the identical body
-`rangeFold` has, and the **bridging lemma** identifying the two by name lives in
-`Witness/Grammar.lean` instead (`windowFold_eq_rangeFold`), where both symbols
-are in scope after that file gains `import Instance.Window` — the one place the
-import order allows it. The theorem connecting `windowScheme` to `checkedFixed`'s
-own claim (`checkedFixed_bounded_scheme`) sits beside it, for the same reason: it
-needs both this module's scheme and `Witness.Grammar`'s `Term`/`denote`.
+`rangeFold` has.
 
 ## What is reused, what is new
 
@@ -90,7 +84,7 @@ binaryCover_aligned`), and `binaryCover` is the one instance this module
 supplies, built to be genuinely *aligned* — every block a dyadic interval
 `[k·2ʲ, (k+1)·2ʲ)` — justified against `Aligned` below. `prefixScheme`, at the
 end of the module, specializes `windowScheme … binaryCover … 0 b` to
-`Instance.QueryProof.queryClaim`, defeq to it via `queryClaim_eq_windowClaim`.
+`Instance.QueryProof.queryClaim`, defeq to it.
 -/
 
 namespace Instance.Window
@@ -103,8 +97,7 @@ variable {Entry Context : Type}
 /-! ## The window fold `[a, b)`, local to this module
 
 Identical in body to `Witness.Grammar.rangeFold` — see the module doc for why it
-cannot simply be imported, and `windowFold_eq_rangeFold` (`Witness/Grammar.lean`)
-for the bridging lemma identifying them. -/
+cannot simply be imported. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
     of those — the same take-then-drop framing `Witness.Grammar.rangeFold` uses,
@@ -125,12 +118,6 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (windowFold Γm μ w a b) = v
-
-/-- `Determined`, by the same argument `rangeClaim_determined`/`queryClaim_
-    determined` give: the claim ignores `ξ` by construction. -/
-theorem windowClaim_determined (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
-    (v : V) : Determined (windowClaim Γm Context μ finalize a b v) :=
-  fun _ _ _ => Iff.rfl
 
 /-- `Monotone`, by the same argument `rangeClaim_monotone` gives: extending the
     record cannot touch entries below `b`, for any `a`. -/
@@ -1233,9 +1220,8 @@ def popcountAux : Nat → Nat → Nat
   | fuel + 1, n => if n = 0 then 0 else 1 + popcountAux fuel (n - 2 ^ Nat.log2 n)
 
 /-- The number of set bits of `n` — `0` at `n = 0`, matching `popcountAux`'s
-    own base case; a value `binaryCover_prefix_popcount_zero` does not use
-    (`binaryCover.cover 0 0` has length `1`, the zero-length pin, not
-    `popcount 0`). -/
+    own base case; `binaryCover.cover 0 0` has length `1`, the zero-length
+    pin, not `popcount 0`. -/
 def popcount (n : Nat) : Nat := popcountAux n n
 
 /-- `popcountAux`'s own `fuel` parameter is bookkeeping, not content — the
@@ -1486,11 +1472,6 @@ theorem binaryCover_prefix_popcount (b : Nat) (hb : 0 < b) :
   rw [h]
   congr 1
 
-/-- The `b = 0` case `binaryCover_prefix_popcount` excludes: the cover is the
-    single zero-length pin, length `1`, not `popcount 0 = 0` — the pin is not
-    a set bit. -/
-theorem binaryCover_prefix_popcount_zero : (binaryCover.cover 0 0).length = 1 := by decide
-
 /-- **The prefix cover's block lengths are pairwise distinct.** From
     `greedyAux_lengths_pairwise_gt` for `b > 0`; at `b = 0` the cover is the
     single pin. With `binaryCover_prefix_lengths_pow2` below, the blocks are
@@ -1527,8 +1508,8 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
 `windowFold Γm μ w 0 b` unfolds to `foldAll Γm μ ((w.take b).drop 0)`, and
 `List.drop 0` reduces away, leaving `foldAll Γm μ (w.take b)`,
 `Instance.QueryProof.prefixFold`'s own body exactly — so `queryClaim` and
-`windowClaim … 0 b` are the same claim by `rfl`
-(`queryClaim_eq_windowClaim`), and `windowScheme … binaryCover … 0 b` is
+`windowClaim … 0 b` are the same claim by `rfl`, and `windowScheme …
+binaryCover … 0 b` is
 `queryClaim`'s own bounded scheme, needing no transport across the equality.
 `prefixScheme_certLen` states the bound directly against `binaryCover.cover
 0 b`'s own length (`binaryCover_prefix_bound`) rather than through
@@ -1536,12 +1517,8 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
 `2 * Nat.log2 b + 2`, and the tight `Nat.log2 b + 1` needs the sharper route
 `binaryCover_prefix_bound` already proves. -/
 
-theorem queryClaim_eq_windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) :
-    queryClaim Γm μ finalize Context b v = windowClaim Γm Context μ finalize 0 b v := rfl
-
 /-- `queryClaim`'s own bounded scheme: `windowScheme … binaryCover … 0 b`,
-    defeq to a scheme for `queryClaim` via `queryClaim_eq_windowClaim`.
+    defeq to a scheme for `queryClaim`.
     Instantiates `windowScheme`'s predicate at `P := Aligned`, `hP :=
     binaryCover_aligned`: `binaryCover`'s own blocks are exactly what
     `Aligned` names, so `hc` need only complete aligned blocks, not every
@@ -1551,12 +1528,6 @@ def prefixScheme (Context : Type) (μ : Entry → M) (finalize : M → V) (b : N
     (hc : OpeningCompleteOn Γm Γ Op μ Aligned) :
     Scheme Γ (queryClaim Γm μ finalize Context b v) :=
   windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc binaryCover_aligned
-
-theorem prefixScheme_snapshotSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
-    (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
-    SnapshotSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
-  windowScheme_snapshotSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
-    binaryCover_aligned H
 
 theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
     (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :

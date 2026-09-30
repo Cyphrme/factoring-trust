@@ -252,10 +252,6 @@ theorem emptyClaim_not_monotone (e : Entry) : ¬ Monotone (emptyClaim Entry Cont
   have h1 : emptyClaim Entry Context [e] (Classical.ofNonempty) := hmono [] [e] (Classical.ofNonempty) h0 ⟨[e], rfl⟩
   injection h1
 
-theorem emptyClaim_cons_ne (e : Entry) : ¬ emptyClaim Entry Context [e] (Classical.ofNonempty) := by
-  intro h
-  injection h
-
 /-- The world-reading witness `Core.Axes.exists_undetermined_claim` already builds
     — reused here, not re-derived, for the `Determined` boundary. -/
 def contextClaim (Entry : Type) (ξ₁ : Context) : Claim Entry Context := fun _ ξ => ξ = ξ₁
@@ -331,15 +327,6 @@ theorem and_determined_contamination {φ ψ : Claim Entry Context} {w : Record E
     ¬ Determined (Claim.and φ ψ) := by
   intro hdet
   exact hψ2 ((hdet w ξ₁ ξ₂).mp ⟨hφ, hψ1⟩).2
-
-/-- The genuine (non-degenerate) instance of `and_contamination`, at `emptyClaim`:
-    any `φ` that merely holds at the empty record contaminates a composition with
-    it, whether or not `φ` is itself `Monotone` — carried as `_hφm` only to state
-    the expected shape (a Row-1-style, `Monotone` partner); the proof below never
-    uses it, which is the point. -/
-theorem and_contamination_emptyClaim {φ : Claim Entry Context} (_hφm : Monotone φ) (e : Entry)
-    (hφ0 : φ [] (Classical.ofNonempty)) : ¬ Monotone (Claim.and φ (emptyClaim Entry Context)) :=
-  and_contamination hφ0 rfl (emptyClaim_cons_ne e) ⟨[e], rfl⟩
 
 end Composition
 end Witness

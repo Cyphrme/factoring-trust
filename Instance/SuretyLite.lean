@@ -1,18 +1,17 @@
 import Ceiling
 
 /-!
-# Instance.SuretyLite — the surety ceiling, a deliberately light second witness
+# Instance.SuretyLite — the surety ceiling, a deliberately light witness
 
-The second generality witness beside `Instance.Identity`: an abstract,
-vouch-shaped source-establishment predicate. `surety_ceiling` instantiates
+The neutral core's instance: an abstract, vouch-shaped source-establishment
+predicate. `surety_ceiling` instantiates
 the general verification ceiling at this domain and exercises the
 verifiable case (a closure that reaches `Total`) and the determination
 failure through the gate (`bindingClaim` is not record-determined, so it
 admits no snapshot-sound scheme), together with the ceiling's seed facts:
 no scheme discharges a genesis seed, and every seed stays on the trust
-surface. `Instance.Identity` exercises the verifiable case, the
-determination failure, and the monotonicity failure. Neither instance
-exercises the certifiability failure; its witnesses are the divergence
+surface. It does not exercise the monotonicity or certifiability
+failures; the certifiability failure's witnesses are the divergence
 claims of `Effective.NonCertifiable`.
 
 The general verification ceiling instantiated to the build domain is the
@@ -55,7 +54,8 @@ def closureOk (p : LitePayload ClassName) : Bool := p.closureModeOk
 
 variable {Signer : Type}
 
-/-! Instance-local abbreviations, the same idiom `Instance.Identity` uses. -/
+/-! Instance-local abbreviations — collapsing the three fixed domain
+    functions at every call site. -/
 
 abbrev classifyI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (m : Node (LitePayload ClassName)) : Bucket :=
@@ -83,9 +83,8 @@ variable (Genuine : Record Entry → Context → Prop)
 def bindingClaim : Claim Entry Context := fun w ξ => Genuine w ξ
 
 /-! `hfiber : ¬ Determined (bindingClaim Genuine)` — a **modeling
-hypothesis, never a theorem**, the same discipline `Instance.Identity` uses:
-carried explicitly on every theorem that needs it, never proved here, never a
-fresh axiom. -/
+hypothesis, never a theorem**: carried explicitly on every theorem that
+needs it, never proved here, never a fresh axiom. -/
 
 /-! ## Seeds -/
 
@@ -94,19 +93,14 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
 
 /-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
     CONSTRUCTED, not assumed: `Ceiling.countRealization`, scoped to
-    whichever `a` the caller supplies. Content-neutral, unlike
-    `Instance.Identity.identityRealization`: `Ceiling.logRealization` needs
-    id-monotonicity and the seed boundary on `a`'s closure discharged from
-    the domain's own closure-building structure, and `Instance.Identity`
-    has one (`chain`, newest-first, single-input by construction) to
-    discharge them from. `LitePayload` does not: this file has no
+    whichever `a` the caller supplies. Content-neutral: this file has no
     build-sequence abstraction (`LitePayload` is a bare payload, and each
     `a` is built ad hoc at its call site, per the deliberately light scope
-    above). Without one, `logRealization` would need id-monotonicity
-    asserted directly on `a`, a hypothesis this file cannot derive — an
-    unconstructed realization, which `Ceiling.Junction` requires each
-    instance to avoid. `countRealization` is unconditional and claims no
-    more than `LitePayload` supports. -/
+    above), so a content-varying realization would need id-monotonicity and
+    the seed boundary asserted directly on `a`, a hypothesis this file
+    cannot derive — an unconstructed realization, which `Ceiling.Junction`
+    requires each instance to avoid. `countRealization` is unconditional and
+    claims no more than `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Ceiling.RecordRealization (LitePayload ClassName) Entry a :=
   Ceiling.countRealization e0 a

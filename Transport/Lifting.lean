@@ -36,12 +36,9 @@ commitments, and `ReadsLift` — the characterization of when a verifier over A'
 commitments reads the lift, stated as an iff naming only B's record, the carrier
 entry, and the verifier (never `CA`, an A record, or `ψ` — a bare `HasChecker`
 would be vacuous at this stratum, `EonEalm.hasChecker_trivial`). `readsLift_of`/
-`forced_of_readsLift` give both directions; `imageSound_not_implied` and
-`readsLift_nonvacuous` bound the characterization; `Carries` and
+`forced_of_readsLift` give both directions; `Carries` and
 `lift_iff_exists_carries` exhibit the lift itself as an existential image; and
-the Boolean lemmas and the chain of four results settled in A and three claims
-native to B (`chain_reads`/`chain_monotone`) show ∧ lifts conditionally and ¬
-does not lift at all.
+the Boolean lemmas show ∧ lifts conditionally.
 
 **Determination is preserved and reflected.** `liftC` lifts a
 context-dependent A-claim (`Claim EA Context`, unlike `lift`'s bare
@@ -64,10 +61,8 @@ hop away is exactly as complete and image-sound as the one it wraps.
 `liftedAndVerifier` builds the analogous verifier for a hop that also conjoins a
 claim `φ` native to B, its certificate carrying an extra witness for `φ`'s own
 explicit checker `Chk`; `liftedAndVerifier_complete`/`liftedAndVerifier_imageSound`
-show the same survival for that conjoined claim. `readsLift_lifted` feeds the
-pure-lift pair straight back into `readsLift_of` to read the *twice*-lifted claim
-from a third alphabet: one further lift past the first, stated here for three
-records. The preservation lemmas make no assumption about how many times a
+show the same survival for that conjoined claim. The preservation lemmas make
+no assumption about how many times a
 verifier has already been lifted, so a fourth alphabet and beyond follow the
 same way, by re-instantiating them again — and `LiftChain` mechanizes exactly
 that, at any finite depth: an inductive sequence of hops from a base claim with
@@ -79,19 +74,12 @@ actually produces — `liftedVerifier` for a `step`, `liftedAndVerifier` for a
 statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
 proves it complete and image-sound for the claim the chain reaches, by
 induction from the base verifier through `liftedVerifier` or `liftedAndVerifier`
-at each step. `LiftChain.scheme` packages `ch.verifierOf` and `verifierOf_spec`
-as one `liftingScheme` application into any further Core commitment, and
-`LiftChain.scheme_enduringSound` gives its `EnduringSound`: at any depth the
-scheme is the lifting scheme over the iterated verifier, with no second
-induction once the verifier is explicit — `stepAnd` hops included, since
-neither declaration inspects which constructor built `ch.verifierOf`.
-**Both schemes verify one hop past the chain they are given:**
-`LiftChain.andScheme` instead packages `prev.verifierOf` through
+at each step. `LiftChain.andScheme` packages `prev.verifierOf` through
 `liftingChainScheme`, conjoining a native Core claim `φ` at that record — the
 record a final `stepAnd` hop would reach, which is the sense in which the
 chain is verified "at its own last record" — and
 `LiftChain.andScheme_enduringSound` gives its `EnduringSound` the same way —
-again one application, at any depth, no second induction.
+one application, at any depth, no second induction.
 
 `section CorePart` (B's alphabet generic, `EB`, rather than fixed to one axiomatized
 type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
@@ -99,7 +87,7 @@ directly, since they are generic now too, so every Core theorem applies to B's
 claims with no translation and no bridge lemma is needed):
 `liftingScheme` — the lift packaged as a genuine `enduringScheme` over any Core
 commitment `Γ`, with an explicit witness type (`CommA × S.Proof`) and checker
-naming only `embed` and `S.V` (`liftingScheme_V_iff` exhibits it: never `CA`, an
+naming only `embed` and `S.V` (never `CA`, an
 A record, or `ψ`), and its `EnduringSound`. `liftingChainScheme` — the lift
 conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
 checker, again with an explicit paired witness and its `EnduringSound`.
@@ -142,28 +130,24 @@ separately, in `Effective/Lifting.lean`, built on this module's `lift`.
 `embed : CommA → EB` is a hypothesis throughout `CorePart`, in the
 same position as `Effective`'s `[Denumerable Entry]` section variable — `EB`
 carries no inhabitant of its own, so an `embed` into it must be supplied, never
-manufactured. Non-vacuity is witnessed at the generic level by
-`readsLift_nonvacuous`; `Checks.lean` separately instantiates
+manufactured. `Checks.lean` instantiates
 `readsLift_of`/`liftingScheme_enduringSound` at concrete alphabets with a
-genuine, non-constant verifier — the concrete witness this module's own
-generic result does not restate.
+genuine, non-constant verifier — the concrete non-vacuity witness this
+module's own generic result does not restate.
 
 No multi-step scheme composition is needed for a chain of any mix of `step`
-and `stepAnd` hops. `LiftChain.scheme` verifies the chain's final claim
-lifted into a *further* record's commitment, reaching every depth in one
-application once `ch.verifierOf` is explicit — through `liftingScheme` alone,
-with no native claim conjoined. A scheme for the chain's claim conjoined, at
-that same further record, with a native Core claim is `LiftChain.andScheme`:
+and `stepAnd` hops. A scheme for the chain's claim conjoined, at
+the record a final `stepAnd` hop would reach, with a native Core claim is
+`LiftChain.andScheme`:
 one application of `liftingChainScheme` over `prev.verifierOf`, the
-already-iterated verifier, again needing no second induction — the record
-that application reaches is the one a final `stepAnd` hop would reach, which
-is the sense in which the chain is verified *at its own last record*. What
-neither declaration shows is `liftingChainScheme` itself iterated — chained
+already-iterated verifier, needing no second induction — the sense in which
+the chain is verified *at its own last record*. What
+this declaration shows is not `liftingChainScheme` itself iterated — chained
 applications of it, each feeding one into the next — since `LiftChain.andScheme`
 applies it exactly once. A `LiftChain.stepAnd` hop conjoins at the plainer
 `Verifier`/`Chk` level of `liftedAndVerifier` instead, one hop at a time,
-wrapped into a Core scheme only afterward, by whichever of the two schemes
-above the whole chain's verifier is finally packaged through.
+wrapped into a Core scheme only afterward, by whichever scheme
+the whole chain's verifier is finally packaged through.
 
 `liftC` reads φ at the same context `ξ` as B's claim, since both alphabets
 share the one ambient `Context` parameter. A claim whose A-side context differs from B's is not
@@ -264,44 +248,7 @@ theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = e
     have : h' = h := hinj _ _ (by simpa using hm)
     exact ⟨wA, hc.trans this, hψ⟩
 
-/-- Plain soundness (over genuine commitments only) does not give image soundness. -/
-theorem imageSound_not_implied :
-    ∃ (CA : Record Unit → Option (Record Unit)) (V : Option (Record Unit) → Unit → Prop)
-      (ψ : Record Unit → Prop),
-      (∀ w c, V (CA w) c → ψ w) ∧ V none () ∧ ¬ ∃ w, CA w = none ∧ ψ w :=
-  ⟨some, fun h _ => h = none, fun _ => False,
-   fun w _ hv => by simp at hv, rfl, fun ⟨w, hw, _⟩ => by simp at hw⟩
-
-/-- Non-vacuity: a verifier that reads the lift exists (identity commitment). -/
-theorem readsLift_nonvacuous (embed : Record EA → EB) (ψ : Record EA → Prop) :
-    ∃ S : Verifier (Record EA), ReadsLift embed id ψ S :=
-  ⟨⟨Unit, fun h _ => ψ h⟩, readsLift_of embed id _
-    (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)⟩
-
-/-! ## The Boolean structure, and four lifted A-results alongside three B-claims -/
-
-/-- **Four results settled in A, three claims native to B**: ψ₁..ψ₄ settled in A,
-    φ₁..φ₃ native to B. Over B the composite is exactly "A's verifier accepts some
-    recorded commitment for the four, and B's three hold". This is the same
-    four-into-three shape `LiftChain.stepAnd` carries at the verifier level, at
-    any depth, with the native claims given an explicit checker and each hop
-    committed by `CB` — `chain_reads` states it instead at the reading level, for
-    one hop, with bare native claims and no checker; neither instantiates the
-    other. -/
-theorem chain_reads (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ₁ ψ₂ ψ₃ ψ₄ : Record EA → Prop} {φ₁ φ₂ φ₃ : Record EB → Prop} (S : Verifier CommA)
-    (hr : ReadsLift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) S) (wB : Record EB) :
-    (lift embed CA (fun w => ψ₁ w ∧ ψ₂ w ∧ ψ₃ w ∧ ψ₄ w) wB ∧ φ₁ wB ∧ φ₂ wB ∧ φ₃ wB) ↔
-      ((∃ h c, embed h ∈ wB ∧ S.V h c) ∧ φ₁ wB ∧ φ₂ wB ∧ φ₃ wB) := by
-  rw [hr wB]
-
-omit [Nonempty Context] in
-/-- The chain is monotone in B whenever B's own part is: A's part is never the obstacle. -/
-theorem chain_monotone (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
-    {φ : Claim EB Context} (hφ : Monotone φ) :
-    Monotone (fun wB ξ => lift embed CA ψ wB ∧ φ wB ξ) :=
-  fun wB wB' ξ ⟨hl, hp⟩ hext =>
-    ⟨lift_monotone embed CA ψ wB wB' ξ hl hext, hφ wB wB' ξ hp hext⟩
+/-! ## The Boolean structure -/
 
 theorem lift_and_imp (embed : CommA → EB) (CA : Record EA → CommA) (ψ χ) (wB) :
     lift embed CA (fun w => ψ w ∧ χ w) wB → lift embed CA ψ wB ∧ lift embed CA χ wB :=
@@ -357,23 +304,6 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → Com
   rintro hB ⟨wB, h, cS⟩ ⟨hcb, hm, hv⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
   exact ⟨wB, hcb, h, hm, wA, hca, hψ⟩
-
-/-- **The three-record theorem.** A C record carrying B commitments reads the
-    twice-lifted A-claim through the lifted verifier: image soundness is
-    *preserved* under a further lift (the two lemmas above). This is one further
-    lift past the first, stated here for three records; `LiftChain.verifierOf`
-    below mechanizes a fourth alphabet and beyond, iterating `liftedVerifier`
-    once per step of a chain of any finite depth, with `verifierOf_spec`
-    proving the iterated verifier complete and image-sound by re-instantiating
-    the two lemmas above at each step. -/
-theorem readsLift_lifted {EC : Type} (embed : CommA → EB) (CA : Record EA → CommA)
-    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (embed' : CommB → EC) :
-    ReadsLift embed' CB (lift embed CA ψ) (liftedVerifier embed CB S) :=
-  readsLift_of embed' CB (liftedVerifier embed CB S)
-    (liftedVerifier_complete embed CA CB S hcomplete)
-    (liftedVerifier_imageSound embed CA CB S himageSound)
 
 /-- The verifier over `CommB` for `lift ψ ∧ φ`: A's verifier through the carried
     commitment, exactly as `liftedVerifier`, plus φ's own explicit checker `Chk`
@@ -434,24 +364,6 @@ def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Rec
   | _, _, _, _, .base _ _ S _ _ => S
   | _, _, _, _, .step prev embed CB => liftedVerifier embed CB prev.verifierOf
   | _, _, _, _, .stepAnd prev embed CB _ W Chk _ => liftedAndVerifier embed CB prev.verifierOf W Chk
-
-/-- The step case computes to `liftedVerifier` applied to the previous depth's
-    verifier — `rfl`, so `verifierOf`'s recursive shape is checked, not just
-    described. -/
-theorem LiftChain.verifierOf_step {EA CommA EB CommB : Type} {CA : Record EA → CommA}
-    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
-    (CB : Record EB → CommB) :
-    (LiftChain.step prev embed CB).verifierOf = liftedVerifier embed CB prev.verifierOf := rfl
-
-/-- The stepAnd case computes to `liftedAndVerifier` applied to the previous
-    depth's verifier — `rfl`, so this case of `verifierOf`'s recursive shape
-    is checked too, not just described. -/
-theorem LiftChain.verifierOf_stepAnd {EA CommA EB CommB : Type} {CA : Record EA → CommA}
-    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
-    (CB : Record EB → CommB) (φ : Record EB → Prop) (W : Type) (Chk : Record EB → W → Prop)
-    (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
-    (LiftChain.stepAnd prev embed CB φ W Chk hφ).verifierOf =
-      liftedAndVerifier embed CB prev.verifierOf W Chk := rfl
 
 /-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
     — the explicit iterated verifier itself, never merely its existence —
@@ -571,8 +483,9 @@ theorem liftedClaim_hnp (embed : CommA → EB) (CA : Record EA → CommA)
     exact ⟨h, c, hm, hv⟩
 
 /-- **The lift as a Core enduring scheme.** Explicit witness `CommA × S.Proof`,
-    explicit checker `embed t.1 ∈ w ∧ S.V t.1 t.2` — see `liftingScheme_V_iff` for
-    what its verifier actually names. -/
+    explicit checker `embed t.1 ∈ w ∧ S.V t.1 t.2` — its verifier names only
+    `embed`, `S.V`, and `Γ` (through `Γ.C`/`Γ.VC`), never `CA`, an A record,
+    or `ψ`. -/
 def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
@@ -593,36 +506,6 @@ theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → C
     (liftedClaim_determined embed CA ψ) (liftedClaim_monotone embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_hnp embed CA S hcomplete himageSound)
-
-/-- `liftingScheme`'s verifier, exhibited: it names only `embed`, `S.V`, and `Γ`
-    (through `Γ.C`/`Γ.VC`) — never `CA`, an A record, or `ψ`. -/
-theorem liftingScheme_V_iff (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : EonEalm.Commitment EB CommB) (h : CommB)
-    (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof) :
-    (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ).V h c ↔
-      (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) h c.2.2 := Iff.rfl
-
-/-- **The chain's own scheme, at any depth.** `verifierOf`/`verifierOf_spec`
-    already name the explicit iterated verifier, so packaging it through
-    `liftingScheme` needs no further induction on the chain: one application
-    reaches every depth. At any depth the scheme is the lifting scheme over
-    the iterated base verifier. -/
-def LiftChain.scheme {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop}
-    (ch : LiftChain E Comm C ψ) (embed : Comm → EB) (Γ : EonEalm.Commitment EB CommB) :
-    EonEalm.Scheme Γ (liftedClaim (Context := Context) embed C ψ) :=
-  liftingScheme (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
-    ch.verifierOf_spec.2 Γ
-
-/-- `LiftChain.scheme`'s `EnduringSound`, the same way. -/
-theorem LiftChain.scheme_enduringSound {E Comm : Type} {C : Record E → Comm}
-    {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ) (embed : Comm → EB)
-    (Γ : EonEalm.Commitment EB CommB) :
-    EonEalm.EnduringSound (ch.scheme (Context := Context) embed Γ) :=
-  liftingScheme_enduringSound (Context := Context) embed C ch.verifierOf ch.verifierOf_spec.1
-    ch.verifierOf_spec.2 Γ
 
 /-- **Necessity at the snapshot scheme level.** A verifier whose certificate
     carries a B record, an A commitment, and an A certificate — accepted when

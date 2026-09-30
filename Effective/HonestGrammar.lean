@@ -55,7 +55,7 @@ foreclosed, not merely unexercised.
 plus a proof that its own tag's cell (`Term.cell`, unchanged) agrees with
 `certSignature` at its denotation's certifiability. This is the "refinement
 subtype" option, chosen over the other two for one reason: `Term`'s own six
-constructors, `denote`, and every existing D/M theorem (`checkedFixed_sound`,
+constructors, `denote`, and every existing D/M theorem (`uncheckedFixed_also_sound`,
 `rangeClaim_monotone`, `Term.cell`, `term_cell_positive_sound`, …) are reused
 **verbatim** — `CTerm.term : Term` is literally a `Term`, so `denote Context
 t.term` unfolds exactly as it always did, and `term_cell_positive_sound t.term`
@@ -164,8 +164,7 @@ variable {M V : Type} {Γm : FoldMonoid M}
     A term may be tagged ¬determined, ¬monotone, or "unchecked" while its
     denotation is in fact determined, monotone, or certifiable — asking for more
     trust than a claim needs is conservative and falsifiable, not dishonest, and
-    nothing here rules it out (`row2CTerm`/`row4CTerm`/`row5CTerm`/`row6CTerm`
-    below need no such proof). `row1_cannot_overclaim`/`row3_cannot_overclaim`
+    nothing here rules it out. `row1_cannot_overclaim`/`row3_cannot_overclaim`
     are the results ruling out the other direction: a claim genuinely lacking a
     computable checker cannot be honestly tagged "checked" at all. -/
 theorem CTerm_no_overclaim (t : CTerm (V := V) Γm) :
@@ -347,10 +346,6 @@ theorem row4_not_certifiable :
       ¬ ComputableMembership (determinedProj _ hd) :=
   ⟨row4_det, not_computableMembership_congr row4_proj_iff row4_not_computableMembership⟩
 
-def row4CTerm : @CTerm Entry Context _ _ (Record Entry) Prop (listMonoid Entry) where
-  term := row4Term (Entry := Entry)
-  honest := trivial
-
 end StuckWindow
 
 section UnsettledRow
@@ -382,18 +377,6 @@ theorem row6_proj_iff (w : Record Entry) :
   constructor
   · exact of_eq_true
   · exact eq_true
-
-/-- Row 6's tag asks for no certifiability proof either, but the fact still
-    holds of this witness — reused by `row3_cannot_overclaim` below. -/
-theorem row6_not_certifiable :
-    ∃ hd : Determined (denote Context (row6Term (Entry := Entry))),
-      ¬ ComputableMembership (determinedProj _ hd) :=
-  ⟨row6_det, not_computableMembership_congr row6_proj_iff
-    (Effective.NonCertifiable.unsettledClaim_not_computableMembership Context)⟩
-
-def row6CTerm : @CTerm Entry Context _ _ (Record Entry) Prop (listMonoid Entry) where
-  term := row6Term (Entry := Entry)
-  honest := trivial
 
 end UnsettledRow
 
@@ -451,26 +434,5 @@ theorem row3_cannot_overclaim :
     (computableMembership_congr (fun w => (row6_proj_iff w).symm) hcm)
 
 end Overclaiming
-
-section WorldRows
-
-variable [Primcodable Entry]
-
-/-- **Rows 2 and 5's honest witnesses.** Certifiability is not a free
-    coordinate for either row (both `¬D`, fibered exactly as `Witness.Cells`
-    fibers it), so `certSignature` demands nothing beyond `True` here — these
-    reuse `Term.cell_surjective`'s own row-2/row-5 witnesses verbatim, since no
-    non-degeneracy is needed to discharge `trivial`. -/
-def row2CTerm {M V : Type} (Γm : FoldMonoid M) (v₀ : V) :
-    @CTerm Entry Context _ _ M V Γm where
-  term := Term.worldFixed (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) 0 0 v₀
-  honest := trivial
-
-def row5CTerm {M V : Type} (Γm : FoldMonoid M) (v₀ : V) :
-    @CTerm Entry Context _ _ M V Γm where
-  term := Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) 0 v₀
-  honest := trivial
-
-end WorldRows
 
 end Effective.HonestGrammar

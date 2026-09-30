@@ -233,12 +233,6 @@ info: 'Ceiling.distance_anti_snapshot_of_provenance_floor' depends on axioms: [p
 #print axioms Ceiling.distance_anti_snapshot_of_provenance_floor
 
 /--
-info: 'Ceiling.distance_diamond' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Ceiling.distance_diamond
-
-/--
 info: 'Ceiling.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
@@ -557,12 +551,6 @@ info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Class
 #print axioms Effective.Necessity.drop_checkability
 
 /--
-info: 'Effective.Necessity.drop_context' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Necessity.drop_context
-
-/--
 info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
 -/
 #guard_msgs in
@@ -699,23 +687,6 @@ example : ¬ TrichotomyComp.ComputableMembership
       (Effective.NonCertifiable.stuckClaim_determined Bool)) :=
   Effective.NonCertifiable.stuckClaim_not_computableMembership Bool
 
-/-- (b), second half: the same witness lifted through a concrete computable
-    injective carrier — `Record ℕ → ℕ` via `Encodable.encode`, with `CA` the
-    identity and `ΓB` the computable identity commitment (`idCommitmentComp`)
-    — has no computable-verifier snapshot-sound scheme either. -/
-example :
-    ¬ ∃ (S : Scheme (idCommitmentComp (Entry := ℕ))
-          (Trichotomy.Transport.liftedClaim (Context := Bool)
-            (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
-            (determinedProj (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool)
-              (Effective.NonCertifiable.stuckClaim_determined Bool))))
-        (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Record ℕ × S.Proof => S.V p.1 p.2) :=
-  Effective.Lifting.stuck_lift_no_snapshot_scheme (Context := Bool)
-    (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
-    (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
-    (idCommitmentComp (Entry := ℕ)) Computable.id
-
 open Trichotomy.Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
     `EB := Record Bool`) with a concrete injective carrier (`id`) and a
@@ -754,11 +725,10 @@ example : Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
     Monotone (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
   ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
 
-/-- (e) the positive side of `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
+/-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
     lifted inclusion claim (A's claim "entry 3 is in the record"), with the
     computable injective carrier `Encodable.encode` and `idCommitmentComp` —
-    B then has a computable snapshot-sound scheme. With (b)'s `stuckClaim`
-    instance above, both sides of the iff occur. -/
+    B then has a computable snapshot-sound scheme. -/
 example :
     ∃ (S : Scheme (idCommitmentComp (Entry := ℕ))
           (Trichotomy.Transport.liftedClaim (Context := Bool)
@@ -805,105 +775,6 @@ open Trichotomy.Transport in
 example : VCImageSound someImageSoundCommitment := by
   rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
   exact ⟨w, rfl⟩
-
-open Trichotomy.Transport in
-/-- (g) a concrete `LiftChain` of depth two — base, step, step — at concrete
-    alphabets, with the non-constant base claim and rejecting verifier from
-    (c) above, threaded through two further `id` lifts. -/
-def liftChainDepthTwo :
-    LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
-      (lift (id : Record (Record Bool) → Record (Record Bool)) id
-        (lift (id : Record Bool → Record Bool) id (fun w => w = [true]))) :=
-  .step (.step (.base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
-      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)) id id) id id
-
-open Trichotomy.Transport in
-/-- (g), first half: `verifierOf_spec` applied to the depth-two chain — the
-    *explicit* verifier `liftChainDepthTwo.verifierOf`, not a bare
-    existential, is complete and image-sound for the twice-lifted claim. -/
-example :
-    (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
-            (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w →
-      ∃ c, liftChainDepthTwo.verifierOf.V (id w) c) ∧
-    ∀ h c, liftChainDepthTwo.verifierOf.V h c → ∃ w, id w = h ∧
-      lift (id : Record (Record Bool) → Record (Record Bool)) id
-        (lift (id : Record Bool → Record Bool) id (fun w => w = [true])) w :=
-  liftChainDepthTwo.verifierOf_spec
-
-open Trichotomy.Transport in
-/-- (g), second half: the explicit depth-two verifier is not the
-    always-accepting verifier — it provably rejects `[[[false]]]`. What makes
-    the chain result contentful is the first half's statement, which names
-    `liftChainDepthTwo.verifierOf` itself; this rejection shows that named
-    verifier discriminates. -/
-example : ¬ ∃ c, liftChainDepthTwo.verifierOf.V [[[false]]] c := by
-  rintro ⟨⟨wB, hA, wB1, hA1, _⟩, hwB, hA_mem, hwB1, hA1_mem, hA1_eq⟩
-  simp only [LiftChain.verifierOf, id] at hwB hA_mem hwB1 hA1_mem hA1_eq
-  subst hwB
-  have hA_eq : hA = [[false]] := List.mem_singleton.mp hA_mem
-  subst hA_eq
-  subst hwB1
-  have hA1_eq' : hA1 = [false] := List.mem_singleton.mp hA1_mem
-  rw [hA1_eq'] at hA1_eq
-  exact absurd hA1_eq (by decide)
-
-open Trichotomy.Transport in
-/-- (h) a concrete `LiftChain` of depth two mixing `stepAnd` and `step`: `base`
-    (Bool, the non-constant claim and rejecting verifier from (c) above),
-    `stepAnd` (Record Bool, conjoining the native claim "the record has
-    exactly one entry" with its own checker), then a further `step` (Record
-    (Record Bool)). -/
-def liftChainStepAndThenStep :
-    LiftChain (Record (Record Bool)) (Record (Record (Record Bool))) id
-      (lift (id : Record (Record Bool) → Record (Record Bool)) id
-        (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
-          w.length = 1)) :=
-  .step (.stepAnd (.base id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩
-      (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩))
-    id id (fun w => w.length = 1) Unit (fun w _ => w.length = 1)
-    (fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩)) id id
-
-open Trichotomy.Transport in
-/-- (h), first half: `verifierOf_spec` applied to the mixed depth-two chain —
-    the *explicit* verifier `liftChainStepAndThenStep.verifierOf`, built from
-    `liftedAndVerifier` at the `stepAnd` hop and `liftedVerifier` at the
-    `step` hop, not a bare existential, is complete and image-sound for the
-    claim the chain reaches. -/
-example :
-    (∀ w, lift (id : Record (Record Bool) → Record (Record Bool)) id
-            (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
-              w.length = 1) w →
-      ∃ c, liftChainStepAndThenStep.verifierOf.V (id w) c) ∧
-    ∀ h c, liftChainStepAndThenStep.verifierOf.V h c → ∃ w, id w = h ∧
-      lift (id : Record (Record Bool) → Record (Record Bool)) id
-        (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
-          w.length = 1) w :=
-  liftChainStepAndThenStep.verifierOf_spec
-
-open Trichotomy.Transport in
-/-- (h′) A concrete depth-one `stepAnd` chain, isolating the native conjunct:
-    A's records are over `Bool`, B's over `Record Bool`; B carries A's
-    commitments (A records themselves, `CA := id`) and adds the native claim
-    "B's record has exactly one entry". -/
-def liftChainStepAndOnly :
-    LiftChain (Record Bool) (Record (Record Bool)) id
-      (fun w => lift (id : Record Bool → Record Bool) id (fun w => w = [true]) w ∧
-        w.length = 1) :=
-  .stepAnd (.base (id : Record Bool → Record Bool) (fun w => w = [true])
-      ⟨Unit, fun h _ => h = [true]⟩ (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩))
-    id id (fun w => w.length = 1) Unit (fun w _ => w.length = 1)
-    (fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩)
-
-open Trichotomy.Transport in
-/-- (h′), the rejection: the native conjunct bites. A B record carrying the
-    right A commitment twice satisfies the lift but not the native claim
-    "exactly one entry", and the chain's verifier rejects it — the same
-    probe as (g)'s, now against `stepAnd`'s verifier rather than a pure lift. -/
-example : ¬ ∃ c, liftChainStepAndOnly.verifierOf.V [[true], [true]] c := by
-  rintro ⟨⟨wB, _, _, _⟩, hwB, _, _, hlen⟩
-  simp only [id] at hwB hlen
-  subst hwB
-  simp at hlen
 
 /-! ### (i) the head's example: four results settled in one record, three more
 verified by the next record's own scheme -/

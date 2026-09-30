@@ -75,8 +75,7 @@ collapse is outside every sublinear bound at the size that counts its entries
 (`list_not_foldBounded`).
 
 The size is part of the carrier's specification, not something these
-theorems check: a caller may declare any `Size`, and at a constant one every
-measure is `FoldBounded` by that constant (`foldBounded_const`). A bound is only as
+theorems check: a caller may declare any `Size`. A bound is only as
 meaningful as its unit, which is why the free collapse is stated at entry
 count, and why a digest carrier's bound means something only when one
 digest is one fixed-size cell (`Instance.Consistency`, "The size of a
@@ -134,7 +133,7 @@ def positionalWindowClaim (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : Claim Entry Context :=
   fun w _ => ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (positionalFold Γm μ w a b hab hb) = v
 
-/-- `Determined`, exactly as `windowClaim_determined`: the claim ignores `ξ`
+/-- `Determined`: the claim ignores `ξ`
     by construction. -/
 theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
@@ -662,21 +661,13 @@ theorem list_not_foldBounded (E : Type) [Inhabited E] (s : Nat → Nat) (k : Nat
   simp only [Nat.sub_zero] at hle
   omega
 
-/-- **A constant size bounds every measure.** At the size that charges `k` per
-    summary, every measure over every carrier is `FoldBounded` by the constant
-    `k`: a bound says nothing until its unit does. -/
-theorem foldBounded_const (μ : PositionalMeasure M Entry) (k : Nat) :
-    FoldBounded Γm (fun _ _ _ => k) μ (fun _ => k) :=
-  fun _ _ _ _ _ => Nat.le_refl k
-
 /-! ### The count summary
 
 Counting the entries of a window that satisfy a predicate is a fold into
 natural-number addition, position-free. At the size that charges a count its
 bits, every window's count fits in `log₂ (b − a) + 1` bits, a monotone bound,
 so the count's certificates are polylogarithmic in bits: `certCost` at most
-the openings times `log₂ (b − a) + 1`. In machine words holding a count up to
-the record's length, the same summary is constant (`foldBounded_const`). -/
+the openings times `log₂ (b − a) + 1`. -/
 
 /-- Natural-number addition as a fold monoid: the carrier of a count. -/
 def countMonoid : FoldMonoid Nat where
@@ -852,7 +843,7 @@ side needed generalizing.
 theorem to this construction; `compactWindow_representation` instantiates
 it at `compactMonoid`, so the boundary theorem covers an exhibited
 construction whose summary is bounded
-(`Witness.PositionalBoundary.compactFold_length_le`). -/
+(`Witness.PositionalBoundary.compactRange_length_le`). -/
 
 /-- The window query the construction answers: the positional fold,
     finalized. -/
@@ -965,7 +956,7 @@ theorem compact_nonOverRevealing {Dg : Type} (comb : Dg → Dg → Dg)
     scheme over `compactMonoid`, with any opener sound and complete for a
     decomposition's blocks, meets all four of `representation`'s
     hypotheses; its summary is the compact range, bounded by
-    `Witness.PositionalBoundary.compactFold_length_le`. -/
+    `Witness.PositionalBoundary.compactRange_length_le`. -/
 theorem compactWindow_representation {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) (D : Decomposition)
     (P : Block → Prop)

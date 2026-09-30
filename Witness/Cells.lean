@@ -23,7 +23,7 @@ when its certifiability bit implies its determination bit.
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
-inhabitant — the `inclusionClaim`/`revokedClaim` idiom) or
+inhabitant — the `inclusionClaim`/`absenceClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves,
 modelling no generator; `Core.Corollaries`' `hasChecker_trivial` is why the
@@ -81,11 +81,10 @@ Core-only and does not reproduce it. -/
     restated here (not extracted from that existential, whose bound
     witness is opaque and cannot be shown `Monotone`): record-independent
     claims are `Monotone` for free, since they never inspect `w`. The same
-    shape recurs, under a hypothesis rather than unconditionally, as each
-    instance's binding claim (`Instance.Identity.bindingClaim`,
-    `Instance.SuretyLite.bindingClaim`), whose failure of determination is
-    that instance's `hfiber` hypothesis; those are cited from there, not
-    reproduced here. -/
+    shape recurs, under a hypothesis rather than unconditionally, as the
+    surety instance's binding claim (`Instance.SuretyLite.bindingClaim`),
+    whose failure of determination is that instance's `hfiber` hypothesis;
+    that is cited from there, not reproduced here. -/
 theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, ¬ Determined φ ∧ Monotone φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
@@ -99,12 +98,10 @@ free coordinate here. -/
 
 /-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
 
-/-- The existing witness is `Trichotomy.Transport.revokedClaim`/
-    `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
-    This row adds the cleaner single-record absence form, parametric in a
+/-- The single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    `inclusionClaim`/`revokedClaim` idiom). -/
+    `inclusionClaim`/`absenceClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
 theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
