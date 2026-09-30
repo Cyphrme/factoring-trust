@@ -23,8 +23,8 @@ Grammar`'s `rangeFold`, to avoid inverting the layering `Witness` builds on
 `Instance` — this module is the one place that convention relaxes: the
 positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
 `castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Witness.
-Positional`, built there because it is the generalization of `Witness.
-Coverage`'s `IsListHom`. Re-deriving it here under `Instance` would
+Positional`, built there because it is the generalization of the list
+homomorphisms `IsListHom` names. Re-deriving it here under `Instance` would
 duplicate that module for no reason beyond keeping `Instance` a leaf;
 importing it instead is a deliberate exception, and it creates no import
 cycle: none of the `Witness` modules this one imports imports it back.
@@ -114,7 +114,7 @@ certificate, its zero-length blocks dropped, is a `Verify`-accepted one.
 
 namespace Instance.PositionalWindow
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Instance.Window
 open Witness.Positional
@@ -137,7 +137,7 @@ def positionalWindowClaim (Context : Type) (μ : PositionalMeasure M Entry)
     by construction. -/
 theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Determined (positionalWindowClaim Γm Context μ finalize a b v) :=
+    Factoring.Determined (positionalWindowClaim Γm Context μ finalize a b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `Monotone`: extending the record cannot touch entries below `b`, exactly
@@ -145,7 +145,7 @@ theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasur
     for the flat fold's own take/drop congruence. -/
 theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Monotone (positionalWindowClaim Γm Context μ finalize a b v) := by
+    Factoring.Monotone (prefixGrowth Entry) (positionalWindowClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -163,7 +163,7 @@ theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure 
 Exactly `Witness.Positional`'s own interface sketch (module doc, "The
 positional window interface"). -/
 
-variable {Comm : Type} (Γ : EonEalm.Commitment Entry Comm)
+variable {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
 
 /-- The abstract positional block-opening relation: an opened value typed by
     the block's own endpoints. -/

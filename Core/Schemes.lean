@@ -1,4 +1,3 @@
-import Core.Axes
 import Core.Commitment
 
 /-!
@@ -8,10 +7,10 @@ A scheme `(C, V)` for a claim `φ`, with completeness stated as **certificate
 existence**, never a bundled efficient prover: `∀ (w, ξ) ⊨ φ, ∃ c, |c| ≤ poly(|w|) ∧
 V(C(w), c) = 1`. Bundling a poly-time prover as scheme data would, composed with
 poly-time `C`/`V`, itself be a poly-time decider for `φ̂` — since the snapshot
-characterization below is claimed for every determined oracle-certifiable `φ̂`, "a
+characterization is claimed for every determined claim at the oracle, "a
 scheme exists" would force `φ̂ ∈ P` for arbitrary NP `φ̂`, an unconditional `P = NP`
 obligation. Stating completeness as bare witness-existence avoids this; the forced
-direction (`Factoring.Verifiable.certifiable`: the checker is the verifier read at the
+direction (`Verifiable.certifiable`: the checker is the verifier read at the
 record's commitment) survives unconditionally from `V` poly-time and `|c|` bounded
 alone, never from a poly prover.
 
@@ -20,21 +19,27 @@ type, `Comm → Proof → Prop`, already excludes record access, oracle access,
 interaction, a clock, and `ξ` — the signature *is* the offline constraint. Poly-time
 bounds (`V` poly-time, `|c| ≤ poly(|w|)`) are an effective-stratum concern this
 Mathlib-free package does not encode.
+
+The list model's scheme objects are kept, since the instances build and bound
+them and `Transport.Lifting` studies them: the snapshot scheme's verifier
+`C(c.w) = h ∧ Chk(c.w, c.t)` is `snapshotVerifier` at the list model
+(and, replayed against a function not assumed injective, what
+`Core.CollisionExtraction` reduces to an exhibited collision); the enduring
+scheme's certificate is an anchor record, a checker witness and an extension
+proof, its verifier `enduringVerifier` at the list model.
+At the oracle a scheme is a verifier (`enduringSound_iff_verifiable`,
+`snapshotSound_iff_verifiable`), so the list model's scheme-level statements are
+`characterization` and `snapshot` at prefix growth; at a bounded stratum the
+list model's verification is `Verifiable` itself.
 -/
 
-namespace EonEalm
+namespace Factoring
 
 variable {Entry Context : Type}
 
-/-- Idealized ("`ψ ∈ NP`"): existence of a witness type and a checker whose ∃-closure
-    is `ψ`. Poly-time boundedness is not modeled (see the module doc-comment); this
-    captures the *shape* the oracle stratum contributes, not the complexity bound. -/
-def HasChecker (ψ : Record Entry → Prop) : Prop :=
-  ∃ (Witness : Type) (Chk : Record Entry → Witness → Prop), ∀ w, ψ w ↔ ∃ t, Chk w t
-
 /-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate
     form — no bundled prover. -/
-structure Scheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) where
+structure Scheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) where
   /-- The certificate type. -/
   Proof : Type
   /-- The verifier. -/
@@ -45,13 +50,13 @@ structure Scheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Co
 
 /-- Snapshot soundness (context-independence): acceptance forces `φ` at every
     context, for the record it names. -/
-def SnapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+def SnapshotSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ ξ, φ w ξ
 
 /-- Enduring soundness (temporal): acceptance forces `φ` at every extension and
     every context. -/
-def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+def EnduringSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ
 
@@ -59,8 +64,8 @@ def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry C
     gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
     `ξ′`. No witness context is needed: this reasons at the two contexts a use
     already supplies. -/
-theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entry Comm}
-    {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Determined φ := by
+theorem SnapshotSound.determined {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm}
+    {φ : Claim Entry Context} {S : Scheme Γ φ} (hsound : SnapshotSound S) : Determined φ := by
   intro w ξ ξ'
   constructor
   · intro h
@@ -71,8 +76,65 @@ theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entr
     exact hsound w c hc ξ
 
 /-- Enduring soundness implies snapshot soundness via `w′ := w`. -/
-theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     {S : Scheme Γ φ} (h : EnduringSound S) : SnapshotSound S :=
   fun w c hacc ξ => h w c hacc w ξ (ext_refl w)
 
-end EonEalm
+/-- The witness/checker construction: `c := (w, t)`, `t` a checker witness for
+    `φ` at `w`; `V` checks `C(w) = h ∧ Chk(w, t)`. Includes non-monotone
+    determined claims (e.g. sparse-Merkle non-membership). Completeness exhibits
+    `c` directly from the checker witness — no prover function is bundled. -/
+def snapshotScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
+  Proof := Record Entry × Witness
+  V := snapshotVerifier Γ.C Chk
+  completeness := fun w ξ hφ =>
+    let ⟨t, ht⟩ := (hChk w ξ).mp hφ
+    ⟨(w, t), rfl, ht⟩
+
+/-- The verified enduring-scheme construction. Completeness exhibits `c` directly from
+    the checker witness and the reflexive `VC`-completeness proof — no prover function
+    is bundled. -/
+def enduringScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
+  Proof := Record Entry × Witness × Γ.VCProof
+  V := enduringVerifier Γ Chk
+  completeness := fun w ξ hφ =>
+    let ⟨t, ht⟩ := (hChk w ξ).mp hφ
+    let ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
+    ⟨(w, t, π), ht, hπ⟩
+
+/-- The enduring scheme is enduring-sound for a monotone claim:
+    `enduringVerifier_sound` at prefix growth. -/
+theorem enduringScheme_enduringSound {Comm : Type}
+    (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
+    (hm : Monotone (prefixGrowth Entry) φ) (Witness : Type)
+    (Chk : Record Entry → Witness → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    EnduringSound (enduringScheme Γ φ Witness Chk hChk) :=
+  enduringVerifier_sound Γ hChk hm
+
+/-! ## Schemes are verifiers at the oracle -/
+
+/-- **An enduring-sound scheme is a verifier at the oracle, sound along prefix
+    growth.** The scheme is the verifier's data; enduring soundness is soundness
+    along `⊑`. This is how the list model's scheme-level statements read as
+    instances of `characterization`. -/
+theorem enduringSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) :
+    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
+  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness, hs⟩,
+    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, hs⟩⟩
+
+/-- **A snapshot-sound scheme is a verifier at the oracle, sound along
+    equality**, the instance of `snapshot` the list model's snapshot statements
+    read as. -/
+theorem snapshotSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) :
+    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Verifiable oracle () Γ.C Eq φ :=
+  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness,
+      fun w c hc _ ξ hw => hw ▸ hs w c hc ξ⟩,
+    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, fun w c hc ξ => hs w c hc w ξ rfl⟩⟩
+
+end Factoring

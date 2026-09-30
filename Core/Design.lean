@@ -53,8 +53,6 @@ domain; `Checks` exhibits one.
 
 namespace Factoring
 
-open EonEalm (Stratum)
-
 universe u
 
 variable {R X D D' : Type} {S : Stratum.{u}}

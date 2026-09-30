@@ -69,7 +69,7 @@ most one peak. That count is structural: it follows from the decomposition and
 the carrier alone, with no assumption about `comb`. The count bounds the
 certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
-(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
+(`Factoring.prefix_commitment_binds`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
 inhabited, since there are infinitely many records. The carrier of
 `entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
@@ -83,7 +83,7 @@ hardness assumption, not structure.
 
 Certificate Transparency's consistency proof answers "does the record
 committing to `h₀` extend to the record committing to `h`" — in this
-development's own vocabulary, `EonEalm.Commitment.VC h₀ h π`. The reduction
+development's own vocabulary, `Factoring.Commitment.VC h₀ h π`. The reduction
 to the claim above is `extends_of_accepted`: a verifier who retained the
 compact summary of an earlier record `w₀` asks the `[0, w₀.length)` claim
 at that summary against the *current* commitment `Γ.C w`, and an accepted
@@ -93,7 +93,7 @@ record's own `[0, n)` summary *is* the retained one. The step from there to
 "the current record's first `n` entries *are* `w₀`" is the hypothesis
 `PeakBinding` the theorem carries explicitly: two records with the same
 `[0, n)` compact summary agree on their first `n` entries —
-`EonEalm.NoCollision`, in `Core.CollisionExtraction`'s sense, of the prefix
+`Factoring.NoCollision`, in `Core.CollisionExtraction`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
 same step by which a root hash is a commitment at all. The calculus proves
 the claim; the digest carries it to the record. A sentence saying the class
@@ -166,7 +166,7 @@ would otherwise leave hanging over every theorem above.
 
 namespace Instance.Consistency
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Instance.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
   binaryCover_prefix_bound)
@@ -207,7 +207,7 @@ theorem compactPrefixClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (leafO
 
 /-! ## The scheme -/
 
-variable (Γ : Commitment Entry Comm) (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
 
 /-- The claim's bounded scheme: `positionalWindowScheme` over `binaryCover`
     at the compact-range monoid and measure, complete on `Aligned` blocks
@@ -389,7 +389,7 @@ def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
     Soundness (`H`, through `compactPrefixScheme_snapshotSound`) supplies
     that `w`'s `[0, w₀.length)` summary is `w₀`'s; `PeakBinding` carries
     that equality to the entries. `Nonempty Context` only instantiates the
-    `Determined` claim once, as `queryClaim_hnp` does. -/
+    `Determined` claim once. -/
 theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg)
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
@@ -614,21 +614,21 @@ variable {M : Nat → Nat → Type}
     block at every commitment. Every accepted block is an honest fold, and
     every window's fold is `Realized` (`honestOpener_realized`) — which is
     what makes the refutation below bite. -/
-def honestOpener (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def honestOpener (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) : Instance.PositionalWindow.BlockOpener Comm M where
   openBlock h blk m := ∃ (w : Record Entry) (hp : blk.1 + blk.2 ≤ w.length),
     Γ.C w = h ∧ m = Instance.PositionalWindow.blockFold Γm μ w blk hp
 
-theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) :
     Instance.PositionalWindow.OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
   rintro w blk m ⟨w', hp, hC, hm⟩
-  obtain rfl := Γ.binding w' w hC
+  obtain rfl := prefix_commitment_binds Γ w' w hC
   exact ⟨hp, hm⟩
 
 /-- Under the honest opener every window's fold is `Realized`: the
     single-block certificate opens and recombines to it. -/
-theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) :
     Realized Γm Γ (honestOpener Γm Γ μ).openBlock (positionalFold Γm μ w a b hab hb) := by

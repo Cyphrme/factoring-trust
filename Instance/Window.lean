@@ -89,7 +89,7 @@ end of the module, specializes `windowScheme … binaryCover … 0 b` to
 
 namespace Instance.Window
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 
 variable {Entry Context : Type}
@@ -122,7 +122,7 @@ def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : 
 /-- `Monotone`, by the same argument `rangeClaim_monotone` gives: extending the
     record cannot touch entries below `b`, for any `a`. -/
 theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
-    (v : V) : Monotone (windowClaim Γm Context μ finalize a b v) := by
+    (v : V) : Factoring.Monotone (prefixGrowth Entry) (windowClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -242,7 +242,7 @@ structure Decomposition where
       is `(cover a b).length`, bounded here by `bound a b`. -/
   count : ∀ a b, (cover a b).length ≤ bound a b
 
-variable {Comm : Type} (Γ : Commitment Entry Comm)
+variable {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 
 /-! ## The abstract opening relation
 
@@ -250,7 +250,7 @@ variable {Comm : Type} (Γ : Commitment Entry Comm)
 and nothing else: soundness (`H`,
 `OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
 hypotheses on the theorems that consume them, never fields — the reverse of
-`Core.Commitment`, which takes `Commitment.soundness` as a field, unconditionally
+`Factoring.Commitment`, which takes `Commitment.sound` as a field, unconditionally
 required, while the collision extraction discharges it at the effective stratum
 (cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `canonicalOpener` below is this
@@ -309,7 +309,8 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
 /-- The canonical block opener: an opening is accepted exactly when it is the true
     fold of a genuinely present block of *some* record committing to the given
     commitment — well-defined (in the sense of forcing a unique witnessing record)
-    by `Γ.binding`'s injectivity, which is also exactly what makes it sound. Confirms
+    by the injectivity `prefix_commitment_binds Γ` gives, which is also exactly what
+    makes it sound. Confirms
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
     individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
     for `Commitment` itself. -/
@@ -320,7 +321,7 @@ theorem canonicalOpener_sound (μ : Entry → M) :
     OpeningSound Γm Γ (canonicalOpener Γm Γ μ) μ := by
   intro w blk m hopen
   obtain ⟨w', hw', hpresent, hm⟩ := hopen
-  have hww' : w' = w := Γ.binding w' w hw'
+  have hww' : w' = w := prefix_commitment_binds Γ w' w hw'
   subst hww'
   exact ⟨hpresent, hm⟩
 
@@ -1557,7 +1558,7 @@ theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M �
     `prefixScheme_certLen` for free: a direct application at this instance's
     own `(M, μ, finalize)`, no new proof content. -/
 theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
-    {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm (List Entry))
+    {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : BlockOpener Comm (List Entry))
     (hc : OpeningCompleteOn (listMonoid Entry) Γ Op (refuteMeasure refutes) Aligned)
     (h : Comm) (c : List (Block × List Entry))
     (hacc : (prefixScheme (listMonoid Entry) Γ Op Context (refuteMeasure refutes) List.isEmpty b

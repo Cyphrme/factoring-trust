@@ -14,7 +14,7 @@ computable stratum, where the tag layer lives, and proves it optimal there.
 ## Soundness, and the tag layer
 
 The computable stratum meets the `∨` hypothesis (`computable_certifiableOr`,
-from `Effective.Composition.computableMembership_or`), so the rule is sound
+from `Effective.Composition.certifiable_or`), so the rule is sound
 there for all three connectives. At that stratum, "every bit the cell sets
 holds" is exactly the pair of signatures the tag layer already checks
 (`holds_iff_signature`): `Cell.positiveSignature` for determination and
@@ -54,21 +54,21 @@ whose negation is `Effective.NonCertifiable.unsettledClaim`.
 
 namespace Effective.Connectives
 
-open EonEalm TrichotomyComp Witness.Grammar Witness.Composition Witness.Connectives
-open Effective.HonestGrammar (certSignature computableMembership_congr)
+open Factoring Effective Witness.Grammar Witness.Composition Witness.Connectives
+open Effective.HonestGrammar (certSignature)
 
 /-! ## Soundness at the computable stratum -/
 
 section Sound
 
-variable {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
+variable {Entry Context : Type} [Primcodable Entry]
 
-/-- The computable stratum meets `CertifiableOr`: the checker for `ψ₁ ∨ ψ₂`
+/-- The computable stratum meets `CertifiableOr`: the checker for `φ ∨ ψ`
     takes a certificate of either part, over the sum of their certificate
     types. -/
 theorem computable_certifiableOr :
     CertifiableOr computable (inferInstance : Primcodable (Record Entry)) :=
-  fun _ _ h₁ h₂ => Effective.Composition.computableMembership_or h₁ h₂
+  fun _ _ _ h₁ h₂ => Effective.Composition.certifiable_or h₁ h₂
 
 /-- At the computable stratum, a cell holds of a claim exactly when the claim
     meets the cell's positive signature and its certifiability signature, the
@@ -77,11 +77,9 @@ theorem holds_iff_signature (c : Cell) (φ : Claim Entry Context) :
     Holds computable inferInstance c φ ↔
       Cell.positiveSignature c φ ∧ certSignature c φ := by
   cases c <;>
-    simp only [Holds, Certified, Cell.det, Cell.cert, Cell.mono, Cell.positiveSignature,
-      certSignature, true_implies, Bool.false_eq_true, false_implies, and_true, true_and] <;>
-    first
-    | exact Iff.rfl
-    | exact ⟨fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, hc, hm⟩⟩
+    simp only [Holds, Cell.det, Cell.cert, Cell.mono, Cell.positiveSignature,
+      certSignature, true_implies, Bool.false_eq_true, false_implies, and_true, true_and]
+  exact ⟨fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, hc, hm⟩⟩
 
 /-- The connective closure of the honest atoms, each compound tagged by the
     rule: a flat or a positional term whose tag is honest (`CTerm`) is tagged
@@ -103,8 +101,8 @@ inductive Tagged : Cell → Claim Entry Context → Prop where
 /-- **No compound tag over-claims.** Every claim built from honest atoms by
     `∧`, `∨` and `¬`, tagged by the rule, meets its tag's positive signature
     (where the tag says determined or monotone, the claim is) and its
-    certifiability signature (where the tag says checked, the claim's
-    determined projection has a computable-membership checker). The atoms are
+    certifiability signature (where the tag says checked, a computable checker
+    decides the claim). The atoms are
     `Effective.HonestGrammar.CTerm_no_overclaim` and
     `Effective.PositionalHonest.CTerm_no_overclaim`; each connective is
     `holds_and`, `holds_or` or `holds_not` at the computable stratum. -/
@@ -127,29 +125,27 @@ section Tools
 
 variable {E E' : Type} [Primcodable E] [Primcodable E']
 
-/-- Computable membership pulls back along a computable map of records. -/
-theorem computableMembership_comp {ψ : Record E → Prop} {f : Record E' → Record E}
-    (hf : Computable f) (h : ComputableMembership ψ) : ComputableMembership (fun w => ψ (f w)) := by
+/-- Computable certifiability pulls back along a computable map of records and
+    any map of contexts: the checker, read at `f w`, decides `φ (f w) (g ξ)`,
+    since it never reads the context. -/
+theorem certifiable_comp {X X' : Type} {φ : Record E → X → Prop} {f : Record E' → Record E}
+    (hf : Computable f) (g : X' → X)
+    (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record E)) φ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record E'))
+      (fun w ξ => φ (f w) (g ξ)) := by
   obtain ⟨W, hW, Chk, hChk, hiff⟩ := h
   letI := hW
   exact ⟨W, hW, fun w t => Chk (f w) t,
     ComputablePred.comp hChk (Computable.pair (hf.comp Computable.fst) Computable.snd),
-    fun w => hiff (f w)⟩
+    fun w ξ => hiff (f w) (g ξ)⟩
 
-/-- A computable predicate has computable membership, over the trivial
-    certificate. -/
-theorem computableMembership_of_computablePred {ψ : Record E → Prop} (h : ComputablePred ψ) :
-    ComputableMembership ψ :=
+/-- A computable predicate of the record is computably certifiable, over the
+    trivial certificate. -/
+theorem certifiable_of_computablePred {X : Type} {ψ : Record E → Prop} (h : ComputablePred ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record E))
+      (fun w (_ : X) => ψ w) :=
   ⟨Unit, inferInstance, fun w _ => ψ w, ComputablePred.comp h Computable.fst,
-    fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
-
-variable {C : Type} [Nonempty C]
-
-/-- A claim that ignores its context is certified at the computable stratum
-    exactly when its record predicate has computable membership. -/
-theorem certified_recordOnly_iff (ψ : Record E → Prop) :
-    Certified computable inferInstance (fun w (_ : C) => ψ w) ↔ ComputableMembership ψ :=
-  ⟨fun ⟨_, h⟩ => h, fun h => ⟨fun _ _ _ => Iff.rfl, h⟩⟩
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 end Tools
 
@@ -160,12 +156,8 @@ section Optimality
 open Effective.NonCertifiable Nat.Partrec
 
 /-- Exactness at the computable stratum. -/
-abbrev ExactC {E C : Type} [Primcodable E] [Nonempty C] (c : Cell) (φ : Claim E C) : Prop :=
+abbrev ExactC {E C : Type} [Primcodable E] (c : Cell) (φ : Claim E C) : Prop :=
   Exact computable (inferInstance : Primcodable (Record E)) c φ
-
-/-- `Certified` at the computable stratum. -/
-abbrev CertifiedC {E C : Type} [Primcodable E] [Nonempty C] (φ : Claim E C) : Prop :=
-  Certified computable (inferInstance : Primcodable (Record E)) φ
 
 /-! ### A certifiable claim whose negation is not -/
 
@@ -176,10 +168,10 @@ def haltClaim : Claim ℕ Bool := fun w _ => ∃ e ∈ w, (Code.eval (entryCode 
 /-- `haltClaim` is recursively enumerable: a certificate is a step count
     within which some entry's program halts (`Code.evaln`, primitive
     recursive). -/
-theorem haltClaim_computableMembership :
-    ComputableMembership (fun w : Record ℕ => ∃ e ∈ w, (Code.eval (entryCode e) 0).Dom) := by
+theorem haltClaim_certifiable :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record ℕ)) haltClaim := by
   refine ⟨ℕ, inferInstance, fun w k => ∃ e ∈ w, (Code.evaln k (entryCode e) 0).isSome = true,
-    ?_, fun w => ?_⟩
+    ?_, fun w _ => ?_⟩
   · have hcode : Primrec (entryCode : ℕ → Code) :=
       (Primrec.ofNat Code).comp Primrec.encode
     have hf : Primrec (fun p : ℕ × ℕ => (Code.evaln p.2 (entryCode p.1) 0).isSome) :=
@@ -211,43 +203,44 @@ def base : Cell → Claim ℕ Bool
   | .row5 => fun w ξ => ξ = true ∧ w = []
   | .row6 => unsettledClaim Bool
 
-theorem emptyRecord_computableMembership : ComputableMembership (fun w : Record ℕ => w = []) :=
-  computableMembership_of_computablePred
+theorem emptyRecord_certifiable :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record ℕ)) (emptyClaim ℕ Bool) :=
+  certifiable_of_computablePred
     (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const [])))
 
 /-- Some entry diverges: otherwise `stuckClaim` would be constantly false, and
     so certifiable. -/
 theorem exists_diverges : ∃ e : ℕ, Diverges e := by
   refine Classical.byContradiction fun hne =>
-    stuckClaim_not_computableMembership (Entry := ℕ) Bool ?_
-  refine computableMembership_congr (ψ' := fun _ => False) (fun w => ?_)
-    (computableMembership_of_computablePred (ComputablePred.computable_iff.mpr
+    stuckClaim_not_certifiable (Entry := ℕ) Bool ?_
+  refine certifiable_congr (ψ := fun _ (_ : Bool) => False) (fun w _ => ?_)
+    (certifiable_of_computablePred (ComputablePred.computable_iff.mpr
       ⟨fun _ => false, Computable.const false, by funext; simp⟩))
   exact ⟨fun ⟨e, _, he⟩ => hne ⟨e, he⟩, False.elim⟩
 
 theorem base_exact (c : Cell) : ExactC c (base c) := by
-  have hnd : ¬ Determined (contextClaim ℕ true) :=
+  have hnd : ¬ Factoring.Determined (contextClaim ℕ true) :=
     fun h => Bool.false_ne_true ((h [] true false).mp rfl)
   cases c
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
-      ⟨fun _ => rfl, fun _ => (certified_recordOnly_iff _).mpr haltClaim_computableMembership⟩,
+      ⟨fun _ => rfl, fun _ => haltClaim_certifiable⟩,
       ⟨fun _ => rfl, fun _ => ?_⟩⟩
     rintro w _ ξ ⟨e, he, hd⟩ ⟨u, rfl⟩
     exact ⟨e, List.mem_append_left u he, hd⟩
   · exact exact_row2 hnd fun _ _ _ h _ => h
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
-      ⟨fun _ => rfl, fun _ => (certified_recordOnly_iff _).mpr emptyRecord_computableMembership⟩,
+      ⟨fun _ => rfl, fun _ => emptyRecord_certifiable⟩,
       ⟨fun h => absurd h (emptyClaim_not_monotone 0), fun h => nomatch h⟩⟩
   · exact ⟨⟨fun _ => rfl, fun _ => stuckClaim_determined Bool⟩,
-      ⟨fun ⟨_, h⟩ => absurd h (stuckClaim_not_computableMembership Bool), fun h => nomatch h⟩,
+      ⟨fun h => absurd h (stuckClaim_not_certifiable Bool), fun h => nomatch h⟩,
       ⟨fun _ => rfl, fun _ => stuckClaim_monotone Bool⟩⟩
-  · have hnd5 : ¬ Determined (base .row5) :=
+  · have hnd5 : ¬ Factoring.Determined (base .row5) :=
       fun h => Bool.false_ne_true ((h [] true false).mp ⟨rfl, rfl⟩).1
     refine ⟨⟨fun h => absurd h hnd5, fun h => nomatch h⟩,
-      ⟨fun ⟨hd, _⟩ => absurd hd hnd5, fun h => nomatch h⟩, ⟨fun h => ?_, fun h => nomatch h⟩⟩
+      ⟨fun h => absurd h.determined hnd5, fun h => nomatch h⟩, ⟨fun h => ?_, fun h => nomatch h⟩⟩
     exact (List.cons_ne_nil 0 [] (h [] [0] true ⟨rfl, rfl⟩ ⟨[0], rfl⟩).2).elim
   · exact ⟨⟨fun _ => rfl, fun _ => unsettledClaim_determined Bool⟩,
-      ⟨fun ⟨_, h⟩ => absurd h (unsettledClaim_not_computableMembership Bool), fun h => nomatch h⟩,
+      ⟨fun h => absurd h (unsettledClaim_not_certifiable Bool), fun h => nomatch h⟩,
       ⟨fun h => absurd h (unsettledClaim_not_monotone true), fun h => nomatch h⟩⟩
 
 theorem base_sat (c : Cell) : ∃ w ξ, base c w ξ := by
@@ -338,17 +331,21 @@ theorem right_ext {w w' : Record (ℕ ⊕ ℕ)} (h : w ⊑ w') : right w ⊑ rig
 
 /-- `φ` is determined, certified and monotone, each exactly when both `P`
     and `Q` are. -/
-def SameBits {E C E' C' : Type} [Primcodable E] [Nonempty C] [Primcodable E'] [Nonempty C']
+def SameBits {E C E' C' : Type} [Primcodable E] [Primcodable E']
     (φ : Claim E C) (P Q : Claim E' C') : Prop :=
-  (Determined φ ↔ Determined P ∧ Determined Q) ∧ (CertifiedC φ ↔ CertifiedC P ∧ CertifiedC Q) ∧
-    (Monotone φ ↔ Monotone P ∧ Monotone Q)
+  (Factoring.Determined φ ↔ Factoring.Determined P ∧ Factoring.Determined Q) ∧
+    (Factoring.Certifiable computable (inferInstance : Primcodable (Record E)) φ ↔
+      Factoring.Certifiable computable (inferInstance : Primcodable (Record E')) P ∧
+      Factoring.Certifiable computable (inferInstance : Primcodable (Record E')) Q) ∧
+    (Factoring.Monotone (prefixGrowth E) φ ↔ Factoring.Monotone (prefixGrowth E') P ∧
+      Factoring.Monotone (prefixGrowth E') Q)
 
 /-- **Independent satisfiable parts conjoin bit by bit.** -/
 theorem join_and_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, P u ξ) (hQ : ∃ v ζ, Q v ζ) :
     SameBits (join And P Q) P Q := by
   obtain ⟨u₀, ξ₀, hu₀⟩ := hP
   obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
-  have hD : Determined (join And P Q) ↔ Determined P ∧ Determined Q := by
+  have hD : Factoring.Determined (join And P Q) ↔ Factoring.Determined P ∧ Factoring.Determined Q := by
     refine ⟨fun h => ⟨fun u ξ ξ' => ?_, fun v ζ ζ' => ?_⟩,
       fun ⟨hP, hQ⟩ w ξ ξ' => and_congr (hP _ _ _) (hQ _ _ _)⟩
     · have := h (place u v₀) (ξ, ζ₀) (ξ', ζ₀)
@@ -359,28 +356,19 @@ theorem join_and_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, P u ξ) (hQ : ∃ v
       simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append] at this
       exact ⟨fun hq => (this.mp ⟨hu₀, hq⟩).2, fun hq => (this.mpr ⟨hu₀, hq⟩).2⟩
-  refine ⟨hD, ⟨fun ⟨hd, hc⟩ => ?_, fun ⟨⟨hdP, hcP⟩, ⟨hdQ, hcQ⟩⟩ => ?_⟩, ?_⟩
-  · obtain ⟨hdP, hdQ⟩ := hD.mp hd
-    refine ⟨⟨hdP, computableMembership_congr (fun u => ?_)
-      (computableMembership_comp (place_left_computable v₀) hc)⟩,
-      ⟨hdQ, computableMembership_congr (fun v => ?_)
-      (computableMembership_comp (place_right_computable u₀) hc)⟩⟩
-    · rw [determinedProj_iff hdP u true, determinedProj_iff hd _ (true, ζ₀)]
-      simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
+  refine ⟨hD, ⟨fun hc => ?_, fun ⟨hcP, hcQ⟩ => ?_⟩, ?_⟩
+  · refine ⟨certifiable_congr (fun u ξ => ?_)
+      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc),
+      certifiable_congr (fun v ζ => ?_)
+      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩
+    · simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append]
       exact ⟨fun hp => ⟨hp, hv₀⟩, fun h => h.1⟩
-    · rw [determinedProj_iff hdQ v true, determinedProj_iff hd _ (ξ₀, true)]
-      simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
+    · simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append]
       exact ⟨fun hq => ⟨hu₀, hq⟩, fun h => h.2⟩
-  · have hd := hD.mpr ⟨hdP, hdQ⟩
-    refine ⟨hd, computableMembership_congr (fun w => ?_)
-      (Effective.Composition.computableMembership_and
-        (computableMembership_comp left_computable hcP)
-        (computableMembership_comp right_computable hcQ))⟩
-    rw [determinedProj_iff hd w (true, true), determinedProj_iff hdP _ true,
-      determinedProj_iff hdQ _ true]
-    rfl
+  · exact certifiable_and computable_closed
+      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)
   · refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hmP, hmQ⟩ w w' ξ hj hext =>
       ⟨hmP _ _ _ hj.1 (left_ext hext), hmQ _ _ _ hj.2 (right_ext hext)⟩⟩
     · rintro u _ ξ hp ⟨x, rfl⟩
@@ -397,33 +385,22 @@ theorem join_or_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : ∃
     SameBits (join Or P Q) P Q := by
   obtain ⟨u₀, ξ₀, hu₀⟩ := hP
   obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
-  have hD : Determined (join Or P Q) ↔ Determined P ∧ Determined Q := by
+  have hD : Factoring.Determined (join Or P Q) ↔ Factoring.Determined P ∧ Factoring.Determined Q := by
     refine ⟨fun h => ⟨fun u ξ ξ' => ?_, fun v ζ ζ' => ?_⟩,
       fun ⟨hP, hQ⟩ w ξ ξ' => or_congr (hP _ _ _) (hQ _ _ _)⟩
     · have := h (place u v₀) (ξ, ζ₀) (ξ', ζ₀)
       simpa [join, place, hv₀] using this
     · have := h (place u₀ v) (ξ₀, ζ) (ξ₀, ζ')
       simpa [join, place, hu₀] using this
-  refine ⟨hD, ⟨fun ⟨hd, hc⟩ => ?_, fun ⟨⟨hdP, hcP⟩, ⟨hdQ, hcQ⟩⟩ => ?_⟩, ?_⟩
-  · obtain ⟨hdP, hdQ⟩ := hD.mp hd
-    have hv₀' : ∀ ζ, ¬ Q v₀ ζ := fun ζ h => hv₀ ((hdQ v₀ ζ ζ₀).mp h)
-    have hu₀' : ∀ ξ, ¬ P u₀ ξ := fun ξ h => hu₀ ((hdP u₀ ξ ξ₀).mp h)
-    refine ⟨⟨hdP, computableMembership_congr (fun u => ?_)
-      (computableMembership_comp (place_left_computable v₀) hc)⟩,
-      ⟨hdQ, computableMembership_congr (fun v => ?_)
-      (computableMembership_comp (place_right_computable u₀) hc)⟩⟩
-    · rw [determinedProj_iff hdP u true, determinedProj_iff hd _ (true, true)]
-      simp [join, place, hv₀']
-    · rw [determinedProj_iff hdQ v true, determinedProj_iff hd _ (true, true)]
-      simp [join, place, hu₀']
-  · have hd := hD.mpr ⟨hdP, hdQ⟩
-    refine ⟨hd, computableMembership_congr (fun w => ?_)
-      (Effective.Composition.computableMembership_or
-        (computableMembership_comp left_computable hcP)
-        (computableMembership_comp right_computable hcQ))⟩
-    rw [determinedProj_iff hd w (true, true), determinedProj_iff hdP _ true,
-      determinedProj_iff hdQ _ true]
-    rfl
+  refine ⟨hD, ⟨fun hc => ?_, fun ⟨hcP, hcQ⟩ => ?_⟩, ?_⟩
+  · refine ⟨certifiable_congr (fun u ξ => ?_)
+      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc),
+      certifiable_congr (fun v ζ => ?_)
+      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩
+    · simp [join, place, hv₀]
+    · simp [join, place, hu₀]
+  · exact Effective.Composition.certifiable_or
+      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)
   · refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hmP, hmQ⟩ w w' ξ hj hext =>
       hj.imp (fun hp => hmP _ _ _ hp (left_ext hext)) (fun hq => hmQ _ _ _ hq (right_ext hext))⟩
     · rintro u _ ξ hp ⟨x, rfl⟩
@@ -436,7 +413,7 @@ theorem join_or_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : ∃
       simpa [join, place, hu₀] using this
 
 /-- Bitwise agreement with two exact parts gives the exact meet. -/
-theorem exact_meet_of_bits {E C : Type} [Primcodable E] [Nonempty C] {φ : Claim E C}
+theorem exact_meet_of_bits {E C : Type} [Primcodable E] {φ : Claim E C}
     {P Q : Claim ℕ Bool} {a b : Cell} (h : SameBits φ P Q) (ha : ExactC a P) (hb : ExactC b Q) :
     ExactC (a.meet b) φ := by
   simp only [ExactC, Exact, Cell.meet_det, Cell.meet_cert, Cell.meet_mono, Bool.and_eq_true]
@@ -445,9 +422,9 @@ theorem exact_meet_of_bits {E C : Type} [Primcodable E] [Nonempty C] {φ : Claim
 
 theorem trueClaim_exact : ExactC .row1 (trueClaim ℕ Bool) :=
   ⟨⟨fun _ => rfl, fun _ => trueClaim_determined⟩,
-    ⟨fun _ => rfl, fun _ => (certified_recordOnly_iff (fun _ => True)).mpr
-      (computableMembership_of_computablePred (ComputablePred.computable_iff.mpr
-        ⟨fun _ => true, Computable.const true, by funext; simp⟩))⟩,
+    ⟨fun _ => rfl, fun _ =>
+      certifiable_of_computablePred (ComputablePred.computable_iff.mpr
+        ⟨fun _ => true, Computable.const true, by funext; simp⟩)⟩,
     ⟨fun _ => rfl, fun _ => trueClaim_monotone⟩⟩
 
 /-- The part carrying cell `a`, on the left half. -/

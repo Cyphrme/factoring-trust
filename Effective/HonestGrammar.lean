@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Effective.Cells
 import Effective.NonCertifiable
 import Witness.Grammar
@@ -9,12 +9,12 @@ import Witness.Connectives
 
 `Witness.Grammar.Term`'s `checkedFixed`/`uncheckedFixed` (and their moving twins)
 `denote` to the *identical* claim (`Witness/Grammar.lean`'s `denote` equations): at
-the oracle stratum, where `HasChecker` is trivially satisfiable for every predicate
-(`EonEalm.hasChecker_trivial`), the "checked" tag is a label a term's own `denote`
+the oracle stratum, where certifiability is determination
+(`Factoring.oracle_certifiable_iff`), the "checked" tag is a label a term's own `denote`
 never inspects, so nothing in the term's structure can make it a lie either —
 `uncheckedFixed_also_sound` proves the *identical* soundness conclusion for the row
 the tag calls untrusted. This module is the load-bearing use of that tag, at the
-computable stratum (`TrichotomyComp.ComputableMembership` in place of `HasChecker`),
+computable stratum (`Factoring.Certifiable` at `Effective.computable`),
 where certifiability genuinely differs from one instantiation of a term's fields to
 another — an arbitrary `μ`/`finalize` need not be `ComputablePred`-checkable at all.
 
@@ -37,8 +37,8 @@ never dishonest.
 
 `CTerm` below rules out only the unsafe direction. Its one proof obligation,
 `certSignature`, demands a certifiability witness precisely where the tag says
-"checked" (Rows 1 and 3): a `ComputableMembership` proof of the term's own
-determined projection. Every other row (2, 4, 5, 6) carries no certifiability
+"checked" (Rows 1 and 3): a proof that a computable checker decides the term's
+own denotation. Every other row (2, 4, 5, 6) carries no certifiability
 requirement at all — a term may be tagged any of them regardless of what its
 denotation actually is, and still type-check as a `CTerm`. `Cell.positiveSignature`/
 `term_cell_positive_sound` (`Witness.Grammar`, unchanged) already give the same
@@ -69,9 +69,9 @@ surface. Refinement costs one field and reuses everything else.
 
 namespace Effective.HonestGrammar
 
-open EonEalm Witness.Grammar TrichotomyComp Instance.QueryProof
+open Factoring Witness.Grammar Effective Instance.QueryProof
 
-variable {Entry Context : Type} [Nonempty Context]
+variable {Entry Context : Type}
 
 /-! ## The record-reading embedding folds to the identity
 
@@ -99,26 +99,10 @@ section CTermCore
 
 variable [Primcodable Entry]
 
-/-! ## A transport lemma `ComputableMembership` travels along
-
-Neither direction needs the two predicates to be the *same* function — only
-pointwise equivalent, which is all `foldAll_id`'s rewriting above ever produces
-(an `= True`-wrapped equation, not a literal `Claim` equality) — so both
-directions are stated once here rather than reproved at each row. -/
-
-/-- `Witness.Connectives.certifiable_congr` at the computable stratum. -/
-theorem computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : ComputableMembership ψ') : ComputableMembership ψ :=
-  Witness.Connectives.certifiable_congr (S := computable) h hc
-
-theorem not_computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : ¬ ComputableMembership ψ') : ¬ ComputableMembership ψ :=
-  fun hm => hc (computableMembership_congr (fun w => (h w).symm) hm)
-
 /-! ## The per-cell certifiability signature: a requirement only where "checked" -/
 
 /-- The certifiability half of each row's signature at the computable stratum:
-    `ComputableMembership` of the term's own determined projection where the tag
+    computable certifiability of the term's own denotation where the tag
     says "checked" (Rows 1, 3) — the one certifiability claim a tag can overclaim,
     hence the one this file demands a proof for. Every other row (2, 4, 5, 6)
     carries `True`: an "unchecked" tag and the two `¬D` rows ask for no
@@ -126,9 +110,9 @@ theorem not_computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀
     unnecessary (a term may honestly ask for more trust than it needs) and, for
     the `¬D` rows, undischargeable in general (Rice's theorem). -/
 def certSignature : Cell → Claim Entry Context → Prop
-  | .row1 => fun φ => ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd)
+  | .row1 => Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
   | .row2 => fun _ => True
-  | .row3 => fun φ => ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd)
+  | .row3 => Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
   | .row4 => fun _ => True
   | .row5 => fun _ => True
   | .row6 => fun _ => True
@@ -140,12 +124,12 @@ def certSignature : Cell → Claim Entry Context → Prop
     no-overclaiming that `checkedFixed`/`uncheckedFixed` cannot carry on their own
     (see the note on `uncheckedFixed_also_sound`, `Witness/Grammar.lean`), now
     closed by construction: no `CTerm` tagged "checked" can be built without
-    discharging a genuine computable-membership proof. -/
+    discharging a genuine computable certifiability proof. -/
 structure CTerm {M V : Type} (Γm : FoldMonoid M) : Type where
   /-- The underlying term — `denote`, `Term.cell`, and every D/M theorem about
       it are `Witness.Grammar`'s own, unchanged. -/
   term : @Term Entry Context M Γm V
-  /-- The proof obligation "checked" carries: a genuine computable-membership
+  /-- The proof obligation "checked" carries: a genuine computable certifiability
       proof on Rows 1 and 3, none at all on every other row (`certSignature`). -/
   honest : certSignature term.cell (denote Context term)
 
@@ -155,9 +139,9 @@ variable {M V : Type} {Γm : FoldMonoid M}
     verifiability than its denotation has: if the tag says "determined," the
     denotation is determined; if it says "monotone," the denotation is monotone
     (`Cell.positiveSignature`/`term_cell_positive_sound`, `Witness.Grammar`'s own,
-    unconditional for every term, whatever its tag); if it says "checked," the
-    denotation's determined projection genuinely has a computable-membership
-    checker (`certSignature`, this module's — `t.honest`, the proof obligation
+    unconditional for every term, whatever its tag); if it says "checked," a
+    computable checker genuinely decides the denotation (`certSignature`, this
+    module's — `t.honest`, the proof obligation
     every `CTerm` already discharges at construction).
 
     What this deliberately leaves open: a tag's "no" is never required to hold.
@@ -190,27 +174,26 @@ section Row1
 variable [Primcodable Entry]
 
 /-- **Row 1's honest witness.** Whether entry `e` lies in the fixed window
-    `[a, b)` of the record. Reusing `TrichotomyComp.inclusionClaim_computableMembership`
-    directly would need `inclusionClaim` itself (reading the whole, unboundedly
+    `[a, b)` of the record. Reusing `Effective.present_certifiable`
+    directly would need `present` itself (reading the whole, unboundedly
     long record) to BE some `checkedFixed` term's denotation — `checkedFixed`'s
     `a`/`b` are term FIELDS, fixed before any `w` is supplied, so tracking `w`'s
     own length needs at least two distinct `Entry` values (at a subsingleton
     `Entry`, membership collapses to non-emptiness, which a fixed window does
     see, so the two coincide there). This file does not need that identification
     either way: the fixed-window analogue below is built directly, from the
-    identical primitive (`TrichotomyComp.entryMemComputable`)
-    `inclusionClaim_computableMembership` itself is built from. -/
+    identical primitive (`Effective.entryMemComputable`)
+    `present_certifiable` itself is built from. -/
 def row1Term (e : Entry) (a b : Nat) : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.checkedFixed (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∈ l) a b True
 
-omit [Nonempty Context] [Primcodable Entry] in
-theorem row1_det (e : Entry) (a b : Nat) : Determined (denote Context (row1Term e a b)) :=
+omit [Primcodable Entry] in
+theorem row1_det (e : Entry) (a b : Nat) : Factoring.Determined (denote Context (row1Term e a b)) :=
   rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) (fun l => e ∈ l) a b True
 
 omit [Primcodable Entry] in
-theorem row1_proj_iff (e : Entry) (a b : Nat) (w : Record Entry) :
-    determinedProj (denote Context (row1Term e a b)) (row1_det e a b) w ↔
-      b ≤ w.length ∧ e ∈ (w.take b).drop a := by
+theorem row1_denote_iff (e : Entry) (a b : Nat) (w : Record Entry) (ξ : Context) :
+    denote Context (row1Term e a b) w ξ ↔ b ≤ w.length ∧ e ∈ (w.take b).drop a := by
   have hfold : rangeFold (listMonoid Entry) (fun e' => [e']) w a b = (w.take b).drop a := by
     show foldAll (listMonoid Entry) (fun e' => [e']) ((w.take b).drop a) = (w.take b).drop a
     exact foldAll_id _
@@ -220,16 +203,17 @@ theorem row1_proj_iff (e : Entry) (a b : Nat) (w : Record Entry) :
   · rintro ⟨h1, h2⟩; exact ⟨h1, of_eq_true h2⟩
   · rintro ⟨h1, h2⟩; exact ⟨h1, eq_true h2⟩
 
-/-- The windowed membership predicate is `ComputableMembership`: compose
-    `entryMemComputable` (the same primitive `inclusionClaim`'s own proof
+/-- The windowed membership claim is computably certifiable: compose
+    `entryMemComputable` (the same primitive `present`'s own proof
     uses) with the `Computable` window slice `w ↦ (w.take b).drop a`
     (`Primrec.list_take`/`Primrec.list_drop`, the primitives `extComputable`
     already uses), and conjoin the `b ≤ w.length` guard, `ComputablePred` via
     `Primrec.nat_le` composed with `Primrec.list_length`. -/
-theorem row1_computableMembership (e : Entry) (a b : Nat) :
-    ComputableMembership (fun w : Record Entry => b ≤ w.length ∧ e ∈ (w.take b).drop a) := by
+theorem row1_window_certifiable {X : Type} (e : Entry) (a b : Nat) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w (_ : X) => b ≤ w.length ∧ e ∈ (w.take b).drop a) := by
   refine ⟨Unit, inferInstance, fun w _ => b ≤ w.length ∧ e ∈ (w.take b).drop a, ?_,
-    fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   have hLenMap : Computable (fun p : Record Entry × Unit => (b, p.1.length)) :=
     Computable.pair (Computable.const b) (Primrec.list_length.to_comp.comp Computable.fst)
   have hLenPred := ComputablePred.comp (PrimrecPred.computablePred Primrec.nat_le) hLenMap
@@ -243,11 +227,10 @@ theorem row1_computableMembership (e : Entry) (a b : Nat) :
 
 theorem row1_honest (e : Entry) (a b : Nat) :
     certSignature (Entry := Entry) (Context := Context) .row1 (denote Context (row1Term e a b)) :=
-  ⟨row1_det e a b,
-    computableMembership_congr (row1_proj_iff e a b) (row1_computableMembership e a b)⟩
+  Witness.Connectives.certifiable_congr (row1_denote_iff e a b) (row1_window_certifiable e a b)
 
 def row1CTerm (e : Entry) (a b : Nat) :
-    @CTerm Entry Context _ _ (Record Entry) Prop (listMonoid Entry) where
+    @CTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
   term := row1Term e a b
   honest := row1_honest e a b
 
@@ -258,20 +241,20 @@ section Row3
 variable [Primcodable Entry]
 
 /-- **Row 3's honest witness**, reusing `Effective.Cells.
-    absenceClaim_computableMembership` directly: unlike Row 1, `absenceClaim`
+    absenceClaim_certifiable` directly: unlike Row 1, `absenceClaim`
     (`e ∉ w`, unwindowed) IS a `checkedMoving` term's denotation — the moving
     window `[0, now)` reaches the whole record, matching `absenceClaim`'s own
     shape exactly. -/
 def row3Term (e : Entry) : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.checkedMoving (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∉ l) 0 True
 
-omit [Nonempty Context] [Primcodable Entry] in
-theorem row3_det (e : Entry) : Determined (denote Context (row3Term e)) :=
+omit [Primcodable Entry] in
+theorem row3_det (e : Entry) : Factoring.Determined (denote Context (row3Term e)) :=
   checkedMoving_determined (listMonoid Entry) (fun e' => [e']) (fun l => e ∉ l) 0 True
 
 omit [Primcodable Entry] in
-theorem row3_proj_iff (e : Entry) (w : Record Entry) :
-    determinedProj (denote Context (row3Term e)) (row3_det e) w ↔ e ∉ w := by
+theorem row3_denote_iff (e : Entry) (w : Record Entry) (ξ : Context) :
+    denote Context (row3Term e) w ξ ↔ e ∉ w := by
   have hfold : foldAll (listMonoid Entry) (fun e' => [e']) (w.drop 0) = w := by
     rw [List.drop_zero]; exact foldAll_id w
   show (e ∉ foldAll (listMonoid Entry) (fun e' => [e']) (w.drop 0)) = True ↔ e ∉ w
@@ -282,10 +265,10 @@ theorem row3_proj_iff (e : Entry) (w : Record Entry) :
 
 theorem row3_honest (e : Entry) :
     certSignature (Entry := Entry) (Context := Context) .row3 (denote Context (row3Term e)) :=
-  ⟨row3_det e,
-    computableMembership_congr (row3_proj_iff e) (Effective.Cells.absenceClaim_computableMembership e)⟩
+  Witness.Connectives.certifiable_congr (row3_denote_iff e)
+    (Effective.Cells.absenceClaim_certifiable Context e)
 
-def row3CTerm (e : Entry) : @CTerm Entry Context _ _ (Record Entry) Prop (listMonoid Entry) where
+def row3CTerm (e : Entry) : @CTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
   term := row3Term e
   honest := row3_honest e
 
@@ -298,22 +281,21 @@ variable [Denumerable Entry]
 /-- **Row 4's honest witness**: divergence restricted to the single-entry
     window `[0, 1)`. `Effective.NonCertifiable.stuckClaim` (`∃ e ∈ w, Diverges
     e`, unwindowed) has the same shape mismatch against a fixed window that
-    `inclusionClaim` does (`row1Term`'s doc comment above). This is the
+    `present` does (`row1Term`'s doc comment above). This is the
     fixed-window analogue instead: reusing `Effective.NonCertifiable.Diverges`
     directly, with its non-certifiability proved by the identical
-    halting-problem restriction `stuckClaim_not_computableMembership` uses, now
+    halting-problem restriction `stuckClaim_not_certifiable` uses, now
     against the single-entry window rather than the whole record. -/
 def row4Term : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.uncheckedFixed (Γm := listMonoid Entry) (fun e' => [e'])
     (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
-omit [Nonempty Context] in
-theorem row4_det : Determined (denote Context (row4Term (Entry := Entry))) :=
+theorem row4_det : Factoring.Determined (denote Context (row4Term (Entry := Entry))) :=
   rangeClaim_determined (listMonoid Entry) Context (fun e' => [e'])
     (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
-theorem row4_proj_iff (w : Record Entry) :
-    determinedProj (denote Context (row4Term (Entry := Entry))) row4_det w ↔
+theorem row4_denote_iff (w : Record Entry) (ξ : Context) :
+    denote Context (row4Term (Entry := Entry)) w ξ ↔
       1 ≤ w.length ∧ ∃ e ∈ w.take 1, Effective.NonCertifiable.Diverges e := by
   have hfold : rangeFold (listMonoid Entry) (fun e' => [e']) w 0 1 = w.take 1 := by
     show foldAll (listMonoid Entry) (fun e' => [e']) ((w.take 1).drop 0) = w.take 1
@@ -326,13 +308,16 @@ theorem row4_proj_iff (w : Record Entry) :
   · rintro ⟨h1, h2⟩; exact ⟨h1, of_eq_true h2⟩
   · rintro ⟨h1, h2⟩; exact ⟨h1, eq_true h2⟩
 
-theorem row4_not_computableMembership :
-    ¬ ComputableMembership (fun w : Record Entry =>
-      1 ≤ w.length ∧ ∃ e ∈ w.take 1, Effective.NonCertifiable.Diverges e) := by
+/-- The single-entry divergence window is not computably certifiable, by the
+    halting-problem restriction. -/
+theorem row4_window_not_certifiable {X : Type} [Nonempty X] :
+    ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w (_ : X) => 1 ≤ w.length ∧ ∃ e ∈ w.take 1, Effective.NonCertifiable.Diverges e) := by
   intro h
   refine ComputablePred.halting_problem_not_re 0 ?_
   refine REPred.of_eq
-    (Effective.NonCertifiable.rePred_comp (Effective.NonCertifiable.computableMembership_rePred h)
+    (Effective.NonCertifiable.rePred_comp
+      (Effective.NonCertifiable.certifiable_rePred h Classical.ofNonempty)
       (Effective.NonCertifiable.singletonRecord_computable (Entry := Entry))) fun c => ?_
   simp [Effective.NonCertifiable.Diverges, Effective.NonCertifiable.entryCode_codeEntry]
 
@@ -341,10 +326,12 @@ theorem row4_not_computableMembership :
     `row1_cannot_overclaim` below (the same denotation, tagged "checked" instead)
     and by `Checks.lean`'s demonstration that Rows 1 and 4 are not trivially
     interchangeable. -/
-theorem row4_not_certifiable :
-    ∃ hd : Determined (denote Context (row4Term (Entry := Entry))),
-      ¬ ComputableMembership (determinedProj _ hd) :=
-  ⟨row4_det, not_computableMembership_congr row4_proj_iff row4_not_computableMembership⟩
+theorem row4_not_certifiable [Nonempty Context] :
+    Factoring.Determined (denote Context (row4Term (Entry := Entry))) ∧
+      ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+        (denote Context (row4Term (Entry := Entry))) :=
+  ⟨row4_det, fun h => row4_window_not_certifiable
+    (Witness.Connectives.certifiable_congr (fun w ξ => (row4_denote_iff w ξ).symm) h)⟩
 
 end StuckWindow
 
@@ -359,15 +346,13 @@ def row6Term : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.uncheckedMoving (Γm := listMonoid Entry) (fun e' => [e'])
     (fun l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
-omit [Nonempty Context] in
-theorem row6_det : Determined (denote Context (row6Term (Entry := Entry))) :=
+theorem row6_det : Factoring.Determined (denote Context (row6Term (Entry := Entry))) :=
   uncheckedMoving_determined (listMonoid Entry) (fun e' => [e'])
     (fun l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
-theorem row6_proj_iff (w : Record Entry) :
-    determinedProj (denote Context (row6Term (Entry := Entry))) row6_det w ↔
-      determinedProj (Effective.NonCertifiable.unsettledClaim Context)
-        (Effective.NonCertifiable.unsettledClaim_determined Context) w := by
+theorem row6_denote_iff (w : Record Entry) (ξ : Context) :
+    denote Context (row6Term (Entry := Entry)) w ξ ↔
+      Effective.NonCertifiable.unsettledClaim Context w ξ := by
   have hfold : foldAll (listMonoid Entry) (fun e' => [e']) (w.drop 0) = w := by
     rw [List.drop_zero]; exact foldAll_id w
   show (∀ e ∈ foldAll (listMonoid Entry) (fun e' => [e']) (w.drop 0),
@@ -393,23 +378,20 @@ def row1OverclaimAttempt : @Term Entry Context (Record Entry) (listMonoid Entry)
   Term.checkedFixed (Γm := listMonoid Entry) (fun e' => [e'])
     (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
-omit [Nonempty Context] in
 theorem row1OverclaimAttempt_denote :
     denote Context (row1OverclaimAttempt (Entry := Entry)) =
       denote Context (row4Term (Entry := Entry)) := rfl
 
 /-- **No-overclaiming, exhibited.** `row1OverclaimAttempt` is syntactically
-    tagged "checked" (Row 1), but its denotation is `row4_not_computableMembership`'s
+    tagged "checked" (Row 1), but its denotation is `row4_window_not_certifiable`'s
     — a claim genuinely lacking a computable checker. `certSignature .row1` is
     false there, so no `CTerm` can carry this term at Row 1: the "checked" tag
     cannot be forced to overclaim by construction, only refused. -/
-theorem row1_cannot_overclaim :
+theorem row1_cannot_overclaim [Nonempty Context] :
     ¬ certSignature (Entry := Entry) (Context := Context) .row1
       (denote Context (row1OverclaimAttempt (Entry := Entry))) := by
   rw [row1OverclaimAttempt_denote]
-  rintro ⟨hd, hcm⟩
-  exact row4_not_computableMembership
-    (computableMembership_congr (fun w => (row4_proj_iff w).symm) hcm)
+  exact row4_not_certifiable.2
 
 /-- The moving-window counterpart: a `checkedMoving` term (Row 3's tag) built
     from `row6Term`'s own fields, by the identical `denote` identification. -/
@@ -417,21 +399,19 @@ def row3OverclaimAttempt : @Term Entry Context (Record Entry) (listMonoid Entry)
   Term.checkedMoving (Γm := listMonoid Entry) (fun e' => [e'])
     (fun l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
-omit [Nonempty Context] in
 theorem row3OverclaimAttempt_denote :
     denote Context (row3OverclaimAttempt (Entry := Entry)) =
       denote Context (row6Term (Entry := Entry)) := rfl
 
 /-- The Row-3 counterpart of `row1_cannot_overclaim`: `row3OverclaimAttempt`'s
-    denotation is `row6Term`'s, and `unsettledClaim_not_computableMembership`
+    denotation is `row6Term`'s, and `unsettledClaim_not_certifiable`
     refutes `certSignature .row3` there the same way. -/
-theorem row3_cannot_overclaim :
+theorem row3_cannot_overclaim [Nonempty Context] :
     ¬ certSignature (Entry := Entry) (Context := Context) .row3
       (denote Context (row3OverclaimAttempt (Entry := Entry))) := by
   rw [row3OverclaimAttempt_denote]
-  rintro ⟨hd, hcm⟩
-  exact Effective.NonCertifiable.unsettledClaim_not_computableMembership Context
-    (computableMembership_congr (fun w => (row6_proj_iff w).symm) hcm)
+  exact fun h => Effective.NonCertifiable.unsettledClaim_not_certifiable Context
+    (Witness.Connectives.certifiable_congr (fun w ξ => (row6_denote_iff w ξ).symm) h)
 
 end Overclaiming
 

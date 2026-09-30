@@ -28,7 +28,7 @@ not to this witness.
 
 namespace Instance.SuretyLite
 
-open EonEalm
+open Factoring
 open Ceiling
 
 variable {Entry Context : Type}
@@ -77,7 +77,7 @@ abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer ClassName)
 
 variable (Genuine : Record Entry → Context → Prop)
 
-/-- Genuineness as an `EonEalm.Claim`: `w` is the committed source bytes,
+/-- Genuineness as an `Factoring.Claim`: `w` is the committed source bytes,
     `ξ` is the unrecorded authorship/provenance context they were actually
     produced under. -/
 def bindingClaim : Claim Entry Context := fun w ξ => Genuine w ξ
@@ -117,8 +117,8 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     `Total`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`:
     the verifiable case. -/
-theorem surety_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
-    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Determined (bindingClaim Genuine))
+theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : Snapshot Signer ClassName) :
     (¬ ∃ S : Scheme Γ (bindingClaim Genuine), SnapshotSound S) ∧

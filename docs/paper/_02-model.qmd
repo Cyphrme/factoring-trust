@@ -7,51 +7,51 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 
 ## Records, claims, and schemes
 
-@tbl-record lists the monimic calculus's objects. Entries and contexts are type parameters, so any domain fits; the proofs rest on Lean's logic and its three standard axioms and add none, and a theorem that needs a witness context, or two that differ, takes that as its own hypothesis. Where two contexts differ, some claim is undetermined$\decl{EonEalm.exists_undetermined_claim}$: determination restricts.$\claim{model-record}$$\claim{model-strata}$
+@tbl-record lists the monimic calculus's objects. Entries and contexts are type parameters, so any domain fits; the proofs rest on Lean's logic and its three standard axioms and add none, and a theorem that needs a witness context, or two that differ, takes that as its own hypothesis. Where two contexts differ, some claim is undetermined$\decl{Factoring.exists_undetermined_claim}$: determination restricts.$\claim{model-record}$$\claim{model-strata}$
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
 | record $w$ | a finite list of entries; $w \sqsubseteq w'$ when $w'$ extends $w$ | $\lean{Record}$, $\lean{Ext}$ |
 | context $\xi$ | what the record does not carry: authorship, custody | $\lean{Context}$ |
 | claim $\Claim$ | any predicate on a record and a context | $\lean{Claim}$ |
-| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$$\decl{EonEalm.determined_iff_factors}$ |
-| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$$\decl{EonEalm.monotone_iff_projUpClosed}$ |
+| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$$\decl{Factoring.determined_iff_factors}$ |
+| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$$\decl{Factoring.monotone_iff_projUpClosed}$ |
 | commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
 | scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
 | enduring-sound | acceptance forces $\Claim$ at every extension of it | $\vdash^{+}$, $\lean{EnduringSound}$ |
 | certifiable at $s$ | a checker for $\phihat$ exists at stratum $s$: | |
-| at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{HasChecker}$ |
+| at *oracle* | any relation whose existential projection is $\phihat$ | $\lean{oracle\_certifiable\_iff}$ |
 | at *computable* | such a relation, Turing-computable | &dagger; |
 | at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
-: The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.ComputableMembership}$. {#tbl-record tbl-colwidths="[18,41,41]"}
+: The record model, namespace $\lean{Factoring}$; &dagger; is $\lean{Effective.computable}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
-<!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl, EonEalm.exists_undetermined_claim, Checks.lean -->
-<!-- obl:model-strata final:proved/machine via:EonEalm.HasChecker, TrichotomyComp.ComputableMembership -->
+<!-- obl:model-record final:proved/machine via:Factoring.Record, Factoring.ext_refl, Factoring.exists_undetermined_claim, Checks.lean -->
+<!-- obl:model-strata final:proved/machine via:Factoring.oracle_certifiable_iff, Effective.computable -->
 
 The polynomial row is a definition, not a theorem: its bound is in the record's length with the claim held fixed, and cost in the claim's size is out of scope.$\claim{model-data-complexity}$
 <!-- obl:model-data-complexity final:directive -->
 
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.$\claim{model-claim-determined}$
-<!-- obl:model-claim-determined final:proved/machine via:EonEalm.Determined, EonEalm.determined_iff_factors -->
+<!-- obl:model-claim-determined final:proved/machine via:Factoring.Determined, Factoring.determined_iff_factors -->
 
 Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$, so beyond the gate the third axis asks only about $\phihat$.$\claim{model-monotone}$
-<!-- obl:model-monotone final:proved/machine via:EonEalm.Monotone, EonEalm.monotone_iff_projUpClosed -->
+<!-- obl:model-monotone final:proved/machine via:Factoring.Monotone, Factoring.monotone_iff_projUpClosed -->
 
 A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
-**Enduring construction**$\decl{EonEalm.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
+**Enduring construction**$\decl{Factoring.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{EonEalm.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{EonEalm.endurance_iff_monotone_over}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
-<!-- obl:model-commitment-scheme final:proved/machine via:EonEalm.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, EonEalm.endurance_iff_monotone_over -->
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{Factoring.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{Factoring.characterization}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
+<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, Factoring.Scheme, Factoring.EnduringSound, Factoring.endurance_construction, Factoring.characterization -->
 
 ## Where cryptography enters
 
-Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective$\decl{EonEalm.binding_forced_of_uniform_soundness}$, so the model is information-theoretic: every bound it proves counts openings and digests, and is bought by structure alone. A digest injective on every record has no fixed size$\decl{EonEalm.commitment_codomain_embeds_record}$, so reading one as a fixed number of bits is the grant read computationally. Replay the snapshot verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision$\decl{EonEalm.collision_extraction_reduction}$.$\claim{model-floor}$ Computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$ For the enduring verifier the same assumption enters through the extension proof, and its reduction is mechanized for a certificate that carries its preimages: acceptance yields a genuine extension or an exhibited collision$\decl{EonEalm.preimageVC_soundness_up_to_collision}$, and a function without collisions derives from it the commitment's extension soundness$\decl{EonEalm.collisionCommitment}$. Not mechanized are that reduction composed into the enduring verifier and a compressed extension proof.$\claim{model-floor}$
-<!-- obl:model-floor final:proved/machine via:EonEalm.Commitment, EonEalm.commitment_codomain_embeds_record, EonEalm.binding_forced_of_uniform_soundness, EonEalm.collision_extraction_reduction, EonEalm.collision_extraction_reduction_of_noCollision -->
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective$\decl{Factoring.binding_forced_of_uniform_soundness}$, so the model is information-theoretic: every bound it proves counts openings and digests, and is bought by structure alone. A digest injective on every record has no fixed size$\decl{Factoring.commitment_codomain_embeds_record}$, so reading one as a fixed number of bits is the grant read computationally. Replay the snapshot verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision$\decl{Factoring.collision_extraction_reduction}$.$\claim{model-floor}$ Computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$ For the enduring verifier the same assumption enters through the extension proof, and its reduction is mechanized for a certificate that carries its preimages: acceptance yields a genuine extension or an exhibited collision$\decl{Factoring.preimageVC_soundness_up_to_collision}$, and a function without collisions derives from it the commitment's extension soundness$\decl{Factoring.collisionCommitment}$. Not mechanized are that reduction composed into the enduring verifier and a compressed extension proof.$\claim{model-floor}$
+<!-- obl:model-floor final:proved/machine via:Factoring.Commitment, Factoring.commitment_codomain_embeds_record, Factoring.binding_forced_of_uniform_soundness, Factoring.collision_extraction_reduction, Factoring.collision_extraction_reduction_of_noCollision -->
 <!-- obl:model-floor final:directive -->
-<!-- obl:model-floor final:proved/machine via:EonEalm.preimageVC_soundness_up_to_collision, EonEalm.collisionCommitment -->
+<!-- obl:model-floor final:proved/machine via:Factoring.preimageVC_soundness_up_to_collision, Factoring.collisionCommitment -->
 
 ## Terms of art
 
@@ -59,8 +59,8 @@ A *monimograph* is a record whose states form a chain in $\sqsubseteq$, the prop
 <!-- obl:model-coinages final:directive -->
 <!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
 
-The chain excludes anything but appending: a state that redacts, reorders, or rewrites its predecessor is no extension of it. Monotonicity is stated entry by entry along $\sqsubseteq$$\decl{EonEalm.Monotone}$, so a claim true at a common ancestor is true in every branch above it and, a join of branches extending each, in every join; how many states a record has at once is not asked. A record forked by design and one forked by equivocation have the same shape, and both cost the same single claim, that two views agree$\decl{Instance.Identity.viewsConsistent}$: it is fixed by the two records$\decl{Instance.Identity.jointConsistent_determined}$ and not monotone, since further entries can unmake it$\decl{Instance.Identity.jointConsistent_not_monotone}$; stated over one record whose entries a tag splits into the two views, it has no enduring scheme once the tag separates two distinct entries$\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, and once two views diverge no extension of either reconciles them$\decl{Instance.Identity.divergence_permanent}$. The instances place that claim in its cell and name its cure.$\claim{model-branching}$
-<!-- obl:model-branching final:proved/machine via:EonEalm.Monotone, Instance.Identity.viewsConsistent, Instance.Identity.jointConsistent_determined, Instance.Identity.jointConsistent_not_monotone, Instance.Identity.no_enduring_scheme_for_view_consistency, Instance.Identity.divergence_permanent -->
+The chain excludes anything but appending: a state that redacts, reorders, or rewrites its predecessor is no extension of it. Monotonicity is stated entry by entry along $\sqsubseteq$$\decl{Factoring.Monotone}$, so a claim true at a common ancestor is true in every branch above it and, a join of branches extending each, in every join; how many states a record has at once is not asked. A record forked by design and one forked by equivocation have the same shape, and both cost the same single claim, that two views agree$\decl{Instance.Identity.viewsConsistent}$: it is fixed by the two records$\decl{Instance.Identity.jointConsistent_determined}$ and not monotone, since further entries can unmake it$\decl{Instance.Identity.jointConsistent_not_monotone}$; stated over one record whose entries a tag splits into the two views, it has no enduring scheme once the tag separates two distinct entries$\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, and once two views diverge no extension of either reconciles them$\decl{Instance.Identity.divergence_permanent}$. The instances place that claim in its cell and name its cure.$\claim{model-branching}$
+<!-- obl:model-branching final:proved/machine via:Factoring.Monotone, Instance.Identity.viewsConsistent, Instance.Identity.jointConsistent_determined, Instance.Identity.jointConsistent_not_monotone, Instance.Identity.no_enduring_scheme_for_view_consistency, Instance.Identity.divergence_permanent -->
 
 ## Closures and evidence
 

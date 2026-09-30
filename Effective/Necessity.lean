@@ -43,7 +43,7 @@ it.
 
 namespace Effective.Necessity
 
-open EonEalm TrichotomyComp
+open Factoring Effective
 
 /-- **Drop the growth order — verify at a snapshot only.** Row 3's
     single-record absence claim (`Witness.Cells.absenceClaim`) has a
@@ -54,26 +54,25 @@ open EonEalm TrichotomyComp
     growth, not at one snapshot — leaves this claim to whoever currently
     holds the currency the absence claim is about: the party who must
     re-attest that the entry is still absent as the record grows. -/
-theorem drop_permanence {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
+theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     (e : Entry) (ξ : Context) :
     ∃ φ : Claim Entry Context,
-      (∃ (S : Scheme (idCommitmentPC (Entry := Entry)) φ) (_ : Primcodable S.Proof),
-        SnapshotSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
-      ¬ ∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, EnduringSound S := by
+      Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C Eq φ ∧
+      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S := by
   refine ⟨Witness.Cells.absenceClaim Context e, ?_, ?_⟩
-  · exact (trichotomy_snap_COMP_iff idCommitmentPC _ idCommitmentPC_C_computable).mpr
-      ⟨Witness.Cells.absenceClaim_determined e,
-       by
-        refine ⟨Unit, inferInstance, fun w _ => e ∉ w,
-          ComputablePred.not (entryMemComputable e), fun w => ?_⟩
-        simp [determinedProj, Witness.Cells.absenceClaim]⟩
+  · exact (Factoring.snapshot computable_closed idCommitment.C
+      (prefix_commitment_binds idCommitment) idCommitment_C_computable
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
+      ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
+        fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · rintro ⟨S, hS⟩
-    obtain ⟨_, _, hm⟩ := (trichotomy_ALL_iff idCommitmentPC _).mp ⟨S, hS⟩
-    exact Witness.Cells.absenceClaim_not_monotone e ξ hm
+    exact Witness.Cells.absenceClaim_not_monotone e ξ
+      ((characterization_oracle idCommitment _).mp ⟨S, hS⟩).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence
     claim (`Effective.NonCertifiable.stuckClaim`) has an enduringly-sound
-    scheme at the oracle stratum, where `HasChecker` is vacuous, so under an
+    scheme at the oracle stratum, where certifiability is determination, so under an
     unbounded verifier it reads as fully verified; yet it admits no
     enduringly-sound scheme whose verifier is computable
     (`stuckClaim_no_enduring_scheme`). The full model — which bounds the
@@ -81,14 +80,14 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry] [Nonempty Con
     vouches for the divergence the oracle merely posits. -/
 theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty Context] :
     ∃ φ : Claim Entry Context,
-      (∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, EnduringSound S) ∧
-      ¬ ∃ (S : Scheme (idCommitmentPC (Entry := Entry)) φ) (_ : Primcodable S.Proof),
-        EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) := by
+      (∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S) ∧
+      ¬ Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
   refine ⟨Effective.NonCertifiable.stuckClaim Context, ?_, ?_⟩
   · exact endurance_construction _ _ (Effective.NonCertifiable.stuckClaim_determined Context)
-      (Effective.NonCertifiable.stuckClaim_monotone Context) (hasChecker_trivial _)
-  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitmentPC
-      idCommitmentPC_C_computable
+      (Effective.NonCertifiable.stuckClaim_monotone Context)
+  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitment.C
+      idCommitment_C_computable
 
 /-- **The context factor is live once two values exist.** With a genuinely
     separating context pair, `Witness.Cells.exists_undetermined_monotone`
@@ -99,8 +98,8 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
     commitment. This is why the context leg has content to drop in the
     first place. -/
 theorem context_factor_live {Entry Context : Type} {Comm : Type}
-    (Γ : Commitment Entry Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
-    ∃ φ : Claim Entry Context, Monotone φ ∧ ¬ ∃ S : Scheme Γ φ, SnapshotSound S := by
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ φ : Claim Entry Context, Factoring.Monotone (prefixGrowth Entry) φ ∧ ¬ ∃ S : Scheme Γ φ, SnapshotSound S := by
   obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
   exact ⟨φ, hm, determination_gate hnd⟩
 
@@ -116,21 +115,21 @@ theorem context_factor_live {Entry Context : Type} {Comm : Type}
     which context, `ξ₀` or otherwise, is the one in force. This is
     the context leg's own "reads as verified" theorem, the same shape as
     `drop_permanence` and `drop_checkability`. -/
-theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry] [Nonempty Context]
+theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry]
     (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ (φ : Claim Entry Context) (ξ₀ : Context),
-      (∃ (S : Scheme (idCommitmentPC (Entry := Entry)) (fun w (_ : Context) => φ w ξ₀))
-          (_ : Primcodable S.Proof),
-        EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
-      ¬ ∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, SnapshotSound S := by
+      Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
+        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow
+        (fun w (_ : Context) => φ w ξ₀) ∧
+      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, SnapshotSound S := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, ξ₁, ?_, ?_⟩
-  · refine (comp_COMP_iff idCommitmentPC _ idCommitmentPC_C_computable
-      idCommitmentPC_VC_computablePred).mpr ⟨fun _ _ _ => Iff.rfl, ?_, fun _ _ _ h _ => h⟩
-    refine ⟨Unit, inferInstance, fun _ _ => True, ?_, fun w => ?_⟩
+  · refine (characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mpr ⟨?_, fun _ _ _ h _ => h⟩
+    refine ⟨Unit, inferInstance, fun _ _ => True, ?_, fun _ _ => ?_⟩
     · exact ComputablePred.computable_iff.2
         ⟨fun _ => true, Computable.const _, funext fun _ => by simp⟩
-    · simp [determinedProj]
+    · exact ⟨fun _ => ⟨(), trivial⟩, fun _ => rfl⟩
   · exact determination_gate fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm)
 
 end Effective.Necessity

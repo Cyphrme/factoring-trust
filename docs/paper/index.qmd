@@ -21,7 +21,7 @@ abstract: |
   <!-- obl:abstract-engage final:directive -->
   <!-- obl:abs-line status:dispatchable target:cited via:citation register (rfc6962, mcconnell-2011, ablp-1993 to-add; P2 verification) -->
   <!-- obl:abs-grants final:directive -->
-  <!-- obl:abs-jointly-necessary final:proved/machine via:EonEalm.snapshot_characterization, EonEalm.endurance_iff_monotone, EonEalm.trichotomy_at -->
+  <!-- obl:abs-jointly-necessary final:proved/machine via:Factoring.snapshot_oracle, Factoring.endurance_iff_monotone, Factoring.characterization -->
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar final:proved/machine via:Witness.Positional.isLocalHom_iff_fold, Witness.PositionalGrammar.coverage, Witness.PositionalGrammar.coverage_moving, Witness.PositionalGrammar.adequacy_nominative -->
   <!-- obl:gram-composition final:proved/machine via:Witness.Composition.and_closed_row1, Witness.Composition.or_closed_row1, Effective.Composition.and_closed_row1_comp, Effective.Composition.or_closed_row1_comp, Witness.Composition.and_contamination, Witness.Composition.and_contamination_not_universal -->
@@ -29,7 +29,7 @@ abstract: |
   <!-- obl:gram-two-calculi final:proved/machine via:Ceiling.trustSurface_not_function_of_record -->
   <!-- obl:abs-demonstration final:proved/machine via:Instance.QueryProof.queryClaim_enduring_exists, Instance.QueryProof.isTip_not_monotone -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
-  <!-- obl:abs-break final:proved/machine via:EonEalm.no_uniform_soundness_over_bool -->
+  <!-- obl:abs-break final:proved/machine via:Factoring.no_uniform_soundness_over_bool -->
   <!-- obl:abs-axioms final:proved/machine via:Checks.lean -->
   <!-- obl:abs-guard final:directive -->
 date: 2026-07-24

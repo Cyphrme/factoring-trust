@@ -5,7 +5,7 @@ import Ceiling.Accounting
 # Ceiling — Junction: the gate's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
-The determination gate (`EonEalm.determination_gate`) proves a scheme-world
+The determination gate (`Factoring.determination_gate`) proves a scheme-world
 fact about a binding claim `φ_bind : Claim` and the accounting works over a
 closure `a : Node Payload`; nothing in either relates the two. This file
 builds that junction: a map from
@@ -64,7 +64,7 @@ and self-contained.
 
 namespace Ceiling
 
-open EonEalm
+open Factoring
 
 variable {Payload Entry Context : Type}
 
@@ -88,7 +88,7 @@ variable {Payload Entry Context : Type}
     obligation exactly the theorem a real builder's structure can prove
     (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
     function plus the properties it must satisfy — mirroring
-    `EonEalm.Commitment`'s own shape; never constructed in the neutral core,
+    `Factoring.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the instance whose record it is. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself — a total function; only its BEHAVIOR on
@@ -201,7 +201,7 @@ decreasing_by
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
     in a single `Entry` — `Entry`, `Core.Model`'s own type parameter, carries
     no inhabitedness assumption, so this (like every entry-parametric witness
-    in the corpus, e.g. `Witness.Cells.inclusionClaim`) takes one as a
+    in the corpus, e.g. `Factoring.present`) takes one as a
     hypothesis rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
@@ -243,7 +243,7 @@ end RecordRealizationNonvacuity
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
-def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
+def Discharges {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload) : Prop :=
   SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m)) c
 
@@ -254,7 +254,7 @@ def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm) (φ
     genuinely needs both halves of `Discharges` — the first half alone is a
     function with nothing to apply it to, the second alone is an
     unauthenticated acceptance with no guarantee it means anything. -/
-theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (h : Discharges Γ φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
   obtain ⟨hsound, c, hc⟩ := h
@@ -268,7 +268,7 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitm
     scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
     the accounting-side flag and the realization's own law combining to
     produce a scheme-world fact, not decoration. -/
-theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
     Discharges Γ φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (Γ.C []) c := by
@@ -282,13 +282,13 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
     discharges `m` —
     genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via `EonEalm.determination_gate`, rules out every
+    `hfiber`, via `Factoring.determination_gate`, rules out every
     `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
-theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (ρ : RecordRealization Payload Entry a)
+theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (ρ : RecordRealization Payload Entry a)
     (S : Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
   fun h => determination_gate hfiber ⟨S, h.1⟩
@@ -307,27 +307,23 @@ section DischargesNonvacuity
     where `hfiber` makes it never hold). -/
 def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
-/-- **Hand-built, not routed through `snapshot_characterization_backward`.**
-    That general machinery goes through `Core.Axes.determinedProj`, which is
-    `noncomputable` and picks a canonical `Context` witness from the
-    `[Nonempty Context]` instance it takes — i.e. `Classical.choice`,
-    unconditionally, for ANY claim routed through it. `trivialClaim` never
-    needs to inspect `ξ` at all, so the always-accepting verifier below is
-    `SnapshotSound` by a one-line `trivial`, with no canonical-witness
-    machinery and no `Classical.choice` anywhere in reach — this is exactly
-    the difference between "a scheme exists because SOME claim is
-    `Determined`" (needs choice to name a representative world) and "THIS
-    claim needs no representative at all." -/
-def trivialScheme {Comm : Type} (Γ : Commitment Entry Comm) : Scheme Γ (trivialClaim Entry Context) where
+/-- **Hand-built, not routed through `snapshot_oracle`.** That general
+    machinery builds a verifier that recomputes the commitment and checks a
+    certificate carrying a context at which the claim holds. `trivialClaim`
+    never needs to inspect `ξ` at all, so the always-accepting verifier below
+    is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
+    the difference between "a scheme exists because the claim is
+    `Determined`" and "THIS claim needs no certificate at all." -/
+def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme Γ (trivialClaim Entry Context) where
   Proof := Unit
   V := fun _ _ => True
   completeness := fun _ _ _ => ⟨(), trivial⟩
 
-theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Commitment Entry Comm) :
+theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme Γ) :=
   fun _ _ _ _ => trivial
 
-theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
+theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ∃ S : Scheme Γ (trivialClaim Entry Context), SnapshotSound S :=
   ⟨trivialScheme Γ, trivialScheme_snapshotSound Γ⟩
 
@@ -343,7 +339,7 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
     a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
     everything in `Ceiling/` that depends on it, in that choice's absence. -/
-theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
     ∃ S : Scheme Γ (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
   obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
@@ -370,8 +366,8 @@ variable {Tag Signer : Type} [DecidableEq Tag]
     statement to negate. The genuine node/scheme interaction lives in
     `discharges_forces_binding`, not here; what this theorem adds is `φ_bind`
     and `a` co-occurring in one theorem's conclusion. -/
-theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (a : Node Payload)
+theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
@@ -444,7 +440,7 @@ theorem total_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
   exact classify_closed_mono_snapshot gate tagOf closureOk P hext m (hTotal m hmem hnotseed)
 
 /-! **Growth alignment, cross-domain half — resolved by `RecordRealization`
-above.** "Record extension `⊑`" is an order on `EonEalm.Record`;
+above.** "Record extension `⊑`" is an order on `Factoring.Record`;
 `SnapshotExt` above is an order on `Ceiling.Snapshot Signer Tag` — the two
 stay genuinely disjoint (this section's `SnapshotExt` facts are unconditional
 and never need a realization at all). `RecordRealization`'s own (R1) IS the
@@ -459,7 +455,7 @@ directly in `depclosure`'s own vocabulary rather than a bare `⊑` hypothesis. -
     growth (`depclosure` membership) forces scheme-world growth (`⊑`) via
     (R1), and `Monotone` does the rest. -/
 theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim Entry Context)
-    (hmono : Monotone φ_bind) (ρ : RecordRealization Payload Entry a)
+    (hmono : Factoring.Monotone (prefixGrowth Entry) φ_bind) (ρ : RecordRealization Payload Entry a)
     (n : Node Payload) (hn : n ∈ depclosure a) (m : Node Payload) (hmem : m ∈ depclosure n)
     (ξ : Context) (h : φ_bind (ρ.recordOf m) ξ) :
     φ_bind (ρ.recordOf n) ξ :=
@@ -470,7 +466,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- ===========================================================================
 
 /-- **`ceiling`.** The companion display: the gate
-    (`EonEalm.determination_gate`); the quantified-over-schemes seed junction
+    (`Factoring.determination_gate`); the quantified-over-schemes seed junction
     (`seeds_undischargeable_and_residual`); the ceiling's minimality
     equality (`ceiling_minimality`); and completeness
     (`total_carries_both_species` — per-member: each non-seed closure member
@@ -478,8 +474,8 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
     vouch its own `tagOf` payload besides). `ρ` is threaded through
     for `Discharges` to be well-typed — supplied by the caller (an instance)
     or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
-theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
-    (hfiber : ¬ Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
+theorem ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
+    (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
     (¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S) ∧
@@ -530,8 +526,8 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
   · simp [Node.seed?] at hnotseed
 
 /-- **Non-vacuity for `ceiling` itself**, in the development's own style
-    (as `comp_COMP_nonvacuous`): a genuinely undetermined
-    `φ_bind` — `Core.Axes.exists_undetermined_claim`'s witness, reused
+    (as `Effective.characterization_nonvacuous`): a genuinely undetermined
+    `φ_bind` — `Factoring.exists_undetermined_claim`'s witness, reused
     rather than re-extracted: this theorem threads the separating-pair
     hypothesis `hnt` through to that call rather than destructuring it
     itself, so it adds no new destructuring site — over a genuine `Total`
@@ -541,7 +537,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
     The fourth (completeness) is witnessed separately, over this same
     closure, by `total_pins_to_its_member` below. -/
 theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    ∃ (φ_bind : Claim Entry Context), ¬ Determined φ_bind ∧
+    ∃ (φ_bind : Claim Entry Context), ¬ Factoring.Determined φ_bind ∧
       (¬ ∃ S : Scheme idCommitment φ_bind, SnapshotSound S) ∧
       (∀ S : Scheme idCommitment φ_bind, ∀ m ∈ depclosure wNode, m.seed? = true →
         ¬ Discharges idCommitment φ_bind (countRealization e wNode) S m ∧
@@ -662,7 +658,7 @@ recover `trustSurface a` from `ρ.recordOf a` alone, for a fixed accounting
 context (`gate`, `tagOf`, `closureOk`, `P`, `σ`) and *varying over every
 domain-supplied `RecordRealization`* — `trustSurface_not_function_of_record`
 below derives a contradiction from assuming one exists. Consequently the
-accounting is not a fold over `EonEalm.Record`: `Node`'s `id` (and, by the
+accounting is not a fold over `Factoring.Record`: `Node`'s `id` (and, by the
 same argument applied to `established`/`corroborated`, its `payload`) carries
 information `classify` depends on that no faithful (R1), seed-respecting (R2)
 record realization is obliged to retain — `countRealization` collapses it by
@@ -768,7 +764,7 @@ theorem wNode_wUntargeted_trustSurface_ne :
     trust surfaces (`wNode_wUntargeted_trustSurface_ne`), `wGate`/`wTagOf`/
     `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
     both. Hence `Ceiling`'s accounting is not, and cannot be made, a fold over
-    `EonEalm.Record` — see the section docstring above for what this claim
+    `Factoring.Record` — see the section docstring above for what this claim
     does and does not cover. -/
 theorem trustSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),

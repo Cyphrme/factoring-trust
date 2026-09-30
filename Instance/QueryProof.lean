@@ -11,8 +11,8 @@ authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valu
 over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
-`Monotone`, so `endurance_construction` (`Core.Endurance`'s reverse leg) hands one
-back at the oracle stratum (`hasChecker_trivial`), and the constructed verifier is the
+`Monotone`, so `endurance_construction` (`Core.Corollaries`) hands one
+back at the oracle stratum, and the constructed verifier is the
 demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
 The bounded, succinct scheme for this same claim — a certificate of at most
@@ -40,7 +40,7 @@ holds.
 
 namespace Instance.QueryProof
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
@@ -108,13 +108,13 @@ def queryClaim (Context : Type) (b : Nat) (v : V) : Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (prefixFold Γm μ w b) = v
 
 theorem queryClaim_determined (b : Nat) (v : V) :
-    Determined (queryClaim Γm μ finalize Context b v) :=
+    Factoring.Determined (queryClaim Γm μ finalize Context b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (appending
     never touches a committed prefix): the query's answer about a committed
     prefix survives every extension. -/
-theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize Context b v) := by
+theorem queryClaim_monotone (b : Nat) (v : V) : Factoring.Monotone (prefixGrowth Entry) (queryClaim Γm μ finalize Context b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -126,30 +126,21 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ fina
   rw [htake]
   exact heq
 
-/-- Certifiability, at the oracle stratum: trivially satisfiable, per
-    `Core.Corollaries.hasChecker_trivial` — the same triviality every instance
-    cites rather than re-derives. Certifiability at the computable stratum is
-    the `Effective` library's concern. -/
-theorem queryClaim_hnp [Nonempty Context] (b : Nat) (v : V) :
-    HasChecker (determinedProj (queryClaim Γm μ finalize Context b v)
-      (queryClaim_determined Γm μ finalize b v)) :=
-  hasChecker_trivial _
-
 /-! ## The scheme, obtained from the biconditional's reverse leg
 
 `queryClaim` is `Determined` and `Monotone`; `endurance_construction` (`Core.
 Endurance`'s ⟸ direction) therefore hands back an enduring-sound scheme with no
 further work — the constructed verifier IS the demonstration. Its certificate is the
-generic one (`Record × Unit × Γ.VCProof`, from `hasChecker_trivial`'s `Witness :=
-Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
+generic one (`Record × Unit × Γ.VCProof`, over the checker
+`Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete, bounded scheme is exhibited separately
 (`Instance.Window.prefixScheme`). -/
 
-theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) (v : V) :
+theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
   endurance_construction Γ (queryClaim Γm μ finalize Context b v)
     (queryClaim_determined Γm μ finalize b v)
-    (queryClaim_monotone Γm μ finalize b v) (queryClaim_hnp Γm μ finalize b v)
+    (queryClaim_monotone Γm μ finalize b v)
 
 /-! ## Provable absence of refutation, as a query proof
 
@@ -188,7 +179,7 @@ def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Co
 /-- The enduring scheme, at the oracle stratum, exactly as `queryClaim_enduring_exists`
     hands it to every instance of the query class. -/
 theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
-    {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) :
+    {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) :
     ∃ S : Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b), EnduringSound S :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
@@ -216,7 +207,7 @@ def movingAbsenceClaim (refutes : Entry → Bool) : Claim Entry Context :=
     inhabitant may be assumed. -/
 theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
     (he : refutes e = true) (ξ : Context) :
-    ¬ Monotone (movingAbsenceClaim (Context := Context) refutes) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (movingAbsenceClaim (Context := Context) refutes) := by
   intro hmono
   have h0 : movingAbsenceClaim refutes [] ξ := by
     show foldAll (listMonoid Entry) (refuteMeasure refutes) [] = []
@@ -241,7 +232,7 @@ own `Claim` type. -/
     append. -/
 def isTip (w₀ : Record Entry) : Claim Entry Context := fun w _ => w = w₀
 
-theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := Context) w₀) :=
+theorem isTip_determined (w₀ : Record Entry) : Factoring.Determined (isTip (Context := Context) w₀) :=
   fun _ _ _ => Iff.rfl
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
@@ -249,7 +240,7 @@ theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := C
     uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
     carries no inhabitedness assumption. -/
 theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
-    ¬ Monotone (isTip (Context := Context) w₀) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (isTip (Context := Context) w₀) := by
   intro hmono
   have h0 : isTip w₀ w₀ ξ := rfl
   have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
@@ -260,12 +251,10 @@ theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
     applied, the query scheme's positive result mirrored by its negative complement. -/
-theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Entry Comm)
+theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
-  haveI : Nonempty Context := ⟨ξ⟩
-  eon_trilemma_impossibility Γ (isTip w₀) (isTip_determined w₀) (hasChecker_trivial _)
-    (isTip_not_monotone w₀ e ξ)
+  eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof

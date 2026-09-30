@@ -12,15 +12,16 @@ and proves no rule computed from the parts' cells can be exact.
 ## A cell is three guarantee bits
 
 Each of the six rows guarantees a subset of three properties: determination,
-certifiability at the determined projection, and monotonicity (`Cell.det`,
-`Cell.cert`, `Cell.mono`). Certifiability here is of the claim over the record,
-a checker that reads the record itself, not a bounded certificate over a
-commitment; no bit is a cost claim. Certifiability is stated at the determined
-projection, so its bit is set only where the determination bit is; the six
-rows are exactly the six bit triples with that property, and `Cell.ofBits`
-reads a triple back as its row. `Holds S eR c φ` says every bit `c` sets holds
-of `φ` at the stratum `S`; `Exact S eR c φ` says `c` is `φ`'s cell, each bit set
-exactly when its property holds.
+certifiability, and monotonicity (`Cell.det`, `Cell.cert`, `Cell.mono`).
+Certifiability here is of the claim over the record, a checker that reads the
+record itself, not a bounded certificate over a commitment; no bit is a cost
+claim. The certifiability bit names `Factoring.Certifiable`; a checker that
+reads only the record already decides only determined claims
+(`Factoring.Certifiable.determined`), so the bit is set only where the
+determination bit is; the six rows are exactly the six bit triples with that
+property, and `Cell.ofBits` reads a triple back as its row. `Holds S eR c φ`
+says every bit `c` sets holds of `φ` at the stratum `S`; `Exact S eR c φ`
+says `c` is `φ`'s cell, each bit set exactly when its property holds.
 
 ## The rule
 
@@ -145,11 +146,11 @@ end Witness.Grammar
 
 namespace Witness.Connectives
 
-open EonEalm Witness.Grammar Witness.Composition
+open Factoring Witness.Grammar Witness.Composition
 
 universe u
 
-variable {Entry Context : Type} [Nonempty Context]
+variable {Entry Context : Type}
 
 /-! ## What a cell asserts of a claim, at a stratum -/
 
@@ -157,21 +158,18 @@ section Semantics
 
 variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 
-/-- Certified in `S`: determined, and certifiable in `S` at the determined
-    projection. The property the certifiability bit names. -/
-def Certified (φ : Claim Entry Context) : Prop :=
-  ∃ hd : Determined φ, Certifiable S eR (determinedProj φ hd)
-
 /-- Every bit `c` sets holds of `φ`: the cell may under-claim, never
     over-claim. -/
 def Holds (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (c.det = true → Determined φ) ∧ (c.cert = true → Certified S eR φ) ∧
-    (c.mono = true → Monotone φ)
+  (c.det = true → Factoring.Determined φ) ∧
+    (c.cert = true → Factoring.Certifiable S eR φ) ∧
+    (c.mono = true → Factoring.Monotone (prefixGrowth Entry) φ)
 
 /-- `c` is `φ`'s cell: each bit is set exactly when its property holds of `φ`. -/
 def Exact (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (Determined φ ↔ c.det = true) ∧ (Certified S eR φ ↔ c.cert = true) ∧
-    (Monotone φ ↔ c.mono = true)
+  (Factoring.Determined φ ↔ c.det = true) ∧
+    (Factoring.Certifiable S eR φ ↔ c.cert = true) ∧
+    (Factoring.Monotone (prefixGrowth Entry) φ ↔ c.mono = true)
 
 variable {S eR}
 
@@ -184,9 +182,9 @@ theorem Holds.le_of_exact {c d : Cell} {φ : Claim Entry Context} (h : Holds S e
 /-- An undetermined, monotone claim's cell is Row 2 at every stratum: its
     certifiability bit is clear because certifiability presupposes
     determination. -/
-theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Determined φ) (hm : Monotone φ) :
+theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) :
     Exact S eR .row2 φ :=
-  ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun ⟨hd, _⟩ => absurd hd hnd,
+  ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun hc => absurd hc.determined hnd,
     fun h => nomatch h⟩, ⟨fun _ => rfl, fun _ => hm⟩⟩
 
 end Semantics
@@ -197,26 +195,28 @@ section Certifiability
 
 variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)}
 
-theorem certifiable_congr {ψ ψ' : Record Entry → Prop} (h : ∀ w, ψ w ↔ ψ' w)
-    (hc : Certifiable S eR ψ') : Certifiable S eR ψ := by
+/-- Certifiability transports along pointwise agreement of claims. -/
+theorem certifiable_congr {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h : ∀ w ξ, φ w ξ ↔ ψ w ξ) (hc : Factoring.Certifiable S eR ψ) :
+    Factoring.Certifiable S eR φ := by
   obtain ⟨W, eW, Chk, hChk, hiff⟩ := hc
-  exact ⟨W, eW, Chk, hChk, fun w => (h w).trans (hiff w)⟩
+  exact ⟨W, eW, Chk, hChk, fun w ξ => (h w ξ).trans (hiff w ξ)⟩
 
 /-- **Certifiability closes under `∧` at every closed stratum.** The checker
     takes a pair of certificates and conjoins the parts' checkers, each
     reindexed along a projection. -/
-theorem certifiable_and (hS : S.Closed) {ψ₁ ψ₂ : Record Entry → Prop}
-    (h₁ : Certifiable S eR ψ₁) (h₂ : Certifiable S eR ψ₂) :
-    Certifiable S eR (fun w => ψ₁ w ∧ ψ₂ w) := by
+theorem certifiable_and (hS : S.Closed) {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h₁ : Factoring.Certifiable S eR φ) (h₂ : Factoring.Certifiable S eR ψ) :
+    Factoring.Certifiable S eR (fun w ξ => φ w ξ ∧ ψ w ξ) := by
   obtain ⟨W₁, e₁, C₁, hC₁, hi₁⟩ := h₁
   obtain ⟨W₂, e₂, C₂, hC₂, hi₂⟩ := h₂
-  refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∧ C₂ w t.2, ?_, fun w => ?_⟩
+  refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∧ C₂ w t.2, ?_, fun w ξ => ?_⟩
   · exact hS.dec_and
       (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.1)) hC₁
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd)))
       (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.2)) hC₂
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd)))
-  · show ψ₁ w ∧ ψ₂ w ↔ ∃ t : W₁ × W₂, C₁ w t.1 ∧ C₂ w t.2
+  · show φ w ξ ∧ ψ w ξ ↔ ∃ t : W₁ × W₂, C₁ w t.1 ∧ C₂ w t.2
     rw [hi₁, hi₂]
     exact ⟨fun ⟨⟨t₁, h₁⟩, ⟨t₂, h₂⟩⟩ => ⟨(t₁, t₂), h₁, h₂⟩,
       fun ⟨t, h₁, h₂⟩ => ⟨⟨t.1, h₁⟩, ⟨t.2, h₂⟩⟩⟩
@@ -226,13 +226,14 @@ variable (S eR) in
     `Stratum` encodes pairs but not sums, so the checker accepting either
     part's certificate cannot be built from `Stratum.Closed`. -/
 def CertifiableOr : Prop :=
-  ∀ ψ₁ ψ₂ : Record Entry → Prop, Certifiable S eR ψ₁ → Certifiable S eR ψ₂ →
-    Certifiable S eR (fun w => ψ₁ w ∨ ψ₂ w)
+  ∀ (X : Type) (φ ψ : Record Entry → X → Prop), Factoring.Certifiable S eR φ →
+    Factoring.Certifiable S eR ψ → Factoring.Certifiable S eR (fun w ξ => φ w ξ ∨ ψ w ξ)
 
-/-- The oracle stratum meets `CertifiableOr`: every predicate is certifiable
-    there. -/
+/-- The oracle stratum meets `CertifiableOr`: there certifiability is
+    determination (`Factoring.oracle_certifiable_iff`), which `∨` keeps. -/
 theorem oracle_certifiableOr : CertifiableOr (Entry := Entry) oracle () :=
-  fun _ _ _ _ => (certifiable_oracle_iff _).mpr (hasChecker_trivial _)
+  fun _ _ _ h₁ h₂ => (Factoring.oracle_certifiable_iff _).mpr fun w ξ ξ' =>
+    or_congr (h₁.determined w ξ ξ') (h₂.determined w ξ ξ')
 
 end Certifiability
 
@@ -252,10 +253,7 @@ theorem holds_and (hS : S.Closed) (ha : Holds S eR a φ) (hb : Holds S eR b ψ) 
   simp only [Holds, Cell.meet_det, Cell.meet_cert, Cell.meet_mono, Bool.and_eq_true]
   refine ⟨fun h => and_determined (ad h.1) (bd h.2), fun h => ?_,
     fun h => and_monotone (am h.1) (bm h.2)⟩
-  obtain ⟨hd₁, c₁⟩ := ac h.1
-  obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨and_determined hd₁ hd₂,
-    certifiable_congr (fun w => determinedProj_and hd₁ hd₂ _ w) (certifiable_and hS c₁ c₂)⟩
+  exact certifiable_and hS (ac h.1) (bc h.2)
 
 /-- **`∨` is sound at the meet**, at every stratum where certifiability closes
     under `∨`. -/
@@ -266,10 +264,7 @@ theorem holds_or (hS : CertifiableOr S eR) (ha : Holds S eR a φ) (hb : Holds S 
   simp only [Holds, Cell.meet_det, Cell.meet_cert, Cell.meet_mono, Bool.and_eq_true]
   refine ⟨fun h => or_determined (ad h.1) (bd h.2), fun h => ?_,
     fun h => or_monotone (am h.1) (bm h.2)⟩
-  obtain ⟨hd₁, c₁⟩ := ac h.1
-  obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨or_determined hd₁ hd₂,
-    certifiable_congr (fun w => determinedProj_or hd₁ hd₂ _ w) (hS _ _ c₁ c₂)⟩
+  exact hS _ _ _ (ac h.1) (bc h.2)
 
 /-- **`¬` is sound at `Cell.neg`**, at every stratum, closed or not: the rule
     asserts only determination, which negation preserves. -/
@@ -303,32 +298,32 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   let κ := contextClaim Entry ξ₁
   let ν : Claim Entry Context := fun w ξ => ξ = ξ₁ ∨ w ≠ []
-  have κ_nd : ¬ Determined κ := fun h => hne ((h [] ξ₁ ξ₂).mp rfl).symm
-  have nκ_nd : ¬ Determined (Claim.not κ) := fun h => κ_nd (not_determined_iff.mp h)
-  have κ_m : Monotone κ := fun _ _ _ h _ => h
-  have nκ_m : Monotone (Claim.not κ) := fun _ _ _ h _ => h
+  have κ_nd : ¬ Factoring.Determined κ := fun h => hne ((h [] ξ₁ ξ₂).mp rfl).symm
+  have nκ_nd : ¬ Factoring.Determined (Claim.not κ) := fun h => κ_nd (not_determined_iff.mp h)
+  have κ_m : Factoring.Monotone (prefixGrowth Entry) κ := fun _ _ _ h _ => h
+  have nκ_m : Factoring.Monotone (prefixGrowth Entry) (Claim.not κ) := fun _ _ _ h _ => h
   have hκ : Exact S eR .row2 κ := exact_row2 κ_nd κ_m
   have hnκ : Exact S eR .row2 (Claim.not κ) := exact_row2 nκ_nd nκ_m
-  have ν_nd : ¬ Determined ν := fun h =>
+  have ν_nd : ¬ Factoring.Determined ν := fun h =>
     ((h [] ξ₁ ξ₂).mp (Or.inl rfl)).elim (fun h' => hne h'.symm) (fun h' => h' rfl)
-  have ν_m : Monotone ν := by
+  have ν_m : Factoring.Monotone (prefixGrowth Entry) ν := by
     rintro w _ ξ (h | h) ⟨u, rfl⟩
     · exact Or.inl h
     · exact Or.inr fun h' => h (List.append_eq_nil_iff.mp h').1
   have hν : Exact S eR .row2 ν := exact_row2 ν_nd ν_m
   -- `κ ∧ κ` and `κ ∨ κ` are `κ`, pointwise: undetermined.
-  have κκ_and : ¬ Determined (Claim.and κ κ) := fun h =>
+  have κκ_and : ¬ Factoring.Determined (Claim.and κ κ) := fun h =>
     κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp ⟨hk, hk⟩).1, fun hk => ((h w ξ ξ').mpr ⟨hk, hk⟩).1⟩
-  have κκ_or : ¬ Determined (Claim.or κ κ) := fun h =>
+  have κκ_or : ¬ Factoring.Determined (Claim.or κ κ) := fun h =>
     κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp (Or.inl hk)).elim id id,
       fun hk => ((h w ξ ξ').mpr (Or.inl hk)).elim id id⟩
   -- `κ ∧ ¬κ` is constantly false and `κ ∨ ¬κ` constantly true: determined.
-  have κnκ_and : Determined (Claim.and κ (Claim.not κ)) := fun _ _ _ =>
+  have κnκ_and : Factoring.Determined (Claim.and κ (Claim.not κ)) := fun _ _ _ =>
     ⟨fun h => absurd h.1 h.2, fun h => absurd h.1 h.2⟩
-  have κnκ_or : Determined (Claim.or κ (Claim.not κ)) := fun _ ξ ξ' =>
+  have κnκ_or : Factoring.Determined (Claim.or κ (Claim.not κ)) := fun _ ξ ξ' =>
     ⟨fun _ => Classical.em (ξ' = ξ₁), fun _ => Classical.em (ξ = ξ₁)⟩
   -- `¬ν` breaks at `([], ξ₂) ⊑ ([e], ξ₂)`.
-  have nν_nm : ¬ Monotone (Claim.not ν) := fun h =>
+  have nν_nm : ¬ Factoring.Monotone (prefixGrowth Entry) (Claim.not ν) := fun h =>
     h [] [e] ξ₂ (fun h' => h'.elim (fun h'' => hne h''.symm) (fun h'' => h'' rfl)) ⟨[e], rfl⟩
       (Or.inr (List.cons_ne_nil e []))
   refine ⟨?_, ?_, ?_⟩

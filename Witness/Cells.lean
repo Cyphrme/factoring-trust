@@ -6,7 +6,7 @@ import Core
 Three binary axes — determination, certifiability, monotonicity — give
 eight nominal cells. Certifiability is **fibered on determination**: a
 claim failing determination admits no scheme at all
-(`EonEalm.determination_gate`), so for the two `¬D` rows the certifiability
+(`Factoring.determination_gate`), so for the two `¬D` rows the certifiability
 column is never a free coordinate — it is not a third axis observed to
 happen to be "n.a.," it is forced empty by the determination gate itself.
 The two nominal cells `(¬D, scheme-exists, ·)` are therefore **empty by
@@ -23,11 +23,12 @@ when its certifiability bit implies its determination bit.
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
-inhabitant — the `inclusionClaim`/`absenceClaim` idiom) or
+inhabitant — the `present`/`absenceClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves,
-modelling no generator; `Core.Corollaries`' `hasChecker_trivial` is why the
-oracle stratum cannot manufacture a `¬Σ₁` fact either).
+modelling no generator; certifiability at the oracle is determination
+(`Factoring.oracle_certifiable_iff`), which is why the oracle stratum cannot
+manufacture a `¬Σ₁` fact either).
 
 The two `¬C` rows carry both grades. Their *cited* witness is degeneracy,
 as below. Their *mechanized* inhabitant is a different claim — divergence
@@ -38,7 +39,7 @@ rather than restated, since this file stays Core-only.
 ## Where the separating-pair hypothesis is taken in this file
 
 Exactly twice — rows 2 and 5 below — each stating a *fresh* concrete
-witness of the `Core.Axes.exists_undetermined_claim` shape (rather than
+witness of the `Factoring.exists_undetermined_claim` shape (rather than
 extracting the existential's opaque witness, which would not expose the
 shape a monotonicity proof needs), taking the separating pair as the
 explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`. The same hypothesis
@@ -48,36 +49,22 @@ separating pair; `Core.lean`'s module note names those sites.
 
 namespace Witness.Cells
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
 /-! ## Row 1 — (D, C, M), the verifiable cell -/
 
-/-- The inclusion claim, restated core-side (the identical shape
-    `TrichotomyComp.inclusionClaim` proves at the computable stratum in
-    `Effective.Trichotomy`, reproved here since this file stays
-    Core-only). -/
-def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
+/-! Row 1's inhabitant is the presence claim `Factoring.present`, determined
+(`present_determined`) and monotone (`present_monotone`). -/
 
-theorem inclusionClaim_determined (e : Entry) : Determined (inclusionClaim Context e) :=
-  fun _ _ _ => Iff.rfl
-
-/-- List-append can only add entries, so a membership witness for `w`
-    survives to any `w'` extending it. -/
-theorem inclusionClaim_monotone (e : Entry) : Monotone (inclusionClaim Context e) := by
-  intro w w' _ hmem hext
-  obtain ⟨u, hu⟩ := hext
-  rw [hu]
-  exact List.mem_append_left u hmem
-
-/-! Certifiability is **mechanized**, cited from `Effective.Trichotomy`
-(`TrichotomyComp.inclusionClaim_computableMembership`) — this file stays
+/-! Certifiability is **mechanized**, cited from `Effective.Computable`
+(`Effective.present_certifiable`) — this file stays
 Core-only and does not reproduce it. -/
 
 /-! ## Row 2 — (¬D, –, M), "trust the witness-of-history" -/
 
-/-- The same construction `Core.Axes.exists_undetermined_claim` uses,
+/-- The same construction `Factoring.exists_undetermined_claim` uses,
     restated here (not extracted from that existential, whose bound
     witness is opaque and cannot be shown `Monotone`): record-independent
     claims are `Monotone` for free, since they never inspect `w`. The same
@@ -86,7 +73,7 @@ Core-only and does not reproduce it. -/
     whose failure of determination is that instance's `hfiber` hypothesis;
     that is cited from there, not reproduced here. -/
 theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
-    ∃ φ : Claim Entry Context, ¬ Determined φ ∧ Monotone φ := by
+    ∃ φ : Claim Entry Context, ¬ Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm), ?_⟩
   intro w w' ξ h _hext
@@ -101,16 +88,16 @@ free coordinate here. -/
 /-- The single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    `inclusionClaim`/`absenceClaim` idiom). -/
+    `present`/`absenceClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
-theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
+theorem absenceClaim_determined (e : Entry) : Factoring.Determined (absenceClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 /-- Non-monotone: `e` is absent from `[]`, but appending `e` makes it
     present — the `[] → [e]` flip. -/
 theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
-    ¬ Monotone (absenceClaim Context e) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (absenceClaim Context e) := by
   intro hmono
   have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
@@ -131,8 +118,8 @@ this package is built to state).
 
 The cell's mechanized inhabitant is
 `Effective.NonCertifiable.stuckClaim` — "some entry names a build that
-never terminates" — `Determined`, `Monotone`, and proved to fail
-`ComputableMembership` from the halting problem. No new Lean content in
+never terminates" — `Determined`, `Monotone`, and proved not computably
+certifiable from the halting problem. No new Lean content in
 this row: both witnesses live elsewhere. -/
 
 /-! ## Row 5 — (¬D, –, ¬M), "authored-by-A and currently-absent" -/
@@ -145,7 +132,7 @@ def authoredAbsentClaim (ξ₁ : Context) (e : Entry) : Claim Entry Context := f
 /-- ¬D at `w = []`: the conjunct varies with `ξ` there (`e ∉ []` holds
     unconditionally, so only the `ξ = ξ₁` half distinguishes contexts). -/
 theorem authoredAbsentClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    ∃ ξ₁ : Context, ¬ Determined (authoredAbsentClaim ξ₁ e) := by
+    ∃ ξ₁ : Context, ¬ Factoring.Determined (authoredAbsentClaim ξ₁ e) := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨ξ₁, fun hdet => ?_⟩
   have h1 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
@@ -154,7 +141,7 @@ theorem authoredAbsentClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ �
 
 /-- ¬M via the same `[] → [e]` flip as row 3, now under the conjunction. -/
 theorem authoredAbsentClaim_not_monotone (ξ₁ : Context) (e : Entry) :
-    ¬ Monotone (authoredAbsentClaim ξ₁ e) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (authoredAbsentClaim ξ₁ e) := by
   intro hmono
   have h0 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
@@ -182,22 +169,22 @@ elsewhere. -/
 /-! ## The two empty-by-theorem displays -/
 
 /-- The nominal `(¬D, scheme-exists, M)` cell is empty by theorem:
-    `EonEalm.determination_gate` forces any claim failing determination to
+    `Factoring.determination_gate` forces any claim failing determination to
     admit no snapshot-sound scheme regardless of the other axes. Two-line
     wrapper so the paper's table can cite a Lean name for each nominal
     cell rather than the shared theorem twice under different names. The
     emptiness is the determination gate's content, not an accident of the
     table shape. -/
-theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+theorem undetermined_cell_empty {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
+    (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
 /-- The nominal `(¬D, scheme-exists, ¬M)` cell — likewise empty, the
     `¬Monotone` hypothesis carried only so the table can cite a distinct
     name for the distinct nominal cell; the gate itself never inspects
     it. -/
-theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Determined φ) (_hnm : ¬ Monotone φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
+    (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
 end Witness.Cells

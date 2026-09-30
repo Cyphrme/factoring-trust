@@ -1,37 +1,23 @@
-import Core.Factoring
+import Core.Growth
 
 /-!
-# Model — records, worlds, claims
+# Model — the list model under prefix growth
 
-No Mathlib dependency: the extension order `⊑` is the list-prefix relation, defined
-and proved reflexive/transitive/antisymmetric directly rather than borrowed from a
-`Preorder`/`List.IsPrefix` typeclass.
+Records grow by appending: the extension order `⊑` is the list-prefix relation,
+defined and proved reflexive, transitive and antisymmetric directly rather than
+borrowed from a `Preorder`/`List.IsPrefix` typeclass, and `prefixGrowth` is the
+model's `Growth` at it. Every list-model statement names the model's own
+definitions applied to `prefixGrowth Entry`.
 
-`Entry` (the entry alphabet Σ) and `Context` (the ambient-context type Ξ) are
-parameters, not axioms: every declaration that needs them takes them as a
-type argument — implicit on most, explicit where inference cannot recover
-them from the rest of the signature (`Record`/`Claim` below) — so the
-development adds no axiom of its own beyond Lean's own (`propext`,
-`Classical.choice`, `Quot.sound`). Where a declaration needs a witness context, it takes
-`[Nonempty Context]`, which `Classical.ofNonempty` consumes to produce the
-witness (`Core/Axes.lean`'s `determinedProj`) — this reaches every
-declaration in the corpus that needs one. A declaration that needs two
-distinct contexts takes an explicit hypothesis `∃ ξ ξ' : Context, ξ ≠ ξ'`,
-taken by every theorem across the corpus that needs a genuinely separating
-context pair, rather than an axiom.
-`Context := Bool` and `Entry := ℕ` are among the kernel-checked concrete
-instances that discharge those hypotheses (see the non-vacuity checks and the
-axiom evaluator).
+The rest of the module is about a determined claim's record-only projection
+`φ̂` (`determinedProj`): determination is membership in the image of the
+context-forgetting pullback (`determined_iff_factors`), and monotonicity of a
+determined claim is exactly up-closure of its projection along `⊑`
+(`monotone_iff_projUpClosed`). `exists_undetermined_claim` shows determination
+restricts; `subsingleton_context_trivializes` shows why that needs two contexts.
 -/
 
-namespace EonEalm
-
-/-- Record space `R = Σ*` over an entry alphabet `Entry`: records are finite lists
-    of entries; `(R, ⊑)` is a poset with least element `[]`. (`|·|`, the
-    poly-time-computable length measure, is not modeled here; it is the effective
-    stratum's proof-size bound, and this package does not encode complexity bounds
-    at all.) -/
-abbrev Record (Entry : Type) := List Entry
+namespace Factoring
 
 /-- Extension order `⊑` = prefix order (what a Merkle log realizes). -/
 def Ext {Entry : Type} (w w' : Record Entry) : Prop := ∃ u : List Entry, w' = w ++ u
@@ -53,7 +39,7 @@ theorem ext_trans {Entry : Type} {w w' w'' : Record Entry} (h1 : w ⊑ w') (h2 :
   exact ⟨u ++ u', by rw [hu', hu, List.append_assoc]⟩
 
 /-- Prefix is antisymmetric. Proved by induction for the same reason as `ext_refl`:
-    `Commitment.binding` rests on it, so an axiom here would reach every theorem
+    `prefix_commitment_binds` rests on it, so an axiom here would reach every theorem
     that uses binding. -/
 theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w) :
     w = w' := by
@@ -67,9 +53,102 @@ theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : 
   | cons a w ih => exact congrArg (a :: ·) (ih (List.cons.inj h).2)
 
 /-- The list model's growth: records grow by appending, `⊑`. -/
-def prefixGrowth (Entry : Type) : Factoring.Growth (Record Entry) := ⟨Ext, ext_refl⟩
+def prefixGrowth (Entry : Type) : Growth (Record Entry) := ⟨Ext, ext_refl⟩
 
-/-- A claim is a predicate over worlds, `R × Ξ`. -/
-abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
+/-! ## Presence at prefix growth -/
 
-end EonEalm
+section Presence
+
+variable {Entry Context : Type}
+
+/-- Appending can only add entries, so a membership witness for `w`
+    survives to any `w'` extending it: presence is monotone over prefix
+    growth. -/
+theorem present_monotone (e : Entry) :
+    Monotone (prefixGrowth Entry) (present Context e) := by
+  rintro w _ _ hmem ⟨u, rfl⟩
+  exact List.mem_append_left u hmem
+
+end Presence
+
+section DeterminedProj
+
+variable {Entry Context : Type} [Nonempty Context]
+
+/-- The unique record-only projection `φ̂` of a determined claim (`[Nonempty Context]`
+    licenses picking any witness context, via `Classical.ofNonempty`). -/
+noncomputable def determinedProj (φ : Claim Entry Context) (_hd : Determined φ) :
+    Record Entry → Prop :=
+  fun w => φ w Classical.ofNonempty
+
+theorem determinedProj_iff {φ : Claim Entry Context} (hd : Determined φ)
+    (w : Record Entry) (ξ : Context) : determinedProj φ hd w ↔ φ w ξ :=
+  hd w Classical.ofNonempty ξ
+
+/-- For a determined `φ`, monotonicity lifts along `⊑` on the record-only projection
+    `φ̂`. -/
+theorem determinedProj_monotone {φ : Claim Entry Context} (hd : Determined φ)
+    (hm : Monotone (prefixGrowth Entry) φ) (w w' : Record Entry) (h : determinedProj φ hd w) (hext : w ⊑ w') :
+    determinedProj φ hd w' :=
+  (determinedProj_iff hd w' Classical.ofNonempty).mpr
+    (hm w w' Classical.ofNonempty ((determinedProj_iff hd w Classical.ofNonempty).mp h) hext)
+
+end DeterminedProj
+
+/-- `Determined` is a genuine restriction, not vacuous: some claim fails it.
+    Witness: `φ := fun _ ξ => ξ = ξ₁` for a separating pair `ξ₁ ≠ ξ₂` — determination
+    at `(ξ₁, ξ₂)` would force `ξ₂ = ξ₁`, contradicting the pair. One of several
+    theorems across the corpus that take the separating-pair hypothesis `hnt`
+    directly. -/
+theorem exists_undetermined_claim {Entry Context : Type}
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') : ∃ φ : Claim Entry Context, ¬ Determined φ := by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
+  refine ⟨fun _ ξ => ξ = ξ₁, fun hdet => hne ?_⟩
+  exact ((hdet [] ξ₁ ξ₂).mp rfl).symm
+
+/-- The collapse direction, showing why a separating pair is needed: a
+    subsingleton `Context` would trivialize `Determined` for every claim. -/
+theorem subsingleton_context_trivializes {Entry Context : Type}
+    (hsub : ∀ ξ ξ' : Context, ξ = ξ') : ∀ φ : Claim Entry Context, Determined φ :=
+  fun _ _ ξ ξ' => by rw [hsub ξ ξ']
+
+section Factorization
+
+variable {Entry Context : Type} [Nonempty Context]
+
+/-- A determined claim equals its own record-only projection, restated as
+    ambient-context-blind. The `Eq` (not just `Iff`) form `determined_iff_factors`
+    packages existentially. -/
+theorem determined_eq_proj {φ : Claim Entry Context} (hd : Determined φ) :
+    φ = fun w _ => determinedProj φ hd w :=
+  funext fun w => funext fun ξ => propext (determinedProj_iff hd w ξ).symm
+
+/-- Determination, restated: `φ` is record-determined iff it factors through some
+    record-only predicate `ψ`, i.e. is in the image of the pullback along
+    `Record × Context → Record`. -/
+theorem determined_iff_factors (φ : Claim Entry Context) :
+    Determined φ ↔ ∃ ψ : Record Entry → Prop, φ = fun w _ => ψ w := by
+  constructor
+  · intro hd
+    exact ⟨determinedProj φ hd, determined_eq_proj hd⟩
+  · rintro ⟨ψ, rfl⟩
+    exact fun _ _ _ => Iff.rfl
+
+/-- Up-closure along `⊑`: the record-only analogue of `Monotone`. -/
+def UpClosed (ψ : Record Entry → Prop) : Prop := ∀ w w', w ⊑ w' → ψ w → ψ w'
+
+/-- For a determined `φ`, monotonicity is exactly up-closure of its projection.
+    The forward direction is `determinedProj_monotone`; the reverse transports
+    up-closure back across the projection at a fixed witness context. -/
+theorem monotone_iff_projUpClosed {φ : Claim Entry Context} (hd : Determined φ) :
+    Monotone (prefixGrowth Entry) φ ↔ UpClosed (determinedProj φ hd) := by
+  constructor
+  · intro hm w w' hext h
+    exact determinedProj_monotone hd hm w w' h hext
+  · intro hup w w' ξ hφ hext
+    have h1 : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
+    exact (determinedProj_iff hd w' ξ).mp (hup w w' hext h1)
+
+end Factorization
+
+end Factoring

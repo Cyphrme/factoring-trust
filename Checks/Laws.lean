@@ -23,15 +23,20 @@ starts or stops using a law fails the build.
 * `sufficiency` is the characterization's sufficiency: the constructions that
   build a scheme for a claim meeting the conditions. A law can rest on it, but
   it is not itself a row.
-* `halves` lists the biconditionals that state the characterization in its
-  several forms. Each is charged by the half a proof uses: the necessity half
-  (`Iff.mp`) charges each condition its right side states, with Determination
-  wherever it states Certifiability, since certifiability entails
-  determination (`Factoring.Certifiable.determined`); the sufficiency half
-  (`Iff.mpr`) charges `sufficiency`. The snapshot forms over the list model's
-  commitment build a verifier that needs that commitment injective, which is
-  `EonEalm.prefix_commitment_binds` read through `Commitment.binding`, so
-  their sufficiency half charges Incompressibility as well.
+* `halves` lists the biconditionals that state the characterization: the
+  model's own (`Factoring.characterization`, `Factoring.snapshot`), its
+  computable instance (`Effective.characterization`), and the list model's
+  forms at the oracle (`Factoring.characterization_oracle`,
+  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`). Each is
+  charged by the half a proof uses: the necessity half (`Iff.mp`) charges
+  each condition its right side states, with Determination wherever it
+  states Certifiability, since certifiability entails determination
+  (`Factoring.Certifiable.determined`); the sufficiency half (`Iff.mpr`)
+  charges `sufficiency`. At the oracle certifiability is determination, so
+  the oracle forms state no Certifiability. The list model's snapshot form
+  builds a verifier that needs the commitment injective, which is
+  `Factoring.prefix_commitment_binds`, so its sufficiency half charges
+  Incompressibility as well.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
@@ -100,28 +105,28 @@ structure Halves where
 def sufficiency : Law where
   name := "the characterization's sufficiency"
   decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
-    ``EonEalm.endurance_construction]
+    ``Factoring.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
     decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
-      ``EonEalm.determination_gate] },
+      ``Factoring.determination_gate] },
   { name := "Certifiability"
     decls := #[``Factoring.Verifiable.certifiable] },
   { name := "Endurance"
     decls := #[``Factoring.Verifiable.monotone] },
   { name := "Incompressibility"
-    decls := #[``EonEalm.binding_forced_of_uniform_soundness,
-      ``EonEalm.no_uniform_soundness_over_bool, ``EonEalm.prefix_commitment_binds] },
+    decls := #[``Factoring.binding_forced_of_uniform_soundness,
+      ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
-    decls := #[``EonEalm.presence_endures_iff_erases_nothing,
-      ``EonEalm.erases_nothing_of_presence_verifiable,
-      ``TrichotomyComp.presence_endures_iff_erases_nothing_COMP] },
+    decls := #[``Factoring.presence_endures_iff_erases_nothing,
+      ``Factoring.erases_nothing_of_presence_verifiable,
+      ``Effective.presence_endures_iff_erases_nothing] },
   { name := "Admission"
     decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``EonEalm.asOf_enduring] },
+    decls := #[``Factoring.asOf_enduring] },
   { name := "Equivocation"
     decls := #[``Instance.Identity.oneView_agreement_undetermined,
       ``Instance.Identity.oneView_agreement_no_scheme,
@@ -147,29 +152,22 @@ def laws : Array Law := #[
       ``Witness.PositionalBoundary.representation_fold] }
 ]
 
-/-- The characterization's biconditionals, at the model and at each of its
-    instances, with the laws each half charges. -/
+/-- The characterization's biconditionals, at the model and at its instances,
+    with the laws each half charges. -/
 def halves : Array Halves :=
   let enduring := #["Determination", "Certifiability", "Endurance"]
   let snapshot := #["Determination", "Certifiability"]
   let suff := #[sufficiency.name]
   -- The list model's snapshot verifier recomputes a commitment, so it is
-  -- sound only because the commitment binds (`Commitment.binding`).
+  -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
-  #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
+  #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``EonEalm.trichotomy_at, mp := enduring, mpr := suff },
-    { decl := ``EonEalm.snapshot_at, mp := snapshot, mpr := bound },
-    { decl := ``EonEalm.trichotomy_ALL_iff, mp := enduring, mpr := suff },
-    { decl := ``EonEalm.snapshot_characterization, mp := snapshot, mpr := bound },
-    { decl := ``EonEalm.snapshot_characterization_orderfree, mp := snapshot, mpr := suff },
-    { decl := ``EonEalm.snapshot_iff_determined_ALL, mp := #["Determination"], mpr := bound },
-    { decl := ``EonEalm.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``EonEalm.endurance_iff_monotone_over, mp := #["Endurance"], mpr := suff },
-    { decl := ``EonEalm.endurance_iff_monotone_incl, mp := #["Endurance"], mpr := suff },
-    { decl := ``TrichotomyComp.comp_COMP_iff, mp := enduring, mpr := suff },
-    { decl := ``TrichotomyComp.trichotomy_over, mp := enduring, mpr := suff },
-    { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
+    { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
+      mpr := suff },
+    { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
+    { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Effective.characterization, mp := enduring, mpr := suff }]
 
 /-! ## The traversal -/
 

@@ -15,17 +15,17 @@ No Mathlib — a TCB line the paper states.
 
 namespace Instance.Identity
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
 /-! ## The split-view exhibit
 
-Stated over `EonEalm.Record E` at `E := Bool` (divergence
+Stated over `Factoring.Record E` at `E := Bool` (divergence
 between two views needs a genuinely two-element alphabet — over the
 abstract `Entry` parameter it is unprovable, since a unary alphabet is
 totally ordered by prefix). `Record`/`Ext` are Core's own generic
-definitions, used directly here since `Core.Model.Record` takes its alphabet
+definitions, used directly here since `Factoring.Record` takes its alphabet
 as a genuine parameter. -/
 
 section SplitView
@@ -193,7 +193,7 @@ def jointConsistentClaim {E : Type} : Claim (Joint E) Context :=
   fun w' _ => viewsConsistent (proj1 w') (proj2 w')
 
 theorem jointConsistent_determined {E : Type} :
-    Determined (jointConsistentClaim (Context := Context) (E := E)) :=
+    Factoring.Determined (jointConsistentClaim (Context := Context) (E := E)) :=
   fun _ _ _ => Iff.rfl
 
 /-- **The flip, at a convenience two-element alphabet.** `jointConsistentClaim`
@@ -214,7 +214,7 @@ theorem jointConsistent_determined {E : Type} :
     `¬ Monotone jointConsistentClaim`, not merely a relation flip — the
     defect `consistency_flips` alone could not close. -/
 theorem jointConsistent_not_monotone (ξ : Context) :
-    ¬ Monotone (jointConsistentClaim (Context := Context) (E := Bool)) := by
+    ¬ Factoring.Monotone (prefixGrowth (Joint Bool)) (jointConsistentClaim (Context := Context) (E := Bool)) := by
   intro hmono
   have htoJoint0 : toJoint ([] : Record Bool) [] = [] := rfl
   have h0 : jointConsistentClaim (toJoint ([] : Record Bool) []) ξ := by
@@ -240,7 +240,7 @@ theorem jointConsistent_not_monotone (ξ : Context) :
 
 `jointConsistent_not_monotone` above is non-monotone in `jointConsistentClaim`
 instantiated at the convenience alphabet `E := Bool` — already a genuine
-`EonEalm.Claim`, per the doc above, just not at `Entry`, this development's
+`Factoring.Claim`, per the doc above, just not at `Entry`, this development's
 own alphabet parameter. The two constructions coexist rather than compete:
 the joint-record encoding above is the general statement of view consistency
 as a single claim over any alphabet `E`; this construction reaches the *same* kind of
@@ -263,7 +263,7 @@ def splitClaim (tag : Entry → Bool) : Claim Entry Context :=
 
 /-- `splitClaim` only ever inspects the record, never the context. -/
 theorem splitClaim_determined (tag : Entry → Bool) :
-    Determined (splitClaim (Context := Context) tag) :=
+    Factoring.Determined (splitClaim (Context := Context) tag) :=
   fun _ _ _ => Iff.rfl
 
 /-- **The flip, at the real alphabet.** Given two entries the tag actually
@@ -274,7 +274,7 @@ theorem splitClaim_determined (tag : Entry → Bool) :
     neither singleton to prefix the other. -/
 theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) (ξ : Context) :
-    ¬ Monotone (splitClaim (Context := Context) tag) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) := by
   intro hmono
   have h0 : splitClaim tag [] ξ := by
     show viewsConsistent (([] : Record Entry).filter tag) (([] : Record Entry).filter (fun e => ! tag e))
@@ -297,23 +297,19 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
 /-- **The endurance conclusion, at the real alphabet.** No enduring-sound
     scheme exists for view consistency stated as `splitClaim tag`, for any tag
     that genuinely separates two distinct entries — straight through
-    `endurance_iff_monotone` (`splitClaim` is `Determined`, and
-    `hasChecker_trivial` supplies the oracle-stratum hypothesis for free) and
+    `endurance_iff_monotone` (`splitClaim` is `Determined`) and
     `splitClaim_not_monotone` above. This is the sentence
     `jointConsistent_not_monotone` could not make at `E := Bool`: view
     consistency, in this model's own `Claim` type, admits no enduring-sound
     scheme, under the stated two-distinct-tagged-entries hypothesis. -/
-theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment Entry Comm)
+theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
     (hne : e1 ≠ e2) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (splitClaim (Context := Context) tag), EnduringSound S := by
-  haveI : Nonempty Context := ⟨ξ⟩
   intro hex
-  have hd : Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
-  have hnp : HasChecker (determinedProj (splitClaim (Context := Context) tag) hd) :=
-    hasChecker_trivial _
-  have hm : Monotone (splitClaim (Context := Context) tag) :=
-    (endurance_iff_monotone Γ (splitClaim (Context := Context) tag) hd hnp).mp hex
+  have hd : Factoring.Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
+  have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
+    (endurance_iff_monotone Γ (splitClaim (Context := Context) tag) hd).mp hex
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
 
 /-! ## A decidable checker for `splitClaim`
@@ -370,7 +366,7 @@ names. -/
     fixed by the record alone, for any alphabet with two distinct entries:
     `[e1]` agrees with itself and not with `[e2]`. -/
 theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
-    ¬ Determined (Context := Record Entry) (fun w ξ => viewsConsistent w ξ) := by
+    ¬ Factoring.Determined (X := Record Entry) (fun w ξ => viewsConsistent w ξ) := by
   intro h
   have hyes : viewsConsistent ([e1] : Record Entry) [e1] := Or.inl ⟨[], rfl⟩
   have hno := (h [e1] [e1] [e2]).mp hyes
@@ -386,7 +382,7 @@ theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
     distinct entries, no scheme over any commitment is even snapshot-sound
     for it. -/
 theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
-    (Γ : Commitment Entry Comm) :
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ¬ ∃ S : Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
       SnapshotSound S :=
   determination_gate (oneView_agreement_undetermined hne)
@@ -398,14 +394,14 @@ def splitDiverge (tag : Entry → Bool) : Claim Entry Context :=
 
 /-- `splitDiverge` only ever inspects the record, never the context. -/
 theorem splitDiverge_determined (tag : Entry → Bool) :
-    Determined (splitDiverge (Context := Context) tag) :=
+    Factoring.Determined (splitDiverge (Context := Context) tag) :=
   fun _ _ _ => Iff.rfl
 
 /-- **Disagreement is monotone.** Appending to the record appends to each of
     its tag-split halves, and divergence, once real, is permanent
     (`divergence_permanent`). -/
 theorem divergence_monotone (tag : Entry → Bool) :
-    Monotone (splitDiverge (Context := Context) tag) := by
+    Factoring.Monotone (prefixGrowth Entry) (splitDiverge (Context := Context) tag) := by
   rintro w w' ξ hdiv ⟨u, rfl⟩
   show ¬ viewsConsistent ((w ++ u).filter tag) ((w ++ u).filter (fun e => ! tag e))
   rw [List.filter_append, List.filter_append]
@@ -413,21 +409,19 @@ theorem divergence_monotone (tag : Entry → Bool) :
 
 /-- **Disagreement has an enduring scheme** over every commitment, at the
     oracle stratum: it is determined and monotone. -/
-theorem divergence_enduring [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     ∃ S : Scheme Γ (splitDiverge (Context := Context) tag), EnduringSound S :=
-  (endurance_iff_monotone Γ _ (splitDiverge_determined tag) (hasChecker_trivial _)).mpr
-    (divergence_monotone tag)
+  (endurance_iff_monotone Γ _ (splitDiverge_determined tag)).mpr (divergence_monotone tag)
 
 /-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
     it has a snapshot-sound scheme at the oracle stratum, over any
     commitment — verifiable only as of the record it names, never enduring
     (`no_enduring_scheme_for_view_consistency`). -/
-theorem splitClaim_snapshot [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem splitClaim_snapshot {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     ∃ S : Scheme Γ (splitClaim (Context := Context) tag), SnapshotSound S :=
-  (snapshot_iff_determined_ALL Γ (splitClaim (Context := Context) tag)).mpr
-    (splitClaim_determined tag)
+  (snapshot_oracle Γ (splitClaim (Context := Context) tag)).mpr (splitClaim_determined tag)
 
 end SplitView
 

@@ -7,14 +7,14 @@ import Witness.Connectives
 
 The one new Mathlib addition the cell table needs (`Witness.Cells` itself
 stays Core-only): rows 3 and 5's record-only part, `e ∉ w`, is
-`ComputablePred` — the negation of `TrichotomyComp.entryMemComputable`'s
+`ComputablePred` — the negation of `Effective.entryMemComputable`'s
 membership predicate, closed under `ComputablePred.not`. Row 1 cites
-`TrichotomyComp.inclusionClaim_computableMembership` (not reproduced
+`Effective.present_certifiable` (not reproduced
 here); rows 2 and 5's C column is n.a. (fibered — see
 `Witness.Cells`'s module doc); rows 4 and 6's degeneracy reading stays
 cited (Rice/Rice–Shapiro), and their cells are inhabited by
 `Effective.NonCertifiable`'s divergence claims, whose failure of
-`ComputableMembership` is proved from Mathlib's halting problem.
+computable certifiability is proved from Mathlib's halting problem.
 
 ## Eight logical cells, two empty, six inhabited
 
@@ -30,17 +30,17 @@ triples pairing certifiability with undetermination are empty by the gate
 
 namespace Effective.Cells
 
-open EonEalm TrichotomyComp
+open Factoring Effective
 
 variable {Entry : Type} [Primcodable Entry]
 
-/-- Row 3's record part, `ComputablePred`: `absenceClaim`'s projection
-    `e ∉ w` is the negation of `entryMemComputable`'s membership
-    predicate. -/
-theorem absenceClaim_computableMembership (e : Entry) :
-    ComputableMembership (fun w : Record Entry => e ∉ w) :=
+/-- Row 3's claim is computably certifiable: `absenceClaim` reads `e ∉ w`, the
+    negation of `entryMemComputable`'s membership predicate. -/
+theorem absenceClaim_certifiable (Context : Type) (e : Entry) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (Witness.Cells.absenceClaim Context e) :=
   ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
-    fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 end Effective.Cells
 
@@ -48,36 +48,36 @@ end Effective.Cells
 
 namespace Effective.Cells
 
-open EonEalm TrichotomyComp Witness.Grammar Witness.Connectives Effective.NonCertifiable
+open Factoring Effective Witness.Grammar Witness.Connectives Effective.NonCertifiable
 
 variable {Entry : Type} [Denumerable Entry]
 
 /-- **Each of the six rows is some claim's exact cell** at the computable
     stratum, over an alphabet that can name programs and two contexts. Row 1 is
-    `inclusionClaim`, row 2 a context claim, row 3 `absenceClaim`, row 4
+    `present`, row 2 a context claim, row 3 `absenceClaim`, row 4
     `stuckClaim`, row 5 `authoredAbsentClaim`, row 6 `unsettledClaim`. -/
 theorem cell_inhabited (x : Cell) :
     ∃ φ : Claim Entry Bool, Exact computable (inferInstance : Primcodable (Record Entry)) x φ := by
   have e : Entry := Denumerable.ofNat Entry 0
   have hnt : ∃ ξ ξ' : Bool, ξ ≠ ξ' := ⟨true, false, by decide⟩
   cases x
-  · refine ⟨inclusionClaim Bool e, ⟨iff_of_true (inclusionClaim_determined Bool e) rfl,
-      iff_of_true ⟨_, inclusionClaim_computableMembership Bool e⟩ rfl,
-      iff_of_true (inclusionClaim_monotone Bool e) rfl⟩⟩
+  · refine ⟨present Bool e, ⟨iff_of_true (present_determined e) rfl,
+      iff_of_true (present_certifiable Bool e) rfl,
+      iff_of_true (present_monotone e) rfl⟩⟩
   · obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
     exact ⟨φ, exact_row2 hnd hm⟩
   · refine ⟨Witness.Cells.absenceClaim Bool e,
       ⟨iff_of_true (Witness.Cells.absenceClaim_determined e) rfl,
-      iff_of_true ⟨Witness.Cells.absenceClaim_determined e, absenceClaim_computableMembership e⟩ rfl,
+      iff_of_true (absenceClaim_certifiable Bool e) rfl,
       iff_of_false (Witness.Cells.absenceClaim_not_monotone e true) (by decide)⟩⟩
   · refine ⟨stuckClaim Bool, ⟨iff_of_true (stuckClaim_determined Bool) rfl,
-      iff_of_false (fun ⟨_, h⟩ => stuckClaim_not_computableMembership Bool h) (by decide),
+      iff_of_false (fun h => stuckClaim_not_certifiable Bool h) (by decide),
       iff_of_true (stuckClaim_monotone Bool) rfl⟩⟩
   · obtain ⟨ξ₁, hnd⟩ := Witness.Cells.authoredAbsentClaim_not_determined (Entry := Entry) hnt e
-    exact ⟨_, ⟨iff_of_false hnd (by decide), iff_of_false (fun ⟨hd, _⟩ => hnd hd) (by decide),
+    exact ⟨_, ⟨iff_of_false hnd (by decide), iff_of_false (fun h => hnd h.determined) (by decide),
       iff_of_false (Witness.Cells.authoredAbsentClaim_not_monotone ξ₁ e) (by decide)⟩⟩
   · refine ⟨unsettledClaim Bool, ⟨iff_of_true (unsettledClaim_determined Bool) rfl,
-      iff_of_false (fun ⟨_, h⟩ => unsettledClaim_not_computableMembership Bool h) (by decide),
+      iff_of_false (fun h => unsettledClaim_not_certifiable Bool h) (by decide),
       iff_of_false (unsettledClaim_not_monotone true) (by decide)⟩⟩
 
 /-- **Eight logical cells, two provably empty, six inhabited.** At the
@@ -89,12 +89,12 @@ theorem cell_inhabited (x : Cell) :
     with undetermination are empty because a record-only checker decides only
     determined claims (`Factoring.Certifiable.determined`). -/
 theorem cells_realized (d c m : Bool) :
-    (∃ φ : Claim Entry Bool, (Determined φ ↔ d = true) ∧
+    (∃ φ : Claim Entry Bool, (Factoring.Determined φ ↔ d = true) ∧
       (Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔
-        c = true) ∧ (Monotone φ ↔ m = true)) ↔ (c = true → d = true) := by
+        c = true) ∧ (Factoring.Monotone (prefixGrowth Entry) φ ↔ m = true)) ↔ (c = true → d = true) := by
   refine ⟨fun ⟨φ, hd, hc, _⟩ h => hd.mp (hc.mpr h).determined, fun h => ?_⟩
   obtain ⟨x, rfl, rfl, rfl⟩ := (Cell.bits_iff d c m).mpr h
   obtain ⟨φ, hd, hc, hm⟩ := cell_inhabited (Entry := Entry) x
-  exact ⟨φ, hd, certifiable_iff_proj.trans hc, hm⟩
+  exact ⟨φ, hd, hc, hm⟩
 
 end Effective.Cells

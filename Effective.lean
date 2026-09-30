@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
@@ -12,7 +12,7 @@ import Effective.Necessity
 /-!
 # Effective — the computable stratum
 
-The one Mathlib-dependent package: `Effective.Trichotomy` instantiates `EonEalm.Stratum`
+The one Mathlib-dependent package: `Effective.Computable` instantiates `Factoring.Stratum`
 at Turing-computability, using `Mathlib.Computability.Halting`'s
 `Computable`/`ComputablePred`/`Primcodable` vocabulary in place of Lean-internal
 `Decidable`, so `Core`'s snapshot and enduring biconditionals hold there as
@@ -28,8 +28,8 @@ under every computable injective lift. `Effective.Conservation` shows the
 neutral erasure pullback of `Transport.Transport` preserves and reflects
 computable certifiability, the third condition beside determination and
 monotonicity. `Effective.HonestGrammar` and
-`Effective.PositionalHonest` show a checked `CTerm` carries a
-computable-membership proof, and exhibit checked tags over checker-less claims
+`Effective.PositionalHonest` show a checked `CTerm` carries a computable
+certifiability proof, and exhibit checked tags over checker-less claims
 that no `CTerm` carries, over the flat and the positional term grammars. `Effective.Connectives`
 extends that honesty to every compound built by `∧`, `∨` and `¬`, each tagged
 by the rule from its parts' cells, and proves the rule optimal at this

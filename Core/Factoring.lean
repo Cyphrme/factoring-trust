@@ -1,12 +1,12 @@
 /-!
-# Factoring — the model stated once, and the trichotomy proved once
+# Factoring — the model stated once, and the characterization proved once
 
 The model has three parts: records that grow, a context the records do not
 carry, and a verifier of bounded power. This module states each part once, at
-its weakest, and proves the trichotomy and its snapshot leg once over them.
-Every other form in the development is an instance: the append-only log
-(`EonEalm.trichotomy_at`, growth by prefix), the fact base (growth by
-inclusion), the oracle stratum and the computable one.
+its weakest, and proves the characterization and its snapshot leg once over
+them. Every other form in the development is an instance: the append-only log
+(growth by prefix, `prefixGrowth`), the fact base (growth by inclusion,
+`inclGrowth`), the oracle stratum and the computable one.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
   Reflexivity is the only property of growth the proofs use.
@@ -14,7 +14,7 @@ inclusion), the oracle stratum and the computable one.
   extension proof `VC` that is sound and complete for that growth. The
   enduring leg never asks it to be injective; the snapshot leg asks exactly
   that (`snapshot`).
-* **The stratum** (`EonEalm.Stratum`) fixes what a verifier may compute: an
+* **The stratum** (`Stratum`) fixes what a verifier may compute: an
   encoding for each type, a class of verifier predicates, and a class of
   admissible maps. `Stratum.Closed` asks both classes to be closed under the
   operations the proofs perform.
@@ -39,7 +39,7 @@ soundness is soundness along equality.
 * `Certifiable.determined`: a checker reads only the record, so any claim it
   decides is determined. This is why determination is a gate: no claim is
   certifiable and undetermined.
-* `trichotomy`: `φ` has an enduring scheme in the stratum iff it is
+* `characterization`: `φ` has an enduring scheme in the stratum iff it is
   certifiable and monotone.
 * `snapshot`: `φ` has a snapshot scheme in the stratum iff it is certifiable,
   for an injective commitment whose equality the stratum decides. Growth never
@@ -68,7 +68,7 @@ it. `Stratum.Enc` is universe-polymorphic because Mathlib's `FinEncoding`
 lives in `Type 1`.
 -/
 
-namespace EonEalm
+namespace Factoring
 
 universe u
 
@@ -114,14 +114,6 @@ def oracle : Stratum.{0} where
 theorem oracle_closed : oracle.Closed :=
   ⟨fun _ _ => trivial, fun _ _ => trivial, fun _ _ => trivial, trivial, trivial,
     fun _ _ => trivial⟩
-
-end EonEalm
-
-namespace Factoring
-
-open EonEalm (Stratum)
-
-universe u
 
 /-- Records of type `R` with a reflexive growth relation: `grow w w'` says `w'`
     is a later state of `w`. -/
@@ -253,14 +245,14 @@ theorem snapshotVerifier_sound {C : R → Comm} (hbind : ∀ w w', C w = C w' �
 
 end Verifiers
 
-/-! ## The trichotomy and the snapshot leg -/
+/-! ## The characterization and the snapshot leg -/
 
-/-- **The trichotomy.** Over records growing by `G`, a commitment whose
+/-- **The characterization.** Over records growing by `G`, a commitment whose
     function is admissible in a closed stratum `S` and whose extension check is
     a verifier predicate there, a claim has an enduring scheme in `S` iff it is
     certifiable in `S` and monotone over `G`. Determination is not a separate
     condition: certifiability entails it (`Certifiable.determined`). -/
-theorem trichotomy (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
+theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
@@ -315,6 +307,16 @@ theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
   · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
     exact ⟨W, eW, Chk, hChk, fun w ξ => (hd w ξ _).trans (hφ w ())⟩
 
+/-- **At the oracle, certifiability is determination.** Every predicate is a
+    verifier there, so a determined claim is decided by the checker whose
+    certificate is a context at which the claim holds: determination carries
+    the claim from that context to every other. No witness context is assumed,
+    and no case is split on whether one exists. -/
+theorem oracle_certifiable_iff (φ : R → X → Prop) :
+    Certifiable oracle () φ ↔ Determined φ :=
+  ⟨Certifiable.determined, fun hd => ⟨X, (), φ, trivial,
+    fun w ξ => ⟨fun h => ⟨ξ, h⟩, fun ⟨ξ', h⟩ => (hd w ξ' ξ).mp h⟩⟩⟩
+
 /-! ## The factoring is forced
 
 Verification has four marginals, indexed by the stratum's power (the oracle,
@@ -322,7 +324,7 @@ where every predicate is a verifier, or a bounded stratum) and by growth (none,
 the snapshot, or the record's growth): snapshot at the oracle is determination
 (`snapshot` with `certifiable_iff`, every projection certifiable at the oracle);
 snapshot at the stratum adds certifiability; enduring at the oracle adds
-monotonicity (`trichotomy`). `unique_fibred` shows those marginals force the
+monotonicity (`characterization`). `unique_fibred` shows those marginals force the
 factors: a factoring into a condition `A` on the claim, a condition `B` on the
 stratum asked only of claims meeting `A` and vacuous at the oracle, and a
 condition `C` on growth vacuous with no growth, has `A` determination, `B`

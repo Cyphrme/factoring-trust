@@ -1,4 +1,4 @@
-import Witness.Coverage
+import Witness.Positional
 import Instance.Consistency
 
 /-!
@@ -12,7 +12,7 @@ Type` indexed by the window's endpoints, composed only along adjacent
 windows), so that a Certificate-Transparency-style consistency claim is a
 member (`Instance.Consistency.compactPrefixClaim`). The term language was not
 widened with it: no `Term` denotes a positional claim, and the adequacy
-results of `Witness.Grammar`/`Witness.Coverage` cover the position-free
+results of `Witness.Grammar` and `coverage_flat` cover the position-free
 fragment of the class. This module is the term language over a
 `PositionalMonoid`, with the flat grammar recovered as its one-object case.
 
@@ -31,7 +31,7 @@ takes, which is what the fixed rows denote.
 
 **Six constructors, not eight, still.** In `Witness.Grammar` the
 `(world-read, checked)` pair has no constructor rather than a side condition
-ruling it out: `EonEalm.determination_gate` forbids a snapshot-sound scheme
+ruling it out: `Factoring.determination_gate` forbids a snapshot-sound scheme
 for any claim that is not record-determined, so "checked" is not a coordinate
 a world-read term can honestly carry. That argument is about the
 context axis alone — whether the denotation reads `ξ` — and the widening is
@@ -66,10 +66,8 @@ over `Witness.Positional.flat Γflat`, measure and finalizer ignoring the
 position. It preserves the row (`ofFlat_cell`, against
 `Witness.Grammar.Cell`, reused rather than redeclared: the six rows are the
 same six) and the denotation wherever the term's window is a window
-(`denote_ofFlat`). `Witness.Coverage.coverage`, the flat backward generative
-leg, comes back at `coverage_flat`, and the `example` after it checks the
-statement recovered is the original's, binder for binder — **as** a
-corollary of `coverage_moving`, not an independent construction.
+(`denote_ofFlat`). The flat backward generative leg is `coverage_flat`,
+**as** a corollary of `coverage_moving`, not an independent construction.
 
 The route exists because `coverage` and `coverage_moving` do not conclude an
 existential. `Exists` lives in `Prop`: eliminating `∃ t, …` into another goal
@@ -101,10 +99,8 @@ positional claim `coverage_moving` supplies back to the flat one;
 `measureOf_ofListHom` identifies the measure it names with `fun e => h [e]`;
 and unfolding `ofListHom` at the whole record (`slice_full`) collapses the
 leftover `0 ≤ w.length` witness — always available — against `h w`. No
-induction of its own: `Witness.Positional.foldAll_eq_of_isListHom`'s
-induction lives inside `positionalFold_measureOf`, which `coverage_moving`
-already discharges, and the proof still never cites
-`Witness.Coverage.coverage`, the theorem being recovered.
+induction of its own: the induction lives inside `positionalFold_measureOf`,
+which `coverage_moving` already discharges.
 
 ## Adequacy, restated positionally — what each leg does and does not claim
 
@@ -114,7 +110,7 @@ satisfying `Witness.Positional.IsLocalPositionalHom` and any finalizer — is
 the denotation of the named term `checkedFixed`/`checkedMoving` at
 `measureOf hh`, at a fixed window and at a moving one. The target class is
 `IsLocalPositionalHom`, stated in `Witness.Positional` with no reference to
-any term language, exactly as `Witness.Coverage.IsListHom` is for the flat
+any term language, exactly as `Witness.Positional.IsListHom` is for the flat
 leg; the content is `Witness.Positional.isLocalHom_iff_fold`, which supplies
 the term's measure (`measureOf hh`). Composed with
 `Instance.PositionalWindow.positionalWindow_representation`, this says that
@@ -143,7 +139,7 @@ record every window is empty, so no term's denotation reads the context
 there, and no term denotes "the context is this one". The flat grammar's
 `worldFixed_no_uniform_fold` needs no positional counterpart: that a
 denotation representable without the context is determined is
-`EonEalm.determined_iff_factors`, read at a term.
+`Factoring.determined_iff_factors`, read at a term.
 
 ## The member
 
@@ -172,7 +168,7 @@ module reached is Mathlib-free, so `Witness` stays Mathlib-free.
 namespace Witness
 namespace PositionalGrammar
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Instance.Window (Block)
 open Instance.PositionalWindow (positionalWindowClaim compactFinalize)
@@ -252,20 +248,19 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
     commitment, positionally. `denote`
     unfolds the term to `positionalWindowClaim`, so this is
     `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `EonEalm.endurance_construction` at `hasChecker_trivial`, the route
-    the flat theorem takes through `rangeClaim`. -/
-theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+    and `Factoring.endurance_construction`, the route the flat theorem takes
+    through `rangeClaim`. -/
+theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Monotone (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       ∃ S : Scheme Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
         EnduringSound S :=
   ⟨Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
     Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
     endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
       (Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
-      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)
-      (hasChecker_trivial _)⟩
+      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
 
 /-! ## CONSERVATIVITY — the flat grammar is the one-object case -/
 
@@ -347,26 +342,26 @@ theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (
   | worldMoving μ f a v => exact denote_ofFlat_moving (μ' := fun e => μ e ξ) f a v w hord
 
 private theorem denote_ofFlat_determined {t : @Term Entry Context M' Γflat V}
-    (hdet : Determined (Witness.Grammar.denote Context t))
+    (hdet : Factoring.Determined (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    Determined (denote Context (ofFlat t)) := by
+    Factoring.Determined (denote Context (ofFlat t)) := by
   intro w ξ ξ'
   rw [denote_ofFlat t w ξ (hordAll w), denote_ofFlat t w ξ' (hordAll w)]
   exact hdet w ξ ξ'
 
 private theorem denote_ofFlat_monotone {t : @Term Entry Context M' Γflat V}
-    (hmono : Monotone (Witness.Grammar.denote Context t))
+    (hmono : Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    Monotone (denote Context (ofFlat t)) := by
+    Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro w w' ξ hφ hext
   rw [denote_ofFlat t w ξ (hordAll w)] at hφ
   rw [denote_ofFlat t w' ξ (hordAll w')]
   exact hmono w w' ξ hφ hext
 
 private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat V}
-    (hndet : ¬ Determined (Witness.Grammar.denote Context t))
+    (hndet : ¬ Factoring.Determined (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    ¬ Determined (denote Context (ofFlat t)) := by
+    ¬ Factoring.Determined (denote Context (ofFlat t)) := by
   intro hdet
   apply hndet
   intro w ξ ξ'
@@ -375,9 +370,9 @@ private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat 
   exact h1.symm.trans ((hdet w ξ ξ').trans h2)
 
 private theorem denote_ofFlat_not_monotone {t : @Term Entry Context M' Γflat V}
-    (hnmono : ¬ Monotone (Witness.Grammar.denote Context t))
+    (hnmono : ¬ Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    ¬ Monotone (denote Context (ofFlat t)) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro hmono
   apply hnmono
   intro w w' ξ hφ hext
@@ -479,9 +474,8 @@ theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     grammar's own term, invoke this at `flat` over `ofListHom h`, and
     recognize the positional term it names as `ofFlat` of that flat term
     (`denote_ofFlat`), rather than being handed an opaque one it cannot
-    relate to anything. This is the positional form of
-    `Witness.Coverage.coverage`, whose `h : Record → M` is the whole-record
-    summary `[0, now)`. -/
+    relate to anything. This is the positional form of `coverage_flat`, whose
+    `h : Record → M` is the whole-record summary `[0, now)`. -/
 theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) :
     ∀ (w : Record Entry) (ξ : Context),
@@ -494,8 +488,11 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
   refine exists_congr fun ha => ?_
   rw [positionalFold_measureOf Γm hhh w ha (Nat.le_refl _)]
 
-/-- **`Witness.Coverage.coverage`, recovered — through `coverage_moving`.**
-    The flat coverage leg, binder for binder, *as* a corollary of
+/-- **COVERAGE, flat — through `coverage_moving`.** Every list homomorphism
+    `h` is denoted by a term: for every comparison value `v`, the claim
+    "`h w = v`" is the denotation of the flat `checkedMoving` term built from
+    `IsListHom h`'s own monoid, `h`'s singleton values as measure, the
+    identity finalizer and lower bound `0` — *as* a corollary of
     `coverage_moving` (the module doc's "Conservativity" section) rather
     than an independent construction: `coverage_moving` names its
     witness term, `PositionalTerm.checkedMoving (measureOf hh) finalize a v`,
@@ -509,12 +506,10 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
     flat one; `measureOf_ofListHom` identifies the measure `coverage_moving`
     supplies with `fun e => h [e]`; and unfolding `ofListHom` at the whole
     record (`slice_full`) collapses the leftover `0 ≤ w.length` witness, which
-    is always available, against `h w`. No step cites
-    `Witness.Coverage.coverage` or reproves the induction —
-    `Witness.Positional.foldAll_eq_of_isListHom`, the induction itself, lives
-    inside `positionalFold_measureOf`, which `coverage_moving` already
-    discharges. The `example` below checks the statement is the original's. -/
-theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage.IsListHom h) (v : M) :
+    is always available, against `h w`. No step reproves the induction: it
+    lives inside `positionalFold_measureOf`, which `coverage_moving` already
+    discharges. -/
+theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
       ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
@@ -529,11 +524,6 @@ theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage
   show (∃ _ : (0 : Nat) ≤ w.length, h (slice w 0 w.length) = v) ↔ h w = v
   rw [slice_full]
   exact ⟨fun ⟨_, heq⟩ => heq, fun heq => ⟨Nat.zero_le _, heq⟩⟩
-
-/-- The recovered statement is the original's: an equation between two proofs
-    typechecks only when their propositions agree, so this is a check on the
-    *statement*, closed by proof irrelevance. -/
-example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat := rfl
 
 /-! ## NOMINATIVE — every row is genuinely realized -/
 
@@ -550,41 +540,41 @@ example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat 
 theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row1 ∧
-        Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Monotone (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
     (∃ ξ₁ : Context,
         PositionalTerm.cell (Context := Context) (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]) = .row2 ∧
-        Monotone (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) ∧
-        ¬ Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+        ¬ Factoring.Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row3 ∧
-        Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Monotone (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row4 ∧
-        Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Monotone (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
     (∃ ξ₁ : Context,
         PositionalTerm.cell (Context := Context) (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]) = .row5 ∧
-        ¬ Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+        ¬ Factoring.Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁])) ∧
-        ¬ Monotone (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row6 ∧
-        Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Monotone (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row1_witness_nondegenerate (Context := Context)

@@ -1,5 +1,5 @@
 import Core.Model
-import Core.Axes
+import Core.Growth
 
 /-!
 # Transport — the R-conservation transport law
@@ -16,7 +16,7 @@ as the coproduct `Entry_R' ≅ Entry_R ⊕ New`).
 
 namespace Trichotomy.Transport
 
-open EonEalm
+open Factoring
 
 variable {Context : Type}
 
@@ -100,15 +100,15 @@ def erasurePullback (φ : Claim EntryR Context) : Claim (EntryR' EntryR New) Con
 
 /-- **Preservation, monotonicity half**: erasure-pullback can never destroy
     `Monotone`. -/
-theorem erasurePullback_monotone {φ : Claim EntryR Context} (hm : Monotone φ) :
-    Monotone (erasurePullback EntryR New φ) := by
+theorem erasurePullback_monotone {φ : Claim EntryR Context} (hm : Factoring.Monotone (prefixGrowth EntryR) φ) :
+    Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ) := by
   intro w' w'' ξ hφ hext
   exact hm (pi EntryR New w') (pi EntryR New w'') ξ hφ (pi_monotone_ext EntryR New hext)
 
 /-- **Preservation, determination half**: erasure-pullback inherits `Determined` for
     free — `π` never touches `ξ`. -/
-theorem erasurePullback_determined {φ : Claim EntryR Context} (hd : Determined φ) :
-    Determined (erasurePullback EntryR New φ) :=
+theorem erasurePullback_determined {φ : Claim EntryR Context} (hd : Factoring.Determined φ) :
+    Factoring.Determined (erasurePullback EntryR New φ) :=
   fun w' ξ ξ' => hd (pi EntryR New w') ξ ξ'
 
 /-! ## Reflection — Neutral cures are uninhabited off the complexity axis
@@ -123,7 +123,7 @@ land exactly where it started. -/
     order-preservation (`iotaHat_monotone_ext`) and the section `π ∘ ι̂ = id`
     (`pi_iotaHat`). -/
 theorem erasurePullback_reflects_monotone {φ : Claim EntryR Context}
-    (hrefl : Monotone (erasurePullback EntryR New φ)) : Monotone φ := by
+    (hrefl : Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) : Factoring.Monotone (prefixGrowth EntryR) φ := by
   intro w w' ξ hφ hext
   -- The `have`'s type ascription unfolds `erasurePullback` by defeq (delta+beta
   -- only — no induction, valid for a free variable); the further reduction
@@ -141,7 +141,7 @@ theorem erasurePullback_reflects_monotone {φ : Claim EntryR Context}
     `Determined`, so was `φ` — instantiate at `ι̂ w` and erase back via
     `π ∘ ι̂ = id`. -/
 theorem erasurePullback_reflects_determined {φ : Claim EntryR Context}
-    (hrefl : Determined (erasurePullback EntryR New φ)) : Determined φ := by
+    (hrefl : Factoring.Determined (erasurePullback EntryR New φ)) : Factoring.Determined φ := by
   intro w ξ ξ'
   -- Ascribed type unfolds `erasurePullback` by defeq (delta+beta); `at` doesn't
   -- apply to `show`, so the unfold is done via the `have`'s type annotation
@@ -154,13 +154,13 @@ theorem erasurePullback_reflects_determined {φ : Claim EntryR Context}
 /-- Erasure-pullback preserves AND reflects `Monotone` — a π-coherent claim's
     monotonicity status is exactly its pre-image's, in both directions. -/
 theorem erasurePullback_monotone_iff {φ : Claim EntryR Context} :
-    Monotone (erasurePullback EntryR New φ) ↔ Monotone φ :=
+    Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ) ↔ Factoring.Monotone (prefixGrowth EntryR) φ :=
   ⟨erasurePullback_reflects_monotone EntryR New, erasurePullback_monotone EntryR New⟩
 
 /-- Erasure-pullback preserves AND reflects `Determined` — a π-coherent claim's
     determination status is exactly its pre-image's, in both directions. -/
 theorem erasurePullback_determined_iff {φ : Claim EntryR Context} :
-    Determined (erasurePullback EntryR New φ) ↔ Determined φ :=
+    Factoring.Determined (erasurePullback EntryR New φ) ↔ Factoring.Determined φ :=
   ⟨erasurePullback_reflects_determined EntryR New, erasurePullback_determined EntryR New⟩
 
 /-- **Neutral cannot cure**: since erasure-pullback both preserves and reflects
@@ -170,8 +170,8 @@ theorem erasurePullback_determined_iff {φ : Claim EntryR Context} :
     Neutral "cure" is uninhabited for those two axes; every genuine cure for them is
     entailment-shaped, never Neutral. -/
 theorem neutral_cannot_cure {φ : Claim EntryR Context} :
-    (¬ Determined φ → ¬ Determined (erasurePullback EntryR New φ)) ∧
-    (¬ Monotone φ → ¬ Monotone (erasurePullback EntryR New φ)) :=
+    (¬ Factoring.Determined φ → ¬ Factoring.Determined (erasurePullback EntryR New φ)) ∧
+    (¬ Factoring.Monotone (prefixGrowth EntryR) φ → ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) :=
   ⟨fun h hc => h ((erasurePullback_determined_iff EntryR New).mp hc),
    fun h hc => h ((erasurePullback_monotone_iff EntryR New).mp hc)⟩
 
@@ -188,18 +188,6 @@ variable {EntryR : Type} (e : EntryR)
     it revokes — one revocation kind per `EntryR` value. -/
 abbrev Revoke (EntryR : Type) := EntryR
 
-/-- `φ` over R: "`e` is present." Trivially `Determined` (`ξ` unused) and `Monotone`
-    (list-append never removes a membership witness) — the monotone-determined
-    cell. -/
-def presentClaim (Context : Type) : Claim EntryR Context := fun w _ => e ∈ w
-
-theorem presentClaim_determined (Context : Type) : Determined (presentClaim e Context) :=
-  fun _ _ _ => Iff.rfl
-
-theorem presentClaim_monotone (Context : Type) : Monotone (presentClaim e Context) := by
-  rintro w w' _ hφ ⟨u, rfl⟩
-  exact List.mem_append_left u hφ
-
 /-- `φ'` over R': "`e` is present and has never been revoked" — simplified to "no
     revocation of `e` anywhere in `w'`" (sufficient to exhibit the non-monotonicity
     the destroys-case names; the "later than last occurrence" reading only makes the
@@ -210,8 +198,8 @@ def revokedClaim (w' : Record (EntryR' EntryR (Revoke EntryR))) (_ : Context) : 
 /-- **ρ-coherent**: at `w' = ι̂(w)` (no revocation entries at all — every embedded
     entry is `Sum.inl`), `φ'` collapses to exactly `φ`. -/
 theorem revokedClaim_rho_coherent (w : Record EntryR) (ξ : Context) :
-    revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ presentClaim e Context w ξ := by
-  simp only [revokedClaim, presentClaim, iotaHat, iota, List.mem_map]
+    revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ present Context e w ξ := by
+  simp only [revokedClaim, present, iotaHat, iota, List.mem_map]
   constructor
   · rintro ⟨⟨a, ha, haa⟩, -⟩
     cases haa
@@ -234,10 +222,10 @@ theorem revokedWitness_ext_revokedExtended :
 /-- **NOT π-coherent**: `φ'` is not `Monotone` — the witness record has `e`
     present-and-unrevoked, but appending a single revocation of `e` flips it false.
     By the preservation theorem, `φ ∘ π` (erasure-pullback of the monotone
-    `presentClaim`) IS `Monotone`; hence `φ' ≠ φ ∘ π`, the destroys-case's exact
+    `present`) IS `Monotone`; hence `φ' ≠ φ ∘ π`, the destroys-case's exact
     typing (ρ-coherent, not π-coherent). -/
 theorem revokedClaim_not_monotone (ξ : Context) :
-    ¬ Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
+    ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR (Revoke EntryR))) (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
   intro hmono
   have hwit : revokedClaim e (revokedWitness e) ξ := by
     constructor
@@ -249,16 +237,16 @@ theorem revokedClaim_not_monotone (ξ : Context) :
   exact hnotrevoked (by simp [revokedExtended])
 
 /-- **The destroys-case, as a theorem**: `revokedClaim e` is ρ-coherent with
-    `presentClaim e` (previous lemma) yet not equal to its erasure-pullback, since
+    `present Context e` (previous lemma) yet not equal to its erasure-pullback, since
     the erasure-pullback of a `Monotone` claim is always `Monotone` (the
     preservation theorem) while `revokedClaim e` provably is not. -/
 theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
     revokedClaim (EntryR := EntryR) (Context := Context) e ≠
-      erasurePullback EntryR (Revoke EntryR) (presentClaim e Context) := by
+      erasurePullback EntryR (Revoke EntryR) (present Context e) := by
   intro heq
-  have : Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
+  have : Factoring.Monotone (prefixGrowth (EntryR' EntryR (Revoke EntryR))) (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
     rw [heq]
-    exact erasurePullback_monotone EntryR (Revoke EntryR) (presentClaim_monotone e Context)
+    exact erasurePullback_monotone EntryR (Revoke EntryR) (present_monotone e)
   exact revokedClaim_not_monotone e ξ this
 
 end DestroysCase
