@@ -51,15 +51,18 @@ theorem eon_trilemma_impossibility {Comm : Type} (Γ : Factoring.Commitment (pre
 
 /-! ## `failureMode` — the ordered gates
 
-`determination_gate` above, `Core.Stratum.snapshot_oracle`, and
-`Core.Stratum.characterization_oracle` are three separately-stated
-biconditionals that share a nesting: determination gates everything,
-certifiability additionally gates snapshot-soundness, monotonicity additionally
-gates enduring-soundness. `failureMode` below is the single evaluator that makes
+`Factoring.Certifiable.determined`, `Factoring.snapshot`, and
+`Factoring.trichotomy` are three separately-stated facts that share a
+nesting: determination gates everything, certifiability additionally gates
+snapshot verification, monotonicity additionally gates enduring
+verification. `failureMode` below is the single evaluator that makes
 "verification fails in order, and the first failing gate is the mode" a
-theorem rather than a reading of three theorems side by side — it repackages
-the same three biconditionals and introduces no new axiom or hypothesis
-beyond theirs. -/
+theorem rather than a reading of three theorems side by side. It is indexed
+by the stratum and by the growth, as the characterization it orders is: over
+any records, any reflexive growth and any stratum, it repackages the same
+three facts and introduces no new axiom or hypothesis beyond theirs. The list
+model at the oracle is one instance; at the computable stratum the
+certifiability case is inhabited (`Checks`). -/
 
 /-- The three gates a scheme's existence is checked against, in the order the
     paper's prose checks them: nothing downstream of a failed gate is
@@ -71,19 +74,23 @@ inductive Axis where
   | monotonicity
   deriving DecidableEq, Repr
 
+section FailureMode
+
+universe u
+
+variable {R X : Type} (S : Stratum.{u}) (eR : S.Enc R) (G : Factoring.Growth R)
+
 open Classical in
-/-- **`failureMode φ`**: the least axis that fails for `φ`, `none` when all
-    three hold. `Determined`, `Certifiable`, and `Monotone` carry no
-    `Decidable` instance over the abstract `Record`/`Context` this
-    Mathlib-free package works with, so the branching goes through
-    `Classical.propDecidable` — licensed by `Classical.choice`, already in
-    every theorem's axiom budget here, and consumed by this `def` for the
-    branching alone. `failureMode` is a function of `φ` alone; the theorems
-    below still quantify over a commitment `Γ` because `Scheme Γ φ` does. -/
-noncomputable def failureMode (φ : Claim Entry Context) : Option Axis :=
+/-- **`failureMode S eR G φ`**: the least condition that fails for `φ`, at the
+    stratum `S` over records growing by `G`, `none` when all three hold.
+    `Determined`, `Certifiable`, and `Monotone` carry no `Decidable` instance
+    in general, so the branching goes through `Classical.propDecidable` —
+    licensed by `Classical.choice`, already in every theorem's axiom budget
+    here, and consumed by this `def` for the branching alone. -/
+noncomputable def failureMode (φ : R → X → Prop) : Option Axis :=
   if Factoring.Determined φ then
-    if Factoring.Certifiable oracle () φ then
-      if Factoring.Monotone (prefixGrowth Entry) φ then none else some .monotonicity
+    if Factoring.Certifiable S eR φ then
+      if Factoring.Monotone G φ then none else some .monotonicity
     else some .certifiability
   else some .determination
 
@@ -91,49 +98,50 @@ noncomputable def failureMode (φ : Claim Entry Context) : Option Axis :=
     nesting by hand (no `split_ifs` — `Core` stays Mathlib-free, and that
     tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
     case-splits on this rather than re-unfolding `failureMode` itself. -/
-theorem failureMode_cases (φ : Claim Entry Context) :
-    (¬ Factoring.Determined φ ∧ failureMode φ = some .determination) ∨
-    (Factoring.Determined φ ∧ ¬ Factoring.Certifiable oracle () φ ∧
-      failureMode φ = some .certifiability) ∨
-    (Factoring.Certifiable oracle () φ ∧ ¬ Factoring.Monotone (prefixGrowth Entry) φ ∧
-      failureMode φ = some .monotonicity) ∨
-    (Factoring.Certifiable oracle () φ ∧ Factoring.Monotone (prefixGrowth Entry) φ ∧
-      failureMode φ = none) := by
+theorem failureMode_cases (φ : R → X → Prop) :
+    (¬ Factoring.Determined φ ∧ failureMode S eR G φ = some .determination) ∨
+    (Factoring.Determined φ ∧ ¬ Factoring.Certifiable S eR φ ∧
+      failureMode S eR G φ = some .certifiability) ∨
+    (Factoring.Certifiable S eR φ ∧ ¬ Factoring.Monotone G φ ∧
+      failureMode S eR G φ = some .monotonicity) ∨
+    (Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ ∧ failureMode S eR G φ = none) := by
   unfold failureMode
   by_cases hd : Factoring.Determined φ
-  · by_cases hc : Factoring.Certifiable oracle () φ
-    · by_cases hm : Factoring.Monotone (prefixGrowth Entry) φ
+  · by_cases hc : Factoring.Certifiable S eR φ
+    · by_cases hm : Factoring.Monotone G φ
       · exact Or.inr (Or.inr (Or.inr ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_pos hm]⟩))
       · exact Or.inr (Or.inr (Or.inl ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_neg hm]⟩))
     · exact Or.inr (Or.inl ⟨hd, hc, by rw [if_pos hd, if_neg hc]⟩)
   · exact Or.inl ⟨hd, by rw [if_neg hd]⟩
 
-/-- **Base case.** Once `failureMode` reaches `.determination`, no scheme of
-    *either* soundness flavor exists: snapshot-soundness fails by
-    `determination_gate` directly, and enduring-soundness fails a fortiori
-    (`enduringSound_snapshotSound` would otherwise hand `determination_gate`
-    a snapshot-sound witness). -/
-theorem failureMode_determination_no_scheme {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (h : failureMode φ = some .determination) :
-    (¬ ∃ S : Scheme Γ φ, SnapshotSound S) ∧ (¬ ∃ S : Scheme Γ φ, EnduringSound S) := by
-  rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩
-  · exact ⟨determination_gate hnd,
-      fun ⟨S, hS⟩ => determination_gate hnd ⟨S, enduringSound_snapshotSound hS⟩⟩
+variable {S eR G}
+
+/-- **Base case.** Once `failureMode` reaches `.determination`, no verifier of
+    either soundness flavor exists, at the stratum or any other, over any
+    commitment function: a verifier sound along any reflexive relation —
+    equality for the snapshot, the growth for endurance — forces
+    determination (`Factoring.Verifiable.determined`). -/
+theorem failureMode_determination_no_scheme {Comm : Type} {eC : S.Enc Comm} (C : R → Comm)
+    {reach : R → R → Prop} (hrefl : ∀ w, reach w w) {φ : R → X → Prop}
+    (h : failureMode S eR G φ = some .determination) :
+    ¬ Factoring.Verifiable S eC C reach φ := by
+  rcases failureMode_cases S eR G φ with ⟨hnd, _⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩
+  · exact fun hv => hnd (hv.determined hrefl)
   · exact absurd (h.symm.trans heq) (by decide)
   · exact absurd (h.symm.trans heq) (by decide)
   · exact absurd (h.symm.trans heq) (by decide)
 
-/-- **Snapshot level.** A snapshot-sound scheme exists iff `failureMode` has
-    not stopped at `.determination` or `.certifiability` — i.e. is `none` or
-    `.monotonicity`, the one axis snapshot-soundness never depends on. Exactly
-    `snapshot_oracle`, repackaged through `failureMode`. -/
-theorem failureMode_le_certifiability_iff {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
-    (failureMode φ = none ∨ failureMode φ = some .monotonicity) ↔
-      ∃ S : Scheme Γ φ, SnapshotSound S := by
-  rw [snapshot_oracle, ← Factoring.oracle_certifiable_iff]
-  rcases failureMode_cases φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨hc, _, heq⟩ | ⟨hc, _, heq⟩
+/-- **Snapshot level.** A snapshot verifier exists iff `failureMode` has not
+    stopped at `.determination` or `.certifiability` — i.e. is `none` or
+    `.monotonicity`, the one condition snapshot verification never depends
+    on. Exactly `Factoring.snapshot`, repackaged through `failureMode`. -/
+theorem failureMode_le_certifiability_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
+    (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') (hC : S.Fn eR eC C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    (failureMode S eR G φ = none ∨ failureMode S eR G φ = some .monotonicity) ↔
+      Factoring.Verifiable S eC C Eq φ := by
+  rw [Factoring.snapshot hS C hbind hC hEq φ]
+  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨hc, _, heq⟩ | ⟨hc, _, heq⟩
   · rw [heq]
     exact ⟨fun h => absurd h (by decide), fun hc => absurd hc.determined hnd⟩
   · rw [heq]
@@ -143,14 +151,16 @@ theorem failureMode_le_certifiability_iff {Comm : Type}
   · rw [heq]
     exact ⟨fun _ => hc, fun _ => Or.inl rfl⟩
 
-/-- **Enduring level.** An enduring-sound scheme exists iff every gate passes
-    — `failureMode` is `none`. Exactly `characterization_oracle`, repackaged
+/-- **Enduring level.** An enduring verifier exists iff every gate passes —
+    `failureMode` is `none`. Exactly `Factoring.trichotomy`, repackaged
     through `failureMode`. -/
-theorem failureMode_eq_none_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) :
-    failureMode φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
-  rw [characterization_oracle, ← Factoring.oracle_certifiable_iff]
-  rcases failureMode_cases φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨_, hnm, heq⟩ | ⟨hc, hm, heq⟩
+theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
+    (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    failureMode S eR G φ = none ↔ Factoring.Verifiable S eC Γ.C G.grow φ := by
+  rw [Factoring.trichotomy hS Γ eπ hC hVC φ]
+  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨_, hnm, heq⟩ | ⟨hc, hm, heq⟩
   · rw [heq]
     exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc.determined hnd⟩
   · rw [heq]
@@ -159,5 +169,7 @@ theorem failureMode_eq_none_iff {Comm : Type} (Γ : Factoring.Commitment (prefix
     exact ⟨fun h => absurd h (by decide), fun ⟨_, hm⟩ => absurd hm hnm⟩
   · rw [heq]
     exact ⟨fun _ => ⟨hc, hm⟩, fun _ => rfl⟩
+
+end FailureMode
 
 end EonEalm

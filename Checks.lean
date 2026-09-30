@@ -1099,6 +1099,22 @@ example : ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ true = true) ∧
     (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
   (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
 
+/-! ### (o′) the order of failure, at the computable stratum -/
+
+/-- The order of failure stops at certifiability for a claim that is
+    determined and monotone but has no computable checker: at the computable
+    stratum, over prefix growth, `failureMode`'s middle branch is inhabited. -/
+example : failureMode TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    (prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) =
+      some .certifiability := by
+  rcases failureMode_cases TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+      (prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) with
+    ⟨hnd, _⟩ | ⟨_, _, h⟩ | ⟨hc, _, _⟩ | ⟨hc, _, _⟩
+  · exact absurd (Effective.NonCertifiable.stuckClaim_determined Bool) hnd
+  · exact h
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
+
 /-! ### (p) the self-instance's cited branch, which the paper does not yet use -/
 
 /-- A cited claim is vouched and not closed under either policy: its source's
