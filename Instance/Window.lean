@@ -16,15 +16,15 @@ reviewer can read.
 
 ## Why this module exists
 
-The calculus's own fixed-window terms range over `[a, b)`: `Witness.Grammar.
-Term.checkedFixed` unfolds to `Witness.Grammar.rangeClaim`
-(by `Witness.Grammar.denote`) over `Witness.Grammar.rangeFold
+The calculus's own fixed-window terms range over `[a, b)`: `Monimic.Grammar.
+Term.checkedFixed` unfolds to `Monimic.Grammar.rangeClaim`
+(by `Monimic.Grammar.denote`) over `Monimic.Grammar.rangeFold
 … a b := foldAll Γm μ ((w.take b).drop a)`.
 `Instance.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
 window cannot be recovered from two prefix answers unless the fold monoid has
 inverses, which common monoids (a refutation list, `max`, boolean `or`)
 do not. So `endurance_construction` supplies an
-*unbounded* enduring-sound scheme for every window (`Witness.Grammar.
+*unbounded* enduring-sound scheme for every window (`Monimic.Grammar.
 rangeClaim_enduring_exists`, oracle-stratum, whole-witnessing-prefix
 certificate), and this module supplies the *bounded*
 (certificate-length-`O(log)`) one — for every `[a, b)` (`windowScheme`) and,
@@ -59,9 +59,9 @@ isolating reach-to-`b` as the condition that forecloses it.
 
 ## Module layout and the import-order constraint
 
-`rangeFold` lives in `Witness.Grammar`, which imports `Instance.QueryProof` — so
+`rangeFold` lives in `Monimic.Grammar`, which imports `Instance.QueryProof` — so
 this module (which `Instance.QueryProof` itself must remain importable from, per
-`Instance.lean`'s aggregation) cannot import `Witness.Grammar` without inverting
+`Instance.lean`'s aggregation) cannot import `Monimic.Grammar` without inverting
 that layering. **`windowFold` is defined locally here**, with the identical body
 `rangeFold` has.
 
@@ -72,7 +72,7 @@ verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
 changes for windows. `Block`, `blockFold`, the abstract opening relation
 `BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
 are defined **here**, not in `Instance.QueryProof`: this module, and through it
-`Witness.Grammar`, is their only user. `OpeningCompleteOn` is scoped to a predicate `P` on
+`Monimic.Grammar`, is their only user. `OpeningCompleteOn` is scoped to a predicate `P` on
 blocks, rather than unconditional over every present block: no hashed tree
 satisfies an unconditional grant, since a Merkle tree opens only aligned
 blocks — see `OpeningCompleteOn`'s own doc comment below for the full
@@ -96,11 +96,11 @@ variable {Entry Context : Type}
 
 /-! ## The window fold `[a, b)`, local to this module
 
-Identical in body to `Witness.Grammar.rangeFold` — see the module doc for why it
+Identical in body to `Monimic.Grammar.rangeFold` — see the module doc for why it
 cannot simply be imported. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
-    of those — the same take-then-drop framing `Witness.Grammar.rangeFold` uses,
+    of those — the same take-then-drop framing `Monimic.Grammar.rangeFold` uses,
     for the same reason (monotonicity needs only `(w ++ u).take b = w.take b`,
     identically for any `a`). -/
 def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
@@ -112,7 +112,7 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 /-! ## The claim, matching `rangeClaim`'s shape exactly -/
 
 /-- The window-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
-    `b` is actually available (`b ≤ w.length`). Same shape as `Witness.Grammar.
+    `b` is actually available (`b ≤ w.length`). Same shape as `Monimic.Grammar.
     rangeClaim` and `Instance.QueryProof.queryClaim`; stated independently here
     (over `windowFold`, not `rangeFold`) per the import-order constraint above. -/
 def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
@@ -140,7 +140,7 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
 `Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
 and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
 `OpeningCompleteOn`) is stated over. They live here because this module, and
-through it `Witness.Grammar`, is their only user. -/
+through it `Monimic.Grammar`, is their only user. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
@@ -256,7 +256,7 @@ required, while the collision extraction discharges it at the effective stratum
 concrete scheme built against this relation; `canonicalOpener` below is this
 module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
 jointly satisfiable. They live here because this module, and through it
-`Witness.Grammar`, is their only user.
+`Monimic.Grammar`, is their only user.
 
 **Why completeness is scoped to a predicate.** No hashed
 tree satisfies an unconditional grant: a Merkle tree opens only *aligned*

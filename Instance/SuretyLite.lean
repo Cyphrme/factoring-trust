@@ -1,4 +1,4 @@
-import Ceiling
+import Docimastic
 
 /-!
 # Instance.SuretyLite — the surety ceiling, a deliberately light witness
@@ -29,7 +29,7 @@ not to this witness.
 namespace Instance.SuretyLite
 
 open Factoring
-open Ceiling
+open Docimastic
 
 variable {Entry Context : Type}
 
@@ -59,19 +59,19 @@ variable {Signer : Type}
 
 abbrev classifyI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (m : Node (LitePayload ClassName)) : Bucket :=
-  Ceiling.classify gate tagOf closureOk P σ m
+  Docimastic.classify gate tagOf closureOk P σ m
 
 abbrev trustSurfaceI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (a : Node (LitePayload ClassName)) : List (Node (LitePayload ClassName)) :=
-  Ceiling.trustSurface gate tagOf closureOk P σ a
+  Docimastic.trustSurface gate tagOf closureOk P σ a
 
 abbrev basisI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (a : Node (LitePayload ClassName)) : Snapshot Signer ClassName :=
-  Ceiling.basis gate tagOf closureOk P σ a
+  Docimastic.basis gate tagOf closureOk P σ a
 
 abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer ClassName)
     (a : Node (LitePayload ClassName)) : Prop :=
-  Ceiling.Total gate tagOf closureOk P σ a
+  Docimastic.Total gate tagOf closureOk P σ a
 
 /-! ## The binding claim -/
 
@@ -92,27 +92,27 @@ needs it, never proved here, never a fresh axiom. -/
 abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
 
 /-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
-    CONSTRUCTED, not assumed: `Ceiling.countRealization`, scoped to
+    CONSTRUCTED, not assumed: `Docimastic.countRealization`, scoped to
     whichever `a` the caller supplies. Content-neutral: this file has no
     build-sequence abstraction (`LitePayload` is a bare payload, and each
     `a` is built ad hoc at its call site, per the deliberately light scope
     above), so a content-varying realization would need id-monotonicity and
     the seed boundary asserted directly on `a`, a hypothesis this file
-    cannot derive — an unconstructed realization, which `Ceiling.Junction`
+    cannot derive — an unconstructed realization, which `Docimastic.Ceiling`
     requires each instance to avoid. `countRealization` is unconditional and
     claims no more than `LitePayload` supports. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
-    Ceiling.RecordRealization (LitePayload ClassName) Entry a :=
-  Ceiling.countRealization e0 a
+    Docimastic.RecordRealization (LitePayload ClassName) Entry a :=
+  Docimastic.countRealization e0 a
 
 /-- **`surety_ceiling`** — the surety ceiling: one application of
-    `Ceiling.ceiling` at this domain, under the domain's own `hfiber`, over
+    `Docimastic.ceiling` at this domain, under the domain's own `hfiber`, over
     the constructed `suretyRealization`. It states four things. No
     snapshot-sound scheme exists for `bindingClaim Genuine`: the
     determination failure, through the gate. For every scheme
     `S : Scheme Γ (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the trust surface
-    regardless (`Ceiling.seeds_undischargeable_and_residual`). Under
+    regardless (`Docimastic.seeds_undischargeable_and_residual`). Under
     `Total`, the trust surface is exactly the closure's seeds. And under
     `Total`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`:
@@ -123,14 +123,14 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     (P : Policy Signer) (σ : Snapshot Signer ClassName) :
     (¬ ∃ S : Scheme Γ (bindingClaim Genuine), SnapshotSound S) ∧
     (∀ S : Scheme Γ (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Ceiling.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
+      ¬ Docimastic.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ trustSurfaceI P σ a) ∧
     (TotalI P σ a → trustSurfaceI P σ a = (depclosure a).filter (fun m => m.seed?)) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Evidence.corroboration (Tag := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Evidence.vouch s i (tagOf payload) ∈ basisI P σ a)) :=
-  Ceiling.ceiling Γ (bindingClaim Genuine) hfiber a (suretyRealization e0 a) gate tagOf closureOk P σ
+  Docimastic.ceiling Γ (bindingClaim Genuine) hfiber a (suretyRealization e0 a) gate tagOf closureOk P σ
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 
@@ -147,7 +147,7 @@ def snapClosing (i : Nat) : Snapshot Unit Unit := [.vouch () i (), .corroboratio
     admitted corroboration targeting it. -/
 theorem w1_closed_artifact :
     classifyI policyAll (snapClosing 1) (Node.derived 1 p0 []) = .closed := by
-  simp [classifyI, Ceiling.classify, established, corroborated, gate, tagOf, closureOk,
+  simp [classifyI, Docimastic.classify, established, corroborated, gate, tagOf, closureOk,
     policyAll, snapClosing, p0, Node.id]
 
 /-- **Base-bounded `Total`**: a single artifact closing directly onto
@@ -163,7 +163,7 @@ theorem w2_base_bounded_total :
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Ceiling.classify, established, corroborated, gate, tagOf, closureOk,
+  · simp [Docimastic.classify, established, corroborated, gate, tagOf, closureOk,
       policyAll, snapClosing, p0, Node.id, genesisSeed, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
@@ -177,7 +177,7 @@ theorem w3_defeated_total :
       [genesisSeed (ClassName := Unit)])
   · exact self_mem_depclosure _
   · rfl
-  · simp [Ceiling.classify, established, gate, tagOf]
+  · simp [Docimastic.classify, established, gate, tagOf]
 
 /-- **`no_vouchers_no_total`, instantiated**: a policy admitting no
     vouchers forbids `Total` at a concrete non-seed artifact. -/

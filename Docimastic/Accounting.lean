@@ -1,15 +1,15 @@
-import Ceiling.Classify
-import Ceiling.Distinct
+import Docimastic.Classify
+import Docimastic.Distinct
 
 /-!
-# Ceiling — Accounting: the trust surface, the assumption basis, and `Total`
+# Docimastic — Accounting: the trust surface, the assumption basis, and `Total`
 
-The accounting layer over `Ceiling.Classify`'s inductive `classify`, stated
+The accounting layer over `Docimastic.Classify`'s inductive `classify`, stated
 over the abstract `Payload`/`gate`/`tagOf`/`closureOk` parametrization rather
 than any domain's own field list.
 -/
 
-namespace Ceiling
+namespace Docimastic
 
 variable {Payload Tag Signer : Type} [DecidableEq Tag]
 
@@ -132,7 +132,7 @@ def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
     closure member sharing the target `id` (`basis`'s vouch clause, above),
     not over the member being asked about, so two distinct members sharing
     an `id` can let one member's establishment stand in for the other's —
-    `Node.id` carries no uniqueness invariant (`Ceiling.Node.id`'s own
+    `Node.id` carries no uniqueness invariant (`Docimastic.Node.id`'s own
     docstring: "Evidence targets an `id`, not a full `Node` value"). A
     non-seed `.ground` member is excluded exactly as it is from `Total`:
     `basis`'s vouch match is structurally `false` on `.ground` (the `match m
@@ -236,7 +236,7 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- ===========================================================================
 
 /-- **`distance(a)`**: the number of distinct parts of `trustSurface … a`
-    that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Ceiling.Node`,
+    that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Docimastic.Node`,
     "Node identity"): `trustSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
     diamond whose one shared part is vouched and open is one
@@ -355,7 +355,7 @@ theorem unclosed_member_defeats_total (gate : Payload → Bool) (tagOf : Payload
     corroboration **targeting that member** enumerated in `basis a` — the
     derived-species half of the two-species story (surety's reference proved
     only the vouch half). The conclusion is pinned to `m` through `m.id`,
-    which is what `Evidence` targets (`Ceiling.Node.id`): an unrelated
+    which is what `Evidence` targets (`Docimastic.Node.id`): an unrelated
     corroboration sitting elsewhere in the basis does not discharge it. -/
 theorem closed_carries_corroboration_in_basis (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
@@ -425,7 +425,7 @@ theorem closed_carries_vouch_in_basis (gate : Payload → Bool) (tagOf : Payload
     closure, not just the root, and a counted item can stand in for another
     member only where the two share an `id` — i.e. are the same principal
     under the model's identity notion, which is exactly what `Evidence`
-    targets (`Ceiling.Node.id`); the vouch half pins the member's `tagOf`
+    targets (`Docimastic.Node.id`); the vouch half pins the member's `tagOf`
     payload besides. It needs `Total` nontrivially (an unclosed member has
     no counted evidence to enumerate). The root-only reading follows at
     `m := a` via `self_mem_depclosure`. -/
@@ -663,10 +663,10 @@ theorem distance_diamond_shared :
 -- ===========================================================================
 
 /-! `trustSurface` (above) and `basis` move in OPPOSITE directions as the evidence
-snapshot `σ` grows: the surface can only contract (`Ceiling.trustSurface_anti_snapshot`,
-`Ceiling.Classify.classify_closed_mono_snapshot`), while the basis — evidence, not
+snapshot `σ` grows: the surface can only contract (`Docimastic.trustSurface_anti_snapshot`,
+`Docimastic.Classify.classify_closed_mono_snapshot`), while the basis — evidence, not
 nodes — can only grow. This section proves the growing half, over the SAME growth
-relation those theorems use: `Ceiling.Classify.SnapshotExt`, `∀ e ∈ σ, e ∈ σ'`.
+relation those theorems use: `Docimastic.Classify.SnapshotExt`, `∀ e ∈ σ, e ∈ σ'`.
 `classify_closed_mono_snapshot`/`established_mono_snapshot` are defined in
 `Classify` (this file's own import, transitively) rather than re-derived here —
 the duplication the earlier import-cycle apologia justified is gone now that the
@@ -730,7 +730,7 @@ theorem basis_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     test the filter runs varies with `σ`, and that test only ever checks
     σ-MEMBERSHIP positively, never absence — so growing `σ` can only move a
     member OUT of the surface (by closing it), never back in. That is exactly
-    the contrapositive of `Ceiling.classify_closed_mono_snapshot`, applied
+    the contrapositive of `Docimastic.classify_closed_mono_snapshot`, applied
     pointwise. -/
 theorem trustSurface_anti_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
@@ -845,7 +845,7 @@ theorem distance_le_card_trustSurface_anti_snapshot [DecidableEq Payload]
     close is `attestGap` — the direct reading of `classify`'s cascade with
     `est` fixed `true`, so the only remaining branch-point is
     `closureOk ∧ corroborated ∧ recClosed`, which `hnc` rules out of the
-    `.closed` side. Mirrors `Ceiling.Classify.declaration_alone_never_closes`'s
+    `.closed` side. Mirrors `Docimastic.Classify.declaration_alone_never_closes`'s
     unfolding, homed here (not in `Classify`) beside the floor theorems that
     consume it. -/
 private theorem attestGap_of_established_not_closed (gate : Payload → Bool) (tagOf : Payload → Tag)
@@ -965,4 +965,4 @@ theorem distance_anti_snapshot_of_provenance_floor [DecidableEq Payload] (gate :
   have hatt := attestGap_of_established_not_closed gate tagOf closureOk P σ i payload inputs hest hnc
   simp [hatt]
 
-end Ceiling
+end Docimastic

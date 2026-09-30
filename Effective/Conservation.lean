@@ -27,7 +27,7 @@ pullback leaves every condition where it was.
 
 namespace Effective.Conservation
 
-open Factoring Trichotomy.Transport Effective
+open Factoring Transport Effective
 
 variable (EntryR New : Type) [Primcodable EntryR] [Primcodable New] {Context : Type}
 

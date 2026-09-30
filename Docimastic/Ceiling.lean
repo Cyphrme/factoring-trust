@@ -1,8 +1,8 @@
 import Core
-import Ceiling.Accounting
+import Docimastic.Accounting
 
 /-!
-# Ceiling — Junction: the gate's scheme-world result forces the accounting-world
+# Docimastic — Ceiling: the gate's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
 The determination gate (`Factoring.determination_gate`) proves a scheme-world
@@ -62,7 +62,7 @@ argument. The instance's model (`LitePayload`) is local to this repository
 and self-contained.
 -/
 
-namespace Ceiling
+namespace Docimastic
 
 open Factoring
 
@@ -77,7 +77,7 @@ variable {Payload Entry Context : Type}
     faithfulness and (R2) the seed boundary — both scoped to `a`'s own
     closure, not the whole `Node Payload` type. **Why scoped:**
     the ceiling itself is always a statement about one specific `a`
-    (`Ceiling.ceiling` takes it as a parameter); `recordOf` is never
+    (`Docimastic.ceiling` takes it as a parameter); `recordOf` is never
     consulted outside `depclosure a`. The unscoped version demanded a
     property the theorem never uses — `∀ m : Node Payload, m.seed? = true ↔
     m.id = 0` is REFUTABLE by `Node.ground 5 true`, a value no domain's
@@ -338,7 +338,7 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (pre
     one internally would only be for `S.completeness`'s sake — and manufacturing
     a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
-    everything in `Ceiling/` that depends on it, in that choice's absence. -/
+    everything in `Docimastic/` that depends on it, in that choice's absence. -/
 theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
     ∃ S : Scheme Γ (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
@@ -385,7 +385,7 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
     the closure — not merely bounded below by them (`seeds_always_residual`
     gives that unconditionally) but equal, the "minimality attained" reading
     of the total ceiling. Restates
-    `Ceiling.Accounting.total_iff_every_nonseed_closed` (stated in
+    `Docimastic.Accounting.total_iff_every_nonseed_closed` (stated in
     accounting-internal terms) in the companion theorem's own vocabulary
     (`trustSurface`/seed-filter over `depclosure`). -/
 theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
@@ -424,7 +424,7 @@ theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 /-! The accounting-internal half — `SnapshotExt`, `corroborated_mono_snapshot`,
 `established_mono_snapshot`, `classify_closed_mono_snapshot` — now lives in
-`Ceiling.Classify`, where `corroborated`/`established`/`classify` themselves
+`Docimastic.Classify`, where `corroborated`/`established`/`classify` themselves
 are defined; this file consumes it (via `Accounting` → `Classify`) rather
 than restating it. Only the `Total` corollary below, whose subject is this
 file's own `Total`, stays here. -/
@@ -441,7 +441,7 @@ theorem total_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 /-! **Growth alignment, cross-domain half — resolved by `RecordRealization`
 above.** "Record extension `⊑`" is an order on `Factoring.Record`;
-`SnapshotExt` above is an order on `Ceiling.Snapshot Signer Tag` — the two
+`SnapshotExt` above is an order on `Docimastic.Snapshot Signer Tag` — the two
 stay genuinely disjoint (this section's `SnapshotExt` facts are unconditional
 and never need a realization at all). `RecordRealization`'s own (R1) IS the
 growth-alignment hypothesis, scoped to `a`'s closure — `ρ.faithful` is
@@ -521,7 +521,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Ceiling.classify, established, corroborated, wGate, wTagOf, wClosureOk,
+  · simp [Docimastic.classify, established, corroborated, wGate, wTagOf, wClosureOk,
       wPolicy, wSnap, Node.id, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
@@ -559,7 +559,7 @@ end Nonvacuity
 /-! **A different question from the block above.** Non-vacuity asks whether a
 statement's hypotheses are inhabited. **Strictness** asks whether its
 CONCLUSION says more than the degenerate reading it replaced —
-`Ceiling.Accounting`'s completeness theorems once concluded with an
+`Docimastic.Accounting`'s completeness theorems once concluded with an
 unconstrained `∃ e ∈ basis a, ∃ s t, e = .corroboration s t`, a sentence in
 which the member being spoken about does not occur, hence identical for
 every member and satisfiable, for a closure of any size, by a single counted
@@ -763,7 +763,7 @@ theorem wNode_wUntargeted_trustSurface_ne :
     value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
     trust surfaces (`wNode_wUntargeted_trustSurface_ne`), `wGate`/`wTagOf`/
     `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
-    both. Hence `Ceiling`'s accounting is not, and cannot be made, a fold over
+    both. Hence `Docimastic`'s accounting is not, and cannot be made, a fold over
     `Factoring.Record` — see the section docstring above for what this claim
     does and does not cover. -/
 theorem trustSurface_not_function_of_record (e : Entry) :
@@ -777,4 +777,4 @@ theorem trustSurface_not_function_of_record (e : Entry) :
 
 end RecordDoesNotDetermineTrustSurface
 
-end Ceiling
+end Docimastic

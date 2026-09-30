@@ -40,8 +40,8 @@ def NoCollision {Comm : Type} (Cw : Record Entry → Comm) : Prop := ∀ w w', C
     cryptographic hypothesis is needed for *this* general shape; `NoCollision` only
     becomes load-bearing once this is composed with a scheme's soundness obligation. -/
 theorem collision_extraction_reduction {Comm : Type} (Cw : Record Entry → Comm)
-    (Witness : Type) (Chk : Record Entry → Witness → Prop) (φ' : Record Entry → Prop)
-    (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (target : Record Entry) (c : Record Entry × Witness)
+    (Cert : Type) (Chk : Record Entry → Cert → Prop) (φ' : Record Entry → Prop)
+    (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (target : Record Entry) (c : Record Entry × Cert)
     (hacc : Cw c.1 = Cw target ∧ Chk c.1 c.2) :
     φ' target ∨ (c.1 ≠ target ∧ Cw c.1 = Cw target) := by
   obtain ⟨heq, hchk⟩ := hacc
@@ -55,10 +55,10 @@ theorem collision_extraction_reduction {Comm : Type} (Cw : Record Entry → Comm
 /-- Under `NoCollision Cw`, the reduction's right disjunct is impossible, so
     acceptance forces the genuine witness — "no forgery without a collision." -/
 theorem collision_extraction_reduction_of_noCollision {Comm : Type} (Cw : Record Entry → Comm)
-    (Witness : Type) (Chk : Record Entry → Witness → Prop) (φ' : Record Entry → Prop)
+    (Cert : Type) (Chk : Record Entry → Cert → Prop) (φ' : Record Entry → Prop)
     (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (hnc : NoCollision Cw) (target : Record Entry)
-    (c : Record Entry × Witness) (hacc : Cw c.1 = Cw target ∧ Chk c.1 c.2) : φ' target := by
-  rcases collision_extraction_reduction Cw Witness Chk φ' hφ' target c hacc with h | ⟨hne, heq⟩
+    (c : Record Entry × Cert) (hacc : Cw c.1 = Cw target ∧ Chk c.1 c.2) : φ' target := by
+  rcases collision_extraction_reduction Cw Cert Chk φ' hφ' target c hacc with h | ⟨hne, heq⟩
   · exact h
   · exact absurd (hnc c.1 target heq) hne
 

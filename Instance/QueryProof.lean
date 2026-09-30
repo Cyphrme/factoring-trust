@@ -5,7 +5,7 @@ import Core
 
 `Instance.Identity` and `Instance.SuretyLite` exercise the neutral ceiling and the
 D/C/M trichotomy over two record domains; this third instance stays inside `Core`
-alone (no `Ceiling`) and exercises the **scheme** side directly — a list-homomorphic
+alone (no `Docimastic`) and exercises the **scheme** side directly — a list-homomorphic
 query answered against the record's own commitment, rather than a claim about
 authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valued fold
 over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
@@ -24,7 +24,7 @@ not only `[0, b)`). The block infrastructure that scheme is built from — `Bloc
 `blockFold`, the abstract relation `BlockOpener`, its external hypotheses
 `OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `canonicalOpener`
 — lives in `Instance.Window` too, not here: `Instance.Window` is its only user, and,
-through it, `Witness.Grammar`'s (`Instance.Window`'s own module doc explains the
+through it, `Monimic.Grammar`'s (`Instance.Window`'s own module doc explains the
 opening relation's rationale). This module supplies what `Instance.Window` is built
 from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
 `queryClaim` itself, and the refutation and tip instances.
@@ -236,7 +236,7 @@ theorem isTip_determined (w₀ : Record Entry) : Factoring.Determined (isTip (Co
   fun _ _ _ => Iff.rfl
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
-    `w₀ ++ [e]` — the `[] → [e]` flip idiom `Witness.Cells.absenceClaim_not_monotone`
+    `w₀ ++ [e]` — the `[] → [e]` flip idiom `Monimic.Cells.absenceClaim_not_monotone`
     uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
     carries no inhabitedness assumption. -/
 theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :

@@ -1,17 +1,17 @@
 import Effective.NonCertifiable
-import Witness.Cells
-import Witness.Connectives
+import Monimic.Cells
+import Monimic.Connectives
 
 /-!
 # Effective.Cells — certifiability annotations for the cell table's fibered rows
 
-The one new Mathlib addition the cell table needs (`Witness.Cells` itself
+The one new Mathlib addition the cell table needs (`Monimic.Cells` itself
 stays Core-only): rows 3 and 5's record-only part, `e ∉ w`, is
 `ComputablePred` — the negation of `Effective.entryMemComputable`'s
 membership predicate, closed under `ComputablePred.not`. Row 1 cites
 `Effective.present_certifiable` (not reproduced
 here); rows 2 and 5's C column is n.a. (fibered — see
-`Witness.Cells`'s module doc); rows 4 and 6's degeneracy reading stays
+`Monimic.Cells`'s module doc); rows 4 and 6's degeneracy reading stays
 cited (Rice/Rice–Shapiro), and their cells are inhabited by
 `Effective.NonCertifiable`'s divergence claims, whose failure of
 computable certifiability is proved from Mathlib's halting problem.
@@ -25,7 +25,7 @@ determination, record-only certifiability, and monotonicity is some claim's
 exactly when its certifiability bit implies its determination bit. The two
 triples pairing certifiability with undetermination are empty by the gate
 (`Factoring.Certifiable.determined`), and the six others are the rows
-(`Witness.Grammar.Cell.bits_iff`).
+(`Monimic.Grammar.Cell.bits_iff`).
 -/
 
 namespace Effective.Cells
@@ -38,7 +38,7 @@ variable {Entry : Type} [Primcodable Entry]
     negation of `entryMemComputable`'s membership predicate. -/
 theorem absenceClaim_certifiable (Context : Type) (e : Entry) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
-      (Witness.Cells.absenceClaim Context e) :=
+      (Monimic.Cells.absenceClaim Context e) :=
   ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
@@ -48,7 +48,7 @@ end Effective.Cells
 
 namespace Effective.Cells
 
-open Factoring Effective Witness.Grammar Witness.Connectives Effective.NonCertifiable
+open Factoring Effective Monimic.Grammar Monimic.Connectives Effective.NonCertifiable
 
 variable {Entry : Type} [Denumerable Entry]
 
@@ -64,18 +64,18 @@ theorem cell_inhabited (x : Cell) :
   · refine ⟨present Bool e, ⟨iff_of_true (present_determined e) rfl,
       iff_of_true (present_certifiable Bool e) rfl,
       iff_of_true (present_monotone e) rfl⟩⟩
-  · obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
+  · obtain ⟨φ, hnd, hm⟩ := Monimic.Cells.exists_undetermined_monotone (Entry := Entry) hnt
     exact ⟨φ, exact_row2 hnd hm⟩
-  · refine ⟨Witness.Cells.absenceClaim Bool e,
-      ⟨iff_of_true (Witness.Cells.absenceClaim_determined e) rfl,
+  · refine ⟨Monimic.Cells.absenceClaim Bool e,
+      ⟨iff_of_true (Monimic.Cells.absenceClaim_determined e) rfl,
       iff_of_true (absenceClaim_certifiable Bool e) rfl,
-      iff_of_false (Witness.Cells.absenceClaim_not_monotone e true) (by decide)⟩⟩
+      iff_of_false (Monimic.Cells.absenceClaim_not_monotone e true) (by decide)⟩⟩
   · refine ⟨stuckClaim Bool, ⟨iff_of_true (stuckClaim_determined Bool) rfl,
       iff_of_false (fun h => stuckClaim_not_certifiable Bool h) (by decide),
       iff_of_true (stuckClaim_monotone Bool) rfl⟩⟩
-  · obtain ⟨ξ₁, hnd⟩ := Witness.Cells.authoredAbsentClaim_not_determined (Entry := Entry) hnt e
+  · obtain ⟨ξ₁, hnd⟩ := Monimic.Cells.authoredAbsentClaim_not_determined (Entry := Entry) hnt e
     exact ⟨_, ⟨iff_of_false hnd (by decide), iff_of_false (fun h => hnd h.determined) (by decide),
-      iff_of_false (Witness.Cells.authoredAbsentClaim_not_monotone ξ₁ e) (by decide)⟩⟩
+      iff_of_false (Monimic.Cells.authoredAbsentClaim_not_monotone ξ₁ e) (by decide)⟩⟩
   · refine ⟨unsettledClaim Bool, ⟨iff_of_true (unsettledClaim_determined Bool) rfl,
       iff_of_false (fun h => unsettledClaim_not_certifiable Bool h) (by decide),
       iff_of_false (unsettledClaim_not_monotone true) (by decide)⟩⟩
@@ -85,7 +85,7 @@ theorem cell_inhabited (x : Cell) :
     contexts, a triple of bits is the exact determination, record-only
     certifiability and monotonicity of some claim iff its certifiability bit
     implies its determination bit: exactly the six rows
-    (`Witness.Grammar.Cell.bits_iff`). The two triples pairing certifiability
+    (`Monimic.Grammar.Cell.bits_iff`). The two triples pairing certifiability
     with undetermination are empty because a record-only checker decides only
     determined claims (`Factoring.Certifiable.determined`). -/
 theorem cells_realized (d c m : Bool) :

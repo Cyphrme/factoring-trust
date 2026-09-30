@@ -14,7 +14,7 @@ law is a statement about **two** alphabets related by an inclusion (`R ⊑ R'`, 
 as the coproduct `Entry_R' ≅ Entry_R ⊕ New`).
 -/
 
-namespace Trichotomy.Transport
+namespace Transport
 
 open Factoring
 
@@ -251,4 +251,4 @@ theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
 
 end DestroysCase
 
-end Trichotomy.Transport
+end Transport

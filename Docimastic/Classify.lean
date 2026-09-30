@@ -1,15 +1,15 @@
-import Ceiling.Node
-import Ceiling.Evidence
+import Docimastic.Node
+import Docimastic.Evidence
 
 /-!
-# Ceiling — Classify: establishment and the four-bucket cascade
+# Docimastic — Classify: establishment and the four-bucket cascade
 
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates (`gate`, `tagOf`, `closureOk`).
 Establishment is `gate ∧ admitted-vouch`; closure additionally demands
 `closureOk ∧ corroborated ∧ recursive closure`. This is not domain
 parochialism promoted to a core — it is the derived/asserted evidence
-partition (`Ceiling.Evidence`) made structural: every `closed` verdict rests
+partition (`Docimastic.Evidence`) made structural: every `closed` verdict rests
 on at least one **derived** item (a corroboration) and at least one
 **asserted** item (a vouch), the two mandatory species of the determination
 split showing up in the accounting. (Monotonicity is not a third evidence
@@ -17,12 +17,12 @@ species here — it enters elsewhere, as σ-relativity: retraction-as-omission
 and re-evaluation.)
 
 Recursive closure: every build input is either a seed or itself classifies
-`closed` — acyclicity by the shape of `Node` (`Ceiling.Node`'s module
+`closed` — acyclicity by the shape of `Node` (`Docimastic.Node`'s module
 docstring), so the circular-justification differential is inexpressible
 here, not merely excluded.
 -/
 
-namespace Ceiling
+namespace Docimastic
 
 variable {Payload Tag Signer : Type} [DecidableEq Tag]
 
@@ -118,7 +118,7 @@ theorem seed_ground_import (gate : Payload → Bool) (tagOf : Payload → Tag)
     cascade can gate or vouch for it. This is the anonymous-leaf half of
     `classify`'s split on `isSeed`. Filing such a node `.import` instead
     would count an undeclared leaf as a named seed, and the provenance-floor
-    and total marks (`Ceiling.Partition`) would then hold in one direction
+    and total marks (`Docimastic.Partition`) would then hold in one direction
     only. -/
 theorem nonseed_ground_anonymous (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
@@ -208,8 +208,8 @@ theorem import_iff_seed (gate : Payload → Bool) (tagOf : Payload → Tag)
 
 -- ===========================================================================
 -- Growth monotonicity — `corroborated`/`established`/`classify` under a
--- growing evidence snapshot (consumed by `Ceiling.Junction` and
--- `Ceiling.Accounting`, homed here because these are the subjects' own
+-- growing evidence snapshot (consumed by `Docimastic.Ceiling` and
+-- `Docimastic.Accounting`, homed here because these are the subjects' own
 -- lemmas, not either consumer's)
 -- ===========================================================================
 
@@ -287,4 +287,4 @@ decreasing_by
   have := List.sizeOf_lt_of_mem x.2
   omega
 
-end Ceiling
+end Docimastic

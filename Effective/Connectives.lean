@@ -1,11 +1,11 @@
 import Effective.PositionalHonest
 import Effective.Composition
-import Witness.Connectives
+import Monimic.Connectives
 
 /-!
 # Effective.Connectives — the connective rule at the computable stratum
 
-`Witness.Connectives` gives every compound claim a cell by one rule from its
+`Monimic.Connectives` gives every compound claim a cell by one rule from its
 parts' cells (the meet for `∧` and `∨`, determination alone for `¬`), proves
 the rule sound at every stratum under the closure each connective needs, and
 proves no rule from the parts' cells exact. This module takes the rule to the
@@ -54,7 +54,7 @@ whose negation is `Effective.NonCertifiable.unsettledClaim`.
 
 namespace Effective.Connectives
 
-open Factoring Effective Witness.Grammar Witness.Composition Witness.Connectives
+open Factoring Effective Monimic.Grammar Monimic.Composition Monimic.Connectives
 open Effective.HonestGrammar (certSignature)
 
 /-! ## Soundness at the computable stratum -/
@@ -89,9 +89,9 @@ inductive Tagged : Cell → Claim Entry Context → Prop where
   | flat {M V : Type} {Γm : Instance.QueryProof.FoldMonoid M}
       (t : Effective.HonestGrammar.CTerm (Entry := Entry) (Context := Context) (V := V) Γm) :
       Tagged t.term.cell (denote Context t.term)
-  | positional {M : Nat → Nat → Type} {Γm : Witness.Positional.PositionalMonoid M} {V : Type}
+  | positional {M : Nat → Nat → Type} {Γm : Monimic.Positional.PositionalMonoid M} {V : Type}
       (t : Effective.PositionalHonest.CTerm (Entry := Entry) (Context := Context) Γm V) :
-      Tagged t.term.cell (Witness.PositionalGrammar.denote Context t.term)
+      Tagged t.term.cell (Monimic.PositionalGrammar.denote Context t.term)
   | and {a b : Cell} {φ ψ : Claim Entry Context} :
       Tagged a φ → Tagged b ψ → Tagged (a.meet b) (Claim.and φ ψ)
   | or {a b : Cell} {φ ψ : Claim Entry Context} :

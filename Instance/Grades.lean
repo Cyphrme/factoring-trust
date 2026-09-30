@@ -1,4 +1,4 @@
-import Ceiling
+import Docimastic
 
 /-!
 # Instance.Grades — the paper's grades as the standing calculus's verdicts
@@ -6,7 +6,7 @@ import Ceiling
 The reviewer's guide grades every claim of the paper: stipulated, anonymous,
 cited, closed by a machine-checked proof, or closed by reasoning the text
 carries. This module reads those grades as the standing calculus
-(`Ceiling`) judging the paper, and `Instance.SelfInstance`, generated from the
+(`Docimastic`) judging the paper, and `Instance.SelfInstance`, generated from the
 paper's own claim markers, proves by kernel evaluation that each claim's grade
 is `classify`'s verdict on it.
 
@@ -42,7 +42,7 @@ re-run, a relativity the classifier itself never resolves.
 
 namespace Instance.Grades
 
-open Ceiling
+open Docimastic
 
 /-- The guide's grades, with closure split by what corroborates it. -/
 inductive Grade where

@@ -1,8 +1,8 @@
 import Core
 import Effective
 import Transport
-import Witness
-import Ceiling
+import Monimic
+import Docimastic
 import Instance
 import Checks.Laws
 import Lean.Elab.Command
@@ -26,7 +26,7 @@ reachable from a flagship or not.
 
 `projectDecls` enumerates every `def`/`theorem`/`opaque` whose module falls
 under this project's own libraries (`Core`, `Effective`, `Transport`,
-`Witness`, `Ceiling`, `Instance`, `Checks`), or has no recorded module at all
+`Monimic`, `Docimastic`, `Instance`, `Checks`), or has no recorded module at all
 — which means it was declared directly in the file currently being
 elaborated, i.e. `Checks.lean` itself invoking `#axiom_scan` at its own end.
 Treating that case as foreign would silently exempt the invoking file from

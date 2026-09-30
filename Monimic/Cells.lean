@@ -1,7 +1,7 @@
 import Core
 
 /-!
-# Witness.Cells — the corrected cell table
+# Monimic.Cells — the corrected cell table
 
 Three binary axes — determination, certifiability, monotonicity — give
 eight nominal cells. Certifiability is **fibered on determination**: a
@@ -47,7 +47,7 @@ is taken outside this file too, wherever a construction needs a genuinely
 separating pair; `Core.lean`'s module note names those sites.
 -/
 
-namespace Witness.Cells
+namespace Monimic.Cells
 
 open Factoring
 
@@ -187,4 +187,4 @@ theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Factoring.Commit
     (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
-end Witness.Cells
+end Monimic.Cells

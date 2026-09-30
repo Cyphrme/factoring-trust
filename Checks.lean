@@ -1,8 +1,8 @@
 import Core
 import Effective
 import Transport
-import Witness
-import Ceiling
+import Monimic
+import Docimastic
 import Instance
 import Checks.Laws
 import Checks.AxiomScan
@@ -21,12 +21,12 @@ instances here show the parameters' hypotheses are jointly satisfiable.
 ## Why this library, and not one of the six
 
 The flagships checked below span all six of the project's libraries
-(`Core`, `Witness`, `Ceiling`, `Effective`, `Transport`, `Instance`), and
+(`Core`, `Monimic`, `Docimastic`, `Effective`, `Transport`, `Instance`), and
 each of the six is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all six
-instead, and imports every one of them: `Core`, `Witness`, `Ceiling`,
+instead, and imports every one of them: `Core`, `Monimic`, `Docimastic`,
 `Effective`, `Transport` and `Instance` for the flagship footprints above,
 the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
@@ -105,10 +105,10 @@ info: 'Effective.factoring_canonical' depends on axioms: [propext, Classical.cho
 #print axioms Effective.factoring_canonical
 
 /--
-info: 'Witness.Grammar.Cell.bits_iff' depends on axioms: [propext]
+info: 'Monimic.Grammar.Cell.bits_iff' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Witness.Grammar.Cell.bits_iff
+#print axioms Monimic.Grammar.Cell.bits_iff
 
 /--
 info: 'Effective.Cells.cells_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -135,16 +135,16 @@ info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classi
 #print axioms Factoring.presence_endures_iff_erases_nothing
 
 /--
-info: 'Witness.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.denote_context_blind_empty
+#print axioms Monimic.PositionalGrammar.denote_context_blind_empty
 
 /--
-info: 'Witness.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.no_term_denotes_context_claim
+#print axioms Monimic.PositionalGrammar.no_term_denotes_context_claim
 
 /--
 info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
@@ -189,52 +189,52 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
-info: 'Witness.Grammar.Term.cell_surjective' does not depend on any axioms
+info: 'Monimic.Grammar.Term.cell_surjective' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Witness.Grammar.Term.cell_surjective
+#print axioms Monimic.Grammar.Term.cell_surjective
 
 /--
-info: 'Witness.Grammar.no_term_denotes_context_claim' depends on axioms: [propext]
+info: 'Monimic.Grammar.no_term_denotes_context_claim' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Witness.Grammar.no_term_denotes_context_claim
+#print axioms Monimic.Grammar.no_term_denotes_context_claim
 
 /--
-info: 'Ceiling.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
+info: 'Docimastic.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Ceiling.total_subset_provenance_floor
+#print axioms Docimastic.total_subset_provenance_floor
 
 /--
-info: 'Ceiling.trustSurface_partition' depends on axioms: [propext, Quot.sound]
+info: 'Docimastic.trustSurface_partition' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Ceiling.trustSurface_partition
+#print axioms Docimastic.trustSurface_partition
 
 /--
-info: 'Ceiling.card_trustSurface_anti_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Docimastic.card_trustSurface_anti_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Ceiling.card_trustSurface_anti_snapshot
+#print axioms Docimastic.card_trustSurface_anti_snapshot
 
 /--
-info: 'Ceiling.distance_anti_snapshot_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Docimastic.distance_anti_snapshot_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Ceiling.distance_anti_snapshot_of_provenance_floor
+#print axioms Docimastic.distance_anti_snapshot_of_provenance_floor
 
 /--
-info: 'Ceiling.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
+info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Ceiling.distance_diamond_shared
+#print axioms Docimastic.distance_diamond_shared
 
 /--
-info: 'Trichotomy.Transport.forced_of_readsLift' depends on axioms: [propext]
+info: 'Transport.forced_of_readsLift' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.forced_of_readsLift
+#print axioms Transport.forced_of_readsLift
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -243,22 +243,22 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #print axioms Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
-info: 'Trichotomy.Transport.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
+info: 'Transport.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.neutral_cannot_cure
+#print axioms Transport.neutral_cannot_cure
 
 /--
-info: 'Trichotomy.Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
+info: 'Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.enduringScheme_imageSound_iff
+#print axioms Transport.enduringScheme_imageSound_iff
 
 /--
-info: 'Trichotomy.Transport.LiftChain.verifierOf_spec' does not depend on any axioms
+info: 'Transport.LiftChain.verifierOf_spec' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.LiftChain.verifierOf_spec
+#print axioms Transport.LiftChain.verifierOf_spec
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -267,16 +267,16 @@ info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms:
 #print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
 
 /--
-info: 'Trichotomy.Transport.liftedAndVerifier_imageSound' does not depend on any axioms
+info: 'Transport.liftedAndVerifier_imageSound' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.liftedAndVerifier_imageSound
+#print axioms Transport.liftedAndVerifier_imageSound
 
 /--
-info: 'Trichotomy.Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
+info: 'Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Trichotomy.Transport.LiftChain.andScheme_enduringSound
+#print axioms Transport.LiftChain.andScheme_enduringSound
 
 /--
 info: 'Effective.HonestGrammar.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -333,28 +333,28 @@ info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, C
 #print axioms Effective.Composition.or_closed_row1_comp
 
 /--
-info: 'Witness.Connectives.holds_and' depends on axioms: [propext]
+info: 'Monimic.Connectives.holds_and' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Witness.Connectives.holds_and
+#print axioms Monimic.Connectives.holds_and
 
 /--
-info: 'Witness.Connectives.holds_or' depends on axioms: [propext]
+info: 'Monimic.Connectives.holds_or' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Witness.Connectives.holds_or
+#print axioms Monimic.Connectives.holds_or
 
 /--
-info: 'Witness.Connectives.holds_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.Connectives.holds_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.Connectives.holds_not
+#print axioms Monimic.Connectives.holds_not
 
 /--
-info: 'Witness.Connectives.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.Connectives.no_exact_rule
+#print axioms Monimic.Connectives.no_exact_rule
 
 /--
 info: 'Effective.Connectives.Tagged.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -387,34 +387,34 @@ info: 'Effective.Connectives.sound_rules_below' depends on axioms: [propext, Cla
 #print axioms Effective.Connectives.sound_rules_below
 
 /--
-info: 'Witness.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.Positional.isLocalHom_iff_fold
+#print axioms Monimic.Positional.isLocalHom_iff_fold
 
 /--
-info: 'Witness.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalBoundary.representation
+#print axioms Monimic.PositionalBoundary.representation
 
 /--
-info: 'Witness.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalBoundary.representation_fold
+#print axioms Monimic.PositionalBoundary.representation_fold
 
 /--
-info: 'Witness.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalBoundary.compactMonoid
+#print axioms Monimic.PositionalBoundary.compactMonoid
 
 /--
-info: 'Witness.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalBoundary.compactRange_prefix_le
+#print axioms Monimic.PositionalBoundary.compactRange_prefix_le
 
 /--
 info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
@@ -471,34 +471,34 @@ info: 'Instance.PositionalWindow.compact_nonOverRevealing' depends on axioms: [p
 #print axioms Instance.PositionalWindow.compact_nonOverRevealing
 
 /--
-info: 'Witness.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.coverage
+#print axioms Monimic.PositionalGrammar.coverage
 
 /--
-info: 'Witness.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.coverage_moving
+#print axioms Monimic.PositionalGrammar.coverage_moving
 
 /--
-info: 'Witness.PositionalGrammar.coverage_flat' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.coverage_flat' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.coverage_flat
+#print axioms Monimic.PositionalGrammar.coverage_flat
 
 /--
-info: 'Witness.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Monimic.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.adequacy_nominative
+#print axioms Monimic.PositionalGrammar.adequacy_nominative
 
 /--
-info: 'Witness.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
+info: 'Monimic.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Witness.PositionalGrammar.checkedFixed_sound
+#print axioms Monimic.PositionalGrammar.checkedFixed_sound
 
 /--
 info: 'Instance.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
@@ -678,7 +678,7 @@ example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcod
     (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
   Effective.NonCertifiable.stuckClaim_not_certifiable Bool
 
-open Trichotomy.Transport in
+open Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
     `EB := Record Bool`) with a concrete injective carrier (`id`) and a
     non-constant verifier that accepts exactly the record `[true]` — every
@@ -694,9 +694,9 @@ example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
     rejects `[false]`. -/
 example :
     ¬ (⟨Unit, fun h (_ : Unit) => h = [true]⟩ :
-        Trichotomy.Transport.Verifier (Record Bool)).V [false] () := by decide
+        Transport.Verifier (Record Bool)).V [false] () := by decide
 
-open Trichotomy.Transport in
+open Transport in
 /-- (c), second half: `liftingScheme_enduringSound` at the same concrete
     alphabets and non-constant verifier, over the computable identity
     commitment as the concrete `Γ`. -/
@@ -723,7 +723,7 @@ example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
 example :
     Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (idCommitment (Entry := ℕ)).C Eq
-      (Trichotomy.Transport.liftedClaim (Context := Bool)
+      (Transport.liftedClaim (Context := Bool)
         (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
         (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
@@ -740,7 +740,7 @@ example :
     every value, so `VCImageSound` holds here whatever `VC` does. Instance
     (f′) below gives the condition's genuine content, where `C` is not
     surjective. -/
-example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
+example : Transport.VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
 
 /-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
@@ -760,7 +760,7 @@ def someImageSoundCommitment : Factoring.Commitment (prefixGrowth Bool) (Option 
     exact hab
   complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
-open Trichotomy.Transport in
+open Transport in
 /-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
 example : VCImageSound someImageSoundCommitment := by
   rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
@@ -771,8 +771,8 @@ verified by the next record's own scheme -/
 
 section HeadChain
 
-open Trichotomy.Transport
-open Witness.Composition
+open Transport
+open Monimic.Composition
 
 /-- A's four readings: whether the record's entries 0 through 3 are `true`
     (`List.getD` defaults a missing entry to `false`, so a record shorter
@@ -954,24 +954,24 @@ end HeadChain
     conclusion is the nontrivial "no such `t` exists," not a claim about an
     empty type. -/
 example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
-    ¬ ∃ t : @Witness.Grammar.Term Entry Bool M Γm V,
-        Witness.Grammar.denote Bool t = fun _ ξ => ξ = true :=
-  Witness.Grammar.no_term_denotes_context_claim true false (by decide)
+    ¬ ∃ t : @Monimic.Grammar.Term Entry Bool M Γm V,
+        Monimic.Grammar.denote Bool t = fun _ ξ => ξ = true :=
+  Monimic.Grammar.no_term_denotes_context_claim true false (by decide)
 
 /-- (j), second half: the contrast — a term genuinely IS context-dependent
     at a nonempty record, so (j)'s first half is not "terms ignore context
     altogether" in disguise. `row2_witness_nondegenerate` at `Entry := ℕ`,
     `Context := Bool` already discharges `¬ Determined` from actual fold
     behavior at the one-entry record `[0]` (its own proof, in
-    `Witness/Grammar.lean`, exhibits the separating record concretely). -/
+    `Monimic/Grammar.lean`, exhibits the separating record concretely). -/
 example :
     ∃ ξ₁ : Bool,
       ¬ Factoring.Determined
-        (Witness.Grammar.denote Bool
-          (Witness.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
+        (Monimic.Grammar.denote Bool
+          (Monimic.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
             (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
   obtain ⟨ξ₁, _, _, hndet⟩ :=
-    Witness.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
+    Monimic.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
       ⟨true, false, by decide⟩ (0 : ℕ)
   exact ⟨ξ₁, hndet⟩
 
@@ -982,7 +982,7 @@ unchecked term whose certifiability genuinely differs -/
     IS computably certifiable — the proof its tag is required to carry. -/
 example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Witness.Grammar.denote Bool
+      (Monimic.Grammar.denote Bool
         (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)) :=
   (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
@@ -992,10 +992,10 @@ example :
     `certSignature .row4 = True`), but the fact holds of this particular
     witness regardless, so the two tags are not trivially interchangeable. -/
 example :
-    Factoring.Determined (Witness.Grammar.denote Bool
+    Factoring.Determined (Monimic.Grammar.denote Bool
         (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) ∧
       ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-        (Witness.Grammar.denote Bool
+        (Monimic.Grammar.denote Bool
           (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) :=
   Effective.HonestGrammar.row4_not_certifiable
 
@@ -1004,14 +1004,14 @@ example :
     proof, so the positional `CTerm`'s obligation is inhabited. -/
 example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Witness.PositionalGrammar.denote Bool
+      (Monimic.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
   (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
 
-open Witness.Composition in
+open Monimic.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
@@ -1026,7 +1026,7 @@ example :
     (present_monotone 3)
     (present_monotone 5)
 
-open Witness.Composition in
+open Monimic.Composition in
 /-- The conjunction is refuted by the empty record — not the trivially-true
     claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
     for. -/
@@ -1036,7 +1036,7 @@ example :
   rintro ⟨h3, _⟩
   simp [present] at h3
 
-open Witness.Composition in
+open Monimic.Composition in
 /-- ...and satisfied by a record carrying both entries — genuinely
     non-trivial in both directions. -/
 example :
@@ -1052,7 +1052,7 @@ example :
     `someCommitment`'s `none` as the digest no record produces. -/
 example :=
   Instance.OffImage.positionalWindowScheme_not_imageSound
-    (Witness.Positional.flat (Instance.QueryProof.listMonoid Bool))
+    (Monimic.Positional.flat (Instance.QueryProof.listMonoid Bool))
     Instance.OffImage.someCommitment Instance.Window.binaryCover Bool
     (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
     Instance.Window.Aligned Instance.Window.binaryCover_aligned
@@ -1156,10 +1156,10 @@ example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
 /-! ### (r) positional context-blindness at `Context := Bool` -/
 
 /-- No positional term denotes "the context is `true`", at any carrier. -/
-example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Witness.Positional.PositionalMonoid M} :
-    ¬ ∃ t : @Witness.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
-        Witness.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
-  Witness.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Monimic.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Monimic.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Monimic.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Monimic.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
 
 /-! ### (s) the count row at a concrete opener -/
 
@@ -1169,7 +1169,7 @@ example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Witness.Positional.Po
 example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
     (c : List (Σ _ : Instance.Window.Block, Nat))
     (hacc : (Instance.PositionalWindow.positionalWindowScheme
-      (Witness.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
+      (Monimic.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
       (Instance.Consistency.honestOpener _ idCommitment (Instance.PositionalWindow.countMeasure p))
       Instance.Window.binaryCover Bool (Instance.PositionalWindow.countMeasure p) (fun n => n)
       a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
@@ -1334,7 +1334,7 @@ would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
 The command below closes that directive directly: it walks every constant
 in the current environment whose *module* falls under this project's own
-prefixes (`Core`, `Witness`, `Ceiling`, `Instance`, `Effective`, `Transport`,
+prefixes (`Core`, `Monimic`, `Docimastic`, `Instance`, `Effective`, `Transport`,
 `Checks`) — independent of whether any flagship reaches it — and fails
 elaboration, hence `lake build`, the moment one of them is an `axiom`. -/
 
@@ -1342,7 +1342,7 @@ open Lean Elab Meta in
 run_cmd do
   let env ← getEnv
   let prefixes : List String :=
-    ["Core", "Witness", "Ceiling", "Instance", "Effective", "Transport", "Checks"]
+    ["Core", "Monimic", "Docimastic", "Instance", "Effective", "Transport", "Checks"]
   let ownModule (n : Name) : Bool :=
     match env.getModuleIdxFor? n with
     | some idx => prefixes.any (fun p => (toString env.header.moduleNames[idx]!).startsWith p)

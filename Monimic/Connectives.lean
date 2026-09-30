@@ -1,10 +1,10 @@
-import Witness.Grammar
-import Witness.Composition
+import Monimic.Grammar
+import Monimic.Composition
 
 /-!
-# Witness.Connectives — a cell for every compound claim
+# Monimic.Connectives — a cell for every compound claim
 
-`Witness.Grammar` assigns a cell to every atomic query term; the claim grammar
+`Monimic.Grammar` assigns a cell to every atomic query term; the claim grammar
 also closes under `∧`, `∨` and `¬`. This module assigns a cell to every compound
 by one rule computed from the parts' cells, proves the rule never over-claims,
 and proves no rule computed from the parts' cells can be exact.
@@ -62,7 +62,7 @@ yet the second's negation loses monotonicity where the first's keeps it.
 Exactness would have to read the parts themselves, not their cells.
 -/
 
-namespace Witness.Grammar
+namespace Monimic.Grammar
 
 /-! ## A cell's three bits -/
 
@@ -142,11 +142,11 @@ def Cell.le (a b : Cell) : Prop :=
 
 @[simp] theorem Cell.neg_mono (a : Cell) : a.neg.mono = false := by cases a <;> rfl
 
-end Witness.Grammar
+end Monimic.Grammar
 
-namespace Witness.Connectives
+namespace Monimic.Connectives
 
-open Factoring Witness.Grammar Witness.Composition
+open Factoring Monimic.Grammar Monimic.Composition
 
 universe u
 
@@ -339,4 +339,4 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
 
 end Inexact
 
-end Witness.Connectives
+end Monimic.Connectives

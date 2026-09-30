@@ -57,7 +57,7 @@ is inverted.
 Reflection (`certifiable_of_lift`, and at scheme level
 `certifiable_of_lift_snapshot_scheme`) needs both **computability** (to build
 a checker for `ψ` by composing the lift's checker with the computable map
-`wA ↦ [embed (CA wA)]`) and **injectivity** (`Trichotomy.Transport.
+`wA ↦ [embed (CA wA)]`) and **injectivity** (`Transport.
 lift_single`), against two separate failures. A non-injective `CA` shares
 `[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
 non-injective `embed` makes that same entry name other commitments besides
@@ -86,7 +86,7 @@ further lift, are `Transport.Lifting`'s; neither is restated at this stratum.
 namespace Effective.Lifting
 
 open Factoring
-open Trichotomy.Transport
+open Transport
 open Effective (computable)
 
 variable {Entry Context : Type} {EA EB CommA : Type}

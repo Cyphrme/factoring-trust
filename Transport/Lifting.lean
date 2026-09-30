@@ -1,6 +1,6 @@
 import Transport.Transport
 import Core.Corollaries
-import Witness.Composition
+import Monimic.Composition
 
 /-!
 # Lifting — a claim settled in one record, read in another
@@ -9,7 +9,7 @@ A claim `ψ` settled over one record's alphabet (A) is read, checked, and enduri
 verified in a second record's alphabet (B) through A's verifier alone — B never
 interprets A's claim language, only a recorded commitment and A's verdict on it.
 
-Namespace `Trichotomy.Transport`, same as `Transport.Transport`: the lift is
+Namespace `Transport`, same as `Transport.Transport`: the lift is
 built entirely from that module's `Record`/`Ext`/`Determined`/`Monotone`, so
 it belongs beside it rather than in a sub-namespace.
 
@@ -159,7 +159,7 @@ predicates `Record EB → Prop`, like `lift` itself, never `Claim EB Context` �
 the context limit above covers them too.
 -/
 
-namespace Trichotomy.Transport
+namespace Transport
 
 open Factoring
 
@@ -573,11 +573,11 @@ theorem forced_at_enduring_scheme_level (embed : CommA → EB)
 
 /-! ## The chain at scheme level
 
-`Witness.Composition.Claim.and` conjoins a lift with a native Core claim; no
-import cycle arises (`Witness.Composition` never imports `Transport`), so the
+`Monimic.Composition.Claim.and` conjoins a lift with a native Core claim; no
+import cycle arises (`Monimic.Composition` never imports `Transport`), so the
 conjunction is genuine sugar rather than an inlined ad hoc `∧`. -/
 
-open Witness.Composition
+open Monimic.Composition
 
 omit [Nonempty Context] in
 /-- The explicit paired checker `enduringScheme` needs for
@@ -641,7 +641,7 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
     {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
-    Scheme Γ (Witness.Composition.Claim.and (liftedClaim embed CA ψ) φ) :=
+    Scheme Γ (Monimic.Composition.Claim.and (liftedClaim embed CA ψ) φ) :=
   liftingChainScheme embed CA prev.verifierOf prev.verifierOf_spec.1 prev.verifierOf_spec.2
     W Chk hChkφ Γ
 
@@ -773,4 +773,4 @@ theorem enduringScheme_not_imageSound :
 
 end CorePart
 
-end Trichotomy.Transport
+end Transport

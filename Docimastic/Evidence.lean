@@ -1,5 +1,5 @@
 /-!
-# Ceiling — Evidence: the derived/asserted evidence split
+# Docimastic — Evidence: the derived/asserted evidence split
 
 `Evidence` is the derived/asserted split: a **corroboration** is a re-runnable
 record — closing what is certifiable from the record itself — and a
@@ -11,7 +11,7 @@ count as corroborators, and which as voucher — a relativity the classifier
 itself never resolves.
 -/
 
-namespace Ceiling
+namespace Docimastic
 
 /-- Evidence over the closure: a **corroboration** (derived species — a
     re-runnable record naming its `target`) or a **vouch** (asserted species
@@ -32,4 +32,4 @@ structure Policy (Signer : Type) where
   admittedCorroborator : Signer → Bool
   admittedVoucher      : Signer → Bool
 
-end Ceiling
+end Docimastic

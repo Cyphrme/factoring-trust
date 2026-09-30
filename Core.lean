@@ -24,12 +24,12 @@ contexts, it takes an explicit hypothesis
 `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, consumed by
 `Factoring.exists_undetermined_claim`, which witnesses that `Determined` is a
 genuine restriction rather than vacuous truth, and — by design — by the cell
-table's two `¬D` rows (`Witness.Cells.exists_undetermined_monotone`,
-`Witness.Cells.authoredAbsentClaim_not_determined`), which are that same
+table's two `¬D` rows (`Monimic.Cells.exists_undetermined_monotone`,
+`Monimic.Cells.authoredAbsentClaim_not_determined`), which are that same
 witness shape carried into the table. The same separating-pair shape recurs
 wherever a construction needs a genuinely distinguishing context pair rather
-than being unique to these three sites — `Witness.Composition`'s
-non-degenerate contamination witnesses and `Witness.Grammar`'s row
+than being unique to these three sites — `Monimic.Composition`'s
+non-degenerate contamination witnesses and `Monimic.Grammar`'s row
 2/5/nominative witnesses among them. Kernel-checked
 instances (`Context := Bool` and others) discharge these hypotheses concretely.
 
