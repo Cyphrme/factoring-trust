@@ -56,11 +56,8 @@ positional monoid supplies no value for a window that is not one, and
 `Instance.PositionalWindow.positionalWindowClaim_flat_iff` recovers the flat
 window claim at exactly the scope where a window is a window. The
 conservativity statements below inherit that scope, named `Ordered`, and
-state the two sides of the boundary as well: on a non-window the positional
-term denotes nothing (`denote_ofFlat_not_ordered`), and the flat term's
-denotation reads no entry of the record
-(`flatDenote_blind_of_not_ordered`) — it is the unit, finalized, and nothing
-about `w` beyond its length.
+state the boundary as well: on a non-window the positional
+term denotes nothing (`denote_ofFlat_not_ordered`).
 
 ## Conservativity — the flat grammar is the one-object case
 
@@ -152,9 +149,8 @@ denotation representable without the context is determined is
 `Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
 the compact summary `v` — is the denotation of a Row 1 term over
 `Witness.PositionalBoundary.compactMonoid` with `compactMeasure` and the
-peak-list finalizer (`compactPrefixClaim_denoted`), and so is the root claim a
-Certificate Transparency verifier holds (`compactRootClaim_denoted`). Both
-are definitional: the claim *is* `positionalWindowClaim` at `a := 0`, which
+peak-list finalizer (`compactPrefixClaim_denoted`), definitionally: the
+claim *is* `positionalWindowClaim` at `a := 0`, which
 is what `denote` sends a `checkedFixed` term to. Row 1 is the tag because the
 claim is determined, monotone, and carries a bounded scheme
 (`Instance.Consistency.compactPrefixScheme`), which is the verifiable cell.
@@ -400,50 +396,6 @@ theorem denote_ofFlat_not_ordered (t : @Term Entry Context M' Γflat V) (w : Rec
   | uncheckedMoving μ f a v => rintro ⟨ha, _⟩; exact hord ha
   | worldMoving μ f a v => rintro ⟨ha, _⟩; exact hord ha
 
-/-- Shared shape of `flatDenote_blind_of_not_ordered`'s three fixed-row cases
-    (`checkedFixed`, `uncheckedFixed`, `worldFixed`): outside the window,
-    `rangeFold` at either record folds to the unit, so the row-specific case
-    bodies differ only in which entry-measure `μ'` they pass here. -/
-private theorem flatDenote_blind_fixed {μ' : Entry → M'} (f : M' → V) (a b : Nat) (v : V)
-    (w w' : Record Entry) (hord : ¬ a ≤ b) (hlen : w.length = w'.length) :
-    (b ≤ w.length ∧ f (Witness.Grammar.rangeFold Γflat μ' w a b) = v)
-      ↔ (b ≤ w'.length ∧ f (Witness.Grammar.rangeFold Γflat μ' w' a b) = v) := by
-  have he : ∀ ww : Record Entry, Witness.Grammar.rangeFold Γflat μ' ww a b = Γflat.e := by
-    intro ww
-    show foldAll Γflat μ' ((ww.take b).drop a) = Γflat.e
-    rw [List.drop_eq_nil_of_le (by rw [List.length_take]; omega), foldAll_nil]
-  rw [he w, he w', hlen]
-
-/-- Shared shape of `flatDenote_blind_of_not_ordered`'s three moving-row cases
-    (`checkedMoving`, `uncheckedMoving`, `worldMoving`): outside the window,
-    `foldAll` at either record's drop folds to the unit. -/
-private theorem flatDenote_blind_moving {μ' : Entry → M'} (f : M' → V) (a : Nat) (v : V)
-    (w w' : Record Entry) (hord : ¬ a ≤ w.length) (hlen : w.length = w'.length) :
-    f (foldAll Γflat μ' (w.drop a)) = v ↔ f (foldAll Γflat μ' (w'.drop a)) = v := by
-  have he : ∀ ww : Record Entry, ww.length < a → foldAll Γflat μ' (ww.drop a) = Γflat.e := by
-    intro ww hww
-    rw [List.drop_eq_nil_of_le (by omega), foldAll_nil]
-  rw [he w (by omega), he w' (by omega)]
-
-/-- **The boundary, flat side.** On a non-window the flat term reads no entry
-    of the record: two records of the same length are indistinguishable to it.
-    `rangeFold`/`foldAll` fold the empty slice there, so the denotation is the
-    unit finalized, plus (for the fixed rows) `b ≤ w.length`, which the
-    length fixes. This is what the flat grammar says where the positional one
-    declines to speak, stated so that the difference between the two is a
-    theorem and not a description (`flatDenote_blind_fixed`/`_moving`, shared
-    across the three rows on each side). -/
-theorem flatDenote_blind_of_not_ordered (t : @Term Entry Context M' Γflat V) (w w' : Record Entry)
-    (ξ : Context) (hord : ¬ Ordered t w) (hlen : w.length = w'.length) :
-    Witness.Grammar.denote Context t w ξ ↔ Witness.Grammar.denote Context t w' ξ := by
-  cases t with
-  | checkedFixed μ f a b v => exact flatDenote_blind_fixed f a b v w w' hord hlen
-  | uncheckedFixed μ f a b v => exact flatDenote_blind_fixed f a b v w w' hord hlen
-  | worldFixed μ f a b v => exact flatDenote_blind_fixed (μ' := fun e => μ e ξ) f a b v w w' hord hlen
-  | checkedMoving μ f a v => exact flatDenote_blind_moving f a v w w' hord hlen
-  | uncheckedMoving μ f a v => exact flatDenote_blind_moving f a v w w' hord hlen
-  | worldMoving μ f a v => exact flatDenote_blind_moving (μ' := fun e => μ e ξ) f a v w w' hord hlen
-
 end Conservativity
 
 /-! ## CONTEXT-BLINDNESS — no term reads the context at the empty record
@@ -666,16 +618,6 @@ theorem compactPrefixClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (leafOf
     Instance.Consistency.compactPrefixClaim Context comb leafOf n v
       = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
           (compactMeasure leafOf) compactFinalize 0 n v) :=
-  rfl
-
-/-- **The root claim is denoted.** The same term at the root finalizer
-    `Instance.Consistency.compactRoot` — the single digest a Certificate
-    Transparency verifier holds — denotes `compactRootClaim`. -/
-theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg) :
-    Instance.Consistency.compactRootClaim Context comb emptyRoot leafOf n r
-      = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
-          (compactMeasure leafOf) (Instance.Consistency.compactRoot comb emptyRoot) 0 n r) :=
   rfl
 
 end PositionalGrammar

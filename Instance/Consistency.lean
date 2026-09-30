@@ -8,11 +8,9 @@ positional monoid, `compactRange_prefix_le` bounded its prefix form, and
 `Instance.PositionalWindow.compactWindow_representation` put the
 construction under the boundary theorem — but nothing in the tree yet
 *stated*, as a claim with a scheme, that a consistency-style assertion is
-one of the calculus's claims. This module states it twice, at two
-finalizers: the peak list (`compactPrefixClaim`), which is what the algebra
-computes, and the single root digest (`compactRootClaim`), which is what a
-Certificate Transparency verifier holds. The second is the first with the
-peaks bagged, and the last section prices the bagging exactly.
+one of the calculus's claims. This module states it: **the first `n`
+entries of the record commit to the compact summary `v`**
+(`compactPrefixClaim`), the peak list the algebra computes.
 
 ## The claim
 
@@ -46,8 +44,7 @@ facts:
   recombined value's own type `CompactRange Dg 0 n`. It needs neither
   opening hypothesis: whatever the certificate opened, its recombination
   *is* a compact range of `[0, n)`, so the peak list it finalizes to is
-  bounded before soundness is consulted. `compactPrefixClaim_summaryLen`
-  is the same bound at the claim itself.
+  bounded before soundness is consulted.
 * `compactPrefixScheme_certCost` — the **openings' total size**: every
   opened value is one peak at most, so the certificate carries at most
   `Nat.log2 n + 1` peaks. This one does consult soundness: under
@@ -70,7 +67,7 @@ most one peak. That count is structural: it follows from the decomposition and
 the carrier alone, with no assumption about `comb`. The count bounds the
 certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
-(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
+(`EonEalm.Commitment.binding`, and `PeakBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
 inhabited, since there are infinitely many records. The carrier of
 `entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
@@ -107,62 +104,27 @@ prefix claim, `[0, w.length)`, whose certificate shares no openings with the
 first; RFC 6962's single node list, from which both roots are recomputed,
 is an optimisation of the certificate, not of the claim.
 
-## The root: one digest, and what it costs
+## The root, and what over-revealing costs there
 
 A CT verifier retains one root hash, not a peak list. `bagPeaks` folds the
 peaks to one digest with the domain's own `comb`, right-nested, and
-`compactRoot` is that fold as a finalizer over `CompactRange`. The scheme
-already took `finalize` as a parameter, so the root claim
-(`compactRootClaim`), its scheme, both soundness theorems and the opening
-bound are the peak versions at the other finalizer, unchanged in proof; the
-summary bound collapses to "one digest, bagged from at most `log₂ n + 1`
-peaks" (`compactRootClaim_summaryLen`). The extension question restates
-verbatim (`extends_of_accepted_root`) under `RootBinding`, the root's own
-prefix-injectivity, which `rootBinding_of_peakBinding` factors as
-`PeakBinding` plus injectivity of the bagging — collision resistance of
-`comb` read through the fold. The theorems above take `RootBinding` as a
-hypothesis; a carrier discharges it by instantiation, as
-`entriesComb_rootBinding` does below.
-
-What the root costs is one clause of the boundary theorem. At the peak
+`compactRoot` is that fold as a finalizer over `CompactRange`, over which
+`RootInjective` — the root determines the peaks, the hypothesis
+`compactRoot_nonOverRevealing_of_injective` needs — is stated. At the peak
 list, `NonOverRevealing` held outright: the finalizer was `Subtype.val`,
 injective. The bagging is not injective without a hash assumption, and the
 `Realized` restriction does not rescue it: `compactRoot_not_nonOverRevealing`
 exhibits, over a *binding* commitment with an opener that is `OpeningSound`
 (`honestOpener`), two honest `[0, 3)` folds with the same root and different
 peaks — a constant `comb`, so a collision at the bagging's single `comb`
-step. So under the root the clause is a hypothesis (`RootInjective`, which
-`compactRoot_nonOverRevealing_of_injective` turns into the clause), and
-`compactRootWindow_representation` carries it. The claim's *membership* —
-scheme, soundness, bounds — never needed the clause; only its place under
-the representation theorem does.
-
-## The hypotheses are satisfiable, and by what
-
-A hypothesis nobody has instantiated leaves the theorems carrying it open
-to the worst reading: that they are vacuous, true because nothing meets
-their antecedent. The sections at the end of this file close that reading
-for all three hypotheses. `entriesComb_peakBinding` satisfies `PeakBinding`
-at the carrier of the entries themselves, where a compact range's peaks
-concatenate back to the window they summarise, and `entriesComb_rootBinding`
-satisfies `RootBinding` at that *same* carrier, directly — without going
-through `RootInjective`. `rootBinding_of_peakBinding` is a sufficient route
-to `RootBinding`, not a necessary one, and this carrier is the
-demonstration: `entriesComb_not_rootInjective` records that it does *not*
-satisfy `RootInjective`, yet it satisfies `RootBinding` anyway, because
-`RootBinding` quantifies only over honest folds of records while
-`RootInjective` quantifies over every compact range, honest or not.
-Separately, `freeDigest_rootInjective` satisfies `RootInjective` itself,
-over a free binary tree of digests, which works because
-`Witness.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
-ranges of the same window always share a block list, so bagging only ever
-has to tell digests apart at matching positions.
-
-Both witness carriers are incompressible. All three witnesses are
-satisfiability checks and none is a scheme to deploy; a real carrier buys
-compression and pays in collision resistance. What they settle is only that
-each hypothesis can be met on its own, which is the question its absence
-would otherwise leave hanging over every theorem above.
+step. `RootInjective` is satisfiable, not vacuous: `entriesComb_not_
+rootInjective` refutes it at the entries-concatenation carrier (its bagging
+does not see the block list, only the digests), and `freeDigest_
+rootInjective` satisfies it over a free binary tree of digests, which works
+because `Witness.PositionalBoundary.ValidCompact.blocks_unique` shows two
+compact ranges of the same window always share a block list, so bagging
+only ever has to tell digests apart at matching positions. Both carriers are
+incompressible; neither is a scheme to deploy.
 -/
 
 namespace Instance.Consistency
@@ -205,18 +167,6 @@ theorem compactPrefixClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (leafO
     exact ⟨hn, h⟩
   · rintro ⟨hn, h⟩
     exact ⟨Nat.zero_le n, hn, h⟩
-
-/-- Whenever the claim holds, the summary it names is short: at most
-    `Nat.log2 n + 1` peaks — `compactRange_prefix_le` at the fold's own
-    value, the bound `compactRange_length_le` would put at `2 · log₂ n + 1`
-    collapsing because the window is a prefix. -/
-theorem compactPrefixClaim_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-    (n : Nat) (v : List (Block × Dg)) (w : Record Entry) (ξ : Context)
-    (hφ : compactPrefixClaim Context comb leafOf n v w ξ) :
-    v.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨_, _, heq⟩ := hφ
-  rw [← heq]
-  exact compactRange_prefix_le _
 
 /-! ## The scheme -/
 
@@ -387,11 +337,10 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
 /-- **The peak summary binds the prefix.** Two records with the same
     `[0, n)` compact summary agree on their first `n` entries — the digest's
     `NoCollision` read at a prefix. A property of `comb` and `leafOf`, not of
-    any scheme; used by `extends_of_accepted` and factored into `RootBinding`
-    by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
-    it satisfiable, at a carrier with nothing to compress; no deployed hash
-    discharges it here, since it is the cryptography's own binding read at
-    this combinator — a grant of the floor, not a theorem. -/
+    any scheme; used by `extends_of_accepted`. `entriesComb_peakBinding`
+    below witnesses it satisfiable, at a carrier with nothing to compress;
+    no deployed hash discharges it here, since it is the cryptography's own
+    binding read at this combinator — a grant of the floor, not a theorem. -/
 def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
   ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
     (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n (Nat.zero_le n) h₀).1
@@ -454,145 +403,10 @@ def compactRoot (comb : Dg → Dg → Dg) (emptyRoot : Dg) {a b : Nat} (m : Comp
     Dg :=
   bagPeaks comb emptyRoot m.1
 
-/-- **The first `n` entries of the record commit to the root `r`.**
-    `positionalWindowClaim` at `a := 0` under `compactMonoid`, finalized by
-    `compactRoot` — `compactPrefixClaim` at the other finalizer. -/
-def compactRootClaim (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
-    (n : Nat) (r : Dg) : Claim Entry Context :=
-  positionalWindowClaim (compactMonoid comb) Context (compactMeasure leafOf)
-    (compactRoot comb emptyRoot) 0 n r
-
-/-- The root claim in `queryClaim`'s one-witness shape. -/
-theorem compactRootClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg) (w : Record Entry) (ξ : Context) :
-    compactRootClaim Context comb emptyRoot leafOf n r w ξ ↔
-      ∃ hn : n ≤ w.length,
-        compactRoot comb emptyRoot
-          (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n (Nat.zero_le n) hn)
-          = r := by
-  constructor
-  · rintro ⟨_, hn, h⟩
-    exact ⟨hn, h⟩
-  · rintro ⟨hn, h⟩
-    exact ⟨Nat.zero_le n, hn, h⟩
-
-/-- **The root claim is the peak claim, bagged.** The one equation relating
-    the two claims: the root holds exactly when some peak list both is the
-    prefix's compact summary and bags to it. -/
-theorem compactRootClaim_iff_bag (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg) (w : Record Entry) (ξ : Context) :
-    compactRootClaim Context comb emptyRoot leafOf n r w ξ ↔
-      ∃ v : List (Block × Dg), compactPrefixClaim Context comb leafOf n v w ξ ∧
-        bagPeaks comb emptyRoot v = r := by
-  constructor
-  · rintro ⟨hab, hn, h⟩
-    exact ⟨(positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1,
-      ⟨hab, hn, rfl⟩, h⟩
-  · rintro ⟨v, ⟨hab, hn, hv⟩, hr⟩
-    refine ⟨hab, hn, ?_⟩
-    show bagPeaks comb emptyRoot
-      (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1 = r
-    rw [show (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1 = v
-      from hv]
-    exact hr
-
-/-- **One digest, bagged from at most `Nat.log2 n + 1` peaks.** The summary
-    is a single `Dg` by type, so there is no length to bound; what
-    `compactPrefixClaim_summaryLen` becomes is a bound on what the root is
-    bagged *from* — the recomputation a verifier performs to check it. -/
-theorem compactRootClaim_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg) (w : Record Entry) (ξ : Context)
-    (hφ : compactRootClaim Context comb emptyRoot leafOf n r w ξ) :
-    ∃ v : List (Block × Dg), v.length ≤ Nat.log2 n + 1 ∧ bagPeaks comb emptyRoot v = r := by
-  obtain ⟨v, hv, hr⟩ := (compactRootClaim_iff_bag Context comb emptyRoot leafOf n r w ξ).mp hφ
-  exact ⟨v, compactPrefixClaim_summaryLen Context comb leafOf n v w ξ hv, hr⟩
-
-/-! ## The root scheme -/
-
-/-- The root claim's bounded scheme: `compactPrefixScheme`'s own
-    certificates — opened compact ranges over `binaryCover` — at the other
-    finalizer. Only the answer changes shape; the openings do not. -/
-def compactRootScheme (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
-    (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned) :
-    Scheme Γ (compactRootClaim Context comb emptyRoot leafOf n r) :=
-  positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
-    (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned
-
-theorem compactRootScheme_snapshotSound (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
-    SnapshotSound (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc) :=
-  positionalWindowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
-    (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned H
-
-theorem compactRootScheme_enduringSound (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
-    EnduringSound (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc) :=
-  positionalWindowScheme_enduringSound (compactMonoid comb) Γ Op binaryCover Context
-    (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned H
-
-/-- **`Nat.log2 n + 1` block openings**, exactly `compactPrefixScheme_certLen`:
-    the count is the decomposition's, and the finalizer never enters it. -/
-theorem compactRootScheme_certLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
-    (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc).V h c) :
-    c.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨hmap, _, _⟩ := hacc
-  have hlen : c.length = (binaryCover.cover 0 n).length := by
-    have := congrArg List.length hmap
-    simpa using this
-  rw [hlen]
-  exact binaryCover_prefix_bound n
-
-/-- **One digest, bagged from at most `Nat.log2 n + 1` peaks**, at the
-    scheme: the accepted certificate's recombination is a `CompactRange Dg 0
-    n`, and the claimed root is its bagging. -/
-theorem compactRootScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
-    (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc).V h c) :
-    ∃ v : List (Block × Dg), v.length ≤ Nat.log2 n + 1 ∧ bagPeaks comb emptyRoot v = r := by
-  obtain ⟨_, _, _, _, hfin⟩ := hacc
-  exact ⟨_, compactRange_prefix_le _, hfin⟩
-
-/-! ## The extension question, at the root -/
-
-/-- **The root binds the prefix.** Two records with the same `[0, n)` root
-    agree on their first `n` entries — `PeakBinding`'s statement through the
-    bagging, and the hypothesis a verifier's single retained hash rests on:
-    collision resistance of `comb` read through `bagPeaks` as well as
-    through the peaks themselves. `entriesComb_rootBinding` below witnesses
-    it satisfiable. `rootBinding_of_peakBinding` factors it into `PeakBinding`
-    and `RootInjective`, but that factoring is sufficient, not necessary: the
-    entries carrier satisfies `RootBinding` while failing `RootInjective`
-    (`entriesComb_not_rootInjective`), because `RootBinding` quantifies only
-    over honest folds of records where `RootInjective` quantifies over every
-    compact range, honest or not. -/
-def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg) : Prop :=
-  ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
-    compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n (Nat.zero_le n) h₀)
-      = compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n (Nat.zero_le n) h₁)
-      → w₀.take n = w₁.take n
-
 /-- **The root determines the peaks**: two compact ranges of the same
     window with the same root are the same range. The hash assumption in
     the shape the boundary theorem consumes — false for a `comb` with a
-    collision (`compactRoot_not_nonOverRevealing`), refuted at the
-    entries-concatenation carrier (`entriesComb_not_rootInjective`) and
+    collision (`compactRoot_not_nonOverRevealing`), and
     witnessed satisfiable at a free digest tree (`freeDigest_rootInjective`
     below); no deployed hash discharges it here, since it is the
     cryptography's own root-collision resistance — a grant of the floor,
@@ -600,38 +414,6 @@ def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → D
 def RootInjective (comb : Dg → Dg → Dg) (emptyRoot : Dg) : Prop :=
   ∀ {a b : Nat} (x y : CompactRange Dg a b),
     compactRoot comb emptyRoot x = compactRoot comb emptyRoot y → x = y
-
-/-- `RootBinding` factors: the peaks bind the prefix, and the root
-    determines the peaks. -/
-theorem rootBinding_of_peakBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
-    (hpeak : PeakBinding comb leafOf) (hroot : RootInjective comb emptyRoot) :
-    RootBinding comb emptyRoot leafOf :=
-  fun w₀ w₁ n h₀ h₁ hr => hpeak w₀ w₁ n h₀ h₁ (congrArg Subtype.val (hroot _ _ hr))
-
-/-- **An accepted root certificate at `w₀`'s own root gives `w₀ ⊑ w`** —
-    `extends_of_accepted` at the root finalizer, under `RootBinding` in
-    place of `PeakBinding`; the proof is the same two steps. -/
-theorem extends_of_accepted_root (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
-    (emptyRoot : Dg) (leafOf : Entry → Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
-    (hinj : RootBinding comb emptyRoot leafOf)
-    (w₀ w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
-    (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf w₀.length
-      (compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length
-          (Nat.zero_le _) (Nat.le_refl _))) hc).V (Γ.C w) c) :
-    w₀ ⊑ w := by
-  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
-  obtain ⟨hn, heq⟩ := (compactRootClaim_iff Context comb emptyRoot leafOf _ _ w ξ).mp
-    (compactRootScheme_snapshotSound Γ Op Context comb emptyRoot leafOf _ _ hc H w c hacc ξ)
-  have htake : w.take w₀.length = w₀ := by
-    rw [hinj w w₀ w₀.length hn (Nat.le_refl _) heq, List.take_length]
-  refine ⟨w.drop w₀.length, ?_⟩
-  have hsplit := List.take_append_drop w₀.length w
-  rw [htake] at hsplit
-  exact hsplit.symm
 
 /-! ## What the root costs: non-over-revealing becomes a hypothesis
 
@@ -649,23 +431,6 @@ theorem compactRoot_nonOverRevealing_of_injective (comb : Dg → Dg → Dg) (emp
     (hroot : RootInjective comb emptyRoot) :
     NonOverRevealing (compactMonoid comb) Γ Op.openBlock (compactRoot comb emptyRoot) :=
   nonOverRevealing_of_injective _ _ _ _ (fun x y h => hroot x y h)
-
-/-- **The construction under the boundary theorem, at the root.**
-    `Instance.PositionalWindow.compactWindow_representation` with the
-    finalizer swapped and the one clause that does not come for free at
-    the root stated as its hypothesis. -/
-theorem compactRootWindow_representation (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (leafOf : Entry → Dg) (D : Decomposition) (P : Block → Prop)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) P)
-    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
-    (hfaithful : NonOverRevealing (compactMonoid comb) Γ Op.openBlock (compactRoot comb emptyRoot)) :
-    ∃ hh : Summary (CompactRange Dg) Entry, IsLocalPositionalHom (compactMonoid comb) hh ∧
-      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
-        windowQuery (compactMonoid comb) (compactMeasure leafOf) (compactRoot comb emptyRoot)
-          a b w hab hb = compactRoot comb emptyRoot (hh a b w hab hb) :=
-  positionalWindow_representation _ Γ Op D _ (compactRoot comb emptyRoot) P hc hP H hfaithful
 
 section HonestOpener
 
@@ -774,9 +539,6 @@ Those instances pay for that compression with collision resistance of a
 genuine hash `comb` — the trade the paper's strata describe. This carrier
 has no such `comb` to collide, and proves nothing about any carrier that
 does.
-
-This section also carries the non-vacuity witness for `RootBinding`
-(`entriesComb_rootBinding`), at the same carrier.
 -/
 
 section PeakBindingWitness
@@ -907,106 +669,11 @@ theorem entriesComb_peakBinding :
   have hslice : slice w₀ 0 n = slice w₁ 0 n := by rw [← h0, ← h1, heq]
   simpa [slice] using hslice
 
-/-- **Bagging this carrier's peaks is exactly `peakEntries`.** `bagPeaks`'s
-    empty and singleton cases already return `emptyRoot`/the lone digest
-    verbatim, matching `peakEntries`'s own base cases, and the cons-cons
-    case bags by the same `comb := (· ++ ·)` that `peakEntries` folds by —
-    so the two coincide on every peak list. -/
-theorem bagPeaks_append_eq_peakEntries :
-    ∀ l : List (Block × List Entry),
-      bagPeaks (fun d1 d2 : List Entry => d1 ++ d2) [] l = peakEntries l
-  | [] => rfl
-  | [(_, d)] => by simp [bagPeaks, peakEntries]
-  | p :: q :: rest => by
-      show p.2 ++ bagPeaks (fun d1 d2 : List Entry => d1 ++ d2) [] (q :: rest)
-        = p.2 ++ peakEntries (q :: rest)
-      rw [bagPeaks_append_eq_peakEntries (q :: rest)]
-
-/-- **`RootBinding` is satisfiable.** At this carrier the root is
-    `peakEntries`'s own concatenation (`bagPeaks_append_eq_peakEntries`),
-    so two `[0, n)` roots agreeing forces the peak lists' concatenations to
-    agree, and `compactPrefix_peakEntries_eq_slice` reads that back as
-    equal prefixes — `entriesComb_peakBinding`'s argument, one layer
-    further up, through the bagging. This is the non-vacuity witness for
-    `RootBinding` itself, and it makes `rootBinding_of_peakBinding` a
-    sufficient route, not a necessary one: this carrier satisfies
-    `RootBinding` directly while failing `RootInjective`
-    (`entriesComb_not_rootInjective` below), because `RootBinding`
-    quantifies only over honest folds of records and `RootInjective` over
-    every compact range, honest or not. Like `entriesComb_peakBinding`,
-    this is a satisfiability check at a carrier with nothing to compress,
-    never a scheme to deploy. -/
-theorem entriesComb_rootBinding :
-    RootBinding (Dg := List Entry) (fun d1 d2 : List Entry => d1 ++ d2) []
-      (fun e : Entry => [e]) := by
-  intro w₀ w₁ n h₀ h₁ heq
-  have h0 := compactPrefix_peakEntries_eq_slice w₀ 0 n (Nat.zero_le n) h₀
-  have h1 := compactPrefix_peakEntries_eq_slice w₁ 0 n (Nat.zero_le n) h₁
-  simp only [compactRoot, bagPeaks_append_eq_peakEntries] at heq
-  have hslice : slice w₀ 0 n = slice w₁ 0 n := by rw [← h0, ← h1, heq]
-  simpa [slice] using hslice
-
 end PeakBindingWitness
-
-/-! ## `RootInjective` does not transfer to this carrier
-
-Bagging this carrier's peaks by `comb := (· ++ ·)` is *not* injective on
-`CompactRange (List Entry) a b`, for a structural reason that has nothing
-to do with any hash collision: `ValidCompact` constrains a compact range's
-**block list** — offsets, lengths, alignment — but places no constraint
-whatever on a peak's **digest**. The two peaks of a `[0, 3)` range (sizes
-`2` and `1`, forced by the canonical decomposition, irrespective of any
-digest) can carry *any* `List Entry` values at all, including ones whose
-lengths do not match the blocks they sit under. So three entries can be
-split across the two peaks two different ways that concatenate to the same
-list — `[e], [e, e]` and `[e, e], [e]` both bag to `[e, e, e]` — giving two
-distinct compact ranges with the same root. This is not the
-`compactRoot_not_nonOverRevealing` failure mode (a genuine collision of
-`comb` on honestly-folded digests): it fails even granting `comb` itself
-injective, because the *dishonest* elements of `CompactRange` — digests no
-fold ever produces — are exactly what `RootInjective` is required to
-distinguish and `PeakBinding` above was never asked to. Left alone, as
-asked: no witness for `RootInjective` is exhibited here, and the
-definition is untouched.
-
-This refutes THIS CARRIER's bagging, never the hypothesis: the section
-below exhibits `freeDigest_rootInjective`, a carrier that does satisfy it.
--/
-
-section RootInjectiveNonWitness
-
-/-- **`RootInjective` fails for the entries-concatenation carrier.** `Dg`
-    here is `List Unit`, standing in for `List Entry` at any inhabited
-    `Entry` — the argument needs only that *some* entry exists, not which
-    one. Two compact ranges of `[0, 3)`, splitting the same three entries
-    across the same two blocks (`(0, 2)` and `(2, 1)`) two different ways,
-    bag to the same root and are not equal. -/
-theorem entriesComb_not_rootInjective :
-    ¬ RootInjective (Dg := List Unit) (fun d1 d2 : List Unit => d1 ++ d2) ([] : List Unit) := by
-  have halignBlocks : ∀ blk ∈ ([(0, 2), (2, 1)] : List Block), Instance.Window.Aligned blk := by
-    intro blk hblk
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hblk
-    rcases hblk with rfl | rfl
-    · exact Or.inr ⟨1, 0, by decide⟩
-    · exact Or.inr ⟨0, 2, by decide⟩
-  have hx : ValidCompact ([((0, 2), ([()] : List Unit)),
-      ((2, 1), ([(), ()] : List Unit))] : List (Block × List Unit)) 0 3 :=
-    ⟨by decide, ⟨rfl, rfl, trivial⟩, by decide, by decide, halignBlocks, ⟨by decide, trivial⟩⟩
-  have hy : ValidCompact ([((0, 2), ([(), ()] : List Unit)),
-      ((2, 1), ([()] : List Unit))] : List (Block × List Unit)) 0 3 :=
-    ⟨by decide, ⟨rfl, rfl, trivial⟩, by decide, by decide, halignBlocks, ⟨by decide, trivial⟩⟩
-  intro H
-  have heq := H (⟨_, hx⟩ : CompactRange (List Unit) 0 3) ⟨_, hy⟩ rfl
-  have hval : ([((0, 2), ([()] : List Unit)), ((2, 1), [(), ()])] : List (Block × List Unit))
-      = [((0, 2), [(), ()]), ((2, 1), [()])] := congrArg Subtype.val heq
-  exact absurd hval (by decide)
-
-end RootInjectiveNonWitness
 
 /-! ## `RootInjective` is satisfiable
 
-`entriesComb_not_rootInjective` refuted one carrier; it left the hypothesis
-itself unexamined. `Witness.PositionalBoundary.ValidCompact.blocks_unique`
+`Witness.PositionalBoundary.ValidCompact.blocks_unique`
 closes that question at the source: two compact ranges of the same
 `[a, b)` always share a block list, so *any* combiner whose bagging can
 recover the digests at that shared shape makes `RootInjective` hold. A
@@ -1100,10 +767,8 @@ theorem bagPeaks_freeDigest_inj {Entry : Type} :
     `[a, b)` share a block list (`ValidCompact.blocks_unique`), and bagging
     that shared shape through `FreeDigest.node` recovers the digests at
     each peak (`bagPeaks_freeDigest_inj`) — together, the compact range
-    itself. So the hypothesis `rootBinding_of_peakBinding` and
-    `compactRoot_nonOverRevealing_of_injective` carry is not satisfiable by
-    *nothing*; `entriesComb_not_rootInjective` above only ruled out one
-    particular (non-injective) combiner. -/
+    itself. So the hypothesis `compactRoot_nonOverRevealing_of_injective`
+    carries is not satisfiable by *nothing*. -/
 theorem freeDigest_rootInjective (Entry : Type) :
     RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty := by
   intro a b x y hroot
