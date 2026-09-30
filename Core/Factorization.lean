@@ -22,7 +22,7 @@ theorem determined_eq_proj {φ : Claim Entry Context} (hd : Determined φ) :
 
 /-- Determination, restated: `φ` is record-determined iff it factors through some
     record-only predicate `ψ`, i.e. is in the image of the pullback along
-    `World → Record`. -/
+    `Record × Context → Record`. -/
 theorem determined_iff_factors (φ : Claim Entry Context) :
     Determined φ ↔ ∃ ψ : Record Entry → Prop, φ = fun w _ => ψ w := by
   constructor

@@ -20,7 +20,7 @@ import Core.Admission
 are parameters, not axioms: every declaration that needs them takes them as a
 type argument — `{Entry Context : Type}` implicitly on most, explicitly where
 inference cannot recover them from the rest of the signature
-(`Core/Model.lean`'s `Record`/`World`/`Claim`, for instance) — so `Core` adds
+(`Core/Model.lean`'s `Record`/`Claim`, for instance) — so `Core` adds
 no axiom of its own beyond Lean's built-ins (`propext`, `Classical.choice`,
 `Quot.sound`). Where a declaration needs a witness context, it takes
 `[Nonempty Context]`, which `Classical.ofNonempty` consumes to produce the
@@ -48,7 +48,7 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
 * `Core.Axes` — record-determined, monotone, and the non-vacuity of `Determined`.
 * `Core.Commitment` — the abstract commitment scheme, its reading as a commitment to
   the prefix growth, its non-vacuity witnesses, and its incompressibility
-  (`no_commitment_over_bool`).
+  (`commitment_codomain_embeds_record`).
 * `Core.Schemes` — the verification scheme, snapshot/enduring soundness.
 * `Core.Stratum` — the list model at any closed stratum: `trichotomy_at` and
   `snapshot_at` as instances of `Core.Factoring`, record-only certifiability as

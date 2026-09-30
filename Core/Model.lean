@@ -10,7 +10,7 @@ and proved reflexive/transitive/antisymmetric directly rather than borrowed from
 `Entry` (the entry alphabet Σ) and `Context` (the ambient-context type Ξ) are
 parameters, not axioms: every declaration that needs them takes them as a
 type argument — implicit on most, explicit where inference cannot recover
-them from the rest of the signature (`Record`/`World`/`Claim` below) — so the
+them from the rest of the signature (`Record`/`Claim` below) — so the
 development adds no axiom of its own beyond Lean's own (`propext`,
 `Classical.choice`, `Quot.sound`). Where a declaration needs a witness context, it takes
 `[Nonempty Context]`, which `Classical.ofNonempty` consumes to produce the
@@ -69,11 +69,7 @@ theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : 
 /-- The list model's growth: records grow by appending, `⊑`. -/
 def prefixGrowth (Entry : Type) : Factoring.Growth (Record Entry) := ⟨Ext, ext_refl⟩
 
-/-- Worlds = R × Ξ, over an entry alphabet `Entry` and an ambient-context type
-    `Context`. -/
-abbrev World (Entry Context : Type) := Record Entry × Context
-
-/-- A claim is a predicate over worlds. -/
+/-- A claim is a predicate over worlds, `R × Ξ`. -/
 abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
 
 end EonEalm

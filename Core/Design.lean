@@ -14,10 +14,6 @@ those choices, over the model `Core.Factoring` states.
 * `DeterminedUnder o φ`: the designed record fixes `φ`. `CertifiableUnder`: a
   checker in the stratum that reads the designed record alone decides `φ`.
   Recording nothing is determination itself (`determinedUnder_const_iff`).
-  Recording one component of a context split in two is determination and
-  certifiability of the claim read over the record extended by that component
-  (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the trichotomy
-  applies to it.
 * `Owes`: the trust a claim owes under a design. A witness where the designed
   record does not fix it; a voucher where no checker in the stratum decides
   it even given the context, which is what is left to check once a witness
@@ -77,25 +73,6 @@ def CertifiableUnder (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (o : R → 
 theorem determinedUnder_const_iff {φ : R → X → Prop} :
     DeterminedUnder (fun _ _ => ()) φ ↔ Determined φ :=
   ⟨fun h w ξ ξ' => h w ξ ξ' rfl, fun h w ξ ξ' _ => h w ξ ξ'⟩
-
-/-- For a context split as `A × Y`, determination under the design that
-    records `A` is determination of the claim read over the record extended
-    by `A`, with `Y` the context left. -/
-theorem determinedUnder_fst_iff {A Y : Type} {φ : R → A × Y → Prop} :
-    DeterminedUnder (fun _ ξ => ξ.1) φ ↔ Determined (fun (p : R × A) y => φ p.1 (p.2, y)) := by
-  refine ⟨fun h p y y' => h p.1 (p.2, y) (p.2, y') rfl, ?_⟩
-  rintro h w ⟨a, y⟩ ⟨a', y'⟩ (rfl : a = a')
-  exact h (w, a) y y'
-
-/-- For a context split as `A × Y`, certifiability under the design that
-    records `A` is certifiability of the claim read over the record extended
-    by `A`. -/
-theorem certifiableUnder_fst_iff {A Y : Type} {eR : S.Enc R} {eA : S.Enc A}
-    {φ : R → A × Y → Prop} :
-    CertifiableUnder S eR eA (fun _ ξ => ξ.1) φ ↔
-      Certifiable S (S.prod eR eA) (fun (p : R × A) y => φ p.1 (p.2, y)) :=
-  ⟨fun ⟨W, eW, Chk, hChk, hφ⟩ => ⟨W, eW, Chk, hChk, fun p y => hφ p.1 (p.2, y)⟩,
-   fun ⟨W, eW, Chk, hChk, hφ⟩ => ⟨W, eW, Chk, hChk, fun w ξ => hφ (w, ξ.1) ξ.2⟩⟩
 
 /-- **The gate, under a design.** A checker reads only the designed record, so a
     claim it decides is determined under the design. -/
