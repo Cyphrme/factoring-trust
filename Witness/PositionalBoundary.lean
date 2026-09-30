@@ -414,7 +414,7 @@ def QueryLocal (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.l
     must produce. `sound_unsatisfiable` (below) is why: asking the
     conclusion to manufacture them is unconditionally unsatisfiable, by
     *any* scheme. -/
-def Sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def Sound (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
@@ -432,7 +432,7 @@ def Sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     proof exists for the conclusion to produce. This is not a property of
     any particular `Op`/`finalize`/`q`; the refutation never inspects them.
     It is why `Sound` above takes `hab`/`hb` as hypotheses instead. -/
-theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) :
@@ -447,7 +447,7 @@ theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Commitment Entry Co
 
 /-- **Completeness**, over arbitrary windows: every window the record has
     has an accepting certificate for the query's own value. -/
-def Complete (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def Complete (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
@@ -456,7 +456,7 @@ def Complete (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
 
 /-- A summary that arises as *some* accepted opening's recombination, over
     *some* record — the raw material `NonOverRevealing` compares. -/
-def Realized (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def Realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     {a b : Nat} (m : M a b) : Prop :=
   ∃ (w : Record Entry) (c : Cert M) (hcons : Consecutive (c.map Sigma.fst) a)
@@ -469,7 +469,7 @@ def Realized (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     structure the verifier compares fails this, and is excluded — named,
     stated once, used exactly where the extraction needs it (the empty,
     split, and width-one locality laws below), never hidden. -/
-def NonOverRevealing (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def NonOverRevealing (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val) : Prop :=
   ∀ (a b : Nat) (m m' : M a b), Realized Γm Γ Op m → Realized Γm Γ Op m' →
@@ -479,7 +479,7 @@ def NonOverRevealing (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     the `Realized` restriction is slack it never needs. This is the case of
     a verifier that compares the summaries themselves (the compact range's
     peak list, `Instance.PositionalWindow.compactFinalize`). -/
-theorem nonOverRevealing_of_injective (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem nonOverRevealing_of_injective (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (hinj : ∀ {a b : Nat} (m m' : M a b), finalize m = finalize m' → m = m') :
@@ -488,7 +488,7 @@ theorem nonOverRevealing_of_injective (Γm : PositionalMonoid M) (Γ : Commitmen
 
 section Extraction
 
-variable (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+variable (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 variable (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
 variable (finalize : ∀ {a b : Nat}, M a b → Val)
 variable (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)

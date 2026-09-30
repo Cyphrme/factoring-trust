@@ -195,7 +195,7 @@ theorem rangeClaim_hnp (Context : Type) [Nonempty Context] (μ : Entry → M) (f
     `endurance_construction` applied to `rangeClaim`'s `Determined`/`Monotone`/
     `HasChecker` facts, no new induction. -/
 theorem rangeClaim_enduring_exists (Context : Type) [Nonempty Context] {Comm : Type}
-    (μ : Entry → M) (finalize : M → V) (Γ : Commitment Entry Comm) (a b : Nat) (v : V) :
+    (μ : Entry → M) (finalize : M → V) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (a b : Nat) (v : V) :
     ∃ S : Scheme Γ (rangeClaim Γm Context μ finalize a b v), EnduringSound S :=
   endurance_construction Γ (rangeClaim Γm Context μ finalize a b v)
     (rangeClaim_determined Γm Context μ finalize a b v) (rangeClaim_monotone Γm Context μ finalize a b v)
@@ -246,7 +246,7 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
     `Effective.HonestGrammar.row4_not_certifiable`
     exhibits) cannot be honestly tagged "checked" at all. -/
 theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
-    (Γ : Commitment Entry Comm)
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Factoring.Determined (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry) (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧

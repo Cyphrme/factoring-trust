@@ -117,7 +117,7 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     `Total`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`:
     the verifiable case. -/
-theorem surety_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
+theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : Snapshot Signer ClassName) :

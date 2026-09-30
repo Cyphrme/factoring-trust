@@ -49,8 +49,8 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ak](#p-ak){#rg-ak} | model-data-complexity | model | stipulated | — |
 | [al](#p-al){#rg-al} | model-claim-determined | model | closed (mechanized) | $\decl{Factoring.Determined}$, $\decl{EonEalm.determined_iff_factors}$ |
 | [am](#p-am){#rg-am} | model-monotone | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{EonEalm.monotone_iff_projUpClosed}$ |
-| [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
-| [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
+| [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{Factoring.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
+| [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{Factoring.Commitment}$, $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
 | [ap](#p-ap){#rg-ap} | model-floor | model | stipulated | — |
 | [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{EonEalm.preimageVC_soundness_up_to_collision}$, $\decl{EonEalm.collisionCommitment}$ |
 | [ar](#p-ar){#rg-ar} | model-coinages | model | stipulated | — |

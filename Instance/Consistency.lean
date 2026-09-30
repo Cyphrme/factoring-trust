@@ -69,7 +69,7 @@ most one peak. That count is structural: it follows from the decomposition and
 the carrier alone, with no assumption about `comb`. The count bounds the
 certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
-(`EonEalm.Commitment.binding`, and `PeakBinding`/`RootBinding` below), and no
+(`EonEalm.prefix_commitment_binds`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
 inhabited, since there are infinitely many records. The carrier of
 `entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
@@ -207,7 +207,7 @@ theorem compactPrefixClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (leafO
 
 /-! ## The scheme -/
 
-variable (Γ : Commitment Entry Comm) (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
 
 /-- The claim's bounded scheme: `positionalWindowScheme` over `binaryCover`
     at the compact-range monoid and measure, complete on `Aligned` blocks
@@ -614,21 +614,21 @@ variable {M : Nat → Nat → Type}
     block at every commitment. Every accepted block is an honest fold, and
     every window's fold is `Realized` (`honestOpener_realized`) — which is
     what makes the refutation below bite. -/
-def honestOpener (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+def honestOpener (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) : Instance.PositionalWindow.BlockOpener Comm M where
   openBlock h blk m := ∃ (w : Record Entry) (hp : blk.1 + blk.2 ≤ w.length),
     Γ.C w = h ∧ m = Instance.PositionalWindow.blockFold Γm μ w blk hp
 
-theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) :
     Instance.PositionalWindow.OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
   rintro w blk m ⟨w', hp, hC, hm⟩
-  obtain rfl := Γ.binding w' w hC
+  obtain rfl := prefix_commitment_binds Γ w' w hC
   exact ⟨hp, hm⟩
 
 /-- Under the honest opener every window's fold is `Realized`: the
     single-block certificate opens and recombines to it. -/
-theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
+theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) :
     Realized Γm Γ (honestOpener Γm Γ μ).openBlock (positionalFold Γm μ w a b hab hb) := by

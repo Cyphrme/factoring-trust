@@ -253,7 +253,7 @@ refutes enduring soundness too. -/
 /-- Row 4's cell, closed: `stuckClaim` admits no snapshot-sound scheme with a
     `ComputablePred` verifier over any computable commitment. -/
 theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
-    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
+    [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hCComp : Computable Γ.C) :
     ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) :=
   certifiability_trilemma_impossibility Γ (stuckClaim Context) hCComp
@@ -263,7 +263,7 @@ theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm 
     otherwise buy: `EnduringSound` implies `SnapshotSound`, so the same refutation
     covers it. -/
 theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm : Type}
-    [Primcodable Comm] (Γ : Commitment Entry Comm) (hCComp : Computable Γ.C) :
+    [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hCComp : Computable Γ.C) :
     ¬ ∃ (S : Scheme Γ (stuckClaim Context)) (_ : Primcodable S.Proof),
         EnduringSound S ∧ ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
   rintro ⟨S, hSPC, hsound, hVComp⟩

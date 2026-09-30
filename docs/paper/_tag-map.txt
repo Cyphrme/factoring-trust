@@ -391,7 +391,7 @@ decl	Witness.Cells.undetermined_cell_empty_nonmonotone	D205
 decl	EonEalm.Record	D206
 decl	EonEalm.ext_refl	D207
 decl	TrichotomyComp.ComputableMembership	D208
-decl	EonEalm.Commitment	D209
+decl	Factoring.Commitment	D209
 decl	EonEalm.collision_extraction_reduction_of_noCollision	D210
 decl	Ceiling.trustSurface	D211
 decl	Ceiling.basis	D212

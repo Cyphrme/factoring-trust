@@ -163,7 +163,7 @@ theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure 
 Exactly `Witness.Positional`'s own interface sketch (module doc, "The
 positional window interface"). -/
 
-variable {Comm : Type} (Γ : EonEalm.Commitment Entry Comm)
+variable {Comm : Type} (Γ : Factoring.Commitment (EonEalm.prefixGrowth Entry) Comm)
 
 /-- The abstract positional block-opening relation: an opened value typed by
     the block's own endpoints. -/

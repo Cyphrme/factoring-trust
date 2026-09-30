@@ -254,7 +254,7 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
     `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
     and `EonEalm.endurance_construction` at `hasChecker_trivial`, the route
     the flat theorem takes through `rangeClaim`. -/
-theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
     Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧

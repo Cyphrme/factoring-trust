@@ -163,7 +163,7 @@ theorem lift_snapshot_scheme_of_membership [Primcodable Entry] [Primcodable EA]
     [Primcodable CommA] {CommB : Type} [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
     (CA : Record EA → CommA) (hC : Computable CA)
-    (ψ : Record EA → Prop) (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C)
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
     (h : ComputableMembership ψ) :
     ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
@@ -181,7 +181,7 @@ theorem membership_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ψ : Record EA → Prop) (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C)
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
     (h : ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
         EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) :
@@ -199,7 +199,7 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ψ : Record EA → Prop) (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C) :
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
     (∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
         EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
@@ -238,7 +238,7 @@ theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primco
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : EonEalm.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C) :
+    (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
     ¬ ∃ (S : EonEalm.Scheme ΓB (liftedClaim (EA := Entry) (Context := Context) embed CA
           (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
             (Effective.NonCertifiable.stuckClaim_determined Context))))
@@ -256,7 +256,7 @@ theorem stuck_lift_hypotheses_inhabited :
     ∃ (embed : EonEalm.Record Entry → Entry) (CA : EonEalm.Record Entry → EonEalm.Record Entry),
       Computable embed ∧ (∀ h h', embed h = embed h' → h = h') ∧
       Computable CA ∧ (∀ w w', CA w = CA w' → w = w') ∧
-      ∃ ΓB : EonEalm.Commitment Entry (EonEalm.Record Entry), Computable ΓB.C := by
+      ∃ ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) (EonEalm.Record Entry), Computable ΓB.C := by
   obtain ⟨embed, hE, hinj⟩ :=
     exists_computable_injective_embed (Entry := Entry) (EonEalm.Record Entry)
   exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,

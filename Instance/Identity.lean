@@ -303,7 +303,7 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     `jointConsistent_not_monotone` could not make at `E := Bool`: view
     consistency, in this model's own `Claim` type, admits no enduring-sound
     scheme, under the stated two-distinct-tagged-entries hypothesis. -/
-theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment Entry Comm)
+theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
     (hne : e1 ≠ e2) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (splitClaim (Context := Context) tag), EnduringSound S := by
@@ -386,7 +386,7 @@ theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
     distinct entries, no scheme over any commitment is even snapshot-sound
     for it. -/
 theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
-    (Γ : Commitment Entry Comm) :
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ¬ ∃ S : Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
       SnapshotSound S :=
   determination_gate (oneView_agreement_undetermined hne)
@@ -413,7 +413,7 @@ theorem divergence_monotone (tag : Entry → Bool) :
 
 /-- **Disagreement has an enduring scheme** over every commitment, at the
     oracle stratum: it is determined and monotone. -/
-theorem divergence_enduring [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem divergence_enduring [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     ∃ S : Scheme Γ (splitDiverge (Context := Context) tag), EnduringSound S :=
   (endurance_iff_monotone Γ _ (splitDiverge_determined tag) (hasChecker_trivial _)).mpr
@@ -423,7 +423,7 @@ theorem divergence_enduring [Nonempty Context] {Comm : Type} (Γ : Commitment En
     it has a snapshot-sound scheme at the oracle stratum, over any
     commitment — verifiable only as of the record it names, never enduring
     (`no_enduring_scheme_for_view_consistency`). -/
-theorem splitClaim_snapshot [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
+theorem splitClaim_snapshot [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     ∃ S : Scheme Γ (splitClaim (Context := Context) tag), SnapshotSound S :=
   (snapshot_iff_determined_ALL Γ (splitClaim (Context := Context) tag)).mpr

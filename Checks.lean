@@ -761,14 +761,16 @@ example : Trichotomy.Transport.VCImageSound (idCommitment (Entry := Bool)) :=
     witness and differs only in `VC`: that witness's `VC` also accepts to the
     target `none` from any source, and `none` is no record's commitment, which
     is exactly what breaks image soundness there. -/
-def someImageSoundCommitment : Commitment Bool (Option (Record Bool)) where
-  VCProof := Unit
+def someImageSoundCommitment : Factoring.Commitment (prefixGrowth Bool) (Option (Record Bool)) where
   C := some
-  VC := fun h₀ h _ => ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
-  soundness := by
-    rintro w₀ w h₀ h _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
-    simp at h0 hh; subst h0; subst hh; exact hab
-  completeness := fun w₀ w hext => ⟨(), w₀, w, rfl, rfl, hext⟩
+  VCProof := Unit
+  VC h₀ h _ := ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
+  sound := by
+    rintro w₀ w _ ⟨a, b, h0, hh, hab⟩
+    obtain rfl := Option.some.inj h0
+    obtain rfl := Option.some.inj hh
+    exact hab
+  complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
 open Trichotomy.Transport in
 /-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
@@ -1127,9 +1129,9 @@ example : ErasesNothing (inclGrowth ℕ) := fun _ _ h => h
 
 /-- A log erases nothing: over the identity commitment to records growing by
     prefix, every presence claim endures. -/
-example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := ℕ)).extension.C
+example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := ℕ)).C
     (prefixGrowth ℕ).grow (present Bool e) :=
-  (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment.extension).mp
+  (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment).mp
     fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
 
 /-- Growth that may overwrite the record: any record may follow any other. -/

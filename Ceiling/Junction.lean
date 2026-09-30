@@ -243,7 +243,7 @@ end RecordRealizationNonvacuity
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
-def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
+def Discharges {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload) : Prop :=
   SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m)) c
 
@@ -254,7 +254,7 @@ def Discharges {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm) (φ
     genuinely needs both halves of `Discharges` — the first half alone is a
     function with nothing to apply it to, the second alone is an
     unauthenticated acceptance with no guarantee it means anything. -/
-theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (h : Discharges Γ φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
   obtain ⟨hsound, c, hc⟩ := h
@@ -268,7 +268,7 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Commitm
     scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
     the accounting-side flag and the realization's own law combining to
     produce a scheme-world fact, not decoration. -/
-theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
     Discharges Γ φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (Γ.C []) c := by
@@ -287,7 +287,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
-theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (ρ : RecordRealization Payload Entry a)
     (S : Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
@@ -318,16 +318,16 @@ def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
     the difference between "a scheme exists because SOME claim is
     `Determined`" (needs choice to name a representative world) and "THIS
     claim needs no representative at all." -/
-def trivialScheme {Comm : Type} (Γ : Commitment Entry Comm) : Scheme Γ (trivialClaim Entry Context) where
+def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme Γ (trivialClaim Entry Context) where
   Proof := Unit
   V := fun _ _ => True
   completeness := fun _ _ _ => ⟨(), trivial⟩
 
-theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Commitment Entry Comm) :
+theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme Γ) :=
   fun _ _ _ _ => trivial
 
-theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
+theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ∃ S : Scheme Γ (trivialClaim Entry Context), SnapshotSound S :=
   ⟨trivialScheme Γ, trivialScheme_snapshotSound Γ⟩
 
@@ -343,7 +343,7 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Commitment Entry Comm) :
     a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
     everything in `Ceiling/` that depends on it, in that choice's absence. -/
-theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
+theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
     ∃ S : Scheme Γ (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
   obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
@@ -370,7 +370,7 @@ variable {Tag Signer : Type} [DecidableEq Tag]
     statement to negate. The genuine node/scheme interaction lives in
     `discharges_forces_binding`, not here; what this theorem adds is `φ_bind`
     and `a` co-occurring in one theorem's conclusion. -/
-theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry Comm)
+theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
@@ -478,7 +478,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
     vouch its own `tagOf` payload besides). `ρ` is threaded through
     for `Discharges` to be well-typed — supplied by the caller (an instance)
     or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
-theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
+theorem ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :

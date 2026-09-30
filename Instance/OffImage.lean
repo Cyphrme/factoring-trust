@@ -44,7 +44,7 @@ open Instance.PositionalWindow
 open Witness.Positional
 
 variable {Entry Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid M)
-  (Γ : Commitment Entry Comm)
+  (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 
 /-- An opener that answers honestly at every commitment a record produces and
     accepts anything at a digest no record produces. `OpeningSound` and
@@ -60,7 +60,7 @@ theorem offImageOpener_sound (μ : PositionalMeasure M Entry) :
     OpeningSound Γm Γ (offImageOpener Γm Γ μ) μ := by
   rintro w blk m (hout | ⟨w', hw', hp, hm⟩)
   · exact absurd rfl (hout w)
-  · obtain rfl := Γ.binding w' w hw'
+  · obtain rfl := prefix_commitment_binds Γ w' w hw'
     exact ⟨hp, hm⟩
 
 /-- Complete for every predicate `P`, so the counterexample does not rely on
@@ -115,16 +115,16 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
 /-- A lawful commitment whose codomain is strictly larger than its image:
     `C := some`, with `none` produced by no record — the hypothesis of
     `positionalWindowScheme_not_imageSound`, met. -/
-def someCommitment : Commitment Entry (Option (Record Entry)) where
-  VCProof := Unit
+def someCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record Entry)) where
   C := some
+  VCProof := Unit
   VC h₀ h _ := ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ w₀ ⊑ w
-  soundness := by
-    rintro _ _ _ _ _ ⟨a, b, rfl, rfl, hab⟩ h0 hh
-    simp only [Option.some.injEq] at h0 hh
-    subst h0 hh
+  sound := by
+    rintro _ _ _ ⟨a, b, h0, hh, hab⟩
+    obtain rfl := Option.some.inj h0
+    obtain rfl := Option.some.inj hh
     exact hab
-  completeness w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
+  complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
 /-- `none` is outside `someCommitment`'s image. -/
 theorem someCommitment_none_off_image : ∀ w, (someCommitment (Entry := Entry)).C w ≠ none :=

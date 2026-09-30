@@ -34,7 +34,7 @@ def HasChecker (ψ : Record Entry → Prop) : Prop :=
 
 /-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate
     form — no bundled prover. -/
-structure Scheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) where
+structure Scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) where
   /-- The certificate type. -/
   Proof : Type
   /-- The verifier. -/
@@ -45,13 +45,13 @@ structure Scheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Co
 
 /-- Snapshot soundness (context-independence): acceptance forces `φ` at every
     context, for the record it names. -/
-def SnapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+def SnapshotSound {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ ξ, φ w ξ
 
 /-- Enduring soundness (temporal): acceptance forces `φ` at every extension and
     every context. -/
-def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+def EnduringSound {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (S : Scheme Γ φ) : Prop :=
   ∀ w c, S.V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ
 
@@ -59,7 +59,7 @@ def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry C
     gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
     `ξ′`. No witness context is needed: this reasons at the two contexts a use
     already supplies. -/
-theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entry Comm}
+theorem snapshot_characterization_determined {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm}
     {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Factoring.Determined φ := by
   intro w ξ ξ'
   constructor
@@ -71,7 +71,7 @@ theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entr
     exact hsound w c hc ξ
 
 /-- Enduring soundness implies snapshot soundness via `w′ := w`. -/
-theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+theorem enduringSound_snapshotSound {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     {S : Scheme Γ φ} (h : EnduringSound S) : SnapshotSound S :=
   fun w c hacc ξ => h w c hacc w ξ (ext_refl w)
 

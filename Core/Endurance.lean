@@ -21,28 +21,28 @@ variable {Entry Context : Type} [Nonempty Context]
 /-- The verified enduring-scheme construction. Completeness exhibits `c` directly from
     the oracle witness and the reflexive `VC`-completeness proof — no prover function
     is bundled. -/
-def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+def enduringScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := Record Entry × Witness × Γ.VCProof
-  V := Factoring.enduringVerifier Γ.extension Chk
+  V := Factoring.enduringVerifier Γ Chk
   completeness := fun w ξ hφ => by
     have hφ' : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
     obtain ⟨t, ht⟩ := (hnp w).mp hφ'
-    obtain ⟨π, hπ⟩ := Γ.completeness w w (ext_refl w)
+    obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
     exact ⟨(w, t, π), ht, hπ⟩
 
 /-- The enduring scheme is enduring-sound for a monotone claim:
     `Factoring.enduringVerifier_sound` at prefix growth. -/
-theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem enduringScheme_enduringSound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) :
     EnduringSound (enduringScheme Γ φ hd Witness Chk hnp) :=
-  Factoring.enduringVerifier_sound Γ.extension
+  Factoring.enduringVerifier_sound Γ
     (fun w ξ => (determinedProj_iff hd w ξ).symm.trans (hnp w)) (G := prefixGrowth Entry) hm
 
 /-- Endurance construction, packaged: the reverse direction of `trichotomy_ALL_iff`. -/
-theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem endurance_construction {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, EnduringSound S :=
   (trichotomy_ALL_iff Γ φ).mpr ⟨hd, hnp, hm⟩
@@ -52,13 +52,13 @@ theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : 
     `φ` to every `w' ⊒ w` at the *same* `ξ`, which is `Monotone` verbatim. Neither `hd`
     nor `hnp` is needed for this direction — they are carried only so the signature
     matches `endurance_iff_monotone`'s other leg. -/
-theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+theorem endurance_forces_monotone {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (hd : Factoring.Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
     (hsound : EnduringSound S) : Factoring.Monotone (prefixGrowth Entry) φ :=
   (determined_monotone_of_enduringAt ((enduringAt_oracle_iff Γ φ).mpr ⟨S, hsound⟩)).2
 
 /-- Endurance, packaged as a single iff. -/
-theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem endurance_iff_monotone {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔ Factoring.Monotone (prefixGrowth Entry) φ :=
   ⟨fun ⟨_, hS⟩ => endurance_forces_monotone hd hnp hS,

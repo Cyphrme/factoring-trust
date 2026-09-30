@@ -138,7 +138,7 @@ theorem computable_closed : computable.Closed where
     `Monotone`. Both sides are, by definition, `EnduringAt` and `Certifiable` at the
     `computable` stratum, so this is `trichotomy_at` there. -/
 theorem comp_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
+    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
     (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
@@ -172,7 +172,7 @@ theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
     `snapshot_at` at the `computable` stratum, with `Primrec.eq` supplying the
     equality. -/
 theorem trichotomy_snap_COMP_iff
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hCComp : Computable Γ.C) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
@@ -190,7 +190,7 @@ theorem trichotomy_snap_COMP_iff
     certifies. A direct consequence of `trichotomy_snap_COMP_iff`'s forward
     direction, and a fortiori no enduring-sound such scheme either. -/
 theorem certifiability_trilemma_impossibility
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hCComp : Computable Γ.C) (hd : Factoring.Determined φ)
     (hnc : ¬ ComputableMembership (determinedProj φ hd)) :
     ¬ ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
@@ -209,7 +209,7 @@ factoring by parts has the same factors. -/
 /-- Verification of a list-model claim over `Γ`, indexed by the stratum's power
     (`false` the oracle, `true` the computable stratum) and by growth (`false`
     the snapshot, `true` growth by prefix). -/
-def verification {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
+def verification {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     [Primcodable Γ.VCProof] : Bool → Bool → Claim Entry Context → Prop
   | false, false, φ => SnapshotAt oracle () Γ φ
   | true, false, φ => SnapshotAt computable (inferInstance : Primcodable Comm) Γ φ
@@ -225,7 +225,7 @@ def verification {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
     and vacuous at the oracle, and a condition `C` on growth vacuous for the
     snapshot, has `A` determination, `B` computable certifiability, and `C`
     monotonicity on the determined claims (uniqueness). -/
-theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm)
+theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     [Primcodable Γ.VCProof] (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∀ s g (φ : Claim Entry Context), verification Γ s g φ ↔
@@ -341,13 +341,12 @@ theorem extComputable :
     `EonEalm.idCommitment`/`idCommitmentComp`, but built here rather than reused: its
     `VC`-decidability proof is `[DecidableEq Entry]`-sourced; `soundness`/
     `completeness` are copied verbatim since they carry no computability content. -/
-def idCommitmentPC : Commitment Entry (Record Entry) where
-  VCProof := Unit
+def idCommitmentPC : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
   C := id
-  VC := fun h₀ h _ => h₀ ⊑ h
-  soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
-    simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
-  completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
+  VCProof := Unit
+  VC h₀ h _ := h₀ ⊑ h
+  sound _ _ _ h := h
+  complete _ _ h := ⟨(), h⟩
 
 -- Registered explicitly rather than left to instance search: synthesizing
 -- `Primcodable idCommitmentPC.VCProof` on demand does not reliably unfold the

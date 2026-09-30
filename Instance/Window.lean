@@ -242,7 +242,7 @@ structure Decomposition where
       is `(cover a b).length`, bounded here by `bound a b`. -/
   count : ∀ a b, (cover a b).length ≤ bound a b
 
-variable {Comm : Type} (Γ : Commitment Entry Comm)
+variable {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 
 /-! ## The abstract opening relation
 
@@ -250,7 +250,7 @@ variable {Comm : Type} (Γ : Commitment Entry Comm)
 and nothing else: soundness (`H`,
 `OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
 hypotheses on the theorems that consume them, never fields — the reverse of
-`Core.Commitment`, which takes `Commitment.soundness` as a field, unconditionally
+`Factoring.Commitment`, which takes `Commitment.sound` as a field, unconditionally
 required, while the collision extraction discharges it at the effective stratum
 (cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `canonicalOpener` below is this
@@ -320,7 +320,7 @@ theorem canonicalOpener_sound (μ : Entry → M) :
     OpeningSound Γm Γ (canonicalOpener Γm Γ μ) μ := by
   intro w blk m hopen
   obtain ⟨w', hw', hpresent, hm⟩ := hopen
-  have hww' : w' = w := Γ.binding w' w hw'
+  have hww' : w' = w := prefix_commitment_binds Γ w' w hw'
   subst hww'
   exact ⟨hpresent, hm⟩
 
@@ -1557,7 +1557,7 @@ theorem prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M �
     `prefixScheme_certLen` for free: a direct application at this instance's
     own `(M, μ, finalize)`, no new proof content. -/
 theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
-    {Comm : Type} (Γ : Commitment Entry Comm) (Op : BlockOpener Comm (List Entry))
+    {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : BlockOpener Comm (List Entry))
     (hc : OpeningCompleteOn (listMonoid Entry) Γ Op (refuteMeasure refutes) Aligned)
     (h : Comm) (c : List (Block × List Entry))
     (hacc : (prefixScheme (listMonoid Entry) Γ Op Context (refuteMeasure refutes) List.isEmpty b

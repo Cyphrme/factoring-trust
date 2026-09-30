@@ -53,7 +53,7 @@ theorem ext_trans {Entry : Type} {w w' w'' : Record Entry} (h1 : w ⊑ w') (h2 :
   exact ⟨u ++ u', by rw [hu', hu, List.append_assoc]⟩
 
 /-- Prefix is antisymmetric. Proved by induction for the same reason as `ext_refl`:
-    `Commitment.binding` rests on it, so an axiom here would reach every theorem
+    `prefix_commitment_binds` rests on it, so an axiom here would reach every theorem
     that uses binding. -/
 theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : w' ⊑ w) :
     w = w' := by

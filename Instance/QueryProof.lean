@@ -145,7 +145,7 @@ Unit`), i.e. the whole witnessing prefix: this leg proves existence, not succinc
 which is exactly why the concrete, bounded scheme is exhibited separately
 (`Instance.Window.prefixScheme`). -/
 
-theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) (v : V) :
+theorem queryClaim_enduring_exists [Nonempty Context] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
   endurance_construction Γ (queryClaim Γm μ finalize Context b v)
     (queryClaim_determined Γm μ finalize b v)
@@ -188,7 +188,7 @@ def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Co
 /-- The enduring scheme, at the oracle stratum, exactly as `queryClaim_enduring_exists`
     hands it to every instance of the query class. -/
 theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
-    {Comm : Type} (Γ : Commitment Entry Comm) (b : Nat) :
+    {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) :
     ∃ S : Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b), EnduringSound S :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
@@ -260,7 +260,7 @@ theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
     applied, the query scheme's positive result mirrored by its negative complement. -/
-theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Commitment Entry Comm)
+theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
     ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=

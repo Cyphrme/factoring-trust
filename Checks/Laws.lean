@@ -30,8 +30,8 @@ starts or stops using a law fails the build.
   determination (`Factoring.Certifiable.determined`); the sufficiency half
   (`Iff.mpr`) charges `sufficiency`. The snapshot forms over the list model's
   commitment build a verifier that needs that commitment injective, which is
-  `EonEalm.prefix_commitment_binds` read through `Commitment.binding`, so
-  their sufficiency half charges Incompressibility as well.
+  `EonEalm.prefix_commitment_binds`, so their sufficiency half charges
+  Incompressibility as well.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
@@ -154,7 +154,7 @@ def halves : Array Halves :=
   let snapshot := #["Determination", "Certifiability"]
   let suff := #[sufficiency.name]
   -- The list model's snapshot verifier recomputes a commitment, so it is
-  -- sound only because the commitment binds (`Commitment.binding`).
+  -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
   #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },

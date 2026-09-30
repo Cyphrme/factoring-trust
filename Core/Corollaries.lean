@@ -42,7 +42,7 @@ omit [Nonempty Context] in
     that sees only the commitment cannot tell apart two contexts that leave the
     record the same, and completeness at one forces acceptance at the other. A
     direct consequence of `snapshot_characterization`'s forward direction. -/
-theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
+theorem determination_gate {Comm : Type} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   fun ⟨S, hsound⟩ => hnd (snapshot_characterization_determined S hsound)
 
@@ -57,7 +57,7 @@ theorem hasChecker_trivial (ψ : Record Entry → Prop) : HasChecker ψ :=
     `hasChecker_trivial`: `φ` admits a snapshot-sound scheme iff `φ` is
     `Determined` — no separate certifiability conjunct, since it never restricts
     anything at this stratum. -/
-theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Factoring.Determined φ := by
   constructor
   · rintro ⟨S, hsound⟩
@@ -68,7 +68,7 @@ theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. A direct two-line consequence of `endurance_iff_monotone`'s forward
     direction. -/
-theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem eon_trilemma_impossibility {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) (hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) :
     ¬ ∃ S : Scheme Γ φ, EnduringSound S := by
   intro hex
@@ -139,7 +139,7 @@ theorem failureMode_cases (φ : Claim Entry Context) :
     `determination_gate` directly, and enduring-soundness fails a fortiori
     (`enduringSound_snapshotSound` would otherwise hand `determination_gate`
     a snapshot-sound witness). -/
-theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Entry Comm)
+theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (h : failureMode φ = some .determination) :
     (¬ ∃ S : Scheme Γ φ, SnapshotSound S) ∧ (¬ ∃ S : Scheme Γ φ, EnduringSound S) := by
   rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨hd, _, heq⟩ | ⟨hd, _, _, heq⟩ | ⟨hd, _, _, heq⟩
@@ -153,7 +153,7 @@ theorem failureMode_determination_no_scheme {Comm : Type} (Γ : Commitment Entry
     not stopped at `.determination` or `.certifiability` — i.e. is `none` or
     `.monotonicity`, the one axis snapshot-soundness never depends on. Exactly
     `Core.Snapshot.snapshot_characterization`, repackaged through `failureMode`. -/
-theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Entry Comm)
+theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
     (failureMode φ = none ∨ failureMode φ = some .monotonicity) ↔
       ∃ S : Scheme Γ φ, SnapshotSound S := by
@@ -173,7 +173,7 @@ theorem failureMode_le_certifiability_iff {Comm : Type} (Γ : Commitment Entry C
 /-- **Enduring level.** An enduring-sound scheme exists iff every gate passes
     — `failureMode` is `none`. Exactly `trichotomy_ALL_iff`, repackaged
     through `failureMode`. -/
-theorem failureMode_eq_none_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem failureMode_eq_none_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     failureMode φ = none ↔ ∃ S : Scheme Γ φ, EnduringSound S := by
   rw [trichotomy_ALL_iff]
   rcases failureMode_cases φ with

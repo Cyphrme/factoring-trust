@@ -277,7 +277,7 @@ theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Factoring.Determined φ
     monotonicity for free by transitivity, and the enduring scheme follows with
     no further hypothesis on `φ` itself (in particular `φ` need not be
     `Monotone`). -/
-theorem asOf_enduring {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem asOf_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
   endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)

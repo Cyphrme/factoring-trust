@@ -7,13 +7,13 @@ The general `accepts → φ ∨ ∃ collision` shape: replay the snapshot verifi
 **arbitrary** commitment function `Cw` — not assumed binding — and show acceptance
 forces either a genuine witness at exactly the claimed record, or a `Cw`-collision.
 This is the pattern a concrete effective-stratum instantiation discharges instead of
-assuming unconditional extension soundness the way `Core.Commitment`'s idealized
-`Commitment.soundness` does.
+assuming unconditional extension soundness the way the idealized
+`Factoring.Commitment.sound` does.
 
 Two strata live here and must not be conflated.
 
-*Above* the reduction sits `Commitment`, which is provably incompressible: its
-theorem `Commitment.binding` **is**
+*Above* the reduction sits `Commitment`, which is provably incompressible: the
+theorem `prefix_commitment_binds` **is**
 `NoCollision` on the nose, so the collision-resistance hypothesis from which
 `collisionCommitment` below derives soundness is necessary as well as sufficient — an
 honest routing, but one that buys no compression, because no routing can. A hash is
@@ -106,7 +106,7 @@ theorem preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry �
     here it is discharged from a stated property of `C`, which is what an
     effective-stratum instance has to do.
 
-    `hnc` cannot be weakened: `NoCollision Cw` is `Commitment.binding`'s statement
+    `hnc` cannot be weakened: `NoCollision Cw` is `prefix_commitment_binds`'s statement
     on the nose, which every `Commitment` with `C := Cw` satisfies. That is not a
     defect of this construction but the shape of the obstruction — `Commitment` is
     incompressible (`Core.Commitment.commitment_codomain_embeds_record` and the
@@ -114,25 +114,24 @@ theorem preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry �
     can hand back a compressing one, and the reduction's real reach is the
     hypothesis-free statements above, which never mention `Commitment`. -/
 def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoCollision Cw) :
-    Commitment Entry Comm where
-  VCProof := Record Entry × Record Entry
+    Factoring.Commitment (prefixGrowth Entry) Comm where
   C := Cw
+  VCProof := Record Entry × Record Entry
   VC := preimageVC Cw
-  soundness := fun w₀ w _h₀ _h π hvc h₀eq heq => by
-    subst h₀eq; subst heq
+  sound w₀ w π hvc := by
     rcases preimageVC_soundness_up_to_collision Cw w₀ w π hvc with
       hx | ⟨hne, hc⟩ | ⟨hne, hc⟩
     · exact hx
     · exact absurd (hnc _ _ hc) hne
     · exact absurd (hnc _ _ hc) hne
-  completeness := preimageVC_completeness Cw
+  complete := preimageVC_completeness Cw
 
 /-- Non-vacuity for `collisionCommitment`, and a commitment whose `C` is not `id`:
     `Option.some` is injective into a codomain that is not `Record`, so distinctness
     from `idCommitment` is by type rather than by an entry-alphabet assumption the
     model does not license. It is an *expanding* commitment — which is as far as any
     `Commitment` can move from `id`, incompressibility being a theorem. -/
-def optionCommitment : Commitment Entry (Option (Record Entry)) :=
+def optionCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record Entry)) :=
   collisionCommitment Option.some (fun _ _ h => Option.some.inj h)
 
 end EonEalm

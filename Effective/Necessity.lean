@@ -99,7 +99,7 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
     commitment. This is why the context leg has content to drop in the
     first place. -/
 theorem context_factor_live {Entry Context : Type} {Comm : Type}
-    (Γ : Commitment Entry Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, Factoring.Monotone (prefixGrowth Entry) φ ∧ ¬ ∃ S : Scheme Γ φ, SnapshotSound S := by
   obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
   exact ⟨φ, hm, determination_gate hnd⟩

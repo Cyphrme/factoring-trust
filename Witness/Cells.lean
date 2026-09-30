@@ -188,7 +188,7 @@ elsewhere. -/
     cell rather than the shared theorem twice under different names. The
     emptiness is the determination gate's content, not an accident of the
     table shape. -/
-theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem undetermined_cell_empty {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
@@ -196,7 +196,7 @@ theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ :
     `¬Monotone` hypothesis carried only so the table can cite a distinct
     name for the distinct nominal cell; the gate itself never inspects
     it. -/
-theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
+theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 

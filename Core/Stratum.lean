@@ -6,7 +6,7 @@ import Core.Schemes
 The list model's forms of the trichotomy and the snapshot leg at a stratum,
 each an instance of `Core.Factoring`'s one theorem. The list model grows by
 prefix (`prefixGrowth`), its commitments are `Factoring.Commitment`s at that
-growth (`Commitment.extension`), and its claims read a context, so it states
+growth, and its claims read a context, so it states
 certifiability fibred on determination: a checker for the determined
 projection, `Certifiable S eR (determinedProj φ hd)`. `certifiable_iff_proj`
 shows that is `Factoring.Certifiable`, record-only certifiability of the claim
@@ -43,27 +43,27 @@ def Certifiable (S : Stratum.{u}) (eR : S.Enc (Record Entry)) (ψ : Record Entry
 /-- A commitment admissible in `S`: its commitment function is an admissible map
     and its extension check `VC` a verifier predicate. -/
 structure CommitmentAt (S : Stratum.{u}) {Comm : Type} (eR : S.Enc (Record Entry))
-    (eC : S.Enc Comm) (Γ : Commitment Entry Comm) where
+    (eC : S.Enc Comm) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) where
   /-- The encoding of `VC`'s proofs. -/
   eπ : S.Enc Γ.VCProof
   C_fn : S.Fn eR eC Γ.C
   VC_dec : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2)
 
 /-- `φ` admits a snapshot-sound scheme whose verifier lies in `S`. -/
-def SnapshotAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Commitment Entry Comm)
+def SnapshotAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) : Prop :=
   ∃ (Sc : Scheme Γ φ) (eP : S.Enc Sc.Proof), SnapshotSound Sc ∧
     S.Dec (S.prod eC eP) (fun p => Sc.V p.1 p.2)
 
 /-- `φ` admits an enduring-sound scheme whose verifier lies in `S`. -/
-def EnduringAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Commitment Entry Comm)
+def EnduringAt (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) : Prop :=
   ∃ (Sc : Scheme Γ φ) (eP : S.Enc Sc.Proof), EnduringSound Sc ∧
     S.Dec (S.prod eC eP) (fun p => Sc.V p.1 p.2)
 
 section Bridges
 
-variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {Γ : Commitment Entry Comm}
+variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm}
   {φ : Claim Entry Context}
 
 /-- An enduring scheme in `S` is a verifier in `S` sound along `⊑`. -/
@@ -96,7 +96,7 @@ end Bridges
     soundness at the same record give determination, and at an extension,
     monotonicity. Neither reads the verifier's class. -/
 theorem determined_monotone_of_enduringAt {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm}
-    {Γ : Commitment Entry Comm} {φ : Claim Entry Context} (h : EnduringAt S eC Γ φ) :
+    {Γ : Factoring.Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context} (h : EnduringAt S eC Γ φ) :
     Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   have h := enduringAt_iff_verifiable.mp h
   ⟨h.determined ext_refl, h.monotone (G := prefixGrowth Entry)⟩
@@ -107,12 +107,12 @@ variable [Nonempty Context]
     growth, with certifiability read at the determined projection
     (`certifiable_iff_proj`). -/
 theorem trichotomy_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
-    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment Entry Comm}
+    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm}
     (hΓ : CommitmentAt S eR eC Γ) (φ : Claim Entry Context) :
     EnduringAt S eC Γ φ ↔
       ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   enduringAt_iff_verifiable.trans
-    ((Factoring.trichotomy hS Γ.extension hΓ.eπ hΓ.C_fn hΓ.VC_dec φ).trans
+    ((Factoring.trichotomy hS Γ hΓ.eπ hΓ.C_fn hΓ.VC_dec φ).trans
       ⟨fun ⟨hc, hm⟩ => let ⟨hd, h⟩ := certifiable_iff_proj.mp hc; ⟨hd, h, hm⟩,
         fun ⟨hd, h, hm⟩ => ⟨certifiable_iff_proj.mpr ⟨hd, h⟩, hm⟩⟩)
 
@@ -120,26 +120,26 @@ theorem trichotomy_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
     verifier compares commitments by raw equality, so equality on `Comm` must be
     a verifier predicate (`hEq`) where the enduring leg asks for `VC`. -/
 theorem snapshot_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
-    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment Entry Comm}
+    {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Factoring.Commitment (prefixGrowth Entry) Comm}
     (hC : S.Fn eR eC Γ.C) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (φ : Claim Entry Context) :
     SnapshotAt S eC Γ φ ↔ ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd) :=
   snapshotAt_iff_verifiable.trans
-    ((Factoring.snapshot hS Γ.C Γ.binding hC hEq φ).trans certifiable_iff_proj)
+    ((Factoring.snapshot hS Γ.C (prefix_commitment_binds Γ) hC hEq φ).trans certifiable_iff_proj)
 
 /-! ## The oracle stratum -/
 
 /-- Every commitment is admissible at the oracle stratum. -/
-def oracleCommitment {Comm : Type} (Γ : Commitment Entry Comm) : CommitmentAt oracle () () Γ :=
+def oracleCommitment {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : CommitmentAt oracle () () Γ :=
   ⟨(), trivial, trivial⟩
 
 omit [Nonempty Context] in
-theorem enduringAt_oracle_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem enduringAt_oracle_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     EnduringAt oracle () Γ φ ↔ ∃ S : Scheme Γ φ, EnduringSound S :=
   ⟨fun ⟨Sc, _, h, _⟩ => ⟨Sc, h⟩, fun ⟨Sc, h⟩ => ⟨Sc, (), h, trivial⟩⟩
 
 omit [Nonempty Context] in
-theorem snapshotAt_oracle_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem snapshotAt_oracle_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     SnapshotAt oracle () Γ φ ↔ ∃ S : Scheme Γ φ, SnapshotSound S :=
   ⟨fun ⟨Sc, _, h, _⟩ => ⟨Sc, h⟩, fun ⟨Sc, h⟩ => ⟨Sc, (), h, trivial⟩⟩
 
@@ -153,7 +153,7 @@ theorem certifiable_oracle_iff (ψ : Record Entry → Prop) :
     and `Monotone`, with no external `hd` hypothesis threaded in from outside the
     statement. It is `trichotomy_at` at the `oracle` stratum, read through the two
     adapters that drop the stratum's trivial encodings. -/
-theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem trichotomy_ALL_iff {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
       ∃ hd : Factoring.Determined φ, HasChecker (determinedProj φ hd) ∧ Factoring.Monotone (prefixGrowth Entry) φ := by
   rw [← enduringAt_oracle_iff, trichotomy_at oracle_closed (oracleCommitment Γ)]
@@ -164,22 +164,22 @@ omit [Nonempty Context] in
     it is determined and monotone over prefix growth: `Factoring.trichotomy` at
     the oracle stratum, where certifiability is determination
     (`Factoring.oracle_certifiable_iff`). -/
-theorem characterization_oracle {Comm : Type} (Γ : Commitment Entry Comm)
+theorem characterization_oracle {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
       Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   (enduringAt_oracle_iff Γ φ).symm.trans (enduringAt_iff_verifiable.trans
-    ((Factoring.trichotomy (eR := ()) oracle_closed Γ.extension () trivial trivial φ).trans
+    ((Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial φ).trans
       (and_congr_left' (Factoring.oracle_certifiable_iff φ))))
 
 omit [Nonempty Context] in
 /-- **The snapshot leg at the oracle.** A claim has a snapshot scheme iff it is
     determined: `Factoring.snapshot` at the oracle stratum, over the injectivity
     that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
-theorem snapshot_oracle {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+theorem snapshot_oracle {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Factoring.Determined φ :=
   (snapshotAt_oracle_iff Γ φ).symm.trans (snapshotAt_iff_verifiable.trans
-    ((Factoring.snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ.extension)
+    ((Factoring.snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
       trivial trivial φ).trans (Factoring.oracle_certifiable_iff φ)))
 
 end EonEalm

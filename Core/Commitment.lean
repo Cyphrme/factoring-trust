@@ -1,13 +1,13 @@
 import Core.Model
 
 /-!
-# Commitment — the abstract commitment scheme
+# Commitment — the list model's commitment, and what binding costs
 
-Abstract commitment `C` with an extension-verification relation `VC` whose proofs are
-sound and complete for growth by prefix, bundled as a `Commitment` structure so a scheme
-can be built generically over any instance. Binding, the injectivity of `C`, is not a
-further hypothesis: prefix is antisymmetric, so those extension proofs already force it
-(`prefix_commitment_binds`, read on the structure as `Commitment.binding`).
+A commitment to the list model is the model's `Factoring.Commitment` at
+prefix growth: a commitment function `C` with an extension proof `VC` sound
+and complete for `⊑`. Binding, the injectivity of `C`, is not a further
+hypothesis: prefix is antisymmetric, so those extension proofs already force
+it (`prefix_commitment_binds`).
 
 Deliberately **not** a set of bare top-level axioms: binding **without** compression
 (`C = id` is a valid instance; binding-with-compression is unsatisfiable) only
@@ -19,39 +19,6 @@ witness.
 namespace EonEalm
 
 variable {Entry : Type}
-
-/-- An abstract commitment scheme over codomain `Comm` — the commitment function and
-    the extension-verification relation `VC` with its soundness/completeness
-    obligations. `VC h₀ h π` reads "`π` certifies that the record committing to `h₀`
-    is a prefix of the record committing to `h`." No hypothesis is placed on `C`
-    alone: injectivity follows from the two obligations (`Commitment.binding`), and
-    compression is excluded with it (`no_injection_record_to_bool`). -/
-structure Commitment (Entry Comm : Type) where
-  /-- The extension-proof witness type. -/
-  VCProof : Type
-  /-- The commitment function, poly-time-computable at the effective stratum (not
-      modeled here). -/
-  C : Record Entry → Comm
-  /-- The extension-verification relation itself. -/
-  VC : Comm → Comm → VCProof → Prop
-  /-- `VC`-soundness: an accepting extension proof forces the genuine prefix relation.
-      At the effective stratum this is discharged by collision extraction (accepting
-      forgery ⟹ extracted hash collision); see `Core.CollisionExtraction` for the
-      abstract shape of that transport. -/
-  soundness : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → w₀ ⊑ w
-  /-- `VC`-completeness: every genuine extension has a certifying proof. -/
-  completeness : ∀ w₀ w, w₀ ⊑ w → ∃ π, VC (C w₀) (C w) π
-
-/-- A commitment to the list model is a commitment to records growing by
-    prefix (`Factoring.Commitment` at `prefixGrowth`), the same data with
-    soundness read at commitments. -/
-def Commitment.extension {Comm : Type} (Γ : Commitment Entry Comm) :
-    Factoring.Commitment (prefixGrowth Entry) Comm where
-  C := Γ.C
-  VCProof := Γ.VCProof
-  VC := Γ.VC
-  sound w₀ w π h := Γ.soundness w₀ w _ _ π h rfl rfl
-  complete := Γ.completeness
 
 /-- **Extension proofs bind at prefix growth.** A commitment whose extension
     proofs are sound and complete for growth by prefix is injective. At a
@@ -71,27 +38,20 @@ theorem prefix_commitment_binds {Comm : Type}
   obtain ⟨π', hπ'⟩ := Γ.complete w' w' (ext_refl w')
   exact ext_antisymm (Γ.sound w w' π (h ▸ hπ)) (Γ.sound w' w π' (h ▸ hπ'))
 
-/-- Binding: `C(w) = C(w′) ⟹ w = w′`. A theorem of the structure, not a hypothesis:
-    `prefix_commitment_binds` read through `Commitment.extension`. -/
-theorem Commitment.binding {Comm : Type} (Γ : Commitment Entry Comm) :
-    ∀ w w', Γ.C w = Γ.C w' → w = w' :=
-  prefix_commitment_binds Γ.extension
-
 /-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
     itself (no cryptography, no compression). Confirms the `Commitment` structure's
     fields are jointly satisfiable. -/
-noncomputable def idCommitment : Commitment Entry (Record Entry) where
-  VCProof := Unit
+noncomputable def idCommitment : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
   C := id
-  VC := fun h₀ h _ => h₀ ⊑ h
-  soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
-    simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
-  completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
+  VCProof := Unit
+  VC h₀ h _ := h₀ ⊑ h
+  sound _ _ _ h := h
+  complete _ _ h := ⟨(), h⟩
 
 /-! ## Incompressibility — binding's price, mechanized
 
 The module doc-comment above records "binding-with-compression is unsatisfiable" as
-a design note. It is a theorem. `Commitment.binding` says `C` is injective, so every
+a design note. It is a theorem. `prefix_commitment_binds` says `C` is injective, so every
 `Commitment Comm` exhibits an injection `Record ↪ Comm`: the codomain is at least
 as large as the entire record space. A digest space — a codomain *smaller* than
 `Record` — therefore admits no `Commitment` at all, and no construction can supply
@@ -100,9 +60,9 @@ already makes the record space larger than any two-element codomain. -/
 
 /-- Incompressibility, abstract form: a `Commitment` codomain receives all of
     `Record` injectively. Compression is not merely unassumed — it is excluded. -/
-theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Commitment Entry Comm) :
+theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ∃ f : Record Entry → Comm, ∀ w w', f w = f w' → w = w' :=
-  ⟨Γ.C, Γ.binding⟩
+  ⟨Γ.C, prefix_commitment_binds Γ⟩
 
 /-- Pigeonhole at the smallest digest space: given one entry, `[]`, `[e]`, `[e, e]`
     are three distinct records and `Bool` has two values, so two must collide. -/
@@ -116,7 +76,7 @@ theorem no_injection_record_to_bool (e : Entry) (f : Record Entry → Bool)
 
 /-! ## The converse — binding is forced, not chosen
 
-`Commitment.binding` reaches injectivity from the extension proofs. Snapshot
+`prefix_commitment_binds` reaches injectivity from the extension proofs. Snapshot
 verification **forces** it too, with no extension proof in sight: a colliding
 commitment admits no verifier that is both complete and sound for a claim separating
 the colliding pair, and a separating claim can always be taken record-determined
@@ -154,7 +114,7 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
 
 /-- **Binding is forced.** A commitment function admitting complete, sound offline
     verification for *every* record-determined claim is injective — forced here by
-    snapshot verification, as `Commitment.binding` is by extension proofs. The
+    snapshot verification, as `prefix_commitment_binds` is by extension proofs. The
     separating claim is the sharpest determined one available, `fun u => u = w`. -/
 theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry → Comm)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
@@ -169,7 +129,7 @@ theorem binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry →
     injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
     hosts no uniformly-sound offline verification — and the obstruction is *soundness
     itself*, not a missing construction. Extension proofs at prefix growth force the
-    same injectivity via `Commitment.binding`; here it is uniform snapshot soundness,
+    same injectivity via `prefix_commitment_binds`; here it is uniform snapshot soundness,
     the other hypothesis that entails it, so nothing is assumed about the commitment
     beyond what snapshot verification is asked to deliver. -/
 theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
@@ -219,12 +179,11 @@ theorem extDec_iff [DecidableEq Entry] :
 
 /-- A computable commitment witness: same `C := id`, no-compression shape as
     `idCommitment`. -/
-def idCommitmentComp [DecidableEq Entry] : Commitment Entry (Record Entry) where
-  VCProof := Unit
+def idCommitmentComp [DecidableEq Entry] : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
   C := id
-  VC := fun h₀ h _ => h₀ ⊑ h
-  soundness := fun _w₀ _w _h₀ _h _π hvc h₀eq heq => by
-    simp only [id] at h₀eq heq; rw [h₀eq, heq] at hvc; exact hvc
-  completeness := fun w₀ w hext => ⟨(), by simpa using hext⟩
+  VCProof := Unit
+  VC h₀ h _ := h₀ ⊑ h
+  sound _ _ _ h := h
+  complete _ _ h := ⟨(), h⟩
 
 end EonEalm
