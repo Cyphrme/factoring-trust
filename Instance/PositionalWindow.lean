@@ -75,8 +75,7 @@ collapse is outside every sublinear bound at the size that counts its entries
 (`list_not_foldBounded`).
 
 The size is part of the carrier's specification, not something these
-theorems check: a caller may declare any `Size`, and at a constant one every
-measure is `FoldBounded` by that constant (`foldBounded_const`). A bound is only as
+theorems check: a caller may declare any `Size`. A bound is only as
 meaningful as its unit, which is why the free collapse is stated at entry
 count, and why a digest carrier's bound means something only when one
 digest is one fixed-size cell (`Instance.Consistency`, "The size of a
@@ -85,13 +84,7 @@ consistency certificate").
 ## Recovery
 
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
-measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
-`Instance.Window.blockFold` (via `Witness.Positional`'s bridge,
-`positionalFold_flat_blockFold`). `ofFlatOpener` converts an `Instance.Window.BlockOpener` into this
-module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
-`openingCompleteOn_flat_iff` show the two opening hypotheses coincide
-exactly — no scoping needed, since a single block's presence is meaningful
-at every `a b`. The claim itself does not coincide unconditionally:
+measure. The claim itself does not coincide unconditionally:
 `Instance.Window.windowClaim` is total over every `a b`, including `a > b`,
 where `Decomposition`'s own fields are deliberately unconditional (see
 `Decomposition`'s module doc, and `windowScheme_snapshotSound`'s doc comment
@@ -109,8 +102,6 @@ alone, `Complete` from `OpeningCompleteOn` on the decomposition's blocks,
 locality of the query from `positionalFold_local`, and `NonOverRevealing`
 for any finalizer injective at each window — the compact range's peak list
 is one, and `compactWindow_representation` is the exhibited instance.
-`accepted_verifies` bridges the two verifiers: a concretely accepted
-certificate, its zero-length blocks dropped, is a `Verify`-accepted one.
 -/
 
 namespace Instance.PositionalWindow
@@ -662,21 +653,13 @@ theorem list_not_foldBounded (E : Type) [Inhabited E] (s : Nat → Nat) (k : Nat
   simp only [Nat.sub_zero] at hle
   omega
 
-/-- **A constant size bounds every measure.** At the size that charges `k` per
-    summary, every measure over every carrier is `FoldBounded` by the constant
-    `k`: a bound says nothing until its unit does. -/
-theorem foldBounded_const (μ : PositionalMeasure M Entry) (k : Nat) :
-    FoldBounded Γm (fun _ _ _ => k) μ (fun _ => k) :=
-  fun _ _ _ _ _ => Nat.le_refl k
-
 /-! ### The count summary
 
 Counting the entries of a window that satisfy a predicate is a fold into
 natural-number addition, position-free. At the size that charges a count its
 bits, every window's count fits in `log₂ (b − a) + 1` bits, a monotone bound,
 so the count's certificates are polylogarithmic in bits: `certCost` at most
-the openings times `log₂ (b − a) + 1`. In machine words holding a count up to
-the record's length, the same summary is constant (`foldBounded_const`). -/
+the openings times `log₂ (b − a) + 1`. -/
 
 /-- Natural-number addition as a fold monoid: the carrier of a count. -/
 def countMonoid : FoldMonoid Nat where
@@ -748,51 +731,6 @@ over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 
 variable {M' : Type}
 
-/-- The positional `blockFold`, at `flat`, is exactly `Instance.Window.
-    blockFold` — `Witness.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
-    a single block. -/
-theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
-    (hp : blk.1 + blk.2 ≤ w.length) :
-    blockFold (flat Γflat) (fun _ e => μ' e) w blk hp = Instance.Window.blockFold Γflat μ' w blk :=
-  positionalFold_flat_blockFold Γflat μ' w blk hp
-
-/-- An `Instance.Window.BlockOpener`, read as a positional one at `flat` —
-    the two structures' field types coincide definitionally once `M` is
-    forgotten (`(fun _ _ => M') blk.1 (blk.1+blk.2)` reduces to `M'`), so this
-    is a bare relabelling of the same relation. -/
-def ofFlatOpener (Op' : Instance.Window.BlockOpener Comm M') : BlockOpener Comm (fun _ _ => M') where
-  openBlock h blk m := Op'.openBlock h blk m
-
-/-- Positional opening soundness at `flat`, through `ofFlatOpener`, coincides
-    exactly with `Instance.Window.OpeningSound` — no scoping needed, since a
-    single block's presence is meaningful at every `a b`. -/
-theorem openingSound_flat_iff (Γflat : FoldMonoid M') (Op' : Instance.Window.BlockOpener Comm M')
-    (μ' : Entry → M') :
-    OpeningSound (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e)
-      ↔ Instance.Window.OpeningSound Γflat Γ Op' μ' := by
-  constructor
-  · intro H w blk m hopen
-    obtain ⟨hp, hm⟩ := H w blk m hopen
-    exact ⟨hp, by rw [hm, blockFold_flat]⟩
-  · intro H' w blk m hopen
-    obtain ⟨hp, hm⟩ := H' w blk m hopen
-    exact ⟨hp, by rw [hm, ← blockFold_flat]⟩
-
-/-- Positional opening completeness at `flat`, through `ofFlatOpener`,
-    coincides exactly with `Instance.Window.OpeningCompleteOn`, for the same
-    reason. -/
-theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Instance.Window.BlockOpener Comm M')
-    (μ' : Entry → M') (P : Block → Prop) :
-    OpeningCompleteOn (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e) P
-      ↔ Instance.Window.OpeningCompleteOn Γflat Γ Op' μ' P := by
-  constructor
-  · intro hcomp w blk hPblk hp
-    have := hcomp w blk hPblk hp
-    rwa [blockFold_flat] at this
-  · intro hcomp w blk hPblk hp
-    have := hcomp w blk hPblk hp
-    rwa [← blockFold_flat] at this
-
 /-- **The claim recovers `windowClaim`, at its honest scope.** At `flat` and
     a position-ignoring measure, `positionalWindowClaim` and `Instance.
     Window.windowClaim` agree exactly wherever the positional side can speak
@@ -837,16 +775,6 @@ fourth is a property of the finalizer alone:
 - `NonOverRevealing` is discharged for any finalizer injective at each
   window (`Witness.PositionalBoundary.nonOverRevealing_of_injective`);
   `compactFinalize`, the peak list itself, is one.
-
-`accepted_verifies` is the bridge in the other direction: a certificate the
-concrete verifier accepts is, with its zero-length blocks dropped, a
-certificate `Verify` accepts at the same value. The filter weakens neither
-side. `Decomposition` constrains its cover only through the positive-length
-blocks (`consecutive` filters them, and a zero-length pin may sit at any
-offset), so the unfiltered certificate need not be `Consecutive` at all;
-`Verify` already admits width-zero blocks wherever they sit consecutively,
-`binaryCover`'s own `(b, 0)` at `a = b` included. Nothing on the abstract
-side needed generalizing.
 
 `positionalWindow_representation` assembles the four and applies the
 theorem to this construction; `compactWindow_representation` instantiates
@@ -915,22 +843,6 @@ theorem complete_of_openingCompleteOn (D : Decomposition) (μ : PositionalMeasur
     buildCert_open Γm Γ Op μ w P hc _ hpresent (fun blk hblk => hP a b blk (List.mem_filter.mp hblk).1), ?_⟩
   rw [boundaryRecombine_honest Γm μ w _ a b hcons heq (buildCert_honest Γm μ w _ hpresent) hb]
   rfl
-
-/-- **The bridge.** A certificate the concrete verifier accepts is, with
-    its zero-length blocks dropped, one `Verify` accepts at the same value:
-    the tiling, span, and recombination `V` demands of the filtered list
-    are exactly `Verify`'s own, and every filtered block opened already. -/
-theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
-    (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) (P : Block → Prop)
-    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (h : Comm) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
-    (hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
-    Witness.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
-      (c.filter (fun p => 0 < p.1.2)) v := by
-  obtain ⟨_, hopen, hcons, heq, hfin⟩ := hacc
-  refine ⟨hcons, heq, fun p hp => hopen p (List.mem_filter.mp hp).1, ?_⟩
-  rw [boundaryRecombine_eq Γm _ a b hcons heq]
-  exact hfin
 
 /-- **The boundary theorem, applied to this construction.** Locality,
     soundness and completeness come from the construction's own opening
