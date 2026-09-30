@@ -74,7 +74,7 @@ The distance to it counts the distinct nodes vouched for and not yet closed, so 
 | artifact | ground or derived from inputs; a *seed* is a ground the artifact was given | $\lean{Node}$ |
 | closure | a node and everything beneath it along declared edges | $\lean{depclosure}$ |
 | corroboration | a re-runnable check naming a target | $\lean{Evidence}$ |
-| vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
+| vouch | a keyed judgment naming a target and a label | $\lean{Evidence}$ |
 | policy | the admitted signers, per species | $\lean{Policy}$ |
 | open surface | closure members not closed | $\lean{openSurface}$ |
 | standing basis | admitted corroborations of closed members; admitted vouches of members that pass the admission check | $\lean{basis}$ |

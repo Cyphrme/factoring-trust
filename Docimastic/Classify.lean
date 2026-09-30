@@ -53,7 +53,7 @@ def established (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (id : Nat) (payload : Payload) : Bool :=
   wellFormed payload &&
     σ.any fun e => match e with
-      | .vouch s t tag => P.admittedVoucher s && decide (t = id) && decide (tag = labelOf payload)
+      | .vouch s t label => P.admittedVoucher s && decide (t = id) && decide (label = labelOf payload)
       | .corroboration .. => false
 
 /-- **`classify`**: total by construction — every case of `Node` is matched,
@@ -148,7 +148,7 @@ theorem seeds_are_given (wellFormed : Payload → Bool) (labelOf : Payload → L
 
 /-- `closed` is never reached by testimony alone (or record alone): a
     `closed` node carries both species, pinned to its OWN fields — its own
-    `(id, payload)` establishment (so the counted vouch's tag matches THIS
+    `(id, payload)` establishment (so the counted vouch's label matches THIS
     node's payload, which is what `basis` membership needs) and an actual
     corroboration targeting it. `classify`'s cascade only ever calls
     `established` with the node's own fields, so no unrelated witness can

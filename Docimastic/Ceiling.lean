@@ -607,7 +607,7 @@ theorem anonymous_basis_claim_is_degenerate :
       ((∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
           ∃ s t, e = Evidence.corroboration s t) ∧
         (∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
-          ∃ s t tag, e = Evidence.vouch s t tag)) ∧
+          ∃ s t label, e = Evidence.vouch s t label)) ∧
       ¬ (∃ s, Evidence.corroboration (Label := Unit) s wUncounted.id ∈
           basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
       ¬ Total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted := by

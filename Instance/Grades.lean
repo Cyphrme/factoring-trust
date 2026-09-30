@@ -16,7 +16,7 @@ is `classify`'s verdict on it.
   node per claim marker, numbered in document order from `1`.
 * **A claim's node** follows its grade (`Grade.node`): a given claim is a
   declared seed, an anonymous one an undeclared leaf, and every other claim a
-  derived node with no inputs whose payload is its obligation id. The tag a
+  derived node with no inputs whose payload is its obligation id. The label a
   vouch names is that obligation id, so a vouch stands behind one claim.
 * **Gate and closure test** are the generator's own checks, which pass for
   every claim it emits: it refuses to write any output while a marker is

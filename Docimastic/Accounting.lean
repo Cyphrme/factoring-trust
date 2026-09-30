@@ -34,13 +34,13 @@ def basis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
         P.admittedCorroborator s &&
           (depclosure a).any fun m =>
             decide (m.id = t) && decide (classify wellFormed labelOf closureOk P σ m = .closed)
-    | .vouch s t tag =>
+    | .vouch s t label =>
         P.admittedVoucher s &&
           (depclosure a).any fun m =>
             decide (m.id = t) &&
               match m with
               | .derived _ payload _ =>
-                  decide (tag = labelOf payload) && established wellFormed labelOf P σ m.id payload
+                  decide (label = labelOf payload) && established wellFormed labelOf P σ m.id payload
               | .ground .. => false
 
 -- ===========================================================================
@@ -108,7 +108,7 @@ theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload �
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
       exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
-  | vouch s t tag =>
+  | vouch s t label =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
       exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
@@ -248,7 +248,7 @@ def ProvenanceFloor (wellFormed : Payload → Bool) (labelOf : Payload → Label
     read off `classify`'s cascade over its four buckets (`Bucket`).
 
     "Carries a vouch" admits two readings: a RAW reading (some admitted
-    vouch event in `σ` targets this member's `id`/`tag`, `wellFormed` aside) and
+    vouch event in `σ` targets this member's `id`/`label`, `wellFormed` aside) and
     the `vouched`/`established` reading (`wellFormed` holds too). They diverge
     on a member with an admitted vouch event in `σ` but a failing `wellFormed`: it
     classifies `anonymous`, never `vouched`, so the raw reading would
@@ -379,13 +379,13 @@ theorem closed_carries_corroboration_in_basis (wellFormed : Payload → Bool) (l
       refine ⟨heσ, ?_⟩
       simp only [hadm, Bool.true_and, List.any_eq_true]
       exact ⟨m, hmem, by simp [hclosed]⟩
-  | vouch s t tag => simp at hematch
+  | vouch s t label => simp at hematch
 
 /-- Every `closed` member of `a`'s closure carries a policy-admitted vouch
-    **for that member's own `id` at that member's own tag** enumerated in
+    **for that member's own `id` at that member's own label** enumerated in
     `basis a` — the asserted-species half. Stated on the `derived`
     constructor, like `declaration_alone_never_closes`, because the vouched
-    tag is `labelOf` the member's OWN payload and only that constructor has
+    label is `labelOf` the member's OWN payload and only that constructor has
     one; `ground` nodes never classify `closed` (`ground_never_closed`), so
     nothing is lost. -/
 theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf : Payload → Label)
@@ -402,7 +402,7 @@ theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf :
   simp only [List.any_eq_true] at hv
   obtain ⟨e, heσ, hematch⟩ := hv
   cases e with
-  | vouch s t tag =>
+  | vouch s t label =>
       simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hematch
       obtain ⟨⟨hsv, htv⟩, htagv⟩ := hematch
       subst htv
@@ -497,7 +497,7 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
       simp only [List.any_eq_true] at hv
       obtain ⟨e, _heσ, hematch⟩ := hv
       cases e with
-      | vouch s t tag =>
+      | vouch s t label =>
           simp only [Bool.and_eq_true_iff] at hematch
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
@@ -701,7 +701,7 @@ theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload �
       simp only [decide_eq_true_eq] at hmatch ⊢
       obtain ⟨hid, hclosed⟩ := hmatch
       exact ⟨hid, classify_closed_mono_evidence wellFormed labelOf closureOk P hext m hclosed⟩
-  | vouch s t tag =>
+  | vouch s t label =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
       refine ⟨hadm, m, hmem, ?_⟩
