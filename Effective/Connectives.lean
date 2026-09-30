@@ -77,7 +77,7 @@ theorem holds_iff_signature (c : Cell) (φ : Claim Entry Context) :
     Holds computable inferInstance c φ ↔
       Cell.positiveSignature c φ ∧ certSignature c φ := by
   cases c <;>
-    simp only [Holds, Certified, Cell.det, Cell.cert, Cell.mono, Cell.positiveSignature,
+    simp only [Holds, Cell.det, Cell.cert, Cell.mono, Cell.positiveSignature,
       certSignature, true_implies, Bool.false_eq_true, false_implies, and_true, true_and]
   exact ⟨fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, hc, hm⟩⟩
 
@@ -158,10 +158,6 @@ open Effective.NonCertifiable Nat.Partrec
 /-- Exactness at the computable stratum. -/
 abbrev ExactC {E C : Type} [Primcodable E] (c : Cell) (φ : Claim E C) : Prop :=
   Exact computable (inferInstance : Primcodable (Record E)) c φ
-
-/-- `Certified` at the computable stratum. -/
-abbrev CertifiedC {E C : Type} [Primcodable E] (φ : Claim E C) : Prop :=
-  Certified computable (inferInstance : Primcodable (Record E)) φ
 
 /-! ### A certifiable claim whose negation is not -/
 
@@ -338,7 +334,9 @@ theorem right_ext {w w' : Record (ℕ ⊕ ℕ)} (h : w ⊑ w') : right w ⊑ rig
 def SameBits {E C E' C' : Type} [Primcodable E] [Primcodable E']
     (φ : Claim E C) (P Q : Claim E' C') : Prop :=
   (Factoring.Determined φ ↔ Factoring.Determined P ∧ Factoring.Determined Q) ∧
-    (CertifiedC φ ↔ CertifiedC P ∧ CertifiedC Q) ∧
+    (Factoring.Certifiable computable (inferInstance : Primcodable (Record E)) φ ↔
+      Factoring.Certifiable computable (inferInstance : Primcodable (Record E')) P ∧
+      Factoring.Certifiable computable (inferInstance : Primcodable (Record E')) Q) ∧
     (Factoring.Monotone (prefixGrowth E) φ ↔ Factoring.Monotone (prefixGrowth E') P ∧
       Factoring.Monotone (prefixGrowth E') Q)
 

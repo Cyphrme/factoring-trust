@@ -15,13 +15,13 @@ Each of the six rows guarantees a subset of three properties: determination,
 certifiability, and monotonicity (`Cell.det`, `Cell.cert`, `Cell.mono`).
 Certifiability here is of the claim over the record, a checker that reads the
 record itself, not a bounded certificate over a commitment; no bit is a cost
-claim. The certifiability bit names `Certified`; a checker that reads only the
-record already decides only determined claims (`Certified.determined`), so
-the bit is set only where the determination bit is; the six rows are exactly
-the six bit triples with that property, and `Cell.ofBits` reads a triple back
-as its row. `Holds S eR c φ` says every bit `c` sets holds of `φ` at the
-stratum `S`; `Exact S eR c φ` says `c` is `φ`'s cell, each bit set exactly
-when its property holds.
+claim. The certifiability bit names `Factoring.Certifiable`; a checker that
+reads only the record already decides only determined claims
+(`Factoring.Certifiable.determined`), so the bit is set only where the
+determination bit is; the six rows are exactly the six bit triples with that
+property, and `Cell.ofBits` reads a triple back as its row. `Holds S eR c φ`
+says every bit `c` sets holds of `φ` at the stratum `S`; `Exact S eR c φ`
+says `c` is `φ`'s cell, each bit set exactly when its property holds.
 
 ## The rule
 
@@ -158,31 +158,17 @@ section Semantics
 
 variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 
-/-- Certified in `S`: certifiable in `S`. The property the certifiability bit
-    names. Determination follows, not as a conjunct but as a consequence
-    (`Certified.determined`): a checker that reads only the record already
-    decides only determined claims (`Factoring.Certifiable.determined`), so
-    the six rows are the bit triples whose certifiability bit implies the
-    determination bit (`Cell.bits_iff`) without carrying it separately. -/
-def Certified (φ : Claim Entry Context) : Prop :=
-  Factoring.Certifiable S eR φ
-
-/-- Certified claims are determined: the certifiability bit implies the
-    determination bit not by a definitional conjunct but because a checker
-    reading only the record already decides only determined claims. -/
-theorem Certified.determined {φ : Claim Entry Context} (h : Certified S eR φ) :
-    Factoring.Determined φ :=
-  Factoring.Certifiable.determined h
-
 /-- Every bit `c` sets holds of `φ`: the cell may under-claim, never
     over-claim. -/
 def Holds (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (c.det = true → Factoring.Determined φ) ∧ (c.cert = true → Certified S eR φ) ∧
+  (c.det = true → Factoring.Determined φ) ∧
+    (c.cert = true → Factoring.Certifiable S eR φ) ∧
     (c.mono = true → Factoring.Monotone (prefixGrowth Entry) φ)
 
 /-- `c` is `φ`'s cell: each bit is set exactly when its property holds of `φ`. -/
 def Exact (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (Factoring.Determined φ ↔ c.det = true) ∧ (Certified S eR φ ↔ c.cert = true) ∧
+  (Factoring.Determined φ ↔ c.det = true) ∧
+    (Factoring.Certifiable S eR φ ↔ c.cert = true) ∧
     (Factoring.Monotone (prefixGrowth Entry) φ ↔ c.mono = true)
 
 variable {S eR}
