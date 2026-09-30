@@ -233,12 +233,6 @@ info: 'Ceiling.distance_anti_snapshot_of_provenance_floor' depends on axioms: [p
 #print axioms Ceiling.distance_anti_snapshot_of_provenance_floor
 
 /--
-info: 'Ceiling.distance_diamond' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Ceiling.distance_diamond
-
-/--
 info: 'Ceiling.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in

@@ -49,7 +49,7 @@ Two closure members are the same part exactly when they are the same `Node`
 value: same tag, same payload, same inputs. That is the key the distinct
 counts in `Ceiling.Accounting` and `Ceiling.Partition` deduplicate by — not
 `Node.id`, which carries no uniqueness invariant, so two different parts can
-share one (`Ceiling.provenanceFloor_basis_keyed_admits_anonymous`). `deriving
+share one. `deriving
 DecidableEq` does not apply to this nested inductive, so the decision
 procedure is written out: a mutual structural recursion over a node and its
 input list. -/

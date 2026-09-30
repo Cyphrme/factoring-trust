@@ -174,17 +174,7 @@ theorem declaration_alone_never_closes (gate : Payload → Bool) (tagOf : Payloa
   · simp only [Bool.not_eq_true] at hest
     simp [hest] at hclosed
 
-/-- An unestablished `derived` node is never `closed` — the direct,
-    laundering-vocabulary-free statement of clause 2's force: no silent
-    self-declaration without a policy-admitted vouch reaches `closed`. -/
-theorem unestablished_never_closed (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
-    (i : Nat) (payload : Payload) (inputs : List (Node Payload))
-    (hnp : established gate tagOf P σ i payload = false) :
-    classify gate tagOf closureOk P σ (Node.derived i payload inputs) ≠ .closed := by
-  simp [classify, hnp]
-
-/-- **`import_iff_seed`**: `classify` puts `m` in `.import` exactly when `m`
+/-- **`import_iff_seed`**:`classify` puts `m` in `.import` exactly when `m`
     is a declared seed. It is an iff because of the split above: `.import`
     is reached only through `.ground`'s `isSeed = true` branch, a non-seed
     `ground` node classifies `.establishGap` (`nonseed_ground_anonymous`),

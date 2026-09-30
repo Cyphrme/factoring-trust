@@ -119,112 +119,24 @@ def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ trustSurface gate tagOf closureOk P σ a, m.seed? = true
 
-/-- **`ProvenanceFloorByBasis(a)`**: the ORIGINAL id-keyed form of the
-    provenance floor. Kept under this name only because
-    `provenanceFloor_basis_keyed_admits_anonymous` (below) needs it as its
-    witness's antecedent; `ProvenanceFloor` (further below) is the current
-    floor and the name every other theorem in this file states against.
-
-    Every non-seed member of `a`'s closure is `derived` and carries a
-    policy-admitted vouch — for that member's own `id`, at that member's own
-    `tagOf` payload — enumerated in `basis a`. The defect this form hides:
-    `basis`'s vouch clause discharges through an EXISTENTIAL over some
-    closure member sharing the target `id` (`basis`'s vouch clause, above),
-    not over the member being asked about, so two distinct members sharing
-    an `id` can let one member's establishment stand in for the other's —
-    `Node.id` carries no uniqueness invariant (`Ceiling.Node.id`'s own
-    docstring: "Evidence targets an `id`, not a full `Node` value"). A
-    non-seed `.ground` member is excluded exactly as it is from `Total`:
-    `basis`'s vouch match is structurally `false` on `.ground` (the `match m
-    with | .ground .. => false` clause), independent of policy or snapshot,
-    so it can never supply the vouch this definition asks for. -/
-def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
-  ∀ m ∈ depclosure a, m.seed? = false →
-    ∃ i payload inputs, m = Node.derived i payload inputs ∧
-      ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
-
-/-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
-    finding that the basis-keyed floor is id-wise, not node-wise, against
-    `ProvenanceFloorByBasis`, the id-keyed form of the floor. The
-    configuration below is the witness the node-wise `ProvenanceFloor`
-    responds to, placed here so the reader meets the failure before the
-    definition that avoids it.
-
-    Two `derived` children share `id = 1` with different payloads (`true`,
-    `false`) under `gate := id` (`fun p => p`) and a constant `tagOf`. One
-    admitted vouch for `id = 1` establishes the `true` child (`gate true =
-    true`); the `false` child's own `gate` fails (`gate false = false`), so
-    it is never established in its own right and `classify` lands it
-    `establishGap`. But `ProvenanceFloorByBasis`'s existential search
-    inside `basis` is keyed on `id` alone: it asks only whether SOME member
-    of the closure sharing `id = 1` is established, and the `true` child
-    supplies that — so the SAME evidence value `basis` admits for the `true`
-    child is also, mechanically, a member of `basis` when the definition is
-    asked about the `false` child. `ProvenanceFloorByBasis` holds at the
-    whole closure while one of its non-seed members carries no testimony of
-    its own.
-
-    The root (`id = 2`) needs its own vouch to hold the antecedent over the
-    WHOLE closure (`ProvenanceFloorByBasis` quantifies over every non-seed
-    member, not just the colliding pair); its payload is fixed to `true` so
-    `gate` passes on it too. Nothing about the root is part of the finding
-    itself. -/
-theorem provenanceFloor_basis_keyed_admits_anonymous :
-    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
-      ProvenanceFloorByBasis (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        P σ a ∧
-      ∃ m ∈ depclosure a, m.seed? = false ∧
-        classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ m
-          = .establishGap := by
-  have hlist :
-      depclosure (Node.derived (Payload := Bool) 2 true
-          [Node.derived 1 true [], Node.derived 1 false []]) =
-        [Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []],
-          Node.derived 1 true [], Node.derived 1 false []] := by
-    rw [depclosure]; simp [depclosure]
-  refine ⟨⟨fun _ => true, fun _ => true⟩,
-    [Evidence.vouch () 1 (), Evidence.vouch () 2 ()],
-    Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []], ?_, ?_⟩
-  · intro m hmem hnotSeed
-    rw [hlist] at hmem
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-    rcases hmem with hmem | hmem | hmem
-    · subst hmem
-      exact ⟨2, true, [Node.derived 1 true [], Node.derived 1 false []], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-    · subst hmem
-      exact ⟨1, true, [], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-    · subst hmem
-      exact ⟨1, false, [], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-  · refine ⟨Node.derived 1 false [], ?_, rfl, ?_⟩
-    · rw [hlist]; simp
-    · simp [classify, established]
-
 /-- **`ProvenanceFloor(a)`**: the provenance floor, the lower end of the
     interval whose upper end is `Total`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
     `established`: its own `gate` passes over its own payload, and an
     admitted vouch names its own `id` at its own `tagOf` payload. "Nothing
     anonymous": no non-seed part of the closure stands on testimony that
-    names some OTHER part sharing its `id`.
-
-    This restates the id-keyed `ProvenanceFloorByBasis` above: `Node.id`
-    carries no uniqueness invariant, so a floor keyed through `basis`'s
-    id-only existential search can be met on a different member's
-    establishment, not the asked-about member's own —
-    `provenanceFloor_basis_keyed_admits_anonymous` above mechanizes the
-    gap. This form closes it: `established` is computed at THIS member's
-    own `(id, payload)` pair directly, never searched for elsewhere.
+    names some OTHER part sharing its `id`. `established` is computed at
+    THIS member's own `(id, payload)` pair directly, never searched for
+    elsewhere — `Node.id` carries no uniqueness invariant, so a floor keyed
+    through an existential search over the whole closure could be met on a
+    different member's establishment, not the asked-about member's own.
 
     Still deliberately weaker than `Total`: a member can satisfy
     `established` while still failing `closureOk`, `corroborated`, or
     recursive closure — everything else `Total` additionally demands
     (`total_iff_every_nonseed_closed`). A non-seed `.ground` member has no
     payload to gate or vouch for, so it can never satisfy the existential
-    below — the same exclusion `ProvenanceFloorByBasis` and `Total` both
-    make, now forced by `m`'s shape rather than by `basis`'s match. -/
+    below — the same exclusion `Total` also makes, now forced by `m`'s
+    shape rather than by any search through evidence. -/
 def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
@@ -240,7 +152,7 @@ def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     "Node identity"): `trustSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
     diamond whose one shared part is vouched and open is one
-    (`distance_diamond`), not the number of paths to it. Formalized as the
+    (`distance_diamond_shared`), not the number of paths to it. Formalized as the
     distinct count of the `attestGap` bucket:
     `attestGap` is exactly `established` (`Classify.established`, `gate ∧`
     admitted vouch) holding while the closure conjunction (`closureOk ∧`
@@ -520,8 +432,8 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     both hold, so `established = true`) while genuinely failing to close
     (`closureOk` is forced `false`, so `classify` lands `.attestGap`, never
     `.closed`). `established` is asked directly at this node's own `(id,
-    payload)` — exactly the fact this witness demonstrates, without the
-    `basis` indirection `ProvenanceFloorByBasis` goes through. -/
+    payload)` — exactly the fact this witness demonstrates, without any
+    indirection through `basis`'s own existential search. -/
 theorem provenance_floor_not_total :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
       ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
@@ -641,21 +553,8 @@ theorem distance_interior_climbing :
   simp only [distance, hsurf]
   simp [classify, established, corroborated, Node.id, card, nub]
 
-/-- **`distance_diamond`**: a shared part counts once. The root (`id = 0`)
-    takes one part (`id = 1`, over a seed) along two input paths, so
-    `depclosure` lists that part twice; it carries an admitted vouch and no
-    corroboration, so it is established and not closed. The root has no
-    vouch and is anonymous. One part is vouched and open, and the distance
-    is one — where a count of paths through the unfolding would give two. -/
-theorem distance_diamond :
-    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
-      ⟨fun _ => true, fun _ => true⟩ [Evidence.vouch () 1 ()]
-      (Node.derived 0 () [Node.derived 1 () [Node.ground 2 true],
-        Node.derived 1 () [Node.ground 2 true]]) = 1 := by
-  decide +kernel
-
-/-- **`distance_diamond_shared`**: a genuine diamond, not the degenerate one
-    above — two DISTINCT derived nodes (`id = 1`, `id = 2`) each wrap the
+/-- **`distance_diamond_shared`**: a shared part counts once — two DISTINCT
+    derived nodes (`id = 1`, `id = 2`) each wrap the
     same shared part (`id = 3`, over a seed), so `depclosure` lists that
     part twice by two different intermediate build paths, not by one input
     listed twice as its parent's own two entries. The shared part carries an
@@ -784,28 +683,6 @@ private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q :
         · rw [List.filter_cons_of_neg hqx]
           exact ih ihx
 
-/-- Strengthens the two-orders table's "contracts" cell: under growth the
-    surface shrinks to a `Sublist` of what it was, not merely a `Subset` —
-    honest about `trustSurface` being a `List` that can carry duplicates (a
-    node reachable by two build paths), not a `Finset`. A sublist bounds
-    the list's length counted with multiplicity; the distinct count
-    (`card_trustSurface_anti_snapshot`) needs only the subset. The table
-    prints no length or cardinality; this and `card_trustSurface_anti_snapshot`
-    below go strictly beyond what it states, rather than restating it. -/
-theorem trustSurface_sublist_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
-    (hext : SnapshotExt σ σ') (a : Node Payload) :
-    List.Sublist (trustSurface gate tagOf closureOk P σ' a) (trustSurface gate tagOf closureOk P σ a) := by
-  simp only [trustSurface]
-  apply filter_sublist_of_pointwise_imp
-  intro m hmem hp'
-  have hmem' : m ∈ trustSurface gate tagOf closureOk P σ' a := by
-    simp only [trustSurface, List.mem_filter]
-    exact ⟨hmem, hp'⟩
-  have hres := trustSurface_anti_snapshot gate tagOf closureOk P hext a m hmem'
-  simp only [trustSurface, List.mem_filter] at hres
-  exact hres.2
-
 /-- **`card_trustSurface_anti_snapshot`**: the surface's size — its number
     of distinct parts, `card` — only falls as the evidence snapshot grows.
     Every part of the later surface is a part of the earlier one
@@ -869,47 +746,6 @@ theorem distance_le_card_trustSurface_anti_snapshot [DecidableEq Payload]
     distance gate tagOf closureOk P σ' a ≤ card (trustSurface gate tagOf closureOk P σ a) :=
   Nat.le_trans (card_le_of_subset fun _ hx => (List.mem_filter.mp hx).1)
     (card_trustSurface_anti_snapshot gate tagOf closureOk P hext a)
-
-/-- **`trustSurface_strict_contraction_witness`**: a non-vacuity witness that
-    `trustSurface_anti_snapshot`'s inclusion can be STRICT — growth need not
-    merely fail to add a member back; it can remove one. Reuses
-    `provenance_floor_interior_climbing`'s configuration: at `σ = []`
-    nothing is established, so `classify` lands `establishGap` everywhere
-    and neither closure member is filtered out of `trustSurface`
-    (`= [root, child]`, length 2); growing to that witness's four-evidence
-    `σ'` closes `child`, leaving `trustSurface = [root]`, length 1.
-    `SnapshotExt [] σ'` holds vacuously. -/
-theorem trustSurface_strict_contraction_witness :
-    ∃ (P : Policy Unit) (σ σ' : Snapshot Unit Unit) (a : Node Bool),
-      SnapshotExt σ σ' ∧
-      (trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ' a).length <
-        (trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a).length := by
-  have hlist :
-      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
-        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
-    rw [depclosure]; simp [depclosure]
-  refine ⟨⟨fun _ => true, fun _ => true⟩, [],
-    [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2],
-    Node.derived 2 false [Node.derived 1 true []], ?_, ?_⟩
-  · intro e he
-    simp at he
-  · have hσ' :
-        trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
-          ⟨fun _ => true, fun _ => true⟩
-          [Evidence.vouch () 1 (), Evidence.corroboration () 1, Evidence.vouch () 2 (), Evidence.corroboration () 2]
-          (Node.derived 2 false [Node.derived 1 true []]) =
-          [Node.derived 2 false [Node.derived 1 true []]] := by
-      simp only [trustSurface, hlist]
-      simp [classify, established, corroborated, Node.id]
-    have hσ :
-        trustSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
-          ⟨fun _ => true, fun _ => true⟩ ([] : Snapshot Unit Unit)
-          (Node.derived 2 false [Node.derived 1 true []]) =
-          [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
-      simp only [trustSurface, hlist]
-      simp [classify, established]
-    rw [hσ, hσ']
-    decide
 
 -- ===========================================================================
 -- Distance at the floor — the node-wise `ProvenanceFloor` pins `distance`
@@ -1012,7 +848,7 @@ private theorem distance_eq_depclosure_filter_attestGap [DecidableEq Payload] (g
     into a `Sublist`, hence an inclusion and a bound on distinct counts
     (`card_le_of_subset`; `distance_eq_depclosure_filter_attestGap` reduces both sides to that
     same shape first). This is a different proof route than
-    `trustSurface_sublist_snapshot`'s (which tracks the surface, not the
+    `trustSurface_anti_snapshot`'s (which tracks the surface, not the
     count), though both rest on the same two growth facts. -/
 theorem distance_anti_snapshot_of_provenance_floor [DecidableEq Payload] (gate : Payload → Bool) (tagOf : Payload → Tag)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
