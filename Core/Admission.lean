@@ -30,8 +30,6 @@ exists where the claim is not certifiable.
 
 namespace Factoring
 
-open EonEalm (Stratum)
-
 universe u
 
 variable {R X : Type} {S : Stratum.{u}}

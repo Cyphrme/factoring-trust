@@ -35,7 +35,7 @@ out-of-scope second calculus.
 
 ## Six constructors, not eight, and why that is not a well-formedness side condition
 
-A world-read measure and a declared checker never coexist: `EonEalm.
+A world-read measure and a declared checker never coexist: `Factoring.
 determination_gate` forbids a snapshot-sound scheme for *any* claim that is not
 record-determined, checker or no, so "checked" is not a coordinate a world-read
 term could honestly carry. Rather than declare all eight `(read, checker,
@@ -107,7 +107,7 @@ already depended on.
 namespace Witness
 namespace Grammar
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 
 variable {Entry Context : Type}
@@ -263,7 +263,7 @@ for these four rows — only about term structure *plus* a witness that the
 instantiation is not degenerate: a **separating entry** (one whose presence in the
 fold changes the finalized answer, for the two moving rows) or a **separating
 context pair** (two contexts whose measures disagree at some record, for the two
-world-measure rows). This generalizes the `Core.Axes.exists_undetermined_claim` /
+world-measure rows). This generalizes the `Factoring.exists_undetermined_claim` /
 `Witness.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
 term's abstract fields — the witness must be supplied because `Entry` and
 `Context` are bare parameters (`Core.Model` grants no inhabitant of either, and
@@ -728,7 +728,7 @@ is future work this file does not claim. -/
 
 The paper's trichotomy section answers a reviewer's attack — "three axes from
 three parameters of a query is definitional" — by exhibiting a claim no query
-expresses: `EonEalm.exists_undetermined_claim`'s own witness, `fun _ ξ => ξ =
+expresses: `Factoring.exists_undetermined_claim`'s own witness, `fun _ ξ => ξ =
 ξ₁`, the claim "the ambient context *is* `ξ₁`" verbatim,
 with no reference to the record at all. This section mechanizes why: every
 `Term`'s denotation, restricted to the empty record, is the same `Prop` in
@@ -787,7 +787,7 @@ theorem denote_context_blind_empty {M V : Type} {Γm : FoldMonoid M}
 /-- **No term expresses "the world is this one."** For any separating pair
     `ξ₁ ≠ ξ₂`, no term of the language — at any `M`, `Γm`, `V` the language
     admits — denotes the claim `fun _ ξ => ξ = ξ₁`
-    (the witness of `EonEalm.exists_undetermined_claim`).
+    (the witness of `Factoring.exists_undetermined_claim`).
     That claim is undetermined already at the empty record (`ξ₁ = ξ₁` holds
     there, `ξ₂ = ξ₁` does not, since `ξ₁ ≠ ξ₂`), while
     `denote_context_blind_empty` says every term's denotation is determined

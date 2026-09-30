@@ -5,7 +5,7 @@ import Ceiling.Accounting
 # Ceiling — Junction: the gate's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
-The determination gate (`EonEalm.determination_gate`) proves a scheme-world
+The determination gate (`Factoring.determination_gate`) proves a scheme-world
 fact about a binding claim `φ_bind : Claim` and the accounting works over a
 closure `a : Node Payload`; nothing in either relates the two. This file
 builds that junction: a map from
@@ -64,7 +64,7 @@ and self-contained.
 
 namespace Ceiling
 
-open EonEalm
+open Factoring
 
 variable {Payload Entry Context : Type}
 
@@ -88,7 +88,7 @@ variable {Payload Entry Context : Type}
     obligation exactly the theorem a real builder's structure can prove
     (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
     function plus the properties it must satisfy — mirroring
-    `EonEalm.Commitment`'s own shape; never constructed in the neutral core,
+    `Factoring.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the instance whose record it is. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself — a total function; only its BEHAVIOR on
@@ -201,7 +201,7 @@ decreasing_by
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
     in a single `Entry` — `Entry`, `Core.Model`'s own type parameter, carries
     no inhabitedness assumption, so this (like every entry-parametric witness
-    in the corpus, e.g. `EonEalm.present`) takes one as a
+    in the corpus, e.g. `Factoring.present`) takes one as a
     hypothesis rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
@@ -282,7 +282,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
     discharges `m` —
     genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via `EonEalm.determination_gate`, rules out every
+    `hfiber`, via `Factoring.determination_gate`, rules out every
     `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
@@ -440,7 +440,7 @@ theorem total_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
   exact classify_closed_mono_snapshot gate tagOf closureOk P hext m (hTotal m hmem hnotseed)
 
 /-! **Growth alignment, cross-domain half — resolved by `RecordRealization`
-above.** "Record extension `⊑`" is an order on `EonEalm.Record`;
+above.** "Record extension `⊑`" is an order on `Factoring.Record`;
 `SnapshotExt` above is an order on `Ceiling.Snapshot Signer Tag` — the two
 stay genuinely disjoint (this section's `SnapshotExt` facts are unconditional
 and never need a realization at all). `RecordRealization`'s own (R1) IS the
@@ -466,7 +466,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- ===========================================================================
 
 /-- **`ceiling`.** The companion display: the gate
-    (`EonEalm.determination_gate`); the quantified-over-schemes seed junction
+    (`Factoring.determination_gate`); the quantified-over-schemes seed junction
     (`seeds_undischargeable_and_residual`); the ceiling's minimality
     equality (`ceiling_minimality`); and completeness
     (`total_carries_both_species` — per-member: each non-seed closure member
@@ -527,7 +527,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
 
 /-- **Non-vacuity for `ceiling` itself**, in the development's own style
     (as `comp_COMP_nonvacuous`): a genuinely undetermined
-    `φ_bind` — `Core.Axes.exists_undetermined_claim`'s witness, reused
+    `φ_bind` — `Factoring.exists_undetermined_claim`'s witness, reused
     rather than re-extracted: this theorem threads the separating-pair
     hypothesis `hnt` through to that call rather than destructuring it
     itself, so it adds no new destructuring site — over a genuine `Total`
@@ -658,7 +658,7 @@ recover `trustSurface a` from `ρ.recordOf a` alone, for a fixed accounting
 context (`gate`, `tagOf`, `closureOk`, `P`, `σ`) and *varying over every
 domain-supplied `RecordRealization`* — `trustSurface_not_function_of_record`
 below derives a contradiction from assuming one exists. Consequently the
-accounting is not a fold over `EonEalm.Record`: `Node`'s `id` (and, by the
+accounting is not a fold over `Factoring.Record`: `Node`'s `id` (and, by the
 same argument applied to `established`/`corroborated`, its `payload`) carries
 information `classify` depends on that no faithful (R1), seed-respecting (R2)
 record realization is obliged to retain — `countRealization` collapses it by
@@ -764,7 +764,7 @@ theorem wNode_wUntargeted_trustSurface_ne :
     trust surfaces (`wNode_wUntargeted_trustSurface_ne`), `wGate`/`wTagOf`/
     `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
     both. Hence `Ceiling`'s accounting is not, and cannot be made, a fold over
-    `EonEalm.Record` — see the section docstring above for what this claim
+    `Factoring.Record` — see the section docstring above for what this claim
     does and does not cover. -/
 theorem trustSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),

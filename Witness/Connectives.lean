@@ -145,7 +145,7 @@ end Witness.Grammar
 
 namespace Witness.Connectives
 
-open EonEalm Witness.Grammar Witness.Composition
+open Factoring Witness.Grammar Witness.Composition
 
 universe u
 

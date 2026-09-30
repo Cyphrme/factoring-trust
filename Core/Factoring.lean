@@ -5,7 +5,7 @@ The model has three parts: records that grow, a context the records do not
 carry, and a verifier of bounded power. This module states each part once, at
 its weakest, and proves the trichotomy and its snapshot leg once over them.
 Every other form in the development is an instance: the append-only log
-(`EonEalm.trichotomy_at`, growth by prefix), the fact base (growth by
+(`trichotomy_at`, growth by prefix), the fact base (growth by
 inclusion), the oracle stratum and the computable one.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
@@ -14,7 +14,7 @@ inclusion), the oracle stratum and the computable one.
   extension proof `VC` that is sound and complete for that growth. The
   enduring leg never asks it to be injective; the snapshot leg asks exactly
   that (`snapshot`).
-* **The stratum** (`EonEalm.Stratum`) fixes what a verifier may compute: an
+* **The stratum** (`Stratum`) fixes what a verifier may compute: an
   encoding for each type, a class of verifier predicates, and a class of
   admissible maps. `Stratum.Closed` asks both classes to be closed under the
   operations the proofs perform.
@@ -68,7 +68,7 @@ it. `Stratum.Enc` is universe-polymorphic because Mathlib's `FinEncoding`
 lives in `Type 1`.
 -/
 
-namespace EonEalm
+namespace Factoring
 
 universe u
 
@@ -114,14 +114,6 @@ def oracle : Stratum.{0} where
 theorem oracle_closed : oracle.Closed :=
   ⟨fun _ _ => trivial, fun _ _ => trivial, fun _ _ => trivial, trivial, trivial,
     fun _ _ => trivial⟩
-
-end EonEalm
-
-namespace Factoring
-
-open EonEalm (Stratum)
-
-universe u
 
 /-- Records of type `R` with a reflexive growth relation: `grow w w'` says `w'`
     is a later state of `w`. -/
@@ -321,7 +313,7 @@ theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
     the claim from that context to every other. No witness context is assumed,
     and no case is split on whether one exists. -/
 theorem oracle_certifiable_iff (φ : R → X → Prop) :
-    Certifiable EonEalm.oracle () φ ↔ Determined φ :=
+    Certifiable oracle () φ ↔ Determined φ :=
   ⟨Certifiable.determined, fun hd => ⟨X, (), φ, trivial,
     fun w ξ => ⟨fun h => ⟨ξ, h⟩, fun ⟨ξ', h⟩ => (hd w ξ' ξ).mp h⟩⟩⟩
 

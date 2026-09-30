@@ -8,7 +8,7 @@ The general `accepts → φ ∨ ∃ collision` shape: replay the snapshot verifi
 forces either a genuine witness at exactly the claimed record, or a `Cw`-collision.
 This is the pattern a concrete effective-stratum instantiation discharges instead of
 assuming unconditional extension soundness the way the idealized
-`Factoring.Commitment.sound` does.
+`Commitment.sound` does.
 
 Two strata live here and must not be conflated.
 
@@ -25,7 +25,7 @@ compressing digest is expressible there, and the collision disjunct is exactly t
 price it pays. That is the whole difference between the two strata, mechanized.
 -/
 
-namespace EonEalm
+namespace Factoring
 
 variable {Entry : Type}
 
@@ -114,7 +114,7 @@ theorem preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry �
     can hand back a compressing one, and the reduction's real reach is the
     hypothesis-free statements above, which never mention `Commitment`. -/
 def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoCollision Cw) :
-    Factoring.Commitment (prefixGrowth Entry) Comm where
+    Commitment (prefixGrowth Entry) Comm where
   C := Cw
   VCProof := Record Entry × Record Entry
   VC := preimageVC Cw
@@ -131,7 +131,7 @@ def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoColl
     from `idCommitment` is by type rather than by an entry-alphabet assumption the
     model does not license. It is an *expanding* commitment — which is as far as any
     `Commitment` can move from `id`, incompressibility being a theorem. -/
-def optionCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record Entry)) :=
+def optionCommitment : Commitment (prefixGrowth Entry) (Option (Record Entry)) :=
   collisionCommitment Option.some (fun _ _ h => Option.some.inj h)
 
-end EonEalm
+end Factoring

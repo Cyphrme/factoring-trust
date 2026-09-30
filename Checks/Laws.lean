@@ -30,7 +30,7 @@ starts or stops using a law fails the build.
   determination (`Factoring.Certifiable.determined`); the sufficiency half
   (`Iff.mpr`) charges `sufficiency`. The snapshot forms over the list model's
   commitment build a verifier that needs that commitment injective, which is
-  `EonEalm.prefix_commitment_binds`, so their sufficiency half charges
+  `Factoring.prefix_commitment_binds`, so their sufficiency half charges
   Incompressibility as well.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
@@ -100,28 +100,28 @@ structure Halves where
 def sufficiency : Law where
   name := "the characterization's sufficiency"
   decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
-    ``EonEalm.endurance_construction]
+    ``Factoring.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
     decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
-      ``EonEalm.determination_gate] },
+      ``Factoring.determination_gate] },
   { name := "Certifiability"
     decls := #[``Factoring.Verifiable.certifiable] },
   { name := "Endurance"
     decls := #[``Factoring.Verifiable.monotone] },
   { name := "Incompressibility"
-    decls := #[``EonEalm.binding_forced_of_uniform_soundness,
-      ``EonEalm.no_uniform_soundness_over_bool, ``EonEalm.prefix_commitment_binds] },
+    decls := #[``Factoring.binding_forced_of_uniform_soundness,
+      ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
-    decls := #[``EonEalm.presence_endures_iff_erases_nothing,
-      ``EonEalm.erases_nothing_of_presence_verifiable,
-      ``TrichotomyComp.presence_endures_iff_erases_nothing_COMP] },
+    decls := #[``Factoring.presence_endures_iff_erases_nothing,
+      ``Factoring.erases_nothing_of_presence_verifiable,
+      ``Effective.presence_endures_iff_erases_nothing_COMP] },
   { name := "Admission"
     decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``EonEalm.asOf_enduring] },
+    decls := #[``Factoring.asOf_enduring] },
   { name := "Equivocation"
     decls := #[``Instance.Identity.oneView_agreement_undetermined,
       ``Instance.Identity.oneView_agreement_no_scheme,
@@ -158,15 +158,15 @@ def halves : Array Halves :=
   let bound := #["Incompressibility", sufficiency.name]
   #[{ decl := ``Factoring.trichotomy, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``EonEalm.trichotomy_at, mp := enduring, mpr := suff },
-    { decl := ``EonEalm.snapshot_at, mp := snapshot, mpr := bound },
-    { decl := ``EonEalm.characterization_oracle, mp := #["Determination", "Endurance"],
+    { decl := ``Factoring.trichotomy_at, mp := enduring, mpr := suff },
+    { decl := ``Factoring.snapshot_at, mp := snapshot, mpr := bound },
+    { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
       mpr := suff },
-    { decl := ``EonEalm.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``EonEalm.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``TrichotomyComp.comp_COMP_iff, mp := enduring, mpr := suff },
-    { decl := ``TrichotomyComp.trichotomy_over, mp := enduring, mpr := suff },
-    { decl := ``TrichotomyComp.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
+    { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
+    { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Effective.comp_COMP_iff, mp := enduring, mpr := suff },
+    { decl := ``Effective.trichotomy_over, mp := enduring, mpr := suff },
+    { decl := ``Effective.trichotomy_snap_COMP_iff, mp := snapshot, mpr := bound }]
 
 /-! ## The traversal -/
 

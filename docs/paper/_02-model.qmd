@@ -7,15 +7,15 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 
 ## Records, claims, and schemes
 
-@tbl-record lists the monimic calculus's objects. Entries and contexts are type parameters, so any domain fits; the proofs rest on Lean's logic and its three standard axioms and add none, and a theorem that needs a witness context, or two that differ, takes that as its own hypothesis. Where two contexts differ, some claim is undetermined$\decl{EonEalm.exists_undetermined_claim}$: determination restricts.$\claim{model-record}$$\claim{model-strata}$
+@tbl-record lists the monimic calculus's objects. Entries and contexts are type parameters, so any domain fits; the proofs rest on Lean's logic and its three standard axioms and add none, and a theorem that needs a witness context, or two that differ, takes that as its own hypothesis. Where two contexts differ, some claim is undetermined$\decl{Factoring.exists_undetermined_claim}$: determination restricts.$\claim{model-record}$$\claim{model-strata}$
 
 | Object | Definition | Declaration |
 |:--|:--|:--|
 | record $w$ | a finite list of entries; $w \sqsubseteq w'$ when $w'$ extends $w$ | $\lean{Record}$, $\lean{Ext}$ |
 | context $\xi$ | what the record does not carry: authorship, custody | $\lean{Context}$ |
 | claim $\Claim$ | any predicate on a record and a context | $\lean{Claim}$ |
-| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$$\decl{EonEalm.determined_iff_factors}$ |
-| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$$\decl{EonEalm.monotone_iff_projUpClosed}$ |
+| determined | context-independent; equivalently, $\Claim$ factors through a record-only $\phihat$ | $\lean{Determined}$$\decl{Factoring.determined_iff_factors}$ |
+| monotone | true of $w$, true of every $w' \sqsupseteq w$; for determined $\Claim$, up-closure of $\phihat$ | $\lean{Monotone}$$\decl{Factoring.monotone_iff_projUpClosed}$ |
 | commitment $\Gamma$ | injective $C : \Record \to \Comm$; a certificate that one committed record extends another | $\lean{Commitment}$ |
 | scheme $S$ | a certificate type and a verifier $V : \Comm \to \mathit{Proof} \to \mathrm{Prop}$; true instances have certificates | $\lean{Scheme}$ |
 | snapshot-sound | acceptance forces $\Claim$ at the committed record, every context | $\lean{SnapshotSound}$ |
@@ -25,33 +25,33 @@ In the *Meno*, Socrates likens true opinions to the statues of Daedalus: let loo
 | at *computable* | such a relation, Turing-computable | &dagger; |
 | at *polynomial* | verifier and certificate bounded; not mechanized | — |
 
-: The record model, namespace $\lean{EonEalm}$; &dagger; is $\lean{TrichotomyComp.computable}$. {#tbl-record tbl-colwidths="[18,41,41]"}
+: The record model, namespace $\lean{Factoring}$; &dagger; is $\lean{Effective.computable}$. {#tbl-record tbl-colwidths="[18,41,41]"}
 
-<!-- obl:model-record final:proved/machine via:EonEalm.Record, EonEalm.ext_refl, EonEalm.exists_undetermined_claim, Checks.lean -->
-<!-- obl:model-strata final:proved/machine via:Factoring.oracle_certifiable_iff, TrichotomyComp.computable -->
+<!-- obl:model-record final:proved/machine via:Factoring.Record, Factoring.ext_refl, Factoring.exists_undetermined_claim, Checks.lean -->
+<!-- obl:model-strata final:proved/machine via:Factoring.oracle_certifiable_iff, Effective.computable -->
 
 The polynomial row is a definition, not a theorem: its bound is in the record's length with the claim held fixed, and cost in the claim's size is out of scope.$\claim{model-data-complexity}$
 <!-- obl:model-data-complexity final:directive -->
 
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.$\claim{model-claim-determined}$
-<!-- obl:model-claim-determined final:proved/machine via:Factoring.Determined, EonEalm.determined_iff_factors -->
+<!-- obl:model-claim-determined final:proved/machine via:Factoring.Determined, Factoring.determined_iff_factors -->
 
 Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$, so beyond the gate the third axis asks only about $\phihat$.$\claim{model-monotone}$
-<!-- obl:model-monotone final:proved/machine via:Factoring.Monotone, EonEalm.monotone_iff_projUpClosed -->
+<!-- obl:model-monotone final:proved/machine via:Factoring.Monotone, Factoring.monotone_iff_projUpClosed -->
 
 A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
-**Enduring construction**$\decl{EonEalm.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
+**Enduring construction**$\decl{Factoring.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
-Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{EonEalm.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{Factoring.trichotomy}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
-<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, EonEalm.Scheme, EonEalm.EnduringSound, EonEalm.endurance_construction, Factoring.trichotomy -->
+Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{Factoring.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{Factoring.trichotomy}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
+<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, Factoring.Scheme, Factoring.EnduringSound, Factoring.endurance_construction, Factoring.trichotomy -->
 
 ## Where cryptography enters
 
-Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective$\decl{EonEalm.binding_forced_of_uniform_soundness}$, so the model is information-theoretic: every bound it proves counts openings and digests, and is bought by structure alone. A digest injective on every record has no fixed size$\decl{EonEalm.commitment_codomain_embeds_record}$, so reading one as a fixed number of bits is the grant read computationally. Replay the snapshot verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision$\decl{EonEalm.collision_extraction_reduction}$.$\claim{model-floor}$ Computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$ For the enduring verifier the same assumption enters through the extension proof, and its reduction is mechanized for a certificate that carries its preimages: acceptance yields a genuine extension or an exhibited collision$\decl{EonEalm.preimageVC_soundness_up_to_collision}$, and a function without collisions derives from it the commitment's extension soundness$\decl{EonEalm.collisionCommitment}$. Not mechanized are that reduction composed into the enduring verifier and a compressed extension proof.$\claim{model-floor}$
-<!-- obl:model-floor final:proved/machine via:Factoring.Commitment, EonEalm.commitment_codomain_embeds_record, EonEalm.binding_forced_of_uniform_soundness, EonEalm.collision_extraction_reduction, EonEalm.collision_extraction_reduction_of_noCollision -->
+Cryptography enters once, at the first grant, and as an absolute: the commitment binds, collisions impossible rather than hard. A commitment under which every determined claim has a complete and sound offline verifier is injective$\decl{Factoring.binding_forced_of_uniform_soundness}$, so the model is information-theoretic: every bound it proves counts openings and digests, and is bought by structure alone. A digest injective on every record has no fixed size$\decl{Factoring.commitment_codomain_embeds_record}$, so reading one as a fixed number of bits is the grant read computationally. Replay the snapshot verifier against an arbitrary commitment function and its acceptance yields either a genuine witness or an exhibited collision$\decl{Factoring.collision_extraction_reduction}$.$\claim{model-floor}$ Computational binding, where a deployed system's hardness assumption plugs in, assumes no efficient adversary reaches that branch.$\claim{model-floor}$ For the enduring verifier the same assumption enters through the extension proof, and its reduction is mechanized for a certificate that carries its preimages: acceptance yields a genuine extension or an exhibited collision$\decl{Factoring.preimageVC_soundness_up_to_collision}$, and a function without collisions derives from it the commitment's extension soundness$\decl{Factoring.collisionCommitment}$. Not mechanized are that reduction composed into the enduring verifier and a compressed extension proof.$\claim{model-floor}$
+<!-- obl:model-floor final:proved/machine via:Factoring.Commitment, Factoring.commitment_codomain_embeds_record, Factoring.binding_forced_of_uniform_soundness, Factoring.collision_extraction_reduction, Factoring.collision_extraction_reduction_of_noCollision -->
 <!-- obl:model-floor final:directive -->
-<!-- obl:model-floor final:proved/machine via:EonEalm.preimageVC_soundness_up_to_collision, EonEalm.collisionCommitment -->
+<!-- obl:model-floor final:proved/machine via:Factoring.preimageVC_soundness_up_to_collision, Factoring.collisionCommitment -->
 
 ## Terms of art
 

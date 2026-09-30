@@ -56,7 +56,7 @@ refutations carry over unchanged.
 
 namespace Effective.PositionalHonest
 
-open EonEalm TrichotomyComp Instance.QueryProof
+open Factoring Effective Instance.QueryProof
 open Witness.Positional
 open Witness.Grammar (Term Cell)
 open Witness.PositionalGrammar (PositionalTerm denote ofFlat Ordered)

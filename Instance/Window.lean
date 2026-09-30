@@ -89,7 +89,7 @@ end of the module, specializes `windowScheme … binaryCover … 0 b` to
 
 namespace Instance.Window
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 
 variable {Entry Context : Type}

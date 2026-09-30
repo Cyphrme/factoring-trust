@@ -43,9 +43,9 @@ end
 -- IS the content (a table's declaration column among them), "wrapping
 -- or breaking at dots, never by overflowing" — the binding requirement
 -- is the second clause, and a namespace name has at most one dot
--- (`EonEalm.binding_forced_of_uniform_soundness`), so breaking there
+-- (`Factoring.binding_forced_of_uniform_soundness`), so breaking there
 -- alone still overflows on the long snake_case member name after it,
--- and a file reference (`Core/Factorization.lean:26`) overflows the
+-- and a file reference (`Core/Model.lean:26`) overflows the
 -- File column the same way on its own unbroken directory segment.
 -- Underscores and slashes are Lean's and the filesystem's own word
 -- separators, so they get the same treatment — and even a segment

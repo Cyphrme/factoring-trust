@@ -103,7 +103,7 @@ is what lets `positionalFold_split` close with `rfl` after the rewrites.
 namespace Witness
 namespace Positional
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Witness.Grammar
 

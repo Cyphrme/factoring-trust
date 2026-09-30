@@ -28,7 +28,7 @@ not to this witness.
 
 namespace Instance.SuretyLite
 
-open EonEalm
+open Factoring
 open Ceiling
 
 variable {Entry Context : Type}
@@ -77,7 +77,7 @@ abbrev TotalI (P : Policy Signer) (σ : Snapshot Signer ClassName)
 
 variable (Genuine : Record Entry → Context → Prop)
 
-/-- Genuineness as an `EonEalm.Claim`: `w` is the committed source bytes,
+/-- Genuineness as an `Factoring.Claim`: `w` is the committed source bytes,
     `ξ` is the unrecorded authorship/provenance context they were actually
     produced under. -/
 def bindingClaim : Claim Entry Context := fun w ξ => Genuine w ξ

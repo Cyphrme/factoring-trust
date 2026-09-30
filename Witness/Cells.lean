@@ -6,7 +6,7 @@ import Core
 Three binary axes — determination, certifiability, monotonicity — give
 eight nominal cells. Certifiability is **fibered on determination**: a
 claim failing determination admits no scheme at all
-(`EonEalm.determination_gate`), so for the two `¬D` rows the certifiability
+(`Factoring.determination_gate`), so for the two `¬D` rows the certifiability
 column is never a free coordinate — it is not a third axis observed to
 happen to be "n.a.," it is forced empty by the determination gate itself.
 The two nominal cells `(¬D, scheme-exists, ·)` are therefore **empty by
@@ -39,7 +39,7 @@ rather than restated, since this file stays Core-only.
 ## Where the separating-pair hypothesis is taken in this file
 
 Exactly twice — rows 2 and 5 below — each stating a *fresh* concrete
-witness of the `Core.Axes.exists_undetermined_claim` shape (rather than
+witness of the `Factoring.exists_undetermined_claim` shape (rather than
 extracting the existential's opaque witness, which would not expose the
 shape a monotonicity proof needs), taking the separating pair as the
 explicit hypothesis `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`. The same hypothesis
@@ -49,22 +49,22 @@ separating pair; `Core.lean`'s module note names those sites.
 
 namespace Witness.Cells
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
 /-! ## Row 1 — (D, C, M), the verifiable cell -/
 
-/-! Row 1's inhabitant is the presence claim `EonEalm.present`, determined
+/-! Row 1's inhabitant is the presence claim `Factoring.present`, determined
 (`present_determined`) and monotone (`present_monotone`). -/
 
-/-! Certifiability is **mechanized**, cited from `Effective.Trichotomy`
-(`TrichotomyComp.present_certifiable`) — this file stays
+/-! Certifiability is **mechanized**, cited from `Effective.Computable`
+(`Effective.present_certifiable`) — this file stays
 Core-only and does not reproduce it. -/
 
 /-! ## Row 2 — (¬D, –, M), "trust the witness-of-history" -/
 
-/-- The same construction `Core.Axes.exists_undetermined_claim` uses,
+/-- The same construction `Factoring.exists_undetermined_claim` uses,
     restated here (not extracted from that existential, whose bound
     witness is opaque and cannot be shown `Monotone`): record-independent
     claims are `Monotone` for free, since they never inspect `w`. The same
@@ -169,7 +169,7 @@ elsewhere. -/
 /-! ## The two empty-by-theorem displays -/
 
 /-- The nominal `(¬D, scheme-exists, M)` cell is empty by theorem:
-    `EonEalm.determination_gate` forces any claim failing determination to
+    `Factoring.determination_gate` forces any claim failing determination to
     admit no snapshot-sound scheme regardless of the other axes. Two-line
     wrapper so the paper's table can cite a Lean name for each nominal
     cell rather than the shared theorem twice under different names. The

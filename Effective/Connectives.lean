@@ -54,7 +54,7 @@ whose negation is `Effective.NonCertifiable.unsettledClaim`.
 
 namespace Effective.Connectives
 
-open EonEalm TrichotomyComp Witness.Grammar Witness.Composition Witness.Connectives
+open Factoring Effective Witness.Grammar Witness.Composition Witness.Connectives
 open Effective.HonestGrammar (certSignature)
 
 /-! ## Soundness at the computable stratum -/

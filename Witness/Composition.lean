@@ -59,7 +59,7 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
 namespace Witness
 namespace Composition
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
@@ -149,7 +149,7 @@ is empty" — true at `[]`, false the instant any entry is appended, driven by t
 record's own content at a supplied `e : Entry` (never manufactured: `Entry`,
 `Core.Model`'s own type parameter, carries no inhabitant of its own, matching
 `Witness.Grammar`'s `row3_witness_nondegenerate` idiom). `contextClaim` is the world-reading analogue
-for `Determined`, literally `Core.Axes.exists_undetermined_claim`'s own witness. -/
+for `Determined`, literally `Factoring.exists_undetermined_claim`'s own witness. -/
 
 /-- The cheapest `Monotone` claim: never holds, so extension has nothing to
     preserve. -/
@@ -176,7 +176,7 @@ theorem emptyClaim_not_monotone [Nonempty Context] (e : Entry) : ¬ Factoring.Mo
   have h1 : emptyClaim Entry Context [e] (Classical.ofNonempty) := hmono [] [e] (Classical.ofNonempty) h0 ⟨[e], rfl⟩
   injection h1
 
-/-- The world-reading witness `Core.Axes.exists_undetermined_claim` already builds
+/-- The world-reading witness `Factoring.exists_undetermined_claim` already builds
     — reused here, not re-derived, for the `Determined` boundary. -/
 def contextClaim (Entry : Type) (ξ₁ : Context) : Claim Entry Context := fun _ ξ => ξ = ξ₁
 

@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Mathlib.Computability.PartrecCode
 
 /-!
@@ -47,7 +47,7 @@ assumes `[Primcodable Entry]` throughout.
 
 namespace Effective.NonCertifiable
 
-open EonEalm TrichotomyComp
+open Factoring Effective
 
 variable {Entry Context : Type}
 

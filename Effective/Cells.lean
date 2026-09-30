@@ -7,9 +7,9 @@ import Witness.Connectives
 
 The one new Mathlib addition the cell table needs (`Witness.Cells` itself
 stays Core-only): rows 3 and 5's record-only part, `e ∉ w`, is
-`ComputablePred` — the negation of `TrichotomyComp.entryMemComputable`'s
+`ComputablePred` — the negation of `Effective.entryMemComputable`'s
 membership predicate, closed under `ComputablePred.not`. Row 1 cites
-`TrichotomyComp.present_certifiable` (not reproduced
+`Effective.present_certifiable` (not reproduced
 here); rows 2 and 5's C column is n.a. (fibered — see
 `Witness.Cells`'s module doc); rows 4 and 6's degeneracy reading stays
 cited (Rice/Rice–Shapiro), and their cells are inhabited by
@@ -30,7 +30,7 @@ triples pairing certifiability with undetermination are empty by the gate
 
 namespace Effective.Cells
 
-open EonEalm TrichotomyComp
+open Factoring Effective
 
 variable {Entry : Type} [Primcodable Entry]
 
@@ -48,7 +48,7 @@ end Effective.Cells
 
 namespace Effective.Cells
 
-open EonEalm TrichotomyComp Witness.Grammar Witness.Connectives Effective.NonCertifiable
+open Factoring Effective Witness.Grammar Witness.Connectives Effective.NonCertifiable
 
 variable {Entry : Type} [Denumerable Entry]
 

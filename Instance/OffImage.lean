@@ -39,7 +39,7 @@ digest outside the image the theorem assumes.
 
 namespace Instance.OffImage
 
-open EonEalm
+open Factoring
 open Instance.PositionalWindow
 open Witness.Positional
 

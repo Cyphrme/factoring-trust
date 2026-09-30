@@ -54,7 +54,7 @@ second instance — one instance, one fixed shape.
 
 Each instance over this one neutral core supplies: concrete `Payload`, `Tag`,
 `Signer` types (with `[DecidableEq Tag]`); the three payload predicates
-`gate`, `tagOf`, `closureOk`; its own binding claim `φ_bind : EonEalm.Claim`
+`gate`, `tagOf`, `closureOk`; its own binding claim `φ_bind : Factoring.Claim`
 with its `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit,
 never proved, never a fresh axiom); a seed inventory; and the four
 non-vacuity witnesses (a closed node; a `Total` closure through a seed; a

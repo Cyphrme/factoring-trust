@@ -43,7 +43,7 @@ with computable `C`, a computable snapshot-sound scheme for the lifted claim
 exists exactly when A's claim is computably certifiable.
 `lift_snapshot_scheme_of_certifiable` is the forward direction and
 `certifiable_of_lift_snapshot_scheme` the reverse, each built through
-`TrichotomyComp.trichotomy_snap_COMP_iff`. The snapshot biconditional at the
+`Effective.trichotomy_snap_COMP_iff`. The snapshot biconditional at the
 computable stratum turns claim-level invariance into scheme-level invariance.
 
 ## Why injectivity and computability are needed, and in which direction
@@ -71,7 +71,7 @@ even though only one direction of each uses the injectivity.
 ## The standing alphabet hypothesis
 
 `[Denumerable Entry]`, in scope for every result quantifying over
-`EonEalm.Record Entry`, is the same hypothesis `Effective.NonCertifiable` stands on:
+`Factoring.Record Entry`, is the same hypothesis `Effective.NonCertifiable` stands on:
 the alphabet is countably infinite under a computable coding. No result here
 strengthens or weakens it.
 
@@ -85,9 +85,9 @@ further lift, are `Transport.Lifting`'s; neither is restated at this stratum.
 
 namespace Effective.Lifting
 
-open EonEalm
+open Factoring
 open Trichotomy.Transport
-open TrichotomyComp (computable)
+open Effective (computable)
 
 variable {Entry Context : Type} {EA EB CommA : Type}
 
@@ -112,7 +112,7 @@ theorem certifiable_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA] {
       Computable.pair Computable.fst (hE.comp (hC.comp (Computable.fst.comp Computable.snd)))
     have hMemPred : ComputablePred
         (fun p : Record EB × (Record EA × W) => embed (CA p.2.1) ∈ p.1) := by
-      have hComp := TrichotomyComp.ComputablePred.comp hMemComp hf
+      have hComp := Effective.ComputablePred.comp hMemComp hf
       refine hComp.of_eq (fun p => ?_)
       dsimp only
       constructor
@@ -122,8 +122,8 @@ theorem certifiable_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA] {
         exact ⟨embed (CA p.2.1), hmem, rfl⟩
     have hChkPred : ComputablePred
         (fun p : Record EB × (Record EA × W) => Chk p.2.1 p.2.2) :=
-      TrichotomyComp.ComputablePred.comp hChk Computable.snd
-    exact TrichotomyComp.ComputablePred.and hMemPred hChkPred
+      Effective.ComputablePred.comp hChk Computable.snd
+    exact Effective.ComputablePred.and hMemPred hChkPred
   · constructor
     · rintro ⟨h, hm, wA, rfl, hψ⟩
       obtain ⟨t, ht⟩ := (hiff wA ξ).1 hψ
@@ -148,7 +148,7 @@ theorem certifiable_of_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA
         (Computable₂.comp Computable.list_cons (hE.comp (hC.comp Computable.fst))
           (Computable.const []))
         Computable.snd
-    exact TrichotomyComp.ComputablePred.comp hChk hf
+    exact Effective.ComputablePred.comp hChk hf
   · show ψ wA ↔ ∃ t, Chk [embed (CA wA)] t
     rw [← lift_single embed hinjE CA hinjC ψ wA]; exact hiff _ ξ
 
@@ -171,13 +171,13 @@ theorem lift_snapshot_scheme_of_certifiable [Primcodable Entry] [Primcodable EA]
     [Primcodable CommA] {CommB : Type} [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
     (CA : Record EA → CommA) (hC : Computable CA)
-    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
     (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
       (fun wA (_ : Context) => ψ wA)) :
-    ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
+    ∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
-        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
-  (TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mpr (certifiable_lift embed hE CA hC h)
+        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+  (Effective.trichotomy_snap_COMP_iff ΓB _ hCB).mpr (certifiable_lift embed hE CA hC h)
 
 /-- Reflection at scheme level: injectivity is what it needs, for the same
     reason `certifiable_of_lift` needs it — reading the scheme's checker
@@ -188,14 +188,14 @@ theorem certifiable_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
-    (h : ∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C)
+    (h : ∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
-        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) :
+        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
       (fun wA (_ : Context) => ψ wA) :=
   certifiable_of_lift embed hE hinjE CA hC hinjC
-    ((TrichotomyComp.trichotomy_snap_COMP_iff ΓB _ hCB).mp h)
+    ((Effective.trichotomy_snap_COMP_iff ΓB _ hCB).mp h)
 
 /-- At the computable stratum, a record over Core's alphabet carrying A's commitments
     has a computable snapshot-sound scheme for the lifted claim exactly when A's claim
@@ -207,10 +207,10 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
-    (∃ (S : EonEalm.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
+    (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
+    (∃ (S : Factoring.Scheme ΓB (liftedClaim (Context := Context) embed CA ψ))
         (_ : Primcodable S.Proof),
-        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
+        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2)) ↔
       Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
         (fun wA (_ : Context) => ψ wA) :=
   ⟨certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB,
@@ -222,10 +222,10 @@ variable [Nonempty Context] [Denumerable Entry]
     injective lift. -/
 theorem stuck_lift_not_certifiable [Primcodable EB] [Primcodable CommA]
     (embed : CommA → EB) (hE : Computable embed) (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : EonEalm.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w') :
+    (CA : Factoring.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w') :
     ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record EB))
         (fun wB (_ : Context) => lift (EA := Entry) embed CA
-          (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+          (Factoring.determinedProj (Effective.NonCertifiable.stuckClaim Context)
             (Effective.NonCertifiable.stuckClaim_determined Context)) wB) := fun h =>
   Effective.NonCertifiable.stuckClaim_not_certifiable Context
     (certifiable_of_lift embed hE hinjE CA hC hinjC h)
@@ -246,29 +246,29 @@ theorem exists_computable_injective_embed (CommA : Type) [Primcodable CommA] :
 theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : EonEalm.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
-    (ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
-    ¬ ∃ (S : EonEalm.Scheme ΓB (liftedClaim (EA := Entry) (Context := Context) embed CA
-          (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+    (CA : Factoring.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
+    ¬ ∃ (S : Factoring.Scheme ΓB (liftedClaim (EA := Entry) (Context := Context) embed CA
+          (Factoring.determinedProj (Effective.NonCertifiable.stuckClaim Context)
             (Effective.NonCertifiable.stuckClaim_determined Context))))
         (_ : Primcodable S.Proof),
-        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+        Factoring.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
   fun hS => Effective.NonCertifiable.stuckClaim_not_certifiable Context
     (certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC
-      (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+      (Factoring.determinedProj (Effective.NonCertifiable.stuckClaim Context)
         (Effective.NonCertifiable.stuckClaim_determined Context)) ΓB hCB hS)
 
 /-- The hypotheses are jointly satisfiable: the identity commitment on records and the
     coding carrier make every one of them hold, including `stuck_lift_no_snapshot_scheme`'s
     B commitment with a computable commitment function. -/
 theorem stuck_lift_hypotheses_inhabited :
-    ∃ (embed : EonEalm.Record Entry → Entry) (CA : EonEalm.Record Entry → EonEalm.Record Entry),
+    ∃ (embed : Factoring.Record Entry → Entry) (CA : Factoring.Record Entry → Factoring.Record Entry),
       Computable embed ∧ (∀ h h', embed h = embed h' → h = h') ∧
       Computable CA ∧ (∀ w w', CA w = CA w' → w = w') ∧
-      ∃ ΓB : Factoring.Commitment (EonEalm.prefixGrowth Entry) (EonEalm.Record Entry), Computable ΓB.C := by
+      ∃ ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) (Factoring.Record Entry), Computable ΓB.C := by
   obtain ⟨embed, hE, hinj⟩ :=
-    exists_computable_injective_embed (Entry := Entry) (EonEalm.Record Entry)
+    exists_computable_injective_embed (Entry := Entry) (Factoring.Record Entry)
   exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,
-    EonEalm.idCommitment, Computable.id⟩
+    Factoring.idCommitment, Computable.id⟩
 
 end Effective.Lifting

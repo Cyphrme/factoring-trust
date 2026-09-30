@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Effective.Cells
 import Effective.NonCertifiable
 import Witness.Grammar
@@ -14,7 +14,7 @@ the oracle stratum, where certifiability is determination
 never inspects, so nothing in the term's structure can make it a lie either —
 `uncheckedFixed_also_sound` proves the *identical* soundness conclusion for the row
 the tag calls untrusted. This module is the load-bearing use of that tag, at the
-computable stratum (`Factoring.Certifiable` at `TrichotomyComp.computable`),
+computable stratum (`Factoring.Certifiable` at `Effective.computable`),
 where certifiability genuinely differs from one instantiation of a term's fields to
 another — an arbitrary `μ`/`finalize` need not be `ComputablePred`-checkable at all.
 
@@ -69,7 +69,7 @@ surface. Refinement costs one field and reuses everything else.
 
 namespace Effective.HonestGrammar
 
-open EonEalm Witness.Grammar TrichotomyComp Instance.QueryProof
+open Factoring Witness.Grammar Effective Instance.QueryProof
 
 variable {Entry Context : Type}
 
@@ -174,7 +174,7 @@ section Row1
 variable [Primcodable Entry]
 
 /-- **Row 1's honest witness.** Whether entry `e` lies in the fixed window
-    `[a, b)` of the record. Reusing `TrichotomyComp.present_certifiable`
+    `[a, b)` of the record. Reusing `Effective.present_certifiable`
     directly would need `present` itself (reading the whole, unboundedly
     long record) to BE some `checkedFixed` term's denotation — `checkedFixed`'s
     `a`/`b` are term FIELDS, fixed before any `w` is supplied, so tracking `w`'s
@@ -182,7 +182,7 @@ variable [Primcodable Entry]
     `Entry`, membership collapses to non-emptiness, which a fixed window does
     see, so the two coincide there). This file does not need that identification
     either way: the fixed-window analogue below is built directly, from the
-    identical primitive (`TrichotomyComp.entryMemComputable`)
+    identical primitive (`Effective.entryMemComputable`)
     `present_certifiable` itself is built from. -/
 def row1Term (e : Entry) (a b : Nat) : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.checkedFixed (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∈ l) a b True

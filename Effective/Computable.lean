@@ -2,7 +2,7 @@ import Core
 import Mathlib.Computability.Halting
 
 /-!
-# Trichotomy at the computable stratum
+# Computable — the trichotomy at the computable stratum
 
 The Turing-computability analogue of `Core`'s oracle-stratum results: every
 `Decidable` hypothesis a Lean-internal decidability waypoint would carry is replaced
@@ -18,7 +18,7 @@ the halting predicate, yet Mathlib proves that exact predicate is not `Computabl
 derived from a `Decidable` instance, `Classical.propDecidable`, or any
 classical/noncomputable source.
 
-## The computable stratum is an instance of `EonEalm.Stratum`
+## The computable stratum is an instance of `Factoring.Stratum`
 
 `computable` below is the stratum with `Primcodable` encodings, `ComputablePred`
 verifiers, and `Computable` maps, and `computable_closed` is its closure. The
@@ -73,9 +73,9 @@ needing no case analysis on `Comm` itself — so `trichotomy_snap_COMP_iff` need
 decidable-waypoint analogue.
 -/
 
-namespace TrichotomyComp
+namespace Effective
 
-open EonEalm
+open Factoring
 
 /-! ## Closure lemmas for `ComputablePred`, absent from Mathlib under this name -/
 
@@ -146,7 +146,7 @@ theorem comp_COMP_iff
     `ComputablePred`, a claim has an enduring scheme with a `ComputablePred`
     verifier iff a `ComputablePred` checker reading only the record decides it and
     it is monotone over `G`. `Factoring.trichotomy` at this stratum; growth by
-    inclusion (`EonEalm.inclGrowth`) is an instance as much as growth by prefix
+    inclusion (`Factoring.inclGrowth`) is an instance as much as growth by prefix
     (`present_enduring_incl` below). -/
 theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
     {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
@@ -311,7 +311,7 @@ theorem ext_iff_take (w w' : Record Entry) : w ⊑ w' ↔ w'.take w.length = w :
     calc w' = w'.take w.length ++ w'.drop w.length := (List.take_append_drop _ _).symm
       _ = w ++ w'.drop w.length := by rw [h]
 
-/-- `EonEalm.idCommitment`'s `VC`, restated at the computable stratum:
+/-- `Factoring.idCommitment`'s `VC`, restated at the computable stratum:
     `ComputablePred` via `ext_iff_take` and `Primrec.list_take`/`Primrec.list_length`/
     `Primrec.eq` — all `[Primcodable Entry]`-only, no `[DecidableEq Entry]`. -/
 theorem extComputable :
@@ -379,7 +379,7 @@ theorem memRel : PrimrecRel (fun (a : Entry) (L : List Entry) => a ∈ L) := by
     (Primrec.pair Primrec.snd Primrec.fst : Primrec (fun p : Entry × List Entry => (p.2, p.1)))).of_eq
     fun p => by simp
 
-/-- `EonEalm.inclIdCommitment`'s extension check, inclusion, is `ComputablePred`. -/
+/-- `Factoring.inclIdCommitment`'s extension check, inclusion, is `ComputablePred`. -/
 theorem inclComputable :
     ComputablePred (fun p : Record Entry × Record Entry × Unit => Incl p.1 p.2.1) := by
   have h : PrimrecRel (fun (L L' : List Entry) => ∀ a ∈ L, a ∈ L') :=
@@ -409,7 +409,7 @@ theorem present_enduring_incl (Context : Type) (e : Entry) :
     `Computable` and whose extension check is `ComputablePred`, every claim
     that an entry is present has an enduring scheme with a `ComputablePred`
     verifier iff `G` is contained in inclusion. Necessity is
-    `EonEalm.erases_nothing_of_presence_verifiable`, which holds at every
+    `Factoring.erases_nothing_of_presence_verifiable`, which holds at every
     stratum. Sufficiency needs a computable checker for membership, which a
     `Primcodable` alphabet supplies with no decidable-equality instance
     (`entryMemComputable`); growth that erases nothing keeps each presence
@@ -446,4 +446,4 @@ theorem certifiableUnder_iff_given {R X D : Type} [Primcodable R] [Primcodable X
   Factoring.certifiableUnder_iff_given computable_closed ho
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq D))) hd
 
-end TrichotomyComp
+end Effective

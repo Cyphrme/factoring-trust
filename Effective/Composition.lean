@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Effective.HonestGrammar
 import Witness.Composition
 import Witness.Connectives
@@ -23,7 +23,7 @@ express, now carrying a `ComputablePred` proof for the summed checker.
 
 namespace Effective.Composition
 
-open EonEalm TrichotomyComp Witness.Composition
+open Factoring Effective Witness.Composition
 
 variable {Entry Context : Type} [Primcodable Entry]
 
@@ -32,7 +32,7 @@ variable {Entry Context : Type} [Primcodable Entry]
 /-- **`∨`, computably.** The checker takes a certificate of either part, over
     the sum witness type (`Primcodable.sum`, an automatic instance): its
     `Bool`-valued computable indicator (`ComputablePred.computable_iff`, the same
-    route `TrichotomyComp.entryMemComputable` uses) is built by `Sum.casesOn` on
+    route `Effective.entryMemComputable` uses) is built by `Sum.casesOn` on
     the two parts' own indicators, computable by `Computable.sumCasesOn`. -/
 theorem certifiable_or {X : Type} {φ ψ : Record Entry → X → Prop}
     (h₁ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)

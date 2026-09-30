@@ -1,5 +1,5 @@
 import Transport.Transport
-import Core.Endurance
+import Core.Corollaries
 import Witness.Composition
 
 /-!
@@ -105,7 +105,7 @@ commitment that `S` accepts. Both reduce to `forced_of_readsLift`.
 **The trichotomy's own snapshot construction is complete and image-sound.**
 `schemeVerifier` packages any Core `Scheme` as a bare `Verifier`;
 `snapshotScheme_complete` and `snapshotScheme_imageSound` show
-`EonEalm.snapshotScheme`'s own verifier is complete and image-sound for any
+`Factoring.snapshotScheme`'s own verifier is complete and image-sound for any
 determined claim with an explicit checker — no lift involved yet.
 `verified_lifts` combines that with `liftingScheme`: every claim the
 snapshot construction verifies over A, ranging over A's own alphabet rather
@@ -161,7 +161,7 @@ the context limit above covers them too.
 
 namespace Trichotomy.Transport
 
-open EonEalm
+open Factoring
 
 variable {Context : Type} [Nonempty Context]
 
@@ -451,7 +451,7 @@ variable {EA EB CommA CommB : Type}
 
 /-- The lifted Core claim: ψ settled in A, read through `embed` in Core's alphabet. -/
 def liftedClaim (embed : CommA → EB) (CA : Record EA → CommA)
-    (ψ : Record EA → Prop) : EonEalm.Claim EB Context := fun w _ => lift embed CA ψ w
+    (ψ : Record EA → Prop) : Factoring.Claim EB Context := fun w _ => lift embed CA ψ w
 
 omit [Nonempty Context] in
 theorem liftedClaim_determined (embed : CommA → EB) (CA : Record EA → CommA)
@@ -462,7 +462,7 @@ theorem liftedClaim_determined (embed : CommA → EB) (CA : Record EA → CommA)
 omit [Nonempty Context] in
 theorem liftedClaim_monotone (embed : CommA → EB) (CA : Record EA → CommA)
     (ψ : Record EA → Prop) :
-    Factoring.Monotone (EonEalm.prefixGrowth EB) (liftedClaim (Context := Context) embed CA ψ) :=
+    Factoring.Monotone (Factoring.prefixGrowth EB) (liftedClaim (Context := Context) embed CA ψ) :=
   lift_monotone embed CA ψ
 
 omit [Nonempty Context] in
@@ -471,7 +471,7 @@ omit [Nonempty Context] in
 theorem liftedClaim_checker (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : EonEalm.Record EB)
+    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : Factoring.Record EB)
     (ξ : Context) :
     liftedClaim (Context := Context) embed CA ψ w ξ ↔
       ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2 := by
@@ -493,9 +493,9 @@ def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB) :
-    EonEalm.Scheme Γ (liftedClaim (Context := Context) embed CA ψ) :=
-  EonEalm.enduringScheme Γ (liftedClaim embed CA ψ)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.Scheme Γ (liftedClaim (Context := Context) embed CA ψ) :=
+  Factoring.enduringScheme Γ (liftedClaim embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_checker embed CA S hcomplete himageSound)
 
@@ -504,9 +504,9 @@ theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → C
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB) :
-    EonEalm.EnduringSound (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ) :=
-  EonEalm.enduringScheme_enduringSound Γ (liftedClaim embed CA ψ)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.EnduringSound (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ) :=
+  Factoring.enduringScheme_enduringSound Γ (liftedClaim embed CA ψ)
     (liftedClaim_monotone embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_checker embed CA S hcomplete himageSound)
@@ -523,11 +523,11 @@ theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → C
     scheme level to `forced_of_readsLift`. -/
 theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
     (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : EonEalm.Record EB × CommA × S.Proof,
+      ∃ c : Factoring.Record EB × CommA × S.Proof,
         Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2)
-    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × CommA × S.Proof),
+    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × CommA × S.Proof),
         Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2 → lift embed CA ψ w) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
   apply forced_of_readsLift embed hinj CA S
@@ -535,7 +535,7 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
   constructor
   · intro hl
     obtain ⟨⟨w', h, c⟩, hC, hm, hv⟩ := hcomplete w hl
-    have : w' = w := EonEalm.prefix_commitment_binds Γ _ _ hC
+    have : w' = w := Factoring.prefix_commitment_binds Γ _ _ hC
     subst this
     exact ⟨h, c, hm, hv⟩
   · rintro ⟨h, c, hm, hv⟩
@@ -552,11 +552,11 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
     `forced_of_readsLift`. -/
 theorem forced_at_enduring_scheme_level (embed : CommA → EB)
     (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof,
+      ∃ c : Factoring.Record EB × (CommA × S.Proof) × Γ.VCProof,
         (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
-    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof),
+    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × (CommA × S.Proof) × Γ.VCProof),
         (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
         lift embed CA ψ w) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
@@ -568,7 +568,7 @@ theorem forced_at_enduring_scheme_level (embed : CommA → EB)
     obtain ⟨u, rfl⟩ := Γ.sound w' w π hvc
     exact ⟨h, c, List.mem_append_left u hm, hv⟩
   · rintro ⟨h, c, hm, hv⟩
-    obtain ⟨π, hπ⟩ := Γ.complete w w (EonEalm.ext_refl w)
+    obtain ⟨π, hπ⟩ := Γ.complete w w (Factoring.ext_refl w)
     exact hsound w (w, (h, c), π) ⟨⟨hm, hv⟩, hπ⟩
 
 /-! ## The chain at scheme level
@@ -587,8 +587,8 @@ theorem liftingChain_checker (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim EB Context} (W : Type) (Chk : EonEalm.Record EB → W → Prop)
-    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : EonEalm.Record EB) (ξ : Context) :
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : Factoring.Record EB) (ξ : Context) :
     Claim.and (liftedClaim embed CA ψ) φ w ξ ↔
       ∃ t : (CommA × S.Proof) × W, (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2 := by
   show liftedClaim embed CA ψ w ξ ∧ φ w ξ ↔ _
@@ -606,11 +606,11 @@ def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim EB Context} (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
-    (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB) :
-    EonEalm.Scheme Γ (Claim.and (liftedClaim embed CA ψ) φ) :=
-  EonEalm.enduringScheme Γ (Claim.and (liftedClaim embed CA ψ) φ)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.Scheme Γ (Claim.and (liftedClaim embed CA ψ) φ) :=
+  Factoring.enduringScheme Γ (Claim.and (liftedClaim embed CA ψ) φ)
     ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
 
@@ -621,12 +621,12 @@ theorem liftingChainScheme_enduringSound (embed : CommA → EB)
     (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Verifier CommA)
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
-    {φ : EonEalm.Claim EB Context} (hmφ : Factoring.Monotone (EonEalm.prefixGrowth EB) φ)
-    (W : Type) (Chk : EonEalm.Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
-    (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB) :
-    EonEalm.EnduringSound
+    {φ : Factoring.Claim EB Context} (hmφ : Factoring.Monotone (Factoring.prefixGrowth EB) φ)
+    (W : Type) (Chk : Factoring.Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.EnduringSound
       (liftingChainScheme embed CA S hcomplete himageSound W Chk hChkφ Γ) :=
-  EonEalm.enduringScheme_enduringSound Γ (Claim.and (liftedClaim embed CA ψ) φ)
+  Factoring.enduringScheme_enduringSound Γ (Claim.and (liftedClaim embed CA ψ) φ)
     (and_monotone (liftedClaim_monotone embed CA ψ) hmφ)
     ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
@@ -661,71 +661,71 @@ theorem LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type} {CA : Recor
 /-! ## The trichotomy's snapshot construction, complete and image-sound
 
 Unlike the rest of `CorePart`, this part is not about a lift at all: it states
-two properties of `EonEalm.snapshotScheme` itself, then combines them with
+two properties of `Factoring.snapshotScheme` itself, then combines them with
 `liftingScheme` to show every claim that construction verifies over A lifts to
 an enduringly sound claim over B. -/
 
 variable {Comm : Type}
 
-def schemeVerifier {Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) Comm} {φ : EonEalm.Claim EB Context}
-    (S : EonEalm.Scheme Γ φ) : Verifier Comm := ⟨S.Proof, S.V⟩
+def schemeVerifier {Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm} {φ : Factoring.Claim EB Context}
+    (S : Factoring.Scheme Γ φ) : Verifier Comm := ⟨S.Proof, S.V⟩
 
-theorem snapshotScheme_complete (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) Comm) (φ : EonEalm.Claim EB Context)
-    (hd : Factoring.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+theorem snapshotScheme_complete (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm) (φ : Factoring.Claim EB Context)
+    (hd : Factoring.Determined φ) (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ w, EonEalm.determinedProj φ hd w →
-      ∃ c, (schemeVerifier (EonEalm.snapshotScheme Γ φ W Chk hChk)).V (Γ.C w) c := by
+    ∀ w, Factoring.determinedProj φ hd w →
+      ∃ c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)).V (Γ.C w) c := by
   intro w hw
   obtain ⟨t, ht⟩ := (hChk w _).mp hw
   exact ⟨(w, t), rfl, ht⟩
 
-theorem snapshotScheme_imageSound (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) Comm) (φ : EonEalm.Claim EB Context)
-    (hd : Factoring.Determined φ) (W : Type) (Chk : EonEalm.Record EB → W → Prop)
+theorem snapshotScheme_imageSound (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm) (φ : Factoring.Claim EB Context)
+    (hd : Factoring.Determined φ) (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (schemeVerifier (EonEalm.snapshotScheme Γ φ W Chk hChk)).V h c →
-      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w := by
+    ∀ h c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)).V h c →
+      ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w := by
   rintro h ⟨w, t⟩ ⟨hC, ht⟩
   exact ⟨w, hC, (hChk w _).mpr ⟨t, ht⟩⟩
 
 /-- Every claim the snapshot construction verifies over A lifts, through that same
     scheme, to an enduringly verifiable claim over B. A's commitment and claim range
     over their own alphabet `EA`, never forced to share B's. -/
-theorem verified_lifts (embed : Comm → EB) (Γ : Factoring.Commitment (EonEalm.prefixGrowth EA) Comm)
-    (φ : EonEalm.Claim EA Context) (hd : Factoring.Determined φ) (W : Type)
-    (Chk : EonEalm.Record EA → W → Prop)
-    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (ΓB : Factoring.Commitment (EonEalm.prefixGrowth EB) CommB) :
-    EonEalm.EnduringSound
+theorem verified_lifts (embed : Comm → EB) (Γ : Factoring.Commitment (Factoring.prefixGrowth EA) Comm)
+    (φ : Factoring.Claim EA Context) (hd : Factoring.Determined φ) (W : Type)
+    (Chk : Factoring.Record EA → W → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (ΓB : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.EnduringSound
       (liftingScheme (EA := EA) (Context := Context) embed Γ.C
-        (schemeVerifier (EonEalm.snapshotScheme Γ φ W Chk hChk))
+        (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk))
         (snapshotScheme_complete Γ φ hd W Chk hChk)
         (snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
   liftingScheme_enduringSound _ _ _ _ _ ΓB
 
 /-- The extension proof is image-sound in its target: a proof accepted from a
     committed value names a value some record commits to. -/
-def VCImageSound {E Comm : Type} (Γ : Factoring.Commitment (EonEalm.prefixGrowth E) Comm) : Prop :=
+def VCImageSound {E Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm) : Prop :=
   ∀ w₀ h π, Γ.VC (Γ.C w₀) h π → ∃ w, Γ.C w = h
 
-theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : Factoring.Commitment (EonEalm.prefixGrowth E) Comm)
-    (hΓ : VCImageSound Γ) (φ : EonEalm.Claim E Context) (hd : Factoring.Determined φ)
-    (hm : Factoring.Monotone (EonEalm.prefixGrowth E) φ) (W : Type) (Chk : EonEalm.Record E → W → Prop)
+theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm)
+    (hΓ : VCImageSound Γ) (φ : Factoring.Claim E Context) (hd : Factoring.Determined φ)
+    (hm : Factoring.Monotone (Factoring.prefixGrowth E) φ) (W : Type) (Chk : Factoring.Record E → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ W Chk hChk)).V h c →
-      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w := by
+    ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
+      ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w := by
   rintro h ⟨w₀, t, π⟩ ⟨hchk, hvc⟩
   obtain ⟨w, rfl⟩ := hΓ w₀ _ _ hvc
   have hext : w₀ ⊑ w := Γ.sound w₀ w π hvc
-  have h0 : EonEalm.determinedProj φ hd w₀ := (hChk w₀ _).mpr ⟨t, hchk⟩
+  have h0 : Factoring.determinedProj φ hd w₀ := (hChk w₀ _).mpr ⟨t, hchk⟩
   refine ⟨w, rfl, ?_⟩
-  exact (EonEalm.determinedProj_iff hd w Classical.ofNonempty).mpr
-    (hm w₀ w _ ((EonEalm.determinedProj_iff hd w₀ _).mp h0) hext)
+  exact (Factoring.determinedProj_iff hd w Classical.ofNonempty).mpr
+    (hm w₀ w _ ((Factoring.determinedProj_iff hd w₀ _).mp h0) hext)
 
 theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
-    (Γ : Factoring.Commitment (EonEalm.prefixGrowth E) Comm)
-    (h : ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ (Context := Context) (fun _ _ => True)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm)
+    (h : ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ (Context := Context) (fun _ _ => True)
         Unit (fun _ _ => True)
         (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))).V h c →
-      ∃ w, Γ.C w = h ∧ EonEalm.determinedProj (Context := Context) (fun _ _ => True)
+      ∃ w, Γ.C w = h ∧ Factoring.determinedProj (Context := Context) (fun _ _ => True)
         (fun _ _ _ => Iff.rfl) w) :
     VCImageSound Γ := by
   intro w₀ hh π hvc
@@ -735,13 +735,13 @@ theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
 /-- The characterization: the enduring construction's verifier is image-sound for
     every monotone determined claim exactly when the extension proof is image-sound
     from committed values. -/
-theorem enduringScheme_imageSound_iff {E Comm : Type} (Γ : Factoring.Commitment (EonEalm.prefixGrowth E) Comm) :
+theorem enduringScheme_imageSound_iff {E Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm) :
     VCImageSound Γ ↔
-      ∀ (φ : EonEalm.Claim E Context) (hd : Factoring.Determined φ), Factoring.Monotone (EonEalm.prefixGrowth E) φ →
-        ∀ (W : Type) (Chk : EonEalm.Record E → W → Prop)
+      ∀ (φ : Factoring.Claim E Context) (hd : Factoring.Determined φ), Factoring.Monotone (Factoring.prefixGrowth E) φ →
+        ∀ (W : Type) (Chk : Factoring.Record E → W → Prop)
           (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
-        ∀ h c, (schemeVerifier (EonEalm.enduringScheme Γ φ W Chk hChk)).V h c →
-          ∃ w, Γ.C w = h ∧ EonEalm.determinedProj φ hd w :=
+        ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
+          ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w :=
   ⟨fun hΓ φ hd hm W Chk hChk => enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hChk,
    fun h => vcImageSound_of_enduringScheme_imageSound Γ
      (h _ _ (fun _ _ _ hx _ => hx) Unit _ _)⟩
@@ -752,14 +752,14 @@ omit [Nonempty Context] in
     characterization above names exactly what closes this gap; this is the
     demonstration that the gap is not automatically closed. -/
 theorem enduringScheme_not_imageSound :
-    ∃ (Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) (Option (EonEalm.Record EB)))
-      (hChk : ∀ (_ : EonEalm.Record EB) (_ : Context), True ↔ ∃ _t : Unit, True),
-      ∃ c, (schemeVerifier (EonEalm.enduringScheme Γ (fun _ _ => True)
+    ∃ (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) (Option (Factoring.Record EB)))
+      (hChk : ∀ (_ : Factoring.Record EB) (_ : Context), True ↔ ∃ _t : Unit, True),
+      ∃ c, (schemeVerifier (Factoring.enduringScheme Γ (fun _ _ => True)
           Unit (fun _ _ => True) hChk)).V none c ∧ ¬ ∃ w, Γ.C w = none := by
-  let Γ : Factoring.Commitment (EonEalm.prefixGrowth EB) (Option (EonEalm.Record EB)) :=
+  let Γ : Factoring.Commitment (Factoring.prefixGrowth EB) (Option (Factoring.Record EB)) :=
     { C := some
       VCProof := Unit
-      VC := fun h₀ h _ => h = none ∨ ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ EonEalm.Ext w₀ w
+      VC := fun h₀ h _ => h = none ∨ ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Factoring.Ext w₀ w
       sound := by
         rintro w₀ w _ (h | ⟨a, b, h0, hh, hab⟩)
         · exact absurd h (Option.some_ne_none w)

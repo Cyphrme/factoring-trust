@@ -69,7 +69,7 @@ most one peak. That count is structural: it follows from the decomposition and
 the carrier alone, with no assumption about `comb`. The count bounds the
 certificate in bits only when a digest is a fixed-size cell of λ bits, and the
 model cannot say that. Binding here is an idealization, injectivity
-(`EonEalm.prefix_commitment_binds`, and `PeakBinding`/`RootBinding` below), and no
+(`Factoring.prefix_commitment_binds`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
 inhabited, since there are infinitely many records. The carrier of
 `entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
@@ -83,7 +83,7 @@ hardness assumption, not structure.
 
 Certificate Transparency's consistency proof answers "does the record
 committing to `h₀` extend to the record committing to `h`" — in this
-development's own vocabulary, `EonEalm.Commitment.VC h₀ h π`. The reduction
+development's own vocabulary, `Factoring.Commitment.VC h₀ h π`. The reduction
 to the claim above is `extends_of_accepted`: a verifier who retained the
 compact summary of an earlier record `w₀` asks the `[0, w₀.length)` claim
 at that summary against the *current* commitment `Γ.C w`, and an accepted
@@ -93,7 +93,7 @@ record's own `[0, n)` summary *is* the retained one. The step from there to
 "the current record's first `n` entries *are* `w₀`" is the hypothesis
 `PeakBinding` the theorem carries explicitly: two records with the same
 `[0, n)` compact summary agree on their first `n` entries —
-`EonEalm.NoCollision`, in `Core.CollisionExtraction`'s sense, of the prefix
+`Factoring.NoCollision`, in `Core.CollisionExtraction`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
 same step by which a root hash is a commitment at all. The calculus proves
 the claim; the digest carries it to the record. A sentence saying the class
@@ -166,7 +166,7 @@ would otherwise leave hanging over every theorem above.
 
 namespace Instance.Consistency
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Instance.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
   binaryCover_prefix_bound)

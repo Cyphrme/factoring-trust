@@ -11,7 +11,7 @@ authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valu
 over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
-`Monotone`, so `endurance_construction` (`Core.Endurance`'s reverse leg) hands one
+`Monotone`, so `endurance_construction` (`Core.Corollaries`) hands one
 back at the oracle stratum, and the constructed verifier is the
 demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
@@ -40,7 +40,7 @@ holds.
 
 namespace Instance.QueryProof
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 

@@ -43,7 +43,7 @@ it.
 
 namespace Effective.Necessity
 
-open EonEalm TrichotomyComp
+open Factoring Effective
 
 /-- **Drop the growth order — verify at a snapshot only.** Row 3's
     single-record absence claim (`Witness.Cells.absenceClaim`) has a

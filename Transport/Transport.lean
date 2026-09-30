@@ -1,5 +1,4 @@
 import Core.Model
-import Core.Axes
 import Core.Growth
 
 /-!
@@ -17,7 +16,7 @@ as the coproduct `Entry_R' ≅ Entry_R ⊕ New`).
 
 namespace Trichotomy.Transport
 
-open EonEalm
+open Factoring
 
 variable {Context : Type}
 

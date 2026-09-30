@@ -1,4 +1,4 @@
-import Effective.Trichotomy
+import Effective.Computable
 import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
@@ -12,7 +12,7 @@ import Effective.Necessity
 /-!
 # Effective — the computable stratum
 
-The one Mathlib-dependent package: `Effective.Trichotomy` instantiates `EonEalm.Stratum`
+The one Mathlib-dependent package: `Effective.Computable` instantiates `Factoring.Stratum`
 at Turing-computability, using `Mathlib.Computability.Halting`'s
 `Computable`/`ComputablePred`/`Primcodable` vocabulary in place of Lean-internal
 `Decidable`, so `Core`'s snapshot and enduring biconditionals hold there as

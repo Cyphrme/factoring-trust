@@ -15,17 +15,17 @@ No Mathlib — a TCB line the paper states.
 
 namespace Instance.Identity
 
-open EonEalm
+open Factoring
 
 variable {Entry Context : Type}
 
 /-! ## The split-view exhibit
 
-Stated over `EonEalm.Record E` at `E := Bool` (divergence
+Stated over `Factoring.Record E` at `E := Bool` (divergence
 between two views needs a genuinely two-element alphabet — over the
 abstract `Entry` parameter it is unprovable, since a unary alphabet is
 totally ordered by prefix). `Record`/`Ext` are Core's own generic
-definitions, used directly here since `Core.Model.Record` takes its alphabet
+definitions, used directly here since `Factoring.Record` takes its alphabet
 as a genuine parameter. -/
 
 section SplitView
@@ -240,7 +240,7 @@ theorem jointConsistent_not_monotone (ξ : Context) :
 
 `jointConsistent_not_monotone` above is non-monotone in `jointConsistentClaim`
 instantiated at the convenience alphabet `E := Bool` — already a genuine
-`EonEalm.Claim`, per the doc above, just not at `Entry`, this development's
+`Factoring.Claim`, per the doc above, just not at `Entry`, this development's
 own alphabet parameter. The two constructions coexist rather than compete:
 the joint-record encoding above is the general statement of view consistency
 as a single claim over any alphabet `E`; this construction reaches the *same* kind of

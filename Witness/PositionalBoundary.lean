@@ -80,7 +80,7 @@ position-typed summary (`Σ blk : Block, M blk.1 (blk.1 + blk.2)`, the same
 shape `Instance.PositionalWindow`'s own certificate entry uses) — and
 acceptance (`Verify`) is defined, not hypothesized, to factor through `Γm`'s
 own `op`/`e` recombining the tiling: a scheme not of this shape is the kind
-`EonEalm.no_uniform_soundness_over_bool` already covers (it buys its bound
+`Factoring.no_uniform_soundness_over_bool` already covers (it buys its bound
 from a hardness assumption, not from recombining summaries). `recombine`
 threads the tiling's target endpoint as an explicit parameter, discharged by
 `omega` at each step, rather than computing it as `a + sumLen c` and casting
@@ -114,7 +114,7 @@ the extraction.
 namespace Witness
 namespace PositionalBoundary
 
-open EonEalm
+open Factoring
 open Instance.Window (Block Consecutive Aligned)
 open Witness.Positional
 
@@ -395,7 +395,7 @@ theorem consecutive_append :
     further hypothesis: it *is* — by this definition — a tiling whose blocks
     all open against the commitment, recombined through `Γm`'s own `op`/`e`,
     and finalized. A scheme whose acceptance does not factor this way is not
-    excluded by fiat; it is the kind `EonEalm.no_uniform_soundness_over_bool`
+    excluded by fiat; it is the kind `Factoring.no_uniform_soundness_over_bool`
     already covers. -/
 def Verify (Γm : PositionalMonoid M)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)

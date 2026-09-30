@@ -69,10 +69,10 @@ info: 'Factoring.snapshot' does not depend on any axioms
 #print axioms Factoring.snapshot
 
 /--
-info: 'EonEalm.prefix_commitment_binds' does not depend on any axioms
+info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.prefix_commitment_binds
+#print axioms Factoring.prefix_commitment_binds
 
 /--
 info: 'Factoring.Certifiable.determined' does not depend on any axioms
@@ -87,10 +87,10 @@ info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
 #print axioms Factoring.oracle_certifiable_iff
 
 /--
-info: 'TrichotomyComp.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.trichotomy_over' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.trichotomy_over
+#print axioms Effective.trichotomy_over
 
 /--
 info: 'Factoring.unique_fibred' depends on axioms: [propext]
@@ -99,10 +99,10 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 #print axioms Factoring.unique_fibred
 
 /--
-info: 'TrichotomyComp.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.factoring_canonical
+#print axioms Effective.factoring_canonical
 
 /--
 info: 'Witness.Grammar.Cell.bits_iff' depends on axioms: [propext]
@@ -129,10 +129,10 @@ info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #print axioms Instance.SelfInstance.grades_readerAdmitting
 
 /--
-info: 'EonEalm.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
+info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
-#print axioms EonEalm.presence_endures_iff_erases_nothing
+#print axioms Factoring.presence_endures_iff_erases_nothing
 
 /--
 info: 'Witness.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
@@ -153,40 +153,40 @@ info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Qu
 #print axioms Instance.PositionalWindow.count_certCost
 
 /--
-info: 'EonEalm.snapshot_oracle' does not depend on any axioms
+info: 'Factoring.snapshot_oracle' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.snapshot_oracle
+#print axioms Factoring.snapshot_oracle
 
 /--
-info: 'EonEalm.endurance_iff_monotone' does not depend on any axioms
+info: 'Factoring.endurance_iff_monotone' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.endurance_iff_monotone
+#print axioms Factoring.endurance_iff_monotone
 
 /--
-info: 'EonEalm.trichotomy_at' does not depend on any axioms
+info: 'Factoring.trichotomy_at' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.trichotomy_at
+#print axioms Factoring.trichotomy_at
 
 /--
-info: 'EonEalm.determined_monotone_of_enduringAt' does not depend on any axioms
+info: 'Factoring.determined_monotone_of_enduringAt' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms EonEalm.determined_monotone_of_enduringAt
+#print axioms Factoring.determined_monotone_of_enduringAt
 
 /--
-info: 'TrichotomyComp.trichotomy_snap_COMP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.trichotomy_snap_COMP_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.trichotomy_snap_COMP_iff
+#print axioms Effective.trichotomy_snap_COMP_iff
 
 /--
-info: 'TrichotomyComp.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.certifiability_trilemma_impossibility
+#print axioms Effective.certifiability_trilemma_impossibility
 
 /--
 info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -591,10 +591,10 @@ info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
 #print axioms Factoring.certifiableUnder_iff_given
 
 /--
-info: 'TrichotomyComp.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.certifiableUnder_iff_given
+#print axioms Effective.certifiableUnder_iff_given
 
 /--
 info: 'Factoring.enforceable_iff_certifiable' does not depend on any axioms
@@ -627,16 +627,16 @@ info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms
 #print axioms Effective.Conservation.erasurePullback_certifiable_iff
 
 /--
-info: 'EonEalm.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
+info: 'Factoring.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
-#print axioms EonEalm.erases_nothing_of_presence_verifiable
+#print axioms Factoring.erases_nothing_of_presence_verifiable
 
 /--
-info: 'TrichotomyComp.presence_endures_iff_erases_nothing_COMP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.presence_endures_iff_erases_nothing_COMP' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms TrichotomyComp.presence_endures_iff_erases_nothing_COMP
+#print axioms Effective.presence_endures_iff_erases_nothing_COMP
 
 /-! ## What each law rests on
 
@@ -668,7 +668,7 @@ Boundary: —
 
 namespace Checks
 
-open EonEalm
+open Factoring
 
 /-- (a) `exists_undetermined_claim` at `Context := Bool`: `Determined` is a
     genuine restriction over a genuinely two-valued context, not a vacuous
@@ -680,7 +680,7 @@ example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Factoring.Determined φ :
     `Entry := ℕ` under Mathlib's `Denumerable ℕ` — the alphabet hypothesis
     `Effective.NonCertifiable` needs is met by the simplest possible
     alphabet. -/
-example : ¬ Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
     (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
   Effective.NonCertifiable.stuckClaim_not_certifiable Bool
 
@@ -738,7 +738,7 @@ example :
       (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
       (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))
       (idCommitment (Entry := ℕ)) Computable.id).mpr
-    (TrichotomyComp.present_certifiable (Entry := ℕ) Bool 3)
+    (Effective.present_certifiable (Entry := ℕ) Bool 3)
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
     characterization's condition is satisfiable, while
@@ -955,7 +955,7 @@ end HeadChain
 
 /-- (j), first half: `no_term_denotes_context_claim` at `Context := Bool` —
     no term of the language denotes the claim `fun _ ξ => ξ = true`
-    (`EonEalm.exists_undetermined_claim`'s own witness), at any `Entry`,
+    (`Factoring.exists_undetermined_claim`'s own witness), at any `Entry`,
     `M`, `Γm`, `V` the language admits. Non-vacuity: `true ≠ false`
     genuinely separates `Bool`, so the hypothesis is satisfiable, and the
     conclusion is the nontrivial "no such `t` exists," not a claim about an
@@ -988,7 +988,7 @@ unchecked term whose certifiability genuinely differs -/
 /-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation genuinely
     IS computably certifiable — the proof its tag is required to carry. -/
 example :
-    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)) :=
   (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
@@ -1001,7 +1001,7 @@ example :
 example :
     Factoring.Determined (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) ∧
-      ¬ Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+      ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
         (Witness.Grammar.denote Bool
           (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) :=
   Effective.HonestGrammar.row4_not_certifiable
@@ -1010,7 +1010,7 @@ example :
     witness read through `ofFlat` still carries its computable certifiability
     proof, so the positional `CTerm`'s obligation is inhabited. -/
 example :
-    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (Witness.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
   (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
@@ -1022,14 +1022,14 @@ open Witness.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
-    Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
         (Claim.and (present (Entry := ℕ) Bool 3)
           (present (Entry := ℕ) Bool 5)) ∧
       Factoring.Monotone (prefixGrowth ℕ) (Claim.and (present (Entry := ℕ) Bool 3)
         (present (Entry := ℕ) Bool 5)) :=
   Effective.Composition.and_closed_row1_comp
-    (TrichotomyComp.present_certifiable Bool 3)
-    (TrichotomyComp.present_certifiable Bool 5)
+    (Effective.present_certifiable Bool 3)
+    (Effective.present_certifiable Bool 5)
     (present_monotone 3)
     (present_monotone 5)
 
@@ -1080,13 +1080,13 @@ example :=
 
 /-- The canonical factoring's existence half at the computable identity
     commitment: each of the four verification questions is its factors. -/
-example := (TrichotomyComp.factoring_canonical (Context := Bool)
-  (idCommitment (Entry := ℕ)) TrichotomyComp.idCommitment_C_computable
-  TrichotomyComp.idCommitment_VC_computablePred).1
+example := (Effective.factoring_canonical (Context := Bool)
+  (idCommitment (Entry := ℕ)) Effective.idCommitment_C_computable
+  Effective.idCommitment_VC_computablePred).1
 
 /-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
 example : ¬ ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ false = true) ∧
-    (Factoring.Certifiable TrichotomyComp.computable
+    (Factoring.Certifiable Effective.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
     (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
   fun h => absurd ((Effective.Cells.cells_realized false true true).mp h rfl) (by decide)
@@ -1094,7 +1094,7 @@ example : ¬ ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ false = true)
 /-- An inhabited cell: some claim over `ℕ` is determined, monotone, and not
     computably certifiable (row 4). -/
 example : ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ true = true) ∧
-    (Factoring.Certifiable TrichotomyComp.computable
+    (Factoring.Certifiable Effective.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
     (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
   (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
@@ -1104,10 +1104,10 @@ example : ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ true = true) ∧
 /-- The order of failure stops at certifiability for a claim that is
     determined and monotone but has no computable checker: at the computable
     stratum, over prefix growth, `failureMode`'s middle branch is inhabited. -/
-example : failureMode TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+example : failureMode Effective.computable (inferInstance : Primcodable (Record ℕ))
     (prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) =
       some .certifiability := by
-  rcases failureMode_cases TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+  rcases failureMode_cases Effective.computable (inferInstance : Primcodable (Record ℕ))
       (prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) with
     ⟨hnd, _⟩ | ⟨_, _, h⟩ | ⟨hc, _, _⟩ | ⟨hc, _, _⟩
   · exact absurd (Effective.NonCertifiable.stuckClaim_determined Bool) hnd
@@ -1207,7 +1207,7 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
-example : ∀ k, ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
   | .witness => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
   | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
@@ -1217,7 +1217,7 @@ example : ∀ k, ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Pr
   | .watcher => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
-example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
     (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .witness :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
@@ -1226,7 +1226,7 @@ example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable 
     records a function of the record and the number: the witness for what the
     domain cannot record is irreducible. -/
 example (D : Type) (d : ℕ × ℕ → D) :
-    Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
       (fun _ ξ => ξ.2 = true) .witness :=
   Factoring.record_all_least_owed counterGrowth recNumber d _ .witness
@@ -1237,16 +1237,16 @@ example (D : Type) (d : ℕ × ℕ → D) :
     witness and nothing else, since a checker given the context decides it and
     growth cannot revoke it. Certifiability under the design fails for it, and
     still no voucher is owed. -/
-example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .witness ∧
-    ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher ∧
-    ¬ Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .watcher ∧
-    ¬ Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable Unit)
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
   have hw : ¬ Factoring.DeterminedUnder (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
@@ -1264,7 +1264,7 @@ example : Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable 
     every design: that some entry of the record diverges, with a bit the
     domain can record as context. -/
 example (D : Type) (d : Record ℕ × Bool → D) :
-    Factoring.Owes TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
       (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .voucher := by
@@ -1273,16 +1273,16 @@ example (D : Type) (d : Record ℕ × Bool → D) :
   letI := eW
   exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool
     ⟨W, eW, fun w t => Chk (w, true) t,
-      TrichotomyComp.ComputablePred.comp hChk
+      Effective.ComputablePred.comp hChk
         ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
       fun w _ => hφ (w, true) ()⟩
 
 /-- Over the computable design that records the number, the claim that it is
     `0` is determined, so a checker given the context yields one reading the
     designed record alone: `Owes` charges no voucher, and none is owed. -/
-example : Factoring.CertifiableUnder TrichotomyComp.computable (inferInstance : Primcodable ℕ)
+example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
-  (TrichotomyComp.certifiableUnder_iff_given (o := recNumber)
+  (Effective.certifiableUnder_iff_given (o := recNumber)
       (Computable.fst.comp Computable.snd)
       fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
     ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,

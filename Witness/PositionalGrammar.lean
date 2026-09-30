@@ -31,7 +31,7 @@ takes, which is what the fixed rows denote.
 
 **Six constructors, not eight, still.** In `Witness.Grammar` the
 `(world-read, checked)` pair has no constructor rather than a side condition
-ruling it out: `EonEalm.determination_gate` forbids a snapshot-sound scheme
+ruling it out: `Factoring.determination_gate` forbids a snapshot-sound scheme
 for any claim that is not record-determined, so "checked" is not a coordinate
 a world-read term can honestly carry. That argument is about the
 context axis alone — whether the denotation reads `ξ` — and the widening is
@@ -139,7 +139,7 @@ record every window is empty, so no term's denotation reads the context
 there, and no term denotes "the context is this one". The flat grammar's
 `worldFixed_no_uniform_fold` needs no positional counterpart: that a
 denotation representable without the context is determined is
-`EonEalm.determined_iff_factors`, read at a term.
+`Factoring.determined_iff_factors`, read at a term.
 
 ## The member
 
@@ -168,7 +168,7 @@ module reached is Mathlib-free, so `Witness` stays Mathlib-free.
 namespace Witness
 namespace PositionalGrammar
 
-open EonEalm
+open Factoring
 open Instance.QueryProof
 open Instance.Window (Block)
 open Instance.PositionalWindow (positionalWindowClaim compactFinalize)
@@ -248,7 +248,7 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
     commitment, positionally. `denote`
     unfolds the term to `positionalWindowClaim`, so this is
     `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `EonEalm.endurance_construction`, the route the flat theorem takes
+    and `Factoring.endurance_construction`, the route the flat theorem takes
     through `rangeClaim`. -/
 theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :

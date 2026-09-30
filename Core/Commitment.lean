@@ -3,7 +3,7 @@ import Core.Model
 /-!
 # Commitment — the list model's commitment, and what binding costs
 
-A commitment to the list model is the model's `Factoring.Commitment` at
+A commitment to the list model is the model's `Commitment` at
 prefix growth: a commitment function `C` with an extension proof `VC` sound
 and complete for `⊑`. Binding, the injectivity of `C`, is not a further
 hypothesis: prefix is antisymmetric, so those extension proofs already force
@@ -16,7 +16,7 @@ with multiple inhabitants, not a global axiom. `idCommitment` below is exactly t
 witness.
 -/
 
-namespace EonEalm
+namespace Factoring
 
 variable {Entry : Type}
 
@@ -25,13 +25,13 @@ variable {Entry : Type}
     collision `C w = C w'`, completeness supplies a proof that `w` grew from
     itself, which the collision presents as a proof from `C w` to `C w'`;
     soundness reads it as `w ⊑ w'`, symmetrically as `w' ⊑ w`, and prefix is
-    antisymmetric (`ext_antisymm`). So the commitment `Factoring.trichotomy`
-    takes at prefix growth already carries the injectivity `Factoring.snapshot`
+    antisymmetric (`ext_antisymm`). So the commitment `trichotomy`
+    takes at prefix growth already carries the injectivity `snapshot`
     assumes as its binding hypothesis: binding enters both legs. Antisymmetry is
     the one property of the order used; over a growth without it, the same
     argument yields growth both ways and nothing more. -/
 theorem prefix_commitment_binds {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
+    (Γ : Commitment (prefixGrowth Entry) Comm) :
     ∀ w w', Γ.C w = Γ.C w' → w = w' := by
   intro w w' h
   obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
@@ -41,7 +41,7 @@ theorem prefix_commitment_binds {Comm : Type}
 /-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
     itself (no cryptography, no compression). Confirms the `Commitment` structure's
     fields are jointly satisfiable. -/
-def idCommitment : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
+def idCommitment : Commitment (prefixGrowth Entry) (Record Entry) where
   C := id
   VCProof := Unit
   VC h₀ h _ := h₀ ⊑ h
@@ -60,7 +60,7 @@ already makes the record space larger than any two-element codomain. -/
 
 /-- Incompressibility, abstract form: a `Commitment` codomain receives all of
     `Record` injectively. Compression is not merely unassumed — it is excluded. -/
-theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
+theorem commitment_codomain_embeds_record {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) :
     ∃ f : Record Entry → Comm, ∀ w w', f w = f w' → w = w' :=
   ⟨Γ.C, prefix_commitment_binds Γ⟩
 
@@ -175,4 +175,4 @@ theorem extDec_iff [DecidableEq Entry] :
         simp at hu
         exact hab hu.1.symm
 
-end EonEalm
+end Factoring
