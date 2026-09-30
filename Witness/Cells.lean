@@ -23,7 +23,7 @@ when its certifiability bit implies its determination bit.
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
-inhabitant — the `inclusionClaim`/`revokedClaim` idiom) or
+inhabitant — the `inclusionClaim`/`absenceClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves,
 modelling no generator; `Core.Corollaries`' `hasChecker_trivial` is why the
@@ -98,12 +98,10 @@ free coordinate here. -/
 
 /-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
 
-/-- The existing witness is `Trichotomy.Transport.revokedClaim`/
-    `revokedClaim_not_monotone` (coproduct-typed) — cited, not restated.
-    This row adds the cleaner single-record absence form, parametric in a
+/-- The single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    `inclusionClaim`/`revokedClaim` idiom). -/
+    `inclusionClaim`/`absenceClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
 theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
