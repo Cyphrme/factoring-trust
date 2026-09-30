@@ -4,6 +4,7 @@ import Transport
 import Witness
 import Ceiling
 import Instance
+import Checks.Laws
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -31,15 +32,29 @@ elaborated, i.e. `Checks.lean` itself invoking `#axiom_scan` at its own end.
 Treating that case as foreign would silently exempt the invoking file from
 the very check it runs, so it counts as owned instead.
 
-`structure`, `inductive`, constructor and recursor declarations carry no
-value of their own to search for axioms, only a type; nothing is lost by
-leaving them out, since `Lean.collectAxioms`'s traversal follows every
-constant a value mentions, so an axiom hiding behind one of those surfaces
-regardless the moment anything in `projectDecls` uses it. `axiom` itself is
-excluded here on purpose: the `run_cmd` at the end of `Checks.lean` already
-fails the build on any `axiom` declared in a project module, and duplicating
-that check here would just charge every one of its findings to itself as a
-"dependency" of nothing.
+`structure` and `inductive` declarations, their constructors and Lean's
+generated recursors carry no value of their own to search, only a type the
+kernel already checked — but that is not why leaving them off
+`projectDecls` is safe. The reason is that Lean generates a `def` for every
+one of their derived operations (`casesOn`, `recOn`, `noConfusion`, each
+field projection, `_sizeOf`), and each generated `def`'s own type mentions
+whatever the fields or indices mention; `projectDecls` already enumerates
+those generated defs directly, the same as any other, so an axiom hiding in
+a `structure`'s field type or an `inductive`'s constructor surfaces there —
+not by transitive luck, from something else happening to use it. `axiom`
+itself is excluded here on purpose: the `run_cmd` at the end of
+`Checks.lean` already fails the build on any `axiom` declared in a project
+module, and duplicating that check here would just charge every one of its
+findings to itself as a "dependency" of nothing.
+
+An `example`, by contrast, is not a declaration this scan — or anything
+built from `env.constants` — can see at all: Lean elaborates it
+`withoutModifyingEnv`, so whatever it would have added to the environment is
+discarded once elaboration finishes, warnings and all diagnostics aside. A
+`sorry` inside an `example` therefore never becomes a `sorryAx` dependency
+this module can trace; it is caught only by the build's zero-warnings
+acceptance bar, via the "declaration uses `sorry`" warning that elaboration
+still emits before discarding the declaration itself.
 -/
 
 namespace Checks.AxiomScan
@@ -47,9 +62,12 @@ namespace Checks.AxiomScan
 open Lean Elab Command
 
 /-- This project's own library roots — the module roots `#axiom_scan`
-    treats as in scope. -/
+    treats as in scope. `Checks.Laws.projectRoots` is the single source for
+    the six libraries beneath `Checks`; `Checks` itself is added here, since
+    `Checks.Laws`'s own traversal has no reason to enter its own library and
+    this one does. -/
 def projectRoots : List Name :=
-  [`Core, `Effective, `Transport, `Witness, `Ceiling, `Instance, `Checks]
+  Checks.Laws.projectRoots.toList ++ [`Checks]
 
 /-- Whether `n` belongs to this project: its module's root is one of
     `projectRoots`, or it has no recorded module because it was declared
@@ -72,24 +90,38 @@ def projectDecls (env : Environment) : Array Name :=
     | .defnInfo _ | .thmInfo _ | .opaqueInfo _ => if ownedByProject env n then some n else none
     | _ => none
 
-/-- `#axiom_scan`: for every declaration `projectDecls` names, collect the
-    axioms it transitively depends on and fail, naming every offending
-    declaration and axiom together (not just the first), the moment one
-    falls outside `allowed`. On success it reports how many declarations it
-    scanned, so a reader sees the coverage rather than taking it on
-    faith. -/
+/-- `#axiom_scan`: a fast path first, shared across every declaration
+    `projectDecls` names — one pass of `Lean.CollectAxioms.collect` over all
+    of them at once, with a single shared `visited` set, rather than the
+    (correct, but far more expensive) approach of calling `Lean.collectAxioms`
+    fresh per declaration: the same traversal `#print axioms` runs, just not
+    re-walked from scratch once per declaration when most of the dependency
+    graph is shared between them. `Lean.CollectAxioms.collect` marks a
+    constant `visited` before it recurses into it, so this cannot loop on the
+    self-referential constants Lean generates for well-founded recursion, the
+    same as calling it once per declaration cannot. When the merged axiom set
+    the fast pass finds is already within `allowed`, that single fact settles
+    the whole scan and `#axiom_scan` says so, without a count: how many
+    declarations were scanned moves with every one added or removed —
+    including the compiler's own `match_`/`proof_`/`eq_` auxiliaries — so
+    printing it here would pin a number nothing in this module's own change
+    need touch. Only when the merged set is not within `allowed` does
+    `#axiom_scan` fall back to the slower per-declaration pass, exactly so it
+    can name which declaration is at fault and with which axiom —
+    information the shared, merged pass discards by design. -/
 elab "#axiom_scan" : command => do
   let env ← getEnv
   let decls := projectDecls env
-  let mut offenders : Array (Name × Name) := #[]
-  for n in decls do
-    let axs ← Lean.collectAxioms n
-    for a in axs do
-      unless allowed.contains a do
-        offenders := offenders.push (n, a)
-  if offenders.isEmpty then
-    logInfo m!"all {decls.size} project declarations use at most propext, Classical.choice, Quot.sound"
+  let (_, shared) := ((decls.forM CollectAxioms.collect).run env).run {}
+  if shared.axioms.all allowed.contains then
+    logInfo "every project declaration uses at most propext, Classical.choice, Quot.sound"
   else
+    let mut offenders : Array (Name × Name) := #[]
+    for n in decls do
+      let axs ← Lean.collectAxioms n
+      for a in axs do
+        unless allowed.contains a do
+          offenders := offenders.push (n, a)
     let lines := offenders.toList.map fun (n, a) => m!"{n} depends on axiom {a}"
     throwError m!"axiom_scan: {offenders.size} project declaration(s) depend on a foreign axiom:\n\
       {MessageData.joinSep lines "\n"}"

@@ -1477,7 +1477,7 @@ stray axiom fails the build whether or not any flagship's proof happens to
 reach it. -/
 
 /--
-info: all 3026 project declarations use at most propext, Classical.choice, Quot.sound
+info: every project declaration uses at most propext, Classical.choice, Quot.sound
 -/
 #guard_msgs in
 #axiom_scan
