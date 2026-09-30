@@ -6,7 +6,6 @@ import Ceiling
 import Instance
 import Checks.Laws
 import Checks.AxiomScan
-import Checks.Strength
 import Lean.Elab.Command
 
 /-!
