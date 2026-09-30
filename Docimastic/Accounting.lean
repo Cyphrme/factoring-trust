@@ -59,7 +59,7 @@ def basis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
     `depclosure q.1` (the induction hypothesis at that strictly smaller input),
     and `depclosure q.1` is itself one summand of `depclosure d`'s `flatMap`.
     Homed here rather than in `Node.lean`, next to the `basis_mono_closure` that
-    consumes it — the same homing choice `attestGap_of_established_not_closed`
+    consumes it — the same homing choice `vouched_of_established_not_closed`
     makes further below. -/
 theorem depclosure_mono :
     ∀ (d c : Node Payload), c ∈ depclosure d → depclosure c ⊆ depclosure d := by
@@ -848,7 +848,7 @@ theorem distance_le_card_openSurface_anti_evidence [DecidableEq Payload]
     `.closed` side. Mirrors `Docimastic.Classify.declaration_alone_never_closes`'s
     unfolding, homed here (not in `Classify`) beside the floor theorems that
     consume it. -/
-private theorem attestGap_of_established_not_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (i : Nat) (payload : Payload) (inputs : List (Node Payload))
     (hest : established wellFormed labelOf P σ i payload = true)
@@ -870,7 +870,7 @@ private theorem attestGap_of_established_not_closed (wellFormed : Payload → Bo
     a seed (`given`, never `vouched`, `seeds_are_given`) or, under the
     floor, established at its own `(id, payload)` and — being in the
     surface — not closed, hence `vouched` by
-    `attestGap_of_established_not_closed`. The two predicates `= .vouched`
+    `vouched_of_established_not_closed`. The two predicates `= .vouched`
     and `= ¬seed` agree pointwise over the surface, so `List.filter_congr`
     gives the same list, and hence the same distinct count. -/
 theorem distance_eq_nonseed_surface_of_provenance_floor [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
@@ -892,7 +892,7 @@ theorem distance_eq_nonseed_surface_of_provenance_floor [DecidableEq Payload] (w
     subst heq
     have hnc' : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) ≠ .closed := by
       simpa using hnc
-    have hatt := attestGap_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc'
+    have hatt := vouched_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc'
     simp [hatt, hnotSeed]
 
 /-- Step lemma: `distance` is the distinct count of `depclosure a` filtered by
@@ -903,7 +903,7 @@ theorem distance_eq_nonseed_surface_of_provenance_floor [DecidableEq Payload] (w
     floor hypothesis. `List.filter_filter` collapses the two filters into
     one over the same source list, which is what the growth argument below
     needs a single `Sublist` step over. -/
-private theorem distance_eq_depclosure_filter_attestGap [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
     distance wellFormed labelOf closureOk P σ a =
       card ((depclosure a).filter fun m => decide (classify wellFormed labelOf closureOk P σ m = .vouched)) := by
@@ -930,11 +930,11 @@ private theorem distance_eq_depclosure_filter_attestGap [DecidableEq Payload] (w
     `classify`'s `.closed` verdict only ever grows forward
     (`classify_closed_mono_evidence`), was already uncloseable at `σ` too —
     so it was `vouched` at `σ` as well
-    (`attestGap_of_established_not_closed`). Every member the later count
+    (`vouched_of_established_not_closed`). Every member the later count
     holds, the earlier count already held: a pointwise implication over the
     fixed list `depclosure a`, which `filter_sublist_of_pointwise_imp` turns
     into a `Sublist`, hence an inclusion and a bound on distinct counts
-    (`card_le_of_subset`; `distance_eq_depclosure_filter_attestGap` reduces both sides to that
+    (`card_le_of_subset`; `distance_eq_depclosure_filter_vouched` reduces both sides to that
     same shape first). This is a different proof route than
     `openSurface_anti_evidence`'s (which tracks the surface, not the
     count), though both rest on the same two growth facts. -/
@@ -943,7 +943,7 @@ theorem distance_anti_evidence_of_provenance_floor [DecidableEq Payload] (wellFo
     (hext : EvidenceExt σ σ') (a : Node Payload)
     (hCeil : ProvenanceFloor wellFormed labelOf P σ a) :
     distance wellFormed labelOf closureOk P σ' a ≤ distance wellFormed labelOf closureOk P σ a := by
-  rw [distance_eq_depclosure_filter_attestGap, distance_eq_depclosure_filter_attestGap]
+  rw [distance_eq_depclosure_filter_vouched, distance_eq_depclosure_filter_vouched]
   apply card_le_of_subset
   apply List.Sublist.subset
   apply filter_sublist_of_pointwise_imp
@@ -962,7 +962,7 @@ theorem distance_anti_evidence_of_provenance_floor [DecidableEq Payload] (wellFo
     rw [hattσ']; decide
   have hnc : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) ≠ .closed :=
     fun hclosed => hnc' (classify_closed_mono_evidence wellFormed labelOf closureOk P hext _ hclosed)
-  have hatt := attestGap_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc
+  have hatt := vouched_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc
   simp [hatt]
 
 end Docimastic

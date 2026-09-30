@@ -191,9 +191,9 @@ theorem distance_eq_card_vouched [DecidableEq Payload] (wellFormed : Payload →
 
 /-- Step lemma: a `derived` node's `classify` verdict `.anonymous` forces
     its own establishment false — the cascade only reaches `.anonymous`
-    through the `!est` branch. Mirrors `attestGap_of_established_not_closed`'s
+    through the `!est` branch. Mirrors `vouched_of_established_not_closed`'s
     unfolding, on the opposite branch of the same `if`. -/
-private theorem establishGap_forces_unestablished (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (i : Nat) (payload : Payload) (inputs : List (Node Payload))
     (h : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) = .anonymous) :
@@ -246,7 +246,7 @@ theorem provenance_floor_iff_no_anonymous (wellFormed : Payload → Bool) (label
         injection heq with hi hp hinp
         subst hi
         subst hp
-        have hestf := establishGap_forces_unestablished wellFormed labelOf closureOk P σ i payload inputs heg
+        have hestf := anonymous_forces_unestablished wellFormed labelOf closureOk P σ i payload inputs heg
         rw [hestf] at hest
         exact absurd hest (by decide)
   · intro hAnon m hmem hnotseed

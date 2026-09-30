@@ -697,7 +697,7 @@ def wUntargeted : Node Unit := .derived 2 () [Node.ground 0 true]
 /-- `wUntargeted` fails establishment outright: `wSnap`'s only vouch targets
     id `1`, not `wUntargeted.id = 2`, so `classify` cannot even reach the
     corroboration/closure conjuncts — the establishment clause fires first. -/
-theorem wUntargeted_establishGap :
+theorem wUntargeted_anonymous :
     classify wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted = .anonymous := by
   have hChk : established wWellFormed wTagOf wPolicy wSnap 2 () = false := by
     simp [established, wWellFormed, wPolicy, wSnap]
@@ -710,7 +710,7 @@ theorem wUntargeted_mem_own_openSurface :
     wUntargeted ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted := by
   simp only [openSurface, List.mem_filter]
   refine ⟨self_mem_depclosure wUntargeted, ?_⟩
-  simp [wUntargeted_establishGap]
+  simp [wUntargeted_anonymous]
 
 /-- **The record is the same VALUE, by the same function, at both roots.**
     `countRealization e a`'s `recordOf` field is `countRecordOf e`, which
