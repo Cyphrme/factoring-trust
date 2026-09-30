@@ -76,7 +76,7 @@ The distance to it counts the distinct nodes vouched for and not yet closed, so 
 | corroboration | a re-runnable check naming a target | $\lean{Evidence}$ |
 | vouch | a keyed judgment naming a target and a tag | $\lean{Evidence}$ |
 | policy | the admitted signers, per species | $\lean{Policy}$ |
-| open surface | closure members not closed | $\lean{trustSurface}$ |
+| open surface | closure members not closed | $\lean{openSurface}$ |
 | standing basis | admitted corroborations of closed members; admitted vouches of members that pass the admission check | $\lean{basis}$ |
 | total ceiling | the open surface is seeds only | $\lean{Total}$ |
 
@@ -89,9 +89,9 @@ A snapshot $\sigma$ is the evidence admitted so far, and $\sigma \preccurlyeq \s
 | Order | Carrier | Grows by | Moves | Law |
 |:-----|:-----|:------|:--------|:--------------|
 | $w \sqsubseteq w'$ | records | appended entries | claims endure | $\vdash^{+}$, $\lean{EnduringSound}$ |
-| $\sigma \preccurlyeq \sigma'$ | evidence | admitted evidence | the surface contracts; the basis grows | $\lean{trustSurface\_anti\_snapshot}$, $\lean{basis\_mono\_snapshot}$ |
+| $\sigma \preccurlyeq \sigma'$ | evidence | admitted evidence | the surface contracts; the basis grows | $\lean{openSurface\_anti\_evidence}$, $\lean{basis\_mono\_evidence}$ |
 
-: The two orders; the second is $\lean{SnapshotExt}$. {#tbl-orders tbl-colwidths="[13,11,15,22,39]"}
+: The two orders; the second is $\lean{EvidenceExt}$. {#tbl-orders tbl-colwidths="[13,11,15,22,39]"}
 
 Neither order mentions the other's carrier. The one bridge is a record realization, a map from nodes to records under which a dependency is a prefix, and, the accounting fixed, no single function of the record recovers the surface across artifacts and realizations$\decl{Docimastic.openSurface_not_function_of_record}$: a record need not determine what is still open beneath an artifact. On the record side a verdict rests on a window, fixed $[a,b)$ or moving, read whole; a relevant set with structure is declared edges, the standing calculus's closure realized in the record. So a growth of evidence moves the surface and the basis in opposite directions and touches no claim, and a growth of the record touches neither: claims endure over the record alone. The calculi's judgments range over exactly these: the monimic over a monimograph, a claim, a stratum, and a certificate; the standing over a closure, its surface, and its basis. @sec-calculi writes them.$\claim{model-two-orders}$
 <!-- obl:model-two-orders final:proved/machine via:Docimastic.openSurface_anti_evidence, Docimastic.basis_mono_evidence, Docimastic.openSurface_not_function_of_record -->
