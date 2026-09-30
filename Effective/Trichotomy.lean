@@ -143,7 +143,7 @@ theorem comp_COMP_iff
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd) ∧ Monotone φ :=
+      ∃ hd : Factoring.Determined φ, ComputableMembership (determinedProj φ hd) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   trichotomy_at (S := computable) computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ
 
 /-- **The trichotomy at the computable stratum, over any reflexive growth.** For
@@ -176,7 +176,7 @@ theorem trichotomy_snap_COMP_iff
     (hCComp : Computable Γ.C) :
     (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd) :=
+      ∃ hd : Factoring.Determined φ, ComputableMembership (determinedProj φ hd) :=
   snapshot_at (S := computable) computable_closed hCComp
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ
 
@@ -191,7 +191,7 @@ theorem trichotomy_snap_COMP_iff
     direction, and a fortiori no enduring-sound such scheme either. -/
 theorem certifiability_trilemma_impossibility
     {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hCComp : Computable Γ.C) (hd : Determined φ)
+    (hCComp : Computable Γ.C) (hd : Factoring.Determined φ)
     (hnc : ¬ ComputableMembership (determinedProj φ hd)) :
     ¬ ∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), SnapshotSound S ∧
         ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2) := by
@@ -229,35 +229,35 @@ theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Commitment En
     [Primcodable Γ.VCProof] (hCComp : Computable Γ.C)
     (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
     (∀ s g (φ : Claim Entry Context), verification Γ s g φ ↔
-        ∃ _ : Determined φ, (s = true → Factoring.Certifiable computable
-          (inferInstance : Primcodable (Record Entry)) φ) ∧ (g = true → Monotone φ)) ∧
+        ∃ _ : Factoring.Determined φ, (s = true → Factoring.Certifiable computable
+          (inferInstance : Primcodable (Record Entry)) φ) ∧ (g = true → Factoring.Monotone (prefixGrowth Entry) φ)) ∧
     ∀ (A : Claim Entry Context → Prop) (B : Bool → ∀ φ, A φ → Prop)
       (C : Bool → Claim Entry Context → Prop),
       (∀ s g φ, verification Γ s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ) →
       (∀ φ a, B false φ a) → (∀ φ, C false φ) →
-        (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔
+        (∀ φ, A φ ↔ Factoring.Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔
           Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) ∧
-          (∀ φ, Determined φ → (C true φ ↔ Monotone φ)) := by
+          (∀ φ, Factoring.Determined φ → (C true φ ↔ Factoring.Monotone (prefixGrowth Entry) φ)) := by
   let Cert : Claim Entry Context → Prop :=
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
-  have hcert : ∀ φ : Claim Entry Context, (∃ hd : Determined φ,
-      ComputableMembership (determinedProj φ hd)) ↔ Determined φ ∧ Cert φ := fun φ =>
+  have hcert : ∀ φ : Claim Entry Context, (∃ hd : Factoring.Determined φ,
+      ComputableMembership (determinedProj φ hd)) ↔ Factoring.Determined φ ∧ Cert φ := fun φ =>
     (certifiable_iff_proj (S := computable) (eR := inferInstance) (φ := φ)).symm.trans
       ⟨fun h => ⟨h.determined, h⟩, And.right⟩
-  have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Determined φ := fun φ =>
+  have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Factoring.Determined φ := fun φ =>
     (snapshotAt_oracle_iff Γ φ).trans (snapshot_iff_determined_ALL Γ φ)
-  have m_co : ∀ φ : Claim Entry Context, verification Γ true false φ ↔ Determined φ ∧ Cert φ := fun φ =>
+  have m_co : ∀ φ : Claim Entry Context, verification Γ true false φ ↔ Factoring.Determined φ ∧ Cert φ := fun φ =>
     (snapshot_at computable_closed hCComp
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
-  have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔ Determined φ ∧ Monotone φ := fun φ =>
+  have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔ Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := fun φ =>
     (enduringAt_oracle_iff Γ φ).trans ((trichotomy_ALL_iff Γ φ).trans
       ⟨fun ⟨hd, _, hm⟩ => ⟨hd, hm⟩, fun ⟨hd, hm⟩ => ⟨hd, hasChecker_trivial _, hm⟩⟩)
-  have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔ (Determined φ ∧ Cert φ) ∧ Monotone φ :=
+  have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔ (Factoring.Determined φ ∧ Cert φ) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
     fun φ => (trichotomy_at computable_closed ⟨inferInstance, hCComp, hVCComp⟩ φ).trans
       ⟨fun ⟨hd, h, hm⟩ => ⟨(hcert φ).mp ⟨hd, h⟩, hm⟩,
         fun ⟨h, hm⟩ => let ⟨hd, h⟩ := (hcert φ).mpr h; ⟨hd, h, hm⟩⟩
   refine ⟨fun s g φ => ?_, fun A B C hfac hB hC =>
-    Factoring.unique_fibred Determined Cert Monotone (verification Γ) m_oo m_co m_oe
+    Factoring.unique_fibred Factoring.Determined Cert (Factoring.Monotone (prefixGrowth Entry)) (verification Γ) m_oo m_co m_oe
       A B C hfac hB hC⟩
   cases s <;> cases g
   · exact (m_oo φ).trans ⟨fun hd => ⟨hd, nofun, nofun⟩, fun ⟨hd, _⟩ => hd⟩
@@ -373,14 +373,14 @@ def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _
 
 omit [Primcodable Entry] in
 theorem inclusionClaim_determined (Context : Type) (e : Entry) :
-    Determined (inclusionClaim Context e) :=
+    Factoring.Determined (inclusionClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 omit [Primcodable Entry] in
 /-- List-append can only add entries, so a membership witness for `w` survives to any
     `w'` extending it. -/
 theorem inclusionClaim_monotone (Context : Type) (e : Entry) :
-    Monotone (inclusionClaim Context e) := by
+    Factoring.Monotone (prefixGrowth Entry) (inclusionClaim Context e) := by
   intro w w' _ hmem hext
   obtain ⟨u, hu⟩ := hext
   rw [hu]

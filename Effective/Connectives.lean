@@ -226,7 +226,7 @@ theorem exists_diverges : ∃ e : ℕ, Diverges e := by
   exact ⟨fun ⟨e, _, he⟩ => hne ⟨e, he⟩, False.elim⟩
 
 theorem base_exact (c : Cell) : ExactC c (base c) := by
-  have hnd : ¬ Determined (contextClaim ℕ true) :=
+  have hnd : ¬ Factoring.Determined (contextClaim ℕ true) :=
     fun h => Bool.false_ne_true ((h [] true false).mp rfl)
   cases c
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
@@ -241,7 +241,7 @@ theorem base_exact (c : Cell) : ExactC c (base c) := by
   · exact ⟨⟨fun _ => rfl, fun _ => stuckClaim_determined Bool⟩,
       ⟨fun ⟨_, h⟩ => absurd h (stuckClaim_not_computableMembership Bool), fun h => nomatch h⟩,
       ⟨fun _ => rfl, fun _ => stuckClaim_monotone Bool⟩⟩
-  · have hnd5 : ¬ Determined (base .row5) :=
+  · have hnd5 : ¬ Factoring.Determined (base .row5) :=
       fun h => Bool.false_ne_true ((h [] true false).mp ⟨rfl, rfl⟩).1
     refine ⟨⟨fun h => absurd h hnd5, fun h => nomatch h⟩,
       ⟨fun ⟨hd, _⟩ => absurd hd hnd5, fun h => nomatch h⟩, ⟨fun h => ?_, fun h => nomatch h⟩⟩
@@ -340,15 +340,16 @@ theorem right_ext {w w' : Record (ℕ ⊕ ℕ)} (h : w ⊑ w') : right w ⊑ rig
     and `Q` are. -/
 def SameBits {E C E' C' : Type} [Primcodable E] [Nonempty C] [Primcodable E'] [Nonempty C']
     (φ : Claim E C) (P Q : Claim E' C') : Prop :=
-  (Determined φ ↔ Determined P ∧ Determined Q) ∧ (CertifiedC φ ↔ CertifiedC P ∧ CertifiedC Q) ∧
-    (Monotone φ ↔ Monotone P ∧ Monotone Q)
+  (Factoring.Determined φ ↔ Factoring.Determined P ∧ Factoring.Determined Q) ∧ (CertifiedC φ ↔ CertifiedC P ∧ CertifiedC Q) ∧
+    (Factoring.Monotone (prefixGrowth E) φ ↔ Factoring.Monotone (prefixGrowth E') P ∧
+      Factoring.Monotone (prefixGrowth E') Q)
 
 /-- **Independent satisfiable parts conjoin bit by bit.** -/
 theorem join_and_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, P u ξ) (hQ : ∃ v ζ, Q v ζ) :
     SameBits (join And P Q) P Q := by
   obtain ⟨u₀, ξ₀, hu₀⟩ := hP
   obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
-  have hD : Determined (join And P Q) ↔ Determined P ∧ Determined Q := by
+  have hD : Factoring.Determined (join And P Q) ↔ Factoring.Determined P ∧ Factoring.Determined Q := by
     refine ⟨fun h => ⟨fun u ξ ξ' => ?_, fun v ζ ζ' => ?_⟩,
       fun ⟨hP, hQ⟩ w ξ ξ' => and_congr (hP _ _ _) (hQ _ _ _)⟩
     · have := h (place u v₀) (ξ, ζ₀) (ξ', ζ₀)
@@ -397,7 +398,7 @@ theorem join_or_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : ∃
     SameBits (join Or P Q) P Q := by
   obtain ⟨u₀, ξ₀, hu₀⟩ := hP
   obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
-  have hD : Determined (join Or P Q) ↔ Determined P ∧ Determined Q := by
+  have hD : Factoring.Determined (join Or P Q) ↔ Factoring.Determined P ∧ Factoring.Determined Q := by
     refine ⟨fun h => ⟨fun u ξ ξ' => ?_, fun v ζ ζ' => ?_⟩,
       fun ⟨hP, hQ⟩ w ξ ξ' => or_congr (hP _ _ _) (hQ _ _ _)⟩
     · have := h (place u v₀) (ξ, ζ₀) (ξ', ζ₀)

@@ -160,18 +160,18 @@ variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 /-- Certified in `S`: determined, and certifiable in `S` at the determined
     projection. The property the certifiability bit names. -/
 def Certified (φ : Claim Entry Context) : Prop :=
-  ∃ hd : Determined φ, Certifiable S eR (determinedProj φ hd)
+  ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd)
 
 /-- Every bit `c` sets holds of `φ`: the cell may under-claim, never
     over-claim. -/
 def Holds (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (c.det = true → Determined φ) ∧ (c.cert = true → Certified S eR φ) ∧
-    (c.mono = true → Monotone φ)
+  (c.det = true → Factoring.Determined φ) ∧ (c.cert = true → Certified S eR φ) ∧
+    (c.mono = true → Factoring.Monotone (prefixGrowth Entry) φ)
 
 /-- `c` is `φ`'s cell: each bit is set exactly when its property holds of `φ`. -/
 def Exact (c : Cell) (φ : Claim Entry Context) : Prop :=
-  (Determined φ ↔ c.det = true) ∧ (Certified S eR φ ↔ c.cert = true) ∧
-    (Monotone φ ↔ c.mono = true)
+  (Factoring.Determined φ ↔ c.det = true) ∧ (Certified S eR φ ↔ c.cert = true) ∧
+    (Factoring.Monotone (prefixGrowth Entry) φ ↔ c.mono = true)
 
 variable {S eR}
 
@@ -184,7 +184,7 @@ theorem Holds.le_of_exact {c d : Cell} {φ : Claim Entry Context} (h : Holds S e
 /-- An undetermined, monotone claim's cell is Row 2 at every stratum: its
     certifiability bit is clear because certifiability presupposes
     determination. -/
-theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Determined φ) (hm : Monotone φ) :
+theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) :
     Exact S eR .row2 φ :=
   ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun ⟨hd, _⟩ => absurd hd hnd,
     fun h => nomatch h⟩, ⟨fun _ => rfl, fun _ => hm⟩⟩
@@ -303,32 +303,32 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   let κ := contextClaim Entry ξ₁
   let ν : Claim Entry Context := fun w ξ => ξ = ξ₁ ∨ w ≠ []
-  have κ_nd : ¬ Determined κ := fun h => hne ((h [] ξ₁ ξ₂).mp rfl).symm
-  have nκ_nd : ¬ Determined (Claim.not κ) := fun h => κ_nd (not_determined_iff.mp h)
-  have κ_m : Monotone κ := fun _ _ _ h _ => h
-  have nκ_m : Monotone (Claim.not κ) := fun _ _ _ h _ => h
+  have κ_nd : ¬ Factoring.Determined κ := fun h => hne ((h [] ξ₁ ξ₂).mp rfl).symm
+  have nκ_nd : ¬ Factoring.Determined (Claim.not κ) := fun h => κ_nd (not_determined_iff.mp h)
+  have κ_m : Factoring.Monotone (prefixGrowth Entry) κ := fun _ _ _ h _ => h
+  have nκ_m : Factoring.Monotone (prefixGrowth Entry) (Claim.not κ) := fun _ _ _ h _ => h
   have hκ : Exact S eR .row2 κ := exact_row2 κ_nd κ_m
   have hnκ : Exact S eR .row2 (Claim.not κ) := exact_row2 nκ_nd nκ_m
-  have ν_nd : ¬ Determined ν := fun h =>
+  have ν_nd : ¬ Factoring.Determined ν := fun h =>
     ((h [] ξ₁ ξ₂).mp (Or.inl rfl)).elim (fun h' => hne h'.symm) (fun h' => h' rfl)
-  have ν_m : Monotone ν := by
+  have ν_m : Factoring.Monotone (prefixGrowth Entry) ν := by
     rintro w _ ξ (h | h) ⟨u, rfl⟩
     · exact Or.inl h
     · exact Or.inr fun h' => h (List.append_eq_nil_iff.mp h').1
   have hν : Exact S eR .row2 ν := exact_row2 ν_nd ν_m
   -- `κ ∧ κ` and `κ ∨ κ` are `κ`, pointwise: undetermined.
-  have κκ_and : ¬ Determined (Claim.and κ κ) := fun h =>
+  have κκ_and : ¬ Factoring.Determined (Claim.and κ κ) := fun h =>
     κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp ⟨hk, hk⟩).1, fun hk => ((h w ξ ξ').mpr ⟨hk, hk⟩).1⟩
-  have κκ_or : ¬ Determined (Claim.or κ κ) := fun h =>
+  have κκ_or : ¬ Factoring.Determined (Claim.or κ κ) := fun h =>
     κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp (Or.inl hk)).elim id id,
       fun hk => ((h w ξ ξ').mpr (Or.inl hk)).elim id id⟩
   -- `κ ∧ ¬κ` is constantly false and `κ ∨ ¬κ` constantly true: determined.
-  have κnκ_and : Determined (Claim.and κ (Claim.not κ)) := fun _ _ _ =>
+  have κnκ_and : Factoring.Determined (Claim.and κ (Claim.not κ)) := fun _ _ _ =>
     ⟨fun h => absurd h.1 h.2, fun h => absurd h.1 h.2⟩
-  have κnκ_or : Determined (Claim.or κ (Claim.not κ)) := fun _ ξ ξ' =>
+  have κnκ_or : Factoring.Determined (Claim.or κ (Claim.not κ)) := fun _ ξ ξ' =>
     ⟨fun _ => Classical.em (ξ' = ξ₁), fun _ => Classical.em (ξ = ξ₁)⟩
   -- `¬ν` breaks at `([], ξ₂) ⊑ ([e], ξ₂)`.
-  have nν_nm : ¬ Monotone (Claim.not ν) := fun h =>
+  have nν_nm : ¬ Factoring.Monotone (prefixGrowth Entry) (Claim.not ν) := fun h =>
     h [] [e] ξ₂ (fun h' => h'.elim (fun h'' => hne h''.symm) (fun h'' => h'' rfl)) ⟨[e], rfl⟩
       (Or.inr (List.cons_ne_nil e []))
   refine ⟨?_, ?_, ?_⟩

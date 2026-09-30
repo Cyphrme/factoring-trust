@@ -34,10 +34,10 @@ The polynomial row is a definition, not a theorem: its bound is in the record's 
 <!-- obl:model-data-complexity final:directive -->
 
 A claim that reads the context has no $\phihat$ to check: that is the introduction's gate.$\claim{model-claim-determined}$
-<!-- obl:model-claim-determined final:proved/machine via:EonEalm.Determined, EonEalm.determined_iff_factors -->
+<!-- obl:model-claim-determined final:proved/machine via:Factoring.Determined, EonEalm.determined_iff_factors -->
 
 Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *commitment* are spent on the digest), and for a determined claim it is up-closure of $\phihat$, so beyond the gate the third axis asks only about $\phihat$.$\claim{model-monotone}$
-<!-- obl:model-monotone final:proved/machine via:EonEalm.Monotone, EonEalm.monotone_iff_projUpClosed -->
+<!-- obl:model-monotone final:proved/machine via:Factoring.Monotone, EonEalm.monotone_iff_projUpClosed -->
 
 A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
@@ -59,8 +59,8 @@ A *monimograph* is a record whose states form a chain in $\sqsubseteq$, the prop
 <!-- obl:model-coinages final:directive -->
 <!-- obl:model-etymology status:dispatchable target:cited via:citation register (plato-meno 97d-98a and aristotle-politics 1326b read at Perseus 2026-09-09, Lamb and Rackham; Greek confirmed for μόνιμοι and εὐσύνοπτος) -->
 
-The chain excludes anything but appending: a state that redacts, reorders, or rewrites its predecessor is no extension of it. Monotonicity is stated entry by entry along $\sqsubseteq$$\decl{EonEalm.Monotone}$, so a claim true at a common ancestor is true in every branch above it and, a join of branches extending each, in every join; how many states a record has at once is not asked. A record forked by design and one forked by equivocation have the same shape, and both cost the same single claim, that two views agree$\decl{Instance.Identity.viewsConsistent}$: it is fixed by the two records$\decl{Instance.Identity.jointConsistent_determined}$ and not monotone, since further entries can unmake it$\decl{Instance.Identity.jointConsistent_not_monotone}$; stated over one record whose entries a tag splits into the two views, it has no enduring scheme once the tag separates two distinct entries$\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, and once two views diverge no extension of either reconciles them$\decl{Instance.Identity.divergence_permanent}$. The instances place that claim in its cell and name its cure.$\claim{model-branching}$
-<!-- obl:model-branching final:proved/machine via:EonEalm.Monotone, Instance.Identity.viewsConsistent, Instance.Identity.jointConsistent_determined, Instance.Identity.jointConsistent_not_monotone, Instance.Identity.no_enduring_scheme_for_view_consistency, Instance.Identity.divergence_permanent -->
+The chain excludes anything but appending: a state that redacts, reorders, or rewrites its predecessor is no extension of it. Monotonicity is stated entry by entry along $\sqsubseteq$$\decl{Factoring.Monotone}$, so a claim true at a common ancestor is true in every branch above it and, a join of branches extending each, in every join; how many states a record has at once is not asked. A record forked by design and one forked by equivocation have the same shape, and both cost the same single claim, that two views agree$\decl{Instance.Identity.viewsConsistent}$: it is fixed by the two records$\decl{Instance.Identity.jointConsistent_determined}$ and not monotone, since further entries can unmake it$\decl{Instance.Identity.jointConsistent_not_monotone}$; stated over one record whose entries a tag splits into the two views, it has no enduring scheme once the tag separates two distinct entries$\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, and once two views diverge no extension of either reconciles them$\decl{Instance.Identity.divergence_permanent}$. The instances place that claim in its cell and name its cure.$\claim{model-branching}$
+<!-- obl:model-branching final:proved/machine via:Factoring.Monotone, Instance.Identity.viewsConsistent, Instance.Identity.jointConsistent_determined, Instance.Identity.jointConsistent_not_monotone, Instance.Identity.no_enduring_scheme_for_view_consistency, Instance.Identity.divergence_permanent -->
 
 ## Closures and evidence
 

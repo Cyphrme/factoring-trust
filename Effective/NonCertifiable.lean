@@ -184,13 +184,13 @@ variable [Denumerable Entry]
 def stuckClaim (Context : Type) : Claim Entry Context := fun w _ => ∃ e ∈ w, Diverges e
 
 theorem stuckClaim_determined (Context : Type) :
-    Determined (stuckClaim (Entry := Entry) Context) :=
+    Factoring.Determined (stuckClaim (Entry := Entry) Context) :=
   fun _ _ _ => Iff.rfl
 
 /-- Appending can only add entries, so a divergent entry present in `w` is still
     present in any `w'` extending it. -/
 theorem stuckClaim_monotone (Context : Type) :
-    Monotone (stuckClaim (Entry := Entry) Context) := by
+    Factoring.Monotone (prefixGrowth Entry) (stuckClaim (Entry := Entry) Context) := by
   rintro w w' _ ⟨e, hmem, hdiv⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hdiv⟩
 
@@ -217,14 +217,14 @@ monotonicity failure is exhibited, not assumed. -/
 def unsettledClaim (Context : Type) : Claim Entry Context := fun w _ => ∀ e ∈ w, Diverges e
 
 theorem unsettledClaim_determined (Context : Type) :
-    Determined (unsettledClaim (Entry := Entry) Context) :=
+    Factoring.Determined (unsettledClaim (Entry := Entry) Context) :=
   fun _ _ _ => Iff.rfl
 
 omit [Nonempty Context] in
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
 theorem unsettledClaim_not_monotone (ξ : Context) :
-    ¬ Monotone (unsettledClaim (Entry := Entry) Context) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (unsettledClaim (Entry := Entry) Context) := by
   intro hmono
   have h0 : unsettledClaim Context ([] : Record Entry) ξ := by simp [unsettledClaim]
   have hext : ([] : Record Entry) ⊑ [codeEntry (Entry := Entry) Nat.Partrec.Code.zero] :=

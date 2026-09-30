@@ -675,7 +675,7 @@ open EonEalm
 /-- (a) `exists_undetermined_claim` at `Context := Bool`: `Determined` is a
     genuine restriction over a genuinely two-valued context, not a vacuous
     one, for any entry alphabet. -/
-example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Determined φ :=
+example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Factoring.Determined φ :=
   exists_undetermined_claim ⟨true, false, by decide⟩
 
 /-- (b), first half: the `(D, ¬C, M)` witness's non-certifiability, at
@@ -721,8 +721,8 @@ example :
 
 /-- (d) one inclusion-claim witness at `Entry := ℕ`: row 1's verifiable
     cell, determined and monotone, over a concrete entry and context. -/
-example : Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
-    Monotone (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
+example : Factoring.Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
+    Factoring.Monotone (prefixGrowth ℕ) (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
   ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
 
 /-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
@@ -856,15 +856,15 @@ def headChainC1 : Claim HeadChainB Bool := fun w _ => headChainE1 ∈ w
 def headChainC2 : Claim HeadChainB Bool := fun w _ => headChainE2 ∈ w
 def headChainC3 : Claim HeadChainB Bool := fun w _ => headChainE3 ∈ w
 
-theorem headChainC1_det : Determined headChainC1 := fun _ _ _ => Iff.rfl
-theorem headChainC2_det : Determined headChainC2 := fun _ _ _ => Iff.rfl
-theorem headChainC3_det : Determined headChainC3 := fun _ _ _ => Iff.rfl
+theorem headChainC1_det : Factoring.Determined headChainC1 := fun _ _ _ => Iff.rfl
+theorem headChainC2_det : Factoring.Determined headChainC2 := fun _ _ _ => Iff.rfl
+theorem headChainC3_det : Factoring.Determined headChainC3 := fun _ _ _ => Iff.rfl
 
-theorem headChainC1_mono : Monotone headChainC1 := by
+theorem headChainC1_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC1 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
-theorem headChainC2_mono : Monotone headChainC2 := by
+theorem headChainC2_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC2 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
-theorem headChainC3_mono : Monotone headChainC3 := by
+theorem headChainC3_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC3 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
 
 /-- Independence: B's first native claim can fail while the other two hold —
@@ -894,9 +894,9 @@ example :
 def headChainφ : Claim HeadChainB Bool :=
   Claim.and (Claim.and headChainC1 headChainC2) headChainC3
 
-theorem headChainφ_det : Determined headChainφ :=
+theorem headChainφ_det : Factoring.Determined headChainφ :=
   and_determined (and_determined headChainC1_det headChainC2_det) headChainC3_det
-theorem headChainφ_mono : Monotone headChainφ :=
+theorem headChainφ_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainφ :=
   and_monotone (and_monotone headChainC1_mono headChainC2_mono) headChainC3_mono
 
 /-- The explicit paired checker for `headChainφ`'s three conjuncts. -/
@@ -977,7 +977,7 @@ example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
     `Witness/Grammar.lean`, exhibits the separating record concretely). -/
 example :
     ∃ ξ₁ : Bool,
-      ¬ EonEalm.Determined
+      ¬ Factoring.Determined
         (Witness.Grammar.denote Bool
           (Witness.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
             (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
@@ -993,7 +993,7 @@ unchecked term whose certifiability genuinely differs -/
     determined projection genuinely IS `ComputableMembership` — the proof its
     tag is required to carry. -/
 example :
-    ∃ hd : Determined (Witness.Grammar.denote Bool
+    ∃ hd : Factoring.Determined (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)),
       TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
   (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
@@ -1005,7 +1005,7 @@ example :
     particular witness regardless, so the two tags are not trivially
     interchangeable. -/
 example :
-    ∃ hd : Determined (Witness.Grammar.denote Bool
+    ∃ hd : Factoring.Determined (Witness.Grammar.denote Bool
         (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))),
       ¬ TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
   Effective.HonestGrammar.row4_not_certifiable
@@ -1014,7 +1014,7 @@ example :
     witness read through `ofFlat` still carries its computable-membership
     proof, so the positional `CTerm`'s obligation is inhabited. -/
 example :
-    ∃ hd : Determined (Witness.PositionalGrammar.denote Bool
+    ∃ hd : Factoring.Determined (Witness.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term),
       TrichotomyComp.ComputableMembership (determinedProj _ hd) :=
   (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
@@ -1026,10 +1026,10 @@ open Witness.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
-    ∃ hand : Determined (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+    ∃ hand : Factoring.Determined (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
         (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)),
       TrichotomyComp.ComputableMembership (determinedProj _ hand) ∧
-        Monotone (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
+        Factoring.Monotone (prefixGrowth ℕ) (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
           (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
   Effective.Composition.and_closed_row1_comp
     (TrichotomyComp.inclusionClaim_determined Bool 3)
@@ -1091,18 +1091,18 @@ example := (TrichotomyComp.factoring_canonical (Context := Bool)
   TrichotomyComp.idCommitmentPC_VC_computablePred).1
 
 /-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
-example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
+example : ¬ ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ false = true) ∧
     (Factoring.Certifiable TrichotomyComp.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
-    (Monotone φ ↔ true = true) :=
+    (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
   fun h => absurd ((Effective.Cells.cells_realized false true true).mp h rfl) (by decide)
 
 /-- An inhabited cell: some claim over `ℕ` is determined, monotone, and not
     computably certifiable (row 4). -/
-example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
+example : ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ true = true) ∧
     (Factoring.Certifiable TrichotomyComp.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
-    (Monotone φ ↔ true = true) :=
+    (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
   (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
 
 /-! ### (p) the self-instance's cited branch, which the paper does not yet use -/
@@ -1311,10 +1311,10 @@ the oracle stratum over the identity commitment. -/
 
 open Instance.Identity in
 example :
-    ¬ Determined (Entry := Bool) (Context := Record Bool)
+    ¬ Factoring.Determined (R := Record Bool) (X := Record Bool)
         (fun w ξ => viewsConsistent w ξ) ∧
-    Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
-    Monotone (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    Factoring.Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    Factoring.Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     ∃ S : Scheme (idCommitment (Entry := Bool)) (splitDiverge (Context := Unit) id),
       EnduringSound S :=
   ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),

@@ -43,7 +43,7 @@ omit [Nonempty Context] in
     record the same, and completeness at one forces acceptance at the other. A
     direct consequence of `snapshot_characterization`'s forward direction. -/
 theorem determination_gate {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
-    (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+    (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   fun ⟨S, hsound⟩ => hnd (snapshot_characterization_determined S hsound)
 
 /-- Oracle-certifiability is trivial: every predicate satisfies `HasChecker`,
@@ -58,7 +58,7 @@ theorem hasChecker_trivial (ψ : Record Entry → Prop) : HasChecker ψ :=
     `Determined` — no separate certifiability conjunct, since it never restricts
     anything at this stratum. -/
 theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Determined φ := by
+    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Factoring.Determined φ := by
   constructor
   · rintro ⟨S, hsound⟩
     exact snapshot_characterization_determined S hsound
@@ -69,7 +69,7 @@ theorem snapshot_iff_determined_ALL {Comm : Type} (Γ : Commitment Entry Comm) (
     two. A direct two-line consequence of `endurance_iff_monotone`'s forward
     direction. -/
 theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (hnm : ¬ Monotone φ) :
+    (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) (hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) :
     ¬ ∃ S : Scheme Γ φ, EnduringSound S := by
   intro hex
   exact hnm ((endurance_iff_monotone Γ φ hd hnp).mp hex)
@@ -107,9 +107,9 @@ open Classical in
     branching alone. `failureMode` is a function of `φ` alone; the theorems
     below still quantify over a `Commitment Γ` because `Scheme Γ φ` does. -/
 noncomputable def failureMode (φ : Claim Entry Context) : Option Axis :=
-  if hd : Determined φ then
+  if hd : Factoring.Determined φ then
     if _hnp : HasChecker (determinedProj φ hd) then
-      if Monotone φ then none else some .monotonicity
+      if Factoring.Monotone (prefixGrowth Entry) φ then none else some .monotonicity
     else some .certifiability
   else some .determination
 
@@ -118,17 +118,17 @@ noncomputable def failureMode (φ : Claim Entry Context) : Option Axis :=
     tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
     case-splits on this rather than re-unfolding `failureMode` itself. -/
 theorem failureMode_cases (φ : Claim Entry Context) :
-    (¬ Determined φ ∧ failureMode φ = some .determination) ∨
-    (∃ hd : Determined φ, ¬ HasChecker (determinedProj φ hd) ∧
+    (¬ Factoring.Determined φ ∧ failureMode φ = some .determination) ∨
+    (∃ hd : Factoring.Determined φ, ¬ HasChecker (determinedProj φ hd) ∧
       failureMode φ = some .certifiability) ∨
-    (∃ hd : Determined φ, ∃ _hnp : HasChecker (determinedProj φ hd), ¬ Monotone φ ∧
+    (∃ hd : Factoring.Determined φ, ∃ _hnp : HasChecker (determinedProj φ hd), ¬ Factoring.Monotone (prefixGrowth Entry) φ ∧
       failureMode φ = some .monotonicity) ∨
-    (∃ hd : Determined φ, ∃ _hnp : HasChecker (determinedProj φ hd), Monotone φ ∧
+    (∃ hd : Factoring.Determined φ, ∃ _hnp : HasChecker (determinedProj φ hd), Factoring.Monotone (prefixGrowth Entry) φ ∧
       failureMode φ = none) := by
   unfold failureMode
-  by_cases hd : Determined φ
+  by_cases hd : Factoring.Determined φ
   · by_cases hnp : HasChecker (determinedProj φ hd)
-    · by_cases hm : Monotone φ
+    · by_cases hm : Factoring.Monotone (prefixGrowth Entry) φ
       · exact Or.inr (Or.inr (Or.inr ⟨hd, hnp, hm, by rw [dif_pos hd, dif_pos hnp, if_pos hm]⟩))
       · exact Or.inr (Or.inr (Or.inl ⟨hd, hnp, hm, by rw [dif_pos hd, dif_pos hnp, if_neg hm]⟩))
     · exact Or.inr (Or.inl ⟨hd, hnp, by rw [dif_pos hd, dif_neg hnp]⟩)

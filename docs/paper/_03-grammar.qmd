@@ -45,7 +45,7 @@ Re-read after new evidence, a standing judgment has a smaller $\Sigma$ and a lar
 <!-- obl:gram-f1-guard final:proved/machine via:Ceiling.closed_carries_vouch_in_basis, Ceiling.no_vouchers_no_total, Ceiling.total_carries_both_species -->
 
 **Refutation**, the elenctic law. *A refutation is an entry; it moves a current-window verdict and never an as-of one.* Given $R \vdash^{+} c \triangleleft \pi$ with $c$ the claim $\langle\mu;M;f\rangle[0,b) = v$, and a refuting entry at $j > b$, $c$ over $[0,b)$ holds at $R'$ by persistence while $R' \nvdash \langle\mu;M;f\rangle[0,\mathit{now}) = v$; nothing is deleted: the refuted claim remains as testimony and the refutation as fact. Both claims endure: $c$ over $[0,b)$ by persistence, and "some entry refutes $c$" because it is itself a fold over the record, an existential, a union fold, so monotone and bounded to verify: refutation is always available and always within a bounded verifier's reach.$\claim{gram-refutation}$
-<!-- obl:gram-refutation final:proved/reader via:EonEalm.existsEntry_monotone, EonEalm.Monotone, EonEalm.EnduringSound -->
+<!-- obl:gram-refutation final:proved/reader via:EonEalm.existsEntry_monotone, Factoring.Monotone, EonEalm.EnduringSound -->
 
 A claim in a residue row is healed by one parameter edit (@tbl-healing) or, for the current window, kept at the price of a currency holder.$\claim{gram-healing}$
 

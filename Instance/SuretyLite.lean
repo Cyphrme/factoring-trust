@@ -118,7 +118,7 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     assumption basis, both a corroboration and a vouch for its own `id`:
     the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Commitment Entry Comm)
-    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Determined (bindingClaim Genuine))
+    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : Snapshot Signer ClassName) :
     (¬ ∃ S : Scheme Γ (bindingClaim Genuine), SnapshotSound S) ∧

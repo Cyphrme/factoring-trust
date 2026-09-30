@@ -21,7 +21,7 @@ variable {Entry Context : Type} [Nonempty Context]
     sparse-Merkle non-membership). Completeness exhibits `c` directly from the oracle
     witness — no prover function is bundled. -/
 def snapshotScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (hd : Factoring.Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := Record Entry × Witness
   V := Factoring.snapshotVerifier Γ.C Chk
@@ -34,13 +34,13 @@ def snapshotScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry 
     `snapshot_at` at the oracle stratum. -/
 theorem snapshot_characterization {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, SnapshotSound S) ↔
-      ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
+      ∃ hd : Factoring.Determined φ, HasChecker (determinedProj φ hd) := by
   rw [← snapshotAt_oracle_iff, snapshot_at (eR := ()) oracle_closed trivial trivial]
   simp only [certifiable_oracle_iff]
 
 /-- Snapshot characterization, backward direction. -/
 theorem snapshot_characterization_backward {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, SnapshotSound S :=
   (snapshot_characterization Γ φ).mpr ⟨hd, hnp⟩
 

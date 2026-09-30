@@ -137,7 +137,7 @@ def positionalWindowClaim (Context : Type) (μ : PositionalMeasure M Entry)
     by construction. -/
 theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Determined (positionalWindowClaim Γm Context μ finalize a b v) :=
+    Factoring.Determined (positionalWindowClaim Γm Context μ finalize a b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `Monotone`: extending the record cannot touch entries below `b`, exactly
@@ -145,7 +145,7 @@ theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasur
     for the flat fold's own take/drop congruence. -/
 theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Monotone (positionalWindowClaim Γm Context μ finalize a b v) := by
+    Factoring.Monotone (prefixGrowth Entry) (positionalWindowClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu

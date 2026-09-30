@@ -122,7 +122,7 @@ def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : 
 /-- `Monotone`, by the same argument `rangeClaim_monotone` gives: extending the
     record cannot touch entries below `b`, for any `a`. -/
 theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
-    (v : V) : Monotone (windowClaim Γm Context μ finalize a b v) := by
+    (v : V) : Factoring.Monotone (prefixGrowth Entry) (windowClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu

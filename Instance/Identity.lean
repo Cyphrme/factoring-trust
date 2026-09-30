@@ -193,7 +193,7 @@ def jointConsistentClaim {E : Type} : Claim (Joint E) Context :=
   fun w' _ => viewsConsistent (proj1 w') (proj2 w')
 
 theorem jointConsistent_determined {E : Type} :
-    Determined (jointConsistentClaim (Context := Context) (E := E)) :=
+    Factoring.Determined (jointConsistentClaim (Context := Context) (E := E)) :=
   fun _ _ _ => Iff.rfl
 
 /-- **The flip, at a convenience two-element alphabet.** `jointConsistentClaim`
@@ -214,7 +214,7 @@ theorem jointConsistent_determined {E : Type} :
     `¬ Monotone jointConsistentClaim`, not merely a relation flip — the
     defect `consistency_flips` alone could not close. -/
 theorem jointConsistent_not_monotone (ξ : Context) :
-    ¬ Monotone (jointConsistentClaim (Context := Context) (E := Bool)) := by
+    ¬ Factoring.Monotone (prefixGrowth (Joint Bool)) (jointConsistentClaim (Context := Context) (E := Bool)) := by
   intro hmono
   have htoJoint0 : toJoint ([] : Record Bool) [] = [] := rfl
   have h0 : jointConsistentClaim (toJoint ([] : Record Bool) []) ξ := by
@@ -263,7 +263,7 @@ def splitClaim (tag : Entry → Bool) : Claim Entry Context :=
 
 /-- `splitClaim` only ever inspects the record, never the context. -/
 theorem splitClaim_determined (tag : Entry → Bool) :
-    Determined (splitClaim (Context := Context) tag) :=
+    Factoring.Determined (splitClaim (Context := Context) tag) :=
   fun _ _ _ => Iff.rfl
 
 /-- **The flip, at the real alphabet.** Given two entries the tag actually
@@ -274,7 +274,7 @@ theorem splitClaim_determined (tag : Entry → Bool) :
     neither singleton to prefix the other. -/
 theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) (ξ : Context) :
-    ¬ Monotone (splitClaim (Context := Context) tag) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) := by
   intro hmono
   have h0 : splitClaim tag [] ξ := by
     show viewsConsistent (([] : Record Entry).filter tag) (([] : Record Entry).filter (fun e => ! tag e))
@@ -309,10 +309,10 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment E
     ¬ ∃ S : Scheme Γ (splitClaim (Context := Context) tag), EnduringSound S := by
   haveI : Nonempty Context := ⟨ξ⟩
   intro hex
-  have hd : Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
+  have hd : Factoring.Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
   have hnp : HasChecker (determinedProj (splitClaim (Context := Context) tag) hd) :=
     hasChecker_trivial _
-  have hm : Monotone (splitClaim (Context := Context) tag) :=
+  have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
     (endurance_iff_monotone Γ (splitClaim (Context := Context) tag) hd hnp).mp hex
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
 
@@ -370,7 +370,7 @@ names. -/
     fixed by the record alone, for any alphabet with two distinct entries:
     `[e1]` agrees with itself and not with `[e2]`. -/
 theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
-    ¬ Determined (Context := Record Entry) (fun w ξ => viewsConsistent w ξ) := by
+    ¬ Factoring.Determined (X := Record Entry) (fun w ξ => viewsConsistent w ξ) := by
   intro h
   have hyes : viewsConsistent ([e1] : Record Entry) [e1] := Or.inl ⟨[], rfl⟩
   have hno := (h [e1] [e1] [e2]).mp hyes
@@ -398,14 +398,14 @@ def splitDiverge (tag : Entry → Bool) : Claim Entry Context :=
 
 /-- `splitDiverge` only ever inspects the record, never the context. -/
 theorem splitDiverge_determined (tag : Entry → Bool) :
-    Determined (splitDiverge (Context := Context) tag) :=
+    Factoring.Determined (splitDiverge (Context := Context) tag) :=
   fun _ _ _ => Iff.rfl
 
 /-- **Disagreement is monotone.** Appending to the record appends to each of
     its tag-split halves, and divergence, once real, is permanent
     (`divergence_permanent`). -/
 theorem divergence_monotone (tag : Entry → Bool) :
-    Monotone (splitDiverge (Context := Context) tag) := by
+    Factoring.Monotone (prefixGrowth Entry) (splitDiverge (Context := Context) tag) := by
   rintro w w' ξ hdiv ⟨u, rfl⟩
   show ¬ viewsConsistent ((w ++ u).filter tag) ((w ++ u).filter (fun e => ! tag e))
   rw [List.filter_append, List.filter_append]

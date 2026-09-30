@@ -89,9 +89,9 @@ theorem cell_inhabited (x : Cell) :
     with undetermination are empty because a record-only checker decides only
     determined claims (`Factoring.Certifiable.determined`). -/
 theorem cells_realized (d c m : Bool) :
-    (∃ φ : Claim Entry Bool, (Determined φ ↔ d = true) ∧
+    (∃ φ : Claim Entry Bool, (Factoring.Determined φ ↔ d = true) ∧
       (Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔
-        c = true) ∧ (Monotone φ ↔ m = true)) ↔ (c = true → d = true) := by
+        c = true) ∧ (Factoring.Monotone (prefixGrowth Entry) φ ↔ m = true)) ↔ (c = true → d = true) := by
   refine ⟨fun ⟨φ, hd, hc, _⟩ h => hd.mp (hc.mpr h).determined, fun h => ?_⟩
   obtain ⟨x, rfl, rfl, rfl⟩ := (Cell.bits_iff d c m).mpr h
   obtain ⟨φ, hd, hc, hm⟩ := cell_inhabited (Entry := Entry) x

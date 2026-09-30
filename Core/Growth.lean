@@ -46,7 +46,7 @@ theorem endurance_iff_monotone_over
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → grow w₀ w)
     (vc_complete : ∀ w₀ w, grow w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim Entry Context) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (φ : Claim Entry Context) (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, grow w w' → φ w' ξ))
@@ -102,7 +102,7 @@ theorem endurance_iff_monotone_incl
     (VC : Comm → Comm → VCProof → Prop)
     (vc_sound : ∀ w₀ w h₀ h π, VC h₀ h π → h₀ = C w₀ → h = C w → Incl w₀ w)
     (vc_complete : ∀ w₀ w, Incl w₀ w → ∃ π, VC (C w₀) (C w) π)
-    (φ : Claim Entry Context) (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (φ : Claim Entry Context) (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ w' ξ, Incl w w' → φ w' ξ))
@@ -186,7 +186,7 @@ omit [Nonempty Context] in
     "some entry refutes `c`" is monotone: that claim is the case
     `p := refutes · c`. -/
 theorem existsEntry_monotone (p : Entry → Prop) :
-    Monotone (fun w (_ : Context) => ∃ e ∈ w, p e) := by
+    Factoring.Monotone (prefixGrowth Entry) (fun w (_ : Context) => ∃ e ∈ w, p e) := by
   rintro w w' _ ⟨e, hmem, hp⟩ ⟨u, rfl⟩
   exact ⟨e, List.mem_append_left u hmem, hp⟩
 
@@ -201,7 +201,7 @@ theorem snapshot_characterization_orderfree {Comm : Type}
     (∃ (Proof : Type) (V : Comm → Proof → Prop),
         (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
         (∀ w c, V (C w) c → ∀ ξ, φ w ξ))
-      ↔ ∃ hd : Determined φ, HasChecker (determinedProj φ hd) := by
+      ↔ ∃ hd : Factoring.Determined φ, HasChecker (determinedProj φ hd) := by
   have h := Factoring.snapshot (eR := ()) (eC := ()) oracle_closed C hbind trivial trivial φ
   refine ⟨fun ⟨P, V, hc, hs⟩ => ?_, fun hn => ?_⟩
   · obtain ⟨hd, hn⟩ := certifiable_iff_proj.mp
@@ -229,7 +229,7 @@ def asOf (w_t : Record Entry) (φ : Claim Entry Context) : Claim Entry Context :
 omit [Nonempty Context] in
 /-- **The restriction cure.** `asOf w_t φ` is `Monotone` for every `φ`, by
     transitivity of `⊑` alone: extending past `w` extends past `w_t` too. -/
-theorem asOf_monotone (w_t : Record Entry) (φ : Claim Entry Context) : Monotone (asOf w_t φ) :=
+theorem asOf_monotone (w_t : Record Entry) (φ : Claim Entry Context) : Factoring.Monotone (prefixGrowth Entry) (asOf w_t φ) :=
   fun _w _w' _ξ ⟨hwt, hφ⟩ hww' => ⟨ext_trans hwt hww', hφ⟩
 
 omit [Nonempty Context] in
@@ -248,8 +248,8 @@ theorem asOf_at_anchor (w_t : Record Entry) (φ : Claim Entry Context) (ξ : Con
 omit [Nonempty Context] in
 /-- `asOf w_t φ` inherits `Determined` from `φ`: the first conjunct never
     mentions `ξ`, and the second is `hd` applied at the single fixed point `w_t`. -/
-theorem asOf_determined {φ : Claim Entry Context} (hd : Determined φ) (w_t : Record Entry) :
-    Determined (asOf w_t φ) := by
+theorem asOf_determined {φ : Claim Entry Context} (hd : Factoring.Determined φ) (w_t : Record Entry) :
+    Factoring.Determined (asOf w_t φ) := by
   intro w ξ ξ'
   constructor
   · rintro ⟨hext, hφ⟩; exact ⟨hext, (hd w_t ξ ξ').mp hφ⟩
@@ -258,7 +258,7 @@ theorem asOf_determined {φ : Claim Entry Context} (hd : Determined φ) (w_t : R
 /-- `asOf w_t φ` inherits `HasChecker` from `φ`'s: the same witness/checker
     pair for `φ`'s determined projection at the single point `w_t`, guarded by
     `w_t ⊑ w`. -/
-theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Determined φ)
+theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Factoring.Determined φ)
     (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
     HasChecker (determinedProj (asOf w_t φ) (asOf_determined hd w_t)) := by
   obtain ⟨Witness, Chk, hchk⟩ := hnp
@@ -278,7 +278,7 @@ theorem asOf_hasChecker {φ : Claim Entry Context} (hd : Determined φ)
     no further hypothesis on `φ` itself (in particular `φ` need not be
     `Monotone`). -/
 theorem asOf_enduring {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
+    (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) (w_t : Record Entry) :
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
   endurance_construction Γ (asOf w_t φ) (asOf_determined hd w_t)
     (asOf_monotone w_t φ) (asOf_hasChecker hd hnp w_t)

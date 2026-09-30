@@ -194,7 +194,7 @@ decl	EonEalm.commitment_codomain_embeds_record	D8
 decl	EonEalm.collision_extraction_reduction	D9
 decl	EonEalm.preimageVC_soundness_up_to_collision	D10
 decl	EonEalm.collisionCommitment	D11
-decl	EonEalm.Monotone	D12
+decl	Factoring.Monotone	D12
 decl	Instance.Identity.viewsConsistent	D13
 decl	Instance.Identity.jointConsistent_determined	D14
 decl	Instance.Identity.jointConsistent_not_monotone	D15
@@ -307,7 +307,7 @@ decl	Effective.NonCertifiable.stuckClaim_not_computableMembership	D121
 decl	Witness.Cells.authoredAbsentClaim_not_determined	D122
 decl	Witness.Cells.authoredAbsentClaim_not_monotone	D123
 decl	Effective.NonCertifiable.unsettledClaim_not_monotone	D124
-decl	EonEalm.Determined	D125
+decl	Factoring.Determined	D125
 decl	EonEalm.HasChecker	D126
 decl	Witness.Grammar.denote_context_blind_empty	D127
 decl	Witness.Grammar.no_term_denotes_context_claim	D128

@@ -60,12 +60,12 @@ variable {Entry Context : Type}
     Core-only). -/
 def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
 
-theorem inclusionClaim_determined (e : Entry) : Determined (inclusionClaim Context e) :=
+theorem inclusionClaim_determined (e : Entry) : Factoring.Determined (inclusionClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 /-- List-append can only add entries, so a membership witness for `w`
     survives to any `w'` extending it. -/
-theorem inclusionClaim_monotone (e : Entry) : Monotone (inclusionClaim Context e) := by
+theorem inclusionClaim_monotone (e : Entry) : Factoring.Monotone (prefixGrowth Entry) (inclusionClaim Context e) := by
   intro w w' _ hmem hext
   obtain ⟨u, hu⟩ := hext
   rw [hu]
@@ -86,7 +86,7 @@ Core-only and does not reproduce it. -/
     whose failure of determination is that instance's `hfiber` hypothesis;
     that is cited from there, not reproduced here. -/
 theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
-    ∃ φ : Claim Entry Context, ¬ Determined φ ∧ Monotone φ := by
+    ∃ φ : Claim Entry Context, ¬ Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm), ?_⟩
   intro w w' ξ h _hext
@@ -104,13 +104,13 @@ free coordinate here. -/
     `inclusionClaim`/`absenceClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
-theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e) :=
+theorem absenceClaim_determined (e : Entry) : Factoring.Determined (absenceClaim Context e) :=
   fun _ _ _ => Iff.rfl
 
 /-- Non-monotone: `e` is absent from `[]`, but appending `e` makes it
     present — the `[] → [e]` flip. -/
 theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
-    ¬ Monotone (absenceClaim Context e) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (absenceClaim Context e) := by
   intro hmono
   have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
@@ -145,7 +145,7 @@ def authoredAbsentClaim (ξ₁ : Context) (e : Entry) : Claim Entry Context := f
 /-- ¬D at `w = []`: the conjunct varies with `ξ` there (`e ∉ []` holds
     unconditionally, so only the `ξ = ξ₁` half distinguishes contexts). -/
 theorem authoredAbsentClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    ∃ ξ₁ : Context, ¬ Determined (authoredAbsentClaim ξ₁ e) := by
+    ∃ ξ₁ : Context, ¬ Factoring.Determined (authoredAbsentClaim ξ₁ e) := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨ξ₁, fun hdet => ?_⟩
   have h1 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
@@ -154,7 +154,7 @@ theorem authoredAbsentClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ �
 
 /-- ¬M via the same `[] → [e]` flip as row 3, now under the conjunction. -/
 theorem authoredAbsentClaim_not_monotone (ξ₁ : Context) (e : Entry) :
-    ¬ Monotone (authoredAbsentClaim ξ₁ e) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (authoredAbsentClaim ξ₁ e) := by
   intro hmono
   have h0 : authoredAbsentClaim ξ₁ e [] ξ₁ := ⟨rfl, by simp⟩
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
@@ -189,7 +189,7 @@ elsewhere. -/
     emptiness is the determination gate's content, not an accident of the
     table shape. -/
 theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+    (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
 /-- The nominal `(¬D, scheme-exists, ¬M)` cell — likewise empty, the
@@ -197,7 +197,7 @@ theorem undetermined_cell_empty {Comm : Type} (Γ : Commitment Entry Comm) (φ :
     name for the distinct nominal cell; the gate itself never inspects
     it. -/
 theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Determined φ) (_hnm : ¬ Monotone φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+    (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
   determination_gate hnd
 
 end Witness.Cells

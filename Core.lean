@@ -45,7 +45,7 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   (`snapshot`) proved once over them, and the uniqueness of the factoring
   (`unique_fibred`). Namespace `Factoring`, beside `EonEalm.Stratum`.
 * `Core.Model` — records, the extension order `⊑`, the prefix growth, worlds, claims.
-* `Core.Axes` — record-determined, monotone, and the non-vacuity of `Determined`.
+* `Core.Axes` — the determined projection, and the non-vacuity of `Determined`.
 * `Core.Commitment` — the abstract commitment scheme, its reading as a commitment to
   the prefix growth, its non-vacuity witnesses, and its incompressibility
   (`commitment_codomain_embeds_record`).

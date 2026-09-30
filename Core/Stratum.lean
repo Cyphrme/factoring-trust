@@ -84,7 +84,7 @@ theorem snapshotAt_iff_verifiable :
     context exactly when the claim is determined and the checker decides its
     projection. -/
 theorem certifiable_iff_proj [Nonempty Context] {eR : S.Enc (Record Entry)} :
-    Factoring.Certifiable S eR φ ↔ ∃ hd : Determined φ, Certifiable S eR (determinedProj φ hd) :=
+    Factoring.Certifiable S eR φ ↔ ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd) :=
   (Factoring.certifiable_iff φ).trans
     ⟨fun ⟨hd, W, eW, Chk, hChk, h⟩ => ⟨hd, W, eW, Chk, hChk, fun w => h w ()⟩,
       fun ⟨hd, W, eW, Chk, hChk, h⟩ => ⟨hd, W, eW, Chk, hChk, fun w _ => h w⟩⟩
@@ -97,7 +97,7 @@ end Bridges
     monotonicity. Neither reads the verifier's class. -/
 theorem determined_monotone_of_enduringAt {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm}
     {Γ : Commitment Entry Comm} {φ : Claim Entry Context} (h : EnduringAt S eC Γ φ) :
-    Determined φ ∧ Monotone φ :=
+    Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   have h := enduringAt_iff_verifiable.mp h
   ⟨h.determined ext_refl, h.monotone (G := prefixGrowth Entry)⟩
 
@@ -110,7 +110,7 @@ theorem trichotomy_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
     {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment Entry Comm}
     (hΓ : CommitmentAt S eR eC Γ) (φ : Claim Entry Context) :
     EnduringAt S eC Γ φ ↔
-      ∃ hd : Determined φ, Certifiable S eR (determinedProj φ hd) ∧ Monotone φ :=
+      ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
   enduringAt_iff_verifiable.trans
     ((Factoring.trichotomy hS Γ.extension hΓ.eπ hΓ.C_fn hΓ.VC_dec φ).trans
       ⟨fun ⟨hc, hm⟩ => let ⟨hd, h⟩ := certifiable_iff_proj.mp hc; ⟨hd, h, hm⟩,
@@ -123,7 +123,7 @@ theorem snapshot_at {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
     {eR : S.Enc (Record Entry)} {eC : S.Enc Comm} {Γ : Commitment Entry Comm}
     (hC : S.Fn eR eC Γ.C) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (φ : Claim Entry Context) :
-    SnapshotAt S eC Γ φ ↔ ∃ hd : Determined φ, Certifiable S eR (determinedProj φ hd) :=
+    SnapshotAt S eC Γ φ ↔ ∃ hd : Factoring.Determined φ, Certifiable S eR (determinedProj φ hd) :=
   snapshotAt_iff_verifiable.trans
     ((Factoring.snapshot hS Γ.C Γ.binding hC hEq φ).trans certifiable_iff_proj)
 
@@ -155,7 +155,7 @@ theorem certifiable_oracle_iff (ψ : Record Entry → Prop) :
     adapters that drop the stratum's trivial encodings. -/
 theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
     (∃ S : Scheme Γ φ, EnduringSound S) ↔
-      ∃ hd : Determined φ, HasChecker (determinedProj φ hd) ∧ Monotone φ := by
+      ∃ hd : Factoring.Determined φ, HasChecker (determinedProj φ hd) ∧ Factoring.Monotone (prefixGrowth Entry) φ := by
   rw [← enduringAt_oracle_iff, trichotomy_at oracle_closed (oracleCommitment Γ)]
   simp only [certifiable_oracle_iff]
 

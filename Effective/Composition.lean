@@ -92,11 +92,11 @@ theorem computableMembership_or {ψ₁ ψ₂ : Record Entry → Prop}
     `computableMembership_and`, transported across the composite's own
     projection via `determinedProj_and` exactly as `and_hasChecker` transports
     `hasChecker_and`. -/
-theorem and_closed_row1_comp {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
+theorem and_closed_row1_comp {φ ψ : Claim Entry Context} (hφd : Factoring.Determined φ) (hψd : Factoring.Determined ψ)
     (hφc : ComputableMembership (determinedProj φ hφd)) (hψc : ComputableMembership (determinedProj ψ hψd))
-    (hφm : Monotone φ) (hψm : Monotone ψ) :
-    ∃ hand : Determined (Claim.and φ ψ),
-      ComputableMembership (determinedProj (Claim.and φ ψ) hand) ∧ Monotone (Claim.and φ ψ) := by
+    (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
+    ∃ hand : Factoring.Determined (Claim.and φ ψ),
+      ComputableMembership (determinedProj (Claim.and φ ψ) hand) ∧ Factoring.Monotone (prefixGrowth Entry) (Claim.and φ ψ) := by
   refine ⟨and_determined hφd hψd, ?_, and_monotone hφm hψm⟩
   have hcomp : ComputableMembership (fun w => determinedProj φ hφd w ∧ determinedProj ψ hψd w) :=
     computableMembership_and hφc hψc
@@ -104,11 +104,11 @@ theorem and_closed_row1_comp {φ ψ : Claim Entry Context} (hφd : Determined φ
     (fun w => (determinedProj_and hφd hψd (and_determined hφd hψd) w).symm) hcomp
 
 /-- The `∨` counterpart, identical shape. -/
-theorem or_closed_row1_comp {φ ψ : Claim Entry Context} (hφd : Determined φ) (hψd : Determined ψ)
+theorem or_closed_row1_comp {φ ψ : Claim Entry Context} (hφd : Factoring.Determined φ) (hψd : Factoring.Determined ψ)
     (hφc : ComputableMembership (determinedProj φ hφd)) (hψc : ComputableMembership (determinedProj ψ hψd))
-    (hφm : Monotone φ) (hψm : Monotone ψ) :
-    ∃ hor : Determined (Claim.or φ ψ),
-      ComputableMembership (determinedProj (Claim.or φ ψ) hor) ∧ Monotone (Claim.or φ ψ) := by
+    (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
+    ∃ hor : Factoring.Determined (Claim.or φ ψ),
+      ComputableMembership (determinedProj (Claim.or φ ψ) hor) ∧ Factoring.Monotone (prefixGrowth Entry) (Claim.or φ ψ) := by
   refine ⟨or_determined hφd hψd, ?_, or_monotone hφm hψm⟩
   have hcomp : ComputableMembership (fun w => determinedProj φ hφd w ∨ determinedProj ψ hψd w) :=
     computableMembership_or hφc hψc

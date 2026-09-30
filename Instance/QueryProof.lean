@@ -108,13 +108,13 @@ def queryClaim (Context : Type) (b : Nat) (v : V) : Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (prefixFold Γm μ w b) = v
 
 theorem queryClaim_determined (b : Nat) (v : V) :
-    Determined (queryClaim Γm μ finalize Context b v) :=
+    Factoring.Determined (queryClaim Γm μ finalize Context b v) :=
   fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'.take b = w.take b` for `b ≤ w.length` (appending
     never touches a committed prefix): the query's answer about a committed
     prefix survives every extension. -/
-theorem queryClaim_monotone (b : Nat) (v : V) : Monotone (queryClaim Γm μ finalize Context b v) := by
+theorem queryClaim_monotone (b : Nat) (v : V) : Factoring.Monotone (prefixGrowth Entry) (queryClaim Γm μ finalize Context b v) := by
   intro w w' ξ hφ hext
   obtain ⟨u, hu⟩ := hext
   subst hu
@@ -216,7 +216,7 @@ def movingAbsenceClaim (refutes : Entry → Bool) : Claim Entry Context :=
     inhabitant may be assumed. -/
 theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
     (he : refutes e = true) (ξ : Context) :
-    ¬ Monotone (movingAbsenceClaim (Context := Context) refutes) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (movingAbsenceClaim (Context := Context) refutes) := by
   intro hmono
   have h0 : movingAbsenceClaim refutes [] ξ := by
     show foldAll (listMonoid Entry) (refuteMeasure refutes) [] = []
@@ -241,7 +241,7 @@ own `Claim` type. -/
     append. -/
 def isTip (w₀ : Record Entry) : Claim Entry Context := fun w _ => w = w₀
 
-theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := Context) w₀) :=
+theorem isTip_determined (w₀ : Record Entry) : Factoring.Determined (isTip (Context := Context) w₀) :=
   fun _ _ _ => Iff.rfl
 
 /-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
@@ -249,7 +249,7 @@ theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := C
     uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
     carries no inhabitedness assumption. -/
 theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
-    ¬ Monotone (isTip (Context := Context) w₀) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (isTip (Context := Context) w₀) := by
   intro hmono
   have h0 : isTip w₀ w₀ ξ := rfl
   have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩

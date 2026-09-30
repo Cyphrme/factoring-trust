@@ -256,8 +256,8 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
     the flat theorem takes through `rangeClaim`. -/
 theorem checkedFixed_sound [Nonempty Context] {Comm : Type} (Γ : Commitment Entry Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Monotone (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       ∃ S : Scheme Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
         EnduringSound S :=
   ⟨Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
@@ -347,26 +347,26 @@ theorem denote_ofFlat (t : @Term Entry Context M' Γflat V) (w : Record Entry) (
   | worldMoving μ f a v => exact denote_ofFlat_moving (μ' := fun e => μ e ξ) f a v w hord
 
 private theorem denote_ofFlat_determined {t : @Term Entry Context M' Γflat V}
-    (hdet : Determined (Witness.Grammar.denote Context t))
+    (hdet : Factoring.Determined (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    Determined (denote Context (ofFlat t)) := by
+    Factoring.Determined (denote Context (ofFlat t)) := by
   intro w ξ ξ'
   rw [denote_ofFlat t w ξ (hordAll w), denote_ofFlat t w ξ' (hordAll w)]
   exact hdet w ξ ξ'
 
 private theorem denote_ofFlat_monotone {t : @Term Entry Context M' Γflat V}
-    (hmono : Monotone (Witness.Grammar.denote Context t))
+    (hmono : Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    Monotone (denote Context (ofFlat t)) := by
+    Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro w w' ξ hφ hext
   rw [denote_ofFlat t w ξ (hordAll w)] at hφ
   rw [denote_ofFlat t w' ξ (hordAll w')]
   exact hmono w w' ξ hφ hext
 
 private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat V}
-    (hndet : ¬ Determined (Witness.Grammar.denote Context t))
+    (hndet : ¬ Factoring.Determined (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    ¬ Determined (denote Context (ofFlat t)) := by
+    ¬ Factoring.Determined (denote Context (ofFlat t)) := by
   intro hdet
   apply hndet
   intro w ξ ξ'
@@ -375,9 +375,9 @@ private theorem denote_ofFlat_not_determined {t : @Term Entry Context M' Γflat 
   exact h1.symm.trans ((hdet w ξ ξ').trans h2)
 
 private theorem denote_ofFlat_not_monotone {t : @Term Entry Context M' Γflat V}
-    (hnmono : ¬ Monotone (Witness.Grammar.denote Context t))
+    (hnmono : ¬ Factoring.Monotone (prefixGrowth Entry) (Witness.Grammar.denote Context t))
     (hordAll : ∀ w : Record Entry, Ordered t w) :
-    ¬ Monotone (denote Context (ofFlat t)) := by
+    ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (ofFlat t)) := by
   intro hmono
   apply hnmono
   intro w w' ξ hφ hext
@@ -550,41 +550,41 @@ example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat 
 theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row1 ∧
-        Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Monotone (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
     (∃ ξ₁ : Context,
         PositionalTerm.cell (Context := Context) (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]) = .row2 ∧
-        Monotone (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) ∧
-        ¬ Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
+        ¬ Factoring.Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row3 ∧
-        Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Monotone (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = .row4 ∧
-        Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Monotone (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
+        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
     (∃ ξ₁ : Context,
         PositionalTerm.cell (Context := Context) (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]) = .row5 ∧
-        ¬ Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+        ¬ Factoring.Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁])) ∧
-        ¬ Monotone (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
             (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]))) ∧
     (PositionalTerm.cell (Context := Context) (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = .row6 ∧
-        Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+        Factoring.Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Monotone (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
+        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · obtain ⟨hcell, hdet, hmono⟩ := Witness.Grammar.row1_witness_nondegenerate (Context := Context)

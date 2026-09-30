@@ -60,7 +60,7 @@ def EnduringSound {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry C
     `ξ′`. No witness context is needed: this reasons at the two contexts a use
     already supplies. -/
 theorem snapshot_characterization_determined {Comm : Type} {Γ : Commitment Entry Comm}
-    {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Determined φ := by
+    {φ : Claim Entry Context} (S : Scheme Γ φ) (hsound : SnapshotSound S) : Factoring.Determined φ := by
   intro w ξ ξ'
   constructor
   · intro h

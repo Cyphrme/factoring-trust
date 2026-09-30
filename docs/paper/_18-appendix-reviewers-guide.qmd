@@ -47,15 +47,15 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ai](#p-ai){#rg-ai} | model-record | model | closed (mechanized) | $\decl{EonEalm.Record}$, $\decl{EonEalm.ext_refl}$, $\decl{EonEalm.exists_undetermined_claim}$, $\decl{Checks.lean}$ |
 | [aj](#p-aj){#rg-aj} | model-strata | model | closed (mechanized) | $\decl{EonEalm.HasChecker}$, $\decl{TrichotomyComp.ComputableMembership}$ |
 | [ak](#p-ak){#rg-ak} | model-data-complexity | model | stipulated | — |
-| [al](#p-al){#rg-al} | model-claim-determined | model | closed (mechanized) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.determined_iff_factors}$ |
-| [am](#p-am){#rg-am} | model-monotone | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{EonEalm.monotone_iff_projUpClosed}$ |
+| [al](#p-al){#rg-al} | model-claim-determined | model | closed (mechanized) | $\decl{Factoring.Determined}$, $\decl{EonEalm.determined_iff_factors}$ |
+| [am](#p-am){#rg-am} | model-monotone | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{EonEalm.monotone_iff_projUpClosed}$ |
 | [an](#p-an){#rg-an} | model-commitment-scheme | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.Scheme}$, $\decl{EonEalm.EnduringSound}$, $\decl{EonEalm.endurance_construction}$, $\decl{EonEalm.endurance_iff_monotone_over}$ |
 | [ao](#p-ao){#rg-ao} | model-floor | model | closed (mechanized) | $\decl{EonEalm.Commitment}$, $\decl{EonEalm.commitment_codomain_embeds_record}$, $\decl{EonEalm.binding_forced_of_uniform_soundness}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.collision_extraction_reduction_of_noCollision}$ |
 | [ap](#p-ap){#rg-ap} | model-floor | model | stipulated | — |
 | [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{EonEalm.preimageVC_soundness_up_to_collision}$, $\decl{EonEalm.collisionCommitment}$ |
 | [ar](#p-ar){#rg-ar} | model-coinages | model | stipulated | — |
 | [as](#p-as){#rg-as} | model-etymology | model | anonymous | — |
-| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{EonEalm.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
+| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
 | [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Ceiling.trustSurface}$, $\decl{Ceiling.basis}$, $\decl{Ceiling.Total}$, $\decl{Ceiling.total_carries_both_species}$, $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$ |
 | [av](#p-av){#rg-av} | model-closure | model | closed (mechanized) | $\decl{Ceiling.distance}$, $\decl{Ceiling.distance_eq_zero_of_total}$, $\decl{Ceiling.distance_interior_climbing}$, $\decl{Ceiling.distance_not_anti_snapshot}$, $\decl{Ceiling.distance_le_card_trustSurface_anti_snapshot}$, $\decl{Ceiling.card_trustSurface_anti_snapshot}$, $\decl{Ceiling.distance_diamond_shared}$ |
 | [aw](#p-aw){#rg-aw} | model-two-orders | model | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$, $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
@@ -71,7 +71,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bg](#p-bg){#rg-bg} | gram-law-surface | grammar | closed (mechanized) | $\decl{Ceiling.trustSurface_anti_snapshot}$ |
 | [bh](#p-bh){#rg-bh} | gram-law-basis | grammar | closed (mechanized) | $\decl{Ceiling.basis_mono_snapshot}$, $\decl{Ceiling.basis_mono_closure}$, $\decl{Ceiling.closed_carries_vouch_in_basis}$ |
 | [bi](#p-bi){#rg-bi} | gram-f1-guard | grammar | closed (mechanized) | $\decl{Ceiling.closed_carries_vouch_in_basis}$, $\decl{Ceiling.no_vouchers_no_total}$, $\decl{Ceiling.total_carries_both_species}$ |
-| [bj](#p-bj){#rg-bj} | gram-refutation | grammar | closed (reasoning) | $\decl{EonEalm.existsEntry_monotone}$, $\decl{EonEalm.Monotone}$, $\decl{EonEalm.EnduringSound}$ |
+| [bj](#p-bj){#rg-bj} | gram-refutation | grammar | closed (reasoning) | $\decl{EonEalm.existsEntry_monotone}$, $\decl{Factoring.Monotone}$, $\decl{EonEalm.EnduringSound}$ |
 | [bk](#p-bk){#rg-bk} | gram-healing | grammar | closed (mechanized) | $\decl{EonEalm.asOf_monotone}$, $\decl{EonEalm.asOf_at_anchor}$, $\decl{EonEalm.asOf_enduring}$, $\decl{Witness.Grammar.rangeClaim_monotone}$, $\decl{Ceiling.total_mono_snapshot}$ |
 | [bl](#p-bl){#rg-bl} | gram-design-dial | grammar | closed (reasoning) | $\decl{Ceiling.RecordRealization}$, $\decl{Ceiling.trustSurface_not_function_of_record}$, $\decl{EonEalm.determination_gate}$ |
 | [bm](#p-bm){#rg-bm} | gram-eligibility | grammar | closed (reasoning) | $\decl{Instance.Window.binaryCover_prefix_popcount}$, $\decl{Instance.Window.binaryCover_prefix_lengths_pow2}$ |
@@ -93,7 +93,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cc](#p-cc){#rg-cc} | tri-strata | trichotomy | closed (mechanized) | $\decl{EonEalm.hasChecker_trivial}$, $\decl{EonEalm.snapshot_iff_determined_ALL}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Instance.QueryProof.isTip_not_monotone}$, $\decl{Ceiling.trustSurface_not_function_of_record}$ |
 | [cd](#p-cd){#rg-cd} | tri-gates | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.enduringSound_snapshotSound}$, $\decl{EonEalm.failureMode}$, $\decl{EonEalm.failureMode_cases}$, $\decl{EonEalm.failureMode_determination_no_scheme}$, $\decl{EonEalm.failureMode_le_certifiability_iff}$, $\decl{EonEalm.failureMode_eq_none_iff}$, $\decl{TrichotomyComp.trichotomy_snap_COMP_iff}$ |
 | [ce](#p-ce){#rg-ce} | tri-closure | trichotomy | closed (mechanized) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.hasChecker_trivial}$, $\decl{Witness.Cells.inclusionClaim_determined}$, $\decl{Witness.Cells.inclusionClaim_monotone}$, $\decl{TrichotomyComp.inclusionClaim_computableMembership}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{Witness.Cells.absenceClaim_determined}$, $\decl{Witness.Cells.absenceClaim_not_monotone}$, $\decl{Effective.Cells.absenceClaim_computableMembership}$, $\decl{Effective.NonCertifiable.stuckClaim_not_computableMembership}$, $\decl{Witness.Cells.authoredAbsentClaim_not_determined}$, $\decl{Witness.Cells.authoredAbsentClaim_not_monotone}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_computableMembership}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_monotone}$ |
-| [cf](#p-cf){#rg-cf} | tri-arity | trichotomy | closed (reasoning) | $\decl{EonEalm.Determined}$, $\decl{EonEalm.HasChecker}$, $\decl{EonEalm.Monotone}$, $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.denote_context_blind_empty}$, $\decl{Witness.Grammar.no_term_denotes_context_claim}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{EonEalm.exists_undetermined_claim}$ |
+| [cf](#p-cf){#rg-cf} | tri-arity | trichotomy | closed (reasoning) | $\decl{Factoring.Determined}$, $\decl{EonEalm.HasChecker}$, $\decl{Factoring.Monotone}$, $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.denote_context_blind_empty}$, $\decl{Witness.Grammar.no_term_denotes_context_claim}$, $\decl{Witness.Cells.exists_undetermined_monotone}$, $\decl{EonEalm.exists_undetermined_claim}$ |
 | [cg](#p-cg){#rg-cg} | tri-adequacy | trichotomy | anonymous | — |
 | [ch](#p-ch){#rg-ch} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Witness.PositionalGrammar.coverage}$, $\decl{Witness.PositionalGrammar.coverage_moving}$, $\decl{Witness.Positional.isLocalHom_iff_fold}$, $\decl{Witness.PositionalGrammar.coverage_flat}$ |
 | [ci](#p-ci){#rg-ci} | tri-adequacy | trichotomy | closed (reasoning) | $\decl{Witness.PositionalGrammar.denote}$, $\decl{Witness.Grammar.worldFixed_no_uniform_fold}$, $\decl{Witness.Grammar.Term.cell_surjective}$, $\decl{Witness.PositionalGrammar.ofFlat_cell}$ |
@@ -148,7 +148,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ef](#p-ef){#rg-ef} | rw-question-not-posed | in the field | anonymous | — |
 | [eg](#p-eg){#rg-eg} | rw-by-coordinate | in the field | anonymous | — |
 | [eh](#p-eh){#rg-eh} | rw-concession | in the field | anonymous | — |
-| [ei](#p-ei){#rg-ei} | rw-concession | in the field | closed (reasoning) | $\decl{EonEalm.Monotone}$ |
+| [ei](#p-ei){#rg-ei} | rw-concession | in the field | closed (reasoning) | $\decl{Factoring.Monotone}$ |
 | [ej](#p-ej){#rg-ej} | rw-trust-literatures | in the field | anonymous | — |
 | [ek](#p-ek){#rg-ek} | rw-near-compositions | in the field | anonymous | — |
 | [el](#p-el){#rg-el} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
@@ -159,7 +159,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [eq](#p-eq){#rg-eq} | field-nix | in the field | anonymous | — |
 | [er](#p-er){#rg-er} | field-nix | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.determined_iff_factors}$ |
 | [es](#p-es){#rg-es} | field-table | in the field | anonymous | — |
-| [et](#p-et){#rg-et} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{EonEalm.Determined}$, $\decl{EonEalm.Monotone}$ |
+| [et](#p-et){#rg-et} | field-table | in the field | closed (reasoning) | $\decl{EonEalm.determination_gate}$, $\decl{Factoring.Determined}$, $\decl{Factoring.Monotone}$ |
 | [eu](#p-eu){#rg-eu} | scope-guard | scope objections | closed (mechanized) | $\decl{TrichotomyComp.comp_COMP_iff}$, $\decl{EonEalm.determination_gate}$, $\decl{TrichotomyComp.certifiability_trilemma_impossibility}$, $\decl{EonEalm.eon_trilemma_impossibility}$ |
 | [ev](#p-ev){#rg-ev} | scope-guard | scope objections | closed (reasoning) | $\decl{TrichotomyComp.comp_COMP_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
 | [ew](#p-ew){#rg-ew} | scope-guard | scope objections | anonymous | — |
@@ -182,7 +182,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [fn](#p-fn){#rg-fn} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Ceiling.established}$ |
 | [fo](#p-fo){#rg-fo} | scope-out | scope objections | stipulated | — |
 | [fp](#p-fp){#rg-fp} | future-work-engage | future work | stipulated | — |
-| [fq](#p-fq){#rg-fq} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{EonEalm.Monotone}$ |
+| [fq](#p-fq){#rg-fq} | fw-tree-records | future work | closed (reasoning) | $\decl{EonEalm.endurance_iff_monotone_over}$, $\decl{Factoring.Monotone}$ |
 | [fr](#p-fr){#rg-fr} | fw-tree-records | future work | stipulated | — |
 | [fs](#p-fs){#rg-fs} | fw-crypto | future work | closed (mechanized) | $\decl{EonEalm.trichotomy_at}$, $\decl{EonEalm.collision_extraction_reduction}$, $\decl{EonEalm.preimageVC_soundness_up_to_collision}$ |
 | [ft](#p-ft){#rg-ft} | fw-crypto | future work | stipulated | — |

@@ -22,7 +22,7 @@ variable {Entry Context : Type} [Nonempty Context]
     the oracle witness and the reflexive `VC`-completeness proof — no prover function
     is bundled. -/
 def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (hd : Factoring.Determined φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := Record Entry × Witness × Γ.VCProof
   V := Factoring.enduringVerifier Γ.extension Chk
@@ -35,7 +35,7 @@ def enduringScheme {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry 
 /-- The enduring scheme is enduring-sound for a monotone claim:
     `Factoring.enduringVerifier_sound` at prefix growth. -/
 theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hm : Monotone φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
+    (hd : Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) (Witness : Type) (Chk : Record Entry → Witness → Prop)
     (hnp : ∀ w, determinedProj φ hd w ↔ ∃ t, Chk w t) :
     EnduringSound (enduringScheme Γ φ hd Witness Chk hnp) :=
   Factoring.enduringVerifier_sound Γ.extension
@@ -43,7 +43,7 @@ theorem enduringScheme_enduringSound {Comm : Type} (Γ : Commitment Entry Comm) 
 
 /-- Endurance construction, packaged: the reverse direction of `trichotomy_ALL_iff`. -/
 theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hm : Monotone φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (hd : Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) (hnp : HasChecker (determinedProj φ hd)) :
     ∃ S : Scheme Γ φ, EnduringSound S :=
   (trichotomy_ALL_iff Γ φ).mpr ⟨hd, hnp, hm⟩
 
@@ -53,14 +53,14 @@ theorem endurance_construction {Comm : Type} (Γ : Commitment Entry Comm) (φ : 
     nor `hnp` is needed for this direction — they are carried only so the signature
     matches `endurance_iff_monotone`'s other leg. -/
 theorem endurance_forces_monotone {Comm : Type} {Γ : Commitment Entry Comm} {φ : Claim Entry Context}
-    (hd : Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
-    (hsound : EnduringSound S) : Monotone φ :=
+    (hd : Factoring.Determined φ) (_hnp : HasChecker (determinedProj φ hd)) {S : Scheme Γ φ}
+    (hsound : EnduringSound S) : Factoring.Monotone (prefixGrowth Entry) φ :=
   (determined_monotone_of_enduringAt ((enduringAt_oracle_iff Γ φ).mpr ⟨S, hsound⟩)).2
 
 /-- Endurance, packaged as a single iff. -/
 theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context)
-    (hd : Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone φ :=
+    (hd : Factoring.Determined φ) (hnp : HasChecker (determinedProj φ hd)) :
+    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Factoring.Monotone (prefixGrowth Entry) φ :=
   ⟨fun ⟨_, hS⟩ => endurance_forces_monotone hd hnp hS,
     fun hm => endurance_construction Γ φ hd hm hnp⟩
 

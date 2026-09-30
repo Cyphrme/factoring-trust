@@ -288,7 +288,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
     does NOT need `ρ` — the half that does is
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
 theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Commitment Entry Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (ρ : RecordRealization Payload Entry a)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (ρ : RecordRealization Payload Entry a)
     (S : Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
   fun h => determination_gate hfiber ⟨S, h.1⟩
@@ -371,7 +371,7 @@ variable {Tag Signer : Type} [DecidableEq Tag]
     `discharges_forces_binding`, not here; what this theorem adds is `φ_bind`
     and `a` co-occurring in one theorem's conclusion. -/
 theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Commitment Entry Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Determined φ_bind) (a : Node Payload)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
@@ -459,7 +459,7 @@ directly in `depclosure`'s own vocabulary rather than a bare `⊑` hypothesis. -
     growth (`depclosure` membership) forces scheme-world growth (`⊑`) via
     (R1), and `Monotone` does the rest. -/
 theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim Entry Context)
-    (hmono : Monotone φ_bind) (ρ : RecordRealization Payload Entry a)
+    (hmono : Factoring.Monotone (prefixGrowth Entry) φ_bind) (ρ : RecordRealization Payload Entry a)
     (n : Node Payload) (hn : n ∈ depclosure a) (m : Node Payload) (hmem : m ∈ depclosure n)
     (ξ : Context) (h : φ_bind (ρ.recordOf m) ξ) :
     φ_bind (ρ.recordOf n) ξ :=
@@ -479,7 +479,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
     for `Discharges` to be well-typed — supplied by the caller (an instance)
     or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
 theorem ceiling {Comm : Type} (Γ : Commitment Entry Comm) (φ_bind : Claim Entry Context)
-    (hfiber : ¬ Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
+    (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
     (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : Snapshot Signer Tag) :
     (¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S) ∧
@@ -541,7 +541,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
     The fourth (completeness) is witnessed separately, over this same
     closure, by `total_pins_to_its_member` below. -/
 theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    ∃ (φ_bind : Claim Entry Context), ¬ Determined φ_bind ∧
+    ∃ (φ_bind : Claim Entry Context), ¬ Factoring.Determined φ_bind ∧
       (¬ ∃ S : Scheme idCommitment φ_bind, SnapshotSound S) ∧
       (∀ S : Scheme idCommitment φ_bind, ∀ m ∈ depclosure wNode, m.seed? = true →
         ¬ Discharges idCommitment φ_bind (countRealization e wNode) S m ∧

@@ -126,9 +126,9 @@ theorem not_computableMembership_congr {ψ ψ' : Record Entry → Prop} (h : ∀
     unnecessary (a term may honestly ask for more trust than it needs) and, for
     the `¬D` rows, undischargeable in general (Rice's theorem). -/
 def certSignature : Cell → Claim Entry Context → Prop
-  | .row1 => fun φ => ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd)
+  | .row1 => fun φ => ∃ hd : Factoring.Determined φ, ComputableMembership (determinedProj φ hd)
   | .row2 => fun _ => True
-  | .row3 => fun φ => ∃ hd : Determined φ, ComputableMembership (determinedProj φ hd)
+  | .row3 => fun φ => ∃ hd : Factoring.Determined φ, ComputableMembership (determinedProj φ hd)
   | .row4 => fun _ => True
   | .row5 => fun _ => True
   | .row6 => fun _ => True
@@ -204,7 +204,7 @@ def row1Term (e : Entry) (a b : Nat) : @Term Entry Context (Record Entry) (listM
   Term.checkedFixed (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∈ l) a b True
 
 omit [Nonempty Context] [Primcodable Entry] in
-theorem row1_det (e : Entry) (a b : Nat) : Determined (denote Context (row1Term e a b)) :=
+theorem row1_det (e : Entry) (a b : Nat) : Factoring.Determined (denote Context (row1Term e a b)) :=
   rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) (fun l => e ∈ l) a b True
 
 omit [Primcodable Entry] in
@@ -266,7 +266,7 @@ def row3Term (e : Entry) : @Term Entry Context (Record Entry) (listMonoid Entry)
   Term.checkedMoving (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∉ l) 0 True
 
 omit [Nonempty Context] [Primcodable Entry] in
-theorem row3_det (e : Entry) : Determined (denote Context (row3Term e)) :=
+theorem row3_det (e : Entry) : Factoring.Determined (denote Context (row3Term e)) :=
   checkedMoving_determined (listMonoid Entry) (fun e' => [e']) (fun l => e ∉ l) 0 True
 
 omit [Primcodable Entry] in
@@ -308,7 +308,7 @@ def row4Term : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
     (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
 omit [Nonempty Context] in
-theorem row4_det : Determined (denote Context (row4Term (Entry := Entry))) :=
+theorem row4_det : Factoring.Determined (denote Context (row4Term (Entry := Entry))) :=
   rangeClaim_determined (listMonoid Entry) Context (fun e' => [e'])
     (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
@@ -342,7 +342,7 @@ theorem row4_not_computableMembership :
     and by `Checks.lean`'s demonstration that Rows 1 and 4 are not trivially
     interchangeable. -/
 theorem row4_not_certifiable :
-    ∃ hd : Determined (denote Context (row4Term (Entry := Entry))),
+    ∃ hd : Factoring.Determined (denote Context (row4Term (Entry := Entry))),
       ¬ ComputableMembership (determinedProj _ hd) :=
   ⟨row4_det, not_computableMembership_congr row4_proj_iff row4_not_computableMembership⟩
 
@@ -360,7 +360,7 @@ def row6Term : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
     (fun l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
 omit [Nonempty Context] in
-theorem row6_det : Determined (denote Context (row6Term (Entry := Entry))) :=
+theorem row6_det : Factoring.Determined (denote Context (row6Term (Entry := Entry))) :=
   uncheckedMoving_determined (listMonoid Entry) (fun e' => [e'])
     (fun l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
