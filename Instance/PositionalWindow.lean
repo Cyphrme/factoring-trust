@@ -125,7 +125,7 @@ def positionalWindowClaim (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : Claim Entry Context :=
   fun w _ => ∃ (hab : a ≤ b) (hb : b ≤ w.length), finalize (positionalFold Γm μ w a b hab hb) = v
 
-/-- `Determined`, exactly as `windowClaim_determined`: the claim ignores `ξ`
+/-- `Determined`: the claim ignores `ξ`
     by construction. -/
 theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :

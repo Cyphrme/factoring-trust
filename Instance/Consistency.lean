@@ -147,7 +147,7 @@ variable {Entry Comm Dg : Type}
     `v`.** The positional fold of `[0, n)` under `compactMonoid`, finalized
     to its peak list, equals `v` — `positionalWindowClaim` at `a := 0`, the
     positional counterpart of `Instance.Window.windowClaim … 0 b`, which
-    `queryClaim_eq_windowClaim` identifies with `queryClaim`. -/
+    is defeq to `queryClaim`. -/
 def compactPrefixClaim (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg)) : Claim Entry Context :=
   positionalWindowClaim (compactMonoid comb) Context (compactMeasure leafOf) compactFinalize 0 n v
