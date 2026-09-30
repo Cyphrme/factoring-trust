@@ -90,68 +90,6 @@ private theorem length_eq_split_three (gate : Payload → Bool) (tagOf : Payload
       · simp only [List.filter_cons, List.length_cons, h]; simp; omega
       · exact absurd h hncm
 
-/-- Step lemma: the same split as `length_eq_split_three`, as a `Perm` rather
-    than just a length count — the leading element either stays at the front of its own
-    part (`.import`) or moves into the middle of a two-way split via
-    `List.perm_cons_append_cons` (`.attestGap`, `.establishGap`). -/
-private theorem split_three_perm (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) :
-    ∀ (l : List (Node Payload)), (∀ m ∈ l, classify gate tagOf closureOk P σ m ≠ .closed) →
-      List.Perm l ((l.filter fun x => decide (classify gate tagOf closureOk P σ x = .import)) ++
-          (l.filter fun x => decide (classify gate tagOf closureOk P σ x = .attestGap)) ++
-          (l.filter fun x => decide (classify gate tagOf closureOk P σ x = .establishGap)))
-  | [], _ => by simp
-  | m :: l, hnc => by
-      have hncl : ∀ x ∈ l, classify gate tagOf closureOk P σ x ≠ .closed :=
-        fun x hx => hnc x (List.mem_cons_of_mem m hx)
-      have ihh := split_three_perm gate tagOf closureOk P σ l hncl
-      have hncm := hnc m List.mem_cons_self
-      -- classify_exhaustive's disjunction order: import, establishGap, attestGap, closed
-      rcases classify_exhaustive gate tagOf closureOk P σ m with h | h | h | h
-      · have h1 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import))
-            = m :: l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import)) := by
-          simp [h]
-        have h2 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap)) := by
-          simp [h]
-        have h3 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap)) := by
-          simp [h]
-        rw [h1, h2, h3]
-        exact ihh.cons m
-      · have h1 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import)) := by
-          simp [h]
-        have h2 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap)) := by
-          simp [h]
-        have h3 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap))
-            = m :: l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap)) := by
-          simp [h]
-        rw [h1, h2, h3]
-        exact List.perm_cons_append_cons m ihh
-      · have h1 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import)) := by
-          simp [h]
-        have h2 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap))
-            = m :: l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap)) := by
-          simp [h]
-        have h3 : (m :: l).filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap))
-            = l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap)) := by
-          simp [h]
-        rw [h1, h2, h3,
-          List.append_assoc
-            (l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import)))
-            (m :: l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap)))
-            (l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap)))]
-        have ihh' : l.Perm
-            (l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.import)) ++
-              (l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.attestGap)) ++
-                l.filter (fun x => decide (classify gate tagOf closureOk P σ x = Bucket.establishGap)))) := by
-          rw [← List.append_assoc]; exact ihh
-        exact List.perm_cons_append_cons m ihh'
-      · exact absurd h hncm
-
 /-- The surface's cover half: every trust-surface member falls into one of
     the three named parts — the case split `classify_exhaustive` gives once
     `.closed` is excluded by `trustSurface`'s own filter. -/
@@ -213,21 +151,6 @@ theorem trustSurface_partition_card [DecidableEq Payload] (gate : Payload → Bo
   apply length_eq_split_three
   intro m hmem
   have hmem := mem_nub.mp hmem
-  simp only [trustSurface, List.mem_filter] at hmem
-  simpa using hmem.2
-
-/-- The same partition as a `Perm` of the underlying lists — the surface is
-    a rearrangement of its three named parts concatenated; the partition's
-    size conjunct (`trustSurface_partition_card` above) is stated with the
-    distinct count, not a length. -/
-theorem trustSurface_partition_perm (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) :
-    List.Perm (trustSurface gate tagOf closureOk P σ a)
-      (surfaceSeeds gate tagOf closureOk P σ a ++ surfaceVouched gate tagOf closureOk P σ a ++
-        surfaceAnonymous gate tagOf closureOk P σ a) := by
-  unfold surfaceSeeds surfaceVouched surfaceAnonymous
-  apply split_three_perm
-  intro m hmem
   simp only [trustSurface, List.mem_filter] at hmem
   simpa using hmem.2
 
