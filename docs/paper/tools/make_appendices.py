@@ -598,6 +598,23 @@ def library_sources(lean_dir: Path, libs: list[str]) -> list[Path]:
     return out
 
 
+def doc_comment_start(lines: list[str], line: int) -> int:
+    """The zero-based line a declaration's doc comment opens on, for the
+    declaration whose name sits on `line`: the `/--` block ending on the
+    line just above it, if one does, else `line` itself. Only a comment
+    that closes immediately above the declaration is taken, so the walk
+    never crosses a blank line into another declaration's comment."""
+    above = line - 1
+    if above < 0 or not lines[above].rstrip().endswith("-/"):
+        return line
+    for i in range(above, -1, -1):
+        if "/--" in lines[i]:
+            return i
+        if "/-!" in lines[i] or (i < above and lines[i].rstrip().endswith("-/")):
+            break
+    return line
+
+
 def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
     """Read Lean's own index rather than searching the source text.
 
@@ -630,6 +647,27 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
         data = json.loads(ilean.read_text(encoding="utf-8"))
         for name, r in data.get("decls", {}).items():
             decls[name] = DeclHit(src, r[4] + 1, r[0] + 1, (r[5], r[7]))
+        # `decls` lists only the declarations that contain a reference to
+        # some constant: Lean collects it from the parents of references.
+        # A declaration whose statement and body name no constant (a
+        # definition such as `Factoring.Determined`, built from its own
+        # variables and notation) is absent from it, though Lean knows it.
+        # Its definition is still in `references`, which records the name's
+        # own range, so the whole range is opened at the doc comment that
+        # immediately precedes the declaration, if there is one.
+        module = data.get("module")
+        lines: list[str] | None = None
+        for key, info in data.get("references", {}).items():
+            ident = json.loads(key).get("c")
+            where = info.get("definition")
+            if not ident or not where or ident["m"] != module or ident["n"] in decls:
+                continue
+            if lines is None:
+                lines = (lean_dir / src).read_text(
+                    encoding="utf-8", errors="replace").splitlines()
+            decls[ident["n"]] = DeclHit(src, where[0] + 1,
+                                        doc_comment_start(lines, where[0]) + 1,
+                                        (where[1], where[3]))
     roots = tuple(sorted({n.split(".")[0] for n in decls if n[:1].isupper()}))
     # With no roots there is nothing to spot; `(?!)` never matches, where
     # an empty alternation would match everywhere.
