@@ -6,6 +6,7 @@ import Ceiling
 import Instance
 import Checks.Laws
 import Checks.AxiomScan
+import Checks.Strength
 import Lean.Elab.Command
 
 /-!
@@ -1115,6 +1116,16 @@ example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .cited)] =
 
 /-! ### (q) the erasure lemma, both ways -/
 
+/-- Prefix growth erases nothing: appending keeps every entry, so a log is a
+    monimograph. -/
+example : ErasesNothing (prefixGrowth ℕ) := by
+  rintro w _ ⟨u, rfl⟩ e he
+  exact List.mem_append_left u he
+
+/-- Inclusion growth erases nothing, by definition: a fact base is a
+    monimograph. -/
+example : ErasesNothing (inclGrowth ℕ) := fun _ _ h => h
+
 /-- A log erases nothing: over the identity commitment to records growing by
     prefix, every presence claim endures. -/
 example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := ℕ)).extension.C
@@ -1124,6 +1135,10 @@ example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := �
 
 /-- Growth that may overwrite the record: any record may follow any other. -/
 def overwriteGrowth : Factoring.Growth (Record ℕ) := ⟨fun _ _ => True, fun _ => trivial⟩
+
+/-- Growth that may overwrite erases: `[0]` may be followed by `[]`. -/
+example : ¬ ErasesNothing overwriteGrowth := fun h =>
+  absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-- The identity commitment to records that may be overwritten. -/
 def overwriteCommitment : Factoring.Commitment overwriteGrowth (Record ℕ) :=

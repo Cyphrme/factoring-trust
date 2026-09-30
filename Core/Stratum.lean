@@ -159,4 +159,27 @@ theorem trichotomy_ALL_iff {Comm : Type} (Γ : Commitment Entry Comm) (φ : Clai
   rw [← enduringAt_oracle_iff, trichotomy_at oracle_closed (oracleCommitment Γ)]
   simp only [certifiable_oracle_iff]
 
+omit [Nonempty Context] in
+/-- **The characterization at the oracle.** A claim has an enduring scheme iff
+    it is determined and monotone over prefix growth: `Factoring.trichotomy` at
+    the oracle stratum, where certifiability is determination
+    (`Factoring.oracle_certifiable_iff`). -/
+theorem characterization_oracle {Comm : Type} (Γ : Commitment Entry Comm)
+    (φ : Claim Entry Context) :
+    (∃ S : Scheme Γ φ, EnduringSound S) ↔
+      Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
+  (enduringAt_oracle_iff Γ φ).symm.trans (enduringAt_iff_verifiable.trans
+    ((Factoring.trichotomy (eR := ()) oracle_closed Γ.extension () trivial trivial φ).trans
+      (and_congr_left' (Factoring.oracle_certifiable_iff φ))))
+
+omit [Nonempty Context] in
+/-- **The snapshot leg at the oracle.** A claim has a snapshot scheme iff it is
+    determined: `Factoring.snapshot` at the oracle stratum, over the injectivity
+    that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
+theorem snapshot_oracle {Comm : Type} (Γ : Commitment Entry Comm) (φ : Claim Entry Context) :
+    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Factoring.Determined φ :=
+  (snapshotAt_oracle_iff Γ φ).symm.trans (snapshotAt_iff_verifiable.trans
+    ((Factoring.snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ.extension)
+      trivial trivial φ).trans (Factoring.oracle_certifiable_iff φ)))
+
 end EonEalm

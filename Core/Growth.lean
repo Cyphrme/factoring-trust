@@ -111,11 +111,20 @@ theorem endurance_iff_monotone_incl
 
 /-! ## Presence endures exactly when growth erases nothing
 
-A property monimographs have, not a redefinition of them: over any reflexive
-growth, every claim that an entry is present endures exactly when growth never
-removes an entry, that is, when it is contained in inclusion. Appending erases
-nothing, so a log is such a record; overwriting erases, so a map alone is not,
-and a map backed by a log is, because its record is the log. -/
+Erasure: over any reflexive growth, every claim that an entry is present
+endures exactly when growth never removes an entry, that is, when it is
+contained in inclusion (`ErasesNothing`). Erasing nothing is the weakest
+condition on growth under which presence endures. Appending erases nothing,
+so a log is a monimograph; overwriting erases, so a map alone is not, and a
+map backed by a log is, because its record is the log. Where growth erases,
+some presence claim is not monotone: it moves to the watcher's cell, and is
+re-checked as the record grows. -/
+
+/-- **Growth that erases nothing:** every entry of a record survives every
+    step of growth, so the record grows by inclusion or finer. A record whose
+    growth satisfies this is a monimograph. Prefix and inclusion growth are
+    instances (`Checks`); growth that may overwrite is not. -/
+def ErasesNothing (G : Factoring.Growth (Record Entry)) : Prop := ∀ w w', G.grow w w' → Incl w w'
 
 /-- The claim that the entry `e` is present in the record. -/
 def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
@@ -123,7 +132,7 @@ def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e �
 /-- Growth erases nothing exactly when every presence claim is monotone over
     it. The backward direction reads monotonicity at any one context. -/
 theorem erases_nothing_iff (G : Factoring.Growth (Record Entry)) :
-    (∀ w w', G.grow w w' → Incl w w') ↔ ∀ e, Factoring.Monotone G (present Context e) :=
+    ErasesNothing G ↔ ∀ e, Factoring.Monotone G (present Context e) :=
   ⟨fun h _ w w' _ he hg => h w w' hg _ he,
    fun h w w' hg e he => h e w w' Classical.ofNonempty he hg⟩
 
@@ -138,7 +147,7 @@ theorem erases_nothing_of_presence_verifiable {S : Stratum.{u}}
     (G : Factoring.Growth (Record Entry)) {Comm : Type} {eC : S.Enc Comm}
     {C : Record Entry → Comm}
     (h : ∀ e, Factoring.Verifiable S eC C G.grow (present Context e)) :
-    ∀ w w', G.grow w w' → Incl w w' :=
+    ErasesNothing G :=
   (erases_nothing_iff G).mpr fun e => (h e).monotone
 
 /-- **Presence endures exactly when growth erases nothing.** For records growing
@@ -151,8 +160,7 @@ theorem erases_nothing_of_presence_verifiable {S : Stratum.{u}}
     monotone. -/
 theorem presence_endures_iff_erases_nothing (G : Factoring.Growth (Record Entry))
     {Comm : Type} (Γ : Factoring.Commitment G Comm) :
-    (∀ w w', G.grow w w' → Incl w w') ↔
-      ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) :=
+    ErasesNothing G ↔ ∀ e, Factoring.Verifiable oracle () Γ.C G.grow (present Context e) :=
   ⟨fun h e => (Factoring.trichotomy (eR := ()) oracle_closed Γ () trivial trivial _).mpr
       ⟨⟨Unit, (), fun w _ => e ∈ w, trivial, fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
         fun w w' _ he hg => h w w' hg e he⟩,

@@ -315,6 +315,18 @@ theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
   · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
     exact ⟨W, eW, Chk, hChk, fun w ξ => (hd w ξ _).trans (hφ w ())⟩
 
+/-- **At the oracle, certifiability is determination.** Every predicate is a
+    verifier there, so a determined claim is decided by the checker that reads
+    it at any one context. No witness context is assumed: over an empty context
+    type the always-true checker decides every claim vacuously. -/
+theorem oracle_certifiable_iff (φ : R → X → Prop) :
+    Certifiable EonEalm.oracle () φ ↔ Determined φ := by
+  refine ⟨Certifiable.determined, fun hd => ?_⟩
+  by_cases h : Nonempty X
+  · exact ⟨Unit, (), fun w _ => φ w (Classical.choice h), trivial,
+      fun w ξ => ⟨fun hφ => ⟨(), (hd w ξ _).mp hφ⟩, fun ⟨_, h'⟩ => (hd w _ ξ).mp h'⟩⟩
+  · exact ⟨Unit, (), fun _ _ => True, trivial, fun _ ξ => absurd ⟨ξ⟩ h⟩
+
 /-! ## The factoring is forced
 
 Verification has four marginals, indexed by the stratum's power (the oracle,

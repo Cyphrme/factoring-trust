@@ -462,7 +462,7 @@ theorem presence_endures_iff_erases_nothing_COMP (G : Factoring.Growth (Record E
     {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
     (hC : Computable Γ.C)
     (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
-    (∀ w w', G.grow w w' → Incl w w') ↔
+    ErasesNothing G ↔
       ∀ e, Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow
         (present Context e) :=
   ⟨fun h e => (trichotomy_over Γ hC hVC _).mpr
