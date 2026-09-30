@@ -53,8 +53,9 @@ hides for free: at `a = 0`, the only empty window is `b = 0`, where
 `queryClaim`'s `b ≤ w.length` conjunct is trivial. Generalized to `[a, b)`, an
 empty window can sit at any `a = b > 0`, where a decomposition supplying *no*
 blocks lets a verifier accept an empty certificate at *any* commitment,
-including one for a record strictly shorter than `b` — reach-to-`b`
-(`pinsEnd`'s second conjunct) is exactly the condition that forecloses it.
+including one for a record strictly shorter than `b` —
+`windowScheme_pinsEnd_needed` below states this counterexample directly,
+isolating reach-to-`b` as the condition that forecloses it.
 
 ## Module layout and the import-order constraint
 
@@ -171,8 +172,8 @@ def Consecutive : List Block → Nat → Prop
     one.
 
     Reach (`pinsEnd`) is stated **unconditionally over all `a b`**, not only
-    `a ≤ b`: the empty-window counterexample above needs it to constrain
-    `cover b b` specifically, and `a > b` needs no
+    `a ≤ b`: the empty-window counterexample (`windowScheme_pinsEnd_needed`)
+    needs it to constrain `cover b b` specifically, and `a > b` needs no
     separate carve-out since a decomposition is free to supply the same
     zero-length pin there too. `consecutive` is likewise stated **over all
     `a b`**, not scoped to `a ≤ b`: `b - a` is Nat's *truncating* subtraction,
@@ -229,9 +230,11 @@ structure Decomposition where
       bounds. Some block ends exactly at `b` — the fact
       `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
       `b ≤ w.length` conjunct from `OpeningSound`'s presence half applied to
-      *that one block* directly — a one-block route, not a summed one; this
-      second half's necessity is a counterexample argued in the module's own
-      doc comment above, as is the first half's own necessity. -/
+      *that one block* directly — a one-block route, not a summed one.
+      `windowScheme_pinsEnd_needed` below mechanizes
+      this second half's necessity as a counterexample; the first half's own
+      necessity is argued in this structure's own doc comment above rather
+      than by a second mechanized counterexample. -/
   pinsEnd : ∀ a b, (∀ blk ∈ cover a b, blk.1 + blk.2 ≤ b) ∧ ∃ blk ∈ cover a b, blk.1 + blk.2 = b
   /-- **Count.** `windowScheme_certLen`'s own conclusion, restated as the
       decomposition's promise: an accepted certificate's blocks are exactly
@@ -1278,6 +1281,32 @@ theorem popcount_unfold (n : Nat) (hn : n ≠ 0) :
   have hle : n - 2 ^ Nat.log2 n ≤ f := by omega
   exact popcountAux_fuel_invariant (n - 2 ^ Nat.log2 n) f (n - 2 ^ Nat.log2 n) hle (Nat.le_refl _)
 
+/-- Every block `greedyAux` emits is bounded by the room available at the
+    walk's OWN starting offset `a`, not merely its own step's: room only
+    shrinks as the walk proceeds, so this bounds every block in the tail, not
+    only the one that emitted it. General over every `fuel a b` — no `hRB`
+    needed, unlike the two theorems below. -/
+theorem greedyAux_snd_le_log2 :
+    ∀ fuel a b blk, blk ∈ greedyAux fuel a b → blk.2 ≤ 2 ^ Nat.log2 (b - a) := by
+  intro fuel
+  induction fuel with
+  | zero => intro a b blk hmem; simp [greedyAux] at hmem
+  | succ fuel ih =>
+    intro a b blk hmem
+    unfold greedyAux at hmem
+    split at hmem
+    · rw [List.mem_cons] at hmem
+      rcases hmem with heq | hmem
+      · subst heq
+        exact Nat.pow_le_pow_right (by omega) (chooseExp_le_log2 a b)
+      · have hrec := ih _ _ _ hmem
+        have h2pow : 0 < 2 ^ chooseExp a b := Nat.two_pow_pos _
+        have hle : b - (a + 2 ^ chooseExp a b) ≤ b - a := by omega
+        have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+          log2_mono hle
+        exact Nat.le_trans hrec (Nat.pow_le_pow_right (by omega) hmono)
+    · simp at hmem
+
 /-- **One block per set bit.** `greedyAux`'s exact length, once the walk is
     confined to the remaining-bound phase throughout (`hRB`, matching the
     hypothesis `greedyAux_length_bound`'s own `ha0`/`hge` cases already
@@ -1352,6 +1381,83 @@ theorem greedyAux_length_eq_popcount :
       show (0 : Nat) = popcount 0
       rfl
 
+/-- **Distinct powers of two.** The prefix cover's block lengths strictly
+    decrease along the list, once the walk is confined to the remaining-bound
+    phase (`hRB`, the same condition `greedyAux_length_eq_popcount` needs):
+    each step's block is strictly larger than every block after it, since
+    `greedyAux_snd_le_log2` bounds the tail by the *shrunk* room and the
+    walk's own exponent strictly drops once room remains
+    (`remaining_step_halves`, the same fact `greedyAux_length_bound`'s own
+    remaining-bound case computes). Strict pairwise decrease gives
+    distinctness for free (`binaryCover_prefix_lengths_nodup` below): no two
+    elements of a strictly-decreasing list can be equal. -/
+theorem greedyAux_lengths_pairwise_gt :
+    ∀ fuel a b, (a = 0 ∨ Nat.log2 (b - a) ≤ trailingZeros a) →
+      ((greedyAux fuel a b).map Prod.snd).Pairwise (· > ·) := by
+  intro fuel
+  induction fuel with
+  | zero => intro a b _; simp [greedyAux]
+  | succ fuel ih =>
+    intro a b hRB
+    by_cases hab : a < b
+    · have hjeq : chooseExp a b = Nat.log2 (b - a) := by
+        rcases hRB with ha0 | hge
+        · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+        · by_cases ha0 : a = 0
+          · rw [ha0]; exact chooseExp_eq_log2_of_zero b
+          · exact chooseExp_eq_log2_of_ge a b ha0 hge
+      have hunfold : greedyAux (fuel + 1) a b
+          = (a, 2 ^ chooseExp a b) :: greedyAux fuel (a + 2 ^ chooseExp a b) b := by
+        simp [greedyAux, hab]
+      have h2pow : 0 < 2 ^ chooseExp a b := Nat.two_pow_pos _
+      have hRB' : (a + 2 ^ chooseExp a b) = 0 ∨
+          Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ trailingZeros (a + 2 ^ chooseExp a b) := by
+        right
+        rcases hRB with ha0 | hge
+        · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+            trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+          have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+            log2_mono (by omega)
+          omega
+        · by_cases ha0 : a = 0
+          · have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inl ha0)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+          · have hdvd : 2 ^ (chooseExp a b) ∣ a := by
+              rw [hjeq]
+              exact (trailingZeros_dvd_iff (Nat.log2 (b - a)) a ha0).mpr hge
+            have hadv : chooseExp a b ≤ trailingZeros (a + 2 ^ chooseExp a b) :=
+              trailingZeros_advance_ge a (chooseExp a b) (Or.inr hdvd)
+            have hmono : Nat.log2 (b - (a + 2 ^ chooseExp a b)) ≤ Nat.log2 (b - a) :=
+              log2_mono (by omega)
+            omega
+      have hIH := ih (a + 2 ^ chooseExp a b) b hRB'
+      rw [hunfold]
+      simp only [List.map_cons]
+      refine List.Pairwise.cons ?_ hIH
+      intro y hy
+      rw [List.mem_map] at hy
+      obtain ⟨blk, hblk, hyeq⟩ := hy
+      subst hyeq
+      by_cases hlt : a + 2 ^ chooseExp a b < b
+      · have hble := greedyAux_snd_le_log2 fuel (a + 2 ^ chooseExp a b) b blk hblk
+        have hhalve : (b - a) - 2 ^ chooseExp a b < 2 ^ chooseExp a b :=
+          remaining_step_halves (b - a) (chooseExp a b) (by omega) hjeq
+        have hstrict : Nat.log2 (b - (a + 2 ^ chooseExp a b)) < chooseExp a b := by
+          rw [Nat.log2_lt (by omega)]
+          omega
+        exact Nat.lt_of_le_of_lt hble (Nat.pow_lt_pow_right (by omega) hstrict)
+      · exfalso
+        have heqnil : greedyAux fuel (a + 2 ^ chooseExp a b) b = [] :=
+          greedyAux_eq_nil_of_ge fuel _ b (by omega)
+        rw [heqnil] at hblk
+        exact absurd hblk (by simp)
+    · have heq : greedyAux (fuel + 1) a b = [] := by simp [greedyAux, hab]
+      rw [heq]
+      simp
+
 /-- **One block per set bit, stated on `binaryCover` itself.** `binaryCover.
     cover 0 b` has exactly `popcount b` blocks, for `b > 0` — the greedy walk
     from `a = 0` never leaves the remaining-bound phase (`Or.inl rfl`
@@ -1365,6 +1471,21 @@ theorem binaryCover_prefix_popcount (b : Nat) (hb : 0 < b) :
   have h := greedyAux_length_eq_popcount (b - 0) 0 b (Nat.le_refl _) (Or.inl rfl)
   rw [h]
   congr 1
+
+/-- **The prefix cover's block lengths are pairwise distinct.** From
+    `greedyAux_lengths_pairwise_gt` for `b > 0`; at `b = 0` the cover is the
+    single pin. With `binaryCover_prefix_lengths_pow2` below, the blocks are
+    distinct powers of two summing to `b`, which are exactly its set bits. -/
+theorem binaryCover_prefix_lengths_nodup (b : Nat) :
+    ((binaryCover.cover 0 b).map Prod.snd).Nodup := by
+  show ((if (0:Nat) < b then greedyCover 0 b else [(b, 0)]).map Prod.snd).Nodup
+  by_cases hb : (0:Nat) < b
+  · simp only [hb, if_true]
+    show ((greedyAux (b - 0) 0 b).map Prod.snd).Nodup
+    have h := greedyAux_lengths_pairwise_gt (b - 0) 0 b (Or.inl rfl)
+    exact h.imp (fun {_ _} hxy => Nat.ne_of_gt hxy)
+  · simp only [hb, if_false]
+    simp
 
 /-- **Every block of a nonempty prefix cover has power-of-two length.** Each
     block is `Aligned` (`binaryCover_aligned`), and for `b > 0` no block is
@@ -1445,6 +1566,65 @@ theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b
   prefixScheme_certLen (listMonoid Entry) Γ Op Context (refuteMeasure refutes) List.isEmpty b true
     hc h c hacc
 
+/-! ## Why `pinsEnd` cannot be dropped
+
+A `cover`-like function supplying **no** blocks for a positive, empty window
+(`cover b b = []`, `b > 0`) lets a `windowScheme`-shaped verifier accept the
+empty certificate against the commitment of the **empty** record, while
+`windowClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].length`).
+That alone leaves open whether such a `cover` could ever satisfy `consecutive`,
+the first half of `pinsEnd` and `count` genuinely, or only by also being
+malformed elsewhere. `windowScheme_pinsEnd_needed` below settles it with a
+witness: `binaryCover.cover`, with its diagonal entries replaced by `[]`. Away
+from the diagonal it is `binaryCover.cover` outright, so it inherits
+`consecutive`, `pinsEnd`'s first conjunct and `count` there directly; on the
+diagonal the empty list satisfies all three of those vacuously. Only `pinsEnd`'s
+second conjunct — some block reaches exactly `b` — fails, at every `b > 0`, and
+that is exactly where the counterexample bites. -/
+
+/-- **The counterexample, with a witness proving the other fields
+    satisfiable.** A cover function exists that satisfies `consecutive`, the
+    first conjunct of `pinsEnd` (every block ends at or before the window's
+    own right endpoint) and a count bound of `2 * Nat.log2 (y - x) + 2`, for
+    *every* `x y` — yet, lacking the second conjunct of `pinsEnd`, lets a
+    `windowScheme`-shaped verifier accept the empty certificate at the
+    commitment of the empty record for window `[b, b)` while `windowClaim b b
+    (finalize Γm.e)` fails there, for every `b > 0`. The witness is
+    `binaryCover.cover` off the diagonal and `[]` on it. -/
+theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
+    (finalize : M → V) (b : Nat) (hb : 0 < b) (ξ : Context) :
+    ∃ cover : Nat → Nat → List Block,
+      (∀ x y, Consecutive ((cover x y).filter (fun blk => 0 < blk.2)) x ∧
+        (((cover x y).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = y - x) ∧
+      (∀ x y, ∀ blk ∈ cover x y, blk.1 + blk.2 ≤ y) ∧
+      (∀ x y, (cover x y).length ≤ 2 * Nat.log2 (y - x) + 2) ∧
+      ¬ (∃ blk ∈ cover b b, blk.1 + blk.2 = b) ∧
+      (fun (h : Comm) (c : List (Block × M)) =>
+          c.map Prod.fst = cover b b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
+            finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
+        (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
+      ¬ windowClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
+  refine ⟨fun x y => if x = y then [] else binaryCover.cover x y, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x y
+    by_cases hxy : x = y
+    · subst hxy; simp [Consecutive]
+    · simpa [hxy] using binaryCover.consecutive x y
+  · intro x y blk hblk
+    by_cases hxy : x = y
+    · simp [hxy] at hblk
+    · simp only [if_neg hxy] at hblk
+      exact (binaryCover.pinsEnd x y).1 blk hblk
+  · intro x y
+    by_cases hxy : x = y
+    · simp [hxy]
+    · simpa [hxy] using binaryCover.count x y
+  · simp
+  · refine ⟨by simp, ?_, rfl⟩
+    intro p hp; simp at hp
+  · rintro ⟨hble, -⟩
+    simp only [List.length_nil] at hble
+    omega
+
 /-! ## Concrete covers, for the reviewer
 
 `binaryCover.cover`'s `else`-branch pin never fires for these three (each `a <
@@ -1504,5 +1684,11 @@ info: 'Instance.Window.binaryCover_prefix_popcount' depends on axioms: [propext,
 -/
 #guard_msgs in
 #print axioms binaryCover_prefix_popcount
+
+/--
+info: 'Instance.Window.binaryCover_prefix_lengths_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms binaryCover_prefix_lengths_nodup
 
 end Instance.Window

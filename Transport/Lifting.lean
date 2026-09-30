@@ -18,10 +18,14 @@ The lift is the existential image of ψ along `Carries` (`lift_iff_exists_carrie
 commitment `CA` assigns to `wA`, and the lift of ψ holds of `wB` exactly when some
 A record it carries satisfies ψ. That is the diamond of modal logic: `lift_and_imp`
 and `lift_and_not_of_and` state that the lift of a conjunction implies the
-conjunction of lifts and not conversely — it distributes over ∧ one way only.
-The rest of the module concerns the verifier side: which
+conjunction of lifts and not conversely — it distributes over ∧ one way only —
+and `not_lift_not_monotone` states that the negated lift is not monotone as B's
+record grows. The rest of the module concerns the verifier side: which
 verifiers read the lift, forced complete and image-sound at the
-reading level (`forced_of_readsLift`), the schemes built from A's verifier
+reading level (`forced_of_readsLift`) and the scheme level, both the
+commitment-equality form (`forced_at_snapshot_scheme_level`) and
+`liftingScheme`'s own extension-proof form
+(`forced_at_enduring_scheme_level`), the schemes built from A's verifier
 alone, and preservation under a further lift.
 
 ## What this module shows
@@ -87,6 +91,15 @@ naming only `embed` and `S.V` (never `CA`, an
 A record, or `ψ`), and its `EnduringSound`. `liftingChainScheme` — the lift
 conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
 checker, again with an explicit paired witness and its `EnduringSound`.
+`forced_at_snapshot_scheme_level` gives necessity at that level for the
+commitment-equality form: a verifier whose certificate carries a B record, an
+A commitment and an A certificate, accepted when that record commits to the
+same value as B's record (`Γ.C c.1 = Γ.C w`) and carries the A commitment
+that `S` accepts. `forced_at_enduring_scheme_level` gives the same necessity
+for `liftingScheme`'s own extension-proof form: a certificate carrying a B
+record, an A commitment with its certificate, and an extension proof,
+accepted on an extension proof from that record to B's and carries the A
+commitment that `S` accepts. Both reduce to `forced_of_readsLift`.
 
 **The trichotomy's own snapshot construction is complete and image-sound.**
 `schemeVerifier` packages any Core `Scheme` as a bare `Verifier`;
@@ -252,6 +265,14 @@ theorem lift_and_not_of_and :
   · exact ⟨[(), ()], by simp, [(), ()], rfl, rfl⟩
   · rintro ⟨h, _, wA, rfl, h1, h2⟩
     omega
+
+/-- Negation does not lift: "no recorded A snapshot satisfies ψ" is not monotone in B. -/
+theorem not_lift_not_monotone :
+    ∃ (embed : Record Unit → Record Unit) (ψ : Record Unit → Prop),
+      ¬ Monotone (fun (wB : Record (Record Unit)) (_ : Context) => ¬ lift embed id ψ wB) := by
+  refine ⟨id, fun _ => True, fun hm => ?_⟩
+  have := hm [] [[]] (Classical.ofNonempty) (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
+  exact this ⟨[], by simp, [], rfl, trivial⟩
 
 /-! ## Chains compose -/
 
@@ -485,6 +506,66 @@ theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → C
     (liftedClaim_determined embed CA ψ) (liftedClaim_monotone embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_hnp embed CA S hcomplete himageSound)
+
+/-- **Necessity at the snapshot scheme level.** A verifier whose certificate
+    carries a B record, an A commitment, and an A certificate — accepted when
+    that record commits to the same value as B's record (`Γ.C c.1 = Γ.C w`)
+    and carries the A commitment that `S` accepts — that is complete and
+    sound for the lifted claim over genuine commitments forces A's own
+    verifier complete and image-sound. This is the commitment-equality form,
+    not `liftingScheme`'s extension-proof form, which
+    `forced_at_enduring_scheme_level` gives instead. Γ's binding identifies
+    the certificate's B record with the committed one, which reduces the
+    scheme level to `forced_of_readsLift`. -/
+theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment EB CommB)
+    (hcomplete : ∀ w, lift embed CA ψ w →
+      ∃ c : EonEalm.Record EB × CommA × S.Proof,
+        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2)
+    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × CommA × S.Proof),
+        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2 → lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+  apply forced_of_readsLift embed hinj CA S
+  intro w
+  constructor
+  · intro hl
+    obtain ⟨⟨w', h, c⟩, hC, hm, hv⟩ := hcomplete w hl
+    have : w' = w := Γ.binding _ _ hC
+    subst this
+    exact ⟨h, c, hm, hv⟩
+  · rintro ⟨h, c, hm, hv⟩
+    exact hsound w (w, h, c) ⟨rfl, hm, hv⟩
+
+/-- **Necessity at the enduring scheme level.** A verifier whose certificate
+    takes `liftingScheme`'s own form — a B record, an A commitment with its
+    certificate, and an extension proof — accepted on an extension proof from
+    that record to B's and carries the A commitment that `S` accepts, that is
+    complete and sound for the lifted claim over genuine commitments forces
+    A's own verifier complete and image-sound. `Γ.soundness` puts the carried
+    A commitment inside B's record, and `Γ.completeness` at reflexivity
+    supplies the proof in the other direction, which reduces it to
+    `forced_of_readsLift`. -/
+theorem forced_at_enduring_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : EonEalm.Commitment EB CommB)
+    (hcomplete : ∀ w, lift embed CA ψ w →
+      ∃ c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof,
+        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
+    (hsound : ∀ (w : EonEalm.Record EB) (c : EonEalm.Record EB × (CommA × S.Proof) × Γ.VCProof),
+        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
+        lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+  apply forced_of_readsLift embed hinj CA S
+  intro w
+  constructor
+  · intro hl
+    obtain ⟨⟨w', ⟨h, c⟩, π⟩, ⟨hm, hv⟩, hvc⟩ := hcomplete w hl
+    obtain ⟨u, rfl⟩ := Γ.soundness w' w (Γ.C w') (Γ.C w) π hvc rfl rfl
+    exact ⟨h, c, List.mem_append_left u hm, hv⟩
+  · rintro ⟨h, c, hm, hv⟩
+    obtain ⟨π, hπ⟩ := Γ.completeness w w (EonEalm.ext_refl w)
+    exact hsound w (w, (h, c), π) ⟨⟨hm, hv⟩, hπ⟩
 
 /-! ## The chain at scheme level
 

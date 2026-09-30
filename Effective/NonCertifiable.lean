@@ -34,9 +34,10 @@ only reach a non-Σ₁ predicate if the alphabet is rich enough to name programs
 coding — is the hypothesis taken here, and it is a hypothesis about the *alphabet*, never about
 certifiability.
 
-Some such hypothesis is forced: over
+Some such hypothesis is forced, and `computableMembership_of_isEmpty` proves it: over
 an empty alphabet `Record` collapses to `{[]}` and *every* claim's projection is
-`ComputableMembership`, so the `¬C` cells would be genuinely empty there.
+`ComputableMembership`, so the `¬C` cells are genuinely empty there: the degenerate
+case stated as a theorem rather than left as a warning.
 
 `[Denumerable Entry]` is satisfiable (nothing in `Core` constrains `Entry`'s
 cardinality; `Entry := ℕ` is a model), so the results below are not vacuous. It is
@@ -99,6 +100,25 @@ theorem computableMembership_rePred [Primcodable Entry] {ψ : Record Entry → P
 theorem rePred_comp {α β} [Primcodable α] [Primcodable β] {p : β → Prop} {f : α → β}
     (hp : REPred p) (hf : Computable f) : REPred fun a => p (f a) :=
   Partrec.comp hp hf
+
+/-! ## The degenerate alphabet — why the hypothesis below is forced -/
+
+/-- Over an empty alphabet `Record` has exactly one element, so every claim's
+    projection is `ComputableMembership` and the `¬C` cells are empty: it is the
+    alphabet's richness, not any choice of claim, that makes non-certifiability
+    reachable at all. -/
+theorem computableMembership_of_isEmpty [Primcodable Entry] [IsEmpty Entry]
+    (ψ : Record Entry → Prop) : ComputableMembership ψ := by
+  classical
+  have hnil : ∀ w : Record Entry, w = [] := fun w => match w with
+    | [] => rfl
+    | e :: _ => (IsEmpty.false e).elim
+  refine ⟨Unit, inferInstance, fun w _ => ψ w, ?_,
+    fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  refine ComputablePred.computable_iff.2
+    ⟨fun _ => decide (ψ ([] : Record Entry)), Computable.const _, funext fun p => propext ?_⟩
+  rw [hnil p.1]
+  exact (decide_eq_true_iff).symm
 
 /-! ## Reading an entry as a program
 

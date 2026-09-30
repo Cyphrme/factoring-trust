@@ -84,9 +84,14 @@ end CoproductExtension
 
 section Transports
 
-/-! ## Erasure-pullback and the preservation theorem -/
+/-! ## The two transports and the preservation theorem -/
 
 variable (EntryR New : Type)
+
+/-- **Restriction** `ρ : Claim_R' → Claim_R` — "what does the R'-claim say about
+    pure-R records." Always exists; needs nothing beyond `ι̂`. -/
+def rho (φ' : Claim (EntryR' EntryR New) Context) : Claim EntryR Context :=
+  fun w ξ => φ' (iotaHat EntryR New w) ξ
 
 /-- **Erasure-pullback** `φ ↦ φ∘π : Claim_R → Claim_R'` — needs the coproduct
     (`π`). -/
@@ -171,5 +176,91 @@ theorem neutral_cannot_cure {φ : Claim EntryR Context} :
    fun h hc => h ((erasurePullback_monotone_iff EntryR New).mp hc)⟩
 
 end Transports
+
+section DestroysCase
+
+/-! ## The destroys-case, correctly typed: a concrete `φ'` that is `ρ`-coherent but
+provably NOT `π`-coherent. -/
+
+variable {EntryR : Type} (e : EntryR)
+
+/-- New-kind alphabet for this lever: a revocation entry names which existing entry
+    it revokes — one revocation kind per `EntryR` value. -/
+abbrev Revoke (EntryR : Type) := EntryR
+
+/-- `φ` over R: "`e` is present." Trivially `Determined` (`ξ` unused) and `Monotone`
+    (list-append never removes a membership witness) — the monotone-determined
+    cell. -/
+def presentClaim (Context : Type) : Claim EntryR Context := fun w _ => e ∈ w
+
+theorem presentClaim_determined (Context : Type) : Determined (presentClaim e Context) :=
+  fun _ _ _ => Iff.rfl
+
+theorem presentClaim_monotone (Context : Type) : Monotone (presentClaim e Context) := by
+  rintro w w' _ hφ ⟨u, rfl⟩
+  exact List.mem_append_left u hφ
+
+/-- `φ'` over R': "`e` is present and has never been revoked" — simplified to "no
+    revocation of `e` anywhere in `w'`" (sufficient to exhibit the non-monotonicity
+    the destroys-case names; the "later than last occurrence" reading only makes the
+    failure easier to witness, never harder). -/
+def revokedClaim (w' : Record (EntryR' EntryR (Revoke EntryR))) (_ : Context) : Prop :=
+  Sum.inl e ∈ w' ∧ Sum.inr e ∉ w'
+
+/-- **ρ-coherent**: at `w' = ι̂(w)` (no revocation entries at all — every embedded
+    entry is `Sum.inl`), `φ'` collapses to exactly `φ`. -/
+theorem revokedClaim_rho_coherent (w : Record EntryR) (ξ : Context) :
+    revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ presentClaim e Context w ξ := by
+  simp only [revokedClaim, presentClaim, iotaHat, iota, List.mem_map]
+  constructor
+  · rintro ⟨⟨a, ha, haa⟩, -⟩
+    cases haa
+    exact ha
+  · intro hin
+    refine ⟨⟨e, hin, rfl⟩, ?_⟩
+    rintro ⟨a, -, h⟩
+    simp at h
+
+/-- The witness record `[ι e]` — `e` present, nothing revoked yet. -/
+def revokedWitness : Record (EntryR' EntryR (Revoke EntryR)) := [Sum.inl e]
+
+/-- Extending the witness by a single revocation of `e`. -/
+def revokedExtended : Record (EntryR' EntryR (Revoke EntryR)) :=
+  revokedWitness e ++ [Sum.inr e]
+
+theorem revokedWitness_ext_revokedExtended :
+    revokedWitness e ⊑ revokedExtended e := ⟨[Sum.inr e], rfl⟩
+
+/-- **NOT π-coherent**: `φ'` is not `Monotone` — the witness record has `e`
+    present-and-unrevoked, but appending a single revocation of `e` flips it false.
+    By the preservation theorem, `φ ∘ π` (erasure-pullback of the monotone
+    `presentClaim`) IS `Monotone`; hence `φ' ≠ φ ∘ π`, the destroys-case's exact
+    typing (ρ-coherent, not π-coherent). -/
+theorem revokedClaim_not_monotone (ξ : Context) :
+    ¬ Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
+  intro hmono
+  have hwit : revokedClaim e (revokedWitness e) ξ := by
+    constructor
+    · simp [revokedWitness]
+    · simp [revokedWitness]
+  have hext := hmono (revokedWitness e) (revokedExtended e) ξ hwit
+    (revokedWitness_ext_revokedExtended e)
+  have hnotrevoked := hext.2
+  exact hnotrevoked (by simp [revokedExtended])
+
+/-- **The destroys-case, as a theorem**: `revokedClaim e` is ρ-coherent with
+    `presentClaim e` (previous lemma) yet not equal to its erasure-pullback, since
+    the erasure-pullback of a `Monotone` claim is always `Monotone` (the
+    preservation theorem) while `revokedClaim e` provably is not. -/
+theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
+    revokedClaim (EntryR := EntryR) (Context := Context) e ≠
+      erasurePullback EntryR (Revoke EntryR) (presentClaim e Context) := by
+  intro heq
+  have : Monotone (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
+    rw [heq]
+    exact erasurePullback_monotone EntryR (Revoke EntryR) (presentClaim_monotone e Context)
+  exact revokedClaim_not_monotone e ξ this
+
+end DestroysCase
 
 end Trichotomy.Transport

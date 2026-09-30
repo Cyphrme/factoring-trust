@@ -33,7 +33,7 @@ as a species of evidence.
 The rejected alternative: a fully-parametric admission rule under which the
 domain returns whatever evidence set it counts. More general, but every
 accounting theorem then carries lawfulness side-conditions for no motivating
-third instance — two instances, one fixed shape.
+second instance — one instance, one fixed shape.
 
 ## Module map
 

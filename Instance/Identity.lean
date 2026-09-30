@@ -110,10 +110,81 @@ def proj2 {E : Type} (w' : JointRecord E) : Record E :=
     | Sum.inl _ => none
     | Sum.inr a => some a
 
+theorem proj1_append {E : Type} (w' u' : JointRecord E) :
+    proj1 (w' ++ u') = proj1 w' ++ proj1 u' := by
+  simp [proj1, List.filterMap_append]
+
+theorem proj2_append {E : Type} (w' u' : JointRecord E) :
+    proj2 (w' ++ u') = proj2 w' ++ proj2 u' := by
+  simp [proj2, List.filterMap_append]
+
+/-- **Projection law, view one**: appending a single `Sum.inl`-tagged entry to
+    the joint record extends `proj1` by exactly that entry and leaves `proj2`
+    untouched — extension of the joint record IS extension of one view. -/
+theorem proj1_ext_of_append_inl {E : Type} (w' : JointRecord E) (a : E) :
+    proj1 (w' ++ [Sum.inl a]) = proj1 w' ++ [a] ∧ proj2 (w' ++ [Sum.inl a]) = proj2 w' := by
+  constructor
+  · simp [proj1]
+  · simp [proj2]
+
+/-- **Projection law, view two**: the mirror of `proj1_ext_of_append_inl`. -/
+theorem proj2_ext_of_append_inr {E : Type} (w' : JointRecord E) (a : E) :
+    proj2 (w' ++ [Sum.inr a]) = proj2 w' ++ [a] ∧ proj1 (w' ++ [Sum.inr a]) = proj1 w' := by
+  constructor
+  · simp [proj2]
+  · simp [proj1]
+
 /-- The canonical joint record recovering two given views: every view-one entry
     tagged `Sum.inl`, then every view-two entry tagged `Sum.inr`. -/
 def toJoint {E : Type} (w₁ w₂ : Record E) : JointRecord E :=
   w₁.map Sum.inl ++ w₂.map Sum.inr
+
+/-- Folding an all-`none` measure over any list is empty — the shared step both
+    `toJoint` recovery proofs need for the tag they discard. -/
+private theorem filterMap_const_none {α β : Type} (l : List α) :
+    List.filterMap (fun (_ : α) => (none : Option β)) l = [] := by
+  induction l with
+  | nil => rfl
+  | cons _ _ ih => simp [ih]
+
+/-- **Recovery, view one**: `proj1` undoes `toJoint`'s view-one half. Via
+    `List.filterMap_map`, `proj1 ∘ (·.map Sum.inl)` collapses to `filterMap some`
+    (`List.filterMap_some`), and `proj1 ∘ (·.map Sum.inr)` collapses to
+    `filterMap (fun _ => none)` (`filterMap_const_none`). -/
+theorem toJoint_proj1 {E : Type} (w₁ w₂ : Record E) : proj1 (toJoint w₁ w₂) = w₁ := by
+  show proj1 (w₁.map (Sum.inl : E → Joint E) ++ w₂.map (Sum.inr : E → Joint E)) = w₁
+  rw [proj1_append]
+  have h1 : proj1 (w₁.map (Sum.inl : E → Joint E)) = w₁ := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl a => some a
+        | Sum.inr _ => none) (w₁.map (Sum.inl : E → Joint E)) = w₁
+    rw [List.filterMap_map]
+    exact List.filterMap_some
+  have h2 : proj1 (w₂.map (Sum.inr : E → Joint E)) = [] := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl a => some a
+        | Sum.inr _ => none) (w₂.map (Sum.inr : E → Joint E)) = []
+    rw [List.filterMap_map]
+    exact filterMap_const_none w₂
+  rw [h1, h2, List.append_nil]
+
+/-- **Recovery, view two**: the mirror. -/
+theorem toJoint_proj2 {E : Type} (w₁ w₂ : Record E) : proj2 (toJoint w₁ w₂) = w₂ := by
+  show proj2 (w₁.map (Sum.inl : E → Joint E) ++ w₂.map (Sum.inr : E → Joint E)) = w₂
+  rw [proj2_append]
+  have h1 : proj2 (w₁.map (Sum.inl : E → Joint E)) = [] := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl _ => none
+        | Sum.inr a => some a) (w₁.map (Sum.inl : E → Joint E)) = []
+    rw [List.filterMap_map]
+    exact filterMap_const_none w₁
+  have h2 : proj2 (w₂.map (Sum.inr : E → Joint E)) = w₂ := by
+    show List.filterMap (fun e : Joint E => match e with
+        | Sum.inl _ => none
+        | Sum.inr a => some a) (w₂.map (Sum.inr : E → Joint E)) = w₂
+    rw [List.filterMap_map]
+    exact List.filterMap_some
+  rw [h1, h2, List.nil_append]
 
 /-- **`jointConsistentClaim`** — view consistency as a genuine `Claim` over the
     joint record rather than a relation between two views, so `Monotone` has
@@ -244,6 +315,44 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Commitment E
   have hm : Monotone (splitClaim (Context := Context) tag) :=
     (endurance_iff_monotone Γ (splitClaim (Context := Context) tag) hd hnp).mp hex
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
+
+/-! ## A decidable checker for `splitClaim`
+
+`viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
+general over the abstract `Entry`. `Core.Commitment.extDec`/`extDec_iff` already
+supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
+`splitClaimDec` below reuses that procedure rather than re-deriving prefix
+comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
+pattern (`Core.Commitment`'s "computable commitment witness" section). -/
+
+/-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
+    check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
+    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) : Bool :=
+  extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
+    extDec (w.filter (fun e => ! tag e)) (w.filter tag)
+
+/-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
+    mirrors `Core.Commitment.extDec_iff`. `splitClaim` is `Determined`
+    (`splitClaim_determined`), so the context argument is immaterial; the
+    equivalence is stated for an arbitrary `ξ`.
+
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`'s
+    own type parameter) is bare and uninterpreted — no constructors, no
+    case-splitting principle, and no equality decision procedure derivable from
+    its own declaration alone. So `[DecidableEq Entry]` is never manufactured
+    *for the abstract parameter itself* — this file's own `SplitView`
+    witnesses discharge it only by committing to a concrete representation
+    (`Bool`), not by deriving it from `Entry` in general.
+    Taking decidability as an explicit hypothesis, as here, is what keeps the
+    lemma general over whichever `Entry` a caller supplies: the hypothesis is
+    *assumed* on every caller who needs this checker to run at that
+    generality, and discharged only when a caller commits to a concrete,
+    decidable `Entry` — exactly what `Bool` already does above. -/
+theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
+    (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
+  unfold splitClaimDec splitClaim viewsConsistent
+  rw [Bool.or_eq_true, extDec_iff, extDec_iff]
 
 /-! ## The lone view, and disagreement over the real alphabet
 

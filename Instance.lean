@@ -10,7 +10,7 @@ import Instance.Grades
 import Instance.SelfInstance
 
 /-!
-# Instance — the three generality witnesses over Core (two, over the neutral ceiling)
+# Instance — the three generality witnesses over Core (one, over the neutral ceiling)
 
 Mathlib-free (imports `Core`/`Ceiling`/`Transport` only, transitively — a
 TCB line the paper states): `Instance.SuretyLite` instantiates `Ceiling`'s

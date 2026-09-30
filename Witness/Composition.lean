@@ -34,15 +34,17 @@ equation, zero new proof obligations imposed on `Term`'s own metatheorems.
    automatic.** "Mixing a non-monotone claim into a composition costs the whole
    composition its monotonicity" is FALSE as a universal — a monotone partner that
    never overlaps the non-monotone claim's failure point rescues the composite
-   (`and_contamination_not_universal`, witnessed
-   by `falseClaim`, which is `Monotone` for the cheapest possible
-   reason and shares nothing with `emptyClaim`'s failure point). What IS true,
-   unconditionally, is the honest conditional form (`and_contamination`):
-   contamination fires exactly when the surviving partner's
+   (`and_contamination_not_universal`, `or_contamination_not_universal`, witnessed
+   by `falseClaim`/`trueClaim`, which are `Monotone` for the cheapest possible
+   reason and share nothing with `emptyClaim`'s failure point). What IS true,
+   unconditionally, is the honest conditional form (`and_contamination`,
+   `or_contamination`): contamination fires exactly when the surviving partner's
    truth **overlaps** the failure witness — and, surprisingly, **the surviving
    partner's own `Monotone`-ness is never used in the proof**. Contamination is
    driven by overlap with the break point,
-   not by axis membership.
+   not by axis membership. `Determined` shows the identical structure
+   (`and_determined_contamination`/`_not_universal`) — this is not special to
+   monotonicity at all.
 3. **Which axis fails first: `Determined` and `Monotone`, never `HasChecker`, at
    this stratum — and for a reason that has nothing to do with composition.**
    `Core.Corollaries.hasChecker_trivial` already grants every `Record → Prop`
@@ -235,6 +237,9 @@ omit [Nonempty Context] in
 theorem trueClaim_monotone : Monotone (trueClaim Entry Context) := fun _ _ _ _ _ => trivial
 
 omit [Nonempty Context] in
+theorem falseClaim_determined : Determined (falseClaim Entry Context) := fun _ _ _ => Iff.rfl
+
+omit [Nonempty Context] in
 theorem trueClaim_determined : Determined (trueClaim Entry Context) := fun _ _ _ => Iff.rfl
 
 /-- "The record is empty" — genuinely non-monotone: extension by any entry flips
@@ -251,10 +256,16 @@ theorem emptyClaim_not_monotone (e : Entry) : ¬ Monotone (emptyClaim Entry Cont
     — reused here, not re-derived, for the `Determined` boundary. -/
 def contextClaim (Entry : Type) (ξ₁ : Context) : Claim Entry Context := fun _ ξ => ξ = ξ₁
 
+omit [Nonempty Context] in
+theorem contextClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ ξ₁ : Context, ¬ Determined (contextClaim Entry ξ₁) := by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
+  exact ⟨ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm)⟩
+
 /-! ### The naive universal is FALSE
 
-"Mixing a non-monotone claim into a composition costs the
-composite its monotonicity" does not hold for every choice of
+"Mixing a non-monotone (resp. non-determined) claim into a composition costs the
+composite its monotonicity (resp. determination)" does not hold for every choice of
 the other side — a partner whose truth never overlaps the failure witness rescues
 the composite. -/
 
@@ -263,12 +274,25 @@ theorem and_contamination_not_universal (e : Entry) :
       Monotone (Claim.and (falseClaim Entry Context) (emptyClaim Entry Context)) :=
   ⟨falseClaim_monotone, emptyClaim_not_monotone e, fun _ _ _ h _ => h.1.elim⟩
 
+theorem or_contamination_not_universal (e : Entry) :
+    Monotone (trueClaim Entry Context) ∧ ¬ Monotone (emptyClaim Entry Context) ∧
+      Monotone (Claim.or (trueClaim Entry Context) (emptyClaim Entry Context)) :=
+  ⟨trueClaim_monotone, emptyClaim_not_monotone e, fun _ _ _ _ _ => Or.inl trivial⟩
+
+omit [Nonempty Context] in
+theorem and_determined_contamination_not_universal (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ ξ₁ : Context, Determined (falseClaim Entry Context) ∧ ¬ Determined (contextClaim Entry ξ₁) ∧
+      Determined (Claim.and (falseClaim Entry Context) (contextClaim Entry ξ₁)) := by
+  obtain ⟨ξ₁, hnd⟩ := contextClaim_not_determined hnt
+  exact ⟨ξ₁, falseClaim_determined, hnd, fun _ _ _ => ⟨fun h => h.1.elim, fun h => h.1.elim⟩⟩
+
 /-! ### The honest conditional form
 
 Unconditional, and the actual content: contamination fires exactly when the
 surviving partner's truth overlaps the failure witness, and — this is the
 finding — **the surviving partner's own class membership is never used**:
-`and_contamination` does not assume `Monotone φ`. What breaks the
+`and_contamination` does not assume `Monotone φ`, and
+`and_determined_contamination` does not assume `Determined φ`. What breaks the
 composite is overlap with the break point, not which axis the intact partner
 belongs to. -/
 
@@ -282,6 +306,27 @@ theorem and_contamination {φ ψ : Claim Entry Context} {w w' : Record Entry} {�
     ¬ Monotone (Claim.and φ ψ) := by
   intro hmono
   exact hψw' (hmono w w' ξ ⟨hφw, hψw⟩ hext).2
+
+omit [Nonempty Context] in
+/-- The `∨` dual: contamination needs `φ` to FAIL at the extension point where `ψ`
+    breaks, rather than to hold at the base point — the mirror condition, since `∨`
+    only needs one disjunct at each end. -/
+theorem or_contamination {φ ψ : Claim Entry Context} {w w' : Record Entry} {ξ : Context}
+    (hψw : ψ w ξ) (hψw' : ¬ ψ w' ξ) (hφw' : ¬ φ w' ξ) (hext : w ⊑ w') :
+    ¬ Monotone (Claim.or φ ψ) := by
+  intro hmono
+  cases hmono w w' ξ (Or.inr hψw) hext with
+  | inl h => exact hφw' h
+  | inr h => exact hψw' h
+
+omit [Nonempty Context] in
+/-- **`Determined`, contaminated exactly on overlap** — the identical structure at
+    the other axis, over a context pair instead of a record extension. -/
+theorem and_determined_contamination {φ ψ : Claim Entry Context} {w : Record Entry} {ξ₁ ξ₂ : Context}
+    (hφ : φ w ξ₁) (hψ1 : ψ w ξ₁) (hψ2 : ¬ ψ w ξ₂) :
+    ¬ Determined (Claim.and φ ψ) := by
+  intro hdet
+  exact hψ2 ((hdet w ξ₁ ξ₂).mp ⟨hφ, hψ1⟩).2
 
 end Composition
 end Witness

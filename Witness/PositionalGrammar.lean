@@ -131,9 +131,9 @@ denies them), discharged from fold behaviour and not from which constructor
 built the term. The witnesses are `Witness.Grammar`'s own row-nondegeneracy
 lemmas,
 read through `ofFlat` — the leg is about the rows, which the widening does
-not change, and it does **not** claim the witnesses read their position.
-Whether the positional class is strictly wider is a separate question about
-summaries, not a fact about rows.
+not change, and it does **not** claim the witnesses read their position. That
+the positional class is strictly wider is a separate fact about summaries,
+`Witness.PositionalBoundary.parity_not_induced`, not a fact about rows.
 
 ## Context-blindness
 
@@ -150,8 +150,9 @@ denotation representable without the context is determined is
 `Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
 the compact summary `v` — is the denotation of a Row 1 term over
 `Witness.PositionalBoundary.compactMonoid` with `compactMeasure` and the
-peak-list finalizer (`compactPrefixClaim_denoted`), definitionally: the
-claim *is* `positionalWindowClaim` at `a := 0`, which
+peak-list finalizer (`compactPrefixClaim_denoted`), and so is the root claim a
+Certificate Transparency verifier holds (`compactRootClaim_denoted`). Both
+are definitional: the claim *is* `positionalWindowClaim` at `a := 0`, which
 is what `denote` sends a `checkedFixed` term to. Row 1 is the tag because the
 claim is determined, monotone, and carries a bounded scheme
 (`Instance.Consistency.compactPrefixScheme`), which is the verifiable cell.
@@ -620,6 +621,16 @@ theorem compactPrefixClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (leafOf
     Instance.Consistency.compactPrefixClaim Context comb leafOf n v
       = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
           (compactMeasure leafOf) compactFinalize 0 n v) :=
+  rfl
+
+/-- **The root claim is denoted.** The same term at the root finalizer
+    `Instance.Consistency.compactRoot` — the single digest a Certificate
+    Transparency verifier holds — denotes `compactRootClaim`. -/
+theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoot : Dg)
+    (leafOf : Entry → Dg) (n : Nat) (r : Dg) :
+    Instance.Consistency.compactRootClaim Context comb emptyRoot leafOf n r
+      = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
+          (compactMeasure leafOf) (Instance.Consistency.compactRoot comb emptyRoot) 0 n r) :=
   rfl
 
 end PositionalGrammar

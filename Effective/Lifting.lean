@@ -22,7 +22,23 @@ restricts, along `wA ↦ [embed (CA wA)]`, to a checker for `ψ` itself.
 `computableMembership_lift_iff` packages both directions as one biconditional,
 under the union of the hypotheses each direction needs.
 
-`lift_snapshot_scheme_iff` states the positive link: over a B commitment
+`stuck_lift_not_computableMembership` composes reflection with
+`Effective.NonCertifiable.stuckClaim_not_computableMembership`: a claim
+already proved to have no computable-membership checker stays without one
+under every computable injective lift. `stuck_lift_no_snapshot_scheme` is the
+same fact one level up, through `membership_of_lift_snapshot_scheme` rather
+than `computableMembership_of_lift`: a snapshot-sound scheme with a
+`ComputablePred` verifier for the lifted claim would recover computable
+membership for `stuckClaim`'s own projection, so no such scheme exists, over
+any commitment with a `Computable` commitment function.
+`exists_computable_injective_embed` and `stuck_lift_hypotheses_inhabited`
+show every hypothesis both results need — a computable injective carrier, a
+computable injective commitment, and a B commitment with a computable
+commitment function — is jointly satisfiable, so both results have inhabited
+hypotheses.
+
+`lift_snapshot_scheme_iff` states the positive link these stuck results are
+the contrapositive of, as the pair of its two halves: over a B commitment
 with computable `C`, a computable snapshot-sound scheme for the lifted claim
 exists exactly when A's claim has computable membership.
 `lift_snapshot_scheme_of_membership` is the forward direction and
@@ -52,6 +68,13 @@ it needs both maps one-to-one, while preservation never inverts anything, so
 it needs neither. `computableMembership_lift_iff` and `lift_snapshot_scheme_iff`
 therefore each carry the full hypothesis set their two directions ask for,
 even though only one direction of each uses the injectivity.
+
+## The standing alphabet hypothesis
+
+`[Denumerable Entry]`, in scope for every result quantifying over
+`EonEalm.Record Entry`, is the same hypothesis `Effective.NonCertifiable` stands on:
+the alphabet is countably infinite under a computable coding. No result here
+strengthens or weakens it.
 
 ## What this module does NOT show
 
@@ -183,5 +206,60 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
       ComputableMembership ψ :=
   ⟨membership_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB,
    lift_snapshot_scheme_of_membership embed hE CA hC ψ ΓB hCB⟩
+
+variable [Denumerable Entry]
+
+/-- A claim no computable procedure certifies stays so under every computable,
+    injective lift. -/
+theorem stuck_lift_not_computableMembership [Primcodable EB] [Primcodable CommA]
+    (embed : CommA → EB) (hE : Computable embed) (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : EonEalm.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w') :
+    ¬ ComputableMembership
+        (lift (EA := Entry) embed CA
+          (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+            (Effective.NonCertifiable.stuckClaim_determined Context))) := fun h =>
+  Effective.NonCertifiable.stuckClaim_not_computableMembership Context
+    (computableMembership_of_lift embed hE hinjE CA hC hinjC h)
+
+/-- Non-vacuity: a computable injective carrier from any `Primcodable` codomain into entries. -/
+theorem exists_computable_injective_embed (CommA : Type) [Primcodable CommA] :
+    ∃ embed : CommA → Entry, Computable embed ∧ ∀ h h', embed h = embed h' → h = h' := by
+  refine ⟨fun h => Denumerable.ofNat Entry (Encodable.encode h), ?_, ?_⟩
+  · exact (Computable.ofNat Entry).comp Computable.encode
+  · intro h h' heq
+    have := congrArg Encodable.encode heq
+    simp at this
+    exact this
+
+/-- The scheme form: a record over Core's alphabet that carries `stuckClaim`'s
+    commitments has no snapshot-sound scheme with a computable verifier for the
+    lifted claim, over any computable commitment. -/
+theorem stuck_lift_no_snapshot_scheme {CommB : Type} [Primcodable CommA] [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : EonEalm.Record Entry → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ΓB : EonEalm.Commitment Entry CommB) (hCB : Computable ΓB.C) :
+    ¬ ∃ (S : EonEalm.Scheme ΓB (liftedClaim (EA := Entry) (Context := Context) embed CA
+          (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+            (Effective.NonCertifiable.stuckClaim_determined Context))))
+        (_ : Primcodable S.Proof),
+        EonEalm.SnapshotSound S ∧ ComputablePred (fun p : CommB × S.Proof => S.V p.1 p.2) :=
+  fun hS => Effective.NonCertifiable.stuckClaim_not_computableMembership Context
+    (membership_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC
+      (EonEalm.determinedProj (Effective.NonCertifiable.stuckClaim Context)
+        (Effective.NonCertifiable.stuckClaim_determined Context)) ΓB hCB hS)
+
+/-- The hypotheses are jointly satisfiable: the identity commitment on records and the
+    coding carrier make every one of them hold, including `stuck_lift_no_snapshot_scheme`'s
+    B commitment with a computable commitment function. -/
+theorem stuck_lift_hypotheses_inhabited :
+    ∃ (embed : EonEalm.Record Entry → Entry) (CA : EonEalm.Record Entry → EonEalm.Record Entry),
+      Computable embed ∧ (∀ h h', embed h = embed h' → h = h') ∧
+      Computable CA ∧ (∀ w w', CA w = CA w' → w = w') ∧
+      ∃ ΓB : EonEalm.Commitment Entry (EonEalm.Record Entry), Computable ΓB.C := by
+  obtain ⟨embed, hE, hinj⟩ :=
+    exists_computable_injective_embed (Entry := Entry) (EonEalm.Record Entry)
+  exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,
+    EonEalm.idCommitment, Computable.id⟩
 
 end Effective.Lifting

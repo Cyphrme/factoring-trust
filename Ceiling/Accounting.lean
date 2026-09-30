@@ -119,24 +119,112 @@ def Total (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Paylo
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ trustSurface gate tagOf closureOk P σ a, m.seed? = true
 
+/-- **`ProvenanceFloorByBasis(a)`**: the ORIGINAL id-keyed form of the
+    provenance floor. Kept under this name only because
+    `provenanceFloor_basis_keyed_admits_anonymous` (below) needs it as its
+    witness's antecedent; `ProvenanceFloor` (further below) is the current
+    floor and the name every other theorem in this file states against.
+
+    Every non-seed member of `a`'s closure is `derived` and carries a
+    policy-admitted vouch — for that member's own `id`, at that member's own
+    `tagOf` payload — enumerated in `basis a`. The defect this form hides:
+    `basis`'s vouch clause discharges through an EXISTENTIAL over some
+    closure member sharing the target `id` (`basis`'s vouch clause, above),
+    not over the member being asked about, so two distinct members sharing
+    an `id` can let one member's establishment stand in for the other's —
+    `Node.id` carries no uniqueness invariant (`Ceiling.Node.id`'s own
+    docstring: "Evidence targets an `id`, not a full `Node` value"). A
+    non-seed `.ground` member is excluded exactly as it is from `Total`:
+    `basis`'s vouch match is structurally `false` on `.ground` (the `match m
+    with | .ground .. => false` clause), independent of policy or snapshot,
+    so it can never supply the vouch this definition asks for. -/
+def ProvenanceFloorByBasis (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
+  ∀ m ∈ depclosure a, m.seed? = false →
+    ∃ i payload inputs, m = Node.derived i payload inputs ∧
+      ∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a
+
+/-- **`provenanceFloor_basis_keyed_admits_anonymous`**: mechanizes the
+    finding that the basis-keyed floor is id-wise, not node-wise, against
+    `ProvenanceFloorByBasis`, the id-keyed form of the floor. The
+    configuration below is the witness the node-wise `ProvenanceFloor`
+    responds to, placed here so the reader meets the failure before the
+    definition that avoids it.
+
+    Two `derived` children share `id = 1` with different payloads (`true`,
+    `false`) under `gate := id` (`fun p => p`) and a constant `tagOf`. One
+    admitted vouch for `id = 1` establishes the `true` child (`gate true =
+    true`); the `false` child's own `gate` fails (`gate false = false`), so
+    it is never established in its own right and `classify` lands it
+    `establishGap`. But `ProvenanceFloorByBasis`'s existential search
+    inside `basis` is keyed on `id` alone: it asks only whether SOME member
+    of the closure sharing `id = 1` is established, and the `true` child
+    supplies that — so the SAME evidence value `basis` admits for the `true`
+    child is also, mechanically, a member of `basis` when the definition is
+    asked about the `false` child. `ProvenanceFloorByBasis` holds at the
+    whole closure while one of its non-seed members carries no testimony of
+    its own.
+
+    The root (`id = 2`) needs its own vouch to hold the antecedent over the
+    WHOLE closure (`ProvenanceFloorByBasis` quantifies over every non-seed
+    member, not just the colliding pair); its payload is fixed to `true` so
+    `gate` passes on it too. Nothing about the root is part of the finding
+    itself. -/
+theorem provenanceFloor_basis_keyed_admits_anonymous :
+    ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Bool),
+      ProvenanceFloorByBasis (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
+        P σ a ∧
+      ∃ m ∈ depclosure a, m.seed? = false ∧
+        classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ m
+          = .establishGap := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 true
+          [Node.derived 1 true [], Node.derived 1 false []]) =
+        [Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []],
+          Node.derived 1 true [], Node.derived 1 false []] := by
+    rw [depclosure]; simp [depclosure]
+  refine ⟨⟨fun _ => true, fun _ => true⟩,
+    [Evidence.vouch () 1 (), Evidence.vouch () 2 ()],
+    Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []], ?_, ?_⟩
+  · intro m hmem hnotSeed
+    rw [hlist] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with hmem | hmem | hmem
+    · subst hmem
+      exact ⟨2, true, [Node.derived 1 true [], Node.derived 1 false []], rfl, (), by
+        simp [basis, established, Node.id, hlist]⟩
+    · subst hmem
+      exact ⟨1, true, [], rfl, (), by
+        simp [basis, established, Node.id, hlist]⟩
+    · subst hmem
+      exact ⟨1, false, [], rfl, (), by
+        simp [basis, established, Node.id, hlist]⟩
+  · refine ⟨Node.derived 1 false [], ?_, rfl, ?_⟩
+    · rw [hlist]; simp
+    · simp [classify, established]
+
 /-- **`ProvenanceFloor(a)`**: the provenance floor, the lower end of the
     interval whose upper end is `Total`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
     `established`: its own `gate` passes over its own payload, and an
     admitted vouch names its own `id` at its own `tagOf` payload. "Nothing
     anonymous": no non-seed part of the closure stands on testimony that
-    names some OTHER part sharing its `id`. `established` is computed at
-    THIS member's own `(id, payload)` pair directly, never searched for
-    elsewhere — `Node.id` carries no uniqueness invariant, so a floor keyed
-    through an existential search over the whole closure could be met on a
-    different member's establishment, not the asked-about member's own.
+    names some OTHER part sharing its `id`.
+
+    This restates the id-keyed `ProvenanceFloorByBasis` above: `Node.id`
+    carries no uniqueness invariant, so a floor keyed through `basis`'s
+    id-only existential search can be met on a different member's
+    establishment, not the asked-about member's own —
+    `provenanceFloor_basis_keyed_admits_anonymous` above mechanizes the
+    gap. This form closes it: `established` is computed at THIS member's
+    own `(id, payload)` pair directly, never searched for elsewhere.
 
     Still deliberately weaker than `Total`: a member can satisfy
     `established` while still failing `closureOk`, `corroborated`, or
     recursive closure — everything else `Total` additionally demands
     (`total_iff_every_nonseed_closed`). A non-seed `.ground` member has no
     payload to gate or vouch for, so it can never satisfy the existential
-    below — the same exclusion `Total` also makes, now forced by `m`'s
-    shape rather than by any search through evidence. -/
+    below — the same exclusion `ProvenanceFloorByBasis` and `Total` both
+    make, now forced by `m`'s shape rather than by `basis`'s match. -/
 def ProvenanceFloor (gate : Payload → Bool) (tagOf : Payload → Tag)
     (P : Policy Signer) (σ : Snapshot Signer Tag) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
@@ -432,8 +520,8 @@ theorem no_vouchers_no_total (gate : Payload → Bool) (tagOf : Payload → Tag)
     both hold, so `established = true`) while genuinely failing to close
     (`closureOk` is forced `false`, so `classify` lands `.attestGap`, never
     `.closed`). `established` is asked directly at this node's own `(id,
-    payload)` — exactly the fact this witness demonstrates, without any
-    indirection through `basis`'s own existential search. -/
+    payload)` — exactly the fact this witness demonstrates, without the
+    `basis` indirection `ProvenanceFloorByBasis` goes through. -/
 theorem provenance_floor_not_total :
     ∃ (P : Policy Unit) (σ : Snapshot Unit Unit) (a : Node Unit),
       ProvenanceFloor (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧

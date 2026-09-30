@@ -127,4 +127,12 @@ def collisionCommitment {Comm : Type} (Cw : Record Entry → Comm) (hnc : NoColl
     · exact absurd (hnc _ _ hc) hne
   completeness := preimageVC_completeness Cw
 
+/-- Non-vacuity for `collisionCommitment`, and a commitment whose `C` is not `id`:
+    `Option.some` is injective into a codomain that is not `Record`, so distinctness
+    from `idCommitment` is by type rather than by an entry-alphabet assumption the
+    model does not license. It is an *expanding* commitment — which is as far as any
+    `Commitment` can move from `id`, incompressibility being a theorem. -/
+def optionCommitment : Commitment Entry (Option (Record Entry)) :=
+  collisionCommitment Option.some (fun _ _ h => Option.some.inj h)
+
 end EonEalm

@@ -179,9 +179,43 @@ theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
 
 /-! ## A computable commitment witness
 
-`idCommitment` above is `noncomputable`. This section adds a second witness,
-parametrized by `[DecidableEq Entry]`, additive only — `idCommitment` itself
-is untouched. -/
+`idCommitment` above is `noncomputable`. `⊑` (`Ext`) is a bare `∃`, not
+decidable in general over an abstract `Entry`; under `[DecidableEq Entry]` a
+prefix check is a standard structural walk, so this section adds a genuinely
+computable decision procedure for `⊑` (`extDec`/`extDec_iff`) and a second,
+computable commitment witness built on the same hypothesis — additive only,
+`idCommitment` itself is untouched. -/
+
+/-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
+    `w'` iff they agree element-wise up to `w`'s length. -/
+def extDec [DecidableEq Entry] : Record Entry → Record Entry → Bool
+  | [], _ => true
+  | _ :: _, [] => false
+  | a :: as, b :: bs => if a = b then extDec as bs else false
+
+theorem extDec_iff [DecidableEq Entry] :
+    ∀ w w' : Record Entry, extDec w w' = true ↔ w ⊑ w'
+  | [], w' => by simp [extDec, Ext]
+  | _ :: _, [] => by
+      simp only [extDec, Bool.false_eq_true, false_iff]
+      rintro ⟨u, hu⟩
+      simp at hu
+  | a :: as, b :: bs => by
+      simp only [extDec]
+      split
+      · rename_i hab
+        subst hab
+        rw [extDec_iff as bs]
+        constructor
+        · rintro ⟨u, hu⟩
+          exact ⟨u, by simp [hu]⟩
+        · rintro ⟨u, hu⟩
+          exact ⟨u, by simpa using hu⟩
+      · rename_i hab
+        simp only [Bool.false_eq_true, false_iff]
+        rintro ⟨u, hu⟩
+        simp at hu
+        exact hab hu.1.symm
 
 /-- A computable commitment witness: same `C := id`, no-compression shape as
     `idCommitment`. -/
