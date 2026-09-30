@@ -15,12 +15,13 @@ Each of the six rows guarantees a subset of three properties: determination,
 certifiability, and monotonicity (`Cell.det`, `Cell.cert`, `Cell.mono`).
 Certifiability here is of the claim over the record, a checker that reads the
 record itself, not a bounded certificate over a commitment; no bit is a cost
-claim. The certifiability bit names `Certified`, determination together with
-certifiability, so its bit is set only where the determination bit is; the six
-rows are exactly the six bit triples with that property, and `Cell.ofBits`
-reads a triple back as its row. `Holds S eR c φ` says every bit `c` sets holds
-of `φ` at the stratum `S`; `Exact S eR c φ` says `c` is `φ`'s cell, each bit set
-exactly when its property holds.
+claim. The certifiability bit names `Certified`; a checker that reads only the
+record already decides only determined claims (`Certified.determined`), so
+the bit is set only where the determination bit is; the six rows are exactly
+the six bit triples with that property, and `Cell.ofBits` reads a triple back
+as its row. `Holds S eR c φ` says every bit `c` sets holds of `φ` at the
+stratum `S`; `Exact S eR c φ` says `c` is `φ`'s cell, each bit set exactly
+when its property holds.
 
 ## The rule
 
@@ -157,12 +158,21 @@ section Semantics
 
 variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 
-/-- Certified in `S`: determined, and certifiable in `S`. The property the
-    certifiability bit names, which carries the determination bit with it by
-    definition: the six rows are the bit triples whose certifiability bit
-    implies the determination bit (`Cell.bits_iff`). -/
+/-- Certified in `S`: certifiable in `S`. The property the certifiability bit
+    names. Determination follows, not as a conjunct but as a consequence
+    (`Certified.determined`): a checker that reads only the record already
+    decides only determined claims (`Factoring.Certifiable.determined`), so
+    the six rows are the bit triples whose certifiability bit implies the
+    determination bit (`Cell.bits_iff`) without carrying it separately. -/
 def Certified (φ : Claim Entry Context) : Prop :=
-  Factoring.Determined φ ∧ Factoring.Certifiable S eR φ
+  Factoring.Certifiable S eR φ
+
+/-- Certified claims are determined: the certifiability bit implies the
+    determination bit not by a definitional conjunct but because a checker
+    reading only the record already decides only determined claims. -/
+theorem Certified.determined {φ : Claim Entry Context} (h : Certified S eR φ) :
+    Factoring.Determined φ :=
+  Factoring.Certifiable.determined h
 
 /-- Every bit `c` sets holds of `φ`: the cell may under-claim, never
     over-claim. -/
@@ -188,7 +198,7 @@ theorem Holds.le_of_exact {c d : Cell} {φ : Claim Entry Context} (h : Holds S e
     determination. -/
 theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Factoring.Determined φ) (hm : Factoring.Monotone (prefixGrowth Entry) φ) :
     Exact S eR .row2 φ :=
-  ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun ⟨hd, _⟩ => absurd hd hnd,
+  ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun hc => absurd hc.determined hnd,
     fun h => nomatch h⟩, ⟨fun _ => rfl, fun _ => hm⟩⟩
 
 end Semantics
@@ -257,9 +267,7 @@ theorem holds_and (hS : S.Closed) (ha : Holds S eR a φ) (hb : Holds S eR b ψ) 
   simp only [Holds, Cell.meet_det, Cell.meet_cert, Cell.meet_mono, Bool.and_eq_true]
   refine ⟨fun h => and_determined (ad h.1) (bd h.2), fun h => ?_,
     fun h => and_monotone (am h.1) (bm h.2)⟩
-  obtain ⟨hd₁, c₁⟩ := ac h.1
-  obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨and_determined hd₁ hd₂, certifiable_and hS c₁ c₂⟩
+  exact certifiable_and hS (ac h.1) (bc h.2)
 
 /-- **`∨` is sound at the meet**, at every stratum where certifiability closes
     under `∨`. -/
@@ -270,9 +278,7 @@ theorem holds_or (hS : CertifiableOr S eR) (ha : Holds S eR a φ) (hb : Holds S 
   simp only [Holds, Cell.meet_det, Cell.meet_cert, Cell.meet_mono, Bool.and_eq_true]
   refine ⟨fun h => or_determined (ad h.1) (bd h.2), fun h => ?_,
     fun h => or_monotone (am h.1) (bm h.2)⟩
-  obtain ⟨hd₁, c₁⟩ := ac h.1
-  obtain ⟨hd₂, c₂⟩ := bc h.2
-  exact ⟨or_determined hd₁ hd₂, hS _ _ _ c₁ c₂⟩
+  exact hS _ _ _ (ac h.1) (bc h.2)
 
 /-- **`¬` is sound at `Cell.neg`**, at every stratum, closed or not: the rule
     asserts only determination, which negation preserves. -/

@@ -652,7 +652,7 @@ Grounding: Determination
 Least owed: —
 Conservation: —
 Image: —
-Composition: —
+Composition: Determination
 Boundary: —
 -/
 #guard_msgs in

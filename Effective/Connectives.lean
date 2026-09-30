@@ -79,8 +79,7 @@ theorem holds_iff_signature (c : Cell) (φ : Claim Entry Context) :
   cases c <;>
     simp only [Holds, Certified, Cell.det, Cell.cert, Cell.mono, Cell.positiveSignature,
       certSignature, true_implies, Bool.false_eq_true, false_implies, and_true, true_and]
-  · exact ⟨fun ⟨hd, ⟨_, hc⟩, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, ⟨hd, hc⟩, hm⟩⟩
-  · exact ⟨fun ⟨hd, _, hc⟩ => ⟨hd, hc⟩, fun ⟨hd, hc⟩ => ⟨hd, hd, hc⟩⟩
+  exact ⟨fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, hc, hm⟩⟩
 
 /-- The connective closure of the honest atoms, each compound tagged by the
     rule: a flat or a positional term whose tag is honest (`CTerm`) is tagged
@@ -228,24 +227,24 @@ theorem base_exact (c : Cell) : ExactC c (base c) := by
     fun h => Bool.false_ne_true ((h [] true false).mp rfl)
   cases c
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
-      ⟨fun _ => rfl, fun _ => ⟨fun _ _ _ => Iff.rfl, haltClaim_certifiable⟩⟩,
+      ⟨fun _ => rfl, fun _ => haltClaim_certifiable⟩,
       ⟨fun _ => rfl, fun _ => ?_⟩⟩
     rintro w _ ξ ⟨e, he, hd⟩ ⟨u, rfl⟩
     exact ⟨e, List.mem_append_left u he, hd⟩
   · exact exact_row2 hnd fun _ _ _ h _ => h
   · refine ⟨⟨fun _ => rfl, fun _ _ _ _ => Iff.rfl⟩,
-      ⟨fun _ => rfl, fun _ => ⟨fun _ _ _ => Iff.rfl, emptyRecord_certifiable⟩⟩,
+      ⟨fun _ => rfl, fun _ => emptyRecord_certifiable⟩,
       ⟨fun h => absurd h (emptyClaim_not_monotone 0), fun h => nomatch h⟩⟩
   · exact ⟨⟨fun _ => rfl, fun _ => stuckClaim_determined Bool⟩,
-      ⟨fun h => absurd h.2 (stuckClaim_not_certifiable Bool), fun h => nomatch h⟩,
+      ⟨fun h => absurd h (stuckClaim_not_certifiable Bool), fun h => nomatch h⟩,
       ⟨fun _ => rfl, fun _ => stuckClaim_monotone Bool⟩⟩
   · have hnd5 : ¬ Factoring.Determined (base .row5) :=
       fun h => Bool.false_ne_true ((h [] true false).mp ⟨rfl, rfl⟩).1
     refine ⟨⟨fun h => absurd h hnd5, fun h => nomatch h⟩,
-      ⟨fun h => absurd h.1 hnd5, fun h => nomatch h⟩, ⟨fun h => ?_, fun h => nomatch h⟩⟩
+      ⟨fun h => absurd h.determined hnd5, fun h => nomatch h⟩, ⟨fun h => ?_, fun h => nomatch h⟩⟩
     exact (List.cons_ne_nil 0 [] (h [] [0] true ⟨rfl, rfl⟩ ⟨[0], rfl⟩).2).elim
   · exact ⟨⟨fun _ => rfl, fun _ => unsettledClaim_determined Bool⟩,
-      ⟨fun h => absurd h.2 (unsettledClaim_not_certifiable Bool), fun h => nomatch h⟩,
+      ⟨fun h => absurd h (unsettledClaim_not_certifiable Bool), fun h => nomatch h⟩,
       ⟨fun h => absurd h (unsettledClaim_not_monotone true), fun h => nomatch h⟩⟩
 
 theorem base_sat (c : Cell) : ∃ w ξ, base c w ξ := by
@@ -359,20 +358,19 @@ theorem join_and_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, P u ξ) (hQ : ∃ v
       simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append] at this
       exact ⟨fun hq => (this.mp ⟨hu₀, hq⟩).2, fun hq => (this.mpr ⟨hu₀, hq⟩).2⟩
-  refine ⟨hD, ⟨fun ⟨hd, hc⟩ => ?_, fun ⟨⟨hdP, hcP⟩, ⟨hdQ, hcQ⟩⟩ => ?_⟩, ?_⟩
-  · obtain ⟨hdP, hdQ⟩ := hD.mp hd
-    refine ⟨⟨hdP, certifiable_congr (fun u ξ => ?_)
-      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc)⟩,
-      ⟨hdQ, certifiable_congr (fun v ζ => ?_)
-      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩⟩
+  refine ⟨hD, ⟨fun hc => ?_, fun ⟨hcP, hcQ⟩ => ?_⟩, ?_⟩
+  · refine ⟨certifiable_congr (fun u ξ => ?_)
+      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc),
+      certifiable_congr (fun v ζ => ?_)
+      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩
     · simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append]
       exact ⟨fun hp => ⟨hp, hv₀⟩, fun h => h.1⟩
     · simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
         right_inr, List.append_nil, List.nil_append]
       exact ⟨fun hq => ⟨hu₀, hq⟩, fun h => h.2⟩
-  · exact ⟨hD.mpr ⟨hdP, hdQ⟩, certifiable_and computable_closed
-      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)⟩
+  · exact certifiable_and computable_closed
+      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)
   · refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hmP, hmQ⟩ w w' ξ hj hext =>
       ⟨hmP _ _ _ hj.1 (left_ext hext), hmQ _ _ _ hj.2 (right_ext hext)⟩⟩
     · rintro u _ ξ hp ⟨x, rfl⟩
@@ -396,16 +394,15 @@ theorem join_or_bits {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : ∃
       simpa [join, place, hv₀] using this
     · have := h (place u₀ v) (ξ₀, ζ) (ξ₀, ζ')
       simpa [join, place, hu₀] using this
-  refine ⟨hD, ⟨fun ⟨hd, hc⟩ => ?_, fun ⟨⟨hdP, hcP⟩, ⟨hdQ, hcQ⟩⟩ => ?_⟩, ?_⟩
-  · obtain ⟨hdP, hdQ⟩ := hD.mp hd
-    refine ⟨⟨hdP, certifiable_congr (fun u ξ => ?_)
-      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc)⟩,
-      ⟨hdQ, certifiable_congr (fun v ζ => ?_)
-      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩⟩
+  refine ⟨hD, ⟨fun hc => ?_, fun ⟨hcP, hcQ⟩ => ?_⟩, ?_⟩
+  · refine ⟨certifiable_congr (fun u ξ => ?_)
+      (certifiable_comp (place_left_computable v₀) (fun ξ => (ξ, ζ₀)) hc),
+      certifiable_congr (fun v ζ => ?_)
+      (certifiable_comp (place_right_computable u₀) (fun ζ => (ξ₀, ζ)) hc)⟩
     · simp [join, place, hv₀]
     · simp [join, place, hu₀]
-  · exact ⟨hD.mpr ⟨hdP, hdQ⟩, Effective.Composition.certifiable_or
-      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)⟩
+  · exact Effective.Composition.certifiable_or
+      (certifiable_comp left_computable Prod.fst hcP) (certifiable_comp right_computable Prod.snd hcQ)
   · refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hmP, hmQ⟩ w w' ξ hj hext =>
       hj.imp (fun hp => hmP _ _ _ hp (left_ext hext)) (fun hq => hmQ _ _ _ hq (right_ext hext))⟩
     · rintro u _ ξ hp ⟨x, rfl⟩
@@ -427,9 +424,9 @@ theorem exact_meet_of_bits {E C : Type} [Primcodable E] {φ : Claim E C}
 
 theorem trueClaim_exact : ExactC .row1 (trueClaim ℕ Bool) :=
   ⟨⟨fun _ => rfl, fun _ => trueClaim_determined⟩,
-    ⟨fun _ => rfl, fun _ => ⟨trueClaim_determined,
+    ⟨fun _ => rfl, fun _ =>
       certifiable_of_computablePred (ComputablePred.computable_iff.mpr
-        ⟨fun _ => true, Computable.const true, by funext; simp⟩)⟩⟩,
+        ⟨fun _ => true, Computable.const true, by funext; simp⟩)⟩,
     ⟨fun _ => rfl, fun _ => trueClaim_monotone⟩⟩
 
 /-- The part carrying cell `a`, on the left half. -/

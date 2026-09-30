@@ -62,22 +62,22 @@ theorem cell_inhabited (x : Cell) :
   have hnt : ∃ ξ ξ' : Bool, ξ ≠ ξ' := ⟨true, false, by decide⟩
   cases x
   · refine ⟨present Bool e, ⟨iff_of_true (present_determined e) rfl,
-      iff_of_true ⟨present_determined e, present_certifiable Bool e⟩ rfl,
+      iff_of_true (present_certifiable Bool e) rfl,
       iff_of_true (present_monotone e) rfl⟩⟩
   · obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
     exact ⟨φ, exact_row2 hnd hm⟩
   · refine ⟨Witness.Cells.absenceClaim Bool e,
       ⟨iff_of_true (Witness.Cells.absenceClaim_determined e) rfl,
-      iff_of_true ⟨Witness.Cells.absenceClaim_determined e, absenceClaim_certifiable Bool e⟩ rfl,
+      iff_of_true (absenceClaim_certifiable Bool e) rfl,
       iff_of_false (Witness.Cells.absenceClaim_not_monotone e true) (by decide)⟩⟩
   · refine ⟨stuckClaim Bool, ⟨iff_of_true (stuckClaim_determined Bool) rfl,
-      iff_of_false (fun h => stuckClaim_not_certifiable Bool h.2) (by decide),
+      iff_of_false (fun h => stuckClaim_not_certifiable Bool h) (by decide),
       iff_of_true (stuckClaim_monotone Bool) rfl⟩⟩
   · obtain ⟨ξ₁, hnd⟩ := Witness.Cells.authoredAbsentClaim_not_determined (Entry := Entry) hnt e
-    exact ⟨_, ⟨iff_of_false hnd (by decide), iff_of_false (fun h => hnd h.1) (by decide),
+    exact ⟨_, ⟨iff_of_false hnd (by decide), iff_of_false (fun h => hnd h.determined) (by decide),
       iff_of_false (Witness.Cells.authoredAbsentClaim_not_monotone ξ₁ e) (by decide)⟩⟩
   · refine ⟨unsettledClaim Bool, ⟨iff_of_true (unsettledClaim_determined Bool) rfl,
-      iff_of_false (fun h => unsettledClaim_not_certifiable Bool h.2) (by decide),
+      iff_of_false (fun h => unsettledClaim_not_certifiable Bool h) (by decide),
       iff_of_false (unsettledClaim_not_monotone true) (by decide)⟩⟩
 
 /-- **Eight logical cells, two provably empty, six inhabited.** At the
@@ -95,6 +95,6 @@ theorem cells_realized (d c m : Bool) :
   refine ⟨fun ⟨φ, hd, hc, _⟩ h => hd.mp (hc.mpr h).determined, fun h => ?_⟩
   obtain ⟨x, rfl, rfl, rfl⟩ := (Cell.bits_iff d c m).mpr h
   obtain ⟨φ, hd, hc, hm⟩ := cell_inhabited (Entry := Entry) x
-  exact ⟨φ, hd, ⟨fun h => hc.mp ⟨h.determined, h⟩, fun h => (hc.mpr h).2⟩, hm⟩
+  exact ⟨φ, hd, hc, hm⟩
 
 end Effective.Cells
