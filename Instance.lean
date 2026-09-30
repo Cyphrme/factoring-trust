@@ -13,13 +13,12 @@ import Instance.SelfInstance
 # Instance — the three generality witnesses over Core (two, over the neutral ceiling)
 
 Mathlib-free (imports `Core`/`Ceiling`/`Transport` only, transitively — a
-TCB line the paper states): `Instance.Identity` and `Instance.SuretyLite`
-instantiate `Ceiling`'s domain-neutral verification ceiling over two
-genuinely disjoint domains, chosen to exercise complementary cells of the
-trichotomy rather than the same one twice. Identity inhabits the
-determination failure (binding) and the monotonicity failure (freshness,
-split view); surety-lite inhabits the determination failure (genuineness).
-Neither inhabits the certifiability failure: its mechanized witnesses are
+TCB line the paper states): `Instance.SuretyLite` instantiates `Ceiling`'s
+domain-neutral verification ceiling, over the determination failure
+(genuineness). `Instance.Identity` mechanizes the monotonicity failure
+directly, without a domain instance: two record views, agreement between
+them monotone in neither form it is stated. Neither inhabits the
+certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
 cited and not modelled, is its cited one. `Witness.Cells`' cell table is the
 map. `Instance.QueryProof` sits beside
@@ -29,9 +28,9 @@ well-formedness, plus its own Row-3 (currency) witness.
 
 ## Module map
 
-* `Instance.Identity` — the hash-chain identity instance: `KeyEvent`, the
-  chain and its dependency-closure/trust-bound theorems, the identity
-  ceiling, and the split-view (equivocation) exhibit.
+* `Instance.Identity` — the split-view (equivocation) exhibit: two record
+  views agree only if one extends the other; agreement is monotone in
+  neither form, so disagreement, once real, is permanent.
 * `Instance.SuretyLite` — the light source-establishment instance: the
   three-field `LitePayload` guard and the surety ceiling.
 * `Instance.QueryProof` — the prefix-range fold instance: the
