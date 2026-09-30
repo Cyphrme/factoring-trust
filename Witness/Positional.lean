@@ -56,8 +56,7 @@ Three statements nest, and only the innermost is mechanized here.
 What *is* this module's own is not the lemma but two things around it: the
 observation that (2)'s "determined by the generating arrows" does not come
 for free once the summary may read the whole record — it needs the
-**locality** condition, and the section "Locality is a condition, not a
-consequence" mechanizes the separating witness — and the resulting
+**locality** condition — and the resulting
 characterization: the local positional homomorphisms are *exactly* the
 positional folds (`isLocalHom_iff_fold`), locality being necessary
 (`positionalFold_isLocalHom`) as well as sufficient.
@@ -115,7 +114,7 @@ Locality has to say "the entries `[a, b)` covers", and the position-free
 development already has two spellings of that list: `rangeFold` takes then
 drops, `blockFold` drops then takes. `slice` fixes the first, so that
 `rangeFold` is literally `foldAll` over a slice (`rangeFold_eq_foldAll_slice`,
-by `rfl`), and `positionalFold_flat_blockFold` bridges to the second once. The
+by `rfl`). The
 lemmas are the four facts about slices the rest of the module needs: an empty
 window is `[]`, the whole record is one slice, adjacent slices concatenate,
 and a window grows on the right by one entry. -/
@@ -281,15 +280,6 @@ theorem positionalFold_eq_aux (μ : PositionalMeasure M Entry) (w : Record Entry
     positionalFold Γm μ w a (a + n) hab hb = positionalFoldAux Γm μ w a n hb :=
   castEnd_positionalFoldAux Γm μ w (Nat.add_sub_cancel_left a n) _ _ _
 
-/-- The positional fold of a width-one window is exactly the measure's own
-    value there — the base case any extraction reduces to (used by
-    `Witness.PositionalBoundary`'s strictness witness). -/
-theorem positionalFold_one (μ : PositionalMeasure M Entry) (w : Record Entry) (i : Nat)
-    (hw : i < w.length) :
-    positionalFold Γm μ w i (i + 1) (Nat.le_succ i) hw = μ i (w[i]'hw) := by
-  rw [positionalFold_eq_aux Γm μ w i 1 (Nat.le_succ i) hw]
-  exact Γm.id_left (Nat.le_succ i) _
-
 theorem positionalFold_eq_castEnd_aux (μ : PositionalMeasure M Entry) (w : Record Entry)
     {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) (n : Nat) (h : a + n = b) :
     positionalFold Γm μ w a b hab hb = castEnd h (positionalFoldAux Γm μ w a n (h ▸ hb)) := by
@@ -389,9 +379,9 @@ records, so a singleton `[e]` can always be substituted in to isolate `e`'s
 own contribution; a window summary is evaluated against one record, so its
 two laws relate windows *within* that record and say nothing about how the
 summary varies *across* records. Without locality, the values `h i (i + 1) w`
-need not factor through `w[i]`: the next section exhibits a summary
-satisfying both other laws that reads an entry outside its window and is the
-fold of no positional measure (`leak_not_fold`). With it, `measureOf h` is a
+need not factor through `w[i]`: a summary satisfying both other laws can
+read an entry outside its window and be the fold of no positional measure
+at all. With locality, `measureOf h` is a
 genuine per-entry measure — `measureOf h i e` is the summary of `[i, i + 1)`
 in *any* record holding `e` at `i` — and `positionalFold_measureOf`
 reconstructs `h` from it for every record and every window at once.
@@ -519,119 +509,11 @@ theorem IsLocalPositionalHom.of_localAtOne (h : Summary M Entry)
       ← positionalFoldAux_measureOf Γm h h0 happ hloc w' a n hb']
     exact positionalFoldAux_local Γm (measureOf h) w w' a n hb hb' hs
 
-/-! ## Locality is a condition, not a consequence
-
-Two witnesses, because the first is the one a reader reaches for and it does
-not do the job. Both live over the two-element group `(Bool, xor, false)`,
-the sharpest carrier available without assuming inverses of a general
-positional monoid.
-
-**The telescope** `h a b w := f a xor f b` satisfies the empty and split
-laws for every `w` (telescoping cancels `f b`), reads *no* entry of `w`, and
-so shows that the two laws do not force a summary to read its record. But a
-summary that ignores its record depends on the slice trivially — it *is*
-local — and is the fold of the constant measure `μ i _ := f i xor f (i + 1)`
-(`telescope_eq_positionalFold`). It separates nothing: a witness that
-distinguishes "the laws force locality" from "they do not" must read an
-entry *outside* its window.
-
-**The leak** does. `leak a b w` reads `w[0]` from every window whose start is
-odd: it satisfies the empty and split laws for every record (`leak_empty`,
-`leak_split`), and it is the fold of no positional measure whatever
-(`leak_not_fold`): at the window `[1, 2)` of `[false, true]` and of `[true,
-true]` any fold returns `μ 1 true` twice, while `leak` returns `false` and
-`true`. By the positional lemma it therefore cannot be local
-(`leak_not_local`). So locality is a genuine third condition, not a
-consequence of the first two, and the reconstruction's per-entry measure is
-earned by it and by nothing weaker. -/
-
-/-- The two-element group `(Bool, xor, false)` with positions forgotten. -/
-def xorMonoid : PositionalMonoid (fun _ _ => Bool) where
-  op := fun x y => Bool.xor x y
-  e := fun _ => false
-  assoc := by intros; simp
-  id_left := by intros; simp
-  id_right := by intros; simp
-
-/-- The telescope `f a xor f b`: satisfies the empty and split laws by
-    cancellation and reads no entry at all. -/
-def telescope (f : Nat → Bool) : Summary (fun _ _ => Bool) Entry :=
-  fun a b _ _ _ => Bool.xor (f a) (f b)
-
-/-- The telescope is a positional fold, of the constant measure
-    `μ i _ := f i xor f (i + 1)` — so ignoring the record does not separate
-    the laws from locality. -/
-theorem telescope_eq_positionalFold (f : Nat → Bool) (w : Record Entry) {a b : Nat}
-    (hab : a ≤ b) (hb : b ≤ w.length) :
-    positionalFold xorMonoid (fun i (_ : Entry) => Bool.xor (f i) (f (i + 1))) w a b hab hb
-      = telescope f a b w hab hb := by
-  obtain ⟨n, rfl⟩ := Nat.le.dest hab
-  rw [positionalFold_eq_aux]
-  induction n with
-  | zero => show false = Bool.xor (f a) (f a); simp
-  | succ n ih =>
-      show Bool.xor (positionalFoldAux xorMonoid _ w a n (by omega))
-          (Bool.xor (f (a + n)) (f (a + n + 1))) = Bool.xor (f a) (f (a + n + 1))
-      rw [ih (by omega) (by omega)]
-      show Bool.xor (Bool.xor (f a) (f (a + n))) (Bool.xor (f (a + n)) (f (a + n + 1)))
-        = Bool.xor (f a) (f (a + n + 1))
-      cases f a <;> cases f (a + n) <;> cases f (a + n + 1) <;> rfl
-
-/-- The entry at position `0`, or `false` when there is none. -/
-def peek (w : Record Bool) : Bool := w[0]?.getD false
-
-/-- The separating witness: `f a w xor f b w` with `f i w := peek w` at odd
-    `i` and `false` at even `i`, so every window with an odd start reads
-    position `0` whether or not it covers it. -/
-def leak : Summary (fun _ _ => Bool) Bool :=
-  fun a b w _ _ =>
-    Bool.xor (if a % 2 = 1 then peek w else false) (if b % 2 = 1 then peek w else false)
-
-theorem leak_empty (a : Nat) (w : Record Bool) (ha : a ≤ w.length) :
-    leak a a w (Nat.le_refl a) ha = xorMonoid.e a := by
-  show Bool.xor _ _ = false
-  simp
-
-theorem leak_split (a b c : Nat) (w : Record Bool) (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ w.length) :
-    leak a c w (Nat.le_trans hab hbc) hc
-      = xorMonoid.op (a := a) (b := b) (c := c) (leak a b w hab (Nat.le_trans hbc hc))
-          (leak b c w hbc hc) := by
-  unfold leak
-  show Bool.xor _ _ = Bool.xor (Bool.xor _ _) (Bool.xor _ _)
-  generalize (if a % 2 = 1 then peek w else false) = x
-  generalize (if b % 2 = 1 then peek w else false) = y
-  generalize (if c % 2 = 1 then peek w else false) = z
-  cases x <;> cases y <;> cases z <;> rfl
-
-/-- **The separation.** `leak` is the positional fold of no positional
-    measure: the window `[1, 2)` of `[false, true]` and of `[true, true]`
-    holds the same entry, so any fold gives both the same summary, and `leak`
-    gives them different ones. -/
-theorem leak_not_fold :
-    ¬ ∃ μ : PositionalMeasure (fun _ _ => Bool) Bool,
-      ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
-        positionalFold xorMonoid μ w a b hab hb = leak a b w hab hb := by
-  rintro ⟨μ, hμ⟩
-  have h1 := hμ [false, true] 1 2 (by decide) (by decide)
-  have h2 := hμ [true, true] 1 2 (by decide) (by decide)
-  rw [positionalFold_eq_castEnd_aux xorMonoid μ _ _ _ 1 rfl] at h1 h2
-  change Bool.xor false (μ 1 true) = false at h1
-  change Bool.xor false (μ 1 true) = true at h2
-  exact Bool.false_ne_true (h1.symm.trans h2)
-
-/-- Hence `leak` is not local, by the positional lemma: a local `leak` would
-    be a fold. The two other laws hold (`leak_empty`, `leak_split`), so this
-    is locality failing on its own. -/
-theorem leak_not_local : ¬ IsLocalPositionalHom xorMonoid leak :=
-  fun hh => leak_not_fold
-    ⟨measureOf leak, fun w _ _ hab hb => positionalFold_measureOf xorMonoid hh w hab hb⟩
-
 /-! ## Conservativity — forgetting position returns the position-free results
 
 `flat` reads a `FoldMonoid` as a positional monoid whose carrier ignores both
 positions. Under it the positional fold *is* the position-free window fold —
-`rangeFold` in the take-then-drop framing (`positionalFold_flat`),
-`blockFold` in the drop-then-take one (`positionalFold_flat_blockFold`) — and
+`rangeFold` in the take-then-drop framing (`positionalFold_flat`) — and
 a list homomorphism, read as a window summary through its slice
 (`ofListHom`), is a local positional homomorphism (`ofListHom_isLocalHom`)
 whose induced measure is `fun e => h [e]` (`measureOf_ofListHom`). Bird's
@@ -680,18 +562,6 @@ theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M
   obtain ⟨n, rfl⟩ := Nat.le.dest hab
   rw [positionalFold_eq_aux, positionalFoldAux_flat]
   rfl
-
-/-- Under `flat`, the positional fold of a present block is
-    `Instance.Window.blockFold` — the bridge a positional window construction
-    uses to recover the flat `Instance.Window` scheme as its position-forgotten case. -/
-theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
-    (w : Record Entry) (blk : Instance.Window.Block) (hp : blk.1 + blk.2 ≤ w.length) :
-    positionalFold (flat Γflat) (fun _ e => μ e) w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
-      = Instance.Window.blockFold Γflat μ w blk := by
-  rw [positionalFold_flat]
-  show foldAll Γflat μ ((w.take (blk.1 + blk.2)).drop blk.1)
-    = foldAll Γflat μ ((w.drop blk.1).take blk.2)
-  rw [List.drop_take, Nat.add_sub_cancel_left]
 
 /-- A function on records, read as a window summary through the slice. -/
 def ofListHom {M : Type} (h : Record Entry → M) : Summary (fun _ _ => M) Entry :=

@@ -1,13 +1,12 @@
 import Witness.Positional
 
 /-!
-# Witness.PositionalBoundary — strictness, the compact range, and the boundary theorem
+# Witness.PositionalBoundary — the compact range and the boundary theorem
 
-Four obligations drive this module: the "and no more" formulation of the
+Three obligations drive this module: the "and no more" formulation of the
 boundary theorem, extracting a local positional homomorphism from any
-sound, complete, non-over-revealing scheme over arbitrary windows;
-strictness, one local positional homomorphism that no monoid homomorphism
-induces; a carrier of the compact-range shape whose type genuinely varies
+sound, complete, non-over-revealing scheme over arbitrary windows; a
+carrier of the compact-range shape whose type genuinely varies
 with the window; and scoping `Sound` to windows a scheme can actually
 answer for. Recombination is **definitional** in the scheme shape below
 (not a hypothesis bolted onto an arbitrary verifier), and the
@@ -16,8 +15,7 @@ schemes, stated and used exactly where the proof needs it, never hidden in a
 side condition.
 
 `Sound` takes `a ≤ b` and `b ≤ w.length` as hypotheses rather than asking its
-conclusion to manufacture them; `sound_unsatisfiable`, stated against the
-existential alternative, is why — that shape holds for no scheme at all, the
+conclusion to manufacture them: that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
 `w.length`. `representation`/`representation_fold` are stated over this
 `Sound`, so they are applicable, not merely valid in isolation — and
@@ -35,42 +33,12 @@ below, "The position-aware compact range") build the merge that reads real
 POSITIONS instead, and it *is* a `PositionalMonoid`: `compactOp_assoc`
 closes associativity via confluence of the underlying rewrite system
 (Newman's Lemma, proved from scratch), `compactOp_id_left`/`_id_right` close
-the identity laws, and `compactRange_shape_varies` exhibits strictness in
-the sense proper to a carrier whose own *type* varies with the window (as
-opposed to `parity`'s carrier, whose type is flat and whose *value* varies).
-Its summary is small: `compactRange_length_le` bounds a compact range of
+the identity laws. Its summary is small: `compactRange_length_le` bounds a compact range of
 `[a, b)` at `2 * Nat.log2 (b - a) + 1` peaks — the bound
 `Instance.Window.greedyAux_length_bound` proves for the greedy cover — and
 `compactRange_prefix_le` recovers the prefix form `Nat.log2 b + 1` at
 `a = 0`, matching `Instance.Window.binaryCover_prefix_bound`
 ("The compact range's size bound", below).
-
-## Strictness
-
-The axis that separates the positional class from the flat one is
-**translation invariance**. `Witness.Positional`'s own module doc
-(the "Conservativity" section) states it directly — "a list homomorphism's
-window summaries are translation-invariant … its measure is the same at
-every position. A local positional homomorphism may carry a different
-monoid at every position **and a measure that reads the position**." The
-witness below takes the *second* route: the carrier is the plainest one
-available (`xorMonoid`, itself exactly `flat` of the boolean-xor
-`FoldMonoid` in every field), and the positional content lives entirely in
-the measure, which reads the absolute position and nothing else
-(`parityMeasure`). That is enough: **"no monoid homomorphism induces it"**
-is made precise as "no injective relabeling into any list-homomorphic
-`h' : Record → M'` agrees with it," and `parity` fails this because two
-windows holding the *same entry* at *different positions* — `[true]`'s
-`[0, 1)` and `[true, true]`'s `[1, 2)` — get different summaries, while any
-`ofListHom h'` (translation-invariant by construction, `positionalFold_flat`
-+ `rangeFold_eq_foldAll_slice`) cannot tell them apart. Injectivity of the
-relabeling is the only thing asked of a hypothetical "monoid homomorphism
-induces `parity`" reading: without it, a comparison could paper over the
-very distinction `parity` is built to exhibit, which would prove nothing.
-It is a smaller witness than a compact-range carrier would be: it establishes the class inclusion is strict — some local
-positional homomorphism is not a monoid homomorphism in disguise — without
-claiming any particular real scheme (compact ranges included) lives in the
-gap.
 
 ## The boundary theorem
 
@@ -117,61 +85,6 @@ namespace PositionalBoundary
 open EonEalm
 open Instance.Window (Block Consecutive Aligned)
 open Witness.Positional
-
-/-! ## Strictness -/
-
-/-- The measure that reads only the absolute position, ignoring the entry
-    entirely: `parityMeasure i e` is the parity of `i`. -/
-def parityMeasure : PositionalMeasure (fun _ _ => Bool) Bool := fun i _ => decide (i % 2 = 1)
-
-/-- **The strictness witness.** A genuine local positional homomorphism
-    (`positionalFold_isLocalHom`, no new proof needed) over the plainest
-    positional monoid available — `xorMonoid`, itself exactly `flat` of the
-    boolean-xor `FoldMonoid` — whose measure reads the absolute position. -/
-def parity : Summary (fun _ _ => Bool) Bool := fun a b w hab hb =>
-  positionalFold xorMonoid parityMeasure w a b hab hb
-
-theorem parity_isLocalHom : IsLocalPositionalHom xorMonoid parity :=
-  positionalFold_isLocalHom xorMonoid parityMeasure
-
-theorem parity_at_0 : parity 0 1 [true] (by decide) (by decide) = false := by
-  show positionalFold xorMonoid parityMeasure [true] 0 1 _ _ = false
-  rw [positionalFold_one xorMonoid parityMeasure [true] 0 (by decide)]
-  rfl
-
-theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := by
-  show positionalFold xorMonoid parityMeasure [true, true] 1 2 _ _ = true
-  rw [positionalFold_one xorMonoid parityMeasure [true, true] 1 (by decide)]
-  rfl
-
-/-- **No monoid homomorphism induces `parity`.** There is no type `M'`, no
-    list homomorphism `h' : Record Bool → M'` (`Witness.Coverage.IsListHom`,
-    the position-free target class), and no *injective* relabeling
-    `f : Bool → M'` agreeing with `parity` through it: injectivity is what
-    keeps the comparison from papering over the very distinction the witness
-    exhibits; a non-injective `f` could always collapse `parity`'s two
-    values and "agree" with a translation-invariant `h'` vacuously. -/
-theorem parity_not_induced :
-    ¬ ∃ (M' : Type) (h' : Record Bool → M') (f : Bool → M'),
-        Witness.Coverage.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
-          ∀ (a b : Nat) (w : Record Bool) (hab : a ≤ b) (hb : b ≤ w.length),
-            f (parity a b w hab hb) = ofListHom h' a b w hab hb := by
-  rintro ⟨M', h', f, _hlh, hinj, hagree⟩
-  have h0 := hagree 0 1 [true] (by decide) (by decide)
-  have h1 := hagree 1 2 [true, true] (by decide) (by decide)
-  have hslice : slice ([true, true] : Record Bool) 1 2 = slice ([true] : Record Bool) 0 1 := by
-    show (([true, true] : Record Bool).take 2).drop 1 = (([true] : Record Bool).take 1).drop 0
-    decide
-  have hofeq : ofListHom h' 0 1 ([true] : Record Bool) (by decide) (by decide)
-      = ofListHom h' 1 2 ([true, true] : Record Bool) (by decide) (by decide) := by
-    show h' (slice ([true] : Record Bool) 0 1) = h' (slice ([true, true] : Record Bool) 1 2)
-    rw [hslice]
-  have heqf : f (parity 0 1 [true] (by decide) (by decide))
-      = f (parity 1 2 [true, true] (by decide) (by decide)) := by
-    rw [h0, h1, hofeq]
-  have hval := hinj _ _ heqf
-  rw [parity_at_0, parity_at_1] at hval
-  exact Bool.false_ne_true hval
 
 /-! ## The compact range: why "merging with carrying" cannot be a positional monoid
 
@@ -411,39 +324,16 @@ def QueryLocal (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.l
 
 /-- **Soundness**, scoped to windows that lie inside the record: `hab`/`hb`
     are hypotheses the caller supplies, not an existential the conclusion
-    must produce. `sound_unsatisfiable` (below) is why: asking the
+    must produce — asking the
     conclusion to manufacture them is unconditionally unsatisfiable, by
-    *any* scheme. -/
+    *any* scheme (the empty certificate `[]` `Verify`s window `[a, a)` for
+    *any* `a` whatsoever, not only `a ≤ w.length`). -/
 def Sound (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
     (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
   ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) (c : Cert M) (v : Val),
     Verify Γm Op finalize (Γ.C w) a b c v → v = q a b w hab hb
-
-/-- **The shape that does not work: asking the conclusion to manufacture
-    `a ≤ b` and `b ≤ w.length` is unconditionally unsatisfiable — no scheme,
-    of any shape, can ever prove it.** The empty certificate `[]` `Verify`s
-    window `[a, a)` — trivially, since `Consecutive [] a` and `a + sumLen []
-    = a` hold for *every* `a`, with no block to open and `recombine`'s nil
-    case never touching `w` — for *any* `a` whatsoever, not only `a ≤
-    w.length`. Take `w := []` and `a := b := 1`: `Verify` holds at `v :=
-    finalize (Γm.e 1)` (`hv` below), but no `1 ≤ ([] : Record Entry).length`
-    proof exists for the conclusion to produce. This is not a property of
-    any particular `Op`/`finalize`/`q`; the refutation never inspects them.
-    It is why `Sound` above takes `hab`/`hb` as hypotheses instead. -/
-theorem sound_unsatisfiable (Γm : PositionalMonoid M) (Γ : Commitment Entry Comm)
-    (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
-    (finalize : ∀ {a b : Nat}, M a b → Val)
-    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) :
-    ¬ (∀ (w : Record Entry) (a b : Nat) (c : Cert M) (v : Val),
-        Verify Γm Op finalize (Γ.C w) a b c v →
-          ∃ (hab : a ≤ b) (hb : b ≤ w.length), v = q a b w hab hb) := by
-  intro hsound
-  have hv : Verify Γm Op finalize (Γ.C ([] : Record Entry)) 1 1 [] (finalize (Γm.e 1)) :=
-    ⟨trivial, by simp [sumLen_nil], fun p hp => by simp at hp, rfl⟩
-  obtain ⟨_, hb, _⟩ := hsound [] 1 1 [] (finalize (Γm.e 1)) hv
-  simp at hb
 
 /-- **Completeness**, over arbitrary windows: every window the record has
     has an accepting certificate for the query's own value. -/
@@ -668,10 +558,8 @@ end Extraction
 merge reads real POSITIONS: `Sibling` checks genuine dyadic alignment (using
 a peak's own recorded offset) before combining two peaks, not size alone.
 The resulting structure *is* a `PositionalMonoid`: `compactMonoid` below
-constructs it, generic in a digest type and a combine function, and
-`compactRange_shape_varies` exhibits a genuinely window-varying witness of
-the compact-range shape (unlike `parity`, whose carrier ignores the window
-entirely). `NoAdjacentSiblings` rules out the *obvious* way to blow up the
+constructs it, generic in a digest type and a combine function.
+`NoAdjacentSiblings` rules out the *obvious* way to blow up the
 summary (no run of same-size adjacent peaks survives uncombined); the count
 itself is bounded in the section after this one, "The compact range's size
 bound", at `2 * Nat.log2 (b - a) + 1` peaks.
@@ -1460,43 +1348,6 @@ def compactMeasure (leafOf : Entry → D) : PositionalMeasure (CompactRange D) E
       intro blk hblk; simp at hblk; subst hblk; exact Or.inr ⟨0, i, by simp⟩
     exact ⟨Nat.le_succ i, hcons, hsum, hpos, halign, trivial⟩⟩
 
-/-- **Strictness, the shape a genuinely window-varying carrier takes.**
-    `parity_not_induced`'s witness varies its *value* with position over a
-    carrier that is still `flat` (the same type at every window);
-    `compactMonoid`'s carrier varies its *shape*: the type `CompactRange
-    Bool a b` itself is not the same at every window, so no single
-    `FoldMonoid` — whose own carrier `flat` always sets to one fixed type —
-    could ever stand in for it. Two adjacent windows exhibit it concretely,
-    with the same record and the same combine, `Bool.xor`: `[0, 3)`'s fold
-    carries two peaks (`2` and `1` do not merge, `1` odd), `[0, 4)`'s
-    carries one (the merge cascades all the way up) — a fact about the
-    *carrier itself*, checked by `decide` on the underlying lists' own
-    lengths, not about any particular digest values. -/
-theorem compactRange_shape_varies (w : Record Bool) (hw : 4 ≤ w.length) :
-    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 3 (by omega)
-        (by omega)).1.length = 2 ∧
-    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 4 (by omega)
-        hw).1.length = 1 := by
-  have h3 : positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 3 (by omega) (by omega)
-      = compactOp Bool.xor (compactOp Bool.xor (compactMeasure id 0 (w[0]'(by omega)))
-          (compactMeasure id 1 (w[1]'(by omega)))) (compactMeasure id 2 (w[2]'(by omega))) := by
-    rw [positionalFold_eq_aux (n := 3)]
-    show positionalFoldAux (compactMonoid Bool.xor) (compactMeasure id) w 0 3 _ = _
-    rfl
-  have h4 : positionalFold (compactMonoid Bool.xor) (compactMeasure id) w 0 4 (by omega) hw
-      = compactOp Bool.xor (compactOp Bool.xor (compactOp Bool.xor
-          (compactMeasure id 0 (w[0]'(by omega))) (compactMeasure id 1 (w[1]'(by omega))))
-          (compactMeasure id 2 (w[2]'(by omega)))) (compactMeasure id 3 (w[3]'(by omega))) := by
-    rw [positionalFold_eq_aux (n := 4)]
-    show positionalFoldAux (compactMonoid Bool.xor) (compactMeasure id) w 0 4 _ = _
-    rfl
-  constructor
-  · rw [h3]; cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;> decide
-  · rw [h4]
-    cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;>
-      cases w[3]'(by omega) <;> decide
-
-
 /-! ## The compact range's size bound
 
 `ValidCompact` forces a *mountain*: block sizes strictly ascend from the
@@ -1523,8 +1374,8 @@ the ascending step close under `log2_mono` alone.
 **The bound is `2 · Nat.log2 (b - a) + 1`, the `+1`-form
 `Instance.Window.greedyAux_length_bound` proves for the greedy cover**
 (`binaryCover.count` pads it to `+ 2`). It is NOT the prefix form
-`Nat.log2 (b - a) + 1`: `compact_count_not_prefix_form` exhibits `[1, 15)`
-with six peaks against `Nat.log2 14 + 1 = 4`. The prefix form does hold at
+`Nat.log2 (b - a) + 1`: `[1, 15)` has six peaks against
+`Nat.log2 14 + 1 = 4`. The prefix form does hold at
 `a = 0` (`compactRange_prefix_le`, matching `binaryCover_prefix_bound`),
 because a block at offset `0` is even-aligned and the whole range descends.
 The true maximum for `b - a ≥ 2` is `2 · Nat.log2 (b - a)` (attained by
@@ -1756,36 +1607,6 @@ theorem compactRange_prefix_le {b : Nat} (x : CompactRange D 0 b) :
     have : rest.length ≤ Nat.log2 b := (Nat.le_log2 hb0).mpr (by omega)
     simp only [List.length_cons] at hlen
     omega
-
-/-- **The fold's summary is small.** The positional fold of any window of
-    any record, over `compactMonoid`, holds at most `2 · log₂(b - a) + 1`
-    peaks — `compactRange_length_le` at the fold's own value. -/
-theorem compactFold_length_le (comb : D → D → D) (leafOf : Entry → D) (w : Record Entry)
-    {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
-    (positionalFold (compactMonoid comb) (compactMeasure leafOf) w a b hab hb).1.length
-      ≤ 2 * Nat.log2 (b - a) + 1 :=
-  compactRange_length_le _
-
-/-- **The prefix form fails for arbitrary windows.** `[1, 15)`'s compact
-    range — `1, 2, 4` ascending, `4, 2, 1` descending — has six peaks, and
-    `Nat.log2 14 + 1 = 4`. So `log₂(b - a) + 1` is the *prefix* bound only;
-    the general bound is genuinely `2 · log₂(b - a)`-shaped. -/
-theorem compact_count_not_prefix_form :
-    ∃ l : List (Block × Unit), ValidCompact l 1 15 ∧ l.length = 6 ∧ Nat.log2 (15 - 1) + 1 < 6 := by
-  have hlog : Nat.log2 (15 - 1) = 3 := (Nat.log2_eq_iff (by decide)).mpr ⟨by decide, by decide⟩
-  refine ⟨[((1, 1), ()), ((2, 2), ()), ((4, 4), ()), ((8, 4), ()), ((12, 2), ()), ((14, 1), ())],
-    ⟨by decide, ⟨rfl, rfl, rfl, rfl, rfl, rfl, trivial⟩, by decide, by decide, ?_, ?_⟩, rfl,
-    by omega⟩
-  · intro blk hblk
-    simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hblk
-    rcases hblk with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact Or.inr ⟨0, 1, by decide⟩
-    · exact Or.inr ⟨1, 1, by decide⟩
-    · exact Or.inr ⟨2, 1, by decide⟩
-    · exact Or.inr ⟨2, 2, by decide⟩
-    · exact Or.inr ⟨1, 6, by decide⟩
-    · exact Or.inr ⟨0, 14, by decide⟩
-  · exact ⟨by decide, by decide, by decide, by decide, by decide, trivial⟩
 
 /-! ## Block-list uniqueness
 

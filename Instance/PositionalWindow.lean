@@ -780,7 +780,7 @@ fourth is a property of the finalizer alone:
 theorem to this construction; `compactWindow_representation` instantiates
 it at `compactMonoid`, so the boundary theorem covers an exhibited
 construction whose summary is bounded
-(`Witness.PositionalBoundary.compactFold_length_le`). -/
+(`Witness.PositionalBoundary.compactRange_length_le`). -/
 
 /-- The window query the construction answers: the positional fold,
     finalized. -/
@@ -877,7 +877,7 @@ theorem compact_nonOverRevealing {Dg : Type} (comb : Dg → Dg → Dg)
     scheme over `compactMonoid`, with any opener sound and complete for a
     decomposition's blocks, meets all four of `representation`'s
     hypotheses; its summary is the compact range, bounded by
-    `Witness.PositionalBoundary.compactFold_length_le`. -/
+    `Witness.PositionalBoundary.compactRange_length_le`. -/
 theorem compactWindow_representation {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (Op' : BlockOpener Comm (Witness.PositionalBoundary.CompactRange Dg)) (D : Decomposition)
     (P : Block → Prop)

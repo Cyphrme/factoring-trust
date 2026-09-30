@@ -131,9 +131,9 @@ denies them), discharged from fold behaviour and not from which constructor
 built the term. The witnesses are `Witness.Grammar`'s own row-nondegeneracy
 lemmas,
 read through `ofFlat` — the leg is about the rows, which the widening does
-not change, and it does **not** claim the witnesses read their position. That
-the positional class is strictly wider is a separate fact about summaries,
-`Witness.PositionalBoundary.parity_not_induced`, not a fact about rows.
+not change, and it does **not** claim the witnesses read their position.
+Whether the positional class is strictly wider is a separate question about
+summaries, not a fact about rows.
 
 ## Context-blindness
 
