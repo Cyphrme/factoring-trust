@@ -253,7 +253,7 @@ hypotheses on the theorems that consume them, never fields — the reverse of
 `Factoring.Commitment`, which takes `Commitment.sound` as a field, unconditionally
 required, while the collision extraction discharges it at the effective stratum
 (cited, conditional). `windowScheme` below is the
-concrete scheme built against this relation; `canonicalOpener` below is this
+concrete scheme built against this relation; `exactOpener` below is this
 module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
 jointly satisfiable. They live here because this module, and through it
 `Monimic.Grammar`, is their only user.
@@ -296,8 +296,8 @@ def OpeningSound (μ : Entry → M) : Prop :=
     Scoping to presence is load-bearing, not cosmetic: an unscoped `∀ w blk`
     here would demand acceptance for a block `H` simultaneously forbids
     (`blk.1 + blk.2 > w.length`), making `OpeningSound ∧ OpeningCompleteOn`
-    jointly unsatisfiable by *any* `openBlock` — `canonicalOpener_sound`/
-    `canonicalOpener_complete` below are the non-vacuity check that this scoped
+    jointly unsatisfiable by *any* `openBlock` — `exactOpener_sound`/
+    `exactOpener_complete` below are the non-vacuity check that this scoped
     form is not itself vacuous, for every `P`. Scoping to `P` besides presence
     is what lets a genuine Merkle-shaped opener, which opens only aligned
     blocks, satisfy this hypothesis at all (`P := Aligned`, the module doc's
@@ -314,23 +314,23 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
     individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
     for `Commitment` itself. -/
-def canonicalOpener (μ : Entry → M) : BlockOpener Comm M where
+def exactOpener (μ : Entry → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
 
-theorem canonicalOpener_sound (μ : Entry → M) :
-    OpeningSound Γm Γ (canonicalOpener Γm Γ μ) μ := by
+theorem exactOpener_sound (μ : Entry → M) :
+    OpeningSound Γm Γ (exactOpener Γm Γ μ) μ := by
   intro w blk m hopen
   obtain ⟨w', hw', hpresent, hm⟩ := hopen
   have hww' : w' = w := prefix_commitment_binds Γ w' w hw'
   subst hww'
   exact ⟨hpresent, hm⟩
 
-/-- Holds for **every** `P`, not only `Aligned`: `canonicalOpener` opens every
+/-- Holds for **every** `P`, not only `Aligned`: `exactOpener` opens every
     genuinely present block outright, so the `P blk` conjunct `OpeningCompleteOn`
     demands is never the obstacle — the non-vacuity witness scoping to `P` did
     not narrow. -/
-theorem canonicalOpener_complete (μ : Entry → M) (P : Block → Prop) :
-    OpeningCompleteOn Γm Γ (canonicalOpener Γm Γ μ) μ P := by
+theorem exactOpener_complete (μ : Entry → M) (P : Block → Prop) :
+    OpeningCompleteOn Γm Γ (exactOpener Γm Γ μ) μ P := by
   intro w blk _ hpresent
   exact ⟨w, rfl, hpresent, rfl⟩
 

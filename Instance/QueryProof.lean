@@ -22,7 +22,7 @@ The bounded, succinct scheme for this same claim — a certificate of at most
 windowScheme` at `Instance.Window.binaryCover`, which reaches every window `[a, b)`,
 not only `[0, b)`). The block infrastructure that scheme is built from — `Block`,
 `blockFold`, the abstract relation `BlockOpener`, its external hypotheses
-`OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `canonicalOpener`
+`OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `exactOpener`
 — lives in `Instance.Window` too, not here: `Instance.Window` is its only user, and,
 through it, `Monimic.Grammar`'s (`Instance.Window`'s own module doc explains the
 opening relation's rationale). This module supplies what `Instance.Window` is built

@@ -207,22 +207,22 @@ info: 'Docimastic.total_subset_provenance_floor' depends on axioms: [propext, Qu
 #print axioms Docimastic.total_subset_provenance_floor
 
 /--
-info: 'Docimastic.trustSurface_partition' depends on axioms: [propext, Quot.sound]
+info: 'Docimastic.openSurface_partition' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.trustSurface_partition
+#print axioms Docimastic.openSurface_partition
 
 /--
-info: 'Docimastic.card_trustSurface_anti_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Docimastic.card_openSurface_anti_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.card_trustSurface_anti_snapshot
+#print axioms Docimastic.card_openSurface_anti_evidence
 
 /--
-info: 'Docimastic.distance_anti_snapshot_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Docimastic.distance_anti_evidence_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.distance_anti_snapshot_of_provenance_floor
+#print axioms Docimastic.distance_anti_evidence_of_provenance_floor
 
 /--
 info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
@@ -279,10 +279,10 @@ info: 'Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 #print axioms Transport.LiftChain.andScheme_enduringSound
 
 /--
-info: 'Effective.HonestGrammar.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.HonestGrammar.HonestTerm.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.HonestGrammar.CTerm_no_overclaim
+#print axioms Effective.HonestGrammar.HonestTerm.no_overclaim
 
 /--
 info: 'Effective.HonestGrammar.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -303,10 +303,12 @@ info: 'Effective.PositionalHonest.term_cell_positive_sound' depends on axioms: [
 #print axioms Effective.PositionalHonest.term_cell_positive_sound
 
 /--
-info: 'Effective.PositionalHonest.CTerm_no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.PositionalHonest.CTerm_no_overclaim
+#print axioms Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
 
 /--
 info: 'Effective.PositionalHonest.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -769,7 +771,7 @@ example : VCImageSound someImageSoundCommitment := by
 /-! ### (i) the head's example: four results settled in one record, three more
 verified by the next record's own scheme -/
 
-section HeadChain
+section TwoRecord
 
 open Transport
 open Monimic.Composition
@@ -777,174 +779,174 @@ open Monimic.Composition
 /-- A's four readings: whether the record's entries 0 through 3 are `true`
     (`List.getD` defaults a missing entry to `false`, so a record shorter
     than the position in question fails that reading). -/
-def headChainP0 (w : Record Bool) : Prop := w.getD 0 false = true
-def headChainP1 (w : Record Bool) : Prop := w.getD 1 false = true
-def headChainP2 (w : Record Bool) : Prop := w.getD 2 false = true
-def headChainP3 (w : Record Bool) : Prop := w.getD 3 false = true
+def twoRecordP0 (w : Record Bool) : Prop := w.getD 0 false = true
+def twoRecordP1 (w : Record Bool) : Prop := w.getD 1 false = true
+def twoRecordP2 (w : Record Bool) : Prop := w.getD 2 false = true
+def twoRecordP3 (w : Record Bool) : Prop := w.getD 3 false = true
 
 /-- A's claim: the four readings above, conjoined — four independent,
     non-constant, decidable record predicates (the four
-    `headChainP*`-independence examples below each exhibit a record where
+    `twoRecordP*`-independence examples below each exhibit a record where
     the other three hold and it alone fails). -/
-def headChainψ (w : Record Bool) : Prop :=
-  headChainP0 w ∧ headChainP1 w ∧ headChainP2 w ∧ headChainP3 w
+def twoRecordψ (w : Record Bool) : Prop :=
+  twoRecordP0 w ∧ twoRecordP1 w ∧ twoRecordP2 w ∧ twoRecordP3 w
 
-/-- A's verifier: checks all four readings of `headChainψ`. -/
-def headChainS : Verifier (Record Bool) := ⟨Unit, fun h _ => headChainψ h⟩
+/-- A's verifier: checks all four readings of `twoRecordψ`. -/
+def twoRecordS : Verifier (Record Bool) := ⟨Unit, fun h _ => twoRecordψ h⟩
 
-/-- The base link of the head's chain: one record, `headChainS` checking the
+/-- The base link of the head's chain: one record, `twoRecordS` checking the
     four-conjunct claim. -/
-def headChainPrev : LiftChain Bool (Record Bool) id headChainψ :=
-  .base id headChainψ headChainS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+def twoRecordPrev : LiftChain Bool (Record Bool) id twoRecordψ :=
+  .base id twoRecordψ twoRecordS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
 
-/-- `headChainS` is not the always-accepting verifier: it provably rejects
+/-- `twoRecordS` is not the always-accepting verifier: it provably rejects
     `[false]` — its first reading, entry 0, is `false`, not `true`. -/
-example : ¬ headChainS.V [false] () := by
-  unfold headChainS headChainψ headChainP0 headChainP1 headChainP2 headChainP3
+example : ¬ twoRecordS.V [false] () := by
+  unfold twoRecordS twoRecordψ twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3
   decide
 
-/-- Independence: `headChainP0` can fail while the other three hold. -/
+/-- Independence: `twoRecordP0` can fail while the other three hold. -/
 example :
-    ¬ headChainP0 [false, true, true, true] ∧ headChainP1 [false, true, true, true] ∧
-      headChainP2 [false, true, true, true] ∧ headChainP3 [false, true, true, true] := by
-  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+    ¬ twoRecordP0 [false, true, true, true] ∧ twoRecordP1 [false, true, true, true] ∧
+      twoRecordP2 [false, true, true, true] ∧ twoRecordP3 [false, true, true, true] := by
+  unfold twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3; decide
 
-/-- Independence: `headChainP1` can fail while the other three hold. -/
+/-- Independence: `twoRecordP1` can fail while the other three hold. -/
 example :
-    headChainP0 [true, false, true, true] ∧ ¬ headChainP1 [true, false, true, true] ∧
-      headChainP2 [true, false, true, true] ∧ headChainP3 [true, false, true, true] := by
-  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+    twoRecordP0 [true, false, true, true] ∧ ¬ twoRecordP1 [true, false, true, true] ∧
+      twoRecordP2 [true, false, true, true] ∧ twoRecordP3 [true, false, true, true] := by
+  unfold twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3; decide
 
-/-- Independence: `headChainP2` can fail while the other three hold. -/
+/-- Independence: `twoRecordP2` can fail while the other three hold. -/
 example :
-    headChainP0 [true, true, false, true] ∧ headChainP1 [true, true, false, true] ∧
-      ¬ headChainP2 [true, true, false, true] ∧ headChainP3 [true, true, false, true] := by
-  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+    twoRecordP0 [true, true, false, true] ∧ twoRecordP1 [true, true, false, true] ∧
+      ¬ twoRecordP2 [true, true, false, true] ∧ twoRecordP3 [true, true, false, true] := by
+  unfold twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3; decide
 
-/-- Independence: `headChainP3` can fail while the other three hold. -/
+/-- Independence: `twoRecordP3` can fail while the other three hold. -/
 example :
-    headChainP0 [true, true, true, false] ∧ headChainP1 [true, true, true, false] ∧
-      headChainP2 [true, true, true, false] ∧ ¬ headChainP3 [true, true, true, false] := by
-  unfold headChainP0 headChainP1 headChainP2 headChainP3; decide
+    twoRecordP0 [true, true, true, false] ∧ twoRecordP1 [true, true, true, false] ∧
+      twoRecordP2 [true, true, true, false] ∧ ¬ twoRecordP3 [true, true, true, false] := by
+  unfold twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3; decide
 
 /-- B's alphabet: entries are A-commitments, `Record Bool` itself (the identity
     carrier `id`, injective). -/
-abbrev HeadChainB := Record Bool
+abbrev TwoRecordB := Record Bool
 
-/-- The A commitment all four of `headChainψ`'s readings hold at — carried by
+/-- The A commitment all four of `twoRecordψ`'s readings hold at — carried by
     B's record below as the value the lift is witnessed through. -/
-def headChainE1 : HeadChainB := [true, true, true, true]
-def headChainE2 : HeadChainB := [false]
-def headChainE3 : HeadChainB := [true, true]
+def twoRecordE1 : TwoRecordB := [true, true, true, true]
+def twoRecordE2 : TwoRecordB := [false]
+def twoRecordE3 : TwoRecordB := [true, true]
 
-theorem headChainψ_E1 : headChainψ headChainE1 := by
-  unfold headChainψ headChainP0 headChainP1 headChainP2 headChainP3 headChainE1; decide
+theorem twoRecordψ_E1 : twoRecordψ twoRecordE1 := by
+  unfold twoRecordψ twoRecordP0 twoRecordP1 twoRecordP2 twoRecordP3 twoRecordE1; decide
 
 /-- B's three native claims, the `present` shape: membership of a fixed
     A-commitment. -/
-def headChainC1 : Claim HeadChainB Bool := fun w _ => headChainE1 ∈ w
-def headChainC2 : Claim HeadChainB Bool := fun w _ => headChainE2 ∈ w
-def headChainC3 : Claim HeadChainB Bool := fun w _ => headChainE3 ∈ w
+def twoRecordC1 : Claim TwoRecordB Bool := fun w _ => twoRecordE1 ∈ w
+def twoRecordC2 : Claim TwoRecordB Bool := fun w _ => twoRecordE2 ∈ w
+def twoRecordC3 : Claim TwoRecordB Bool := fun w _ => twoRecordE3 ∈ w
 
-theorem headChainC1_det : Factoring.Determined headChainC1 := fun _ _ _ => Iff.rfl
-theorem headChainC2_det : Factoring.Determined headChainC2 := fun _ _ _ => Iff.rfl
-theorem headChainC3_det : Factoring.Determined headChainC3 := fun _ _ _ => Iff.rfl
+theorem twoRecordC1_det : Factoring.Determined twoRecordC1 := fun _ _ _ => Iff.rfl
+theorem twoRecordC2_det : Factoring.Determined twoRecordC2 := fun _ _ _ => Iff.rfl
+theorem twoRecordC3_det : Factoring.Determined twoRecordC3 := fun _ _ _ => Iff.rfl
 
-theorem headChainC1_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC1 := by
+theorem twoRecordC1_mono : Factoring.Monotone (prefixGrowth TwoRecordB) twoRecordC1 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
-theorem headChainC2_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC2 := by
+theorem twoRecordC2_mono : Factoring.Monotone (prefixGrowth TwoRecordB) twoRecordC2 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
-theorem headChainC3_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainC3 := by
+theorem twoRecordC3_mono : Factoring.Monotone (prefixGrowth TwoRecordB) twoRecordC3 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
 
 /-- Independence: B's first native claim can fail while the other two hold —
-    a record carrying `headChainE2` and `headChainE3`, not `headChainE1`. -/
+    a record carrying `twoRecordE2` and `twoRecordE3`, not `twoRecordE1`. -/
 example :
-    ¬ headChainC1 [headChainE2, headChainE3] true ∧ headChainC2 [headChainE2, headChainE3] true ∧
-      headChainC3 [headChainE2, headChainE3] true := by
-  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
+    ¬ twoRecordC1 [twoRecordE2, twoRecordE3] true ∧ twoRecordC2 [twoRecordE2, twoRecordE3] true ∧
+      twoRecordC3 [twoRecordE2, twoRecordE3] true := by
+  unfold twoRecordC1 twoRecordC2 twoRecordC3 twoRecordE1 twoRecordE2 twoRecordE3; decide
 
 /-- Independence: B's second native claim can fail while the other two
-    hold — a record carrying `headChainE1` and `headChainE3`, not
-    `headChainE2`. -/
+    hold — a record carrying `twoRecordE1` and `twoRecordE3`, not
+    `twoRecordE2`. -/
 example :
-    headChainC1 [headChainE1, headChainE3] true ∧ ¬ headChainC2 [headChainE1, headChainE3] true ∧
-      headChainC3 [headChainE1, headChainE3] true := by
-  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
+    twoRecordC1 [twoRecordE1, twoRecordE3] true ∧ ¬ twoRecordC2 [twoRecordE1, twoRecordE3] true ∧
+      twoRecordC3 [twoRecordE1, twoRecordE3] true := by
+  unfold twoRecordC1 twoRecordC2 twoRecordC3 twoRecordE1 twoRecordE2 twoRecordE3; decide
 
 /-- Independence: B's third native claim can fail while the other two
     hold — the same record (i)'s rejection below uses, carrying
-    `headChainE1` and `headChainE2`, not `headChainE3`. -/
+    `twoRecordE1` and `twoRecordE2`, not `twoRecordE3`. -/
 example :
-    headChainC1 [headChainE1, headChainE2] true ∧ headChainC2 [headChainE1, headChainE2] true ∧
-      ¬ headChainC3 [headChainE1, headChainE2] true := by
-  unfold headChainC1 headChainC2 headChainC3 headChainE1 headChainE2 headChainE3; decide
+    twoRecordC1 [twoRecordE1, twoRecordE2] true ∧ twoRecordC2 [twoRecordE1, twoRecordE2] true ∧
+      ¬ twoRecordC3 [twoRecordE1, twoRecordE2] true := by
+  unfold twoRecordC1 twoRecordC2 twoRecordC3 twoRecordE1 twoRecordE2 twoRecordE3; decide
 
 /-- B's native Core claim: the conjunction of the three. -/
-def headChainφ : Claim HeadChainB Bool :=
-  Claim.and (Claim.and headChainC1 headChainC2) headChainC3
+def twoRecordφ : Claim TwoRecordB Bool :=
+  Claim.and (Claim.and twoRecordC1 twoRecordC2) twoRecordC3
 
-theorem headChainφ_det : Factoring.Determined headChainφ :=
-  and_determined (and_determined headChainC1_det headChainC2_det) headChainC3_det
-theorem headChainφ_mono : Factoring.Monotone (prefixGrowth HeadChainB) headChainφ :=
-  and_monotone (and_monotone headChainC1_mono headChainC2_mono) headChainC3_mono
+theorem twoRecordφ_det : Factoring.Determined twoRecordφ :=
+  and_determined (and_determined twoRecordC1_det twoRecordC2_det) twoRecordC3_det
+theorem twoRecordφ_mono : Factoring.Monotone (prefixGrowth TwoRecordB) twoRecordφ :=
+  and_monotone (and_monotone twoRecordC1_mono twoRecordC2_mono) twoRecordC3_mono
 
-/-- The explicit paired checker for `headChainφ`'s three conjuncts. -/
-def headChainChk (w : Record HeadChainB) (_ : Unit) : Prop :=
-  (headChainE1 ∈ w ∧ headChainE2 ∈ w) ∧ headChainE3 ∈ w
+/-- The explicit paired checker for `twoRecordφ`'s three conjuncts. -/
+def twoRecordChk (w : Record TwoRecordB) (_ : Unit) : Prop :=
+  (twoRecordE1 ∈ w ∧ twoRecordE2 ∈ w) ∧ twoRecordE3 ∈ w
 
-theorem headChainφ_checker : ∀ w ξ, headChainφ w ξ ↔ ∃ t, headChainChk w t :=
+theorem twoRecordφ_checker : ∀ w ξ, twoRecordφ w ξ ↔ ∃ t, twoRecordChk w t :=
   fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
 
 /-- The head's chain, verified at its own last record: `LiftChain.andScheme` at
     `idCommitment` over B's alphabet. -/
-noncomputable def headChainScheme :
-    Scheme (idCommitment (Entry := HeadChainB))
-      (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → HeadChainB) id headChainψ)
-        headChainφ) :=
-  headChainPrev.andScheme (Context := Bool) id Unit headChainChk headChainφ_checker
-    (idCommitment (Entry := HeadChainB))
+noncomputable def twoRecordScheme :
+    Scheme (idCommitment (Entry := TwoRecordB))
+      (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → TwoRecordB) id twoRecordψ)
+        twoRecordφ) :=
+  twoRecordPrev.andScheme (Context := Bool) id Unit twoRecordChk twoRecordφ_checker
+    (idCommitment (Entry := TwoRecordB))
 
 /-- (i), first half: `LiftChain.andScheme_enduringSound` at the concrete instance
     above — the head's example, four results settled in one record and three
     more in the next, verified by the next record's own scheme. -/
-theorem headChainScheme_enduringSound : EnduringSound headChainScheme :=
-  headChainPrev.andScheme_enduringSound (Context := Bool) id headChainφ_mono
-    Unit headChainChk headChainφ_checker (idCommitment (Entry := HeadChainB))
+theorem twoRecordScheme_enduringSound : EnduringSound twoRecordScheme :=
+  twoRecordPrev.andScheme_enduringSound (Context := Bool) id twoRecordφ_mono
+    Unit twoRecordChk twoRecordφ_checker (idCommitment (Entry := TwoRecordB))
 
 /-- (i), at the rejected record: A's lifted claim holds there, carried by
-    `headChainE1`, which satisfies all four of A's readings
-    (`headChainψ_E1`). -/
+    `twoRecordE1`, which satisfies all four of A's readings
+    (`twoRecordψ_E1`). -/
 example :
-    lift (id : Record Bool → HeadChainB) id headChainψ
-      ([headChainE1, headChainE2] : Record HeadChainB) :=
-  ⟨headChainE1, (by unfold headChainE1 headChainE2; decide), headChainE1, rfl, headChainψ_E1⟩
+    lift (id : Record Bool → TwoRecordB) id twoRecordψ
+      ([twoRecordE1, twoRecordE2] : Record TwoRecordB) :=
+  ⟨twoRecordE1, (by unfold twoRecordE1 twoRecordE2; decide), twoRecordE1, rfl, twoRecordψ_E1⟩
 
 /-- (i), at the rejected record: B's first native claim holds there. -/
-example : headChainC1 ([headChainE1, headChainE2] : Record HeadChainB) true := by
-  unfold headChainC1 headChainE1 headChainE2; decide
+example : twoRecordC1 ([twoRecordE1, twoRecordE2] : Record TwoRecordB) true := by
+  unfold twoRecordC1 twoRecordE1 twoRecordE2; decide
 
 /-- (i), at the rejected record: B's second native claim holds there. -/
-example : headChainC2 ([headChainE1, headChainE2] : Record HeadChainB) true := by
-  unfold headChainC2 headChainE1 headChainE2; decide
+example : twoRecordC2 ([twoRecordE1, twoRecordE2] : Record TwoRecordB) true := by
+  unfold twoRecordC2 twoRecordE1 twoRecordE2; decide
 
 /-- (i), second half: the scheme's verifier rejects a concrete certificate at a
     concrete commitment where the third of B's three native claims fails —
     A's lifted claim and B's first two native claims all hold at that
-    record (the three facts just above), and only `headChainE3` is absent
-    from `[headChainE1, headChainE2]`; every A-record-carrying prefix of it
+    record (the three facts just above), and only `twoRecordE3` is absent
+    from `[twoRecordE1, twoRecordE2]`; every A-record-carrying prefix of it
     inherits that absence (`List.mem_append_left`). -/
-example : ¬ ∃ c, headChainScheme.V ([headChainE1, headChainE2] : Record HeadChainB) c := by
+example : ¬ ∃ c, twoRecordScheme.V ([twoRecordE1, twoRecordE2] : Record TwoRecordB) c := by
   intro ⟨c, hacc⟩
   obtain ⟨wB, ⟨⟨_cA, _sp⟩, _w⟩, _vc⟩ := c
-  have he3 : headChainE3 ∈ wB := hacc.1.2.2
-  have hvc : wB ⊑ ([headChainE1, headChainE2] : Record HeadChainB) := hacc.2
+  have he3 : twoRecordE3 ∈ wB := hacc.1.2.2
+  have hvc : wB ⊑ ([twoRecordE1, twoRecordE2] : Record TwoRecordB) := hacc.2
   obtain ⟨u, hu⟩ := hvc
-  have hin : headChainE3 ∈ wB ++ u := List.mem_append_left u he3
+  have hin : twoRecordE3 ∈ wB ++ u := List.mem_append_left u he3
   rw [← hu] at hin
   exact absurd hin (by decide)
 
-end HeadChain
+end TwoRecord
 
 /-- (j), first half: `no_term_denotes_context_claim` at `Context := Bool` —
     no term of the language denotes the claim `fun _ ξ => ξ = true`
@@ -960,7 +962,7 @@ example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
 
 /-- (j), second half: the contrast — a term genuinely IS context-dependent
     at a nonempty record, so (j)'s first half is not "terms ignore context
-    altogether" in disguise. `row2_witness_nondegenerate` at `Entry := ℕ`,
+    altogether" in disguise. `row2_nondegenerate` at `Entry := ℕ`,
     `Context := Bool` already discharges `¬ Determined` from actual fold
     behavior at the one-entry record `[0]` (its own proof, in
     `Monimic/Grammar.lean`, exhibits the separating record concretely). -/
@@ -971,7 +973,7 @@ example :
           (Monimic.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
             (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
   obtain ⟨ξ₁, _, _, hndet⟩ :=
-    Monimic.Grammar.row2_witness_nondegenerate (Entry := ℕ) (Context := Bool)
+    Monimic.Grammar.row2_nondegenerate (Entry := ℕ) (Context := Bool)
       ⟨true, false, by decide⟩ (0 : ℕ)
   exact ⟨ξ₁, hndet⟩
 
@@ -984,7 +986,7 @@ example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (Monimic.Grammar.denote Bool
         (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)) :=
-  (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+  (Effective.HonestGrammar.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-- Row 4 (unchecked, same concrete types): its denotation is determined and
     genuinely NOT computably certifiable — the tag is not required to prove
@@ -1001,12 +1003,12 @@ example :
 
 /-- Row 1 over the positional grammar (same concrete types): the flat
     witness read through `ofFlat` still carries its computable certifiability
-    proof, so the positional `CTerm`'s obligation is inhabited. -/
+    proof, so the positional `HonestPositionalTerm`'s obligation is inhabited. -/
 example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (Monimic.PositionalGrammar.denote Bool
-        (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
-  (Effective.PositionalHonest.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+        (Effective.PositionalHonest.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
+  (Effective.PositionalHonest.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
 
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
@@ -1066,8 +1068,8 @@ example :=
 example :=
   Effective.Connectives.Tagged.no_overclaim
     (Effective.Connectives.Tagged.and
-      (.flat (Effective.HonestGrammar.row1CTerm (Entry := ℕ) (Context := Bool) 3 0 2))
-      (.not (.flat (Effective.HonestGrammar.row3CTerm (Entry := ℕ) (Context := Bool) 3))))
+      (.flat (Effective.HonestGrammar.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2))
+      (.not (.flat (Effective.HonestGrammar.row3HonestTerm (Entry := ℕ) (Context := Bool) 3))))
 
 /-! ### (o) the canonical factoring and the eight cells, at `Entry := ℕ` -/
 
@@ -1108,12 +1110,12 @@ example : failureMode Effective.computable (inferInstance : Primcodable (Record 
   · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
   · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
 
-/-! ### (p) the self-instance's cited branch, which the paper does not yet use -/
+/-! ### (p) the self-instance's vouched branch, which the paper does not yet use -/
 
-/-- A cited claim is vouched and not closed under either policy: its source's
-    vouch establishes it, and nothing corroborates it. -/
-example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .cited)] = [.attestGap] ∧
-    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .cited)] = [.attestGap] := by
+/-- A vouched claim is vouched and not closed under either policy: its
+    source's vouch establishes it, and nothing corroborates it. -/
+example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
+    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel
 
 /-! ### (q) the erasure lemma, both ways -/

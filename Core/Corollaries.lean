@@ -189,7 +189,7 @@ certifiability case is inhabited (`Checks`). -/
     paper's prose checks them: nothing downstream of a failed gate is
     reachable, so `failureMode` never needs to look past the first one that
     fails. -/
-inductive Axis where
+inductive Factor where
   | determination
   | certifiability
   | monotonicity
@@ -208,7 +208,7 @@ open Classical in
     in general, so the branching goes through `Classical.propDecidable` —
     licensed by `Classical.choice`, already in every theorem's axiom budget
     here, and consumed by this `def` for the branching alone. -/
-noncomputable def failureMode (φ : R → X → Prop) : Option Axis :=
+noncomputable def failureMode (φ : R → X → Prop) : Option Factor :=
   if Determined φ then
     if Certifiable S eR φ then
       if Monotone G φ then none else some .monotonicity

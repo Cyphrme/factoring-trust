@@ -224,12 +224,12 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
     this is never claimed as "Row 1 is the only tag reaching this conclusion." The
     checker tag is load-bearing at the computable stratum (`Effective/`,
     outside this Mathlib-free package by construction):
-    `Effective.HonestGrammar.CTerm` refines `Term` by a proof field that a
+    `Effective.HonestGrammar.HonestTerm` refines `Term` by a proof field that a
     "checked" tag (Rows 1 and 3 alone) must discharge — a genuine
     computable certifiability proof of the term's own denotation — and requires
     nothing of an "unchecked" tag, since asking for more trust than a claim
     needs is conservative, never dishonest. The resulting theorem,
-    `Effective.HonestGrammar.CTerm_no_overclaim`, is exactly the honest
+    `Effective.HonestGrammar.HonestTerm.no_overclaim`, is exactly the honest
     reading of this caveat: no tag ever claims MORE verifiability than its
     denotation has, on any of the three axes, though it may honestly claim
     less. `Effective.HonestGrammar.row1_cannot_overclaim`/
@@ -518,7 +518,7 @@ consistency with the other five and with what adequacy's nominative leg cites. -
     regardless of `w` or `ξ`. This is the mechanized form of why `cell_surjective`
     cannot be the witness adequacy cites: a "nominative" theorem built on it would
     hold vacuously, true because the underlying claim says nothing. -/
-theorem degenerate_row5_witness_determined_and_monotone {Entry Context M V : Type}
+theorem row5_degenerate_determined_and_monotone {Entry Context M V : Type}
     (Γm : FoldMonoid M) (a : Nat) (v₀ : V) :
     Factoring.Determined (denote (Entry := Entry) Context
       (Term.worldMoving (Γm := Γm) (fun _ _ => Γm.e) (fun _ => v₀) a v₀)) ∧
@@ -552,7 +552,7 @@ choice by the same unconditional argument `uncheckedFixed_also_sound`
 already gives — no separating datum needed, since
 neither property depends on the measure at all. -/
 
-theorem row1_witness_nondegenerate :
+theorem row1_nondegenerate :
     Term.cell (Context := Context) (Term.checkedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row1 ∧
     Factoring.Determined (denote Context (Term.checkedFixed (Γm := listMonoid Entry)
@@ -562,7 +562,7 @@ theorem row1_witness_nondegenerate :
   ⟨rfl, rangeClaim_determined (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false,
     rangeClaim_monotone (listMonoid Entry) Context (fun e' => [e']) List.isEmpty 0 1 false⟩
 
-theorem row4_witness_nondegenerate :
+theorem row4_nondegenerate :
     Term.cell (Context := Context) (Term.uncheckedFixed (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 1 false) = .row4 ∧
     Factoring.Determined (denote Context (Term.uncheckedFixed (Γm := listMonoid Entry)
@@ -582,7 +582,7 @@ carries no inhabitant, so `e` is supplied, never manufactured, matching the
 `isTip_not_monotone`/
 `absenceClaim_not_monotone` idiom already in this corpus). -/
 
-theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
+theorem row3_nondegenerate [Nonempty Context] (e : Entry) :
     Term.cell (Context := Context) (Term.checkedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 true) = .row3 ∧
     Factoring.Determined (denote Context (Term.checkedMoving (Γm := listMonoid Entry)
@@ -598,7 +598,7 @@ theorem row3_witness_nondegenerate [Nonempty Context] (e : Entry) :
     rw [List.drop_zero, List.nil_append, foldAll_singleton]
     simp
 
-theorem row6_witness_nondegenerate [Nonempty Context] (e : Entry) :
+theorem row6_nondegenerate [Nonempty Context] (e : Entry) :
     Term.cell (Context := Context) (Term.uncheckedMoving (Γm := listMonoid Entry)
         (fun e' => [e']) List.isEmpty 0 true) = .row6 ∧
     Factoring.Determined (denote Context (Term.uncheckedMoving (Γm := listMonoid Entry)
@@ -627,7 +627,7 @@ window to fail `Monotone`: at the *same* fixed context, extending `[e]` to `[e, 
 doubles the fold (`[ξ₁, ξ₁]` vs `[ξ₁]`), a length mismatch independent of any
 property of `e`. -/
 
-theorem row2_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+theorem row2_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
       Term.cell (Context := Context) (Term.worldFixed (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 1 [ξ₁]) = .row2 ∧
@@ -646,7 +646,7 @@ theorem row2_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e :
   injection hQ with h
   exact hne h.symm
 
-theorem row5_witness_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+theorem row5_nondegenerate (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     ∃ ξ₁ : Context,
       Term.cell (Context := Context) (Term.worldMoving (Γm := listMonoid Context)
           (fun (_ : Entry) ξ => [ξ]) id 0 [ξ₁]) = .row5 ∧
@@ -717,7 +717,7 @@ not restated there. What stays mechanized here, over the flat grammar
 directly: `worldFixed_no_uniform_fold` — the world-measure rows (2, 5)
 genuinely need the ambient context, so no single context-independent fold
 represents a `worldFixed` term, given a separating context pair — and
-`degenerate_row5_witness_determined_and_monotone`, the counterexample showing
+`row5_degenerate_determined_and_monotone`, the counterexample showing
 nominative realization is false as an unconditional universal.
 
 Scoped out: the claim connectives (`∧`/`∨`/`| k`) and the closure judgment
@@ -740,7 +740,7 @@ Record Entry).drop a`, both `[]` for any `a`/`b`, collapsing `rangeFold`/
 `foldAll` to the monoid unit `Γm.e` (`foldAll_nil`) regardless of which
 measure `fun e => μ e ξ` was supplied — so `worldFixed`/`worldMoving` are
 context-blind there too, even though they are genuinely context-*dependent*
-at a nonempty record (`row2_witness_nondegenerate`/`row5_witness_nondegenerate`
+at a nonempty record (`row2_nondegenerate`/`row5_nondegenerate`
 above already exhibit that, concretely, at `[e]`).
 
 This is a fact about the **term language's** denotations specifically — the

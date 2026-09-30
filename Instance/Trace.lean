@@ -7,7 +7,7 @@ The paper's interval figure (the open surface partitioned between the
 provenance floor and the total ceiling) is not drawn by hand: it is the
 trace this module computes, over one concrete closure and one fixed
 sequence of admissions, with `Docimastic`'s own definitions — `depclosure`,
-`classify`, `trustSurface`, `surfaceSeeds`/`surfaceVouched`/
+`classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
 `surfaceAnonymous`, `distance` — evaluated at every prefix of that
 sequence. To change the figure, change the instance here; the drawing
 tool (`docs/paper/tools/make_fig_interval.py`) reads the JSON `main`
@@ -17,7 +17,7 @@ prints and lays the cells out.
 
 ## The instance
 
-Eight members, payload `Unit`, one admitted signer, every gate passing:
+Eight members, payload `Unit`, one admitted signer, every wellFormed passing:
 
 | id | shape                | inputs |
 |----|----------------------|--------|
@@ -31,7 +31,7 @@ Eight members, payload `Unit`, one admitted signer, every gate passing:
 | 8  | derived (the root)   | 7, 6   |
 
 Ten admissions, `v` a vouch for the id and `c` a corroboration of it:
-`v4 c4 v5 v7 c5 c6 v6 v8 c7 c8`. Snapshot `σ k` is the first `k` of them.
+`v4 c4 v5 v7 c5 c6 v6 v8 c7 c8`. EvidenceRecord `σ k` is the first `k` of them.
 
 Chosen so the trace exhibits every fact the figure's caption names, and
 two the caption does not: the vouched part rises only when a vouch takes a
@@ -68,8 +68,8 @@ open Docimastic
 /-- One admitted signer, admitted for both species. -/
 def P : Policy Unit := ⟨fun _ => true, fun _ => true⟩
 
-def gate : Unit → Bool := fun _ => true
-def tagOf : Unit → Unit := fun _ => ()
+def wellFormed : Unit → Bool := fun _ => true
+def labelOf : Unit → Unit := fun _ => ()
 def closureOk : Unit → Bool := fun _ => true
 
 def s1 : Node Unit := .ground 1 true
@@ -90,10 +90,10 @@ def admissions : List (Evidence Unit Unit) :=
     .corroboration () 5, .corroboration () 6, .vouch () 6 (), .vouch () 8 (),
     .corroboration () 7, .corroboration () 8 ]
 
-/-- Snapshot `k`: the first `k` admissions. Consecutive snapshots are
-    prefixes, so `SnapshotExt (σ k) (σ (k+1))` holds and every growth
+/-- EvidenceRecord `k`: the first `k` admissions. Consecutive snapshots are
+    prefixes, so `EvidenceExt (σ k) (σ (k+1))` holds and every growth
     theorem of `Docimastic.Accounting` applies between adjacent columns. -/
-def σ (k : Nat) : Snapshot Unit Unit := admissions.take k
+def σ (k : Nat) : EvidenceRecord Unit Unit := admissions.take k
 
 /-- The number of snapshots: the empty one plus one per admission. -/
 def snapshots : Nat := admissions.length + 1
@@ -101,22 +101,22 @@ def snapshots : Nat := admissions.length + 1
 /-! ## The two marks, made executable -/
 
 /-- `ProvenanceFloor` at `σ`, as a `Bool`: the anonymous part is empty. -/
-def floorB (σ : Snapshot Unit Unit) : Bool :=
-  (surfaceAnonymous gate tagOf closureOk P σ root).isEmpty
+def floorB (σ : EvidenceRecord Unit Unit) : Bool :=
+  (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
 /-- `Total` at `σ`, as a `Bool`: the vouched and anonymous parts are both
     empty. -/
-def ceilingB (σ : Snapshot Unit Unit) : Bool :=
-  (surfaceVouched gate tagOf closureOk P σ root).isEmpty &&
-    (surfaceAnonymous gate tagOf closureOk P σ root).isEmpty
+def ceilingB (σ : EvidenceRecord Unit Unit) : Bool :=
+  (surfaceVouched wellFormed labelOf closureOk P σ root).isEmpty &&
+    (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
-theorem floorB_iff (σ : Snapshot Unit Unit) :
-    floorB σ = true ↔ ProvenanceFloor gate tagOf P σ root := by
-  rw [provenance_floor_iff_no_anonymous gate tagOf closureOk P σ root]
+theorem floorB_iff (σ : EvidenceRecord Unit Unit) :
+    floorB σ = true ↔ ProvenanceFloor wellFormed labelOf P σ root := by
+  rw [provenance_floor_iff_no_anonymous wellFormed labelOf closureOk P σ root]
   simp [floorB, List.isEmpty_iff]
 
-theorem ceilingB_iff (σ : Snapshot Unit Unit) :
-    ceilingB σ = true ↔ Total gate tagOf closureOk P σ root := by
+theorem ceilingB_iff (σ : EvidenceRecord Unit Unit) :
+    ceilingB σ = true ↔ Total wellFormed labelOf closureOk P σ root := by
   rw [total_iff_no_vouched_no_anonymous]
   simp [ceilingB, List.isEmpty_iff]
 
@@ -126,8 +126,8 @@ def ids (l : List (Node Unit)) : List Nat := l.map Node.id
 
 /-- The members `classify` puts in `.closed` at `σ` — the complement of the
     surface within the closure. -/
-def closedPart (σ : Snapshot Unit Unit) : List (Node Unit) :=
-  (depclosure root).filter fun m => decide (classify gate tagOf closureOk P σ m = .closed)
+def closedPart (σ : EvidenceRecord Unit Unit) : List (Node Unit) :=
+  (depclosure root).filter fun m => decide (classify wellFormed labelOf closureOk P σ m = .closed)
 
 /-- One column of the figure: the snapshot index, the admission that
     produced it (`""` for the empty snapshot), and the four parts by id. -/
@@ -158,11 +158,11 @@ def row (k : Nat) : Row :=
     kind := kind
     target := target
     closed := ids (closedPart (σ k))
-    seeds := ids (surfaceSeeds gate tagOf closureOk P (σ k) root)
-    vouched := ids (surfaceVouched gate tagOf closureOk P (σ k) root)
-    anonymous := ids (surfaceAnonymous gate tagOf closureOk P (σ k) root)
-    surface := card (trustSurface gate tagOf closureOk P (σ k) root)
-    distance := distance gate tagOf closureOk P (σ k) root
+    seeds := ids (surfaceSeeds wellFormed labelOf closureOk P (σ k) root)
+    vouched := ids (surfaceVouched wellFormed labelOf closureOk P (σ k) root)
+    anonymous := ids (surfaceAnonymous wellFormed labelOf closureOk P (σ k) root)
+    surface := card (openSurface wellFormed labelOf closureOk P (σ k) root)
+    distance := distance wellFormed labelOf closureOk P (σ k) root
     floor := floorB (σ k)
     ceiling := ceilingB (σ k) }
 

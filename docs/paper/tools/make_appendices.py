@@ -31,7 +31,7 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
   - Instance/SelfInstance.lean, in the Lean tree — the paper graded by
     its own standing calculus: one entry per claim, in the guide's
     order, its obligation id and grade, and two theorems checked by
-    kernel evaluation that each grade is `Ceiling.classify`'s verdict
+    kernel evaluation that each grade is `Docimastic.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
     that admits the reader's re-run of an argument (the instantiation
     is `Instance/Grades.lean`). `lake build` checks it; rebuild after
@@ -693,8 +693,8 @@ def spells(name: str, found: str | None) -> bool:
     """Whether the text at the recorded position spells this declaration.
 
     Source writes whatever suffix of the qualified name the surrounding
-    `namespace` leaves it: `Ceiling.distance` is written `distance`, and
-    `Witness.Composition.Claim.and` is written `Claim.and`."""
+    `namespace` leaves it: `Docimastic.distance` is written `distance`, and
+    `Monimic.Composition.Claim.and` is written `Claim.and`."""
     return found is not None and (found == name or name.endswith("." + found))
 
 
@@ -1314,8 +1314,8 @@ def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
 LEAN_GRADE = {
     "machine": "mechanized",
     "reader": "reasoned",
-    "cited": "cited",
-    "directive": "stipulated",
+    "cited": "vouched",
+    "directive": "given",
     "anonymous": "anonymous",
 }
 
@@ -1358,8 +1358,8 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "]\n"
         "\n"
         "/-- **The grades are the calculus's verdicts, admitting only the\n"
-        "    build.** Stipulated claims are imported, anonymous ones\n"
-        "    unestablished, cited and reasoned ones vouched, mechanized ones\n"
+        "    build.** Given claims are given, anonymous ones\n"
+        "    unestablished, vouched and reasoned ones vouched, mechanized ones\n"
         "    closed. -/\n"
         "theorem grades_machineOnly :\n"
         "    verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by\n"

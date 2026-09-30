@@ -77,7 +77,7 @@ destructuring it could be shown equal to an independently-built term (not a
 missing tactic, the semantics of `Prop`-valued `Exists`). Both theorems
 instead state their property of the *named* term the proof constructs — `PositionalTerm.checkedFixed`/`checkedMoving` at
 `measureOf hh` — the same shape `adequacy_nominative`'s sources
-(`Monimic.Grammar.row1_witness_nondegenerate` and its five siblings) always
+(`Monimic.Grammar.row1_nondegenerate` and its five siblings) always
 had, which is what let *their* witnesses route through `ofFlat` by `rfl` all
 along. This is strictly stronger than the existential: a caller who only
 wants "some term denotes this" recovers it in one line, `⟨_, coverage hhh ..⟩`,
@@ -577,24 +577,24 @@ theorem adequacy_nominative [Nonempty Context] (hnt : ∃ ξ ξ' : Context, ξ �
         ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
           (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row1_witness_nondegenerate (Context := Context)
+  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row1_nondegenerate (Context := Context)
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
   · obtain ⟨ξ₁, hcell, hmono, hndet⟩ :=
-      Monimic.Grammar.row2_witness_nondegenerate (Context := Context) hnt e
+      Monimic.Grammar.row2_nondegenerate (Context := Context) hnt e
     exact ⟨ξ₁, rfl, denote_ofFlat_monotone hmono (fun w => Nat.zero_le _),
       denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row3_witness_nondegenerate (Context := Context) e
+  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row3_nondegenerate (Context := Context) e
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row4_witness_nondegenerate (Context := Context)
+  · obtain ⟨hcell, hdet, hmono⟩ := Monimic.Grammar.row4_nondegenerate (Context := Context)
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_monotone hmono (fun w => Nat.zero_le _)⟩
   · obtain ⟨ξ₁, hcell, hndet, hnmono⟩ :=
-      Monimic.Grammar.row5_witness_nondegenerate (Context := Context) hnt e
+      Monimic.Grammar.row5_nondegenerate (Context := Context) hnt e
     exact ⟨ξ₁, rfl, denote_ofFlat_not_determined hndet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
-  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row6_witness_nondegenerate (Context := Context) e
+  · obtain ⟨hcell, hdet, hnmono⟩ := Monimic.Grammar.row6_nondegenerate (Context := Context) e
     exact ⟨rfl, denote_ofFlat_determined hdet (fun w => Nat.zero_le _),
       denote_ofFlat_not_monotone hnmono (fun w => Nat.zero_le _)⟩
 

@@ -17,14 +17,14 @@ is minimal and bounded. No Mathlib dependency anywhere in this package;
 
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates. Establishment is
-`gate ∧ admitted-vouch`; closure additionally demands
+`wellFormed ∧ admitted-vouch`; closure additionally demands
 `admitted-corroboration ∧ domain-closure ∧ recursive closure`. This is NOT
 domain parochialism promoted to a core — it is the derived/asserted evidence
 partition made structural: every `closed`
 verdict rests on at least one **derived** item (a corroboration — a
 re-runnable record, closing what is certifiable from the record) and at
 least one **asserted** item (a vouch — keyed judgment, closing what is not
-record-determined and hence, by the gate, closable by testimony only). The
+record-determined and hence, by the wellFormed, closable by testimony only). The
 two mandatory species are the determination split showing up in the
 accounting. Monotonicity is *not* promoted to a third evidence species here
 — it enters as σ-relativity (retraction-as-omission and re-evaluation), not
@@ -38,10 +38,10 @@ second instance — one instance, one fixed shape.
 ## Module map
 
 * `Docimastic.Node` — `Node`, `depclosure`, seeds.
-* `Docimastic.Evidence` — `Evidence`, `Snapshot`, `Policy`.
+* `Docimastic.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
 * `Docimastic.Classify` — `established`, `corroborated`, `classify`, and the
   cascade lemmas.
-* `Docimastic.Accounting` — `trustSurface`, `basis`, `Total`, and the
+* `Docimastic.Accounting` — `openSurface`, `basis`, `Total`, and the
   completeness/non-vacuity theorems.
 * `Docimastic.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-floor/total marks as
@@ -52,9 +52,9 @@ second instance — one instance, one fixed shape.
 
 ## The instance interface
 
-Each instance over this one neutral core supplies: concrete `Payload`, `Tag`,
-`Signer` types (with `[DecidableEq Tag]`); the three payload predicates
-`gate`, `tagOf`, `closureOk`; its own binding claim `φ_bind : Factoring.Claim`
+Each instance over this one neutral core supplies: concrete `Payload`, `Label`,
+`Signer` types (with `[DecidableEq Label]`); the three payload predicates
+`wellFormed`, `labelOf`, `closureOk`; its own binding claim `φ_bind : Factoring.Claim`
 with its `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit,
 never proved, never a fresh axiom); a seed inventory; and the four
 non-vacuity witnesses (a closed node; a `Total` closure through a seed; a

@@ -2,7 +2,7 @@ import Core
 import Docimastic.Accounting
 
 /-!
-# Docimastic — Ceiling: the gate's scheme-world result forces the accounting-world
+# Docimastic — Ceiling: the wellFormed's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
 The determination gate (`Factoring.determination_gate`) proves a scheme-world
@@ -276,7 +276,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
   rw [Discharges, hrec]
 
 -- ===========================================================================
--- The gate: nothing is discharged
+-- The wellFormed: nothing is discharged
 -- ===========================================================================
 
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
@@ -352,7 +352,7 @@ end DischargesNonvacuity
 -- The seed junction: surface lower bound, genuinely joint
 -- ===========================================================================
 
-variable {Tag Signer : Type} [DecidableEq Tag]
+variable {Label Signer : Type} [DecidableEq Label]
 
 /-- **The quantified-over-schemes seed junction.** For EVERY
     scheme `S : Scheme Γ φ_bind`, every seed `m` in `a`'s closure is
@@ -369,13 +369,13 @@ variable {Tag Signer : Type} [DecidableEq Tag]
 theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
-    (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : Snapshot Signer Tag) :
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
     ∀ S : Scheme Γ φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ trustSurface gate tagOf closureOk P σ a :=
+      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
   fun S m hmem hseed =>
     ⟨no_seed_discharged Γ φ_bind hfiber ρ S m,
-     seeds_always_residual gate tagOf closureOk P σ a m hmem hseed⟩
+     seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================
 -- The ceiling: minimality attained, not merely bounded
@@ -387,31 +387,31 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
     of the total ceiling. Restates
     `Docimastic.Accounting.total_iff_every_nonseed_closed` (stated in
     accounting-internal terms) in the companion theorem's own vocabulary
-    (`trustSurface`/seed-filter over `depclosure`). -/
-theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : Snapshot Signer Tag)
+    (`openSurface`/seed-filter over `depclosure`). -/
+theorem ceiling_minimality (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a : Node Payload) :
-    Total gate tagOf closureOk P σ a ↔
-      trustSurface gate tagOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?) := by
+    Total wellFormed labelOf closureOk P σ a ↔
+      openSurface wellFormed labelOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?) := by
   constructor
   · intro hTotal
-    have hnonseed := (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mp hTotal
-    show (depclosure a).filter (fun m => !decide (classify gate tagOf closureOk P σ m = .closed)) =
+    have hnonseed := (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal
+    show (depclosure a).filter (fun m => !decide (classify wellFormed labelOf closureOk P σ m = .closed)) =
         (depclosure a).filter (fun m => m.seed?)
     apply List.filter_congr
     intro m hmem
     by_cases hseed : m.seed? = true
-    · simp [hseed, seeds_are_imports gate tagOf closureOk P σ m hseed]
+    · simp [hseed, seeds_are_given wellFormed labelOf closureOk P σ m hseed]
     · have hnotseed : m.seed? = false := by simpa using hseed
       simp [hnotseed, hnonseed m hmem hnotseed]
   · intro heq
-    apply (total_iff_every_nonseed_closed gate tagOf closureOk P σ a).mpr
+    apply (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mpr
     intro m hmem hnotseed
-    by_cases hnc : classify gate tagOf closureOk P σ m = .closed
+    by_cases hnc : classify wellFormed labelOf closureOk P σ m = .closed
     · exact hnc
     · exfalso
-      have hmemSurface : m ∈ trustSurface gate tagOf closureOk P σ a := by
-        simp only [trustSurface, List.mem_filter]
+      have hmemSurface : m ∈ openSurface wellFormed labelOf closureOk P σ a := by
+        simp only [openSurface, List.mem_filter]
         exact ⟨hmem, by simp [hnc]⟩
       rw [heq] at hmemSurface
       simp only [List.mem_filter] at hmemSurface
@@ -422,8 +422,8 @@ theorem ceiling_minimality (gate : Payload → Bool) (tagOf : Payload → Tag)
 -- Growth alignment — resolved in two halves
 -- ===========================================================================
 
-/-! The accounting-internal half — `SnapshotExt`, `corroborated_mono_snapshot`,
-`established_mono_snapshot`, `classify_closed_mono_snapshot` — now lives in
+/-! The accounting-internal half — `EvidenceExt`, `corroborated_mono_evidence`,
+`established_mono_evidence`, `classify_closed_mono_evidence` — now lives in
 `Docimastic.Classify`, where `corroborated`/`established`/`classify` themselves
 are defined; this file consumes it (via `Accounting` → `Classify`) rather
 than restating it. Only the `Total` corollary below, whose subject is this
@@ -431,18 +431,18 @@ file's own `Total`, stays here. -/
 
 /-- The `Total` corollary: totality, once achieved, survives every further
     extension of the evidence snapshot. -/
-theorem total_mono_snapshot (gate : Payload → Bool) (tagOf : Payload → Tag)
-    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : Snapshot Signer Tag}
-    (hext : SnapshotExt σ σ') (a : Node Payload) (hTotal : Total gate tagOf closureOk P σ a) :
-    Total gate tagOf closureOk P σ' a := by
+theorem total_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
+    (hext : EvidenceExt σ σ') (a : Node Payload) (hTotal : Total wellFormed labelOf closureOk P σ a) :
+    Total wellFormed labelOf closureOk P σ' a := by
   rw [total_iff_every_nonseed_closed] at hTotal ⊢
   intro m hmem hnotseed
-  exact classify_closed_mono_snapshot gate tagOf closureOk P hext m (hTotal m hmem hnotseed)
+  exact classify_closed_mono_evidence wellFormed labelOf closureOk P hext m (hTotal m hmem hnotseed)
 
 /-! **Growth alignment, cross-domain half — resolved by `RecordRealization`
 above.** "Record extension `⊑`" is an order on `Factoring.Record`;
-`SnapshotExt` above is an order on `Docimastic.Snapshot Signer Tag` — the two
-stay genuinely disjoint (this section's `SnapshotExt` facts are unconditional
+`EvidenceExt` above is an order on `Docimastic.EvidenceRecord Signer Label` — the two
+stay genuinely disjoint (this section's `EvidenceExt` facts are unconditional
 and never need a realization at all). `RecordRealization`'s own (R1) IS the
 growth-alignment hypothesis, scoped to `a`'s closure — `ρ.faithful` is
 literally "`depclosure`-membership within `a`'s own closure transports to
@@ -465,34 +465,34 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- `ceiling`, restated — φ_bind and a genuinely linked
 -- ===========================================================================
 
-/-- **`ceiling`.** The companion display: the gate
+/-- **`ceiling`.** The companion display: the wellFormed
     (`Factoring.determination_gate`); the quantified-over-schemes seed junction
     (`seeds_undischargeable_and_residual`); the ceiling's minimality
     equality (`ceiling_minimality`); and completeness
     (`total_carries_both_species` — per-member: each non-seed closure member
     is `derived`, and both counted items name that member's own `id`, the
-    vouch its own `tagOf` payload besides). `ρ` is threaded through
+    vouch its own `labelOf` payload besides). `ρ` is threaded through
     for `Discharges` to be well-typed — supplied by the caller (an instance)
     or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
 theorem ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
-    (gate : Payload → Bool) (tagOf : Payload → Tag) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : Snapshot Signer Tag) :
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
     (¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S) ∧
     (∀ S : Scheme Γ φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ trustSurface gate tagOf closureOk P σ a) ∧
-    (Total gate tagOf closureOk P σ a →
-      trustSurface gate tagOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?)) ∧
-    (Total gate tagOf closureOk P σ a →
+      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a) ∧
+    (Total wellFormed labelOf closureOk P σ a →
+      openSurface wellFormed labelOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?)) ∧
+    (Total wellFormed labelOf closureOk P σ a →
       ∀ m ∈ depclosure a, m.seed? = false →
         ∃ i payload inputs, m = .derived i payload inputs ∧
-          (∃ s, Evidence.corroboration (Tag := Tag) s i ∈ basis gate tagOf closureOk P σ a) ∧
-          (∃ s, Evidence.vouch s i (tagOf payload) ∈ basis gate tagOf closureOk P σ a)) :=
+          (∃ s, Evidence.corroboration (Label := Label) s i ∈ basis wellFormed labelOf closureOk P σ a) ∧
+          (∃ s, Evidence.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a)) :=
   ⟨determination_gate hfiber,
-   seeds_undischargeable_and_residual Γ φ_bind hfiber a ρ gate tagOf closureOk P σ,
-   fun hTotal => (ceiling_minimality gate tagOf closureOk P σ a).mp hTotal,
+   seeds_undischargeable_and_residual Γ φ_bind hfiber a ρ wellFormed labelOf closureOk P σ,
+   fun hTotal => (ceiling_minimality wellFormed labelOf closureOk P σ a).mp hTotal,
    fun hTotal m hmem hnotSeed =>
-     total_carries_both_species gate tagOf closureOk P σ a hTotal m hmem hnotSeed⟩
+     total_carries_both_species wellFormed labelOf closureOk P σ a hTotal m hmem hnotSeed⟩
 
 -- ===========================================================================
 -- Non-vacuity for the junction itself
@@ -507,13 +507,13 @@ section Nonvacuity
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
 def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩
-def wSnap : Snapshot Unit Unit := [.vouch () 1 (), .corroboration () 1]
-def wGate : Unit → Bool := fun _ => true
+def wSnap : EvidenceRecord Unit Unit := [.vouch () 1 (), .corroboration () 1]
+def wWellFormed : Unit → Bool := fun _ => true
 def wTagOf : Unit → Unit := fun _ => ()
 def wClosureOk : Unit → Bool := fun _ => true
 
-theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
-  apply (total_iff_every_nonseed_closed wGate wTagOf wClosureOk wPolicy wSnap wNode).mpr
+theorem wNode_total : Total wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+  apply (total_iff_every_nonseed_closed wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mpr
   intro m hmem hnotseed
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
@@ -521,7 +521,7 @@ theorem wNode_total : Total wGate wTagOf wClosureOk wPolicy wSnap wNode := by
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Docimastic.classify, established, corroborated, wGate, wTagOf, wClosureOk,
+  · simp [Docimastic.classify, established, corroborated, wWellFormed, wTagOf, wClosureOk,
       wPolicy, wSnap, Node.id, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
@@ -541,14 +541,14 @@ theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) 
       (¬ ∃ S : Scheme idCommitment φ_bind, SnapshotSound S) ∧
       (∀ S : Scheme idCommitment φ_bind, ∀ m ∈ depclosure wNode, m.seed? = true →
         ¬ Discharges idCommitment φ_bind (countRealization e wNode) S m ∧
-          m ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode) ∧
-      trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode =
+          m ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode) ∧
+      openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode =
         (depclosure wNode).filter (fun m => m.seed?) := by
   obtain ⟨φ_bind, hnd⟩ := exists_undetermined_claim hnt
   exact ⟨φ_bind, hnd, determination_gate hnd,
     seeds_undischargeable_and_residual idCommitment φ_bind hnd wNode (countRealization e wNode)
-      wGate wTagOf wClosureOk wPolicy wSnap,
-    (ceiling_minimality wGate wTagOf wClosureOk wPolicy wSnap wNode).mp wNode_total⟩
+      wWellFormed wTagOf wClosureOk wPolicy wSnap,
+    (ceiling_minimality wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mp wNode_total⟩
 
 end Nonvacuity
 
@@ -580,10 +580,10 @@ section Strictness
     completeness conjunct firing on a real instance — the one conjunct
     `ceiling_nonvacuous` does not reach. -/
 theorem total_pins_to_its_member :
-    ∃ s, Evidence.corroboration (Tag := Unit) s wNode.id ∈
-      basis wGate wTagOf wClosureOk wPolicy wSnap wNode := by
+    ∃ s, Evidence.corroboration (Label := Unit) s wNode.id ∈
+      basis wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
   obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
-    total_carries_both_species wGate wTagOf wClosureOk wPolicy wSnap wNode wNode_total
+    total_carries_both_species wWellFormed wTagOf wClosureOk wPolicy wSnap wNode wNode_total
       wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
   have hid : wNode.id = i := by rw [hm]; rfl
   rw [hid]
@@ -604,26 +604,26 @@ def wUncounted : Node Unit := .derived 2 () [wNode]
     hypotheses are untouched. -/
 theorem anonymous_basis_claim_is_degenerate :
     wUncounted ∈ depclosure wUncounted ∧ wUncounted.seed? = false ∧
-      ((∃ e ∈ basis wGate wTagOf wClosureOk wPolicy wSnap wUncounted,
+      ((∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
           ∃ s t, e = Evidence.corroboration s t) ∧
-        (∃ e ∈ basis wGate wTagOf wClosureOk wPolicy wSnap wUncounted,
+        (∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
           ∃ s t tag, e = Evidence.vouch s t tag)) ∧
-      ¬ (∃ s, Evidence.corroboration (Tag := Unit) s wUncounted.id ∈
-          basis wGate wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
-      ¬ Total wGate wTagOf wClosureOk wPolicy wSnap wUncounted := by
+      ¬ (∃ s, Evidence.corroboration (Label := Unit) s wUncounted.id ∈
+          basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
+      ¬ Total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted := by
   refine ⟨self_mem_depclosure wUncounted, by simp [wUncounted, Node.seed?], ⟨?_, ?_⟩, ?_, ?_⟩
   · refine ⟨Evidence.corroboration () 1, ?_, (), 1, rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wGate, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?]
   · refine ⟨Evidence.vouch () 1 (), ?_, (), 1, (), rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wGate, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?]
   · rintro ⟨s, hs⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wGate, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?] at hs
-  · refine unclosed_member_defeats_total wGate wTagOf wClosureOk wPolicy wSnap wUncounted
+  · refine unclosed_member_defeats_total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted
       wUncounted (self_mem_depclosure wUncounted) (by simp [wUncounted, Node.seed?]) ?_
-    simp [wUncounted, wNode, classify, established, wGate, wTagOf, wPolicy, wSnap]
+    simp [wUncounted, wNode, classify, established, wWellFormed, wTagOf, wPolicy, wSnap]
 
 end Strictness
 
@@ -633,7 +633,7 @@ end Strictness
 
 /-! **A different question from both blocks above.** Non-vacuity asks whether
 `ceiling`'s hypotheses are inhabited; strictness asks whether a conclusion is
-degenerate. This section asks whether `trustSurface` FACTORS through
+degenerate. This section asks whether `openSurface` FACTORS through
 `recordOf` at all — whether the accounting could, in principle, be recomputed
 from the record alone rather than from `Node Payload` directly.
 
@@ -644,7 +644,7 @@ same function*, not merely as equal values (`countRealization`'s `recordOf`
 field is `countRecordOf e`, which never consults its scoping argument `a` at
 all). They differ only in `id`: `wNode` carries `1`, the id `wSnap`'s evidence
 targets; `wUntargeted` carries `2`, which `wSnap` targets nothing. Under the
-SAME `wGate`/`wTagOf`/`wClosureOk`/`wPolicy`/`wSnap`, that one-field
+SAME `wWellFormed`/`wTagOf`/`wClosureOk`/`wPolicy`/`wSnap`, that one-field
 difference is invisible to the record (`recCount` never reads `id`) but
 decisive for `classify`: `wNode` closes (`wNode_total`'s computation) and so
 is *absent* from its own trust surface, while `wUntargeted` fails
@@ -654,9 +654,9 @@ at a glance as membership in a list, not a fact requiring a decision
 procedure to see.
 
 **What this rules out.** No function `F : Record → List (Node Payload)` can
-recover `trustSurface a` from `ρ.recordOf a` alone, for a fixed accounting
-context (`gate`, `tagOf`, `closureOk`, `P`, `σ`) and *varying over every
-domain-supplied `RecordRealization`* — `trustSurface_not_function_of_record`
+recover `openSurface a` from `ρ.recordOf a` alone, for a fixed accounting
+context (`wellFormed`, `labelOf`, `closureOk`, `P`, `σ`) and *varying over every
+domain-supplied `RecordRealization`* — `openSurface_not_function_of_record`
 below derives a contradiction from assuming one exists. Consequently the
 accounting is not a fold over `Factoring.Record`: `Node`'s `id` (and, by the
 same argument applied to `established`/`corroborated`, its `payload`) carries
@@ -667,8 +667,8 @@ definition: a content- or identity-informative `recordOf` cannot satisfy R1
 once a closure branches).
 
 **What this does NOT rule out.**
-- It does not question `trustSurface`'s own definition: `trustSurface` is,
-  trivially and by construction, a function of `(Node Payload, gate, tagOf,
+- It does not question `openSurface`'s own definition: `openSurface` is,
+  trivially and by construction, a function of `(Node Payload, wellFormed, labelOf,
   closureOk, P, σ)` — the five arguments it is literally applied to. The claim
   concerns only whether it *additionally* factors through the strictly
   smaller quotient `recordOf` induces on `Node Payload`.
@@ -676,14 +676,14 @@ once a closure branches).
   content-varying instance is admissible in general. What it shows is that
   `recordOf`'s own type (`Record = List
   Entry`, with no `id` or `Payload` field) need not retain enough to
-  reconstruct `trustSurface`, and `countRealization` is a genuine
+  reconstruct `openSurface`, and `countRealization` is a genuine
   `RecordRealization` witnessing that it does not — one witness suffices to refute a
   universally-quantified `∃ F`.
 - It does not touch anything `ceiling`, `no_seed_discharged`,
   `seeds_undischargeable_and_residual`, `ceiling_minimality`, or growth alignment already
   established; those all consume `RecordRealization` for `Discharges`
   (the scheme-world side), never as a purported *source* for
-  `trustSurface` (the accounting-world side). This section is the first
+  `openSurface` (the accounting-world side). This section is the first
   place the two are compared directly. -/
 
 section RecordDoesNotDetermineTrustSurface
@@ -698,17 +698,17 @@ def wUntargeted : Node Unit := .derived 2 () [Node.ground 0 true]
     id `1`, not `wUntargeted.id = 2`, so `classify` cannot even reach the
     corroboration/closure conjuncts — the establishment clause fires first. -/
 theorem wUntargeted_establishGap :
-    classify wGate wTagOf wClosureOk wPolicy wSnap wUntargeted = .establishGap := by
-  have hnp : established wGate wTagOf wPolicy wSnap 2 () = false := by
-    simp [established, wGate, wPolicy, wSnap]
-  show classify wGate wTagOf wClosureOk wPolicy wSnap (Node.derived 2 () [Node.ground 0 true]) = _
-  simp [classify, hnp]
+    classify wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted = .anonymous := by
+  have hChk : established wWellFormed wTagOf wPolicy wSnap 2 () = false := by
+    simp [established, wWellFormed, wPolicy, wSnap]
+  show classify wWellFormed wTagOf wClosureOk wPolicy wSnap (Node.derived 2 () [Node.ground 0 true]) = _
+  simp [classify, hChk]
 
 /-- `wUntargeted` sits in its own trust surface — the visible half of the
     difference: unlike `wNode` (`wNode_total`), it never closes. -/
-theorem wUntargeted_mem_own_trustSurface :
-    wUntargeted ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wUntargeted := by
-  simp only [trustSurface, List.mem_filter]
+theorem wUntargeted_mem_own_openSurface :
+    wUntargeted ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+  simp only [openSurface, List.mem_filter]
   refine ⟨self_mem_depclosure wUntargeted, ?_⟩
   simp [wUntargeted_establishGap]
 
@@ -732,19 +732,19 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     simp [recCount]
   simp [countRecordOf, h1, h2]
 
-/-- **The trust surfaces genuinely differ**, `wGate`/`wTagOf`/`wClosureOk`/
+/-- **The trust surfaces genuinely differ**, `wWellFormed`/`wTagOf`/`wClosureOk`/
     `wPolicy`/`wSnap` held fixed throughout (vacuity guard 2): `wUntargeted`
     belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
     own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
     as `wNode_total` computes it) and `wUntargeted` (id `2`) is neither — so
     equal surfaces would place `wUntargeted` inside a closure it structurally
     cannot belong to. -/
-theorem wNode_wUntargeted_trustSurface_ne :
-    trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode ≠
-      trustSurface wGate wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+theorem wNode_wUntargeted_openSurface_ne :
+    openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode ≠
+      openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted := by
   intro heq
-  have hmem : wUntargeted ∈ trustSurface wGate wTagOf wClosureOk wPolicy wSnap wNode := by
-    rw [heq]; exact wUntargeted_mem_own_trustSurface
+  have hmem : wUntargeted ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+    rw [heq]; exact wUntargeted_mem_own_openSurface
   have hdep : wUntargeted ∈ depclosure wNode := (List.mem_filter.mp hmem).1
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
@@ -754,24 +754,24 @@ theorem wNode_wUntargeted_trustSurface_ne :
   rcases hdep with h | h <;> simp [wUntargeted] at h
 
 /-- **The trust surface is not a function of the record.** No `F : Record →
-    List (Node Unit)` recovers `trustSurface a` from `ρ.recordOf a` alone,
+    List (Node Unit)` recovers `openSurface a` from `ρ.recordOf a` alone,
     uniformly over every `a` and every `ρ : RecordRealization Unit a` —
     `wNode` and `wUntargeted`, both genuinely realized by
     `countRealization e` (its `faithful` and `seedBoundary` fields
     discharged by `countRecordOf_faithful`/`countRecordOf_seedBoundary`,
     never postulated), have the IDENTICAL record
     value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
-    trust surfaces (`wNode_wUntargeted_trustSurface_ne`), `wGate`/`wTagOf`/
+    trust surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wTagOf`/
     `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
     both. Hence `Docimastic`'s accounting is not, and cannot be made, a fold over
     `Factoring.Record` — see the section docstring above for what this claim
     does and does not cover. -/
-theorem trustSurface_not_function_of_record (e : Entry) :
+theorem openSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),
         ∀ (a : Node Unit) (ρ : RecordRealization Unit Entry a),
-          trustSurface wGate wTagOf wClosureOk wPolicy wSnap a = F (ρ.recordOf a) := by
+          openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap a = F (ρ.recordOf a) := by
   rintro ⟨F, hF⟩
-  apply wNode_wUntargeted_trustSurface_ne
+  apply wNode_wUntargeted_openSurface_ne
   rw [hF wNode (countRealization e wNode), hF wUntargeted (countRealization e wUntargeted),
     wNode_wUntargeted_recordOf_eq e]
 

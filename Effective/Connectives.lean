@@ -82,15 +82,15 @@ theorem holds_iff_signature (c : Cell) (φ : Claim Entry Context) :
   exact ⟨fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hm⟩, hc⟩, fun ⟨⟨hd, hm⟩, hc⟩ => ⟨hd, hc, hm⟩⟩
 
 /-- The connective closure of the honest atoms, each compound tagged by the
-    rule: a flat or a positional term whose tag is honest (`CTerm`) is tagged
-    by its own cell; `∧` and `∨` take the meet of their parts' tags; `¬` takes
-    `Cell.neg`. -/
+    rule: a flat or a positional term whose tag is honest (`HonestTerm`/
+    `HonestPositionalTerm`) is tagged by its own cell; `∧` and `∨` take the
+    meet of their parts' tags; `¬` takes `Cell.neg`. -/
 inductive Tagged : Cell → Claim Entry Context → Prop where
   | flat {M V : Type} {Γm : Instance.QueryProof.FoldMonoid M}
-      (t : Effective.HonestGrammar.CTerm (Entry := Entry) (Context := Context) (V := V) Γm) :
+      (t : Effective.HonestGrammar.HonestTerm (Entry := Entry) (Context := Context) (V := V) Γm) :
       Tagged t.term.cell (denote Context t.term)
   | positional {M : Nat → Nat → Type} {Γm : Monimic.Positional.PositionalMonoid M} {V : Type}
-      (t : Effective.PositionalHonest.CTerm (Entry := Entry) (Context := Context) Γm V) :
+      (t : Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
       Tagged t.term.cell (Monimic.PositionalGrammar.denote Context t.term)
   | and {a b : Cell} {φ ψ : Claim Entry Context} :
       Tagged a φ → Tagged b ψ → Tagged (a.meet b) (Claim.and φ ψ)
@@ -103,16 +103,16 @@ inductive Tagged : Cell → Claim Entry Context → Prop where
     (where the tag says determined or monotone, the claim is) and its
     certifiability signature (where the tag says checked, a computable checker
     decides the claim). The atoms are
-    `Effective.HonestGrammar.CTerm_no_overclaim` and
-    `Effective.PositionalHonest.CTerm_no_overclaim`; each connective is
+    `Effective.HonestGrammar.HonestTerm.no_overclaim` and
+    `Effective.PositionalHonest.HonestPositionalTerm.no_overclaim`; each connective is
     `holds_and`, `holds_or` or `holds_not` at the computable stratum. -/
 theorem Tagged.no_overclaim {c : Cell} {φ : Claim Entry Context} (h : Tagged c φ) :
     Cell.positiveSignature c φ ∧ certSignature c φ := by
   refine (holds_iff_signature c φ).mp ?_
   induction h with
-  | flat t => exact (holds_iff_signature _ _).mpr (Effective.HonestGrammar.CTerm_no_overclaim t)
+  | flat t => exact (holds_iff_signature _ _).mpr (Effective.HonestGrammar.HonestTerm.no_overclaim t)
   | positional t =>
-      exact (holds_iff_signature _ _).mpr (Effective.PositionalHonest.CTerm_no_overclaim t)
+      exact (holds_iff_signature _ _).mpr (Effective.PositionalHonest.HonestPositionalTerm.no_overclaim t)
   | and _ _ ha hb => exact holds_and computable_closed ha hb
   | or _ _ ha hb => exact holds_or computable_certifiableOr ha hb
   | not _ ha => exact holds_not ha

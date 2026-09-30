@@ -148,7 +148,7 @@ no-op). `emptyClaim` is a genuine, non-degenerate non-monotone claim — "the re
 is empty" — true at `[]`, false the instant any entry is appended, driven by the
 record's own content at a supplied `e : Entry` (never manufactured: `Entry`,
 `Core.Model`'s own type parameter, carries no inhabitant of its own, matching
-`Monimic.Grammar`'s `row3_witness_nondegenerate` idiom). `contextClaim` is the world-reading analogue
+`Monimic.Grammar`'s `row3_nondegenerate` idiom). `contextClaim` is the world-reading analogue
 for `Determined`, literally `Factoring.exists_undetermined_claim`'s own witness. -/
 
 /-- The cheapest `Monotone` claim: never holds, so extension has nothing to
