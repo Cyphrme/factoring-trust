@@ -84,8 +84,9 @@ Lean `leanprover/lean4:v4.29.1` (pinned in `lean-toolchain`); build with
 `lake build`. Acceptance bar for any change: `lake build` clean with zero
 warnings. `Entry` and `Context` are parameters, so the development declares no
 axiom of its own, and `Checks.lean` enforces that inside the build: it guards
-the flagship theorems' `#print axioms` footprints (Lean's own three at most,
-never `sorryAx`) and fails on any axiom declaration in a project module. A
+the flagship theorems' `#print axioms` footprints, scans every project
+declaration's own axiom footprint the same way (Lean's own three at most,
+never `sorryAx`), and fails on any axiom declaration in a project module. A
 change that adds a flagship adds its guard there.
 
 ## Names
