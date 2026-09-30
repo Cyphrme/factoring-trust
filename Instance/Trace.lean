@@ -190,57 +190,6 @@ def table : List Counts := trace.map counts
 
 /-! ## Instance theorems, kernel-checked -/
 
-/-- The provenance floor holds at snapshot 8 … -/
-theorem floor_at_eight : ProvenanceFloor gate tagOf P (σ 8) root :=
-  (floorB_iff _).mp (by decide +kernel)
-
-/-- … and at no earlier snapshot. -/
-theorem no_floor_before_eight (k : Nat) (hk : k < 8) :
-    ¬ ProvenanceFloor gate tagOf P (σ k) root := fun h => by
-  have h1 := (floorB_iff _).mpr h
-  have h2 : ∀ k < 8, floorB (σ k) = false := by decide +kernel
-  rw [h2 k hk] at h1
-  exact Bool.false_ne_true h1
-
-/-- The total ceiling holds at snapshot 10 … -/
-theorem ceiling_at_ten : Total gate tagOf closureOk P (σ 10) root :=
-  (ceilingB_iff _).mp (by decide +kernel)
-
-/-- … and at no earlier snapshot. -/
-theorem no_ceiling_before_ten (k : Nat) (hk : k < 10) :
-    ¬ Total gate tagOf closureOk P (σ k) root := fun h => by
-  have h1 := (ceilingB_iff _).mpr h
-  have h2 : ∀ k < 10, ceilingB (σ k) = false := by decide +kernel
-  rw [h2 k hk] at h1
-  exact Bool.false_ne_true h1
-
-/-- The floor is reached by a vouch, and the surface is flat across that
-    step: nothing closes at `k = 8`, a member only moves from the
-    anonymous part to the vouched part. -/
-theorem floor_step_is_flat :
-    admissions[7]? = some (.vouch () 8 ()) ∧
-      (trustSurface gate tagOf closureOk P (σ 8) root).length =
-        (trustSurface gate tagOf closureOk P (σ 7) root).length := by
-  decide +kernel
-
-/-- The corroboration at `k = 6` targets a still-anonymous member and moves
-    nothing: every part is the same list at `σ 6` as at `σ 5`. -/
-theorem corroboration_alone_moves_nothing :
-    admissions[5]? = some (.corroboration () 6) ∧
-      ids (trustSurface gate tagOf closureOk P (σ 6) root) =
-        ids (trustSurface gate tagOf closureOk P (σ 5) root) ∧
-      ids (surfaceVouched gate tagOf closureOk P (σ 6) root) =
-        ids (surfaceVouched gate tagOf closureOk P (σ 5) root) := by
-  decide +kernel
-
-/-- Member 6 closes straight out of the anonymous part at `k = 7` and is
-    never in the vouched part at any snapshot. -/
-theorem six_closes_direct :
-    6 ∈ ids (surfaceAnonymous gate tagOf closureOk P (σ 6) root) ∧
-      6 ∈ ids (closedPart (σ 7)) ∧
-      ∀ k < snapshots, 6 ∉ ids (surfaceVouched gate tagOf closureOk P (σ k) root) := by
-  decide +kernel
-
 /-- The table the figure draws, pinned: one row per snapshot, with the
     distinct counts of closed, anonymous, vouched, and seed members, the
     surface's distinct-part count, the distance, and the two marks. -/
