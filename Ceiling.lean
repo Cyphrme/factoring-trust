@@ -4,7 +4,6 @@ import Ceiling.Classify
 import Ceiling.Distinct
 import Ceiling.Accounting
 import Ceiling.Partition
-import Ceiling.Gate
 import Ceiling.Junction
 
 /-!
@@ -12,7 +11,7 @@ import Ceiling.Junction
 
 The general (domain-neutral) companion to the trichotomy: the trust residue
 is minimal and bounded. No Mathlib dependency anywhere in this package;
-`Ceiling.Gate` is the only module that imports `Core`.
+`Ceiling.Junction` is the only module that imports `Core`.
 
 ## The one principled decision
 
@@ -47,11 +46,9 @@ third instance — two instances, one fixed shape.
 * `Ceiling.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-floor/total marks as
   biconditionals over it.
-* `Ceiling.Gate` — `binding_admits_no_scheme`, the record-side gate applied
-  to a domain's own binding claim (imports `Core`).
 * `Ceiling.Junction` — `Discharges` and the `ceiling` display: the actual
   junction between the accounting world (`Node`) and the scheme world
-  (`Record`/`Claim`/`Scheme`), plus growth alignment.
+  (`Record`/`Claim`/`Scheme`) (imports `Core`, for the determination gate).
 
 ## The instance interface
 
@@ -64,9 +61,9 @@ non-vacuity witnesses (a closed node; a `Total` closure through a seed; a
 defeated `Total`; and, when the instance's policy admits no vouchers,
 `no_vouchers_no_total`'s witness). The parametrization itself — the section
 variables threaded through `Ceiling.Classify`/`Ceiling.Accounting`/
-`Ceiling.Gate` — IS the plug-in point; an instance is a module that opens
+`Ceiling.Junction` — IS the plug-in point; an instance is a module that opens
 these definitions at concrete types rather than a separate bundling
-structure. The instances, `Instance.Identity` and `Instance.SuretyLite`, live
+structure. The instance, `Instance.SuretyLite`, lives
 in the `Instance` library, outside this package.
 
 The light surety witness's scope is enforced structurally: this workspace's

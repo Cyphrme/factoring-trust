@@ -34,8 +34,8 @@ table's two `¬D` rows (`Witness.Cells.exists_undetermined_monotone`,
 witness shape carried into the table. The same separating-pair shape recurs
 wherever a construction needs a genuinely distinguishing context pair rather
 than being unique to these three sites — `Witness.Composition`'s
-non-degenerate contamination witnesses, `Witness.Grammar`'s row 2/5/nominative
-witnesses, and `Ceiling.Junction.ceiling_nonvacuous` among them. Kernel-checked
+non-degenerate contamination witnesses and `Witness.Grammar`'s row
+2/5/nominative witnesses among them. Kernel-checked
 instances (`Context := Bool` and others) discharge these hypotheses concretely.
 
 ## Module map
