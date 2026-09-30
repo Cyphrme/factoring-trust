@@ -128,7 +128,8 @@ agrees.
 term whose denotation carries the full two-sided signature its tag names
 (`Determined`/`Monotone` where the row asserts them, their negations where it
 denies them), discharged from fold behaviour and not from which constructor
-built the term. The witnesses are `Witness.Grammar.adequacy_nominative`'s own,
+built the term. The witnesses are `Witness.Grammar`'s own row-nondegeneracy
+lemmas,
 read through `ofFlat` — the leg is about the rows, which the widening does
 not change, and it does **not** claim the witnesses read their position. That
 the positional class is strictly wider is a separate fact about summaries,
@@ -247,7 +248,7 @@ def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalM
 
 /-- **SOUNDNESS.** A `checkedFixed` term denotes a claim that is
     `Determined` and `Monotone` and admits an enduring-sound scheme over any
-    commitment — `Witness.Grammar.checkedFixed_sound`, positionally. `denote`
+    commitment, positionally. `denote`
     unfolds the term to `positionalWindowClaim`, so this is
     `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
     and `EonEalm.endurance_construction` at `hasChecker_trivial`, the route
@@ -537,7 +538,8 @@ example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat 
 
 /-- **NOMINATIVE.** Each of the six rows is realized by a term whose
     denotation carries the row's full two-sided signature, from fold
-    behaviour: the witnesses of `Witness.Grammar.adequacy_nominative`, read
+    behaviour: the witnesses of `Witness.Grammar`'s own row-nondegeneracy
+    lemmas, read
     through `ofFlat` (each term below is `ofFlat` of the flat witness, by
     `rfl`). Rows 1/4 embed the record into `listMonoid Entry` and read it back
     with `isEmpty`; rows 3/6 do the same at `[0, now)` and flip at the first

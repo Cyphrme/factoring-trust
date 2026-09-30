@@ -55,7 +55,7 @@ foreclosed, not merely unexercised.
 plus a proof that its own tag's cell (`Term.cell`, unchanged) agrees with
 `certSignature` at its denotation's certifiability. This is the "refinement
 subtype" option, chosen over the other two for one reason: `Term`'s own six
-constructors, `denote`, and every existing D/M theorem (`checkedFixed_sound`,
+constructors, `denote`, and every existing D/M theorem (`uncheckedFixed_also_sound`,
 `rangeClaim_monotone`, `Term.cell`, `term_cell_positive_sound`, …) are reused
 **verbatim** — `CTerm.term : Term` is literally a `Term`, so `denote Context
 t.term` unfolds exactly as it always did, and `term_cell_positive_sound t.term`

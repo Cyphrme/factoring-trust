@@ -62,12 +62,7 @@ including one for a record strictly shorter than `b` — reach-to-`b`
 this module (which `Instance.QueryProof` itself must remain importable from, per
 `Instance.lean`'s aggregation) cannot import `Witness.Grammar` without inverting
 that layering. **`windowFold` is defined locally here**, with the identical body
-`rangeFold` has, and the **bridging lemma** identifying the two by name lives in
-`Witness/Grammar.lean` instead (`windowFold_eq_rangeFold`), where both symbols
-are in scope after that file gains `import Instance.Window` — the one place the
-import order allows it. The theorem connecting `windowScheme` to `checkedFixed`'s
-own claim (`checkedFixed_bounded_scheme`) sits beside it, for the same reason: it
-needs both this module's scheme and `Witness.Grammar`'s `Term`/`denote`.
+`rangeFold` has.
 
 ## What is reused, what is new
 
@@ -101,8 +96,7 @@ variable {Entry Context : Type}
 /-! ## The window fold `[a, b)`, local to this module
 
 Identical in body to `Witness.Grammar.rangeFold` — see the module doc for why it
-cannot simply be imported, and `windowFold_eq_rangeFold` (`Witness/Grammar.lean`)
-for the bridging lemma identifying them. -/
+cannot simply be imported. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
     of those — the same take-then-drop framing `Witness.Grammar.rangeFold` uses,
