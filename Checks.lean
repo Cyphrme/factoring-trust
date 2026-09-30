@@ -5,6 +5,7 @@ import Witness
 import Ceiling
 import Instance
 import Checks.Laws
+import Checks.AxiomScan
 import Lean.Elab.Command
 
 /-!
@@ -31,7 +32,7 @@ the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
 
-## Reading the four sections
+## Reading the five sections
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
@@ -44,9 +45,13 @@ that apply a non-vacuity witness at concrete types with every hypothesis
 discharged — `Context := Bool`, `Entry := ℕ`, and concrete alphabet chains
 of varying depth for the transport/lifting witnesses — the same parameters
 whose axiom-freedom this file's first section establishes are also shown
-here to admit a real inhabitant. The `run_cmd` at the end checks the wider
-requirement directly, independent of the flagships: no `axiom`
-anywhere in this project's own modules, reachable or not.
+here to admit a real inhabitant. The `run_cmd` near the end checks the wider
+requirement directly, independent of the flagships: no `axiom` declaration
+anywhere in this project's own modules, reachable or not. The final section,
+`#axiom_scan` (`Checks.AxiomScan`), closes the same directive from the other
+side: not "no declared axiom", but "no declaration — flagship or not,
+reachable from one or not — depends on an axiom outside the three", which is
+what actually catches a stray `sorry`.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -1460,3 +1465,19 @@ run_cmd do
     logInfo "no axiom declarations anywhere in this project"
   else
     throwError "axiom declarations remain in project modules: {axioms}"
+
+/-! ## The full axiom footprint, independent of any flagship
+
+The `run_cmd` above only catches a project module that itself *declares* an
+`axiom`; a `sorry` anywhere leaves no such declaration; it is `sorryAx`,
+reached only by *tracing* what a proof depends on. `#axiom_scan`
+(`Checks.AxiomScan`) runs that trace over every `def`, `theorem` and
+`opaque` this project declares, not only the flagships pinned above, so a
+stray axiom fails the build whether or not any flagship's proof happens to
+reach it. -/
+
+/--
+info: all 3026 project declarations use at most propext, Classical.choice, Quot.sound
+-/
+#guard_msgs in
+#axiom_scan
