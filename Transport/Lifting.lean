@@ -1,4 +1,4 @@
-import Transport.Transport
+import Transport.Conservation
 import Core.Corollaries
 import Monimic.Composition
 
@@ -9,7 +9,7 @@ A claim `ψ` settled over one record's alphabet (A) is read, checked, and enduri
 verified in a second record's alphabet (B) through A's verifier alone — B never
 interprets A's claim language, only a recorded commitment and A's verdict on it.
 
-Namespace `Transport`, same as `Transport.Transport`: the lift is
+Namespace `Transport`, same as `Transport.Conservation`: the lift is
 built entirely from that module's `Record`/`Ext`/`Determined`/`Monotone`, so
 it belongs beside it rather than in a sub-namespace.
 

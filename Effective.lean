@@ -25,7 +25,7 @@ rows are realized (`cells_realized`), and
 `Effective.Lifting` shows computable certifiability is preserved and reflected by
 `Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
 under every computable injective lift. `Effective.Conservation` shows the
-neutral erasure pullback of `Transport.Transport` preserves and reflects
+neutral erasure pullback of `Transport.Conservation` preserves and reflects
 computable certifiability, the third condition beside determination and
 monotonicity. `Effective.HonestGrammar` and
 `Effective.PositionalHonest` show a checked term (`HonestTerm`,

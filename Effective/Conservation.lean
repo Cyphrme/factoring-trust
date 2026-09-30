@@ -1,11 +1,11 @@
-import Transport.Transport
+import Transport.Conservation
 import Effective.Connectives
 
 /-!
 # Effective.Conservation — the certifiability clause of Conservation
 
 Conservation says a neutral extension neither cures nor creates the trust a
-claim owes. `Transport.Transport` states the extension as the coproduct
+claim owes. `Transport.Conservation` states the extension as the coproduct
 alphabet `EntryR ⊕ New` and the neutral move as the erasure pullback
 `erasurePullback EntryR New φ = φ ∘ π`, where `π` strips the new entries, and
 proves that the pullback preserves and reflects determination and
