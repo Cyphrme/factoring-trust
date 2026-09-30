@@ -58,10 +58,10 @@ A single self-contained Lean workspace:
   claims, and the canonical factoring and its cells at the computable
   stratum.
 - `Transport/` — the record-transport law.
-- `Ceiling/` — the docimastic calculus: what an artifact stands on (closed,
+- `Docimastic/` — the docimastic calculus: what an artifact stands on (closed,
   vouched, anonymous parts; distance), and the general (domain-neutral)
   verification ceiling.
-- `Witness/` — the cell table; the connective rule's
+- `Monimic/` — the cell table; the connective rule's
   soundness, optimality and inexactness; the query term
   grammar and its coverage/nominative adequacy legs, over a flat fold monoid
   and, widened, over positional summaries typed by their window's endpoints;

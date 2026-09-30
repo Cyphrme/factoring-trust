@@ -24,7 +24,7 @@ partition made structural: every `closed`
 verdict rests on at least one **derived** item (a corroboration — a
 re-runnable record, closing what is certifiable from the record) and at
 least one **asserted** item (a vouch — keyed judgment, closing what is not
-record-determined and hence, by the wellFormed, closable by testimony only). The
+record-determined and hence, by the gate, closable by testimony only). The
 two mandatory species are the determination split showing up in the
 accounting. Monotonicity is *not* promoted to a third evidence species here
 — it enters as σ-relativity (retraction-as-omission and re-evaluation), not

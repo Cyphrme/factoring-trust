@@ -2,7 +2,7 @@ import Core
 import Docimastic.Accounting
 
 /-!
-# Docimastic — Ceiling: the wellFormed's scheme-world result forces the accounting-world
+# Docimastic — Ceiling: the gate's scheme-world result forces the accounting-world
 # trust surface to contain the seeds, for every scheme
 
 The determination gate (`Factoring.determination_gate`) proves a scheme-world
@@ -276,7 +276,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
   rw [Discharges, hrec]
 
 -- ===========================================================================
--- The wellFormed: nothing is discharged
+-- The gate: nothing is discharged
 -- ===========================================================================
 
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
@@ -465,7 +465,7 @@ theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim En
 -- `ceiling`, restated — φ_bind and a genuinely linked
 -- ===========================================================================
 
-/-- **`ceiling`.** The companion display: the wellFormed
+/-- **`ceiling`.** The companion display: the gate
     (`Factoring.determination_gate`); the quantified-over-schemes seed junction
     (`seeds_undischargeable_and_residual`); the ceiling's minimality
     equality (`ceiling_minimality`); and completeness

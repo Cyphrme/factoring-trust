@@ -7,7 +7,7 @@ The neutral core's instance: an abstract, vouch-shaped source-establishment
 predicate. `surety_ceiling` instantiates
 the general verification ceiling at this domain and exercises the
 verifiable case (a closure that reaches `Total`) and the determination
-failure through the wellFormed (`bindingClaim` is not record-determined, so it
+failure through the gate (`bindingClaim` is not record-determined, so it
 admits no snapshot-sound scheme), together with the ceiling's seed facts:
 no scheme discharges a genesis seed, and every seed stays on the trust
 surface. It does not exercise the monotonicity or certifiability
@@ -109,7 +109,7 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     `Docimastic.ceiling` at this domain, under the domain's own `hfiber`, over
     the constructed `suretyRealization`. It states four things. No
     snapshot-sound scheme exists for `bindingClaim Genuine`: the
-    determination failure, through the wellFormed. For every scheme
+    determination failure, through the gate. For every scheme
     `S : Scheme Γ (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the trust surface
     regardless (`Docimastic.seeds_undischargeable_and_residual`). Under
