@@ -261,8 +261,8 @@ theorem checkedFixed_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoi
     less. `Effective.HonestGrammar.row1_cannot_overclaim`/
     `row3_cannot_overclaim` exhibit the failure this rules out: a claim
     genuinely lacking a computable checker (the same one
-    `Effective.HonestGrammar.row4_not_certifiable`/`row6_not_certifiable`
-    exhibit) cannot be honestly tagged "checked" at all. -/
+    `Effective.HonestGrammar.row4_not_certifiable`
+    exhibits) cannot be honestly tagged "checked" at all. -/
 theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : FoldMonoid M)
     (Γ : Commitment Entry Comm)
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :

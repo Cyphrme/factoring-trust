@@ -3,10 +3,11 @@ import Core.Axes
 /-!
 # Factorization — the record-side form of the two axes
 
-The two algebraic facts the factorization display (`Effective.factorization_COMP`)
-assembles: determination is membership in the image of the context-forgetting
-pullback, and monotonicity of a determined claim is exactly up-closure of its
-projection along `⊑`.
+Two algebraic facts about a determined claim's record-only projection:
+determination is membership in the image of the context-forgetting
+pullback (`determined_iff_factors`), and monotonicity of a determined claim
+is exactly up-closure of its projection along `⊑`
+(`monotone_iff_projUpClosed`).
 -/
 
 namespace EonEalm

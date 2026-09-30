@@ -52,11 +52,11 @@ A single self-contained Lean workspace:
   in trust owed), Admission, the law of unenforced invariants
   (`Core/Admission.lean`), and the feeding lemmas for the factorization
   display.
-- `Effective/` — Mathlib: the computable stratum, the factorization display
-  (`factorization_COMP`), the necessity ablations, lifting at the computable
-  stratum, the conservation of certifiability under neutral transport, honest
-  tags, the connective rule for compound claims, and the canonical factoring
-  and its cells at the computable stratum.
+- `Effective/` — Mathlib: the computable stratum, the necessity ablations,
+  lifting at the computable stratum, the conservation of certifiability
+  under neutral transport, honest tags, the connective rule for compound
+  claims, and the canonical factoring and its cells at the computable
+  stratum.
 - `Transport/` — the record-transport law.
 - `Ceiling/` — the docimastic calculus: what an artifact stands on (closed,
   vouched, anonymous parts; distance), and the general (domain-neutral)

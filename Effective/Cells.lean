@@ -42,12 +42,6 @@ theorem absenceClaim_computableMembership (e : Entry) :
   ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
     fun _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- Row 5's record part shares the identical `e ∉ w` shape once `ξ` is
-    fixed to the row's own `ξ₁` — the same annotation. -/
-theorem authoredAbsentClaim_computableMembership (e : Entry) :
-    ComputableMembership (fun w : Record Entry => e ∉ w) :=
-  absenceClaim_computableMembership e
-
 end Effective.Cells
 
 /-! ## Eight logical cells, two empty, six inhabited -/

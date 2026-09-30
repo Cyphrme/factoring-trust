@@ -268,29 +268,6 @@ theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Commitment En
   · exact (m_ce φ).trans ⟨fun ⟨⟨hd, hc⟩, hm⟩ => ⟨hd, fun _ => hc, fun _ => hm⟩,
       fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hc rfl⟩, hm rfl⟩⟩
 
-/-! ## The factorization display, at the computable stratum (M1c)
-
-`Core.Factorization`'s two record-side facts assemble `comp_COMP_iff` into the
-factorization display: `φ` admits enduring, offline, computable evidence iff `φ`
-factors through a computably-membership, up-closed record predicate. -/
-
-/-- The factorization display: `φ ∈ π*(Σ₁ ∩ Up(⊑))` at the computable stratum. -/
-theorem factorization_COMP
-    {Comm : Type} [Primcodable Comm] (Γ : Commitment Entry Comm) [Primcodable Γ.VCProof] (φ : Claim Entry Context)
-    (hCComp : Computable Γ.C)
-    (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
-    (∃ (S : Scheme Γ φ) (_ : Primcodable S.Proof), EnduringSound S ∧
-        ComputablePred (fun p : Comm × S.Proof => S.V p.1 p.2)) ↔
-      ∃ ψ : Record Entry → Prop, ComputableMembership ψ ∧ UpClosed ψ ∧ φ = fun w _ => ψ w := by
-  rw [comp_COMP_iff Γ φ hCComp hVCComp]
-  constructor
-  · rintro ⟨hd, hcomp, hm⟩
-    exact ⟨determinedProj φ hd, hcomp, (monotone_iff_projUpClosed hd).mp hm,
-      determined_eq_proj hd⟩
-  · rintro ⟨ψ, hcomp, hup, rfl⟩
-    have hd : Determined (fun w (_ : Context) => ψ w) := fun _ _ _ => Iff.rfl
-    exact ⟨hd, hcomp, (monotone_iff_projUpClosed hd).mpr hup⟩
-
 /-! ## Non-vacuity — a contentful computable-stratum witness -/
 
 /-- Equality on any `Primcodable` type is `PrimrecRel` via Mathlib's encode-then-

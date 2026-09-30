@@ -18,10 +18,8 @@ shapes. Three of them — `drop_permanence`, `drop_checkability`,
 exactly one part and exhibits one claim that the full model leaves to
 trust, and that reads as fully verified once that part is gone. It is not
 claimed that the removed part is necessary for *every* claim, only that
-some claim depends on it. The other two theorems are the context leg's
-supporting facts, not this shape: `drop_context` is universal — under a
-single-valued context, no claim ever fails on determination — and
-`context_factor_live` removes nothing, giving a monotone claim no scheme
+some claim depends on it. `context_factor_live` is not this shape either:
+it removes nothing, giving a monotone claim no scheme
 reaches at any stratum, over any commitment.
 
 The three ablation theorems each pair with a specific residue the cell
@@ -35,10 +33,9 @@ certifiable), and `drop_context_unsound` reuses
 `Witness.Cells.exists_undetermined_monotone`'s separating-context witness,
 restated inline rather than cited, composed directly with the
 determination gate (the witness-to-history residue: no scheme, at any
-stratum, discharges a claim the record alone does not fix). The two
-supporting theorems take their own routes: `drop_context` composes
-`Core.Axes.subsingleton_context_trivializes` with `failureMode_cases`, and
-`context_factor_live` composes `Witness.Cells.exists_undetermined_monotone`
+stratum, discharges a claim the record alone does not fix). The supporting
+theorem takes its own route: `context_factor_live` composes
+`Witness.Cells.exists_undetermined_monotone`
 with the determination gate directly. The necessity is carried entirely by
 claims the development already exhibits; nothing new is posited to prove
 it.
@@ -92,20 +89,6 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
       (Effective.NonCertifiable.stuckClaim_monotone Context) (hasChecker_trivial _)
   · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitmentPC
       idCommitmentPC_C_computable
-
-/-- **Drop the context, collapse half.** If `Context` is a subsingleton —
-    no second value for a party's word to disagree with — then no claim's
-    failure mode is determination:
-    `Core.Axes.subsingleton_context_trivializes` makes every claim
-    `Determined`, and `failureMode_cases` then rules out `.determination`
-    for a `Determined` claim. -/
-theorem drop_context {Entry Context : Type} [Nonempty Context]
-    (hsub : ∀ ξ ξ' : Context, ξ = ξ') (φ : Claim Entry Context) :
-    failureMode φ ≠ some .determination := by
-  intro h
-  rcases failureMode_cases φ with ⟨hnd, _⟩ | ⟨_, _, heq⟩ | ⟨_, _, _, heq⟩ | ⟨_, _, _, heq⟩
-  · exact hnd (subsingleton_context_trivializes hsub φ)
-  all_goals (rw [heq] at h; cases h)
 
 /-- **The context factor is live once two values exist.** With a genuinely
     separating context pair, `Witness.Cells.exists_undetermined_monotone`
