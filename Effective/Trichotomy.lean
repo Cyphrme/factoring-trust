@@ -147,7 +147,7 @@ theorem comp_COMP_iff
     verifier iff a `ComputablePred` checker reading only the record decides it and
     it is monotone over `G`. `Factoring.trichotomy` at this stratum; growth by
     inclusion (`EonEalm.inclGrowth`) is an instance as much as growth by prefix
-    (`inclusionClaim_enduring_incl` below). -/
+    (`present_enduring_incl` below). -/
 theorem trichotomy_over {R X Comm : Type} [Primcodable R] [Primcodable Comm]
     {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
     (hC : Computable Γ.C)
@@ -311,7 +311,7 @@ theorem ext_iff_take (w w' : Record Entry) : w ⊑ w' ↔ w'.take w.length = w :
     calc w' = w'.take w.length ++ w'.drop w.length := (List.take_append_drop _ _).symm
       _ = w ++ w'.drop w.length := by rw [h]
 
-/-- `EonEalm.idCommitmentComp`'s `VC`, restated at the computable stratum:
+/-- `EonEalm.idCommitment`'s `VC`, restated at the computable stratum:
     `ComputablePred` via `ext_iff_take` and `Primrec.list_take`/`Primrec.list_length`/
     `Primrec.eq` — all `[Primcodable Entry]`-only, no `[DecidableEq Entry]`. -/
 theorem extComputable :
@@ -328,73 +328,45 @@ theorem extComputable :
   have hComp := ComputablePred.comp hEqComp hf
   exact hComp.of_eq (fun p => (ext_iff_take p.1 p.2.1).symm)
 
-/-- Non-vacuity's commitment. Same `C := id`, no-compression shape as
-    `EonEalm.idCommitment`/`idCommitmentComp`, but built here rather than reused: its
-    `VC`-decidability proof is `[DecidableEq Entry]`-sourced; `soundness`/
-    `completeness` are copied verbatim since they carry no computability content. -/
-def idCommitmentPC : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
-  C := id
-  VCProof := Unit
-  VC h₀ h _ := h₀ ⊑ h
-  sound _ _ _ h := h
-  complete _ _ h := ⟨(), h⟩
-
 -- Registered explicitly rather than left to instance search: synthesizing
--- `Primcodable idCommitmentPC.VCProof` on demand does not reliably unfold the
+-- `Primcodable idCommitment.VCProof` on demand does not reliably unfold the
 -- `def`-hidden `VCProof` field to `Unit`; naming the instance up front sidesteps
 -- that.
-instance : Primcodable (idCommitmentPC (Entry := Entry)).VCProof :=
+instance : Primcodable (idCommitment (Entry := Entry)).VCProof :=
   inferInstanceAs (Primcodable Unit)
 
-theorem idCommitmentPC_C_computable : Computable (idCommitmentPC (Entry := Entry)).C := by
+/-- The identity commitment's function is computable. -/
+theorem idCommitment_C_computable : Computable (idCommitment (Entry := Entry)).C := by
   show Computable (@id (Record Entry))
   exact Computable.id
 
-theorem idCommitmentPC_VC_computablePred :
+/-- The identity commitment's extension check is computable: it is `⊑`
+    (`extComputable`). -/
+theorem idCommitment_VC_computablePred :
     ComputablePred (fun p : Record Entry × Record Entry × Unit =>
-      (idCommitmentPC (Entry := Entry)).VC p.1 p.2.1 p.2.2) := by
+      (idCommitment (Entry := Entry)).VC p.1 p.2.1 p.2.2) := by
   show ComputablePred (fun p : Record Entry × Record Entry × Unit => p.1 ⊑ p.2.1)
   exact extComputable
 
-/-- The computable-stratum mirror of the inclusion claim: the identical claim,
-    reproved here since `Determined`/`Monotone` are cheap and the payload this file
-    needs is computable certifiability, not the oracle stratum's. -/
-def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
-
-omit [Primcodable Entry] in
-theorem inclusionClaim_determined (Context : Type) (e : Entry) :
-    Factoring.Determined (inclusionClaim Context e) :=
-  fun _ _ _ => Iff.rfl
-
-omit [Primcodable Entry] in
-/-- List-append can only add entries, so a membership witness for `w` survives to any
-    `w'` extending it. -/
-theorem inclusionClaim_monotone (Context : Type) (e : Entry) :
-    Factoring.Monotone (prefixGrowth Entry) (inclusionClaim Context e) := by
-  intro w w' _ hmem hext
-  obtain ⟨u, hu⟩ := hext
-  rw [hu]
-  exact List.mem_append_left u hmem
-
-/-- The inclusion claim is computably certifiable: membership of a fixed entry
+/-- A presence claim is computably certifiable: membership of a fixed entry
     is `ComputablePred` (`entryMemComputable`). -/
-theorem inclusionClaim_certifiable (Context : Type) (e : Entry) :
+theorem present_certifiable (Context : Type) (e : Entry) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
-      (inclusionClaim Context e) :=
+      (present Context e) :=
   ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- The computable-stratum contentful non-vacuity witness: the inclusion claim
+/-- The computable-stratum contentful non-vacuity witness: a presence claim
     admits an enduring-sound scheme with a `ComputablePred` verifier over
-    `idCommitmentPC` — via `comp_COMP_iff`'s ⟸ direction, so `comp_COMP_iff` genuinely
+    `idCommitment` — via `comp_COMP_iff`'s ⟸ direction, so `comp_COMP_iff` genuinely
     bites on a claim with real content, not just a vacuous one. -/
 theorem comp_COMP_nonvacuous (Context : Type) (e : Entry) :
-    ∃ (S : Scheme (idCommitmentPC (Entry := Entry)) (inclusionClaim Context e))
+    ∃ (S : Scheme (idCommitment (Entry := Entry)) (present Context e))
       (_ : Primcodable S.Proof),
       EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) :=
-  (comp_COMP_iff (idCommitmentPC (Entry := Entry)) (inclusionClaim Context e)
-      idCommitmentPC_C_computable idCommitmentPC_VC_computablePred).mpr
-    ⟨inclusionClaim_certifiable Context e, inclusionClaim_monotone Context e⟩
+  (comp_COMP_iff (idCommitment (Entry := Entry)) (present Context e)
+      idCommitment_C_computable idCommitment_VC_computablePred).mpr
+    ⟨present_certifiable Context e, present_monotone e⟩
 
 /-! ## Growth by inclusion, at the computable stratum -/
 
@@ -420,14 +392,14 @@ theorem inclComputable :
 instance : Primcodable (inclIdCommitment (Entry := Entry)).VCProof :=
   inferInstanceAs (Primcodable Unit)
 
-/-- Non-vacuity of `trichotomy_over` at inclusion: the inclusion claim has an
+/-- Non-vacuity of `trichotomy_over` at inclusion: a presence claim has an
     enduring scheme with a `ComputablePred` verifier over the identity commitment to
     a record growing by inclusion. -/
-theorem inclusionClaim_enduring_incl (Context : Type) (e : Entry) :
+theorem present_enduring_incl (Context : Type) (e : Entry) :
     Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
-      (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (inclusionClaim Context e) :=
+      (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (present Context e) :=
   (trichotomy_over inclIdCommitment Computable.id inclComputable _).mpr
-    ⟨inclusionClaim_certifiable Context e, fun _ _ _ h hincl => hincl e h⟩
+    ⟨present_certifiable Context e, fun _ _ _ h hincl => hincl e h⟩
 
 /-! ## Erasure at the computable stratum -/
 

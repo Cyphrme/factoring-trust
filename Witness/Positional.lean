@@ -1,4 +1,4 @@
-import Witness.Coverage
+import Witness.Grammar
 import Instance.Window
 
 /-!
@@ -8,8 +8,8 @@ The position-free development summarizes a window of a record by a value of
 one type `M`, the same type wherever the window sits: `Instance.QueryProof.
 FoldMonoid` supplies the combine, `foldAll`/`Witness.Grammar.rangeFold`/
 `Instance.Window.blockFold` fold a measure `μ : Entry → M` over the window's
-entries, and `Witness.Coverage.IsListHom` names the functions those folds
-are — the monoid homomorphisms out of the free monoid `Record`. This module
+entries, and `IsListHom` (below) names the functions those folds are — the
+monoid homomorphisms out of the free monoid `Record`. This module
 types the summary by its endpoints instead: `M : Nat → Nat → Type`, with
 `M a b` the summaries of the window `[a, b)`, and a composition `M a b → M b c
 → M a c` defined only for *adjacent* windows. A `FoldMonoid` is the case where
@@ -37,8 +37,8 @@ Three statements nest, and only the innermost is mechanized here.
 1. **Bird's homomorphism lemma** (R.S. Bird, *An Introduction to the Theory of
    Lists*, PRG-56, 1986, §2.3, Lemma 1): a function on lists respecting `++`
    is a map then a reduce. It is the universal property of the free monoid
-   — the one-object case of what follows — and `Witness.Coverage.
-   foldAll_eq_of_isListHom` mechanizes it for this development's records.
+   — the one-object case of what follows — and `foldAll_eq_of_isListHom`
+   (below) recovers it for this development's records.
 2. **The categorical fact:** a functor out of a free category is determined by
    its values on the generating arrows. Standard mathematics, cited and not
    claimed; Bird's lemma is its one-object instance.
@@ -47,8 +47,8 @@ Three statements nest, and only the innermost is mechanized here.
    induces. It is an instance of (2) — the generating arrows are the
    width-one windows `[i, i + 1)`, one per position — strictly more general
    than (1), strictly less general than (2). It is mechanized *directly*, as
-   the same induction `Witness.Coverage.foldAll_eq_of_isListHom` runs with the
-   endpoints threaded through the types, rather than derived from (2): the
+   the induction on list length Bird's lemma runs, with the endpoints threaded
+   through the types, rather than derived from (2): the
    derivation would need records-with-windows exhibited as that free
    category and a category-theory library imported into a package that
    deliberately stays Mathlib-free.
@@ -88,8 +88,8 @@ end of the module).
 widening `n` with `a` fixed. This is the one direction whose recursive step
 needs no transport: `a + (n + 1)` unfolds to `(a + n) + 1` by `Nat.add`'s own
 recursion on its second argument, so the composed value's type is
-definitionally the one the next case wants. Peeling from the left, as the
-list induction of `Witness.Coverage` does, would put the value at `(a + 1) +
+definitionally the one the next case wants. Peeling from the left, as a list
+induction on `e :: es` does, would put the value at `(a + 1) +
 n` against a goal at `a + (n + 1)`, equal only propositionally. The
 reconstruction lemma inherits this and needs no cast anywhere in its
 induction. The indices bite by necessity in exactly one place: the fold's own
@@ -440,8 +440,8 @@ def measureOf (h : Summary M Entry) : PositionalMeasure M Entry :=
   fun i e => h i (i + 1) (List.replicate (i + 1) e) (Nat.le_succ i) (by simp)
 
 /-- The reconstruction in width form, from the three laws separately, with
-    locality assumed only at width one: this is the induction
-    `Witness.Coverage.foldAll_eq_of_isListHom` runs, the start `a` fixed and
+    locality assumed only at width one: this is the induction Bird's lemma
+    runs on list length, the start `a` fixed and
     the width `n` playing the list length's role. The `succ` step is the one
     place locality is used, to replace `measureOf h`'s `replicate` record by
     `w` itself at the width-one window `[a + n, a + n + 1)`. -/
@@ -600,10 +600,8 @@ positions. Under it the positional fold *is* the position-free window fold —
 a list homomorphism, read as a window summary through its slice
 (`ofListHom`), is a local positional homomorphism (`ofListHom_isLocalHom`)
 whose induced measure is `fun e => h [e]` (`measureOf_ofListHom`). Bird's
-lemma for this development, `Witness.Coverage.foldAll_eq_of_isListHom`,
-then comes back as a corollary of the positional lemma — the `example` at the
-end of the section checks that the statement recovered is *identical* to the
-one `Witness.Coverage` proves, and the proof here runs no induction on the
+lemma for this development, `foldAll_eq_of_isListHom`, then comes as a
+corollary of the positional lemma, and the proof runs no induction on the
 record of its own: it specializes `positionalFold_measureOf` to `flat` and
 the whole-record window `[0, w.length)`. Nothing the position-free
 development proves is restated or changed; it is the one-object case.
@@ -658,11 +656,26 @@ theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : E
     = foldAll Γflat μ ((w.drop blk.1).take blk.2)
   rw [List.drop_take, Nat.add_sub_cancel_left]
 
+/-- **The flat target class.** `h : Record → M` is a list homomorphism when
+    `Record` (the free monoid on `Entry` under `++`/`[]`) maps to some monoid
+    `(M, ⊕, e)` as a genuine monoid homomorphism: the identity goes to the
+    identity, and concatenation goes to the combine. This is the standard
+    definition (Bird & de Moor's *Algebra of Programming*; the notion
+    Gibbons' third homomorphism theorem is stated about), and it mentions
+    nothing of `Term`, `denote`, or any packaging choice of this development,
+    so adequacy stated against it is adequacy against an independent class
+    rather than against `Term`'s own constructor shape. Reusing `FoldMonoid`
+    for the codomain's `⊕`/`e` is safe: it is a bare associative operation
+    with a two-sided identity, the role Mathlib's `Monoid` would play in a
+    package allowed to import it. -/
+def IsListHom {M : Type} (h : Record Entry → M) : Prop :=
+  ∃ Γm : FoldMonoid M, h [] = Γm.e ∧ ∀ xs ys : Record Entry, h (xs ++ ys) = Γm.op (h xs) (h ys)
+
 /-- A function on records, read as a window summary through the slice. -/
 def ofListHom {M : Type} (h : Record Entry → M) : Summary (fun _ _ => M) Entry :=
   fun a b w _ _ => h (slice w a b)
 
-/-- A list homomorphism (in `Witness.Coverage.IsListHom`'s two equations), read
+/-- A list homomorphism (in `IsListHom`'s two equations), read
     through slices, is a local positional homomorphism at `flat`: the empty
     slice is `[]`, adjacent slices concatenate, and a slice is by definition
     all the summary reads. -/
@@ -685,12 +698,11 @@ theorem measureOf_ofListHom {M : Type} (h : Record Entry → M) :
   show h (slice (List.replicate (i + 1) e) i (i + 1)) = h [e]
   rw [slice_replicate_one]
 
-/-- **Bird's lemma, recovered.** The statement of `Witness.Coverage.
-    foldAll_eq_of_isListHom`, binder for binder, as a corollary of the
-    positional lemma at `flat` over the whole-record window — no induction on
-    the record here, and no appeal to the original: the `example` below
-    checks the statements coincide, and the proof's constant closure does not
-    contain `Witness.Coverage.foldAll_eq_of_isListHom`. -/
+/-- **Bird's homomorphism lemma** (R.S. Bird, *An Introduction to the Theory
+    of Lists*, PRG-56, 1986, §2.3, Lemma 1): folding a list homomorphism's
+    own singleton values reconstructs it at every record. Here it is a
+    corollary of the positional lemma at `flat` over the whole-record window,
+    with no induction on the record of its own. -/
 theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entry → M)
     (h0 : h [] = Γm.e) (happ : ∀ xs ys : Record Entry, h (xs ++ ys) = Γm.op (h xs) (h ys))
     (w : Record Entry) :
@@ -700,12 +712,6 @@ theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entr
   rw [measureOf_ofListHom, positionalFold_flat, rangeFold_eq_foldAll_slice] at key
   have key' : foldAll Γm (fun e => h [e]) (slice w 0 w.length) = h (slice w 0 w.length) := key
   rwa [slice_full] at key'
-
-/-- The recovered statement is the original's: an equation between two proofs
-    typechecks only when their propositions agree, so this is a check on the
-    *statement*, closed by proof irrelevance. -/
-example : @Witness.Coverage.foldAll_eq_of_isListHom = @Witness.Positional.foldAll_eq_of_isListHom :=
-  rfl
 
 /-! ## The positional window interface — signatures only, nothing implemented
 
@@ -760,7 +766,7 @@ the identity for the recombination to ignore it, which `e` is.
 The obligation the calculus's boundary claim rests on: from *any* sound
 scheme over arbitrary windows extract a local positional homomorphism, so
 every such scheme is one of the calculus's. Its shape here is
-`Witness.Coverage.coverage`'s with `IsLocalPositionalHom` in place of
+`Witness.PositionalGrammar.coverage_flat`'s with `IsLocalPositionalHom` in place of
 `IsListHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
 and a value type `Val`:
 

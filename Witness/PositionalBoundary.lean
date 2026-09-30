@@ -145,7 +145,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
   rfl
 
 /-- **No monoid homomorphism induces `parity`.** There is no type `M'`, no
-    list homomorphism `h' : Record Bool → M'` (`Witness.Coverage.IsListHom`,
+    list homomorphism `h' : Record Bool → M'` (`Witness.Positional.IsListHom`,
     the position-free target class), and no *injective* relabeling
     `f : Bool → M'` agreeing with `parity` through it: injectivity is what
     keeps the comparison from papering over the very distinction the witness
@@ -153,7 +153,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
     values and "agree" with a translation-invariant `h'` vacuously. -/
 theorem parity_not_induced :
     ¬ ∃ (M' : Type) (h' : Record Bool → M') (f : Bool → M'),
-        Witness.Coverage.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
+        Witness.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
           ∀ (a b : Nat) (w : Record Bool) (hab : a ≤ b) (hb : b ≤ w.length),
             f (parity a b w hab hb) = ofListHom h' a b w hab hb := by
   rintro ⟨M', h', f, _hlh, hinj, hagree⟩

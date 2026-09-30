@@ -57,16 +57,16 @@ open EonEalm TrichotomyComp
 theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     (e : Entry) (ξ : Context) :
     ∃ φ : Claim Entry Context,
-      (∃ (S : Scheme (idCommitmentPC (Entry := Entry)) φ) (_ : Primcodable S.Proof),
+      (∃ (S : Scheme (idCommitment (Entry := Entry)) φ) (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
-      ¬ ∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, EnduringSound S := by
+      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S := by
   refine ⟨Witness.Cells.absenceClaim Context e, ?_, ?_⟩
-  · exact (trichotomy_snap_COMP_iff idCommitmentPC _ idCommitmentPC_C_computable).mpr
+  · exact (trichotomy_snap_COMP_iff idCommitment _ idCommitment_C_computable).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · rintro ⟨S, hS⟩
     exact Witness.Cells.absenceClaim_not_monotone e ξ
-      ((characterization_oracle idCommitmentPC _).mp ⟨S, hS⟩).2
+      ((characterization_oracle idCommitment _).mp ⟨S, hS⟩).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence
     claim (`Effective.NonCertifiable.stuckClaim`) has an enduringly-sound
@@ -78,14 +78,14 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     vouches for the divergence the oracle merely posits. -/
 theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty Context] :
     ∃ φ : Claim Entry Context,
-      (∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, EnduringSound S) ∧
-      ¬ ∃ (S : Scheme (idCommitmentPC (Entry := Entry)) φ) (_ : Primcodable S.Proof),
+      (∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S) ∧
+      ¬ ∃ (S : Scheme (idCommitment (Entry := Entry)) φ) (_ : Primcodable S.Proof),
         EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2) := by
   refine ⟨Effective.NonCertifiable.stuckClaim Context, ?_, ?_⟩
   · exact endurance_construction _ _ (Effective.NonCertifiable.stuckClaim_determined Context)
       (Effective.NonCertifiable.stuckClaim_monotone Context)
-  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitmentPC
-      idCommitmentPC_C_computable
+  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context idCommitment
+      idCommitment_C_computable
 
 /-- **The context factor is live once two values exist.** With a genuinely
     separating context pair, `Witness.Cells.exists_undetermined_monotone`
@@ -116,14 +116,14 @@ theorem context_factor_live {Entry Context : Type} {Comm : Type}
 theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry]
     (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ (φ : Claim Entry Context) (ξ₀ : Context),
-      (∃ (S : Scheme (idCommitmentPC (Entry := Entry)) (fun w (_ : Context) => φ w ξ₀))
+      (∃ (S : Scheme (idCommitment (Entry := Entry)) (fun w (_ : Context) => φ w ξ₀))
           (_ : Primcodable S.Proof),
         EnduringSound S ∧ ComputablePred (fun p : Record Entry × S.Proof => S.V p.1 p.2)) ∧
-      ¬ ∃ S : Scheme (idCommitmentPC (Entry := Entry)) φ, SnapshotSound S := by
+      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, SnapshotSound S := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, ξ₁, ?_, ?_⟩
-  · refine (comp_COMP_iff idCommitmentPC _ idCommitmentPC_C_computable
-      idCommitmentPC_VC_computablePred).mpr ⟨?_, fun _ _ _ h _ => h⟩
+  · refine (comp_COMP_iff idCommitment _ idCommitment_C_computable
+      idCommitment_VC_computablePred).mpr ⟨?_, fun _ _ _ h _ => h⟩
     refine ⟨Unit, inferInstance, fun _ _ => True, ?_, fun _ _ => ?_⟩
     · exact ComputablePred.computable_iff.2
         ⟨fun _ => true, Computable.const _, funext fun _ => by simp⟩

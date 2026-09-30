@@ -23,8 +23,8 @@ Grammar`'s `rangeFold`, to avoid inverting the layering `Witness` builds on
 `Instance` — this module is the one place that convention relaxes: the
 positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
 `castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Witness.
-Positional`, built there because it is the generalization of `Witness.
-Coverage`'s `IsListHom`. Re-deriving it here under `Instance` would
+Positional`, built there because it is the generalization of the list
+homomorphisms `IsListHom` names. Re-deriving it here under `Instance` would
 duplicate that module for no reason beyond keeping `Instance` a leaf;
 importing it instead is a deliberate exception, and it creates no import
 cycle: none of the `Witness` modules this one imports imports it back.

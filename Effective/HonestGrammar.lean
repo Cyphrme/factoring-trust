@@ -174,8 +174,8 @@ section Row1
 variable [Primcodable Entry]
 
 /-- **Row 1's honest witness.** Whether entry `e` lies in the fixed window
-    `[a, b)` of the record. Reusing `TrichotomyComp.inclusionClaim_certifiable`
-    directly would need `inclusionClaim` itself (reading the whole, unboundedly
+    `[a, b)` of the record. Reusing `TrichotomyComp.present_certifiable`
+    directly would need `present` itself (reading the whole, unboundedly
     long record) to BE some `checkedFixed` term's denotation — `checkedFixed`'s
     `a`/`b` are term FIELDS, fixed before any `w` is supplied, so tracking `w`'s
     own length needs at least two distinct `Entry` values (at a subsingleton
@@ -183,7 +183,7 @@ variable [Primcodable Entry]
     see, so the two coincide there). This file does not need that identification
     either way: the fixed-window analogue below is built directly, from the
     identical primitive (`TrichotomyComp.entryMemComputable`)
-    `inclusionClaim_certifiable` itself is built from. -/
+    `present_certifiable` itself is built from. -/
 def row1Term (e : Entry) (a b : Nat) : @Term Entry Context (Record Entry) (listMonoid Entry) Prop :=
   Term.checkedFixed (Γm := listMonoid Entry) (fun e' => [e']) (fun l => e ∈ l) a b True
 
@@ -204,7 +204,7 @@ theorem row1_denote_iff (e : Entry) (a b : Nat) (w : Record Entry) (ξ : Context
   · rintro ⟨h1, h2⟩; exact ⟨h1, eq_true h2⟩
 
 /-- The windowed membership claim is computably certifiable: compose
-    `entryMemComputable` (the same primitive `inclusionClaim`'s own proof
+    `entryMemComputable` (the same primitive `present`'s own proof
     uses) with the `Computable` window slice `w ↦ (w.take b).drop a`
     (`Primrec.list_take`/`Primrec.list_drop`, the primitives `extComputable`
     already uses), and conjoin the `b ≤ w.length` guard, `ComputablePred` via
@@ -281,7 +281,7 @@ variable [Denumerable Entry]
 /-- **Row 4's honest witness**: divergence restricted to the single-entry
     window `[0, 1)`. `Effective.NonCertifiable.stuckClaim` (`∃ e ∈ w, Diverges
     e`, unwindowed) has the same shape mismatch against a fixed window that
-    `inclusionClaim` does (`row1Term`'s doc comment above). This is the
+    `present` does (`row1Term`'s doc comment above). This is the
     fixed-window analogue instead: reusing `Effective.NonCertifiable.Diverges`
     directly, with its non-certifiability proved by the identical
     halting-problem restriction `stuckClaim_not_certifiable` uses, now

@@ -23,7 +23,7 @@ when its certifiability bit implies its determination bit.
 
 Each row is marked **mechanized-parametric** (a Lean witness, parametric
 in a given `Entry`/`Context`, type parameters that carry no assumed
-inhabitant — the `inclusionClaim`/`absenceClaim` idiom) or
+inhabitant — the `present`/`absenceClaim` idiom) or
 **cited** (Rice/Rice–Shapiro-grade — degeneracy's failure of
 semi-decidability is a theorem this workspace cites rather than proves,
 modelling no generator; certifiability at the oracle is determination
@@ -55,25 +55,11 @@ variable {Entry Context : Type}
 
 /-! ## Row 1 — (D, C, M), the verifiable cell -/
 
-/-- The inclusion claim, restated core-side (the identical shape
-    `TrichotomyComp.inclusionClaim` proves at the computable stratum in
-    `Effective.Trichotomy`, reproved here since this file stays
-    Core-only). -/
-def inclusionClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
-
-theorem inclusionClaim_determined (e : Entry) : Factoring.Determined (inclusionClaim Context e) :=
-  fun _ _ _ => Iff.rfl
-
-/-- List-append can only add entries, so a membership witness for `w`
-    survives to any `w'` extending it. -/
-theorem inclusionClaim_monotone (e : Entry) : Factoring.Monotone (prefixGrowth Entry) (inclusionClaim Context e) := by
-  intro w w' _ hmem hext
-  obtain ⟨u, hu⟩ := hext
-  rw [hu]
-  exact List.mem_append_left u hmem
+/-! Row 1's inhabitant is the presence claim `EonEalm.present`, determined
+(`present_determined`) and monotone (`present_monotone`). -/
 
 /-! Certifiability is **mechanized**, cited from `Effective.Trichotomy`
-(`TrichotomyComp.inclusionClaim_certifiable`) — this file stays
+(`TrichotomyComp.present_certifiable`) — this file stays
 Core-only and does not reproduce it. -/
 
 /-! ## Row 2 — (¬D, –, M), "trust the witness-of-history" -/
@@ -102,7 +88,7 @@ free coordinate here. -/
 /-- The single-record absence form, parametric in a
     given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
     every witness extending a record takes its entry as a parameter — the
-    `inclusionClaim`/`absenceClaim` idiom). -/
+    `present`/`absenceClaim` idiom). -/
 def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
 
 theorem absenceClaim_determined (e : Entry) : Factoring.Determined (absenceClaim Context e) :=

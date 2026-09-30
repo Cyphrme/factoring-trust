@@ -9,7 +9,7 @@ The one new Mathlib addition the cell table needs (`Witness.Cells` itself
 stays Core-only): rows 3 and 5's record-only part, `e ∉ w`, is
 `ComputablePred` — the negation of `TrichotomyComp.entryMemComputable`'s
 membership predicate, closed under `ComputablePred.not`. Row 1 cites
-`TrichotomyComp.inclusionClaim_certifiable` (not reproduced
+`TrichotomyComp.present_certifiable` (not reproduced
 here); rows 2 and 5's C column is n.a. (fibered — see
 `Witness.Cells`'s module doc); rows 4 and 6's degeneracy reading stays
 cited (Rice/Rice–Shapiro), and their cells are inhabited by
@@ -54,16 +54,16 @@ variable {Entry : Type} [Denumerable Entry]
 
 /-- **Each of the six rows is some claim's exact cell** at the computable
     stratum, over an alphabet that can name programs and two contexts. Row 1 is
-    `inclusionClaim`, row 2 a context claim, row 3 `absenceClaim`, row 4
+    `present`, row 2 a context claim, row 3 `absenceClaim`, row 4
     `stuckClaim`, row 5 `authoredAbsentClaim`, row 6 `unsettledClaim`. -/
 theorem cell_inhabited (x : Cell) :
     ∃ φ : Claim Entry Bool, Exact computable (inferInstance : Primcodable (Record Entry)) x φ := by
   have e : Entry := Denumerable.ofNat Entry 0
   have hnt : ∃ ξ ξ' : Bool, ξ ≠ ξ' := ⟨true, false, by decide⟩
   cases x
-  · refine ⟨inclusionClaim Bool e, ⟨iff_of_true (inclusionClaim_determined Bool e) rfl,
-      iff_of_true ⟨inclusionClaim_determined Bool e, inclusionClaim_certifiable Bool e⟩ rfl,
-      iff_of_true (inclusionClaim_monotone Bool e) rfl⟩⟩
+  · refine ⟨present Bool e, ⟨iff_of_true (present_determined e) rfl,
+      iff_of_true ⟨present_determined e, present_certifiable Bool e⟩ rfl,
+      iff_of_true (present_monotone e) rfl⟩⟩
   · obtain ⟨φ, hnd, hm⟩ := Witness.Cells.exists_undetermined_monotone (Entry := Entry) hnt
     exact ⟨φ, exact_row2 hnd hm⟩
   · refine ⟨Witness.Cells.absenceClaim Bool e,

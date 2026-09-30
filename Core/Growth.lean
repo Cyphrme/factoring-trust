@@ -87,6 +87,20 @@ def ErasesNothing (G : Factoring.Growth (Record Entry)) : Prop := ∀ w w', G.gr
 /-- The claim that the entry `e` is present in the record. -/
 def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
 
+omit [Nonempty Context] in
+/-- A presence claim reads only the record. -/
+theorem present_determined (e : Entry) : Factoring.Determined (present Context e) :=
+  fun _ _ _ => Iff.rfl
+
+omit [Nonempty Context] in
+/-- Appending can only add entries, so a membership witness for `w`
+    survives to any `w'` extending it: presence is monotone over prefix
+    growth. -/
+theorem present_monotone (e : Entry) :
+    Factoring.Monotone (prefixGrowth Entry) (present Context e) := by
+  rintro w _ _ hmem ⟨u, rfl⟩
+  exact List.mem_append_left u hmem
+
 /-- Growth erases nothing exactly when every presence claim is monotone over
     it. The backward direction reads monotonicity at any one context. -/
 theorem erases_nothing_iff (G : Factoring.Growth (Record Entry)) :
@@ -139,7 +153,7 @@ omit [Nonempty Context] in
 /-- **`existsEntry_monotone`**: for any entry predicate `p`, "some entry of the
     record satisfies `p`" is `Monotone` — the same two-line append argument
     `Effective.NonCertifiable.stuckClaim_monotone` and
-    `Witness.Cells.inclusionClaim_monotone` each use for their own fixed predicate,
+    `present_monotone` each use for their own fixed predicate,
     generalized to an arbitrary one. Serves the paper's Refutation law,
     "some entry refutes `c`" is monotone: that claim is the case
     `p := refutes · c`. -/

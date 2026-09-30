@@ -41,7 +41,7 @@ theorem prefix_commitment_binds {Comm : Type}
 /-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
     itself (no cryptography, no compression). Confirms the `Commitment` structure's
     fields are jointly satisfiable. -/
-noncomputable def idCommitment : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
+def idCommitment : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
   C := id
   VCProof := Unit
   VC h₀ h _ := h₀ ⊑ h
@@ -137,14 +137,12 @@ theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
   no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
 
-/-! ## A computable commitment witness
+/-! ## Deciding the prefix order
 
-`idCommitment` above is `noncomputable`. `⊑` (`Ext`) is a bare `∃`, not
-decidable in general over an abstract `Entry`; under `[DecidableEq Entry]` a
-prefix check is a standard structural walk, so this section adds a genuinely
-computable decision procedure for `⊑` (`extDec`/`extDec_iff`) and a second,
-computable commitment witness built on the same hypothesis — additive only,
-`idCommitment` itself is untouched. -/
+`⊑` (`Ext`) is a bare `∃`, not decidable in general over an abstract `Entry`;
+under `[DecidableEq Entry]` a prefix check is a standard structural walk, so
+this section adds a computable decision procedure for `⊑`
+(`extDec`/`extDec_iff`). -/
 
 /-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
     `w'` iff they agree element-wise up to `w`'s length. -/
@@ -176,14 +174,5 @@ theorem extDec_iff [DecidableEq Entry] :
         rintro ⟨u, hu⟩
         simp at hu
         exact hab hu.1.symm
-
-/-- A computable commitment witness: same `C := id`, no-compression shape as
-    `idCommitment`. -/
-def idCommitmentComp [DecidableEq Entry] : Factoring.Commitment (prefixGrowth Entry) (Record Entry) where
-  C := id
-  VCProof := Unit
-  VC h₀ h _ := h₀ ⊑ h
-  sound _ _ _ h := h
-  complete _ _ h := ⟨(), h⟩
 
 end EonEalm

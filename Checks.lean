@@ -711,36 +711,34 @@ example :
       (liftingScheme (Context := Unit) (EA := Bool) (EB := Record Bool)
         id id (S := ⟨Unit, fun h _ => h = [true]⟩) (ψ := fun w => w = [true])
         (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
-        (idCommitmentComp (Entry := Record Bool))) :=
+        (idCommitment (Entry := Record Bool))) :=
   liftingScheme_enduringSound (Context := Unit) id id ⟨Unit, fun h _ => h = [true]⟩
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
-    (idCommitmentComp (Entry := Record Bool))
+    (idCommitment (Entry := Record Bool))
 
 /-- (d) one inclusion-claim witness at `Entry := ℕ`: row 1's verifiable
     cell, determined and monotone, over a concrete entry and context. -/
-example : Factoring.Determined (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) ∧
-    Factoring.Monotone (prefixGrowth ℕ) (Witness.Cells.inclusionClaim (Entry := ℕ) Bool 3) :=
-  ⟨Witness.Cells.inclusionClaim_determined 3, Witness.Cells.inclusionClaim_monotone 3⟩
+example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
+    Factoring.Monotone (prefixGrowth ℕ) (present (Entry := ℕ) Bool 3) :=
+  ⟨present_determined 3, present_monotone 3⟩
 
 /-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
     lifted inclusion claim (A's claim "entry 3 is in the record"), with the
-    computable injective carrier `Encodable.encode` and `idCommitmentComp` —
+    computable injective carrier `Encodable.encode` and `idCommitment` —
     B then has a computable snapshot-sound scheme. -/
 example :
-    ∃ (S : Scheme (idCommitmentComp (Entry := ℕ))
+    ∃ (S : Scheme (idCommitment (Entry := ℕ))
           (Trichotomy.Transport.liftedClaim (Context := Bool)
             (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
-            (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-              (TrichotomyComp.inclusionClaim_determined Bool 3))))
+            (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))))
         (_ : Primcodable S.Proof),
         SnapshotSound S ∧ ComputablePred (fun p : Record ℕ × S.Proof => S.V p.1 p.2) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
       (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
       (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
-      (determinedProj (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-        (TrichotomyComp.inclusionClaim_determined Bool 3))
-      (idCommitmentComp (Entry := ℕ)) Computable.id).mpr
-    (TrichotomyComp.inclusionClaim_certifiable (Entry := ℕ) Bool 3)
+      (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))
+      (idCommitment (Entry := ℕ)) Computable.id).mpr
+    (TrichotomyComp.present_certifiable (Entry := ℕ) Bool 3)
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
     characterization's condition is satisfiable, while
@@ -849,8 +847,8 @@ def headChainE3 : HeadChainB := [true, true]
 theorem headChainψ_E1 : headChainψ headChainE1 := by
   unfold headChainψ headChainP0 headChainP1 headChainP2 headChainP3 headChainE1; decide
 
-/-- B's three native claims, the `inclusionClaim` shape
-    (`Effective/Trichotomy.lean`): membership of a fixed A-commitment. -/
+/-- B's three native claims, the `present` shape: membership of a fixed
+    A-commitment. -/
 def headChainC1 : Claim HeadChainB Bool := fun w _ => headChainE1 ∈ w
 def headChainC2 : Claim HeadChainB Bool := fun w _ => headChainE2 ∈ w
 def headChainC3 : Claim HeadChainB Bool := fun w _ => headChainE3 ∈ w
@@ -1025,33 +1023,33 @@ open Witness.Composition in
     close under `∧` at the computable stratum. -/
 example :
     Factoring.Certifiable TrichotomyComp.computable (inferInstance : Primcodable (Record ℕ))
-        (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-          (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) ∧
-      Factoring.Monotone (prefixGrowth ℕ) (Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5)) :=
+        (Claim.and (present (Entry := ℕ) Bool 3)
+          (present (Entry := ℕ) Bool 5)) ∧
+      Factoring.Monotone (prefixGrowth ℕ) (Claim.and (present (Entry := ℕ) Bool 3)
+        (present (Entry := ℕ) Bool 5)) :=
   Effective.Composition.and_closed_row1_comp
-    (TrichotomyComp.inclusionClaim_certifiable Bool 3)
-    (TrichotomyComp.inclusionClaim_certifiable Bool 5)
-    (TrichotomyComp.inclusionClaim_monotone Bool 3)
-    (TrichotomyComp.inclusionClaim_monotone Bool 5)
+    (TrichotomyComp.present_certifiable Bool 3)
+    (TrichotomyComp.present_certifiable Bool 5)
+    (present_monotone 3)
+    (present_monotone 5)
 
 open Witness.Composition in
 /-- The conjunction is refuted by the empty record — not the trivially-true
     claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
     for. -/
 example :
-    ¬ Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-        (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([] : Record ℕ) true := by
+    ¬ Claim.and (present (Entry := ℕ) Bool 3)
+        (present (Entry := ℕ) Bool 5) ([] : Record ℕ) true := by
   rintro ⟨h3, _⟩
-  simp [TrichotomyComp.inclusionClaim] at h3
+  simp [present] at h3
 
 open Witness.Composition in
 /-- ...and satisfied by a record carrying both entries — genuinely
     non-trivial in both directions. -/
 example :
-    Claim.and (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 3)
-      (TrichotomyComp.inclusionClaim (Entry := ℕ) Bool 5) ([3, 5] : Record ℕ) true := by
-  constructor <;> simp [TrichotomyComp.inclusionClaim]
+    Claim.and (present (Entry := ℕ) Bool 3)
+      (present (Entry := ℕ) Bool 5) ([3, 5] : Record ℕ) true := by
+  constructor <;> simp [present]
 
 /-! ### (m) the off-image counterexample at the paper's instantiation -/
 
@@ -1083,8 +1081,8 @@ example :=
 /-- The canonical factoring's existence half at the computable identity
     commitment: each of the four verification questions is its factors. -/
 example := (TrichotomyComp.factoring_canonical (Context := Bool)
-  (TrichotomyComp.idCommitmentPC (Entry := ℕ)) TrichotomyComp.idCommitmentPC_C_computable
-  TrichotomyComp.idCommitmentPC_VC_computablePred).1
+  (idCommitment (Entry := ℕ)) TrichotomyComp.idCommitment_C_computable
+  TrichotomyComp.idCommitment_VC_computablePred).1
 
 /-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
 example : ¬ ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ false = true) ∧

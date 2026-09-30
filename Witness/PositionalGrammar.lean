@@ -1,4 +1,4 @@
-import Witness.Coverage
+import Witness.Positional
 import Instance.Consistency
 
 /-!
@@ -12,7 +12,7 @@ Type` indexed by the window's endpoints, composed only along adjacent
 windows), so that a Certificate-Transparency-style consistency claim is a
 member (`Instance.Consistency.compactPrefixClaim`). The term language was not
 widened with it: no `Term` denotes a positional claim, and the adequacy
-results of `Witness.Grammar`/`Witness.Coverage` cover the position-free
+results of `Witness.Grammar` and `coverage_flat` cover the position-free
 fragment of the class. This module is the term language over a
 `PositionalMonoid`, with the flat grammar recovered as its one-object case.
 
@@ -66,10 +66,8 @@ over `Witness.Positional.flat Γflat`, measure and finalizer ignoring the
 position. It preserves the row (`ofFlat_cell`, against
 `Witness.Grammar.Cell`, reused rather than redeclared: the six rows are the
 same six) and the denotation wherever the term's window is a window
-(`denote_ofFlat`). `Witness.Coverage.coverage`, the flat backward generative
-leg, comes back at `coverage_flat`, and the `example` after it checks the
-statement recovered is the original's, binder for binder — **as** a
-corollary of `coverage_moving`, not an independent construction.
+(`denote_ofFlat`). The flat backward generative leg is `coverage_flat`,
+**as** a corollary of `coverage_moving`, not an independent construction.
 
 The route exists because `coverage` and `coverage_moving` do not conclude an
 existential. `Exists` lives in `Prop`: eliminating `∃ t, …` into another goal
@@ -101,10 +99,8 @@ positional claim `coverage_moving` supplies back to the flat one;
 `measureOf_ofListHom` identifies the measure it names with `fun e => h [e]`;
 and unfolding `ofListHom` at the whole record (`slice_full`) collapses the
 leftover `0 ≤ w.length` witness — always available — against `h w`. No
-induction of its own: `Witness.Positional.foldAll_eq_of_isListHom`'s
-induction lives inside `positionalFold_measureOf`, which `coverage_moving`
-already discharges, and the proof still never cites
-`Witness.Coverage.coverage`, the theorem being recovered.
+induction of its own: the induction lives inside `positionalFold_measureOf`,
+which `coverage_moving` already discharges.
 
 ## Adequacy, restated positionally — what each leg does and does not claim
 
@@ -114,7 +110,7 @@ satisfying `Witness.Positional.IsLocalPositionalHom` and any finalizer — is
 the denotation of the named term `checkedFixed`/`checkedMoving` at
 `measureOf hh`, at a fixed window and at a moving one. The target class is
 `IsLocalPositionalHom`, stated in `Witness.Positional` with no reference to
-any term language, exactly as `Witness.Coverage.IsListHom` is for the flat
+any term language, exactly as `Witness.Positional.IsListHom` is for the flat
 leg; the content is `Witness.Positional.isLocalHom_iff_fold`, which supplies
 the term's measure (`measureOf hh`). Composed with
 `Instance.PositionalWindow.positionalWindow_representation`, this says that
@@ -478,9 +474,8 @@ theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     grammar's own term, invoke this at `flat` over `ofListHom h`, and
     recognize the positional term it names as `ofFlat` of that flat term
     (`denote_ofFlat`), rather than being handed an opaque one it cannot
-    relate to anything. This is the positional form of
-    `Witness.Coverage.coverage`, whose `h : Record → M` is the whole-record
-    summary `[0, now)`. -/
+    relate to anything. This is the positional form of `coverage_flat`, whose
+    `h : Record → M` is the whole-record summary `[0, now)`. -/
 theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) :
     ∀ (w : Record Entry) (ξ : Context),
@@ -493,8 +488,11 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
   refine exists_congr fun ha => ?_
   rw [positionalFold_measureOf Γm hhh w ha (Nat.le_refl _)]
 
-/-- **`Witness.Coverage.coverage`, recovered — through `coverage_moving`.**
-    The flat coverage leg, binder for binder, *as* a corollary of
+/-- **COVERAGE, flat — through `coverage_moving`.** Every list homomorphism
+    `h` is denoted by a term: for every comparison value `v`, the claim
+    "`h w = v`" is the denotation of the flat `checkedMoving` term built from
+    `IsListHom h`'s own monoid, `h`'s singleton values as measure, the
+    identity finalizer and lower bound `0` — *as* a corollary of
     `coverage_moving` (the module doc's "Conservativity" section) rather
     than an independent construction: `coverage_moving` names its
     witness term, `PositionalTerm.checkedMoving (measureOf hh) finalize a v`,
@@ -508,12 +506,10 @@ theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm h
     flat one; `measureOf_ofListHom` identifies the measure `coverage_moving`
     supplies with `fun e => h [e]`; and unfolding `ofListHom` at the whole
     record (`slice_full`) collapses the leftover `0 ≤ w.length` witness, which
-    is always available, against `h w`. No step cites
-    `Witness.Coverage.coverage` or reproves the induction —
-    `Witness.Positional.foldAll_eq_of_isListHom`, the induction itself, lives
-    inside `positionalFold_measureOf`, which `coverage_moving` already
-    discharges. The `example` below checks the statement is the original's. -/
-theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage.IsListHom h) (v : M) :
+    is always available, against `h w`. No step reproves the induction: it
+    lives inside `positionalFold_measureOf`, which `coverage_moving` already
+    discharges. -/
+theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : IsListHom h) (v : M) :
     ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
       ∀ w (ξ : Context), Witness.Grammar.denote Context t w ξ ↔ h w = v := by
   obtain ⟨Γm, h0, happ⟩ := hh
@@ -528,11 +524,6 @@ theorem coverage_flat {M : Type} {h : Record Entry → M} (hh : Witness.Coverage
   show (∃ _ : (0 : Nat) ≤ w.length, h (slice w 0 w.length) = v) ↔ h w = v
   rw [slice_full]
   exact ⟨fun ⟨_, heq⟩ => heq, fun heq => ⟨Nat.zero_le _, heq⟩⟩
-
-/-- The recovered statement is the original's: an equation between two proofs
-    typechecks only when their propositions agree, so this is a check on the
-    *statement*, closed by proof irrelevance. -/
-example : @Witness.Coverage.coverage = @Witness.PositionalGrammar.coverage_flat := rfl
 
 /-! ## NOMINATIVE — every row is genuinely realized -/
 
