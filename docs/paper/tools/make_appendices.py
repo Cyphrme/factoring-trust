@@ -223,8 +223,8 @@ USAGE
     --check      exit 1 if regenerating would change any output file on
                  disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
-    --floor      exit 1 if any claim is still anonymous, listing them.
-                 This is the paper's own provenance floor, and it is a
+    --threshold  exit 1 if any claim is still anonymous, listing them.
+                 This is the paper's own provenance threshold, and it is a
                  separate gate from --check on purpose: --check asks
                  whether the generated files are current, which they can
                  be while claims remain open, and this asks whether the
@@ -234,9 +234,9 @@ USAGE
 A row graded "closed (mechanized)" with no Lean name or `.lean` file in
 its via:, one graded "cited" with no recognized citation key, or a
 marker whose final: matches none of the four known grades, is FATAL in
-every mode above (plain write, --check, and --floor alike) — printed and
+every mode above (plain write, --check, and --threshold alike) — printed and
 exit 1 before any output file is written. An anonymous row is not this
-failure (that is --floor's own business), and neither is "closed
+failure (that is --threshold's own business), and neither is "closed
 (reasoning)" or "stipulated": a grade the guide claims to have
 machine-checked or cited, with nothing behind it, is a false claim the
 venue would reject the paper over, so this never degrades to a warning.
@@ -478,7 +478,7 @@ def section_label(f: Path) -> str:
 # proof or by reasoning the text carries; a CITED one is vouched for at
 # its source; a STIPULATED one is given. A claim with none of those is
 # ANONYMOUS, which is the calculus's word for a part nothing has spoken
-# for yet, and the provenance floor is where the last one goes.
+# for yet, and the provenance threshold is where the last one goes.
 #
 # These four are fixed by editorial policy, not by this script; do not
 # change them here.
@@ -1199,15 +1199,15 @@ def anonymous_rows(guide_rows: list[GuideRow]) -> list[GuideRow]:
     return [r for r in guide_rows if r.grade.kind == "anonymous"]
 
 
-def floor_sentence(guide_rows: list[GuideRow]) -> str:
-    """The provenance floor, reported rather than asserted. The paper's
-    own result is that no residue above the floor need be anonymous, so
-    this table says plainly whether the paper has reached its own."""
+def threshold_sentence(guide_rows: list[GuideRow]) -> str:
+    """The provenance threshold, reported rather than asserted. The paper's
+    own result is that no part past the threshold is anonymous, so this
+    table says plainly whether the paper has reached its own."""
     open_rows = anonymous_rows(guide_rows)
     if not open_rows:
         return "No claim in this paper is anonymous."
     return (f"{len(open_rows)} rows below are still anonymous, so the paper "
-            "has not yet reached its own provenance floor.")
+            "has not yet reached its own provenance threshold.")
 
 
 def render_guide(guide_rows: list[GuideRow]) -> str:
@@ -1222,7 +1222,7 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
         "in the standing calculus's sense, mechanized or reasoned; a "
         "*cited* one is vouched for at its source; a *stipulated* one is "
         "given; and an *anonymous* one is a claim nothing backs yet. "
-        + floor_sentence(guide_rows) +
+        + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
         "asks a reviewer to judge.\n\n"
     )
@@ -1385,9 +1385,9 @@ def build_argparser() -> argparse.ArgumentParser:
                          "default: <lean-dir>/.lake/build/lib/lean")
     p.add_argument("--check", action="store_true",
                     help="exit 1 if regenerating would change any output file; write nothing")
-    p.add_argument("--floor", action="store_true",
+    p.add_argument("--threshold", action="store_true",
                     help="exit 1 if any claim is still anonymous — the paper's "
-                         "own provenance floor, which submission must reach")
+                         "own provenance threshold, which submission must reach")
     return p
 
 
@@ -1455,9 +1455,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # A closed or cited grade the guide cannot back is a false claim: the
     # paper tells reviewers to trust the grade, so this is FATAL in every
-    # mode (plain write, --check, --floor), before anything is written —
+    # mode (plain write, --check, --threshold), before anything is written —
     # in the same style as the dangling/unresolved FATALs above. Anonymous
-    # rows are excluded on purpose (that is --floor's own gate: a marker
+    # rows are excluded on purpose (that is --threshold's own gate: a marker
     # can carry an unrecognized non-final status and still grade
     # "anonymous" with a note — see grade_marker), and "reader"/"directive"
     # rows never reach here at all, since backing_problem and grade.problem
@@ -1480,10 +1480,10 @@ def main(argv: list[str] | None = None) -> int:
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
     )
 
-    if args.floor:
+    if args.threshold:
         open_rows = anonymous_rows(guide_rows)
         if open_rows:
-            print(f"BELOW THE FLOOR: {len(open_rows)} of {len(guide_rows)} "
+            print(f"BELOW THE THRESHOLD: {len(open_rows)} of {len(guide_rows)} "
                   "claims are anonymous — nothing backs them yet:", file=sys.stderr)
             for r in open_rows:
                 print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section})", file=sys.stderr)
