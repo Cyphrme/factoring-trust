@@ -373,8 +373,6 @@ example :
 /-- B's own claim: the conjunction of the three. -/
 def φ : Claim B Bool := Claim.and (Claim.and c1 c2) c3
 
-theorem φ_det : Determined φ :=
-  and_determined (and_determined c1_det c2_det) c3_det
 theorem φ_mono : Monotone (prefixGrowth B) φ :=
   and_monotone (and_monotone c1_mono c2_mono) c3_mono
 

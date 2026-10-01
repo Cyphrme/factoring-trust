@@ -120,8 +120,7 @@ Fourteen laws, each registered by the declarations that state it
 * Erasure: `presence_endures_iff_erases_nothing`.
 * Admission: `writeOnce_iff`.
 * Refutation: `asOfStar_verifiable`, `refuted_verifiable`. The pin's
-  monotonicity along the closure of growth is `asOf_joint_monotone`; the
-  as-of verdict's endurance is `asOfStar_verifiable`.
+  monotonicity along the closure of growth is `asOf_joint_monotone`.
 * Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
   `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`.
 * Grounding: `Evidence.no_seed_discharged`, `Evidence.seeds_always_residual`,
