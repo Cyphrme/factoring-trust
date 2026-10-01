@@ -3829,6 +3829,53 @@ end Checks.Strength
 
 end
 
+/-! ## Frozen copies, checkpoint 7
+
+The id-keyed form of the provenance threshold is retired: a vouch names an
+id, and two parts sharing an id let one part's establishment stand for the
+other's. The node-wise `Evidence.ProvenanceThreshold` is the definition. -/
+
+section
+
+open Factoring Evidence
+
+namespace Checks.Strength.Base.ck7.Docimastic
+
+variable {Payload Label Signer : Type} [DecidableEq Label]
+
+/-- Frozen: the id-keyed provenance threshold. -/
+def ProvenanceFloorByBasis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
+  ∀ m ∈ depclosure a, m.seed? = false →
+    ∃ i payload inputs, m = Node.derived i payload inputs ∧
+      ∃ s, Evidence.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a
+
+/-- The node-wise threshold gives the id-keyed one, on every artifact: a
+    part's own vouch is in the basis. The converse needs ids unique in the
+    closure (`Evidence.Identified`); without it, a vouch for one part can
+    stand for another part sharing its id, so the bridge runs one way. -/
+theorem ProvenanceFloorByBasis.bridge (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    (a : Node Payload) (h : ProvenanceThreshold wellFormed labelOf P σ a) :
+    ProvenanceFloorByBasis wellFormed labelOf closureOk P σ a := by
+  intro m hm hs
+  obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
+  have hv := hest
+  simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
+  obtain ⟨_, e, he, hmatch⟩ := hv
+  cases e with
+  | corroboration _ _ => simp at hmatch
+  | vouch s t label =>
+      simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
+      obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
+      refine ⟨t, payload, inputs, rfl, s, ?_⟩
+      simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
+      exact ⟨he, _, hm, by simp [Node.id, hest]⟩
+
+end Checks.Strength.Base.ck7.Docimastic
+
+end
+
 /-! ## Strength, checkpoint 7
 
 The seed residue no longer takes a realization it never used: its first
@@ -3917,41 +3964,30 @@ theorem Evidence.vouch_refutation_endures {Payload Label Signer : Type} [Decidab
     ⟨.tail (.refl σ_t) hg, hb⟩ ⟨hg', rfl⟩
   exact ⟨hstar h.1, h.2⟩
 
-/-- The guard cut at this checkpoint, #109: on an artifact whose parts are
-    identified, the id-keyed threshold is the node-wise `ProvenanceThreshold`,
-    because a vouch in the basis for a part's id is a vouch for that part. -/
-theorem Evidence.provenanceThresholdByBasis_iff {Payload Label Signer : Type} [DecidableEq Label]
+/-- The id-keyed threshold, retired at this checkpoint (#109): on an
+    artifact whose parts are identified it is the node-wise
+    `ProvenanceThreshold`, because a vouch in the basis for a part's id is a
+    vouch for that part. The node-wise direction holds on every artifact
+    (`Base.ck7.Docimastic.ProvenanceFloorByBasis.bridge`). -/
+theorem Docimastic.provenanceFloorByBasis_iff {Payload Label Signer : Type} [DecidableEq Label]
     (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {a : Node Payload} (hid : Identified a) :
-    ProvenanceThresholdByBasis wellFormed labelOf closureOk P σ a ↔
+    Base.ck7.Docimastic.ProvenanceFloorByBasis wellFormed labelOf closureOk P σ a ↔
       ProvenanceThreshold wellFormed labelOf P σ a := by
-  constructor
-  · intro h m hm hs
-    obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
-    simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
-    obtain ⟨_, _, m', hm', hmatch⟩ := hv
-    cases m' with
-    | ground j t => simp at hmatch
-    | derived j p xs =>
-        simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
-        obtain ⟨hj, _, hest⟩ := hmatch
-        have heq := hid _ hm' _ hm (by simp [Node.id, hj])
-        cases heq
-        exact ⟨_, _, _, rfl, hest⟩
-  · intro h m hm hs
-    obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
-    have hv := hest
-    simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
-    obtain ⟨_, e, he, hmatch⟩ := hv
-    cases e with
-    | corroboration _ _ => simp at hmatch
-    | vouch s t label =>
-        simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
-        obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
-        refine ⟨t, payload, inputs, rfl, s, ?_⟩
-        simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
-        exact ⟨he, _, hm, by simp [Node.id, hest]⟩
+  refine ⟨fun h m hm hs => ?_,
+    Base.ck7.Docimastic.ProvenanceFloorByBasis.bridge wellFormed labelOf closureOk P σ a⟩
+  obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
+  simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
+  obtain ⟨_, _, m', hm', hmatch⟩ := hv
+  cases m' with
+  | ground j t => simp at hmatch
+  | derived j p xs =>
+      simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
+      obtain ⟨hj, _, hest⟩ := hmatch
+      have heq := hid _ hm' _ hm (by simp [Node.id, hj])
+      cases heq
+      exact ⟨_, _, _, rfl, hest⟩
 
 end Checks.Strength
 

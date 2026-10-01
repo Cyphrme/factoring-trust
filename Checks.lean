@@ -1421,9 +1421,8 @@ example :
 
 /-! ### (w) evidence names a part: `Identified` both ways. The artifact
 instance's witness closure and the paper graded by its own grades, whose parts are
-numbered positionally, are identified; the closure behind
-`provenanceThreshold_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
-is not, which is the hypothesis `provenanceThresholdByBasis_iff` needs. -/
+numbered positionally, are identified; a closure with two members sharing
+`id = 1` is not, so `Identified` is a genuine restriction. -/
 
 example : Evidence.Identified Evidence.wNode := by decide +kernel
 

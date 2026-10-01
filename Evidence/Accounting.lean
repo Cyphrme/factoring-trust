@@ -133,91 +133,6 @@ def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
   ∀ m ∈ openSurface wellFormed labelOf closureOk P σ a, m.seed? = true
 
-/-- **`ProvenanceThresholdByBasis(a)`**: the ORIGINAL id-keyed form of the
-    provenance threshold. Kept under this name only because
-    `provenanceThreshold_basis_keyed_admits_anonymous` (below) needs it as its
-    witness's antecedent; `ProvenanceThreshold` (further below) is the current
-    threshold and the name every other theorem in this file states against.
-
-    Every non-seed member of `a`'s closure is `derived` and carries a
-    policy-admitted vouch — for that member's own `id`, at that member's own
-    `labelOf` payload — enumerated in `basis a`. The defect this form hides:
-    `basis`'s vouch clause discharges through an EXISTENTIAL over some
-    closure member sharing the target `id` (`basis`'s vouch clause, above),
-    not over the member being asked about, so two distinct members sharing
-    an `id` can let one member's establishment stand in for the other's —
-    `Evidence` targets an `id`, not a full `Node` value, and an `id` names one
-    part only on an `Identified` artifact, where the two forms of the threshold
-    agree (`provenanceThresholdByBasis_iff`). A
-    non-seed `.ground` member is excluded exactly as it is from `Total`:
-    `basis`'s vouch match is structurally `false` on `.ground` (the `match m
-    with | .ground .. => false` clause), independent of policy or evidence record,
-    so it can never supply the vouch this definition asks for. -/
-def ProvenanceThresholdByBasis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
-  ∀ m ∈ depclosure a, m.seed? = false →
-    ∃ i payload inputs, m = Node.derived i payload inputs ∧
-      ∃ s, Evidence.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a
-
-/-- **`provenanceThreshold_basis_keyed_admits_anonymous`**: mechanizes the
-    finding that the basis-keyed threshold is id-wise, not node-wise, against
-    `ProvenanceThresholdByBasis`, the id-keyed form of the threshold. The
-    configuration below is the witness the node-wise `ProvenanceThreshold`
-    responds to, placed here so the reader meets the failure before the
-    definition that avoids it.
-
-    Two `derived` children share `id = 1` with different payloads (`true`,
-    `false`) under `wellFormed := id` (`fun p => p`) and a constant `labelOf`. One
-    admitted vouch for `id = 1` establishes the `true` child (`wellFormed true =
-    true`); the `false` child's own `wellFormed` fails (`wellFormed false = false`), so
-    it is never established in its own right and `classify` lands it
-    `anonymous`. But `ProvenanceThresholdByBasis`'s existential search
-    inside `basis` is keyed on `id` alone: it asks only whether SOME member
-    of the closure sharing `id = 1` is established, and the `true` child
-    supplies that — so the SAME evidence value `basis` admits for the `true`
-    child is also, mechanically, a member of `basis` when the definition is
-    asked about the `false` child. `ProvenanceThresholdByBasis` holds at the
-    whole closure while one of its non-seed members carries no testimony of
-    its own.
-
-    The root (`id = 2`) needs its own vouch to hold the antecedent over the
-    WHOLE closure (`ProvenanceThresholdByBasis` quantifies over every non-seed
-    member, not just the colliding pair); its payload is fixed to `true` so
-    `wellFormed` passes on it too. Nothing about the root is part of the finding
-    itself. -/
-theorem provenanceThreshold_basis_keyed_admits_anonymous :
-    ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Bool),
-      ProvenanceThresholdByBasis (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true)
-        P σ a ∧
-      ∃ m ∈ depclosure a, m.seed? = false ∧
-        classify (fun p : Bool => p) (fun _ : Bool => ()) (fun _ : Bool => true) P σ m
-          = .anonymous := by
-  have hlist :
-      depclosure (Node.derived (Payload := Bool) 2 true
-          [Node.derived 1 true [], Node.derived 1 false []]) =
-        [Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []],
-          Node.derived 1 true [], Node.derived 1 false []] := by
-    rw [depclosure]; simp [depclosure]
-  refine ⟨⟨fun _ => true, fun _ => true⟩,
-    [Evidence.vouch () 1 (), Evidence.vouch () 2 ()],
-    Node.derived 2 true [Node.derived 1 true [], Node.derived 1 false []], ?_, ?_⟩
-  · intro m hmem hnotSeed
-    rw [hlist] at hmem
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-    rcases hmem with hmem | hmem | hmem
-    · subst hmem
-      exact ⟨2, true, [Node.derived 1 true [], Node.derived 1 false []], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-    · subst hmem
-      exact ⟨1, true, [], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-    · subst hmem
-      exact ⟨1, false, [], rfl, (), by
-        simp [basis, established, Node.id, hlist]⟩
-  · refine ⟨Node.derived 1 false [], ?_, rfl, ?_⟩
-    · rw [hlist]; simp
-    · simp [classify, established]
-
 /-- **`ProvenanceThreshold(a)`**: the provenance threshold, the lower end of the
     interval whose upper end is `Total`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
     `established`: its own `wellFormed` passes over its own payload, and an
@@ -225,66 +140,23 @@ theorem provenanceThreshold_basis_keyed_admits_anonymous :
     anonymous": no non-seed part of the closure stands on testimony that
     names some OTHER part sharing its `id`.
 
-    This restates the id-keyed `ProvenanceThresholdByBasis` above: `Node.id`
-    need not be unique, so a threshold keyed through `basis`'s
-    id-only existential search can be met on a different member's
-    establishment, not the asked-about member's own —
-    `provenanceThreshold_basis_keyed_admits_anonymous` above mechanizes the
-    gap. This form closes it: `established` is computed at THIS member's
-    own `(id, payload)` pair directly, never searched for elsewhere. On an
-    `Identified` artifact the two forms agree (`provenanceThresholdByBasis_iff`).
+    `Node.id` need not be unique, so a threshold keyed on the `id` a vouch
+    names, as `basis`'s vouch clause is, can be met on a different member's
+    establishment, not the asked-about member's own. This form cannot:
+    `established` is computed at THIS member's own `(id, payload)` pair
+    directly, never searched for elsewhere.
 
     Still deliberately weaker than `Total`: a member can satisfy
     `established` while still failing `closureOk`, `corroborated`, or
     recursive closure — everything else `Total` additionally demands
     (`total_iff_every_nonseed_closed`). A non-seed `.ground` member has no
     payload to gate or vouch for, so it can never satisfy the existential
-    below — the same exclusion `ProvenanceThresholdByBasis` and `Total` both
-    make, now forced by `m`'s shape rather than by `basis`'s match. -/
+    below — the same exclusion `Total` makes, forced here by `m`'s shape. -/
 def ProvenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
       established wellFormed labelOf P σ i payload = true
-
-/-- **On an `Identified` artifact the id-keyed threshold is the node-wise threshold.**
-    `basis`'s vouch clause finds SOME closure member carrying the vouched
-    `id`; when ids are unique within the closure that member is the one asked
-    about, so the gap `provenanceThreshold_basis_keyed_admits_anonymous` exhibits
-    (two members sharing `id = 1`) is exactly a failure of `Identified`. The
-    node-wise threshold implies the id-keyed one on every artifact; only the
-    converse needs the invariant. -/
-theorem provenanceThresholdByBasis_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    {a : Node Payload} (hid : Identified a) :
-    ProvenanceThresholdByBasis wellFormed labelOf closureOk P σ a ↔
-      ProvenanceThreshold wellFormed labelOf P σ a := by
-  constructor
-  · intro h m hm hs
-    obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
-    simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
-    obtain ⟨_, _, m', hm', hmatch⟩ := hv
-    cases m' with
-    | ground j t => simp at hmatch
-    | derived j p xs =>
-        simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
-        obtain ⟨hj, _, hest⟩ := hmatch
-        have heq := hid _ hm' _ hm (by simp [Node.id, hj])
-        cases heq
-        exact ⟨_, _, _, rfl, hest⟩
-  · intro h m hm hs
-    obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
-    have hv := hest
-    simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
-    obtain ⟨_, e, he, hmatch⟩ := hv
-    cases e with
-    | corroboration _ _ => simp at hmatch
-    | vouch s t label =>
-        simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
-        obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
-        refine ⟨t, payload, inputs, rfl, s, ?_⟩
-        simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
-        exact ⟨he, _, hm, by simp [Node.id, hest]⟩
 
 -- ===========================================================================
 -- Distance to the ceiling
@@ -578,8 +450,7 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
     both hold, so `established = true`) while genuinely failing to close
     (`closureOk` is forced `false`, so `classify` lands `.vouched`, never
     `.closed`). `established` is asked directly at this node's own `(id,
-    payload)` — exactly the fact this witness demonstrates, without the
-    `basis` indirection `ProvenanceThresholdByBasis` goes through. -/
+    payload)` — exactly the fact this witness demonstrates. -/
 theorem provenance_threshold_not_total :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Unit),
       ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧

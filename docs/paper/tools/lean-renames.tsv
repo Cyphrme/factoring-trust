@@ -447,9 +447,10 @@ Instance.Grades	Evidence.Grades	rename	7	a domain of the evidence record moves i
 Instance.SelfInstance	Evidence.SelfInstance	rename	7	a domain of the evidence record moves into its library
 Instance.Trace	Evidence.Trace	rename	7	a domain of the evidence record moves into its library
 Instance.MonimicGrade	Evidence.Endures	rename	7	the domain whose closed parts' claims endure, named for what it shows
-Docimastic.ProvenanceFloorByBasis	Evidence.ProvenanceThresholdByBasis	rename	7	[LA10]: the provenance threshold, never a floor
-Docimastic.provenanceFloorByBasis_iff	Evidence.provenanceThresholdByBasis_iff	rename	7	[LA10]: the provenance threshold, never a floor
-Docimastic.provenanceFloor_basis_keyed_admits_anonymous	Evidence.provenanceThreshold_basis_keyed_admits_anonymous	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.ProvenanceFloorByBasis	Checks.Strength.Base.ck7.Docimastic.ProvenanceFloorByBasis	frozen	7	the id-keyed threshold, retired for the node-wise one
+Docimastic.ProvenanceFloorByBasis	Evidence.ProvenanceThreshold	replaced	7	[RA2] #109, [RA18]: the node-wise threshold is the definition; the id-keyed form agrees with it only on identified artifacts
+Docimastic.provenanceFloorByBasis_iff	Evidence.ProvenanceThreshold	replaced	7	[RA2] #109: the retired form is the kept one on an identified artifact
+Docimastic.provenanceFloor_basis_keyed_admits_anonymous	Docimastic.provenanceFloor_basis_keyed_admits_anonymous	lost	7	[RA18]: a defect of the retired id-keyed encoding, which no paper sentence or law uses
 Docimastic.ProvenanceFloor	Evidence.ProvenanceThreshold	rename	7	[LA10]: the provenance threshold, never a floor
 Docimastic.total_subset_provenance_floor	Evidence.total_subset_provenance_threshold	rename	7	[LA10]: the provenance threshold, never a floor
 Docimastic.provenance_floor_not_total	Evidence.provenance_threshold_not_total	rename	7	[LA10]: the provenance threshold, never a floor
