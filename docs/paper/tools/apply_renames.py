@@ -129,6 +129,8 @@ DECL_SPAN_RE = re.compile(r"\$\\decl\{[^}]*\}\$|\\decl\{[^}]*\}")
 DECL_RUN_RE = re.compile(r"(?:\$\\decl\{[^}]*\}\$)+")
 NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 LEAN_FILE_RE = re.compile(r"[\w./-]+\.lean\b")
+# A map row's name: a Lean identifier may hold any letter, Greek included.
+ROW_NAME_RE = re.compile(r"[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 
 
 class MapError(Exception):
@@ -164,7 +166,7 @@ def parse_map(text: str, path) -> list[Row]:
             raise MapError(f"{path}:{n}: {len(fields)} fields, not {len(HEADER)}")
         old, new, kind, node, reason = (f.strip() for f in fields)
         for label, value in (("old", old), ("new", new)):
-            if not NAME_RE.fullmatch(value) or value == "none":
+            if not ROW_NAME_RE.fullmatch(value) or value == "none":
                 raise MapError(f"{path}:{n}: {label} {value!r} is not a Lean name")
         if kind not in KINDS:
             raise MapError(f"{path}:{n}: kind {kind!r} is not one of {', '.join(KINDS)}")
