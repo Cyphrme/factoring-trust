@@ -2,14 +2,16 @@ import Core
 import Docimastic
 
 /-!
-# Instance.MonimicGrade — the docimastic calculus over monimic claims
+# Instance.MonimicGrade — the artifact instance over the list model's claims
 
 `Instance.Grades` grades the paper's sentences. This module grades claims of
-the monimic calculus instead: each part of an artifact carries a claim
+the list model instead: each part of an artifact carries a claim
 (`Factoring.Claim`) as its payload, and the domain's closure test asks that the
 claim endure: certifiable at a stratum `S`, hence determined
-(`Factoring.Certifiable.determined`), and monotone (`endures`). Under that instantiation the two calculi meet in one direction
-only.
+(`Factoring.Certifiable.determined`), and monotone over prefix growth
+(`endures`). Two claims of the one calculus then meet, read at its two
+instances: that a part is closed, over the evidence record, and that the
+part's own claim endures, over the log. They meet in one direction only.
 
 * **Closed forces endurance** (`closed_endures`, and `total_endures` for a
   whole artifact at the ceiling): a part `classify` closes carries a claim
@@ -23,7 +25,7 @@ only.
   fact about what has been submitted, and no strengthening of the
   conditions supplies the second.
 
-## A classical instance
+## A classical domain
 
 `Docimastic`'s closure test is meant to be mechanical, a computable `Bool`
 over the payload, so that `classify` evaluates. The three conditions are

@@ -1,11 +1,11 @@
 import Docimastic
 
 /-!
-# Instance.Grades — the paper's grades as the standing calculus's verdicts
+# Instance.Grades — the paper's grades as the artifact instance's verdicts
 
 The reviewer's guide grades every claim of the paper: given, anonymous,
 vouched, closed by a machine-checked proof, or closed by reasoning the text
-carries. This module reads those grades as the standing calculus
+carries. This module reads those grades as the artifact instance
 (`Docimastic`) judging the paper, and `Instance.SelfInstance`, generated from the
 paper's own claim markers, proves by kernel evaluation that each claim's grade
 is `classify`'s verdict on it.

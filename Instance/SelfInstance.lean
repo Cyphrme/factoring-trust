@@ -9,7 +9,7 @@ import Instance.Grades
 Generated from the paper's claim markers: one entry per claim of the
 reviewer's guide, in its order, with the claim's obligation id and
 grade. The two theorems check by kernel evaluation that every claim's
-grade is the standing calculus's verdict on it, under the
+grade is `Docimastic.classify`'s verdict on it, under the
 instantiation of `Instance.Grades`: once admitting only the build as
 corroborator, once admitting the reader's re-run of an argument too.
 -/

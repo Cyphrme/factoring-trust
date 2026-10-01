@@ -29,7 +29,7 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     _claim-filter.lua; see NUMBERING below.
 
   - Instance/SelfInstance.lean, in the Lean tree — the paper graded by
-    its own standing calculus: one entry per claim, in the guide's
+    its own calculus, at the artifact instance: one entry per claim, in the guide's
     order, its obligation id and grade, and two theorems checked by
     kernel evaluation that each grade is `Docimastic.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
@@ -1343,7 +1343,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
         "grade. The two theorems check by kernel evaluation that every claim's\n"
-        "grade is the standing calculus's verdict on it, under the\n"
+        "grade is `Docimastic.classify`'s verdict on it, under the\n"
         "instantiation of `Instance.Grades`: once admitting only the build as\n"
         "corroborator, once admitting the reader's re-run of an argument too.\n"
         "-/\n"

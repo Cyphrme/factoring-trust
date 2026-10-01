@@ -7,9 +7,9 @@ import Instance.Window
 Mechanizes the paper's claim grammar and its six-cell structure as a Lean
 term language, over this shape: **one core
 judgment**, `⊢⁺`/`⊨` as sugar rather than separate constructors, and the
-closure/basis calculus (`∴ c ∵ ⟨Σ|B⟩`) left entirely out of scope — a second
-calculus over different objects (dependency closures paired with evidence),
-never unified with this one.
+closure/basis judgment (`∴ c ∵ ⟨Σ|B⟩`) out of scope: it reads the calculus's
+claims over another instance, an artifact's evidence record
+(`Docimastic`), not over the log this grammar queries.
 
 ## What `Term` is, precisely
 
@@ -30,8 +30,8 @@ at every stratum closed under the connective (`∧` under `Stratum.Closed`,
 `∨` under the added `CertifiableOr`; `¬` needs nothing) and that no rule from the parts' cells is exact;
 `Effective.Connectives` proves it optimal at the computable stratum and
 extends the tags' honesty to every compound (`Tagged.no_overclaim`). The form
-`| k` and the closure judgment are not mechanized here; closure is the
-out-of-scope second calculus.
+`| k` and the closure judgment are not mechanized here; closure is a claim of
+the artifact instance (`Docimastic.closedClaim`), not a query term.
 
 ## Six constructors, not eight, and why that is not a well-formedness side condition
 

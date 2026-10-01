@@ -4,9 +4,11 @@
 The model has three parts: records that grow, a context the records do not
 carry, and a verifier of bounded power. This module states each part once, at
 its weakest, and proves the characterization and its snapshot leg once over
-them. Every other form in the development is an instance: the append-only log
-(growth by prefix, `prefixGrowth`), the fact base (growth by inclusion,
-`inclGrowth`), the oracle stratum and the computable one.
+them. Every other form in the development is an instance. Of the records:
+the append-only log (growth by prefix, `prefixGrowth`), the flagship; and the
+fact base (growth by inclusion, `inclGrowth`), of which an artifact's
+evidence record is one, the second instance (`Docimastic`). Of the stratum:
+the oracle and the computable one.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
   Reflexivity is the only property of growth the proofs use.
