@@ -22,9 +22,10 @@ growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
 built from parts, and each part is judged on the evidence recorded about it.
 
-**What is judged.** The landmarks are judged of a finite list of roots, on
-everything the list stands on, `parts as`, the union of the roots'
-dependency closures; one artifact is the one-root case `[a]`. A list of
+**What is judged.** The landmarks are judged of a finite list of roots, read
+only through its members (`mem_parts`) — so a set presented as a list — on
+everything the list stands on, `parts as`, the union of the roots' dependency
+closures; one artifact is the one-root case `[a]`. A list of
 roots stands on its seeds at an evidence record when every part it stands on
 is closed there or is a declared seed (`StandsOnSeeds`), and meets the
 provenance threshold there when every such part that is not a seed is
@@ -124,9 +125,9 @@ it is the model's own condition, which closure meets
   the surface partition, and its two marks, `ProvenanceThreshold` and
   `StandsOnSeeds`, as biconditionals over it.
 * `Evidence.Grounding` — the weakest link, grades that only rise, when a
-  list of roots can come to stand on its seeds or reach the threshold, the seeds as the least open
-  surface, and
-  Grounding's variant, the parts still owed.
+  list of roots can come to stand on its seeds or reach the threshold, the
+  seeds as the least open surface, and Grounding's variant, the parts still
+  owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.
