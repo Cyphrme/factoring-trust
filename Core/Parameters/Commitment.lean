@@ -12,11 +12,13 @@ commitment-function rows).
   neighbourhoods (`ker_nbhd`), and in particular each grows into the other
   (`Commitment.ker'`). The commitment is the record up to records with the
   same growth neighbourhoods; for a preorder, up to mutual growth.
-* **Binding, where growth is antisymmetric.** Mutual growth is then equality,
-  so every commitment is injective. For a preorder the converse is the
-  kernel's reading; away from preorders binding can hold without
-  antisymmetry (`every_commitment_binds`), so the sentence "binding is forced
-  exactly at antisymmetric growth" is a sentence about preorders.
+* **Binding, exactly where growth is antisymmetric.** Mutual growth is then
+  equality, so every commitment is injective. For a preorder the converse
+  holds too: the mutual-growth quotient is itself a commitment
+  (`quotientCommitment`), so binding is forced exactly where growth is
+  antisymmetric (`binding_iff_antisymm`). Away from preorders binding can hold
+  without antisymmetry (`every_commitment_binds`), so the sentence is a
+  sentence about preorders.
 * **Binding, from uniform soundness.** A commitment function that admits a
   complete and sound verifier for every record-determined claim is injective,
   whatever the growth (`binding_forced_of_uniform_soundness`). Uniformity does
@@ -69,6 +71,43 @@ theorem ker_nbhd (Γ : Commitment G Comm) {w w' : R} (h : Γ.C w = Γ.C w') :
   · obtain ⟨π, hπ⟩ := Γ.complete v w' hg; exact Γ.sound v w π (h ▸ hπ)
   · obtain ⟨π, hπ⟩ := Γ.complete w v hg; exact Γ.sound w' v π (h ▸ hπ)
   · obtain ⟨π, hπ⟩ := Γ.complete w' v hg; exact Γ.sound w v π (h ▸ hπ)
+
+/-- **The mutual-growth quotient is a commitment**, for a preorder: commit a
+    record to the records it grows into and back, and certify growth by naming
+    two representatives that grow. Soundness composes the representatives'
+    mutual growth with theirs by transitivity; completeness names the records
+    themselves. It identifies any two records that grow into each other. -/
+def quotientCommitment (G : Growth R) (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
+    Commitment G (R → Prop) where
+  C w := fun v => G.grow w v ∧ G.grow v w
+  VCProof := Unit
+  VC h₀ h _ := ∃ w₀ w, (fun v => G.grow w₀ v ∧ G.grow v w₀) = h₀ ∧
+    (fun v => G.grow w v ∧ G.grow v w) = h ∧ G.grow w₀ w
+  sound a b _ := by
+    rintro ⟨w₀, w, h₀, h, hg⟩
+    have ha : G.grow w₀ a ∧ G.grow a w₀ := (congrFun h₀ a).mpr ⟨G.refl a, G.refl a⟩
+    have hb : G.grow w b ∧ G.grow b w := (congrFun h b).mpr ⟨G.refl b, G.refl b⟩
+    exact htrans _ _ _ (htrans _ _ _ ha.2 hg) hb.1
+  complete a b hg := ⟨(), a, b, rfl, rfl, hg⟩
+
+/-- **Binding is forced exactly where growth is antisymmetric**, for a preorder.
+    Antisymmetry makes every commitment bind, since records a commitment
+    identifies grow into each other (`Commitment.ker'`). Conversely, the
+    mutual-growth quotient (`quotientCommitment`) is a commitment, and it
+    identifies any two records that grow into each other, so if every
+    commitment binds, growth is antisymmetric. -/
+theorem binding_iff_antisymm (G : Growth R)
+    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
+    (∀ (Comm : Type) (Γ : Commitment G Comm), ∀ w w', Γ.C w = Γ.C w' → w = w') ↔
+      ∀ w w', G.grow w w' → G.grow w' w → w = w' := by
+  constructor
+  · intro hbind w w' h₁ h₂
+    refine hbind _ (quotientCommitment G htrans) w w' (funext fun v => propext ?_)
+    exact ⟨fun ⟨hv₁, hv₂⟩ => ⟨htrans _ _ _ h₂ hv₁, htrans _ _ _ hv₂ h₁⟩,
+      fun ⟨hv₁, hv₂⟩ => ⟨htrans _ _ _ h₁ hv₁, htrans _ _ _ hv₂ h₂⟩⟩
+  · intro hanti Comm Γ w w' h
+    obtain ⟨h₁, h₂⟩ := Γ.ker' w w' h
+    exact hanti w w' h₁ h₂
 
 end Kernel
 

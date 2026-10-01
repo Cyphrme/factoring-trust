@@ -87,6 +87,12 @@ info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
 #print axioms Factoring.characterization_of_writeOnce
 
 /--
+info: 'Factoring.binding_iff_antisymm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.binding_iff_antisymm
+
+/--
 info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
 -/
 #guard_msgs in
