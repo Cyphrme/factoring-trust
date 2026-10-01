@@ -12,7 +12,8 @@ and one row per rename, move or removal of a declaration:
 
   - `rename`: `old` is now called `new` and says the same thing. A rename
     row also moves every name beneath `old` (`old.x` becomes `new.x`), so
-    one row moves a namespace. Where rows overlap, the longest `old` wins.
+    one row moves a namespace. Where rows overlap, the longest `old` wins,
+    and a row whose `old` is its `new` keeps that one name in place.
   - `generalized`: `new` states more than `old` did; `old` is re-derived
     from it (`Checks/Strength.lean`). `old` may equal `new`.
   - `replaced`: `old` is removed and `new` is its successor, whose
@@ -96,7 +97,12 @@ class Row:
 
 
 def read_map(path: Path = MAP) -> list[Row]:
-    lines = path.read_text(encoding="utf-8").split("\n")
+    return parse_map(path.read_text(encoding="utf-8"), path)
+
+
+def parse_map(text: str, path) -> list[Row]:
+    """The rows of a map whose text is `text`; `path` names it in errors."""
+    lines = text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
     if not lines or lines[0].split("\t") != HEADER:
@@ -124,17 +130,17 @@ def read_map(path: Path = MAP) -> list[Row]:
 
 
 def step(name: str, rows: list[Row]) -> Row | None:
-    """The row that moves `name` one step, if any: a non-identity row whose
-    `old` is `name`, or, for a rename row, a namespace above it; the
-    longest such `old` wins."""
+    """The row that moves `name` one step, if any. The rows that match are
+    the one whose `old` is `name` and the rename rows whose `old` is a
+    namespace above it; the longest `old` wins, and if that row's `old` is
+    its `new`, the name stays. So an identity rename row keeps one name in
+    place while a namespace row moves its neighbours."""
     best: Row | None = None
     for r in rows:
-        if r.old == r.new:
-            continue
         hit = name == r.old or (r.kind == "rename" and name.startswith(r.old + "."))
         if hit and (best is None or len(r.old) > len(best.old)):
             best = r
-    return best
+    return None if best is None or best.old == best.new else best
 
 
 def resolve(name: str, rows: list[Row]) -> tuple[str, list[Row]]:
