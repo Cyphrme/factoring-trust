@@ -107,8 +107,10 @@ maps its modules.
   imports every library, so it is a library of its own. Its gates:
   `Checks/AxiomScan.lean`, `Checks/Laws.lean` (the law registry and
   `#rests_on`), `Checks/Roots.lean` (the Mathlib-free libraries),
-  `Checks/ListsOnly.lean` (the list model stays at the log), and
-  `Checks/Directions.lean` (which way the proofs run).
+  `Checks/ListsOnly.lean` (the list model stays at the log),
+  `Checks/Directions.lean` (which way the proofs run), and
+  `Checks/CorePath.lean` (the modules the headline rests on, named in the
+  front matter).
 - `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
   tools in `docs/paper/tools/`.
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
@@ -125,7 +127,9 @@ declaration's own axiom footprint (Lean's own three at most, never
 `sorryAx`), and fails on any axiom declaration in a project module. The
 build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
 general `Core` module uses the list model, when a law's pinned dependencies
-move, or when a direction the development claims is reversed. A change that adds a flagship
+move, when a direction the development claims is reversed, or when the
+headline's import closure is no longer the core path the front matter
+names. A change that adds a flagship
 adds its pin there. The paper's declaration appendix is generated:
 `python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
 current.

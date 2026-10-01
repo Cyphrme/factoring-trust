@@ -7,6 +7,7 @@ import Checks.Laws
 import Checks.AxiomScan
 import Checks.ListsOnly
 import Checks.Directions
+import Checks.CorePath
 import Lean.Elab.Command
 
 /-!
@@ -44,7 +45,23 @@ Parts 1, 2, 3 and 5 of `Core` end with their running example, the log, in a
 module of their own named `AtTheLog`; part 4's forms at the log are read in
 part 6 (`Log.ListModel`). The checks below run last; each gate's module
 states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
-`Checks.ListsOnly`, `Checks.Directions`).
+`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`).
+
+## The core path
+
+The headline rests on five modules of part 1 and part 4:
+`Core.Verification.Model`, `Core.Verification.Characterization`,
+`Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
+are the import closure of the non-crossing theorem, and they state the
+characterization (`characterization`), the eight settings (`non_crossing`),
+the cube's law (`verdictAt_iff_live`), trust owed read off the settings
+(`owes_iff_setting`) and the profile as what the verdicts depend on
+(`verdicts_iff_profile`). That none of the three conditions can be dropped
+is the one fact of the headline proved at a reading: every profile is some
+claim's at the computable stratum (`Effective.Profiles.cube_realized`).
+Every other module refines or instantiates these. `#core_path_guard`
+(`Checks.CorePath`) fails the build when the import closure is not this
+list.
 
 ## Names
 
@@ -2654,3 +2671,13 @@ info: D1 and D2 hold
 -/
 #guard_msgs in
 #directions
+
+/--
+info: the core path, the import closure of Core.Owed.NonCrossing, is [Core.Verification.Model,
+ Core.Verification.Characterization,
+ Core.Operations.Design,
+ Core.Owed.Owes,
+ Core.Owed.NonCrossing]
+-/
+#guard_msgs in
+#core_path_guard
