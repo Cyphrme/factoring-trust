@@ -5,46 +5,46 @@ import Effective.Connectives
 
 Determination and monotonicity each have a best repair from either side
 (`Factoring.det_above`, `det_below`, `mono_above`, `mono_below`). At the
-computable stratum certifiability has neither: a claim that is not
-certifiable has no least certifiable claim above it (`no_least_above`) and
-no greatest one below it (`no_greatest_below`). The argument uses only
-finite modification: removing or adding one record keeps a claim
-certifiable (`ne_certifiable`, `point_certifiable`), and any certifiable
-claim above (below) can be so tightened toward the claim, which it differs
-from somewhere.
+computable stratum certifiability has neither: over any encodable record
+type, a claim that is not certifiable has no least certifiable claim above
+it (`no_least_above`) and no greatest one below it (`no_greatest_below`).
+The argument uses only finite modification: removing or adding one record
+keeps a claim certifiable (`ne_certifiable`, `point_certifiable`), and any
+certifiable claim above (below) can be so tightened toward the claim, which
+it differs from somewhere. Read at records paired with contexts, the two
+theorems say the same of certifiability given the context
+(`no_least_above_given`, `no_greatest_below_given`).
 -/
 
 namespace Effective.NoBestRepair
 
 open Factoring Effective
 
-variable {Entry : Type} [Primcodable Entry]
+variable {R : Type} [Primcodable R]
 
 /-- "The record is `x`" is certifiable at the computable stratum. -/
-theorem point_certifiable (x : Record Entry) :
-    Certifiable computable (inferInstance : Primcodable (Record Entry))
-      (fun (w : Record Entry) (_ : Unit) => w = x) :=
+theorem point_certifiable (x : R) :
+    Certifiable computable (inferInstance : Primcodable R) (fun (w : R) (_ : Unit) => w = x) :=
   ⟨Unit, inferInstance, fun w _ => w = x,
     (Primrec.eq.comp Primrec.fst (Primrec.const x)).computablePred,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 /-- "The record is not `x`" is certifiable at the computable stratum. -/
-theorem ne_certifiable (x : Record Entry) :
-    Certifiable computable (inferInstance : Primcodable (Record Entry))
-      (fun (w : Record Entry) (_ : Unit) => w ≠ x) :=
+theorem ne_certifiable (x : R) :
+    Certifiable computable (inferInstance : Primcodable R) (fun (w : R) (_ : Unit) => w ≠ x) :=
   ⟨Unit, inferInstance, fun w _ => w ≠ x,
     (Primrec.eq.comp Primrec.fst (Primrec.const x)).computablePred.not,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
-/-- **No least certifiable claim above**, at the computable stratum: a
-    certifiable claim above a non-certifiable one holds at some record where
-    the claim fails, and removing that record leaves a smaller certifiable
-    claim still above it. -/
-theorem no_least_above {φ : Claim Entry Unit}
-    (hφ : ¬ Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) :
-    ¬ ∃ ψ : Claim Entry Unit, Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ ∧
+/-- **No least certifiable claim above**, at the computable stratum over any
+    encodable record type: a certifiable claim above a non-certifiable one
+    holds at some record where the claim fails, and removing that record
+    leaves a smaller certifiable claim still above it. -/
+theorem no_least_above {φ : R → Unit → Prop}
+    (hφ : ¬ Certifiable computable (inferInstance : Primcodable R) φ) :
+    ¬ ∃ ψ : R → Unit → Prop, Certifiable computable (inferInstance : Primcodable R) ψ ∧
       (∀ w, φ w () → ψ w ()) ∧
-      ∀ χ : Claim Entry Unit, Certifiable computable (inferInstance : Primcodable (Record Entry)) χ →
+      ∀ χ : R → Unit → Prop, Certifiable computable (inferInstance : Primcodable R) χ →
         (∀ w, φ w () → χ w ()) → ∀ w, ψ w () → χ w () := by
   rintro ⟨ψ, hψ, hle, hleast⟩
   have : ∃ x, ψ x () ∧ ¬ φ x () := by
@@ -56,19 +56,19 @@ theorem no_least_above {φ : Claim Entry Unit}
         cases ξ; exact ⟨fun h => (hiff w ()).1 (hle w h),
           fun h => hno w ((hiff w ()).2 h)⟩⟩)
   obtain ⟨x, hx, hnx⟩ := this
-  have hχ := certifiable_and computable_closed hψ (ne_certifiable (Entry := Entry) x)
+  have hχ := certifiable_and computable_closed hψ (ne_certifiable x)
   have := hleast _ hχ (fun w h => ⟨hle w h, fun he => hnx (he ▸ h)⟩) x hx
   exact this.2 rfl
 
-/-- **No greatest certifiable claim below**, at the computable stratum: a
-    certifiable claim below a non-certifiable one misses some record where
-    the claim holds, and adding that record gives a larger certifiable claim
-    still below it. -/
-theorem no_greatest_below {φ : Claim Entry Unit}
-    (hφ : ¬ Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) :
-    ¬ ∃ ψ : Claim Entry Unit, Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ ∧
+/-- **No greatest certifiable claim below**, at the computable stratum over
+    any encodable record type: a certifiable claim below a non-certifiable
+    one misses some record where the claim holds, and adding that record
+    gives a larger certifiable claim still below it. -/
+theorem no_greatest_below {φ : R → Unit → Prop}
+    (hφ : ¬ Certifiable computable (inferInstance : Primcodable R) φ) :
+    ¬ ∃ ψ : R → Unit → Prop, Certifiable computable (inferInstance : Primcodable R) ψ ∧
       (∀ w, ψ w () → φ w ()) ∧
-      ∀ χ : Claim Entry Unit, Certifiable computable (inferInstance : Primcodable (Record Entry)) χ →
+      ∀ χ : R → Unit → Prop, Certifiable computable (inferInstance : Primcodable R) χ →
         (∀ w, χ w () → φ w ()) → ∀ w, χ w () → ψ w () := by
   rintro ⟨ψ, hψ, hle, hgreatest⟩
   have : ∃ x, φ x () ∧ ¬ ψ x () := by
@@ -80,8 +80,51 @@ theorem no_greatest_below {φ : Claim Entry Unit}
         cases ξ; exact ⟨fun h => (hiff w ()).1 (hno w h),
           fun h => hle w ((hiff w ()).2 h)⟩⟩)
   obtain ⟨x, hx, hnx⟩ := this
-  have hχ := Effective.Connectives.certifiable_or hψ (point_certifiable (Entry := Entry) x)
+  have hχ := Effective.Connectives.certifiable_or hψ (point_certifiable x)
   have := hgreatest _ hχ (fun w h => h.elim (hle w) (fun he => he ▸ hx)) x (Or.inr rfl)
   exact hnx this
+
+/-! ## Given the context
+
+Certifiability given the context is, by definition, certifiability over
+records paired with contexts (`Factoring.CertifiableGiven`). -/
+
+section Given
+
+variable {Entry Context : Type} [Primcodable Entry] [Primcodable Context]
+
+/-- **No least claim certifiable given the context above** one that is not:
+    `no_least_above` at `Record Entry × Context`. -/
+theorem no_least_above_given {φ : Claim Entry Context}
+    (hφ : ¬ CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) φ) :
+    ¬ ∃ ψ : Claim Entry Context,
+      CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) ψ ∧
+      (∀ w ξ, φ w ξ → ψ w ξ) ∧
+      ∀ χ : Claim Entry Context,
+        CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) χ →
+        (∀ w ξ, φ w ξ → χ w ξ) → ∀ w ξ, ψ w ξ → χ w ξ := by
+  rintro ⟨ψ, hψ, hle, hleast⟩
+  exact no_least_above (R := Record Entry × Context) hφ
+    ⟨fun p _ => ψ p.1 p.2, hψ, fun p h => hle p.1 p.2 h,
+      fun χ hχ hχle p hp => hleast (fun w ξ => χ (w, ξ) ()) hχ (fun w ξ h => hχle (w, ξ) h)
+        p.1 p.2 hp⟩
+
+/-- **No greatest claim certifiable given the context below** one that is
+    not: `no_greatest_below` at `Record Entry × Context`. -/
+theorem no_greatest_below_given {φ : Claim Entry Context}
+    (hφ : ¬ CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) φ) :
+    ¬ ∃ ψ : Claim Entry Context,
+      CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) ψ ∧
+      (∀ w ξ, ψ w ξ → φ w ξ) ∧
+      ∀ χ : Claim Entry Context,
+        CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) χ →
+        (∀ w ξ, χ w ξ → φ w ξ) → ∀ w ξ, χ w ξ → ψ w ξ := by
+  rintro ⟨ψ, hψ, hle, hgreatest⟩
+  exact no_greatest_below (R := Record Entry × Context) hφ
+    ⟨fun p _ => ψ p.1 p.2, hψ, fun p h => hle p.1 p.2 h,
+      fun χ hχ hχle p hp => hgreatest (fun w ξ => χ (w, ξ) ()) hχ (fun w ξ h => hχle (w, ξ) h)
+        p.1 p.2 hp⟩
+
+end Given
 
 end Effective.NoBestRepair

@@ -2216,6 +2216,19 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #flagship Effective.Profiles.profile_minimal_sufficient
 
 /--
+info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Effective.Profiles.Setting)
+  (φ : Factoring.Claim Entry Bool),
+  Effective.Profiles.verdict s φ ↔
+    (s.hidden = true → Factoring.Determined φ) ∧
+      (s.stratum = true → Factoring.CertifiableGiven Effective.computable inferInstance inferInstance φ) ∧
+        (s.growth = true → Factoring.Monotone (Factoring.prefixGrowth Entry) φ)
+---
+info: 'Effective.Profiles.verdict_iff_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.verdict_iff_live
+
+/--
 info: @Effective.Profiles.verdicts_complete : ∀ {Entry : Type} [inst : Denumerable Entry]
   (f : (Effective.Profiles.Setting → Bool) → Bool),
   (∀ (φ : Factoring.Claim Entry Bool), (f fun s ↦ decide (Effective.Profiles.verdict s φ)) = true) ↔
@@ -2481,14 +2494,14 @@ info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classi
 #flagship Effective.Pins.joint_not_certifiable
 
 /--
-info: @Effective.NoBestRepair.no_least_above : ∀ {Entry : Type} [inst : Primcodable Entry] {φ : Factoring.Claim Entry Unit},
+info: @Effective.NoBestRepair.no_least_above : ∀ {R : Type} [inst : Primcodable R] {φ : R → Unit → Prop},
   ¬Factoring.Certifiable Effective.computable inferInstance φ →
     ¬∃ ψ,
         Factoring.Certifiable Effective.computable inferInstance ψ ∧
-          (∀ (w : Factoring.Record Entry), φ w () → ψ w ()) ∧
-            ∀ (χ : Factoring.Claim Entry Unit),
+          (∀ (w : R), φ w () → ψ w ()) ∧
+            ∀ (χ : R → Unit → Prop),
               Factoring.Certifiable Effective.computable inferInstance χ →
-                (∀ (w : Factoring.Record Entry), φ w () → χ w ()) → ∀ (w : Factoring.Record Entry), ψ w () → χ w ()
+                (∀ (w : R), φ w () → χ w ()) → ∀ (w : R), ψ w () → χ w ()
 ---
 info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -2496,15 +2509,14 @@ info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Class
 #flagship Effective.NoBestRepair.no_least_above
 
 /--
-info: @Effective.NoBestRepair.no_greatest_below : ∀ {Entry : Type} [inst : Primcodable Entry]
-  {φ : Factoring.Claim Entry Unit},
+info: @Effective.NoBestRepair.no_greatest_below : ∀ {R : Type} [inst : Primcodable R] {φ : R → Unit → Prop},
   ¬Factoring.Certifiable Effective.computable inferInstance φ →
     ¬∃ ψ,
         Factoring.Certifiable Effective.computable inferInstance ψ ∧
-          (∀ (w : Factoring.Record Entry), ψ w () → φ w ()) ∧
-            ∀ (χ : Factoring.Claim Entry Unit),
+          (∀ (w : R), ψ w () → φ w ()) ∧
+            ∀ (χ : R → Unit → Prop),
               Factoring.Certifiable Effective.computable inferInstance χ →
-                (∀ (w : Factoring.Record Entry), χ w () → φ w ()) → ∀ (w : Factoring.Record Entry), χ w () → ψ w ()
+                (∀ (w : R), χ w () → φ w ()) → ∀ (w : R), χ w () → ψ w ()
 ---
 info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
