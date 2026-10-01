@@ -481,38 +481,40 @@ info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
 #flagship Factoring.verifiable_positive_closure
 
 /--
-info: @Factoring.holdsG_and : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
+info: @Factoring.Profile.Holds.and : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {G : Factoring.Growth R},
   S.Closed →
     ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
       Factoring.Profile.Holds eR eX G a φ →
         Factoring.Profile.Holds eR eX G b ψ → Factoring.Profile.Holds eR eX G (a.meet b) (Factoring.Claim.and φ ψ)
 ---
-info: 'Factoring.holdsG_and' depends on axioms: [propext]
+info: 'Factoring.Profile.Holds.and' depends on axioms: [propext]
 -/
 #guard_msgs in
-#flagship Factoring.holdsG_and
+#flagship Factoring.Profile.Holds.and
 
 /--
-info: @Factoring.holdsG_or : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
+info: @Factoring.Profile.Holds.or : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {G : Factoring.Growth R},
   Factoring.CertifiableOr S (S.prod eR eX) →
     ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
       Factoring.Profile.Holds eR eX G a φ →
         Factoring.Profile.Holds eR eX G b ψ → Factoring.Profile.Holds eR eX G (a.meet b) (Factoring.Claim.or φ ψ)
 ---
-info: 'Factoring.holdsG_or' depends on axioms: [propext]
+info: 'Factoring.Profile.Holds.or' depends on axioms: [propext]
 -/
 #guard_msgs in
-#flagship Factoring.holdsG_or
+#flagship Factoring.Profile.Holds.or
 
 /--
-info: @Factoring.holdsG_not : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R}
-  {a : Factoring.Profile} {φ : R → X → Prop},
+info: @Factoring.Profile.Holds.not : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {G : Factoring.Growth R} {a : Factoring.Profile} {φ : R → X → Prop},
   Factoring.Profile.Holds eR eX G a φ → Factoring.Profile.Holds eR eX G a.neg (Factoring.Claim.not φ)
 ---
-info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.Profile.Holds.not' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Factoring.holdsG_not
+#flagship Factoring.Profile.Holds.not
 
 /--
 info: @Factoring.exact_not_rule : ∀ {R X : Type} (S : Factoring.Stratum) (eR : S.Enc R) (G : Factoring.Growth R),

@@ -75,7 +75,7 @@ Part 3, what happens to a claim under operations:
   `certifiable_iff_det_given_at`).
 * `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
   (`verifiable_positive_closure`); soundness over the cube of profiles
-  (`holdsG_and`, `holdsG_or`, `holdsG_not`); atoms separate
+  (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
   (`and_det_summary_injective`).
 * `Core.Operations.AtTheLog` — the constant and empty claims, and
   contamination on overlap.

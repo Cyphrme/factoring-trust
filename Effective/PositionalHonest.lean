@@ -198,7 +198,7 @@ inductive TaggedG : Profile → Claim Entry Context → Prop where
 /-- **No compound tag over-claims.** Every claim built from honest terms by
     `∧`, `∨` and `¬`, tagged by the rule, meets both signatures of its tag.
     The atoms are `HonestTermG.no_overclaim`; each connective is part 3's
-    `Factoring.holdsG_and`, `holdsG_or` or `holdsG_not` at the computable
+    `Factoring.Profile.Holds.and`, `Profile.Holds.or` or `Profile.Holds.not` at the computable
     stratum, which is closed and meets `CertifiableOr`
     (`Effective.Connectives.computable_certifiableOr`). -/
 theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : TaggedG p φ) :
@@ -206,9 +206,9 @@ theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : Tagge
   refine (holds_iff_signature p φ).mp ?_
   induction h with
   | atom t => exact (holds_iff_signature _ _).mpr (HonestTermG.no_overclaim t)
-  | and _ _ ha hb => exact holdsG_and computable_closed ha hb
-  | or _ _ ha hb => exact holdsG_or Effective.Connectives.computable_certifiableOr ha hb
-  | not _ ha => exact holdsG_not ha
+  | and _ _ ha hb => exact Profile.Holds.and computable_closed ha hb
+  | or _ _ ha hb => exact Profile.Holds.or Effective.Connectives.computable_certifiableOr ha hb
+  | not _ ha => exact Profile.Holds.not ha
 
 end Tags
 

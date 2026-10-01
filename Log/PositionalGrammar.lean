@@ -11,8 +11,8 @@ Certificate-Transparency-style consistency claim is a member
 (`Log.Consistency.compactPrefixClaim`). The connectives `∧`, `∨` and
 `¬` are not constructors: they are `Prop`'s own, applied pointwise
 (`Factoring.Claim.and`, `Claim.or`, `Claim.not`), and a compound's profile is
-computed by part 3's rule (`Factoring.holdsG_and`, `holdsG_or`,
-`holdsG_not`).
+computed by part 3's rule (`Factoring.Profile.Holds.and`, `Profile.Holds.or`,
+`Profile.Holds.not`).
 
 ## What `PositionalTerm` is
 

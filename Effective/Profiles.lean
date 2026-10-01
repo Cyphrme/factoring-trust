@@ -6,7 +6,7 @@ import Effective.NonCertifiable
 
 A claim's profile is three bits: determined, certifiable given the context,
 monotone (`Factoring.Profile`). Part 3 states the connective rule over it,
-sound at every stratum (`Factoring.holdsG_and`, `holdsG_or`, `holdsG_not`).
+sound at every stratum (`Factoring.Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`).
 This module takes the cube to the computable stratum and shows that it is
 the right index: every one of its eight points occurs, the rule cannot be
 improved, and no rule from the parts' profiles is exact.
@@ -749,14 +749,14 @@ open Factoring
 
 /-- Two presence claims, of `3` and of `5`, each determined, certifiable
     given the context and monotone, conjoin to a claim with the same profile
-    at the computable stratum (`holdsG_and`). -/
+    at the computable stratum (`Profile.Holds.and`). -/
 example : Holds ⟨true, true, true⟩
     (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
   have h := fun e : ℕ => (show Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
     ⟨fun _ => present_determined e,
       fun _ => (cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
       fun _ => present_monotone e⟩)
-  holdsG_and Effective.computable_closed (h 3) (h 5)
+  Profile.Holds.and Effective.computable_closed (h 3) (h 5)
 
 /-- The conjunction is not trivial either way: the empty record refutes
     it, and a record carrying both entries satisfies it. -/

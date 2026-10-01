@@ -43,9 +43,9 @@ need not be certifiable.
 A profile (`Profile`) is three bits: determined, certifiable given the
 context, monotone. `Profile.Holds p φ` says every bit `p` sets holds of
 `φ`; `Profile.Exact p φ` says `p` is `φ`'s profile. The meet is sound for `∧`
-(`holdsG_and`, at a closed stratum) and for `∨` (`holdsG_or`, under
+(`Profile.Holds.and`, at a closed stratum) and for `∨` (`Profile.Holds.or`, under
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
-`¬` (`holdsG_not`), at every stratum.
+`¬` (`Profile.Holds.not`), at every stratum.
 
 ## Rules from the parts' conditions
 
@@ -255,7 +255,7 @@ def Profile.Exact (p : Profile) (φ : R → X → Prop) : Prop :=
 variable {eR eX G}
 
 /-- **`∧` is sound at the meet**, at every closed stratum. -/
-theorem holdsG_and (hS : S.Closed) {a b : Profile} {φ ψ : R → X → Prop}
+theorem Profile.Holds.and (hS : S.Closed) {a b : Profile} {φ ψ : R → X → Prop}
     (ha : Profile.Holds eR eX G a φ) (hb : Profile.Holds eR eX G b ψ) :
     Profile.Holds eR eX G (a.meet b) (Claim.and φ ψ) := by
   obtain ⟨ad, ag, am⟩ := ha
@@ -266,7 +266,7 @@ theorem holdsG_and (hS : S.Closed) {a b : Profile} {φ ψ : R → X → Prop}
 
 /-- **`∨` is sound at the meet**, at every stratum whose checkers over the
     record and the context combine. -/
-theorem holdsG_or (hOr : CertifiableOr S (S.prod eR eX)) {a b : Profile}
+theorem Profile.Holds.or (hOr : CertifiableOr S (S.prod eR eX)) {a b : Profile}
     {φ ψ : R → X → Prop} (ha : Profile.Holds eR eX G a φ) (hb : Profile.Holds eR eX G b ψ) :
     Profile.Holds eR eX G (a.meet b) (Claim.or φ ψ) := by
   obtain ⟨ad, ag, am⟩ := ha
@@ -277,7 +277,7 @@ theorem holdsG_or (hOr : CertifiableOr S (S.prod eR eX)) {a b : Profile}
 
 /-- **`¬` is sound at `Profile.neg`**, at every stratum: it asserts only
     determination, which negation keeps. -/
-theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : Profile.Holds eR eX G a φ) :
+theorem Profile.Holds.not {a : Profile} {φ : R → X → Prop} (ha : Profile.Holds eR eX G a φ) :
     Profile.Holds eR eX G a.neg (Claim.not φ) := by
   refine ⟨fun h => not_determined_iff.mpr (ha.1 h), fun h => ?_, fun h => ?_⟩ <;>
     simp [Profile.neg] at h
