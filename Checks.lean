@@ -1892,6 +1892,16 @@ info: 'Evidence.standsOnSeeds_iff_closed_or_seed' depends on axioms: [propext, Q
 #flagship Evidence.standsOnSeeds_iff_closed_or_seed
 
 /--
+info: Evidence.provenanceThreshold_not_hereditary : ∃ P σ i xs,
+  Evidence.established (fun x ↦ true) (fun x ↦ ()) P σ i () = true ∧
+    ¬Evidence.ProvenanceThreshold (fun x ↦ true) (fun x ↦ ()) P σ [Evidence.Node.derived i () xs]
+---
+info: 'Evidence.provenanceThreshold_not_hereditary' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.provenanceThreshold_not_hereditary
+
+/--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
   (∃ s s', s ≠ s') →
     ∀ (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
@@ -2020,6 +2030,22 @@ info: 'Evidence.attainable_iff' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #flagship Evidence.attainable_iff
+
+/--
+info: @Evidence.provenanceThreshold_attainable_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
+  (as : List (Evidence.Node Payload)),
+  (∃ σ, Evidence.ProvenanceThreshold wellFormed labelOf P σ as) ↔
+    (∀ m ∈ Evidence.parts as, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
+      (∀ m ∈ Evidence.parts as,
+          ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
+            m = Evidence.Node.derived i p xs → wellFormed p = true) ∧
+        ((∃ m ∈ Evidence.parts as, ∃ i p xs, m = Evidence.Node.derived i p xs) → ∃ s, P.admittedVoucher s = true)
+---
+info: 'Evidence.provenanceThreshold_attainable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.provenanceThreshold_attainable_iff
 
 /--
 info: Evidence.attainable_conditions_independent : ∀ (b₁ b₂ b₃ b₄ b₅ : Bool),
