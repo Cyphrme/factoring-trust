@@ -54,9 +54,10 @@ is wrong for this artifact.
   threshold and the distance stand first among the named thresholds; the
   threshold is not forced, and it is characterized by the party relied on
   (`Evidence.provenanceThreshold_iff_reliedOn_determined`).
-- The domains: equivocation over the log, the identity instance
-  (`Core/Carrying/Equivocation.lean`, at the log in
-  `Core/Carrying/AtTheLog.lean`); the Certificate-Transparency-style
+- The domains: equivocation over the log, which the paper's identity
+  instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
+  at the log in `Core/Carrying/AtTheLog.lean`); the
+  Certificate-Transparency-style
   consistency claim (`Log/Consistency.lean`); and, over the evidence record,
   a deliberately light surety instance (`Evidence/SuretyLite.lean`; the
   surety instance is not fully exposited, its empirical treatment is a
@@ -117,13 +118,13 @@ Lean `leanprover/lean4:v4.29.1` (pinned in `lean-toolchain`); build with
 `lake build` (`nix-shell lean.nix --run "lake build"`). Acceptance bar for any
 change: `lake build` clean with zero warnings. `Entry` and `Context` are
 parameters, so the development declares no axiom of its own, and
-`Checks.lean` enforces that inside the build: it guards the flagship
-theorems' `#print axioms` footprints, scans every project declaration's own
-axiom footprint the same way (Lean's own three at most, never `sorryAx`), and
-fails on any axiom declaration in a project module. The build also fails when
-`Core`, `Log` or `Evidence` reaches Mathlib, when a general `Core` module
-uses the list model, when a law's pinned dependencies move, or when a
-direction the development claims is reversed. A change that adds a flagship
+`Checks.lean` enforces that inside the build: it pins each flagship's
+statement and axiom footprint (`#flagship`), scans every project
+declaration's own axiom footprint (Lean's own three at most, never
+`sorryAx`), and fails on any axiom declaration in a project module. The
+build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
+general `Core` module uses the list model, when a law's pinned dependencies
+move, or when a direction the development claims is reversed. A change that adds a flagship
 adds its pin there. The paper's declaration appendix is generated:
 `python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
 current.
