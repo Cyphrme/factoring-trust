@@ -141,6 +141,9 @@ end
 
 /-! ## Frozen copies, checkpoint 6b
 
+The window scheme's local fold was a second copy of the log's window fold,
+kept apart only by an import order the log's gathering removes.
+
 The positional grammar gains two kinds, the checked world reads, so a term's
 kind ranges over all eight profiles. The six-kind term type, its
 denotation, its profile and its honest terms are frozen here; a six-kind
@@ -155,6 +158,22 @@ section
 open Factoring Effective Log.QueryProof Log Log.Positional
 open Log.PositionalWindow (positionalWindowClaim)
 open Log.PositionalGrammar (positionalMovingClaim)
+
+namespace Checks.Strength.Base.ck6b.Instance.Window
+
+variable {Entry : Type}
+
+/-- Frozen: `[a, b)` of `w`, via `μ`, local to the window scheme. -/
+def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
+    M :=
+  foldAll Γm μ ((w.take b).drop a)
+
+/-- The window scheme's fold is the log's window fold, by definition. -/
+theorem windowFold.bridge {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry)
+    (a b : Nat) : windowFold Γm μ w a b = _root_.Log.rangeFold Γm μ w a b :=
+  rfl
+
+end Checks.Strength.Base.ck6b.Instance.Window
 
 namespace Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
 
@@ -261,6 +280,32 @@ theorem HonestPositionalTerm.bridge {M : Nat → Nat → Type} {Γm : Positional
     (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
     (HonestPositionalTerm.toNew t).term = PositionalTerm.toNew t.term :=
   rfl
+
+/-- Frozen: compound tags over honest six-kind terms. -/
+inductive TaggedG : Profile → Claim Entry Context → Prop where
+  | atom {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+      (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+      TaggedG t.term.profile (denote Context t.term)
+  | and {a b : Profile} {φ ψ : Claim Entry Context} :
+      TaggedG a φ → TaggedG b ψ → TaggedG (a.meet b) (Claim.and φ ψ)
+  | or {a b : Profile} {φ ψ : Claim Entry Context} :
+      TaggedG a φ → TaggedG b ψ → TaggedG (a.meet b) (Claim.or φ ψ)
+  | not {a : Profile} {φ : Claim Entry Context} : TaggedG a φ → TaggedG a.neg (Claim.not φ)
+
+/-- A tag over six-kind terms is a tag over their images, at an encoded
+    context: an honest six-kind term is honest given the context
+    (`HonestPositionalTerm.toG`). It runs one way: the tags now also take
+    the checked world reads. -/
+theorem TaggedG.bridge [Primcodable Context] {p : Profile} {φ : Claim Entry Context}
+    (h : TaggedG p φ) : _root_.Effective.PositionalHonest.TaggedG p φ := by
+  induction h with
+  | atom t =>
+      have h := _root_.Effective.PositionalHonest.TaggedG.atom (HonestPositionalTerm.toNew t).toG
+      rwa [show (HonestPositionalTerm.toNew t).toG.term = PositionalTerm.toNew t.term from rfl,
+        PositionalTerm.bridge.1 t.term, ← denote.bridge t.term] at h
+  | and _ _ ha hb => exact .and ha hb
+  | or _ _ ha hb => exact .or ha hb
+  | not _ ha => exact .not ha
 
 end Checks.Strength.Base.ck6b.Effective.PositionalHonest
 
@@ -3687,30 +3732,14 @@ end Checks.Strength
 
 end
 
-/-! ## Frozen copies and strength, checkpoint 6b
+/-! ## Strength, checkpoint 6b
 
-The window scheme's local fold was a second copy of the log's window fold,
-kept apart only by an import order the log's gathering removes. -/
+The window scheme's fold is the log's window fold, and the compound tags
+over six-kind terms are tags over their images. -/
 
 section
 
 open Factoring Log
-
-namespace Checks.Strength.Base.ck6b.Instance.Window
-
-variable {Entry : Type}
-
-/-- Frozen: `[a, b)` of `w`, via `μ`, local to the window scheme. -/
-def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
-    M :=
-  foldAll Γm μ ((w.take b).drop a)
-
-/-- The window scheme's fold is the log's window fold, by definition. -/
-theorem windowFold.bridge {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry)
-    (a b : Nat) : windowFold Γm μ w a b = _root_.Log.rangeFold Γm μ w a b :=
-  rfl
-
-end Checks.Strength.Base.ck6b.Instance.Window
 
 namespace Checks.Strength
 
@@ -3722,6 +3751,15 @@ theorem Instance.Window.cover_fold_eq_windowFold {Entry M : Type} (Γm : FoldMon
       = Base.ck6b.Instance.Window.windowFold Γm μ w a b :=
   (_root_.Log.Window.cover_fold_eq_rangeFold Γm μ D w a b).trans
     (Base.ck6b.Instance.Window.windowFold.bridge Γm μ w a b).symm
+
+/-- No tag over six-kind terms over-claims: it is a tag over their images. -/
+theorem Effective.PositionalHonest.TaggedG.no_overclaim {Entry Context : Type} [Primcodable Entry]
+    [Primcodable Context] {p : Profile} {φ : Claim Entry Context}
+    (h : Base.ck6b.Effective.PositionalHonest.TaggedG p φ) :
+    _root_.Effective.PositionalHonest.positiveSignature p φ ∧
+      _root_.Effective.PositionalHonest.givenSignature p φ :=
+  _root_.Effective.PositionalHonest.TaggedG.no_overclaim
+    (Base.ck6b.Effective.PositionalHonest.TaggedG.bridge h)
 
 end Checks.Strength
 
