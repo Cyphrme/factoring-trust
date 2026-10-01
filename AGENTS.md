@@ -37,10 +37,10 @@ is wrong for this artifact.
   read over a closure, and its **seed residue** is the gate applied to the
   seeds' binding claims (`Docimastic.seeds_undischargeable_and_residual`), a
   corollary.
-- Two witnesses of generality over ONE neutral core: an identity instance and a
-  deliberately light surety instance, a domain of the artifact instance (the
-  surety instance is not fully exposited; its empirical treatment is a
-  follow-up paper, cited not included).
+- Two domains exercise the instances: the identity instance (equivocation over
+  the list model) and a deliberately light surety instance, a domain of the
+  artifact instance (the surety instance is not fully exposited; its empirical
+  treatment is a follow-up paper, cited not included).
 - The floor: two residuals (binding, fidelity), scoped as prose where
   unmechanized (and said so).
 
