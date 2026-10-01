@@ -14,8 +14,8 @@ domain's own field list.
 * `Total`, the open surface holding nothing but seeds, which is every
   non-seed part closed (`total_iff_every_nonseed_closed`);
 * `ProvenanceThreshold`, every non-seed part established, which `Total`
-  implies and does not follow from (`total_subset_provenance_threshold`,
-  `provenance_threshold_not_total`);
+  implies and does not follow from (`total_subset_provenanceThreshold`,
+  `provenanceThreshold_not_total`);
 * `distance`, the number of distinct parts established and not yet closed.
 
 At `Total` every non-seed part carries both evidence species in the basis,
@@ -30,11 +30,6 @@ for every non-seed part, the party relied on is fixed by the record
 (`provenanceThreshold_iff_reliedOn_determined`). Below it a part owes a
 witness for its own witness; at it, every part's witness is named and stays
 named (`reliedOnClaim_monotone_of_provenanceThreshold`).
-
-In a theorem's name the lowerCamel form names the definition, as
-`provenanceThreshold` names `ProvenanceThreshold` in
-`provenanceThreshold_iff_reliedOn_determined`; the older
-`provenance_threshold_*` names spell the phrase as words.
 -/
 
 namespace Evidence
@@ -301,7 +296,7 @@ theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → 
     (`distance_not_anti_evidence`): a member can gain establishment as
     evidence grows and move from `anonymous` into the counted
     `vouched` bucket, so the count can rise. It IS antitone **from the
-    provenance threshold** (`distance_anti_evidence_of_provenance_threshold`):
+    provenance threshold** (`distance_anti_evidence_of_provenanceThreshold`):
     once `ProvenanceThreshold` holds at `σ`, every non-seed member is already
     established, so growth can only close members out of the count, never
     newly establish one into it. So the distance is read as progress only
@@ -503,7 +498,7 @@ theorem total_carries_both_species (wellFormed : Payload → Bool) (labelOf : Pa
       simpa [Node.id] using
         closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ a _ hmem hclosed
 
-/-- **`total_subset_provenance_threshold`**: `Total a → ProvenanceThreshold a` —
+/-- **`total_subset_provenanceThreshold`**: `Total a → ProvenanceThreshold a` —
     the total ceiling sits inside the provenance threshold, so the two
     bound an interval. Direct from
     `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
@@ -511,7 +506,7 @@ theorem total_carries_both_species (wellFormed : Payload → Bool) (labelOf : Pa
     member is never `ground` (`ground_never_closed`) and is established at
     its OWN `(id, payload)` — exactly what the node-wise `ProvenanceThreshold`
     asks for, with no detour through `basis`. -/
-theorem total_subset_provenance_threshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem total_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a : Node Payload) (hTotal : Total wellFormed labelOf closureOk P σ a) :
     ProvenanceThreshold wellFormed labelOf P σ a := by
@@ -558,8 +553,8 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
 
-/-- **`provenance_threshold_not_total`**: a concrete node genuinely inside
-    `ProvenanceThreshold` but outside `Total` — `total_subset_provenance_threshold`
+/-- **`provenanceThreshold_not_total`**: a concrete node genuinely inside
+    `ProvenanceThreshold` but outside `Total` — `total_subset_provenanceThreshold`
     is a proper containment, not an accidental equality; the interval between
     the threshold and the ceiling has interior.
 
@@ -577,7 +572,7 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
     (`closureOk` is forced `false`, so `classify` lands `.vouched`, never
     `.closed`). `established` is asked directly at this node's own `(id,
     payload)` — exactly the fact this witness demonstrates. -/
-theorem provenance_threshold_not_total :
+theorem provenanceThreshold_not_total :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Unit),
       ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
       ¬ Total (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
@@ -593,9 +588,9 @@ theorem provenance_threshold_not_total :
       (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
     simp [classify, established, corroborated]
 
-/-- **`provenance_threshold_interior_climbing`**: a witness genuinely PARTWAY UP
+/-- **`provenanceThreshold_interior_climbing`**: a witness genuinely PARTWAY UP
     the interval from `ProvenanceThreshold` to `Total`, strictly stronger than
-    `provenance_threshold_not_total` along both axes that witness left minimal.
+    `provenanceThreshold_not_total` along both axes that witness left minimal.
 
     `closureOk` is **non-constant** — `id : Bool → Bool` on a two-node
     payload, `true` for `child` and `false` for `root` — so the configuration
@@ -632,13 +627,13 @@ theorem provenance_threshold_not_total :
     the reportable gap, demonstrated at size 1 rather than merely shown
     non-empty.
 
-    `provenance_threshold_not_total`'s singleton witness remains the minimal
+    `provenanceThreshold_not_total`'s singleton witness remains the minimal
     case — no composition, `closureOk` constantly `false` — useful precisely
     because it isolates non-vacuity from every other moving part. This
     theorem is the case built on top of it: the same shape of claim, with
     composition, and with one member closed and the other not, which
     is what climbing the interval means. -/
-theorem provenance_threshold_interior_climbing :
+theorem provenanceThreshold_interior_climbing :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Bool),
       ProvenanceThreshold (fun _ : Bool => true) (fun _ : Bool => ()) P σ a ∧
       ¬ Total (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
@@ -668,7 +663,7 @@ theorem provenance_threshold_interior_climbing :
   · simp only [openSurface, hlist]
     simp [classify, established, corroborated, Node.id]
 
-/-- **`distance_interior_climbing`**: at `provenance_threshold_interior_climbing`'s
+/-- **`distance_interior_climbing`**: at `provenanceThreshold_interior_climbing`'s
     two-node witness — threshold met (`ProvenanceThreshold`), ceiling missed
     (`¬ Total`) — the distance remaining is exactly **one**. `openSurface`
     there is `[root]` (that theorem's third conjunct); `root` is `vouched`
@@ -902,7 +897,7 @@ private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool
   · exact absurd (by simp [hcascade]) hnc
   · simp [hcascade]
 
-/-- **`distance_eq_nonseed_surface_of_provenance_threshold`**: at the threshold,
+/-- **`distance_eq_nonseed_surface_of_provenanceThreshold`**: at the threshold,
     `distance` is exactly the number of distinct non-seed parts of the
     open surface — the plain reading of "the number of parts that carry a
     vouch and have not yet closed", made true by `ProvenanceThreshold` rather
@@ -913,7 +908,7 @@ private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool
     `vouched_of_established_not_closed`. The two predicates `= .vouched`
     and `= ¬seed` agree pointwise over the surface, so `List.filter_congr`
     gives the same list, and hence the same distinct count. -/
-theorem distance_eq_nonseed_surface_of_provenance_threshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem distance_eq_nonseed_surface_of_provenanceThreshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
     (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :
     distance wellFormed labelOf closureOk P σ a =
@@ -955,7 +950,7 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
     rcases classify_exhaustive wellFormed labelOf closureOk P σ m with h | h | h | h <;> simp [h]
   simp only [distance, openSurface, List.filter_filter, hstep]
 
-/-- **`distance_anti_evidence_of_provenance_threshold`**: from the threshold,
+/-- **`distance_anti_evidence_of_provenanceThreshold`**: from the threshold,
     growth only ever DECREASES `distance` — the antitone claim that fails
     in general (`distance_not_anti_evidence`) becomes true once
     `ProvenanceThreshold` holds at the starting record `σ`.
@@ -976,7 +971,7 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
     same shape first). This is a different proof route than
     `openSurface_anti_evidence`'s (which tracks the surface, not the
     count), though both rest on closure's monotonicity. -/
-theorem distance_anti_evidence_of_provenance_threshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem distance_anti_evidence_of_provenanceThreshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
     (hg : Incl σ σ') (a : Node Payload)
     (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :

@@ -54,7 +54,7 @@ distance.
 `ProvenanceThreshold` are `Prop`s; the trace reports them through `thresholdB` and
 `ceilingB`, whose agreement with the definitions is not assumed but
 proved for every snapshot (`thresholdB_iff`, `ceilingB_iff`) from
-`Evidence.provenance_threshold_iff_no_anonymous` and
+`Evidence.provenanceThreshold_iff_no_anonymous` and
 `Evidence.total_iff_no_vouched_no_anonymous`; so the figure's threshold and
 ceiling columns, which `table_eq` decides over `Bool`, are the proved marks.
 The instance facts below are kernel-checked by `decide +kernel` (the
@@ -113,7 +113,7 @@ def ceilingB (σ : EvidenceRecord Unit Unit) : Bool :=
 
 theorem thresholdB_iff (σ : EvidenceRecord Unit Unit) :
     thresholdB σ = true ↔ ProvenanceThreshold wellFormed labelOf P σ root := by
-  rw [provenance_threshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
+  rw [provenanceThreshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
   simp [thresholdB, List.isEmpty_iff]
 
 theorem ceilingB_iff (σ : EvidenceRecord Unit Unit) :

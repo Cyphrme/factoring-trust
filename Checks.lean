@@ -1825,15 +1825,15 @@ info: 'Evidence.seeds_always_residual' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.seeds_always_residual
 
 /--
-info: @Evidence.total_subset_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.total_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
   Evidence.Total wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
 ---
-info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.total_subset_provenanceThreshold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.total_subset_provenance_threshold
+#flagship Evidence.total_subset_provenanceThreshold
 
 /--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
@@ -1881,7 +1881,7 @@ info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound
 #flagship Evidence.distance_diamond_shared
 
 /--
-info: @Evidence.distance_anti_evidence_of_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.distance_anti_evidence_of_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) {σ σ' : Evidence.EvidenceRecord Signer Label},
   Factoring.Incl σ σ' →
@@ -1889,10 +1889,10 @@ info: @Evidence.distance_anti_evidence_of_provenance_threshold : ∀ {Payload La
       Evidence.ProvenanceThreshold wellFormed labelOf P σ a →
         Evidence.distance wellFormed labelOf closureOk P σ' a ≤ Evidence.distance wellFormed labelOf closureOk P σ a
 ---
-info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.distance_anti_evidence_of_provenanceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.distance_anti_evidence_of_provenance_threshold
+#flagship Evidence.distance_anti_evidence_of_provenanceThreshold
 
 /--
 info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]

@@ -58,7 +58,7 @@ def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (`Evidence.Classify.nonseed_ground_anonymous`) or an unestablished
     `derived` node.
     Empty exactly when the provenance threshold holds
-    (`provenance_threshold_iff_no_anonymous`). -/
+    (`provenanceThreshold_iff_no_anonymous`). -/
 def surfaceAnonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
@@ -210,7 +210,7 @@ private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (
     · simp [hcascade] at h
   · simpa using hest
 
-/-- **`provenance_threshold_iff_no_anonymous`**: the provenance threshold holds
+/-- **`provenanceThreshold_iff_no_anonymous`**: the provenance threshold holds
     exactly when the surface's anonymous part is empty. A non-seed `ground`
     member, such as `Node.ground 1 false`, defeats `ProvenanceThreshold` (its
     existential demands a `.derived` node, which no `ground` value can be),
@@ -220,7 +220,7 @@ private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (
     forward direction, a non-seed `ground` member either classifies
     `.given` (impossible, since it is not a seed) or is ruled out directly
     by `ProvenanceThreshold`'s `.derived`-shaped existential. -/
-theorem provenance_threshold_iff_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem provenanceThreshold_iff_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
     ProvenanceThreshold wellFormed labelOf P σ a ↔
       surfaceAnonymous wellFormed labelOf closureOk P σ a = [] := by
