@@ -14,12 +14,14 @@ fails the build when either direction is reversed.
   characterization needs.
 * **D2.** Admission is its own law, not a corollary of the
   characterization. The statements of its declarations use neither closure
-  constant, and `Factoring.characterization` is not reached from their
-  proofs by the traversal `#rests_on` runs (`Checks.Laws`): a project
-  declaration is entered unless it is registered, as a law's declaration or
-  as a biconditional, and a registered one stops the traversal. The
-  characterization is itself registered, so it is reached exactly when a
-  proof uses it, directly or through unregistered declarations.
+  constant, and no proof reached from theirs names
+  `Factoring.characterization`. The proofs reached are the ones `#rests_on`
+  enters (`Checks.Laws`): a project declaration is entered unless it is
+  registered, as a law's declaration or as a biconditional, and a
+  registered one stops the traversal. A name counts whether or not the
+  proof uses it, so D2 fails on everything `#rests_on` would charge to the
+  characterization and also on a mention it would not, such as an unused
+  `have`.
 
 "Uses" is direct use: a constant the statement's own term names. Both
 readings are about a verifiable claim, and `Verifiable` mentions the
@@ -63,8 +65,9 @@ def closureIn (env : Environment) (n : Name) : Array Name :=
   | some ci => table.closure.filter ci.type.getUsedConstants.contains
   | none => #[]
 
-/-- Whether `target` is reached from the proofs of `law`'s declarations,
-    entering exactly the declarations `Checks.Laws.role` enters. -/
+/-- Whether `target` is named in the proofs of `law`'s declarations or of
+    any declaration they reach, entering exactly the declarations
+    `Checks.Laws.role` enters. -/
 partial def reaches (env : Environment) (law : Checks.Laws.Law) (target : Name) : Bool :=
   go (law.decls.filterMap fun d => (env.find? d).bind (·.value?)).toList {}
 where
@@ -95,7 +98,7 @@ elab "#directions" : command => do
         problems := problems.push m!"{gate}: the statement of {n} uses {c}"
   if reaches env { name := "D2", decls := t.admission } t.characterization then
     problems := problems.push
-      m!"D2: {t.characterization} is reached from the proofs of {t.admission.toList}"
+      m!"D2: {t.characterization} is named in the proofs reached from {t.admission.toList}"
   unless problems.isEmpty do
     throwError m!"directions:\n{MessageData.joinSep problems.toList "\n"}"
   logInfo "D1 and D2 hold"
