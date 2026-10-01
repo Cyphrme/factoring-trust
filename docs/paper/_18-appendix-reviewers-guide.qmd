@@ -39,7 +39,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stipulated | — |
 | [ab](#p-ab){#rg-ab} | intro-lifting | introduction | anonymous | — |
 | [ac](#p-ac){#rg-ac} | intro-contributions | introduction | closed (mechanized) | $\decl{Monimic.Positional.isLocalHom_iff_fold}$, $\decl{Monimic.PositionalGrammar.coverage}$, $\decl{Monimic.PositionalGrammar.coverage_moving}$, $\decl{Monimic.PositionalGrammar.adequacy_nominative}$, $\decl{Monimic.Composition.and_closed_row1}$, $\decl{Monimic.Composition.or_closed_row1}$, $\decl{Effective.Composition.and_closed_row1_comp}$, $\decl{Effective.Composition.or_closed_row1_comp}$ |
-| [ad](#p-ad){#rg-ad} | intro-lifting | introduction | closed (mechanized) | $\decl{Transport.liftC_determined_iff}$, $\decl{Transport.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Transport.readsLift_of}$, $\decl{Transport.forced_of_readsLift}$ |
+| [ad](#p-ad){#rg-ad} | intro-lifting | introduction | closed (mechanized) | $\decl{Factoring.liftC_determined_iff}$, $\decl{Factoring.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$ |
 | [ae](#p-ae){#rg-ae} | intro-engine-status | introduction | anonymous | — |
 | [af](#p-af){#rg-af} | intro-contributions | introduction | closed (mechanized) | $\decl{Factoring.snapshot_oracle}$, $\decl{Factoring.endurance_iff_monotone}$, $\decl{Monimic.Positional.isLocalHom_iff_fold}$, $\decl{Monimic.PositionalGrammar.coverage}$, $\decl{Monimic.PositionalGrammar.coverage_flat}$, $\decl{Monimic.PositionalGrammar.adequacy_nominative}$, $\decl{Monimic.Composition.and_closed_row1}$, $\decl{Monimic.Composition.or_closed_row1}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.PositionalWindow.positionalWindowScheme_certCost}$, $\decl{Instance.Consistency.compact_foldBounded}$, $\decl{Docimastic.openSurface_anti_evidence}$, $\decl{Docimastic.basis_mono_evidence}$, $\decl{Docimastic.openSurface_not_function_of_record}$, $\decl{Docimastic.ProvenanceFloor}$, $\decl{Docimastic.Total}$, $\decl{Docimastic.distance_eq_card_vouched}$ |
 | [ag](#p-ag){#rg-ag} | intro-contributions | introduction | anonymous | — |
@@ -55,7 +55,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.collisionCommitment}$ |
 | [ar](#p-ar){#rg-ar} | model-coinages | model | stipulated | — |
 | [as](#p-as){#rg-as} | model-etymology | model | anonymous | — |
-| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.jointConsistent_determined}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$, $\decl{Instance.Identity.divergence_permanent}$ |
+| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Factoring.viewsConsistent}$, $\decl{Factoring.jointConsistent_determined}$, $\decl{Factoring.jointConsistent_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$, $\decl{Factoring.divergence_permanent}$ |
 | [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Docimastic.openSurface}$, $\decl{Docimastic.basis}$, $\decl{Docimastic.Total}$, $\decl{Docimastic.total_carries_both_species}$, $\decl{Docimastic.distance}$, $\decl{Docimastic.distance_eq_zero_of_total}$, $\decl{Docimastic.distance_interior_climbing}$ |
 | [av](#p-av){#rg-av} | model-closure | model | closed (mechanized) | $\decl{Docimastic.distance}$, $\decl{Docimastic.distance_eq_zero_of_total}$, $\decl{Docimastic.distance_interior_climbing}$, $\decl{Docimastic.distance_not_anti_evidence}$, $\decl{Docimastic.distance_le_card_openSurface_anti_evidence}$, $\decl{Docimastic.card_openSurface_anti_evidence}$, $\decl{Docimastic.distance_diamond_shared}$ |
 | [aw](#p-aw){#rg-aw} | model-two-orders | model | closed (mechanized) | $\decl{Docimastic.openSurface_anti_evidence}$, $\decl{Docimastic.basis_mono_evidence}$, $\decl{Docimastic.openSurface_not_function_of_record}$ |
@@ -112,7 +112,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cv](#p-cv){#rg-cv} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Instance.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Instance.Window.binaryCover}$ |
 | [cw](#p-cw){#rg-cw} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.characterization}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.subsingleton_context_trivializes}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
 | [cx](#p-cx){#rg-cx} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{Factoring.EnduringSound}$, $\decl{Docimastic.openSurface_anti_evidence}$, $\decl{Docimastic.basis_mono_evidence}$, $\decl{Docimastic.total_mono_evidence}$, $\decl{Docimastic.total_carries_both_species}$ |
-| [cy](#p-cy){#rg-cy} | cor-lifting | corollaries | closed (mechanized) | $\decl{Transport.lift}$, $\decl{Transport.liftC}$, $\decl{Transport.lift_iff_exists_carries}$, $\decl{Transport.liftC_determined_iff}$, $\decl{Transport.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Transport.readsLift_of}$, $\decl{Transport.forced_of_readsLift}$, $\decl{Transport.verified_lifts}$, $\decl{Transport.enduringScheme_not_imageSound}$, $\decl{Transport.enduringScheme_imageSound_iff}$, $\decl{Transport.LiftChain.andScheme_enduringSound}$, $\decl{Transport.lift_and_imp}$, $\decl{Transport.lift_and_not_of_and}$ |
+| [cy](#p-cy){#rg-cy} | cor-lifting | corollaries | closed (mechanized) | $\decl{Factoring.lift}$, $\decl{Factoring.liftC}$, $\decl{Factoring.lift_iff_exists_carries}$, $\decl{Factoring.liftC_determined_iff}$, $\decl{Factoring.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$, $\decl{Factoring.verified_lifts}$, $\decl{Factoring.enduringScheme_not_imageSound}$, $\decl{Factoring.enduringScheme_imageSound_iff}$, $\decl{Factoring.LiftChain.andScheme_enduringSound}$, $\decl{Factoring.lift_and_imp}$, $\decl{Factoring.lift_and_not_of_and}$ |
 | [cz](#p-cz){#rg-cz} | instances-engage | instances | stipulated | — |
 | [da](#p-da){#rg-da} | inst-class-named | instances | anonymous | — |
 | [db](#p-db){#rg-db} | inst-class-named | instances | closed (mechanized) | $\decl{Instance.Consistency.compact_foldBounded}$ |
@@ -133,17 +133,17 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dq](#p-dq){#rg-dq} | inst-why-eusynoptic-proofs | instances | closed (reasoning) | $\decl{Instance.QueryProof.refutationAbsenceClaim}$, $\decl{Instance.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Instance.Window.refutationAbsence_certLen}$ |
 | [dr](#p-dr){#rg-dr} | inst-ads-line | instances | anonymous | — |
 | [ds](#p-ds){#rg-ds} | inst-practical-natural | instances | anonymous | — |
-| [dt](#p-dt){#rg-dt} | inst-identity | instances | closed (mechanized) | $\decl{Instance.Identity.viewsConsistent}$, $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [dt](#p-dt){#rg-dt} | inst-identity | instances | closed (mechanized) | $\decl{Factoring.viewsConsistent}$, $\decl{Factoring.splitClaim_determined}$, $\decl{Factoring.splitClaim_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
 | [du](#p-du){#rg-du} | inst-identity | instances | anonymous | — |
-| [dv](#p-dv){#rg-dv} | inst-identity-residue | instances | closed (reasoning) | $\decl{Instance.Identity.splitClaim_determined}$, $\decl{Instance.Identity.splitClaim_not_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$ |
-| [dw](#p-dw){#rg-dw} | inst-identity-joint | instances | closed (mechanized) | $\decl{Instance.Identity.jointConsistentClaim}$, $\decl{Instance.Identity.jointConsistent_not_monotone}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [dv](#p-dv){#rg-dv} | inst-identity-residue | instances | closed (reasoning) | $\decl{Factoring.splitClaim_determined}$, $\decl{Factoring.splitClaim_not_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$ |
+| [dw](#p-dw){#rg-dw} | inst-identity-joint | instances | closed (mechanized) | $\decl{Factoring.jointConsistentClaim}$, $\decl{Factoring.jointConsistent_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
 | [dx](#p-dx){#rg-dx} | inst-surety | instances | closed (mechanized) | $\decl{Instance.SuretyLite.surety_ceiling}$, $\decl{Instance/SuretyLite.lean}$ |
 | [dy](#p-dy){#rg-dy} | inst-ceiling-nesting | instances | closed (mechanized) | $\decl{Docimastic.Total}$, $\decl{Docimastic.total_carries_both_species}$, $\decl{Docimastic.no_vouchers_no_total}$, $\decl{Instance.SuretyLite.w4_no_vouchers_no_total}$ |
 | [dz](#p-dz){#rg-dz} | inst-ceiling-objective | instances | closed (reasoning) | $\decl{Docimastic.distance}$, $\decl{Docimastic.distance_eq_card_vouched}$ |
 | [ea](#p-ea){#rg-ea} | self-instance-guard | instances | stipulated | — |
 | [eb](#p-eb){#rg-eb} | self-instance-classify | instances | closed (reasoning) | $\decl{Docimastic.openSurface_partition}$, $\decl{Docimastic.ProvenanceFloor}$, $\decl{Docimastic.Total}$ |
 | [ec](#p-ec){#rg-ec} | self-instance-basis | instances | closed (mechanized) | $\decl{Checks.lean}$ |
-| [ed](#p-ed){#rg-ed} | self-instance-classify | instances | closed (reasoning) | $\decl{Transport.liftC}$, $\decl{Transport.liftC_determined_iff}$, $\decl{Transport.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$ |
+| [ed](#p-ed){#rg-ed} | self-instance-classify | instances | closed (reasoning) | $\decl{Factoring.liftC}$, $\decl{Factoring.liftC_determined_iff}$, $\decl{Factoring.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$ |
 | [ee](#p-ee){#rg-ee} | related-work-engage | in the field | stipulated | — |
 | [ef](#p-ef){#rg-ef} | rw-question-not-posed | in the field | anonymous | — |
 | [eg](#p-eg){#rg-eg} | rw-by-coordinate | in the field | anonymous | — |
@@ -151,9 +151,9 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ei](#p-ei){#rg-ei} | rw-concession | in the field | closed (reasoning) | $\decl{Factoring.Monotone}$ |
 | [ej](#p-ej){#rg-ej} | rw-trust-literatures | in the field | anonymous | — |
 | [ek](#p-ek){#rg-ek} | rw-near-compositions | in the field | anonymous | — |
-| [el](#p-el){#rg-el} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
+| [el](#p-el){#rg-el} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
 | [em](#p-em){#rg-em} | rw-lifting | in the field | anonymous | — |
-| [en](#p-en){#rg-en} | rw-lifting | in the field | closed (mechanized) | $\decl{Transport.readsLift_of}$, $\decl{Transport.forced_of_readsLift}$ |
+| [en](#p-en){#rg-en} | rw-lifting | in the field | closed (mechanized) | $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$ |
 | [eo](#p-eo){#rg-eo} | field-engage | in the field | stipulated | — |
 | [ep](#p-ep){#rg-ep} | field-table | in the field | anonymous | — |
 | [eq](#p-eq){#rg-eq} | field-nix | in the field | anonymous | — |
@@ -175,8 +175,8 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [fg](#p-fg){#rg-fg} | scope-binding | scope objections | closed (mechanized) | $\decl{Factoring.collision_extraction_reduction}$ |
 | [fh](#p-fh){#rg-fh} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Monimic.PositionalBoundary.QueryLocal}$, $\decl{Monimic.PositionalBoundary.representation}$, $\decl{Monimic.PositionalBoundary.representation_fold}$, $\decl{Instance.PositionalWindow.compactWindow_representation}$, $\decl{Monimic.PositionalBoundary.Verify}$, $\decl{Monimic.PositionalBoundary.NonOverRevealing}$, $\decl{Instance.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Instance.Consistency.compactRoot_not_nonOverRevealing}$ |
 | [fi](#p-fi){#rg-fi} | scope-classifies-nothing | scope objections | anonymous | — |
-| [fj](#p-fj){#rg-fj} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Factoring.SnapshotSound}$, $\decl{Factoring.EnduringSound}$, $\decl{Instance.Identity.no_enduring_scheme_for_view_consistency}$ |
-| [fk](#p-fk){#rg-fk} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Transport.forced_of_readsLift}$ |
+| [fj](#p-fj){#rg-fj} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Factoring.SnapshotSound}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
+| [fk](#p-fk){#rg-fk} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Factoring.forced_of_readsLift}$ |
 | [fl](#p-fl){#rg-fl} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Instance.OffImage.positionalWindowScheme_not_imageSound}$ |
 | [fm](#p-fm){#rg-fm} | scope-commitment-source | scope objections | anonymous | — |
 | [fn](#p-fn){#rg-fn} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Docimastic.established}$ |
