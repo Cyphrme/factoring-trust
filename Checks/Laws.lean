@@ -133,17 +133,16 @@ def laws : Array Law := #[
   { name := "Admission"
     decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_joint_monotone, ``Factoring.refuted_verifiable] },
+    decls := #[``Factoring.asOfStar_verifiable, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
-    decls := #[``Factoring.oneView_agreement_undetermined, ``Factoring.divergence_monotone,
-      ``Factoring.splitClaim_not_monotone] },
+    decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
+      ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
     decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Factoring.erasurePullback_determined_iff,
-      ``Factoring.erasurePullback_monotone_iff,
+    decls := #[``Factoring.neutral_cannot_cure,
       ``Effective.Conservation.erasurePullback_certifiable_iff] },
   { name := "Image"
     decls := #[``Factoring.forced_of_readsLift,
@@ -174,6 +173,7 @@ def halves : Array Halves :=
     { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
       mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := enduring, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses the gate, building a checker for a determined

@@ -822,7 +822,7 @@ Incompressibility: —
 Erasure: Endurance, the characterization's sufficiency
 Admission: Endurance
 Refutation: the characterization's sufficiency
-Equivocation: —
+Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
 Grounding: Determination
 Least owed: —
 Conservation: —
