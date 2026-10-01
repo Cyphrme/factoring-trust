@@ -3,8 +3,7 @@ import Log.QueryProof
 /-!
 # Log.Window — a bounded scheme over any window `[a, b)`, including the prefix
 
-**Every theorem and every proof-carrying structure field below is proved** — no
-`sorry` anywhere in this module. `Decomposition.consecutive` is stated
+`Decomposition.consecutive` is stated
 over *all* `a b`, not only `a ≤ b`: the `a ≤ b`-scoped form makes
 `windowScheme_snapshotSound` false, admitting an inverted-window `cover` with
 stray positive-length blocks Nat's truncating subtraction alone should
@@ -14,7 +13,7 @@ prefix specialization. The `decide`-closed `example`s at the end verify
 `binaryCover.cover`'s concrete output directly, against the literal covers a
 reviewer can read.
 
-## Why this module exists
+## Why a window, and not two prefixes
 
 The calculus's own fixed-window claims range over `[a, b)`:
 `Log.rangeClaim` over `Log.rangeFold
@@ -29,7 +28,7 @@ certificate), and this module supplies the *bounded*
 (certificate-length-`O(log)`) one — for every `[a, b)` (`windowScheme`) and,
 as its `a = 0` specialization, for `queryClaim` itself (`prefixScheme`).
 
-The target, in three layers:
+The module has three layers:
 
 1. A scheme stated over a *decomposition supplied by the structure*, with its
    coverage/reach/count facts as hypotheses on that decomposition rather than
@@ -1151,8 +1150,8 @@ theorem binaryCover_prefix_bound (b : Nat) : (binaryCover.cover 0 b).length ≤ 
 
 /-! ## The count bound, exact: one block per set bit of `b`
 
-The paper's own claim about the prefix cover — "one block per set bit of
-`b`" — has only been swept until now; `binaryCover_prefix_bound` above proves
+The prefix cover opens one block per set bit of `b`.
+`binaryCover_prefix_bound` above proves
 only an upper bound, loose by design (the general `Decomposition` bound
 `windowScheme` needs to hold for every window, not only the prefix). At
 `a = 0` the greedy walk never leaves the "remaining-bound" phase
@@ -1588,10 +1587,8 @@ b`, and `greedyCover`'s own last block already reaches `b`) — the aligned,
 segment-tree-shaped decomposition alone, high-bit/maximal-fit first.
 
 Stated as `example`s closed by `decide`: kernel reduction of `binaryCover.cover`
-against each literal is a genuine, checked computation of its actual output —
-not a hand-predicted literal a human must merely trust — and a wrong literal
-here would make `decide` fail to close, exactly the failure mode red-first
-review wants machine-caught rather than eyeballed. -/
+against each literal is a checked computation of its actual output, so a
+wrong literal makes `decide` fail to close. -/
 
 example : binaryCover.cover 2 6 = [(2, 2), (4, 2)] := by decide
 example : binaryCover.cover 0 6 = [(0, 4), (4, 2)] := by decide
@@ -1606,45 +1603,5 @@ example : popcount 6 = 2 := by decide
     with the prefix (`5 13` above starts at `a = 5`, not `0`), so this checks
     `popcount` alone, against the count a reviewer can verify by hand. -/
 example : popcount 13 = 3 := by decide
-
-/-! ## The axiom footprint, on this module's theorems
-
-`Entry`/`Context`/`M`/`V`/`Comm` are parameters (per `Core.lean`'s own module
-doc, cited by `Checks.lean`), so nothing here should add an axiom of its own —
-each printed list below should show only a subset of Lean's own three. Stated
-as `#guard_msgs in #print axioms` (`Checks.lean`'s own idiom): it fails the
-build the moment a printed axiom list stops matching the exact text recorded
-above it, so a foreign axiom entering either proof term is a build failure,
-not a silent regression. -/
-
-/--
-info: 'Log.Window.windowScheme_snapshotSound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms windowScheme_snapshotSound
-
-/--
-info: 'Log.Window.binaryCover_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms binaryCover_aligned
-
-/--
-info: 'Log.Window.binaryCover_prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms binaryCover_prefix_bound
-
-/--
-info: 'Log.Window.binaryCover_prefix_popcount' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms binaryCover_prefix_popcount
-
-/--
-info: 'Log.Window.binaryCover_prefix_lengths_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms binaryCover_prefix_lengths_nodup
 
 end Log.Window

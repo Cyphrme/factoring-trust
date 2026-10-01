@@ -97,7 +97,7 @@ theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (pre
 
 /-! ## Provable absence of refutation, as a query proof
 
-The grammar's own worked sentence for this instance: "I hold every refutation of c" —
+The claim "I hold every refutation of c":
 a verifier can prove to itself, from a bounded prefix alone, that every entry bearing
 on `c` up to that point is already in hand. The measure is parametric in an abstract
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
@@ -135,7 +135,7 @@ for why the bounded, succinct scheme for `queryClaim` lives there.
 
 The single parameter that makes query proofs load-bearing: swap the fixed window for
 the current record and the very same measure is no longer `Monotone` — the next
-refuting entry flips the answer. Absence over `[0, b)` is `Proven(⊥)` and endures;
+refuting entry flips the answer. Absence over `[0, b)` is verifiable and endures;
 absence over `[0, now)` does not. -/
 
 /-- **Absence of refutation, moving window**: "no entry anywhere in the record

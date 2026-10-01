@@ -20,24 +20,42 @@ the running example of part 1 (`Core.Verification.AtTheLog`); this part reads
 the general results there, and asks which claims about a log a verifier can
 check from a certificate that stays small as the log grows.
 
-**What this part takes as given, forces and absorbs.** It forces no
-component and absorbs none. It takes as given one value of a free setting,
-the growth: the record is a list of entries and grows by appending
-(`Factoring.prefixGrowth`). Everything else is parts 1 to 5, read there.
+**What this part takes as given, forces and absorbs.** It chooses one value
+of the record and growth settings: the record is a list of entries and grows
+by appending (`Factoring.prefixGrowth`). At that value it forces binding
+(`Factoring.prefix_commitment_binds`), erasing nothing
+(`Factoring.prefix_erases_nothing`), and, by Boundary, the shape of any
+sound, complete, non-over-revealing window scheme's summaries
+(`Log.PositionalBoundary.representation`). Its schemes take hypotheses of
+their own: the opener's soundness (`OpeningSound`) and the finalizer's
+non-over-revealing conditions (`NonOverRevealing`, `UnitNonOverRevealing`,
+`RootInjective`), with `PeakBinding` and `RootBinding`, are binding read
+locally, at the root or at the summary, which the artifact assumes and does
+not construct; the opener's completeness on aligned blocks
+(`OpeningCompleteOn`) is what a hashed tree opens, and `Size` a choice of
+unit, both scope. Everything else is parts 1 to 5, read there.
 
 ## The monimic calculus
 
-The monimic calculus is the fold calculus: query terms that fold a window of
-the record through a monoid, finalize the summary and compare it with a
-value (`Log.PositionalGrammar`). A term's kind is three choices, a record or
+The monimic calculus is a typing calculus for queries over a log: its atoms
+are positional fold queries of eight kinds, each declaring a trust profile;
+its rules type a compound by the meet of its parts' profiles under ∧ and ∨
+and by the negation rule under ¬; its typing is sound (no derivable profile
+over-claims), complete over profiles (every profile is the exact type of an
+honest term), and adequate for its atoms (they denote the finalized local
+positional homomorphisms, and by Boundary no sound window scheme reaches
+beyond them). A term folds a window of the record through a monoid,
+finalizes the summary and compares it with a value
+(`Log.PositionalGrammar`). A term's kind is three choices, a record or
 a world read, checked or not, a fixed or a moving window, and each choice
 declares one coordinate of the cube of profiles, so the eight kinds declare
 the eight profiles; every profile is realized by a term
 (`Log.PositionalGrammar.adequacy_nominative`), and at the computable stratum
 exactly, by an honest one (`Effective.PositionalHonest.terms_realize_profiles`).
-Its theorem is the boundary theorem: any sound, complete, non-over-revealing
-window scheme's query is a finalized positional fold
-(`Log.PositionalBoundary.representation`).
+Its theorems are soundness (`Effective.PositionalHonest.TaggedG.no_overclaim`),
+completeness over profiles, adequacy, and the boundary theorem: any sound,
+complete, non-over-revealing window scheme's query is a finalized positional
+fold (`Log.PositionalBoundary.representation`).
 
 The terms typed to hold for good, the fixed windows, lie inside the geometric
 fragment and do not generate it: presence anywhere in the record is a union

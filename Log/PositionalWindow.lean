@@ -30,7 +30,7 @@ counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
 existential witnesses rather than conjuncts, because `positionalFold`
 supplies no value without them (`Log.Positional`'s "Bounds-scoped,
 not total"). `BlockOpener`, `blockFold`, `OpeningSound`, `OpeningCompleteOn`
-are exactly the interface `Log.Positional`'s own module doc sketches.
+are `Log.Window`'s opening interface, typed by each block's endpoints.
 The certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 + blk.2))`, and
 its recombination (`recombine`) is a dependent fold along the `Consecutive`
 proof `Decomposition.consecutive` already supplies — the one place this
@@ -49,7 +49,7 @@ opens. It says nothing about how large each opening is, and on its own it
 does not make a verifier bounded: over the flat free list monoid every
 fixed-window predicate, however holistic, is a term of the class
 (`Log.PositionalGrammar.coverage` at `ofListHom id`), and each of that
-term's openings is its block's whole list of entries. The characterization
+term's openings is its block's whole list of entries. The representation
 `Log.Positional.isLocalHom_iff_fold` is exact and carries no bound; the
 bound is a property of the carrier, stated separately here.
 
@@ -154,8 +154,8 @@ theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure 
 
 /-! ## The positional block-opening interface
 
-Exactly `Log.Positional`'s own interface sketch (module doc, "The
-positional window interface"). -/
+`Log.Window`'s opening interface, with each opened value typed by its
+block's endpoints. -/
 
 variable {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
 
@@ -710,7 +710,7 @@ theorem count_foldBounded (p : Entry → Bool) :
   have := Log.Window.log2_mono hle
   omega
 
-/-- **The count row.** An accepted certificate for a count window over `[a, b)`
+/-- **The cost of a count.** An accepted certificate for a count window over `[a, b)`
     costs at most the decomposition's opening bound times `log₂ (b − a) + 1`
     bits: `positionalWindowScheme_certCost` at the count measure, under an
     opener sound and complete on the decomposition's blocks. -/

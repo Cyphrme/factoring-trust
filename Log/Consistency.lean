@@ -6,9 +6,9 @@ import Log.PositionalWindow
 `Log.PositionalBoundary.compactMonoid` proved the compact range a
 positional monoid, `compactRange_prefix_le` bounded its prefix form, and
 `Log.PositionalWindow.compactWindow_representation` put the
-construction under the boundary theorem — but nothing in the tree yet
-*stated*, as a claim with a scheme, that a consistency-style assertion is
-one of the calculus's claims. This module states it twice, at two
+construction under the boundary theorem. This module states, as a claim with
+a scheme, that a consistency-style assertion is one of the calculus's
+claims, twice, at two
 finalizers: the peak list (`compactPrefixClaim`), which is what the algebra
 computes, and the single root digest (`compactRootClaim`), which is what a
 Certificate Transparency verifier holds. The second is the first with the
@@ -689,10 +689,8 @@ theorem compactRoot_not_nonOverRevealing :
 
 /-! ## A non-vacuity witness for `PeakBinding`
 
-Every other hypothesis this development states has a witness somewhere in
-the tree — the opener's hypotheses have `exactOpener` (`Log.
-Window`) and `honestOpener` (above); `PeakBinding` had none. This section
-exhibits one, over the plainest carrier available: the digest of a window
+`PeakBinding` has a witness here, as the opener's hypotheses have
+`honestOpener` (above). This section exhibits one, over the plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry
 as its own singleton digest; `comb := (· ++ ·)` recombines two digests by
 concatenation, so `compactMonoid`'s merge cascade — which reshuffles peaks
@@ -903,9 +901,7 @@ distinct compact ranges with the same root. This is not the
 `comb` on honestly-folded digests): it fails even granting `comb` itself
 injective, because the *dishonest* elements of `CompactRange` — digests no
 fold ever produces — are exactly what `RootInjective` is required to
-distinguish and `PeakBinding` above was never asked to. Left alone, as
-asked: no witness for `RootInjective` is exhibited here, and the
-definition is untouched.
+distinguish and `PeakBinding` above was never asked to.
 
 This refutes THIS CARRIER's bagging, never the hypothesis: the section
 below exhibits `freeDigest_rootInjective`, a carrier that does satisfy it.
@@ -1053,9 +1049,9 @@ end Log.Consistency
 
 open Factoring
 
-/-! ## An instance of the count row -/
+/-! ## An instance of the count's cost -/
 
-/-- The count row's hypotheses are met by the honest opener over the
+/-- The cost bound's hypotheses are met by the honest opener over the
     identity commitment and the binary cover: an accepted count certificate
     costs at most the cover's openings times `log₂ (b − a) + 1` bits. -/
 example (p : Nat → Bool) (a b : Nat) (w : Record Nat)
