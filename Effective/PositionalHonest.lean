@@ -569,3 +569,34 @@ theorem terms_realize_profiles (p : Profile) :
 end Realized
 
 end Effective.PositionalHonest
+
+open Factoring
+
+/-! ## Instances at `Entry := ℕ`, `Context := Bool` -/
+
+/-- A checked term over window membership carries its checker: its
+    denotation is computably certifiable. -/
+example :
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
+  (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest rfl
+
+/-- A checked term over a diverging entry cannot carry one, so the checked
+    and unchecked kinds are not interchangeable. -/
+example :
+    ¬ Effective.PositionalHonest.checkSignature (Entry := ℕ) (Context := Bool)
+      (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool)).profile
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool))) :=
+  Effective.PositionalHonest.checkedFixed_cannot_overclaim
+
+/-- A compound tag: membership of `3` in the window `[0, 2)` conjoined with
+    the negation of membership of `5`, tagged by the rule (the meet of the
+    top profile and `Profile.neg` of it), meets its tag. -/
+example :=
+  Effective.PositionalHonest.TaggedG.no_overclaim
+    (Effective.PositionalHonest.TaggedG.and
+      (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).toG)
+      (.not (.atom
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2).toG)))

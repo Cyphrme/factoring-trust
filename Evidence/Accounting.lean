@@ -1008,3 +1008,7 @@ theorem anonymous_basis_claim_is_degenerate :
 end Strictness
 
 end Evidence
+
+/-! ## The witness closure is identified -/
+
+example : Evidence.Identified Evidence.wNode := by decide +kernel

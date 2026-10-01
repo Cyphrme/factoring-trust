@@ -275,3 +275,25 @@ theorem stuck_lift_hypotheses_inhabited :
     Log.idCommitment, Computable.id⟩
 
 end Effective.Lifting
+
+open Factoring
+
+/-! ## An instance at `Entry := ℕ` -/
+
+/-- `lift_snapshot_scheme_iff`'s forward half: A's claim "entry 3 is in the
+    record", lifted along the computable carrier `Encodable.encode` over the
+    identity commitment, has a snapshot verifier with a computable check. -/
+example :
+    Factoring.Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Log.idCommitment (Entry := ℕ)).C Eq
+      (Factoring.liftedClaim (Context := Bool)
+        (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
+        (Factoring.determinedProj (Factoring.present (Entry := ℕ) Bool 3)
+          (Factoring.present_determined 3))) :=
+  (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode
+      (id : Record ℕ → Record ℕ) Computable.id
+      (Factoring.determinedProj (Factoring.present (Entry := ℕ) Bool 3)
+        (Factoring.present_determined 3))
+      (Log.idCommitment (Entry := ℕ)) Computable.id).1
+    (Effective.present_certifiable (Entry := ℕ) Bool 3)

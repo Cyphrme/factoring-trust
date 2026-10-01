@@ -652,3 +652,32 @@ The minimal cure is a witness quorum or gossip protocol (cosigned
 checkpoints), or restriction to "consistent as of time `t`." -/
 
 end Factoring
+
+/-! ## Image soundness, inhabited
+
+`enduringScheme_not_imageSound` shows that image soundness is not automatic.
+It is satisfiable with content: the commitment below shares that witness's
+`C := some` and narrows its extension check to accept only between `some`
+values, never to the target `none`, which no record commits to. -/
+
+namespace Factoring
+
+/-- A lawful commitment to the log with `C := some`, whose extension check
+    accepts only between committed values. -/
+def someImageSoundCommitment : Commitment (prefixGrowth Bool) (Option (Record Bool)) where
+  C := some
+  VCProof := Unit
+  VC h₀ h _ := ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
+  sound := by
+    rintro w₀ w _ ⟨a, b, h0, hh, hab⟩
+    obtain rfl := Option.some.inj h0
+    obtain rfl := Option.some.inj hh
+    exact hab
+  complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
+
+/-- `someImageSoundCommitment` is image-sound. -/
+example : VCImageSound someImageSoundCommitment := by
+  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
+  exact ⟨w, rfl⟩
+
+end Factoring

@@ -474,3 +474,34 @@ Evidence.vouch_refutation_endures	Factoring.refuted_verifiable	replaced	9a	[RA2]
 Factoring.certifiableUnder_const_iff	Factoring.certifiable_iff_det_given_at	replaced	9a	[MP36]: unused after checkpoint 4's design reduction, so cut at the sweep
 Factoring.enduringSound_iff_verifiable	Factoring.Verifiable	replaced	9a	[MP24] 1.0: a one-line bridge, Verifiable by definition; unused, so deleted at the sweep
 Factoring.snapshotSound_iff_verifiable	Factoring.Verifiable	replaced	9a	[MP24] 1.0: a one-line bridge, Verifiable by definition; unused, so deleted at the sweep
+Checks.TwoRecordB	Log.TwoRecord.B	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC1	Log.TwoRecord.c1	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC1_det	Log.TwoRecord.c1_det	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC1_mono	Log.TwoRecord.c1_mono	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC2	Log.TwoRecord.c2	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC2_det	Log.TwoRecord.c2_det	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC2_mono	Log.TwoRecord.c2_mono	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC3	Log.TwoRecord.c3	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC3_det	Log.TwoRecord.c3_det	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordC3_mono	Log.TwoRecord.c3_mono	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordChk	Log.TwoRecord.chk	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordE1	Log.TwoRecord.e1	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordE2	Log.TwoRecord.e2	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordE3	Log.TwoRecord.e3	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordP0	Log.TwoRecord.p0	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordP1	Log.TwoRecord.p1	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordP2	Log.TwoRecord.p2	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordP3	Log.TwoRecord.p3	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordPrev	Log.TwoRecord.chainA	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordS	Log.TwoRecord.schemeA	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordScheme	Log.TwoRecord.scheme	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordScheme_enduringSound	Log.TwoRecord.scheme_enduringSound	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordφ	Log.TwoRecord.φ	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordφ_checker	Log.TwoRecord.φ_checker	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordφ_det	Log.TwoRecord.φ_det	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordφ_mono	Log.TwoRecord.φ_mono	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordψ	Log.TwoRecord.ψ	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.twoRecordψ_E1	Log.TwoRecord.ψ_e1	rename	9a	the two-record example moves beside the lift chain's instances at the log
+Checks.someImageSoundCommitment	Factoring.someImageSoundCommitment	rename	9a	the image-sound witness moves beside the image's instances at the log
+Checks.counterGrowth	Effective.Profiles.counterGrowth	rename	9a	the least design's instance moves to the computable stratum's cube
+Checks.recNumber	Effective.Profiles.recNumber	rename	9a	the least design's instance moves to the computable stratum's cube

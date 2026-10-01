@@ -524,3 +524,28 @@ theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → 
 end Constructions
 
 end Factoring
+
+/-! ## An instance of Admission
+
+At the oracle stratum, over a counter growing by `≤`, through `writeOnce_iff`
+itself: the always-true claim has a write-once check, being certifiable and
+monotone, and the claim that the counter is `0` has none, being certifiable
+but not monotone. So each side of the conjunction `writeOnce_iff` rearranges
+is a genuine restriction. -/
+
+open Factoring in
+example :
+    Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat).grow
+      (fun (_ : Nat) (_ : Unit) => True) ∧
+    ¬ Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat).grow
+      (fun (n : Nat) (_ : Unit) => n = 0) := by
+  have hcertTrue : Certifiable oracle () (fun (_ : Nat) (_ : Unit) => True) :=
+    ⟨Unit, (), fun _ _ => True, trivial, fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩⟩
+  have hmonoTrue : Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat) (fun (_ : Nat) (_ : Unit) => True) :=
+    fun _ _ _ _ _ => trivial
+  have hcertZero : Certifiable oracle () (fun (n : Nat) (_ : Unit) => n = 0) :=
+    ⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hnmonoZero : ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat) (fun (n : Nat) (_ : Unit) => n = 0) :=
+    fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)
+  exact ⟨(writeOnce_iff (S := oracle) _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
+    fun h => hnmonoZero ((writeOnce_iff (S := oracle) _ () _).mp h).2⟩

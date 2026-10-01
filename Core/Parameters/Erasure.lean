@@ -167,3 +167,11 @@ theorem factSet_not_injective {E : Type} (e : E) :
   simp [factSet]
 
 end Factoring
+
+/-! ## An instance
+
+Inclusion growth erases nothing, by definition: a fact base is a
+monimograph. Growth by appending is the log's case
+(`Factoring.prefix_erases_nothing`). -/
+
+example : Factoring.ErasesNothing (Factoring.inclGrowth Nat) := fun _ _ h => h

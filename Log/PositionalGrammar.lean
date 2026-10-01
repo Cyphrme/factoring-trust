@@ -463,3 +463,25 @@ theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoo
 
 end PositionalGrammar
 end Log
+
+open Factoring
+
+/-! ## Instances at `Context := Bool` -/
+
+/-- No positional term denotes "the context is `true`", at any carrier. -/
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Log.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Log.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Log.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Log.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+
+/-- Context-blindness at the empty record is not blindness to the context
+    altogether: at a nonempty record a term reads it. `adequacy_nominative`'s
+    term of an undetermined profile, at `Entry := Nat`. -/
+example :
+    ∃ (M : Nat → Nat → Type) (Γm : Log.Positional.PositionalMonoid M) (V : Type)
+      (t : @Log.PositionalGrammar.PositionalTerm Nat Bool M Γm V),
+      ¬ Factoring.Determined (Log.PositionalGrammar.denote Bool t) := by
+  obtain ⟨M, Γm, V, t, -, hd, -⟩ :=
+    Log.PositionalGrammar.adequacy_nominative (Entry := Nat) (Context := Bool)
+      ⟨true, false, by decide⟩ (0 : Nat) ⟨false, false, true⟩
+  exact ⟨M, Γm, V, t, fun h => Bool.false_ne_true (hd.mp h)⟩

@@ -306,3 +306,13 @@ def Profile.le (a b : Profile) : Prop :=
     (a.mono = true → b.mono = true)
 
 end Factoring
+
+/-! ## An instance
+
+At a two-valued context and any record type, determination is a genuine
+restriction. -/
+
+/-- Some claim over a two-valued context is not determined: the claim that
+    the context is `true`. -/
+example {Entry : Type} : ∃ φ : Factoring.Claim Entry Bool, ¬ Factoring.Determined φ :=
+  Factoring.exists_undetermined_claim [] ⟨true, false, by decide⟩

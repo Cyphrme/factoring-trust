@@ -587,4 +587,150 @@ theorem no_exact_ruleG :
 
 end Optimality
 
+/-! ## Instances at `Entry := ℕ` -/
+
+section Instances
+
+open Factoring
+
+/-- Two presence claims, of `3` and of `5`, each determined, certifiable
+    given the context and monotone, conjoin to a claim with the same profile
+    at the computable stratum (`holdsG_and`). -/
+example : Holds ⟨true, true, true⟩
+    (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
+  have h := fun e : ℕ => (show Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
+    ⟨fun _ => present_determined e,
+      fun _ => (cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
+      fun _ => present_monotone e⟩)
+  holdsG_and Effective.computable_closed (h 3) (h 5)
+
+/-- The conjunction is not trivial either way: the empty record refutes
+    it, and a record carrying both entries satisfies it. -/
+example :
+    ¬ Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5) ([] : Record ℕ) true ∧
+      Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)
+        ([3, 5] : Record ℕ) true :=
+  ⟨by rintro ⟨h3, _⟩; simp [present] at h3, by constructor <;> simp [present]⟩
+
+/-- No claim over `ℕ` is certifiable, monotone and undetermined. -/
+example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
+    (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
+    (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
+  fun h => absurd ((cells_of_cube false true true).mp h rfl) (by decide)
+
+/-- Some claim over `ℕ` is determined, monotone, and not computably
+    certifiable. -/
+example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
+    (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
+    (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
+  (cells_of_cube true false true).mpr fun _ => rfl
+
+end Instances
+
+/-! ## The least design, at the computable stratum
+
+A counter record growing by `≤`, and a context of a number the domain can
+record and a bit it cannot. -/
+
+/-- Growth by `≤` on a counter. -/
+def counterGrowth : Factoring.Growth ℕ := ⟨(· ≤ ·), Nat.le_refl⟩
+
+/-- The domain can record the number, and not the bit. -/
+def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
+
+/-- Recording the number gains a claim that recording nothing does not
+    determine. -/
+example : ∃ φ : ℕ → ℕ × Bool → Prop,
+    Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
+  let ⟨φ, h, hn⟩ := Factoring.record_more_gains (o := fun _ _ => ()) (w := 0)
+    (ξ := (0, true)) (ξ' := (1, true)) rfl (by decide)
+  ⟨φ, h, fun hd => hn (Factoring.determinedUnder_const_iff.mpr hd)⟩
+
+/-- Under the design that records the number, the claim that it is `0` owes
+    nothing. -/
+example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
+  | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
+  | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  | .monotonicity => fun h => h fun _ _ _ h _ => h
+
+/-- Under the design that records nothing, the same claim owes a witness. -/
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
+  fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
+
+/-- The claim that the bit is set owes a witness under every design that
+    records a function of the record and the number: the witness for what the
+    domain cannot record is irreducible. -/
+example (D : Type) (d : ℕ × ℕ → D) :
+    Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
+      (fun _ ξ => ξ.2 = true) .determination :=
+  Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+
+/-- A claim about a fact the domain cannot record, such as who holds a key,
+    here that the bit is set: under the design that records nothing it owes a
+    witness and nothing else, since a checker given the context decides it and
+    growth cannot revoke it. Certifiability under the design fails for it, and
+    still no voucher is owed. -/
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
+    ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable Unit)
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
+  have hw : ¬ Factoring.DeterminedUnder (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
+      (fun (_ : ℕ) (ξ : ℕ × Bool) => ξ.2 = true) :=
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+  ⟨hw,
+    fun h => h ⟨Unit, inferInstance, fun p _ => p.2.2 = true,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const true)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+    fun h => h fun _ _ _ h _ => h,
+    fun h => hw h.determinedUnder⟩
+
+/-- A claim no checker decides even given its context owes a voucher under
+    every design: that some entry of the record diverges, with a bit the
+    domain can record as context. -/
+example (D : Type) (d : Record ℕ × Bool → D) :
+    Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (inferInstance : Primcodable Bool) (Factoring.prefixGrowth ℕ)
+      (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
+      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
+  refine Factoring.record_all_least_owed (Factoring.prefixGrowth ℕ) (fun _ ξ => ξ) d _
+    .certifiability ?_
+  rintro ⟨W, eW, Chk, hChk, hφ⟩
+  letI := eW
+  exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool
+    ⟨W, eW, fun w t => Chk (w, true) t,
+      Effective.ComputablePred.comp hChk
+        ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
+      fun w _ => hφ (w, true) ()⟩
+
+/-- Over the computable design that records the number, the claim that it is
+    `0` is determined, so a checker given the context yields one reading the
+    designed record alone: `Owes` charges no voucher, and none is owed. -/
+example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
+  (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
+      (Computable.fst.comp Computable.snd)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq ℕ)))
+      fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
+    ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
 end Effective.Profiles

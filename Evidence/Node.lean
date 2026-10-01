@@ -133,3 +133,10 @@ instance [DecidableEq Payload] (a : Node Payload) : Decidable (Identified a) :=
   inferInstanceAs (Decidable (∀ m ∈ depclosure a, ∀ n ∈ depclosure a, m.id = n.id → m = n))
 
 end Evidence
+
+/-! ## `Identified` is a genuine restriction -/
+
+/-- A closure with two members sharing `id = 1` is not identified. -/
+example : ¬ Evidence.Identified
+    (Evidence.Node.derived (Payload := Bool) 2 true
+      [Evidence.Node.derived 1 true [], Evidence.Node.derived 1 false []]) := by decide +kernel

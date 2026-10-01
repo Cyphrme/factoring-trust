@@ -136,3 +136,13 @@ theorem happened_monotone (p : Record Entry → Prop) :
   fun _ _ _ ⟨u, hu, hp⟩ hx => ⟨u, ext_trans hu hx, hp⟩
 
 end Factoring
+
+/-! ## An instance
+
+A presence claim at a concrete entry has the two conditions of the
+verifiable profile that need no checker. -/
+
+/-- The claim that `3` is in the log is determined and monotone. -/
+example : Factoring.Determined (Factoring.present (Entry := Nat) Bool 3) ∧
+    Factoring.Monotone (Factoring.prefixGrowth Nat) (Factoring.present (Entry := Nat) Bool 3) :=
+  ⟨Factoring.present_determined 3, Factoring.present_monotone 3⟩

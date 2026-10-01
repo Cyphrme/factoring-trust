@@ -1050,3 +1050,23 @@ theorem freeDigest_rootInjective (Entry : Type) :
 end RootInjectiveWitness
 
 end Log.Consistency
+
+open Factoring
+
+/-! ## An instance of the count row -/
+
+/-- The count row's hypotheses are met by the honest opener over the
+    identity commitment and the binary cover: an accepted count certificate
+    costs at most the cover's openings times `log₂ (b − a) + 1` bits. -/
+example (p : Nat → Bool) (a b : Nat) (w : Record Nat)
+    (c : List (Σ _ : Log.Window.Block, Nat))
+    (hacc : (Log.PositionalWindow.positionalWindowScheme
+      (Log.Positional.flat Log.PositionalWindow.countMonoid) Log.idCommitment
+      (Log.Consistency.honestOpener _ Log.idCommitment (Log.PositionalWindow.countMeasure p))
+      Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
+      a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
+      (Log.idCommitment.C w) c) :
+    Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Log.PositionalWindow.count_certCost Log.idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Log.Consistency.honestOpener_sound _ _ _) w c hacc
