@@ -250,10 +250,17 @@ info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Class
 #guard_msgs in
 #print axioms Effective.NormalForm.incl_normal_form
 
+/--
+info: 'Effective.Pins.stuck_pinned' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Pins.stuck_pinned
 
-
-
-
+/--
+info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Pins.joint_not_certifiable
 
 /--
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]

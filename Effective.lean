@@ -7,6 +7,7 @@ import Effective.Profiles
 import Effective.PositionalHonest
 import Effective.Necessity
 import Effective.NormalForm
+import Effective.Pins
 
 /-!
 # Effective — the computable stratum
