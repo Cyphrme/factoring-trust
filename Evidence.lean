@@ -77,8 +77,9 @@ second domain — one fixed shape serves every domain here.
 
 * `Evidence.Node` — `Node`, `depclosure`, seeds.
 * `Evidence.Items` — `Evidence`, `EvidenceRecord`, `Policy`.
-* `Evidence.Classify` — `established`, `corroborated`, `classify`, and the
-  cascade lemmas.
+* `Evidence.Classify` — `established`, `corroborated`, `classify`, the
+  cascade lemmas, and the grades as the partition the named landmarks
+  generate.
 * `Evidence.Claim` — closure as a claim of the calculus: monotone
   (`closedClaim_monotone`), not determined while the part is the context
   (`closedClaim_not_determined`), enduring for a fixed part; and a vouch's
@@ -90,8 +91,9 @@ second domain — one fixed shape serves every domain here.
 * `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-threshold/total marks as
   biconditionals over it.
-* `Evidence.Grounding` — the weakest link, attainability of the ceiling,
-  and the seeds as the least open surface.
+* `Evidence.Grounding` — the weakest link, grades that only rise,
+  attainability of the ceiling, the seeds as the least open surface, and
+  Grounding's variant, the parts still owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_residual`);
   and what a log determines of the open surface.
