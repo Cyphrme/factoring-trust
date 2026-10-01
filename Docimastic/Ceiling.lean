@@ -38,7 +38,10 @@ Payload → Record` satisfying:
 
 `countRealization` below (parametric in one `Entry`, since the parameter
 carries no inhabitedness assumption) proves R1 and R2 jointly satisfiable —
-the structure itself is non-vacuous before anything is built on it.
+the structure itself is non-vacuous before anything is built on it. It
+forgets every part's identity. `linRealization` is a second realization, at
+the same prefix order, that records the parts themselves, and under it the
+record determines the open surface (`openSurface_of_linRecord`).
 
 ## `Discharges` — a genuine relation
 
@@ -114,38 +117,31 @@ structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
 
 section RecordRealizationNonvacuity
 
-/-! ## `countRealization` — the general construction, and the finding that forces it
+/-! ## `countRealization` — a realization that reads no artifact
 
-**Finding, stated before the construction because the construction is a
-direct consequence of it.** For ANY `Payload`, a `recordOf` whose value on a
-`.derived` node genuinely varies with that node's OWN payload content (an
-injective — or even just non-constant — `encode : Payload → Entry` folded
-into a per-node entry) CANNOT satisfy (R1) once `Node Payload` admits a
-`.derived` node with two or more non-seed inputs — which the type always
-does, for any `Payload`, regardless of what any particular domain's own
-builder functions happen to construct. Proof: let `n` have non-seed
-siblings `c₁ ≠ c₂` among its inputs (e.g. two `.derived` leaves over
-distinct payloads). (R1) forces `recordOf c₁ ⊑ recordOf n` and
-`recordOf c₂ ⊑ recordOf n`; two prefixes of the SAME list are always
-mutually comparable, so `recordOf c₁ ⊑ recordOf c₂ ∨ recordOf c₂ ⊑
-recordOf c₁` is forced too. But `recordOf` is an ordinary structural
-recursion on the NODE VALUE alone — `recordOf c₁` cannot depend on `c₂`
-(its sibling) or on `n` (its parent), so this comparability must already
-hold between `c₁` and `c₂` evaluated as STANDALONE values, with no shared
-context to arrange it. Nothing about two independently-encoded, unrelated
-payloads' entries guarantees that. The only escape is for `recordOf`'s
-non-seed range to be intrinsically totally ordered regardless of content —
-exactly what a LENGTH (count) does, and exactly what `encode` collapsing to
-one entry does. `Instance.SuretyLite` never builds such siblings in practice
-(every witness uses single-input `.derived` nodes only), so scoping
-`RecordRealization` to `depclosure a`
-does not rescue content-informative `encode` either — a
-domain whose OWN closure genuinely branches would still hit this, scoped
-or not; the neutral core cannot assume otherwise. This is the "obstruction,
-named": `encode : Payload → Entry`, informative per payload, is not
-constructible into a total `RecordRealization`; `countRealization` below
-is the construction that actually exists, using one entry, not a
-per-payload encoding. -/
+**Finding: a realization that reads only the part it is applied to cannot
+carry content.** For ANY `Payload`, a `recordOf` computed from each node value
+alone, whose value on a `.derived` node varies with that node's OWN payload
+(an injective — or even just non-constant — `encode : Payload → Entry` folded
+into a per-node entry), CANNOT satisfy (R1) once a closure contains a
+`.derived` node with two or more non-seed inputs — which `Node Payload`
+always admits. Proof: let `n` have non-seed siblings `c₁ ≠ c₂` among its
+inputs. (R1) forces `recordOf c₁ ⊑ recordOf n` and `recordOf c₂ ⊑ recordOf
+n`; two prefixes of the SAME list are mutually comparable, so `recordOf c₁ ⊑
+recordOf c₂ ∨ recordOf c₂ ⊑ recordOf c₁` is forced too. A `recordOf` that
+reads only the node it is applied to cannot depend on `c₂` (its sibling) or
+on `n` (its parent), so this comparability must already hold between `c₁` and
+`c₂` as STANDALONE values, and nothing about two independently encoded
+payloads guarantees it. The only escape for such a `recordOf` is a non-seed
+range totally ordered regardless of content — exactly what a LENGTH (count)
+does. `countRealization` below is that construction.
+
+The finding binds only realizations that read no artifact. A
+`RecordRealization` is scoped to one artifact `a`, and its `recordOf` may read
+`a`: `linRealization` (below) lists `a`'s closure once and records each part
+by its position in that one listing, which arranges the comparability the
+argument above asks for, and so carries the parts themselves at the same
+prefix order. -/
 
 /-- The post-order size: seeds contribute `0`; every other node contributes
     `1` plus its inputs' sizes (summed — a DAG-shared input is counted once
@@ -239,6 +235,152 @@ def countRealization (e : Entry) (a : Node Payload) : RecordRealization Payload 
   seedBoundary := fun m _ => countRecordOf_seedBoundary e m
 
 end RecordRealizationNonvacuity
+
+section Linearization
+
+/-! ## `linRealization` — a realization that carries the parts
+
+The count realization forgets every part's identity. A realization may
+instead record the parts themselves, `Entry := Node Payload`, because
+`RecordRealization` is scoped to one artifact `a` and its `recordOf` may read
+`a`. List `a`'s closure in preorder, `depclosure a`; there every occurrence of
+a part is followed by that part's own closure (`depclosure_occurrence`). Record
+a non-seed part as the reverse of the suffix of that listing from the part's
+last occurrence (`lastSuffix`), and a seed as `[]`. Each part's record is then
+a prefix of every part that depends on it, so (R1) holds at `⊑`, and (R2)
+holds by the seed clause. The record of a non-seed artifact ends in the
+artifact itself, so under this realization the open surface is a function of
+the record (`openSurface_of_linRecord`). -/
+
+/-- The suffix of `l` from the last occurrence of `m`, empty when `m` does not
+    occur. -/
+def lastSuffix {α : Type} [DecidableEq α] : List α → α → List α
+  | [], _ => []
+  | x :: xs, m => if m ∈ xs then lastSuffix xs m else if x = m then x :: xs else []
+
+theorem lastSuffix_spec {α : Type} [DecidableEq α] : ∀ (l : List α) (m : α), m ∈ l →
+    ∃ pre post, l = pre ++ m :: post ∧ lastSuffix l m = m :: post ∧ m ∉ post
+  | [], _, h => nomatch h
+  | x :: xs, m, h => by
+      by_cases hm : m ∈ xs
+      · obtain ⟨pre, post, h1, h2, h3⟩ := lastSuffix_spec xs m hm
+        exact ⟨x :: pre, post, by simp [h1], by simp [lastSuffix, hm, h2], h3⟩
+      · have hx : x = m := by
+          rcases List.mem_cons.mp h with h | h
+          · exact h.symm
+          · exact absurd h hm
+        subst hx
+        exact ⟨[], xs, rfl, by simp [lastSuffix, hm], hm⟩
+
+/-- An element after the last occurrence of `n` has its own last-occurrence
+    suffix inside that tail. -/
+theorem lastSuffix_tail {α : Type} [DecidableEq α] : ∀ (l : List α) (n m : α) (t : List α),
+    lastSuffix l n = n :: t → m ∈ t → ∃ x, t = x ++ lastSuffix l m
+  | [], _, _, _, h, _ => nomatch h
+  | y :: ys, n, m, t, h, hm => by
+      by_cases hn : n ∈ ys
+      · simp only [lastSuffix, hn, if_true] at h
+        obtain ⟨x, hx⟩ := lastSuffix_tail ys n m t h hm
+        have hmys : m ∈ ys := by
+          obtain ⟨pre, post, h1, h2, _⟩ := lastSuffix_spec ys n hn
+          rw [h2] at h; cases h
+          rw [h1]; exact List.mem_append_right _ (List.mem_cons_of_mem _ hm)
+        exact ⟨x, by rw [hx]; simp [lastSuffix, hmys]⟩
+      · by_cases hy : y = n
+        · simp only [lastSuffix, hn, if_false, hy, if_true, List.cons.injEq] at h
+          obtain ⟨_, rfl⟩ := h
+          obtain ⟨pre, post, h1, h2, _⟩ := lastSuffix_spec ys m hm
+          have e : lastSuffix (y :: ys) m = lastSuffix ys m := by simp [lastSuffix, hm]
+          exact ⟨pre, by rw [e, h2]; exact h1⟩
+        · simp [lastSuffix, hn, hy] at h
+
+/-- An occurrence of `n` in a flattened list lies inside one block, and what
+    follows it in that block is followed by the rest. -/
+theorem flatMap_occurrence {β : Type} {g : β → List (Node Payload)} :
+    ∀ (xs : List β) (pre post : List (Node Payload)) (n : Node Payload),
+      xs.flatMap g = pre ++ n :: post →
+      ∃ x ∈ xs, ∃ pre₁ post₁, g x = pre₁ ++ n :: post₁ ∧ ∃ r, post = post₁ ++ r
+  | [], pre, _, _, h => by cases pre <;> simp at h
+  | x :: xs, pre, post, n, h => by
+      rw [List.flatMap_cons] at h
+      rcases List.append_eq_append_iff.mp h with ⟨a', h1, h2⟩ | ⟨c', h1, h2⟩
+      · obtain ⟨y, hy, p₁, q₁, hg, r, hr⟩ := flatMap_occurrence xs a' post n h2
+        exact ⟨y, List.mem_cons_of_mem _ hy, p₁, q₁, hg, r, hr⟩
+      · cases c' with
+        | nil =>
+            simp at h1 h2
+            obtain ⟨y, hy, p₁, q₁, hg, r, hr⟩ :=
+              flatMap_occurrence xs [] post n (by simpa using h2.symm)
+            exact ⟨y, List.mem_cons_of_mem _ hy, p₁, q₁, hg, r, hr⟩
+        | cons c cs =>
+            simp only [List.cons_append, List.cons.injEq] at h2
+            obtain ⟨rfl, rfl⟩ := h2
+            exact ⟨x, List.mem_cons_self, pre, cs, h1, xs.flatMap g, rfl⟩
+
+/-- **The closure is listed in preorder.** Every occurrence of a part in a
+    dependency closure is followed by that part's own closure. -/
+theorem depclosure_occurrence : ∀ (d : Node Payload) (pre post : List (Node Payload))
+    (n : Node Payload), depclosure d = pre ++ n :: post → ∃ r, n :: post = depclosure n ++ r
+  | .ground i s, pre, post, n, h => by
+      simp only [depclosure] at h
+      cases pre with
+      | nil => simp at h; obtain ⟨rfl, rfl⟩ := h; exact ⟨[], by simp [depclosure]⟩
+      | cons _ _ => simp at h
+  | .derived i p inputs, pre, post, n, h => by
+      rw [depclosure] at h
+      cases pre with
+      | nil =>
+          simp only [List.nil_append, List.cons.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          exact ⟨[], by rw [depclosure]; simp⟩
+      | cons q pre' =>
+          simp only [List.cons_append, List.cons.injEq] at h
+          obtain ⟨y, hy, p₁, q₁, hg, r, hr⟩ := flatMap_occurrence _ pre' post n h.2
+          have := List.sizeOf_lt_of_mem y.2
+          obtain ⟨r', hr'⟩ := depclosure_occurrence y.1 p₁ q₁ n hg
+          exact ⟨r' ++ r, by rw [hr, ← List.cons_append, hr', List.append_assoc]⟩
+termination_by d => sizeOf d
+
+variable [DecidableEq Payload]
+
+/-- The record of `m` within `a`: `[]` for a seed, and otherwise the reverse of
+    the suffix of `a`'s preorder listing from `m`'s last occurrence. -/
+def linRecord (a m : Node Payload) : Record (Node Payload) :=
+  if m.seed? then [] else (lastSuffix (depclosure a) m).reverse
+
+/-- **A content-carrying realization at prefix growth.** `linRecord a`
+    satisfies (R1) at `⊑` and (R2) on `a`'s closure, with the parts
+    themselves as entries. -/
+def linRealization (a : Node Payload) : RecordRealization Payload (Node Payload) a where
+  recordOf := linRecord a
+  faithful := by
+    intro n hn m hm
+    by_cases hms : m.seed? = true
+    · exact ⟨linRecord a n, by simp [linRecord, hms]⟩
+    by_cases hns : n.seed? = true
+    · have : depclosure n = [n] := by
+        cases n with
+        | ground i s => simp [depclosure]
+        | derived i p xs => simp [Node.seed?] at hns
+      rw [this] at hm; simp at hm; subst hm; exact ext_refl _
+    obtain ⟨pre, post, h1, h2, _⟩ := lastSuffix_spec _ n hn
+    obtain ⟨r, hr⟩ := depclosure_occurrence a pre post n h1
+    have hmem : m ∈ n :: post := by rw [hr]; exact List.mem_append_left _ hm
+    by_cases hmn : m = n
+    · subst hmn; exact ext_refl _
+    have hmp : m ∈ post := (List.mem_cons.mp hmem).resolve_left hmn
+    obtain ⟨x, hx⟩ := lastSuffix_tail _ n m post h2 hmp
+    refine ⟨(n :: x).reverse, ?_⟩
+    simp only [linRecord, hms, hns, Bool.false_eq_true, if_false, h2, hx]
+    simp
+  seedBoundary := by
+    intro m hm
+    by_cases hs : m.seed? = true
+    · simp [linRecord, hs]
+    · obtain ⟨_, post, _, h2, _⟩ := lastSuffix_spec _ m hm
+      simp [linRecord, hs, h2]
+
+end Linearization
 
 -- ===========================================================================
 -- Discharges, second attempt — a genuine relation
@@ -712,14 +854,12 @@ procedure to see.
 recover `openSurface a` from `ρ.recordOf a` alone, for a fixed accounting
 context (`wellFormed`, `labelOf`, `closureOk`, `P`, `σ`) and *varying over every
 domain-supplied `RecordRealization`* — `openSurface_not_function_of_record`
-below derives a contradiction from assuming one exists. Consequently the
-accounting is not a fold over `Factoring.Record`: `Node`'s `id` (and, by the
-same argument applied to `established`/`corroborated`, its `payload`) carries
-information `classify` depends on that no faithful (R1), seed-respecting (R2)
-record realization is obliged to retain — `countRealization` collapses it by
-construction (the finding already on record above `recCount`'s own
-definition: a content- or identity-informative `recordOf` cannot satisfy R1
-once a closure branches).
+below derives a contradiction from assuming one exists. So the record a
+realization supplies need not determine the accounting: `Node`'s `id` (and,
+by the same argument applied to `established`/`corroborated`, its `payload`)
+carries information `classify` depends on that a faithful (R1),
+seed-respecting (R2) realization is not obliged to retain, and
+`countRealization` collapses it by construction.
 
 **What this does NOT rule out.**
 - It does not question `openSurface`'s own definition: `openSurface` is,
@@ -727,12 +867,14 @@ once a closure branches).
   closureOk, P, σ)` — the five arguments it is literally applied to. The claim
   concerns only whether it *additionally* factors through the strictly
   smaller quotient `recordOf` induces on `Node Payload`.
-- It does not show every `RecordRealization` collapses `id`/`payload` — a
-  content-varying instance is admissible in general. What it shows is that
-  `recordOf`'s own type (`Record = List
-  Entry`, with no `id` or `Payload` field) need not retain enough to
-  reconstruct `openSurface`, and `countRealization` is a genuine
-  `RecordRealization` witnessing that it does not — one witness suffices to refute a
+- It does not show every `RecordRealization` collapses `id`/`payload`, nor
+  that the accounting cannot be read from a record. `linRealization` records
+  the parts themselves, at the same prefix order, and under it the open
+  surface of every non-seed artifact is a function of the record
+  (`openSurface_of_linRecord`): record the parts and their edges, and the
+  record determines what is open. What this section shows is that a record
+  NEED not determine it, and `countRealization` is a genuine
+  `RecordRealization` witnessing that — one witness suffices to refute a
   universally-quantified `∃ F`.
 - It does not touch anything `ceiling`, `no_seed_discharged`,
   `seeds_undischargeable_and_residual`, `ceiling_minimality`, or growth alignment already
@@ -818,9 +960,9 @@ theorem wNode_wUntargeted_openSurface_ne :
     value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
     trust surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wTagOf`/
     `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
-    both. Hence `Docimastic`'s accounting is not, and cannot be made, a fold over
-    `Factoring.Record` — see the section docstring above for what this claim
-    does and does not cover. -/
+    both. A record need not determine the accounting; one that records the
+    parts does (`openSurface_of_linRecord`) — see the section docstring above
+    for what this claim does and does not cover. -/
 theorem openSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),
         ∀ (a : Node Unit) (ρ : RecordRealization Unit Entry a),
@@ -829,6 +971,23 @@ theorem openSurface_not_function_of_record (e : Entry) :
   apply wNode_wUntargeted_openSurface_ne
   rw [hF wNode (countRealization e wNode), hF wUntargeted (countRealization e wUntargeted),
     wNode_wUntargeted_recordOf_eq e]
+
+/-- **A record that carries the parts determines the open surface.** Under
+    `linRealization`, at prefix growth, the record of every non-seed artifact
+    ends in the artifact itself, so one function of the record recovers its
+    open surface, for a fixed accounting context, uniformly over every
+    non-seed artifact. Seeds are excluded by (R2): every seed's record is
+    `[]`. -/
+theorem openSurface_of_linRecord [DecidableEq Payload] {Label Signer : Type} [DecidableEq Label]
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
+    ∃ F : Record (Node Payload) → List (Node Payload), ∀ a : Node Payload, a.seed? = false →
+      openSurface wellFormed labelOf closureOk P σ a = F ((linRealization a).recordOf a) := by
+  refine ⟨fun r => match r.getLast? with
+    | some x => openSurface wellFormed labelOf closureOk P σ x
+    | none => [], fun a ha => ?_⟩
+  obtain ⟨_, post, _, h2, _⟩ := lastSuffix_spec _ a (self_mem_depclosure a)
+  simp [linRealization, linRecord, ha, h2]
 
 end RecordDoesNotDetermineTrustSurface
 

@@ -93,14 +93,12 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
 
 /-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
     CONSTRUCTED, not assumed: `Docimastic.countRealization`, scoped to
-    whichever `a` the caller supplies. Content-neutral: this file has no
-    build-sequence abstraction (`LitePayload` is a bare payload, and each
-    `a` is built ad hoc at its call site, per the deliberately light scope
-    above), so a content-varying realization would need id-monotonicity and
-    the seed boundary asserted directly on `a`, a hypothesis this file
-    cannot derive — an unconstructed realization, which `Docimastic.Ceiling`
-    requires each instance to avoid. `countRealization` is unconditional and
-    claims no more than `LitePayload` supports. -/
+    whichever `a` the caller supplies, over this instance's abstract
+    `Entry`. It is content-neutral and unconditional, and claims no more than
+    `LitePayload` supports. A realization that carries the parts exists too
+    (`Docimastic.linRealization`), but its entries are the parts themselves,
+    which fixes `Entry` to the node type; this instance keeps `Entry`
+    abstract, and its ceiling needs no more than the count. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Docimastic.RecordRealization (LitePayload ClassName) Entry a :=
   Docimastic.countRealization e0 a

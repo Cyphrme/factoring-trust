@@ -694,6 +694,18 @@ info: 'Docimastic.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.
 #guard_msgs in
 #print axioms Docimastic.provenanceFloorByBasis_iff
 
+/--
+info: 'Docimastic.linRealization' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.linRealization
+
+/--
+info: 'Docimastic.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.openSurface_of_linRecord
+
 /-! ## What each law rests on
 
 `#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws
