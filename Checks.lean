@@ -761,6 +761,21 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
+info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (s : Factoring.Setting),
+  Factoring.Premises Γ eR eC eX eπ s →
+    ∀ (φ : R → X → Prop),
+      Factoring.verdictAt Γ eC eX s φ ↔
+        (s.hidden = true → Factoring.Determined φ) ∧
+          (s.stratum = true → Factoring.CertifiableGiven S eR eX φ) ∧ (s.growth = true → Factoring.Monotone G φ)
+---
+info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_iff_live
+
+/--
 info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
   ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
@@ -2228,7 +2243,7 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #flagship Effective.Profiles.profile_minimal_sufficient
 
 /--
-info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Effective.Profiles.Setting)
+info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Factoring.Setting)
   (φ : Factoring.Claim Entry Bool),
   Effective.Profiles.verdict s φ ↔
     (s.hidden = true → Factoring.Determined φ) ∧
@@ -2242,7 +2257,7 @@ info: 'Effective.Profiles.verdict_iff_live' depends on axioms: [propext, Classic
 
 /--
 info: @Effective.Profiles.verdicts_complete : ∀ {Entry : Type} [inst : Denumerable Entry]
-  (f : (Effective.Profiles.Setting → Bool) → Bool),
+  (f : (Factoring.Setting → Bool) → Bool),
   (∀ (φ : Factoring.Claim Entry Bool), (f fun s ↦ decide (Effective.Profiles.verdict s φ)) = true) ↔
     ∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true
 ---

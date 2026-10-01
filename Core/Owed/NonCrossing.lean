@@ -49,9 +49,12 @@ them.
   monotonicity (`Profile`). The statement is made at the bare record, which
   every design reduces to (`Core.Owed.DesignReduction`).
 
-The three conditions are then a sufficient statistic of verification: two
-claims receive the same verdict at all eight settings exactly when they have
-the same profile (`verdicts_iff_profile`). That every profile occurs, so that
+Read setting by setting, the eight lines are one law: a claim verifies at a
+setting (`verdictAt`) exactly when it meets every condition live there
+(`verdictAt_iff_live`), each setting carrying only its line's premises
+(`Premises`). The three conditions are then a sufficient statistic of
+verification: two claims receive the same verdict at all eight settings
+exactly when they have the same profile (`verdicts_iff_profile`). That every profile occurs, so that
 none of the three can be dropped, is a fact of the computable stratum
 (`Effective.Profiles.cube_realized`).
 
@@ -242,6 +245,83 @@ theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R �
     fun hS hC hbind hEq hEqX => non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX φ,
     non_crossing_recorded_oracle_G Γ φ,
     fun hbind => non_crossing_recorded_oracle_eq Γ.C hbind φ⟩
+
+/-! ## The law of the cube -/
+
+/-- A setting of the non-crossing theorem: the context hidden or recorded, the
+    verifier's stratum or the oracle, growth or equality. -/
+structure Setting where
+  hidden : Bool
+  stratum : Bool
+  growth : Bool
+
+/-- The verdict a profile gives at a setting: the conjunction of the
+    conditions live there. -/
+def Setting.live (s : Setting) (p : Profile) : Bool :=
+  (!s.hidden || p.det) && (!s.stratum || p.given) && (!s.growth || p.mono)
+
+/-- The verdict on `φ` at a setting: the claim at that line's stratum and
+    reach, over the commitment, with the context recorded where it is not
+    hidden. -/
+def verdictAt (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Setting)
+    (φ : R → X → Prop) : Prop :=
+  match s.hidden, s.stratum, s.growth with
+  | true, true, true => Verifiable S eC Γ.C G.grow φ
+  | true, true, false => Verifiable S eC Γ.C Eq φ
+  | true, false, true => Verifiable oracle () Γ.C G.grow φ
+  | true, false, false => Verifiable oracle () Γ.C Eq φ
+  | false, true, true =>
+      Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
+  | false, true, false => Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ)
+  | false, false, true =>
+      Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
+  | false, false, false => Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ)
+
+/-- The premises of a setting's line, and no others, each guarded by the
+    coordinates that need it: the stratum needs closure and an admissible
+    commitment function; the stratum along the growth, the extension check
+    decided; equality, an injective commitment function; the stratum along
+    equality, decided equality of commitments; the stratum with the context
+    recorded, decided equality of contexts. -/
+def Premises (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
+    (eπ : S.Enc Γ.VCProof) (s : Setting) : Prop :=
+  (s.stratum = true → S.Closed ∧ S.Fn eR eC Γ.C) ∧
+  (s.stratum = true → s.growth = true →
+    S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2)) ∧
+  (s.growth = false → ∀ w w', Γ.C w = Γ.C w' → w = w') ∧
+  (s.stratum = true → s.growth = false → S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) ∧
+  (s.stratum = true → s.hidden = false → S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
+
+/-- **The law of the cube.** At every setting whose line's premises hold, a
+    claim verifies exactly when it meets every condition live there:
+    `non_crossing`'s line, with certifiability on the hidden lines at the
+    stratum read as determination and certifiability given the context
+    (`certifiable_iff_det_given_at`). -/
+theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Premises Γ eR eC eX eπ s)
+    (φ : R → X → Prop) :
+    verdictAt Γ eC eX s φ ↔
+      ((s.hidden = true → Determined φ) ∧
+        (s.stratum = true → CertifiableGiven S eR eX φ) ∧
+        (s.growth = true → Monotone G φ)) := by
+  obtain ⟨h, st, gr⟩ := s
+  obtain ⟨p1, p2, p3, p4, p5⟩ := hp
+  cases h <;> cases st <;> cases gr <;> simp only [verdictAt]
+  · exact (non_crossing_recorded_oracle_eq Γ.C (p3 rfl) φ).trans (by simp)
+  · exact (non_crossing_recorded_oracle_G Γ φ).trans (by simp)
+  · obtain ⟨hS, hC⟩ := p1 rfl
+    exact (non_crossing_recorded_S_eq hS Γ.C hC (p3 rfl) (p4 rfl rfl) (p5 rfl rfl) φ).trans
+      (by simp)
+  · obtain ⟨hS, hC⟩ := p1 rfl
+    exact (non_crossing_recorded_S_G hS Γ eπ hC (p2 rfl rfl) (p5 rfl rfl) φ).trans (by simp)
+  · exact (non_crossing_hidden_oracle_eq Γ.C (p3 rfl) φ).trans (by simp)
+  · exact (non_crossing_hidden_oracle_G Γ φ).trans (by simp)
+  · obtain ⟨hS, hC⟩ := p1 rfl
+    exact ((non_crossing_hidden_S_eq hS Γ.C hC (p3 rfl) (p4 rfl rfl) φ).trans
+      (certifiable_iff_det_given_at hS eX)).trans (by simp)
+  · obtain ⟨hS, hC⟩ := p1 rfl
+    exact ((non_crossing_hidden_S_G hS Γ eπ hC (p2 rfl rfl) φ).trans
+      (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans (by simp [and_assoc])
 
 /-! ## Trust owed, read off the settings -/
 

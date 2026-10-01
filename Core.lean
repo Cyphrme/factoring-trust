@@ -86,7 +86,9 @@ Part 4, when verification fails, whom must you trust:
   (`Owes`), and the least design over a domain's recordable facts
   (`record_all_least_owed`).
 * `Core.Owed.NonCrossing` — the eight settings, each line with only its own
-  premises (`non_crossing`); trust owed read off them (`owes_iff_setting`);
+  premises (`non_crossing`), and read as one law, a claim verifies at a
+  setting exactly when it meets every condition live there
+  (`verdictAt_iff_live`); trust owed read off them (`owes_iff_setting`);
   the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
   the faces of a failure (`determination_face`, `stratum_face`,
   `growth_face`).

@@ -343,71 +343,28 @@ theorem profile_minimal_sufficient :
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
     cube_realized⟩
 
-/-- A setting of the non-crossing theorem: the context hidden or recorded, the
-    verifier's stratum or the oracle, growth or equality. -/
-structure Setting where
-  hidden : Bool
-  stratum : Bool
-  growth : Bool
-
-/-- The verdict a profile gives at a setting: the conjunction of the
-    conditions live there. -/
-def Setting.live (s : Setting) (p : Profile) : Bool :=
-  (!s.hidden || p.det) && (!s.stratum || p.given) && (!s.growth || p.mono)
-
-/-- The verdict on `φ` at a setting: the corresponding line of `non_crossing`,
-    at the computable stratum over the log with the identity commitment. -/
+/-- The verdict on `φ` at a setting (`Factoring.verdictAt`), at the computable
+    stratum over the log with the identity commitment. -/
 def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
-  match s.hidden, s.stratum, s.growth with
-  | true, true, true => Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
-      (prefixGrowth Entry).grow φ
-  | true, true, false => Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ
-  | true, false, true => Verifiable oracle () (idCommitment (Entry := Entry)).C
-      (prefixGrowth Entry).grow φ
-  | true, false, false => Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ
-  | false, true, true => Verifiable computable (computable.prod inferInstance inferInstance)
-      ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C (withCtx (prefixGrowth Entry)).grow
-      (recorded φ)
-  | false, true, false => Verifiable computable (computable.prod inferInstance inferInstance)
-      ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq (recorded φ)
-  | false, false, true => Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
-      (withCtx (prefixGrowth Entry)).grow (recorded φ)
-  | false, false, false => Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
-      Eq (recorded φ)
+  verdictAt (S := computable) (idCommitment (Entry := Entry)) inferInstance
+    (inferInstance : Primcodable Bool) s φ
 
 /-- **A claim verifies at a setting exactly when no condition live there
-    fails.** -/
+    fails**: the law of the cube (`Factoring.verdictAt_iff_live`) at the
+    computable stratum, whose premises the identity commitment meets at every
+    setting. -/
 theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     verdict s φ ↔
       ((s.hidden = true → Determined φ) ∧
         (s.stratum = true → CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ) ∧
-        (s.growth = true → Factoring.Monotone (prefixGrowth Entry) φ)) := by
-  obtain ⟨h, st, gr⟩ := s
-  have hC := idCommitment_C_computable (Entry := Entry)
-  have hVC := idCommitment_VC_computablePred (Entry := Entry)
-  have hEq := PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))
-  have hEqX := PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))
-  have hb : ∀ w w' : Record Entry, (idCommitment (Entry := Entry)).C w =
-      (idCommitment (Entry := Entry)).C w' → w = w' := fun _ _ h => h
-  have l6 : Verifiable computable (computable.prod inferInstance inferInstance)
-      ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq (recorded φ) ↔
-        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ :=
-    non_crossing_recorded_S_eq computable_closed _ hC hb hEq hEqX φ
-  have l8 : Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq
-      (recorded φ) ↔ True := non_crossing_recorded_oracle_eq _ hb φ
-  have l7 : Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
-      (withCtx (prefixGrowth Entry)).grow (recorded φ) ↔ Factoring.Monotone (prefixGrowth Entry) φ :=
-    non_crossing_recorded_oracle_G idCommitment φ
-  have l3 : Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
-      Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
-    non_crossing_hidden_oracle_G idCommitment φ
-  cases h <;> cases st <;> cases gr <;>
-    simp only [verdict,
-      non_crossing_hidden_S_G computable_closed idCommitment inferInstance hC hVC,
-      non_crossing_hidden_S_eq computable_closed _ hC hb hEq,
-      l3, non_crossing_hidden_oracle_eq _ hb,
-      non_crossing_recorded_S_G computable_closed idCommitment inferInstance hC hVC hEqX,
-      l6, l7, l8, cert_iff_det_given] <;> simp [and_assoc]
+        (s.growth = true → Factoring.Monotone (prefixGrowth Entry) φ)) :=
+  verdictAt_iff_live (S := computable) (idCommitment (Entry := Entry)) inferInstance inferInstance
+    (inferInstance : Primcodable Bool) inferInstance s
+    ⟨fun _ => ⟨computable_closed, idCommitment_C_computable⟩,
+      fun _ _ => idCommitment_VC_computablePred,
+      fun _ _ _ h => h,
+      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))),
+      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))⟩ φ
 
 open Classical in
 /-- **The non-crossing lines are the complete theory of a claim's verdicts.**
