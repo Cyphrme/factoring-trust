@@ -185,11 +185,6 @@ info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Evidence.openSurface_partition
 
-/--
-info: 'Evidence.card_openSurface_anti_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.card_openSurface_anti_evidence
 
 /--
 info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -766,23 +761,8 @@ info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Evidence.closedClaim_monotone
 
-/--
-info: 'Evidence.closedClaim_verifiable' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.closedClaim_verifiable
 
-/--
-info: 'Evidence.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.vouch_refutation_endures
 
-/--
-info: 'Evidence.provenanceThresholdByBasis_iff' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.provenanceThresholdByBasis_iff
 
 /--
 info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]

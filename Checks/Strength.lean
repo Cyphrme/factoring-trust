@@ -3857,6 +3857,102 @@ theorem Docimastic.seeds_undischargeable_and_residual {Payload Entry Context Lab
       closureOk P σ S m hmem hseed
     ⟨fun hd => h.1 hd.1, h.2⟩
 
+/-- The guard cut at this checkpoint, #27: the open surface shrinks as
+    evidence arrives, because closure is monotone, so its distinct count
+    shrinks too. -/
+theorem Evidence.card_openSurface_anti_evidence {Payload Label Signer : Type} [DecidableEq Label]
+    [DecidableEq Payload] (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
+    {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
+    card (openSurface wellFormed labelOf closureOk P σ' a) ≤
+      card (openSurface wellFormed labelOf closureOk P σ a) := by
+  refine card_le_of_subset fun m hm => ?_
+  simp only [openSurface, List.mem_filter, Bool.not_eq_true', decide_eq_false_iff_not] at hm ⊢
+  exact ⟨hm.1, fun hc => hm.2
+    (_root_.Evidence.closedClaim_monotone wellFormed labelOf closureOk P σ σ' m hc hg)⟩
+
+/-- The guard cut at this checkpoint, #107: closure of a fixed part is
+    determined, since the part is fixed, and monotone
+    (`closedClaim_monotone`), so verifiable for good at the oracle by
+    `non_crossing`'s line for a hidden context, the oracle and the growth. -/
+theorem Evidence.closedClaim_verifiable {Payload Label Signer : Type} [DecidableEq Label]
+    {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (m : Node Payload) :
+    Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+      (fun σ (_ : Context) => closedClaim wellFormed labelOf closureOk P σ m) :=
+  (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨fun _ _ _ => Iff.rfl, fun σ σ' _ h hg =>
+      _root_.Evidence.closedClaim_monotone wellFormed labelOf closureOk P σ σ' m h hg⟩
+
+/-- The guard cut at this checkpoint, #108: a vouch's refutation endures by
+    Refutation's fact half (`refuted_verifiable`), and a verdict pinned to an
+    anchor endures by the watcher's uniform pin (`asOf_joint_monotone`) at
+    inclusion growth, whose closure is inclusion, with `non_crossing`'s line
+    for a hidden context, the oracle and the growth. -/
+theorem Evidence.vouch_refutation_endures {Payload Label Signer : Type} [DecidableEq Label]
+    {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) :
+    (∀ (v : Evidence Signer Label) (refutes : Evidence Signer Label → Prop),
+      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+        (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e)) ∧
+    (∀ (σ_t : EvidenceRecord Signer Label) (m : Node Payload) (b : Bucket),
+      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+        (asOfAlong (inclGrowth (Evidence Signer Label)) σ_t
+          (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b))) := by
+  have hstar : ∀ {x y : EvidenceRecord Signer Label},
+      (inclGrowth (Evidence Signer Label)).star x y → Incl x y := by
+    intro x y h
+    induction h with
+    | refl => exact incl_refl _
+    | tail _ hg ih => exact incl_trans ih hg
+  refine ⟨fun v refutes => _root_.Factoring.refuted_verifiable (fun _ _ h => h) Γ v refutes,
+    fun σ_t m b => (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+      ⟨fun _ _ _ => Iff.rfl, fun σ σ' ξ ⟨hg, hb⟩ hg' => ?_⟩⟩
+  have h := _root_.Factoring.asOf_joint_monotone (inclGrowth (Evidence Signer Label))
+    (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b) (σ, σ_t) (σ', σ_t) ξ
+    ⟨.tail (.refl σ_t) hg, hb⟩ ⟨hg', rfl⟩
+  exact ⟨hstar h.1, h.2⟩
+
+/-- The guard cut at this checkpoint, #109: on an artifact whose parts are
+    identified, the id-keyed threshold is the node-wise `ProvenanceThreshold`,
+    because a vouch in the basis for a part's id is a vouch for that part. -/
+theorem Evidence.provenanceThresholdByBasis_iff {Payload Label Signer : Type} [DecidableEq Label]
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {a : Node Payload} (hid : Identified a) :
+    ProvenanceThresholdByBasis wellFormed labelOf closureOk P σ a ↔
+      ProvenanceThreshold wellFormed labelOf P σ a := by
+  constructor
+  · intro h m hm hs
+    obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
+    simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
+    obtain ⟨_, _, m', hm', hmatch⟩ := hv
+    cases m' with
+    | ground j t => simp at hmatch
+    | derived j p xs =>
+        simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
+        obtain ⟨hj, _, hest⟩ := hmatch
+        have heq := hid _ hm' _ hm (by simp [Node.id, hj])
+        cases heq
+        exact ⟨_, _, _, rfl, hest⟩
+  · intro h m hm hs
+    obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
+    have hv := hest
+    simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
+    obtain ⟨_, e, he, hmatch⟩ := hv
+    cases e with
+    | corroboration _ _ => simp at hmatch
+    | vouch s t label =>
+        simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
+        obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
+        refine ⟨t, payload, inputs, rfl, s, ?_⟩
+        simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
+        exact ⟨he, _, hm, by simp [Node.id, hest]⟩
+
 end Checks.Strength
 
 end
