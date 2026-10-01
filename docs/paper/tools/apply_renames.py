@@ -20,9 +20,13 @@ and one row per rename, move or removal of a declaration:
     statement differs.
   - `frozen`: `old` is a definition, structure or inductive the node
     re-types or removes, and `new` is its verbatim copy,
-    `Checks.Strength.Base.<old>`, kept as evidence for the strength check
-    (`Checks/Strength.lean`, `Checks/moves.py`). It is never applied to a
-    citation: the paper never cites the copy.
+    `Checks.Strength.Base.<ck>.<old>`, kept as evidence for the strength
+    check (`Checks/Strength.lean`, `Checks/moves.py`). `<ck>` is the node as
+    a Lean identifier: `ck1_0` for node `1.0`, `ck6a` for `6a`, and so on,
+    so a name re-typed at two nodes has a copy for each. The node `1.0`
+    rows, written before that ruling, name `Checks.Strength.Base.<old>`; a
+    `rename` row moves those copies under `ck1_0`. A frozen row is never
+    applied to a citation: the paper never cites the copy.
   - `retyped`: `old` is `new`. Its statement changed only because a
     definition it mentions was frozen, and it owes no strength theorem.
     It is never applied either.
@@ -52,9 +56,9 @@ place (`old` = `new`) is printed the same way, on every run, since nothing
 in the file records that it was seen.
 
 A citation of a name with a `frozen` row cites a definition whose meaning
-the node changed. Its strength evidence is the copy's bridge,
-`Checks.Strength.Base.<old>.bridge`; `--check` fails when no source under
-`Checks/` declares it. (A citation of a declaration whose statement
+the node changed. Its strength evidence is the copy's bridge, `<copy>.bridge`,
+the copy's name taken through the `rename` rows; `--check` fails when no
+source under `Checks/` declares it. (A citation of a declaration whose statement
 mentions a frozen definition owes `Checks.Strength.<name>`; `moves.py`,
 which reads the statements, checks that one.)
 
@@ -92,6 +96,12 @@ KINDS = ("rename", "generalized", "replaced", "frozen", "retyped")
 # Rows that are never applied to a citation.
 INERT = ("frozen", "retyped")
 BASE = "Checks.Strength.Base."
+# The nodes, and the identifier each one's frozen copies sit under.
+CHECKPOINTS = ("1.0", "1", "2", "3", "4", "5", "6a", "6b", "7", "8")
+
+
+def checkpoint_id(node: str) -> str:
+    return "ck" + node.replace(".", "_")
 
 # The same grammar `make_appendices.py` reads: a marker, its via: list, a
 # Lean name, and a `.lean` path.
@@ -141,8 +151,13 @@ def parse_map(text: str, path) -> list[Row]:
             raise MapError(f"{path}:{n}: kind {kind!r} is not one of {', '.join(KINDS)}")
         if not node or not reason:
             raise MapError(f"{path}:{n}: node and reason are required")
-        if kind == "frozen" and new != BASE + old:
-            raise MapError(f"{path}:{n}: a frozen row's new must be {BASE}{old}")
+        if kind == "frozen":
+            if node not in CHECKPOINTS:
+                raise MapError(f"{path}:{n}: a frozen row's node must be one of {', '.join(CHECKPOINTS)}")
+            want = BASE + checkpoint_id(node) + "." + old
+            legacy = node == "1.0" and new == BASE + old
+            if new != want and not legacy:
+                raise MapError(f"{path}:{n}: a frozen row's new must be {want}")
         if kind == "retyped" and new != old:
             raise MapError(f"{path}:{n}: a retyped row's new must be its old")
         key = (old, kind == "frozen")
@@ -289,8 +304,10 @@ def check(rows: list[Row]) -> int:
         def fn(name: str, line: int) -> str:
             if step(name, rows) is not None:
                 stale.append(f"{rel}:{line}: {name}")
-            if name in frozen and frozen[name].new + ".bridge" not in declared:
-                unbridged.append(f"{rel}:{line}: {name} (no {frozen[name].new}.bridge)")
+            if name in frozen:
+                bridge = resolve(frozen[name].new, rows)[0] + ".bridge"
+                if bridge not in declared:
+                    unbridged.append(f"{rel}:{line}: {name} (no {bridge})")
             return name
 
         rewrite(path.read_text(encoding="utf-8"), fn)

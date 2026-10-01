@@ -44,9 +44,12 @@ Two kinds of row mark a definition the node re-types or removes
 (`Checks/Strength.lean` states the rule):
 
   - a `frozen` row names the base declaration and its verbatim copy,
-    `Checks.Strength.Base.<old>`. THE [SR3] MAPPING sends every frozen
-    name, and every name generated from one, to its copy, and every other
-    name through the `rename` rows;
+    `Checks.Strength.Base.<ck>.<old>`, `<ck>` the node. THE [SR3] MAPPING
+    sends every name the node's own rows freeze, and every name generated
+    from one, to the node's copy, and every other name through the `rename`
+    rows. Copies an earlier node declared are start declarations like any
+    other: M compares them under the mapping, so they stay what they were,
+    and the evidence of successive nodes composes;
   - a `retyped` row names a declaration whose statement changed only
     because a definition it mentions was frozen, and which owes no strength
     theorem. It covers the names generated from that declaration too (an
