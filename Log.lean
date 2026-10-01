@@ -4,6 +4,7 @@ import Log.Witnesses
 import Log.QueryProof
 import Log.Window
 import Log.Positional
+import Log.CompactRange
 import Log.PositionalBoundary
 import Log.PositionalWindow
 import Log.Consistency
@@ -76,7 +77,9 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   instances.
 * `Log.Window` — the bounded window scheme over block summaries.
 * `Log.Positional` — summaries typed by their window's endpoints.
-* `Log.PositionalBoundary` — the boundary theorem.
+* `Log.CompactRange` — the compact range, a positional monoid whose summary
+  is logarithmic in its window.
+* `Log.PositionalBoundary` — strictness, and the boundary theorem.
 * `Log.PositionalWindow` — the bounded positional window scheme.
 * `Log.Consistency` — the Certificate-Transparency-style consistency claim.
 * `Log.PositionalGrammar` — the query terms.
