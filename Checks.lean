@@ -688,6 +688,12 @@ info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.so
 #guard_msgs in
 #print axioms Docimastic.vouch_refutation_endures
 
+/--
+info: 'Docimastic.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.provenanceFloorByBasis_iff
+
 /-! ## What each law rests on
 
 `#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws
@@ -1379,6 +1385,21 @@ example :
   ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
     splitDiverge_determined id, divergence_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩
+
+/-! ### (w) evidence names a part: `Identified` both ways. The ceiling's
+witness artifact and the paper graded by its own calculus, whose parts are
+numbered positionally, are identified; the closure behind
+`provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
+is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/
+
+example : Docimastic.Identified Docimastic.wNode := by decide +kernel
+
+example : Docimastic.Identified (Instance.Grades.paper Instance.SelfInstance.claims) := by
+  decide +kernel
+
+example : ¬ Docimastic.Identified
+    (Docimastic.Node.derived (Payload := Bool) 2 true
+      [Docimastic.Node.derived 1 true [], Docimastic.Node.derived 1 false []]) := by decide +kernel
 
 end Checks
 

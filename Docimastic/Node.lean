@@ -32,7 +32,8 @@ variable {Payload}
 
 /-- The bare identity tag every `Node` carries — `Evidence` targets an `id`,
     not a full `Node` value, mirroring the reference's identity-not-structure
-    comparison. -/
+    comparison. An `id` names one part of an artifact exactly when the
+    artifact is `Identified`. -/
 def Node.id : Node Payload → Nat
   | .ground i _ => i
   | .derived i _ _ => i
@@ -48,8 +49,8 @@ def Node.seed? : Node Payload → Bool
 Two closure members are the same part exactly when they are the same `Node`
 value: same tag, same payload, same inputs. That is the key the distinct
 counts in `Docimastic.Accounting` and `Docimastic.Partition` deduplicate by — not
-`Node.id`, which carries no uniqueness invariant, so two different parts can
-share one. `deriving
+`Node.id`, which in general two different parts can share; the closures where
+they cannot are `Identified` (below). `deriving
 DecidableEq` does not apply to this nested inductive, so the decision
 procedure is written out: a mutual structural recursion over a node and its
 input list. -/
@@ -104,5 +105,26 @@ decreasing_by
 
 theorem self_mem_depclosure (m : Node Payload) : m ∈ depclosure m := by
   cases m <;> simp [depclosure]
+
+/-! ## Evidence names a part when ids are unique
+
+A part is a `Node` value, and evidence names an `id`. The two identities agree
+on an artifact exactly when no two distinct parts of its closure share an `id`
+(`Identified`); then each evidence item names at most one part, and an id-keyed
+account of the artifact is a part-wise one
+(`Docimastic.provenanceFloorByBasis_iff`). The invariant is per closure: an
+evidence record serving several artifacts needs it of a closure holding them
+all. A domain that derives each `derived` part's `id` as a collision-resistant
+digest of its payload and its inputs' ids (content addressing) meets it for
+every closure, up to a collision; one that numbers parts positionally, as
+`Instance.Grades` does, meets it by construction. -/
+
+/-- **`Identified a`**: within `a`'s closure, an `id` names one part — two
+    parts sharing an `id` are the same part. -/
+def Identified (a : Node Payload) : Prop :=
+  ∀ m ∈ depclosure a, ∀ n ∈ depclosure a, m.id = n.id → m = n
+
+instance [DecidableEq Payload] (a : Node Payload) : Decidable (Identified a) :=
+  inferInstanceAs (Decidable (∀ m ∈ depclosure a, ∀ n ∈ depclosure a, m.id = n.id → m = n))
 
 end Docimastic

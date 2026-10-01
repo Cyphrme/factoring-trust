@@ -132,8 +132,9 @@ def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
     closure member sharing the target `id` (`basis`'s vouch clause, above),
     not over the member being asked about, so two distinct members sharing
     an `id` can let one member's establishment stand in for the other's —
-    `Node.id` carries no uniqueness invariant (`Docimastic.Node.id`'s own
-    docstring: "Evidence targets an `id`, not a full `Node` value"). A
+    `Evidence` targets an `id`, not a full `Node` value, and an `id` names one
+    part only on an `Identified` artifact, where the two forms of the floor
+    agree (`provenanceFloorByBasis_iff`). A
     non-seed `.ground` member is excluded exactly as it is from `Total`:
     `basis`'s vouch match is structurally `false` on `.ground` (the `match m
     with | .ground .. => false` clause), independent of policy or snapshot,
@@ -211,12 +212,13 @@ theorem provenanceFloor_basis_keyed_admits_anonymous :
     names some OTHER part sharing its `id`.
 
     This restates the id-keyed `ProvenanceFloorByBasis` above: `Node.id`
-    carries no uniqueness invariant, so a floor keyed through `basis`'s
+    need not be unique, so a floor keyed through `basis`'s
     id-only existential search can be met on a different member's
     establishment, not the asked-about member's own —
     `provenanceFloor_basis_keyed_admits_anonymous` above mechanizes the
     gap. This form closes it: `established` is computed at THIS member's
-    own `(id, payload)` pair directly, never searched for elsewhere.
+    own `(id, payload)` pair directly, never searched for elsewhere. On an
+    `Identified` artifact the two forms agree (`provenanceFloorByBasis_iff`).
 
     Still deliberately weaker than `Total`: a member can satisfy
     `established` while still failing `closureOk`, `corroborated`, or
@@ -230,6 +232,45 @@ def ProvenanceFloor (wellFormed : Payload → Bool) (labelOf : Payload → Label
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
       established wellFormed labelOf P σ i payload = true
+
+/-- **On an `Identified` artifact the id-keyed floor is the node-wise floor.**
+    `basis`'s vouch clause finds SOME closure member carrying the vouched
+    `id`; when ids are unique within the closure that member is the one asked
+    about, so the gap `provenanceFloor_basis_keyed_admits_anonymous` exhibits
+    (two members sharing `id = 1`) is exactly a failure of `Identified`. The
+    node-wise floor implies the id-keyed one on every artifact; only the
+    converse needs the invariant. -/
+theorem provenanceFloorByBasis_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {a : Node Payload} (hid : Identified a) :
+    ProvenanceFloorByBasis wellFormed labelOf closureOk P σ a ↔
+      ProvenanceFloor wellFormed labelOf P σ a := by
+  constructor
+  · intro h m hm hs
+    obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
+    simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
+    obtain ⟨_, _, m', hm', hmatch⟩ := hv
+    cases m' with
+    | ground j t => simp at hmatch
+    | derived j p xs =>
+        simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
+        obtain ⟨hj, _, hest⟩ := hmatch
+        have heq := hid _ hm' _ hm (by simp [Node.id, hj])
+        cases heq
+        exact ⟨_, _, _, rfl, hest⟩
+  · intro h m hm hs
+    obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
+    have hv := hest
+    simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
+    obtain ⟨_, e, he, hmatch⟩ := hv
+    cases e with
+    | corroboration _ _ => simp at hmatch
+    | vouch s t label =>
+        simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
+        obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
+        refine ⟨t, payload, inputs, rfl, s, ?_⟩
+        simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
+        exact ⟨he, _, hm, by simp [Node.id, hest]⟩
 
 -- ===========================================================================
 -- Distance to the ceiling
@@ -425,7 +466,8 @@ theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf :
     closure, not just the root, and a counted item can stand in for another
     member only where the two share an `id` — i.e. are the same principal
     under the model's identity notion, which is exactly what `Evidence`
-    targets (`Docimastic.Node.id`); the vouch half pins the member's `labelOf`
+    targets (`Docimastic.Node.id`), and on an `Identified` artifact are the
+    same part; the vouch half pins the member's `labelOf`
     payload besides. It needs `Total` nontrivially (an unclosed member has
     no counted evidence to enumerate). The root-only reading follows at
     `m := a` via `self_mem_depclosure`. -/
