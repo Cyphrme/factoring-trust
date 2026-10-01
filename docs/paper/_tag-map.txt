@@ -249,10 +249,10 @@ decl	Factoring.rule_sound	D63
 decl	Factoring.oracle_certifiableOr	D64
 decl	Effective.Connectives.computable_certifiableOr	D65
 decl	Effective.PositionalHonest.TaggedG.no_overclaim	D66
-decl	Effective.Profiles.and_optimalG	D67
-decl	Effective.Profiles.or_optimalG	D68
-decl	Effective.Profiles.not_optimalG	D69
-decl	Effective.Profiles.sound_rules_belowG	D70
+decl	Effective.Profiles.and_optimal	D67
+decl	Effective.Profiles.or_optimal	D68
+decl	Effective.Profiles.not_optimal	D69
+decl	Effective.Profiles.sound_rules_below	D70
 decl	Factoring.no_exact_rule	D71
 decl	Factoring.Claim.and	D72
 decl	Factoring.Claim.or	D73

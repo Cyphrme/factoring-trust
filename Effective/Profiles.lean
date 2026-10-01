@@ -29,7 +29,7 @@ computable stratum it is determination and certifiability given the context
 `computable_closed`). So the image of the cube under
 `(d, g, m) ↦ (d, d ∧ g, m)` is exactly the six triples of determination,
 certifiability and monotonicity a claim can have, those whose certifiability
-bit implies its determination bit (`cells_of_cube`).
+bit implies its determination bit (`conditions_realized_iff`).
 
 ## Eight base claims
 
@@ -48,9 +48,9 @@ Over the alphabet `ℕ ⊕ ℕ` and the context `Bool × Bool`, two base claims 
 independent halves (`Effective.Connectives.join`) compose bit by bit, once
 each part is satisfiable for `∧` and falsifiable for `∨`. So for every pair
 of profiles there are parts with exactly those profiles whose compound has
-exactly the meet (`and_optimalG`, `or_optimalG`), and for every profile a claim
-whose negation has exactly `Profile.neg` of it (`not_optimalG`); any rule
-sound on every claim reports no bit these do not (`sound_rules_belowG`).
+exactly the meet (`and_optimal`, `or_optimal`), and for every profile a claim
+whose negation has exactly `Profile.neg` of it (`not_optimal`); any rule
+sound on every claim reports no bit these do not (`sound_rules_below`).
 No rule from the parts' profiles is exact (`no_exact_ruleG`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
 differ in determination. The same holds of the three conditions with
@@ -277,7 +277,7 @@ theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
     the cube's image.** A triple is some claim's exactly when its
     certifiability bit implies its determination bit: the image of the cube
     under `(d, g, m) ↦ (d, d ∧ g, m)` (`cert_iff_det_given`). -/
-theorem cells_of_cube (d c m : Bool) :
+theorem conditions_realized_iff (d c m : Bool) :
     (∃ φ : Claim Entry Bool, (Determined φ ↔ d = true) ∧
       (Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔ c = true) ∧
         (Monotone (prefixGrowth Entry) φ ↔ m = true)) ↔ (c = true → d = true) := by
@@ -470,7 +470,7 @@ theorem rightPart_exact (b : Profile) : Exact b (rightPart b) := by
 /-- **The meet is optimal for `∧` over the cube.** For every pair of
     profiles, parts with exactly those profiles whose conjunction has exactly
     their meet. -/
-theorem and_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem and_optimal (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.and φ ψ) := by
   refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
   have heq : Claim.and (leftPart a) (rightPart b) = join And (baseClaim a) (baseClaim b) := by
@@ -479,7 +479,7 @@ theorem and_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × 
   exact and_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_sat a) (baseClaim_sat b)
 
 /-- **The meet is optimal for `∨` over the cube.** -/
-theorem or_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem or_optimal (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.or φ ψ) := by
   refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
   have heq : Claim.or (leftPart a) (rightPart b) = join Or (baseClaim a) (baseClaim b) := by
@@ -488,7 +488,7 @@ theorem or_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × B
   exact or_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_fals a) (baseClaim_fals b)
 
 /-- **`Profile.neg` is optimal for `¬` over the cube.** -/
-theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem not_optimal (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact a.neg (Claim.not φ) := by
   have hhalt := detClaim_exact (Entry := ℕ) true true
   refine ⟨join Or (baseClaim a) (haltClaim (Entry := ℕ) Bool), ?_, ?_⟩
@@ -511,7 +511,7 @@ theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)
     · exact ⟨(fun h => nomatch h6.2.2.mp h.2), (fun h => nomatch h)⟩
 
 /-- **No sound rule over the cube reports more.** -/
-theorem sound_rules_belowG :
+theorem sound_rules_below :
     (∀ R : Profile → Profile → Profile, (∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       Exact a φ → Exact b ψ → Holds (R a b) (Claim.and φ ψ)) →
       ∀ a b, (R a b).le (a.meet b)) ∧
@@ -521,11 +521,11 @@ theorem sound_rules_belowG :
     (∀ R : Profile → Profile, (∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       Exact a φ → Holds (R a) (Claim.not φ)) → ∀ a, (R a).le a.neg) := by
   refine ⟨fun R hR a b => ?_, fun R hR a b => ?_, fun R hR a => ?_⟩
-  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := and_optimalG a b
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := and_optimal a b
     exact (hR a b φ ψ hφ hψ).le_of_exact h
-  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := or_optimalG a b
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := or_optimal a b
     exact (hR a b φ ψ hφ hψ).le_of_exact h
-  · obtain ⟨φ, hφ, h⟩ := not_optimalG a
+  · obtain ⟨φ, hφ, h⟩ := not_optimal a
     exact (hR a φ hφ).le_of_exact h
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
@@ -616,14 +616,14 @@ example :
 example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
     (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
     (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  fun h => absurd ((cells_of_cube false true true).mp h rfl) (by decide)
+  fun h => absurd ((conditions_realized_iff false true true).mp h rfl) (by decide)
 
 /-- Some claim over `ℕ` is determined, monotone, and not computably
     certifiable. -/
 example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
     (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
     (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  (cells_of_cube true false true).mpr fun _ => rfl
+  (conditions_realized_iff true false true).mpr fun _ => rfl
 
 end Instances
 

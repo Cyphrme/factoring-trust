@@ -161,7 +161,7 @@ def laws : Array Law := #[
   { name := "Composition"
     decls := #[``Factoring.no_exact_rule, ``Factoring.and_det_summary_injective,
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
-      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_belowG] },
+      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_below] },
   { name := "Boundary"
     decls := #[``Log.PositionalBoundary.representation] }
 ]

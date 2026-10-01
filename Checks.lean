@@ -106,7 +106,7 @@ form (`Checks.Laws`):
 * Image: `forced_of_readsLift`, `enduringScheme_imageSound_iff`.
 * Composition: `no_exact_rule`, `and_det_summary_injective`,
   `and_mono_summary_injective`, `or_det_summary_injective`, `exact_not_rule`,
-  `Effective.Profiles.sound_rules_belowG`.
+  `Effective.Profiles.sound_rules_below`.
 * Boundary: `Log.PositionalBoundary.representation`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
@@ -2013,17 +2013,17 @@ info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.
 #flagship Effective.Profiles.cube_realized
 
 /--
-info: @Effective.Profiles.cells_of_cube : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
+info: @Effective.Profiles.conditions_realized_iff : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
   (∃ φ,
       (Factoring.Determined φ ↔ d = true) ∧
         (Factoring.Certifiable Effective.computable inferInstance φ ↔ c = true) ∧
           (Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔ m = true)) ↔
     c = true → d = true
 ---
-info: 'Effective.Profiles.cells_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.conditions_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.cells_of_cube
+#flagship Effective.Profiles.conditions_realized_iff
 
 /--
 info: @Effective.Profiles.profile_minimal_sufficient : ∀ {Entry : Type} [inst : Denumerable Entry],
@@ -2067,38 +2067,38 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #flagship Effective.Profiles.profile_minimal_sufficient
 
 /--
-info: Effective.Profiles.and_optimalG : ∀ (a b : Factoring.Profile),
+info: Effective.Profiles.and_optimal : ∀ (a b : Factoring.Profile),
   ∃ φ ψ,
     Effective.Profiles.Exact a φ ∧
       Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact (a.meet b) (Factoring.Claim.and φ ψ)
 ---
-info: 'Effective.Profiles.and_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.and_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.and_optimalG
+#flagship Effective.Profiles.and_optimal
 
 /--
-info: Effective.Profiles.or_optimalG : ∀ (a b : Factoring.Profile),
+info: Effective.Profiles.or_optimal : ∀ (a b : Factoring.Profile),
   ∃ φ ψ,
     Effective.Profiles.Exact a φ ∧
       Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact (a.meet b) (Factoring.Claim.or φ ψ)
 ---
-info: 'Effective.Profiles.or_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.or_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.or_optimalG
+#flagship Effective.Profiles.or_optimal
 
 /--
-info: Effective.Profiles.not_optimalG : ∀ (a : Factoring.Profile),
+info: Effective.Profiles.not_optimal : ∀ (a : Factoring.Profile),
   ∃ φ, Effective.Profiles.Exact a φ ∧ Effective.Profiles.Exact a.neg (Factoring.Claim.not φ)
 ---
-info: 'Effective.Profiles.not_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.not_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.not_optimalG
+#flagship Effective.Profiles.not_optimal
 
 /--
-info: Effective.Profiles.sound_rules_belowG : (∀ (R : Factoring.Profile → Factoring.Profile → Factoring.Profile),
+info: Effective.Profiles.sound_rules_below : (∀ (R : Factoring.Profile → Factoring.Profile → Factoring.Profile),
     (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
         Effective.Profiles.Exact a φ →
           Effective.Profiles.Exact b ψ → Effective.Profiles.Holds (R a b) (Factoring.Claim.and φ ψ)) →
@@ -2113,10 +2113,10 @@ info: Effective.Profiles.sound_rules_belowG : (∀ (R : Factoring.Profile → Fa
           Effective.Profiles.Exact a φ → Effective.Profiles.Holds (R a) (Factoring.Claim.not φ)) →
         ∀ (a : Factoring.Profile), (R a).le a.neg
 ---
-info: 'Effective.Profiles.sound_rules_belowG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.sound_rules_below' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.sound_rules_belowG
+#flagship Effective.Profiles.sound_rules_below
 
 /--
 info: Effective.Profiles.no_exact_ruleG : (¬∃ f,
