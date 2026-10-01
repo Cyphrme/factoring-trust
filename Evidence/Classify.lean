@@ -39,11 +39,14 @@ vouched (`vouched_iff`). With it the landmarks give exactly the four grades
 `classify` displays: no coarser grading defines all three, and none finer is
 needed for them (`landmarks_injective`, `grades_coarsest`).
 
-The family stays open. A threshold named later may refine the grades, as a
-threshold on corroboration would (`corroboration_not_graded`); every
-landmark built from the same kinds of evidence refines them within the
-grading by a part's evidence pieces, and only a new kind of evidence goes
-beyond it.
+The family stays open, and it grows only by refinement. A threshold named
+later splits existing grades: it divides a grade exactly where the
+grading does not yet separate its notion
+(`readable_iff`), and since its notion is one per-part predicate, each
+grade divides at most in two. A threshold on corroboration would divide
+`vouched` (`corroboration_not_graded`). Every landmark built from the same
+kinds of evidence refines the grades within the grading by a part's
+evidence pieces, and only a new kind of evidence goes beyond it.
 -/
 
 namespace Evidence
