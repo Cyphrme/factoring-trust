@@ -1125,13 +1125,12 @@ info: 'Factoring.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.neutral_cannot_cure
 
 /--
-info: @Factoring.no_enduring_scheme_for_view_consistency : ∀ {Entry Context Comm : Type}
+info: @Factoring.no_enduring_scheme_for_view_consistency : ∀ {Entry Context : Type} [Nonempty Context] {Comm : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (tag : Entry → Bool) (e1 e2 : Entry),
   tag e1 = true →
     tag e2 = false →
       e1 ≠ e2 →
-        ∀ (ξ : Context),
-          ¬Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow (Factoring.splitClaim tag)
+        ¬Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow (Factoring.splitClaim tag)
 ---
 info: 'Factoring.no_enduring_scheme_for_view_consistency' depends on axioms: [propext]
 -/

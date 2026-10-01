@@ -202,7 +202,7 @@ theorem revokedWitness_ext_revokedExtended :
 theorem revokedClaim_not_monotone [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR (Revoke EntryR))) (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
   intro hmono
-  have ξ : Context := Classical.ofNonempty
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have hwit : revokedClaim e (revokedWitness e) ξ := by
     constructor
     · simp [revokedWitness]
@@ -322,11 +322,13 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     (`splitClaim_not_monotone`), so by `non_crossing`'s line at the oracle
     with the context hidden and growth no scheme over any commitment endures
     for it. -/
-theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+theorem no_enduring_scheme_for_view_consistency [Nonempty Context] {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
-    (hne : e1 ≠ e2) (ξ : Context) :
+    (hne : e1 ≠ e2) :
     ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (splitClaim (Context := Context) tag) := by
   intro hex
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
     ((non_crossing_hidden_oracle_G Γ _).mp hex).2
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
