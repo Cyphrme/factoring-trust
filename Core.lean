@@ -97,7 +97,8 @@ Part 4, when verification fails, whom must you trust:
   `owes_witness_iff`).
 * `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the closure of growth
-  (`Growth.star`) and the best repairs; the as-of restriction and uniform pins
+  (`Growth.star`) and the best repairs; the as-of restriction along the
+  closure, least at its anchor (`asOfStar_least`), and uniform pins
   (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
   fact half (`refuted_verifiable`).
 

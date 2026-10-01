@@ -33,13 +33,15 @@ no transitivity assumed.
 * **The best repairs.** Determination's are the claim read for some context
   above and for every context below; monotonicity's are "has held" above
   (the image along the closure) and "holds from here on" below.
-* **The as-of restriction.** Pinning a claim to an anchor record
-  (`asOfAlong`) makes it monotone over a transitive growth; it is the least
-  monotone claim agreeing with the claim at the anchor (`asOfAlong_least`),
-  and every monotone claim is the union of its as-of restrictions
-  (`monotone_basis`). Taken along the closure (`asOfStar`), the as-of repair
-  needs no transitivity, and it holds over growth that erases
-  (`asOfStar_verifiable`).
+* **The as-of restriction.** Pinning a claim to an anchor record along the
+  closure (`asOfStar`) makes it monotone over every growth; it is the least
+  monotone claim agreeing with the claim at the anchor (`asOfStar_least`,
+  `asOfStar_at_anchor`), and every monotone claim is the union of its as-of
+  restrictions (`monotone_basis`). The as-of repair needs no transitivity,
+  and it holds over growth that erases (`asOfStar_verifiable`). Along the
+  growth itself (`asOfAlong`) the restriction is monotone over a transitive
+  growth (`asOfAlong_monotone`), where it has the same least property
+  (`asOfAlong_least`).
 * **The normal form.** At a closed stratum where the closure's graph is
   certifiable, a claim is certifiable and monotone, so verifiable, exactly
   when it is the image along the closure of a certifiable set of anchors
@@ -193,12 +195,6 @@ theorem asOfAlong_least {G : Growth R} {w_t : R} {φ ψ : R → X → Prop} (hψ
     (h : ∀ ξ, φ w_t ξ → ψ w_t ξ) : ∀ w ξ, asOfAlong G w_t φ w ξ → ψ w ξ :=
   fun w ξ ⟨hg, hφ⟩ => hψ w_t w ξ (h ξ hφ) hg
 
-/-- **Every monotone claim is the union of its as-of restrictions**, by
-    reflexivity and monotonicity, with no transitivity. -/
-theorem monotone_basis {G : Growth R} {φ : R → X → Prop} (h : Monotone G φ) (w : R) (ξ : X) :
-    φ w ξ ↔ ∃ w_t, asOfAlong G w_t φ w ξ :=
-  ⟨fun hφ => ⟨w, G.refl w, hφ⟩, fun ⟨w_t, hg, hφ⟩ => h w_t w ξ hφ hg⟩
-
 /-- **The as-of repair, over a transitive growth.** Every determined claim
     pinned to an anchor has an enduring scheme at the oracle stratum, over any
     commitment to the growth. Refutation's as-of half is the closure form,
@@ -214,6 +210,26 @@ theorem asOfAlong_verifiable {G : Growth R} (htrans : ∀ a b c, G.grow a b → 
     anchor. -/
 def asOfStar (G : Growth R) (w_t : R) (φ : R → X → Prop) : R → X → Prop :=
   fun w ξ => G.star w_t w ∧ φ w_t ξ
+
+/-- At the anchor, the as-of restriction along the closure is the claim
+    itself. -/
+theorem asOfStar_at_anchor (G : Growth R) (w_t : R) (φ : R → X → Prop) (ξ : X) :
+    asOfStar G w_t φ w_t ξ ↔ φ w_t ξ :=
+  ⟨And.right, fun h => ⟨.refl w_t, h⟩⟩
+
+/-- **The as-of restriction along the closure is least**, over every growth:
+    a monotone claim that agrees with `φ` at the anchor holds wherever the
+    as-of restriction does, since it is monotone along the closure
+    (`mono_closure`). -/
+theorem asOfStar_least {G : Growth R} {w_t : R} {φ ψ : R → X → Prop} (hψ : Monotone G ψ)
+    (h : ∀ ξ, φ w_t ξ → ψ w_t ξ) : ∀ w ξ, asOfStar G w_t φ w ξ → ψ w ξ :=
+  fun w ξ ⟨hr, hφ⟩ => mono_closure hψ w_t w ξ (h ξ hφ) hr
+
+/-- **Every monotone claim is the union of its as-of restrictions** along
+    the closure, by reflexivity and monotonicity along the closure. -/
+theorem monotone_basis {G : Growth R} {φ : R → X → Prop} (h : Monotone G φ) (w : R) (ξ : X) :
+    φ w ξ ↔ ∃ w_t, asOfStar G w_t φ w ξ :=
+  ⟨fun hφ => ⟨w, .refl w, hφ⟩, fun ⟨w_t, hr, hφ⟩ => mono_closure h w_t w ξ hφ hr⟩
 
 /-! ## Uniform pins -/
 
