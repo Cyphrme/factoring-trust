@@ -49,7 +49,7 @@ states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
 
 ## The core path
 
-The headline rests on five modules of part 1 and part 4:
+The headline rests on five modules of parts 1, 3 and 4:
 `Core.Verification.Model`, `Core.Verification.Characterization`,
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the non-crossing theorem, and they state the
