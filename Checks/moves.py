@@ -92,7 +92,8 @@ A `replaced` row's `old` must be gone at the tip and its `new` present; a
 `generalized` row's `new` must be present and, when the names differ, its
 `old` gone. A `restated` row's successor `new` carries `old`'s content
 without entailing it: `new` must be present, and `old` gone when the names
-differ, or its statement changed when they do not. A `lost` row has `new` =
+differ, or, when they do not, its statement or that of a name generated
+from it changed. A `lost` row has `new` =
 `old`, gone at the tip: nothing carries it. `restated` and `lost` rows
 govern like `generalized` and `replaced` ones, and owe no strength theorem;
 for a declaration that owes one, their reason must cite the signed
@@ -493,11 +494,11 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             elif r.old != r.new and r.old in tip:
                 m_fail.append(f"row {r.old} -> {r.new} (restated): {r.old} is still declared")
             elif r.old == r.new and r.old in start and start[r.old].term == tip[r.old].term \
-                    and not any(n.startswith(r.old + ".") and n in tip
+                    and not any(n != r.old and r.old in chain(n) and n in tip
                                 and renamed(d.term) != tip[n].term
                                 for n, d in start.items()):
                 m_fail.append(f"row {r.old} (restated in place): neither its statement nor that "
-                              f"of a name beneath it changed")
+                              f"of a name generated from it changed")
         if r.kind == "lost":
             if r.old != r.new:
                 m_fail.append(f"row {r.old} -> {r.new} (lost): new must be old")
