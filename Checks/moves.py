@@ -24,7 +24,10 @@ differently after an unrelated edit: any name with a component that is
 internal (`_private` aside, see below), numeric, `match_n`, `proof_n`,
 `eq_n` or `omega_n`, and every reserved name Lean realizes on demand
 (`eq_def`, `eq_unfold`, functional induction). A private declaration is
-dumped under its user name, kind `private <kind>`.
+dumped under its user name, kind `private <kind>`. Where a dumped term
+mentions a matcher, the matcher is written as its own type, the shape of
+its patterns, and not by its number, which is only its order of
+elaboration.
 
 The tip is dumped from the working tree when `--tip worktree` is given, or
 when the tip is `HEAD` and no tracked file and no `.lean` file differs from
@@ -181,6 +184,18 @@ def mvParent (env : Environment) (n : Name) : ConstantInfo → String
 
 def mvClean (s : String) : String := (s.replace "\t" " ").replace "\n" " "
 
+/-- A matcher's number is its order of elaboration in the file, but its type
+    is its patterns' shape: each matcher is written as its own type, under
+    the marker `matcher`, so the number drops out and the shape is compared. -/
+def mvMatchers (env : Environment) (e : Expr) : Expr :=
+  e.replace fun
+    | .const n ls =>
+      if isMatcherCore env n then
+        (env.find? n).map fun ci =>
+          mkApp (mkConst `matcher) (ci.type.instantiateLevelParams ci.levelParams ls)
+      else none
+    | _ => none
+
 run_cmd do
   let env ← getEnv
   let roots : List Name := ROOTS
@@ -202,10 +217,10 @@ run_cmd do
     let type := ci.type.instantiateLevelParams ci.levelParams us
     -- A definition's value, for the verbatim check of frozen copies.
     let body := match ci with
-      | .defnInfo d => mvTerm (d.value.instantiateLevelParams ci.levelParams us)
+      | .defnInfo d => mvTerm (mvMatchers env (d.value.instantiateLevelParams ci.levelParams us))
       | _ => ""
     lines := lines.push ("\t".intercalate
-      [mvName n, kind, mvParent env n ci, mvTerm type, mvClean pp, value, body])
+      [mvName n, kind, mvParent env n ci, mvTerm (mvMatchers env type), mvClean pp, value, body])
   IO.FS.writeFile out ("\n".intercalate (lines.qsort (· < ·)).toList ++ "\n")
 """
 
@@ -310,9 +325,6 @@ def read_dump(path: Path) -> dict[str, Decl]:
         name, kind, parent, term, pp, uses, body = line.split("\t")
         if name in decls:
             raise ToolError(f"{path}: {name} is dumped twice (two private declarations?)")
-        # A matcher's number is its order of elaboration in the file, not
-        # part of what the declaration states.
-        term, body = MATCHER_RE.sub(".match⟫", term), MATCHER_RE.sub(".match⟫", body)
         decls[name] = Decl(kind, parent, term, pp, set(uses.split()), body)
     return decls
 
@@ -321,7 +333,6 @@ def rows_of(text: str) -> list[apply_renames.Row]:
     return apply_renames.parse_map(text, MAP_PATH) if text else []
 
 
-MATCHER_RE = re.compile(r"\.match_\d+⟫")
 GUARD_RE = re.compile(r"^#print axioms\s+(\S+)", re.MULTILINE)
 REGISTRY_RE = re.compile(r"``([A-Za-z_][A-Za-z0-9_'!?.]*)")
 
