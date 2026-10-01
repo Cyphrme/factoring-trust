@@ -13,7 +13,7 @@ partition (`Evidence.Item`) made structural: every `closed` verdict rests
 on at least one **derived** item (a corroboration) and at least one
 **asserted** item (a vouch), the two mandatory species of the determination
 split showing up in the accounting. (Monotonicity is not a third evidence
-species: it is the calculus's own condition, which the verdict `closed`
+species: it is the model's own condition, which the verdict `closed`
 meets as the evidence record grows, `Evidence.Claim`.)
 
 Recursive closure: every build input is either a seed or itself classifies

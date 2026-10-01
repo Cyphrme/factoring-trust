@@ -31,7 +31,7 @@ inductive Item (Signer Label : Type) where
   | vouch (signer : Signer) (target : Nat) (label : Label) : Item Signer Label
   deriving DecidableEq
 
-/-- The evidence record `σ`: a record of the calculus whose entries are
+/-- The evidence record `σ`: a record of the model whose entries are
     signed evidence, growing by inclusion. -/
 abbrev EvidenceRecord (Signer Label : Type) := Factoring.Record (Item Signer Label)
 

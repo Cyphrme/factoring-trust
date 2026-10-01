@@ -1,10 +1,10 @@
 import Evidence.Classify
 
 /-!
-# Evidence — Claim: closure is a claim of the calculus
+# Evidence — Claim: closure is a claim of the model
 
 `classify`'s verdict `closed`, read at an evidence record with a part as the
-context, is a claim of the calculus `Core.Verification` states once
+context, is a claim of the model `Core.Verification` states once
 (`closedClaim`). Its records are evidence records, which grow by inclusion
 (`Evidence.Items`); its context is the part asked about. The three
 conditions read on it as on any other claim.

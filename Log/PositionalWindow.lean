@@ -71,7 +71,7 @@ The size is part of the carrier's specification, not something these
 theorems check: a caller may declare any `Size`. A bound is only as
 meaningful as its unit, which is why the free collapse is stated at entry
 count, and why a digest carrier's bound means something only when one
-digest is one fixed-size cell (`Log.Consistency`, "The size of a
+digest has one fixed size (`Log.Consistency`, "The size of a
 consistency certificate").
 
 ## Recovery

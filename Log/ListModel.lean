@@ -12,11 +12,11 @@ there, at the oracle stratum, where certifiability is determination
   (`characterization_oracle`), a snapshot scheme iff it is determined
   (`snapshot_oracle`, over the binding prefix growth forces), and for a
   determined claim endurance is monotonicity (`endurance_iff_monotone`, EALM);
-* the impossibility corners at the log: a claim the record does not determine
+* the pick-two impossibilities at the log: a claim the record does not determine
   has no snapshot scheme (`determination_gate`, the CAP reading), and a claim
   that is not monotone has no enduring one (`eon_trilemma_impossibility`, the
   EON reading);
-* the cures at the log: an existential entry-claim is monotone, since prefix
+* the repairs at the log: an existential entry-claim is monotone, since prefix
   growth erases nothing (`existsEntry_monotone`), and every determined claim
   pinned to an anchor record endures (`asOf_enduring`);
 * the identity commitment, the non-vacuity witness of `Commitment` at the log
@@ -80,20 +80,21 @@ theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment (prefixGrowth Entr
     hence a fortiori no enduring-sound scheme either (via
     `enduringSound_snapshotSound`).
 
-    This is the determination trilemma's impossibility corner: offline, sound,
-    complete, for a claim the record does not determine — pick two. Every `Scheme`
-    is offline by the type of `V` and complete by its `complete` field, so the
-    statement is the missing soundness. It is the reading behind CAP: a verifier
-    that sees only the commitment cannot tell apart two contexts that leave the
-    record the same, and completeness at one forces acceptance at the other. A
-    direct consequence of `Verifiable.determined`. -/
+    This is the determination trilemma's pick-two impossibility: offline,
+    sound, complete, for a claim the record does not determine — pick two.
+    Every `Scheme` is offline by the type of `V` and complete by its
+    `complete` field, so the statement is the missing soundness. It is the
+    reading behind CAP: a verifier that sees only the commitment cannot tell
+    apart two contexts that leave the record the same, and completeness at one
+    forces acceptance at the other. A direct consequence of
+    `Verifiable.determined`. -/
 theorem determination_gate {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
     (hnd : ¬ Determined φ) : ¬ Verifiable oracle () Γ.C Eq φ :=
   fun h => hnd (h.determined fun _ => rfl)
 
-/-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
-    two. An enduring scheme forces monotonicity (`characterization_oracle`), so a
-    non-monotone claim has none. -/
+/-- The EON trilemma's pick-two impossibility: offline, unexpiring,
+    non-monotone — pick two. An enduring scheme forces monotonicity
+    (`characterization_oracle`), so a non-monotone claim has none. -/
 theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hnm : ¬ Monotone (prefixGrowth Entry) φ) :
     ¬ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
@@ -114,7 +115,7 @@ theorem existsEntry_monotone (p : Entry → Prop) :
     (fun _ _ ⟨u, h⟩ _ he => h ▸ List.mem_append_left u he)
     fun _ _ _ hi ⟨e, he, hp⟩ => ⟨e, hi e he, hp⟩
 
-/-! ## The restriction cure at the log
+/-! ## The restriction repair at the log
 
 Pinning a claim to an anchor record makes it monotone over the prefix order,
 which is transitive (`asOfAlong_monotone`, `Core.Owed.Cures`), so every

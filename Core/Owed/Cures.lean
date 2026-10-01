@@ -3,16 +3,16 @@ import Core.Operations.Reindex
 import Core.Parameters.Erasure
 
 /-!
-# Part 4: the cures
+# Part 4: the repairs
 
-A failure of verification is cured in one of two ways or not at all: change
+A failure of verification is repaired in one of two ways or not at all: change
 the failing condition's own coordinate, or change the claim into that
 condition's class (`repair_determination`, `repair_monotone`,
 `repair_certifiable`). Each lemma says that a verifying setting which keeps
 the condition's coordinate, whatever the other two, verifies only claims in
 the condition's class: two repairs, or trust owed.
 
-**The cures.** The witness and the watcher are repaired by fixing a
+**The repairs.** The witness and the watcher are repaired by fixing a
 coordinate of the claim, the context or the record, and the repair is
 uniform: the claim read over every value of that coordinate at once stays in
 the class (`UniformPin`; `uniformPin_witness`, `asOf_joint_monotone`). Each

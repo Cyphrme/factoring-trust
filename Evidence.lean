@@ -16,7 +16,7 @@ import Evidence.Endures
 /-!
 # Part 7: the evidence record, and what an artifact stands on
 
-`Core.Verification` states one calculus: claims over records that grow by a
+`Core.Verification` states one model: claims over records that grow by a
 reflexive relation, read by a verifier of bounded power. The log, records
 growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
@@ -41,11 +41,11 @@ record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 * **The claim** is that the part is closed (`closedClaim`): `classify`'s
   verdict, under an admission policy.
 
-The calculus's conditions read on that claim as on any other
+The model's conditions read on that claim as on any other
 (`Evidence.Claim`): it is monotone, it is not determined while the part is
 the context, and it endures once the part is fixed; Refutation holds over the
 evidence record. Nothing here is a second theory. Each result is a condition
-of the calculus read at this instance (closure's monotonicity is proved here,
+of the model read at this instance (closure's monotonicity is proved here,
 by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
 the artifact determines. The vocabulary (the open surface, the basis,
@@ -69,7 +69,7 @@ certifiable from the record, and one asserted item, a vouch, which closes
 what the record does not determine and so, by the gate, only testimony
 closes (`closed_carries_corroboration_in_basis`,
 `closed_carries_vouch_in_basis`). Monotonicity is not a third species:
-it is the calculus's own condition, which closure meets
+it is the model's own condition, which closure meets
 (`closedClaim_monotone`).
 
 ## Module map, in reading order
@@ -79,7 +79,7 @@ it is the calculus's own condition, which closure meets
 * `Evidence.Classify` — `established`, `corroborated`, `classify`, the
   cascade lemmas, and the grades as the partition the named landmarks
   generate.
-* `Evidence.Claim` — closure as a claim of the calculus: monotone
+* `Evidence.Claim` — closure as a claim of the model: monotone
   (`closedClaim_monotone`), not determined while the part is the context
   (`closedClaim_not_determined`), enduring for a fixed part
   (`closed_fixed_verifiable`); and a vouch's warrant, Refutation over the

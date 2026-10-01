@@ -10,7 +10,7 @@ the list model instead: each part of an artifact carries a claim
 (`Factoring.Claim`) as its payload, and the domain's closure test asks that the
 claim endure: certifiable at a stratum `S`, hence determined
 (`Factoring.Certifiable.determined`), and monotone over prefix growth
-(`endures`). Two claims of the one calculus then meet, read at its two
+(`endures`). Two claims of the one model then meet, read at its two
 instances: that a part is closed, over the evidence record, and that the
 part's own claim endures, over the log. They meet in one direction only.
 

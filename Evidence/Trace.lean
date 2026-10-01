@@ -12,7 +12,7 @@ sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
 `surfaceAnonymous`, `distance` — evaluated at every prefix of that
 sequence. To change the figure, change the instance here; the drawing
 tool (`docs/paper/tools/make_fig_interval.py`) reads the JSON `main`
-prints and lays the cells out.
+prints and lays the figure out.
 
     lake env lean --run Evidence/Trace.lean
 

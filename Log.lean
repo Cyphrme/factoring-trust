@@ -87,7 +87,7 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
 
 ## Module map
 * `Log.ListModel` — the characterization and its snapshot leg at the oracle,
-  the impossibility corners and the cures at the log, the identity
+  the pick-two impossibilities and the repairs at the log, the identity
   commitment and the decision procedure for the prefix order.
 * `Log.Fold` — the fold monoid, the fold over the record and over a window.
 * `Log.Witnesses` — witness claims for the undetermined profiles.

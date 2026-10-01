@@ -29,7 +29,7 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     _claim-filter.lua; see NUMBERING below.
 
   - Evidence/SelfInstance.lean, in the Lean tree — the paper graded by
-    its own calculus, at the artifact instance: one entry per claim, in the guide's
+    its own model, at the artifact instance: one entry per claim, in the guide's
     order, its obligation id and grade, and two theorems checked by
     kernel evaluation that each grade is `Evidence.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
@@ -1326,7 +1326,7 @@ LEAN_GRADE = {
 
 
 def render_self_instance(guide_rows: list[GuideRow]) -> str:
-    """The paper graded by its own calculus, as a Lean module.
+    """The paper graded by its own model, as a Lean module.
 
     One entry per guide row, in the guide's order, so entry n is claim
     node n (`Evidence.Grades.claimNodes`) and carries that row's letter
@@ -1343,7 +1343,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "import Evidence.Grades\n"
         "\n"
         "/-!\n"
-        "# Evidence.SelfInstance — the paper, graded by its own calculus\n"
+        "# Evidence.SelfInstance — the paper, graded by its own model\n"
         "\n"
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
@@ -1362,7 +1362,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         f"{entries}\n"
         "]\n"
         "\n"
-        "/-- **The grades are the calculus's verdicts, admitting only the\n"
+        "/-- **The grades are the classifier's verdicts, admitting only the\n"
         "    build.** Given claims are given, anonymous ones\n"
         "    unestablished, vouched and reasoned ones vouched, mechanized ones\n"
         "    closed. -/\n"
@@ -1370,7 +1370,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "    verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by\n"
         "  decide +kernel\n"
         "\n"
-        "/-- **The grades are the calculus's verdicts, admitting the reader's\n"
+        "/-- **The grades are the classifier's verdicts, admitting the reader's\n"
         "    re-run.** As `grades_machineOnly`, except that reasoned claims\n"
         "    are closed. -/\n"
         "theorem grades_readerAdmitting :\n"

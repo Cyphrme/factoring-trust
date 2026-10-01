@@ -43,7 +43,7 @@ re-run, a relativity the classifier itself never resolves.
 ## What the self-instance shows
 
 It shows that the guide's grades are the classifier's verdicts under this
-instantiation: the grading is consistent with the calculus. It does not show
+instantiation: the grading is consistent with the model. It does not show
 that any claim of the paper is true. The evidence it classifies is the
 authors' markers and the citations, taken as given; a wrong marker is
 graded as faithfully as a right one.

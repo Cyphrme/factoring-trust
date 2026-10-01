@@ -27,7 +27,7 @@ biconditionals are then `Core`'s theorems at this instance: `characterization`
 is `Factoring.characterization` at this stratum, over any record type and any
 reflexive growth, inclusion as much as prefix, and the snapshot form is
 `Factoring.snapshot` at this stratum. `Factoring.Verifiable.certifiable` gives the
-certifiability trilemma's impossibility corner
+certifiability trilemma's pick-two impossibility
 (`certifiability_trilemma_impossibility`).
 
 ## The factoring is canonical
@@ -137,15 +137,16 @@ theorem characterization {R X Comm : Type} [Primcodable R] [Primcodable Comm]
         Factoring.Monotone G φ :=
   Factoring.characterization computable_closed Γ inferInstance hC hVC φ
 
-/-- The certifiability trilemma's impossibility corner: sound, complete, computable
-    — pick two. A claim no computable checker decides has no verifier with a
-    `ComputablePred` check, over any `Computable` commitment function and along
-    any reflexive relation — equality for a snapshot, the growth for endurance;
-    a verifier's completeness is part of its definition, so the statement is
-    the missing soundness-with-computability. It is the reading behind the
-    static-analysis trilemma (Rice): a verifier within the checker's power that
-    is sound and complete would decide a property no computable checker
-    certifies. The contrapositive of `Factoring.Verifiable.certifiable`. -/
+/-- The certifiability trilemma's pick-two impossibility: sound, complete,
+    computable — pick two. A claim no computable checker decides has no
+    verifier with a `ComputablePred` check, over any `Computable` commitment
+    function and along any reflexive relation — equality for a snapshot, the
+    growth for endurance; a verifier's completeness is part of its definition,
+    so the statement is the missing soundness-with-computability. It is the
+    reading behind the static-analysis trilemma (Rice): a verifier within the
+    checker's power that is sound and complete would decide a property no
+    computable checker certifies. The contrapositive of
+    `Factoring.Verifiable.certifiable`. -/
 theorem certifiability_trilemma_impossibility {R X Comm : Type} [Primcodable R]
     [Primcodable Comm] (C : R → Comm) (hC : Computable C) {reach : R → R → Prop}
     (hrefl : ∀ w, reach w w) (φ : R → X → Prop)

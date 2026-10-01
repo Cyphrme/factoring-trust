@@ -251,7 +251,7 @@ theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
 
 /-! ## No verifier, by the certifiability trilemma
 
-The certifiability trilemma's impossibility corner
+The certifiability trilemma's pick-two impossibility
 (`certifiability_trilemma_impossibility`, the contrapositive of
 `Factoring.Verifiable.certifiable`) turns each non-certifiability into the
 statement about verification: no verifier with a computable check,
