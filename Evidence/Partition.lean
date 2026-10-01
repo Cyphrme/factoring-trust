@@ -6,7 +6,7 @@ import Evidence.Accounting
 The open surface splits three ways by `classify`'s own cascade, giving its
 three named parts and its two boundary marks as
 equations over them: seeds (`.given`), vouched-not-yet-closed
-(`.vouched`), and anonymous (`.anonymous`). The provenance floor is the
+(`.vouched`), and anonymous (`.anonymous`). The provenance threshold is the
 statement that the anonymous part is empty; the total ceiling is the
 statement that the surface holds nothing but seeds; the distance to the
 ceiling is the size of the vouched part.
@@ -20,7 +20,7 @@ counts because the three parts are cut from one list by one function,
 `classify`, so deduplicating commutes with each cut (`nub_filter`).
 
 Homed in its own file because the partition depends only on
-`openSurface`, `classify`, `distance`, `ProvenanceFloor`, and `Total`, all
+`openSurface`, `classify`, `distance`, `ProvenanceThreshold`, and `Total`, all
 imported rather than re-derived.
 
 All three marks below are stated as `Iff`s. They are biconditionals because
@@ -57,8 +57,8 @@ def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     in `.anonymous` — not established at all, and this now
     includes an undeclared `ground` leaf (`Evidence.Classify.
     nonseed_ground_anonymous`), not only an unestablished `derived` node.
-    Empty exactly when the provenance floor holds
-    (`provenance_floor_iff_no_anonymous`). -/
+    Empty exactly when the provenance threshold holds
+    (`provenance_threshold_iff_no_anonymous`). -/
 def surfaceAnonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
@@ -208,19 +208,19 @@ private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (
     · simp [hcascade] at h
   · simpa using hest
 
-/-- **`provenance_floor_iff_no_anonymous`**: the provenance floor holds
+/-- **`provenance_threshold_iff_no_anonymous`**: the provenance threshold holds
     exactly when the surface's anonymous part is empty. A non-seed `ground`
-    member, such as `Node.ground 1 false`, defeats `ProvenanceFloor` (its
+    member, such as `Node.ground 1 false`, defeats `ProvenanceThreshold` (its
     existential demands a `.derived` node, which no `ground` value can be),
     and it classifies `.anonymous`
     (`Evidence.Classify.nonseed_ground_anonymous`), so it is counted
     anonymous: the two sides agree on it, and the converse closes. In the
     forward direction, a non-seed `ground` member either classifies
     `.given` (impossible, since it is not a seed) or is ruled out directly
-    by `ProvenanceFloor`'s `.derived`-shaped existential. -/
-theorem provenance_floor_iff_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    by `ProvenanceThreshold`'s `.derived`-shaped existential. -/
+theorem provenance_threshold_iff_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    ProvenanceFloor wellFormed labelOf P σ a ↔
+    ProvenanceThreshold wellFormed labelOf P σ a ↔
       surfaceAnonymous wellFormed labelOf closureOk P σ a = [] := by
   constructor
   · intro hpf

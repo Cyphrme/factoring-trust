@@ -174,10 +174,10 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
-info: 'Evidence.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Evidence.total_subset_provenance_floor
+#print axioms Evidence.total_subset_provenance_threshold
 
 /--
 info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
@@ -192,10 +192,10 @@ info: 'Evidence.card_openSurface_anti_evidence' depends on axioms: [propext, Cla
 #print axioms Evidence.card_openSurface_anti_evidence
 
 /--
-info: 'Evidence.distance_anti_evidence_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Evidence.distance_anti_evidence_of_provenance_floor
+#print axioms Evidence.distance_anti_evidence_of_provenance_threshold
 
 /--
 info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
@@ -773,10 +773,10 @@ info: 'Evidence.vouch_refutation_endures' depends on axioms: [propext, Quot.soun
 #print axioms Evidence.vouch_refutation_endures
 
 /--
-info: 'Evidence.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.provenanceThresholdByBasis_iff' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Evidence.provenanceFloorByBasis_iff
+#print axioms Evidence.provenanceThresholdByBasis_iff
 
 /--
 info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
@@ -1438,8 +1438,8 @@ example :
 /-! ### (w) evidence names a part: `Identified` both ways. The artifact
 instance's witness closure and the paper graded by its own grades, whose parts are
 numbered positionally, are identified; the closure behind
-`provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
-is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/
+`provenanceThreshold_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
+is not, which is the hypothesis `provenanceThresholdByBasis_iff` needs. -/
 
 example : Evidence.Identified Evidence.wNode := by decide +kernel
 

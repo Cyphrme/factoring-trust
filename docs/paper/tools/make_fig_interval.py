@@ -37,7 +37,7 @@ yet closed), A (anonymous, hatched), and above the top edge the closed
 members, plain, labelled "closed". The top edge |Σ| is solid, the V/A
 boundary dashed, the G line thin. The two marks are vertical lines over the
 full rectangle height, each on the riser of the column where its predicate
-first holds: the provenance floor on the last riser of the dashed boundary
+first holds: the provenance threshold on the last riser of the dashed boundary
 out of A, the total ceiling where the top edge meets G. Each admission's
 kind is lettered on the axis, c for a corroboration and v for a vouch, with
 a legend under the axis. Band labels are placed on the longest horizontal
@@ -127,14 +127,14 @@ def validate(trace: dict) -> None:
         prev_surface = s
         if r["kind"] not in ("", "c", "v"):
             fail(f"snapshot {r['k']}: unknown admission kind {r['kind']!r}")
-    for key in ("floor", "ceiling"):
+    for key in ("threshold", "ceiling"):
         seen = False
         for r in snaps:
             if seen and not r[key]:
                 fail(f"snapshot {r['k']}: {key} held earlier and no longer does")
             seen = seen or r[key]
-    if not any(r["floor"] for r in snaps) or not any(r["ceiling"] for r in snaps):
-        fail("trace reaches neither the floor nor the ceiling; the figure needs both marks")
+    if not any(r["threshold"] for r in snaps) or not any(r["ceiling"] for r in snaps):
+        fail("trace reaches neither the threshold nor the ceiling; the figure needs both marks")
 
 
 def first_index(snaps: list[dict], key: str) -> int:
@@ -184,7 +184,7 @@ def render(trace: dict) -> str:
     g = len(snaps[0]["seeds"])
     v = [len(r["vouched"]) for r in snaps]
     s = [r["surface"] for r in snaps]
-    floor_x = first_index(snaps, "floor")
+    threshold_x = first_index(snaps, "threshold")
     ceiling_x = first_index(snaps, "ceiling")
 
     out: list[str] = [HEADER]
@@ -226,11 +226,11 @@ def render(trace: dict) -> str:
     out.append(f"  \\draw[thick, dashed] {staircase([g + x for x in v])};")
     out.append(f"  \\draw ({0},{g}) -- ({cols},{g});")
     # the two marks, on the riser where each predicate first holds, labels at
-    # the top: the floor's to its left, the ceiling's to its right
+    # the top: the threshold's to its left, the ceiling's to its right
     out.append(
-        f"  \\draw[dotted, thick] ({floor_x},0) -- ({floor_x},{n}) "
+        f"  \\draw[dotted, thick] ({threshold_x},0) -- ({threshold_x},{n}) "
         f"node[anchor=south east, align=right, yshift=1mm] "
-        f"{{provenance floor\\\\$A = \\emptyset$}};"
+        f"{{provenance threshold\\\\$A = \\emptyset$}};"
     )
     out.append(
         f"  \\draw[dotted, thick] ({ceiling_x},0) -- ({ceiling_x},{n}) "
@@ -272,13 +272,13 @@ def render(trace: dict) -> str:
 
 
 def summary(trace: dict) -> str:
-    lines = ["  k  adm  |closed|  |A|  |V|  |G|  |Σ|  dist  floor  ceiling"]
+    lines = ["  k  adm  |closed|  |A|  |V|  |G|  |Σ|  dist  threshold  ceiling"]
     for r in trace["snapshots"]:
         adm = f"{r['kind']}{r['target']}" if r["kind"] else "-"
         lines.append(
             f"{r['k']:>3}  {adm:<4} {len(r['closed']):>7}  {len(r['anonymous']):>3}  "
             f"{len(r['vouched']):>3}  {len(r['seeds']):>3}  {r['surface']:>3}  "
-            f"{r['distance']:>4}  {str(r['floor']).lower():<5}  {str(r['ceiling']).lower()}"
+            f"{r['distance']:>4}  {str(r['threshold']).lower():<9}  {str(r['ceiling']).lower()}"
         )
     return "\n".join(lines)
 

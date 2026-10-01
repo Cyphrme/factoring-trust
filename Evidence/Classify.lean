@@ -117,7 +117,7 @@ theorem seed_ground_given (wellFormed : Payload → Bool) (labelOf : Payload →
     classifies `anonymous`: it carries no payload, so nothing in the
     cascade can gate or vouch for it. This is the anonymous-leaf half of
     `classify`'s split on `isSeed`. Filing such a node `.given` instead
-    would count an undeclared leaf as a named seed, and the provenance-floor
+    would count an undeclared leaf as a named seed, and the provenance-threshold
     and total marks (`Evidence.Partition`) would then hold in one direction
     only. -/
 theorem nonseed_ground_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)

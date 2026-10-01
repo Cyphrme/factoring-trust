@@ -112,7 +112,7 @@ A part is a `Node` value, and evidence names an `id`. The two identities agree
 on an artifact exactly when no two distinct parts of its closure share an `id`
 (`Identified`); then each evidence item names at most one part, and an id-keyed
 account of the artifact is a part-wise one
-(`Evidence.provenanceFloorByBasis_iff`). The invariant is per closure: an
+(`Evidence.provenanceThresholdByBasis_iff`). The invariant is per closure: an
 evidence record serving several artifacts needs it of a closure holding them
 all. A domain that derives each `derived` part's `id` as a collision-resistant
 digest of its payload and its inputs' ids (content addressing) meets it for

@@ -5,7 +5,7 @@ import Evidence.Realization
 # Evidence.Trace — a concrete closure, traced admission by admission
 
 The paper's interval figure (the open surface partitioned between the
-provenance floor and the total ceiling) is not drawn by hand: it is the
+provenance threshold and the total ceiling) is not drawn by hand: it is the
 trace this module computes, over one concrete closure and one fixed
 sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
 `classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
@@ -37,8 +37,8 @@ Ten admissions, `v` a vouch for the id and `c` a corroboration of it:
 Chosen so the trace exhibits every fact the figure's caption names, and
 two the caption does not: the vouched part rises only when a vouch takes a
 member out of the anonymous part (`k = 1, 3, 4, 7, 8`); the provenance
-floor is reached by a vouch (`k = 8`), so the surface is flat there and
-the distance equals the whole non-seed surface; after the floor the
+threshold is reached by a vouch (`k = 8`), so the surface is flat there and
+the distance equals the whole non-seed surface; after the threshold the
 distance only falls; the total ceiling is reached when only the three
 seeds remain (`k = 10`). At `k = 6` a corroboration of the still-anonymous
 member 6 moves nothing — the column is empty because closure needs both
@@ -51,10 +51,10 @@ distance.
 
 `classify` and `depclosure` are structurally recursive (well-founded on
 `sizeOf`), so every list above is computable and `#eval`-able. `Total` and
-`ProvenanceFloor` are `Prop`s; the trace reports them through `floorB` and
+`ProvenanceThreshold` are `Prop`s; the trace reports them through `thresholdB` and
 `ceilingB`, whose agreement with the definitions is not assumed but
-proved for every snapshot (`floorB_iff`, `ceilingB_iff`) from
-`Evidence.provenance_floor_iff_no_anonymous` and
+proved for every snapshot (`thresholdB_iff`, `ceilingB_iff`) from
+`Evidence.provenance_threshold_iff_no_anonymous` and
 `Evidence.total_iff_no_vouched_no_anonymous`. The instance facts below are
 kernel-checked by `decide +kernel` — the elaborator's `decide` cannot
 unfold the well-founded recursion, the kernel can — and `#print axioms`
@@ -101,8 +101,8 @@ def snapshots : Nat := admissions.length + 1
 
 /-! ## The two marks, made executable -/
 
-/-- `ProvenanceFloor` at `σ`, as a `Bool`: the anonymous part is empty. -/
-def floorB (σ : EvidenceRecord Unit Unit) : Bool :=
+/-- `ProvenanceThreshold` at `σ`, as a `Bool`: the anonymous part is empty. -/
+def thresholdB (σ : EvidenceRecord Unit Unit) : Bool :=
   (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
 /-- `Total` at `σ`, as a `Bool`: the vouched and anonymous parts are both
@@ -111,10 +111,10 @@ def ceilingB (σ : EvidenceRecord Unit Unit) : Bool :=
   (surfaceVouched wellFormed labelOf closureOk P σ root).isEmpty &&
     (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
-theorem floorB_iff (σ : EvidenceRecord Unit Unit) :
-    floorB σ = true ↔ ProvenanceFloor wellFormed labelOf P σ root := by
-  rw [provenance_floor_iff_no_anonymous wellFormed labelOf closureOk P σ root]
-  simp [floorB, List.isEmpty_iff]
+theorem thresholdB_iff (σ : EvidenceRecord Unit Unit) :
+    thresholdB σ = true ↔ ProvenanceThreshold wellFormed labelOf P σ root := by
+  rw [provenance_threshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
+  simp [thresholdB, List.isEmpty_iff]
 
 theorem ceilingB_iff (σ : EvidenceRecord Unit Unit) :
     ceilingB σ = true ↔ Total wellFormed labelOf closureOk P σ root := by
@@ -142,7 +142,7 @@ structure Row where
   anonymous : List Nat
   surface : Nat
   distance : Nat
-  floor : Bool
+  threshold : Bool
   ceiling : Bool
 
 def admissionKind : Evidence Unit Unit → String × Nat
@@ -164,7 +164,7 @@ def row (k : Nat) : Row :=
     anonymous := ids (surfaceAnonymous wellFormed labelOf closureOk P (σ k) root)
     surface := card (openSurface wellFormed labelOf closureOk P (σ k) root)
     distance := distance wellFormed labelOf closureOk P (σ k) root
-    floor := floorB (σ k)
+    threshold := thresholdB (σ k)
     ceiling := ceilingB (σ k) }
 
 def trace : List Row := (List.range snapshots).map row
@@ -177,7 +177,7 @@ structure Counts where
   seeds : Nat
   surface : Nat
   distance : Nat
-  floor : Bool
+  threshold : Bool
   ceiling : Bool
   deriving DecidableEq, Repr
 
@@ -185,7 +185,7 @@ def counts (r : Row) : Counts :=
   { closed := card r.closed, anonymous := card r.anonymous,
     vouched := card r.vouched, seeds := card r.seeds,
     surface := r.surface, distance := r.distance,
-    floor := r.floor, ceiling := r.ceiling }
+    threshold := r.threshold, ceiling := r.ceiling }
 
 def table : List Counts := trace.map counts
 
@@ -236,7 +236,7 @@ def rowJson (r : Row) : String :=
     ", \"anonymous\": " ++ natList r.anonymous ++
     ", \"surface\": " ++ toString r.surface ++
     ", \"distance\": " ++ toString r.distance ++
-    ", \"floor\": " ++ boolStr r.floor ++
+    ", \"threshold\": " ++ boolStr r.threshold ++
     ", \"ceiling\": " ++ boolStr r.ceiling ++ "}"
 
 def traceJson : String :=

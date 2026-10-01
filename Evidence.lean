@@ -37,7 +37,7 @@ of the calculus read at this instance (closure's monotonicity is proved here,
 by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
 the artifact determines. The
-vocabulary (the open surface, the basis, `Total`, the provenance floor, the
+vocabulary (the open surface, the basis, `Total`, the provenance threshold, the
 distance) names what the per-part verdicts say about a whole closure. The
 package is Mathlib-free; it imports `Core`.
 
@@ -75,10 +75,10 @@ second domain — one fixed shape serves every domain here.
   evidence record (`vouch_refutation_endures`).
 * `Evidence.Distinct` — counting parts rather than paths.
 * `Evidence.Accounting` — `openSurface`, `basis`, `Total`,
-  `ProvenanceFloor`, `distance`; completeness, non-vacuity, and closure's
+  `ProvenanceThreshold`, `distance`; completeness, non-vacuity, and closure's
   monotonicity read over a closure.
 * `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
-  the surface partition, and the provenance-floor/total marks as
+  the surface partition, and the provenance-threshold/total marks as
   biconditionals over it.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the seed residue (`seeds_undischargeable_and_residual`);

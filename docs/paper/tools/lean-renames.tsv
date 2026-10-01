@@ -447,3 +447,17 @@ Instance.Grades	Evidence.Grades	rename	7	a domain of the evidence record moves i
 Instance.SelfInstance	Evidence.SelfInstance	rename	7	a domain of the evidence record moves into its library
 Instance.Trace	Evidence.Trace	rename	7	a domain of the evidence record moves into its library
 Instance.MonimicGrade	Evidence.Endures	rename	7	the domain whose closed parts' claims endure, named for what it shows
+Docimastic.ProvenanceFloorByBasis	Evidence.ProvenanceThresholdByBasis	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.provenanceFloorByBasis_iff	Evidence.provenanceThresholdByBasis_iff	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.provenanceFloor_basis_keyed_admits_anonymous	Evidence.provenanceThreshold_basis_keyed_admits_anonymous	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.ProvenanceFloor	Evidence.ProvenanceThreshold	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.total_subset_provenance_floor	Evidence.total_subset_provenance_threshold	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.provenance_floor_not_total	Evidence.provenance_threshold_not_total	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.provenance_floor_interior_climbing	Evidence.provenance_threshold_interior_climbing	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.distance_eq_nonseed_surface_of_provenance_floor	Evidence.distance_eq_nonseed_surface_of_provenance_threshold	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.distance_anti_evidence_of_provenance_floor	Evidence.distance_anti_evidence_of_provenance_threshold	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.provenance_floor_iff_no_anonymous	Evidence.provenance_threshold_iff_no_anonymous	rename	7	[LA10]: the provenance threshold, never a floor
+Instance.Trace.floorB	Evidence.Trace.thresholdB	rename	7	[LA10]: the provenance threshold, never a floor
+Instance.Trace.floorB_iff	Evidence.Trace.thresholdB_iff	rename	7	[LA10]: the provenance threshold, never a floor
+Instance.Trace.Row.floor	Evidence.Trace.Row.threshold	rename	7	[LA10]: the provenance threshold, never a floor
+Instance.Trace.Counts.floor	Evidence.Trace.Counts.threshold	rename	7	[LA10]: the provenance threshold, never a floor
