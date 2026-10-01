@@ -737,6 +737,18 @@ theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : P
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
       ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
 
+/-- **The provenance threshold persists** as the evidence record grows: a
+    part established stays established, its well-formedness unchanged and
+    its admitted vouch still on record (`established_iff`, `names_mono`). -/
+theorem provenanceThreshold_mono_evidence (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (P : Policy Signer) :
+    Monotone (inclGrowth (Item Signer Label))
+      (fun σ as => ProvenanceThreshold wellFormed labelOf P σ as) :=
+  fun σ σ' _ h hg m hm hns =>
+    let ⟨i, p, xs, he, hest⟩ := h m hm hns
+    let ⟨hwf, s, hs⟩ := (established_iff wellFormed labelOf P σ i p xs).mp hest
+    ⟨i, p, xs, he, (established_iff wellFormed labelOf P σ' i p xs).mpr ⟨hwf, s, names_mono hg hs⟩⟩
+
 /-- **The basis grows** as the evidence record grows: an item counted in the
     basis stays counted. A counted corroboration witnesses a part's
     closure, which persists (`closedClaim_monotone`); a counted vouch witnesses
