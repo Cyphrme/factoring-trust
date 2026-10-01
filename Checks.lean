@@ -49,7 +49,7 @@ states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
 
 ## The core path
 
-The headline rests on five modules of part 1 and part 4:
+The headline rests on five modules of parts 1, 3 and 4:
 `Core.Verification.Model`, `Core.Verification.Characterization`,
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the non-crossing theorem, and they state the
@@ -146,10 +146,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Evidence.standsOnSeeds_iff_closed_or_seed`).
 * *the provenance threshold*: a set of roots meets it at an evidence record
   when every non-seed part it stands on is established there
-  (`Evidence.ProvenanceThreshold`); unlike standing, it is not read off the
-  roots (`Evidence.provenanceThreshold_not_hereditary`).
+  (`Evidence.ProvenanceThreshold`); unlike standing on the seeds, it is not
+  read off the roots (`Evidence.provenanceThreshold_not_hereditary`).
 * *the distance*: the number of the open surface's established parts
-  (`Evidence.distance`).
+  (`Evidence.distance`); past the provenance threshold, where it only falls
+  (`Evidence.distance_anti_evidence_of_provenanceThreshold`), it is called a
+  distance — below it, just that count.
 
 ## The laws
 
@@ -807,7 +809,7 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
   (s : Factoring.Setting),
-  Factoring.Premises Γ eR eC eX eπ s →
+  Factoring.Setting.Premises Γ eR eC eX eπ s →
     ∀ (φ : R → X → Prop),
       Factoring.verdictAt Γ eC eX s φ ↔
         (s.hidden = true → Factoring.Determined φ) ∧

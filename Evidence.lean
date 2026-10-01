@@ -22,9 +22,10 @@ growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
 built from parts, and each part is judged on the evidence recorded about it.
 
-**What is judged.** The landmarks are judged of a finite list of roots, on
-everything the list stands on, `parts as`, the union of the roots'
-dependency closures; one artifact is the one-root case `[a]`. A list of
+**What is judged.** The landmarks are judged of a finite list of roots, read
+only through its members (`mem_parts`) — so a set presented as a list — on
+everything the list stands on, `parts as`, the union of the roots' dependency
+closures; one artifact is the one-root case `[a]`. A list of
 roots stands on its seeds at an evidence record when every part it stands on
 is closed there or is a declared seed (`StandsOnSeeds`), and meets the
 provenance threshold there when every such part that is not a seed is
@@ -32,21 +33,21 @@ established (`ProvenanceThreshold`). The evidence record is where the list
 is judged, not the thing judged: it holds items naming ids, not artifacts.
 Three results are this part's claims about a list of roots:
 
-1. Standing is read off the roots: a list stands on its seeds exactly when
-   every root is closed or a declared seed, because closure is the weakest
-   link (`standsOnSeeds_iff_closed_or_seed`).
+1. Standing on the seeds is read off the roots: a list stands on its seeds
+   exactly when every root is closed or a declared seed, because closure is
+   the weakest link (`standsOnSeeds_iff_closed_or_seed`).
 2. The threshold is not: establishment is local to a part, so the threshold
    ranges over every part beneath the roots, and one established root can
    stand over an unestablished input (`provenanceThreshold_not_hereditary`).
    With (1), this is why the threshold is a landmark of its own.
-3. The parts still owed, counted once across the list, never rise as
-   evidence grows and reach zero exactly at standing (`owedCount_anti`,
+3. The parts still owed, counted once across the list, never rise as evidence
+   grows and reach zero exactly at standing on the seeds (`owedCount_anti`,
    `owedCount_eq_zero_iff`).
 
 Both landmarks are monotone in evidence (`standsOnSeeds_mono_evidence`,
 `provenanceThreshold_mono_evidence`) and attainable exactly under explicit
-conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`).
-Standing is antitone in the roots (`standsOnSeeds_of_subset`) and not
+conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`). Standing
+on the seeds is antitone in the roots (`standsOnSeeds_of_subset`) and not
 monotone in them: a root added later leaves its parts open until its own
 evidence arrives. Evidence names a part by id and label, so the statements
 are exact relative to that identity; they read part-wise exactly when ids
@@ -124,9 +125,9 @@ it is the model's own condition, which closure meets
   the surface partition, and its two marks, `ProvenanceThreshold` and
   `StandsOnSeeds`, as biconditionals over it.
 * `Evidence.Grounding` — the weakest link, grades that only rise, when a
-  list of roots can come to stand on its seeds or reach the threshold, the seeds as the least open
-  surface, and
-  Grounding's variant, the parts still owed.
+  list of roots can come to stand on its seeds or reach the threshold, the
+  seeds as the least open surface, and Grounding's variant, the parts still
+  owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.

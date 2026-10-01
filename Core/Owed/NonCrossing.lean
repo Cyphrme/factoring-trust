@@ -52,7 +52,7 @@ them.
 Read setting by setting, the eight lines are one law: a claim verifies at a
 setting (`verdictAt`) exactly when it meets every condition live there
 (`verdictAt_iff_live`), each setting carrying only its line's premises
-(`Premises`). The three conditions are then a sufficient statistic of
+(`Setting.Premises`). The three conditions are then a sufficient statistic of
 verification: two claims receive the same verdict at all eight settings
 exactly when they have the same profile (`verdicts_iff_profile`). That every profile occurs, so that
 none of the three can be dropped, is a fact of the computable stratum
@@ -283,7 +283,7 @@ def verdictAt (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Set
     decided; equality, an injective commitment function; the stratum along
     equality, decided equality of commitments; the stratum with the context
     recorded, decided equality of contexts. -/
-def Premises (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
+def Setting.Premises (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
     (eπ : S.Enc Γ.VCProof) (s : Setting) : Prop :=
   (s.stratum = true → S.Closed ∧ S.Fn eR eC Γ.C) ∧
   (s.stratum = true → s.growth = true →
@@ -298,7 +298,7 @@ def Premises (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.E
     stratum read as determination and certifiability given the context
     (`certifiable_iff_det_given_at`). -/
 theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
-    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Premises Γ eR eC eX eπ s)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Setting.Premises Γ eR eC eX eπ s)
     (φ : R → X → Prop) :
     verdictAt Γ eC eX s φ ↔
       ((s.hidden = true → Determined φ) ∧
