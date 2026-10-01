@@ -252,7 +252,7 @@ decl	Monimic.Grammar.Cell.neg	D66
 decl	Monimic.Connectives.holds_and	D67
 decl	Monimic.Connectives.holds_or	D68
 decl	Monimic.Connectives.holds_not	D69
-decl	Monimic.Connectives.oracle_certifiableOr	D70
+decl	Factoring.oracle_certifiableOr	D70
 decl	Effective.Connectives.computable_certifiableOr	D71
 decl	Effective.Connectives.Tagged.no_overclaim	D72
 decl	Effective.Connectives.and_optimal	D73
@@ -260,10 +260,10 @@ decl	Effective.Connectives.or_optimal	D74
 decl	Effective.Connectives.not_optimal	D75
 decl	Effective.Connectives.sound_rules_below	D76
 decl	Monimic.Connectives.no_exact_rule	D77
-decl	Monimic.Composition.Claim.and	D78
-decl	Monimic.Composition.Claim.or	D79
-decl	Monimic.Composition.and_contamination	D80
-decl	Monimic.Composition.and_contamination_not_universal	D81
+decl	Factoring.Claim.and	D78
+decl	Factoring.Claim.or	D79
+decl	Factoring.and_contamination	D80
+decl	Factoring.and_contamination_not_universal	D81
 decl	Monimic.PositionalGrammar.denote	D82
 decl	Monimic.Grammar.worldFixed_no_uniform_fold	D83
 decl	Monimic.Positional.IsLocalPositionalHom	D84
