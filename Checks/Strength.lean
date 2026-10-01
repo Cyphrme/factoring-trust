@@ -1492,15 +1492,21 @@ theorem Factoring.Verifiable.monotone {R X : Type} {S : Stratum.{u}} {φ : R →
     (h : _root_.Factoring.Verifiable S eC C G.grow φ) : Monotone G φ :=
   (_root_.Factoring.Verifiable.collapse G.refl h).elim fun _ h' => h'.2
 
-/-- An exact admission check is a certifier: the two are the same data,
-    rearranged, so the statement is proved by unfolding. -/
+/-- An exact admission check is a certifier, from Admission at the discrete
+    growth (`writeOnce_iff` at `discrete R`). A sound and permissive admission
+    check is a scheme over the record itself sound along equality, the same
+    data rearranged; Admission reads that as certifiable and monotone along
+    equality; and every claim is monotone along equality. -/
 theorem Factoring.enforceable_iff_certifiable {R X : Type} {S : Stratum.{u}} (eR : S.Enc R)
     (φ : R → X → Prop) :
     Enforceable S eR φ ↔ Certifiable S eR φ :=
-  ⟨fun ⟨W, eW, Chk, hD, hs, hp⟩ =>
-      ⟨W, eW, Chk, hD, fun w ξ => ⟨hp w ξ, fun ⟨t, ht⟩ => hs w t ht ξ⟩⟩,
-    fun ⟨W, eW, Chk, hD, h⟩ =>
-      ⟨W, eW, Chk, hD, fun w t ht ξ => (h w ξ).mpr ⟨t, ht⟩, fun w ξ hφ => (h w ξ).mp hφ⟩⟩
+  (show Enforceable S eR φ ↔ _root_.Factoring.Verifiable S eR id (discrete R).grow φ from
+    ⟨fun ⟨W, eW, Chk, hD, hs, hp⟩ =>
+        ⟨⟨W, eW, Chk, hD, hp⟩, fun w t ht _ ξ hw => hw ▸ hs w t ht ξ⟩,
+      fun ⟨⟨P, eP, V, hD, hc⟩, hs⟩ =>
+        ⟨P, eP, V, hD, fun w t ht ξ => hs w t ht w ξ rfl, hc⟩⟩).trans
+    ((_root_.Factoring.writeOnce_iff (discrete R) eR φ).trans
+      ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩)
 
 end Checks.Strength
 
