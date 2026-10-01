@@ -341,6 +341,75 @@ theorem profile_minimal_sufficient :
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
     cube_realized⟩
 
+/-- The four hidden-context lines of `non_crossing` over the log, at the
+    computable stratum and the oracle, read on a claim's profile. -/
+theorem hidden_lines (φ : Claim Entry Bool) :
+    (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
+        (prefixGrowth Entry).grow φ ↔
+      Determined φ ∧ CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ ∧
+        Monotone (prefixGrowth Entry) φ) ∧
+    (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ ↔
+      Determined φ ∧ CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ) ∧
+    (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
+      Determined φ ∧ Monotone (prefixGrowth Entry) φ) ∧
+    (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ Determined φ) :=
+  ⟨(non_crossing_hidden_S_G computable_closed idCommitment inferInstance
+      idCommitment_C_computable idCommitment_VC_computablePred φ).trans
+      (by rw [cert_iff_det_given, and_assoc]),
+    (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
+      (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      φ).trans cert_iff_det_given,
+    non_crossing_hidden_oracle_G idCommitment φ,
+    non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
+
+/-- **The four hidden lines take exactly five verdict patterns.** Over the
+    log, at the computable stratum and the oracle, along the growth and along
+    equality, the verdicts `(computable, growth)`, `(computable, equality)`,
+    `(oracle, growth)`, `(oracle, equality)` of some claim are exactly one of:
+    none; the oracle at equality only; both equality lines; both oracle
+    lines; all four. These are the five verification classes: the lines read
+    the profile as determination, then certifiability given the context or
+    monotonicity, then both (`hidden_lines`), and every profile is some
+    claim's (`cube_realized`). -/
+theorem hidden_patterns (v : Bool × Bool × Bool × Bool) :
+    (∃ φ : Claim Entry Bool,
+      (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
+          (prefixGrowth Entry).grow φ ↔ v.1 = true) ∧
+      (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ ↔
+          v.2.1 = true) ∧
+      (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
+          v.2.2.1 = true) ∧
+      (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ v.2.2.2 = true)) ↔
+    v ∈ [(false, false, false, false), (false, false, false, true), (false, true, false, true),
+      (false, false, true, true), (true, true, true, true)] := by
+  constructor
+  · rintro ⟨φ, h1, h2, h3, h4⟩
+    obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+    obtain ⟨a, b, c, d⟩ := v
+    by_cases hd : Determined φ <;>
+    by_cases hg : CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ <;>
+    by_cases hm : Monotone (prefixGrowth Entry) φ <;>
+    · cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+  · intro hv
+    have real : ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ := fun p => cube_realized p
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl
+    · obtain ⟨φ, hd, -, -⟩ := real ⟨false, false, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, true⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, true⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+
 end Statistic
 
 /-! ## Optimality and inexactness over the cube -/

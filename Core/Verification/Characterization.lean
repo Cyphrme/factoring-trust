@@ -324,8 +324,9 @@ determination gates everything, certifiability additionally gates snapshot
 verification, monotonicity additionally gates enduring verification.
 `failureMode` checks the three conditions in that order and returns the first
 that fails, at any stratum over any growth. It stops at the first failure, so
-it merges "not certifiable" with "neither": its outcomes are four, and the
-five verification classes are `unique_fibred`'s. It reads `Factor` as a chain;
+it merges "not certifiable" with "neither": its outcomes are four. The
+verification classes are five, the verdict patterns of `non_crossing`'s four
+hidden lines (`Effective.Profiles.hidden_patterns`). It reads `Factor` as a chain;
 what a claim owes reads it as a set, and the two readings are not merged. -/
 
 section FailureMode

@@ -38,10 +38,10 @@ them.
 ## The two faces
 
 * **The hidden face** reads `Certifiable` over the record alone. Its four
-  lines separate the five verification classes: the chain over determination,
-  certifiability and monotonicity, checked in order (`failureMode`, whose
-  factors are forced, `unique_fibred`). Determination reappears on its oracle
-  lines.
+  lines take exactly five verdict patterns, the five verification classes
+  (`Effective.Profiles.hidden_patterns`): determination, then certifiability
+  given the context or monotonicity, then both. Determination reappears on
+  its oracle lines.
 * **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
   each party owed is the failure of verification at the setting that
   trivializes the other two coordinates, so trust owed ranges over the cube

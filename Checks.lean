@@ -398,6 +398,22 @@ info: 'Factoring.certifiable_iff_det_given_at' does not depend on any axioms
 #flagship Factoring.certifiable_iff_det_given_at
 
 /--
+info: @Factoring.characterization_given : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X)
+      (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          ∀ (φ : R → X → Prop),
+            Factoring.Verifiable S eC Γ.C G.grow φ ↔
+              Factoring.Determined φ ∧ Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.characterization_given' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.characterization_given
+
+/--
 info: @Factoring.verifiable_positive_closure : ∀ {R X : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
