@@ -2216,6 +2216,19 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #flagship Effective.Profiles.profile_minimal_sufficient
 
 /--
+info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Effective.Profiles.Setting)
+  (φ : Factoring.Claim Entry Bool),
+  Effective.Profiles.verdict s φ ↔
+    (s.hidden = true → Factoring.Determined φ) ∧
+      (s.stratum = true → Factoring.CertifiableGiven Effective.computable inferInstance inferInstance φ) ∧
+        (s.growth = true → Factoring.Monotone (Factoring.prefixGrowth Entry) φ)
+---
+info: 'Effective.Profiles.verdict_iff_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.verdict_iff_live
+
+/--
 info: @Effective.Profiles.verdicts_complete : ∀ {Entry : Type} [inst : Denumerable Entry]
   (f : (Effective.Profiles.Setting → Bool) → Bool),
   (∀ (φ : Factoring.Claim Entry Bool), (f fun s ↦ decide (Effective.Profiles.verdict s φ)) = true) ↔
