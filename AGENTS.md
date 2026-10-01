@@ -72,7 +72,7 @@ is wrong for this artifact.
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
   whose payloads are claims of the log (`Evidence/Endures.lean`).
 - The two grants: the commitment's extension check is sound
-  (`Commitment.sound`), which a deployed commitment supplies by binding and
+  (`Factoring.Commitment.sound`), which a deployed commitment supplies by binding and
   which collision extraction relates to computational binding
   (`Factoring.collision_extraction_reduction`); and the verifier that runs is
   the verifier specified. Where a grant is unmechanized, the paper states it
