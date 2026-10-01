@@ -25,7 +25,10 @@ Verifiable claims are closed under the connectives of finite observation
   decides and that is up-closed in its target, the record the image is read
   at: the image of a certifiable claim is verifiable, monotone or not, since
   growth keeps the relation and the checker takes the related record as part
-  of its witness.
+  of its witness;
+* under reindexing along a map of records the stratum admits and that
+  carries growth to growth: both conditions pull back along it
+  (`Certifiable.pull`, `Monotone.pull`).
 
 Determination and monotonicity need nothing: determination is closed under
 all three connectives (`and_determined`, `or_determined`,
@@ -179,15 +182,17 @@ end Certifiability
     2. under `∨`, where the stratum's checkers combine (`CertifiableOr`);
     3. under existential image along a relation `ρ` the stratum decides and
        that growth keeps in its target (`ρ w w'` and `w'` grows to `w''` give
-       `ρ w w''`): the image of a verifiable claim is verifiable. Only the
-       claim's certifiability is used; the image is monotone whatever the
-       claim.
+       `ρ w w''`): the image of a certifiable claim is verifiable, monotone
+       or not, since the image is monotone whatever the claim;
+    4. under reindexing along a map of records the stratum admits and that
+       carries growth to growth, into any commitment that meets the
+       regularity hypotheses (`Certifiable.pull`, `Monotone.pull`).
 
     Each clause goes through the characterization: `∧` and `∨` keep
     certifiability (`certifiable_and`, `CertifiableOr`) and monotonicity
     (`and_monotone`, `or_monotone`); the image's checker takes the related
     record and the claim's certificate as its witness, and growth keeps the
-    relation. -/
+    relation; a reindexed claim keeps both conditions along the map. -/
 theorem verifiable_positive_closure {S : Stratum.{u}} (hS : S.Closed) {G : Growth R}
     {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Commitment G Comm)
     (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
@@ -198,17 +203,24 @@ theorem verifiable_positive_closure {S : Stratum.{u}} (hS : S.Closed) {G : Growt
       Verifiable S eC Γ.C G.grow ψ → Verifiable S eC Γ.C G.grow (Claim.or φ ψ)) ∧
     (∀ ρ : R → R → Prop, S.Dec (S.prod eR eR) (fun p => ρ p.1 p.2) →
       (∀ w w' w'', ρ w w' → G.grow w' w'' → ρ w w'') →
+      ∀ φ : R → X → Prop, Certifiable S eR φ →
+        Verifiable S eC Γ.C G.grow (image ρ φ)) ∧
+    (∀ {R' : Type} {G' : Growth R'} {Comm' : Type} {eR' : S.Enc R'} {eC' : S.Enc Comm'}
+      (Γ' : Commitment G' Comm') (eπ' : S.Enc Γ'.VCProof), S.Fn eR' eC' Γ'.C →
+      S.Dec (S.prod eC' (S.prod eC' eπ')) (fun p => Γ'.VC p.1 p.2.1 p.2.2) →
+      ∀ f : R' → R, S.Fn eR' eR f → (∀ w w', G'.grow w w' → G.grow (f w) (f w')) →
       ∀ φ : R → X → Prop, Verifiable S eC Γ.C G.grow φ →
-        Verifiable S eC Γ.C G.grow (image ρ φ)) := by
+        Verifiable S eC' Γ'.C G'.grow (reindex f φ)) := by
   have hch := fun φ : R → X → Prop => characterization hS Γ eπ hC hVC φ
-  refine ⟨fun φ ψ hφ hψ => ?_, fun hOr φ ψ hφ hψ => ?_, fun ρ hρ hup φ hφ => ?_⟩
+  refine ⟨fun φ ψ hφ hψ => ?_, fun hOr φ ψ hφ hψ => ?_, fun ρ hρ hup φ hφ => ?_,
+    fun Γ' eπ' hC' hVC' f hf hfG φ hφ => ?_⟩
   · obtain ⟨hφc, hφm⟩ := (hch φ).mp hφ
     obtain ⟨hψc, hψm⟩ := (hch ψ).mp hψ
     exact (hch _).mpr ⟨certifiable_and hS hφc hψc, and_monotone hφm hψm⟩
   · obtain ⟨hφc, hφm⟩ := (hch φ).mp hφ
     obtain ⟨hψc, hψm⟩ := (hch ψ).mp hψ
     exact (hch _).mpr ⟨hOr _ _ _ hφc hψc, or_monotone hφm hψm⟩
-  · obtain ⟨⟨W, eW, Chk, hChk, hiff⟩, -⟩ := (hch φ).mp hφ
+  · obtain ⟨W, eW, Chk, hChk, hiff⟩ := hφ
     refine (hch _).mpr ⟨⟨R × W, S.prod eR eW, fun w' c => ρ c.1 w' ∧ Chk c.1 c.2, ?_,
       fun w' ξ => ⟨fun ⟨w, hr, h⟩ => ?_, fun ⟨⟨w, t⟩, hr, ht⟩ => ⟨w, hr, (hiff w ξ).mpr ⟨t, ht⟩⟩⟩⟩,
       fun w' w'' ξ ⟨w, hr, h⟩ hg => ⟨w, hup w w' w'' hr hg, h⟩⟩
@@ -219,6 +231,9 @@ theorem verifiable_positive_closure {S : Stratum.{u}} (hS : S.Closed) {G : Growt
           (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd) (hS.fn_comp hS.fn_snd hS.fn_snd)))
     · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
       exact ⟨(w, t), hr, ht⟩
+  · obtain ⟨hc, hm⟩ := (hch φ).mp hφ
+    exact (characterization hS Γ' eπ' hC' hVC' _).mpr
+      ⟨Certifiable.pull hS hf hc, Monotone.pull f hfG hm⟩
 
 /-! ## Over the cube of profiles -/
 

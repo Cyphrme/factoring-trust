@@ -7,10 +7,9 @@ Parts 1 and 2 fixed the model and showed every component of it forced,
 absorbed, a setting or a regularity hypothesis. **This part forces no
 component and takes none as given beyond them.** It acts on claims with
 operations on records and on claims, and asks which of the three conditions
-each operation keeps. One component is treated here as an operation: what a
-domain records beside the record, a design, is reindexing along the map that
-reads the record and the recorded value (`Core.Operations.Design`), and part
-4 absorbs it into the bare record. The one closure the stratum needs beyond
+each operation keeps. One component is treated here beside them: what a
+domain records beside the record, a design (`Core.Operations.Design`), which
+part 4 absorbs into the bare record. The one closure the stratum needs beyond
 `Stratum.Closed`, for `∨`, is named where it is used
 (`Core.Operations.Connectives`).
 
@@ -26,8 +25,9 @@ Monotonicity is a statement about the image along the growth: a claim is
 monotone exactly when its image along the growth implies it
 (`monotone_iff_image_le`). The conditions are stable under reindexing:
 monotonicity along a map that carries growth to growth (`Monotone.pull`),
-and determination along any map, since a map of records leaves the context
-alone (`Determined.pull`). Stability reflects along a retraction (`reflect`): where `r ∘ s` is
+determination along any map, since a map of records leaves the context
+alone (`Determined.pull`), and certifiability along a map the stratum
+admits, at a closed stratum (`Certifiable.pull`). Stability reflects along a retraction (`reflect`): where `r ∘ s` is
 the identity, a class stable under reindexing along `s` holds of `φ`
 whenever it holds of `reindex r φ`.
 
@@ -39,6 +39,8 @@ along the growth (`monotone_iff_projUpClosed`).
 -/
 
 namespace Factoring
+
+universe u
 
 variable {R R' X : Type}
 
@@ -72,6 +74,17 @@ theorem Monotone.pull {G' : Growth R'} {G : Growth R} (f : R' → R)
 theorem Determined.pull (f : R' → R) {φ : R → X → Prop} (h : Determined φ) :
     Determined (reindex f φ) :=
   fun w => h (f w)
+
+/-- **Certifiability is stable under reindexing along an admissible map**, at
+    a closed stratum: the checker reads the record's image. -/
+theorem Certifiable.pull {S : Stratum.{u}} (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc R'} {f : R' → R}
+    (hf : S.Fn eR' eR f) {φ : R → X → Prop} (h : Certifiable S eR φ) :
+    Certifiable S eR' (reindex f φ) := by
+  obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
+  exact ⟨W, eW, fun w t => Chk (f w) t,
+    hS.dec_comp (f := fun q : R' × W => (f q.1, q.2)) hChk
+      (hS.fn_pair (hS.fn_comp hf hS.fn_fst) hS.fn_snd),
+    fun w ξ => hφ (f w) ξ⟩
 
 /-- **Reflection along a retraction.** If `r ∘ s` is the identity and the
     class `P` receives the reindexing along `s` of every member of `P'`, then

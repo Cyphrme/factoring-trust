@@ -413,12 +413,21 @@ info: @Factoring.verifiable_positive_closure : ∀ {R X : Type} {S : Factoring.S
                   Factoring.Verifiable S eC Γ.C G.grow φ →
                     Factoring.Verifiable S eC Γ.C G.grow ψ →
                       Factoring.Verifiable S eC Γ.C G.grow (Factoring.Claim.or φ ψ)) ∧
-              ∀ (ρ : R → R → Prop),
-                (S.Dec (S.prod eR eR) fun p ↦ ρ p.1 p.2) →
-                  (∀ (w w' w'' : R), ρ w w' → G.grow w' w'' → ρ w w'') →
-                    ∀ (φ : R → X → Prop),
-                      Factoring.Verifiable S eC Γ.C G.grow φ →
-                        Factoring.Verifiable S eC Γ.C G.grow (Factoring.image ρ φ)
+              (∀ (ρ : R → R → Prop),
+                  (S.Dec (S.prod eR eR) fun p ↦ ρ p.1 p.2) →
+                    (∀ (w w' w'' : R), ρ w w' → G.grow w' w'' → ρ w w'') →
+                      ∀ (φ : R → X → Prop),
+                        Factoring.Certifiable S eR φ → Factoring.Verifiable S eC Γ.C G.grow (Factoring.image ρ φ)) ∧
+                ∀ {R' : Type} {G' : Factoring.Growth R'} {Comm' : Type} {eR' : S.Enc R'} {eC' : S.Enc Comm'}
+                  (Γ' : Factoring.Commitment G' Comm') (eπ' : S.Enc Γ'.VCProof),
+                  S.Fn eR' eC' Γ'.C →
+                    (S.Dec (S.prod eC' (S.prod eC' eπ')) fun p ↦ Γ'.VC p.1 p.2.1 p.2.2) →
+                      ∀ (f : R' → R),
+                        S.Fn eR' eR f →
+                          (∀ (w w' : R'), G'.grow w w' → G.grow (f w) (f w')) →
+                            ∀ (φ : R → X → Prop),
+                              Factoring.Verifiable S eC Γ.C G.grow φ →
+                                Factoring.Verifiable S eC' Γ'.C G'.grow (Factoring.reindex f φ)
 ---
 info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
 -/

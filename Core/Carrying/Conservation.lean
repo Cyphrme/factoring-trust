@@ -27,7 +27,7 @@ stability under reindexing along `r` and along `s`:
 * determination along any maps (`conservation_determined_iff`);
 * monotonicity along growth maps (`conservation_monotone_iff`);
 * certifiability along maps the stratum admits, at a closed stratum
-  (`conservation_certifiable_iff`, through `Certifiable.pull`).
+  (`conservation_certifiable_iff`, through `Certifiable.pull`, part 3).
 
 The log's coproduct alphabet, a record of entries extended with entries of
 new kinds and the erasure of those, is the example
@@ -39,17 +39,6 @@ namespace Factoring
 universe u
 
 variable {R R' X : Type} {S : Stratum.{u}}
-
-/-- **Certifiability is stable under reindexing along an admissible map**, at
-    a closed stratum: the checker reads the record's image. -/
-theorem Certifiable.pull (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc R'} {f : R' → R}
-    (hf : S.Fn eR' eR f) {φ : R → X → Prop} (h : Certifiable S eR φ) :
-    Certifiable S eR' (reindex f φ) := by
-  obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
-  exact ⟨W, eW, fun w t => Chk (f w) t,
-    hS.dec_comp (f := fun q : R' × W => (f q.1, q.2)) hChk
-      (hS.fn_pair (hS.fn_comp hf hS.fn_fst) hS.fn_snd),
-    fun w ξ => hφ (f w) ξ⟩
 
 /-- **Conservation, determination.** Reindexing along a map with a section
     preserves and reflects determination. -/
