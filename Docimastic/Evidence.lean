@@ -1,14 +1,21 @@
+import Core.Growth
+
 /-!
-# Docimastic — Evidence: the derived/asserted evidence split
+# Docimastic — Evidence: the evidence record and its two species
+
+The artifact instance's records are evidence records: a `Factoring.Record`
+whose entries are signed evidence about an artifact's parts, growing by
+inclusion (`Factoring.inclGrowth`). Evidence accumulates and nothing is
+erased, so the record is a monimograph in `Core.Growth`'s sense; a retracted
+item is one a later evaluation leaves out, read at a record that does not
+grow from the one that held it.
 
 `Evidence` is the derived/asserted split: a **corroboration** is a re-runnable
 record — closing what is certifiable from the record itself — and a
 **vouch** is pure keyed judgment naming a target and a label — closing what is
-not record-determined and hence closable by testimony only. `EvidenceRecord` is
-the evidence set at evaluation time; retraction is modeled as omission, not a
-separate predicate. `Policy` is the consumer's admission rule: which signers
-count as corroborators, and which as voucher — a relativity the classifier
-itself never resolves.
+not record-determined and hence closable by testimony only. `Policy` is the
+consumer's admission rule: which signers count as corroborators, and which as
+vouchers — a relativity the classifier itself never resolves.
 -/
 
 namespace Docimastic
@@ -21,9 +28,9 @@ inductive Evidence (Signer Label : Type) where
   | vouch (signer : Signer) (target : Nat) (label : Label) : Evidence Signer Label
   deriving DecidableEq
 
-/-- The evidence snapshot `σ`: the finite set of signed records that exist at
-    evaluation time. Retraction is modeled as omission. -/
-abbrev EvidenceRecord (Signer Label : Type) := List (Evidence Signer Label)
+/-- The evidence record `σ`: a record of the calculus whose entries are
+    signed evidence, growing by inclusion. -/
+abbrev EvidenceRecord (Signer Label : Type) := Factoring.Record (Evidence Signer Label)
 
 /-- The consumer's admission policy: which signers count as admitted
     corroborators, and which as admitted vouchers. `Bool`-valued so

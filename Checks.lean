@@ -689,6 +689,18 @@ info: 'Factoring.refuted_verifiable' does not depend on any axioms
 #print axioms Factoring.refuted_verifiable
 
 /--
+info: 'Docimastic.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.closedClaim_monotone
+
+/--
+info: 'Docimastic.closedClaim_verifiable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.closedClaim_verifiable
+
+/--
 info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in

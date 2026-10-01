@@ -90,8 +90,8 @@ def admissions : List (Evidence Unit Unit) :=
     .corroboration () 5, .corroboration () 6, .vouch () 6 (), .vouch () 8 (),
     .corroboration () 7, .corroboration () 8 ]
 
-/-- EvidenceRecord `k`: the first `k` admissions. Consecutive snapshots are
-    prefixes, so `EvidenceExt (σ k) (σ (k+1))` holds and every growth
+/-- Evidence record `k`: the first `k` admissions. Consecutive records are
+    prefixes, so `Factoring.Incl (σ k) (σ (k+1))` holds and every growth
     theorem of `Docimastic.Accounting` applies between adjacent columns. -/
 def σ (k : Nat) : EvidenceRecord Unit Unit := admissions.take k
 

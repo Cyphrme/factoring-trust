@@ -1,15 +1,33 @@
-import Docimastic.Classify
+import Docimastic.Claim
 import Docimastic.Distinct
 
 /-!
 # Docimastic — Accounting: the trust surface, the assumption basis, and `Total`
 
-The accounting layer over `Docimastic.Classify`'s inductive `classify`, stated
-over the abstract `Payload`/`wellFormed`/`labelOf`/`closureOk` parametrization rather
-than any domain's own field list.
+`classify` judges one part; an artifact is its whole dependency closure. This
+module reads the per-part verdicts over a closure, stated over the abstract
+`Payload`/`wellFormed`/`labelOf`/`closureOk` parametrization rather than any
+domain's own field list.
+
+* `openSurface`, the parts not closed, and `basis`, the admitted evidence the
+  closed and established parts rest on;
+* `Total`, the open surface holding nothing but seeds, which is every
+  non-seed part closed (`total_iff_every_nonseed_closed`);
+* `ProvenanceFloor`, every non-seed part established, which `Total`
+  implies and does not follow from (`total_subset_provenance_floor`,
+  `provenance_floor_not_total`);
+* `distance`, the number of distinct parts established and not yet closed.
+
+At `Total` every non-seed part carries both evidence species in the basis,
+each naming that part (`total_carries_both_species`). As the evidence record
+grows, each of these moves the one way closure's monotonicity
+(`closedClaim_monotone`) sends it, except the distance, which can rise until
+the floor is met.
 -/
 
 namespace Docimastic
+
+open Factoring (Incl inclGrowth Monotone)
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
@@ -49,10 +67,9 @@ def basis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
 
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
-    `d`'s too. Consumed by `basis_mono_closure` below to serve the paper's
-    growth law, "an artifact's basis contains
-    its inputs' bases": every downstream node's closure content is already
-    accounted for in the node depending on it.
+    `d`'s too. Consumed by `basis_mono_closure` below, "an artifact's basis
+    contains its inputs' bases": every downstream node's closure content is
+    already accounted for in the node depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
     (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
     through an input `q`, `c`'s membership in `depclosure d` places it inside
@@ -87,14 +104,10 @@ theorem depclosure_mono :
     membership — an artifact's basis contains its inputs' bases. For
     `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
     included), every evidence `basis … c` counts is also counted in `basis … d`.
-    Serves the paper's growth law's reading of `basis` and `depclosure`
-    directly: `basis`'s two clauses only ever ask
-    whether SOME member of `(depclosure a).any …` matches, never which node
-    `a` itself is, so widening
-    the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s) is the entire
-    argument — each evidence species is the same two-line pattern
-    `basis_mono_evidence` (further below) already uses for `σ`-growth, applied
-    here to closure containment instead. -/
+    `basis`'s two clauses only ever ask whether SOME member of
+    `(depclosure a).any …` matches, never which node `a` itself is, so
+    widening the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s)
+    is the entire argument, the same for each evidence species. -/
 theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {c d : Node Payload} (hc : c ∈ depclosure d) :
@@ -701,40 +714,41 @@ theorem distance_diamond_shared :
   decide +kernel
 
 -- ===========================================================================
--- Growth — the assumption basis grows as the evidence snapshot grows
+-- Growing evidence — closure's monotonicity, read over a closure
 -- ===========================================================================
 
-/-! `openSurface` (above) and `basis` move in OPPOSITE directions as the evidence
-snapshot `σ` grows: the surface can only contract (`Docimastic.openSurface_anti_evidence`,
-`Docimastic.Classify.classify_closed_mono_evidence`), while the basis — evidence, not
-nodes — can only grow. This section proves the growing half, over the SAME growth
-relation those theorems use: `Docimastic.Classify.EvidenceExt`, `∀ e ∈ σ, e ∈ σ'`.
-`classify_closed_mono_evidence`/`established_mono_evidence` are defined in
-`Classify` (this file's own import, transitively) rather than re-derived here —
-the duplication the earlier import-cycle apologia justified is gone now that the
-shared lemmas sit above both this file and `Junction` instead of only below one of
-them. `basis_mono_evidence` below is TRUE as stated: `basis` filters `σ` by a
-`classify`-and-`established` test, and both of those move the same way
-`classify_closed_mono_evidence`/`established_mono_evidence` already say they do,
-so no weakening was needed. -/
+/-! As the evidence record grows, closure only spreads (`closedClaim_monotone`),
+and every fact below is that one monotonicity read over an artifact's
+closure. `Total`, once reached, persists. The basis, the evidence the
+verdicts rest on, only grows. The open surface, the parts not closed, only
+contracts, and so its size only falls. The distance alone can rise, and the
+reason is exhibited: it counts a bucket a part can enter as evidence grows.
+Growth is the evidence record's own, inclusion (`Factoring.Incl`). -/
 
-/-- **`basis_mono_evidence`**: the assumption basis grows as the evidence
-    snapshot grows — every corroboration or vouch counted in `basis a` under `σ`
-    is still counted under any `σ'` extending it, over the SAME relation
-    `total_mono_evidence`/`classify_closed_mono_evidence` use. The two evidence
-    species split exactly along `basis`'s own match: a counted corroboration
-    survives because the `.closed` verdict it witnesses survives
-    (`classify_closed_mono_evidence`); a counted vouch survives because
-    `established` survives (`established_mono_evidence`) — `established` needs
-    no recursion at all, it is a bare σ-membership test. -/
+/-- **`Total` persists** as the evidence record grows: under it every
+    non-seed part of the closure is closed (`total_iff_every_nonseed_closed`),
+    and closure is monotone (`closedClaim_monotone`). -/
+theorem total_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) :
+    Monotone (inclGrowth (Evidence Signer Label))
+      (fun σ a => Total wellFormed labelOf closureOk P σ a) :=
+  fun σ σ' a hTotal hg => (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' a).mpr
+    fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
+      ((total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal m hmem hnotseed) hg
+
+/-- **The basis grows** as the evidence record grows: an item counted in an
+    artifact's basis stays counted. A counted corroboration witnesses a part's
+    closure, which persists (`closedClaim_monotone`); a counted vouch witnesses
+    a part's establishment, a test for an admitted entry on record, which
+    persists too (`any_persists`). -/
 theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
-    (hext : EvidenceExt σ σ') (a : Node Payload) :
-    ∀ e ∈ basis wellFormed labelOf closureOk P σ a, e ∈ basis wellFormed labelOf closureOk P σ' a := by
-  intro e he
+    (closureOk : Payload → Bool) (P : Policy Signer) (e : Evidence Signer Label) :
+    Monotone (inclGrowth (Evidence Signer Label))
+      (fun σ a => e ∈ basis wellFormed labelOf closureOk P σ a) := by
+  intro σ σ' a he hg
   simp only [basis, List.mem_filter] at he ⊢
   obtain ⟨heσ, hpred⟩ := he
-  refine ⟨hext e heσ, ?_⟩
+  refine ⟨hg e heσ, ?_⟩
   cases e with
   | corroboration s t =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
@@ -742,7 +756,7 @@ theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload �
       refine ⟨hadm, m, hmem, ?_⟩
       simp only [decide_eq_true_eq] at hmatch ⊢
       obtain ⟨hid, hclosed⟩ := hmatch
-      exact ⟨hid, classify_closed_mono_evidence wellFormed labelOf closureOk P hext m hclosed⟩
+      exact ⟨hid, closedClaim_monotone wellFormed labelOf closureOk P σ σ' m hclosed hg⟩
   | vouch s t label =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
@@ -750,41 +764,26 @@ theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload �
       cases m with
       | ground i isSeed => simp at hmatch
       | derived i payload inputs =>
-          simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch ⊢
-          obtain ⟨hid, htag, hest⟩ := hmatch
-          exact ⟨hid, htag, established_mono_evidence hext wellFormed labelOf P i payload hest⟩
+          simp only [Bool.and_eq_true_iff, decide_eq_true_eq, established] at hmatch ⊢
+          obtain ⟨hid, htag, hwf, hv⟩ := hmatch
+          exact ⟨hid, htag, hwf, any_persists hg hv⟩
 
--- ===========================================================================
--- Growth, the surface's own half — the trust surface CONTRACTS as the
--- evidence snapshot grows
--- ===========================================================================
-
-/-- **`openSurface_anti_evidence`** (the surface's half of the paper's
-    two-orders table): the trust surface is ANTITONE in
-    the evidence snapshot — the mirror image of `basis_mono_evidence`'s
-    monotone growth. One growth event moves the two accounting quantities in
-    OPPOSITE directions, which is the entire point of carrying a residual
-    surface and an assumption basis as two separate counts rather than one:
-    the paper's claim that evidence buys down the surface while it spends up
-    the basis is this lemma plus `basis_mono_evidence`, nothing more.
-    `openSurface` filters the SAME `depclosure a` on both sides of the
-    growth (`depclosure` never mentions `σ`); only the `classify … = .closed`
-    test the filter runs varies with `σ`, and that test only ever checks
-    σ-MEMBERSHIP positively, never absence — so growing `σ` can only move a
-    member OUT of the surface (by closing it), never back in. That is exactly
-    the contrapositive of `Docimastic.classify_closed_mono_evidence`, applied
-    pointwise. -/
+/-- **The open surface contracts** as the evidence record grows: a part off
+    the surface at `σ` is closed there and stays closed
+    (`closedClaim_monotone`), so every part on the surface at `σ'` was on it
+    at `σ`. -/
 theorem openSurface_anti_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
-    (hext : EvidenceExt σ σ') (a : Node Payload) :
+    (hg : Incl σ σ') (a : Node Payload) :
     ∀ m ∈ openSurface wellFormed labelOf closureOk P σ' a, m ∈ openSurface wellFormed labelOf closureOk P σ a := by
   intro m hmem
   simp only [openSurface, List.mem_filter] at hmem ⊢
   obtain ⟨hmemDC, hnc'⟩ := hmem
   refine ⟨hmemDC, ?_⟩
   by_cases hnc : classify wellFormed labelOf closureOk P σ m = .closed
-  · exact absurd (classify_closed_mono_evidence wellFormed labelOf closureOk P hext m hnc)
-      (by simpa using hnc')
+  · have hc' : classify wellFormed labelOf closureOk P σ' m = .closed :=
+      closedClaim_monotone wellFormed labelOf closureOk P σ σ' m hnc hg
+    exact absurd hc' (by simpa using hnc')
   · simp [hnc]
 
 /-- Step lemma for the cardinality corollary below: filtering the SAME list
@@ -814,20 +813,19 @@ private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q :
           exact ih ihx
 
 /-- **`card_openSurface_anti_evidence`**: the surface's size — its number
-    of distinct parts, `card` — only falls as the evidence snapshot grows.
+    of distinct parts, `card` — only falls as the evidence record grows.
     Every part of the later surface is a part of the earlier one
     (`openSurface_anti_evidence`), so the later surface has no more distinct
-    parts (`card_le_of_subset`). A further strengthening of the two-orders
-    table's "contracts" cell, which states no size bound. -/
+    parts (`card_le_of_subset`). -/
 theorem card_openSurface_anti_evidence [DecidableEq Payload] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
-    {σ σ' : EvidenceRecord Signer Label} (hext : EvidenceExt σ σ') (a : Node Payload) :
+    {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
     card (openSurface wellFormed labelOf closureOk P σ' a) ≤
       card (openSurface wellFormed labelOf closureOk P σ a) :=
-  card_le_of_subset (openSurface_anti_evidence wellFormed labelOf closureOk P hext a)
+  card_le_of_subset (openSurface_anti_evidence wellFormed labelOf closureOk P hg a)
 
 /-- **`distance_not_anti_evidence`**: `distance` is **NOT** antitone in the
-    evidence snapshot — the natural guess, by analogy with `openSurface`
+    evidence record — the natural guess, by analogy with `openSurface`
     and `Total` (both of which only shrink as `σ` grows,
     `openSurface_anti_evidence`/`card_openSurface_anti_evidence`), is
     FALSE for `distance`, and this is the refutation. `vouched` is not a
@@ -838,12 +836,12 @@ theorem card_openSurface_anti_evidence [DecidableEq Payload] (wellFormed : Paylo
     non-seed node whose `wellFormed` always passes and whose `closureOk` always
     fails. At `σ = []` it has no vouch — `established = false`, so it
     classifies `anonymous` and `distance = 0`. Growing to `σ' = [vouch
-    1]` (`EvidenceExt [] σ'` holds vacuously) establishes it while
+    1]` (`Incl [] σ'` holds vacuously) establishes it while
     `closureOk` still fails, so it classifies `vouched` and `distance =
     1`. `distance σ' a ≤ distance σ a` fails: `1 ≤ 0` is false. -/
 theorem distance_not_anti_evidence :
     ∃ (P : Policy Unit) (σ σ' : EvidenceRecord Unit Unit) (a : Node Unit),
-      EvidenceExt σ σ' ∧
+      Incl σ σ' ∧
       distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a <
         distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ' a := by
   have hdc : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
@@ -863,7 +861,7 @@ theorem distance_not_anti_evidence :
     decide
 
 /-- **`distance_le_card_openSurface_anti_evidence`**: what IS true in place
-    of the false antitone claim above — `distance` at the grown snapshot is
+    of the false antitone claim above — `distance` at the grown record is
     still bounded by the trust surface's size (its distinct parts) at the
     OLD one. `distance σ' a` counts the distinct parts of a filter of
     `openSurface σ' a`, so no more than that surface's own distinct parts
@@ -872,10 +870,10 @@ theorem distance_not_anti_evidence :
     which `distance_not_anti_evidence` shows `distance` itself is not). -/
 theorem distance_le_card_openSurface_anti_evidence [DecidableEq Payload]
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label} (hext : EvidenceExt σ σ') (a : Node Payload) :
+    (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
     distance wellFormed labelOf closureOk P σ' a ≤ card (openSurface wellFormed labelOf closureOk P σ a) :=
   Nat.le_trans (card_le_of_subset fun _ hx => (List.mem_filter.mp hx).1)
-    (card_openSurface_anti_evidence wellFormed labelOf closureOk P hext a)
+    (card_openSurface_anti_evidence wellFormed labelOf closureOk P hg a)
 
 -- ===========================================================================
 -- Distance at the floor — the node-wise `ProvenanceFloor` pins `distance`
@@ -960,18 +958,16 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
 /-- **`distance_anti_evidence_of_provenance_floor`**: from the floor,
     growth only ever DECREASES `distance` — the antitone claim that fails
     in general (`distance_not_anti_evidence`) becomes true once
-    `ProvenanceFloor` holds at the starting snapshot `σ`.
+    `ProvenanceFloor` holds at the starting record `σ`.
 
     Route: `ProvenanceFloor` already puts every non-seed closure member's
-    establishment in place at `σ`; `established` only grows
-    (`established_mono_evidence`), so no member can newly cross from
+    establishment in place at `σ`, so no member can newly cross from
     `anonymous` into `vouched` between `σ` and `σ'` — the mechanism
     `distance_not_anti_evidence`'s counterexample exploits is unavailable
-    once the floor is met. A member counted `vouched` at `σ'` is
-    therefore established already at `σ` (from the floor) and, since
-    `classify`'s `.closed` verdict only ever grows forward
-    (`classify_closed_mono_evidence`), was already uncloseable at `σ` too —
-    so it was `vouched` at `σ` as well
+    once the floor is met. A member counted `vouched` at `σ'` is a non-seed,
+    so established already at `σ` (from the floor); it is not closed at `σ'`,
+    and closure persists (`closedClaim_monotone`), so it was not closed at
+    `σ` either — so it was `vouched` at `σ` as well
     (`vouched_of_established_not_closed`). Every member the later count
     holds, the earlier count already held: a pointwise implication over the
     fixed list `depclosure a`, which `filter_sublist_of_pointwise_imp` turns
@@ -979,10 +975,10 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
     (`card_le_of_subset`; `distance_eq_depclosure_filter_vouched` reduces both sides to that
     same shape first). This is a different proof route than
     `openSurface_anti_evidence`'s (which tracks the surface, not the
-    count), though both rest on the same two growth facts. -/
+    count), though both rest on closure's monotonicity. -/
 theorem distance_anti_evidence_of_provenance_floor [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
-    (hext : EvidenceExt σ σ') (a : Node Payload)
+    (hg : Incl σ σ') (a : Node Payload)
     (hCeil : ProvenanceFloor wellFormed labelOf P σ a) :
     distance wellFormed labelOf closureOk P σ' a ≤ distance wellFormed labelOf closureOk P σ a := by
   rw [distance_eq_depclosure_filter_vouched, distance_eq_depclosure_filter_vouched]
@@ -1003,7 +999,7 @@ theorem distance_anti_evidence_of_provenance_floor [DecidableEq Payload] (wellFo
   have hnc' : classify wellFormed labelOf closureOk P σ' (Node.derived i payload inputs) ≠ .closed := by
     rw [hattσ']; decide
   have hnc : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) ≠ .closed :=
-    fun hclosed => hnc' (classify_closed_mono_evidence wellFormed labelOf closureOk P hext _ hclosed)
+    fun hclosed => hnc' (closedClaim_monotone wellFormed labelOf closureOk P σ σ' _ hclosed hg)
   have hatt := vouched_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc
   simp [hatt]
 

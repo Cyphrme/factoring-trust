@@ -13,8 +13,8 @@ partition (`Docimastic.Evidence`) made structural: every `closed` verdict rests
 on at least one **derived** item (a corroboration) and at least one
 **asserted** item (a vouch), the two mandatory species of the determination
 split showing up in the accounting. (Monotonicity is not a third evidence
-species here — it enters elsewhere, as σ-relativity: retraction-as-omission
-and re-evaluation.)
+species: it is the calculus's own condition, which the verdict `closed`
+meets as the evidence record grows, `Docimastic.Claim`.)
 
 Recursive closure: every build input is either a seed or itself classifies
 `closed` — acyclicity by the shape of `Node` (`Docimastic.Node`'s module
@@ -226,86 +226,5 @@ theorem given_iff_seed (wellFormed : Payload → Bool) (labelOf : Payload → La
           simp [classify, hest] at h
   · intro h
     exact seeds_are_given wellFormed labelOf closureOk P σ m h
-
--- ===========================================================================
--- Growth monotonicity — `corroborated`/`established`/`classify` under a
--- growing evidence snapshot (consumed by `Docimastic.Ceiling` and
--- `Docimastic.Accounting`, homed here because these are the subjects' own
--- lemmas, not either consumer's)
--- ===========================================================================
-
-/-- Evidence-snapshot extension: `σ` grows into `σ'` when every entry of `σ`
-    is also present in `σ'` — a SET-growth order (evidence accumulates; a
-    later corroboration or vouch never displaces one already admitted), not
-    the record-world's sequential PREFIX order `⊑`. Stated as a plain
-    quantifier, not `List.Subset`/`⊆`, so this file adds no dependency on
-    which `List` API surface happens to carry that notation. -/
-def EvidenceExt (σ σ' : EvidenceRecord Signer Label) : Prop := ∀ e ∈ σ, e ∈ σ'
-
-omit [DecidableEq Label] in
-theorem corroborated_mono_evidence {σ σ' : EvidenceRecord Signer Label} (hext : EvidenceExt σ σ')
-    (P : Policy Signer) (m : Node Payload) (h : corroborated P σ m = true) :
-    corroborated P σ' m = true := by
-  simp only [corroborated, List.any_eq_true] at h ⊢
-  obtain ⟨e, he, hmatch⟩ := h
-  exact ⟨e, hext e he, hmatch⟩
-
-theorem established_mono_evidence {σ σ' : EvidenceRecord Signer Label} (hext : EvidenceExt σ σ')
-    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
-    (id : Nat) (payload : Payload) (h : established wellFormed labelOf P σ id payload = true) :
-    established wellFormed labelOf P σ' id payload = true := by
-  simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at h ⊢
-  obtain ⟨hgate, e, he, hmatch⟩ := h
-  exact ⟨hgate, e, hext e he, hmatch⟩
-
-/-- **Growth alignment, accounting-internal half — aligns for free.**
-    `classify`'s admission predicates only ever test "does σ contain a
-    matching admitted entry," never its absence, so growing σ can only turn
-    `.closed` into `.closed` again, never undo it — proved by the SAME
-    well-founded recursion `classify` itself uses. -/
-theorem classify_closed_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) :
-    ∀ {σ σ' : EvidenceRecord Signer Label}, EvidenceExt σ σ' → ∀ m : Node Payload,
-      classify wellFormed labelOf closureOk P σ m = .closed →
-      classify wellFormed labelOf closureOk P σ' m = .closed
-  | σ, σ', _, .ground i isSeed, h => absurd h (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
-  | σ, σ', hext, .derived i payload inputs, h => by
-      have hpieces :
-          established wellFormed labelOf P σ i payload = true ∧
-          closureOk payload = true ∧
-          corroborated P σ (Node.derived i payload inputs) = true ∧
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify wellFormed labelOf closureOk P σ p.1 = .closed)) = true := by
-        simp only [classify] at h
-        by_cases he : established wellFormed labelOf P σ i payload = true
-        · simp only [he, Bool.not_true, if_neg (by simp : ¬ ((false : Bool) = true))] at h
-          by_cases hc :
-              (closureOk payload && corroborated P σ (Node.derived i payload inputs) &&
-                inputs.attach.all fun p =>
-                  p.1.seed? || decide (classify wellFormed labelOf closureOk P σ p.1 = .closed)) = true
-          · simp only [Bool.and_eq_true_iff] at hc
-            exact ⟨he, hc.1.1, hc.1.2, hc.2⟩
-          · simp [hc] at h
-        · simp [he] at h
-      obtain ⟨hest, hco, hcorr, hrec⟩ := hpieces
-      have hest' := established_mono_evidence hext wellFormed labelOf P i payload hest
-      have hcorr' := corroborated_mono_evidence hext P (Node.derived i payload inputs) hcorr
-      have hrec' :
-          (inputs.attach.all fun p =>
-            p.1.seed? || decide (classify wellFormed labelOf closureOk P σ' p.1 = .closed)) = true := by
-        rw [List.all_eq_true] at hrec ⊢
-        intro x hx
-        have hx' := hrec x hx
-        simp only [Bool.or_eq_true, decide_eq_true_eq] at hx' ⊢
-        rcases hx' with hseed | hc2
-        · exact Or.inl hseed
-        · exact Or.inr (classify_closed_mono_evidence wellFormed labelOf closureOk P hext x.1 hc2)
-      show classify wellFormed labelOf closureOk P σ' (Node.derived i payload inputs) = .closed
-      simp [classify, hest', hco, hcorr', hrec']
-termination_by σ σ' _hext m _h => sizeOf m
-decreasing_by
-  simp_wf
-  have := List.sizeOf_lt_of_mem x.2
-  omega
 
 end Docimastic

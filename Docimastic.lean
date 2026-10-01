@@ -1,6 +1,7 @@
 import Docimastic.Node
 import Docimastic.Evidence
 import Docimastic.Classify
+import Docimastic.Claim
 import Docimastic.Distinct
 import Docimastic.Accounting
 import Docimastic.Partition
@@ -10,8 +11,8 @@ import Docimastic.Ceiling
 # Docimastic — the neutral verification ceiling
 
 The general (domain-neutral) companion to the trichotomy: the trust residue
-is minimal and bounded. No Mathlib dependency anywhere in this package;
-`Docimastic.Ceiling` is the only module that imports `Core`.
+is minimal and bounded. No Mathlib dependency anywhere in this package; it
+imports `Core`, whose claims its evidence records carry.
 
 ## The one principled decision
 
@@ -41,6 +42,10 @@ second instance — one instance, one fixed shape.
 * `Docimastic.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
 * `Docimastic.Classify` — `established`, `corroborated`, `classify`, and the
   cascade lemmas.
+* `Docimastic.Claim` — closure as a claim of the calculus over the evidence
+  record: monotone (`closedClaim_monotone`), not determined while the part is
+  the context, enduring for a fixed part; and a vouch's warrant, Refutation
+  over the evidence record (`vouch_refutation_endures`).
 * `Docimastic.Accounting` — `openSurface`, `basis`, `Total`, and the
   completeness/non-vacuity theorems.
 * `Docimastic.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
@@ -48,9 +53,7 @@ second instance — one instance, one fixed shape.
   biconditionals over it.
 * `Docimastic.Ceiling` — `Discharges` and the `ceiling` display: the actual
   junction between the accounting world (`Node`) and the scheme world
-  (`Record`/`Claim`/`Scheme`) (imports `Core`, for the determination gate);
-  and a vouch's warrant, Refutation over the evidence record
-  (`vouch_refutation_endures`).
+  (`Record`/`Claim`/`Scheme`).
 
 ## The instance interface
 
