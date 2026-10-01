@@ -548,7 +548,7 @@ seed-respecting (R2) realization is not obliged to retain, and
 **What this does not rule out.**
 - It does not question `openSurface`'s own definition: `openSurface` is,
   trivially and by construction, a function of `(List (Node Payload), wellFormed, labelOf,
-  closureOk, P, σ)` — the five arguments it is literally applied to. The claim
+  closureOk, P, σ)` — the six arguments it is literally applied to. The claim
   concerns only whether it *additionally* factors through the strictly
   smaller quotient `recordOf` induces on `Node Payload`.
 - It does not show every `RecordRealization` collapses `id`/`payload`, nor
