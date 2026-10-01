@@ -28,9 +28,12 @@ alone, `complete_of_openingCompleteOn` its `Complete`, and
 `compactMonoid`, so it covers an exhibited construction.
 
 The compact-range obligation **is discharged**, positionally: `mergePeaksFuel`
-("The compact range: why 'merging with carrying' cannot be a positional
+("The compact range: why a size-driven carry cannot be a positional
 monoid", below) refutes a merge that reads only peak SIZES, and the
-refutation stands — but `Sibling`/`insertMerge`/`compactMonoid` (further
+refutation stands, for that one operation. Why every compact summary must
+read positions is translation invariance: no fold over raw entries, over any
+monoid, determines even a window's peak count (`peak_count_not_flat`). So
+`Sibling`/`insertMerge`/`compactMonoid` (further
 below, "The position-aware compact range") build the merge that reads real
 POSITIONS instead, and it *is* a `PositionalMonoid`: `compactOp_assoc`
 closes associativity via confluence of the underlying rewrite system
@@ -173,7 +176,7 @@ theorem parity_not_induced :
   rw [parity_at_0, parity_at_1] at hval
   exact Bool.false_ne_true hval
 
-/-! ## The compact range: why "merging with carrying" cannot be a positional monoid
+/-! ## The compact range: why a size-driven carry cannot be a positional monoid
 
 The obligation asks for a carrier that genuinely varies with the window,
 of the compact-range shape: "a summary of
@@ -211,7 +214,9 @@ composition, the one shape a `PositionalMonoid` must supply (associativity,
 with the empty range as identity — forced by requiring the recombination to
 answer every way of splitting an arbitrary window), it is not associative
 when the merge reads only sizes. This refutes only the position-blind carry
-above (`mergePeaksFuel`): the merge that reads real positions instead of
+above (`mergePeaksFuel`), one operation among the position-blind ones; the
+obstruction for all of them is translation invariance (`peak_count_not_flat`,
+below). The merge that reads real positions instead of
 sizes alone — `Sibling`/`insertMerge`/`compactMonoid`, further below — is
 associative and *is* a `PositionalMonoid`, so the compact range does answer
 arbitrary windows as one of the calculus's positional monoids. -/
@@ -279,12 +284,19 @@ theorem mergePeaks_not_assoc :
   rw [entry_two_survives, entry_zero_survives]
   decide
 
-/-- **The obstruction, stated against the scoped law itself.** `0 ≤ 1 ≤ 2 ≤
-    3`: the windows above are already ordered, so this module's scoping
-    of `PositionalMonoid`'s laws to ordered positions changes
+/-- **The size-driven carry, refuted against the scoped law itself.** `0 ≤
+    1 ≤ 2 ≤ 3`: the windows above are already ordered, so this module's
+    scoping of `PositionalMonoid`'s laws to ordered positions changes
     nothing here. No `PositionalMonoid` over a position-forgetting carrier
     can take `mergePeaks` as its `op`, because `assoc`'s conclusion at
-    exactly these indices is the equation `mergePeaks_not_assoc` refutes. -/
+    exactly these indices is the equation `mergePeaks_not_assoc` refutes.
+    This is one operation. Other position-blind merges are not ruled out,
+    and one is associative by the following argument, which nothing here
+    constructs: `PeakTree.node` keeps its leaves, so a peak list read from
+    offset 0 determines its leaf sequence, and "decode both, concatenate,
+    re-peak" is then associative because concatenation is. What no
+    position-blind summary escapes is translation invariance
+    (`peak_count_not_flat`). -/
 theorem mergePeaks_not_positional_op :
     ¬ ∃ Γ : PositionalMonoid (fun _ _ => List Peak),
         ∀ {a b c : Nat} (x y : List Peak), Γ.op (a := a) (b := b) (c := c) x y = mergePeaks x y := by
@@ -1495,6 +1507,52 @@ theorem compactRange_shape_varies (w : Record Bool) (hw : 4 ≤ w.length) :
   · rw [h4]
     cases w[0]'(by omega) <;> cases w[1]'(by omega) <;> cases w[2]'(by omega) <;>
       cases w[3]'(by omega) <;> decide
+
+/-! ### Why a compact summary reads positions: translation invariance
+
+A fold over a monoid of raw entries gives two windows holding the same
+entries the same summary, wherever the windows sit. The compact range does
+not: its peaks are the aligned dyadic blocks tiling the window's absolute
+positions. The windows `[0, 2)` and `[1, 3)` of `[false, false, false]` hold
+the same two entries, but the first is one aligned block of size two, one
+peak, and the second starts at an odd position, two peaks of size one. So no
+monoid, measure and finalizer over raw entries yields even the number of
+peaks of a window's compact range (`peak_count_not_flat`), whatever operation
+merges them. -/
+
+/-- `[0, 2)` of `[false, false, false]` is one aligned block: one peak. -/
+theorem compact_peaks_0_2 :
+    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
+      0 2 (by decide) (by decide)).1.length = 1 := by
+  rw [positionalFold_eq_aux (n := 2)]
+  decide +kernel
+
+/-- `[1, 3)` of `[false, false, false]` starts at an odd position: two peaks. -/
+theorem compact_peaks_1_3 :
+    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
+      1 3 (by decide) (by decide)).1.length = 2 := by
+  rw [positionalFold_eq_aux (a := 1) (n := 2)]
+  decide +kernel
+
+/-- **No position-blind fold determines the compact range's peak count.**
+    There is no monoid `Γm`, measure `μ` on raw entries, and finalizer `f`
+    whose fold over a window's entries gives the number of peaks of that
+    window's compact range: `[0, 2)` and `[1, 3)` of `[false, false, false]`
+    hold the same entries and have one peak and two. -/
+theorem peak_count_not_flat :
+    ¬ ∃ (M : Type) (Γm : Instance.QueryProof.FoldMonoid M) (μ : Bool → M) (f : M → Nat),
+        ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+          f (Instance.QueryProof.foldAll Γm μ (slice w a b)) =
+            (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w a b hab hb).1.length := by
+  rintro ⟨M, Γm, μ, f, h⟩
+  have h1 := h [false, false, false] 0 2 (by decide) (by decide)
+  have h2 := h [false, false, false] 1 3 (by decide) (by decide)
+  rw [compact_peaks_0_2] at h1
+  rw [compact_peaks_1_3] at h2
+  have hs : slice ([false, false, false] : Record Bool) 0 2 = slice [false, false, false] 1 3 := by
+    decide
+  rw [hs] at h1
+  omega
 
 /-! ## The compact range's size bound
 

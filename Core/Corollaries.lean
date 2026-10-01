@@ -168,6 +168,12 @@ theorem asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
   (endurance_iff_monotone Γ (asOf w_t φ) (asOf_determined hd w_t)).mpr (asOf_monotone w_t φ)
 
+/-- The restriction is the prefix instance of the growth-generic one
+    (`asOfAlong`, `Core.Growth`), over which Refutation holds for any
+    transitive growth (`asOfAlong_verifiable`). -/
+theorem asOf_eq_asOfAlong (w_t : Record Entry) (φ : Claim Entry Context) :
+    asOf w_t φ = asOfAlong (prefixGrowth Entry) w_t φ := rfl
+
 end ListModel
 
 /-! ## `failureMode` — the ordered gates

@@ -36,7 +36,11 @@ starts or stops using a law fails the build.
   the oracle forms state no Certifiability. The list model's snapshot form
   builds a verifier that needs the commitment injective, which is
   `Factoring.prefix_commitment_binds`, so its sufficiency half charges
-  Incompressibility as well.
+  Incompressibility as well. One more biconditional is registered, not a
+  form of the characterization: `Factoring.oracle_certifiable_iff`,
+  certifiability at the oracle as determination. Its `Iff.mp` reads a
+  certifiable claim as determined and charges Determination; its `Iff.mpr`
+  builds a checker for a determined claim and charges nothing.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
@@ -89,7 +93,7 @@ structure Law where
   /-- The declarations that state it. -/
   decls : Array Name
 
-/-- A biconditional stating the characterization, charged by the half a proof
+/-- A registered biconditional, charged by the half a proof
     uses: `mp` names the laws its necessity half charges, `mpr` those its
     sufficiency half charges. -/
 structure Halves where
@@ -126,7 +130,8 @@ def laws : Array Law := #[
   { name := "Admission"
     decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_enduring] },
+    decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
+      ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
   { name := "Equivocation"
     decls := #[``Instance.Identity.oneView_agreement_undetermined,
       ``Instance.Identity.oneView_agreement_no_scheme,
@@ -146,14 +151,16 @@ def laws : Array Law := #[
     decls := #[``Transport.forced_of_readsLift,
       ``Transport.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Effective.Connectives.sound_rules_below] },
+    decls := #[``Monimic.Connectives.no_exact_rule, ``Monimic.Connectives.and_det_summary_injective,
+      ``Monimic.Connectives.and_mono_summary_injective, ``Monimic.Connectives.or_det_summary_injective,
+      ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
   { name := "Boundary"
     decls := #[``Monimic.PositionalBoundary.representation,
       ``Monimic.PositionalBoundary.representation_fold] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
-    with the laws each half charges. -/
+    and certifiability at the oracle, with the laws each half charges. -/
 def halves : Array Halves :=
   let enduring := #["Determination", "Certifiability", "Endurance"]
   let snapshot := #["Determination", "Certifiability"]
@@ -167,7 +174,11 @@ def halves : Array Halves :=
       mpr := suff },
     { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``Effective.characterization, mp := enduring, mpr := suff }]
+    { decl := ``Effective.characterization, mp := enduring, mpr := suff },
+    -- At the oracle certifiability is determination: reading a certifiable
+    -- claim as determined uses the gate, building a checker for a determined
+    -- one uses nothing.
+    { decl := ``Factoring.oracle_certifiable_iff, mp := #["Determination"], mpr := #[] }]
 
 /-! ## The traversal -/
 

@@ -359,6 +359,30 @@ info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical
 #print axioms Monimic.Connectives.no_exact_rule
 
 /--
+info: 'Monimic.Connectives.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.and_det_summary_injective
+
+/--
+info: 'Monimic.Connectives.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.and_mono_summary_injective
+
+/--
+info: 'Monimic.Connectives.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.or_det_summary_injective
+
+/--
+info: 'Monimic.Connectives.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.exact_not_rule
+
+/--
 info: 'Effective.Connectives.Tagged.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -417,6 +441,12 @@ info: 'Monimic.PositionalBoundary.compactRange_prefix_le' depends on axioms: [pr
 -/
 #guard_msgs in
 #print axioms Monimic.PositionalBoundary.compactRange_prefix_le
+
+/--
+info: 'Monimic.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.PositionalBoundary.peak_count_not_flat
 
 /--
 info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
@@ -633,6 +663,54 @@ info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms Effective.presence_endures_iff_erases_nothing
+
+/--
+info: 'Instance.MonimicGrade.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.MonimicGrade.closed_endures
+
+/--
+info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.MonimicGrade.endures_not_closed
+
+/--
+info: 'Factoring.asOfAlong_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOfAlong_verifiable
+
+/--
+info: 'Factoring.refuted_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.refuted_verifiable
+
+/--
+info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.vouch_refutation_endures
+
+/--
+info: 'Docimastic.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.provenanceFloorByBasis_iff
+
+/--
+info: 'Docimastic.linRealization' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.linRealization
+
+/--
+info: 'Docimastic.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.openSurface_of_linRecord
 
 /-! ## What each law rests on
 
@@ -1325,6 +1403,21 @@ example :
   ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
     splitDiverge_determined id, divergence_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩
+
+/-! ### (w) evidence names a part: `Identified` both ways. The ceiling's
+witness artifact and the paper graded by its own calculus, whose parts are
+numbered positionally, are identified; the closure behind
+`provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
+is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/
+
+example : Docimastic.Identified Docimastic.wNode := by decide +kernel
+
+example : Docimastic.Identified (Instance.Grades.paper Instance.SelfInstance.claims) := by
+  decide +kernel
+
+example : ¬ Docimastic.Identified
+    (Docimastic.Node.derived (Payload := Bool) 2 true
+      [Docimastic.Node.derived 1 true [], Docimastic.Node.derived 1 false []]) := by decide +kernel
 
 end Checks
 

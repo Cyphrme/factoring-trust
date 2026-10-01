@@ -174,6 +174,27 @@ theorem declaration_alone_never_closes (wellFormed : Payload → Bool) (labelOf 
   · simp only [Bool.not_eq_true] at hest
     simp [hest] at hclosed
 
+/-- A `closed` node passes the domain's own closure test over its own
+    payload: `classify`'s `closed` branch is guarded by `closureOk payload`,
+    so no evidence reaches `closed` past a failing test. -/
+theorem closed_passes_closureOk (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    (i : Nat) (payload : Payload) (inputs : List (Node Payload))
+    (hclosed : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) = .closed) :
+    closureOk payload = true := by
+  simp only [classify] at hclosed
+  by_cases hest : established wellFormed labelOf P σ i payload = true
+  · simp only [hest, Bool.not_true, if_neg (by simp : ¬ ((false : Bool) = true))] at hclosed
+    by_cases hcascade :
+        (closureOk payload && corroborated P σ (Node.derived i payload inputs) &&
+          inputs.attach.all fun p => p.1.seed? ||
+            decide (classify wellFormed labelOf closureOk P σ p.1 = .closed)) = true
+    · simp only [Bool.and_eq_true_iff] at hcascade
+      exact hcascade.1.1
+    · simp [hcascade] at hclosed
+  · simp only [Bool.not_eq_true] at hest
+    simp [hest] at hclosed
+
 /-- **`given_iff_seed`**:`classify` puts `m` in `.given` exactly when `m`
     is a declared seed. It is an iff because of the split above: `.given`
     is reached only through `.ground`'s `isSeed = true` branch, a non-seed
