@@ -44,6 +44,16 @@ once recorded, stays recorded; a refutation of it, once recorded, stays
 recorded beside it; and every verdict read at an evidence record stays the
 verdict as of that record. A false vouch is therefore on record as false for good,
 against the signer who made it, and verifiably so.
+
+## The party relied on
+
+A vouch also answers whom a part's witness is. The party relied on for a part
+is the party the record names behind it or, where the record names none, the
+party the world holds (`reliedOnClaim`). At one record that claim is
+determined exactly when the record names a party (`reliedOnClaim_determined_at_iff`),
+and where the record names none it is not monotone: the next vouch
+overturns it (`reliedOnClaim_not_monotone`). `Evidence.Accounting` reads it
+over an artifact's closure, where it characterizes the provenance threshold.
 -/
 
 namespace Evidence
@@ -159,5 +169,79 @@ theorem vouch_refutation_verifiable {Context Comm : Type}
     Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
       (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e) :=
   refuted_verifiable (fun _ _ h => h) Γ v refutes
+
+/-! ## The party relied on
+
+A part's own binding claim owes a witness at every grade. The next question is
+whom that witness is: the party relied on for the part. `Names` reads the
+record's answer, an admitted vouch for the part's own id at its own label;
+`reliedOnClaim` reads the party relied on as the party the record names or,
+where it names none, the party the world holds, which is the context. -/
+
+/-- The record names `s` as the party behind `m`: an admitted vouch by `s`
+    for `m`'s own id at `m`'s own label. A `ground` part has no label, so
+    nothing names a party for it. -/
+def Names (labelOf : Payload → Label) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) : Node Payload → Signer → Prop
+  | .ground _ _, _ => False
+  | .derived i payload _, s => P.admittedVoucher s = true ∧ Item.vouch s i (labelOf payload) ∈ σ
+
+/-- **The party relied on for `m`**, read at an evidence record with the
+    world's party as the context: `p` is relied on when the record names `p`
+    behind `m`, or, where the record names no one, when `p` is the party the
+    world holds. -/
+def reliedOnClaim (labelOf : Payload → Label) (P : Policy Signer) (m : Node Payload) (p : Signer) :
+    Claim (Item Signer Label) Signer :=
+  fun σ x => Names labelOf P σ m p ∨ ((∀ s, ¬ Names labelOf P σ m s) ∧ x = p)
+
+omit [DecidableEq Label] in
+/-- A party named at `σ` stays named at every record that includes `σ`. -/
+theorem names_mono {labelOf : Payload → Label} {P : Policy Signer}
+    {σ σ' : EvidenceRecord Signer Label} (h : Incl σ σ') {m : Node Payload} {s : Signer} :
+    Names labelOf P σ m s → Names labelOf P σ' m s := by
+  cases m with
+  | ground => exact id
+  | derived i payload xs => exact fun ⟨ha, hv⟩ => ⟨ha, h _ hv⟩
+
+omit [DecidableEq Label] in
+/-- **At one record, the party relied on is fixed exactly when the record
+    names one.** Given two distinct parties, the claim reads the same at
+    every context for every `p` exactly when the record names someone behind
+    `m`; where it names no one, the world's party decides it. -/
+theorem reliedOnClaim_determined_at_iff (hnt : ∃ s s' : Signer, s ≠ s')
+    (labelOf : Payload → Label) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    (m : Node Payload) :
+    (∀ p x x', reliedOnClaim labelOf P m p σ x ↔ reliedOnClaim labelOf P m p σ x') ↔
+      ∃ s, Names labelOf P σ m s := by
+  constructor
+  · intro h
+    refine Classical.byContradiction fun hn' => ?_
+    have hn : ∀ s, ¬ Names labelOf P σ m s := fun s hs => hn' ⟨s, hs⟩
+    obtain ⟨s, s', hne⟩ := hnt
+    have := (h s s s').mp (Or.inr ⟨hn, rfl⟩)
+    rcases this with hc | ⟨_, he⟩
+    · exact hn s hc
+    · exact hne he.symm
+  · rintro ⟨s, hs⟩ p x x'
+    have hno : ¬ ∀ t, ¬ Names labelOf P σ m t := fun h => h s hs
+    simp only [reliedOnClaim, hno, false_and, or_false]
+
+omit [DecidableEq Label] in
+/-- **Where the record names no one, the party relied on is not monotone.**
+    At the empty record the world's party `p` is the one relied on for a
+    derived part; once an admitted signer `s ≠ p` vouches for it, `s` is
+    named and `p` is not. -/
+theorem reliedOnClaim_not_monotone (labelOf : Payload → Label) (P : Policy Signer)
+    (i : Nat) (payload : Payload) (xs : List (Node Payload)) (p s : Signer) (hne : s ≠ p)
+    (hs : P.admittedVoucher s = true) :
+    ¬ Monotone (inclGrowth (Item Signer Label))
+      (reliedOnClaim labelOf P (.derived i payload xs) p) := by
+  intro hmono
+  have h0 : reliedOnClaim labelOf P (.derived i payload xs) p [] p :=
+    Or.inr ⟨fun _ h => by simp [Names] at h, rfl⟩
+  have h1 := hmono [] [Item.vouch s i (labelOf payload)] p h0 (fun _ h => by simp at h)
+  rcases h1 with ⟨_, hv⟩ | ⟨hn, _⟩
+  · simp at hv; exact hne hv.symm
+  · exact hn s ⟨hs, by simp⟩
 
 end Evidence

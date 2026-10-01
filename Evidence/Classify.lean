@@ -35,7 +35,10 @@ The provenance threshold is the first threshold named beyond them: that no
 part beneath the artifact is anonymous. It is not forced. It is named for
 accountability, whether the witness a part owes has been named in the
 record, and it splits the open grade by establishment into anonymous and
-vouched (`vouched_iff`). With it the landmarks give exactly the four grades
+vouched (`vouched_iff`). In the core's own terms it is where the party
+relied on for each part is fixed by the record
+(`provenanceThreshold_iff_reliedOn_determined`), which characterizes the
+threshold without forcing it. With it the landmarks give exactly the four grades
 `classify` displays: no coarser grading defines all three, and none finer is
 needed for them (`landmarks_injective`, `grades_coarsest`).
 

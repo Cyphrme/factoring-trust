@@ -23,11 +23,18 @@ each naming that part (`total_carries_both_species`). As the evidence record
 grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
 the threshold is met.
+
+The provenance threshold is characterized in the core's own terms: given two
+distinct parties, it holds exactly when every derived part is well formed and,
+for every non-seed part, the party relied on is fixed by the record
+(`provenanceThreshold_iff_reliedOn_determined`). Below it a part owes a
+witness for its own witness; at it, every part's witness is named and stays
+named (`reliedOnClaim_monotone_of_provenanceThreshold`).
 -/
 
 namespace Evidence
 
-open Factoring (Incl inclGrowth Monotone)
+open Factoring (Claim Determined Growth Incl incl_refl inclGrowth Monotone)
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
@@ -157,6 +164,100 @@ def ProvenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → L
   ∀ m ∈ depclosure a, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
       established wellFormed labelOf P σ i payload = true
+
+/-! ### The threshold, characterized
+
+The provenance threshold read in the core's own terms: it is where the party
+relied on for every non-seed part (`reliedOnClaim`) is fixed by the record.
+Below it a part owes a witness for its own witness; at it, every part's
+witness is named and stays named. This characterizes the threshold; it does
+not force it, since `established` is well-formedness together with a named
+party (`established_iff`) and determination of the party relied on is that
+same naming (`reliedOnClaim_determined_at_iff`). -/
+
+/-- The records grown from `σ₀`, growing by inclusion. -/
+def cone (σ₀ : EvidenceRecord Signer Label) : Growth {σ : EvidenceRecord Signer Label // Incl σ₀ σ} :=
+  ⟨fun w w' => Incl w.1 w'.1, fun w => incl_refl w.1⟩
+
+/-- A claim read only from `σ₀` on. -/
+def from₀ {X : Type} (σ₀ : EvidenceRecord Signer Label) (φ : Claim (Item Signer Label) X) :
+    {σ : EvidenceRecord Signer Label // Incl σ₀ σ} → X → Prop :=
+  fun w x => φ w.1 x
+
+/-- `established` is well-formedness together with a named party. -/
+theorem established_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (i : Nat) (payload : Payload)
+    (xs : List (Node Payload)) :
+    established wellFormed labelOf P σ i payload = true ↔
+      wellFormed payload = true ∧ ∃ s, Names labelOf P σ (.derived i payload xs) s := by
+  simp only [established, Bool.and_eq_true, List.any_eq_true, Names]
+  refine and_congr_right fun _ => ⟨fun ⟨e, he, h⟩ => ?_, fun ⟨s, ha, hv⟩ => ⟨_, hv, ?_⟩⟩
+  · cases e with
+    | vouch s t l =>
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+        obtain ⟨⟨ha, rfl⟩, rfl⟩ := h
+        exact ⟨s, ha, he⟩
+    | corroboration => simp at h
+  · simp [ha]
+
+/-- **The provenance threshold is where the party relied on is fixed.** Read
+    the party relied on for a part as the party the record names or, where
+    it names none, the party the world holds. Then, given two distinct
+    parties, every non-seed part beneath `a` is established at `σ₀` exactly
+    when every derived part is well formed and, for every non-seed part, the
+    party relied on is determined from `σ₀` on. -/
+theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s ≠ s')
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
+    (σ₀ : EvidenceRecord Signer Label) (a : Node Payload) :
+    ProvenanceThreshold wellFormed labelOf P σ₀ a ↔
+      (∀ m ∈ depclosure a, ∀ i payload xs, m = Node.derived i payload xs →
+          wellFormed payload = true) ∧
+        ∀ m ∈ depclosure a, m.seed? = false →
+          ∀ p, Determined (from₀ σ₀ (reliedOnClaim labelOf P m p)) := by
+  have det_iff : ∀ m : Node Payload,
+      (∀ p, Determined (from₀ σ₀ (reliedOnClaim labelOf P m p))) ↔ ∃ s, Names labelOf P σ₀ m s := by
+    intro m
+    constructor
+    · intro h
+      exact (reliedOnClaim_determined_at_iff hnt labelOf P σ₀ m).mp
+        fun p x x' => h p ⟨σ₀, incl_refl σ₀⟩ x x'
+    · rintro ⟨s, hs⟩ p w x x'
+      exact (reliedOnClaim_determined_at_iff hnt labelOf P w.1 m).mpr
+        ⟨s, names_mono w.2 hs⟩ p x x'
+  constructor
+  · intro h
+    refine ⟨fun m hm i payload xs he => ?_, fun m hm hns => ?_⟩
+    · subst he
+      obtain ⟨i', payload', xs', he', hest⟩ := h _ hm rfl
+      cases he'
+      exact ((established_iff wellFormed labelOf P σ₀ i payload xs).mp hest).1
+    · obtain ⟨i, payload, xs, rfl, hest⟩ := h m hm hns
+      exact (det_iff _).mpr ((established_iff wellFormed labelOf P σ₀ i payload xs).mp hest).2
+  · rintro ⟨hwf, hdet⟩ m hm hns
+    obtain ⟨s, hs⟩ := (det_iff m).mp (hdet m hm hns)
+    cases m with
+    | ground => exact hs.elim
+    | derived i payload xs =>
+        exact ⟨i, payload, xs, rfl, (established_iff wellFormed labelOf P σ₀ i payload xs).mpr
+          ⟨hwf _ hm i payload xs rfl, s, hs⟩⟩
+
+/-- **And it stays fixed.** From a record at the provenance threshold, the
+    party relied on for each non-seed part is monotone as evidence grows:
+    every part's witness is named and stays named. Below the threshold it is
+    not (`reliedOnClaim_not_monotone`). -/
+theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (P : Policy Signer) (σ₀ : EvidenceRecord Signer Label)
+    (a : Node Payload) (h : ProvenanceThreshold wellFormed labelOf P σ₀ a) :
+    ∀ m ∈ depclosure a, m.seed? = false →
+      ∀ p, Monotone (cone σ₀) (from₀ σ₀ (reliedOnClaim labelOf P m p)) := by
+  intro m hm hns p w w' x hφ hg
+  obtain ⟨i, payload, xs, rfl, hest⟩ := h m hm hns
+  obtain ⟨s, hs⟩ := ((established_iff wellFormed labelOf P σ₀ i payload xs).mp hest).2
+  have named : ∀ v : {σ : EvidenceRecord Signer Label // Incl σ₀ σ},
+      from₀ σ₀ (reliedOnClaim labelOf P (.derived i payload xs) p) v x ↔
+        Names labelOf P v.1 (.derived i payload xs) p := fun v =>
+    ⟨fun h => h.elim id fun ⟨hn, _⟩ => (hn s (names_mono v.2 hs)).elim, Or.inl⟩
+  exact (named w').mpr (names_mono hg ((named w).mp hφ))
 
 -- ===========================================================================
 -- Distance to the ceiling

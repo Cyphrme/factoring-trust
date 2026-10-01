@@ -1737,6 +1737,19 @@ info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.closedClaim_monotone
 
 /--
+info: @Evidence.reliedOnClaim_not_monotone : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
+  (P : Evidence.Policy Signer) (i : ℕ) (payload : Payload) (xs : List (Evidence.Node Payload)) (p s : Signer),
+  s ≠ p →
+    P.admittedVoucher s = true →
+      ¬Factoring.Monotone (Factoring.inclGrowth (Evidence.Item Signer Label))
+          (Evidence.reliedOnClaim labelOf P (Evidence.Node.derived i payload xs) p)
+---
+info: 'Evidence.reliedOnClaim_not_monotone' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.reliedOnClaim_not_monotone
+
+/--
 info: @Evidence.distance_eq_card_established : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
@@ -1771,6 +1784,38 @@ info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, 
 -/
 #guard_msgs in
 #flagship Evidence.total_subset_provenance_threshold
+
+/--
+info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
+  (∃ s s', s ≠ s') →
+    ∀ (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
+      (σ₀ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+      Evidence.ProvenanceThreshold wellFormed labelOf P σ₀ a ↔
+        (∀ m ∈ Evidence.depclosure a,
+            ∀ (i : ℕ) (payload : Payload) (xs : List (Evidence.Node Payload)),
+              m = Evidence.Node.derived i payload xs → wellFormed payload = true) ∧
+          ∀ m ∈ Evidence.depclosure a,
+            m.seed? = false →
+              ∀ (p : Signer), Factoring.Determined (Evidence.from₀ σ₀ (Evidence.reliedOnClaim labelOf P m p))
+---
+info: 'Evidence.provenanceThreshold_iff_reliedOn_determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.provenanceThreshold_iff_reliedOn_determined
+
+/--
+info: @Evidence.reliedOnClaim_monotone_of_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
+  (σ₀ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.ProvenanceThreshold wellFormed labelOf P σ₀ a →
+    ∀ m ∈ Evidence.depclosure a,
+      m.seed? = false →
+        ∀ (p : Signer), Factoring.Monotone (Evidence.cone σ₀) (Evidence.from₀ σ₀ (Evidence.reliedOnClaim labelOf P m p))
+---
+info: 'Evidence.reliedOnClaim_monotone_of_provenanceThreshold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.reliedOnClaim_monotone_of_provenanceThreshold
 
 /--
 info: Evidence.distance_diamond_shared : Evidence.distance (fun x ↦ true) (fun x ↦ ()) (fun x ↦ true)
