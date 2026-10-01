@@ -6,6 +6,7 @@ import Effective.Connectives
 import Effective.Profiles
 import Effective.PositionalHonest
 import Effective.Necessity
+import Effective.NormalForm
 
 /-!
 # Effective — the computable stratum

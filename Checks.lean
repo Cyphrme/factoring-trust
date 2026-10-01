@@ -856,10 +856,10 @@ example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
     Factoring.Monotone (prefixGrowth ℕ) (present (Entry := ℕ) Bool 3) :=
   ⟨present_determined 3, present_monotone 3⟩
 
-/-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
+/-- (e) `lift_snapshot_scheme_iff`'s forward half at `Entry := ℕ`: a
     lifted inclusion claim (A's claim "entry 3 is in the record"), with the
-    computable injective carrier `Encodable.encode` and `idCommitment` —
-    B then has a snapshot verifier with a computable check. -/
+    computable carrier `Encodable.encode` and `idCommitment` — B then has a
+    snapshot verifier with a computable check. -/
 example :
     Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (idCommitment (Entry := ℕ)).C Eq
@@ -867,10 +867,10 @@ example :
         (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
         (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
-      (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
-      (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode
+      (id : Record ℕ → Record ℕ) Computable.id
       (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))
-      (idCommitment (Entry := ℕ)) Computable.id).mpr
+      (idCommitment (Entry := ℕ)) Computable.id).1
     (Effective.present_certifiable (Entry := ℕ) Bool 3)
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
