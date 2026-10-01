@@ -53,8 +53,10 @@ whose negation has exactly `Profile.neg` of it (`not_optimalG`); any rule
 sound on every claim reports no bit these do not (`sound_rules_belowG`).
 No rule from the parts' profiles is exact (`no_exact_ruleG`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
-differ in determination. Negation is exact once the profile carries its
-negation's two bits (`Factoring.exact_not_ruleG`, at every stratum).
+differ in determination. The same holds of the three conditions with
+certifiability over the record, at every stratum and context
+(`Factoring.no_exact_rule`), and negation is exact once the summary carries
+its negation's two bits (`Factoring.exact_not_rule`).
 -/
 
 namespace Effective.Profiles
