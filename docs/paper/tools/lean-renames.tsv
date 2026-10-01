@@ -221,3 +221,181 @@ Instance.Identity.oneView_agreement_undetermined	Factoring.oneView_agreement_und
 Instance.Identity.divergence_monotone	Factoring.divergence_monotone	generalized	5	over a pair of growth maps into a transitive, down-linear growth
 Transport.snapshotScheme_complete	Checks.Strength.Base.ck5.Transport.snapshotScheme_complete	frozen	5	stated over the snapshot construction's own verifier, which earlier evidence names
 Transport.snapshotScheme_imageSound	Checks.Strength.Base.ck5.Transport.snapshotScheme_imageSound	frozen	5	stated over the snapshot construction's own verifier, which earlier evidence names
+Monimic.Grammar.Cell	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell	frozen	6a	the six cells retire; the cube of profiles indexes what a claim is
+Monimic.Grammar.Cell.det	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.det	frozen	6a	a cell bit, frozen with the cells
+Monimic.Grammar.Cell.cert	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.cert	frozen	6a	a cell bit, frozen with the cells
+Monimic.Grammar.Cell.mono	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.mono	frozen	6a	a cell bit, frozen with the cells
+Monimic.Grammar.Cell.ofBits	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.ofBits	frozen	6a	reads bits back as a cell, frozen with the cells
+Monimic.Grammar.Cell.meet	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.meet	frozen	6a	the rule for and and or over cells, frozen with the cells
+Monimic.Grammar.Cell.neg	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.neg	frozen	6a	the rule for not over cells, frozen with the cells
+Monimic.Grammar.Cell.le	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.le	frozen	6a	the order on cells, frozen with the cells
+Monimic.Grammar.Cell.positiveSignature	Checks.Strength.Base.ck6a.Monimic.Grammar.Cell.positiveSignature	frozen	6a	a cell positive signature, frozen with the cells
+Monimic.Grammar.Term	Checks.Strength.Base.ck6a.Monimic.Grammar.Term	frozen	6a	the flat query terms, cut with the flat grammar
+Monimic.Grammar.denote	Checks.Strength.Base.ck6a.Monimic.Grammar.denote	frozen	6a	the flat denotation, cut with the flat grammar
+Monimic.Connectives.Holds	Checks.Strength.Base.ck6a.Monimic.Connectives.Holds	frozen	6a	a cell holding of a claim, frozen with the cells
+Monimic.Connectives.Exact	Checks.Strength.Base.ck6a.Monimic.Connectives.Exact	frozen	6a	a claim exact cell, frozen with the cells
+Effective.Connectives.ExactC	Checks.Strength.Base.ck6a.Effective.Connectives.ExactC	frozen	6a	exact cells at the computable stratum, frozen with the cells
+Effective.Connectives.haltClaim	Checks.Strength.Base.ck6a.Effective.Connectives.haltClaim	frozen	6a	the halting claim over naturals, generalized to any alphabet naming programs
+Monimic.PositionalGrammar.PositionalTerm.cell	Checks.Strength.Base.ck6a.Monimic.PositionalGrammar.PositionalTerm.cell	frozen	6a	a term row as a cell, frozen with the cells
+Effective.HonestGrammar.certSignature	Checks.Strength.Base.ck6a.Effective.HonestGrammar.certSignature	frozen	6a	the checked rows obligation over cells, frozen with the cells
+Effective.PositionalHonest.HonestPositionalTerm	Checks.Strength.Base.ck6a.Effective.PositionalHonest.HonestPositionalTerm	frozen	6a	an honest term over its profile, where it was over its cell
+Effective.Cells.absenceClaim_certifiable	Effective.absenceClaim_certifiable	rename	6a	beside the presence claim certifiability; its module retires with the cells
+Effective.Cells.cells_realized	Effective.Profiles.cells_of_cube	rename	6a	the same statement, now the cube image under (d, g, m) to (d, d and g, m)
+Effective.Composition.and_closed_row1_comp	Factoring.verifiable_positive_closure	replaced	6a	[RA15] 2: the verifiable claims close under and and or, which this states at every closed stratum
+Effective.Composition.or_closed_row1_comp	Factoring.verifiable_positive_closure	replaced	6a	[RA15] 2: the verifiable claims close under and and or, which this states at every closed stratum
+Monimic.Composition.and_closed_row1	Factoring.verifiable_positive_closure	replaced	6a	[RA15] 2: the verifiable claims close under and and or, which this states at every closed stratum
+Monimic.Composition.or_closed_row1	Factoring.verifiable_positive_closure	replaced	6a	[RA15] 2: the verifiable claims close under and and or, which this states at every closed stratum
+Effective.Connectives.Tagged.no_overclaim	Effective.PositionalHonest.TaggedG.no_overclaim	restated	6a	[RA14] #55: tags over profiles with positional atoms, at an encoded context (narrowing signed)
+Effective.Connectives.and_optimal	Effective.Profiles.and_optimalG	generalized	6a	restated over the cube of profiles; the cell form follows through C = D and G
+Effective.Connectives.or_optimal	Effective.Profiles.or_optimalG	generalized	6a	restated over the cube of profiles; the cell form follows through C = D and G
+Effective.Connectives.not_optimal	Effective.Profiles.not_optimalG	generalized	6a	restated over the cube of profiles; the cell form follows through C = D and G
+Effective.Connectives.sound_rules_below	Effective.Profiles.sound_rules_belowG	generalized	6a	restated over the cube of profiles; the cell form follows through C = D and G
+Effective.HonestGrammar.HonestTerm.no_overclaim	Effective.HonestGrammar.HonestTerm.no_overclaim	lost	6a	[RA14] #38: the flat honest layer is cut with the flat grammar
+Effective.HonestGrammar.row1_cannot_overclaim	Effective.HonestGrammar.row1_cannot_overclaim	lost	6a	[RA14] #39: the flat honest layer is cut with the flat grammar
+Effective.HonestGrammar.row3_cannot_overclaim	Effective.HonestGrammar.row3_cannot_overclaim	lost	6a	[RA14] #40: the flat honest layer is cut with the flat grammar
+Effective.PositionalHonest.row1_cannot_overclaim	Effective.PositionalHonest.checkedFixed_cannot_overclaim	restated	6a	[RA14] #43: no checker decides the checked fixed attempt, at any context
+Effective.PositionalHonest.row3_cannot_overclaim	Effective.PositionalHonest.checkedMoving_cannot_overclaim	restated	6a	[RA14] #44: no checker decides the checked moving attempt, at any context
+Effective.PositionalHonest.term_cell_positive_sound	Effective.PositionalHonest.term_positive_sound	generalized	6a	restated over the cube: a term profile positive signature holds of its denotation
+Monimic.Cells.undetermined_cell_empty	Factoring.determination_face	replaced	6a	an undetermined claim has no verifier with the context hidden
+Monimic.Cells.undetermined_cell_empty_nonmonotone	Factoring.determination_face	replaced	6a	an undetermined claim has no verifier with the context hidden
+Monimic.Connectives.exact_not_rule	Factoring.exact_not_rule	restated	6a	[RA14] #54: over five bits, at any stratum and growth, no side condition
+Monimic.Connectives.holds_and	Factoring.certifiable_and	restated	6a	[RA15] 2: the rule soundness for and, condition by condition; with and_determined, and_monotone
+Monimic.Connectives.holds_or	Factoring.CertifiableOr	restated	6a	[RA15] 2: the rule soundness for or, condition by condition; with or_determined, or_monotone
+Monimic.Connectives.holds_not	Factoring.not_determined_iff	restated	6a	[RA15] 2: the rule soundness for not keeps determination only
+Monimic.Connectives.no_exact_rule	Factoring.no_exact_rule	restated	6a	[RA14] #50: over the three-bit summary, at any stratum and context
+Monimic.Grammar.Cell.bits_iff	Effective.Profiles.cells_of_cube	replaced	6a	the six cells were the cube image; the triples they realize are cells_of_cube
+Monimic.Grammar.Term.cell_surjective	Monimic.Grammar.Term.cell_surjective	lost	6a	[RA14] #23: flat and cell-indexed; nominative adequacy is the positional adequacy_nominative
+Monimic.Grammar.denote_context_blind_empty	Monimic.PositionalGrammar.denote_context_blind_empty	restated	6a	[RA15] 1: positional #14 states it once the flat grammar is cut
+Monimic.Grammar.no_term_denotes_context_claim	Monimic.PositionalGrammar.no_term_denotes_context_claim	restated	6a	[RA15] 1: positional #15 states it once the flat grammar is cut
+Monimic.Grammar.row5_degenerate_determined_and_monotone	Monimic.PositionalGrammar.degenerate_determined_and_monotone	restated	6a	[RA14]: a constant-measure world read, positionally
+Monimic.Grammar.worldFixed_no_uniform_fold	Factoring.determined_iff_factors	replaced	6a	a denotation representable without the context is determined
+Monimic.PositionalGrammar.coverage_flat	Monimic.PositionalGrammar.coverage_moving	replaced	6a	coverage at the flat monoid over a list homomorphism, read at the whole record
+Monimic.PositionalGrammar.ofFlat_cell	Monimic.PositionalGrammar.ofFlat_cell	lost	6a	[RA14]: ofFlat keeps a constructor row; the nominative leg goes through adequacy_nominative
+Monimic.Grammar.Cell.meet	Factoring.conditions	restated	6a	[RA15] 2: the rule is the meet on the three-condition summary
+Monimic.Grammar.Cell.neg	Factoring.conditions	restated	6a	[RA15] 2: the rule for not keeps the determination bit of the summary
+Monimic.Grammar.Cell.positiveSignature	Effective.PositionalHonest.positiveSignature	replaced	6a	what a profile asserts of determination and monotonicity
+Monimic.Grammar.Term	Monimic.PositionalGrammar.PositionalTerm	replaced	6a	the query terms are positional; the flat grammar is cut
+Monimic.Grammar.Term.cell	Monimic.PositionalGrammar.PositionalTerm.profile	replaced	6a	a term kind declares a profile
+Effective.Connectives.computable_certifiableOr	Effective.Connectives.computable_certifiableOr	generalized	6a	[RA15] 4: over any encoded record type; the list form is its instance
+Effective.PositionalHonest.HonestPositionalTerm	Effective.PositionalHonest.HonestPositionalTerm	restated	6a	[RA14] #42: an honest term over its profile, checked record reads at any context
+Effective.PositionalHonest.HonestPositionalTerm.no_overclaim	Effective.PositionalHonest.HonestPositionalTerm.no_overclaim	restated	6a	[RA14] #42: no narrowing for record-reading atoms
+Monimic.PositionalGrammar.adequacy_nominative	Monimic.PositionalGrammar.adequacy_nominative	restated	6a	[RA15] 3: each of the six kinds realized with its profile exact on D and M
+Effective.Cells.cell_inhabited	Effective.Profiles.cube_realized	replaced	6a	every cell is the cube image of a realized profile
+Effective.Composition.certifiable_or	Effective.Connectives.certifiable_or	generalized	6a	over any encoded record type, beside the rule it serves
+Effective.Connectives.certifiable_comp	Effective.Connectives.certifiable_comp	generalized	6a	pulls back along a computable map of records of any encoded type
+Effective.Connectives.ExactC	Effective.Profiles.Exact	replaced	6a	a profile exact at the computable stratum over the log
+Effective.Connectives.Tagged	Effective.PositionalHonest.TaggedG	replaced	6a	tags over profiles with positional atoms
+Effective.Connectives.base	Effective.Profiles.baseClaim	replaced	6a	a base claim per profile
+Effective.Connectives.base_exact	Effective.Connectives.base_exact	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.base_fals	Effective.Connectives.base_fals	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.base_sat	Effective.Connectives.base_sat	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.exact_meet_of_bits	Effective.Connectives.exact_meet_of_bits	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.leftPart_exact	Effective.Connectives.leftPart_exact	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.rightPart_exact	Effective.Connectives.rightPart_exact	lost	6a	a fact of the cell-indexed base claims, which retire with the cells
+Effective.Connectives.emptyRecord_certifiable	Effective.Profiles.emptyClaim_certifiable	generalized	6a	over any encoded alphabet and context
+Effective.Connectives.exists_diverges	Effective.Profiles.exists_diverges	generalized	6a	over any alphabet naming programs
+Effective.Connectives.haltClaim	Effective.Profiles.haltClaim	replaced	6a	over any alphabet naming programs, at any context
+Effective.Connectives.haltClaim_certifiable	Effective.Profiles.haltClaim_certifiable	generalized	6a	over any alphabet naming programs, at any context
+Effective.Connectives.holds_iff_signature	Effective.PositionalHonest.holds_iff_signature	restated	6a	a profile holds exactly when its positive and given signatures do
+Effective.Connectives.leftPart	Effective.Profiles.leftPart	replaced	6a	the part with a given profile, on the left half
+Effective.Connectives.rightPart	Effective.Profiles.rightPart	replaced	6a	the part with a given profile, on the right half
+Effective.Connectives.trueClaim_exact	Effective.Profiles.trueClaim_exact	replaced	6a	the true claim has the top profile
+Effective.HonestGrammar.HonestTerm	Effective.PositionalHonest.HonestPositionalTerm	replaced	6a	honest terms are positional; the flat grammar is cut
+Effective.HonestGrammar.certSignature	Effective.PositionalHonest.checkSignature	replaced	6a	a checked kind obligation, over its profile
+Effective.HonestGrammar.foldAll_id	Monimic.PositionalGrammar.foldAll_list_id	rename	6a	beside the positional terms that use it
+Effective.HonestGrammar.row1HonestTerm	Effective.PositionalHonest.windowMemberTerm	replaced	6a	window membership as a checked term, positionally
+Effective.HonestGrammar.row1OverclaimAttempt	Effective.PositionalHonest.checkedFixedAttempt	replaced	6a	the checked fixed attempt, positionally
+Effective.HonestGrammar.row1_window_certifiable	Effective.PositionalHonest.member_window_certifiable	replaced	6a	window membership is certifiable, with the window bounds stated
+Effective.HonestGrammar.row4_window_not_certifiable	Effective.PositionalHonest.diverges_window_not_certifiable	rename	6a	beside the positional exhibits that use it
+Effective.HonestGrammar.row1OverclaimAttempt_denote	Effective.HonestGrammar.row1OverclaimAttempt_denote	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row1Term	Effective.HonestGrammar.row1Term	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row1_denote_iff	Effective.HonestGrammar.row1_denote_iff	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row1_det	Effective.HonestGrammar.row1_det	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row1_honest	Effective.HonestGrammar.row1_honest	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3HonestTerm	Effective.HonestGrammar.row3HonestTerm	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3OverclaimAttempt	Effective.HonestGrammar.row3OverclaimAttempt	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3OverclaimAttempt_denote	Effective.HonestGrammar.row3OverclaimAttempt_denote	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3Term	Effective.HonestGrammar.row3Term	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3_denote_iff	Effective.HonestGrammar.row3_denote_iff	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3_det	Effective.HonestGrammar.row3_det	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row3_honest	Effective.HonestGrammar.row3_honest	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row4Term	Effective.HonestGrammar.row4Term	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row4_denote_iff	Effective.HonestGrammar.row4_denote_iff	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row4_det	Effective.HonestGrammar.row4_det	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row4_not_certifiable	Effective.HonestGrammar.row4_not_certifiable	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row6Term	Effective.HonestGrammar.row6Term	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row6_denote_iff	Effective.HonestGrammar.row6_denote_iff	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.HonestGrammar.row6_det	Effective.HonestGrammar.row6_det	lost	6a	a flat honest-layer witness, cut with the flat grammar
+Effective.PositionalHonest.HonestPositionalTerm.ofFlat	Effective.PositionalHonest.HonestPositionalTerm.ofFlat	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.certSignature_congr	Effective.PositionalHonest.certSignature_congr	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.certSignature_ofFlat	Effective.PositionalHonest.certSignature_ofFlat	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.certifiable_and_computable	Effective.PositionalHonest.certifiable_and_computable	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.denote_ofFlat_iff	Effective.PositionalHonest.denote_ofFlat_iff	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.ordered_computable	Effective.PositionalHonest.ordered_computable	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.row1HonestTerm	Effective.PositionalHonest.windowMemberTerm	replaced	6a	window membership as a checked term, stated directly
+Effective.PositionalHonest.row1OverclaimAttempt	Effective.PositionalHonest.checkedFixedAttempt	replaced	6a	the checked fixed attempt, stated directly
+Effective.PositionalHonest.row3OverclaimAttempt	Effective.PositionalHonest.checkedMovingAttempt	replaced	6a	the checked moving attempt, stated directly
+Monimic.Connectives.Exact	Effective.Profiles.Exact	replaced	6a	a profile exact at the computable stratum over the log
+Monimic.Connectives.Holds	Effective.Profiles.Holds	replaced	6a	a profile holding at the computable stratum over the log
+Monimic.Connectives.Exact.unique	Monimic.Connectives.Exact.unique	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.ExactNeg	Monimic.Connectives.ExactNeg	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.Holds.le_of_exact	Monimic.Connectives.Holds.le_of_exact	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.NegCell	Monimic.Connectives.NegCell	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.NegCell.neg	Monimic.Connectives.NegCell.neg	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.NegCell.neg_neg	Monimic.Connectives.NegCell.neg_neg	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.exact_neg	Monimic.Connectives.exact_neg	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.exact_row2	Monimic.Connectives.exact_row2	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.exists_exact	Monimic.Connectives.exists_exact	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.instDecidableEqNegCell	Monimic.Connectives.instDecidableEqNegCell	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Connectives.instDecidableEqNegCell.decEq	Monimic.Connectives.instDecidableEqNegCell.decEq	lost	6a	a fact or device of the cells, which retire; the summaries are the conditions
+Monimic.Grammar.Cell	Factoring.Profile	replaced	6a	the cube of profiles, of which the six cells were the image
+Monimic.Grammar.Cell.le	Factoring.Profile.le	replaced	6a	the coordinatewise order on profiles
+Monimic.Grammar.Cell.cert	Monimic.Grammar.Cell.cert	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.det	Monimic.Grammar.Cell.det	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.mono	Monimic.Grammar.Cell.mono	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.ofBits	Monimic.Grammar.Cell.ofBits	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.ext_bits	Monimic.Grammar.Cell.ext_bits	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.meet_cert	Monimic.Grammar.Cell.meet_cert	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.meet_det	Monimic.Grammar.Cell.meet_det	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.meet_mono	Monimic.Grammar.Cell.meet_mono	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.meet_row1	Monimic.Grammar.Cell.meet_row1	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.neg_cert	Monimic.Grammar.Cell.neg_cert	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.neg_det	Monimic.Grammar.Cell.neg_det	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.neg_mono	Monimic.Grammar.Cell.neg_mono	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.ofBits_bits	Monimic.Grammar.Cell.ofBits_bits	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.Cell.row1_meet	Monimic.Grammar.Cell.row1_meet	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.instDecidableEqCell	Monimic.Grammar.instDecidableEqCell	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.instReprCell	Monimic.Grammar.instReprCell	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.instReprCell.repr	Monimic.Grammar.instReprCell.repr	lost	6a	a fact or device of the cells, which retire with them
+Monimic.Grammar.denote	Monimic.PositionalGrammar.denote	replaced	6a	the denotation of a positional term
+Monimic.Grammar.checkedMoving_determined	Monimic.Grammar.checkedMoving_determined	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.checkedMoving_not_monotone_of_separating	Monimic.Grammar.checkedMoving_not_monotone_of_separating	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row1_nondegenerate	Monimic.Grammar.row1_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row2_nondegenerate	Monimic.Grammar.row2_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row3_nondegenerate	Monimic.Grammar.row3_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row4_nondegenerate	Monimic.Grammar.row4_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row5_nondegenerate	Monimic.Grammar.row5_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.row6_nondegenerate	Monimic.Grammar.row6_nondegenerate	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.term_cell_positive_sound	Monimic.Grammar.term_cell_positive_sound	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.uncheckedFixed_also_sound	Monimic.Grammar.uncheckedFixed_also_sound	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.uncheckedMoving_determined	Monimic.Grammar.uncheckedMoving_determined	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.uncheckedMoving_not_monotone_of_separating	Monimic.Grammar.uncheckedMoving_not_monotone_of_separating	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.worldFixed_monotone	Monimic.Grammar.worldFixed_monotone	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.worldFixed_not_determined_of_separating	Monimic.Grammar.worldFixed_not_determined_of_separating	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.worldMoving_not_determined_of_separating	Monimic.Grammar.worldMoving_not_determined_of_separating	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.Grammar.worldMoving_not_monotone_of_separating	Monimic.Grammar.worldMoving_not_monotone_of_separating	lost	6a	a fact of the flat terms, cut with the flat grammar
+Monimic.PositionalGrammar.Ordered	Monimic.PositionalGrammar.Ordered	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat	Monimic.PositionalGrammar.denote_ofFlat	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_determined	Monimic.PositionalGrammar.denote_ofFlat_determined	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_monotone	Monimic.PositionalGrammar.denote_ofFlat_monotone	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_moving	Monimic.PositionalGrammar.denote_ofFlat_moving	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_not_determined	Monimic.PositionalGrammar.denote_ofFlat_not_determined	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_not_monotone	Monimic.PositionalGrammar.denote_ofFlat_not_monotone	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.denote_ofFlat_not_ordered	Monimic.PositionalGrammar.denote_ofFlat_not_ordered	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.ofFlat	Monimic.PositionalGrammar.ofFlat	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
+Monimic.PositionalGrammar.PositionalTerm.cell	Monimic.PositionalGrammar.PositionalTerm.profile	replaced	6a	a term kind declares a profile
+Checks.Strength.Monimic.Connectives.holds_and	Checks.Strength.Monimic.Connectives.holds_and	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
+Checks.Strength.Monimic.Connectives.holds_or	Checks.Strength.Monimic.Connectives.holds_or	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
+Checks.Strength.Monimic.Connectives.holds_not	Checks.Strength.Monimic.Connectives.holds_not	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
+Checks.Strength.Monimic.Connectives.exact_not_rule	Checks.Strength.Monimic.Connectives.exact_not_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
+Checks.Strength.Monimic.Connectives.no_exact_rule	Checks.Strength.Monimic.Connectives.no_exact_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
