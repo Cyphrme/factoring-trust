@@ -329,7 +329,7 @@ Effective.HonestGrammar.row6_det	Effective.HonestGrammar.row6_det	lost	6a	a flat
 Effective.PositionalHonest.HonestPositionalTerm.ofFlat	Effective.PositionalHonest.HonestPositionalTerm.ofFlat	lost	6a	the bridge from the flat grammar, cut with it
 Effective.PositionalHonest.certSignature_congr	Effective.PositionalHonest.certSignature_congr	lost	6a	the bridge from the flat grammar, cut with it
 Effective.PositionalHonest.certSignature_ofFlat	Effective.PositionalHonest.certSignature_ofFlat	lost	6a	the bridge from the flat grammar, cut with it
-Effective.PositionalHonest.certifiable_and_computable	Effective.PositionalHonest.certifiable_and_computable	lost	6a	the bridge from the flat grammar, cut with it
+Effective.PositionalHonest.certifiable_and_computable	Factoring.certifiable_and	replaced	6a	a computable predicate is certifiable (Effective.Connectives.certifiable_of_computablePred), and certifiability closes under and at the computable stratum
 Effective.PositionalHonest.denote_ofFlat_iff	Effective.PositionalHonest.denote_ofFlat_iff	lost	6a	the bridge from the flat grammar, cut with it
 Effective.PositionalHonest.ordered_computable	Effective.PositionalHonest.ordered_computable	lost	6a	the bridge from the flat grammar, cut with it
 Effective.PositionalHonest.row1HonestTerm	Effective.PositionalHonest.windowMemberTerm	replaced	6a	window membership as a checked term, stated directly
