@@ -61,7 +61,7 @@ A failure of one condition blocks verification at every setting where that
 condition's coordinate is live, whatever the other two coordinates are, and
 at any commitment function and reflexive reach (`determination_face`,
 `stratum_face`, `growth_face`). These are the three
-pick-two corners as the cube's three directions: an undetermined claim has no
+pick-two impossibilities as the cube's three directions: an undetermined claim has no
 verifier with the context hidden, at any stratum, commitment or reflexive
 reach (the reading behind CAP); a claim not certifiable given the context has
 none at the stratum (the reading behind Rice's theorem); a claim that

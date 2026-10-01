@@ -63,9 +63,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
   observer's settings: the context hidden or recorded, the stratum or the
   oracle, the growth or equality. Its three directions (each a parallel
-  class of four edges) are the pick-two corners (`determination_face`,
-  `stratum_face`, `growth_face`).
-* *CAP*, *EON*: the pick-two corners read as known trilemmas. CAP
+  class of four edges) are the pick-two impossibilities
+  (`determination_face`, `stratum_face`, `growth_face`).
+* *CAP*, *EON*: the pick-two impossibilities read as known trilemmas. CAP
   (consistency, availability, partition tolerance) at determination
   (`determination_face`, at the log `Log.determination_gate`); EON (eternal,
   offline, now) at growth (`growth_face`, at the log

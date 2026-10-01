@@ -5,7 +5,7 @@ import Log.ListModel
 # Log.Witnesses — witness claims at the log
 
 Claims at the log whose failures are exhibited rather than assumed, for the
-undetermined corners of the cube of profiles:
+undetermined profiles:
 
 * `exists_undetermined_monotone`: given two contexts, a claim that is
   monotone and not determined, "the context is `ξ₁`", which never reads the
@@ -14,7 +14,7 @@ undetermined corners of the cube of profiles:
   determined (`authoredAbsentClaim_not_determined`, given two contexts) nor
   monotone (`authoredAbsentClaim_not_monotone`).
 
-The determined corners' witnesses are part 1's running examples
+The determined profiles' witnesses are part 1's running examples
 (`Factoring.present`, `Factoring.absenceClaim`) and, where certifiability
 fails, `Effective.NonCertifiable`'s divergence claims. That every profile is
 some claim's is `Effective.Profiles.cube_realized`.
