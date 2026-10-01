@@ -367,12 +367,6 @@ def liftedClaim (embed : CommA → EB) (CA : Record EA → CommA)
     (ψ : Record EA → Prop) : Factoring.Claim EB Context := fun w _ => lift embed CA ψ w
 
 omit [Nonempty Context] in
-theorem liftedClaim_determined (embed : CommA → EB) (CA : Record EA → CommA)
-    (ψ : Record EA → Prop) :
-    Factoring.Determined (liftedClaim (Context := Context) embed CA ψ) :=
-  lift_determined embed CA ψ
-
-omit [Nonempty Context] in
 theorem liftedClaim_monotone {G : Growth (Record EB)} (hG : ErasesNothing G)
     (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
     Monotone G (liftedClaim (Context := Context) embed CA ψ) :=

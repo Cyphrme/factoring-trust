@@ -46,9 +46,6 @@ def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
 
 theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 
-theorem incl_trans {w w' w'' : Record Entry} (h₁ : Incl w w') (h₂ : Incl w' w'') :
-    Incl w w'' := fun e he => h₂ e (h₁ e he)
-
 /-- The inclusion growth: fact bases grow by inclusion. -/
 def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
 

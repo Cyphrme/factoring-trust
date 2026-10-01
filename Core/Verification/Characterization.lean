@@ -25,8 +25,7 @@ The module proves it in the order the dependencies run.
    snapshot leg (`snapshot`) is the characterization at the discrete growth,
    where a record grows only into itself, over an injective commitment.
 
-Around them: certifiability as determination plus a checker for the record's
-projection (`certifiable_iff`), and at the oracle as determination alone
+Around them: certifiability at the oracle as determination
 (`oracle_certifiable_iff`); the uniqueness of the factoring
 (`unique_fibred`); and the order in which verification fails (`failureMode`).
 The construction the reverse leg builds is named at the oracle at the end
@@ -169,13 +168,6 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
-/-- **No exact admission check without certifiability.** Where `φ` is not
-    certifiable at `S`, no admission check at `S` is both sound and
-    permissive — the contrapositive of `enforceable_iff_certifiable`. -/
-theorem not_enforceable_of_not_certifiable (eR : S.Enc R) (φ : R → X → Prop)
-    (h : ¬ Certifiable S eR φ) : ¬ Enforceable S eR φ :=
-  fun he => h ((enforceable_iff_certifiable eR φ).mp he)
-
 /-! ## The verifier the reverse leg builds -/
 
 section Verifier
@@ -274,18 +266,6 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
 
 /-! ## Certifiability, read -/
 
-/-- **Certifiability factors** into determination and a checker for the
-    record-only projection, the claim read at any one context. This is the only
-    place a witness context is needed. -/
-theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
-    Certifiable S eR φ ↔
-      Determined φ ∧ Certifiable S eR (fun w (_ : Unit) => φ w Classical.ofNonempty) := by
-  refine ⟨fun h => ⟨h.determined, ?_⟩, ?_⟩
-  · obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
-    exact ⟨W, eW, Chk, hChk, fun w _ => hφ w _⟩
-  · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
-    exact ⟨W, eW, Chk, hChk, fun w ξ => (hd w ξ _).trans (hφ w ())⟩
-
 /-- **At the oracle, certifiability is determination.** Every predicate is a
     verifier there, so a determined claim is decided by the checker whose
     certificate is a context at which the claim holds: determination carries
@@ -301,7 +281,7 @@ theorem oracle_certifiable_iff (φ : R → X → Prop) :
 Verification has four marginals, indexed by the stratum's power (the oracle,
 where every predicate is a verifier, or a bounded stratum) and by growth (none,
 the snapshot, or the record's growth): snapshot at the oracle is determination
-(`snapshot` with `certifiable_iff`, every projection certifiable at the oracle);
+(`snapshot` with `oracle_certifiable_iff`);
 snapshot at the stratum adds certifiability; enduring at the oracle adds
 monotonicity (`characterization`). `unique_fibred` shows those marginals force the
 factors: a factoring into a condition `A` on the claim, a condition `B` on the
@@ -454,12 +434,6 @@ along equality a snapshot verification, with nothing to prove. -/
 section Read
 
 variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
-
-/-- A snapshot-sound scheme forces `φ` to be determined: the collapse at
-    equality. -/
-theorem SnapshotSound.determined {s : Scheme S eC C φ}
-    (hsound : SnapshotSound s) : Determined φ :=
-  Verifiable.determined (fun _ => rfl) ⟨s, hsound⟩
 
 /-- Enduring soundness implies snapshot soundness, by reflexivity of growth. -/
 theorem enduringSound_snapshotSound {G : Growth R}

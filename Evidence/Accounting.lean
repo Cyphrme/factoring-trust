@@ -937,22 +937,10 @@ end Nonvacuity
 -- Strictness of the per-member accounting conclusions
 -- ===========================================================================
 
-/-! **A different question from non-vacuity.** Non-vacuity asks whether a
-statement's hypotheses are inhabited. **Strictness** asks whether its
-CONCLUSION says more than the degenerate reading it replaced — this module's
-completeness theorems once concluded with an
-unconstrained `∃ e ∈ basis a, ∃ s t, e = .corroboration s t`, a sentence in
-which the member being spoken about does not occur, hence identical for
-every member and satisfiable, for a closure of any size, by a single counted
-item. A referee who reads the two sections as one learns nothing from
-either.
-
-The pair below fixes the per-member reading in place. `total_pins_to_its_member`
-extracts the pin from real data — it has no proof against the anonymous
-conclusion, so relaxing the statement breaks the build.
-`anonymous_basis_claim_is_degenerate` exhibits the gap directly: a legitimate
-non-seed closure member at which the anonymous conclusion holds and the
-pinned one is refuted. -/
+/-! The completeness theorems above name the member they speak about: the
+counted corroboration targets that member's own id. At real data the pin is
+extracted below, so a statement that stopped naming its member would no
+longer prove it. -/
 
 section Strictness
 
@@ -968,42 +956,6 @@ theorem total_pins_to_its_member :
   have hid : wNode.id = i := by rw [hm]; rfl
   rw [hid]
   exact hcorr
-
-/-- `wNode` with an UNCOUNTED node above it: `wEvidence` names id 1 only, so id 2
-    carries no evidence of its own. -/
-def wUncounted : Node Unit := .derived 2 () [wNode]
-
-/-- **The anonymous conclusion is degenerate, and the pinned one is not.** At
-    `wUncounted` — a genuine non-seed member of its own closure — the
-    anonymous conclusion is satisfied outright by the items `wEvidence` supplies
-    for the DIFFERENT member below it, while the pinned conclusion is
-    refuted. `Total` necessarily fails here (last conjunct): were it to hold,
-    `total_carries_both_species` would supply the pin. That is the point —
-    the two conclusions are compared at a fixed member, which is where the
-    anonymous form's member-independence lived, and the theorem's own
-    hypotheses are untouched. -/
-theorem anonymous_basis_claim_is_degenerate :
-    wUncounted ∈ depclosure wUncounted ∧ wUncounted.seed? = false ∧
-      ((∃ e ∈ basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted,
-          ∃ s t, e = Item.corroboration s t) ∧
-        (∃ e ∈ basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted,
-          ∃ s t label, e = Item.vouch s t label)) ∧
-      ¬ (∃ s, Item.corroboration (Label := Unit) s wUncounted.id ∈
-          basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted) ∧
-      ¬ Total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted := by
-  refine ⟨self_mem_depclosure wUncounted, by simp [wUncounted, Node.seed?], ⟨?_, ?_⟩, ?_, ?_⟩
-  · refine ⟨Item.corroboration () 1, ?_, (), 1, rfl⟩
-    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?]
-  · refine ⟨Item.vouch () 1 (), ?_, (), 1, (), rfl⟩
-    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?]
-  · rintro ⟨s, hs⟩
-    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?] at hs
-  · refine unclosed_member_defeats_total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted
-      wUncounted (self_mem_depclosure wUncounted) (by simp [wUncounted, Node.seed?]) ?_
-    simp [wUncounted, wNode, classify, established, wWellFormed, wLabelOf, wPolicy, wEvidence]
 
 end Strictness
 
