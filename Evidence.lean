@@ -1,5 +1,5 @@
 import Evidence.Node
-import Evidence.Evidence
+import Evidence.Items
 import Evidence.Classify
 import Evidence.Claim
 import Evidence.Distinct
@@ -76,7 +76,7 @@ second domain — one fixed shape serves every domain here.
 ## Module map, in reading order
 
 * `Evidence.Node` — `Node`, `depclosure`, seeds.
-* `Evidence.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
+* `Evidence.Items` — `Evidence`, `EvidenceRecord`, `Policy`.
 * `Evidence.Classify` — `established`, `corroborated`, `classify`, and the
   cascade lemmas.
 * `Evidence.Claim` — closure as a claim of the calculus: monotone

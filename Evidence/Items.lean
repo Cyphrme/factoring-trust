@@ -1,7 +1,7 @@
 import Core.Owed.Cures
 
 /-!
-# Evidence — Evidence: the evidence record and its two species
+# Evidence — Items: the evidence record and its two species
 
 The artifact instance's records are evidence records: a `Factoring.Record`
 whose entries are signed evidence about an artifact's parts, growing by

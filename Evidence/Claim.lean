@@ -6,7 +6,7 @@ import Evidence.Classify
 `classify`'s verdict `closed`, read at an evidence record with a part as the
 context, is a claim of the calculus `Core.Verification` states once
 (`closedClaim`). Its records are evidence records, which grow by inclusion
-(`Evidence.Evidence`); its context is the part asked about. The three
+(`Evidence.Items`); its context is the part asked about. The three
 conditions read on it as on any other claim.
 
 * **Monotone** (`closedClaim_monotone`). `classify` only ever asks whether a
