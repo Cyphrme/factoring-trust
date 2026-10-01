@@ -10,15 +10,17 @@ commitment-function rows).
 
 * **The kernel.** Records a commitment identifies have the same growth
   neighbourhoods (`ker_nbhd`), and in particular each grows into the other
-  (`Commitment.ker'`). The commitment is the record up to records with the
-  same growth neighbourhoods; for a preorder, up to mutual growth.
-* **Binding, exactly where growth is antisymmetric.** Mutual growth is then
-  equality, so every commitment is injective. For a preorder the converse
-  holds too: the mutual-growth quotient is itself a commitment
-  (`quotientCommitment`), so binding is forced exactly where growth is
-  antisymmetric (`binding_iff_antisymm`). Away from preorders binding can hold
-  without antisymmetry (`every_commitment_binds`), so the sentence is a
-  sentence about preorders.
+  (`Commitment.ker'`). For a preorder, the commitment is the record up to
+  mutual growth; in general, up to neighbourhood equivalence (`NbhdEq`).
+* **Binding, exactly where growth separates records.** For a preorder,
+  binding is forced exactly where growth is antisymmetric
+  (`binding_iff_antisymm`). That is the preorder form of the general theorem:
+  for any reflexive growth, every commitment binds exactly when
+  neighbourhood-equivalent records are equal, since the neighbourhood
+  quotient is itself a commitment (`nbhdCommitment`,
+  `binding_iff_nbhd_separates`). Separation is strictly weaker than
+  antisymmetry: the triad's growth separates records without being
+  antisymmetric (`triadGrowth_not_antisymm`, `every_commitment_binds`).
 * **Binding, from uniform soundness.** A commitment function that admits a
   complete and sound verifier for every record-determined claim is injective,
   whatever the growth (`binding_forced_of_uniform_soundness`). Uniformity does
@@ -50,20 +52,11 @@ section Kernel
 
 variable {R Comm : Type} {G : Growth R}
 
-/-- **The kernel lies in mutual growth.** Records a commitment identifies grow
-    into each other: completeness gives each a proof from itself, which the
-    collision presents as a proof to the other, and soundness reads it as
-    growth. -/
-theorem Commitment.ker' (Γ : Commitment G Comm) (w w' : R) (h : Γ.C w = Γ.C w') :
-    G.grow w w' ∧ G.grow w' w := by
-  obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
-  obtain ⟨π', hπ'⟩ := Γ.complete w' w' (G.refl w')
-  exact ⟨Γ.sound w w' π (h ▸ hπ), Γ.sound w' w π' (h ▸ hπ')⟩
-
-/-- **The kernel, sharply.** Records a commitment identifies have the same
-    growth neighbourhoods on both sides: whatever grows into one grows into the
-    other, and whatever one grows into, so does the other. For a preorder this is
-    mutual growth (`Commitment.ker'`). -/
+/-- **The kernel.** Records a commitment identifies have the same growth
+    neighbourhoods on both sides: whatever grows into one grows into the
+    other, and whatever one grows into, so does the other. Completeness gives
+    each growth a proof, which the collision presents as a proof about the
+    other record, and soundness reads it as growth. -/
 theorem ker_nbhd (Γ : Commitment G Comm) {w w' : R} (h : Γ.C w = Γ.C w') :
     (∀ v, G.grow v w ↔ G.grow v w') ∧ (∀ v, G.grow w v ↔ G.grow w' v) := by
   refine ⟨fun v => ⟨fun hg => ?_, fun hg => ?_⟩, fun v => ⟨fun hg => ?_, fun hg => ?_⟩⟩
@@ -72,46 +65,85 @@ theorem ker_nbhd (Γ : Commitment G Comm) {w w' : R} (h : Γ.C w = Γ.C w') :
   · obtain ⟨π, hπ⟩ := Γ.complete w v hg; exact Γ.sound w' v π (h ▸ hπ)
   · obtain ⟨π, hπ⟩ := Γ.complete w' v hg; exact Γ.sound w v π (h ▸ hπ)
 
-/-- **The mutual-growth quotient is a commitment**, for a preorder: commit a
-    record to the records it grows into and back, and certify growth by naming
-    two representatives that grow. Soundness composes the representatives'
-    mutual growth with theirs by transitivity; completeness names the records
-    themselves. It identifies any two records that grow into each other. -/
-def quotientCommitment (G : Growth R) (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
-    Commitment G (R → Prop) where
-  C w := fun v => G.grow w v ∧ G.grow v w
-  VCProof := Unit
-  VC h₀ h _ := ∃ w₀ w, (fun v => G.grow w₀ v ∧ G.grow v w₀) = h₀ ∧
-    (fun v => G.grow w v ∧ G.grow v w) = h ∧ G.grow w₀ w
-  sound a b _ := by
-    rintro ⟨w₀, w, h₀, h, hg⟩
-    have ha : G.grow w₀ a ∧ G.grow a w₀ := (congrFun h₀ a).mpr ⟨G.refl a, G.refl a⟩
-    have hb : G.grow w b ∧ G.grow b w := (congrFun h b).mpr ⟨G.refl b, G.refl b⟩
-    exact htrans _ _ _ (htrans _ _ _ ha.2 hg) hb.1
-  complete a b hg := ⟨(), a, b, rfl, rfl, hg⟩
-
-/-- **Binding is forced exactly where growth is antisymmetric**, for a preorder.
-    Antisymmetry makes every commitment bind, since records a commitment
-    identifies grow into each other (`Commitment.ker'`). Conversely, the
-    mutual-growth quotient (`quotientCommitment`) is a commitment, and it
-    identifies any two records that grow into each other, so if every
-    commitment binds, growth is antisymmetric. -/
-theorem binding_iff_antisymm (G : Growth R)
-    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
-    (∀ (Comm : Type) (Γ : Commitment G Comm), ∀ w w', Γ.C w = Γ.C w' → w = w') ↔
-      ∀ w w', G.grow w w' → G.grow w' w → w = w' := by
-  constructor
-  · intro hbind w w' h₁ h₂
-    refine hbind _ (quotientCommitment G htrans) w w' (funext fun v => propext ?_)
-    exact ⟨fun ⟨hv₁, hv₂⟩ => ⟨htrans _ _ _ h₂ hv₁, htrans _ _ _ hv₂ h₁⟩,
-      fun ⟨hv₁, hv₂⟩ => ⟨htrans _ _ _ h₁ hv₁, htrans _ _ _ hv₂ h₂⟩⟩
-  · intro hanti Comm Γ w w' h
-    obtain ⟨h₁, h₂⟩ := Γ.ker' w w' h
-    exact hanti w w' h₁ h₂
+/-- **The kernel lies in mutual growth.** Records a commitment identifies grow
+    into each other: each grows into itself, so by `ker_nbhd` into the
+    other. -/
+theorem Commitment.ker' (Γ : Commitment G Comm) (w w' : R) (h : Γ.C w = Γ.C w') :
+    G.grow w w' ∧ G.grow w' w :=
+  let ⟨hin, hout⟩ := ker_nbhd Γ h
+  ⟨(hin w).mp (G.refl w), (hout w).mp (G.refl w)⟩
 
 end Kernel
 
-/-! ## Binding without antisymmetry: why the sentence is about preorders -/
+/-! ## Binding, exactly where growth separates records -/
+
+section Binding
+
+variable {R : Type}
+
+/-- Two records are neighbourhood-equivalent: the same records grow into
+    each, and each grows into the same records. -/
+def NbhdEq (G : Growth R) (w w' : R) : Prop :=
+  (∀ v, G.grow v w ↔ G.grow v w') ∧ (∀ v, G.grow w v ↔ G.grow w' v)
+
+/-- **The neighbourhood quotient is a commitment**, for any reflexive growth:
+    commit a record to the records that grow into it and the records it grows
+    into, and certify growth by naming two representatives that grow. A
+    representative has its record's neighbourhoods, so its growth is the
+    record's; no transitivity is used. It identifies exactly the
+    neighbourhood-equivalent records. -/
+def nbhdCommitment (G : Growth R) : Commitment G ((R → Prop) × (R → Prop)) where
+  C w := (fun v => G.grow v w, fun v => G.grow w v)
+  VCProof := R × R
+  VC h₀ h p := (fun v => G.grow v p.1, fun v => G.grow p.1 v) = h₀ ∧
+    (fun v => G.grow v p.2, fun v => G.grow p.2 v) = h ∧ G.grow p.1 p.2
+  sound a b p := by
+    rintro ⟨h₀, h, hg⟩
+    have e1 : G.grow p.1 p.2 = G.grow a p.2 := congrFun (congrArg Prod.snd h₀) p.2
+    have e2 : G.grow a p.2 = G.grow a b := congrFun (congrArg Prod.fst h) a
+    exact e2 ▸ e1 ▸ hg
+  complete a b hg := ⟨(a, b), rfl, rfl, hg⟩
+
+/-- **Binding is forced exactly where growth separates records by their
+    neighbourhoods**, for any reflexive growth. If neighbourhood-equivalent
+    records are equal, every commitment binds, since the records it
+    identifies are neighbourhood-equivalent (`ker_nbhd`). Conversely, the
+    neighbourhood quotient (`nbhdCommitment`) is a commitment identifying any
+    two neighbourhood-equivalent records, so if every commitment binds, they
+    are equal. Separation is strictly weaker than antisymmetry: the triad's
+    growth separates records without being antisymmetric
+    (`triadGrowth_not_antisymm`, `every_commitment_binds`). -/
+theorem binding_iff_nbhd_separates (G : Growth R) :
+    (∀ (Comm : Type) (Γ : Commitment G Comm), ∀ w w', Γ.C w = Γ.C w' → w = w') ↔
+      ∀ w w', NbhdEq G w w' → w = w' :=
+  ⟨fun hbind w w' ⟨hin, hout⟩ => hbind _ (nbhdCommitment G) w w'
+      (Prod.ext (funext fun v => propext (hin v)) (funext fun v => propext (hout v))),
+   fun hsep _ Γ w w' h => hsep w w' (ker_nbhd Γ h)⟩
+
+/-- At a preorder, neighbourhood equivalence is mutual growth: reflexivity
+    gives mutual growth from equal neighbourhoods, and transitivity gives
+    equal neighbourhoods from mutual growth. -/
+theorem nbhdEq_iff_mutual (G : Growth R)
+    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) (w w' : R) :
+    NbhdEq G w w' ↔ (G.grow w w' ∧ G.grow w' w) :=
+  ⟨fun ⟨hin, hout⟩ => ⟨(hin w).mp (G.refl w), (hout w).mp (G.refl w)⟩,
+   fun ⟨h₁, h₂⟩ => ⟨fun _ => ⟨fun h => htrans _ _ _ h h₁, fun h => htrans _ _ _ h h₂⟩,
+     fun _ => ⟨fun h => htrans _ _ _ h₂ h, fun h => htrans _ _ _ h₁ h⟩⟩⟩
+
+/-- **Binding is forced exactly where growth is antisymmetric**, for a
+    preorder: there neighbourhood equivalence is mutual growth
+    (`nbhdEq_iff_mutual`), so this is `binding_iff_nbhd_separates`. -/
+theorem binding_iff_antisymm (G : Growth R)
+    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
+    (∀ (Comm : Type) (Γ : Commitment G Comm), ∀ w w', Γ.C w = Γ.C w' → w = w') ↔
+      ∀ w w', G.grow w w' → G.grow w' w → w = w' :=
+  (binding_iff_nbhd_separates G).trans
+    ⟨fun h w w' h₁ h₂ => h w w' ((nbhdEq_iff_mutual G htrans w w').mpr ⟨h₁, h₂⟩),
+     fun h w w' he => let ⟨h₁, h₂⟩ := (nbhdEq_iff_mutual G htrans w w').mp he; h w w' h₁ h₂⟩
+
+end Binding
+
+/-! ## Binding without antisymmetry: the triad -/
 
 /-- Three records. -/
 inductive Triad where
@@ -127,22 +159,25 @@ def triadGrowth : Growth Triad :=
   ⟨fun x y => x = y ∨ (x = .a ∧ y = .b) ∨ (x = .b ∧ y = .a) ∨ (x = .b ∧ y = .c),
    fun _ => Or.inl rfl⟩
 
+/-- The triad's growth is not antisymmetric: `a` and `b` grow into each other
+    and are distinct. It is the witness that separating records by their
+    neighbourhoods is strictly weaker than antisymmetry, so the preorder form
+    of binding (`binding_iff_antisymm`) needs its transitivity. -/
 theorem triadGrowth_not_antisymm :
     triadGrowth.grow .a .b ∧ triadGrowth.grow .b .a ∧ Triad.a ≠ Triad.b :=
   ⟨Or.inr (Or.inl ⟨rfl, rfl⟩), Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)), by decide⟩
 
 /-- **Every commitment to the triad binds**, though its growth is not
     antisymmetric: `a` and `b` grow into each other but have different growth
-    neighbourhoods (`b` grows into `c`, `a` does not), so no commitment
-    identifies them (`ker_nbhd`). -/
+    neighbourhoods (`b` grows into `c`, `a` does not), so the triad's growth
+    separates records (`binding_iff_nbhd_separates`). -/
 theorem every_commitment_binds {Comm : Type} (Γ : Commitment triadGrowth Comm) :
-    ∀ x y, Γ.C x = Γ.C y → x = y := by
-  intro x y h
-  have ⟨hin, hout⟩ := ker_nbhd Γ h
-  cases x <;> cases y <;> first
-    | rfl
-    | (exfalso; have := (hout .c); simp [triadGrowth] at this; done)
-    | (exfalso; have := (hin .a); simp [triadGrowth] at this; done)
+    ∀ x y, Γ.C x = Γ.C y → x = y :=
+  (binding_iff_nbhd_separates triadGrowth).mpr (fun x y ⟨hin, hout⟩ => by
+    cases x <;> cases y <;> first
+      | rfl
+      | (exfalso; have := (hout .c); simp [triadGrowth] at this; done)
+      | (exfalso; have := (hin .a); simp [triadGrowth] at this; done)) _ Γ
 
 /-! ## Binding from uniform soundness -/
 

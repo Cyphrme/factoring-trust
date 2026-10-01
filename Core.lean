@@ -53,8 +53,9 @@ Part 2, why the model is what it is:
   model forced, absorbed, a setting, a clause of the problem, or one of the
   four regularity hypotheses, named there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
-  `Commitment.ker'`), binding where growth is antisymmetric and from uniform
-  soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
+  `Commitment.ker'`), binding where growth separates records by their
+  neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
+  antisymmetric) and from uniform soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
   (`snapshot_needs_binding`), and collision extraction.
 * `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
   characterized by Erasure (`presence_endures_iff_erases_nothing`), with

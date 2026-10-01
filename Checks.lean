@@ -78,7 +78,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
   growth (`SnapshotSound`, `EnduringSound`).
 * *the commitment*: `Commitment`, the record up to mutual growth, for a
-  preorder (`ker_nbhd`).
+  preorder; in general, up to neighbourhood equivalence (`ker_nbhd`,
+  `NbhdEq`).
 * *monimograph*: a record whose growth satisfies `ErasesNothing`.
 * *the presence claim*: `present`.
 * *co-safety*: at the log, the monotone claims are the complements of safety
@@ -312,6 +313,16 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 #flagship Factoring.unique_fibred
 
 /-! ### Part 2: why is the model what it is? -/
+
+/--
+info: @Factoring.binding_iff_nbhd_separates : ∀ {R : Type} (G : Factoring.Growth R),
+  (∀ (Comm : Type) (Γ : Factoring.Commitment G Comm) (w w' : R), Γ.C w = Γ.C w' → w = w') ↔
+    ∀ (w w' : R), Factoring.NbhdEq G w w' → w = w'
+---
+info: 'Factoring.binding_iff_nbhd_separates' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.binding_iff_nbhd_separates
 
 /--
 info: @Factoring.binding_iff_antisymm : ∀ {R : Type} (G : Factoring.Growth R),
