@@ -1615,6 +1615,79 @@ info: 'Evidence.vouched_iff' depends on axioms: [propext, Classical.choice, Quot
 #flagship Evidence.vouched_iff
 
 /--
+info: @Evidence.readable_iff : ∀ {α γ : Type} (g : α → γ) (P : α → Bool),
+  (∃ h, ∀ (a : α), P a = h (g a)) ↔ ∀ (a b : α), g a = g b → P a = P b
+---
+info: 'Evidence.readable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.readable_iff
+
+/--
+info: Evidence.baseLandmarks_eq_iff : ∀ (a b : Evidence.Bucket),
+  Evidence.baseLandmarks a = Evidence.baseLandmarks b ↔
+    a = b ∨
+      (a = Evidence.Bucket.vouched ∨ a = Evidence.Bucket.anonymous) ∧
+        (b = Evidence.Bucket.vouched ∨ b = Evidence.Bucket.anonymous)
+---
+info: 'Evidence.baseLandmarks_eq_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.baseLandmarks_eq_iff
+
+/--
+info: @Evidence.base_coarsest : ∀ {β : Type} (f : Evidence.Bucket → β) (g : β → Bool × Bool),
+  (∀ (b : Evidence.Bucket), Evidence.baseLandmarks b = g (f b)) →
+    ∀ (a b : Evidence.Bucket),
+      f a = f b →
+        a = b ∨
+          (a = Evidence.Bucket.vouched ∨ a = Evidence.Bucket.anonymous) ∧
+            (b = Evidence.Bucket.vouched ∨ b = Evidence.Bucket.anonymous)
+---
+info: 'Evidence.base_coarsest' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.base_coarsest
+
+/--
+info: Evidence.landmarks_injective : Function.Injective Evidence.landmarks
+---
+info: 'Evidence.landmarks_injective' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.landmarks_injective
+
+/--
+info: @Evidence.grades_coarsest : ∀ {β : Type} (f : Evidence.Bucket → β) (g : β → Bool × Bool × Bool),
+  (∀ (b : Evidence.Bucket), Evidence.landmarks b = g (f b)) → Function.Injective f
+---
+info: 'Evidence.grades_coarsest' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.grades_coarsest
+
+/--
+info: Evidence.corroboration_not_graded : Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
+      { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Evidence.vouch () 1 ()]
+      (Evidence.Node.derived 1 () []) =
+    Evidence.Bucket.vouched ∧
+  Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
+        { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+        [Evidence.Evidence.vouch () 1 (), Evidence.Evidence.corroboration () 1] (Evidence.Node.derived 1 () []) =
+      Evidence.Bucket.vouched ∧
+    Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+          [Evidence.Evidence.vouch () 1 ()] (Evidence.Node.derived 1 () []) =
+        false ∧
+      Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+          [Evidence.Evidence.vouch () 1 (), Evidence.Evidence.corroboration () 1] (Evidence.Node.derived 1 () []) =
+        true
+---
+info: 'Evidence.corroboration_not_graded' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.corroboration_not_graded
+
+/--
 info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer),
   Factoring.Monotone (Factoring.inclGrowth (Evidence.Evidence Signer Label))
