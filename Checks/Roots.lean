@@ -21,9 +21,9 @@ the build:
   imported module, so that a library the scans cannot see fails here rather
   than passing them vacuously.
 
-A node that creates or deletes a library therefore changes `projectRoots`,
-the lakefile's `[[lean_lib]]` and its `defaultTargets` in one commit, or the
-build fails.
+A change that creates or deletes a library therefore changes
+`projectRoots`, the lakefile's `[[lean_lib]]` and its `defaultTargets`
+together, or the build fails.
 -/
 
 namespace Checks.Roots

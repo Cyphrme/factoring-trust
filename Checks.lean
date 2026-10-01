@@ -7,7 +7,6 @@ import Checks.Laws
 import Checks.AxiomScan
 import Checks.ListsOnly
 import Checks.Directions
-import Checks.Strength
 import Lean.Elab.Command
 
 /-!

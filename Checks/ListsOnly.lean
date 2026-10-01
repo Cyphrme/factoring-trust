@@ -13,10 +13,9 @@ in `AtTheLog`:
 
 * declares a constant whose type or value uses one of `listConstants`
   directly;
-* mentions `prefixGrowth` anywhere in its source text. This is the same
-  test as the acceptance block's `git grep`, and it also sees an `example`,
-  which never enters the environment the first test reads, and a doc that
-  names the constant; or
+* mentions `prefixGrowth` anywhere in its source text. This test also sees
+  an `example`, which never enters the environment the first test reads,
+  and a doc that names the constant; or
 * imports a module whose name ends in `AtTheLog`, so that nothing a general
   module states can rest on the log.
 
