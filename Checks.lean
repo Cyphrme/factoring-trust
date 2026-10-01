@@ -443,6 +443,12 @@ info: 'Monimic.PositionalBoundary.compactRange_prefix_le' depends on axioms: [pr
 #print axioms Monimic.PositionalBoundary.compactRange_prefix_le
 
 /--
+info: 'Monimic.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.PositionalBoundary.peak_count_not_flat
+
+/--
 info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
