@@ -80,3 +80,7 @@ Transport.snapshotScheme_complete	Transport.snapshotScheme_complete	retyped	1.0	
 Transport.snapshotScheme_imageSound	Transport.snapshotScheme_imageSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
 Transport.vcImageSound_of_enduringScheme_imageSound	Transport.vcImageSound_of_enduringScheme_imageSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
 Transport.LiftChain	Transport.LiftChain	retyped	1.0	its base link holds a scheme with image soundness in place of a bare verifier
+Checks.Strength.Base.Factoring	Checks.Strength.Base.ck1_0.Factoring	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
+Checks.Strength.Base.Transport	Checks.Strength.Base.ck1_0.Transport	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
+Checks.Strength.Base.Instance	Checks.Strength.Base.ck1_0.Instance	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
+Checks.Strength.Base.Docimastic	Checks.Strength.Base.ck1_0.Docimastic	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
