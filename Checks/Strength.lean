@@ -3752,6 +3752,70 @@ theorem Instance.Window.cover_fold_eq_windowFold {Entry M : Type} (Γm : FoldMon
   (_root_.Log.Window.cover_fold_eq_rangeFold Γm μ D w a b).trans
     (Base.ck6b.Instance.Window.windowFold.bridge Γm μ w a b).symm
 
+/-- The guard cut at this checkpoint, #62: the boundary theorem as a fold is
+    the boundary theorem with the characterization of the positional
+    homomorphisms as finalized folds. -/
+theorem Log.PositionalBoundary.representation_fold {Entry Comm Val : Type}
+    {M : Nat → Nat → Type} (Γm : _root_.Log.Positional.PositionalMonoid M)
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → (blk : _root_.Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop)
+    (finalize : ∀ {a b : Nat}, M a b → Val)
+    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+    (hloc : _root_.Log.PositionalBoundary.QueryLocal q)
+    (hsound : _root_.Log.PositionalBoundary.Sound Γm Γ Op finalize q)
+    (hcomp : _root_.Log.PositionalBoundary.Complete Γm Γ Op finalize q)
+    (hfaithful : _root_.Log.PositionalBoundary.NonOverRevealing Γm Γ Op finalize) :
+    ∃ μ : _root_.Log.Positional.PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat)
+      (hab : a ≤ b) (hb : b ≤ w.length),
+        q a b w hab hb = finalize (_root_.Log.Positional.positionalFold Γm μ w a b hab hb) := by
+  obtain ⟨hh, hhh, hq⟩ :=
+    _root_.Log.PositionalBoundary.representation Γm Γ Op finalize q hloc hsound hcomp hfaithful
+  obtain ⟨μ, hμ⟩ := (_root_.Log.Positional.isLocalHom_iff_fold Γm hh).mp hhh
+  exact ⟨μ, fun w a b hab hb => by rw [hq, ← hμ w a b hab hb]⟩
+
+/-- The guard cut at this checkpoint, #71: the boundary theorem applied to the
+    positional window scheme, its locality, soundness and completeness from
+    the scheme's own opening hypotheses. -/
+theorem Log.PositionalWindow.positionalWindow_representation {Entry : Type}
+    {M : Nat → Nat → Type} (Γm : _root_.Log.Positional.PositionalMonoid M) {V : Type} {Comm : Type}
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : _root_.Log.PositionalWindow.BlockOpener Comm M) (D : _root_.Log.Window.Decomposition)
+    (μ : _root_.Log.Positional.PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (P : _root_.Log.Window.Block → Prop)
+    (hc : _root_.Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (H : _root_.Log.PositionalWindow.OpeningSound Γm Γ Op μ)
+    (hfaithful : _root_.Log.PositionalBoundary.NonOverRevealing Γm Γ Op.openBlock finalize) :
+    ∃ hh : _root_.Log.Positional.Summary M Entry, _root_.Log.Positional.IsLocalPositionalHom Γm hh ∧
+      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        _root_.Log.PositionalWindow.windowQuery Γm μ finalize a b w hab hb
+          = finalize (hh a b w hab hb) :=
+  _root_.Log.PositionalBoundary.representation Γm Γ Op.openBlock finalize
+    (_root_.Log.PositionalWindow.windowQuery Γm μ finalize)
+    (_root_.Log.PositionalWindow.windowQuery_local Γm μ finalize)
+    (_root_.Log.PositionalWindow.sound_of_openingSound Γm Γ Op μ finalize H)
+    (_root_.Log.PositionalWindow.complete_of_openingCompleteOn Γm Γ Op D μ finalize P hc hP) hfaithful
+
+/-- The guard cut at this checkpoint, #79: a checked fixed term's denotation
+    is determined and monotone by the positive half at its profile, the top
+    one, and so verifiable for good at the oracle by `non_crossing`'s line
+    for a hidden context, the oracle and the growth. -/
+theorem Log.PositionalGrammar.checkedFixed_sound {Entry Context : Type} {M : Nat → Nat → Type}
+    (Γm : _root_.Log.Positional.PositionalMonoid M) {V : Type} {Comm : Type}
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (μ : _root_.Log.Positional.PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (a b : Nat) (v : V) :
+    _root_.Factoring.Determined (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Monotone (prefixGrowth Entry) (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow
+        (_root_.Log.PositionalGrammar.denote Context
+          (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) := by
+  obtain ⟨hd, hm⟩ := _root_.Effective.PositionalHonest.term_positive_sound
+    (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Context := Context) (Γm := Γm)
+      μ finalize a b v)
+  exact ⟨hd rfl, hm rfl, (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr ⟨hd rfl, hm rfl⟩⟩
+
 /-- No tag over six-kind terms over-claims: it is a tag over their images. -/
 theorem Effective.PositionalHonest.TaggedG.no_overclaim {Entry Context : Type} [Primcodable Entry]
     [Primcodable Context] {p : Profile} {φ : Claim Entry Context}

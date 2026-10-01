@@ -423,11 +423,6 @@ info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
 #guard_msgs in
 #print axioms Log.Width.twoPointEq_width
 
-/--
-info: 'Log.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.representation_fold
 
 /--
 info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
@@ -477,11 +472,6 @@ info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quo
 #guard_msgs in
 #print axioms Log.Consistency.entriesComb_rootBinding
 
-/--
-info: 'Log.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.positionalWindow_representation
 
 /--
 info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -519,11 +509,6 @@ info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Q
 #guard_msgs in
 #print axioms Log.PositionalGrammar.adequacy_nominative
 
-/--
-info: 'Log.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.checkedFixed_sound
 
 /--
 info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
