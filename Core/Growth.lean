@@ -181,8 +181,7 @@ theorem asOfAlong_verifiable {G : Growth R} (htrans : ∀ a b c, G.grow a b → 
     {Comm : Type} (Γ : Commitment G Comm) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
     Verifiable oracle () Γ.C G.grow (asOfAlong G w_t φ) :=
   (characterization (eR := ()) oracle_closed Γ () trivial trivial _).mpr
-    ⟨⟨X, (), asOfAlong G w_t φ, trivial, fun w ξ => ⟨fun h => ⟨ξ, h⟩,
-      fun ⟨ξ', h⟩ => (asOfAlong_determined G hd w_t w ξ' ξ).mp h⟩⟩,
+    ⟨(oracle_certifiable_iff _).mpr (asOfAlong_determined G hd w_t),
       asOfAlong_monotone htrans w_t φ⟩
 
 /-- "The entry `v` is recorded, and some recorded entry refutes it" is
@@ -201,8 +200,7 @@ theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {C
     (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
     Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
   (characterization (eR := ()) oracle_closed Γ () trivial trivial _).mpr
-    ⟨⟨Unit, (), fun w _ => v ∈ w ∧ ∃ e ∈ w, refutes e, trivial,
-      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩, refuted_monotone hG v refutes⟩
+    ⟨(oracle_certifiable_iff _).mpr fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
 
 end Refutation
 

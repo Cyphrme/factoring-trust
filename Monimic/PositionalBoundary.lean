@@ -290,12 +290,13 @@ theorem mergePeaks_not_assoc :
     nothing here. No `PositionalMonoid` over a position-forgetting carrier
     can take `mergePeaks` as its `op`, because `assoc`'s conclusion at
     exactly these indices is the equation `mergePeaks_not_assoc` refutes.
-    This is one operation: a position-blind merge on peak lists that is
-    associative does exist, since `PeakTree.node` keeps its leaves and a
-    peak list read from offset 0 therefore determines its leaf sequence, so
-    "decode both, concatenate, re-peak" is associative because
-    concatenation is. What no position-blind summary escapes is translation
-    invariance (`peak_count_not_flat`). -/
+    This is one operation. Other position-blind merges are not ruled out,
+    and one is associative by the following argument, which nothing here
+    constructs: `PeakTree.node` keeps its leaves, so a peak list read from
+    offset 0 determines its leaf sequence, and "decode both, concatenate,
+    re-peak" is then associative because concatenation is. What no
+    position-blind summary escapes is translation invariance
+    (`peak_count_not_flat`). -/
 theorem mergePeaks_not_positional_op :
     ¬ ∃ Γ : PositionalMonoid (fun _ _ => List Peak),
         ∀ {a b c : Nat} (x y : List Peak), Γ.op (a := a) (b := b) (c := c) x y = mergePeaks x y := by
