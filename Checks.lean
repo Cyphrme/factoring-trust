@@ -7,6 +7,7 @@ import Instance
 import Checks.Roots
 import Checks.Laws
 import Checks.AxiomScan
+import Checks.ListsOnly
 import Lean.Elab.Command
 
 /-!
@@ -54,7 +55,9 @@ side: not "no declared axiom", but "no declaration — flagship or not,
 reachable from one or not — depends on an axiom outside the three", which is
 what actually catches a stray `sorry`. The last section runs the structural
 gates: `#roots_guard` (`Checks.Roots`), which keeps every scan's notion of
-"this project" equal to the libraries the build has.
+"this project" equal to the libraries the build has, and `#lists_only`
+(`Checks.ListsOnly`), which keeps the list model out of `Core`'s general
+modules.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -1488,3 +1491,9 @@ info: every imported module's root is a project or dependency root, and the lake
 -/
 #guard_msgs in
 #roots_guard
+
+/--
+info: the list model appears only in allowlisted Core modules and at the log
+-/
+#guard_msgs in
+#lists_only
