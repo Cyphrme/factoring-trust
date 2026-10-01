@@ -674,6 +674,71 @@ theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op fina
 
 end Extraction
 
+/-! ## The boundary at the flat monoid
+
+At a monoid that forgets positions every window's summary has one type, so
+the finalizer can be asked to tell apart summaries realized at *different*
+windows, not only at the same one (`FlatNonOverRevealing`). Under that, a
+scheme whose query reads only its window's contents is a finalized flat
+fold: one measure, the same at every position (`representation_flat`). The
+same-window `NonOverRevealing` does not suffice for this: it never compares
+a one-entry window at position `i` with one at position `0`, which is the
+comparison that makes the extracted measure position-blind. -/
+
+section Flat
+
+variable {M' : Type}
+
+/-- **Non-over-revealing across windows.** Two realized summaries, of any
+    two windows, that the finalizer cannot tell apart are the same summary. -/
+def FlatNonOverRevealing (Γflat : FoldMonoid M') (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → (blk : Block) → M' → Prop) (finalize : ∀ {_ _ : Nat}, M' → Val) : Prop :=
+  ∀ (a b a' b' : Nat) (m m' : M'), @Realized _ _ (fun _ _ => M') (flat Γflat) Γ Op a b m →
+    @Realized _ _ (fun _ _ => M') (flat Γflat) Γ Op a' b' m' →
+    @finalize a b m = @finalize a' b' m' → m = m'
+
+/-- **The boundary theorem at the flat monoid.** A scheme of the boundary
+    theorem's shape over a monoid that forgets positions, whose query reads
+    only its window's contents (`hblind`) and whose finalizer tells apart
+    summaries realized at any windows, has a query that is a finalized flat
+    fold. The measure is the extracted summary of a one-entry record; the
+    cross-window hypothesis identifies it with the extracted summary of the
+    same entry at any position. -/
+theorem representation_flat (Γflat : FoldMonoid M') (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → (blk : Block) → M' → Prop) (finalize : ∀ {_ _ : Nat}, M' → Val)
+    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+    (hblind : ∀ (a b a' b' : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length)
+      (hab' : a' ≤ b') (hb' : b' ≤ w'.length), slice w a b = slice w' a' b' →
+        q a b w hab hb = q a' b' w' hab' hb')
+    (hsound : Sound (flat Γflat) Γ Op @finalize q) (hcomp : Complete (flat Γflat) Γ Op @finalize q)
+    (hfaithful : FlatNonOverRevealing Γflat Γ Op @finalize) :
+    ∃ μ' : Entry → M', ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+      q a b w hab hb = @finalize a b (rangeFold Γflat μ' w a b) := by
+  have hloc : QueryLocal q := fun a b w w' hab hb hb' hs => hblind a b a b w w' hab hb hab hb' hs
+  have hsame : NonOverRevealing (flat Γflat) Γ Op @finalize :=
+    fun a b m m' hm hm' hf => hfaithful a b a b m m' hm hm' hf
+  let hh := h (flat Γflat) Γ Op @finalize q hcomp
+  have hhom : IsLocalPositionalHom (flat Γflat) hh :=
+    h_isLocalHom (flat Γflat) Γ Op @finalize q hloc hsound hcomp hsame
+  refine ⟨fun e => hh 0 1 [e] (Nat.zero_le 1) (Nat.le_refl 1), fun w a b hab hb => ?_⟩
+  have hμ : measureOf hh = fun _ e => hh 0 1 [e] (Nat.zero_le 1) (Nat.le_refl 1) := by
+    funext i e
+    have hr : i + 1 ≤ (List.replicate (i + 1) e).length := by simp
+    refine hfaithful i (i + 1) 0 1 _ _
+      (h_realized (flat Γflat) Γ Op @finalize q hcomp i (i + 1) _ (Nat.le_succ i) hr)
+      (h_realized (flat Γflat) Γ Op @finalize q hcomp 0 1 [e] (Nat.zero_le 1) (Nat.le_refl 1)) ?_
+    show @finalize i (i + 1) (hh i (i + 1) _ (Nat.le_succ i) hr)
+      = @finalize 0 1 (hh 0 1 [e] (Nat.zero_le 1) (Nat.le_refl 1))
+    rw [h_finalize (flat Γflat) Γ Op @finalize q hcomp i (i + 1) _ (Nat.le_succ i) hr,
+      h_finalize (flat Γflat) Γ Op @finalize q hcomp 0 1 [e] (Nat.zero_le 1) (Nat.le_refl 1)]
+    apply hblind
+    rw [slice_one _ hr, slice_one [e] (Nat.le_refl 1)]
+    simp
+  rw [← positionalFold_flat Γflat _ w hab hb, ← hμ, positionalFold_measureOf (flat Γflat) hhom,
+    h_finalize (flat Γflat) Γ Op @finalize q hcomp a b w hab hb]
+
+end Flat
+
 /-! ## The position-aware compact range
 
 `mergePeaksFuel` above refutes a merge that reads only peak SIZES. Here the
