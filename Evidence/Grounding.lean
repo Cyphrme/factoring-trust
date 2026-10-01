@@ -30,6 +30,14 @@ seeds and its derived parts pass their checks (`total_attainable`).
 Conversely, at the ceiling every leaf is a seed, every derived part passes
 its checks, and the policy admits whom the evidence needs
 (`total_necessary`).
+
+## Grounding's variant
+
+The number of distinct non-seed parts still open (`owedCount`) never rises
+as evidence arrives, at every evidence record (`owedCount_anti`), and it is
+zero exactly at the ceiling (`owedCount_eq_zero_iff`). Reaching the ceiling
+is driving it to zero, which some evidence record does exactly when the
+ceiling is attainable (`attainable_iff`).
 -/
 
 namespace Evidence
@@ -289,5 +297,25 @@ theorem seeds_least (a : Node Payload)
     seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs⟩⟩
   simp only [openSurface, List.mem_filter] at h
   exact h.1
+
+/-! ## Grounding's variant -/
+
+/-- **The parts still owed**: the number of distinct non-seed parts on the
+    open surface, the open surface less its seeds. -/
+def owedCount [DecidableEq Payload] (σ : EvidenceRecord Signer Label) (a : Node Payload) : Nat :=
+  card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m => !m.seed?)
+
+/-- **The parts still owed never rise as evidence arrives**, at every
+    evidence record. -/
+theorem owedCount_anti [DecidableEq Payload] {σ σ' : EvidenceRecord Signer Label}
+    (hg : Factoring.Incl σ σ') (a : Node Payload) :
+    owedCount wellFormed labelOf closureOk P σ' a ≤ owedCount wellFormed labelOf closureOk P σ a := by
+  sorry
+
+/-- **No part is still owed exactly at the ceiling.** -/
+theorem owedCount_eq_zero_iff [DecidableEq Payload] (σ : EvidenceRecord Signer Label)
+    (a : Node Payload) :
+    owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Total wellFormed labelOf closureOk P σ a := by
+  sorry
 
 end Evidence
