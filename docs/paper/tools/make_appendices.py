@@ -475,10 +475,10 @@ def section_label(f: Path) -> str:
 # Grading
 #
 # The grades are the paper's own four, not a paraphrase of them: a CLOSED
-# claim is closed in the standing calculus's sense, by a machine-checked
+# claim is closed in the model's sense, by a machine-checked
 # proof or by reasoning the text carries; a CITED one is vouched for at
 # its source; a STIPULATED one is given. A claim with none of those is
-# ANONYMOUS, which is the calculus's word for a part nothing has spoken
+# ANONYMOUS, which is the model's word for a part nothing has spoken
 # for yet, and the provenance threshold is where the last one goes.
 #
 # These four are fixed by editorial policy, not by this script; do not
@@ -1224,7 +1224,7 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
         "paper's own vocabulary, and what backs it — a declaration in the "
         "Declarations appendix, a citation, or the authors' say-so, named "
         "plainly rather than folded into prose. A *closed* claim is closed "
-        "in the standing calculus's sense, mechanized or reasoned; a "
+        "in the model's sense, mechanized or reasoned; a "
         "*cited* one is vouched for at its source; a *stipulated* one is "
         "given; and an *anonymous* one is a claim nothing backs yet. "
         + threshold_sentence(guide_rows) +
