@@ -3442,3 +3442,115 @@ end Grammar
 end Checks.Strength
 
 end
+
+/-! ## Strength, checkpoint 6a: the rule's soundness
+
+The cell rule's soundness, at any stratum, is a projection of
+`Factoring.rule_sound` read through the cells' bridges: a cell's bits are its
+profile's, and the meet and negation of cells are those of their profiles. The
+statements of checkpoint 3's evidence, over its frozen connectives, follow the
+same way. -/
+
+section
+
+open Factoring
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Monimic.Connectives
+
+namespace Checks.Strength
+
+universe u
+
+section RuleSound
+
+variable {Entry Context : Type} {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {a b : Cell}
+  {φ ψ : Claim Entry Context}
+
+/-- A meet's bits are the parts' bits, conjoined. -/
+private theorem meet_bits (a b : Cell) :
+    (a.meet b).det = (a.det && b.det) ∧ (a.meet b).cert = (a.cert && b.cert) ∧
+      (a.meet b).mono = (a.mono && b.mono) := by
+  have h := Cell.meet.bridge a b
+  simp only [Cell.toProfile, Profile.meet, Profile.mk.injEq] at h
+  exact h
+
+/-- A negation's bits: determination kept, the other two cleared. -/
+private theorem neg_bits (a : Cell) :
+    a.neg.det = a.det ∧ a.neg.cert = false ∧ a.neg.mono = false := by
+  have h := Cell.neg.bridge a
+  simp only [Cell.toProfile, Profile.neg, Profile.mk.injEq] at h
+  exact h
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) : Holds S eR (a.meet b) (Factoring.Claim.and φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_or (hS : Factoring.CertifiableOr S eR) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) : Holds S eR (a.meet b) (Factoring.Claim.or φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.2.2.2.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.2.2.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.2.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
+    Holds S eR a.neg (Factoring.Claim.not φ) := by
+  have hr := (_root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ φ).2.2.2.2.2.2
+  simp only [conditions] at hr
+  obtain ⟨hd, hc, hm⟩ := neg_bits a
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd] at h; exact of_decide_eq_true (hr ▸ decide_eq_true (ha.1 h))
+  · rw [hc] at h; exact absurd h Bool.false_ne_true
+  · rw [hm] at h; exact absurd h Bool.false_ne_true
+
+open Classical in
+theorem Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem Monimic.Connectives.holds_or (hS : Base.ck3.Monimic.Connectives.CertifiableOr S eR)
+    (ha : Holds S eR a φ) (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  have hO := (Base.ck3.Monimic.Connectives.CertifiableOr.bridge S eR).mp hS
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.2.2.2.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.2.2.2.1 hO ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.2.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
+    Holds S eR a.neg (Base.ck3.Monimic.Composition.Claim.not φ) := by
+  have hr := (_root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ φ).2.2.2.2.2.2
+  simp only [conditions] at hr
+  obtain ⟨hd, hc, hm⟩ := neg_bits a
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd] at h; exact of_decide_eq_true (hr ▸ decide_eq_true (ha.1 h))
+  · rw [hc] at h; exact absurd h Bool.false_ne_true
+  · rw [hm] at h; exact absurd h Bool.false_ne_true
+
+end RuleSound
+
+end Checks.Strength
+
+end

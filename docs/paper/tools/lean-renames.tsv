@@ -259,9 +259,9 @@ Effective.PositionalHonest.term_cell_positive_sound	Effective.PositionalHonest.t
 Monimic.Cells.undetermined_cell_empty	Factoring.determination_face	replaced	6a	an undetermined claim has no verifier with the context hidden
 Monimic.Cells.undetermined_cell_empty_nonmonotone	Factoring.determination_face	replaced	6a	an undetermined claim has no verifier with the context hidden
 Monimic.Connectives.exact_not_rule	Factoring.exact_not_rule	restated	6a	[RA14] #54: over five bits, at any stratum and growth, no side condition
-Monimic.Connectives.holds_and	Factoring.certifiable_and	restated	6a	[RA15] 2: the rule soundness for and, condition by condition; with and_determined, and_monotone
-Monimic.Connectives.holds_or	Factoring.CertifiableOr	restated	6a	[RA15] 2: the rule soundness for or, condition by condition; with or_determined, or_monotone
-Monimic.Connectives.holds_not	Factoring.not_determined_iff	restated	6a	[RA15] 2: the rule soundness for not keeps determination only
+Monimic.Connectives.holds_and	Factoring.rule_sound	replaced	6a	[RA16] the connective rule is sound on the three conditions; the cell rule is its projection through the cells
+Monimic.Connectives.holds_or	Factoring.rule_sound	replaced	6a	[RA16] the connective rule is sound on the three conditions; the cell rule is its projection through the cells
+Monimic.Connectives.holds_not	Factoring.rule_sound	replaced	6a	[RA16] the connective rule is sound on the three conditions; the cell rule is its projection through the cells
 Monimic.Connectives.no_exact_rule	Factoring.no_exact_rule	restated	6a	[RA14] #50: over the three-bit summary, at any stratum and context
 Monimic.Grammar.Cell.bits_iff	Effective.Profiles.cells_of_cube	replaced	6a	the six cells were the cube image; the triples they realize are cells_of_cube
 Monimic.Grammar.Term.cell_surjective	Monimic.Grammar.Term.cell_surjective	lost	6a	[RA14] #23: flat and cell-indexed; nominative adequacy is the positional adequacy_nominative
@@ -394,8 +394,5 @@ Monimic.PositionalGrammar.denote_ofFlat_not_monotone	Monimic.PositionalGrammar.d
 Monimic.PositionalGrammar.denote_ofFlat_not_ordered	Monimic.PositionalGrammar.denote_ofFlat_not_ordered	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
 Monimic.PositionalGrammar.ofFlat	Monimic.PositionalGrammar.ofFlat	lost	6a	the reading of a flat term as a positional one, cut with the flat grammar
 Monimic.PositionalGrammar.PositionalTerm.cell	Monimic.PositionalGrammar.PositionalTerm.profile	replaced	6a	a term kind declares a profile
-Checks.Strength.Monimic.Connectives.holds_and	Checks.Strength.Monimic.Connectives.holds_and	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
-Checks.Strength.Monimic.Connectives.holds_or	Checks.Strength.Monimic.Connectives.holds_or	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
-Checks.Strength.Monimic.Connectives.holds_not	Checks.Strength.Monimic.Connectives.holds_not	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
 Checks.Strength.Monimic.Connectives.exact_not_rule	Checks.Strength.Monimic.Connectives.exact_not_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
 Checks.Strength.Monimic.Connectives.no_exact_rule	Checks.Strength.Monimic.Connectives.no_exact_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
