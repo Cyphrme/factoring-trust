@@ -24,13 +24,13 @@ windowScheme` at `Instance.Window.binaryCover`, which reaches every window `[a, 
 not only `[0, b)`). The block infrastructure that scheme is built from — `Block`,
 `blockFold`, the abstract relation `BlockOpener`, its external hypotheses
 `OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `exactOpener`
-— lives in `Instance.Window` too, not here: `Instance.Window` is its only user, and,
-through it, `Monimic.Grammar`'s (`Instance.Window`'s own module doc explains the
-opening relation's rationale). This module supplies what `Instance.Window` is built
+— lives in `Instance.Window` too, not here: `Instance.Window` and the positional
+window modules built on it are its only users (`Instance.Window`'s own module doc
+explains the opening relation's rationale). This module supplies what `Instance.Window` is built
 from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
 `queryClaim` itself, and the refutation and tip instances.
 
-Row 3's witness sits beside the query scheme rather than inside it: `isTip`
+The currency witness sits beside the query scheme rather than inside it: `isTip`
 (`Core.Verification.AtTheLog`) is the
 "currency" claim ("`w₀` is the current tip") — `Determined` (a record either
 is `w₀` or it is not, independent of context) but **not** `Monotone` (the very next
@@ -225,7 +225,7 @@ theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
   rw [hcompute] at hfail'
   simp [refuteMeasure, he] at hfail'
 
-/-! ## Row 3 — the currency witness, beside the query scheme
+/-! ## The currency witness, beside the query scheme
 
 `isTip w₀`, a running example of part 1 (`Core.Verification.AtTheLog`), is
 `queryClaim`'s dual: "no proof of currency," stated in this model's own `Claim`

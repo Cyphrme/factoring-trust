@@ -325,6 +325,14 @@ theorem present_certifiable (Context : Type) (e : Entry) :
   ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
+/-- An absence claim is computably certifiable: it is the negation of a
+    presence claim's checker (`entryMemComputable`). -/
+theorem absenceClaim_certifiable (Context : Type) (e : Entry) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (Factoring.absenceClaim Context e) :=
+  ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
 /-- The computable-stratum contentful non-vacuity witness: a presence claim has
     an enduring verifier with a `ComputablePred` check over `idCommitment`, at
     prefix growth — via `characterization`'s ⟸ direction, so the computable

@@ -29,8 +29,9 @@ starts or stops using a law fails the build.
   computable instance (`Effective.characterization`), and the list model's
   forms at the oracle (`Factoring.characterization_oracle`,
   `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`), and the
-  general form at the oracle with the context hidden and growth, one of
-  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G`). Each is
+  general forms at the oracle with the context hidden, two of
+  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
+  growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
   charged by the half a proof uses: the necessity half (`Iff.mp`) charges
   each condition its right side states, with Determination wherever it
   states Certifiability, since certifiability entails determination
@@ -148,9 +149,9 @@ def laws : Array Law := #[
     decls := #[``Factoring.forced_of_readsLift,
       ``Factoring.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Factoring.and_det_summary_injective,
+    decls := #[``Effective.Profiles.no_exact_ruleG, ``Factoring.and_det_summary_injective,
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
-      ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
+      ``Factoring.exact_not_ruleG, ``Effective.Profiles.sound_rules_belowG] },
   { name := "Boundary"
     decls := #[``Monimic.PositionalBoundary.representation,
       ``Monimic.PositionalBoundary.representation_fold] }

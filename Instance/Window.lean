@@ -16,9 +16,8 @@ reviewer can read.
 
 ## Why this module exists
 
-The calculus's own fixed-window terms range over `[a, b)`: `Monimic.Grammar.
-Term.checkedFixed` unfolds to `Monimic.Grammar.rangeClaim`
-(by `Monimic.Grammar.denote`) over `Monimic.Grammar.rangeFold
+The calculus's own fixed-window claims range over `[a, b)`:
+`Monimic.Grammar.rangeClaim` over `Monimic.Grammar.rangeFold
 … a b := foldAll Γm μ ((w.take b).drop a)`.
 `Instance.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
 window cannot be recovered from two prefix answers unless the fold monoid has
@@ -71,8 +70,8 @@ that layering. **`windowFold` is defined locally here**, with the identical body
 verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
 changes for windows. `Block`, `blockFold`, the abstract opening relation
 `BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
-are defined **here**, not in `Instance.QueryProof`: this module, and through it
-`Monimic.Grammar`, is their only user. `OpeningCompleteOn` is scoped to a predicate `P` on
+are defined **here**, not in `Instance.QueryProof`: this module, and the
+positional window modules built on it, are their only users. `OpeningCompleteOn` is scoped to a predicate `P` on
 blocks, rather than unconditional over every present block: no hashed tree
 satisfies an unconditional grant, since a Merkle tree opens only aligned
 blocks — see `OpeningCompleteOn`'s own doc comment below for the full
@@ -140,7 +139,7 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
 `Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
 and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
 `OpeningCompleteOn`) is stated over. They live here because this module, and
-through it `Monimic.Grammar`, is their only user. -/
+the positional window modules built on it, are their only users. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
@@ -255,8 +254,8 @@ required, while the collision extraction discharges it at the effective stratum
 (cited, conditional). `windowScheme` below is the
 concrete scheme built against this relation; `exactOpener` below is this
 module's own non-vacuity witness that `OpeningSound` and `OpeningCompleteOn` are
-jointly satisfiable. They live here because this module, and through it
-`Monimic.Grammar`, is their only user.
+jointly satisfiable. They live here because this module, and the positional
+window modules built on it, are their only users.
 
 **Why completeness is scoped to a predicate.** No hashed
 tree satisfies an unconditional grant: a Merkle tree opens only *aligned*

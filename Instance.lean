@@ -19,11 +19,11 @@ determination failure (genuineness). Equivocation, the monotonicity failure
 between two views, is part 5's (`Core.Carrying.Equivocation`). Neither inhabits the
 certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
-cited and not modelled, is its cited one. `Monimic.Cells`' cell table is the
-map. `Instance.QueryProof` sits beside
+cited and not modelled, is its cited one. `Effective.Profiles.cube_realized`
+realizes every profile. `Instance.QueryProof` sits beside
 them, over `Core` alone (no `Docimastic`): the query-proof scheme class
 (prefix-range folds) rather than a claim about authorship or
-well-formedness, plus its own Row-3 (currency) witness.
+well-formedness, plus its own currency witness.
 
 ## Module map
 

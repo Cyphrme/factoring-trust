@@ -662,9 +662,9 @@ theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : E
     identity, and concatenation goes to the combine. This is the standard
     definition (Bird & de Moor's *Algebra of Programming*; the notion
     Gibbons' third homomorphism theorem is stated about), and it mentions
-    nothing of `Term`, `denote`, or any packaging choice of this development,
-    so adequacy stated against it is adequacy against an independent class
-    rather than against `Term`'s own constructor shape. Reusing `FoldMonoid`
+    nothing of a term language or any packaging choice of this development,
+    so a coverage statement against it is one against an independent class.
+    Reusing `FoldMonoid`
     for the codomain's `⊕`/`e` is safe: it is a bare associative operation
     with a two-sided identity, the role Mathlib's `Monoid` would play in a
     package allowed to import it. -/
@@ -766,8 +766,8 @@ the identity for the recombination to ignore it, which `e` is.
 The obligation the calculus's boundary claim rests on: from *any* sound
 scheme over arbitrary windows extract a local positional homomorphism, so
 every such scheme is one of the calculus's. Its shape here is
-`Monimic.PositionalGrammar.coverage_flat`'s with `IsLocalPositionalHom` in place of
-`IsListHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
+a coverage statement's (`Monimic.PositionalGrammar.coverage_moving`) over
+`IsLocalPositionalHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
 and a value type `Val`:
 
 - a **query** `q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length →

@@ -1,4 +1,5 @@
 import Effective.Connectives
+import Effective.NonCertifiable
 
 /-!
 # Effective.Profiles — the cube of profiles, realized at the computable stratum
@@ -59,7 +60,7 @@ negation's two bits (`Factoring.exact_not_ruleG`, at every stratum).
 namespace Effective.Profiles
 
 open Factoring Effective Effective.NonCertifiable Nat.Partrec
-open Effective.Connectives (certifiable_comp certifiable_of_computablePred join left right place
+open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_computablePred join left right place
   left_append left_inl left_inr right_append right_inl right_inr left_computable right_computable
   place_left_computable place_right_computable join_and_bits join_or_bits)
 
@@ -406,7 +407,7 @@ theorem join_or_given {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : �
       (Computable.pair ((place_right_computable u₀).comp Computable.fst)
         (Computable.pair (Computable.const ξ₀) Computable.snd)) h)
     simp [join, place, hu₀]
-  · exact Effective.Composition.certifiable_or
+  · exact certifiable_or
       (given_comp (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (left p.1, p.2.1))
         (Computable.pair (left_computable.comp Computable.fst)
           (Computable.fst.comp Computable.snd)) hp)
@@ -553,7 +554,7 @@ theorem no_exact_ruleG :
   have hν : Exact ⟨false, true, true⟩ ν :=
     ⟨⟨fun h => absurd ((h [] true false).mp (Or.inl rfl))
         (fun h' => Or.elim h' Bool.false_ne_true (fun e => e rfl)), fun h => nomatch h⟩,
-      iff_of_true (Effective.Composition.certifiable_or hT hNE) rfl,
+      iff_of_true (certifiable_or hT hNE) rfl,
       iff_of_true (fun w w' ξ h ⟨x, hx⟩ => h.imp id (fun hw => by subst hx; simp [hw])) rfl⟩
   refine ⟨fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_⟩
   · -- `κ ∧ κ` is `κ`, undetermined; `¬κ ∧ κ` is false, determined.

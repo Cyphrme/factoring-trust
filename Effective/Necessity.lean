@@ -22,10 +22,10 @@ some claim depends on it. `context_factor_live` is not this shape either:
 it removes nothing, giving a monotone claim no scheme
 reaches at any stratum, over any commitment.
 
-The three ablation theorems each pair with a specific residue the cell
-table (`Monimic.Cells`) or the non-certifiability module
-(`Effective.NonCertifiable`) already names, and each proof is short because
-the witness is not new: `drop_permanence` reuses Row 3's absence claim
+The three ablation theorems each pair with a specific witness the log
+(`Core.Verification.AtTheLog`, `Monimic.Cells`) or the non-certifiability
+module (`Effective.NonCertifiable`) already names, and each proof is short
+because the witness is not new: `drop_permanence` reuses the absence claim
 (the currency-holder residue — verified at a snapshot, not enduringly
 sound), `drop_checkability` reuses the stuck-divergence claim (the voucher
 residue — enduringly sound at the oracle stratum, not computably
@@ -45,7 +45,7 @@ namespace Effective.Necessity
 
 open Factoring Effective
 
-/-- **Drop the growth order — verify at a snapshot only.** Row 3's
+/-- **Drop the growth order — verify at a snapshot only.** The
     single-record absence claim (`Factoring.absenceClaim`) has a
     computable snapshot-sound scheme, so under snapshot-only verification it
     reads as fully verified; yet it is not `Monotone`
