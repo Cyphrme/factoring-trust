@@ -30,7 +30,8 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, or one of the three regularity hypotheses.
+   problem, or one of the four regularity hypotheses, the fourth used only
+   for disjunction.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.

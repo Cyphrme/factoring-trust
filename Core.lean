@@ -51,7 +51,7 @@ Part 1, when a claim can be verified for good:
 Part 2, why the model is what it is:
 * `Core.Parameters.Signature` — the component table: each component of the
   model forced, absorbed, a setting, a clause of the problem, or one of the
-  three regularity hypotheses, named there once.
+  four regularity hypotheses, named there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
   `Commitment.ker'`), binding where growth is antisymmetric and from uniform
   soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs

@@ -37,10 +37,9 @@ The construction the reverse leg builds is named at the oracle at the end
 The enduring claims are the determined claims that are open in the topology
 of growth on the space of records, and whose record part the stratum
 recognizes. In general the monotone claims are the up-sets of growth. At the
-log the enduring claims are
-the co-safety claims, affirmed at a finite good prefix and never retracted;
-there a claim is monotone exactly when each of its context slices is
-co-safety. A claim that is not monotone owes a watcher. At the log: absence,
+log a claim is monotone exactly when each of its context slices is
+co-safety, affirmed at a finite good prefix and never retracted (`happened`).
+A claim that is not monotone owes a watcher. At the log: absence,
 which is a safety claim, and the tip, which is a co-safety claim (the record
 has passed through `w₀`) cut by a safety one (nothing more has come)
 (`Core.Verification.AtTheLog`). The topological reading is Smyth's and
