@@ -807,7 +807,7 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
   (s : Factoring.Setting),
-  Factoring.Premises Γ eR eC eX eπ s →
+  Factoring.Setting.Premises Γ eR eC eX eπ s →
     ∀ (φ : R → X → Prop),
       Factoring.verdictAt Γ eC eX s φ ↔
         (s.hidden = true → Factoring.Determined φ) ∧
