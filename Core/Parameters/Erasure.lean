@@ -133,23 +133,21 @@ theorem positive_presence_monotone {G : Growth (Record Entry)} (hG : ErasesNothi
 
 /-! ## Growth that overwrites, and a commitment that forgets -/
 
-/-- Growth that may overwrite the record: any record may follow any other. -/
-def overwriteGrowth : Growth (Record Nat) := totalGrowth (Record Nat)
-
-/-- Growth that may overwrite erases: `[0]` may be followed by `[]`. -/
-theorem overwrite_erases : ¬ ErasesNothing overwriteGrowth := fun h =>
+/-- Growth that may overwrite erases: under total growth, where any record may
+    follow any other (`totalGrowth`), `[0]` may be followed by `[]`. -/
+theorem overwrite_erases : ¬ ErasesNothing (totalGrowth (Record Nat)) := fun h =>
   absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-- The identity commitment to records that may be overwritten. -/
-def overwriteCommitment : Commitment overwriteGrowth (Record Nat) :=
+def overwriteCommitment : Commitment (totalGrowth (Record Nat)) (Record Nat) :=
   ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
 
 /-- A record that may be overwritten erases: some presence claim does not
     endure, since `[0]` may be followed by `[]`. -/
 theorem overwrite_presence_not_verifiable :
-    ¬ ∀ e : Nat, Verifiable oracle () overwriteCommitment.C overwriteGrowth.grow
+    ¬ ∀ e : Nat, Verifiable oracle () overwriteCommitment.C (totalGrowth (Record Nat)).grow
       (present Bool e) := fun h =>
-  absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
+  absurd ((presence_endures_iff_erases_nothing (totalGrowth (Record Nat)) overwriteCommitment).mpr h
     [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-- A commitment to inclusion growth that keeps only which entries occur,

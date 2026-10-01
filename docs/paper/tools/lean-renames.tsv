@@ -110,3 +110,7 @@ Factoring.collisionCommitment	Factoring.collisionCommitment	generalized	2	stated
 Factoring.NoCollision	Checks.Strength.Base.ck2.Factoring.NoCollision	frozen	2	re-typed over any record type and growth
 Factoring.preimageVC	Checks.Strength.Base.ck2.Factoring.preimageVC	frozen	2	re-typed over any record type and growth
 Checks.ListsOnly.allowlist	Checks.ListsOnly.governed	replaced	2	the allowlist emptied: every general Core module is held to the rule
+Factoring.overwriteGrowth	Factoring.totalGrowth	replaced	3	a second name for total growth at records of naturals; its uses read totalGrowth (Record Nat)
+Factoring.overwriteCommitment	Factoring.overwriteCommitment	retyped	3	its statement names total growth where it named the removed alias
+Factoring.overwrite_erases	Factoring.overwrite_erases	retyped	3	its statement names total growth where it named the removed alias
+Factoring.overwrite_presence_not_verifiable	Factoring.overwrite_presence_not_verifiable	retyped	3	its statement names total growth where it named the removed alias
