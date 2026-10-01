@@ -70,12 +70,18 @@ M FAILS when, for a declaration at the start:
     and neither a `retyped` row names it or the declaration it was
     generated from, nor a theorem
     `Checks.Strength.<name>` states its start statement under the [SR3]
-    mapping with a proof that names its tip declaration;
+    mapping with a proof that names its tip declaration. Where an earlier
+    node's theorem already holds that name, this node's is
+    `Checks.Strength.<ck>.<name>`, `<ck>` the node as in the copies;
   - it is evidence (a name beneath `Checks.Strength`) and its statement or
     value at the tip is not its own under the [SR3] mapping, or it mentions
-    a declaration whose statement changed and which is not frozen: a copy
-    or a strength theorem goes on stating the base only if everything it
-    mentions that the node re-types is frozen too;
+    a definition, structure or inductive whose statement changed and which
+    is not frozen: a copy or a strength theorem goes on stating the base
+    only if everything it mentions that the node re-types is frozen too. A
+    theorem is not re-typed: its change is carried by its own row or
+    strength theorem. Evidence counts as changed only when it differs
+    under the mapping, so an earlier node's evidence that states what it
+    stated composes with this node's;
   - two start declarations land on one tip name.
 
 A `replaced` row's `old` must be gone at the tip and its `new` present; a
@@ -304,6 +310,9 @@ def read_dump(path: Path) -> dict[str, Decl]:
         name, kind, parent, term, pp, uses, body = line.split("\t")
         if name in decls:
             raise ToolError(f"{path}: {name} is dumped twice (two private declarations?)")
+        # A matcher's number is its order of elaboration in the file, not
+        # part of what the declaration states.
+        term, body = MATCHER_RE.sub(".match⟫", term), MATCHER_RE.sub(".match⟫", body)
         decls[name] = Decl(kind, parent, term, pp, set(uses.split()), body)
     return decls
 
@@ -312,6 +321,7 @@ def rows_of(text: str) -> list[apply_renames.Row]:
     return apply_renames.parse_map(text, MAP_PATH) if text else []
 
 
+MATCHER_RE = re.compile(r"\.match_\d+⟫")
 GUARD_RE = re.compile(r"^#print axioms\s+(\S+)", re.MULTILINE)
 REGISTRY_RE = re.compile(r"``([A-Za-z_][A-Za-z0-9_'!?.]*)")
 
@@ -411,6 +421,19 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
     def mentions(term: str) -> set[str]:
         return set(CONST_RE.findall(term))
 
+    nodes = sorted({apply_renames.checkpoint_id(r.node) for r in rows})
+
+    def strength(name: str) -> str:
+        """The strength theorem's name for `name`: `Checks.Strength.<name>`,
+        or, where an earlier node's theorem already holds that name, the
+        node's own `Checks.Strength.<ck>.<name>`."""
+        plain = f"Checks.Strength.{name}"
+        if plain not in start:
+            return plain
+        return next((f"Checks.Strength.{ck}.{name}" for ck in nodes
+                     if f"Checks.Strength.{ck}.{name}" in tip),
+                    f"Checks.Strength.{nodes[-1]}.{name}" if nodes else plain)
+
     rep = Report([], [], [], [], [], [])
     m_fail, s_fail = rep.m_fail, rep.s_fail
     for r in rows:
@@ -437,9 +460,17 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                     m_fail.append(f"{bridge} does not mention the successor {rename(r.old)}")
             rep.frozen.append(f"{r.old} -> {r.new}, bridged by {bridge}")
 
-    # Statements that changed under the renames alone.
+    # Statements that changed under the renames alone. Evidence is read
+    # under the [SR3] mapping instead: an earlier node's copy or strength
+    # theorem that states what it stated, with this node's frozen names sent
+    # to their copies, has not changed, which is how the evidence of
+    # successive nodes composes.
+    def is_evidence(n: str) -> bool:
+        return n.startswith("Checks.Strength.")
+
     changed = {n for n, d in start.items()
-               if rename(n) in tip and renamed(d.term) != tip[rename(n)].term}
+               if rename(n) in tip
+               and (mapped(d.term) if is_evidence(n) else renamed(d.term)) != tip[rename(n)].term}
 
     image: dict[str, str] = {}
     for name, d in start.items():
@@ -474,7 +505,7 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             m_fail.append(f"{name} and {image[target]} both land on {target}")
         image[target] = name
         t = tip[target]
-        evidence = name.startswith("Checks.Strength.")
+        evidence = is_evidence(name)
         if t.kind != d.kind:
             m_fail.append(f"{name}: a {d.kind} at the start, a {t.kind} at the tip ({target})")
             continue
@@ -485,8 +516,12 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             # states what it stated.
             if t.term != mapped(d.term) or t.body != mapped(d.body):
                 m_fail.append(f"{name}: evidence changed\n      start: {d.pp}\n      tip:   {t.pp}")
+            # Only a definition, structure or inductive is re-typed; a
+            # theorem whose statement changed is carried by its own row or
+            # strength theorem, and evidence naming it states what it did.
             stale = sorted(c for c in mentions(d.term) | mentions(d.body)
-                           if c in changed and frozen_copy(c) is None)
+                           if c in changed and frozen_copy(c) is None
+                           and start[c].kind not in ("theorem", "private theorem"))
             for c in stale:
                 m_fail.append(f"{name} mentions {c}, whose statement changed: freeze {c}")
             continue
@@ -496,7 +531,7 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                 m_fail.append(f"{name}: a retyped row, but neither its statement nor that of "
                               f"a name generated from it changed")
             continue
-        s_name = f"Checks.Strength.{name}"
+        s_name = strength(name)
         s = tip.get(s_name)
         if s is not None and s.kind == "theorem" and s.term == mapped(d.term) and target in s.uses:
             rep.carried.append(f"{name} (by {s_name})")
@@ -517,7 +552,7 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
         if r.kind not in ("generalized", "replaced") or r.old not in start \
                 or start[r.old].kind != "theorem":
             continue
-        s_name = f"Checks.Strength.{r.old}"
+        s_name = strength(r.old)
         s = tip.get(s_name)
         if s is None or s.kind != "theorem":
             s_fail.append(f"{r.old} ({r.kind} into {r.new}): no theorem {s_name}")
@@ -538,8 +573,8 @@ def main() -> int:
     try:
         start, start_map = dump(args.start)
         tip, tip_map = dump(args.tip)
-        before = {(r.old, r.new, r.kind) for r in rows_of(start_map)}
-        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind) not in before]
+        before = {(r.old, r.new, r.kind, r.node) for r in rows_of(start_map)}
+        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
         owed = owed_at(args.start) | owed_at(args.tip)
     except (ToolError, apply_renames.MapError) as e:
         print(f"moves: {e}", file=sys.stderr)

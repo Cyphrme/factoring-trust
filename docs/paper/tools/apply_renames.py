@@ -33,8 +33,11 @@ and one row per rename, move or removal of a declaration:
 
 A `generalized` or `replaced` row moves only the name itself. Every row
 names a successor: `new` is never empty and never `none`. A name has at
-most one row, except that a `frozen` row may stand beside one other. A
-malformed map stops the script (exit 2) before any file is read.
+most one row per node, except that a `frozen` row may stand beside one
+other, so a name re-typed or re-frozen at a later node takes that node's
+row too; a name a row moves away from (`old` ≠ `new`) has no second such
+row at any node. A malformed map stops the script (exit 2) before any file
+is read.
 
 WHAT IS REWRITTEN
 
@@ -160,11 +163,16 @@ def parse_map(text: str, path) -> list[Row]:
                 raise MapError(f"{path}:{n}: a frozen row's new must be {want}")
         if kind == "retyped" and new != old:
             raise MapError(f"{path}:{n}: a retyped row's new must be its old")
-        key = (old, kind == "frozen")
-        if key in seen:
-            raise MapError(f"{path}:{n}: {old} already has a row, at line {seen[key].line}")
+        # One frozen row and one other per name and node; a name a row moves
+        # away from has no second such row at any node.
+        keys = [(old, kind == "frozen", node)]
+        if kind in ("rename", "generalized", "replaced") and old != new:
+            keys.append((old, "moved"))
         row = Row(old, new, kind, node, reason, n)
-        seen[key] = row
+        for key in keys:
+            if key in seen:
+                raise MapError(f"{path}:{n}: {old} already has a row, at line {seen[key].line}")
+            seen[key] = row
         rows.append(row)
     return rows
 
