@@ -1,3 +1,82 @@
 old	new	kind	node	reason
 Checks.Laws.projectRoots	Checks.Roots.projectRoots	rename	P0	the one list of project roots every scan reads
 Checks.AxiomScan.projectRoots	Checks.Roots.projectRoots	replaced	P0	the one list of project roots; an Array, where the scan kept a List
+Factoring.Scheme	Checks.Strength.Base.Factoring.Scheme	frozen	1.0	the list-model scheme, re-typed as the one scheme structure
+Factoring.SnapshotSound	Checks.Strength.Base.Factoring.SnapshotSound	frozen	1.0	re-typed over the one scheme structure
+Factoring.EnduringSound	Checks.Strength.Base.Factoring.EnduringSound	frozen	1.0	re-typed over the one scheme structure
+Factoring.snapshotScheme	Checks.Strength.Base.Factoring.snapshotScheme	frozen	1.0	re-typed over the one scheme structure
+Factoring.enduringScheme	Checks.Strength.Base.Factoring.enduringScheme	frozen	1.0	re-typed over the one scheme structure
+Transport.Verifier	Checks.Strength.Base.Transport.Verifier	frozen	1.0	re-typed with the bare verifier's removal
+Transport.ReadsLift	Checks.Strength.Base.Transport.ReadsLift	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftedVerifier	Checks.Strength.Base.Transport.liftedVerifier	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftedAndVerifier	Checks.Strength.Base.Transport.liftedAndVerifier	frozen	1.0	re-typed with the bare verifier's removal
+Transport.LiftChain	Checks.Strength.Base.Transport.LiftChain	frozen	1.0	re-typed with the bare verifier's removal
+Transport.LiftChain.verifierOf	Checks.Strength.Base.Transport.LiftChain.verifierOf	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftedClaim_checker	Checks.Strength.Base.Transport.liftedClaim_checker	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftingScheme	Checks.Strength.Base.Transport.liftingScheme	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftingChain_checker	Checks.Strength.Base.Transport.liftingChain_checker	frozen	1.0	re-typed with the bare verifier's removal
+Transport.liftingChainScheme	Checks.Strength.Base.Transport.liftingChainScheme	frozen	1.0	re-typed with the bare verifier's removal
+Transport.LiftChain.andScheme	Checks.Strength.Base.Transport.LiftChain.andScheme	frozen	1.0	re-typed with the bare verifier's removal
+Transport.schemeVerifier	Checks.Strength.Base.Transport.schemeVerifier	frozen	1.0	re-typed with the bare verifier's removal
+Instance.Window.windowScheme	Checks.Strength.Base.Instance.Window.windowScheme	frozen	1.0	re-typed over the one scheme structure
+Instance.Window.prefixScheme	Checks.Strength.Base.Instance.Window.prefixScheme	frozen	1.0	re-typed over the one scheme structure
+Instance.PositionalWindow.positionalWindowScheme	Checks.Strength.Base.Instance.PositionalWindow.positionalWindowScheme	frozen	1.0	re-typed over the one scheme structure
+Instance.Consistency.compactPrefixScheme	Checks.Strength.Base.Instance.Consistency.compactPrefixScheme	frozen	1.0	re-typed over the one scheme structure
+Docimastic.Discharges	Checks.Strength.Base.Docimastic.Discharges	frozen	1.0	re-typed over the one scheme structure
+Factoring.Scheme	Factoring.Scheme	generalized	1.0	one scheme structure over any growth and stratum; soundness along a relation is a predicate on it
+Factoring.SnapshotSound	Factoring.SnapshotSound	generalized	1.0	one scheme structure over any growth and stratum; soundness along a relation is a predicate on it
+Factoring.EnduringSound	Factoring.EnduringSound	generalized	1.0	one scheme structure over any growth and stratum; soundness along a relation is a predicate on it
+Factoring.snapshotScheme	Factoring.snapshotScheme	generalized	1.0	a value of the one scheme structure
+Factoring.enduringScheme	Factoring.enduringScheme	generalized	1.0	a value of the one scheme structure
+Instance.Window.windowScheme	Instance.Window.windowScheme	generalized	1.0	a value of the one scheme structure
+Instance.Window.prefixScheme	Instance.Window.prefixScheme	generalized	1.0	a value of the one scheme structure
+Instance.PositionalWindow.positionalWindowScheme	Instance.PositionalWindow.positionalWindowScheme	generalized	1.0	a value of the one scheme structure
+Instance.Consistency.compactPrefixScheme	Instance.Consistency.compactPrefixScheme	generalized	1.0	a value of the one scheme structure
+Instance.Consistency.compactRootScheme	Instance.Consistency.compactRootScheme	generalized	1.0	a value of the one scheme structure
+Transport.liftingScheme	Transport.liftingScheme	generalized	1.0	a value of the one scheme structure
+Transport.liftingChainScheme	Transport.liftingChainScheme	generalized	1.0	a value of the one scheme structure
+Transport.LiftChain.andScheme	Transport.LiftChain.andScheme	generalized	1.0	a value of the one scheme structure
+Docimastic.trivialScheme	Docimastic.trivialScheme	generalized	1.0	a value of the one scheme structure
+Transport.Verifier	Factoring.Scheme	replaced	1.0	the bare verifier is the one scheme structure, with image soundness as a predicate; reading a lift takes a bare verifier predicate
+Checks.twoRecordS	Checks.twoRecordS	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Checks.twoRecordScheme	Checks.twoRecordScheme	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Checks.twoRecordScheme_enduringSound	Checks.twoRecordScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.Discharges	Docimastic.Discharges	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.discharges_forces_binding	Docimastic.discharges_forces_binding	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.discharges_nonvacuous	Docimastic.discharges_nonvacuous	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.discharges_seed_iff_certifies_empty	Docimastic.discharges_seed_iff_certifies_empty	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.seeds_undischargeable_and_residual	Docimastic.seeds_undischargeable_and_residual	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.trivialClaim_scheme_exists	Docimastic.trivialClaim_scheme_exists	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Docimastic.trivialScheme_snapshotSound	Docimastic.trivialScheme_snapshotSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Factoring.enduringScheme_enduringSound	Factoring.enduringScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Factoring.enduringSound_iff_verifiable	Factoring.enduringSound_iff_verifiable	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Factoring.SnapshotSound.determined	Factoring.SnapshotSound.determined	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Factoring.snapshotSound_iff_verifiable	Factoring.snapshotSound_iff_verifiable	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Consistency.compactPrefixScheme_snapshotSound	Instance.Consistency.compactPrefixScheme_snapshotSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Consistency.compactRootScheme_snapshotSound	Instance.Consistency.compactRootScheme_snapshotSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Consistency.extends_of_accepted_root	Instance.Consistency.extends_of_accepted_root	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.PositionalWindow.positionalWindowScheme_snapshotSound	Instance.PositionalWindow.positionalWindowScheme_snapshotSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Window.prefixScheme_enduringSound	Instance.Window.prefixScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Window.windowScheme_enduringSound	Instance.Window.windowScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Instance.Window.windowScheme_snapshotSound	Instance.Window.windowScheme_snapshotSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Monimic.Grammar.rangeClaim_enduring_exists	Monimic.Grammar.rangeClaim_enduring_exists	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Monimic.Grammar.uncheckedFixed_also_sound	Monimic.Grammar.uncheckedFixed_also_sound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.enduringScheme_imageSound_of	Transport.enduringScheme_imageSound_of	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.forced_at_enduring_scheme_level	Transport.forced_at_enduring_scheme_level	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.forced_at_snapshot_scheme_level	Transport.forced_at_snapshot_scheme_level	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.LiftChain.verifierOf	Transport.LiftChain.verifierOf	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedAndVerifier	Transport.liftedAndVerifier	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedAndVerifier_complete	Transport.liftedAndVerifier_complete	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedClaim_checker	Transport.liftedClaim_checker	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedVerifier	Transport.liftedVerifier	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedVerifier_complete	Transport.liftedVerifier_complete	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftedVerifier_imageSound	Transport.liftedVerifier_imageSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftingChain_checker	Transport.liftingChain_checker	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftingChainScheme_enduringSound	Transport.liftingChainScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.liftingScheme_enduringSound	Transport.liftingScheme_enduringSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.ReadsLift	Transport.ReadsLift	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.schemeVerifier	Transport.schemeVerifier	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.snapshotScheme_complete	Transport.snapshotScheme_complete	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.snapshotScheme_imageSound	Transport.snapshotScheme_imageSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.vcImageSound_of_enduringScheme_imageSound	Transport.vcImageSound_of_enduringScheme_imageSound	retyped	1.0	its statement mentions a scheme, re-typed as the one structure
+Transport.LiftChain	Transport.LiftChain	retyped	1.0	its base link holds a scheme with image soundness in place of a bare verifier
