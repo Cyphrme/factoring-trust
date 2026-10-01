@@ -341,16 +341,221 @@ A world read reads the context only through an entry, so the moving reads
 ask for exactly one entry: over the empty record they must agree with the
 record read (`Log.PositionalGrammar.denote_context_blind_empty`). -/
 
+section RealizedTerms
+
+open Effective.Profiles (onTrue)
+
+/-- The window `[0, 1)` holds an entry satisfying `P`. -/
+private def firstClaim (P : Entry → Prop) : Claim Entry Bool :=
+  fun w _ => 1 ≤ w.length ∧ ∃ e ∈ w.take 1, P e
+
+/-- The record is one entry, satisfying `P`. -/
+private def oneClaim (P : Entry → Prop) : Claim Entry Bool :=
+  fun w _ => w.length = 1 ∧ ∀ e ∈ w, P e
+
+private theorem firstClaim_monotone (P : Entry → Prop) :
+    Monotone (prefixGrowth Entry) (firstClaim P) := by
+  rintro w _ ξ ⟨h1, e, he, hP⟩ ⟨u, rfl⟩
+  exact ⟨by simp; omega, e, by rw [List.take_append_of_le_length h1]; exact he, hP⟩
+
+private theorem oneClaim_not_monotone {P : Entry → Prop} {e : Entry} (hP : P e) :
+    ¬ Monotone (prefixGrowth Entry) (oneClaim P) := fun hm => by
+  have h := hm [e] [e, e] true ⟨rfl, by simpa using hP⟩ ⟨[e], rfl⟩
+  exact absurd h.1 (by simp)
+
+private theorem firstClaim_sat {P : Entry → Prop} {e : Entry} (hP : P e) : ∃ w ξ, firstClaim P w ξ :=
+  ⟨[e], true, by simp, e, by simp, hP⟩
+
+private theorem oneClaim_sat {P : Entry → Prop} {e : Entry} (hP : P e) : ∃ w ξ, oneClaim P w ξ :=
+  ⟨[e], true, rfl, by simpa using hP⟩
+
+/-- The record read into the list monoid, each entry paired with the
+    context, and folded back is the record paired with the context. -/
+private theorem foldAll_pair (ξ : Bool) (w : Record Entry) :
+    foldAll (listMonoid (Entry × Bool)) (fun e => [(e, ξ)]) w = w.map (·, ξ) := by
+  induction w with
+  | nil => rfl
+  | cons e es ih =>
+      show foldAll (listMonoid (Entry × Bool)) (fun e => [(e, ξ)]) ([e] ++ es) = _
+      rw [foldAll_append, ih]
+      rfl
+
+/-- A record read over `[0, 1)`. -/
+private def fixedRead (P : Entry → Prop) (checked : Bool) :
+    @PositionalTerm Entry Bool (fun _ _ => Record Entry) (flat (listMonoid Entry)) Prop :=
+  if checked then .checkedFixed (fun _ e' => [e']) (fun {_ _} l => ∃ e ∈ l, P e) 0 1 True
+  else .uncheckedFixed (fun _ e' => [e']) (fun {_ _} l => ∃ e ∈ l, P e) 0 1 True
+
+/-- A record read over `[0, now)`. -/
+private def movingRead (P : Entry → Prop) (checked : Bool) :
+    @PositionalTerm Entry Bool (fun _ _ => Record Entry) (flat (listMonoid Entry)) Prop :=
+  if checked then .checkedMoving (fun _ e' => [e']) (fun {_ _} l => l.length = 1 ∧ ∀ e ∈ l, P e) 0 True
+  else .uncheckedMoving (fun _ e' => [e']) (fun {_ _} l => l.length = 1 ∧ ∀ e ∈ l, P e) 0 True
+
+/-- A world read over `[0, 1)`, each entry paired with the context. -/
+private def fixedWorld (P : Entry → Prop) (checked : Bool) :
+    @PositionalTerm Entry Bool (fun _ _ => List (Entry × Bool)) (flat (listMonoid (Entry × Bool))) Prop :=
+  if checked then
+    .checkedWorldFixed (fun _ e ξ => [(e, ξ)]) (fun {_ _} l => ∃ p ∈ l, p.2 = true ∧ P p.1) 0 1 True
+  else .worldFixed (fun _ e ξ => [(e, ξ)]) (fun {_ _} l => ∃ p ∈ l, p.2 = true ∧ P p.1) 0 1 True
+
+/-- A world read over `[0, now)`, each entry paired with the context. -/
+private def movingWorld (P : Entry → Prop) (checked : Bool) :
+    @PositionalTerm Entry Bool (fun _ _ => List (Entry × Bool)) (flat (listMonoid (Entry × Bool))) Prop :=
+  if checked then
+    .checkedWorldMoving (fun _ e ξ => [(e, ξ)])
+      (fun {_ _} l => l.length = 1 ∧ ∀ p ∈ l, p.2 = true ∧ P p.1) 0 True
+  else .worldMoving (fun _ e ξ => [(e, ξ)])
+      (fun {_ _} l => l.length = 1 ∧ ∀ p ∈ l, p.2 = true ∧ P p.1) 0 True
+
+private theorem fixedRead_denote (P : Entry → Prop) (checked : Bool) :
+    denote Bool (fixedRead P checked) = firstClaim P := by
+  funext w ξ
+  have h := fixedWindow_iff (Context := Bool) (fun l => ∃ e ∈ l, P e) 0 1 True w ξ
+  cases checked <;>
+  · refine propext (h.trans ?_)
+    simp [firstClaim]
+
+private theorem movingRead_denote (P : Entry → Prop) (checked : Bool) :
+    denote Bool (movingRead P checked) = oneClaim P := by
+  funext w ξ
+  have h : positionalMovingClaim (flat (listMonoid Entry)) Bool (fun _ e' => [e'])
+      (fun {_ _} l => l.length = 1 ∧ ∀ e ∈ l, P e) 0 True w ξ ↔ oneClaim P w ξ := by
+    rw [positionalMovingClaim_flat_iff (listMonoid Entry) (fun e' => [e'])
+      (fun l => l.length = 1 ∧ ∀ e ∈ l, P e) 0 True, List.drop_zero, foldAll_list_id]
+    simp [oneClaim]
+  cases checked <;> exact propext h
+
+private theorem fixedWorld_denote (P : Entry → Prop) (checked : Bool) :
+    denote Bool (fixedWorld P checked) = onTrue (firstClaim P) := by
+  funext w ξ
+  have h : Log.PositionalWindow.positionalWindowClaim (flat (listMonoid (Entry × Bool))) Bool (fun _ e => [(e, ξ)])
+      (fun {_ _} l => ∃ p ∈ l, p.2 = true ∧ P p.1) 0 1 True w ξ ↔ onTrue (firstClaim P) w ξ := by
+    rw [Log.PositionalWindow.positionalWindowClaim_flat_iff (listMonoid (Entry × Bool))
+      (fun e => [(e, ξ)]) (fun l => ∃ p ∈ l, p.2 = true ∧ P p.1) (Nat.zero_le 1) True w ξ]
+    show (1 ≤ w.length ∧ (∃ p ∈ foldAll (listMonoid (Entry × Bool)) (fun e => [(e, ξ)])
+        ((w.take 1).drop 0), p.2 = true ∧ P p.1) = True) ↔ _
+    simp only [foldAll_pair, List.drop_zero, List.mem_map, onTrue, firstClaim, eq_iff_iff, iff_true]
+    constructor
+    · rintro ⟨h1, _, ⟨e, he, rfl⟩, hξ, hP⟩
+      exact ⟨hξ, h1, e, he, hP⟩
+    · rintro ⟨hξ, h1, e, he, hP⟩
+      exact ⟨h1, _, ⟨e, he, rfl⟩, hξ, hP⟩
+  cases checked <;> exact propext h
+
+private theorem movingWorld_denote (P : Entry → Prop) (checked : Bool) :
+    denote Bool (movingWorld P checked) = onTrue (oneClaim P) := by
+  funext w ξ
+  have h : positionalMovingClaim (flat (listMonoid (Entry × Bool))) Bool (fun _ e => [(e, ξ)])
+      (fun {_ _} l => l.length = 1 ∧ ∀ p ∈ l, p.2 = true ∧ P p.1) 0 True w ξ ↔
+        onTrue (oneClaim P) w ξ := by
+    rw [positionalMovingClaim_flat_iff (listMonoid (Entry × Bool)) (fun e => [(e, ξ)])
+      (fun l => l.length = 1 ∧ ∀ p ∈ l, p.2 = true ∧ P p.1) 0 True, List.drop_zero, foldAll_pair]
+    simp only [List.length_map, List.mem_map, onTrue, oneClaim, eq_iff_iff, iff_true,
+      Nat.zero_le, true_and]
+    constructor
+    · rintro ⟨h1, hall⟩
+      obtain ⟨e, rfl⟩ := List.length_eq_one_iff.mp h1
+      have := hall _ ⟨e, List.mem_singleton_self e, rfl⟩
+      exact ⟨this.1, rfl, fun x hx => by rw [List.mem_singleton.mp hx]; exact this.2⟩
+    · rintro ⟨hξ, h1, hall⟩
+      exact ⟨h1, fun _ ⟨e, he, hp⟩ => hp ▸ ⟨hξ, hall e he⟩⟩
+  cases checked <;> exact propext h
+
+end RealizedTerms
+
 section Realized
 
 variable [Denumerable Entry]
+
+open Effective.NonCertifiable (Diverges)
+open Effective.Profiles (Exact onTrue onTrue_exact cert_iff_det_given)
+
+/-- A determined claim's profile, from its certifiability and its
+    monotonicity: given the context, certifiability is certifiability. -/
+private theorem exact_of_determined {φ : Claim Entry Bool} {g m : Bool} (hd : Determined φ)
+    (hc : Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔ g = true)
+    (hm : Monotone (prefixGrowth Entry) φ ↔ m = true) : Exact ⟨true, g, m⟩ φ :=
+  ⟨iff_of_true hd rfl,
+    ⟨fun h => hc.mp (cert_iff_det_given.mpr ⟨hd, h⟩), fun h => (cert_iff_det_given.mp (hc.mpr h)).2⟩,
+    hm⟩
+
+private theorem firstClaim_member_exact (e₀ : Entry) : Exact ⟨true, true, true⟩ (firstClaim (· = e₀)) :=
+  exact_of_determined (fun _ _ _ => Iff.rfl)
+    (iff_of_true (certifiable_congr (fun w _ => by simp [firstClaim])
+      (member_window_certifiable (X := Bool) e₀ 0 1)) rfl)
+    (iff_of_true (firstClaim_monotone _) rfl)
+
+private theorem firstClaim_diverges_exact : Exact ⟨true, false, true⟩ (firstClaim (Diverges (Entry := Entry))) :=
+  exact_of_determined (fun _ _ _ => Iff.rfl)
+    (iff_of_false (diverges_window_not_certifiable (X := Bool)) Bool.false_ne_true)
+    (iff_of_true (firstClaim_monotone _) rfl)
+
+private theorem oneClaim_true_exact : Exact ⟨true, true, false⟩ (oneClaim (fun _ : Entry => True)) := by
+  have hc : Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (oneClaim (fun _ : Entry => True)) :=
+    certifiable_congr (fun w _ => by simp [oneClaim])
+      (Effective.Connectives.certifiable_of_computablePred (X := Bool)
+        (PrimrecPred.computablePred
+          (PrimrecRel.comp Primrec.eq Primrec.list_length (Primrec.const 1))))
+  exact exact_of_determined (fun _ _ _ => Iff.rfl) (iff_of_true hc rfl)
+    (iff_of_false (oneClaim_not_monotone (e := Denumerable.ofNat Entry 0) trivial) Bool.false_ne_true)
+
+/-- On one-entry records "the record is one diverging entry" is the
+    complement of halting, so no computable checker decides it. -/
+private theorem oneClaim_diverges_not_certifiable :
+    ¬ Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (oneClaim (Diverges (Entry := Entry))) := by
+  intro h
+  refine ComputablePred.halting_problem_not_re 0 ?_
+  refine REPred.of_eq
+    (Effective.NonCertifiable.rePred_comp (Effective.NonCertifiable.certifiable_rePred h true)
+      (Effective.NonCertifiable.singletonRecord_computable (Entry := Entry))) fun c => ?_
+  simp [oneClaim, Diverges, Effective.NonCertifiable.entryCode_codeEntry]
+
+private theorem oneClaim_diverges_exact : Exact ⟨true, false, false⟩ (oneClaim (Diverges (Entry := Entry))) := by
+  obtain ⟨e, he⟩ := Effective.Profiles.exists_diverges (Entry := Entry)
+  exact exact_of_determined (fun _ _ _ => Iff.rfl)
+    (iff_of_false oneClaim_diverges_not_certifiable Bool.false_ne_true)
+    (iff_of_false (oneClaim_not_monotone he) Bool.false_ne_true)
+
+/-- A term of kind `p` whose denotation has exactly `p` is honest given the
+    context: its checker is its exactness's middle bit. -/
+private theorem realize {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type} (p : Profile)
+    (t : @PositionalTerm Entry Bool M Γm V) (hp : t.profile = p)
+    (hE : Exact p (denote Bool t)) :
+    ∃ (M : Nat → Nat → Type) (Γm : PositionalMonoid M) (V : Type)
+      (t : HonestTermG (Entry := Entry) (Context := Bool) Γm V),
+      t.term.profile = p ∧ Exact p (denote Bool t.term) :=
+  ⟨M, Γm, V, ⟨t, fun hg => (hE.2.1.mpr (hp ▸ hg))⟩, hp, hE⟩
 
 /-- **Every profile is realized exactly by an honest term.** -/
 theorem terms_realize_profiles (p : Profile) :
     ∃ (M : Nat → Nat → Type) (Γm : PositionalMonoid M) (V : Type)
       (t : HonestTermG (Entry := Entry) (Context := Bool) Γm V),
       t.term.profile = p ∧ Effective.Profiles.Exact p (denote Bool t.term) := by
-  sorry
+  have e₀ : Entry := Denumerable.ofNat Entry 0
+  obtain ⟨eD, hD⟩ := Effective.Profiles.exists_diverges (Entry := Entry)
+  obtain ⟨d, g, m⟩ := p
+  cases d <;> cases g <;> cases m
+  · exact realize _ (movingWorld Diverges false) rfl (by
+      rw [movingWorld_denote]; exact onTrue_exact oneClaim_diverges_exact (oneClaim_sat hD))
+  · exact realize _ (fixedWorld Diverges false) rfl (by
+      rw [fixedWorld_denote]; exact onTrue_exact firstClaim_diverges_exact (firstClaim_sat hD))
+  · exact realize _ (movingWorld (fun _ => True) true) rfl (by
+      rw [movingWorld_denote]
+      exact onTrue_exact oneClaim_true_exact (oneClaim_sat (e := e₀) trivial))
+  · exact realize _ (fixedWorld (· = e₀) true) rfl (by
+      rw [fixedWorld_denote]
+      exact onTrue_exact (firstClaim_member_exact e₀) (firstClaim_sat (e := e₀) rfl))
+  · exact realize _ (movingRead Diverges false) rfl (by
+      rw [movingRead_denote]; exact oneClaim_diverges_exact)
+  · exact realize _ (fixedRead Diverges false) rfl (by
+      rw [fixedRead_denote]; exact firstClaim_diverges_exact)
+  · exact realize _ (movingRead (fun _ => True) true) rfl (by
+      rw [movingRead_denote]; exact oneClaim_true_exact)
+  · exact realize _ (fixedRead (· = e₀) true) rfl (by
+      rw [fixedRead_denote]; exact firstClaim_member_exact e₀)
 
 end Realized
 

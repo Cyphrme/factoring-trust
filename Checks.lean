@@ -352,6 +352,12 @@ info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [prop
 #print axioms Effective.PositionalHonest.TaggedG.no_overclaim
 
 /--
+info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.PositionalHonest.terms_realize_profiles
+
+/--
 info: 'Effective.Profiles.and_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -386,6 +392,12 @@ info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms Log.PositionalBoundary.representation
+
+/--
+info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Log.PositionalBoundary.representation_flat
 
 /--
 info: 'Log.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
