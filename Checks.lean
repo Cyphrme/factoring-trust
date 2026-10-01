@@ -239,6 +239,23 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #print axioms Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
+info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NormalForm.log_normal_form
+
+/--
+info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NormalForm.incl_normal_form
+
+
+
+
+
+
+/--
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
