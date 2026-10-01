@@ -48,16 +48,91 @@ def localOk (σ : EvidenceRecord Signer Label) : Node Payload → Bool
 
 /-- A seed's closure is itself. -/
 theorem seed_depclosure {m : Node Payload} (h : m.seed? = true) : depclosure m = [m] := by
-  sorry
+  cases m with
+  | ground i s => simp [depclosure]
+  | derived i p xs => simp [Node.seed?] at h
 
 /-- **Closure is the weakest link.** A part is closed exactly when it is
     not a seed and every member of its closure is a seed or locally
     complete. -/
-theorem closed_iff_weakest_link (σ : EvidenceRecord Signer Label) (m : Node Payload) :
-    classify wellFormed labelOf closureOk P σ m = .closed ↔
+theorem closed_iff_weakest_link (σ : EvidenceRecord Signer Label) :
+    ∀ m : Node Payload, classify wellFormed labelOf closureOk P σ m = .closed ↔
       m.seed? = false ∧
-        ∀ n ∈ depclosure m, n.seed? = true ∨ localOk wellFormed labelOf closureOk P σ n = true := by
-  sorry
+        ∀ n ∈ depclosure m, n.seed? = true ∨ localOk wellFormed labelOf closureOk P σ n = true
+  | .ground i s => by
+      cases s
+      · simp [classify, depclosure, Node.seed?, localOk]
+      · simp [classify, Node.seed?]
+  | .derived i p inputs => by
+      have ih : ∀ q ∈ inputs, (q.seed? = true ∨ classify wellFormed labelOf closureOk P σ q = .closed) ↔
+          ∀ n ∈ depclosure q, n.seed? = true ∨ localOk wellFormed labelOf closureOk P σ n = true := by
+        intro q hq
+        have := closed_iff_weakest_link σ q
+        by_cases hs : q.seed? = true
+        · simp [hs, seed_depclosure hs]
+        · have hs' : q.seed? = false := by simpa using hs
+          simp [hs', this]
+      have hcl : classify wellFormed labelOf closureOk P σ (.derived i p inputs) = .closed ↔
+          (established wellFormed labelOf P σ i p = true ∧ closureOk p = true ∧
+            corroborated P σ (.derived i p inputs) = true) ∧
+          ∀ q ∈ inputs, q.seed? = true ∨ classify wellFormed labelOf closureOk P σ q = .closed := by
+        by_cases he : established wellFormed labelOf P σ i p = true
+        · by_cases hc : (closureOk p && corroborated P σ (Node.derived i p inputs) &&
+              inputs.attach.all fun q => q.1.seed? ||
+                decide (classify wellFormed labelOf closureOk P σ q.1 = .closed)) = true
+          · have hc' := hc
+            simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true,
+              decide_eq_true_eq] at hc'
+            constructor
+            · intro _
+              exact ⟨⟨he, hc'.1.1, hc'.1.2⟩, fun q hq => hc'.2 ⟨q, hq⟩ (List.mem_attach _ _)⟩
+            · intro _
+              rw [classify]; simp only [he, hc]; simp
+          · constructor
+            · intro h; rw [classify] at h; simp only [he, hc] at h; simp at h
+            · rintro ⟨⟨_, h2, h3⟩, h4⟩
+              exfalso; apply hc
+              simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+              exact ⟨⟨h2, h3⟩, fun q _ => h4 q.1 q.2⟩
+        · have he' : established wellFormed labelOf P σ i p = false := by simpa using he
+          constructor
+          · intro h; rw [classify] at h; simp [he'] at h
+          · rintro ⟨⟨h1, _⟩, _⟩; exact absurd h1 he
+      have hdc : ∀ n, n ∈ depclosure (Node.derived i p inputs) ↔
+          n = Node.derived i p inputs ∨ ∃ q ∈ inputs, n ∈ depclosure q := by
+        intro n
+        rw [depclosure, List.mem_cons, List.mem_flatMap]
+        constructor
+        · rintro (h | ⟨⟨q, hq⟩, _, hn⟩)
+          · exact Or.inl h
+          · exact Or.inr ⟨q, hq, hn⟩
+        · rintro (h | ⟨q, hq, hn⟩)
+          · exact Or.inl h
+          · exact Or.inr ⟨⟨q, hq⟩, List.mem_attach _ _, hn⟩
+      have hself : localOk wellFormed labelOf closureOk P σ (Node.derived i p inputs) = true ↔
+          (established wellFormed labelOf P σ i p = true ∧ closureOk p = true ∧
+            corroborated P σ (.derived i p inputs) = true) := by
+        simp [localOk, Bool.and_eq_true, and_assoc]
+      rw [hcl]
+      constructor
+      · rintro ⟨hloc, hin⟩
+        refine ⟨rfl, fun n hn => ?_⟩
+        rcases (hdc n).mp hn with rfl | ⟨q, hq, hn'⟩
+        · exact Or.inr (hself.mpr hloc)
+        · exact (ih q hq).mp (hin q hq) n hn'
+      · rintro ⟨_, hall⟩
+        have h0 := hall _ ((hdc _).mpr (Or.inl rfl))
+        have hloc : localOk wellFormed labelOf closureOk P σ (Node.derived i p inputs) = true := by
+          rcases h0 with h0 | h0
+          · simp [Node.seed?] at h0
+          · exact h0
+        exact ⟨hself.mp hloc, fun q hq =>
+          (ih q hq).mpr fun n hn => hall n ((hdc n).mpr (Or.inr ⟨q, hq, hn⟩))⟩
+termination_by m => sizeOf m
+decreasing_by
+  all_goals simp_wf
+  all_goals have := List.sizeOf_lt_of_mem hq
+  all_goals omega
 
 /-- The evidence record that vouches for and corroborates every derived
     part of `a`'s closure, by the signers `s₀` and `s₁`. -/
@@ -76,7 +151,27 @@ theorem total_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = tru
     (hchk : ∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
       wellFormed p = true ∧ closureOk p = true) :
     Total wellFormed labelOf closureOk P (fullEvidence labelOf s₀ s₁ a) a := by
-  sorry
+  rw [total_iff_every_nonseed_closed]
+  intro m hm hns
+  refine (closed_iff_weakest_link wellFormed labelOf closureOk P _ m).2 ⟨hns, fun n hn => ?_⟩
+  have hna : n ∈ depclosure a := depclosure_mono a m hm hn
+  cases n with
+  | ground i s =>
+      cases s
+      · exact absurd rfl (hleaf _ hna i)
+      · exact Or.inl rfl
+  | derived i p xs =>
+      right
+      obtain ⟨hwf, hco⟩ := hchk _ hna i p xs rfl
+      have hvmem : (Evidence.vouch s₀ i (labelOf p) : Evidence Signer Label) ∈
+          fullEvidence labelOf s₀ s₁ a :=
+        List.mem_flatMap.2 ⟨_, hna, by simp⟩
+      have hcmem : (Evidence.corroboration s₁ i : Evidence Signer Label) ∈
+          fullEvidence labelOf s₀ s₁ a :=
+        List.mem_flatMap.2 ⟨_, hna, by simp⟩
+      simp only [localOk, established, corroborated, hwf, hco, Bool.true_and, Bool.and_true,
+        Bool.and_eq_true, List.any_eq_true]
+      exact ⟨⟨_, hvmem, by simp [hv]⟩, ⟨_, hcmem, by simp [hc, Node.id]⟩⟩
 
 /-- **What the ceiling needs.** At the total ceiling every leaf is a
     declared seed, every derived part passes its checks, and, if any derived
@@ -88,7 +183,33 @@ theorem total_necessary (σ : EvidenceRecord Signer Label) (a : Node Payload)
         wellFormed p = true ∧ closureOk p = true) ∧
       ((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
         (∃ s, P.admittedVoucher s = true) ∧ (∃ s, P.admittedCorroborator s = true)) := by
-  sorry
+  have hT := (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).1 h
+  have hloc : ∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
+      localOk wellFormed labelOf closureOk P σ (.derived i p xs) = true := by
+    rintro m hm i p xs rfl
+    have hc := hT _ hm rfl
+    have := ((closed_iff_weakest_link wellFormed labelOf closureOk P σ _).1 hc).2 _ (self_mem_depclosure _)
+    rcases this with h | h
+    · simp [Node.seed?] at h
+    · exact h
+  refine ⟨?_, ?_, ?_⟩
+  · rintro m hm i rfl
+    exact ground_never_closed wellFormed labelOf closureOk P σ i false (hT _ hm rfl)
+  · intro m hm i p xs he
+    have := hloc m hm i p xs he
+    simp only [localOk, established, Bool.and_eq_true] at this
+    exact ⟨this.1.1.1, this.1.2⟩
+  · rintro ⟨m, hm, i, p, xs, he⟩
+    have := hloc m hm i p xs he
+    simp only [localOk, established, corroborated, Bool.and_eq_true, List.any_eq_true] at this
+    obtain ⟨⟨⟨_, ⟨e, -, he1⟩⟩, _⟩, ⟨e', -, he2⟩⟩ := this
+    refine ⟨?_, ?_⟩
+    · cases e with
+      | vouch s t l => simp only [Bool.and_eq_true] at he1; exact ⟨s, he1.1.1⟩
+      | corroboration s t => simp at he1
+    · cases e' with
+      | corroboration s t => simp only [Bool.and_eq_true] at he2; exact ⟨s, he2.1⟩
+      | vouch s t l => simp at he2
 
 /-- **Attainability, whole.** Some evidence record brings `a` to the ceiling
     exactly when its leaves are seeds, its derived parts pass their checks,
@@ -100,7 +221,20 @@ theorem attainable_iff (a : Node Payload) :
           wellFormed p = true ∧ closureOk p = true) ∧
         ((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
           (∃ s, P.admittedVoucher s = true) ∧ (∃ s, P.admittedCorroborator s = true)) := by
-  sorry
+  constructor
+  · rintro ⟨σ, h⟩; exact total_necessary wellFormed labelOf closureOk P σ a h
+  · rintro ⟨hleaf, hchk, hpol⟩
+    by_cases hd : ∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs
+    · obtain ⟨⟨s₀, hv⟩, ⟨s₁, hc⟩⟩ := hpol hd
+      exact ⟨_, total_attainable wellFormed labelOf closureOk P s₀ s₁ hv hc a hleaf hchk⟩
+    · refine ⟨[], (total_iff_every_nonseed_closed wellFormed labelOf closureOk P [] a).2 ?_⟩
+      intro m hm hns
+      cases m with
+      | derived i p xs => exact absurd ⟨_, hm, i, p, xs, rfl⟩ hd
+      | ground i s =>
+          cases s
+          · exact absurd rfl (hleaf _ hm i)
+          · simp [Node.seed?] at hns
 
 /-- **The seeds are the least the open surface can be, when the ceiling is
     reachable.** No evidence record removes a seed, and when some record
@@ -112,6 +246,11 @@ theorem seeds_least (a : Node Payload)
       m ∈ openSurface wellFormed labelOf closureOk P σ a) ∧
       ∃ σ : EvidenceRecord Signer Label, ∀ m,
         m ∈ openSurface wellFormed labelOf closureOk P σ a ↔ m ∈ depclosure a ∧ m.seed? = true := by
-  sorry
+  refine ⟨fun σ m hm hs => seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs, ?_⟩
+  obtain ⟨σ, hT⟩ := hatt
+  refine ⟨σ, fun m => ⟨fun h => ⟨?_, hT m h⟩, fun ⟨hm, hs⟩ =>
+    seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs⟩⟩
+  simp only [openSurface, List.mem_filter] at h
+  exact h.1
 
 end Evidence

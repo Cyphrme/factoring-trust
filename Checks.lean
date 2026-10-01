@@ -198,6 +198,12 @@ info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axiom
 #print axioms Evidence.distance_anti_evidence_of_provenance_threshold
 
 /--
+info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Evidence.total_necessary
+
+/--
 info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
