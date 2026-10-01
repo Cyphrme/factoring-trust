@@ -540,7 +540,7 @@ theorem liftingChainScheme_enduringSound {G : Growth (Record EB)} (hG : ErasesNo
     ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
 
-/-- **The head's chain verified at its own last record**: results reached through a
+/-- **A chain verified at its own last record**: results reached through a
     chain of any depth, conjoined with claims native to the last record — the
     record a final `stepAnd` hop would reach — have an enduringly sound scheme
     over that record's own commitment. One application of `liftingChainScheme`

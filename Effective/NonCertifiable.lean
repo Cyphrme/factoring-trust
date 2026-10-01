@@ -13,9 +13,9 @@ no computable-stratum evidence scheme.
 
 ## Where the non-certifiability comes from
 
-Not from a hypothesis. Certifiability at the computable stratum is the Σ₁ side of
-the computable trichotomy; `certifiable_rePred` below identifies it with
-Mathlib's `REPred` (recursive enumerability), and the two claims' projections
+Not from a hypothesis. Certifiability at the computable stratum is Σ₁:
+`certifiable_rePred` below identifies it with Mathlib's `REPred` (recursive
+enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
 is then read off the certifiability trilemma (`certifiability_trilemma_impossibility`):

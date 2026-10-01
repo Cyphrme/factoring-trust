@@ -30,7 +30,7 @@ for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
 When `φ_bind` is not determined, the gate (`Log.determination_gate`)
 leaves it no snapshot-sound scheme, so no scheme discharges any part
 (`no_seed_discharged`); and every seed stays on the open surface whatever the
-evidence (`seeds_always_residual`). Together these are the **seed residue**
+evidence (`seeds_always_residual`). Together these are the **trust owed at the seeds**
 (`seeds_undischargeable_and_residual`), a corollary of the gate: an
 artifact's trust bottoms out at its declared seeds, and no verifier removes
 them.
@@ -57,7 +57,7 @@ records the parts recovers it from the log alone (`openSurface_of_linRecord`).
 Record the parts and their edges, and the record determines what is open.
 
 A domain constructs its realization: `Evidence.SuretyLite.suretyRealization`
-builds one from a single entry, so the surety instance's seed residue takes no
+builds one from a single entry, so the surety instance's trust owed at the seeds takes no
 realization as a hypothesis.
 -/
 
@@ -75,7 +75,7 @@ variable {Payload Entry Context : Type}
     parts into logs, subject to (R1) dependency-order faithfulness and (R2)
     the seed boundary — both scoped to `a`'s own closure, not the whole
     `Node Payload` type. **Why scoped:** every statement over a realization
-    is about one artifact `a` (`Discharges`, the seed residue); `recordOf` is
+    is about one artifact `a` (`Discharges`, the trust owed at the seeds); `recordOf` is
     never consulted outside `depclosure a`. The unscoped version demanded a
     property no statement uses — `∀ m : Node Payload, m.seed? = true ↔
     m.id = 0` is REFUTABLE by `Node.ground 5 true`, a value no domain's
@@ -488,12 +488,12 @@ theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.C
 end DischargesNonvacuity
 
 -- ===========================================================================
--- The seed residue: a corollary of the gate
+-- The trust owed at the seeds: a corollary of the gate
 -- ===========================================================================
 
 variable {Label Signer : Type} [DecidableEq Label]
 
-/-- **The seed residue.** Under the domain's `hfiber`, no scheme
+/-- **The trust owed at the seeds.** Under the domain's `hfiber`, no scheme
     `S : Scheme oracle () Γ.C φ_bind` is snapshot-sound, so none discharges
     any seed under any realization (`no_seed_discharged`, the gate applied to
     the binding claim), and every seed `m` in `a`'s closure stays on `a`'s
@@ -559,7 +559,7 @@ seed-respecting (R2) realization is not obliged to retain, and
   NEED not determine it, and `countRealization` is a genuine
   `RecordRealization` witnessing that — one witness suffices to refute a
   universally-quantified `∃ F`.
-- It does not touch the seed residue, which consumes a realization only
+- It does not touch the trust owed at the seeds, which consumes a realization only
   for `Discharges`, never as a purported *source* for `openSurface`. This
   section is the one place the two are compared directly. -/
 

@@ -1636,9 +1636,9 @@ descend to its end. Two alignment facts drive it, both reading real offsets
   one is even-aligned and the same argument applies.
 
 So the sizes after the first descent are a strictly decreasing run of
-powers of two, of length at most the head's exponent plus one
+powers of two, of length at most the leading block's exponent plus one
 (`desc_two_pow_le`); the ascent contributes at most one block per exponent
-below the summit. `compact_count_aux` carries the head's exponent `i` as a
+below the summit. `compact_count_aux` carries the leading block's exponent `i` as a
 credit — `length + i ≤ 2 · log₂(width) + 1` — which is exactly what makes
 the ascending step close under `log2_mono` alone.
 
@@ -1689,7 +1689,7 @@ theorem two_mul_two_pow_dvd {i j : Nat} (h : 2 ^ i < 2 ^ j) : 2 * 2 ^ i ∣ 2 ^ 
 theorem next_smaller_of_even {y z : Block} (hy : Aligned y) (hypos : y.2 > 0) (hz : Aligned z)
     (hzpos : z.2 > 0) (hadj : z.1 = y.1 + y.2) (heven : 2 * y.2 ∣ y.1) (hns : ¬ Sibling y z) :
     z.2 < y.2 := by
-  rcases Nat.lt_trichotomy z.2 y.2 with hlt | heq | hgt
+  rcases (show z.2 < y.2 ∨ z.2 = y.2 ∨ y.2 < z.2 by omega) with hlt | heq | hgt
   · exact hlt
   · exact absurd ⟨heq.symm, hadj, Nat.mod_eq_zero_of_dvd heven⟩ hns
   · exfalso
@@ -1774,7 +1774,7 @@ theorem desc_two_pow_le :
       rw [Nat.pow_succ]
       omega
 
-/-- **The count, with the head's exponent as credit.** For a compact range
+/-- **The count, with the leading block's exponent as credit.** For a compact range
     headed by a block of size `2 ^ i`, `length + i ≤ 2 · log₂(width) + 1`.
     Three cases on the second block: smaller (the whole range descends,
     `desc_two_pow_le` caps the tail at `i`, and `2 ^ i ≤ width` gives
@@ -1805,7 +1805,7 @@ theorem compact_count_aux :
       have hsum : ((x :: y :: l').map Prod.snd).sum = x.2 + ((y :: l').map Prod.snd).sum := by
         simp
       have hsumpos : ((x :: y :: l').map Prod.snd).sum ≠ 0 := by rw [hsum]; omega
-      rcases Nat.lt_trichotomy y.2 x.2 with hlt | heq | hgt
+      rcases (show y.2 < x.2 ∨ y.2 = x.2 ∨ x.2 < y.2 by omega) with hlt | heq | hgt
       · have heven := even_of_smaller hxal hxpos hyal hypos hadj hlt
         have hdesc : SizesDesc (x :: y :: l') :=
           ⟨hlt, sizesDesc_of_even l' y (a + x.2) hcons.2 hpos' halign' hns.2 heven⟩
@@ -1918,7 +1918,7 @@ well-founded measure). -/
 /-- **A strictly descending run of positive powers of two sums to less than
     twice its own head.** Mirrors `desc_two_pow_le`'s own induction: each
     step at least halves (the same divisibility fact), so the tail's own
-    sum is bounded by the head's own size, and adding the head keeps the
+    sum is bounded by the size of the head, and adding the head keeps the
     total under twice it. -/
 theorem sizesDesc_sum_lt :
     ∀ (l : List Block) (x : Block), SizesDesc (x :: l) →
@@ -2025,7 +2025,7 @@ theorem ValidCompact.blocks_unique {l₁ l₂ : List (Block × D)} {a b : Nat}
           obtain ⟨hoff1, hpos1, _, htl1⟩ := ValidCompact_cons_inv h₁
           obtain ⟨hoff2, hpos2, _, htl2⟩ := ValidCompact_cons_inv h₂
           have hsize : blk1.2 = blk2.2 := by
-            rcases Nat.lt_trichotomy blk1.2 blk2.2 with hlt | heq | hgt
+            rcases (show blk1.2 < blk2.2 ∨ blk1.2 = blk2.2 ∨ blk2.2 < blk1.2 by omega) with hlt | heq | hgt
             · exact (ValidCompact.head_lt_false h₁ h₂ hlt).elim
             · exact heq
             · exact (ValidCompact.head_lt_false h₂ h₁ hgt).elim

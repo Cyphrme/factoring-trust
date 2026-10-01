@@ -3,7 +3,7 @@ import Log.ListModel
 import Mathlib.Computability.Halting
 
 /-!
-# Computable — the trichotomy at the computable stratum
+# Computable — the characterization at the computable stratum
 
 The Turing-computability analogue of `Core`'s oracle-stratum results: every
 `Decidable` hypothesis a Lean-internal decidability waypoint would carry is replaced

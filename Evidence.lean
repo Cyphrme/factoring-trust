@@ -93,7 +93,7 @@ second domain — one fixed shape serves every domain here.
 * `Evidence.Grounding` — the weakest link, attainability of the ceiling,
   and the seeds as the least open surface.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
-  the gate at the seeds, the seed residue (`seeds_undischargeable_and_residual`);
+  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_residual`);
   and what a log determines of the open surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
@@ -102,7 +102,7 @@ second domain — one fixed shape serves every domain here.
 
 Each domain supplies concrete `Payload`, `Label`, `Signer` types (with
 `[DecidableEq Label]`) and the three payload predicates `wellFormed`,
-`labelOf`, `closureOk`. A domain that states the seed residue supplies besides
+`labelOf`, `closureOk`. A domain that states the trust owed at the seeds supplies besides
 its own binding claim `φ_bind : Factoring.Claim` with its
 `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit, never proved,
 never a fresh axiom), a seed inventory, and the four non-vacuity witnesses (a

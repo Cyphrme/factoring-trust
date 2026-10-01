@@ -8,12 +8,12 @@ A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
 case (a closure that reaches `Total`) and the determination failure through
 the gate (`bindingClaim` is not record-determined, so it admits no
-snapshot-sound scheme), together with the seed residue: no scheme discharges
+snapshot-sound scheme), together with the trust owed at the seeds: no scheme discharges
 a genesis seed, and every seed stays on the open surface. It does not
 exercise the monotonicity or certifiability failures; the certifiability
 failure's witnesses are the divergence claims of `Effective.NonCertifiable`.
 
-The seed residue at the build domain is the **surety ceiling**. This
+The trust owed at the seeds, at the build domain, is the **surety ceiling**. This
 instance is deliberately light: no format or parse
 gates, no corroboration quorum, no generator or Rice–Shapiro tightness
 result. The full build-domain treatment is a follow-up paper, cited and not
@@ -97,12 +97,12 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
     `LitePayload` supports. A realization that carries the parts exists too
     (`Evidence.linRealization`), but its entries are the parts themselves,
     which fixes `Entry` to the node type; this instance keeps `Entry`
-    abstract, and its seed residue needs no more than the count. -/
+    abstract, and its trust owed at the seeds needs no more than the count. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Evidence.RecordRealization (LitePayload ClassName) Entry a :=
   Evidence.countRealization e0 a
 
-/-- **`surety_ceiling`** — the surety ceiling: the gate and the seed residue
+/-- **`surety_ceiling`** — the surety ceiling: the gate and the trust owed at the seeds
     at this domain, under the domain's own `hfiber`, over the constructed
     `suretyRealization`, with the verifiable case beside them. No
     snapshot-sound scheme exists for `bindingClaim Genuine`: the

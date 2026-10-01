@@ -3,7 +3,7 @@ import Core.Verification.Characterization
 /-!
 # Part 3: what the record carries
 
-The trichotomy takes the record as given. A domain chooses part of it: which
+The characterization takes the record as given. A domain chooses part of it: which
 facts the record carries beside what it already holds. A **design**
 `o : R → X → D` says what the record carries at record `w` in context `ξ`,
 and a verifier reads the designed record `(w, o w ξ)`. A design is
@@ -19,7 +19,7 @@ the same under every design.
 * Recording one component of a context split in two is determination and
   certifiability of the claim read over the record extended by that
   component (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the
-  trichotomy applies to it.
+  characterization applies to it.
 
 ## The results
 
