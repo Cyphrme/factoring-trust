@@ -53,7 +53,7 @@ of profiles there are parts with exactly those profiles whose compound has
 exactly the meet (`and_optimal`, `or_optimal`), and for every profile a claim
 whose negation has exactly `Profile.neg` of it (`not_optimal`); any rule
 sound on every claim reports no bit these do not (`sound_rules_below`).
-No rule from the parts' profiles is exact (`no_exact_ruleG`): "the context is
+No rule from the parts' profiles is exact (`no_exact_profile_rule`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
 differ in determination. The same holds of the three conditions with
 certifiability over the record, at every stratum and context
@@ -86,11 +86,11 @@ variable {E C : Type} [Primcodable E] [Primcodable C]
 
 /-- Every bit `p` sets holds of `φ`, at the computable stratum over the log. -/
 abbrev Holds (p : Profile) (φ : Claim E C) : Prop :=
-  HoldsG (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
+  Profile.Holds (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
 
 /-- `p` is `φ`'s profile, at the computable stratum over the log. -/
 abbrev Exact (p : Profile) (φ : Claim E C) : Prop :=
-  ExactG (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
+  Profile.Exact (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
 
 /-- A profile that holds of a claim sets no bit its exact profile does not. -/
 theorem Holds.le_of_exact {p q : Profile} {φ : Claim E C} (h : Holds p φ) (he : Exact q φ) :
@@ -580,7 +580,7 @@ theorem exact_meet {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)} {P Q : Claim ℕ Bo
     (hM : Monotone (prefixGrowth (ℕ ⊕ ℕ)) φ ↔
       Monotone (prefixGrowth ℕ) P ∧ Monotone (prefixGrowth ℕ) Q)
     (ha : Exact a P) (hb : Exact b Q) : Exact (a.meet b) φ := by
-  simp only [Exact, ExactG, Profile.meet, Bool.and_eq_true]
+  simp only [Exact, Profile.Exact, Profile.meet, Bool.and_eq_true]
   exact ⟨hD.trans (and_congr ha.1 hb.1), hG.trans (and_congr ha.2.1 hb.2.1),
     hM.trans (and_congr ha.2.2 hb.2.2)⟩
 
@@ -657,7 +657,7 @@ theorem not_optimal (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     obtain ⟨u, ξ, hu⟩ := baseClaim_fals (Entry := ℕ) a
     have hj := join_and_bits (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
     have hg := join_and_given (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
-    simp only [Exact, ExactG, Profile.neg]
+    simp only [Exact, Profile.Exact, Profile.neg]
     refine ⟨hj.1.trans ?_, hg.trans ?_, hj.2.2.trans ?_⟩
     · rw [not_determined_iff, ← (baseClaim_exact (Entry := ℕ) a).1]
       exact and_iff_left (h6.1.mpr rfl)
@@ -683,7 +683,7 @@ theorem sound_rules_below :
     exact (hR a φ hφ).le_of_exact h
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
-theorem no_exact_ruleG :
+theorem no_exact_profile_rule :
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.and φ ψ)) ∧
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),

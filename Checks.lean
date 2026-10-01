@@ -484,8 +484,8 @@ info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
 info: @Factoring.holdsG_and : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
   S.Closed →
     ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
-      Factoring.HoldsG eR eX G a φ →
-        Factoring.HoldsG eR eX G b ψ → Factoring.HoldsG eR eX G (a.meet b) (Factoring.Claim.and φ ψ)
+      Factoring.Profile.Holds eR eX G a φ →
+        Factoring.Profile.Holds eR eX G b ψ → Factoring.Profile.Holds eR eX G (a.meet b) (Factoring.Claim.and φ ψ)
 ---
 info: 'Factoring.holdsG_and' depends on axioms: [propext]
 -/
@@ -496,8 +496,8 @@ info: 'Factoring.holdsG_and' depends on axioms: [propext]
 info: @Factoring.holdsG_or : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
   Factoring.CertifiableOr S (S.prod eR eX) →
     ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
-      Factoring.HoldsG eR eX G a φ →
-        Factoring.HoldsG eR eX G b ψ → Factoring.HoldsG eR eX G (a.meet b) (Factoring.Claim.or φ ψ)
+      Factoring.Profile.Holds eR eX G a φ →
+        Factoring.Profile.Holds eR eX G b ψ → Factoring.Profile.Holds eR eX G (a.meet b) (Factoring.Claim.or φ ψ)
 ---
 info: 'Factoring.holdsG_or' depends on axioms: [propext]
 -/
@@ -507,7 +507,7 @@ info: 'Factoring.holdsG_or' depends on axioms: [propext]
 /--
 info: @Factoring.holdsG_not : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R}
   {a : Factoring.Profile} {φ : R → X → Prop},
-  Factoring.HoldsG eR eX G a φ → Factoring.HoldsG eR eX G a.neg (Factoring.Claim.not φ)
+  Factoring.Profile.Holds eR eX G a φ → Factoring.Profile.Holds eR eX G a.neg (Factoring.Claim.not φ)
 ---
 info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -2253,7 +2253,7 @@ info: 'Effective.Profiles.sound_rules_below' depends on axioms: [propext, Classi
 #flagship Effective.Profiles.sound_rules_below
 
 /--
-info: Effective.Profiles.no_exact_ruleG : (¬∃ f,
+info: Effective.Profiles.no_exact_profile_rule : (¬∃ f,
       ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim ℕ Bool),
         Effective.Profiles.Exact a φ →
           Effective.Profiles.Exact b ψ → Effective.Profiles.Exact (f a b) (Factoring.Claim.and φ ψ)) ∧
@@ -2265,10 +2265,10 @@ info: Effective.Profiles.no_exact_ruleG : (¬∃ f,
         ∀ (a : Factoring.Profile) (φ : Factoring.Claim ℕ Bool),
           Effective.Profiles.Exact a φ → Effective.Profiles.Exact (f a) (Factoring.Claim.not φ)
 ---
-info: 'Effective.Profiles.no_exact_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.no_exact_profile_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.no_exact_ruleG
+#flagship Effective.Profiles.no_exact_profile_rule
 
 /--
 info: @Effective.PositionalHonest.term_positive_sound : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}

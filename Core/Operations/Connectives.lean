@@ -41,8 +41,8 @@ need not be certifiable.
 ## Over the cube of profiles
 
 A profile (`Profile`) is three bits: determined, certifiable given the
-context, monotone. `HoldsG p φ` says every bit `p` sets holds of `φ`;
-`ExactG p φ` says `p` is `φ`'s profile. The meet is sound for `∧`
+context, monotone. `Profile.Holds p φ` says every bit `p` sets holds of
+`φ`; `Profile.Exact p φ` says `p` is `φ`'s profile. The meet is sound for `∧`
 (`holdsG_and`, at a closed stratum) and for `∨` (`holdsG_or`, under
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
 `¬` (`holdsG_not`), at every stratum.
@@ -243,12 +243,12 @@ variable {S : Stratum.{u}} (eR : S.Enc R) (eX : S.Enc X) (G : Growth R)
 
 /-- Every bit `p` sets holds of `φ`: the profile may under-claim, never
     over-claim. -/
-def HoldsG (p : Profile) (φ : R → X → Prop) : Prop :=
+def Profile.Holds (p : Profile) (φ : R → X → Prop) : Prop :=
   (p.det = true → Determined φ) ∧ (p.given = true → CertifiableGiven S eR eX φ) ∧
     (p.mono = true → Monotone G φ)
 
 /-- `p` is `φ`'s profile: each bit is set exactly when its condition holds. -/
-def ExactG (p : Profile) (φ : R → X → Prop) : Prop :=
+def Profile.Exact (p : Profile) (φ : R → X → Prop) : Prop :=
   (Determined φ ↔ p.det = true) ∧ (CertifiableGiven S eR eX φ ↔ p.given = true) ∧
     (Monotone G φ ↔ p.mono = true)
 
@@ -256,29 +256,29 @@ variable {eR eX G}
 
 /-- **`∧` is sound at the meet**, at every closed stratum. -/
 theorem holdsG_and (hS : S.Closed) {a b : Profile} {φ ψ : R → X → Prop}
-    (ha : HoldsG eR eX G a φ) (hb : HoldsG eR eX G b ψ) :
-    HoldsG eR eX G (a.meet b) (Claim.and φ ψ) := by
+    (ha : Profile.Holds eR eX G a φ) (hb : Profile.Holds eR eX G b ψ) :
+    Profile.Holds eR eX G (a.meet b) (Claim.and φ ψ) := by
   obtain ⟨ad, ag, am⟩ := ha
   obtain ⟨bd, bg, bm⟩ := hb
-  simp only [HoldsG, Profile.meet, Bool.and_eq_true]
+  simp only [Profile.Holds, Profile.meet, Bool.and_eq_true]
   exact ⟨fun h => and_determined (ad h.1) (bd h.2),
     fun h => certifiable_and hS (ag h.1) (bg h.2), fun h => and_monotone (am h.1) (bm h.2)⟩
 
 /-- **`∨` is sound at the meet**, at every stratum whose checkers over the
     record and the context combine. -/
 theorem holdsG_or (hOr : CertifiableOr S (S.prod eR eX)) {a b : Profile}
-    {φ ψ : R → X → Prop} (ha : HoldsG eR eX G a φ) (hb : HoldsG eR eX G b ψ) :
-    HoldsG eR eX G (a.meet b) (Claim.or φ ψ) := by
+    {φ ψ : R → X → Prop} (ha : Profile.Holds eR eX G a φ) (hb : Profile.Holds eR eX G b ψ) :
+    Profile.Holds eR eX G (a.meet b) (Claim.or φ ψ) := by
   obtain ⟨ad, ag, am⟩ := ha
   obtain ⟨bd, bg, bm⟩ := hb
-  simp only [HoldsG, Profile.meet, Bool.and_eq_true]
+  simp only [Profile.Holds, Profile.meet, Bool.and_eq_true]
   exact ⟨fun h => or_determined (ad h.1) (bd h.2), fun h => hOr _ _ _ (ag h.1) (bg h.2),
     fun h => or_monotone (am h.1) (bm h.2)⟩
 
 /-- **`¬` is sound at `Profile.neg`**, at every stratum: it asserts only
     determination, which negation keeps. -/
-theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : HoldsG eR eX G a φ) :
-    HoldsG eR eX G a.neg (Claim.not φ) := by
+theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : Profile.Holds eR eX G a φ) :
+    Profile.Holds eR eX G a.neg (Claim.not φ) := by
   refine ⟨fun h => not_determined_iff.mpr (ha.1 h), fun h => ?_, fun h => ?_⟩ <;>
     simp [Profile.neg] at h
 
