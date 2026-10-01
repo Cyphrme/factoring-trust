@@ -19,24 +19,26 @@ which is conservative, never dishonest.
   every term's denotation at its own profile, for every instantiation of its
   fields (`term_positive_sound`): the record reads ignore the context, and
   the fixed windows cannot see entries appended past their end.
-* **The given signature** (`givenSignature p φ`): where `p` says checked, a
-  computable checker reading the record and the context decides `φ`. No term
-  structure forces this, since the checker is a fact about the measure and
-  the finalizer: certifiability is undecidable in general (Rice). So the
-  given signature is a proof obligation, carried by the term
+* **The check signature** (`checkSignature p φ`): where `p` says checked, a
+  computable checker reading the record decides `φ`. No term structure
+  forces this, since the checker is a fact about the measure and the
+  finalizer: certifiability is undecidable in general (Rice). So the check
+  signature is a proof obligation, carried by the term
   (`HonestPositionalTerm`).
 
-`HonestPositionalTerm.no_overclaim` pairs the two for every honest term.
+`HonestPositionalTerm.no_overclaim` pairs the two for every honest term, at
+any context. Compounds are tagged by the connective rule (`TaggedG`) at an
+encoded context, where a tag's middle bit is certifiability given the
+context (`givenSignature`), and no compound tag over-claims
+(`TaggedG.no_overclaim`).
 
 ## Exhibits
 
 A checked term over a window whose claim names a diverging program cannot be
 made honest, at a fixed window (`checkedFixed_cannot_overclaim`) or a moving
-one (`checkedMoving_cannot_overclaim`): its denotation is determined and not
-computably certifiable, so it is not certifiable given the context either
-(`Effective.Profiles.cert_iff_det_given`). The tag is refused, not forced to
-lie. Whether an entry lies in a window is an honest checked term
-(`windowMemberTerm`).
+one (`checkedMoving_cannot_overclaim`): no computable checker decides its
+denotation, at any context. The tag is refused, not forced to lie. Whether
+an entry lies in a window is an honest checked term (`windowMemberTerm`).
 -/
 
 namespace Effective.PositionalHonest
@@ -79,45 +81,59 @@ theorem term_positive_sound {M : Nat → Nat → Type} {Γm : PositionalMonoid M
           (fun i e => μ i e ξ) finalize a b v w w' ξ hφ hext⟩
   | worldMoving _ _ _ _ => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
 
-/-! ## The given signature, and honest terms -/
+/-! ## The check signature, and honest terms -/
 
 section Honest
 
-variable [Primcodable Entry] [Primcodable Context]
+variable [Primcodable Entry]
 
-/-- What a profile asserts of a claim's certifiability: where it says
-    checked, a computable checker reading the record and the context decides
-    the claim. -/
-def givenSignature (p : Profile) (φ : Claim Entry Context) : Prop :=
-  p.given = true →
-    CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) φ
+/-- What a profile asserts of a claim's checker: where it says checked, a
+    computable checker reading the record decides the claim. A checked kind
+    reads the record, so this is the condition its denotation can meet, at
+    any context. -/
+def checkSignature (p : Profile) (φ : Claim Entry Context) : Prop :=
+  p.given = true → Certifiable computable (inferInstance : Primcodable (Record Entry)) φ
 
-/-- A positional term whose profile meets the given signature at its
+/-- A positional term whose profile meets the check signature at its
     denotation: no term declared checked is honest without a computable
     checker for what it denotes. -/
 structure HonestPositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
   /-- The underlying positional term. -/
   term : @PositionalTerm Entry Context M Γm V
   /-- Its checker, where its kind declares one. -/
-  honest : givenSignature term.profile (denote Context term)
+  honest : checkSignature term.profile (denote Context term)
 
 /-- **No over-claiming, on all three conditions.** An honest term's profile
-    asserts nothing its denotation lacks: determination and monotonicity by
-    `term_positive_sound`, certifiability given the context by the term's own
+    asserts nothing its denotation lacks, at any context: determination and
+    monotonicity by `term_positive_sound`, the checker by the term's own
     obligation. A profile's "no" is not required to hold. -/
 theorem HonestPositionalTerm.no_overclaim {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
     (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
     positiveSignature t.term.profile (denote Context t.term) ∧
-      givenSignature t.term.profile (denote Context t.term) :=
+      checkSignature t.term.profile (denote Context t.term) :=
   ⟨term_positive_sound t.term, t.honest⟩
 
 end Honest
 
-/-! ## Compound tags -/
+/-! ## Compound tags
+
+A compound is tagged by a profile, whose middle bit is certifiability given
+the context: what is owed is what the tag types, and the voucher is defined
+only for an encoded context (`Factoring.Owes` takes its encoding). So the
+tags are stated at an encoded context. An atom's checker reads the record,
+and gives certifiability given the context
+(`Effective.Profiles.cert_iff_det_given`). -/
 
 section Tags
 
 variable [Primcodable Entry] [Primcodable Context]
+
+/-- What a profile asserts of a claim's certifiability given the context:
+    where it says checked, a computable checker reading the record and the
+    context decides the claim. -/
+def givenSignature (p : Profile) (φ : Claim Entry Context) : Prop :=
+  p.given = true →
+    CertifiableGiven computable inferInstance (inferInstance : Primcodable Context) φ
 
 /-- At the computable stratum, a profile holds of a claim exactly when the
     claim meets the profile's positive and given signatures. -/
@@ -140,15 +156,19 @@ inductive TaggedG : Profile → Claim Entry Context → Prop where
 
 /-- **No compound tag over-claims.** Every claim built from honest terms by
     `∧`, `∨` and `¬`, tagged by the rule, meets both signatures of its tag.
-    The atoms are `HonestPositionalTerm.no_overclaim`; each connective is
-    part 3's `Factoring.holdsG_and`, `holdsG_or` or `holdsG_not` at the
-    computable stratum, which is closed and meets `CertifiableOr`
+    The atoms are `HonestPositionalTerm.no_overclaim`, their checkers read as
+    certifiability given the context; each connective is part 3's
+    `Factoring.holdsG_and`, `holdsG_or` or `holdsG_not` at the computable
+    stratum, which is closed and meets `CertifiableOr`
     (`Effective.Connectives.computable_certifiableOr`). -/
 theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : TaggedG p φ) :
     positiveSignature p φ ∧ givenSignature p φ := by
   refine (holds_iff_signature p φ).mp ?_
   induction h with
-  | atom t => exact (holds_iff_signature _ _).mpr (HonestPositionalTerm.no_overclaim t)
+  | atom t =>
+      obtain ⟨hpos, hchk⟩ := HonestPositionalTerm.no_overclaim t
+      exact (holds_iff_signature _ _).mpr
+        ⟨hpos, fun hg => (Effective.Profiles.cert_iff_det_given.mp (hchk hg)).2⟩
   | and _ _ ha hb => exact holdsG_and computable_closed ha hb
   | or _ _ ha hb => exact holdsG_or Effective.Connectives.computable_certifiableOr ha hb
   | not _ ha => exact holdsG_not ha
@@ -224,16 +244,14 @@ end Divergence
 
 section Exhibits
 
-variable [Primcodable Context]
-
 /-- Whether `e` lies in the window `[a, b)`, as a checked fixed term. -/
 def windowMemberTerm [Primcodable Entry] (e : Entry) (a b : Nat) :
     HonestPositionalTerm (Entry := Entry) (Context := Context) (flat (listMonoid Entry)) Prop where
   term := .checkedFixed (fun _ e' => [e']) (fun {_ _} l => e ∈ l) a b True
-  honest := fun _ => (Effective.Profiles.cert_iff_det_given.mp (certifiable_congr
+  honest := fun _ => certifiable_congr
     (fun w ξ => (fixedWindow_iff (fun l => e ∈ l) a b True w ξ).trans
       (by simp only [eq_iff_iff, iff_true]))
-    (member_window_certifiable e a b))).2
+    (member_window_certifiable e a b)
 
 variable [Denumerable Entry]
 
@@ -243,20 +261,17 @@ def checkedFixedAttempt :
   .checkedFixed (fun _ e' => [e']) (fun {_ _} l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True
 
 /-- **A checked fixed term cannot over-claim.** `checkedFixedAttempt` is
-    declared checked, but its denotation is determined and has no computable
-    checker, so it is not certifiable given the context
-    (`Effective.Profiles.cert_iff_det_given`): no honest term carries it. -/
+    declared checked, but no computable checker decides its denotation, at
+    any context: no honest term carries it. -/
 theorem checkedFixed_cannot_overclaim [Nonempty Context] :
-    ¬ givenSignature (Entry := Entry) (Context := Context) (checkedFixedAttempt (Entry := Entry) (Context := Context)).profile
+    ¬ checkSignature (Entry := Entry) (Context := Context) (checkedFixedAttempt (Entry := Entry) (Context := Context)).profile
       (denote Context (checkedFixedAttempt (Entry := Entry) (Context := Context))) := fun hs => by
   have hiff : ∀ w ξ, denote Context (checkedFixedAttempt (Entry := Entry) (Context := Context)) w ξ ↔
       1 ≤ w.length ∧ ∃ e ∈ w.take 1, Effective.NonCertifiable.Diverges e := fun w ξ =>
     (fixedWindow_iff (fun l => ∃ e ∈ l, Effective.NonCertifiable.Diverges e) 0 1 True w ξ).trans
       (by simp only [List.drop_zero, eq_iff_iff, iff_true, Nat.zero_le, true_and])
-  have hd : Determined (denote Context (checkedFixedAttempt (Entry := Entry) (Context := Context))) := fun _ _ _ => Iff.rfl
   exact diverges_window_not_certifiable (Entry := Entry) (X := Context)
-    (certifiable_congr (fun w ξ => (hiff w ξ).symm)
-      (Effective.Profiles.cert_iff_det_given.mpr ⟨hd, hs rfl⟩))
+    (certifiable_congr (fun w ξ => (hiff w ξ).symm) (hs rfl))
 
 /-- A checked moving term over "every entry of the record diverges". -/
 def checkedMovingAttempt :
@@ -264,10 +279,10 @@ def checkedMovingAttempt :
   .checkedMoving (fun _ e' => [e']) (fun {_ _} l => ∀ e ∈ l, Effective.NonCertifiable.Diverges e) 0 True
 
 /-- **A checked moving term cannot over-claim.** `checkedMovingAttempt`
-    denotes `Effective.NonCertifiable.unsettledClaim`, determined and not
-    computably certifiable, so not certifiable given the context. -/
+    denotes `Effective.NonCertifiable.unsettledClaim`, which no computable
+    checker decides, at any context. -/
 theorem checkedMoving_cannot_overclaim [Nonempty Context] :
-    ¬ givenSignature (Entry := Entry) (Context := Context) (checkedMovingAttempt (Entry := Entry) (Context := Context)).profile
+    ¬ checkSignature (Entry := Entry) (Context := Context) (checkedMovingAttempt (Entry := Entry) (Context := Context)).profile
       (denote Context (checkedMovingAttempt (Entry := Entry) (Context := Context))) := fun hs => by
   have hiff : ∀ w ξ, denote Context (checkedMovingAttempt (Entry := Entry) (Context := Context)) w ξ ↔
       Effective.NonCertifiable.unsettledClaim Context w ξ := fun w ξ => by
@@ -279,10 +294,8 @@ theorem checkedMoving_cannot_overclaim [Nonempty Context] :
       foldAll_list_id]
     simp only [eq_iff_iff, iff_true, Nat.zero_le, true_and]
     rfl
-  have hd : Determined (denote Context (checkedMovingAttempt (Entry := Entry) (Context := Context))) := fun _ _ _ => Iff.rfl
   exact Effective.NonCertifiable.unsettledClaim_not_certifiable Context
-    (certifiable_congr (fun w ξ => (hiff w ξ).symm)
-      (Effective.Profiles.cert_iff_det_given.mpr ⟨hd, hs rfl⟩))
+    (certifiable_congr (fun w ξ => (hiff w ξ).symm) (hs rfl))
 
 end Exhibits
 

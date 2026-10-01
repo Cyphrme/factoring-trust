@@ -69,7 +69,8 @@ since a `Summary` reads no context.
 **Nominative** (`adequacy_nominative`): each of the six kinds is realized by
 a term whose denotation is determined, and monotone, exactly where its
 kind's profile says, discharged from fold behaviour and not from which
-constructor built the term. It does **not** claim the witnesses read their
+constructor built the term: a constant measure sits in a kind by
+constructor alone (`degenerate_determined_and_monotone`). It does **not** claim the witnesses read their
 position: that the positional class is strictly wider than the flat one is
 a fact about summaries (`Monimic.PositionalBoundary.peak_count_not_flat`).
 
@@ -419,6 +420,20 @@ theorem adequacy_nominative (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry)
     have hlen := congrArg List.length h
     rw [show ([e, e] : Record Entry) = [e] ++ [e] from rfl, foldAll_append, foldAll_singleton] at hlen
     simp [listMonoid] at hlen
+
+/-- **A constant measure sits in a kind by constructor alone.** A moving world
+    read whose measure and finalizer are constant denotes "the window
+    `[a, now)` exists", determined and monotone, though its kind declares
+    neither: the kind is a declaration about the term, and the nominative leg
+    is discharged from fold behaviour, never from the constructor. -/
+theorem degenerate_determined_and_monotone {M' V : Type} (Γflat : FoldMonoid M') (a : Nat)
+    (v₀ : V) :
+    Factoring.Determined (denote (Entry := Entry) Context
+      (PositionalTerm.worldMoving (Γm := flat Γflat) (fun _ _ _ => Γflat.e) (fun {_ _} _ => v₀) a v₀)) ∧
+    Factoring.Monotone (prefixGrowth Entry) (denote (Entry := Entry) Context
+      (PositionalTerm.worldMoving (Γm := flat Γflat) (fun _ _ _ => Γflat.e) (fun {_ _} _ => v₀) a v₀)) :=
+  ⟨fun _ _ _ => Iff.rfl, fun w w' _ ⟨ha, _⟩ ⟨u, hu⟩ =>
+    ⟨by rw [hu, List.length_append]; omega, rfl⟩⟩
 
 /-! ## THE MEMBER — the consistency claim is a checked fixed term's denotation -/
 

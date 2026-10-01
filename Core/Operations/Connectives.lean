@@ -44,12 +44,17 @@ context, monotone. `HoldsG p φ` says every bit `p` sets holds of `φ`;
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
 `¬` (`holdsG_not`), at every stratum.
 
-`Profile.neg` is not exact, and the reason is the profile's, not negation's:
-`¬` is unary, so the certifiability given the context and the monotonicity
-of `¬φ` are properties of `φ` alone. A profile that carries them as two
-more bits (`NegProfile`) has an exact rule for `¬`, at every stratum and
-growth, by a fixed permutation of the five bits (`exact_not_ruleG`). No such
-closure exists for `∧` or `∨`; that is the next section.
+## Rules from the parts' conditions
+
+A claim's three conditions, as bits, are `conditions S eR G φ`: determined,
+certifiable at `S`, monotone along `G`. A rule from the parts' bits is
+inexact for every connective (`no_exact_rule`, at the log), but for `¬` the
+reason is the summary's, not negation's: `¬` is unary, so the
+certifiability and monotonicity of `¬φ` are properties of `φ` alone. A
+summary that records them as two more bits has an exact rule for `¬`, at
+every stratum and growth, with no side condition: keep determination and
+swap the other two pairs (`exact_not_rule`). No such closure exists for `∧`
+or `∨`; that is the next section.
 
 ## Atoms separate
 
@@ -259,42 +264,38 @@ theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : HoldsG eR eX G a 
   refine ⟨fun h => not_determined_iff.mpr (ha.1 h), fun h => ?_, fun h => ?_⟩ <;>
     simp [Profile.neg] at h
 
-/-- A profile closed under negation: a claim's profile, with two more bits,
-    the certifiability given the context and the monotonicity of the claim's
-    negation. -/
-structure NegProfile where
-  /-- The claim's own profile. -/
-  p : Profile
-  /-- Certifiable given the context, of the negation. -/
-  givenNot : Bool
-  /-- Monotone, of the negation. -/
-  monoNot : Bool
-
-/-- Negation's rule on the five bits: determination is kept, and the other
-    two are each swapped with the negation's. -/
-def NegProfile.neg (t : NegProfile) : NegProfile :=
-  ⟨⟨t.p.det, t.givenNot, t.monoNot⟩, t.p.given, t.p.mono⟩
-
-variable (eR eX G) in
-/-- `t` is `φ`'s profile closed under negation: its profile is `φ`'s, and
-    its two further bits are exactly those of `¬φ`. -/
-def ExactNegG (t : NegProfile) (φ : R → X → Prop) : Prop :=
-  ExactG eR eX G t.p φ ∧ (CertifiableGiven S eR eX (Claim.not φ) ↔ t.givenNot = true) ∧
-    (Monotone G (Claim.not φ) ↔ t.monoNot = true)
-
-/-- **Negation has an exact rule on the five bits**, at every stratum and
-    growth, with no side condition: `¬` is unary, so the two bits a profile
-    lacks for it are properties of the claim itself, and double negation
-    returns the claim. `Profile.neg` is inexact only because a profile does
-    not carry them. -/
-theorem exact_not_ruleG :
-    ∃ f : NegProfile → NegProfile, ∀ (t : NegProfile) (φ : R → X → Prop),
-      ExactNegG eR eX G t φ → ExactNegG eR eX G (f t) (Claim.not φ) := by
-  refine ⟨NegProfile.neg, fun t φ ⟨⟨hd, hg, hm⟩, hgn, hmn⟩ => ?_⟩
-  have hnn : Claim.not (Claim.not φ) = φ := by funext w ξ; exact propext Classical.not_not
-  exact ⟨⟨not_determined_iff.trans hd, hgn, hmn⟩, by rw [hnn]; exact hg, by rw [hnn]; exact hm⟩
-
 end Cube
+
+/-! ## The conditions as bits -/
+
+section Conditions
+
+variable (S : Stratum.{u}) (eR : S.Enc R) (G : Growth R)
+
+open Classical in
+/-- A claim's three conditions, as bits: determined, certifiable at `S`,
+    monotone along `G`. -/
+noncomputable def conditions (φ : R → X → Prop) : Bool × Bool × Bool :=
+  (decide (Determined φ), decide (Certifiable S eR φ), decide (Monotone G φ))
+
+/-- **Negation has an exact rule once the summary records the negated
+    claim's conditions**, at every stratum and growth, with no side
+    condition. Over five bits, the claim's three and its negation's
+    certifiability and monotonicity, the rule keeps determination
+    (`not_determined_iff`) and swaps the last two pairs: double negation
+    returns the claim. -/
+theorem exact_not_rule :
+    ∃ f : (Bool × Bool × Bool) × (Bool × Bool) → (Bool × Bool × Bool) × (Bool × Bool),
+      ∀ φ : R → X → Prop,
+        (conditions S eR G (Claim.not φ), (conditions S eR G (Claim.not (Claim.not φ))).2) =
+          f (conditions S eR G φ, (conditions S eR G (Claim.not φ)).2) := by
+  refine ⟨fun ⟨⟨d, c, m⟩, cn, mn⟩ => ⟨⟨d, cn, mn⟩, c, m⟩, fun φ => ?_⟩
+  have hnn : Claim.not (Claim.not φ) = φ := by funext w ξ; exact propext Classical.not_not
+  rw [hnn]
+  simp only [conditions, Prod.mk.injEq, and_true]
+  exact decide_eq_decide.mpr not_determined_iff
+
+end Conditions
 
 /-! ## Atoms separate -/
 

@@ -310,6 +310,12 @@ info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot
 #print axioms Factoring.holdsG_not
 
 /--
+info: 'Factoring.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.no_exact_rule
+
+/--
 info: 'Effective.Profiles.no_exact_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -334,10 +340,10 @@ info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classica
 #print axioms Factoring.or_det_summary_injective
 
 /--
-info: 'Factoring.exact_not_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Factoring.exact_not_ruleG
+#print axioms Factoring.exact_not_rule
 
 /--
 info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -1099,9 +1105,9 @@ example :
 and one that cannot be -/
 
 /-- A checked term over window membership (`Entry := ℕ`, `Context := Bool`)
-    carries its checker: its denotation is certifiable given the context. -/
+    carries its checker: its denotation is computably certifiable. -/
 example :
-    CertifiableGiven Effective.computable inferInstance (inferInstance : Primcodable Bool)
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (Monimic.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
   (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest rfl
@@ -1109,7 +1115,7 @@ example :
 /-- A checked term over a diverging entry, at the same types, cannot carry
     one, so the checked and unchecked kinds are not interchangeable. -/
 example :
-    ¬ Effective.PositionalHonest.givenSignature (Entry := ℕ) (Context := Bool)
+    ¬ Effective.PositionalHonest.checkSignature (Entry := ℕ) (Context := Bool)
       (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool)).profile
       (Monimic.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool))) :=
