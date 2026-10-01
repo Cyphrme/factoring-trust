@@ -5,10 +5,10 @@ import Mathlib.Computability.Halting
 /-!
 # Computable — the characterization at the computable stratum
 
-The Turing-computability analogue of `Core`'s oracle-stratum results: every
-`Decidable` hypothesis a Lean-internal decidability waypoint would carry is replaced
-by an independently-**posited** `Computable`/`ComputablePred` hypothesis. `Core` stays
-Mathlib-free; this package is the one bridge that takes the dependency.
+`Core`'s results read at Turing computability: every hypothesis that a map
+or a verifier predicate is admissible is a posited `Computable` or
+`ComputablePred` hypothesis. `Core` stays Mathlib-free; this library is the
+one that takes the dependency.
 
 ## `Decidable` and `ComputablePred` are logically independent
 
@@ -59,13 +59,13 @@ instance.
 The enduring construction's verifier checks `Γ.VC`; the snapshot leg is the same
 construction at the discrete growth (`Factoring.eqCommitment`), whose extension check
 is **raw equality** of committed values, since a snapshot verifier commits to *this*
-record, not one reached from an earlier one via monotonicity. At the decidable-Lean waypoint that equality needs its own hypothesis
-(`Decidable (a = b)` on `Comm`, unrelated to `Chk` or `Γ.VC`'s decidability). At the
-computable stratum that hypothesis **dissolves**: equality on any `[Primcodable Comm]`
-type is `PrimrecRel` via Mathlib's encode-then-compare construction (`Primrec.eq`),
-needing no case analysis on `Comm` itself — so the snapshot form here needs no
-`Comm`-equality hypothesis at all, a genuinely cheaper antecedent than the
-decidable-waypoint analogue.
+record, not one reached from an earlier one via monotonicity. At a general
+stratum that equality needs its own hypothesis, the extension check decided
+at the discrete commitment (`Core.Parameters.Signature`). At the computable
+stratum it is discharged: equality on any `[Primcodable Comm]` type is
+`PrimrecRel` by Mathlib's encode-then-compare construction (`Primrec.eq`),
+with no case analysis on `Comm`, so the snapshot form here needs no
+`Comm`-equality hypothesis.
 -/
 
 namespace Effective
