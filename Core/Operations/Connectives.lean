@@ -44,6 +44,13 @@ context, monotone. `HoldsG p φ` says every bit `p` sets holds of `φ`;
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
 `¬` (`holdsG_not`), at every stratum.
 
+`Profile.neg` is not exact, and the reason is the profile's, not negation's:
+`¬` is unary, so the certifiability given the context and the monotonicity
+of `¬φ` are properties of `φ` alone. A profile that carries them as two
+more bits (`NegProfile`) has an exact rule for `¬`, at every stratum and
+growth, by a fixed permutation of the five bits (`exact_not_ruleG`). No such
+closure exists for `∧` or `∨`; that is the next section.
+
 ## Atoms separate
 
 For `∧`, no summary of the parts determines the compound's determination or
@@ -251,6 +258,41 @@ theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : HoldsG eR eX G a 
     HoldsG eR eX G a.neg (Claim.not φ) := by
   refine ⟨fun h => not_determined_iff.mpr (ha.1 h), fun h => ?_, fun h => ?_⟩ <;>
     simp [Profile.neg] at h
+
+/-- A profile closed under negation: a claim's profile, with two more bits,
+    the certifiability given the context and the monotonicity of the claim's
+    negation. -/
+structure NegProfile where
+  /-- The claim's own profile. -/
+  p : Profile
+  /-- Certifiable given the context, of the negation. -/
+  givenNot : Bool
+  /-- Monotone, of the negation. -/
+  monoNot : Bool
+
+/-- Negation's rule on the five bits: determination is kept, and the other
+    two are each swapped with the negation's. -/
+def NegProfile.neg (t : NegProfile) : NegProfile :=
+  ⟨⟨t.p.det, t.givenNot, t.monoNot⟩, t.p.given, t.p.mono⟩
+
+variable (eR eX G) in
+/-- `t` is `φ`'s profile closed under negation: its profile is `φ`'s, and
+    its two further bits are exactly those of `¬φ`. -/
+def ExactNegG (t : NegProfile) (φ : R → X → Prop) : Prop :=
+  ExactG eR eX G t.p φ ∧ (CertifiableGiven S eR eX (Claim.not φ) ↔ t.givenNot = true) ∧
+    (Monotone G (Claim.not φ) ↔ t.monoNot = true)
+
+/-- **Negation has an exact rule on the five bits**, at every stratum and
+    growth, with no side condition: `¬` is unary, so the two bits a profile
+    lacks for it are properties of the claim itself, and double negation
+    returns the claim. `Profile.neg` is inexact only because a profile does
+    not carry them. -/
+theorem exact_not_ruleG :
+    ∃ f : NegProfile → NegProfile, ∀ (t : NegProfile) (φ : R → X → Prop),
+      ExactNegG eR eX G t φ → ExactNegG eR eX G (f t) (Claim.not φ) := by
+  refine ⟨NegProfile.neg, fun t φ ⟨⟨hd, hg, hm⟩, hgn, hmn⟩ => ?_⟩
+  have hnn : Claim.not (Claim.not φ) = φ := by funext w ξ; exact propext Classical.not_not
+  exact ⟨⟨not_determined_iff.trans hd, hgn, hmn⟩, by rw [hnn]; exact hg, by rw [hnn]; exact hm⟩
 
 end Cube
 

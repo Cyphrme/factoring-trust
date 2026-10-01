@@ -123,15 +123,15 @@ end Sound
 
 section Tools
 
-variable {E E' : Type} [Primcodable E] [Primcodable E']
+variable {E : Type} [Primcodable E]
 
 /-- Computable certifiability pulls back along a computable map of records and
     any map of contexts: the checker, read at `f w`, decides `φ (f w) (g ξ)`,
     since it never reads the context. -/
-theorem certifiable_comp {X X' : Type} {φ : Record E → X → Prop} {f : Record E' → Record E}
-    (hf : Computable f) (g : X' → X)
-    (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record E)) φ) :
-    Factoring.Certifiable computable (inferInstance : Primcodable (Record E'))
+theorem certifiable_comp {R R' X X' : Type} [Primcodable R] [Primcodable R']
+    {φ : R → X → Prop} {f : R' → R} (hf : Computable f) (g : X' → X)
+    (h : Factoring.Certifiable computable (inferInstance : Primcodable R) φ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable R')
       (fun w ξ => φ (f w) (g ξ)) := by
   obtain ⟨W, hW, Chk, hChk, hiff⟩ := h
   letI := hW
