@@ -42,8 +42,8 @@ Part 1, when a claim can be verified for good:
   the collapse (`Verifiable.collapse`) and its three readings, Admission
   (`writeOnce_iff`), the characterization (`characterization`) and its
   snapshot leg (`snapshot`), certifiability at the oracle
-  (`oracle_certifiable_iff`), the uniqueness of the factoring
-  (`unique_fibred`), and the order of failure (`failureMode`).
+  (`oracle_certifiable_iff`), and the uniqueness of the factoring
+  (`unique_fibred`).
 * `Core.Verification.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
   `isTip`, `happened`).

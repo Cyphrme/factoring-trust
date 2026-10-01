@@ -260,9 +260,7 @@ def Verifiable (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (C : R → Comm
 /-! ## The three conditions as one index -/
 
 /-- The three conditions, as the directions in which verification fails and
-    in which trust is owed. Verification reads them as a chain, checked in
-    order, the first failure being the mode (`failureMode`); trust owed reads
-    them as a set. The two readings are not merged. -/
+    in which trust is owed. -/
 inductive Factor where
   /-- Determination. Its failure owes a **witness**, who supplies the
       context the record does not carry. -/

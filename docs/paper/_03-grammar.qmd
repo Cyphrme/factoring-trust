@@ -27,7 +27,7 @@ From $\sigma$, $a$ stands, with $\Sigma$ still open and $B$ standing. A second c
 <!-- obl:gram-two-calculi final:proved/machine via:Evidence.openSurface_not_function_of_record -->
 
 The six cells of @tbl-residues are the terms$\decl{Log.PositionalGrammar.PositionalTerm}$: a *world* measure reads the context; an *opaque* measure has no checker at the stratum. The current tip is $R \vdash c \triangleleft \pi$ with $\neg\, R \vdash^{+} c$, unmade by the next append$\decl{Factoring.isTip_not_monotone}$; for every $\sigma$, $\sigma \therefore a \because \langle \Sigma \mid B \rangle$ has every seed of $a$ in $\Sigma$$\decl{Evidence.seeds_always_residual}$ and, since the domain's binding claim, what discharging a seed would certify, is undetermined, no scheme discharges it$\decl{Evidence.no_seed_discharged}$.$\claim{gram-terms}$$\claim{gram-sentences}$
-<!-- obl:gram-terms final:proved/machine via:Log.PositionalGrammar.PositionalTerm, Log.PositionalGrammar.PositionalTerm.profile, Factoring.failureMode -->
+<!-- obl:gram-terms final:proved/machine via:Log.PositionalGrammar.PositionalTerm, Log.PositionalGrammar.PositionalTerm.profile -->
 <!-- obl:gram-sentences final:proved/machine via:Factoring.isTip_not_monotone, Evidence.seeds_always_residual, Evidence.no_seed_discharged -->
 
 Three growth laws, each over its own order.

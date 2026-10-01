@@ -26,8 +26,8 @@ The module proves it in the order the dependencies run.
    where a record grows only into itself, over an injective commitment.
 
 Around them: certifiability at the oracle as determination
-(`oracle_certifiable_iff`); the uniqueness of the factoring
-(`unique_fibred`); and the order in which verification fails (`failureMode`).
+(`oracle_certifiable_iff`); and the uniqueness of the factoring
+(`unique_fibred`).
 The construction the reverse leg builds is named at the oracle at the end
 (`enduringScheme`); at equality, over a binding commitment function
 (`eqCommitment`), it is the snapshot construction.
@@ -316,111 +316,6 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
   · have := (hfac false true φ).symm.trans (m_oe φ)
     exact ⟨fun hc => (this.mp ⟨(hA φ).mpr hd, hB φ _, hc⟩).2,
       fun hm => (this.mpr ⟨hd, hm⟩).2.2⟩
-
-/-! ## The order of failure
-
-The gate, the snapshot leg and the characterization share a nesting:
-determination gates everything, certifiability additionally gates snapshot
-verification, monotonicity additionally gates enduring verification.
-`failureMode` checks the three conditions in that order and returns the first
-that fails, at any stratum over any growth. It stops at the first failure, so
-it merges "not certifiable" with "neither": its outcomes are four. The
-verification classes are five, the verdict patterns of `non_crossing`'s four
-hidden lines (`Effective.Profiles.hidden_patterns`). It reads `Factor` as a chain;
-what a claim owes reads it as a set, and the two readings are not merged. -/
-
-section FailureMode
-
-variable (S : Stratum.{u}) (eR : S.Enc R) (G : Growth R)
-
-open Classical in
-/-- **`failureMode S eR G φ`**: the least condition that fails for `φ`, at the
-    stratum `S` over records growing by `G`, `none` when all three hold.
-    `Determined`, `Certifiable`, and `Monotone` carry no `Decidable` instance
-    in general, so the branching goes through `Classical.propDecidable`. -/
-noncomputable def failureMode (φ : R → X → Prop) : Option Factor :=
-  if Determined φ then
-    if Certifiable S eR φ then
-      if Monotone G φ then none else some .monotonicity
-    else some .certifiability
-  else some .determination
-
-/-- **The four ways `failureMode` can land**, read off its own `ite`
-    nesting. Every theorem below case-splits on this rather than re-unfolding
-    `failureMode` itself. -/
-theorem failureMode_cases (φ : R → X → Prop) :
-    (¬ Determined φ ∧ failureMode S eR G φ = some .determination) ∨
-    (Determined φ ∧ ¬ Certifiable S eR φ ∧
-      failureMode S eR G φ = some .certifiability) ∨
-    (Certifiable S eR φ ∧ ¬ Monotone G φ ∧
-      failureMode S eR G φ = some .monotonicity) ∨
-    (Certifiable S eR φ ∧ Monotone G φ ∧ failureMode S eR G φ = none) := by
-  unfold failureMode
-  by_cases hd : Determined φ
-  · by_cases hc : Certifiable S eR φ
-    · by_cases hm : Monotone G φ
-      · exact Or.inr (Or.inr (Or.inr ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_pos hm]⟩))
-      · exact Or.inr (Or.inr (Or.inl ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_neg hm]⟩))
-    · exact Or.inr (Or.inl ⟨hd, hc, by rw [if_pos hd, if_neg hc]⟩)
-  · exact Or.inl ⟨hd, by rw [if_neg hd]⟩
-
-variable {S eR G}
-
-/-- **Base case.** Once `failureMode` reaches `.determination`, no verifier of
-    either soundness flavor exists, at the stratum or any other, over any
-    commitment function: a verifier sound along any reflexive relation —
-    equality for the snapshot, the growth for endurance — forces
-    determination (`Verifiable.determined`). -/
-theorem failureMode_determination_no_scheme {Comm : Type} {eC : S.Enc Comm} (C : R → Comm)
-    {reach : R → R → Prop} (hrefl : ∀ w, reach w w) {φ : R → X → Prop}
-    (h : failureMode S eR G φ = some .determination) :
-    ¬ Verifiable S eC C reach φ := by
-  rcases failureMode_cases S eR G φ with ⟨hnd, _⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩
-  · exact fun hv => hnd (hv.determined hrefl)
-  · exact absurd (h.symm.trans heq) (by decide)
-  · exact absurd (h.symm.trans heq) (by decide)
-  · exact absurd (h.symm.trans heq) (by decide)
-
-/-- **Snapshot level.** A snapshot verifier exists iff `failureMode` has not
-    stopped at `.determination` or `.certifiability` — i.e. is `none` or
-    `.monotonicity`, the one condition snapshot verification never depends
-    on. Exactly `snapshot`, repackaged through `failureMode`. -/
-theorem failureMode_le_certifiability_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
-    (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') (hC : S.Fn eR eC C)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    (failureMode S eR G φ = none ∨ failureMode S eR G φ = some .monotonicity) ↔
-      Verifiable S eC C Eq φ := by
-  rw [snapshot hS C hbind hC hEq φ]
-  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨hc, _, heq⟩ | ⟨hc, _, heq⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun hc => absurd hc.determined hnd⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun hc => absurd hc hnc⟩
-  · rw [heq]
-    exact ⟨fun _ => hc, fun _ => Or.inr rfl⟩
-  · rw [heq]
-    exact ⟨fun _ => hc, fun _ => Or.inl rfl⟩
-
-/-- **Enduring level.** An enduring verifier exists iff every gate passes —
-    `failureMode` is `none`. Exactly `characterization`, repackaged
-    through `failureMode`. -/
-theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
-    (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    failureMode S eR G φ = none ↔ Verifiable S eC Γ.C G.grow φ := by
-  rw [characterization hS Γ eπ hC hVC φ]
-  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨_, hnm, heq⟩ | ⟨hc, hm, heq⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc.determined hnd⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc hnc⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨_, hm⟩ => absurd hm hnm⟩
-  · rw [heq]
-    exact ⟨fun _ => ⟨hc, hm⟩, fun _ => rfl⟩
-
-end FailureMode
 
 /-! ## The construction, at the oracle
 
