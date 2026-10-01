@@ -1422,7 +1422,7 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
       exact hc w blk (hP a b blk hblk) hpresent
     · rw [List.foldl_map]
       show finalize ((D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
-      rw [cover_fold_eq_windowFold Γm μ D w a b]
+      rw [cover_fold_eq_rangeFold Γm μ D w a b]
       exact heq
 
 /-- Frozen: the prefix scheme. -/
@@ -3549,6 +3549,46 @@ theorem Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
   · rw [hm] at h; exact absurd h Bool.false_ne_true
 
 end RuleSound
+
+end Checks.Strength
+
+end
+
+/-! ## Frozen copies and strength, checkpoint 6b
+
+The window scheme's local fold was a second copy of the log's window fold,
+kept apart only by an import order the log's gathering removes. -/
+
+section
+
+open Factoring Log
+
+namespace Checks.Strength.Base.ck6b.Instance.Window
+
+variable {Entry : Type}
+
+/-- Frozen: `[a, b)` of `w`, via `μ`, local to the window scheme. -/
+def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
+    M :=
+  foldAll Γm μ ((w.take b).drop a)
+
+/-- The window scheme's fold is the log's window fold, by definition. -/
+theorem windowFold.bridge {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry)
+    (a b : Nat) : windowFold Γm μ w a b = _root_.Log.rangeFold Γm μ w a b :=
+  rfl
+
+end Checks.Strength.Base.ck6b.Instance.Window
+
+namespace Checks.Strength
+
+/-- A cover's blocks fold to the window's fold, read through the frozen
+    copy's bridge. -/
+theorem Instance.Window.cover_fold_eq_windowFold {Entry M : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (D : _root_.Log.Window.Decomposition) (w : Record Entry) (a b : Nat) :
+    (D.cover a b).foldl (fun acc blk => Γm.op acc (_root_.Log.Window.blockFold Γm μ w blk)) Γm.e
+      = Base.ck6b.Instance.Window.windowFold Γm μ w a b :=
+  (_root_.Log.Window.cover_fold_eq_rangeFold Γm μ D w a b).trans
+    (Base.ck6b.Instance.Window.windowFold.bridge Γm μ w a b).symm
 
 end Checks.Strength
 

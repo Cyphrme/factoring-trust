@@ -16,18 +16,12 @@ the three declarations that name the carrier (`BlockOpener`, `OpeningSound`/
 recombination, which becomes dependent on a `Consecutive` proof rather than
 a plain `List.foldl`.
 
-## What is new here, and why it lives in `Instance` rather than `Monimic`
+## What is new here
 
-`Log.Window` keeps `windowFold` local rather than importing `Monimic.
-Grammar`'s `rangeFold`, to avoid inverting the layering `Monimic` builds on
-`Instance` — this module is the one place that convention relaxes: the
-positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
-`castEnd`, `IsLocalPositionalHom`, `flat`) already exists in `Monimic.
-Positional`, built there because it is the generalization of the list
-homomorphisms `IsListHom` names. Re-deriving it here under `Instance` would
-duplicate that module for no reason beyond keeping `Instance` a leaf;
-importing it instead is a deliberate exception, and it creates no import
-cycle: none of the `Monimic` modules this one imports imports it back.
+The positional vocabulary (`PositionalMonoid`, `Summary`, `positionalFold`,
+`castEnd`, `IsLocalPositionalHom`, `flat`) is `Log.Positional`'s, built
+there because it generalizes the list homomorphisms `IsListHom` names; this
+module builds the bounded window scheme over it.
 
 ## The construction, and its cost
 
@@ -403,7 +397,7 @@ variable {D : Decomposition} {P : Block → Prop}
 
 /-- The positive-length blocks of a certificate matching `D.cover a b`
     recombine to `positionalFold Γm μ w a b` — `windowScheme`'s own
-    `cover_fold_eq_windowFold`, positionally. Needs only that the
+    `cover_fold_eq_rangeFold`, positionally. Needs only that the
     certificate's blocks honestly open (`OpeningSound`), and it discharges
     both the recombination's own `Consecutive` proof and its endpoint
     equation from `D.consecutive` and `hab`/`hble` alone. -/
@@ -803,8 +797,8 @@ theorem positionalWindowClaim_flat_iff (Γflat : FoldMonoid M') (μ' : Entry →
       ↔ Log.Window.windowClaim Γflat Context μ' finalize a b v w ξ := by
   have hbridge : ∀ hb : b ≤ w.length,
       positionalFold (flat Γflat) (fun _ e => μ' e) w a b hab hb
-        = Log.Window.windowFold Γflat μ' w a b := by
-    intro hb; rw [positionalFold_flat]; rfl
+        = Log.rangeFold Γflat μ' w a b := by
+    intro hb; rw [positionalFold_flat]
   constructor
   · rintro ⟨_, hb, heq⟩
     exact ⟨hb, by rw [← hbridge hb]; exact heq⟩

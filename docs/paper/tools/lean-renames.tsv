@@ -431,3 +431,6 @@ Factoring.extDec	Log.extDec	rename	6b	a declaration of the list model takes the 
 Factoring.extDec_iff	Log.extDec_iff	rename	6b	a declaration of the list model takes the log namespace
 Factoring.splitClaimDec	Log.splitClaimDec	rename	6b	a declaration of the list model takes the log namespace
 Factoring.splitClaimDec_iff	Log.splitClaimDec_iff	rename	6b	a declaration of the list model takes the log namespace
+Instance.Window.windowFold	Checks.Strength.Base.ck6b.Instance.Window.windowFold	frozen	6b	the window scheme reads the log window fold, which it could not import before
+Instance.Window.windowFold	Log.rangeFold	replaced	6b	the same fold, the log window fold; a second copy kept only by import order
+Instance.Window.cover_fold_eq_windowFold	Log.Window.cover_fold_eq_rangeFold	generalized	6b	the same equation over the log window fold

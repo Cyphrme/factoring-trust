@@ -56,19 +56,11 @@ including one for a record strictly shorter than `b` —
 `windowScheme_pinsEnd_needed` below states this counterexample directly,
 isolating reach-to-`b` as the condition that forecloses it.
 
-## Module layout and the import-order constraint
-
-`rangeFold` lives in `Log`, which imports `Log.QueryProof` — so
-this module (which `Log.QueryProof` itself must remain importable from, per
-`Instance.lean`'s aggregation) cannot import `Log` without inverting
-that layering. **`windowFold` is defined locally here**, with the identical body
-`rangeFold` has.
-
 ## What is reused, what is new
 
-`FoldMonoid`, `foldAll`, `foldAll_append` are `Log.QueryProof`'s, reused
-verbatim (`open Log.QueryProof` below) — nothing about the fold algebra
-changes for windows. `Block`, `blockFold`, the abstract opening relation
+`FoldMonoid`, `foldAll`, `foldAll_append` and the window fold `rangeFold`
+are `Log.Fold`'s, reused verbatim — nothing about the fold algebra changes
+for windows. `Block`, `blockFold`, the abstract opening relation
 `BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
 are defined **here**, not in `Log.QueryProof`: this module, and the
 positional window modules built on it, are their only users. `OpeningCompleteOn` is scoped to a predicate `P` on
@@ -93,30 +85,16 @@ open Log.QueryProof
 
 variable {Entry Context : Type}
 
-/-! ## The window fold `[a, b)`, local to this module
-
-Identical in body to `Log.rangeFold` — see the module doc for why it
-cannot simply be imported. -/
-
-/-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
-    of those — the same take-then-drop framing `Log.rangeFold` uses,
-    for the same reason (monotonicity needs only `(w ++ u).take b = w.take b`,
-    identically for any `a`). -/
-def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
-    M :=
-  foldAll Γm μ ((w.take b).drop a)
-
 variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 
 /-! ## The claim, matching `rangeClaim`'s shape exactly -/
 
 /-- The window-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
     `b` is actually available (`b ≤ w.length`). Same shape as `Log.
-    rangeClaim` and `Log.QueryProof.queryClaim`; stated independently here
-    (over `windowFold`, not `rangeFold`) per the import-order constraint above. -/
+    rangeClaim` and `Log.QueryProof.queryClaim`. -/
 def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Claim Entry Context :=
-  fun w _ => b ≤ w.length ∧ finalize (windowFold Γm μ w a b) = v
+  fun w _ => b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v
 
 /-- `Monotone`, by the same argument `rangeClaim_monotone` gives: extending the
     record cannot touch entries below `b`, for any `a`. -/
@@ -128,7 +106,7 @@ theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
   obtain ⟨hble, heq⟩ := hφ
   refine ⟨by rw [List.length_append]; omega, ?_⟩
   have htake : (w ++ u).take b = w.take b := List.take_append_of_le_length hble
-  have hrange : windowFold Γm μ (w ++ u) a b = windowFold Γm μ w a b := by
+  have hrange : rangeFold Γm μ (w ++ u) a b = rangeFold Γm μ w a b := by
     show foldAll Γm μ (((w ++ u).take b).drop a) = foldAll Γm μ ((w.take b).drop a)
     rw [htake]
   rw [hrange]
@@ -212,7 +190,7 @@ structure Decomposition where
       the positive-length blocks of `cover a b` are laid out consecutively
       from `a` and their lengths sum to exactly `b - a` (Nat-truncating, `0`
       when `a > b`) — the fact `windowScheme`'s `complete` field needs to
-      exhibit a certificate whose recombination equals `windowFold w a b`,
+      exhibit a certificate whose recombination equals `rangeFold w a b`,
       and the fact `windowScheme_snapshotSound` needs to rule out a
       `cover` that supplies stray positive-length blocks for an inverted
       window `a > b`. Restricted to positive-length blocks so a decomposition
@@ -352,7 +330,7 @@ theorem foldl_congr_of_pointwise {α β : Type} (l : List α) (f : α → β) (g
 /-! ## The block-combination bridge
 
 The three lemmas below combine `blockFold` over an arbitrary `Decomposition.
-cover` list into `windowFold` directly — `cover_fold_eq_windowFold`, the bridge
+cover` list into `rangeFold` directly — `cover_fold_eq_rangeFold`, the bridge
 itself, built from `combineConsecutive_eq` (the telescoping step, general in
 any `Consecutive`-laid-out list) and `foldl_filter_pos_eq` (stripping the
 zero-length pin `pinsEnd` may supply, before folding). -/
@@ -361,7 +339,7 @@ zero-length pin `pinsEnd` may supply, before folding). -/
     folding `w` directly over the range the list's lengths sum to — the
     telescoping argument associativity of `Γm.op` gives, for an arbitrary list
     a `Decomposition` supplies. Consumed at its one call site,
-    `cover_fold_eq_windowFold`, to fold `D.cover a b`'s positive-length blocks
+    `cover_fold_eq_rangeFold`, to fold `D.cover a b`'s positive-length blocks
     once `foldl_filter_pos_eq` has stripped the pin. -/
 theorem combineConsecutive_eq (μ : Entry → M) (w : Record Entry) :
     ∀ (l : List Block) (start : Nat) (acc : M), Consecutive l start →
@@ -411,14 +389,14 @@ theorem foldl_filter_pos_eq (μ : Entry → M) (w : Record Entry) :
       exact ih acc
 
 /-- **The bridge.** `D.cover a b`'s certificate, combined by folding the true
-    block value of each block, equals `windowFold Γm μ w a b` exactly —
+    block value of each block, equals `rangeFold Γm μ w a b` exactly —
     `D.consecutive`'s positive-length sum, carried through
     `foldl_filter_pos_eq` (to drop back to the unfiltered list `V` actually
     demands) and `combineConsecutive_eq` (to fold it), then identified with
-    `windowFold` by `List.drop_take`. -/
-theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Record Entry) (a b : Nat) :
+    `rangeFold` by `List.drop_take`. -/
+theorem cover_fold_eq_rangeFold (μ : Entry → M) (D : Decomposition) (w : Record Entry) (a b : Nat) :
     (D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e
-      = windowFold Γm μ w a b := by
+      = rangeFold Γm μ w a b := by
   obtain ⟨hcons, hsum⟩ := D.consecutive a b
   rw [foldl_filter_pos_eq Γm μ w (D.cover a b) Γm.e,
     combineConsecutive_eq Γm μ w ((D.cover a b).filter (fun blk => 0 < blk.2)) a Γm.e hcons,
@@ -466,14 +444,14 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
       exact hc w blk (hP a b blk hblk) hpresent
     · rw [List.foldl_map]
       show finalize ((D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
-      rw [cover_fold_eq_windowFold Γm μ D w a b]
+      rw [cover_fold_eq_rangeFold Γm μ D w a b]
       exact heq
 
 /-- Snapshot-sound under `H` (`OpeningSound`): acceptance forces every opened
     block genuinely present, `D.pinsEnd`'s designated end-block among them
     recovering `b ≤ w.length` directly (a one-block route, not a summed one),
     and the finalized combination of the *true* block folds equal to `v`,
-    which `D.consecutive` identifies with `windowFold`. -/
+    which `D.consecutive` identifies with `rangeFold`. -/
 theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : Entry → M)
     (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
     (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
@@ -495,9 +473,9 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
     have := (H w p.1 p.2 (hopen p hp)).1
     omega
   have hfold : ∀ p ∈ c, p.2 = blockFold Γm μ w p.1 := fun p hp => (H w p.1 p.2 (hopen p hp)).2
-  have hcombine : c.foldl (fun acc p => Γm.op acc p.2) Γm.e = windowFold Γm μ w a b := by
+  have hcombine : c.foldl (fun acc p => Γm.op acc p.2) Γm.e = rangeFold Γm μ w a b := by
     rw [foldl_congr_of_pointwise Γm c Prod.fst Prod.snd (blockFold Γm μ w) Γm.e hfold, hmap,
-      cover_fold_eq_windowFold Γm μ D w a b]
+      cover_fold_eq_rangeFold Γm μ D w a b]
   exact ⟨hble, by rw [← hcombine]; exact hfin⟩
 
 /-- Snapshot-sound plus `windowClaim_monotone` gives enduring-sound directly. -/
@@ -1508,7 +1486,7 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
 /-! ## The prefix specialization, `windowScheme … binaryCover … 0 b`
 
 `Log.QueryProof.queryClaim` only ever answers a fixed prefix, `[0, b)` —
-`windowFold Γm μ w 0 b` unfolds to `foldAll Γm μ ((w.take b).drop 0)`, and
+`rangeFold Γm μ w 0 b` unfolds to `foldAll Γm μ ((w.take b).drop 0)`, and
 `List.drop 0` reduces away, leaving `foldAll Γm μ (w.take b)`,
 `Log.QueryProof.prefixFold`'s own body exactly — so `queryClaim` and
 `windowClaim … 0 b` are the same claim by `rfl`, and `windowScheme …
