@@ -138,6 +138,8 @@ def laws : Array Law := #[
       ``Instance.Identity.no_enduring_scheme_for_view_consistency,
       ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
       ``Instance.Identity.splitClaim_snapshot] },
+  { name := "Grounding"
+    decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
