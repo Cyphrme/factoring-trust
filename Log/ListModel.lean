@@ -21,7 +21,10 @@ there, at the oracle stratum, where certifiability is determination
   pinned to an anchor record endures (`asOf_enduring`);
 * the identity commitment, the non-vacuity witness of `Commitment` at the log
   (`idCommitment`), a decision procedure for the prefix order (`extDec`), and
-  one for the agreement of a record's tag-split views (`splitClaimDec`).
+  one for the agreement of a record's tag-split views (`splitClaimDec`);
+* a two-record chain, the non-vacuity witness of
+  `Factoring.LiftChain.andScheme_enduringSound` (`TwoRecord`, closing in
+  `TwoRecord.scheme_enduringSound`).
 -/
 
 namespace Log

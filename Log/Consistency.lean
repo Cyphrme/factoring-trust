@@ -11,7 +11,8 @@ a scheme, that a consistency-style assertion is a claim of the model, twice,
 at two finalizers: the peak list (`compactPrefixClaim`), which is what the
 algebra computes, and the single root digest (`compactRootClaim`), which is
 what a Certificate Transparency verifier holds. The second is the first with
-the peaks bagged, and the last section prices the bagging exactly.
+the peaks bagged (`compactRootClaim_iff_bag`), and the last section prices the
+bagging exactly.
 
 ## The claim
 

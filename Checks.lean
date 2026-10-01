@@ -2068,6 +2068,16 @@ info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.no_seed_discharged
 
 /--
+info: @Evidence.discharges_nonvacuous : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
+  (C : Factoring.Record Entry → Comm) (ρ : Evidence.RecordRealization Payload Entry a) (m : Evidence.Node Payload)
+  [Nonempty Context], ∃ S, Evidence.Discharges C (Evidence.trivialClaim Entry Context) ρ S m
+---
+info: 'Evidence.discharges_nonvacuous' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.discharges_nonvacuous
+
+/--
 info: @Evidence.openSurface_of_linRecord : ∀ {Payload : Type} [inst : DecidableEq Payload] {Label Signer : Type}
   [inst_1 : DecidableEq Label] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label),

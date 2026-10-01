@@ -20,7 +20,8 @@ domain's own field list.
 
 When an artifact stands on its seeds, every non-seed part carries both
 evidence species in the basis, each naming that part
-(`standsOnSeeds_carries_both_species`). As the evidence record
+(`standsOnSeeds_carries_both_species`; at real data,
+`standsOnSeeds_pins_to_its_member`). As the evidence record
 grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
 the threshold is met.

@@ -109,9 +109,12 @@ Each domain supplies concrete `Payload`, `Label`, `Signer` types (with
 `labelOf`, `closureOk`. A domain that states the trust owed at the seeds supplies besides
 its own binding claim `φ_bind : Factoring.Claim` with its
 `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit, never proved,
-never a fresh axiom), a seed inventory, and the four non-vacuity witnesses (a
-closed node; a `StandsOnSeeds` closure through a seed; a defeated `StandsOnSeeds`; and, when
-the domain's policy admits no vouchers, `no_vouchers_no_standsOnSeeds`'s witness).
+never a fresh axiom), a seed inventory, and the non-vacuity witnesses (a
+closed node; a `StandsOnSeeds` closure through a seed; a defeated
+`StandsOnSeeds`; and, when the domain's policy admits no vouchers,
+`no_vouchers_no_standsOnSeeds`'s witness). `Evidence.SuretyLite` supplies
+them as `w1_closed_artifact`, `w2_base_bounded_standsOnSeeds`,
+`w3_defeated_standsOnSeeds` and `w4_no_vouchers_no_standsOnSeeds`.
 The parametrization itself — the section variables threaded through
 `Evidence.Classify`/`Evidence.Accounting`/`Evidence.Realization` — IS
 the plug-in point; a domain is a module that opens these definitions at
