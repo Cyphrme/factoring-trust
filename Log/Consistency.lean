@@ -19,18 +19,16 @@ peaks bagged, and the last section prices the bagging exactly.
 `compactPrefixClaim … n v`: **the first `n` entries of the record commit to
 the compact summary `v`** — the positional fold of `[0, n)` under
 `compactMonoid`, finalized to its own peak list (`compactFinalize`), equals
-`v`. It is `positionalWindowClaim` at `a := 0`, exactly as `Log.Window.
-prefixScheme` is `windowScheme` at `a := 0` — the prefix specialization of
-the window claim, positionally. `compactPrefixClaim_iff` reads it back in
+`v`. It is `positionalWindowClaim` at `a := 0`, the prefix specialization of
+the window claim. `compactPrefixClaim_iff` reads it back in
 the one-witness shape `Log.QueryProof.queryClaim` takes.
 
 ## The scheme, and two bounds that are not one
 
 `compactPrefixScheme` is `positionalWindowScheme` over `binaryCover` at
-`compactMonoid`/`compactMeasure`, complete on `Aligned` blocks exactly as
-`prefixScheme` is; `compactPrefixScheme_snapshotSound` and
-`_enduringSound` discharge its soundness from `OpeningSound` alone, the
-same hypothesis `prefixScheme` carries.
+`compactMonoid`/`compactMeasure`, complete on `Aligned` blocks;
+`compactPrefixScheme_snapshotSound` and `_enduringSound` discharge its
+soundness from `OpeningSound` alone.
 
 The prefix form `Nat.log2 n + 1` appears three times, as an upper bound in
 three theorems about three different quantities, proved from different
@@ -211,8 +209,7 @@ variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : Log.Positio
 
 /-- The claim's bounded scheme: `positionalWindowScheme` over `binaryCover`
     at the compact-range monoid and measure, complete on `Aligned` blocks
-    exactly as `Log.Window.prefixScheme` is (`binaryCover`'s own blocks
-    are aligned, `binaryCover_aligned`, so a Merkle-tree opener need only
+    (`binaryCover`'s own blocks are aligned, `binaryCover_aligned`, so a Merkle-tree opener need only
     open those). -/
 def compactPrefixScheme (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg))

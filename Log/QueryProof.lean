@@ -16,13 +16,13 @@ demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
 The bounded, succinct scheme for this same claim — a certificate of at most
 `Nat.log2 b + 1` block summaries, each opened against the commitment through an
-**abstract** opening relation `openBlock` — lives in `Log.Window`
-(`Log.Window.prefixScheme`, the `a = 0` specialization of `Log.Window.
-windowScheme` at `Log.Window.binaryCover`, which reaches every window `[a, b)`,
-not only `[0, b)`). The block infrastructure that scheme is built from — `Block`,
-`blockFold`, the abstract relation `BlockOpener`, its external hypotheses
-`OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `exactOpener`
-— lives in `Log.Window` too, not here: `Log.Window` and the positional
+**abstract** opening relation `openBlock`, is the window scheme
+(`Log.PositionalWindow.positionalWindowScheme`) at the binary cover and
+`a = 0`; it reaches every window `[a, b)`, not only `[0, b)`, and its prefix
+bound is `Log.Window.prefixScheme_certLen`. The block infrastructure it is
+built from (`Block`, `blockFold`, the abstract relation `BlockOpener`, its
+external hypotheses `OpeningSound`/`OpeningCompleteOn`) lives in
+`Log.Window`, not here: `Log.Window` and the positional
 window modules built on it are its only users (`Log.Window`'s own module doc
 explains the opening relation's rationale). The fold monoid `FoldMonoid` and the
 list-homomorphic fold `foldAll` are `Log.Fold`'s; this module supplies `queryClaim`
@@ -87,7 +87,7 @@ further work — the constructed verifier IS the demonstration. Its certificate 
 generic one (`Record × Unit × Γ.VCProof`, over the checker
 `Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete, bounded scheme is exhibited separately
-(`Log.Window.prefixScheme`). -/
+(`Log.PositionalWindow.positionalWindowScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     Verifiable oracle () Γ.C (prefixGrowth _).grow (queryClaim Γm μ finalize Context b v) :=
@@ -127,9 +127,8 @@ theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry �
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
 /-! The bound on the number of block **openings** this instance's certificates carry
-(`Log.Window.refutationAbsence_certLen`) lives in `Log.Window`, over
-`prefixScheme` rather than a scheme local to this module — see that module's own doc
-for why the bounded, succinct scheme for `queryClaim` lives there.
+(`Log.Window.refutationAbsence_certLen`) is the window scheme's prefix bound
+at this instance, stated with the scheme in `Log.PositionalWindow`.
 
 ## The contrast — the same measure over the moving window
 
