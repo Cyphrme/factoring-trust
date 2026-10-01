@@ -202,7 +202,10 @@ def step(name: str, rows: list[Row]) -> Row | None:
     place while a namespace row moves its neighbours."""
     best: Row | None = None
     for r in rows:
-        if r.kind not in MOVING:
+        # A row that keeps its name in place (`generalized`, `restated`) does
+        # not move it, so it does not hold it against a later rename of its
+        # namespace; only an identity `rename` row does.
+        if r.kind not in MOVING or (r.kind != "rename" and r.old == r.new):
             continue
         hit = name == r.old or (r.kind == "rename" and name.startswith(r.old + "."))
         if hit and (best is None or len(r.old) > len(best.old)):
