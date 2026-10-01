@@ -103,8 +103,8 @@ disposition, an `[RA<n>]` entry. A `lost` row for a strength theorem
 (`Checks.Strength.[<ck>.]<name>`) is admitted only when `<name>` has a
 `restated` or `lost` row at the node: the evidence then witnesses a
 statement nothing in the artifact makes. An earlier strength theorem that
-used a declaration the node removes must use that declaration's row's `new`
-at the tip. A `frozen` row's copy must be present with a bridge,
+used a declaration the node removes, and does not freeze, must use that
+declaration's row's `new` at the tip. A `frozen` row's copy must be present with a bridge,
 `<copy>.bridge`, whose statement mentions the copy and, when the base name
 survives, the successor. A `retyped` row's name must be present, with a
 changed statement. Every row's `old` must name something at the start. Tip
@@ -638,7 +638,8 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             continue
         t = tip[rename(name)]
         for c in sorted(d.uses):
-            if c in removed and removed[c].new not in t.uses:
+            # A frozen definition is carried by its copy, under the mapping.
+            if c in removed and frozen_copy(c) is None and removed[c].new not in t.uses:
                 m_fail.append(f"{name} used {c}, which this node removes: at the tip it must "
                               f"use {removed[c].new}")
     for r in rows:
