@@ -9,7 +9,6 @@ import Effective.Necessity
 import Effective.NormalForm
 import Effective.Pins
 import Effective.NoBestRepair
-import Effective.Clocks
 
 /-!
 # Part 8: the computable stratum
@@ -49,6 +48,7 @@ the voucher's:
 * **The voucher's repair** (`Effective.Pins`): the record pin repairs
   certifiability anchor by anchor and not uniformly, and certifiability has
   no best repair from either side (`Effective.NoBestRepair`).
-* **Machine time is not record time** (`Effective.Clocks`): an intersection
-  of certifiable claims need not be certifiable.
+* **Certifiable claims are not closed under countable intersection**
+  (`Effective.NoBestRepair.iInter_member_not_certifiable`), as monotone
+  claims are under every intersection.
 -/

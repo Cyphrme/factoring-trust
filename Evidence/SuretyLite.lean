@@ -119,7 +119,7 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     (P : Policy Signer) (σ : EvidenceRecord Signer ClassName) :
     ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
     (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Evidence.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
+      ¬ Evidence.Discharges Γ.C (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ openSurfaceI P σ a) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
@@ -127,7 +127,7 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
         (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
   ⟨determination_gate hfiber,
     fun S m hmem hseed =>
-      let h := seeds_undischargeable_and_residual Γ (bindingClaim Genuine) hfiber a
+      let h := seeds_undischargeable_and_residual Γ.C (bindingClaim Genuine) hfiber a
         wellFormed labelOf closureOk P σ S m hmem hseed
       ⟨fun hd => h.1 hd.1, h.2⟩,
     total_carries_both_species wellFormed labelOf closureOk P σ a⟩

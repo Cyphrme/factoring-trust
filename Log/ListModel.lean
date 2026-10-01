@@ -373,8 +373,6 @@ example :
 /-- B's own claim: the conjunction of the three. -/
 def φ : Claim B Bool := Claim.and (Claim.and c1 c2) c3
 
-theorem φ_det : Determined φ :=
-  and_determined (and_determined c1_det c2_det) c3_det
 theorem φ_mono : Monotone (prefixGrowth B) φ :=
   and_monotone (and_monotone c1_mono c2_mono) c3_mono
 
@@ -402,7 +400,7 @@ theorem scheme_enduringSound : EnduringSound (prefixGrowth B) scheme :=
 example :
     lift (id : Record Bool → B) id ψ ([e1, e2] : Record B) ∧
       c1 ([e1, e2] : Record B) true ∧ c2 ([e1, e2] : Record B) true :=
-  ⟨⟨e1, (by unfold e1 e2; decide), e1, rfl, ψ_e1⟩,
+  ⟨⟨e1, ⟨e1, (by unfold e1 e2; decide), rfl⟩, ψ_e1⟩,
     by unfold c1 e1 e2; decide, by unfold c2 e1 e2; decide⟩
 
 /-- The scheme rejects every certificate at `[e1, e2]`, where only B's third

@@ -30,7 +30,8 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, or one of the three regularity hypotheses.
+   problem, or one of the four regularity hypotheses, the fourth used only
+   for disjunction.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -77,7 +78,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
   growth (`SnapshotSound`, `EnduringSound`).
 * *the commitment*: `Commitment`, the record up to mutual growth, for a
-  preorder (`ker_nbhd`).
+  preorder; in general, up to neighbourhood equivalence (`ker_nbhd`,
+  `NbhdEq`).
 * *monimograph*: a record whose growth satisfies `ErasesNothing`.
 * *the presence claim*: `present`.
 * *co-safety*: at the log, the monotone claims are the complements of safety
@@ -118,8 +120,7 @@ Fourteen laws, each registered by the declarations that state it
 * Erasure: `presence_endures_iff_erases_nothing`.
 * Admission: `writeOnce_iff`.
 * Refutation: `asOfStar_verifiable`, `refuted_verifiable`. The pin's
-  monotonicity along the closure of growth is `asOf_joint_monotone`; the
-  as-of verdict's endurance is `asOfStar_verifiable`.
+  monotonicity along the closure of growth is `asOf_joint_monotone`.
 * Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
   `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`.
 * Grounding: `Evidence.no_seed_discharged`, `Evidence.seeds_always_residual`,
@@ -311,6 +312,16 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 #flagship Factoring.unique_fibred
 
 /-! ### Part 2: why is the model what it is? -/
+
+/--
+info: @Factoring.binding_iff_nbhd_separates : ∀ {R : Type} (G : Factoring.Growth R),
+  (∀ (Comm : Type) (Γ : Factoring.Commitment G Comm) (w w' : R), Γ.C w = Γ.C w' → w = w') ↔
+    ∀ (w w' : R), Factoring.NbhdEq G w w' → w = w'
+---
+info: 'Factoring.binding_iff_nbhd_separates' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.binding_iff_nbhd_separates
 
 /--
 info: @Factoring.binding_iff_antisymm : ∀ {R : Type} (G : Factoring.Growth R),
@@ -749,6 +760,21 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
+info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (s : Factoring.Setting),
+  Factoring.Premises Γ eR eC eX eπ s →
+    ∀ (φ : R → X → Prop),
+      Factoring.verdictAt Γ eC eX s φ ↔
+        (s.hidden = true → Factoring.Determined φ) ∧
+          (s.stratum = true → Factoring.CertifiableGiven S eR eX φ) ∧ (s.growth = true → Factoring.Monotone G φ)
+---
+info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_iff_live
+
+/--
 info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
   ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
@@ -1046,7 +1072,7 @@ info: @Factoring.forced_of_readsLift : ∀ {EA EB CommA : Type} (embed : CommA �
   (∀ (h h' : CommA), embed h = embed h' → h = h') →
     ∀ (CA : Factoring.Record EA → CommA) {ψ : Factoring.Record EA → Prop} {P : Type} (V : CommA → P → Prop),
       Factoring.ReadsLift embed CA ψ V →
-        (∀ (wA : Factoring.Record EA), ψ wA → ∃ c, V (CA wA) c) ∧ ∀ (h : CommA) (c : P), V h c → ∃ wA, CA wA = h ∧ ψ wA
+        (∀ (wA : Factoring.Record EA), ψ wA → ∃ c, V (CA wA) c) ∧ Factoring.ImageSound CA ψ V
 ---
 info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
 -/
@@ -1083,9 +1109,8 @@ info: @Factoring.enduringScheme_imageSound_iff : ∀ {Context : Type} [inst : No
   Factoring.VCImageSound Γ ↔
     ∀ (φ : R → Context → Prop) (hd : Factoring.Determined φ),
       Factoring.Monotone G φ →
-        ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ (w : R) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t) (h : Comm)
-          (c : (Factoring.enduringScheme Γ φ W Chk hChk).Proof),
-          (Factoring.enduringScheme Γ φ W Chk hChk).V h c → ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w
+        ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ (w : R) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t),
+          Factoring.ImageSound Γ.C (Factoring.determinedProj φ hd) (Factoring.enduringScheme Γ φ W Chk hChk).V
 ---
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
@@ -2013,11 +2038,11 @@ info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.linRealization
 
 /--
-info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ_bind : Factoring.Claim Entry Context),
+info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context : Type} {T : Factoring.Stratum} {Comm : Type} {e : T.Enc Comm}
+  {a : Evidence.Node Payload} (C : Factoring.Record Entry → Comm) (φ_bind : Factoring.Claim Entry Context),
   ¬Factoring.Determined φ_bind →
-    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme Factoring.oracle () Γ.C φ_bind)
-      (m : Evidence.Node Payload), ¬Evidence.Discharges Γ φ_bind ρ S m
+    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme T e C φ_bind) (m : Evidence.Node Payload),
+      ¬Evidence.Discharges C φ_bind ρ S m
 ---
 info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
 -/
@@ -2216,7 +2241,7 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #flagship Effective.Profiles.profile_minimal_sufficient
 
 /--
-info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Effective.Profiles.Setting)
+info: @Effective.Profiles.verdict_iff_live : ∀ {Entry : Type} [inst : Denumerable Entry] (s : Factoring.Setting)
   (φ : Factoring.Claim Entry Bool),
   Effective.Profiles.verdict s φ ↔
     (s.hidden = true → Factoring.Determined φ) ∧
@@ -2230,7 +2255,7 @@ info: 'Effective.Profiles.verdict_iff_live' depends on axioms: [propext, Classic
 
 /--
 info: @Effective.Profiles.verdicts_complete : ∀ {Entry : Type} [inst : Denumerable Entry]
-  (f : (Effective.Profiles.Setting → Bool) → Bool),
+  (f : (Factoring.Setting → Bool) → Bool),
   (∀ (φ : Factoring.Claim Entry Bool), (f fun s ↦ decide (Effective.Profiles.verdict s φ)) = true) ↔
     ∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true
 ---
@@ -2524,14 +2549,14 @@ info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Cl
 #flagship Effective.NoBestRepair.no_greatest_below
 
 /--
-info: @Effective.Clocks.iInter_member_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry],
+info: @Effective.NoBestRepair.iInter_member_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry],
   ¬Factoring.Certifiable Effective.computable inferInstance fun w ξ ↦
-      ∀ (c : Nat.Partrec.Code), Effective.Clocks.member c w ξ
+      ∀ (c : Nat.Partrec.Code), Effective.NoBestRepair.member c w ξ
 ---
-info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NoBestRepair.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Clocks.iInter_member_not_certifiable
+#flagship Effective.NoBestRepair.iInter_member_not_certifiable
 
 /-! ## No axiom declared
 

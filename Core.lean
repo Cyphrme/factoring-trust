@@ -42,8 +42,8 @@ Part 1, when a claim can be verified for good:
   the collapse (`Verifiable.collapse`) and its three readings, Admission
   (`writeOnce_iff`), the characterization (`characterization`) and its
   snapshot leg (`snapshot`), certifiability at the oracle
-  (`oracle_certifiable_iff`), the uniqueness of the factoring
-  (`unique_fibred`), and the order of failure (`failureMode`).
+  (`oracle_certifiable_iff`), and the uniqueness of the factoring
+  (`unique_fibred`).
 * `Core.Verification.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
   `isTip`, `happened`).
@@ -51,10 +51,11 @@ Part 1, when a claim can be verified for good:
 Part 2, why the model is what it is:
 * `Core.Parameters.Signature` — the component table: each component of the
   model forced, absorbed, a setting, a clause of the problem, or one of the
-  three regularity hypotheses, named there once.
+  four regularity hypotheses, named there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
-  `Commitment.ker'`), binding where growth is antisymmetric and from uniform
-  soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
+  `Commitment.ker'`), binding where growth separates records by their
+  neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
+  antisymmetric) and from uniform soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
   (`snapshot_needs_binding`), and collision extraction.
 * `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
   characterized by Erasure (`presence_endures_iff_erases_nothing`), with
@@ -85,7 +86,9 @@ Part 4, when verification fails, whom must you trust:
   (`Owes`), and the least design over a domain's recordable facts
   (`record_all_least_owed`).
 * `Core.Owed.NonCrossing` — the eight settings, each line with only its own
-  premises (`non_crossing`); trust owed read off them (`owes_iff_setting`);
+  premises (`non_crossing`), and read as one law, a claim verifies at a
+  setting exactly when it meets every condition live there
+  (`verdictAt_iff_live`); trust owed read off them (`owes_iff_setting`);
   the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
   the faces of a failure (`determination_face`, `stratum_face`,
   `growth_face`).
@@ -94,7 +97,8 @@ Part 4, when verification fails, whom must you trust:
   `owes_witness_iff`).
 * `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the closure of growth
-  (`Growth.star`) and the best repairs; the as-of restriction and uniform pins
+  (`Growth.star`) and the best repairs; the as-of restriction along the
+  closure, least at its anchor (`asOfStar_least`), and uniform pins
   (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
   fact half (`refuted_verifiable`).
 

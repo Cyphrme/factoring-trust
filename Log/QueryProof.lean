@@ -19,12 +19,12 @@ The bounded, succinct scheme for this same claim — a certificate of at most
 **abstract** opening relation `openBlock`, is the window scheme
 (`Log.PositionalWindow.positionalWindowScheme`) at the binary cover and
 `a = 0`; it reaches every window `[a, b)`, not only `[0, b)`, and its prefix
-bound is `Log.Window.prefixScheme_certLen`. The block infrastructure it is
-built from (`Block`, `blockFold`, the abstract relation `BlockOpener`, its
-external hypotheses `OpeningSound`/`OpeningCompleteOn`) lives in
-`Log.Window`, not here: `Log.Window` and the positional
-window modules built on it are its only users (`Log.Window`'s own module doc
-explains the opening relation's rationale). The fold monoid `FoldMonoid` and the
+bound is `Log.Window.prefixScheme_certLen`. The block arithmetic it is built
+from (`Block`, `Decomposition`) lives in `Log.Window`, and the abstract
+relation `BlockOpener`, with its external hypotheses
+`OpeningSound`/`OpeningCompleteOn`, in `Log.PositionalWindow`, whose
+interface section explains the opening relation's rationale; those modules
+are their only users. The fold monoid `FoldMonoid` and the
 list-homomorphic fold `foldAll` are `Log.Fold`'s; this module supplies `queryClaim`
 itself, and the refutation and tip instances.
 
@@ -103,8 +103,8 @@ on `c` up to that point is already in hand. The measure is parametric in an abst
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
 only that whether a given entry constitutes one is decidable per-entry — the semantics
 of `refutes` is the domain's business, kept out of this module exactly as
-`openBlock`'s soundness is kept external (`Log.Window.OpeningSound`) rather than
-baked into `Log.Window.BlockOpener`. -/
+`openBlock`'s soundness is kept external (`Log.PositionalWindow.OpeningSound`)
+rather than baked into `Log.PositionalWindow.BlockOpener`. -/
 
 /-- The refutation measure: an entry contributes itself when it refutes the claim under
     audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the

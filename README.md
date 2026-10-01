@@ -3,8 +3,8 @@
 **An Exact, Mechanized Characterization of Enduring Claims**
 
 Trust is the complement of verifiability, and given the two grants the model
-stands on, a commitment that binds and a verifier that is the one specified,
-that complement *factors*. Verification fails for exactly three reasons: the
+stands on, a commitment whose extension check is sound and a verifier that is
+the one specified, that complement *factors*. Verification fails for exactly three reasons: the
 fact is not determined by the record, it is not certifiable from the record
 at the verifier's power, or it does not stay true as the record grows. Each
 failure names the trust owed, whom you must trust and what the cure costs,

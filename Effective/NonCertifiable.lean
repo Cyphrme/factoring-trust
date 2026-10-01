@@ -289,17 +289,3 @@ so its claims are inhabited at the simplest alphabet. -/
 example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
     (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
   Effective.NonCertifiable.stuckClaim_not_certifiable Bool
-
-/-- The order of failure stops at certifiability for that claim: at the
-    computable stratum, over prefix growth, `failureMode`'s middle branch is
-    inhabited. -/
-example : Factoring.failureMode Effective.computable (inferInstance : Primcodable (Record ℕ))
-    (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) =
-      some .certifiability := by
-  rcases Factoring.failureMode_cases Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) with
-    ⟨hnd, _⟩ | ⟨_, _, h⟩ | ⟨hc, _, _⟩ | ⟨hc, _, _⟩
-  · exact absurd (Effective.NonCertifiable.stuckClaim_determined Bool) hnd
-  · exact h
-  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
-  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)

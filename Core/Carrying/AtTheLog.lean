@@ -240,8 +240,8 @@ theorem not_lift_not_monotone :
     ∃ (embed : Record Unit → Record Unit) (ψ : Record Unit → Prop),
       ¬ Factoring.Monotone (prefixGrowth (Record Unit)) (fun (wB : Record (Record Unit)) (_ : Context) => ¬ lift embed id ψ wB) := by
   refine ⟨id, fun _ => True, fun hm => ?_⟩
-  have := hm [] [[]] (Classical.ofNonempty) (fun ⟨_, hm, _⟩ => by simp at hm) ⟨[[]], rfl⟩
-  exact this ⟨[], by simp, [], rfl, trivial⟩
+  have := hm [] [[]] (Classical.ofNonempty) (fun ⟨_, ⟨_, hm, _⟩, _⟩ => by simp at hm) ⟨[[]], rfl⟩
+  exact this ⟨[], ⟨[], by simp, rfl⟩, trivial⟩
 
 
 end Lift

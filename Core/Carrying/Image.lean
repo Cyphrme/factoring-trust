@@ -12,11 +12,13 @@ language, only a recorded commitment and A's verdict on it.
 ## The lift is an existential image
 
 `wB` carries an A record `wA` when some entry of `wB` is `embed`'s image of the
-commitment `CA` assigns to `wA` (`Carries`), and the lift of ψ holds of `wB`
-exactly when some A record it carries satisfies ψ (`lift_iff_exists_carries`):
-the lift is the existential image of ψ along the carrying relation, which is
-the image along the commitment `CA` followed by the image along "the record
-carries this entry". Carrying is a presence claim, so the relation is
+commitment `CA` assigns to `wA` (`Carries`). The lift is defined once, as the
+existential image of a claim along the carrying relation (`liftC`, through
+`Factoring.image`), which is the image along the commitment `CA` followed by
+the image along "the record carries this entry". A claim that reads no
+context lifts as `liftC` read in none (`lift`, and `liftedClaim` in any
+context): the lift of ψ holds of `wB` exactly when some A record it carries
+satisfies ψ (`lift_iff_exists_carries`). Carrying is a presence claim, so the relation is
 up-closed in its target over every growth of B that erases nothing, and the
 lift is monotone there for every ψ (`lift_monotone`, through
 `positive_presence_monotone`). It is determined for free (`lift_determined`).
@@ -28,8 +30,11 @@ As an existential image it distributes over `∧` one way only (`lift_and_imp`,
 
 `ReadsLift` says a verifier predicate `V` over A's commitments, with no
 completeness and no soundness bundled, reads the lift: the lift holds of `wB`
-exactly when `wB` carries a commitment `V` accepts. Complete and image-sound
-gives it (`readsLift_of`), and when B's carrier entry is injective it gives
+exactly when `wB` carries a commitment `V` accepts. Image-soundness is stated
+once (`ImageSound`): every certificate `V` accepts, at any committed value,
+names a record with that commitment satisfying the claim; a scheme is
+image-sound when its verifier is (`Scheme.ImageSound`). Complete and
+image-sound gives `ReadsLift` (`readsLift_of`), and when B's carrier entry is injective it gives
 both back (`forced_of_readsLift`): its acceptance set is the image of ψ along
 `CA`. The same necessity holds at the scheme level, in the commitment-equality
 form over a binding commitment function (`forced_at_snapshot_scheme_level`)
@@ -43,8 +48,8 @@ A verifier lifted one record further stays complete and image-sound
 also conjoins a claim native to the new record with its own checker
 (`liftedAndVerifier`). `LiftChain` iterates this to any finite depth;
 `LiftChain.verifierOf` is the scheme it builds and `LiftChain.verifierOf_spec`
-proves it image-sound. `liftC` lifts a context-reading claim, and lifting
-neither cures nor introduces a determination failure
+proves it image-sound. Lifting a context-reading claim neither cures nor
+introduces a determination failure
 (`liftC_determined_iff`, under injective `embed` and `CA`).
 
 ## The lift as an enduring scheme
@@ -70,17 +75,46 @@ supplied. The computable stratum's form is `Effective.Lifting`.
 
 namespace Factoring
 
+universe u
+
 variable {Context : Type} [Nonempty Context]
 
 section Generic
 
 variable {EA EB CommA : Type}
 
-/-! ## The lift, and its free properties -/
+/-! ## The lift, an existential image -/
 
-/-- ψ about A, read in B: some recorded commitment names an A record satisfying ψ. -/
-def lift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
-    Record EB → Prop := fun wB => ∃ h, embed h ∈ wB ∧ ∃ wA, CA wA = h ∧ ψ wA
+/-- `wB` carries an A record `wA`: some entry of `wB` is `embed`'s image of the
+    commitment `CA` assigns to `wA`. -/
+def Carries (embed : CommA → EB) (CA : Record EA → CommA) (wB : Record EB)
+    (wA : Record EA) : Prop := ∃ h, embed h ∈ wB ∧ CA wA = h
+
+/-- **The lift** of a claim `φ` settled over A, read over B: its existential
+    image along `Carries` (`Factoring.image`). It holds of `wB` in a context
+    exactly when some A record `wB` carries satisfies `φ` there. -/
+def liftC (embed : CommA → EB) (CA : Record EA → CommA) (φ : Claim EA Context) :
+    Claim EB Context :=
+  image (fun wA wB => Carries embed CA wB wA) φ
+
+/-- The lift of a claim `ψ` that reads no context: `liftC` at `ψ`, read in
+    none. -/
+abbrev lift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
+    Record EB → Prop := fun wB => liftC (Context := Unit) embed CA (fun w _ => ψ w) wB ()
+
+/-- **Image-soundness.** A verifier predicate `V` over commitments is
+    image-sound for `ψ` along `C`: a certificate it accepts at any committed
+    value, not only at a commitment the verifier has seen made, names a record
+    with that commitment at which `ψ` holds. -/
+def ImageSound {R Comm P : Type} (C : R → Comm) (ψ : R → Prop) (V : Comm → P → Prop) :
+    Prop :=
+  ∀ h c, V h c → ∃ w, C w = h ∧ ψ w
+
+/-- A scheme is image-sound when its verifier is, for the claim in every
+    context. -/
+abbrev Scheme.ImageSound {R X : Type} {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm}
+    {C : R → Comm} {φ : R → X → Prop} (s : Scheme S eC C φ) : Prop :=
+  Factoring.ImageSound C (fun w => ∀ ξ, φ w ξ) s.V
 
 omit [Nonempty Context] in
 /-- Determination of the lift is free: it never mentions a context. -/
@@ -95,25 +129,14 @@ omit [Nonempty Context] in
 theorem lift_monotone {G : Growth (Record EB)} (hG : ErasesNothing G) (embed : CommA → EB)
     (CA : Record EA → CommA) (ψ) :
     Monotone G (fun wB (_ : Context) => lift embed CA ψ wB) :=
-  positive_presence_monotone hG fun _ _ _ hi ⟨h, hm, rest⟩ => ⟨h, hi _ hm, rest⟩
-
-/-! ## The lift as an existential image -/
-
-/-- `wB` carries an A record `wA`: some entry of `wB` is `embed`'s image of the
-    commitment `CA` assigns to `wA`. -/
-def Carries (embed : CommA → EB) (CA : Record EA → CommA) (wB : Record EB)
-    (wA : Record EA) : Prop := ∃ h, embed h ∈ wB ∧ CA wA = h
+  positive_presence_monotone hG fun _ _ _ hi ⟨wA, ⟨h, hm, hc⟩, hψ⟩ => ⟨wA, ⟨h, hi _ hm, hc⟩, hψ⟩
 
 /-- **The lift is the existential image of ψ along `Carries`.** `wB` satisfies the
-    lift of ψ iff some A record `wA` it carries satisfies ψ. -/
+    lift of ψ iff some A record `wA` it carries satisfies ψ: `lift`'s
+    definition, read. -/
 theorem lift_iff_exists_carries (embed : CommA → EB) (CA : Record EA → CommA) (ψ)
-    (wB : Record EB) : lift embed CA ψ wB ↔ ∃ wA, Carries embed CA wB wA ∧ ψ wA := by
-  unfold lift Carries
-  constructor
-  · rintro ⟨h, hm, wA, hc, hψ⟩
-    exact ⟨wA, ⟨h, hm, hc⟩, hψ⟩
-  · rintro ⟨wA, ⟨h, hm, hc⟩, hψ⟩
-    exact ⟨h, hm, wA, hc, hψ⟩
+    (wB : Record EB) : lift embed CA ψ wB ↔ ∃ wA, Carries embed CA wB wA ∧ ψ wA :=
+  Iff.rfl
 
 /-! ## The verifier and `ReadsLift` -/
 
@@ -130,29 +153,29 @@ def ReadsLift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA 
 /-- **The lift, sufficiency.** Complete and image-sound ⟹ the verifier reads the lift. -/
 theorem readsLift_of (embed : CommA → EB) (CA : Record EA → CommA) {ψ : Record EA → Prop}
     {P : Type} (V : CommA → P → Prop)
-    (complete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (imageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :
+    (complete : ∀ wA, ψ wA → ∃ c, V (CA wA) c) (imageSound : ImageSound CA ψ V) :
     ReadsLift embed CA ψ V := by
   intro wB; constructor
-  · rintro ⟨h, hm, wA, rfl, hψ⟩
+  · rintro ⟨wA, ⟨h, hm, rfl⟩, hψ⟩
     obtain ⟨c, hc⟩ := complete wA hψ
     exact ⟨CA wA, c, hm, hc⟩
   · rintro ⟨h, c, hm, hv⟩
-    exact ⟨h, hm, imageSound h c hv⟩
+    obtain ⟨wA, hc, hψ⟩ := imageSound h c hv
+    exact ⟨wA, ⟨h, hm, hc⟩, hψ⟩
 
 /-- **The lift, necessity.** If B's carrier entry is injective, a verifier that
     reads the lift is complete and image-sound. Neither clause is a modeling choice. -/
 theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hr : ReadsLift embed CA ψ V) :
-    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ ImageSound CA ψ V := by
   constructor
   · intro wA hψ
-    obtain ⟨h, c, hm, hv⟩ := (hr [embed (CA wA)]).mp ⟨CA wA, by simp, wA, rfl, hψ⟩
+    obtain ⟨h, c, hm, hv⟩ := (hr [embed (CA wA)]).mp ⟨wA, ⟨CA wA, by simp, rfl⟩, hψ⟩
     have : h = CA wA := hinj _ _ (by simpa using hm)
     exact ⟨c, this ▸ hv⟩
   · intro h c hv
-    obtain ⟨h', hm, wA, hc, hψ⟩ := (hr [embed h]).mpr ⟨h, c, by simp, hv⟩
+    obtain ⟨wA, ⟨h', hm, hc⟩, hψ⟩ := (hr [embed h]).mpr ⟨h, c, by simp, hv⟩
     have : h' = h := hinj _ _ (by simpa using hm)
     exact ⟨wA, hc.trans this, hψ⟩
 
@@ -160,7 +183,7 @@ theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = e
 
 theorem lift_and_imp (embed : CommA → EB) (CA : Record EA → CommA) (ψ χ) (wB) :
     lift embed CA (fun w => ψ w ∧ χ w) wB → lift embed CA ψ wB ∧ lift embed CA χ wB :=
-  fun ⟨h, hm, wA, hc, hψ, hχ⟩ => ⟨⟨h, hm, wA, hc, hψ⟩, ⟨h, hm, wA, hc, hχ⟩⟩
+  fun ⟨wA, hc, hψ, hχ⟩ => ⟨⟨wA, hc, hψ⟩, ⟨wA, hc, hχ⟩⟩
 
 /-- The converse fails: two A snapshots recorded in B can each satisfy one conjunct
     while no single snapshot satisfies both. -/
@@ -169,9 +192,9 @@ theorem lift_and_not_of_and :
       (ψ χ : Record Unit → Prop) (wB : Record (Record Unit)),
       lift embed CA ψ wB ∧ lift embed CA χ wB ∧ ¬ lift embed CA (fun w => ψ w ∧ χ w) wB := by
   refine ⟨id, id, fun w => w.length = 1, fun w => w.length = 2, [[()], [(), ()]], ?_, ?_, ?_⟩
-  · exact ⟨[()], by simp, [()], rfl, rfl⟩
-  · exact ⟨[(), ()], by simp, [(), ()], rfl, rfl⟩
-  · rintro ⟨h, _, wA, rfl, h1, h2⟩
+  · exact ⟨[()], ⟨[()], by simp, rfl⟩, rfl⟩
+  · exact ⟨[(), ()], ⟨[(), ()], by simp, rfl⟩, rfl⟩
+  · rintro ⟨wA, _, h1, h2⟩
     omega
 
 /-! ## Chains compose -/
@@ -191,18 +214,18 @@ theorem liftedVerifier_complete (embed : CommA → EB) (CA : Record EA → CommA
     (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c) :
     ∀ wB, lift embed CA ψ wB → ∃ c, liftedVerifier embed CB V (CB wB) c := by
-  rintro wB ⟨h, hm, wA, rfl, hψ⟩
+  rintro wB ⟨wA, ⟨h, hm, rfl⟩, hψ⟩
   obtain ⟨cS, hcS⟩ := hcomplete wA hψ
   exact ⟨(wB, CA wA, cS), rfl, hm, hcS⟩
 
 /-- Image soundness survives a further lift. -/
 theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
     (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :
-    ∀ hB c, liftedVerifier embed CB V hB c → ∃ wB, CB wB = hB ∧ lift embed CA ψ wB := by
+    (himageSound : ImageSound CA ψ V) :
+    ImageSound CB (lift embed CA ψ) (liftedVerifier embed CB V) := by
   rintro hB ⟨wB, h, cS⟩ ⟨hcb, hm, hv⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
-  exact ⟨wB, hcb, h, hm, wA, hca, hψ⟩
+  exact ⟨wB, hcb, wA, ⟨h, hm, hca⟩, hψ⟩
 
 /-- The verifier over `CommB` for `lift ψ ∧ φ`: A's verifier through the carried
     commitment, exactly as `liftedVerifier`, plus φ's own explicit checker `Chk`
@@ -219,7 +242,7 @@ theorem liftedAndVerifier_complete (embed : CommA → EB) (CA : Record EA → Co
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c) {φ : Record EB → Prop} (W : Type)
     (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
     ∀ wB, (lift embed CA ψ wB ∧ φ wB) → ∃ c, liftedAndVerifier embed CB V W Chk (CB wB) c := by
-  rintro wB ⟨⟨h, hm, wA, rfl, hψ⟩, hφw⟩
+  rintro wB ⟨⟨wA, ⟨h, hm, rfl⟩, hψ⟩, hφw⟩
   obtain ⟨cS, hcS⟩ := hcomplete wA hψ
   obtain ⟨t, ht⟩ := (hφ wB).mp hφw
   exact ⟨(wB, CA wA, cS, t), rfl, hm, hcS, ht⟩
@@ -228,13 +251,12 @@ theorem liftedAndVerifier_complete (embed : CommA → EB) (CA : Record EA → Co
     carrying its own explicit checker. -/
 theorem liftedAndVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
     (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) {φ : Record EB → Prop} (W : Type)
+    (himageSound : ImageSound CA ψ V) {φ : Record EB → Prop} (W : Type)
     (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
-    ∀ hB c, liftedAndVerifier embed CB V W Chk hB c →
-      ∃ wB, CB wB = hB ∧ (lift embed CA ψ wB ∧ φ wB) := by
+    ImageSound CB (fun wB => lift embed CA ψ wB ∧ φ wB) (liftedAndVerifier embed CB V W Chk) := by
   rintro hB ⟨wB, h, cS, t⟩ ⟨hcb, hm, hv, ht⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
-  exact ⟨wB, hcb, ⟨h, hm, wA, hca, hψ⟩, (hφ wB).mpr ⟨t, ht⟩⟩
+  exact ⟨wB, hcb, ⟨wA, ⟨h, hm, hca⟩, hψ⟩, (hφ wB).mpr ⟨t, ht⟩⟩
 
 /-- A claim reachable by finitely many hops from a claim with an image-sound
     scheme, carried with the commitment each record uses. Each hop either lifts
@@ -297,10 +319,6 @@ theorem LiftChain.verifierOf_spec :
 
 /-! ## Determination, preserved and reflected -/
 
-/-- The lift of a claim that may read the context. -/
-def liftC (embed : CommA → EB) (CA : Record EA → CommA) (φ : Claim EA Context) : Claim EB Context :=
-  fun wB ξ => ∃ h, embed h ∈ wB ∧ ∃ wA, CA wA = h ∧ φ wA ξ
-
 omit [Nonempty Context] in
 theorem liftC_record (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
     liftC (Context := Context) embed CA (fun w _ => ψ w) = fun wB _ => lift embed CA ψ wB := rfl
@@ -311,12 +329,12 @@ theorem liftC_single (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h
     (φ : Claim EA Context) (wA : Record EA) (ξ : Context) :
     liftC embed CA φ [embed (CA wA)] ξ ↔ φ wA ξ := by
   constructor
-  · rintro ⟨h, hm, wA', hc, hφ⟩
+  · rintro ⟨wA', ⟨h, hm, hc⟩, hφ⟩
     have h1 : h = CA wA := hinjE _ _ (by simpa using hm)
     have h2 : wA' = wA := hinjC _ _ (hc.trans h1)
     exact h2 ▸ hφ
   · intro hφ
-    exact ⟨CA wA, by simp, wA, rfl, hφ⟩
+    exact ⟨wA, ⟨CA wA, by simp, rfl⟩, hφ⟩
 
 omit [Nonempty Context] in
 theorem liftC_determined_iff (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h' → h = h')
@@ -328,15 +346,15 @@ theorem liftC_determined_iff (embed : CommA → EB) (hinjE : ∀ h h', embed h =
     exact hd _ ξ ξ'
   · intro hd wB ξ ξ'
     constructor
-    · rintro ⟨h, hm, wA, hc, hφ⟩; exact ⟨h, hm, wA, hc, (hd wA ξ ξ').mp hφ⟩
-    · rintro ⟨h, hm, wA, hc, hφ⟩; exact ⟨h, hm, wA, hc, (hd wA ξ ξ').mpr hφ⟩
+    · rintro ⟨wA, hc, hφ⟩; exact ⟨wA, hc, (hd wA ξ ξ').mp hφ⟩
+    · rintro ⟨wA, hc, hφ⟩; exact ⟨wA, hc, (hd wA ξ ξ').mpr hφ⟩
 
 omit [Nonempty Context] in
 /-- The lift of a context-reading claim is monotone over any growth that
     erases nothing, as the bare lift is. -/
 theorem liftC_monotone {G : Growth (Record EB)} (hG : ErasesNothing G) (embed : CommA → EB)
     (CA : Record EA → CommA) (φ : Claim EA Context) : Monotone G (liftC embed CA φ) :=
-  positive_presence_monotone hG fun _ _ _ hi ⟨h, hm, rest⟩ => ⟨h, hi _ hm, rest⟩
+  positive_presence_monotone hG fun _ _ _ hi ⟨wA, ⟨h, hm, hc⟩, hφ⟩ => ⟨wA, ⟨h, hi _ hm, hc⟩, hφ⟩
 
 /-- `lift`'s single-record reduction, derived from `liftC_single` and
     `liftC_record` rather than reproved: `lift`'s context-free claim is
@@ -360,9 +378,9 @@ argument for any `EB`, so every general result applies to it directly. -/
 
 variable {EA EB CommA CommB : Type}
 
-/-- The lifted Core claim: ψ settled in A, read through `embed` in Core's alphabet. -/
-def liftedClaim (embed : CommA → EB) (CA : Record EA → CommA)
-    (ψ : Record EA → Prop) : Factoring.Claim EB Context := fun w _ => lift embed CA ψ w
+/-- The lifted claim in any context: `liftC` at `ψ`, which reads none. -/
+abbrev liftedClaim (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) : Factoring.Claim EB Context := liftC embed CA (fun w _ => ψ w)
 
 omit [Nonempty Context] in
 theorem liftedClaim_monotone {G : Growth (Record EB)} (hG : ErasesNothing G)
@@ -376,7 +394,7 @@ omit [Nonempty Context] in
 theorem liftedClaim_checker (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : Factoring.Record EB)
+    (himageSound : ImageSound CA ψ V) (w : Factoring.Record EB)
     (ξ : Context) :
     liftedClaim (Context := Context) embed CA ψ w ξ ↔
       ∃ t : CommA × P, embed t.1 ∈ w ∧ V t.1 t.2 := by
@@ -397,7 +415,7 @@ omit [Nonempty Context] in
 def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (himageSound : ImageSound CA ψ V)
     {G : Growth (Record EB)} (Γ : Commitment G CommB) :
     Scheme oracle () Γ.C (liftedClaim (Context := Context) embed CA ψ) :=
   Factoring.enduringScheme Γ (liftedClaim embed CA ψ)
@@ -409,7 +427,7 @@ theorem liftingScheme_enduringSound {G : Growth (Record EB)} (hG : ErasesNothing
     (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) (Γ : Commitment G CommB) :
+    (himageSound : ImageSound CA ψ V) (Γ : Commitment G CommB) :
     EnduringSound G (liftingScheme (Context := Context) embed CA V hcomplete himageSound Γ) :=
   enduringScheme_enduringSound Γ (liftedClaim embed CA ψ)
     (liftedClaim_monotone hG embed CA ψ)
@@ -434,7 +452,7 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
       ∃ c : Record EB × CommA × P, C c.1 = C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2)
     (hsound : ∀ (w : Record EB) (c : Record EB × CommA × P),
         C c.1 = C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2 → lift embed CA ψ w) :
-    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ ImageSound CA ψ V := by
   apply forced_of_readsLift embed hinj CA V
   intro w
   constructor
@@ -465,7 +483,7 @@ theorem forced_at_enduring_scheme_level {G : Growth (Record EB)} (hG : ErasesNot
     (hsound : ∀ (w : Record EB) (c : Record EB × (CommA × P) × Γ.VCProof),
         (embed c.2.1.1 ∈ c.1 ∧ V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
         lift embed CA ψ w) :
-    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ ImageSound CA ψ V := by
   apply forced_of_readsLift embed hinj CA V
   intro w
   constructor
@@ -488,7 +506,7 @@ omit [Nonempty Context] in
 theorem liftingChain_checker (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (himageSound : ImageSound CA ψ V)
     {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : Factoring.Record EB) (ξ : Context) :
     Claim.and (liftedClaim embed CA ψ) φ w ξ ↔
@@ -507,7 +525,7 @@ theorem liftingChain_checker (embed : CommA → EB) (CA : Record EA → CommA)
 def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
     {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (himageSound : ImageSound CA ψ V)
     {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) {G : Growth (Record EB)} (Γ : Commitment G CommB) :
     Scheme oracle () Γ.C (Claim.and (liftedClaim embed CA ψ) φ) :=
@@ -522,7 +540,7 @@ theorem liftingChainScheme_enduringSound {G : Growth (Record EB)} (hG : ErasesNo
     (embed : CommA → EB)
     (CA : Record EA → CommA) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
     (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
-    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (himageSound : ImageSound CA ψ V)
     {φ : Claim EB Context} (hmφ : Monotone G φ)
     (W : Type) (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Commitment G CommB) :
@@ -588,8 +606,7 @@ theorem snapshotScheme_complete (C : R → Comm) (hbind : ∀ w w', C w = C w' �
 theorem snapshotScheme_imageSound (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w')
     (φ : R → Context → Prop) (hd : Determined φ) (W : Type) (Chk : R → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (enduringScheme (eqCommitment C hbind) φ W Chk hChk).V h c →
-      ∃ w, C w = h ∧ determinedProj φ hd w := by
+    ImageSound C (determinedProj φ hd) (enduringScheme (eqCommitment C hbind) φ W Chk hChk).V := by
   rintro h ⟨w, t, π⟩ ⟨ht, hC⟩
   exact ⟨w, hC, (hChk w _).mpr ⟨t, ht⟩⟩
 
@@ -625,7 +642,7 @@ theorem enduringScheme_imageSound_of {G : Growth R} (Γ : Commitment G Comm)
     (hΓ : VCImageSound Γ) (φ : R → Context → Prop) (hd : Determined φ)
     (hm : Monotone G φ) (W : Type) (Chk : R → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (enduringScheme Γ φ W Chk hChk).V h c → ∃ w, Γ.C w = h ∧ determinedProj φ hd w := by
+    ImageSound Γ.C (determinedProj φ hd) (enduringScheme Γ φ W Chk hChk).V := by
   rintro h ⟨w₀, t, π⟩ ⟨hchk, hvc⟩
   obtain ⟨w, rfl⟩ := hΓ w₀ _ _ hvc
   have hg : G.grow w₀ w := Γ.sound w₀ w π hvc
@@ -635,10 +652,10 @@ theorem enduringScheme_imageSound_of {G : Growth R} (Γ : Commitment G Comm)
     (hm w₀ w _ ((determinedProj_iff hd w₀ _).mp h0) hg)
 
 theorem vcImageSound_of_enduringScheme_imageSound {G : Growth R} (Γ : Commitment G Comm)
-    (h : ∀ h c, (enduringScheme Γ (fun _ (_ : Context) => True) Unit (fun _ _ => True)
-        (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩)).V h c →
-      ∃ w, Γ.C w = h ∧ determinedProj (X := Context) (fun _ _ => True)
-        (fun _ _ _ => Iff.rfl) w) :
+    (h : ImageSound Γ.C
+        (determinedProj (X := Context) (fun _ _ => True) (fun _ _ _ => Iff.rfl))
+        (enduringScheme Γ (fun _ (_ : Context) => True) Unit (fun _ _ => True)
+          (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩)).V) :
     VCImageSound Γ := by
   intro w₀ hh π hvc
   obtain ⟨w, hw, _⟩ := h hh (w₀, (), π) ⟨trivial, hvc⟩
@@ -651,7 +668,7 @@ theorem enduringScheme_imageSound_iff {G : Growth R} (Γ : Commitment G Comm) :
     VCImageSound Γ ↔
       ∀ (φ : R → Context → Prop) (hd : Determined φ), Monotone G φ →
         ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
-        ∀ h c, (enduringScheme Γ φ W Chk hChk).V h c → ∃ w, Γ.C w = h ∧ determinedProj φ hd w :=
+          ImageSound Γ.C (determinedProj φ hd) (enduringScheme Γ φ W Chk hChk).V :=
   ⟨fun hΓ φ hd hm W Chk hChk => enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hChk,
    fun h => vcImageSound_of_enduringScheme_imageSound Γ
      (h _ _ (fun _ _ _ hx _ => hx) Unit _ _)⟩
