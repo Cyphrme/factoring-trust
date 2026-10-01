@@ -2,14 +2,12 @@ import Core
 import Log.Fold
 
 /-!
-# Log.QueryProof — the prefix-range fold, a third member of the query class
+# Log.QueryProof — the prefix-range fold
 
-`Instance.Identity` and `Instance.SuretyLite` exercise the seed residue and the
-D/C/M trichotomy over two record domains; this third instance stays inside `Core`
-alone (no `Docimastic`) and exercises the **scheme** side directly — a list-homomorphic
-query answered against the record's own commitment, rather than a claim about
-authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valued fold
-over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
+The scheme side of the log, at its simplest: a list-homomorphic query
+answered against the record's own commitment. The query is `Σ_μ [0, b)`: a
+monoid-valued fold over the prefix `w.take b`, for an abstract measure
+`μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
 `Monotone`, so `endurance_construction` (`Log.ListModel`) hands one
@@ -26,9 +24,9 @@ not only `[0, b)`). The block infrastructure that scheme is built from — `Bloc
 `OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `exactOpener`
 — lives in `Log.Window` too, not here: `Log.Window` and the positional
 window modules built on it are its only users (`Log.Window`'s own module doc
-explains the opening relation's rationale). This module supplies what `Log.Window` is built
-from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
-`queryClaim` itself, and the refutation and tip instances.
+explains the opening relation's rationale). The fold monoid `FoldMonoid` and the
+list-homomorphic fold `foldAll` are `Log.Fold`'s; this module supplies `queryClaim`
+itself, and the refutation and tip instances.
 
 The currency witness sits beside the query scheme rather than inside it: `isTip`
 (`Core.Verification.AtTheLog`) is the
@@ -83,8 +81,8 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Factoring.Monotone (prefixGrowth
 
 /-! ## The scheme, obtained from the biconditional's reverse leg
 
-`queryClaim` is `Determined` and `Monotone`; `endurance_construction` (`Core.
-Endurance`'s ⟸ direction) therefore hands back an enduring-sound scheme with no
+`queryClaim` is `Determined` and `Monotone`; `endurance_construction`
+(`Log.ListModel`, the characterization's ⟸ direction at the log) therefore hands back an enduring-sound scheme with no
 further work — the constructed verifier IS the demonstration. Its certificate is the
 generic one (`Record × Unit × Γ.VCProof`, over the checker
 `Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
@@ -104,7 +102,7 @@ a verifier can prove to itself, from a bounded prefix alone, that every entry be
 on `c` up to that point is already in hand. The measure is parametric in an abstract
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
 only that whether a given entry constitutes one is decidable per-entry — the semantics
-of `refutes` is the domain's business, kept out of this generality witness exactly as
+of `refutes` is the domain's business, kept out of this module exactly as
 `openBlock`'s soundness is kept external (`Log.Window.OpeningSound`) rather than
 baked into `Log.Window.BlockOpener`. -/
 
