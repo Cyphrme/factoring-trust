@@ -446,9 +446,11 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                 t = tip[copy]
                 if t.kind != d.kind:
                     m_fail.append(f"{copy}: a {t.kind}, where {name} was a {d.kind}")
-                elif t.term != mapped(d.term) or t.body != mapped(d.body):
-                    m_fail.append(f"{copy} is not a verbatim copy of {name}\n"
+                elif t.term != mapped(d.term):
+                    m_fail.append(f"{copy} does not state what {name} did\n"
                                   f"      start: {d.pp}\n      copy:  {t.pp}")
+                elif t.body != mapped(d.body):
+                    m_fail.append(f"{copy} is not {name}'s value: the copy is not verbatim")
                 image[copy] = name
         row = governing(name)
         if row is not None:
