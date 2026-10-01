@@ -39,7 +39,9 @@ this script's text.
 THE MAP
 
 The node's rows are the rows of `docs/paper/tools/lean-renames.tsv` at the
-tip that are not in it at the start (`apply_renames.py` documents the
+tip that are not in it at the start, except those of a node the start's map
+already holds: such a row corrects an earlier node's record, and is listed
+and checked by a run from that node's start (`apply_renames.py` documents the
 format). Only its `rename` rows rename: a name is mapped through them to a
 fixed point, the longest `old` winning, and a row moves the names beneath
 its `old` too.
@@ -668,8 +670,15 @@ def main() -> int:
     try:
         start, start_map = dump(args.start)
         tip, tip_map = dump(args.tip)
-        before = {(r.old, r.new, r.kind, r.node) for r in rows_of(start_map)}
-        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
+        start_rows = rows_of(start_map)
+        before = {(r.old, r.new, r.kind, r.node) for r in start_rows}
+        changed = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
+        # A row of a node the start already closed corrects that node's
+        # record: it is checked by a run from that node's start, and only
+        # listed here.
+        closed = {r.node for r in start_rows}
+        corrections = [r for r in changed if r.node in closed]
+        rows = [r for r in changed if r.node not in closed]
         owed = owed_at(args.start) | owed_at(args.tip)
     except (ToolError, apply_renames.MapError) as e:
         print(f"moves: {e}", file=sys.stderr)
@@ -680,6 +689,10 @@ def main() -> int:
           f"node rows: {len(rows)}")
     for r in rows:
         print(f"  row {r.old} -> {r.new} ({r.kind}, {r.node})")
+    print(f"corrections to the rows of earlier nodes, checked from that node's start "
+          f"({len(corrections)}):")
+    for r in corrections:
+        print(f"  row {r.old} -> {r.new} ({r.kind}, {r.node}): {r.reason}")
     print(f"additions ({len(additions)}):")
     for a in additions:
         print(f"  {a}")
