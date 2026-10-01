@@ -6,8 +6,11 @@ import Monimic.Composition
 
 `Monimic.Grammar` assigns a cell to every atomic query term; the claim grammar
 also closes under `∧`, `∨` and `¬`. This module assigns a cell to every compound
-by one rule computed from the parts' cells, proves the rule never over-claims,
-and proves no rule computed from the parts' cells can be exact.
+by one rule computed from the parts' cells and proves the rule never
+over-claims. It then proves where exactness fails and why: for `∧` and `∨` no
+summary of the parts short of the parts themselves gives even one bit of the
+compound's cell, while for `¬` the failure is the cell's own, and adding two
+bits makes negation exact.
 
 ## A cell is three guarantee bits
 
@@ -50,16 +53,36 @@ explicit hypothesis `CertifiableOr`. The oracle stratum meets it
 (`Effective.Connectives.computable_certifiableOr`). Negation needs nothing: its
 rule asserts no certifiability.
 
-## No rule from the parts' cells is exact
+## Atoms separate: `∧` and `∨` are inexact for every summary
 
-`no_exact_rule`: for each connective, no function of the parts' cells gives
-the compound's cell, at any stratum. The witnesses are undetermined, so their
-certifiability bit is clear at every stratum. A context-reading claim
-`κ` and its negation have the same cell, yet `κ ∨ ¬κ` is constant, hence
-determined, while `κ ∨ κ` is `κ`, which is not; `∧` is the same with
-`κ ∧ ¬κ`. For `¬`, `κ` and `κ ∨ (the record is non-empty)` have the same cell,
-yet the second's negation loses monotonicity where the first's keeps it.
-Exactness would have to read the parts themselves, not their cells.
+No summary of a claim, into any type and of any size, determines even the
+conjunction's determination bit unless the summary is injective, that is,
+unless it remembers the claim itself (`and_det_summary_injective`). The same
+holds of the conjunction's monotonicity bit (`and_mono_summary_injective`) and
+of the disjunction's determination bit (`or_det_summary_injective`). The
+mechanism is the point claim (`pointClaim w₀ ξ₀`, true at exactly one world).
+Where `φ` holds at that world, `φ ∧ pointClaim w₀ ξ₀` is the point claim itself,
+neither determined nor monotone; where it fails, the conjunction is false
+everywhere, and so both. The compound's one bit therefore reads off `φ`'s value
+at every world, and two claims with the same summary are equal.
+
+`no_exact_rule`'s `∧` and `∨` legs follow: an exact rule would make the map
+from a claim to its cell injective, yet a context-reading claim `κ` and its
+negation share Row 2.
+
+## Negation is exact once the cell carries two more bits
+
+The `¬` leg of `no_exact_rule` is a fact about `Cell`, not about negation.
+`¬` is unary, so the certifiability and monotonicity of `φ`'s negation are
+properties of `φ` alone. A `NegCell` adds them to `φ`'s cell as two bits, and
+negation then acts on the resulting five bits by a fixed permutation: it keeps
+determination and swaps certifiability and monotonicity each with its
+negation's (`NegCell.neg`, an involution, `NegCell.neg_neg`). That rule is
+exact (`exact_not_rule`). Under `Cell` alone, `κ` and `κ ∨ (the record is
+non-empty)` share Row 2 while their negations differ in monotonicity; the
+fifth bit records that difference. No such closure exists for `∧` or `∨`: the
+compound's bits depend on a second claim that varies independently of the
+first, and by the atoms lemmas nothing short of the claim itself suffices.
 -/
 
 namespace Monimic.Grammar
@@ -142,6 +165,17 @@ def Cell.le (a b : Cell) : Prop :=
 
 @[simp] theorem Cell.neg_mono (a : Cell) : a.neg.mono = false := by cases a <;> rfl
 
+/-- `Cell.ofBits` reads back exactly the bits it is given, whenever they are a
+    row's: the certifiability bit implies the determination bit. -/
+theorem Cell.ofBits_bits {d c m : Bool} (h : c = true → d = true) :
+    (Cell.ofBits d c m).det = d ∧ (Cell.ofBits d c m).cert = c ∧ (Cell.ofBits d c m).mono = m := by
+  cases d <;> cases c <;> cases m <;> simp_all [Cell.ofBits, Cell.det, Cell.cert, Cell.mono]
+
+/-- A cell is its three bits: two cells with the same bits are the same row. -/
+theorem Cell.ext_bits {a b : Cell} (hd : a.det = b.det) (hc : a.cert = b.cert)
+    (hm : a.mono = b.mono) : a = b := by
+  cases a <;> cases b <;> simp_all [Cell.det, Cell.cert, Cell.mono]
+
 end Monimic.Grammar
 
 namespace Monimic.Connectives
@@ -186,6 +220,25 @@ theorem exact_row2 {φ : Claim Entry Context} (hnd : ¬ Factoring.Determined φ)
     Exact S eR .row2 φ :=
   ⟨⟨fun h => absurd h hnd, fun h => nomatch h⟩, ⟨fun hc => absurd hc.determined hnd,
     fun h => nomatch h⟩, ⟨fun _ => rfl, fun _ => hm⟩⟩
+
+/-- Every claim has an exact cell: its three bits, read back as a row. The
+    bits are a row's because certifiability entails determination
+    (`Factoring.Certifiable.determined`). -/
+theorem exists_exact (φ : Claim Entry Context) : ∃ c, Exact S eR c φ := by
+  classical
+  obtain ⟨hd, hc, hm⟩ := Cell.ofBits_bits (d := decide (Factoring.Determined φ))
+    (c := decide (Factoring.Certifiable S eR φ))
+    (m := decide (Factoring.Monotone (prefixGrowth Entry) φ))
+    (fun h => decide_eq_true (of_decide_eq_true h).determined)
+  exact ⟨_, by rw [hd]; exact (decide_eq_true_iff).symm, by rw [hc]; exact (decide_eq_true_iff).symm,
+    by rw [hm]; exact (decide_eq_true_iff).symm⟩
+
+/-- A claim has one exact cell. -/
+theorem Exact.unique {c d : Cell} {φ : Claim Entry Context} (hc : Exact S eR c φ)
+    (hd : Exact S eR d φ) : c = d :=
+  Cell.ext_bits (Bool.eq_iff_iff.mpr (hc.1.symm.trans hd.1))
+    (Bool.eq_iff_iff.mpr (hc.2.1.symm.trans hd.2.1))
+    (Bool.eq_iff_iff.mpr (hc.2.2.symm.trans hd.2.2))
 
 end Semantics
 
@@ -274,6 +327,164 @@ theorem holds_not (ha : Holds S eR a φ) : Holds S eR a.neg (Claim.not φ) := by
 
 end Soundness
 
+/-! ## Atoms separate -/
+
+section Atoms
+
+/-- The point claim: true at the world `(w₀, ξ₀)` and nowhere else. -/
+def pointClaim (w₀ : Record Entry) (ξ₀ : Context) : Claim Entry Context :=
+  fun w ξ => w = w₀ ∧ ξ = ξ₀
+
+/-- A claim conjoined with a point claim is determined exactly when the claim
+    fails at the point: where it holds, the conjunction is the point claim,
+    which another context falsifies; where it fails, the conjunction is false
+    everywhere. -/
+theorem and_pointClaim_determined_iff (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
+    (φ : Claim Entry Context) (w₀ : Record Entry) (ξ₀ : Context) :
+    Factoring.Determined (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ := by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
+  refine ⟨fun hd hφ => ?_, fun hφ w ξ ξ' => ?_⟩
+  · obtain ⟨ξ', hξ'⟩ : ∃ ξ', ξ' ≠ ξ₀ := by
+      by_cases h : ξ₁ = ξ₀
+      · exact ⟨ξ₂, fun h' => hne (h.trans h'.symm)⟩
+      · exact ⟨ξ₁, h⟩
+    exact hξ' ((hd w₀ ξ₀ ξ').mp ⟨hφ, rfl, rfl⟩).2.2
+  · constructor <;> rintro ⟨h, rfl, rfl⟩ <;> exact absurd h hφ
+
+/-- A claim conjoined with a point claim is monotone exactly when the claim
+    fails at the point: the point claim is lost at the first entry appended. -/
+theorem and_pointClaim_monotone_iff (e : Entry) (φ : Claim Entry Context)
+    (w₀ : Record Entry) (ξ₀ : Context) :
+    Factoring.Monotone (prefixGrowth Entry) (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ := by
+  refine ⟨fun hm hφ => ?_, ?_⟩
+  · have h := (hm w₀ (w₀ ++ [e]) ξ₀ ⟨hφ, rfl, rfl⟩ ⟨[e], rfl⟩).2.1
+    simp at h
+  · rintro hφ w w' ξ ⟨h, rfl, rfl⟩ _
+    exact absurd h hφ
+
+/-- Two claims agree at every world when some bit of their conjunctions with
+    every point claim agrees and reads off the claim's value there. -/
+private theorem eq_of_pointwise {B : Type} {β : Claim Entry Context → B}
+    (bit : Claim Entry Context → Prop) (g : B → B → Prop)
+    (hg : ∀ φ ψ, bit (Claim.and φ ψ) ↔ g (β φ) (β ψ))
+    (hpt : ∀ φ w₀ ξ₀, bit (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀)
+    {φ φ' : Claim Entry Context} (h : β φ = β φ') : φ = φ' := by
+  funext w₀ ξ₀
+  have k : ¬ φ w₀ ξ₀ ↔ ¬ φ' w₀ ξ₀ :=
+    (hpt φ w₀ ξ₀).symm.trans ((hg _ _).trans (h ▸ (hg _ _).symm) |>.trans (hpt φ' w₀ ξ₀))
+  exact propext ⟨fun hx => Classical.byContradiction fun hn => k.mpr hn hx,
+    fun hx => Classical.byContradiction fun hn => k.mp hn hx⟩
+
+/-- **Atoms separate, for the determination bit of `∧`.** Over any context
+    type with two distinct contexts, if a conjunction's determination is any
+    function `g` of its parts' summaries `β`, into any type, then `β` is
+    injective: the summary is the claim itself. -/
+theorem and_det_summary_injective {B : Type} (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
+    (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Factoring.Determined (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
+    Function.Injective β :=
+  fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_determined_iff hnt φ)
+
+/-- **Atoms separate, for the monotonicity bit of `∧`**, over any alphabet
+    with an entry. -/
+theorem and_mono_summary_injective {B : Type} (e : Entry)
+    (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Factoring.Monotone (prefixGrowth Entry) (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
+    Function.Injective β :=
+  fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_monotone_iff e φ)
+
+/-- **Atoms separate, for the determination bit of `∨`**, by duality: `φ ∨ ψ`
+    is `¬(¬φ ∧ ¬ψ)`, negation keeps determination (`not_determined_iff`), and
+    `¬φ` is a function of `φ`, so a summary determining `∨`'s bit yields one
+    determining `∧`'s bit through `¬`. -/
+theorem or_det_summary_injective {B : Type} (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
+    (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Factoring.Determined (Claim.or φ ψ) ↔ g (β φ) (β ψ)) :
+    Function.Injective β := by
+  have hnn : ∀ φ : Claim Entry Context, Claim.not (Claim.not φ) = φ := fun φ => by
+    funext w ξ; exact propext Classical.not_not
+  have hdual : ∀ φ ψ : Claim Entry Context,
+      Claim.or φ ψ = Claim.not (Claim.and (Claim.not φ) (Claim.not ψ)) := fun φ ψ => by
+    funext w ξ; exact propext (by simp only [Claim.or, Claim.and, Claim.not]; exact
+      ⟨fun h ⟨h₁, h₂⟩ => h.elim h₁ h₂, fun h => Classical.byContradiction fun hn =>
+        h ⟨fun h₁ => hn (Or.inl h₁), fun h₂ => hn (Or.inr h₂)⟩⟩)
+  -- The summary `φ ↦ β ¬φ` determines `∧`'s bit, so it is injective.
+  have hinj := and_det_summary_injective hnt (fun φ => β (Claim.not φ)) g fun φ ψ => by
+    rw [← not_determined_iff, ← hnn φ, ← hnn ψ, ← hdual, hnn, hnn]
+    exact hg _ _
+  intro φ φ' h
+  rw [← hnn φ, ← hnn φ'] at h
+  have := hinj h
+  rw [← hnn φ, ← hnn φ', this]
+
+end Atoms
+
+/-! ## The negation closure of a cell -/
+
+section NegClosure
+
+/-- A cell closed under negation: a claim's cell, together with the
+    certifiability and monotonicity bits of the claim's negation. -/
+structure NegCell where
+  /-- The claim's own cell. -/
+  cell : Cell
+  /-- The certifiability bit of the claim's negation. -/
+  certNot : Bool
+  /-- The monotonicity bit of the claim's negation. -/
+  monoNot : Bool
+  deriving DecidableEq
+
+/-- **Negation's rule on the closure.** Determination is kept, and
+    certifiability and monotonicity are each swapped with the negation's:
+    a fixed permutation of the five bits. -/
+def NegCell.neg (t : NegCell) : NegCell :=
+  ⟨Cell.ofBits t.cell.det t.certNot t.monoNot, t.cell.cert, t.cell.mono⟩
+
+/-- The rule is an involution on every closure whose negation's
+    certifiability bit, like every cell's, implies its determination bit. -/
+theorem NegCell.neg_neg (t : NegCell) (h : t.certNot = true → t.cell.det = true) :
+    t.neg.neg = t := by
+  obtain ⟨c, a, b⟩ := t
+  cases c <;> cases a <;> cases b <;> simp_all [NegCell.neg, Cell.ofBits, Cell.det, Cell.cert, Cell.mono]
+
+variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
+
+/-- `t` is `φ`'s closure: its cell is `φ`'s exact cell, and its two further bits
+    are exactly the certifiability and monotonicity of `¬φ`. -/
+def ExactNeg (t : NegCell) (φ : Claim Entry Context) : Prop :=
+  Exact S eR t.cell φ ∧
+    (Factoring.Certifiable S eR (Claim.not φ) ↔ t.certNot = true) ∧
+    (Factoring.Monotone (prefixGrowth Entry) (Claim.not φ) ↔ t.monoNot = true)
+
+variable {S eR}
+
+/-- **`NegCell.neg` is exact for `¬`.** If `t` is `φ`'s closure, `t.neg` is
+    `¬φ`'s: determination survives negation in both directions
+    (`not_determined_iff`), and double negation returns `φ`, whose two bits
+    `t.cell` already holds. -/
+theorem exact_neg {t : NegCell} {φ : Claim Entry Context} (h : ExactNeg S eR t φ) :
+    ExactNeg S eR t.neg (Claim.not φ) := by
+  obtain ⟨⟨hd, hc, hm⟩, hcn, hmn⟩ := h
+  have hnn : Claim.not (Claim.not φ) = φ := by funext w ξ; exact propext Classical.not_not
+  have hcd : t.certNot = true → t.cell.det = true := fun h' =>
+    hd.mp (not_determined_iff.mp (hcn.mpr h').determined)
+  obtain ⟨bd, bc, bm⟩ := Cell.ofBits_bits (m := t.monoNot) hcd
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · simp only [NegCell.neg, bd]; exact not_determined_iff.trans hd
+  · simp only [NegCell.neg, bc]; exact hcn
+  · simp only [NegCell.neg, bm]; exact hmn
+  · simp only [NegCell.neg, hnn]; exact hc
+  · simp only [NegCell.neg, hnn]; exact hm
+
+/-- **Negation has an exact rule on the closure**, at every stratum: a fixed
+    function of the five bits gives the negation's five bits. -/
+theorem exact_not_rule :
+    ∃ f : NegCell → NegCell, ∀ (t : NegCell) (φ : Claim Entry Context),
+      ExactNeg S eR t φ → ExactNeg S eR (f t) (Claim.not φ) :=
+  ⟨NegCell.neg, fun _ _ => exact_neg⟩
+
+end NegClosure
+
 /-! ## No rule from the parts' cells is exact -/
 
 section Inexact
@@ -282,12 +493,15 @@ variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 
 /-- **No rule computed from the parts' cells gives the compound's cell**, for
     any of the three connectives, at any stratum, over any alphabet with an
-    entry and any context type with two distinct contexts. For `∧` and `∨`:
-    `κ` ("the context is `ξ₁`") and `¬κ` both have Row 2's cell, `κ ∧ ¬κ` and
-    `κ ∨ ¬κ` are determined, and `κ ∧ κ` and `κ ∨ κ`, being `κ`, are not. For
-    `¬`: `κ` and `κ ∨ (the record is non-empty)` both have Row 2's cell, `¬κ` is
-    monotone, and the other negation, "the context is not `ξ₁` and the record is
-    empty", is not. -/
+    entry and any context type with two distinct contexts. The legs differ in
+    kind. For `∧` and `∨` the failure is inherent: an exact rule would make a
+    claim's cell a summary from which the compound's determination bit is
+    computed, so by `and_det_summary_injective` and `or_det_summary_injective`
+    the cell would determine the claim, yet `κ` ("the context is `ξ₁`") and
+    `¬κ` share Row 2. For `¬` the failure is `Cell`'s: `κ` and
+    `κ ∨ (the record is non-empty)` share Row 2, `¬κ` is monotone and the
+    other negation is not, and once the cell carries its negation's two bits
+    negation is exact (`exact_not_rule`). -/
 theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     (¬ ∃ f : Cell → Cell → Cell, ∀ (a b : Cell) (φ ψ : Claim Entry Context),
       Exact S eR a φ → Exact S eR b ψ → Exact S eR (f a b) (Claim.and φ ψ)) ∧
@@ -304,6 +518,14 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
   have nκ_m : Factoring.Monotone (prefixGrowth Entry) (Claim.not κ) := fun _ _ _ h _ => h
   have hκ : Exact S eR .row2 κ := exact_row2 κ_nd κ_m
   have hnκ : Exact S eR .row2 (Claim.not κ) := exact_row2 nκ_nd nκ_m
+  -- `κ` and `¬κ` are different claims with the same cell.
+  have κ_ne : κ ≠ Claim.not κ := fun h => by
+    have := congrFun (congrFun h []) ξ₁
+    simp [κ, contextClaim, Claim.not] at this
+  -- Each claim's exact cell, as a summary.
+  let β : Claim Entry Context → Cell := fun φ => Classical.choose (exists_exact (S := S) (eR := eR) φ)
+  have hβ : ∀ φ, Exact S eR (β φ) φ := fun φ => Classical.choose_spec (exists_exact φ)
+  have hβκ : β κ = β (Claim.not κ) := ((hβ κ).unique hκ).trans ((hβ _).unique hnκ).symm
   have ν_nd : ¬ Factoring.Determined ν := fun h =>
     ((h [] ξ₁ ξ₂).mp (Or.inl rfl)).elim (fun h' => hne h'.symm) (fun h' => h' rfl)
   have ν_m : Factoring.Monotone (prefixGrowth Entry) ν := by
@@ -311,28 +533,17 @@ theorem no_exact_rule (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
     · exact Or.inl h
     · exact Or.inr fun h' => h (List.append_eq_nil_iff.mp h').1
   have hν : Exact S eR .row2 ν := exact_row2 ν_nd ν_m
-  -- `κ ∧ κ` and `κ ∨ κ` are `κ`, pointwise: undetermined.
-  have κκ_and : ¬ Factoring.Determined (Claim.and κ κ) := fun h =>
-    κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp ⟨hk, hk⟩).1, fun hk => ((h w ξ ξ').mpr ⟨hk, hk⟩).1⟩
-  have κκ_or : ¬ Factoring.Determined (Claim.or κ κ) := fun h =>
-    κ_nd fun w ξ ξ' => ⟨fun hk => ((h w ξ ξ').mp (Or.inl hk)).elim id id,
-      fun hk => ((h w ξ ξ').mpr (Or.inl hk)).elim id id⟩
-  -- `κ ∧ ¬κ` is constantly false and `κ ∨ ¬κ` constantly true: determined.
-  have κnκ_and : Factoring.Determined (Claim.and κ (Claim.not κ)) := fun _ _ _ =>
-    ⟨fun h => absurd h.1 h.2, fun h => absurd h.1 h.2⟩
-  have κnκ_or : Factoring.Determined (Claim.or κ (Claim.not κ)) := fun _ ξ ξ' =>
-    ⟨fun _ => Classical.em (ξ' = ξ₁), fun _ => Classical.em (ξ = ξ₁)⟩
   -- `¬ν` breaks at `([], ξ₂) ⊑ ([e], ξ₂)`.
   have nν_nm : ¬ Factoring.Monotone (prefixGrowth Entry) (Claim.not ν) := fun h =>
     h [] [e] ξ₂ (fun h' => h'.elim (fun h'' => hne h''.symm) (fun h'' => h'' rfl)) ⟨[e], rfl⟩
       (Or.inr (List.cons_ne_nil e []))
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨f, hf⟩
-    have h₁ := (hf _ _ _ _ hκ hnκ).1.mp κnκ_and
-    exact κκ_and ((hf _ _ _ _ hκ hκ).1.mpr h₁)
+    exact κ_ne (and_det_summary_injective ⟨ξ₁, ξ₂, hne⟩ β (fun a b => (f a b).det = true)
+      (fun φ ψ => (hf _ _ φ ψ (hβ φ) (hβ ψ)).1) hβκ)
   · rintro ⟨f, hf⟩
-    have h₁ := (hf _ _ _ _ hκ hnκ).1.mp κnκ_or
-    exact κκ_or ((hf _ _ _ _ hκ hκ).1.mpr h₁)
+    exact κ_ne (or_det_summary_injective ⟨ξ₁, ξ₂, hne⟩ β (fun a b => (f a b).det = true)
+      (fun φ ψ => (hf _ _ φ ψ (hβ φ) (hβ ψ)).1) hβκ)
   · rintro ⟨f, hf⟩
     have h₁ := (hf _ _ hκ).2.2.mp nκ_m
     exact nν_nm ((hf _ _ hν).2.2.mpr h₁)

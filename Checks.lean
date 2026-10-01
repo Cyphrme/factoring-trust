@@ -359,6 +359,30 @@ info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical
 #print axioms Monimic.Connectives.no_exact_rule
 
 /--
+info: 'Monimic.Connectives.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.and_det_summary_injective
+
+/--
+info: 'Monimic.Connectives.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.and_mono_summary_injective
+
+/--
+info: 'Monimic.Connectives.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.or_det_summary_injective
+
+/--
+info: 'Monimic.Connectives.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Monimic.Connectives.exact_not_rule
+
+/--
 info: 'Effective.Connectives.Tagged.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
