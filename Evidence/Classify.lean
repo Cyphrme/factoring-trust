@@ -274,4 +274,68 @@ theorem vouched_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label
           split <;> simp_all
       · simp [estOf, classify, he]
 
+/-! ## The grades are the distinctions the landmarks require -/
+
+/-- **A predicate is readable from a grading exactly when the grading
+    separates what the predicate splits.** So a threshold on a notion is
+    read off the grades exactly when they already separate that notion, and
+    otherwise needs a finer grading. -/
+theorem readable_iff {α γ : Type} (g : α → γ) (P : α → Bool) :
+    (∃ h : γ → Bool, ∀ a, P a = h (g a)) ↔ ∀ a b, g a = g b → P a = P b := by
+  sorry
+
+/-- Grounding's two landmarks read off a grade: the open surface (not
+    `closed`) and the ceiling (`closed` or `given`). -/
+def baseLandmarks (b : Bucket) : Bool × Bool := (b == .closed, b == .closed || b == .given)
+
+/-- **The base grading is given, open and closed**: the two landmarks
+    separate exactly `given`, `closed`, and the open non-seed grades taken
+    together. -/
+theorem baseLandmarks_eq_iff (a b : Bucket) :
+    baseLandmarks a = baseLandmarks b ↔
+      a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧ (b = .vouched ∨ b = .anonymous)) := by
+  sorry
+
+/-- **No coarser grading defines both**: any grading through which the two
+    base landmarks factor separates given, closed and open. -/
+theorem base_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool)
+    (hg : ∀ b, baseLandmarks b = g (f b)) (a b : Bucket) (h : f a = f b) :
+    a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧ (b = .vouched ∨ b = .anonymous)) := by
+  sorry
+
+/-- The three landmarks read off a grade: the open surface (not `closed`),
+    the ceiling (`closed` or `given`), and the provenance threshold
+    (`anonymous`). -/
+def landmarks (b : Bucket) : Bool × Bool × Bool :=
+  (b == .closed, b == .closed || b == .given, b == .anonymous)
+
+/-- **No finer grading is needed**: distinct grades differ on a
+    landmark. -/
+theorem landmarks_injective : Function.Injective landmarks := by
+  sorry
+
+/-- **No coarser grading suffices**: any grading through which the three
+    landmarks factor separates all four grades. Each merge of two grades
+    loses a landmark. -/
+theorem grades_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool × Bool)
+    (hg : ∀ b, landmarks b = g (f b)) : Function.Injective f := by
+  sorry
+
+/-- **A threshold on corroboration needs a finer grading**: two parts with
+    the same grade, `vouched`, one corroborated and one not. -/
+theorem corroboration_not_graded :
+    classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) [Evidence.vouch () 1 ()]
+        (Node.derived 1 () []) = .vouched ∧
+    classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+        (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        [Evidence.vouch () 1 (), Evidence.corroboration () 1]
+        (Node.derived 1 () []) = .vouched ∧
+    corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        ([Evidence.vouch () 1 ()] : EvidenceRecord Unit Unit) (Node.derived 1 () []) = false ∧
+    corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        ([Evidence.vouch () 1 (), Evidence.corroboration () 1] : EvidenceRecord Unit Unit)
+        (Node.derived 1 () []) = true := by
+  sorry
+
 end Evidence
