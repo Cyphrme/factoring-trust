@@ -77,10 +77,8 @@ consistency certificate").
 ## Recovery
 
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
-measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
-`Log.Window.blockFold` (via `Log.Positional`'s bridge,
-`positionalFold_flat_blockFold`). The opener at `flat` is this module's,
-whose summaries are then of one type, and the certificate-length bounds of
+measure. The opener at `flat` is this module's, whose summaries are then of
+one type, and the certificate-length bounds of
 the flat scheme (`Log.Window.windowScheme_certLen`,
 `Log.Window.prefixScheme_certLen`, `Log.Window.refutationAbsence_certLen`)
 are stated over it. The claim itself does not coincide unconditionally:
@@ -180,9 +178,9 @@ structure BlockOpener (Comm : Type) (M : Nat → Nat → Type) where
 
 variable (Op : BlockOpener Comm M)
 
-/-- The true positional fold of a single block — the positional analogue of
-    `Log.Window.blockFold`, present only under `blk.1 + blk.2 ≤
-    w.length` since a positional monoid supplies no junk value outside it. -/
+/-- The true positional fold of a single block, present only under
+    `blk.1 + blk.2 ≤ w.length`, since a positional monoid supplies no junk
+    value outside it. -/
 def blockFold (μ : PositionalMeasure M Entry) (w : Record Entry) (blk : Block)
     (hp : blk.1 + blk.2 ≤ w.length) : M blk.1 (blk.1 + blk.2) :=
   positionalFold Γm μ w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
@@ -762,14 +760,6 @@ opinion, on an inverted window, while `Log.rangeClaim` is total
 over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 
 variable {M' : Type}
-
-/-- The positional `blockFold`, at `flat`, is exactly `Log.Window.
-    blockFold` — `Log.Positional`'s bridge (`positionalFold_flat_blockFold`), read at
-    a single block. -/
-theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record Entry) (blk : Block)
-    (hp : blk.1 + blk.2 ≤ w.length) :
-    blockFold (flat Γflat) (fun _ e => μ' e) w blk hp = Log.Window.blockFold Γflat μ' w blk :=
-  positionalFold_flat_blockFold Γflat μ' w blk hp
 
 /-- **The claim recovers `rangeClaim`, at its honest scope.** At `flat` and
     a position-ignoring measure, `positionalWindowClaim` and `Log.rangeClaim` agree exactly wherever the positional side can speak

@@ -351,10 +351,6 @@ def c1 : Claim B Bool := fun w _ => e1 ∈ w
 def c2 : Claim B Bool := fun w _ => e2 ∈ w
 def c3 : Claim B Bool := fun w _ => e3 ∈ w
 
-theorem c1_det : Determined c1 := fun _ _ _ => Iff.rfl
-theorem c2_det : Determined c2 := fun _ _ _ => Iff.rfl
-theorem c3_det : Determined c3 := fun _ _ _ => Iff.rfl
-
 theorem c1_mono : Monotone (prefixGrowth B) c1 := by
   intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
 theorem c2_mono : Monotone (prefixGrowth B) c2 := by
