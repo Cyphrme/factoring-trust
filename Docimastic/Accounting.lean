@@ -150,7 +150,7 @@ def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
     agree (`provenanceFloorByBasis_iff`). A
     non-seed `.ground` member is excluded exactly as it is from `Total`:
     `basis`'s vouch match is structurally `false` on `.ground` (the `match m
-    with | .ground .. => false` clause), independent of policy or snapshot,
+    with | .ground .. => false` clause), independent of policy or evidence record,
     so it can never supply the vouch this definition asks for. -/
 def ProvenanceFloorByBasis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
@@ -393,7 +393,7 @@ theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf 
 /-- One unclosed non-seed member anywhere in the closure defeats `Total` —
     the safety display (the reference's `laundered_never_total`,
     neutralized): a node whose verification did not close cannot be hidden
-    by any policy or snapshot; it sits in the trust surface and `Total`
+    by any policy or evidence record; it sits in the trust surface and `Total`
     fails. The contrapositive of `total_iff_every_nonseed_closed`'s forward
     direction, named because it is the sentence instances quote against
     their defeated-`Total` witnesses. -/
@@ -622,7 +622,7 @@ theorem provenance_floor_not_total :
     closed) and lands `.vouched` on `closureOk` by itself, not on some
     other unmet condition riding along with it. Genuinely partway, with one
     real success and one real, precisely-attributable shortfall in the same
-    closure, under the same policy and snapshot.
+    closure, under the same policy and evidence record.
 
     **The gap is a reported count, not an aspiration**: `openSurface` at this
     witness is exactly `[root]` — `child` is filtered out because it closed,

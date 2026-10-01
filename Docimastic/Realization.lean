@@ -81,7 +81,7 @@ variable {Payload Entry Context : Type}
     (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
     function plus the properties it must satisfy — mirroring
     `Factoring.Commitment`'s own shape; never constructed in the neutral core,
-    always supplied by the instance whose record it is. -/
+    always supplied by the domain whose record it is. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself — a total function; only its BEHAVIOR on
       `depclosure a` is constrained below. -/
