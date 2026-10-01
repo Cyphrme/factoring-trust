@@ -32,21 +32,21 @@ established (`ProvenanceThreshold`). The evidence record is where the list
 is judged, not the thing judged: it holds items naming ids, not artifacts.
 Three results are this part's claims about a list of roots:
 
-1. Standing is read off the roots: a list stands on its seeds exactly when
-   every root is closed or a declared seed, because closure is the weakest
-   link (`standsOnSeeds_iff_closed_or_seed`).
+1. Standing on the seeds is read off the roots: a list stands on its seeds
+   exactly when every root is closed or a declared seed, because closure is
+   the weakest link (`standsOnSeeds_iff_closed_or_seed`).
 2. The threshold is not: establishment is local to a part, so the threshold
    ranges over every part beneath the roots, and one established root can
    stand over an unestablished input (`provenanceThreshold_not_hereditary`).
    With (1), this is why the threshold is a landmark of its own.
-3. The parts still owed, counted once across the list, never rise as
-   evidence grows and reach zero exactly at standing (`owedCount_anti`,
+3. The parts still owed, counted once across the list, never rise as evidence
+   grows and reach zero exactly at standing on the seeds (`owedCount_anti`,
    `owedCount_eq_zero_iff`).
 
 Both landmarks are monotone in evidence (`standsOnSeeds_mono_evidence`,
 `provenanceThreshold_mono_evidence`) and attainable exactly under explicit
-conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`).
-Standing is antitone in the roots (`standsOnSeeds_of_subset`) and not
+conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`). Standing
+on the seeds is antitone in the roots (`standsOnSeeds_of_subset`) and not
 monotone in them: a root added later leaves its parts open until its own
 evidence arrives. Evidence names a part by id and label, so the statements
 are exact relative to that identity; they read part-wise exactly when ids

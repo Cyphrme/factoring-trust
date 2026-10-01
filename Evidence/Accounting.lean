@@ -31,8 +31,8 @@ exactly when ids are unique across everything the list stands on
 record grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
 the threshold is met: both landmarks persist (`standsOnSeeds_mono_evidence`,
-`provenanceThreshold_mono_evidence`). Standing is antitone in the roots
-(`standsOnSeeds_of_subset`) and not monotone in them: a root added later
+`provenanceThreshold_mono_evidence`). Standing on the seeds is antitone in the
+roots (`standsOnSeeds_of_subset`) and not monotone in them: a root added later
 leaves its parts open until its own evidence arrives.
 
 The provenance threshold is characterized in the core's own terms: given two
@@ -746,10 +746,10 @@ theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : P
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
       ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
 
-/-- **Standing passes to fewer roots.** Standing on the seeds is antitone
-    in the roots: when a list of roots stands on its seeds, so does every
-    list drawn from it. It is not monotone in them: a root added later can
-    leave parts open until its own evidence arrives. -/
+/-- **Standing on the seeds passes to fewer roots.** Standing on the seeds is
+    antitone in the roots: when a list of roots stands on its seeds, so does
+    every list drawn from it. It is not monotone in them: a root added later
+    can leave parts open until its own evidence arrives. -/
 theorem standsOnSeeds_of_subset (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {as bs : List (Node Payload)} (hsub : bs ⊆ as)

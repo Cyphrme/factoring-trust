@@ -146,8 +146,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Evidence.standsOnSeeds_iff_closed_or_seed`).
 * *the provenance threshold*: a set of roots meets it at an evidence record
   when every non-seed part it stands on is established there
-  (`Evidence.ProvenanceThreshold`); unlike standing, it is not read off the
-  roots (`Evidence.provenanceThreshold_not_hereditary`).
+  (`Evidence.ProvenanceThreshold`); unlike standing on the seeds, it is not
+  read off the roots (`Evidence.provenanceThreshold_not_hereditary`).
 * *the distance*: the number of the open surface's established parts
   (`Evidence.distance`).
 
