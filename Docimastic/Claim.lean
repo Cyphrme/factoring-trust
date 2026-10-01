@@ -12,9 +12,9 @@ conditions read on it as on any other claim.
 * **Monotone** (`closedClaim_monotone`). `classify` only ever asks whether a
   matching admitted entry is on record, never whether one is absent, and
   growth by inclusion erases nothing (`any_persists`). So a verdict `closed`,
-  once reached, survives every growth of the evidence record. This is the one
-  proof in this module that is about the instance and not the calculus: a
-  recursion over the part, the same recursion `classify` makes.
+  once reached, survives every growth of the evidence record. This is the
+  proof that does the instance's own work: a recursion over the part, the
+  same recursion `classify` makes.
 * **Not determined, while the part is the context**
   (`closedClaim_not_determined`). Evidence names an id, and the record does
   not carry the parts: one evidence record closes one part and leaves another

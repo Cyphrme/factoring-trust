@@ -27,10 +27,11 @@ built from parts, and each part is judged on the evidence recorded about it.
 The calculus's conditions read on that claim as on any other
 (`Docimastic.Claim`): it is monotone, it is not determined while the part is
 the context, and it endures once the part is fixed; Refutation holds over the
-evidence record. Nothing here is a second theory with a theorem of its own.
-Each result reads a condition of the calculus at this instance, unfolds
-`classify`, applies the gate to a seed's binding claim, counts over a
-closure, or says what a log realizing the artifact determines. The
+evidence record. Nothing here is a second theory. Each result is a condition
+of the calculus read at this instance (closure's monotonicity is proved here,
+by `classify`'s own recursion), an unfolding of `classify`, the gate applied
+to a seed's binding claim, a count over a closure, or what a log realizing
+the artifact determines. The
 vocabulary (the open surface, the basis, `Total`, the provenance floor, the
 distance) names what the per-part verdicts say about a whole closure. The
 package is Mathlib-free; it imports `Core`.

@@ -23,16 +23,24 @@ is wrong for this artifact.
 
 ## Scope — the flagship
 - The one theorem: the trichotomy, stated once over any verifier stratum closed
-  under the operations its proof uses (`EonEalm.trichotomy_at`); the oracle and
-  computable strata are its instances. The polynomial stratum is future work,
-  and the statement says so.
+  under the operations its proof uses and any growth relation
+  (`Factoring.characterization`, with its snapshot leg `Factoring.snapshot`);
+  the oracle and computable strata are its instances. The polynomial stratum
+  is future work, and the statement says so.
 - Corollaries: EON and EALM, as clean specializations of the one theorem, and
   one impossibility corner ("pick two") per condition.
-- Companion theorem: the general **verification ceiling** — the trust residue is
-  minimal and bounded.
+- One calculus, two instances. The flagship: claims over a log growing by
+  prefix (the list model). The artifact instance: the claim that a part of an
+  artifact is closed, over an evidence record growing by inclusion
+  (`Docimastic`). The artifact instance carries no companion theorem: its
+  growth facts are closure's monotonicity (`Docimastic.closedClaim_monotone`)
+  read over a closure, and its **seed residue** is the gate applied to the
+  seeds' binding claims (`Docimastic.seeds_undischargeable_and_residual`), a
+  corollary.
 - Two witnesses of generality over ONE neutral core: an identity instance and a
-  deliberately light surety instance (the surety instance is not fully exposited;
-  its empirical treatment is a follow-up paper, cited not included).
+  deliberately light surety instance, a domain of the artifact instance (the
+  surety instance is not fully exposited; its empirical treatment is a
+  follow-up paper, cited not included).
 - The floor: two residuals (binding, fidelity), scoped as prose where
   unmechanized (and said so).
 
@@ -58,9 +66,14 @@ A single self-contained Lean workspace:
   claims, and the canonical factoring and its cells at the computable
   stratum.
 - `Transport/` — the record-transport law.
-- `Docimastic/` — the docimastic calculus: what an artifact stands on (closed,
-  vouched, anonymous parts; distance), and the general (domain-neutral)
-  verification ceiling.
+- `Docimastic/` — the artifact instance: the calculus read over an evidence
+  record that grows by inclusion, with a part of an artifact as the context.
+  Parts and evidence; `classify`, and closure as a claim of the calculus
+  (monotone, not determined while the part is the context, enduring for a
+  fixed part; Refutation over evidence); the open surface, basis, `Total`,
+  provenance floor and distance, read over a closure; and an artifact's parts
+  realized as logs: the gate at the seeds (the seed residue) and what a log
+  determines of the open surface. Mathlib-free; it imports `Core`.
 - `Monimic/` — the cell table; the connective rule's
   soundness, optimality and inexactness; the query term
   grammar and its coverage/nominative adequacy legs, over a flat fold monoid
@@ -70,9 +83,11 @@ A single self-contained Lean workspace:
 - `Instance/` — the identity and light-surety witnesses; the prefix/window
   bounded schemes and their positional generalization; and the
   Certificate-Transparency-style consistency claim, exhibited as a member of
-  the positional grammar; and the paper's own grades as an instance of the
-  docimastic calculus (`Instance/Grades.lean`, with `Instance/SelfInstance.lean`
-  generated from the paper's claim markers by `docs/paper/tools/make_appendices.py`).
+  the positional grammar; and the domains of the artifact instance: the
+  surety instance, closure over the list model's own claims
+  (`Instance/MonimicGrade.lean`), and the paper's own grades
+  (`Instance/Grades.lean`, with `Instance/SelfInstance.lean` generated from
+  the paper's claim markers by `docs/paper/tools/make_appendices.py`).
 - `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
   instances; it imports every library, so it is its own library. With it,
   `Checks/Laws.lean`: the law registry, whose `#rests_on` output, pinned in
@@ -90,8 +105,12 @@ never `sorryAx`), and fails on any axiom declaration in a project module. A
 change that adds a flagship adds its guard there.
 
 ## Names
-"Trichotomy" is the theorem; "Factoring Trust" is the work; the two calculi
-are the *monimic* (claims over a record) and the *docimastic* (what an artifact
-stands on); "verification ceiling" is the docimastic calculus's general
-theorem; "surety ceiling" is its build-domain specialization (the follow-up
-paper).
+"Trichotomy" is the theorem; "Factoring Trust" is the work. There is one
+calculus, the *monimic*: claims over a record that grows. *Docimastic* names
+its artifact instance (what an artifact stands on, after the Athenian
+scrutiny), not a second calculus; the `Monimic` and `Docimastic` libraries
+are named for the flagship's claim language and for that instance. The *seed
+residue*, formerly the "verification ceiling", is the gate read at an
+artifact's seeds: a corollary, not a companion theorem. The *total ceiling*
+is `Total`, the open surface holding nothing but seeds. "Surety ceiling" is
+the seed residue at the build domain (the follow-up paper).
