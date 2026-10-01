@@ -22,11 +22,17 @@ growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
 built from parts, and each part is judged on the evidence recorded about it.
 
-**What this part takes as given, forces and absorbs.** It forces no
-component and absorbs none. It takes as given one value of a free setting,
-the growth: the record is a list of signed evidence and grows by inclusion
-(`Factoring.inclGrowth`), so nothing recorded is erased. Everything else is
-parts 1 to 5, read there.
+**What this part takes as given, forces and absorbs.** It takes as
+parameters what a domain supplies: the node structure, the payload checks
+`wellFormed`, `labelOf` and `closureOk`, and the admission policy. It
+chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
+so nothing recorded is erased, and it also reads logs by prefix, where an
+artifact is realized as logs (`Evidence.Realization`). It forces that the
+seeds stay open under every evidence record and every policy
+(`seeds_least`), the conditions under which the ceiling is reached
+(`attainable_iff`), and that the open surface is not a function of the build
+record (`openSurface_not_function_of_record`). Everything else is parts 1 to
+5, read there.
 
 * **The records** are evidence records (`EvidenceRecord`): signed
   corroborations and vouches.
@@ -52,26 +58,19 @@ record removes a seed, and no scheme discharges one; and the ceiling is
 reachable exactly when the leaves are seeds, the derived parts pass their
 checks, and the policy admits whom the evidence needs.
 
-## The one principled decision
+## The shape of closure
 
-The core of this instance fixes the SHAPE of establishment and closure; the
-domain supplies only payload-level predicates. Establishment is
-`wellFormed ∧ admitted-vouch`; closure additionally demands
-`admitted-corroboration ∧ domain-closure ∧ recursive closure`. This is NOT
-domain parochialism promoted to a core — it is the derived/asserted evidence
-partition made structural: every `closed`
-verdict rests on at least one **derived** item (a corroboration — a
-re-runnable record, closing what is certifiable from the record) and at
-least one **asserted** item (a vouch — keyed judgment, closing what is not
-record-determined and hence, by the gate, closable by testimony only). The
-two mandatory species are the determination split showing up in the
-accounting. Monotonicity is not a third species of evidence: it is the
-calculus's own condition, which closure meets (`closedClaim_monotone`).
-
-The rejected alternative: a fully-parametric admission rule under which the
-domain returns whatever evidence set it counts. More general, but every
-accounting theorem then carries lawfulness side-conditions for no motivating
-second domain — one fixed shape serves every domain here.
+The instance fixes the shape of establishment and closure, and the domain
+supplies only payload-level predicates. Establishment is `wellFormed` and an
+admitted vouch; closure adds an admitted corroboration, the domain's closure
+check, and the closure of every input. Every `closed` verdict therefore
+rests on at least one derived item, a corroboration, which closes what is
+certifiable from the record, and one asserted item, a vouch, which closes
+what the record does not determine and so, by the gate, only testimony
+closes (`closed_carries_corroboration_in_basis`,
+`closed_carries_vouch_in_basis`). Monotonicity is not a third species:
+it is the calculus's own condition, which closure meets
+(`closedClaim_monotone`).
 
 ## Module map, in reading order
 
