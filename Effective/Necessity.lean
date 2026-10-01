@@ -26,13 +26,13 @@ The three ablation theorems each pair with a specific witness the log
 (`Core.Verification.AtTheLog`, `Log.Witnesses`) or the non-certifiability
 module (`Effective.NonCertifiable`) already names, and each proof is short
 because the witness is not new: `drop_permanence` reuses the absence claim
-(the currency-holder residue — verified at a snapshot, not enduringly
-sound), `drop_checkability` reuses the stuck-divergence claim (the voucher
-residue — enduringly sound at the oracle stratum, not computably
+(it owes a watcher — verified at a snapshot, not enduringly
+sound), `drop_checkability` reuses the stuck-divergence claim (it owes a
+voucher — enduringly sound at the oracle stratum, not computably
 certifiable), and `drop_context_unsound` reuses
 `Log.Witnesses.exists_undetermined_monotone`'s separating-context witness,
 restated inline rather than cited, composed directly with the
-determination gate (the witness-to-history residue: no scheme, at any
+determination gate (it owes a witness: no scheme, at any
 stratum, discharges a claim the record alone does not fix). The supporting
 theorem takes its own route: `context_factor_live` composes
 `Log.Witnesses.exists_undetermined_monotone`
