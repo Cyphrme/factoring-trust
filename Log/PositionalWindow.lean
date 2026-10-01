@@ -184,7 +184,7 @@ def OpeningSound (μ : PositionalMeasure M Entry) : Prop :=
   ∀ w blk m, Op.openBlock (Γ.C w) blk m →
     ∃ hp : blk.1 + blk.2 ≤ w.length, m = blockFold Γm μ w blk hp
 
-/-- Positional opening completeness, scoped to `P` exactly as `Instance.
+/-- Positional opening completeness, scoped to `P` exactly as `Log.
     Window.OpeningCompleteOn` is, for the same reason (no hashed tree opens
     an unconditional grant). -/
 def OpeningCompleteOn (μ : PositionalMeasure M Entry) (P : Block → Prop) : Prop :=
@@ -784,7 +784,7 @@ theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Log.Window.Bl
     rwa [← blockFold_flat] at this
 
 /-- **The claim recovers `windowClaim`, at its honest scope.** At `flat` and
-    a position-ignoring measure, `positionalWindowClaim` and `Instance.
+    a position-ignoring measure, `positionalWindowClaim` and `Log.
     Window.windowClaim` agree exactly wherever the positional side can speak
     at all — `a ≤ b`. `Log.Window.windowClaim` additionally answers
     `a > b` (with the fold's Nat-truncating identity), which no positional

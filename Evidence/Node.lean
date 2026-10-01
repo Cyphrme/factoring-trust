@@ -15,6 +15,10 @@ node can (transitively) name itself as its own input. This file therefore
 cannot express — let alone need to exclude — a circular-justification fixed
 point; that is a stronger property than a bounded model-checked absence, but
 a different claim, not a re-derivation of one.
+
+A seed is a leaf by type: only `ground`, which has no inputs, carries the
+seed flag (`Node.seed?`), so a derived part is never a seed and nothing
+stands beneath a seed.
 -/
 
 namespace Evidence

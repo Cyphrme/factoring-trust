@@ -20,18 +20,16 @@ those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
 
-## Why this library, and not one of the five
+## Why this library, and not one of the four
 
-The flagships checked below span all five of the project's libraries
-(`Core`, `Log`, `Evidence`, `Effective`, `Instance`), and
-each of the five is layered so that none imports all the others — `Core` in
-particular stays import-free of everything downstream, by design
-(`Core.lean`'s own TCB note). A file living inside any one of them could not
-import the rest without breaking that layering. `Checks` sits above all five
-instead, and imports every one of them: `Core`, `Log`, `Evidence`,
-`Effective` and `Instance` for the flagship footprints above,
-the same `Instance` import also letting the wider axiom scan below actually
-see its declarations. It is its own default-built `lean_lib` target
+The flagships checked below span all four of the project's libraries
+(`Core`, `Log`, `Evidence`, `Effective`), and each of the four is layered so
+that none imports all the others — `Core` in particular stays import-free of
+everything downstream, by design (`Core.lean`'s own TCB note). A file living
+inside any one of them could not import the rest without breaking that
+layering. `Checks` sits above all four instead, and imports every one of
+them, for the flagship footprints above and so that the wider axiom scan
+below sees every declaration. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
 
 ## Reading the six sections

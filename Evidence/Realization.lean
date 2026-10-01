@@ -35,6 +35,11 @@ evidence (`seeds_always_residual`). Together these are the **seed residue**
 artifact's trust bottoms out at its declared seeds, and no verifier removes
 them.
 
+That `φ_bind` is not determined (`hfiber`) is the domain's hypothesis,
+stated by the domain and never proved here: that what its seeds bind reads
+the world, not the log. For a domain whose binding claim is determined the
+gate does not apply, and only the residual half remains.
+
 `Discharges` is a relation, not two facts riding in a pair:
 `discharges_forces_binding` consumes both halves in one step, and at a seed
 it reads the empty log (`discharges_seed_iff_certifies_empty`).

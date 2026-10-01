@@ -39,6 +39,14 @@ corroborated, and a mechanized one is closed. A reasoned claim is
 vouched under the machine-only policy and closed under the reader-admitting
 one (`Grade.bucket`): what closes it is the reader's admission of their own
 re-run, a relativity the classifier itself never resolves.
+
+## What the self-instance shows
+
+It shows that the guide's grades are the classifier's verdicts under this
+instantiation: the grading is consistent with the calculus. It does not show
+that any claim of the paper is true. The evidence it classifies is the
+authors' markers and the citations, taken as given; a wrong marker is
+graded as faithfully as a right one.
 -/
 
 namespace Evidence.Grades

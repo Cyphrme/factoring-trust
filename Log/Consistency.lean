@@ -690,7 +690,7 @@ theorem compactRoot_not_nonOverRevealing :
 /-! ## A non-vacuity witness for `PeakBinding`
 
 Every other hypothesis this development states has a witness somewhere in
-the tree — the opener's hypotheses have `exactOpener` (`Instance.
+the tree — the opener's hypotheses have `exactOpener` (`Log.
 Window`) and `honestOpener` (above); `PeakBinding` had none. This section
 exhibits one, over the plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry

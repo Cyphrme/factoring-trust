@@ -326,7 +326,9 @@ theorem provenanceThresholdByBasis_iff (wellFormed : Payload → Bool) (labelOf 
     provenance threshold** (`distance_anti_evidence_of_provenance_threshold`):
     once `ProvenanceThreshold` holds at `σ`, every non-seed member is already
     established, so growth can only close members out of the count, never
-    newly establish one into it. -/
+    newly establish one into it. So the distance is read as progress only
+    past the provenance threshold: below it, a rising count can be evidence
+    arriving. -/
 def distance [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a : Node Payload) : Nat :=

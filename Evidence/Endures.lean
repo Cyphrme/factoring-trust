@@ -21,10 +21,16 @@ part's own claim endures, over the log. They meet in one direction only.
   (`Evidence.closed_passes_closureOk`).
 * **Endurance does not force closure** (`endures_not_closed`): an enduring
   claim on a part with no evidence is `anonymous`. Endurance says a checker
-  exists; `closed` says an admitted vouch and an admitted corroboration are on
-  record. The first is a fact about the claim and the stratum, the second a
-  fact about what has been submitted, and no strengthening of the
-  conditions supplies the second.
+  exists; `closed` says, besides, that the part passes the domain's admission
+  check (`wellFormed`), that an admitted vouch and an admitted corroboration
+  are on record, and that every input beneath it is closed or a seed. The
+  first is a fact about the claim and the stratum, the rest facts about the
+  artifact and what has been submitted, and no strengthening of the
+  conditions supplies them.
+
+The bridge is this domain's, not the evidence record's: it holds because
+the domain chose endurance as its closure test. Under another domain's
+closure test, a closed part says nothing about the endurance of anything.
 
 ## A classical domain
 

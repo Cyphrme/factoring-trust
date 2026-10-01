@@ -13,7 +13,10 @@ grow from the one that held it.
 `Evidence` is the derived/asserted split: a **corroboration** is a re-runnable
 record — closing what is certifiable from the record itself — and a
 **vouch** is pure keyed judgment naming a target and a label — closing what is
-not record-determined and hence closable by testimony only. `Policy` is the
+not record-determined and hence closable by testimony only. A vouch is
+admitted testimony: it counts only when the policy admits its signer as a
+voucher, and what it then establishes is that the signer said so, not that
+the part is right. `Policy` is the
 consumer's admission rule: which signers count as corroborators, and which as
 vouchers — a relativity the classifier itself never resolves.
 -/
