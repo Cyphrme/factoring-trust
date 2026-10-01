@@ -29,8 +29,8 @@ part would certify. A scheme **discharges** a part when it is snapshot-sound
 for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
 When `φ_bind` is not determined, the gate's face
 (`Factoring.determination_face`, at the log `Log.determination_gate`) leaves
-it no snapshot-sound scheme, so no scheme discharges any part
-(`no_seed_discharged`); and every seed stays on the open surface whatever the
+it no snapshot-sound scheme, so no scheme discharges any part, at any
+stratum and any commitment function (`no_seed_discharged`); and every seed stays on the open surface whatever the
 evidence (`seeds_always_residual`). Together these are the **trust owed at the seeds**
 (`seeds_undischargeable_and_residual`), a corollary of the gate: an
 artifact's trust bottoms out at its declared seeds, and no verifier removes
@@ -65,6 +65,8 @@ realization as a hypothesis.
 namespace Evidence
 
 open Factoring Log
+
+universe u
 
 variable {Payload Entry Context : Type}
 
@@ -369,27 +371,31 @@ end Linearization
 -- Discharges — a relation
 -- ===========================================================================
 
-/-- **`Discharges`**: `S : Scheme oracle () Γ.C φ_bind` discharges `m`'s establishment
+/-- **`Discharges`**: `S : Scheme T e C φ_bind`, at any stratum `T` and any
+    commitment function `C`, discharges `m`'s establishment
     without admission — `S` is snapshot-sound for the domain's binding
     claim, AND `S`'s verifier accepts a certificate for `m`'s OWN record
-    under the realization `ρ`.
+    under the realization `ρ`. Snapshot soundness never reads the growth, so
+    no commitment to a growth is needed, only its function.
     `ρ.recordOf` is a total function, so `Discharges` itself needs no
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
-def Discharges {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
-    (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload) : Prop :=
-  SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m)) c
+def Discharges {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
+    (C : Record Entry → Comm) (φ_bind : Claim Entry Context)
+    (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) : Prop :=
+  SnapshotSound S ∧ ∃ c, S.V (C (ρ.recordOf m)) c
 
 /-- **The joint-consumption witness.** `hsound` (from the FIRST conjunct) is
-    a function `∀ w c, S.V (Γ.C w) c → ∀ ξ, φ_bind w ξ`; applying it to `c`
+    a function `∀ w c, S.V (C w) c → ∀ ξ, φ_bind w ξ`; applying it to `c`
     and `hc` (from the SECOND conjunct, at `w := ρ.recordOf m` specifically
     — `m`'s own record under `ρ`, nothing else) is the one proof step that
     genuinely needs both halves of `Discharges` — the first half alone is a
     function with nothing to apply it to, the second alone is an
     unauthenticated acceptance with no guarantee it means anything. -/
-theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload)
-    (h : Discharges Γ φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
+theorem discharges_forces_binding {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
+    (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a)
+    (S : Scheme T e C φ_bind) (m : Node Payload)
+    (h : Discharges C φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
   obtain ⟨hsound, c, hc⟩ := h
   exact fun ξ => hsound (ρ.recordOf m) c hc _ ξ rfl
 
@@ -401,10 +407,11 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factori
     scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
     the part's seed flag and the realization's own law combining to
     produce a fact about the log, not decoration. -/
-theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload)
+theorem discharges_seed_iff_certifies_empty {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
+    {a : Node Payload} (C : Record Entry → Comm)
+    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
-    Discharges Γ φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (Γ.C []) c := by
+    Discharges C φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (C []) c := by
   have hrec : ρ.recordOf m = [] := (ρ.seedBoundary m hm).mp hseed
   rw [Discharges, hrec]
 
@@ -412,19 +419,20 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
 -- The gate: nothing is discharged
 -- ===========================================================================
 
-/-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
-    discharges `m` —
+/-- **No seed is discharged**, at any stratum and any commitment function.
+    Under the domain's own `hfiber`, no scheme discharges `m` —
     genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via `Log.determination_gate`, rules out every
+    `hfiber`, via the determination face (`Factoring.determination_face`,
+    along equality), rules out every
     `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
-theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (ρ : RecordRealization Payload Entry a)
-    (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload) :
-    ¬ Discharges Γ φ_bind ρ S m :=
-  fun h => determination_gate hfiber ⟨S, h.1⟩
+theorem no_seed_discharged {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
+    (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)
+    (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) :
+    ¬ Discharges C φ_bind ρ S m :=
+  fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h.1⟩
 
 -- ===========================================================================
 -- Discharges — non-vacuity (positively inhabited, for any realization)
@@ -447,20 +455,20 @@ def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
     is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
     the difference between "a scheme exists because the claim is
     `Determined`" and "THIS claim needs no certificate at all." -/
-def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme oracle () Γ.C (trivialClaim Entry Context) where
+def trivialScheme {Comm : Type} (C : Record Entry → Comm) : Scheme oracle () C (trivialClaim Entry Context) where
   Proof := Unit
   eP := ()
   V := fun _ _ => True
   dec := trivial
   complete := fun _ _ _ => ⟨(), trivial⟩
 
-theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme Γ) :=
+theorem trivialScheme_snapshotSound {Comm : Type} (C : Record Entry → Comm) :
+    SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme C) :=
   fun _ _ _ _ _ _ => trivial
 
-theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), SnapshotSound S :=
-  ⟨trivialScheme Γ, trivialScheme_snapshotSound Γ⟩
+theorem trivialClaim_scheme_exists {Comm : Type} (C : Record Entry → Comm) :
+    ∃ S : Scheme oracle () C (trivialClaim Entry Context), SnapshotSound S :=
+  ⟨trivialScheme C, trivialScheme_snapshotSound C⟩
 
 /-- `Discharges` is inhabited FOR ANY node `m` and ANY realization `ρ` — not
     just seeds: `trivialClaim`'s scheme accepts a certificate at every
@@ -475,11 +483,11 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (pre
     that elimination needs no `Classical.choice`, as manufacturing a
     `Context` value as data would; this theorem, and everything in
     `Evidence/` that depends on it, stays free of that choice. -/
-theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (C : Record Entry → Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) [Nonempty Context] :
-    ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
+    ∃ S : Scheme oracle () C (trivialClaim Entry Context), Discharges C (trivialClaim Entry Context) ρ S m := by
   obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
-  obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
+  obtain ⟨S, hS⟩ := trivialClaim_scheme_exists C
   obtain ⟨c, hc⟩ := S.complete (ρ.recordOf m) ξ trivial
   exact ⟨S, hS, c, hc⟩
 
@@ -492,19 +500,21 @@ end DischargesNonvacuity
 variable {Label Signer : Type} [DecidableEq Label]
 
 /-- **The trust owed at the seeds.** Under the domain's `hfiber`, no scheme
-    `S : Scheme oracle () Γ.C φ_bind` is snapshot-sound, so none discharges
+    `S : Scheme T e C φ_bind`, at any stratum and commitment function, is
+    snapshot-sound, so none discharges
     any seed under any realization (`no_seed_discharged`, the gate applied to
     the binding claim), and every seed `m` in `a`'s closure stays on `a`'s
     open surface whatever the evidence (`seeds_always_residual`,
     `classify`'s own cascade). -/
-theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+theorem seeds_undischargeable_and_residual {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
+    (C : Record Entry → Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
-    ∀ S : Scheme oracle () Γ.C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
+    ∀ S : Scheme T e C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
       ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
   fun S m hmem hseed =>
-    ⟨fun h => determination_gate hfiber ⟨S, h⟩,
+    ⟨fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h⟩,
      seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================

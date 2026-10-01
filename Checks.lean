@@ -2025,11 +2025,11 @@ info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.linRealization
 
 /--
-info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ_bind : Factoring.Claim Entry Context),
+info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context : Type} {T : Factoring.Stratum} {Comm : Type} {e : T.Enc Comm}
+  {a : Evidence.Node Payload} (C : Factoring.Record Entry → Comm) (φ_bind : Factoring.Claim Entry Context),
   ¬Factoring.Determined φ_bind →
-    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme Factoring.oracle () Γ.C φ_bind)
-      (m : Evidence.Node Payload), ¬Evidence.Discharges Γ φ_bind ρ S m
+    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme T e C φ_bind) (m : Evidence.Node Payload),
+      ¬Evidence.Discharges C φ_bind ρ S m
 ---
 info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
 -/
