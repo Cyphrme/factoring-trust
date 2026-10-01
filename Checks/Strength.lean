@@ -3828,3 +3828,35 @@ theorem Effective.PositionalHonest.TaggedG.no_overclaim {Entry Context : Type} [
 end Checks.Strength
 
 end
+
+/-! ## Strength, checkpoint 7
+
+The seed residue no longer takes a realization it never used: its first
+half is that no scheme for the binding claim is snapshot-sound, from which
+no seed is discharged under any realization. -/
+
+section
+
+open Factoring Evidence Log
+
+namespace Checks.Strength
+
+/-- Every seed is undischargeable under the realization `ρ`, and residual:
+    no scheme for the binding claim is snapshot-sound, so none discharges a
+    seed, whichever realization reads its record. -/
+theorem Docimastic.seeds_undischargeable_and_residual {Payload Entry Context Label Signer : Type}
+    [DecidableEq Label] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
+    (ρ : RecordRealization Payload Entry a)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
+    ∀ S : Scheme oracle () Γ.C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
+      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
+  fun S m hmem hseed =>
+    let h := _root_.Evidence.seeds_undischargeable_and_residual Γ φ_bind hfiber a wellFormed labelOf
+      closureOk P σ S m hmem hseed
+    ⟨fun hd => h.1 hd.1, h.2⟩
+
+end Checks.Strength
+
+end

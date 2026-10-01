@@ -488,21 +488,20 @@ end DischargesNonvacuity
 
 variable {Label Signer : Type} [DecidableEq Label]
 
-/-- **The seed residue.** Under the domain's `hfiber`, for every scheme
-    `S : Scheme oracle () Γ.C φ_bind`, every seed `m` in `a`'s closure is undischargeable
-    by `S` (`no_seed_discharged`, the gate applied to the binding claim) and
-    stays on `a`'s open surface whatever the evidence
-    (`seeds_always_residual`, `classify`'s own cascade). Neither half needs
-    `ρ`; it enters only so that `Discharges` is well-typed. -/
+/-- **The seed residue.** Under the domain's `hfiber`, no scheme
+    `S : Scheme oracle () Γ.C φ_bind` is snapshot-sound, so none discharges
+    any seed under any realization (`no_seed_discharged`, the gate applied to
+    the binding claim), and every seed `m` in `a`'s closure stays on `a`'s
+    open surface whatever the evidence (`seeds_always_residual`,
+    `classify`'s own cascade). -/
 theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
-    (ρ : RecordRealization Payload Entry a)
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
     ∀ S : Scheme oracle () Γ.C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
+      ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
   fun S m hmem hseed =>
-    ⟨no_seed_discharged Γ φ_bind hfiber ρ S m,
+    ⟨fun h => determination_gate hfiber ⟨S, h⟩,
      seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================

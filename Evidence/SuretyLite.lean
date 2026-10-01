@@ -126,8 +126,10 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
         (∃ s, Evidence.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Evidence.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
   ⟨determination_gate hfiber,
-    seeds_undischargeable_and_residual Γ (bindingClaim Genuine) hfiber a (suretyRealization e0 a)
-      wellFormed labelOf closureOk P σ,
+    fun S m hmem hseed =>
+      let h := seeds_undischargeable_and_residual Γ (bindingClaim Genuine) hfiber a
+        wellFormed labelOf closureOk P σ S m hmem hseed
+      ⟨fun hd => h.1 hd.1, h.2⟩,
     total_carries_both_species wellFormed labelOf closureOk P σ a⟩
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/

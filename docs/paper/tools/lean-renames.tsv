@@ -461,3 +461,4 @@ Instance.Trace.floorB	Evidence.Trace.thresholdB	rename	7	[LA10]: the provenance 
 Instance.Trace.floorB_iff	Evidence.Trace.thresholdB_iff	rename	7	[LA10]: the provenance threshold, never a floor
 Instance.Trace.Row.floor	Evidence.Trace.Row.threshold	rename	7	[LA10]: the provenance threshold, never a floor
 Instance.Trace.Counts.floor	Evidence.Trace.Counts.threshold	rename	7	[LA10]: the provenance threshold, never a floor
+Docimastic.seeds_undischargeable_and_residual	Evidence.seeds_undischargeable_and_residual	generalized	7	[LW21]: the realization it never used is gone; no scheme for the binding claim is snapshot-sound
