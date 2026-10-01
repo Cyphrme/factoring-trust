@@ -846,8 +846,9 @@ example :
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitment (Entry := Record Bool))
 
-/-- (d) one inclusion-claim witness at `Entry := ℕ`: row 1's verifiable
-    cell, determined and monotone, over a concrete entry and context. -/
+/-- (d) one inclusion-claim witness at `Entry := ℕ`: a presence claim,
+    determined and monotone, over a concrete entry and context, the two
+    conditions of the verifiable profile that need no checker. -/
 example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
     Factoring.Monotone (prefixGrowth ℕ) (present (Entry := ℕ) Bool 3) :=
   ⟨present_determined 3, present_monotone 3⟩
