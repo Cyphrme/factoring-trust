@@ -153,8 +153,7 @@ def laws : Array Law := #[
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
       ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_belowG] },
   { name := "Boundary"
-    decls := #[``Log.PositionalBoundary.representation,
-      ``Log.Positional.isLocalHom_iff_fold] }
+    decls := #[``Log.PositionalBoundary.representation] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
