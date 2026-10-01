@@ -30,7 +30,8 @@ whose position-free case is the flat monoid (`Log.Positional.flat`).
   because a hashed tree opens only aligned blocks. No concrete opener is
   built here: a Merkle tree's openings stand on `OpeningSound` alone, which
   the artifact assumes and does not construct. The positional opener's
-  witness is `Log.Consistency.honestOpener`.
+  witness is `Log.PositionalWindow.honestOpener`, and this interface's is
+  its flat reading, `Log.Window.flatHonest`.
 * **Why `pinsEnd` cannot be dropped.** An empty window can sit at any
   `a = b > 0`, where a cover supplying no blocks lets a verifier of the
   window shape accept the empty certificate at any commitment, including one
@@ -170,7 +171,7 @@ hypotheses on the theorems that consume them, never fields — the reverse of
 required, while the collision extraction discharges it at the effective stratum
 (cited, conditional). The window scheme is built against this relation, and
 its positional opener's witness that soundness and completeness are jointly
-satisfiable is `Log.Consistency.honestOpener`. They live here because this module, and the positional
+satisfiable is `Log.PositionalWindow.honestOpener`. They live here because this module, and the positional
 window modules built on it, are their only users.
 
 **Why completeness is scoped to a predicate.** No hashed

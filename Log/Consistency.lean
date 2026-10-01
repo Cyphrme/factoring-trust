@@ -126,7 +126,7 @@ list, `NonOverRevealing` held outright: the finalizer was `Subtype.val`,
 injective. The bagging is not injective without a hash assumption, and the
 `Realized` restriction does not rescue it: `compactRoot_not_nonOverRevealing`
 exhibits, over a *binding* commitment with an opener that is `OpeningSound`
-(`honestOpener`), two honest `[0, 3)` folds with the same root and different
+(`Log.PositionalWindow.honestOpener`), two honest `[0, 3)` folds with the same root and different
 peaks — a constant `comb`, so a collision at the bagging's single `comb`
 step. So under the root the clause is a hypothesis (`RootInjective`, which
 `compactRoot_nonOverRevealing_of_injective` turns into the clause), and
@@ -606,25 +606,9 @@ section HonestOpener
 
 variable {M : Nat → Nat → Type}
 
-/-- The opener that opens exactly the true block folds of the committed
-    record: `OpeningSound` (`honestOpener_sound`), and complete on every
-    block at every commitment. Every accepted block is an honest fold, and
-    every window's fold is `Realized` (`honestOpener_realized`) — which is
-    what makes the refutation below bite. -/
-def honestOpener (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) : Log.PositionalWindow.BlockOpener Comm M where
-  openBlock h blk m := ∃ (w : Record Entry) (hp : blk.1 + blk.2 ≤ w.length),
-    Γ.C w = h ∧ m = Log.PositionalWindow.blockFold Γm μ w blk hp
-
-theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) :
-    Log.PositionalWindow.OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
-  rintro w blk m ⟨w', hp, hC, hm⟩
-  obtain rfl := prefix_commitment_binds Γ w' w hC
-  exact ⟨hp, hm⟩
-
-/-- Under the honest opener every window's fold is `Realized`: the
-    single-block certificate opens and recombines to it. -/
+/-- Under the honest opener (`Log.PositionalWindow.honestOpener`) every
+    window's fold is `Realized`: the single-block certificate opens and
+    recombines to it. This is what makes the refutation below bite. -/
 theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) :
@@ -687,7 +671,7 @@ theorem compactRoot_not_nonOverRevealing :
 /-! ## A non-vacuity witness for `PeakBinding`
 
 `PeakBinding` has a witness here, as the opener's hypotheses have
-`honestOpener` (above). This section exhibits one, over the plainest carrier available: the digest of a window
+`honestOpener` (`Log.PositionalWindow`). This section exhibits one, over the plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry
 as its own singleton digest; `comb := (· ++ ·)` recombines two digests by
 concatenation, so `compactMonoid`'s merge cascade — which reshuffles peaks
@@ -1055,11 +1039,11 @@ example (p : Nat → Bool) (a b : Nat) (w : Record Nat)
     (c : List (Σ _ : Log.Window.Block, Nat))
     (hacc : (Log.PositionalWindow.positionalWindowScheme
       (Log.Positional.flat Log.PositionalWindow.countMonoid) Log.idCommitment
-      (Log.Consistency.honestOpener _ Log.idCommitment (Log.PositionalWindow.countMeasure p))
+      (Log.PositionalWindow.honestOpener _ Log.idCommitment (Log.PositionalWindow.countMeasure p))
       Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
       a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
       (Log.idCommitment.C w) c) :
     Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
       Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
   Log.PositionalWindow.count_certCost Log.idCommitment _ p _ Bool (fun n => n) a b 3 _ _
-    (fun _ _ _ _ => trivial) (Log.Consistency.honestOpener_sound _ _ _) w c hacc
+    (fun _ _ _ _ => trivial) (Log.PositionalWindow.honestOpener_sound _ _ _) w c hacc

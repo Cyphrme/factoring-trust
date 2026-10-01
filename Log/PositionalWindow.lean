@@ -190,6 +190,20 @@ def OpeningCompleteOn (μ : PositionalMeasure M Entry) (P : Block → Prop) : Pr
   ∀ w blk, P blk → ∀ hp : blk.1 + blk.2 ≤ w.length,
     Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk hp)
 
+/-- **The honest opener**, the interface's witness: it opens exactly the
+    true block folds of the committed record. It is `OpeningSound`
+    (`honestOpener_sound`) and complete on every block at every commitment,
+    so the two hypotheses are jointly satisfiable. -/
+def honestOpener (μ : PositionalMeasure M Entry) : BlockOpener Comm M where
+  openBlock h blk m := ∃ (w : Record Entry) (hp : blk.1 + blk.2 ≤ w.length),
+    Γ.C w = h ∧ m = blockFold Γm μ w blk hp
+
+theorem honestOpener_sound (μ : PositionalMeasure M Entry) :
+    OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
+  rintro w blk m ⟨w', hp, hC, hm⟩
+  obtain rfl := prefix_commitment_binds Γ w' w hC
+  exact ⟨hp, hm⟩
+
 /-! ## Building a certificate for a list of blocks, dependently
 
 A block's summary is typed by the block itself, so building a certificate
@@ -975,7 +989,8 @@ The bounded scheme over a position-free fold is this module's scheme at
 `flat`, with its opener read through `ofFlatOpener` and its completeness
 through `openingCompleteOn_flat_iff`. Its certificate-length bounds are
 `positionalWindowScheme_certLen` there; the names are `Log.Window`'s, where
-the block arithmetic they count lives. -/
+the block arithmetic they count lives. Their hypotheses are met: the honest
+opener read flat (`flatHonest`) is sound and complete on every predicate. -/
 
 /-- **The certificate-length bound, flat.** An accepted certificate of the
     scheme at `flat` opens at most `D.bound a b` blocks. -/
@@ -1028,5 +1043,23 @@ theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool)
     c.length ≤ Nat.log2 b + 1 :=
   prefixScheme_certLen Γ (listMonoid Entry) Op' Context
     (Log.QueryProof.refuteMeasure refutes) List.isEmpty b true hc h c hacc
+
+/-- **The honest opener, read flat**: `honestOpener` at `flat`. With
+    `flatHonest_sound` and `flatHonest_complete` it shows the flat bounds'
+    hypotheses satisfiable. -/
+def flatHonest (Γflat : FoldMonoid M') (μ' : Entry → M') : Log.Window.BlockOpener Comm M' where
+  openBlock h blk m := (honestOpener (flat Γflat) Γ (fun _ e => μ' e)).openBlock h blk m
+
+/-- The honest opener, read flat, is sound. -/
+theorem flatHonest_sound (Γflat : FoldMonoid M') (μ' : Entry → M') :
+    Log.Window.OpeningSound Γflat Γ (flatHonest Γ Γflat μ') μ' :=
+  (openingSound_flat_iff Γ Γflat (flatHonest Γ Γflat μ') μ').mp
+    (honestOpener_sound (flat Γflat) Γ (fun _ e => μ' e))
+
+/-- The honest opener, read flat, is complete on every predicate. -/
+theorem flatHonest_complete (Γflat : FoldMonoid M') (μ' : Entry → M') (P : Block → Prop) :
+    Log.Window.OpeningCompleteOn Γflat Γ (flatHonest Γ Γflat μ') μ' P :=
+  (openingCompleteOn_flat_iff Γ Γflat (flatHonest Γ Γflat μ') μ' P).mp
+    fun w _ _ hp => ⟨w, hp, rfl, rfl⟩
 
 end Log.Window
