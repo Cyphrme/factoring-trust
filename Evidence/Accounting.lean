@@ -4,10 +4,13 @@ import Evidence.Distinct
 /-!
 # Evidence — Accounting: the open surface, the assumption basis, and `StandsOnSeeds`
 
-`classify` judges one part; an artifact is its whole dependency closure. This
-module reads the per-part verdicts over a closure, stated over the abstract
+`classify` judges one part. What is judged here is a finite list of roots,
+on everything it stands on: `parts as`, the union of the roots' dependency
+closures, with one artifact as the one-root case `[a]`. This module reads the
+per-part verdicts over that list, stated over the abstract
 `Payload`/`wellFormed`/`labelOf`/`closureOk` parametrization rather than any
-domain's own field list.
+domain's own field list. Counts are over distinct parts (`card`), so a part
+two roots share counts once.
 
 * `openSurface`, the parts not closed, and `basis`, the admitted evidence the
   closed and established parts rest on;
@@ -18,13 +21,19 @@ domain's own field list.
   `provenanceThreshold_not_standsOnSeeds`);
 * `distance`, the number of distinct parts established and not yet closed.
 
-When an artifact stands on its seeds, every non-seed part carries both
+When a list of roots stands on its seeds, every non-seed part carries both
 evidence species in the basis, each naming that part
 (`standsOnSeeds_carries_both_species`; at real data,
-`standsOnSeeds_pins_to_its_member`). As the evidence record
-grows, each of these moves the one way closure's monotonicity
+`standsOnSeeds_pins_to_its_member`). Evidence names a part by id and label,
+so these statements are exact relative to that identity; they read part-wise
+exactly when ids are unique across everything the list stands on
+(`Identified as`), which per-root `Identified` does not give. As the evidence
+record grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
-the threshold is met.
+the threshold is met: both landmarks persist (`standsOnSeeds_mono_evidence`,
+`provenanceThreshold_mono_evidence`). Standing is antitone in the roots
+(`standsOnSeeds_of_subset`) and not monotone in them: a root added later
+leaves its parts open until its own evidence arrives.
 
 The provenance threshold is characterized in the core's own terms: given two
 distinct parties, it holds exactly when every derived part is well formed and,
@@ -40,31 +49,31 @@ open Factoring (Claim Determined Growth Incl incl_refl inclGrowth Monotone)
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
-/-- **The open surface of `a`**: the closure minus its `closed` members —
-    every node that classifies into one of the three buckets other than
-    `closed`. -/
+/-- **The open surface of `as`**: everything the roots stand on
+    (`parts as`) minus its `closed` members — every part that classifies into
+    one of the three buckets other than `closed`. -/
 def openSurface (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
     List (Node Payload) :=
-  (depclosure a).filter fun m => !decide (classify wellFormed labelOf closureOk P σ m = .closed)
+  (parts as).filter fun m => !decide (classify wellFormed labelOf closureOk P σ m = .closed)
 
-/-- **The assumption basis `B(a)`**: the policy-admitted evidence the walk's
+/-- **The assumption basis `B(as)`**: the policy-admitted evidence the walk's
     closed and established verdicts rest on — a counted corroboration for each
-    `closed` member of `depclosure a`, and a counted vouch for each
-    established member of `depclosure a`. (The genesis-seed identities
+    `closed` member of `parts as`, and a counted vouch for each
+    established member of `parts as`. (The genesis-seed identities
     themselves are a set of *nodes*, not evidence — read directly off
-    `depclosure a` filtered by `Node.seed?`, not folded into this list.) -/
+    `parts as` filtered by `Node.seed?`, not folded into this list.) -/
 def basis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
     EvidenceRecord Signer Label :=
   σ.filter fun e => match e with
     | .corroboration s t =>
         P.admittedCorroborator s &&
-          (depclosure a).any fun m =>
+          (parts as).any fun m =>
             decide (m.id = t) && decide (classify wellFormed labelOf closureOk P σ m = .closed)
     | .vouch s t label =>
         P.admittedVoucher s &&
-          (depclosure a).any fun m =>
+          (parts as).any fun m =>
             decide (m.id = t) &&
               match m with
               | .derived _ payload _ =>
@@ -77,16 +86,17 @@ def basis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
 
 /-- **`depclosure_mono`**: dependency closure is monotone in closure membership —
     if `c` sits anywhere in `d`'s closure, everything in `c`'s own closure sits in
-    `d`'s too. Consumed by `basis_mono_closure` below, "an artifact's basis
-    contains its inputs' bases": every downstream node's closure content is
-    already accounted for in the node depending on it.
+    `d`'s too. Consumed by `depclosure_subset_parts` below, and through
+    it by `basis_mono_closure`, "an artifact's basis contains its inputs'
+    bases": every downstream node's closure content is already accounted
+    for in the node depending on it.
     Proved by induction on `d`, mirroring `depclosure`'s own well-founded recursion
     (`depclosure.induct`): at `d`'s own root the containment is reflexivity;
     through an input `q`, `c`'s membership in `depclosure d` places it inside
     `depclosure q.1` (the induction hypothesis at that strictly smaller input),
     and `depclosure q.1` is itself one summand of `depclosure d`'s `flatMap`.
-    Homed here rather than in `Node.lean`, next to the `basis_mono_closure` that
-    consumes it — the same homing choice `vouched_of_established_not_closed`
+    Homed here rather than in `Node.lean`, next to the lemmas that
+    consume it — the same homing choice `vouched_of_established_not_closed`
     makes further below. -/
 theorem depclosure_mono :
     ∀ (d c : Node Payload), c ∈ depclosure d → depclosure c ⊆ depclosure d := by
@@ -110,18 +120,29 @@ theorem depclosure_mono :
         simp only [List.mem_cons, List.mem_flatMap]
         exact Or.inr ⟨q, hq, hsub hx⟩
 
+/-- Everything beneath a part the roots stand on, they stand on too
+    (`depclosure_mono`, through the root the part sits beneath). -/
+theorem depclosure_subset_parts {as : List (Node Payload)} {m : Node Payload}
+    (hm : m ∈ parts as) : depclosure m ⊆ parts as := fun _ hn =>
+  let ⟨a, ha, hma⟩ := mem_parts.mp hm
+  mem_parts.mpr ⟨a, ha, depclosure_mono a m hma hn⟩
+
 /-- **`basis_mono_closure`**: the assumption basis is monotone in closure
-    membership — an artifact's basis contains its inputs' bases. For
-    `c ∈ depclosure d` (so `c` sits anywhere among `d`'s dependencies, `d` itself
-    included), every evidence `basis … c` counts is also counted in `basis … d`.
+    membership — the basis of a list of roots contains the basis of any list
+    of parts they stand on, so an artifact's basis contains its inputs'
+    bases. For `cs` whose every member sits among what `ds` stands on, every
+    evidence `basis … cs` counts is also counted in `basis … ds`.
     `basis`'s two clauses only ever ask whether some member of
-    `(depclosure a).any …` matches, never which node `a` itself is, so
-    widening the search list along `depclosure_mono` (`c`'s closure ⊆ `d`'s)
-    is the entire argument, the same for each evidence species. -/
+    `(parts as).any …` matches, never which roots `as` are, so widening the
+    search list along `depclosure_subset_parts` (`parts cs ⊆ parts ds`) is
+    the entire argument, the same for each evidence species. -/
 theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    {c d : Node Payload} (hc : c ∈ depclosure d) :
-    ∀ e ∈ basis wellFormed labelOf closureOk P σ c, e ∈ basis wellFormed labelOf closureOk P σ d := by
+    {cs ds : List (Node Payload)} (hc : ∀ c ∈ cs, c ∈ parts ds) :
+    ∀ e ∈ basis wellFormed labelOf closureOk P σ cs, e ∈ basis wellFormed labelOf closureOk P σ ds := by
+  have hsub : parts cs ⊆ parts ds := fun m hm =>
+    let ⟨c, hcs, hmc⟩ := mem_parts.mp hm
+    depclosure_subset_parts (hc c hcs) hmc
   intro e he
   simp only [basis, List.mem_filter] at he ⊢
   obtain ⟨heσ, hpred⟩ := he
@@ -130,28 +151,28 @@ theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload �
   | corroboration s t =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
-      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+      exact ⟨hadm, m, hsub hmem, hmatch⟩
   | vouch s t label =>
       simp only [Bool.and_eq_true_iff, List.any_eq_true] at hpred ⊢
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
-      exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
+      exact ⟨hadm, m, hsub hmem, hmatch⟩
 
-/-- **`StandsOnSeeds(a)`**: an artifact stands on its seeds at an evidence
-    record when every part it stands on is closed there or is a declared
-    seed, that is, when its open surface is its seeds; equivalently its own
-    grade is closed or it is itself a seed
+/-- **`StandsOnSeeds(as)`**: a list of roots stands on its seeds at an
+    evidence record when every part it stands on is closed there or is a
+    declared seed, that is, when its open surface is its seeds; equivalently
+    every root's own grade is closed or the root is itself a seed
     (`standsOnSeeds_iff_closed_or_seed`); some evidence brings it there
-    exactly when `attainable_iff` holds. -/
+    exactly when `attainable_iff` holds. An artifact is the one-root case. -/
 def StandsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
-  ∀ m ∈ openSurface wellFormed labelOf closureOk P σ a, m.seed? = true
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
+  ∀ m ∈ openSurface wellFormed labelOf closureOk P σ as, m.seed? = true
 
-/-- **`ProvenanceThreshold(a)`**: the provenance threshold, the lower end of
+/-- **`ProvenanceThreshold(as)`**: the provenance threshold, the lower end of
     the interval whose upper end is `StandsOnSeeds`, stated member by member:
-    every non-seed member of `a`'s closure is itself `established`, its own
+    every non-seed part the roots stand on is itself `established`, its own
     `wellFormed` passing over its own payload and an admitted vouch naming
     its own `id` at its own `labelOf` payload. "Nothing anonymous": no
-    non-seed part of the closure stands on testimony that names some other
+    non-seed part stands on testimony that names some other
     part sharing its `id`.
 
     `Node.id` need not be unique, so a threshold keyed on the `id` a vouch
@@ -166,8 +187,8 @@ def StandsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) 
     payload to gate or vouch for, so it can never satisfy the existential
     below — the same exclusion `StandsOnSeeds` makes, forced here by `m`'s shape. -/
 def ProvenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
-  ∀ m ∈ depclosure a, m.seed? = false →
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
+  ∀ m ∈ parts as, m.seed? = false →
     ∃ i payload inputs, m = Node.derived i payload inputs ∧
       established wellFormed labelOf P σ i payload = true
 
@@ -209,16 +230,16 @@ theorem established_iff (wellFormed : Payload → Bool) (labelOf : Payload → L
 /-- **The provenance threshold is where the party relied on is fixed.** Read
     the party relied on for a part as the party the record names or, where
     it names none, the party the world holds. Then, given two distinct
-    parties, every non-seed part beneath `a` is established at `σ₀` exactly
+    parties, every non-seed part `as` stands on is established at `σ₀` exactly
     when every derived part is well formed and, for every non-seed part, the
     party relied on is determined from `σ₀` on. -/
 theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s ≠ s')
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
-    (σ₀ : EvidenceRecord Signer Label) (a : Node Payload) :
-    ProvenanceThreshold wellFormed labelOf P σ₀ a ↔
-      (∀ m ∈ depclosure a, ∀ i payload xs, m = Node.derived i payload xs →
+    (σ₀ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    ProvenanceThreshold wellFormed labelOf P σ₀ as ↔
+      (∀ m ∈ parts as, ∀ i payload xs, m = Node.derived i payload xs →
           wellFormed payload = true) ∧
-        ∀ m ∈ depclosure a, m.seed? = false →
+        ∀ m ∈ parts as, m.seed? = false →
           ∀ p, Determined (from₀ σ₀ (reliedOnClaim labelOf P m p)) := by
   have det_iff : ∀ m : Node Payload,
       (∀ p, Determined (from₀ σ₀ (reliedOnClaim labelOf P m p))) ↔ ∃ s, Names labelOf P σ₀ m s := by
@@ -253,8 +274,8 @@ theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s 
     not (`reliedOnClaim_not_monotone`). -/
 theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (P : Policy Signer) (σ₀ : EvidenceRecord Signer Label)
-    (a : Node Payload) (h : ProvenanceThreshold wellFormed labelOf P σ₀ a) :
-    ∀ m ∈ depclosure a, m.seed? = false →
+    (as : List (Node Payload)) (h : ProvenanceThreshold wellFormed labelOf P σ₀ as) :
+    ∀ m ∈ parts as, m.seed? = false →
       ∀ p, Monotone (cone σ₀) (from₀ σ₀ (reliedOnClaim labelOf P m p)) := by
   intro m hm hns p w w' x hφ hg
   obtain ⟨i, payload, xs, rfl, hest⟩ := h m hm hns
@@ -269,7 +290,7 @@ theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → 
 -- Distance to standing on the seeds
 -- ===========================================================================
 
-/-- **`distance(a)`**: the number of distinct parts of `openSurface … a`
+/-- **`distance(as)`**: the number of distinct parts of `openSurface … as`
     that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Evidence.Node`,
     "Node identity"): `openSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
@@ -310,8 +331,8 @@ theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → 
     arriving. -/
 def distance [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) : Nat :=
-  card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+    (as : List (Node Payload)) : Nat :=
+  card ((openSurface wellFormed labelOf closureOk P σ as).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .vouched))
 
 /-- **The distance counts established parts.** The distance is the number of
@@ -319,9 +340,9 @@ def distance [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Pa
     establishment alone, with no grade split (`vouched_iff`). -/
 theorem distance_eq_card_established [DecidableEq Payload] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    distance wellFormed labelOf closureOk P σ a =
-      card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+    (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    distance wellFormed labelOf closureOk P σ as =
+      card ((openSurface wellFormed labelOf closureOk P σ as).filter fun m =>
         estOf wellFormed labelOf P σ m) := by
   unfold distance
   congr 1
@@ -341,12 +362,12 @@ theorem distance_eq_card_established [DecidableEq Payload] (wellFormed : Payload
     (`m.seed? = true`, and `seeds_are_given` is the only bucket a seed ever
     reaches — `vouched` is a non-seed bucket by that same lemma's
     contrapositive), so no open-surface member can classify `.vouched`
-    and `distance`'s filter keeps nothing: an artifact standing on its
-    seeds has no distance left. -/
+    and `distance`'s filter keeps nothing: roots standing on their
+    seeds have no distance left. -/
 theorem distance_eq_zero_of_standsOnSeeds [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a) :
-    distance wellFormed labelOf closureOk P σ a = 0 := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ as) :
+    distance wellFormed labelOf closureOk P σ as = 0 := by
   simp only [distance, card_eq_zero_iff, List.filter_eq_nil_iff]
   intro m hmem
   simp only [decide_eq_true_eq]
@@ -360,27 +381,27 @@ theorem distance_eq_zero_of_standsOnSeeds [DecidableEq Payload] (wellFormed : Pa
 -- Completeness
 -- ===========================================================================
 
-/-- A seed anywhere in `a`'s closure sits in `a`'s open surface regardless of
-    `σ` and `P` — structural: seeds classify `given`, never `closed`. -/
+/-- A seed anywhere the roots stand on sits in their open surface regardless
+    of `σ` and `P` — structural: seeds classify `given`, never `closed`. -/
 theorem seed_mem_openSurface (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a m : Node Payload) (hmem : m ∈ depclosure a) (hseed : m.seed? = true) :
-    m ∈ openSurface wellFormed labelOf closureOk P σ a := by
+    (as : List (Node Payload)) (m : Node Payload) (hmem : m ∈ parts as) (hseed : m.seed? = true) :
+    m ∈ openSurface wellFormed labelOf closureOk P σ as := by
   simp only [openSurface, List.mem_filter]
   refine ⟨hmem, ?_⟩
   have : classify wellFormed labelOf closureOk P σ m = .given :=
     seeds_are_given wellFormed labelOf closureOk P σ m hseed
   simp [this]
 
-/-- **`standsOnSeeds_iff_every_nonseed_closed`**: `StandsOnSeeds a` holds iff every non-seed
-    member of `a`'s closure classifies `closed` — the direct unfolding of
+/-- **`standsOnSeeds_iff_every_nonseed_closed`**: `StandsOnSeeds as` holds iff every non-seed
+    part `as` stands on classifies `closed` — the direct unfolding of
     "the open surface contains nothing but seeds," bypassing the
     `openSurface` filter at call sites. -/
 theorem standsOnSeeds_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) :
-    StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
-      ∀ m ∈ depclosure a, m.seed? = false → classify wellFormed labelOf closureOk P σ m = .closed := by
+    (as : List (Node Payload)) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ as ↔
+      ∀ m ∈ parts as, m.seed? = false → classify wellFormed labelOf closureOk P σ m = .closed := by
   constructor
   · intro hstands m hmem hnotseed
     by_cases hnc : classify wellFormed labelOf closureOk P σ m = .closed
@@ -394,7 +415,7 @@ theorem standsOnSeeds_iff_every_nonseed_closed (wellFormed : Payload → Bool) (
     · exact hnotseed
     · exact absurd (h m hmem (by simpa using hnotseed)) (by simpa using hnc)
 
-/-- One unclosed non-seed member anywhere in the closure defeats `StandsOnSeeds` —
+/-- One unclosed non-seed part anywhere the roots stand on defeats `StandsOnSeeds` —
     the safety display: a node whose verification did not close cannot be hidden
     by any policy or evidence record; it sits in the open surface and `StandsOnSeeds`
     fails. The contrapositive of `standsOnSeeds_iff_every_nonseed_closed`'s forward
@@ -402,22 +423,22 @@ theorem standsOnSeeds_iff_every_nonseed_closed (wellFormed : Payload → Bool) (
     their defeated-`StandsOnSeeds` witnesses. -/
 theorem unclosed_member_defeats_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a m : Node Payload) (hmem : m ∈ depclosure a) (hnotSeed : m.seed? = false)
+    (as : List (Node Payload)) (m : Node Payload) (hmem : m ∈ parts as) (hnotSeed : m.seed? = false)
     (hnc : classify wellFormed labelOf closureOk P σ m ≠ .closed) :
-    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ a :=
+    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ as :=
   fun hstands =>
-    hnc ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed)
+    hnc ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotSeed)
 
-/-- Every `closed` member of `a`'s closure carries a policy-admitted
-    corroboration **targeting that member** enumerated in `basis a` — the
+/-- Every `closed` part `as` stands on carries a policy-admitted
+    corroboration **targeting that member** enumerated in `basis as` — the
     derived-species half of the two-species story. The conclusion is pinned to `m` through `m.id`,
     which is what an `Item` targets (`Evidence.Node.id`): an unrelated
     corroboration sitting elsewhere in the basis does not discharge it. -/
 theorem closed_carries_corroboration_in_basis (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a m : Node Payload) (hmem : m ∈ depclosure a)
+    (as : List (Node Payload)) (m : Node Payload) (hmem : m ∈ parts as)
     (hclosed : classify wellFormed labelOf closureOk P σ m = .closed) :
-    ∃ s, Item.corroboration (Label := Label) s m.id ∈ basis wellFormed labelOf closureOk P σ a := by
+    ∃ s, Item.corroboration (Label := Label) s m.id ∈ basis wellFormed labelOf closureOk P σ as := by
   have hcorr : corroborated P σ m = true := by
     cases m with
     | ground i isSeed => exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
@@ -437,19 +458,19 @@ theorem closed_carries_corroboration_in_basis (wellFormed : Payload → Bool) (l
       exact ⟨m, hmem, by simp [hclosed]⟩
   | vouch s t label => simp at hematch
 
-/-- Every `closed` member of `a`'s closure carries a policy-admitted vouch
+/-- Every `closed` part `as` stands on carries a policy-admitted vouch
     **for that member's own `id` at that member's own label** enumerated in
-    `basis a` — the asserted-species half. Stated on the `derived`
+    `basis as` — the asserted-species half. Stated on the `derived`
     constructor, like `declaration_alone_never_closes`, because the vouched
     label is `labelOf` the member's own payload and only that constructor has
     one; `ground` nodes never classify `closed` (`ground_never_closed`), so
     nothing is lost. -/
 theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) (i : Nat) (payload : Payload) (inputs : List (Node Payload))
-    (hmem : Node.derived i payload inputs ∈ depclosure a)
+    (as : List (Node Payload)) (i : Nat) (payload : Payload) (inputs : List (Node Payload))
+    (hmem : Node.derived i payload inputs ∈ parts as)
     (hclosed : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) = .closed) :
-    ∃ s, Item.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a := by
+    ∃ s, Item.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ as := by
   have hest :=
     (declaration_alone_never_closes wellFormed labelOf closureOk P σ i payload inputs hclosed).1
   have hunfold := hest
@@ -470,42 +491,42 @@ theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf :
       exact ⟨_, hmem, by simp [Node.id, hest]⟩
   | corroboration s t => simp at hematch
 
-/-- Packaged enumeration: under `StandsOnSeeds a`, every non-seed member of
-    `a`'s closure is `derived` and carries both evidence species in
-    `basis a`, each naming that member: a corroboration targeting its own
+/-- Packaged enumeration: under `StandsOnSeeds as`, every non-seed part
+    `as` stands on is `derived` and carries both evidence species in
+    `basis as`, each naming that member: a corroboration targeting its own
     `id`, and a vouch for its own `id` at `labelOf` its own payload.
     `StandsOnSeeds` forces each non-seed member `closed`
     (`standsOnSeeds_iff_every_nonseed_closed`) and a `closed` member is never
     `ground` (`ground_never_closed`), from which both per-member halves above
-    apply. This is the "nothing is silently trusted when an artifact stands
-    on its seeds" display: the enumeration ranges over the whole closure,
-    not just the root, and a counted item can stand in for another
+    apply. This is the "nothing is silently trusted when the roots stand
+    on their seeds" display: the enumeration ranges over everything they
+    stand on, not just the roots, and a counted item can stand in for another
     member only where the two share an `id` — i.e. are the same principal
     under the model's identity notion, which is exactly what an `Item`
-    targets (`Evidence.Node.id`), and on an `Identified` artifact are the
-    same part; the vouch half pins the member's `labelOf`
+    targets (`Evidence.Node.id`), and over an `Identified` list of roots
+    are the same part; the vouch half pins the member's `labelOf`
     payload besides. It uses `StandsOnSeeds` (an unclosed member has no
     counted evidence to enumerate). The root-only reading follows at
-    `m := a` via `self_mem_depclosure`. -/
+    a root `m := a` via `root_mem_parts`. -/
 theorem standsOnSeeds_carries_both_species (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a)
-    (m : Node Payload) (hmem : m ∈ depclosure a) (hnotSeed : m.seed? = false) :
+    (as : List (Node Payload)) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ as)
+    (m : Node Payload) (hmem : m ∈ parts as) (hnotSeed : m.seed? = false) :
     ∃ i payload inputs, m = .derived i payload inputs ∧
-      (∃ s, Item.corroboration (Label := Label) s i ∈ basis wellFormed labelOf closureOk P σ a) ∧
-      (∃ s, Item.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a) := by
+      (∃ s, Item.corroboration (Label := Label) s i ∈ basis wellFormed labelOf closureOk P σ as) ∧
+      (∃ s, Item.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ as) := by
   have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
-    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotSeed
   cases m with
   | ground i isSeed =>
       exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
   | derived i payload inputs =>
       refine ⟨i, payload, inputs, rfl, ?_,
-        closed_carries_vouch_in_basis wellFormed labelOf closureOk P σ a i payload inputs hmem hclosed⟩
+        closed_carries_vouch_in_basis wellFormed labelOf closureOk P σ as i payload inputs hmem hclosed⟩
       simpa [Node.id] using
-        closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ a _ hmem hclosed
+        closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ as _ hmem hclosed
 
-/-- **`standsOnSeeds_subset_provenanceThreshold`**: `StandsOnSeeds a → ProvenanceThreshold a` —
+/-- **`standsOnSeeds_subset_provenanceThreshold`**: `StandsOnSeeds as → ProvenanceThreshold as` —
     standing on the seeds implies the provenance threshold, so the two
     bound an interval. Direct from
     `standsOnSeeds_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
@@ -515,11 +536,11 @@ theorem standsOnSeeds_carries_both_species (wellFormed : Payload → Bool) (labe
     `ProvenanceThreshold` asks for, with no detour through `basis`. -/
 theorem standsOnSeeds_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a) :
-    ProvenanceThreshold wellFormed labelOf P σ a := by
+    (as : List (Node Payload)) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ as) :
+    ProvenanceThreshold wellFormed labelOf P σ as := by
   intro m hmem hnotSeed
   have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
-    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotSeed
   cases m with
   | ground i isSeed =>
       exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
@@ -533,18 +554,19 @@ theorem standsOnSeeds_subset_provenanceThreshold (wellFormed : Payload → Bool)
 
 /-- A policy admitting no vouchers at all forbids every non-seed `StandsOnSeeds`:
     establishment always requires an admitted vouch, so no non-seed node can
-    classify `closed`, and `standsOnSeeds_iff_every_nonseed_closed` then forces every
-    non-seed `a` out of `StandsOnSeeds`. -/
+    classify `closed`, and `standsOnSeeds_iff_every_nonseed_closed` then forces
+    every list of roots standing on a non-seed part out of `StandsOnSeeds`. -/
 theorem no_vouchers_no_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (hempty : ∀ s, P.admittedVoucher s = false)
-    (a : Node Payload) (hnotSeed : a.seed? = false) :
-    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ a := by
+    (as : List (Node Payload)) (m : Node Payload) (hmem : m ∈ parts as)
+    (hnotSeed : m.seed? = false) :
+    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ as := by
   intro hstands
-  have hclosed : classify wellFormed labelOf closureOk P σ a = .closed :=
-    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands a
-      (self_mem_depclosure a) hnotSeed
-  cases a with
+  have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m
+      hmem hnotSeed
+  cases m with
   | ground i isSeed =>
       exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
   | derived i payload inputs =>
@@ -578,18 +600,18 @@ theorem no_vouchers_no_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : 
     `(id, payload)`. -/
 theorem provenanceThreshold_not_standsOnSeeds :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Unit),
-      ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
-      ¬ StandsOnSeeds (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
+      ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ [a] ∧
+      ¬ StandsOnSeeds (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ [a] := by
   refine ⟨⟨fun _ => false, fun _ => true⟩, [Item.vouch () 1 ()], Node.derived 1 () [], ?_, ?_⟩
   · intro m hmem hnotSeed
     have hlist : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
       rw [depclosure]; simp
-    rw [hlist, List.mem_singleton] at hmem
+    rw [parts_singleton, hlist, List.mem_singleton] at hmem
     subst hmem
     exact ⟨1, (), [], rfl, by simp [established]⟩
   · refine unclosed_member_defeats_standsOnSeeds (fun _ : Unit => true) (fun _ : Unit => ())
       (fun _ : Unit => false) ⟨fun _ => false, fun _ => true⟩ [Item.vouch () 1 ()]
-      (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
+      [Node.derived 1 () []] (Node.derived 1 () []) (root_mem_parts List.mem_cons_self) rfl ?_
     simp [classify, established, corroborated]
 
 /-- **`provenanceThreshold_interior_climbing`**: a witness partway up the
@@ -628,9 +650,9 @@ theorem provenanceThreshold_not_standsOnSeeds :
     which is what climbing the interval means. -/
 theorem provenanceThreshold_interior_climbing :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Bool),
-      ProvenanceThreshold (fun _ : Bool => true) (fun _ : Bool => ()) P σ a ∧
-      ¬ StandsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
-      openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a =
+      ProvenanceThreshold (fun _ : Bool => true) (fun _ : Bool => ()) P σ [a] ∧
+      ¬ StandsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id P σ [a] ∧
+      openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ [a] =
         [Node.derived 2 false [Node.derived 1 true []]] := by
   have hlist :
       depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
@@ -640,7 +662,7 @@ theorem provenanceThreshold_interior_climbing :
     [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2],
     Node.derived 2 false [Node.derived 1 true []], ?_, ?_, ?_⟩
   · intro m hmem hnotSeed
-    rw [hlist] at hmem
+    rw [parts_singleton, hlist] at hmem
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
     rcases hmem with hmem | hmem
     · subst hmem
@@ -650,10 +672,10 @@ theorem provenanceThreshold_interior_climbing :
   · refine unclosed_member_defeats_standsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id
       ⟨fun _ => true, fun _ => true⟩
       [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
-      (Node.derived 2 false [Node.derived 1 true []]) (Node.derived 2 false [Node.derived 1 true []])
-      (self_mem_depclosure _) rfl ?_
+      [Node.derived 2 false [Node.derived 1 true []]] (Node.derived 2 false [Node.derived 1 true []])
+      (root_mem_parts List.mem_cons_self) rfl ?_
     simp [classify, established, corroborated]
-  · simp only [openSurface, hlist]
+  · simp only [openSurface, parts_singleton, hlist]
     simp [classify, established, corroborated, Node.id]
 
 /-- **`distance_interior_climbing`**: at `provenanceThreshold_interior_climbing`'s
@@ -668,7 +690,7 @@ theorem distance_interior_climbing :
     distance (fun _ : Bool => true) (fun _ : Bool => ()) id
       ⟨fun _ => true, fun _ => true⟩
       [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
-      (Node.derived 2 false [Node.derived 1 true []]) = 1 := by
+      [Node.derived 2 false [Node.derived 1 true []]] = 1 := by
   have hlist :
       depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
         [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
@@ -677,9 +699,9 @@ theorem distance_interior_climbing :
       openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
         ⟨fun _ => true, fun _ => true⟩
         [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
-        (Node.derived 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []]] =
         [Node.derived 2 false [Node.derived 1 true []]] := by
-    simp only [openSurface, hlist]
+    simp only [openSurface, parts_singleton, hlist]
     simp [classify, established, corroborated, Node.id]
   simp only [distance, hsurf]
   simp [classify, established, corroborated, Node.id, card, nub]
@@ -696,9 +718,9 @@ theorem distance_interior_climbing :
 theorem distance_diamond_shared :
     distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
       ⟨fun _ => true, fun _ => true⟩ [Item.vouch () 3 ()]
-      (Node.derived 0 ()
+      [Node.derived 0 ()
         [Node.derived 1 () [Node.derived 3 () [Node.ground 4 true]],
-         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]) = 1 := by
+         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]] = 1 := by
   decide +kernel
 
 -- ===========================================================================
@@ -706,34 +728,59 @@ theorem distance_diamond_shared :
 -- ===========================================================================
 
 /-! As the evidence record grows, closure only spreads (`closedClaim_monotone`),
-and every fact below is that one monotonicity read over an artifact's
-closure. `StandsOnSeeds`, once reached, persists. The basis, the evidence the
+and every fact below is that one monotonicity read over everything a list
+of roots stands on. `StandsOnSeeds`, once reached, persists. The basis, the evidence the
 verdicts rest on, only grows. The open surface, the parts not closed, only
 contracts, and so its size only falls. The distance alone can rise, and the
 reason is exhibited: it counts a bucket a part can enter as evidence grows.
 Growth is the evidence record's own, inclusion (`Factoring.Incl`). -/
 
 /-- **`StandsOnSeeds` persists** as the evidence record grows: under it every
-    non-seed part of the closure is closed (`standsOnSeeds_iff_every_nonseed_closed`),
+    non-seed part the roots stand on is closed (`standsOnSeeds_iff_every_nonseed_closed`),
     and closure is monotone (`closedClaim_monotone`). -/
 theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) :
     Monotone (inclGrowth (Item Signer Label))
-      (fun σ a => StandsOnSeeds wellFormed labelOf closureOk P σ a) :=
-  fun σ σ' a hstands hg => (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' a).mpr
+      (fun σ as => StandsOnSeeds wellFormed labelOf closureOk P σ as) :=
+  fun σ σ' as hstands hg => (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' as).mpr
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
-      ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotseed) hg
+      ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
 
-/-- **The basis grows** as the evidence record grows: an item counted in an
-    artifact's basis stays counted. A counted corroboration witnesses a part's
+/-- **Standing passes to fewer roots.** Standing on the seeds is antitone
+    in the roots: when a list of roots stands on its seeds, so does every
+    list drawn from it. It is not monotone in them: a root added later can
+    leave parts open until its own evidence arrives. -/
+theorem standsOnSeeds_of_subset (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {as bs : List (Node Payload)} (hsub : bs ⊆ as)
+    (h : StandsOnSeeds wellFormed labelOf closureOk P σ as) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ bs :=
+  (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ bs).mpr fun m hm =>
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp h m
+      (parts_subset_of_subset hsub hm)
+
+/-- **The provenance threshold persists** as the evidence record grows: a
+    part established stays established, its well-formedness unchanged and
+    its admitted vouch still on record (`established_iff`, `names_mono`). -/
+theorem provenanceThreshold_mono_evidence (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (P : Policy Signer) :
+    Monotone (inclGrowth (Item Signer Label))
+      (fun σ as => ProvenanceThreshold wellFormed labelOf P σ as) :=
+  fun σ σ' _ h hg m hm hns =>
+    let ⟨i, p, xs, he, hest⟩ := h m hm hns
+    let ⟨hwf, s, hs⟩ := (established_iff wellFormed labelOf P σ i p xs).mp hest
+    ⟨i, p, xs, he, (established_iff wellFormed labelOf P σ' i p xs).mpr ⟨hwf, s, names_mono hg hs⟩⟩
+
+/-- **The basis grows** as the evidence record grows: an item counted in the
+    basis stays counted. A counted corroboration witnesses a part's
     closure, which persists (`closedClaim_monotone`); a counted vouch witnesses
     a part's establishment, a test for an admitted entry on record, which
     persists too (`any_persists`). -/
 theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (e : Item Signer Label) :
     Monotone (inclGrowth (Item Signer Label))
-      (fun σ a => e ∈ basis wellFormed labelOf closureOk P σ a) := by
-  intro σ σ' a he hg
+      (fun σ as => e ∈ basis wellFormed labelOf closureOk P σ as) := by
+  intro σ σ' as he hg
   simp only [basis, List.mem_filter] at he ⊢
   obtain ⟨heσ, hpred⟩ := he
   refine ⟨hg e heσ, ?_⟩
@@ -762,8 +809,8 @@ theorem basis_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload �
     at `σ`. -/
 theorem openSurface_anti_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
-    (hg : Incl σ σ') (a : Node Payload) :
-    ∀ m ∈ openSurface wellFormed labelOf closureOk P σ' a, m ∈ openSurface wellFormed labelOf closureOk P σ a := by
+    (hg : Incl σ σ') (as : List (Node Payload)) :
+    ∀ m ∈ openSurface wellFormed labelOf closureOk P σ' as, m ∈ openSurface wellFormed labelOf closureOk P σ as := by
   intro m hmem
   simp only [openSurface, List.mem_filter] at hmem ⊢
   obtain ⟨hmemDC, hnc'⟩ := hmem
@@ -807,10 +854,10 @@ private theorem filter_sublist_of_pointwise_imp {α : Type} {l : List α} {p q :
     parts (`card_le_of_subset`). -/
 theorem card_openSurface_anti_evidence [DecidableEq Payload] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
-    {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
-    card (openSurface wellFormed labelOf closureOk P σ' a) ≤
-      card (openSurface wellFormed labelOf closureOk P σ a) :=
-  card_le_of_subset (openSurface_anti_evidence wellFormed labelOf closureOk P hg a)
+    {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (as : List (Node Payload)) :
+    card (openSurface wellFormed labelOf closureOk P σ' as) ≤
+      card (openSurface wellFormed labelOf closureOk P σ as) :=
+  card_le_of_subset (openSurface_anti_evidence wellFormed labelOf closureOk P hg as)
 
 /-- **`distance_not_anti_evidence`**: `distance` is not antitone in the
     evidence record, unlike the open surface, which only shrinks as `σ`
@@ -824,12 +871,12 @@ theorem card_openSurface_anti_evidence [DecidableEq Payload] (wellFormed : Paylo
     classifies `anonymous` and `distance = 0`. Growing to `σ' = [vouch
     1]` (`Incl [] σ'` holds vacuously) establishes it while
     `closureOk` still fails, so it classifies `vouched` and `distance =
-    1`. `distance σ' a ≤ distance σ a` fails: `1 ≤ 0` is false. -/
+    1`. `distance σ' [a] ≤ distance σ [a]` fails: `1 ≤ 0` is false. -/
 theorem distance_not_anti_evidence :
     ∃ (P : Policy Unit) (σ σ' : EvidenceRecord Unit Unit) (a : Node Unit),
       Incl σ σ' ∧
-      distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a <
-        distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ' a := by
+      distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ [a] <
+        distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ' [a] := by
   have hdc : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
     rw [depclosure]; simp
   refine ⟨⟨fun _ => true, fun _ => true⟩, [], [Item.vouch () 1 ()],
@@ -837,11 +884,11 @@ theorem distance_not_anti_evidence :
   · intro e he; simp at he
   · have h0 :
         distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
-          ⟨fun _ => true, fun _ => true⟩ ([] : EvidenceRecord Unit Unit) (Node.derived 1 () []) = 0 := by
+          ⟨fun _ => true, fun _ => true⟩ ([] : EvidenceRecord Unit Unit) [Node.derived 1 () []] = 0 := by
       simp [distance, openSurface, hdc, classify, established, card, nub]
     have h1 :
         distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
-          ⟨fun _ => true, fun _ => true⟩ [Item.vouch () 1 ()] (Node.derived 1 () []) = 1 := by
+          ⟨fun _ => true, fun _ => true⟩ [Item.vouch () 1 ()] [Node.derived 1 () []] = 1 := by
       simp [distance, openSurface, hdc, classify, established, card, nub]
     rw [h0, h1]
     decide
@@ -851,15 +898,15 @@ theorem distance_not_anti_evidence :
     bounded by the open surface's size (its distinct parts) at the earlier
     one. `distance σ' a` counts the distinct parts of a filter of
     `openSurface σ' a`, so no more than that surface's own distinct parts
-    (`card_le_of_subset`), and those are no more than `openSurface σ a`'s
+    (`card_le_of_subset`), and those are no more than `openSurface σ as`'s
     (`card_openSurface_anti_evidence`, the antitone quantity, which
     `distance_not_anti_evidence` shows `distance` itself is not). -/
 theorem distance_le_card_openSurface_anti_evidence [DecidableEq Payload]
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
-    distance wellFormed labelOf closureOk P σ' a ≤ card (openSurface wellFormed labelOf closureOk P σ a) :=
+    (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (as : List (Node Payload)) :
+    distance wellFormed labelOf closureOk P σ' as ≤ card (openSurface wellFormed labelOf closureOk P σ as) :=
   Nat.le_trans (card_le_of_subset fun _ hx => (List.mem_filter.mp hx).1)
-    (card_openSurface_anti_evidence wellFormed labelOf closureOk P hg a)
+    (card_openSurface_anti_evidence wellFormed labelOf closureOk P hg as)
 
 -- ===========================================================================
 -- Distance at the threshold — the node-wise `ProvenanceThreshold` pins `distance`
@@ -900,10 +947,10 @@ private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool
     and `= ¬seed` agree pointwise over the surface, so `List.filter_congr`
     gives the same list, and hence the same distinct count. -/
 theorem distance_eq_nonseed_surface_of_provenanceThreshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :
-    distance wellFormed labelOf closureOk P σ a =
-      card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m => !m.seed?) := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (hThr : ProvenanceThreshold wellFormed labelOf P σ as) :
+    distance wellFormed labelOf closureOk P σ as =
+      card ((openSurface wellFormed labelOf closureOk P σ as).filter fun m => !m.seed?) := by
   simp only [distance]
   congr 1
   apply List.filter_congr
@@ -921,7 +968,7 @@ theorem distance_eq_nonseed_surface_of_provenanceThreshold [DecidableEq Payload]
     have hatt := vouched_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc'
     simp [hatt, hnotSeed]
 
-/-- Step lemma: `distance` is the distinct count of `depclosure a` filtered by
+/-- Step lemma: `distance` is the distinct count of `parts as` filtered by
     `= .vouched` directly, bypassing `openSurface`'s own `≠ .closed`
     filter — sound because `vouched` and `closed` are two distinct
     `Bucket` constructors, so `vouched` already implies `≠ closed`
@@ -929,10 +976,10 @@ theorem distance_eq_nonseed_surface_of_provenanceThreshold [DecidableEq Payload]
     threshold hypothesis. `List.filter_filter` collapses the two filters into
     one over the same source list, which is what the growth argument below
     needs a single `Sublist` step over. -/
-private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    distance wellFormed labelOf closureOk P σ a =
-      card ((depclosure a).filter fun m => decide (classify wellFormed labelOf closureOk P σ m = .vouched)) := by
+private theorem distance_eq_parts_filter_vouched [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    distance wellFormed labelOf closureOk P σ as =
+      card ((parts as).filter fun m => decide (classify wellFormed labelOf closureOk P σ m = .vouched)) := by
   have hstep : ∀ m : Node Payload,
       (decide (classify wellFormed labelOf closureOk P σ m = .vouched) &&
         !decide (classify wellFormed labelOf closureOk P σ m = .closed)) =
@@ -956,18 +1003,18 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
     `σ` either — so it was `vouched` at `σ` as well
     (`vouched_of_established_not_closed`). Every member the later count
     holds, the earlier count already held: a pointwise implication over the
-    fixed list `depclosure a`, which `filter_sublist_of_pointwise_imp` turns
+    fixed list `parts as`, which `filter_sublist_of_pointwise_imp` turns
     into a `Sublist`, hence an inclusion and a bound on distinct counts
-    (`card_le_of_subset`; `distance_eq_depclosure_filter_vouched` reduces both sides to that
+    (`card_le_of_subset`; `distance_eq_parts_filter_vouched` reduces both sides to that
     same shape first). This is a different proof route than
     `openSurface_anti_evidence`'s (which tracks the surface, not the
     count), though both rest on closure's monotonicity. -/
 theorem distance_anti_evidence_of_provenanceThreshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
-    (hg : Incl σ σ') (a : Node Payload)
-    (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :
-    distance wellFormed labelOf closureOk P σ' a ≤ distance wellFormed labelOf closureOk P σ a := by
-  rw [distance_eq_depclosure_filter_vouched, distance_eq_depclosure_filter_vouched]
+    (hg : Incl σ σ') (as : List (Node Payload))
+    (hThr : ProvenanceThreshold wellFormed labelOf P σ as) :
+    distance wellFormed labelOf closureOk P σ' as ≤ distance wellFormed labelOf closureOk P σ as := by
+  rw [distance_eq_parts_filter_vouched, distance_eq_parts_filter_vouched]
   apply card_le_of_subset
   apply List.Sublist.subset
   apply filter_sublist_of_pointwise_imp
@@ -1008,13 +1055,13 @@ def wWellFormed : Unit → Bool := fun _ => true
 def wLabelOf : Unit → Unit := fun _ => ()
 def wClosureOk : Unit → Bool := fun _ => true
 
-theorem wNode_standsOnSeeds : StandsOnSeeds wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
-  apply (standsOnSeeds_iff_every_nonseed_closed wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode).mpr
+theorem wNode_standsOnSeeds : StandsOnSeeds wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode] := by
+  apply (standsOnSeeds_iff_every_nonseed_closed wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode]).mpr
   intro m hmem hnotseed
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
     rw [depclosure]; simp [depclosure]
-  rw [hlist] at hmem
+  rw [parts_singleton, hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
   · simp [Evidence.classify, established, corroborated, wWellFormed, wLabelOf, wClosureOk,
@@ -1039,10 +1086,10 @@ section Strictness
     `standsOnSeeds_carries_both_species` firing on a real instance. -/
 theorem standsOnSeeds_pins_to_its_member :
     ∃ s, Item.corroboration (Label := Unit) s wNode.id ∈
-      basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
+      basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode] := by
   obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
-    standsOnSeeds_carries_both_species wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode wNode_standsOnSeeds
-      wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
+    standsOnSeeds_carries_both_species wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode]
+      wNode_standsOnSeeds wNode (root_mem_parts List.mem_cons_self) (by simp [wNode, Node.seed?])
   have hid : wNode.id = i := by rw [hm]; rfl
   rw [hid]
   exact hcorr
@@ -1053,4 +1100,4 @@ end Evidence
 
 /-! ## The witness closure is identified -/
 
-example : Evidence.Identified Evidence.wNode := by decide +kernel
+example : Evidence.Identified [Evidence.wNode] := by decide +kernel

@@ -2,8 +2,9 @@
 # Evidence — Distinct: counting parts rather than paths
 
 `depclosure` is the tree unfolding of a node, so a part shared along two
-build paths appears in it once per path, and every list the accounting
-filters from it inherits the repetition. The accounting's counts — the
+build paths appears in it once per path, as a part two roots share appears
+once per root in `parts`; every list the accounting filters from them
+inherits the repetition. The accounting's counts — the
 surface's size, the three parts' sizes, the distance — are about *parts*,
 so they are taken over distinct members: `card l` is the number of distinct
 elements of `l`, with a part identified by its whole `Node` value (see

@@ -495,19 +495,20 @@ variable {Label Signer : Type} [DecidableEq Label]
     `S : Scheme T e C φ_bind`, at any stratum and commitment function, is
     snapshot-sound, so none discharges
     any seed under any realization (`no_seed_discharged`, the gate applied to
-    the binding claim), and every seed `m` in `a`'s closure stays on `a`'s
-    open surface whatever the evidence (`seed_mem_openSurface`,
+    the binding claim), and every seed `m` a list of roots stands on stays on
+    their open surface whatever the evidence (`seed_mem_openSurface`,
     `classify`'s own cascade). -/
 theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
     (C : Record Entry → Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)
+    (as : List (Node Payload))
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
-    ∀ S : Scheme T e C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
+    ∀ S : Scheme T e C φ_bind, ∀ m ∈ parts as, m.seed? = true →
+      ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ as :=
   fun S m hmem hseed =>
     ⟨fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h⟩,
-     seed_mem_openSurface wellFormed labelOf closureOk P σ a m hmem hseed⟩
+     seed_mem_openSurface wellFormed labelOf closureOk P σ as m hmem hseed⟩
 
 -- ===========================================================================
 -- The open surface is not a function of the record
@@ -534,7 +535,7 @@ at a glance as membership in a list, not a fact requiring a decision
 procedure to see.
 
 **What this rules out.** No function `F : Record → List (Node Payload)` can
-recover `openSurface a` from `ρ.recordOf a` alone, for a fixed accounting
+recover `openSurface [a]` from `ρ.recordOf a` alone, for a fixed accounting
 context (`wellFormed`, `labelOf`, `closureOk`, `P`, `σ`) and *varying over every
 domain-supplied `RecordRealization`* — `openSurface_not_function_of_record`
 below derives a contradiction from assuming one exists. So the record a
@@ -546,7 +547,7 @@ seed-respecting (R2) realization is not obliged to retain, and
 
 **What this does not rule out.**
 - It does not question `openSurface`'s own definition: `openSurface` is,
-  trivially and by construction, a function of `(Node Payload, wellFormed, labelOf,
+  trivially and by construction, a function of `(List (Node Payload), wellFormed, labelOf,
   closureOk, P, σ)` — the five arguments it is literally applied to. The claim
   concerns only whether it *additionally* factors through the strictly
   smaller quotient `recordOf` induces on `Node Payload`.
@@ -583,9 +584,9 @@ theorem wUntargeted_anonymous :
 /-- `wUntargeted` sits in its own open surface — the visible half of the
     difference: unlike `wNode` (`wNode_standsOnSeeds`), it never closes. -/
 theorem wUntargeted_mem_own_openSurface :
-    wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted := by
+    wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wUntargeted] := by
   simp only [openSurface, List.mem_filter]
-  refine ⟨self_mem_depclosure wUntargeted, ?_⟩
+  refine ⟨root_mem_parts List.mem_cons_self, ?_⟩
   simp [wUntargeted_anonymous]
 
 /-- **The record is the same value, by the same function, at both roots.**
@@ -612,12 +613,12 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     equal surfaces would place `wUntargeted` inside a closure it structurally
     cannot belong to. -/
 theorem wNode_wUntargeted_openSurface_ne :
-    openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode ≠
-      openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted := by
+    openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode] ≠
+      openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wUntargeted] := by
   intro heq
-  have hmem : wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
+  have hmem : wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence [wNode] := by
     rw [heq]; exact wUntargeted_mem_own_openSurface
-  have hdep : wUntargeted ∈ depclosure wNode := (List.mem_filter.mp hmem).1
+  have hdep : wUntargeted ∈ depclosure wNode := parts_singleton wNode ▸ (List.mem_filter.mp hmem).1
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
     rw [depclosure]; simp [depclosure]
@@ -626,7 +627,7 @@ theorem wNode_wUntargeted_openSurface_ne :
   rcases hdep with h | h <;> simp [wUntargeted] at h
 
 /-- **The open surface is not a function of the record.** No `F : Record →
-    List (Node Unit)` recovers `openSurface a` from `ρ.recordOf a` alone,
+    List (Node Unit)` recovers `openSurface [a]` from `ρ.recordOf a` alone,
     uniformly over every `a` and every `ρ : RecordRealization Unit a` —
     `wNode` and `wUntargeted`, both realized by `countRealization e` (its
     `faithful` and `seedBoundary` fields proved by `countRecordOf_faithful`
@@ -640,7 +641,7 @@ theorem wNode_wUntargeted_openSurface_ne :
 theorem openSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),
         ∀ (a : Node Unit) (ρ : RecordRealization Unit Entry a),
-          openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence a = F (ρ.recordOf a) := by
+          openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence [a] = F (ρ.recordOf a) := by
   rintro ⟨F, hF⟩
   apply wNode_wUntargeted_openSurface_ne
   rw [hF wNode (countRealization e wNode), hF wUntargeted (countRealization e wUntargeted),
@@ -656,9 +657,9 @@ theorem openSurface_of_linRecord [DecidableEq Payload] {Label Signer : Type} [De
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
     ∃ F : Record (Node Payload) → List (Node Payload), ∀ a : Node Payload, a.seed? = false →
-      openSurface wellFormed labelOf closureOk P σ a = F ((linRealization a).recordOf a) := by
+      openSurface wellFormed labelOf closureOk P σ [a] = F ((linRealization a).recordOf a) := by
   refine ⟨fun r => match r.getLast? with
-    | some x => openSurface wellFormed labelOf closureOk P σ x
+    | some x => openSurface wellFormed labelOf closureOk P σ [x]
     | none => [], fun a ha => ?_⟩
   obtain ⟨_, post, _, h2, _⟩ := lastSuffix_spec _ a (self_mem_depclosure a)
   simp [linRealization, linRecord, ha, h2]
