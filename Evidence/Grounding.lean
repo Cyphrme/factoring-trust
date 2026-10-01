@@ -172,6 +172,24 @@ theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label)
     · rw [seed_depclosure hs] at hma
       simp at hma; subst hma; simp [hs] at hns
 
+/-- **The threshold is not read off the roots.** Standing on the seeds is
+    (`standsOnSeeds_iff_closed_or_seed`), because closure is the weakest
+    link; establishment is local to a part, so a root can be established
+    while a part it stands on is not, and the provenance threshold must
+    range over everything the roots stand on. The witness is one
+    established root over one unestablished input. -/
+theorem provenanceThreshold_not_hereditary :
+    ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (i : Nat) (xs : List (Node Unit)),
+      established (fun _ : Unit => true) (fun _ : Unit => ()) P σ i () = true ∧
+        ¬ ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ
+          [.derived i () xs] := by
+  refine ⟨⟨fun _ => true, fun _ => true⟩, [.vouch () 1 ()], 1, [.derived 2 () []],
+    by decide, fun h => ?_⟩
+  obtain ⟨_, _, _, he, hest⟩ := h (.derived 2 () []) (by simp [depclosure]) rfl
+  cases he
+  revert hest
+  decide
+
 /-- **Grades only rise as evidence arrives.** Along the evidence record's
     growth by inclusion, a part's grade never falls in the order
     `anonymous ≤ vouched ≤ closed`, and a seed's grade, `given`, never
