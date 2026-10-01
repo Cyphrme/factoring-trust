@@ -30,6 +30,11 @@ for every non-seed part, the party relied on is fixed by the record
 (`provenanceThreshold_iff_reliedOn_determined`). Below it a part owes a
 witness for its own witness; at it, every part's witness is named and stays
 named (`reliedOnClaim_monotone_of_provenanceThreshold`).
+
+In a theorem's name the lowerCamel form names the definition, as
+`provenanceThreshold` names `ProvenanceThreshold` in
+`provenanceThreshold_iff_reliedOn_determined`; the older
+`provenance_threshold_*` names spell the phrase as words.
 -/
 
 namespace Evidence

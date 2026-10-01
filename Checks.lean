@@ -1737,6 +1737,30 @@ info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.closedClaim_monotone
 
 /--
+info: @Evidence.closed_fixed_verifiable : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] {Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.inclGrowth (Evidence.Item Signer Label)) Comm) (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (m : Evidence.Node Payload),
+  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.inclGrowth (Evidence.Item Signer Label)).grow fun σ x ↦
+    Evidence.closedClaim wellFormed labelOf closureOk P σ m
+---
+info: 'Evidence.closed_fixed_verifiable' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.closed_fixed_verifiable
+
+/--
+info: @Evidence.vouch_refutation_verifiable : ∀ {Label Signer Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.inclGrowth (Evidence.Item Signer Label)) Comm) (v : Evidence.Item Signer Label)
+  (refutes : Evidence.Item Signer Label → Prop),
+  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.inclGrowth (Evidence.Item Signer Label)).grow fun σ x ↦
+    v ∈ σ ∧ ∃ e ∈ σ, refutes e
+---
+info: 'Evidence.vouch_refutation_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Evidence.vouch_refutation_verifiable
+
+/--
 info: @Evidence.reliedOnClaim_not_monotone : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
   (P : Evidence.Policy Signer) (i : ℕ) (payload : Payload) (xs : List (Evidence.Node Payload)) (p s : Signer),
   s ≠ p →
@@ -2199,6 +2223,25 @@ info: 'Effective.Profiles.verdicts_complete' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #flagship Effective.Profiles.verdicts_complete
+
+/--
+info: @Effective.Profiles.hidden_patterns : ∀ {Entry : Type} [inst : Denumerable Entry] (v : Bool × Bool × Bool × Bool),
+  (∃ φ,
+      (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow
+            φ ↔
+          v.1 = true) ∧
+        (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq φ ↔ v.2.1 = true) ∧
+          (Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ ↔
+              v.2.2.1 = true) ∧
+            (Factoring.Verifiable Factoring.oracle () Log.idCommitment.C Eq φ ↔ v.2.2.2 = true)) ↔
+    v ∈
+      [(false, false, false, false), (false, false, false, true), (false, true, false, true),
+        (false, false, true, true), (true, true, true, true)]
+---
+info: 'Effective.Profiles.hidden_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.hidden_patterns
 
 /--
 info: Effective.Profiles.and_optimal : ∀ (a b : Factoring.Profile),
