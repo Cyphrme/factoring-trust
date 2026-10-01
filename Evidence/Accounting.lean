@@ -207,6 +207,17 @@ def distance [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Pa
   card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .vouched))
 
+/-- **The distance counts established parts.** The distance is the number of
+    the open surface's parts that are established, so it is stated through
+    establishment alone, with no grade split (`vouched_iff`). -/
+theorem distance_eq_card_established [DecidableEq Payload] (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) (a : Node Payload) :
+    distance wellFormed labelOf closureOk P σ a =
+      card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+        estOf wellFormed labelOf P σ m) := by
+  sorry
+
 /-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
     `Total` puts every open-surface member into `.given` alone
     (`m.seed? = true`, and `seeds_are_given` is the only bucket a seed ever

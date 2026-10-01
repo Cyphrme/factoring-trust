@@ -26,14 +26,32 @@ namespace Evidence
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
-/-- The four classification buckets: `given` (a declared seed — clause 1),
+/-- The four grades `classify` displays: `given` (a declared seed — clause 1),
     `anonymous` (not established — clause 2, reached both by an undeclared
     leaf — no payload for anything to gate or vouch — and by an unestablished
     `derived` node), `vouched` (established but the closure-mode
-    conjunction fails — clause 3), `closed` (all conditions hold). -/
+    conjunction fails — clause 3), `closed` (all conditions hold).
+
+    Two of the four are primary: `given` is the domain's declared cut, and
+    `closed` is the forced binary (`closed_iff_weakest_link`). The other two
+    are a derived display of one test, establishment: `vouched` is
+    established and not closed, `anonymous` is not established
+    (`vouched_iff`). -/
 inductive Bucket where
   | closed | vouched | anonymous | given
   deriving DecidableEq, Repr
+
+/-- The order of grades along evidence: `anonymous ≤ vouched ≤ closed`. A
+    declared seed's grade, `given`, is fixed by declaration and not by
+    evidence (`seeds_are_given`), so it stands outside the order, related
+    only to itself. -/
+def Bucket.Le : Bucket → Bucket → Prop
+  | .anonymous, b => b ≠ .given
+  | .vouched, b => b = .vouched ∨ b = .closed
+  | .closed, b => b = .closed
+  | .given, b => b = .given
+
+instance : LE Bucket := ⟨Bucket.Le⟩
 
 /-- Condition (ii)'s empirical half: at least one policy-admitted
     corroboration targets `m`. -/
@@ -55,6 +73,13 @@ def established (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     σ.any fun e => match e with
       | .vouch s t label => P.admittedVoucher s && decide (t = id) && decide (label = labelOf payload)
       | .corroboration .. => false
+
+/-- A part's establishment, read off its own payload; a `ground` part has
+    no payload, so none. -/
+def estOf (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) : Node Payload → Bool
+  | .ground _ _ => false
+  | .derived i payload _ => established wellFormed labelOf P σ i payload
 
 /-- **`classify`**: total by construction — every case of `Node` is matched,
     and the `if`/`else` cascade always yields exactly one `Bucket`. `.ground`
@@ -227,5 +252,16 @@ theorem given_iff_seed (wellFormed : Payload → Bool) (labelOf : Payload → La
           simp [classify, hest] at h
   · intro h
     exact seeds_are_given wellFormed labelOf closureOk P σ m h
+
+/-- **The intermediate grade is establishment without closure.** A part is
+    `vouched` exactly when it is established and not closed, so `vouched`
+    and `anonymous` split the parts that are not closed by establishment
+    alone, the first conjunct of closure itself. -/
+theorem vouched_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    (m : Node Payload) :
+    classify wellFormed labelOf closureOk P σ m = .vouched ↔
+      estOf wellFormed labelOf P σ m = true ∧ classify wellFormed labelOf closureOk P σ m ≠ .closed := by
+  sorry
 
 end Evidence

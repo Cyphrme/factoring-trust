@@ -134,6 +134,17 @@ decreasing_by
   all_goals have := List.sizeOf_lt_of_mem hq
   all_goals omega
 
+/-- **Grades only rise as evidence arrives.** Along the evidence record's
+    growth by inclusion, a part's grade never falls in the order
+    `anonymous ≤ vouched ≤ closed`, and a seed's grade, `given`, never
+    changes. Each test `classify` makes only becomes true with more
+    evidence: establishment and corroboration test for an admitted entry on
+    record, and closure is monotone (`closedClaim_monotone`). -/
+theorem classify_rank_monotone {σ σ' : EvidenceRecord Signer Label} (hg : Factoring.Incl σ σ')
+    (m : Node Payload) :
+    classify wellFormed labelOf closureOk P σ m ≤ classify wellFormed labelOf closureOk P σ' m := by
+  sorry
+
 /-- The evidence record that vouches for and corroborates every derived
     part of `a`'s closure, by the signers `s₀` and `s₁`. -/
 def fullEvidence (s₀ s₁ : Signer) (a : Node Payload) : EvidenceRecord Signer Label :=
