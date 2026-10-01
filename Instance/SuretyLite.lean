@@ -106,7 +106,7 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     `suretyRealization`, with the verifiable case beside them. No
     snapshot-sound scheme exists for `bindingClaim Genuine`: the
     determination failure, through the gate. For every scheme
-    `S : Scheme Γ (bindingClaim Genuine)`, every genesis seed in `a`'s
+    `S : Scheme oracle () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the open surface
     regardless (`Docimastic.seeds_undischargeable_and_residual`). And under
     `Total`, every non-seed member is `derived` and carries, in the
@@ -116,8 +116,8 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : EvidenceRecord Signer ClassName) :
-    (¬ ∃ S : Scheme Γ (bindingClaim Genuine), SnapshotSound S) ∧
-    (∀ S : Scheme Γ (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
+    ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
+    (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
       ¬ Docimastic.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ openSurfaceI P σ a) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →

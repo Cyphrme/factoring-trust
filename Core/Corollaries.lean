@@ -11,7 +11,7 @@ The characterization's consequences at the list model:
   (`snapshot_oracle`), and for a determined claim endurance is monotonicity
   (`endurance_iff_monotone`, EALM);
 * the **determination gate** — a claim that is not record-determined admits no scheme
-  at any stratum, since the underlying fact (`SnapshotSound.determined`)
+  at any stratum, since the underlying fact (`Verifiable.determined`)
   does not depend on the verifier's certifiability at all. It is the determination
   trilemma's impossibility corner (offline, sound, complete: pick two), the CAP
   reading, as `eon_trilemma_impossibility` below is the monotonicity one;
@@ -40,57 +40,55 @@ variable {Entry Context : Type}
     (`oracle_certifiable_iff`). -/
 theorem characterization_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔
+    Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
-  (enduringSound_iff_verifiable Γ φ).trans
-    ((characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
-      (and_congr_left' (oracle_certifiable_iff φ)))
+  (characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
+    (and_congr_left' (oracle_certifiable_iff φ))
 
 /-- **The snapshot leg at the oracle.** A claim has a snapshot scheme iff it is
     determined: `snapshot` at the oracle stratum, over the injectivity
     that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
 theorem snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Determined φ :=
-  (snapshotSound_iff_verifiable Γ φ).trans
-    ((snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
-      trivial trivial φ).trans (oracle_certifiable_iff φ))
+    Verifiable oracle () Γ.C Eq φ ↔ Determined φ :=
+  (snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
+    trivial trivial φ).trans (oracle_certifiable_iff φ)
 
 /-- Endurance construction, packaged: the reverse direction of
     `characterization_oracle`. -/
 theorem endurance_construction {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ)
-    (hm : Monotone (prefixGrowth Entry) φ) : ∃ S : Scheme Γ φ, EnduringSound S :=
+    (hm : Monotone (prefixGrowth Entry) φ) : Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
   (characterization_oracle Γ φ).mpr ⟨hd, hm⟩
 
 /-- Endurance, packaged as a single iff: for a determined claim, an enduring
     scheme exists exactly when the claim is monotone. -/
 theorem endurance_iff_monotone {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Monotone (prefixGrowth Entry) φ :=
+    Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ ↔ Monotone (prefixGrowth Entry) φ :=
   (characterization_oracle Γ φ).trans ⟨And.right, fun hm => ⟨hd, hm⟩⟩
 
 /-- A claim that is not record-determined admits no snapshot-sound scheme over any
-    commitment — the contrapositive of `SnapshotSound.determined`, and
+    commitment — the contrapositive of `Verifiable.determined` at equality, and
     hence a fortiori no enduring-sound scheme either (via
     `enduringSound_snapshotSound`).
 
     This is the determination trilemma's impossibility corner: offline, sound,
     complete, for a claim the record does not determine — pick two. Every `Scheme`
-    is offline by the type of `V` and complete by its `completeness` field, so the
+    is offline by the type of `V` and complete by its `complete` field, so the
     statement is the missing soundness. It is the reading behind CAP: a verifier
     that sees only the commitment cannot tell apart two contexts that leave the
     record the same, and completeness at one forces acceptance at the other. A
-    direct consequence of `SnapshotSound.determined`. -/
+    direct consequence of `Verifiable.determined`. -/
 theorem determination_gate {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
-    (hnd : ¬ Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
-  fun ⟨_, hsound⟩ => hnd hsound.determined
+    (hnd : ¬ Determined φ) : ¬ Verifiable oracle () Γ.C Eq φ :=
+  fun h => hnd (h.determined fun _ => rfl)
 
 /-- The EON trilemma's impossibility corner: offline, unexpiring, non-monotone — pick
     two. An enduring scheme forces monotonicity (`characterization_oracle`), so a
     non-monotone claim has none. -/
 theorem eon_trilemma_impossibility {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hnm : ¬ Monotone (prefixGrowth Entry) φ) :
-    ¬ ∃ S : Scheme Γ φ, EnduringSound S :=
+    ¬ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
   fun h => hnm ((characterization_oracle Γ φ).mp h).2
 
 /-! ## An existential entry-claim, monotone over `Ext`
@@ -165,7 +163,7 @@ theorem asOf_determined {φ : Claim Entry Context} (hd : Determined φ) (w_t : R
     `Monotone`). -/
 theorem asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) (w_t : Record Entry) :
-    ∃ S : Scheme Γ (asOf w_t φ), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth Entry).grow (asOf w_t φ) :=
   (endurance_iff_monotone Γ (asOf w_t φ) (asOf_determined hd w_t)).mpr (asOf_monotone w_t φ)
 
 /-- The restriction is the prefix instance of the growth-generic one

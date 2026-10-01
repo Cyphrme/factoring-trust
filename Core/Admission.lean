@@ -72,10 +72,10 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
   constructor
   · intro h
     refine ⟨?_, h.monotone⟩
-    obtain ⟨P, eP, V, hD, hc, hs⟩ := h
+    obtain ⟨⟨P, eP, V, hD, hc⟩, hs⟩ := h
     exact ⟨P, eP, V, hD, fun w ξ => ⟨hc w ξ, fun ⟨t, ht⟩ => hs w t ht w ξ (G.refl w)⟩⟩
   · rintro ⟨⟨W, eW, Chk, hD, h⟩, hm⟩
-    exact ⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ,
+    exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
 /-- **No exact admission check without certifiability.** Where `φ` is not

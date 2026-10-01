@@ -188,7 +188,7 @@ theorem rangeClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
     facts, no new induction. -/
 theorem rangeClaim_enduring_exists (Context : Type) {Comm : Type}
     (μ : Entry → M) (finalize : M → V) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (a b : Nat) (v : V) :
-    ∃ S : Scheme Γ (rangeClaim Γm Context μ finalize a b v), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth Entry).grow (rangeClaim Γm Context μ finalize a b v) :=
   endurance_construction Γ (rangeClaim Γm Context μ finalize a b v)
     (rangeClaim_determined Γm Context μ finalize a b v) (rangeClaim_monotone Γm Context μ finalize a b v)
 
@@ -242,7 +242,8 @@ theorem uncheckedFixed_also_sound [Nonempty Context] {M V Comm : Type} (Γm : Fo
     (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Factoring.Determined (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry) (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) ∧
-      ∃ S : Scheme Γ (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)), EnduringSound S :=
+      Verifiable oracle () Γ.C (prefixGrowth Entry).grow
+        (denote Context (Term.uncheckedFixed (Γm := Γm) μ finalize a b v)) :=
   ⟨rangeClaim_determined Γm Context μ finalize a b v, rangeClaim_monotone Γm Context μ finalize a b v,
     rangeClaim_enduring_exists Γm Context μ finalize Γ a b v⟩
 

@@ -305,7 +305,7 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
 theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
     (hne : e1 ≠ e2) (ξ : Context) :
-    ¬ ∃ S : Scheme Γ (splitClaim (Context := Context) tag), EnduringSound S := by
+    ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (splitClaim (Context := Context) tag) := by
   intro hex
   have hd : Factoring.Determined (splitClaim (Context := Context) tag) := splitClaim_determined tag
   have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
@@ -383,8 +383,7 @@ theorem oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
     for it. -/
 theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ¬ ∃ S : Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
-      SnapshotSound S :=
+    ¬ Verifiable oracle () Γ.C Eq (fun w (ξ : Record Entry) => viewsConsistent w ξ) :=
   determination_gate (oneView_agreement_undetermined hne)
 
 /-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
@@ -411,7 +410,7 @@ theorem divergence_monotone (tag : Entry → Bool) :
     oracle stratum: it is determined and monotone. -/
 theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
-    ∃ S : Scheme Γ (splitDiverge (Context := Context) tag), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth _).grow (splitDiverge (Context := Context) tag) :=
   (endurance_iff_monotone Γ _ (splitDiverge_determined tag)).mpr (divergence_monotone tag)
 
 /-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
@@ -420,7 +419,7 @@ theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrow
     (`no_enduring_scheme_for_view_consistency`). -/
 theorem splitClaim_snapshot {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
-    ∃ S : Scheme Γ (splitClaim (Context := Context) tag), SnapshotSound S :=
+    Verifiable oracle () Γ.C Eq (splitClaim (Context := Context) tag) :=
   (snapshot_oracle Γ (splitClaim (Context := Context) tag)).mpr (splitClaim_determined tag)
 
 end SplitView

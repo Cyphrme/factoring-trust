@@ -204,14 +204,14 @@ theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Factoring.Com
   have hcert : ∀ φ : Claim Entry Context, Cert φ ↔ Factoring.Determined φ ∧ Cert φ :=
     fun _ => ⟨fun h => ⟨h.determined, h⟩, And.right⟩
   have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Factoring.Determined φ :=
-    fun φ => (snapshotSound_iff_verifiable Γ φ).symm.trans (snapshot_oracle Γ φ)
+    snapshot_oracle Γ
   have m_co : ∀ φ : Claim Entry Context,
       verification Γ true false φ ↔ Factoring.Determined φ ∧ Cert φ := fun φ =>
     (Factoring.snapshot computable_closed Γ.C (prefix_commitment_binds Γ) hCComp
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
   have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔
       Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := fun φ =>
-    (enduringSound_iff_verifiable Γ φ).symm.trans (characterization_oracle Γ φ)
+    characterization_oracle Γ φ
   have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔
       (Factoring.Determined φ ∧ Cert φ) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
     fun φ => (characterization Γ hCComp hVCComp φ).trans (and_congr_left' (hcert φ))

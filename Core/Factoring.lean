@@ -30,11 +30,17 @@ The three conditions are stated on the claim itself:
 * `Monotone G φ`: true at a record, it stays true at every record grown from
   it, in the same context.
 
-A scheme reads only a committed value and a certificate, never the record, the
-context or a clock; `Verifiable S eC C reach φ` says `φ` has one whose verifier
-lies in the stratum, complete for `φ` and sound at every record `reach`es from
-the committed one. Enduring soundness is soundness along the growth; snapshot
-soundness is soundness along equality.
+A **scheme** (`Scheme`) is a verifier's data: a certificate type with its
+encoding, a verifier `V` in the stratum that reads only a committed value
+and a certificate, never the record, the context or a clock, and
+completeness, a certificate it accepts at every record where `φ` holds.
+Soundness is a predicate on a scheme, along a relation `reach` on records
+(`Scheme.Sound`): acceptance at a record's commitment forces `φ` at every
+record `reach`ed from it, in every context. Along the growth it is enduring
+soundness (`EnduringSound`), along equality snapshot soundness
+(`SnapshotSound`). `Verifiable S eC C reach φ` says some scheme for `φ` is
+sound along `reach`. Soundness is what makes it a condition: a complete
+scheme always exists, the one that accepts everything.
 
 ## The results
 
@@ -156,18 +162,53 @@ def Certifiable (S : Stratum.{u}) (eR : S.Enc R) (φ : R → X → Prop) : Prop 
   ∃ (W : Type) (eW : S.Enc W) (Chk : R → W → Prop),
     S.Dec (S.prod eR eW) (fun p => Chk p.1 p.2) ∧ ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t
 
+/-- A scheme for `φ` at `S`, over the commitment function `C`: a certificate
+    type and its encoding, a verifier in `S` reading a committed value and a
+    certificate, and completeness, stated as a certificate's existence, never as
+    a bundled prover. Soundness is a separate predicate, `Scheme.Sound`. -/
+structure Scheme (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (C : R → Comm)
+    (φ : R → X → Prop) where
+  /-- The certificate type. -/
+  Proof : Type
+  /-- The certificates' encoding. -/
+  eP : S.Enc Proof
+  /-- The verifier: it reads a committed value and a certificate. -/
+  V : Comm → Proof → Prop
+  /-- The verifier is a verifier predicate of `S`. -/
+  dec : S.Dec (S.prod eC eP) (fun p => V p.1 p.2)
+  /-- An accepted certificate exists at every record where `φ` holds. -/
+  complete : ∀ w ξ, φ w ξ → ∃ c, V (C w) c
+
+section Soundness
+
+variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
+
+/-- The scheme is sound along `reach`: accepting at a record's commitment
+    forces `φ` at every record `reach`ed from it, in every context. -/
+def Scheme.Sound (s : Scheme S eC C φ) (reach : R → R → Prop) : Prop :=
+  ∀ w c, s.V (C w) c → ∀ w' ξ, reach w w' → φ w' ξ
+
+/-- The scheme is image-sound: a certificate it accepts at any committed value,
+    not only at a commitment the verifier has seen made, names a record with that
+    commitment at which `φ` holds, in every context. -/
+def Scheme.ImageSound (s : Scheme S eC C φ) : Prop :=
+  ∀ h c, s.V h c → ∃ w, C w = h ∧ ∀ ξ, φ w ξ
+
+/-- Enduring soundness, ⊢⁺: soundness along the growth. -/
+abbrev EnduringSound (G : Growth R) (s : Scheme S eC C φ) : Prop := s.Sound G.grow
+
+/-- Snapshot soundness, ⊢: soundness along equality, at the committed record
+    alone. -/
+abbrev SnapshotSound (s : Scheme S eC C φ) : Prop := s.Sound Eq
+
+end Soundness
+
 /-- `φ` is verifiable at `S` over the commitment function `C`, along `reach`:
-    some verifier in `S`, reading a committed value and a certificate, accepts a
-    certificate at every record where `φ` holds, and accepting at a record's
-    commitment forces `φ` at every record `reach`ed from it, in every context.
-    Along the growth this is enduring soundness; along equality, snapshot
-    soundness. -/
+    some scheme for `φ` in `S` is sound along `reach`. Along the growth this is
+    enduring verification; along equality, snapshot verification. -/
 def Verifiable (S : Stratum.{u}) {Comm : Type} (eC : S.Enc Comm) (C : R → Comm)
     (reach : R → R → Prop) (φ : R → X → Prop) : Prop :=
-  ∃ (P : Type) (eP : S.Enc P) (V : Comm → P → Prop),
-    S.Dec (S.prod eC eP) (fun p => V p.1 p.2) ∧
-    (∀ w ξ, φ w ξ → ∃ c, V (C w) c) ∧
-    ∀ w c, V (C w) c → ∀ w' ξ, reach w w' → φ w' ξ
+  ∃ s : Scheme S eC C φ, s.Sound reach
 
 variable {S : Stratum.{u}} {φ : R → X → Prop}
 
@@ -183,7 +224,7 @@ theorem Certifiable.determined {eR : S.Enc R} (h : Certifiable S eR φ) : Determ
 theorem Verifiable.determined {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
     {reach : R → R → Prop} (hrefl : ∀ w, reach w w) (h : Verifiable S eC C reach φ) :
     Determined φ := by
-  obtain ⟨_, _, V, _, hcomp, hsound⟩ := h
+  obtain ⟨⟨_, _, V, _, hcomp⟩, hsound⟩ := h
   intro w ξ ξ'
   exact ⟨fun hφ => let ⟨c, hc⟩ := hcomp w ξ hφ; hsound w c hc w ξ' (hrefl w),
     fun hφ => let ⟨c, hc⟩ := hcomp w ξ' hφ; hsound w c hc w ξ (hrefl w)⟩
@@ -192,7 +233,7 @@ theorem Verifiable.determined {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
     no closure: completeness at `w`, then soundness at the grown record. -/
 theorem Verifiable.monotone {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
     {G : Growth R} (h : Verifiable S eC C G.grow φ) : Monotone G φ := by
-  obtain ⟨_, _, V, _, hcomp, hsound⟩ := h
+  obtain ⟨⟨_, _, V, _, hcomp⟩, hsound⟩ := h
   intro w w' ξ hφ hg
   obtain ⟨c, hc⟩ := hcomp w ξ hφ
   exact hsound w c hc w' ξ hg
@@ -203,7 +244,7 @@ theorem Verifiable.monotone {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
 theorem Verifiable.certifiable (hS : S.Closed) {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} {C : R → Comm} (hC : S.Fn eR eC C) {reach : R → R → Prop}
     (hrefl : ∀ w, reach w w) (h : Verifiable S eC C reach φ) : Certifiable S eR φ := by
-  obtain ⟨P, eP, V, hV, hcomp, hsound⟩ := h
+  obtain ⟨⟨P, eP, V, hV, hcomp⟩, hsound⟩ := h
   exact ⟨P, eP, fun w t => V (C w) t,
     hS.dec_comp hV (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd),
     fun w ξ => ⟨hcomp w ξ, fun ⟨t, ht⟩ => hsound w t ht w ξ (hrefl w)⟩⟩
@@ -262,8 +303,8 @@ theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
     Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
   refine ⟨fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩, ?_⟩
   rintro ⟨⟨W, eW, Chk, hChk, hφ⟩, hm⟩
-  refine ⟨R × W × Γ.VCProof, S.prod eR (S.prod eW eπ), enduringVerifier Γ Chk, ?_,
-    fun w ξ h => ?_, enduringVerifier_sound Γ hφ hm⟩
+  refine ⟨⟨R × W × Γ.VCProof, S.prod eR (S.prod eW eπ), enduringVerifier Γ Chk, ?_,
+    fun w ξ h => ?_⟩, enduringVerifier_sound Γ hφ hm⟩
   · -- `Chk` along `p ↦ (p.2.1, p.2.2.1)`, `VC` along `p ↦ (C p.2.1, p.1, p.2.2.2)`,
     -- joined by `∧`.
     exact hS.dec_and
@@ -288,7 +329,7 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
     Verifiable S eC C Eq φ ↔ Certifiable S eR φ := by
   refine ⟨fun h => h.certifiable hS hC (fun _ => rfl), ?_⟩
   rintro ⟨W, eW, Chk, hChk, hφ⟩
-  refine ⟨R × W, S.prod eR eW, snapshotVerifier C Chk, ?_, fun w ξ h => ?_,
+  refine ⟨⟨R × W, S.prod eR eW, snapshotVerifier C Chk, ?_, fun w ξ h => ?_⟩,
     snapshotVerifier_sound hbind hφ⟩
   · exact hS.dec_and
       (hS.dec_comp (f := fun p : Comm × (R × W) => (C p.2.1, p.1)) hEq

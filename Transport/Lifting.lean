@@ -31,9 +31,9 @@ alone, and preservation under a further lift.
 ## What this module shows
 
 `section Generic` (over two abstract alphabets `EA`/`EB`): the lift of an A-claim
-into B, its free determination and monotonicity, a bare `Verifier` over A's
-commitments, and `ReadsLift` — the characterization of when a verifier over A's
-commitments reads the lift, stated as an iff naming only B's record, the carrier
+into B, its free determination and monotonicity, and `ReadsLift` — the
+characterization of when a verifier predicate `V` over A's commitments, with
+no completeness and no soundness bundled, reads the lift, stated as an iff naming only B's record, the carrier
 entry, and the verifier (never `CA`, an A record, or `ψ` — a bare checker would
 be vacuous at this stratum, where certifiability is determination,
 `Factoring.oracle_certifiable_iff`). `readsLift_of`/
@@ -54,9 +54,9 @@ iff `φ` is — lifting can neither cure nor introduce a determination failure.
 for the bare lift.
 
 **Chains compose.** Given a second commitment `CB` on B (no injectivity needed)
-and a verifier `S` reading A's claim, `liftedVerifier` builds a verifier over
-`CommB` whose certificate carries a B record, an A commitment, and an
-`S`-certificate. `liftedVerifier_complete`/`liftedVerifier_imageSound` show
+and a verifier predicate `V` reading A's claim, `liftedVerifier` builds a
+verifier predicate over `CommB` whose certificate carries a B record, an A
+commitment, and a `V`-certificate. `liftedVerifier_complete`/`liftedVerifier_imageSound` show
 completeness and image soundness both **survive a further lift**: a verifier one
 hop away is exactly as complete and image-sound as the one it wraps.
 `liftedAndVerifier` builds the analogous verifier for a hop that also conjoins a
@@ -67,15 +67,18 @@ no assumption about how many times a
 verifier has already been lifted, so a fourth alphabet and beyond follow the
 same way, by re-instantiating them again — and `LiftChain` mechanizes exactly
 that, at any finite depth: an inductive sequence of hops from a base claim with
-a complete, image-sound verifier, where each hop either lifts alone (`step`) or
-conjoins a claim native to the new record with its own explicit checker
-(`stepAnd`). `LiftChain.verifierOf` names the verifier this construction
-actually produces — `liftedVerifier` for a `step`, `liftedAndVerifier` for a
-`stepAnd`, each applied to the previous depth's verifier, visible in the
-statement rather than asserted to exist — and `LiftChain.verifierOf_spec`
-proves it complete and image-sound for the claim the chain reaches, by
-induction from the base verifier through `liftedVerifier` or `liftedAndVerifier`
-at each step. `LiftChain.andScheme` packages `prev.verifierOf` through
+an image-sound scheme (`Factoring.Scheme` at the oracle, complete by
+construction, `Factoring.Scheme.ImageSound`), where each hop either lifts alone
+(`step`) or conjoins a claim native to the new record with its own explicit
+checker (`stepAnd`). `LiftChain.verifierOf` names the scheme this construction
+actually produces — its verifier `liftedVerifier` for a `step`,
+`liftedAndVerifier` for a `stepAnd`, each applied to the previous depth's,
+visible in the statement rather than asserted to exist; its completeness is
+the previous depth's, carried by the `_complete` lemmas — and
+`LiftChain.verifierOf_spec` proves it image-sound for the claim the chain
+reaches, by induction from the base scheme through `liftedVerifier_imageSound`
+or `liftedAndVerifier_imageSound` at each step. `LiftChain.andScheme` packages
+`prev.verifierOf`'s verifier through
 `liftingChainScheme`, conjoining a native Core claim `φ` at that record — the
 record a final `stepAnd` hop would reach, which is the sense in which the
 chain is verified "at its own last record" — and
@@ -87,8 +90,8 @@ type — `Core`'s own `Record`/`Claim`/`Determined`/`Monotone`/`Scheme` are used
 directly, since they are generic now too, so every Core theorem applies to B's
 claims with no translation and no bridge lemma is needed):
 `liftingScheme` — the lift packaged as a genuine `enduringScheme` over any Core
-commitment `Γ`, with an explicit witness type (`CommA × S.Proof`) and checker
-naming only `embed` and `S.V` (never `CA`, an
+commitment `Γ`, with an explicit witness type (`CommA × P`) and checker
+naming only `embed` and `V` (never `CA`, an
 A record, or `ψ`), and its `EnduringSound`. `liftingChainScheme` — the lift
 conjoined, at scheme level, with a native Core claim `φ` carrying its own explicit
 checker, again with an explicit paired witness and its `EnduringSound`.
@@ -96,14 +99,15 @@ checker, again with an explicit paired witness and its `EnduringSound`.
 commitment-equality form: a verifier whose certificate carries a B record, an
 A commitment and an A certificate, accepted when that record commits to the
 same value as B's record (`Γ.C c.1 = Γ.C w`) and carries the A commitment
-that `S` accepts. `forced_at_enduring_scheme_level` gives the same necessity
+that `V` accepts. `forced_at_enduring_scheme_level` gives the same necessity
 for `liftingScheme`'s own extension-proof form: a certificate carrying a B
 record, an A commitment with its certificate, and an extension proof,
 accepted on an extension proof from that record to B's and carries the A
-commitment that `S` accepts. Both reduce to `forced_of_readsLift`.
+commitment that `V` accepts. Both reduce to `forced_of_readsLift`.
 
 **The trichotomy's own snapshot construction is complete and image-sound.**
-`schemeVerifier` packages any Core `Scheme` as a bare `Verifier`;
+`schemeVerifier` reads any Core `Scheme`'s verifier as the bare predicate the
+lifting results take;
 `snapshotScheme_complete` and `snapshotScheme_imageSound` show
 `Factoring.snapshotScheme`'s own verifier is complete and image-sound for any
 determined claim with an explicit checker — no lift involved yet.
@@ -146,7 +150,7 @@ the chain is verified *at its own last record*. What
 this declaration shows is not `liftingChainScheme` itself iterated — chained
 applications of it, each feeding one into the next — since `LiftChain.andScheme`
 applies it exactly once. A `LiftChain.stepAnd` hop conjoins at the plainer
-`Verifier`/`Chk` level of `liftedAndVerifier` instead, one hop at a time,
+verifier-predicate/`Chk` level of `liftedAndVerifier` instead, one hop at a time,
 wrapped into a Core scheme only afterward, by whichever scheme
 the whole chain's verifier is finally packaged through.
 
@@ -207,25 +211,22 @@ theorem lift_iff_exists_carries (embed : CommA → EB) (CA : Record EA → CommA
 
 /-! ## The verifier and `ReadsLift` -/
 
-/-- A verifier over all of `CommA`, no soundness clause bundled. -/
-structure Verifier (CommA : Type) where
-  Proof : Type
-  V : CommA → Proof → Prop
-
-/-- B reads the lift through A's verifier. The right-hand side names B's record,
+/-- B reads the lift through a verifier predicate `V` over A's commitments,
+    with no completeness and no soundness bundled: those are what
+    `forced_of_readsLift` derives. The right-hand side names B's record,
     `embed`, and `V` only — never `CA`, an A record, or ψ. This iff is the content;
     a bare checker would be vacuous, since every determined claim has one at this
     stratum (`Factoring.oracle_certifiable_iff`). -/
 def ReadsLift (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop)
-    (S : Verifier CommA) : Prop :=
-  ∀ wB, lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c
+    {P : Type} (V : CommA → P → Prop) : Prop :=
+  ∀ wB, lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ V h c
 
 /-- **The lift, sufficiency.** Complete and image-sound ⟹ the verifier reads the lift. -/
 theorem readsLift_of (embed : CommA → EB) (CA : Record EA → CommA) {ψ : Record EA → Prop}
-    (S : Verifier CommA)
-    (complete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (imageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :
-    ReadsLift embed CA ψ S := by
+    {P : Type} (V : CommA → P → Prop)
+    (complete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (imageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :
+    ReadsLift embed CA ψ V := by
   intro wB; constructor
   · rintro ⟨h, hm, wA, rfl, hψ⟩
     obtain ⟨c, hc⟩ := complete wA hψ
@@ -236,9 +237,9 @@ theorem readsLift_of (embed : CommA → EB) (CA : Record EA → CommA) {ψ : Rec
 /-- **The lift, necessity.** If B's carrier entry is injective, a verifier that
     reads the lift is complete and image-sound. Neither clause is a modeling choice. -/
 theorem forced_of_readsLift (embed : CommA → EB) (hinj : ∀ h h', embed h = embed h' → h = h')
-    (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hr : ReadsLift embed CA ψ S) :
-    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+    (CA : Record EA → CommA) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hr : ReadsLift embed CA ψ V) :
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
   constructor
   · intro wA hψ
     obtain ⟨h, c, hm, hv⟩ := (hr [embed (CA wA)]).mp ⟨CA wA, by simp, wA, rfl, hψ⟩
@@ -280,28 +281,27 @@ theorem not_lift_not_monotone :
 variable {CommB : Type}
 
 /-- The verifier over `CommB` for a further-lifted claim: a certificate carries a B
-    record, an A commitment, and an `S`-certificate for it; acceptance checks the B
+    record, an A commitment, and a `V`-certificate for it; acceptance checks the B
     record's commitment and that the record actually carries the lifted A
     commitment. No injectivity of `CB` is needed anywhere below. -/
-def liftedVerifier (embed : CommA → EB) (CB : Record EB → CommB) (S : Verifier CommA) :
-    Verifier CommB where
-  Proof := Record EB × CommA × S.Proof
-  V := fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2
+def liftedVerifier (embed : CommA → EB) (CB : Record EB → CommB) {P : Type}
+    (V : CommA → P → Prop) : CommB → Record EB × CommA × P → Prop :=
+  fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2
 
 /-- Completeness survives a further lift. -/
 theorem liftedVerifier_complete (embed : CommA → EB) (CA : Record EA → CommA)
-    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c) :
-    ∀ wB, lift embed CA ψ wB → ∃ c, (liftedVerifier embed CB S).V (CB wB) c := by
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c) :
+    ∀ wB, lift embed CA ψ wB → ∃ c, liftedVerifier embed CB V (CB wB) c := by
   rintro wB ⟨h, hm, wA, rfl, hψ⟩
   obtain ⟨cS, hcS⟩ := hcomplete wA hψ
   exact ⟨(wB, CA wA, cS), rfl, hm, hcS⟩
 
 /-- Image soundness survives a further lift. -/
 theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
-    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :
-    ∀ hB c, (liftedVerifier embed CB S).V hB c → ∃ wB, CB wB = hB ∧ lift embed CA ψ wB := by
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :
+    ∀ hB c, liftedVerifier embed CB V hB c → ∃ wB, CB wB = hB ∧ lift embed CA ψ wB := by
   rintro hB ⟨wB, h, cS⟩ ⟨hcb, hm, hv⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
   exact ⟨wB, hcb, h, hm, wA, hca, hψ⟩
@@ -309,18 +309,18 @@ theorem liftedVerifier_imageSound (embed : CommA → EB) (CA : Record EA → Com
 /-- The verifier over `CommB` for `lift ψ ∧ φ`: A's verifier through the carried
     commitment, exactly as `liftedVerifier`, plus φ's own explicit checker `Chk`
     on the certificate's B record. -/
-def liftedAndVerifier (embed : CommA → EB) (CB : Record EB → CommB) (S : Verifier CommA)
-    (W : Type) (Chk : Record EB → W → Prop) : Verifier CommB where
-  Proof := Record EB × CommA × S.Proof × W
-  V := fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2.1 ∧ Chk c.1 c.2.2.2
+def liftedAndVerifier (embed : CommA → EB) (CB : Record EB → CommB) {P : Type}
+    (V : CommA → P → Prop) (W : Type) (Chk : Record EB → W → Prop) :
+    CommB → Record EB × CommA × P × W → Prop :=
+  fun hB c => CB c.1 = hB ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2.1 ∧ Chk c.1 c.2.2.2
 
 /-- Completeness survives a further lift conjoined with a native claim carrying
     its own explicit checker. -/
 theorem liftedAndVerifier_complete (embed : CommA → EB) (CA : Record EA → CommA)
-    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c) {φ : Record EB → Prop} (W : Type)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c) {φ : Record EB → Prop} (W : Type)
     (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
-    ∀ wB, (lift embed CA ψ wB ∧ φ wB) → ∃ c, (liftedAndVerifier embed CB S W Chk).V (CB wB) c := by
+    ∀ wB, (lift embed CA ψ wB ∧ φ wB) → ∃ c, liftedAndVerifier embed CB V W Chk (CB wB) c := by
   rintro wB ⟨⟨h, hm, wA, rfl, hψ⟩, hφw⟩
   obtain ⟨cS, hcS⟩ := hcomplete wA hψ
   obtain ⟨t, ht⟩ := (hφ wB).mp hφw
@@ -329,23 +329,24 @@ theorem liftedAndVerifier_complete (embed : CommA → EB) (CA : Record EA → Co
 /-- Image soundness survives a further lift conjoined with a native claim
     carrying its own explicit checker. -/
 theorem liftedAndVerifier_imageSound (embed : CommA → EB) (CA : Record EA → CommA)
-    (CB : Record EB → CommB) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) {φ : Record EB → Prop} (W : Type)
+    (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) {φ : Record EB → Prop} (W : Type)
     (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
-    ∀ hB c, (liftedAndVerifier embed CB S W Chk).V hB c →
+    ∀ hB c, liftedAndVerifier embed CB V W Chk hB c →
       ∃ wB, CB wB = hB ∧ (lift embed CA ψ wB ∧ φ wB) := by
   rintro hB ⟨wB, h, cS, t⟩ ⟨hcb, hm, hv, ht⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
   exact ⟨wB, hcb, ⟨h, hm, wA, hca, hψ⟩, (hφ wB).mpr ⟨t, ht⟩⟩
 
-/-- A claim reachable by finitely many hops from a claim with a complete,
-    image-sound verifier, carried with the commitment each record uses. Each
-    hop either lifts alone (`step`) or conjoins a claim native to the new
-    record with its own explicit checker (`stepAnd`). -/
+/-- A claim reachable by finitely many hops from a claim with an image-sound
+    scheme, carried with the commitment each record uses. Each hop either lifts
+    alone (`step`) or conjoins a claim native to the new record with its own
+    explicit checker (`stepAnd`). The claims are read in no context, so a
+    scheme for `ψ` is one for `fun w (_ : Unit) => ψ w`. -/
 inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (Record E → Prop) → Type 1
-  | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop) (S : Verifier Comm)
-      (complete : ∀ w, ψ w → ∃ c, S.V (C w) c)
-      (imageSound : ∀ h c, S.V h c → ∃ w, C w = h ∧ ψ w) : LiftChain E Comm C ψ
+  | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop)
+      (s : Scheme oracle () C (fun w (_ : Unit) => ψ w)) (imageSound : s.ImageSound) :
+      LiftChain E Comm C ψ
   | step {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
       (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
       LiftChain EB CommB CB (lift embed CA ψ)
@@ -355,33 +356,46 @@ inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (
       (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
       LiftChain EB CommB CB (fun w => lift embed CA ψ w ∧ φ w)
 
-/-- The verifier at any depth: structural recursion over the chain — `base`
-    gives the base verifier, `step` gives `liftedVerifier` applied to the
-    previous depth's verifier, `stepAnd` gives `liftedAndVerifier` applied to
-    it and the hop's own checker — so the construction is visible in the
-    statement, not merely asserted to exist. -/
+/-- The scheme at any depth: structural recursion over the chain — `base`
+    gives the base scheme, `step` the scheme whose verifier is `liftedVerifier`
+    applied to the previous depth's, `stepAnd` the one whose verifier is
+    `liftedAndVerifier` applied to it and the hop's own checker — so the
+    construction is visible in the statement, not merely asserted to exist.
+    Completeness at each depth is the previous depth's, carried by
+    `liftedVerifier_complete` or `liftedAndVerifier_complete`. -/
 def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
-    LiftChain E Comm C ψ → Verifier Comm
-  | _, _, _, _, .base _ _ S _ _ => S
-  | _, _, _, _, .step prev embed CB => liftedVerifier embed CB prev.verifierOf
-  | _, _, _, _, .stepAnd prev embed CB _ W Chk _ => liftedAndVerifier embed CB prev.verifierOf W Chk
+    LiftChain E Comm C ψ → Scheme oracle () C (fun w (_ : Unit) => ψ w)
+  | _, _, _, _, .base _ _ s _ => s
+  | _, _, _, _, .step prev embed CB =>
+    { Proof := _, eP := (), V := liftedVerifier embed CB prev.verifierOf.V, dec := trivial
+      complete := fun w _ =>
+        liftedVerifier_complete embed _ CB prev.verifierOf.V
+          (fun wA => prev.verifierOf.complete wA ()) w }
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ =>
+    { Proof := _, eP := (), V := liftedAndVerifier embed CB prev.verifierOf.V W Chk
+      dec := trivial
+      complete := fun w _ =>
+        liftedAndVerifier_complete embed _ CB prev.verifierOf.V
+          (fun wA => prev.verifierOf.complete wA ()) W Chk hφ w }
 
 /-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
-    — the explicit iterated verifier itself, never merely its existence —
-    complete and image-sound for it. Proved by induction on the chain, from
-    the base verifier through `liftedVerifier` at each `step` and
-    `liftedAndVerifier` at each `stepAnd`. -/
+    — the explicit iterated scheme itself, never merely its existence —
+    image-sound for it; it is complete by construction. Proved by induction on
+    the chain, from the base scheme through `liftedVerifier_imageSound` at each
+    `step` and `liftedAndVerifier_imageSound` at each `stepAnd`. -/
 theorem LiftChain.verifierOf_spec :
     ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ),
-      (∀ w, ψ w → ∃ c, ch.verifierOf.V (C w) c) ∧
-        (∀ h c, ch.verifierOf.V h c → ∃ w, C w = h ∧ ψ w)
-  | _, _, _, _, .base _ _ _ hc hi => ⟨hc, hi⟩
-  | _, _, _, _, .step prev embed CB =>
-      ⟨liftedVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1,
-        liftedVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2⟩
-  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ =>
-      ⟨liftedAndVerifier_complete embed _ CB prev.verifierOf prev.verifierOf_spec.1 W Chk hφ,
-        liftedAndVerifier_imageSound embed _ CB prev.verifierOf prev.verifierOf_spec.2 W Chk hφ⟩
+      ch.verifierOf.ImageSound
+  | _, _, _, _, .base _ _ _ hi => hi
+  | _, _, _, _, .step prev embed CB => fun h c hv =>
+      let ⟨w, hw, hl⟩ := liftedVerifier_imageSound embed _ CB prev.verifierOf.V
+        (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩) h c hv
+      ⟨w, hw, fun _ => hl⟩
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ => fun h c hv =>
+      let ⟨w, hw, hl⟩ := liftedAndVerifier_imageSound embed _ CB prev.verifierOf.V
+        (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+        W Chk hφ h c hv
+      ⟨w, hw, fun _ => hl⟩
 
 /-! ## Determination, preserved and reflected -/
 
@@ -469,14 +483,14 @@ omit [Nonempty Context] in
 /-- The explicit checker `enduringScheme` needs, curried out of `ReadsLift` at
     `readsLift_of`'s own hypotheses — no existential checker anywhere. -/
 theorem liftedClaim_checker (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : Factoring.Record EB)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : Factoring.Record EB)
     (ξ : Context) :
     liftedClaim (Context := Context) embed CA ψ w ξ ↔
-      ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2 := by
-  have hreads := readsLift_of embed CA S hcomplete himageSound
-  show lift embed CA ψ w ↔ ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2
+      ∃ t : CommA × P, embed t.1 ∈ w ∧ V t.1 t.2 := by
+  have hreads := readsLift_of embed CA V hcomplete himageSound
+  show lift embed CA ψ w ↔ ∃ t : CommA × P, embed t.1 ∈ w ∧ V t.1 t.2
   rw [hreads w]
   constructor
   · rintro ⟨h, c, hm, hv⟩
@@ -485,36 +499,37 @@ theorem liftedClaim_checker (embed : CommA → EB) (CA : Record EA → CommA)
     exact ⟨h, c, hm, hv⟩
 
 omit [Nonempty Context] in
-/-- **The lift as a Core enduring scheme.** Explicit witness `CommA × S.Proof`,
-    explicit checker `embed t.1 ∈ w ∧ S.V t.1 t.2` — its verifier names only
-    `embed`, `S.V`, and `Γ` (through `Γ.C`/`Γ.VC`), never `CA`, an A record,
+/-- **The lift as a Core enduring scheme.** Explicit witness `CommA × P`,
+    explicit checker `embed t.1 ∈ w ∧ V t.1 t.2` — its verifier names only
+    `embed`, `V`, and `Γ` (through `Γ.C`/`Γ.VC`), never `CA`, an A record,
     or `ψ`. -/
 def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
-    Factoring.Scheme Γ (liftedClaim (Context := Context) embed CA ψ) :=
+    Factoring.Scheme oracle () Γ.C (liftedClaim (Context := Context) embed CA ψ) :=
   Factoring.enduringScheme Γ (liftedClaim embed CA ψ)
-    (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
-    (liftedClaim_checker embed CA S hcomplete himageSound)
+    (CommA × P) (fun w t => embed t.1 ∈ w ∧ V t.1 t.2)
+    (liftedClaim_checker embed CA V hcomplete himageSound)
 
 omit [Nonempty Context] in
 theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
-    Factoring.EnduringSound (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ) :=
+    Factoring.EnduringSound (Factoring.prefixGrowth EB)
+      (liftingScheme (Context := Context) embed CA V hcomplete himageSound Γ) :=
   Factoring.enduringScheme_enduringSound Γ (liftedClaim embed CA ψ)
     (liftedClaim_monotone embed CA ψ)
-    (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
-    (liftedClaim_checker embed CA S hcomplete himageSound)
+    (CommA × P) (fun w t => embed t.1 ∈ w ∧ V t.1 t.2)
+    (liftedClaim_checker embed CA V hcomplete himageSound)
 
 /-- **Necessity at the snapshot scheme level.** A verifier whose certificate
     carries a B record, an A commitment, and an A certificate — accepted when
     that record commits to the same value as B's record (`Γ.C c.1 = Γ.C w`)
-    and carries the A commitment that `S` accepts — that is complete and
+    and carries the A commitment that `V` accepts — that is complete and
     sound for the lifted claim over genuine commitments forces A's own
     verifier complete and image-sound. This is the commitment-equality form,
     not `liftingScheme`'s extension-proof form, which
@@ -523,14 +538,14 @@ theorem liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → C
     scheme level to `forced_of_readsLift`. -/
 theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
     (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : Factoring.Record EB × CommA × S.Proof,
-        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2)
-    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × CommA × S.Proof),
-        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ S.V c.2.1 c.2.2 → lift embed CA ψ w) :
-    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
-  apply forced_of_readsLift embed hinj CA S
+      ∃ c : Factoring.Record EB × CommA × P,
+        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2)
+    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × CommA × P),
+        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2 → lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+  apply forced_of_readsLift embed hinj CA V
   intro w
   constructor
   · intro hl
@@ -544,7 +559,7 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
 /-- **Necessity at the enduring scheme level.** A verifier whose certificate
     takes `liftingScheme`'s own form — a B record, an A commitment with its
     certificate, and an extension proof — accepted on an extension proof from
-    that record to B's and carries the A commitment that `S` accepts, that is
+    that record to B's and carries the A commitment that `V` accepts, that is
     complete and sound for the lifted claim over genuine commitments forces
     A's own verifier complete and image-sound. `Γ.sound` puts the carried
     A commitment inside B's record, and `Γ.complete` at reflexivity
@@ -552,15 +567,15 @@ theorem forced_at_snapshot_scheme_level (embed : CommA → EB)
     `forced_of_readsLift`. -/
 theorem forced_at_enduring_scheme_level (embed : CommA → EB)
     (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop) (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB)
     (hcomplete : ∀ w, lift embed CA ψ w →
-      ∃ c : Factoring.Record EB × (CommA × S.Proof) × Γ.VCProof,
-        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
-    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × (CommA × S.Proof) × Γ.VCProof),
-        (embed c.2.1.1 ∈ c.1 ∧ S.V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
+      ∃ c : Factoring.Record EB × (CommA × P) × Γ.VCProof,
+        (embed c.2.1.1 ∈ c.1 ∧ V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
+    (hsound : ∀ (w : Factoring.Record EB) (c : Factoring.Record EB × (CommA × P) × Γ.VCProof),
+        (embed c.2.1.1 ∈ c.1 ∧ V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
         lift embed CA ψ w) :
-    (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
-  apply forced_of_readsLift embed hinj CA S
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) := by
+  apply forced_of_readsLift embed hinj CA V
   intro w
   constructor
   · intro hl
@@ -584,15 +599,15 @@ omit [Nonempty Context] in
     `Claim.and (liftedClaim embed CA ψ) φ`: the lift's checker paired with `φ`'s
     own, curried the same way `liftedClaim_checker` is. -/
 theorem liftingChain_checker (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
     {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : Factoring.Record EB) (ξ : Context) :
     Claim.and (liftedClaim embed CA ψ) φ w ξ ↔
-      ∃ t : (CommA × S.Proof) × W, (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2 := by
+      ∃ t : (CommA × P) × W, (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2 := by
   show liftedClaim embed CA ψ w ξ ∧ φ w ξ ↔ _
-  rw [liftedClaim_checker embed CA S hcomplete himageSound w ξ, hChkφ w ξ]
+  rw [liftedClaim_checker embed CA V hcomplete himageSound w ξ, hChkφ w ξ]
   constructor
   · rintro ⟨⟨t1, ht1⟩, ⟨t2, ht2⟩⟩
     exact ⟨(t1, t2), ht1, ht2⟩
@@ -603,33 +618,33 @@ theorem liftingChain_checker (embed : CommA → EB) (CA : Record EA → CommA)
     checker `(W, Chk, hChkφ)`, conjoined with the lift: a named enduring scheme
     for `Claim.and (liftedClaim embed CA ψ) φ`. -/
 def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
-    {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
     {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
-    Factoring.Scheme Γ (Claim.and (liftedClaim embed CA ψ) φ) :=
+    Factoring.Scheme oracle () Γ.C (Claim.and (liftedClaim embed CA ψ) φ) :=
   Factoring.enduringScheme Γ (Claim.and (liftedClaim embed CA ψ) φ)
-    ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
-    (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
+    ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
+    (liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
 
 omit [Nonempty Context] in
 /-- `liftingChainScheme`'s `EnduringSound`: `φ`'s own monotonicity is the only
     further hypothesis needed, since the lift half is free (`liftedClaim_monotone`). -/
 theorem liftingChainScheme_enduringSound (embed : CommA → EB)
-    (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Verifier CommA)
-    (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
-    (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (CA : Record EA → CommA) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
     {φ : Factoring.Claim EB Context} (hmφ : Factoring.Monotone (Factoring.prefixGrowth EB) φ)
     (W : Type) (Chk : Factoring.Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
-    Factoring.EnduringSound
-      (liftingChainScheme embed CA S hcomplete himageSound W Chk hChkφ Γ) :=
+    Factoring.EnduringSound (Factoring.prefixGrowth EB)
+      (liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ) :=
   Factoring.enduringScheme_enduringSound Γ (Claim.and (liftedClaim embed CA ψ) φ)
     (and_monotone (liftedClaim_monotone embed CA ψ) hmφ)
-    ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
-    (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
+    ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
+    (liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
 
 /-- **The head's chain verified at its own last record**: results reached through a
     chain of any depth, conjoined with claims native to the last record — the
@@ -641,8 +656,9 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
     {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
-    Scheme Γ (Monimic.Composition.Claim.and (liftedClaim embed CA ψ) φ) :=
-  liftingChainScheme embed CA prev.verifierOf prev.verifierOf_spec.1 prev.verifierOf_spec.2
+    Scheme oracle () Γ.C (Monimic.Composition.Claim.and (liftedClaim embed CA ψ) φ) :=
+  liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
     W Chk hChkφ Γ
 
 omit [Nonempty Context] in
@@ -654,9 +670,11 @@ theorem LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type} {CA : Recor
     {φ : Claim EB Context} (hmφ : Factoring.Monotone (prefixGrowth EB) φ) (W : Type)
     (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
-    EnduringSound (prev.andScheme (Context := Context) embed W Chk hChkφ Γ) :=
-  liftingChainScheme_enduringSound embed CA prev.verifierOf prev.verifierOf_spec.1
-    prev.verifierOf_spec.2 hmφ W Chk hChkφ Γ
+    EnduringSound (prefixGrowth EB) (prev.andScheme (Context := Context) embed W Chk hChkφ Γ) :=
+  liftingChainScheme_enduringSound embed CA prev.verifierOf.V
+    (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+    hmφ W Chk hChkφ Γ
 
 /-! ## The trichotomy's snapshot construction, complete and image-sound
 
@@ -667,14 +685,17 @@ an enduringly sound claim over B. -/
 
 variable {Comm : Type}
 
-def schemeVerifier {Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm} {φ : Factoring.Claim EB Context}
-    (S : Factoring.Scheme Γ φ) : Verifier Comm := ⟨S.Proof, S.V⟩
+/-- A scheme's verifier, as the bare predicate the lifting results read. -/
+def schemeVerifier {Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm}
+    {φ : Factoring.Claim EB Context} (s : Factoring.Scheme oracle () Γ.C φ) :
+    Comm → s.Proof → Prop :=
+  s.V
 
 theorem snapshotScheme_complete (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm) (φ : Factoring.Claim EB Context)
     (hd : Factoring.Determined φ) (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
     ∀ w, Factoring.determinedProj φ hd w →
-      ∃ c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)).V (Γ.C w) c := by
+      ∃ c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)) (Γ.C w) c := by
   intro w hw
   obtain ⟨t, ht⟩ := (hChk w _).mp hw
   exact ⟨(w, t), rfl, ht⟩
@@ -682,7 +703,7 @@ theorem snapshotScheme_complete (Γ : Factoring.Commitment (Factoring.prefixGrow
 theorem snapshotScheme_imageSound (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm) (φ : Factoring.Claim EB Context)
     (hd : Factoring.Determined φ) (W : Type) (Chk : Factoring.Record EB → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)).V h c →
+    ∀ h c, (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk)) h c →
       ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w := by
   rintro h ⟨w, t⟩ ⟨hC, ht⟩
   exact ⟨w, hC, (hChk w _).mpr ⟨t, ht⟩⟩
@@ -694,7 +715,7 @@ theorem verified_lifts (embed : Comm → EB) (Γ : Factoring.Commitment (Factori
     (φ : Factoring.Claim EA Context) (hd : Factoring.Determined φ) (W : Type)
     (Chk : Factoring.Record EA → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (ΓB : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
-    Factoring.EnduringSound
+    Factoring.EnduringSound (Factoring.prefixGrowth EB)
       (liftingScheme (EA := EA) (Context := Context) embed Γ.C
         (schemeVerifier (Factoring.snapshotScheme Γ φ W Chk hChk))
         (snapshotScheme_complete Γ φ hd W Chk hChk)
@@ -710,7 +731,7 @@ theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : Factoring.Commitment 
     (hΓ : VCImageSound Γ) (φ : Factoring.Claim E Context) (hd : Factoring.Determined φ)
     (hm : Factoring.Monotone (Factoring.prefixGrowth E) φ) (W : Type) (Chk : Factoring.Record E → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
+    ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)) h c →
       ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w := by
   rintro h ⟨w₀, t, π⟩ ⟨hchk, hvc⟩
   obtain ⟨w, rfl⟩ := hΓ w₀ _ _ hvc
@@ -722,9 +743,9 @@ theorem enduringScheme_imageSound_of {E Comm : Type} (Γ : Factoring.Commitment 
 
 theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
     (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm)
-    (h : ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ (Context := Context) (fun _ _ => True)
+    (h : ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ (fun _ (_ : Context) => True)
         Unit (fun _ _ => True)
-        (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))).V h c →
+        (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))) h c →
       ∃ w, Γ.C w = h ∧ Factoring.determinedProj (Context := Context) (fun _ _ => True)
         (fun _ _ _ => Iff.rfl) w) :
     VCImageSound Γ := by
@@ -740,7 +761,7 @@ theorem enduringScheme_imageSound_iff {E Comm : Type} (Γ : Factoring.Commitment
       ∀ (φ : Factoring.Claim E Context) (hd : Factoring.Determined φ), Factoring.Monotone (Factoring.prefixGrowth E) φ →
         ∀ (W : Type) (Chk : Factoring.Record E → W → Prop)
           (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
-        ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
+        ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ φ W Chk hChk)) h c →
           ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w :=
   ⟨fun hΓ φ hd hm W Chk hChk => enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hChk,
    fun h => vcImageSound_of_enduringScheme_imageSound Γ
@@ -755,7 +776,7 @@ theorem enduringScheme_not_imageSound :
     ∃ (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) (Option (Factoring.Record EB)))
       (hChk : ∀ (_ : Factoring.Record EB) (_ : Context), True ↔ ∃ _t : Unit, True),
       ∃ c, (schemeVerifier (Factoring.enduringScheme Γ (fun _ _ => True)
-          Unit (fun _ _ => True) hChk)).V none c ∧ ¬ ∃ w, Γ.C w = none := by
+          Unit (fun _ _ => True) hChk)) none c ∧ ¬ ∃ w, Γ.C w = none := by
   let Γ : Factoring.Commitment (Factoring.prefixGrowth EB) (Option (Factoring.Record EB)) :=
     { C := some
       VCProof := Unit

@@ -1,140 +1,121 @@
 import Core.Commitment
 
 /-!
-# Schemes — the verification scheme and its soundness flavors
+# Schemes — the two constructions, as values of the scheme structure
 
-A scheme `(C, V)` for a claim `φ`, with completeness stated as **certificate
-existence**, never a bundled efficient prover: `∀ (w, ξ) ⊨ φ, ∃ c, |c| ≤ poly(|w|) ∧
-V(C(w), c) = 1`. Bundling a poly-time prover as scheme data would, composed with
-poly-time `C`/`V`, itself be a poly-time decider for `φ̂` — since the snapshot
-characterization is claimed for every determined claim at the oracle, "a
-scheme exists" would force `φ̂ ∈ P` for arbitrary NP `φ̂`, an unconditional `P = NP`
-obligation. Stating completeness as bare witness-existence avoids this; the forced
-direction (`Verifiable.certifiable`: the checker is the verifier read at the
-record's commitment) survives unconditionally from `V` poly-time and `|c|` bounded
-alone, never from a poly prover.
+`Core.Factoring` states a scheme once (`Scheme`): a certificate type, a
+verifier that reads only a committed value and a certificate, and
+completeness, with soundness along a relation as a predicate on it. This
+module names the two schemes the characterization's reverse legs build, at
+the oracle stratum and over any growth: the snapshot construction, whose
+certificate is a record and a checker witness (`snapshotScheme`), and the
+enduring construction, whose certificate is an anchor record, a checker
+witness and an extension proof (`enduringScheme`). The constructions at a
+bounded stratum are the same verifiers, `snapshotVerifier` and
+`enduringVerifier`, with the stratum's encodings.
 
-Offline (self-containedness) is not a separate hypothesis to discharge: `Scheme.V`'s
-type, `Comm → Proof → Prop`, already excludes record access, oracle access,
-interaction, a clock, and `ξ` — the signature *is* the offline constraint. Poly-time
-bounds (`V` poly-time, `|c| ≤ poly(|w|)`) are an effective-stratum concern this
-Mathlib-free package does not encode.
+Completeness is stated as a certificate's **existence**, never as a bundled
+efficient prover. Bundling a polynomial-time prover as scheme data would,
+composed with a polynomial-time commitment and verifier, itself be a
+polynomial-time decider for the claim's record projection. Since the
+snapshot characterization is claimed for every determined claim at the
+oracle, "a scheme exists" would then force every NP claim into P. The
+forced direction (`Verifiable.certifiable`: the checker is the verifier
+read at the record's commitment) needs only the verifier and the
+certificate's existence.
 
-The list model's scheme objects are kept, since the instances build and bound
-them and `Transport.Lifting` studies them: the snapshot scheme's verifier
-`C(c.w) = h ∧ Chk(c.w, c.t)` is `snapshotVerifier` at the list model
-(and, replayed against a function not assumed injective, what
-`Core.CollisionExtraction` reduces to an exhibited collision); the enduring
-scheme's certificate is an anchor record, a checker witness and an extension
-proof, its verifier `enduringVerifier` at the list model.
-At the oracle a scheme is a verifier (`enduringSound_iff_verifiable`,
-`snapshotSound_iff_verifiable`), so the list model's scheme-level statements are
-`characterization` and `snapshot` at prefix growth; at a bounded stratum the
-list model's verification is `Verifiable` itself.
+Offline is not a separate hypothesis: `Scheme.V`'s type,
+`Comm → Proof → Prop`, already excludes reading the record, an oracle, an
+interaction, a clock or the context.
+
+The existence of a sound scheme is `Verifiable` by definition, so the two
+readings agree by `Iff.rfl` (`enduringSound_iff_verifiable`,
+`snapshotSound_iff_verifiable`).
 -/
 
 namespace Factoring
 
-variable {Entry Context : Type}
+universe u
 
-/-- A scheme `(V)` for `φ` over commitment `Γ`, with completeness in ∃-certificate
-    form — no bundled prover. -/
-structure Scheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) where
-  /-- The certificate type. -/
-  Proof : Type
-  /-- The verifier. -/
-  V : Comm → Proof → Prop
-  /-- Completeness, ∃-certificate form: an accepting certificate exists for every
-      `(w, ξ) ⊨ φ`; no efficient prover is asserted. -/
-  completeness : ∀ w ξ, φ w ξ → ∃ c, V (Γ.C w) c
+variable {R X : Type}
 
-/-- Snapshot soundness (context-independence): acceptance forces `φ` at every
-    context, for the record it names. -/
-def SnapshotSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
-    (S : Scheme Γ φ) : Prop :=
-  ∀ w c, S.V (Γ.C w) c → ∀ ξ, φ w ξ
+/-! ## Soundness, read -/
 
-/-- Enduring soundness (temporal): acceptance forces `φ` at every extension and
-    every context. -/
-def EnduringSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
-    (S : Scheme Γ φ) : Prop :=
-  ∀ w c, S.V (Γ.C w) c → ∀ w' ξ, w ⊑ w' → φ w' ξ
+section Read
 
-/-- Any scheme's snapshot-soundness forces `φ` to be record-determined: completeness
-    gives an accepting `c` at `(w, ξ)`; snapshot soundness forces `φ(w, ξ′)` for every
-    `ξ′`. No witness context is needed: this reasons at the two contexts a use
-    already supplies. -/
-theorem SnapshotSound.determined {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm}
-    {φ : Claim Entry Context} {S : Scheme Γ φ} (hsound : SnapshotSound S) : Determined φ := by
-  intro w ξ ξ'
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := S.completeness w ξ h
-    exact hsound w c hc ξ'
-  · intro h
-    obtain ⟨c, hc⟩ := S.completeness w ξ' h
-    exact hsound w c hc ξ
+variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
 
-/-- Enduring soundness implies snapshot soundness via `w′ := w`. -/
-theorem enduringSound_snapshotSound {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
-    {S : Scheme Γ φ} (h : EnduringSound S) : SnapshotSound S :=
-  fun w c hacc ξ => h w c hacc w ξ (ext_refl w)
+/-- A snapshot-sound scheme forces `φ` to be determined: completeness gives an
+    accepting certificate at one context, and snapshot soundness, at the same
+    record, gives `φ` at every other. -/
+theorem SnapshotSound.determined {s : Scheme S eC C φ} (hsound : SnapshotSound s) :
+    Determined φ :=
+  Verifiable.determined (fun _ => rfl) ⟨s, hsound⟩
 
-/-- The witness/checker construction: `c := (w, t)`, `t` a checker witness for
-    `φ` at `w`; `V` checks `C(w) = h ∧ Chk(w, t)`. Includes non-monotone
-    determined claims (e.g. sparse-Merkle non-membership). Completeness exhibits
-    `c` directly from the checker witness — no prover function is bundled. -/
-def snapshotScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) (Cert : Type) (Chk : Record Entry → Cert → Prop)
-    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record Entry × Cert
+/-- Enduring soundness implies snapshot soundness, by reflexivity of growth. -/
+theorem enduringSound_snapshotSound {G : Growth R} {s : Scheme S eC C φ}
+    (h : EnduringSound G s) : SnapshotSound s :=
+  fun w c hacc w' ξ hw => h w c hacc w' ξ (hw ▸ G.refl w)
+
+/-- A scheme sound along the growth is an enduring verification: the
+    definition of `Verifiable`, read. -/
+theorem enduringSound_iff_verifiable (G : Growth R) :
+    (∃ s : Scheme S eC C φ, EnduringSound G s) ↔ Verifiable S eC C G.grow φ :=
+  Iff.rfl
+
+/-- A scheme sound along equality is a snapshot verification. -/
+theorem snapshotSound_iff_verifiable :
+    (∃ s : Scheme S eC C φ, SnapshotSound s) ↔ Verifiable S eC C Eq φ :=
+  Iff.rfl
+
+end Read
+
+/-! ## The two constructions, at the oracle -/
+
+section Constructions
+
+variable {G : Growth R} {Comm : Type}
+
+/-- The snapshot construction: the certificate is a record and a checker
+    witness `t` for `φ` there; the verifier recomputes the record's commitment
+    and checks `t` (`snapshotVerifier`). It is complete for every claim the
+    checker decides, monotone or not (sparse-Merkle non-membership, for
+    instance). -/
+def snapshotScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type)
+    (Chk : R → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    Scheme oracle () Γ.C φ where
+  Proof := R × Cert
+  eP := ()
   V := snapshotVerifier Γ.C Chk
-  completeness := fun w ξ hφ =>
+  dec := trivial
+  complete := fun w ξ hφ =>
     let ⟨t, ht⟩ := (hChk w ξ).mp hφ
     ⟨(w, t), rfl, ht⟩
 
-/-- The verified enduring-scheme construction. Completeness exhibits `c` directly from
-    the checker witness and the reflexive `VC`-completeness proof — no prover function
-    is bundled. -/
-def enduringScheme {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) (Cert : Type) (Chk : Record Entry → Cert → Prop)
-    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
-  Proof := Record Entry × Cert × Γ.VCProof
+/-- The enduring construction: the certificate is an anchor record, a checker
+    witness for it, and an extension proof from the anchor's commitment to the
+    one presented (`enduringVerifier`). Completeness takes the record itself as
+    the anchor, with the reflexive extension proof. -/
+def enduringScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type)
+    (Chk : R → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    Scheme oracle () Γ.C φ where
+  Proof := R × Cert × Γ.VCProof
+  eP := ()
   V := enduringVerifier Γ Chk
-  completeness := fun w ξ hφ =>
+  dec := trivial
+  complete := fun w ξ hφ =>
     let ⟨t, ht⟩ := (hChk w ξ).mp hφ
-    let ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
+    let ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
     ⟨(w, t, π), ht, hπ⟩
 
-/-- The enduring scheme is enduring-sound for a monotone claim:
-    `enduringVerifier_sound` at prefix growth. -/
-theorem enduringScheme_enduringSound {Comm : Type}
-    (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hm : Monotone (prefixGrowth Entry) φ) (Cert : Type)
-    (Chk : Record Entry → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    EnduringSound (enduringScheme Γ φ Cert Chk hChk) :=
+/-- The enduring construction is enduring-sound for a monotone claim
+    (`enduringVerifier_sound`). -/
+theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → Prop)
+    (hm : Monotone G φ) (Cert : Type) (Chk : R → Cert → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    EnduringSound G (enduringScheme Γ φ Cert Chk hChk) :=
   enduringVerifier_sound Γ hChk hm
 
-/-! ## Schemes are verifiers at the oracle -/
-
-/-- **An enduring-sound scheme is a verifier at the oracle, sound along prefix
-    growth.** The scheme is the verifier's data; enduring soundness is soundness
-    along `⊑`. This is how the list model's scheme-level statements read as
-    instances of `characterization`. -/
-theorem enduringSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, EnduringSound S) ↔ Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ :=
-  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness, hs⟩,
-    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, hs⟩⟩
-
-/-- **A snapshot-sound scheme is a verifier at the oracle, sound along
-    equality**, the instance of `snapshot` the list model's snapshot statements
-    read as. -/
-theorem snapshotSound_iff_verifiable {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (φ : Claim Entry Context) :
-    (∃ S : Scheme Γ φ, SnapshotSound S) ↔ Verifiable oracle () Γ.C Eq φ :=
-  ⟨fun ⟨S, hs⟩ => ⟨S.Proof, (), S.V, trivial, S.completeness,
-      fun w c hc _ ξ hw => hw ▸ hs w c hc ξ⟩,
-    fun ⟨_, _, V, _, hc, hs⟩ => ⟨⟨_, V, hc⟩, fun w c hc ξ => hs w c hc w ξ rfl⟩⟩
+end Constructions
 
 end Factoring

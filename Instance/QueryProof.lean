@@ -137,7 +137,7 @@ which is exactly why the concrete, bounded scheme is exhibited separately
 (`Instance.Window.prefixScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
-    ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth _).grow (queryClaim Γm μ finalize Context b v) :=
   endurance_construction Γ (queryClaim Γm μ finalize Context b v)
     (queryClaim_determined Γm μ finalize b v)
     (queryClaim_monotone Γm μ finalize b v)
@@ -180,7 +180,7 @@ def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Co
     hands it to every instance of the query class. -/
 theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
     {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) :
-    ∃ S : Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth _).grow (refutationAbsenceClaim (Context := Context) refutes b) :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
 /-! The bound on the number of block **openings** this instance's certificates carry
@@ -254,7 +254,7 @@ theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
 theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
-    ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
+    ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (isTip (Context := Context) w₀) :=
   eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof

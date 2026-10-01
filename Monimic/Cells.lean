@@ -176,7 +176,7 @@ elsewhere. -/
     emptiness is the determination gate's content, not an accident of the
     table shape. -/
 theorem undetermined_cell_empty {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Factoring.Determined φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+    (hnd : ¬ Factoring.Determined φ) : ¬ Factoring.Verifiable oracle () Γ.C Eq φ :=
   determination_gate hnd
 
 /-- The nominal `(¬D, scheme-exists, ¬M)` cell — likewise empty, the
@@ -184,7 +184,7 @@ theorem undetermined_cell_empty {Comm : Type} (Γ : Factoring.Commitment (prefix
     name for the distinct nominal cell; the gate itself never inspects
     it. -/
 theorem undetermined_cell_empty_nonmonotone {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
-    (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ ∃ S : Scheme Γ φ, SnapshotSound S :=
+    (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) : ¬ Factoring.Verifiable oracle () Γ.C Eq φ :=
   determination_gate hnd
 
 end Monimic.Cells

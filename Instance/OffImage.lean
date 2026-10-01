@@ -90,7 +90,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
       (∃ c, S.V h c) ∧
       (∀ ψ : Record Entry → Prop, ¬ ∀ h' c, S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
       (∀ {EB : Type} (embed : Comm → EB), (∀ x y, embed x = embed y → x = y) →
-        ∀ ψ, ¬ Transport.ReadsLift embed Γ.C ψ ⟨S.Proof, S.V⟩) := by
+        ∀ ψ, ¬ Transport.ReadsLift embed Γ.C ψ S.V) := by
   let w₀ : Record Entry := List.replicate b default
   have hb : b ≤ w₀.length := by simp [w₀]
   let Op := offImageOpener Γm Γ μ
@@ -100,7 +100,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
   -- completeness asks for, and the certificate it yields at `w₀` is the one
   -- accepted at `h`.
   obtain ⟨c, hmap, _, hrec⟩ :=
-    (positionalWindowScheme Γm Γ Op D Unit μ finalize a b v P hc hP).completeness
+    (positionalWindowScheme Γm Γ Op D Unit μ finalize a b v P hc hP).complete
       w₀ () ⟨hab, hb, rfl⟩
   have hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c :=
     ⟨hmap, fun _ _ => Or.inl hout, hrec⟩

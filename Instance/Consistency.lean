@@ -218,7 +218,7 @@ def compactPrefixScheme (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Ent
     (v : List (Block × Dg))
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned) :
-    Scheme Γ (compactPrefixClaim Context comb leafOf n v) :=
+    Scheme oracle () Γ.C (compactPrefixClaim Context comb leafOf n v) :=
   positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
     compactFinalize 0 n v Aligned hc binaryCover_aligned
 
@@ -236,7 +236,7 @@ theorem compactPrefixScheme_enduringSound (Context : Type) (comb : Dg → Dg →
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
     (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
-    EnduringSound (compactPrefixScheme Γ Op Context comb leafOf n v hc) :=
+    EnduringSound (prefixGrowth Entry) (compactPrefixScheme Γ Op Context comb leafOf n v hc) :=
   positionalWindowScheme_enduringSound (compactMonoid comb) Γ Op binaryCover Context
     (compactMeasure leafOf) compactFinalize 0 n v Aligned hc binaryCover_aligned H
 
@@ -403,7 +403,7 @@ theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → D
     w₀ ⊑ w := by
   obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   obtain ⟨hn, heq⟩ := (compactPrefixClaim_iff Context comb leafOf _ _ w ξ).mp
-    (compactPrefixScheme_snapshotSound Γ Op Context comb leafOf _ _ hc H w c hacc ξ)
+    (compactPrefixScheme_snapshotSound Γ Op Context comb leafOf _ _ hc H w c hacc w ξ rfl)
   have htake : w.take w₀.length = w₀ := by
     rw [hinj w w₀ w₀.length hn (Nat.le_refl _) heq, List.take_length]
   refine ⟨w.drop w₀.length, ?_⟩
@@ -492,7 +492,7 @@ def compactRootScheme (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg
     (n : Nat) (r : Dg)
     (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned) :
-    Scheme Γ (compactRootClaim Context comb emptyRoot leafOf n r) :=
+    Scheme oracle () Γ.C (compactRootClaim Context comb emptyRoot leafOf n r) :=
   positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
     (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned
 
@@ -563,7 +563,7 @@ theorem extends_of_accepted_root (Context : Type) [Nonempty Context] (comb : Dg 
     w₀ ⊑ w := by
   obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   obtain ⟨hn, heq⟩ := (compactRootClaim_iff Context comb emptyRoot leafOf _ _ w ξ).mp
-    (compactRootScheme_snapshotSound Γ Op Context comb emptyRoot leafOf _ _ hc H w c hacc ξ)
+    (compactRootScheme_snapshotSound Γ Op Context comb emptyRoot leafOf _ _ hc H w c hacc w ξ rfl)
   have htake : w.take w₀.length = w₀ := by
     rw [hinj w w₀ w₀.length hn (Nat.le_refl _) heq, List.take_length]
   refine ⟨w.drop w₀.length, ?_⟩

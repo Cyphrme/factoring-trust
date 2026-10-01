@@ -789,27 +789,25 @@ open Transport in
     discriminates: it rejects `[false]` (below), so this is not the
     always-accepting verifier in disguise. -/
 example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
-    id id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩ :=
-  readsLift_of id id ⟨Unit, fun h _ => h = [true]⟩
+    id id (fun w => w = [true]) (fun h (_ : Unit) => h = [true]) :=
+  readsLift_of id id (fun h (_ : Unit) => h = [true])
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
 
 /-- The witness verifier above is not the always-accepting one: it provably
     rejects `[false]`. -/
-example :
-    ¬ (⟨Unit, fun h (_ : Unit) => h = [true]⟩ :
-        Transport.Verifier (Record Bool)).V [false] () := by decide
+example : ¬ (fun (h : Record Bool) (_ : Unit) => h = [true]) [false] () := by decide
 
 open Transport in
 /-- (c), second half: `liftingScheme_enduringSound` at the same concrete
     alphabets and non-constant verifier, over the computable identity
     commitment as the concrete `Γ`. -/
 example :
-    EnduringSound
+    EnduringSound (prefixGrowth (Record Bool))
       (liftingScheme (Context := Unit) (EA := Bool) (EB := Record Bool)
-        id id (S := ⟨Unit, fun h _ => h = [true]⟩) (ψ := fun w => w = [true])
+        id id (V := fun h (_ : Unit) => h = [true]) (ψ := fun w => w = [true])
         (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
         (idCommitment (Entry := Record Bool))) :=
-  liftingScheme_enduringSound (Context := Unit) id id ⟨Unit, fun h _ => h = [true]⟩
+  liftingScheme_enduringSound (Context := Unit) id id (fun h (_ : Unit) => h = [true])
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitment (Entry := Record Bool))
 
@@ -892,13 +890,19 @@ def twoRecordP3 (w : Record Bool) : Prop := w.getD 3 false = true
 def twoRecordψ (w : Record Bool) : Prop :=
   twoRecordP0 w ∧ twoRecordP1 w ∧ twoRecordP2 w ∧ twoRecordP3 w
 
-/-- A's verifier: checks all four readings of `twoRecordψ`. -/
-def twoRecordS : Verifier (Record Bool) := ⟨Unit, fun h _ => twoRecordψ h⟩
+/-- A's scheme: its verifier checks all four readings of `twoRecordψ`. -/
+def twoRecordS : Scheme oracle () (id : Record Bool → Record Bool) (fun w (_ : Unit) => twoRecordψ w)
+    where
+  Proof := Unit
+  eP := ()
+  V := fun h _ => twoRecordψ h
+  dec := trivial
+  complete := fun _ _ hψ => ⟨(), hψ⟩
 
 /-- The base link of the head's chain: one record, `twoRecordS` checking the
-    four-conjunct claim. -/
+    four-conjunct claim, image-sound since its commitment is the identity. -/
 def twoRecordPrev : LiftChain Bool (Record Bool) id twoRecordψ :=
-  .base id twoRecordψ twoRecordS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+  .base id twoRecordψ twoRecordS (fun h _ hv => ⟨h, rfl, fun _ => hv⟩)
 
 /-- `twoRecordS` is not the always-accepting verifier: it provably rejects
     `[false]` — its first reading, entry 0, is `false`, not `true`. -/
@@ -1002,7 +1006,7 @@ theorem twoRecordφ_checker : ∀ w ξ, twoRecordφ w ξ ↔ ∃ t, twoRecordChk
 /-- The head's chain, verified at its own last record: `LiftChain.andScheme` at
     `idCommitment` over B's alphabet. -/
 noncomputable def twoRecordScheme :
-    Scheme (idCommitment (Entry := TwoRecordB))
+    Scheme oracle () (idCommitment (Entry := TwoRecordB)).C
       (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → TwoRecordB) id twoRecordψ)
         twoRecordφ) :=
   twoRecordPrev.andScheme (Context := Bool) id Unit twoRecordChk twoRecordφ_checker
@@ -1011,7 +1015,7 @@ noncomputable def twoRecordScheme :
 /-- (i), first half: `LiftChain.andScheme_enduringSound` at the concrete instance
     above — the head's example, four results settled in one record and three
     more in the next, verified by the next record's own scheme. -/
-theorem twoRecordScheme_enduringSound : EnduringSound twoRecordScheme :=
+theorem twoRecordScheme_enduringSound : EnduringSound (prefixGrowth TwoRecordB) twoRecordScheme :=
   twoRecordPrev.andScheme_enduringSound (Context := Bool) id twoRecordφ_mono
     Unit twoRecordChk twoRecordφ_checker (idCommitment (Entry := TwoRecordB))
 
@@ -1407,8 +1411,8 @@ example :
     ⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   have hnmonoZero : ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (n : ℕ) (_ : Unit) => n = 0) :=
     fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)
-  exact ⟨(writeOnce_iff _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
-    fun h => hnmonoZero ((writeOnce_iff _ () _).mp h).2⟩
+  exact ⟨(writeOnce_iff (S := oracle) _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
+    fun h => hnmonoZero ((writeOnce_iff (S := oracle) _ () _).mp h).2⟩
 
 /-! ### (v) Equivocation (Q1–Q3) non-vacuity, at `Entry := Bool`,
 `Context := Unit`: the lone view is undetermined; disagreement under the
@@ -1421,8 +1425,8 @@ example :
         (fun w ξ => viewsConsistent w ξ) ∧
     Factoring.Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     Factoring.Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
-    ∃ S : Scheme (idCommitment (Entry := Bool)) (splitDiverge (Context := Unit) id),
-      EnduringSound S :=
+    Verifiable oracle () (idCommitment (Entry := Bool)).C (prefixGrowth Bool).grow
+      (splitDiverge (Context := Unit) id) :=
   ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
     splitDiverge_determined id, divergence_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩

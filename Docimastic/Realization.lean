@@ -367,7 +367,7 @@ end Linearization
 -- Discharges — a relation
 -- ===========================================================================
 
-/-- **`Discharges`**: `S : Scheme Γ φ_bind` discharges `m`'s establishment
+/-- **`Discharges`**: `S : Scheme oracle () Γ.C φ_bind` discharges `m`'s establishment
     without admission — `S` is snapshot-sound for the domain's binding
     claim, AND `S`'s verifier accepts a certificate for `m`'s OWN record
     under the realization `ρ`.
@@ -375,7 +375,7 @@ end Linearization
     membership proof — only `ρ`'s TYPE names the `a` its properties are
     scoped to. -/
 def Discharges {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
-    (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload) : Prop :=
+    (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload) : Prop :=
   SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m)) c
 
 /-- **The joint-consumption witness.** `hsound` (from the FIRST conjunct) is
@@ -386,10 +386,10 @@ def Discharges {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (pref
     function with nothing to apply it to, the second alone is an
     unauthenticated acceptance with no guarantee it means anything. -/
 theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
+    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload)
     (h : Discharges Γ φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
   obtain ⟨hsound, c, hc⟩ := h
-  exact hsound (ρ.recordOf m) c hc
+  exact fun ξ => hsound (ρ.recordOf m) c hc _ ξ rfl
 
 /-- **The seed-specific content R2 buys.** For a seed IN `a`'s closure,
     `Discharges` reduces to "S certifies at the EMPTY record" — a fact
@@ -400,7 +400,7 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factori
     the part's seed flag and the realization's own law combining to
     produce a fact about the log, not decoration. -/
 theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
+    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
     Discharges Γ φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (Γ.C []) c := by
   have hrec : ρ.recordOf m = [] := (ρ.seedBoundary m hm).mp hseed
@@ -420,7 +420,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
     `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
 theorem no_seed_discharged {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (ρ : RecordRealization Payload Entry a)
-    (S : Scheme Γ φ_bind) (m : Node Payload) :
+    (S : Scheme oracle () Γ.C φ_bind) (m : Node Payload) :
     ¬ Discharges Γ φ_bind ρ S m :=
   fun h => determination_gate hfiber ⟨S, h.1⟩
 
@@ -445,36 +445,38 @@ def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
     is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
     the difference between "a scheme exists because the claim is
     `Determined`" and "THIS claim needs no certificate at all." -/
-def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme Γ (trivialClaim Entry Context) where
+def trivialScheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) : Scheme oracle () Γ.C (trivialClaim Entry Context) where
   Proof := Unit
+  eP := ()
   V := fun _ _ => True
-  completeness := fun _ _ _ => ⟨(), trivial⟩
+  dec := trivial
+  complete := fun _ _ _ => ⟨(), trivial⟩
 
 theorem trivialScheme_snapshotSound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme Γ) :=
-  fun _ _ _ _ => trivial
+  fun _ _ _ _ _ _ => trivial
 
 theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ∃ S : Scheme Γ (trivialClaim Entry Context), SnapshotSound S :=
+    ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), SnapshotSound S :=
   ⟨trivialScheme Γ, trivialScheme_snapshotSound Γ⟩
 
 /-- `Discharges` is inhabited FOR ANY node `m` and ANY realization `ρ` — not
     just seeds: `trivialClaim`'s scheme accepts a certificate at every
-    record (its completeness is unconditional), so applying `S.completeness`
+    record (its completeness is unconditional), so applying `S.complete`
     AT `ρ.recordOf m` specifically produces the second conjunct. This is the
     check that `Discharges` is not vacuous — were it identically `False`
     (or the two conjuncts unreachable together), neither
     `no_seed_discharged` nor this witness would say anything. **`ξ` is an explicit parameter, not `default`**: the
     conclusion never mentions `ξ` (`Discharges` has none), so manufacturing
-    one internally would only be for `S.completeness`'s sake — and manufacturing
+    one internally would only be for `S.complete`'s sake — and manufacturing
     a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
     everything in `Docimastic/` that depends on it, in that choice's absence. -/
 theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
-    ∃ S : Scheme Γ (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
+    ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
   obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
-  obtain ⟨c, hc⟩ := S.completeness (ρ.recordOf m) ξ trivial
+  obtain ⟨c, hc⟩ := S.complete (ρ.recordOf m) ξ trivial
   exact ⟨S, hS, c, hc⟩
 
 end DischargesNonvacuity
@@ -486,7 +488,7 @@ end DischargesNonvacuity
 variable {Label Signer : Type} [DecidableEq Label]
 
 /-- **The seed residue.** Under the domain's `hfiber`, for every scheme
-    `S : Scheme Γ φ_bind`, every seed `m` in `a`'s closure is undischargeable
+    `S : Scheme oracle () Γ.C φ_bind`, every seed `m` in `a`'s closure is undischargeable
     by `S` (`no_seed_discharged`, the gate applied to the binding claim) and
     stays on `a`'s open surface whatever the evidence
     (`seeds_always_residual`, `classify`'s own cascade). Neither half needs
@@ -496,7 +498,7 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
     (ρ : RecordRealization Payload Entry a)
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
-    ∀ S : Scheme Γ φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
+    ∀ S : Scheme oracle () Γ.C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
       ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
   fun S m hmem hseed =>
     ⟨no_seed_discharged Γ φ_bind hfiber ρ S m,
