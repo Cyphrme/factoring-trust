@@ -24,6 +24,7 @@ footprint. Build with `lake build`, or from the Lean shell with
 warnings, and it fails if any project declaration depends on an axiom beyond
 Lean's own three.
 
-> Status: the `rc2` tag marks the release candidate of the Lean model; the
-> earlier `rc1` tag remains as history. `docs/paper/` is a work-in-progress
-> draft, not part of the release. See `AGENTS.md` for the project boundary.
+> Status: the `rc3` tag marks the release candidate of the Lean model; the
+> earlier `rc1` and `rc2` tags remain as history. `docs/paper/` is a
+> work-in-progress draft, not part of the release. See `AGENTS.md` for the
+> project boundary.
