@@ -73,6 +73,74 @@ the last checkpoint at which `moves.py` exited 0. Until then nothing here is wea
 or removed without the maintainer's consent.
 -/
 
+/-! ## Frozen copies, checkpoint 4
+
+The trust owed is indexed by the three conditions (`Factor`) where it had its
+own three-party type, and the log's as-of restriction is the general one at
+prefix growth. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength.Base.ck4.Factoring
+
+universe u
+
+/-- Frozen: the three kinds of trust, as their own type. -/
+inductive Owed where
+  | witness
+  | voucher
+  | watcher
+
+/-- The party owed, as the condition whose failure owes it. -/
+def Owed.toFactor : Owed → Factor
+  | .witness => .determination
+  | .voucher => .certifiability
+  | .watcher => .monotonicity
+
+/-- The condition, as the party its failure owes. -/
+def Owed.ofFactor : Factor → Owed
+  | .determination => .witness
+  | .certifiability => .voucher
+  | .monotonicity => .watcher
+
+/-- The two maps are inverse. The transfer of `Owes` along them is
+    `Owes.bridge`. -/
+theorem Owed.bridge :
+    (∀ k : Owed, Owed.ofFactor (Owed.toFactor k) = k) ∧
+      ∀ f : _root_.Factoring.Factor, Owed.toFactor (Owed.ofFactor f) = f :=
+  ⟨fun k => by cases k <;> rfl, fun f => by cases f <;> rfl⟩
+
+variable {R X D : Type}
+
+/-- Frozen: the trust a claim owes, over the three-party type. -/
+def Owes (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (o : R → X → D)
+    (φ : R → X → Prop) : Owed → Prop
+  | .witness => ¬ DeterminedUnder o φ
+  | .voucher => ¬ CertifiableGiven S eR eX φ
+  | .watcher => ¬ Monotone G φ
+
+theorem Owes.bridge (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R)
+    (o : R → X → D) (φ : R → X → Prop) (k : Owed) :
+    Owes S eR eX G o φ k ↔ _root_.Factoring.Owes S eR eX G o φ k.toFactor := by
+  cases k <;> exact Iff.rfl
+
+variable {Entry Context : Type}
+
+/-- Frozen: the as-of restriction at the log. -/
+def asOf (w_t : Record Entry) (φ : Claim Entry Context) : Claim Entry Context :=
+  fun w ξ => w_t ⊑ w ∧ φ w_t ξ
+
+/-- The log's as-of restriction is the general one at the log's growth. -/
+theorem asOf.bridge (w_t : Record Entry) (φ : Claim Entry Context) (w : Record Entry)
+    (ξ : Context) : asOf w_t φ w ξ ↔ asOfAlong (prefixGrowth Entry) w_t φ w ξ :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck4.Factoring
+
+end
+
 /-! ## Frozen copies, checkpoint 3
 
 The connectives, the point claim, closure under `∨` and the determined
@@ -1082,7 +1150,8 @@ theorem Factoring.eon_trilemma_impossibility {Comm : Type}
 
 theorem Factoring.asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) (w_t : Record Entry) :
-    ∃ S : Base.ck1_0.Factoring.Scheme Γ (asOf w_t φ), Base.ck1_0.Factoring.EnduringSound S :=
+    ∃ S : Base.ck1_0.Factoring.Scheme Γ (Base.ck4.Factoring.asOf w_t φ),
+      Base.ck1_0.Factoring.EnduringSound S :=
   Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Factoring.asOf_enduring Γ φ hd w_t)
 
 theorem Factoring.enduringSound_snapshotSound {Comm : Type}
@@ -2141,6 +2210,183 @@ theorem ck3.Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB 
   _root_.Transport.verified_lifts embed Γ φ hd W Chk hChk ΓB
 
 end Transport
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 4
+
+The trust owed is restated over `Factor`; the log's as-of family is the
+general one at prefix growth. The guards cut at this checkpoint are proved
+here from their successors: the settings of `non_crossing`, `stratum_face`,
+and the uniform watcher pin. A cut whose name an earlier node's strength
+theorem holds takes `Checks.Strength.ck4`. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+universe u
+
+section Owed
+
+variable {R X D : Type} {S : Stratum.{u}}
+
+theorem Factoring.record_all_least_owed (G : Growth R) {A : Type} {eR : S.Enc R}
+    {eX : S.Enc X} (rec : R → X → A) (d : R × A → D) (φ : R → X → Prop)
+    (k : Base.ck4.Factoring.Owed) :
+    Base.ck4.Factoring.Owes S eR eX G rec φ k →
+      Base.ck4.Factoring.Owes S eR eX G (fun w ξ => d (w, rec w ξ)) φ k := fun h =>
+  (Base.ck4.Factoring.Owes.bridge S eR eX G _ φ k).mpr
+    (_root_.Factoring.record_all_least_owed G rec d φ k.toFactor
+      ((Base.ck4.Factoring.Owes.bridge S eR eX G rec φ k).mp h))
+
+end Owed
+
+section AsOf
+
+variable {Entry Context : Type}
+
+theorem Factoring.asOf_monotone (w_t : Record Entry) (φ : Claim Entry Context) :
+    Monotone (prefixGrowth Entry) (Base.ck4.Factoring.asOf w_t φ) :=
+  _root_.Factoring.asOfAlong_monotone (fun _ _ _ => ext_trans) w_t φ
+
+theorem Factoring.asOf_at_anchor (w_t : Record Entry) (φ : Claim Entry Context) (ξ : Context) :
+    Base.ck4.Factoring.asOf w_t φ w_t ξ ↔ φ w_t ξ :=
+  _root_.Factoring.asOfAlong_at_anchor (prefixGrowth Entry) w_t φ ξ
+
+theorem Factoring.asOf_determined {φ : Claim Entry Context} (hd : Determined φ)
+    (w_t : Record Entry) : Determined (Base.ck4.Factoring.asOf w_t φ) :=
+  _root_.Factoring.asOfAlong_determined (prefixGrowth Entry) hd w_t
+
+theorem Factoring.asOf_eq_asOfAlong (w_t : Record Entry) (φ : Claim Entry Context) :
+    Base.ck4.Factoring.asOf w_t φ = _root_.Factoring.asOfAlong (prefixGrowth Entry) w_t φ :=
+  show _ = _root_.Factoring.asOfAlong (prefixGrowth Entry) w_t φ from rfl
+
+theorem ck4.Factoring.asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) (hd : Determined φ) (w_t : Record Entry) :
+    _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow (Base.ck4.Factoring.asOf w_t φ) :=
+  _root_.Factoring.asOf_enduring Γ φ hd w_t
+
+end AsOf
+
+/-! ### The guards cut at this checkpoint, from their successors -/
+
+section Cuts
+
+variable {R X : Type} {Entry Context : Type}
+
+/-- Cut #5: certifiability at the oracle is determination, from the two
+    lines with the context hidden and equality, at the oracle as the stratum
+    and as the oracle, over the identity commitment. -/
+theorem Factoring.oracle_certifiable_iff (φ : R → X → Prop) :
+    Certifiable oracle () φ ↔ Determined φ :=
+  (non_crossing_hidden_S_eq (eR := ()) (eC := ()) oracle_closed id trivial
+      (fun _ _ h => h) trivial φ).symm.trans
+    (non_crossing_hidden_oracle_eq id (fun _ _ h => h) φ)
+
+/-- Cut #17: the snapshot leg at the oracle, from the oracle line with the
+    context hidden and equality, at the binding prefix growth forces. -/
+theorem ck4.Factoring.snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (φ : Claim Entry Context) : _root_.Factoring.Verifiable oracle () Γ.C Eq φ ↔ Determined φ :=
+  non_crossing_hidden_oracle_eq Γ.C (prefix_commitment_binds Γ) φ
+
+/-- Cut #18: endurance is monotonicity for a determined claim, from the oracle
+    line with the context hidden and growth. -/
+theorem ck4.Factoring.endurance_iff_monotone {Comm : Type}
+    (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) (hd : Determined φ) :
+    _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ ↔ Monotone (prefixGrowth Entry) φ :=
+  (non_crossing_hidden_oracle_G Γ φ).trans ⟨And.right, fun hm => ⟨hd, hm⟩⟩
+
+/-- Cut #104: the as-of restriction endures over a transitive growth, from the
+    uniform watcher pin, where over a transitive growth the closure is the
+    growth, and the oracle line with the context hidden and growth. -/
+theorem Factoring.asOfAlong_verifiable {G : Growth R}
+    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) {Comm : Type}
+    (Γ : Commitment G Comm) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
+    _root_.Factoring.Verifiable oracle () Γ.C G.grow (asOfAlong G w_t φ) := by
+  have hstar : ∀ {a b : R}, G.star a b → G.grow a b := fun hr => by
+    induction hr with
+    | refl => exact G.refl _
+    | tail _ hg ih => exact htrans _ _ _ ih hg
+  refine (non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨fun _ ξ ξ' => and_congr Iff.rfl (hd w_t ξ ξ'), fun w w' ξ ⟨hg, h⟩ hg' => ?_⟩
+  obtain ⟨hr, h'⟩ := asOf_joint_monotone G φ (w, w_t) (w', w_t) ξ
+    ⟨.tail (.refl w_t) hg, h⟩ ⟨hg', rfl⟩
+  exact ⟨hstar hr, h'⟩
+
+end Cuts
+
+end Checks.Strength
+
+end
+
+section
+
+open Factoring Effective
+
+namespace Checks.Strength
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+/-- Cut #21: a claim the computable stratum does not certify has no verifier
+    within it, from the stratum face with the context hidden. -/
+theorem Effective.certifiability_trilemma_impossibility {R X Comm : Type} [Primcodable R]
+    [Primcodable Comm] (C : R → Comm) (hC : Computable C) {reach : R → R → Prop}
+    (hrefl : ∀ w, reach w w) (φ : R → X → Prop)
+    (hnc : ¬ Certifiable computable (inferInstance : Primcodable R) φ) :
+    ¬ _root_.Factoring.Verifiable computable (inferInstance : Primcodable Comm) C reach φ :=
+  (stratum_face computable_closed).1 hnc _ C hC hrefl
+
+/-- Cut #8: the factoring is canonical, from the four lines with the context
+    hidden, at the oracle and at the computable stratum, and the uniqueness of
+    the factoring. -/
+theorem Effective.factoring_canonical {Comm : Type} [Primcodable Comm]
+    (Γ : Commitment (prefixGrowth Entry) Comm) [Primcodable Γ.VCProof] (hCComp : Computable Γ.C)
+    (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
+    (∀ s g (φ : Claim Entry Context), _root_.Effective.verification Γ s g φ ↔
+        ∃ _ : Determined φ, (s = true → Certifiable computable
+          (inferInstance : Primcodable (Record Entry)) φ) ∧
+            (g = true → Monotone (prefixGrowth Entry) φ)) ∧
+    ∀ (A : Claim Entry Context → Prop) (B : Bool → ∀ φ, A φ → Prop)
+      (C : Bool → Claim Entry Context → Prop),
+      (∀ s g φ, _root_.Effective.verification Γ s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ) →
+      (∀ φ a, B false φ a) → (∀ φ, C false φ) →
+        (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔
+          Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) ∧
+          (∀ φ, Determined φ → (C true φ ↔ Monotone (prefixGrowth Entry) φ)) := by
+  let Cert : Claim Entry Context → Prop :=
+    Certifiable computable (inferInstance : Primcodable (Record Entry))
+  have hcert : ∀ φ : Claim Entry Context, Cert φ ↔ Determined φ ∧ Cert φ :=
+    fun _ => ⟨fun h => ⟨h.determined, h⟩, And.right⟩
+  have m_oo : ∀ φ : Claim Entry Context,
+      _root_.Effective.verification Γ false false φ ↔ Determined φ :=
+    non_crossing_hidden_oracle_eq Γ.C (prefix_commitment_binds Γ)
+  have m_co : ∀ φ : Claim Entry Context,
+      _root_.Effective.verification Γ true false φ ↔ Determined φ ∧ Cert φ := fun φ =>
+    (non_crossing_hidden_S_eq computable_closed Γ.C hCComp (prefix_commitment_binds Γ)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
+  have m_oe : ∀ φ : Claim Entry Context, _root_.Effective.verification Γ false true φ ↔
+      Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
+    non_crossing_hidden_oracle_G Γ
+  have m_ce : ∀ φ : Claim Entry Context, _root_.Effective.verification Γ true true φ ↔
+      (Determined φ ∧ Cert φ) ∧ Monotone (prefixGrowth Entry) φ := fun φ =>
+    (non_crossing_hidden_S_G computable_closed Γ inferInstance hCComp hVCComp φ).trans
+      (and_congr_left' (hcert φ))
+  refine ⟨fun s g φ => ?_, fun A B C hfac hB hC =>
+    unique_fibred Determined Cert (Monotone (prefixGrowth Entry))
+      (_root_.Effective.verification Γ) m_oo m_co m_oe A B C hfac hB hC⟩
+  cases s <;> cases g
+  · exact (m_oo φ).trans ⟨fun hd => ⟨hd, nofun, nofun⟩, fun ⟨hd, _⟩ => hd⟩
+  · exact (m_oe φ).trans ⟨fun ⟨hd, hm⟩ => ⟨hd, nofun, fun _ => hm⟩,
+      fun ⟨hd, _, hm⟩ => ⟨hd, hm rfl⟩⟩
+  · exact (m_co φ).trans ⟨fun ⟨hd, hc⟩ => ⟨hd, fun _ => hc, nofun⟩,
+      fun ⟨hd, hc, _⟩ => ⟨hd, hc rfl⟩⟩
+  · exact (m_ce φ).trans ⟨fun ⟨⟨hd, hc⟩, hm⟩ => ⟨hd, fun _ => hc, fun _ => hm⟩,
+      fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hc rfl⟩, hm rfl⟩⟩
 
 end Checks.Strength
 

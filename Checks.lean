@@ -105,12 +105,6 @@ info: 'Factoring.Certifiable.determined' does not depend on any axioms
 #print axioms Factoring.Certifiable.determined
 
 /--
-info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.oracle_certifiable_iff
-
-/--
 info: 'Effective.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -121,12 +115,6 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Factoring.unique_fibred
-
-/--
-info: 'Effective.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.factoring_canonical
 
 /--
 info: 'Monimic.Grammar.Cell.bits_iff' depends on axioms: [propext]
@@ -175,24 +163,6 @@ info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Qu
 -/
 #guard_msgs in
 #print axioms Instance.PositionalWindow.count_certCost
-
-/--
-info: 'Factoring.snapshot_oracle' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.snapshot_oracle
-
-/--
-info: 'Factoring.endurance_iff_monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.endurance_iff_monotone
-
-/--
-info: 'Effective.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.certifiability_trilemma_impossibility
 
 /--
 info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -623,6 +593,108 @@ info: 'Factoring.record_all_least_owed' does not depend on any axioms
 #print axioms Factoring.record_all_least_owed
 
 /--
+info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.non_crossing
+
+/--
+info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.owes_iff_setting
+
+/--
+info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.verdicts_iff_profile
+
+/--
+info: 'Factoring.determination_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.determination_face
+
+/--
+info: 'Factoring.stratum_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.stratum_face
+
+/--
+info: 'Factoring.growth_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.growth_face
+
+/--
+info: 'Factoring.repair_determination' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_determination
+
+/--
+info: 'Factoring.repair_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_monotone
+
+/--
+info: 'Factoring.repair_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_certifiable
+
+/--
+info: 'Factoring.design_S_G' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.design_S_G
+
+/--
+info: 'Factoring.design_S_Eq' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.design_S_Eq
+
+/--
+info: 'Factoring.design_oracle_G' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.design_oracle_G
+
+/--
+info: 'Factoring.design_oracle_Eq' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.design_oracle_Eq
+
+/--
+info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.owes_witness_iff
+
+/--
+info: 'Factoring.asOf_joint_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOf_joint_monotone
+
+/--
+info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOfStar_verifiable
+
+/--
+info: 'Factoring.normal_form' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.normal_form
+
+/--
 info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
 -/
 #guard_msgs in
@@ -687,12 +759,6 @@ info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Instance.MonimicGrade.endures_not_closed
-
-/--
-info: 'Factoring.asOfAlong_verifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.asOfAlong_verifiable
 
 /--
 info: 'Factoring.refuted_verifiable' does not depend on any axioms
@@ -1291,17 +1357,17 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
     nothing. -/
 example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
-  | .witness => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
-  | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+  | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
+  | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
       PrimrecPred.computablePred (Primrec.eq.comp
         (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
       fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
-  | .watcher => fun h => h fun _ _ _ h _ => h
+  | .monotonicity => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
 example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .witness :=
+    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
 
 /-- The claim that the bit is set owes a witness under every design that
@@ -1310,8 +1376,8 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
 example (D : Type) (d : ℕ × ℕ → D) :
     Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
-      (fun _ ξ => ξ.2 = true) .witness :=
-  Factoring.record_all_least_owed counterGrowth recNumber d _ .witness
+      (fun _ ξ => ξ.2 = true) .determination :=
+  Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
     fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
 
 /-- A claim about a fact the domain cannot record, such as who holds a key,
@@ -1321,13 +1387,13 @@ example (D : Type) (d : ℕ × ℕ → D) :
     still no voucher is owed. -/
 example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .witness ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
     ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
     ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .watcher ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
     ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable Unit)
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
@@ -1349,8 +1415,8 @@ example (D : Type) (d : Record ℕ × Bool → D) :
     Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
-      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .voucher := by
-  refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .voucher ?_
+      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
+  refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .certifiability ?_
   rintro ⟨W, eW, Chk, hChk, hφ⟩
   letI := eW
   exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool

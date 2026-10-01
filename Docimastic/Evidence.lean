@@ -1,4 +1,4 @@
-import Core.Growth
+import Core.Owed.Cures
 
 /-!
 # Docimastic — Evidence: the evidence record and its two species
@@ -6,7 +6,7 @@ import Core.Growth
 The artifact instance's records are evidence records: a `Factoring.Record`
 whose entries are signed evidence about an artifact's parts, growing by
 inclusion (`Factoring.inclGrowth`). Evidence accumulates and nothing is
-erased, so the record is a monimograph in `Core.Growth`'s sense; a retracted
+erased, so the record is a growth that erases nothing (`Factoring.ErasesNothing`); a retracted
 item is one a later evaluation leaves out, read at a record that does not
 grow from the one that held it.
 

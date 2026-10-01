@@ -9,8 +9,10 @@ import Core.Operations.Reindex
 import Core.Operations.Design
 import Core.Operations.Connectives
 import Core.Operations.AtTheLog
-import Core.Growth
-import Core.Design
+import Core.Owed.Owes
+import Core.Owed.NonCrossing
+import Core.Owed.DesignReduction
+import Core.Owed.Cures
 
 /-!
 # Core — the model and its general results, Mathlib-free
@@ -74,10 +76,23 @@ Part 3, what happens to a claim under operations:
 * `Core.Operations.AtTheLog` — the constant and empty claims, and
   contamination on overlap.
 
-The modules not yet reorganized into parts:
-* `Core.Growth` — Refutation over any growth that erases nothing.
-* `Core.Design` — the trust a claim owes under a design (`Owes`), and the
-  least design over a domain's recordable facts (`record_all_least_owed`).
+Part 4, when verification fails, whom must you trust:
+* `Core.Owed.Owes` — the trust a claim owes, one party per condition
+  (`Owes`), and the least design over a domain's recordable facts
+  (`record_all_least_owed`).
+* `Core.Owed.NonCrossing` — the eight settings, each line with only its own
+  premises (`non_crossing`); trust owed read off them (`owes_iff_setting`);
+  the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
+  the faces of a failure (`determination_face`, `stratum_face`,
+  `growth_face`).
+* `Core.Owed.DesignReduction` — every design reduces to the bare record
+  (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
+  `owes_witness_iff`).
+* `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
+  `repair_monotone`, `repair_certifiable`); the closure of growth
+  (`Growth.star`) and the best repairs; the as-of restriction and uniform pins
+  (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
+  fact half (`refuted_verifiable`).
 
 The log's results at the oracle stratum are in the `Log` library
 (`Log.ListModel`).

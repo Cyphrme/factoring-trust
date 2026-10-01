@@ -177,3 +177,14 @@ Transport.liftingChain_checker	Transport.liftingChain_checker	retyped	3	its stat
 Transport.snapshotScheme_complete	Transport.snapshotScheme_complete	retyped	3	its statement names a connective or projection re-typed at this node
 Transport.snapshotScheme_imageSound	Transport.snapshotScheme_imageSound	retyped	3	its statement names a connective or projection re-typed at this node
 Transport.vcImageSound_of_enduringScheme_imageSound	Transport.vcImageSound_of_enduringScheme_imageSound	retyped	3	its statement names a connective or projection re-typed at this node
+Factoring.Owed	Checks.Strength.Base.ck4.Factoring.Owed	frozen	4	trust owed is indexed by the three conditions, not a type of its own
+Factoring.Owed	Factoring.Factor	replaced	4	the party owed is the condition whose failure owes it
+Factoring.Owes	Checks.Strength.Base.ck4.Factoring.Owes	frozen	4	indexed by Factor where it was indexed by Owed
+Factoring.Owes	Factoring.Owes	generalized	4	indexed by the three conditions, Factor
+Factoring.record_all_least_owed	Factoring.record_all_least_owed	generalized	4	stated for every condition, over Factor
+Factoring.asOf	Checks.Strength.Base.ck4.Factoring.asOf	frozen	4	the as-of restriction at the log is the general one at prefix growth
+Factoring.asOf	Factoring.asOfAlong	replaced	4	the as-of restriction along any growth, at prefix growth
+Factoring.asOf_monotone	Factoring.asOfAlong_monotone	replaced	4	monotone over any transitive growth
+Factoring.asOf_at_anchor	Factoring.asOfAlong_at_anchor	replaced	4	the claim itself at the anchor, along any growth
+Factoring.asOf_determined	Factoring.asOfAlong_determined	replaced	4	determined along any growth
+Factoring.asOf_eq_asOfAlong	Factoring.asOfAlong	replaced	4	the log restriction is asOfAlong itself

@@ -187,7 +187,7 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
 A record whose contents are entries is a list of them (`Record`). The general
 results never ask that a record be a list. Those that quantify over entries
 do: that an entry is present in the record (`present`), what growth may erase
-(`Core.Parameters.Erasure`), and Refutation's fact half (`Core.Growth`). They
+(`Core.Parameters.Erasure`), and Refutation's fact half (`Core.Owed.Cures`). They
 read the record's entries and nothing else of the list, and each holds over
 any growth of such records. -/
 

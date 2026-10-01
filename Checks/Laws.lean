@@ -29,7 +29,9 @@ starts or stops using a law fails the build.
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
   forms at the oracle (`Factoring.characterization_oracle`,
-  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`). Each is
+  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`), and the
+  general form at the oracle with the context hidden and growth, one of
+  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G`). Each is
   charged by the half a proof uses: the necessity half (`Iff.mp`) charges
   each condition its right side states, with Determination wherever it
   states Certifiability, since certifiability entails determination
@@ -119,8 +121,7 @@ def sufficiency : Law where
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
-    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
-      ``Factoring.determination_gate] },
+    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined] },
   { name := "Certifiability"
     decls := #[``Factoring.Verifiable.certifiable] },
   { name := "Endurance"
@@ -133,8 +134,7 @@ def laws : Array Law := #[
   { name := "Admission"
     decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
-      ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
+    decls := #[``Factoring.asOf_joint_monotone, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
     decls := #[``Instance.Identity.oneView_agreement_undetermined,
       ``Instance.Identity.oneView_agreement_no_scheme,
@@ -177,6 +177,8 @@ def halves : Array Halves :=
       mpr := suff },
     { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
+      mpr := suff },
     { decl := ``Effective.characterization, mp := enduring, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses the gate, building a checker for a determined

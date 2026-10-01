@@ -1,6 +1,5 @@
 import Core.Verification.AtTheLog
 import Core.Operations.Reindex
-import Core.Growth
 
 /-!
 # Transport — the R-conservation transport law

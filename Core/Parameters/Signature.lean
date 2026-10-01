@@ -16,7 +16,7 @@ component and names what classes it.
 | The split into the record and the context | forced | The record is what the verifier holds; a claim it decides is determined (`Certifiable.determined`, `Verifiable.collapse`, part 1). |
 | Binding, the injectivity of the commitment | forced exactly where growth is antisymmetric, for a preorder | `binding_iff_antisymm` (`Core.Parameters.Commitment`): records a commitment identifies grow into each other (`Commitment.ker'`); for a preorder, the commitment is the record up to mutual growth, and that quotient is itself a commitment (`quotientCommitment`); outside preorders binding can hold without antisymmetry (`every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Parameters.AtTheLog`). |
 | The commitment function in general | forced up to what verification sees | Records it identifies have the same growth neighbourhoods (`ker_nbhd`); for a preorder, they grow into each other (`Commitment.ker'`). Monotone claims cannot tell such records apart. |
-| What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Design`). |
+| What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Owed.DesignReduction`). |
 | The context type `X` | setting | What the verifier cannot see. Where it has one value, determination is vacuous (`subsingleton_context_trivializes`). |
 | The growth relation | setting | Whether and how the record changes: any reflexive relation, transitive or not. |
 | The stratum `S`, with its encodings | setting | What the verifier can compute; the oracle is its trivial value. |
