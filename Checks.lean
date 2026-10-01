@@ -149,7 +149,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Evidence.ProvenanceThreshold`); unlike standing on the seeds, it is not
   read off the roots (`Evidence.provenanceThreshold_not_hereditary`).
 * *the distance*: the number of the open surface's established parts
-  (`Evidence.distance`).
+  (`Evidence.distance`); past the provenance threshold, where it only falls
+  (`Evidence.distance_anti_evidence_of_provenanceThreshold`), it is called a
+  distance — below it, just that count.
 
 ## The laws
 
