@@ -223,7 +223,7 @@ decl	Docimastic.basis_mono_evidence	D37
 decl	Docimastic.basis_mono_closure	D38
 decl	Docimastic.closed_carries_vouch_in_basis	D39
 decl	Monimic.Grammar.rangeClaim_monotone	D40
-decl	Factoring.asOf_monotone	D41
+decl	Factoring.asOfAlong_monotone	D41
 decl	Factoring.asOf_enduring	D42
 decl	Monimic.PositionalGrammar.checkedFixed_sound	D43
 decl	Monimic.Positional.positionalFold_isLocalHom	D44
@@ -320,8 +320,8 @@ decl	Effective.PositionalHonest.row3_cannot_overclaim	D134
 decl	Factoring.eon_trilemma_impossibility	D135
 decl	Effective.certifiability_trilemma_impossibility	D136
 decl	Factoring.incl_not_antisymm	D137
-decl	Factoring.asOf	D138
-decl	Factoring.asOf_at_anchor	D139
+decl	Factoring.asOfAlong	D138
+decl	Factoring.asOfAlong_at_anchor	D139
 decl	Factoring.no_uniform_soundness_over_bool	D140
 decl	Factoring.subsingleton_context_trivializes	D141
 decl	Effective.Necessity.drop_context_unsound	D142

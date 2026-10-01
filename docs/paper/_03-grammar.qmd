@@ -51,13 +51,13 @@ A claim in a residue row is healed by one parameter edit (@tbl-healing) or, for 
 
 | Cure | Edits | Leaves |
 |:---|:----------|:------|
-| *Restriction* | the window, to $[a,b)$ or to an anchor record$\decl{Monimic.Grammar.rangeClaim_monotone}$$\decl{Factoring.asOf_monotone}$$\decl{Factoring.asOf_enduring}$ | nothing; it names no one |
+| *Restriction* | the window, to $[a,b)$ or to an anchor record$\decl{Monimic.Grammar.rangeClaim_monotone}$$\decl{Factoring.asOfAlong_monotone}$$\decl{Factoring.asOf_enduring}$ | nothing; it names no one |
 | *Vouch* | the measure: opaque, for a principal's attestation | that principal's word |
 | *Witness* | the measure: world, for a testimony entry | the witness to history |
 
 : The three cures. {#tbl-healing}
 
-<!-- obl:gram-healing final:proved/machine via:Factoring.asOf_monotone, Factoring.asOf_at_anchor, Factoring.asOf_enduring, Monimic.Grammar.rangeClaim_monotone, Docimastic.total_mono_evidence -->
+<!-- obl:gram-healing final:proved/machine via:Factoring.asOfAlong_monotone, Factoring.asOfAlong_at_anchor, Factoring.asOf_enduring, Monimic.Grammar.rangeClaim_monotone, Docimastic.total_mono_evidence -->
 
 A record realization carries dependency onto prefix and seedhood onto the empty record, which buys generality at a cost the calculus names: "this artifact was built from those" is fixed by the record only where the edges are entered, and elsewhere lands in one of the two witness-of-history rows, and the witness cure heals it. The builder has one decision. Record your derivation edges, and the standing calculus collapses into the monimic and the residue vanishes. Assert them instead, and keep full generality at one witness residue per undetermined dependency, and the standing calculus's results are then about the graph it was given. At entry level the same move is *attestation-addressed* naming, one digest over content and attestation: everything determinable about the attestation enters the record, only custody stays outside. Two calculi is the general case; one calculus is a property some domains have.$\claim{gram-design-dial}$
 <!-- obl:gram-design-dial final:proved/reader via:Docimastic.RecordRealization, Docimastic.openSurface_not_function_of_record, Factoring.determination_gate -->
