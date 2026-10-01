@@ -73,6 +73,42 @@ the last checkpoint at which `moves.py` exited 0. Until then nothing here is wea
 or removed without the maintainer's consent.
 -/
 
+/-! ## Frozen copies, checkpoint 2
+
+The collision family was stated over records of entries growing by prefix;
+it is now stated over any record type and growth. Two of its definitions
+change type with it. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength.Base.ck2.Factoring
+
+variable {Entry : Type}
+
+/-- Frozen: no collision, over records of entries. -/
+def NoCollision {Comm : Type} (Cw : Record Entry → Comm) : Prop := ∀ w w', Cw w = Cw w' → w = w'
+
+/-- Frozen: the preimage-carrying extension certificate, at the log. -/
+def preimageVC {Comm : Type} (Cw : Record Entry → Comm) :
+    Comm → Comm → Record Entry × Record Entry → Prop :=
+  fun h₀ h π => Cw π.1 = h₀ ∧ Cw π.2 = h ∧ π.1 ⊑ π.2
+
+theorem NoCollision.bridge {Comm : Type} (Cw : Record Entry → Comm) :
+    NoCollision Cw ↔ _root_.Factoring.NoCollision Cw :=
+  Iff.rfl
+
+/-- The log's certificate is the general one at the log's growth. -/
+theorem preimageVC.bridge {Comm : Type} (Cw : Record Entry → Comm) (h₀ h : Comm)
+    (π : Record Entry × Record Entry) :
+    preimageVC Cw h₀ h π ↔ _root_.Factoring.preimageVC (prefixGrowth Entry) Cw h₀ h π :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck2.Factoring
+
+end
+
 /-! ## Frozen copies, checkpoint 1
 
 The snapshot leg became the characterization at the discrete growth, and its
@@ -1507,6 +1543,67 @@ theorem Factoring.enforceable_iff_certifiable {R X : Type} {S : Stratum.{u}} (eR
         ⟨P, eP, V, hD, fun w t ht ξ => hs w t ht w ξ rfl, hc⟩⟩).trans
     ((_root_.Factoring.writeOnce_iff (discrete R) eR φ).trans
       ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩)
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 2 -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+universe u
+
+variable {Entry : Type}
+
+theorem Factoring.binding_forced_of_uniform_soundness {Comm : Type} (Cw : Record Entry → Comm)
+    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
+      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
+    ∀ w w', Cw w = Cw w' → w = w' :=
+  _root_.Factoring.binding_forced_of_uniform_soundness Cw huniform
+
+theorem Factoring.collision_extraction_reduction {Comm : Type} (Cw : Record Entry → Comm)
+    (Cert : Type) (Chk : Record Entry → Cert → Prop) (φ' : Record Entry → Prop)
+    (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t) (target : Record Entry) (c : Record Entry × Cert)
+    (hacc : Cw c.1 = Cw target ∧ Chk c.1 c.2) :
+    φ' target ∨ (c.1 ≠ target ∧ Cw c.1 = Cw target) :=
+  _root_.Factoring.collision_extraction_reduction Cw Cert Chk φ' hφ' target c hacc
+
+theorem Factoring.collision_extraction_reduction_of_noCollision {Comm : Type}
+    (Cw : Record Entry → Comm) (Cert : Type) (Chk : Record Entry → Cert → Prop)
+    (φ' : Record Entry → Prop) (hφ' : ∀ w, φ' w ↔ ∃ t, Chk w t)
+    (hnc : Base.ck2.Factoring.NoCollision Cw) (target : Record Entry)
+    (c : Record Entry × Cert) (hacc : Cw c.1 = Cw target ∧ Chk c.1 c.2) : φ' target :=
+  _root_.Factoring.collision_extraction_reduction_of_noCollision Cw Cert Chk φ' hφ'
+    ((Base.ck2.Factoring.NoCollision.bridge Cw).mp hnc) target c hacc
+
+theorem Factoring.preimageVC_completeness {Comm : Type} (Cw : Record Entry → Comm)
+    (w₀ w : Record Entry) (hext : w₀ ⊑ w) :
+    ∃ π, Base.ck2.Factoring.preimageVC Cw (Cw w₀) (Cw w) π :=
+  let ⟨π, hπ⟩ := _root_.Factoring.preimageVC_completeness (prefixGrowth Entry) Cw w₀ w hext
+  ⟨π, (Base.ck2.Factoring.preimageVC.bridge Cw _ _ π).mpr hπ⟩
+
+theorem Factoring.preimageVC_soundness_up_to_collision {Comm : Type} (Cw : Record Entry → Comm)
+    (w₀ w : Record Entry) (π : Record Entry × Record Entry)
+    (hvc : Base.ck2.Factoring.preimageVC Cw (Cw w₀) (Cw w) π) :
+    w₀ ⊑ w ∨ (π.1 ≠ w₀ ∧ Cw π.1 = Cw w₀) ∨ (π.2 ≠ w ∧ Cw π.2 = Cw w) :=
+  _root_.Factoring.preimageVC_soundness_up_to_collision (prefixGrowth Entry) Cw w₀ w π
+    ((Base.ck2.Factoring.preimageVC.bridge Cw _ _ π).mp hvc)
+
+/-- The guard cut at this checkpoint: Erasure's necessity at every stratum,
+    from the collapse, which makes every verifiable presence claim monotone,
+    and `erases_nothing_iff`, which reads that as erasing nothing. -/
+theorem Factoring.erases_nothing_of_presence_verifiable {Context : Type} [Nonempty Context]
+    {S : Stratum.{u}} (G : Growth (Record Entry)) {Comm : Type} {eC : S.Enc Comm}
+    {C : Record Entry → Comm}
+    (h : ∀ e, _root_.Factoring.Verifiable S eC C G.grow (present Context e)) :
+    ErasesNothing G :=
+  (erases_nothing_iff G).mpr fun e =>
+    ((h e).collapse G.refl).elim fun _ h' => h'.2
 
 end Checks.Strength
 

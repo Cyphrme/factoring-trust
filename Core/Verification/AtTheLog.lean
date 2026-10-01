@@ -3,15 +3,15 @@ import Core.Verification.Characterization
 /-!
 # Part 1, at the log
 
-The running example: records are finite lists of entries (`Record`), and a
-log grows by appending, the prefix order `⊑` (`Ext`), proved reflexive,
+The running example: a record of entries (`Record`, `Core.Verification.Model`)
+grows by appending, the prefix order `⊑` (`Ext`), proved reflexive,
 transitive and antisymmetric directly rather than borrowed from a typeclass;
 `prefixGrowth` is the log's `Growth`. The claims below are the examples part
 1 reads its conditions against, each under the name the rest of the
 development cites:
 
-* `present`: the entry `e` is in the record — determined and monotone, so
-  verifiable for good;
+* `present` (`Core.Verification.Model`): the entry `e` is in the record —
+  determined, and monotone at the log, so verifiable for good;
 * `contextClaim`: the context is `ξ₁` — it reads the world, not the record,
   so it is not determined and owes a witness;
 * `absenceClaim`: the entry `e` is not in the record — determined, and a
@@ -34,16 +34,6 @@ is up-closure of its projection (`monotone_iff_projUpClosed`).
 namespace Factoring
 
 variable {Entry Context : Type}
-
-/-- Records over an entry alphabet `Entry`: finite lists of entries. How a
-    record grows is a separate choice (`Growth`): by prefix (`prefixGrowth`),
-    by inclusion (`inclGrowth`), or any other reflexive relation. (`|·|`, the
-    length measure, is not modeled here; it is the effective stratum's
-    proof-size bound, and this package does not encode complexity bounds.) -/
-abbrev Record (Entry : Type) := List Entry
-
-/-- A claim about a record of entries, in a context. -/
-abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
 
 /-! ## The prefix order -/
 
@@ -83,13 +73,6 @@ theorem ext_antisymm {Entry : Type} {w w' : Record Entry} (h1 : w ⊑ w') (h2 : 
 def prefixGrowth (Entry : Type) : Growth (Record Entry) := ⟨Ext, ext_refl⟩
 
 /-! ## Presence -/
-
-/-- The claim that the entry `e` is present in the record. -/
-def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
-
-/-- A presence claim reads only the record. -/
-theorem present_determined (e : Entry) : Determined (present Context e) :=
-  fun _ _ _ => Iff.rfl
 
 /-- Appending can only add entries, so a membership witness for `w`
     survives to any `w'` extending it: presence is monotone over prefix

@@ -97,3 +97,16 @@ Factoring.subsingleton_context_trivializes	Factoring.subsingleton_context_trivia
 Factoring.snapshotVerifier	Checks.Strength.Base.ck1.Factoring.snapshotVerifier	frozen	1	removed with the snapshot leg's own construction
 Factoring.snapshotVerifier	Factoring.enduringVerifier	replaced	1	the snapshot leg is the characterization at the discrete growth, whose verifier is the enduring one over the equality commitment
 Factoring.snapshotVerifier_sound	Factoring.enduringVerifier_sound	replaced	1	the enduring verifier's soundness at the equality commitment
+Checks.overwriteGrowth	Factoring.overwriteGrowth	rename	2	part 2's own instance of growth that erases
+Checks.overwriteCommitment	Factoring.overwriteCommitment	rename	2	part 2's own instance of growth that erases
+Factoring.binding_forced_of_uniform_soundness	Factoring.binding_forced_of_uniform_soundness	generalized	2	stated over any record type
+Factoring.NoCollision	Factoring.NoCollision	generalized	2	stated over any record type and growth
+Factoring.collision_extraction_reduction	Factoring.collision_extraction_reduction	generalized	2	stated over any record type and growth
+Factoring.collision_extraction_reduction_of_noCollision	Factoring.collision_extraction_reduction_of_noCollision	generalized	2	stated over any record type and growth
+Factoring.preimageVC	Factoring.preimageVC	generalized	2	stated over any record type and growth
+Factoring.preimageVC_completeness	Factoring.preimageVC_completeness	generalized	2	stated over any record type and growth
+Factoring.preimageVC_soundness_up_to_collision	Factoring.preimageVC_soundness_up_to_collision	generalized	2	stated over any record type and growth
+Factoring.collisionCommitment	Factoring.collisionCommitment	generalized	2	stated over any record type and growth
+Factoring.NoCollision	Checks.Strength.Base.ck2.Factoring.NoCollision	frozen	2	re-typed over any record type and growth
+Factoring.preimageVC	Checks.Strength.Base.ck2.Factoring.preimageVC	frozen	2	re-typed over any record type and growth
+Checks.ListsOnly.allowlist	Checks.ListsOnly.governed	replaced	2	the allowlist emptied: every general Core module is held to the rule

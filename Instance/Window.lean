@@ -312,7 +312,7 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
     by the injectivity `prefix_commitment_binds Γ` gives, which is also exactly what
     makes it sound. Confirms
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
-    individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
+    individually — the non-vacuity witness `Factoring.idCommitment` supplies
     for `Commitment` itself. -/
 def exactOpener (μ : Entry → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk

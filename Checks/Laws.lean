@@ -129,9 +129,7 @@ def laws : Array Law := #[
     decls := #[``Factoring.binding_forced_of_uniform_soundness,
       ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
-    decls := #[``Factoring.presence_endures_iff_erases_nothing,
-      ``Factoring.erases_nothing_of_presence_verifiable,
-      ``Effective.presence_endures_iff_erases_nothing] },
+    decls := #[``Factoring.presence_endures_iff_erases_nothing] },
   { name := "Admission"
     decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"

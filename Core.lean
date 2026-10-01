@@ -1,9 +1,11 @@
 import Core.Verification.Model
 import Core.Verification.Characterization
 import Core.Verification.AtTheLog
+import Core.Parameters.Signature
+import Core.Parameters.Commitment
+import Core.Parameters.Erasure
+import Core.Parameters.AtTheLog
 import Core.Growth
-import Core.Commitment
-import Core.CollisionExtraction
 import Core.Design
 
 /-!
@@ -36,14 +38,22 @@ Part 1, when a claim can be verified for good:
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
   `isTip`, `happened`).
 
+Part 2, why the model is what it is:
+* `Core.Parameters.Signature` — the component table: each component of the
+  model forced, absorbed, a setting, a clause of the problem, or one of the
+  three regularity hypotheses, named there once.
+* `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
+  `Commitment.ker'`), binding where growth is antisymmetric and from uniform
+  soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
+  (`snapshot_needs_binding`), and collision extraction.
+* `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
+  characterized by Erasure (`presence_endures_iff_erases_nothing`), with
+  inclusion and overwriting as its two sides.
+* `Core.Parameters.AtTheLog` — binding at the log (`prefix_commitment_binds`)
+  and incompressibility.
+
 The modules not yet reorganized into parts:
-* `Core.Growth` — growth that erases nothing (`ErasesNothing`), characterized
-  by Erasure (`presence_endures_iff_erases_nothing`), with inclusion as an
-  instance, and Refutation over any such growth.
-* `Core.Commitment` — binding forced by the extension check at the log
-  (`prefix_commitment_binds`), and incompressibility.
-* `Core.CollisionExtraction` — the collision-extraction reduction and the
-  commitment it builds from collision resistance.
+* `Core.Growth` — Refutation over any growth that erases nothing.
 * `Core.Design` — what the record carries: determination and certifiability
   under a design, the trust a claim owes (`Owes`), and the least design over a
   domain's recordable facts (`record_all_least_owed`).

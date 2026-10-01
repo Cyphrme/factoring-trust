@@ -316,11 +316,11 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Co
 /-! ## A decidable checker for `splitClaim`
 
 `viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
-general over the abstract `Entry`. `Core.Commitment.extDec`/`extDec_iff` already
+general over the abstract `Entry`. `Factoring.extDec`/`extDec_iff` already
 supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
 `splitClaimDec` below reuses that procedure rather than re-deriving prefix
 comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
-pattern (`Core.Commitment`'s "computable commitment witness" section). -/
+pattern (`Log.ListModel`'s "deciding the prefix order" section). -/
 
 /-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
     check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
@@ -330,7 +330,7 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     extDec (w.filter (fun e => ! tag e)) (w.filter tag)
 
 /-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
-    mirrors `Core.Commitment.extDec_iff`. `splitClaim` is `Determined`
+    mirrors `Factoring.extDec_iff`. `splitClaim` is `Determined`
     (`splitClaim_determined`), so the context argument is immaterial; the
     equivalence is stated for an arbitrary `ξ`.
 

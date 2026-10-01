@@ -182,6 +182,39 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
     Prop :=
   Certifiable S (S.prod eR eX) (fun (p : R × X) (_ : Unit) => φ p.1 p.2)
 
+/-! ## Records of entries
+
+A record whose contents are entries is a list of them (`Record`). The general
+results never ask that a record be a list. Those that quantify over entries
+do: that an entry is present in the record (`present`), what growth may erase
+(`Core.Parameters.Erasure`), and Refutation's fact half (`Core.Growth`). They
+read the record's entries and nothing else of the list, and each holds over
+any growth of such records. -/
+
+section Records
+
+variable {Entry Context : Type}
+
+/-- Records over an entry alphabet `Entry`: finite lists of entries. How a
+    record grows is a separate choice (`Growth`): by appending at the log
+    (`Core.Verification.AtTheLog`), by inclusion (`inclGrowth`), or any other
+    reflexive relation. (`|·|`, the
+    length measure, is not modeled here; it is the effective stratum's
+    proof-size bound, and this package does not encode complexity bounds.) -/
+abbrev Record (Entry : Type) := List Entry
+
+/-- A claim about a record of entries, in a context. -/
+abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
+
+/-- The claim that the entry `e` is present in the record. -/
+def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
+
+/-- A presence claim reads only the record. -/
+theorem present_determined (e : Entry) : Determined (present Context e) :=
+  fun _ _ _ => Iff.rfl
+
+end Records
+
 /-- A scheme for `φ` at `S`, over the commitment function `C`: a certificate
     type and its encoding, a verifier in `S` reading a committed value and a
     certificate, and completeness, stated as a certificate's existence, never as

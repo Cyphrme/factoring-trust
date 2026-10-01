@@ -653,12 +653,6 @@ info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms
 #print axioms Effective.Conservation.erasurePullback_certifiable_iff
 
 /--
-info: 'Factoring.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
--/
-#guard_msgs in
-#print axioms Factoring.erases_nothing_of_presence_verifiable
-
-/--
 info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -1212,7 +1206,10 @@ example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .vouched)]
     Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel
 
-/-! ### (q) the erasure lemma, both ways -/
+/-! ### (q) the erasure lemma: the log's side
+
+Its other side, growth that overwrites, is part 2's own instance
+(`Factoring.overwrite_erases`, `Factoring.overwrite_presence_not_verifiable`). -/
 
 /-- Prefix growth erases nothing: appending keeps every entry, so a log is a
     monimograph. -/
@@ -1230,24 +1227,6 @@ example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := �
     (prefixGrowth ℕ).grow (present Bool e) :=
   (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment).mp
     fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
-
-/-- Growth that may overwrite the record: any record may follow any other. -/
-def overwriteGrowth : Factoring.Growth (Record ℕ) := ⟨fun _ _ => True, fun _ => trivial⟩
-
-/-- Growth that may overwrite erases: `[0]` may be followed by `[]`. -/
-example : ¬ ErasesNothing overwriteGrowth := fun h =>
-  absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
-
-/-- The identity commitment to records that may be overwritten. -/
-def overwriteCommitment : Factoring.Commitment overwriteGrowth (Record ℕ) :=
-  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
-
-/-- A record that may be overwritten erases: some presence claim does not
-    endure, since `[0]` may be followed by `[]`. -/
-example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
-    overwriteGrowth.grow (present Bool e) := fun h =>
-  absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
-    [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-! ### (r) positional context-blindness at `Context := Bool` -/
 
@@ -1491,7 +1470,7 @@ info: every imported module's root is a project or dependency root, and the lake
 #roots_guard
 
 /--
-info: the list model appears only in allowlisted Core modules and at the log
+info: the list model appears only at the log
 -/
 #guard_msgs in
 #lists_only
