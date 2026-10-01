@@ -36,7 +36,7 @@ theorem member_certifiable (c : Nat.Partrec.Code) :
       ComputablePred.computable_iff.2 ⟨fun _ => true, Computable.const _, by funext; simp⟩,
       fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ _ => hd⟩⟩
   · obtain ⟨W, eW, Chk, hChk, hiff⟩ :=
-      Effective.NoBestRepair.ne_certifiable (Entry := Entry) [codeEntry c]
+      Effective.NoBestRepair.ne_certifiable (R := Record Entry) [codeEntry c]
     exact ⟨W, eW, Chk, hChk, fun w ξ =>
       ⟨fun h => (hiff w ξ).1 fun he => hd (h he), fun h he => absurd he ((hiff w ξ).2 h)⟩⟩
 
