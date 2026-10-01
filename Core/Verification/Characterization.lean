@@ -110,8 +110,8 @@ theorem Verifiable.certifiable (hS : S.Closed) {Comm : Type} {eR : S.Enc R}
 
 Read an admission check as a verifier that holds the record itself: a
 checker at a stratum that reads the record being written and a certificate
-its proposer supplies (`Sound`, `Permissive`, `Enforceable`). The law has two
-clauses, over the record's growth `G` and any stratum, with no closure:
+its proposer supplies. The law has two clauses, over the record's growth `G`
+and any stratum, with no closure:
 
 * left unchecked, a claim that holds is kept at every later record, in every
   context, exactly when it is monotone over `G` (`Monotone` itself);
@@ -120,43 +120,15 @@ clauses, over the record's growth `G` and any stratum, with no closure:
   every later record exactly when it is also certifiable at the stratum
   (`writeOnce_iff`): `Verifiable` at the identity commitment, which needs no
   admissibility hypothesis.
-
-An exact admission check, one that admits precisely the records where the
-claim holds, is a certifier: `Enforceable` and `Certifiable` are the same
-data, rearranged (`enforceable_iff_certifiable`). -/
-
-/-- An admission check `Chk` is sound for `φ`: it admits no record where `φ`
-    fails, in any context. -/
-def Sound {W : Type} (Chk : R → W → Prop) (φ : R → X → Prop) : Prop :=
-  ∀ w t, Chk w t → ∀ ξ, φ w ξ
-
-/-- An admission check `Chk` is permissive for `φ`: it refuses no record
-    where `φ` holds. -/
-def Permissive {W : Type} (Chk : R → W → Prop) (φ : R → X → Prop) : Prop :=
-  ∀ w ξ, φ w ξ → ∃ t, Chk w t
-
-/-- `φ` is enforceable at `S`: some admission check in `S` is sound and
-    permissive. -/
-def Enforceable (S : Stratum.{u}) (eR : S.Enc R) (φ : R → X → Prop) : Prop :=
-  ∃ (W : Type) (eW : S.Enc W) (Chk : R → W → Prop),
-    S.Dec (S.prod eR eW) (fun p => Chk p.1 p.2) ∧ Sound Chk φ ∧ Permissive Chk φ
-
-/-- **An exact admission check is a certifier.** A sound and permissive
-    admission check at `S` exists iff `φ` is certifiable at `S` — the same
-    data, rearranged. Not a clause of the law itself. -/
-theorem enforceable_iff_certifiable (eR : S.Enc R) (φ : R → X → Prop) :
-    Enforceable S eR φ ↔ Certifiable S eR φ := by
-  constructor
-  · rintro ⟨W, eW, Chk, hD, hs, hp⟩
-    exact ⟨W, eW, Chk, hD, fun w ξ => ⟨hp w ξ, fun ⟨t, ht⟩ => hs w t ht ξ⟩⟩
-  · rintro ⟨W, eW, Chk, hD, h⟩
-    exact ⟨W, eW, Chk, hD, fun w t ht ξ => (h w ξ).mpr ⟨t, ht⟩, fun w ξ hφ => (h w ξ).mp hφ⟩
+-/
 
 /-- **Admission, checked once.** A single admission check — one that admits
     every `φ`-record, and whose admission keeps `φ` at every later record
     with no further check — exists in `S` iff `φ` is certifiable at `S` and
     monotone over `G`: `Verifiable` at the identity commitment, over `G`
-    itself, at every stratum. The law's checked-once clause. -/
+    itself, at every stratum. The law's checked-once clause. An exact
+    admission check, one that admits precisely the records where the claim
+    holds, is a certifier, by `Certifiable`'s definition. -/
 theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     Verifiable S eR id G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
   constructor
