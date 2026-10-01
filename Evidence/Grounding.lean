@@ -8,12 +8,12 @@ removes a seed from the open surface (`seed_mem_openSurface`, in
 `Evidence.Accounting`), and no scheme discharges a seed's binding claim
 (`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
 proves the other half: the seeds are
-also attainable. An artifact reaches the total ceiling under some evidence
-record exactly when every leaf of its closure is a declared seed, every
+also attainable. Some evidence record brings an artifact to stand on its
+seeds exactly when every leaf of its closure is a declared seed, every
 derived part passes the domain's admission and closure checks, and, if it
 has a derived part at all, the policy admits a voucher and a corroborator
 (`attainable_iff`). So the seeds are the least the open surface can be,
-when the ceiling is reachable (`seeds_least`).
+when some evidence brings the artifact there (`seeds_least`).
 
 ## The weakest link
 
@@ -26,11 +26,12 @@ closure fails at its weakest member.
 ## Attainability
 
 The evidence record that vouches for and corroborates every derived part
-(`fullEvidence`) reaches the ceiling whenever the artifact's leaves are
-seeds and its derived parts pass their checks (`total_attainable`).
-Conversely, at the ceiling every leaf is a seed, every derived part passes
+(`fullEvidence`) brings the artifact to stand on its seeds whenever its
+leaves are seeds and its derived parts pass their checks
+(`standsOnSeeds_attainable`). Conversely, when it stands on its seeds every
+leaf is a seed, every derived part passes
 its checks, and the policy admits whom the evidence needs
-(`total_necessary`). The five conditions `attainable_iff` sets are
+(`standsOnSeeds_necessary`). The five conditions `attainable_iff` sets are
 independent: every pattern of them is realized, by an artifact, its checks
 and a policy (`attainable_conditions_independent`).
 
@@ -38,9 +39,10 @@ and a policy (`attainable_conditions_independent`).
 
 The number of distinct non-seed parts still open (`owedCount`) never rises
 as evidence arrives, at every evidence record (`owedCount_anti`), and it is
-zero exactly at the ceiling (`owedCount_eq_zero_iff`). Reaching the ceiling
-is driving it to zero, which some evidence record does exactly when the
-ceiling is attainable (`attainable_iff`).
+zero exactly when the artifact stands on its seeds
+(`owedCount_eq_zero_iff`). Coming to stand on the seeds is driving it to
+zero, which some evidence record does exactly when `attainable_iff`'s
+conditions hold.
 -/
 
 namespace Evidence
@@ -189,17 +191,17 @@ def fullEvidence (s₀ s₁ : Signer) (a : Node Payload) : EvidenceRecord Signer
     | .derived i p _ => [.vouch s₀ i (labelOf p), .corroboration s₁ i]
     | .ground _ _ => []
 
-/-- **The ceiling is attainable** when every leaf is a declared seed and
+/-- **Standing on the seeds is attainable** when every leaf is a declared seed and
     every derived part passes its checks, by the evidence record that
     vouches for and corroborates every derived part, under a policy
     admitting its voucher and its corroborator. -/
-theorem total_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = true)
+theorem standsOnSeeds_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = true)
     (hc : P.admittedCorroborator s₁ = true) (a : Node Payload)
     (hleaf : ∀ m ∈ depclosure a, ∀ i, m ≠ .ground i false)
     (hchk : ∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
       wellFormed p = true ∧ closureOk p = true) :
-    Total wellFormed labelOf closureOk P (fullEvidence labelOf s₀ s₁ a) a := by
-  rw [total_iff_every_nonseed_closed]
+    StandsOnSeeds wellFormed labelOf closureOk P (fullEvidence labelOf s₀ s₁ a) a := by
+  rw [standsOnSeeds_iff_every_nonseed_closed]
   intro m hm hns
   refine (closed_iff_weakest_link wellFormed labelOf closureOk P _ m).2 ⟨hns, fun n hn => ?_⟩
   have hna : n ∈ depclosure a := depclosure_mono a m hm hn
@@ -221,17 +223,17 @@ theorem total_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = tru
         Bool.and_eq_true, List.any_eq_true]
       exact ⟨⟨_, hvmem, by simp [hv]⟩, ⟨_, hcmem, by simp [hc, Node.id]⟩⟩
 
-/-- **What the ceiling needs.** At the total ceiling every leaf is a
+/-- **What standing on the seeds needs.** Then every leaf is a
     declared seed, every derived part passes its checks, and, if any derived
     part exists, the policy admits a voucher and a corroborator. -/
-theorem total_necessary (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (h : Total wellFormed labelOf closureOk P σ a) :
+theorem standsOnSeeds_necessary (σ : EvidenceRecord Signer Label) (a : Node Payload)
+    (h : StandsOnSeeds wellFormed labelOf closureOk P σ a) :
     (∀ m ∈ depclosure a, ∀ i, m ≠ .ground i false) ∧
       (∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
         wellFormed p = true ∧ closureOk p = true) ∧
       ((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
         (∃ s, P.admittedVoucher s = true) ∧ (∃ s, P.admittedCorroborator s = true)) := by
-  have hT := (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).1 h
+  have hT := (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).1 h
   have hloc : ∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
       localOk wellFormed labelOf closureOk P σ (.derived i p xs) = true := by
     rintro m hm i p xs rfl
@@ -259,23 +261,23 @@ theorem total_necessary (σ : EvidenceRecord Signer Label) (a : Node Payload)
       | corroboration s t => simp only [Bool.and_eq_true] at he2; exact ⟨s, he2.1⟩
       | vouch s t l => simp at he2
 
-/-- **Attainability, whole.** Some evidence record brings `a` to the ceiling
-    exactly when its leaves are seeds, its derived parts pass their checks,
+/-- **Attainability, whole.** Some evidence record brings `a` to stand on
+    its seeds exactly when its leaves are seeds, its derived parts pass their checks,
     and the policy admits whom the evidence needs. -/
 theorem attainable_iff (a : Node Payload) :
-    (∃ σ : EvidenceRecord Signer Label, Total wellFormed labelOf closureOk P σ a) ↔
+    (∃ σ : EvidenceRecord Signer Label, StandsOnSeeds wellFormed labelOf closureOk P σ a) ↔
       (∀ m ∈ depclosure a, ∀ i, m ≠ .ground i false) ∧
         (∀ m ∈ depclosure a, ∀ i p xs, m = .derived i p xs →
           wellFormed p = true ∧ closureOk p = true) ∧
         ((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
           (∃ s, P.admittedVoucher s = true) ∧ (∃ s, P.admittedCorroborator s = true)) := by
   constructor
-  · rintro ⟨σ, h⟩; exact total_necessary wellFormed labelOf closureOk P σ a h
+  · rintro ⟨σ, h⟩; exact standsOnSeeds_necessary wellFormed labelOf closureOk P σ a h
   · rintro ⟨hleaf, hchk, hpol⟩
     by_cases hd : ∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs
     · obtain ⟨⟨s₀, hv⟩, ⟨s₁, hc⟩⟩ := hpol hd
-      exact ⟨_, total_attainable wellFormed labelOf closureOk P s₀ s₁ hv hc a hleaf hchk⟩
-    · refine ⟨[], (total_iff_every_nonseed_closed wellFormed labelOf closureOk P [] a).2 ?_⟩
+      exact ⟨_, standsOnSeeds_attainable wellFormed labelOf closureOk P s₀ s₁ hv hc a hleaf hchk⟩
+    · refine ⟨[], (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P [] a).2 ?_⟩
       intro m hm hns
       cases m with
       | derived i p xs => exact absurd ⟨_, hm, i, p, xs, rfl⟩ hd
@@ -313,12 +315,13 @@ theorem attainable_conditions_independent (b₁ b₂ b₃ b₄ b₅ : Bool) :
     fun _ => b₂, fun _ => b₃, ⟨fun _ => b₅, fun _ => b₄⟩, ?_⟩
   cases b₁ <;> cases b₂ <;> cases b₃ <;> cases b₄ <;> cases b₅ <;> simp [dc_leaf, dc_nil]
 
-/-- **The seeds are the least the open surface can be, when the ceiling is
-    reachable.** No evidence record removes a seed, and when some record
-    reaches the ceiling, some record leaves exactly the seeds: the seed set
+/-- **The seeds are the least the open surface can be, when the artifact
+    can stand on them.** No evidence record removes a seed, and when some
+    record brings it to stand on its seeds, some record leaves exactly the
+    seeds: the seed set
     is the least open surface, under inclusion, over all evidence records. -/
 theorem seeds_least (a : Node Payload)
-    (hatt : ∃ σ : EvidenceRecord Signer Label, Total wellFormed labelOf closureOk P σ a) :
+    (hatt : ∃ σ : EvidenceRecord Signer Label, StandsOnSeeds wellFormed labelOf closureOk P σ a) :
     (∀ σ : EvidenceRecord Signer Label, ∀ m ∈ depclosure a, m.seed? = true →
       m ∈ openSurface wellFormed labelOf closureOk P σ a) ∧
       ∃ σ : EvidenceRecord Signer Label, ∀ m,
@@ -347,10 +350,11 @@ theorem owedCount_anti [DecidableEq Payload] {σ σ' : EvidenceRecord Signer Lab
   simp only [List.mem_filter] at hm ⊢
   exact ⟨openSurface_anti_evidence wellFormed labelOf closureOk P hg a m hm.1, hm.2⟩
 
-/-- **No part is still owed exactly at the ceiling.** -/
+/-- **No part is still owed exactly when the artifact stands on its
+    seeds.** -/
 theorem owedCount_eq_zero_iff [DecidableEq Payload] (σ : EvidenceRecord Signer Label)
     (a : Node Payload) :
-    owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Total wellFormed labelOf closureOk P σ a := by
+    owedCount wellFormed labelOf closureOk P σ a = 0 ↔ StandsOnSeeds wellFormed labelOf closureOk P σ a := by
   rw [owedCount, card_eq_zero_iff, List.filter_eq_nil_iff]
   exact ⟨fun h m hm => by simpa using h m hm, fun h m hm => by simp [h m hm]⟩
 

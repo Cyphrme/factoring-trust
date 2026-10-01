@@ -2,7 +2,7 @@ import Evidence.Claim
 import Evidence.Distinct
 
 /-!
-# Evidence — Accounting: the open surface, the assumption basis, and `Total`
+# Evidence — Accounting: the open surface, the assumption basis, and `StandsOnSeeds`
 
 `classify` judges one part; an artifact is its whole dependency closure. This
 module reads the per-part verdicts over a closure, stated over the abstract
@@ -11,15 +11,16 @@ domain's own field list.
 
 * `openSurface`, the parts not closed, and `basis`, the admitted evidence the
   closed and established parts rest on;
-* `Total`, the open surface holding nothing but seeds, which is every
-  non-seed part closed (`total_iff_every_nonseed_closed`);
-* `ProvenanceThreshold`, every non-seed part established, which `Total`
-  implies and does not follow from (`total_subset_provenanceThreshold`,
-  `provenanceThreshold_not_total`);
+* `StandsOnSeeds`, the open surface holding nothing but seeds, which is every
+  non-seed part closed (`standsOnSeeds_iff_every_nonseed_closed`);
+* `ProvenanceThreshold`, every non-seed part established, which `StandsOnSeeds`
+  implies and does not follow from (`standsOnSeeds_subset_provenanceThreshold`,
+  `provenanceThreshold_not_standsOnSeeds`);
 * `distance`, the number of distinct parts established and not yet closed.
 
-At `Total` every non-seed part carries both evidence species in the basis,
-each naming that part (`total_carries_both_species`). As the evidence record
+When an artifact stands on its seeds, every non-seed part carries both
+evidence species in the basis, each naming that part
+(`standsOnSeeds_carries_both_species`). As the evidence record
 grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
 the threshold is met.
@@ -134,14 +135,17 @@ theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload �
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
       exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
 
-/-- **`Total(a)`**: the open surface contains nothing but genesis seeds —
-    every non-seed closure member is `closed`. -/
-def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+/-- **`StandsOnSeeds(a)`**: an artifact stands on its seeds at an evidence
+    record when every part it stands on is closed there or is a declared
+    seed, that is, when its open surface is its seeds; equivalently its own
+    grade is closed or it is itself a seed; some evidence brings it there
+    exactly when `attainable_iff` holds. -/
+def StandsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
   ∀ m ∈ openSurface wellFormed labelOf closureOk P σ a, m.seed? = true
 
 /-- **`ProvenanceThreshold(a)`**: the provenance threshold, the lower end of the
-    interval whose upper end is `Total`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
+    interval whose upper end is `StandsOnSeeds`, stated NODE-WISE — every non-seed member of `a`'s closure is itself
     `established`: its own `wellFormed` passes over its own payload, and an
     admitted vouch names its own `id` at its own `labelOf` payload. "Nothing
     anonymous": no non-seed part of the closure stands on testimony that
@@ -153,12 +157,12 @@ def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closure
     `established` is computed at THIS member's own `(id, payload)` pair
     directly, never searched for elsewhere.
 
-    Still deliberately weaker than `Total`: a member can satisfy
+    Still deliberately weaker than `StandsOnSeeds`: a member can satisfy
     `established` while still failing `closureOk`, `corroborated`, or
-    recursive closure — everything else `Total` additionally demands
-    (`total_iff_every_nonseed_closed`). A non-seed `.ground` member has no
+    recursive closure — everything else `StandsOnSeeds` additionally demands
+    (`standsOnSeeds_iff_every_nonseed_closed`). A non-seed `.ground` member has no
     payload to gate or vouch for, so it can never satisfy the existential
-    below — the same exclusion `Total` makes, forced here by `m`'s shape. -/
+    below — the same exclusion `StandsOnSeeds` makes, forced here by `m`'s shape. -/
 def ProvenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
   ∀ m ∈ depclosure a, m.seed? = false →
@@ -260,7 +264,7 @@ theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → 
   exact (named w').mpr (names_mono hg ((named w).mp hφ))
 
 -- ===========================================================================
--- Distance to the ceiling
+-- Distance to standing on the seeds
 -- ===========================================================================
 
 /-- **`distance(a)`**: the number of distinct parts of `openSurface … a`
@@ -330,23 +334,23 @@ theorem distance_eq_card_established [DecidableEq Payload] (wellFormed : Payload
       fun hv => h ((vouched_iff wellFormed labelOf closureOk P σ m).mp hv).1
     simp [this, h]
 
-/-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
-    `Total` puts every open-surface member into `.given` alone
+/-- **`distance_eq_zero_of_standsOnSeeds`**: `StandsOnSeeds` forces `distance` to zero.
+    `StandsOnSeeds` puts every open-surface member into `.given` alone
     (`m.seed? = true`, and `seeds_are_given` is the only bucket a seed ever
     reaches — `vouched` is a non-seed bucket by that same lemma's
     contrapositive), so no open-surface member can classify `.vouched`
-    and `distance`'s filter keeps nothing: at the ceiling, no distance
-    remains. -/
-theorem distance_eq_zero_of_total [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    and `distance`'s filter keeps nothing: an artifact standing on its
+    seeds has no distance left. -/
+theorem distance_eq_zero_of_standsOnSeeds [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (hTotal : Total wellFormed labelOf closureOk P σ a) :
+    (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a) :
     distance wellFormed labelOf closureOk P σ a = 0 := by
   simp only [distance, card_eq_zero_iff, List.filter_eq_nil_iff]
   intro m hmem
   simp only [decide_eq_true_eq]
   intro hattest
   have hgiven : classify wellFormed labelOf closureOk P σ m = .given :=
-    seeds_are_given wellFormed labelOf closureOk P σ m (hTotal m hmem)
+    seeds_are_given wellFormed labelOf closureOk P σ m (hstands m hmem)
   rw [hgiven] at hattest
   exact absurd hattest (by decide)
 
@@ -366,20 +370,20 @@ theorem seed_mem_openSurface (wellFormed : Payload → Bool) (labelOf : Payload 
     seeds_are_given wellFormed labelOf closureOk P σ m hseed
   simp [this]
 
-/-- **`total_iff_every_nonseed_closed`**: `Total a` holds iff every non-seed
+/-- **`standsOnSeeds_iff_every_nonseed_closed`**: `StandsOnSeeds a` holds iff every non-seed
     member of `a`'s closure classifies `closed` — the direct unfolding of
     "the open surface contains nothing but seeds," bypassing the
     `openSurface` filter at call sites. -/
-theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem standsOnSeeds_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a : Node Payload) :
-    Total wellFormed labelOf closureOk P σ a ↔
+    StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
       ∀ m ∈ depclosure a, m.seed? = false → classify wellFormed labelOf closureOk P σ m = .closed := by
   constructor
-  · intro hTotal m hmem hnotseed
+  · intro hstands m hmem hnotseed
     by_cases hnc : classify wellFormed labelOf closureOk P σ m = .closed
     · exact hnc
-    · exact absurd (hTotal m (by simp only [openSurface, List.mem_filter]; exact ⟨hmem, by simp [hnc]⟩))
+    · exact absurd (hstands m (by simp only [openSurface, List.mem_filter]; exact ⟨hmem, by simp [hnc]⟩))
         (by simp [hnotseed])
   · intro h m hmemSurface
     simp only [openSurface, List.mem_filter] at hmemSurface
@@ -388,19 +392,19 @@ theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf 
     · exact hnotseed
     · exact absurd (h m hmem (by simpa using hnotseed)) (by simpa using hnc)
 
-/-- One unclosed non-seed member anywhere in the closure defeats `Total` —
+/-- One unclosed non-seed member anywhere in the closure defeats `StandsOnSeeds` —
     the safety display: a node whose verification did not close cannot be hidden
-    by any policy or evidence record; it sits in the open surface and `Total`
-    fails. The contrapositive of `total_iff_every_nonseed_closed`'s forward
+    by any policy or evidence record; it sits in the open surface and `StandsOnSeeds`
+    fails. The contrapositive of `standsOnSeeds_iff_every_nonseed_closed`'s forward
     direction, named because it is the sentence instances quote against
-    their defeated-`Total` witnesses. -/
-theorem unclosed_member_defeats_total (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    their defeated-`StandsOnSeeds` witnesses. -/
+theorem unclosed_member_defeats_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a m : Node Payload) (hmem : m ∈ depclosure a) (hnotSeed : m.seed? = false)
     (hnc : classify wellFormed labelOf closureOk P σ m ≠ .closed) :
-    ¬ Total wellFormed labelOf closureOk P σ a :=
-  fun hTotal =>
-    hnc ((total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal m hmem hnotSeed)
+    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ a :=
+  fun hstands =>
+    hnc ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed)
 
 /-- Every `closed` member of `a`'s closure carries a policy-admitted
     corroboration **targeting that member** enumerated in `basis a` — the
@@ -464,31 +468,31 @@ theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf :
       exact ⟨_, hmem, by simp [Node.id, hest]⟩
   | corroboration s t => simp at hematch
 
-/-- Packaged enumeration: under `Total a`, EVERY non-seed member of `a`'s
+/-- Packaged enumeration: under `StandsOnSeeds a`, EVERY non-seed member of `a`'s
     closure is `derived` and carries both evidence species in `basis a`,
     each pinned to THAT member — a corroboration targeting its own `id`, and
-    a vouch for its own `id` at `labelOf` its own payload. `Total` forces each
-    non-seed member `closed` (`total_iff_every_nonseed_closed`) and a
+    a vouch for its own `id` at `labelOf` its own payload. `StandsOnSeeds` forces each
+    non-seed member `closed` (`standsOnSeeds_iff_every_nonseed_closed`) and a
     `closed` member is never `ground` (`ground_never_closed`), from which
     both per-member halves above apply. This is the "nothing is silently
-    trusted at the ceiling" display: the enumeration ranges over the whole
+    trusted when an artifact stands on its seeds" display: the enumeration ranges over the whole
     closure, not just the root, and a counted item can stand in for another
     member only where the two share an `id` — i.e. are the same principal
     under the model's identity notion, which is exactly what an `Item`
     targets (`Evidence.Node.id`), and on an `Identified` artifact are the
     same part; the vouch half pins the member's `labelOf`
-    payload besides. It needs `Total` nontrivially (an unclosed member has
+    payload besides. It needs `StandsOnSeeds` nontrivially (an unclosed member has
     no counted evidence to enumerate). The root-only reading follows at
     `m := a` via `self_mem_depclosure`. -/
-theorem total_carries_both_species (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem standsOnSeeds_carries_both_species (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) (hTotal : Total wellFormed labelOf closureOk P σ a)
+    (a : Node Payload) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a)
     (m : Node Payload) (hmem : m ∈ depclosure a) (hnotSeed : m.seed? = false) :
     ∃ i payload inputs, m = .derived i payload inputs ∧
       (∃ s, Item.corroboration (Label := Label) s i ∈ basis wellFormed labelOf closureOk P σ a) ∧
       (∃ s, Item.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a) := by
   have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
-    (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal m hmem hnotSeed
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed
   cases m with
   | ground i isSeed =>
       exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
@@ -498,21 +502,21 @@ theorem total_carries_both_species (wellFormed : Payload → Bool) (labelOf : Pa
       simpa [Node.id] using
         closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ a _ hmem hclosed
 
-/-- **`total_subset_provenanceThreshold`**: `Total a → ProvenanceThreshold a` —
-    the total ceiling sits inside the provenance threshold, so the two
+/-- **`standsOnSeeds_subset_provenanceThreshold`**: `StandsOnSeeds a → ProvenanceThreshold a` —
+    standing on the seeds implies the provenance threshold, so the two
     bound an interval. Direct from
-    `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
-    under `Total`, every non-seed member classifies `closed`, and a `closed`
+    `standsOnSeeds_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
+    under `StandsOnSeeds`, every non-seed member classifies `closed`, and a `closed`
     member is never `ground` (`ground_never_closed`) and is established at
     its OWN `(id, payload)` — exactly what the node-wise `ProvenanceThreshold`
     asks for, with no detour through `basis`. -/
-theorem total_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem standsOnSeeds_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) (hTotal : Total wellFormed labelOf closureOk P σ a) :
+    (a : Node Payload) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ a) :
     ProvenanceThreshold wellFormed labelOf P σ a := by
   intro m hmem hnotSeed
   have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
-    (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal m hmem hnotSeed
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotSeed
   cases m with
   | ground i isSeed =>
       exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
@@ -524,18 +528,18 @@ theorem total_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelO
 -- Non-vacuity (the generic satisfiability-sense pattern)
 -- ===========================================================================
 
-/-- A policy admitting no vouchers at all forbids every non-seed `Total`:
+/-- A policy admitting no vouchers at all forbids every non-seed `StandsOnSeeds`:
     establishment always requires an admitted vouch, so no non-seed node can
-    classify `closed`, and `total_iff_every_nonseed_closed` then forces every
-    non-seed `a` out of `Total`. -/
-theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    classify `closed`, and `standsOnSeeds_iff_every_nonseed_closed` then forces every
+    non-seed `a` out of `StandsOnSeeds`. -/
+theorem no_vouchers_no_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (hempty : ∀ s, P.admittedVoucher s = false)
     (a : Node Payload) (hnotSeed : a.seed? = false) :
-    ¬ Total wellFormed labelOf closureOk P σ a := by
-  intro hTotal
+    ¬ StandsOnSeeds wellFormed labelOf closureOk P σ a := by
+  intro hstands
   have hclosed : classify wellFormed labelOf closureOk P σ a = .closed :=
-    (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal a
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands a
       (self_mem_depclosure a) hnotSeed
   cases a with
   | ground i isSeed =>
@@ -553,17 +557,17 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
           exact absurd hematch.1.1 (by simp [hempty s])
       | corroboration s t => simp at hematch
 
-/-- **`provenanceThreshold_not_total`**: a concrete node genuinely inside
-    `ProvenanceThreshold` but outside `Total` — `total_subset_provenanceThreshold`
+/-- **`provenanceThreshold_not_standsOnSeeds`**: a concrete node genuinely inside
+    `ProvenanceThreshold` but outside `StandsOnSeeds` — `standsOnSeeds_subset_provenanceThreshold`
     is a proper containment, not an accidental equality; the interval between
-    the threshold and the ceiling has interior.
+    the threshold and standing on the seeds has interior.
 
     The witness `a := .derived 1 () []` is the SOLE member of its own
     closure (`inputs = []`) and is non-seed unconditionally
     (`Node.seed?` on `.derived` is always `false`) — this is **not** the
     degenerate all-seed configuration the vacuity trap hides behind: with no
-    non-seed member at all, `total_iff_every_nonseed_closed`'s universal
-    would hold vacuously and `Total` would already be true, making any
+    non-seed member at all, `standsOnSeeds_iff_every_nonseed_closed`'s universal
+    would hold vacuously and `StandsOnSeeds` would already be true, making any
     separation from `ProvenanceThreshold` impossible to witness. Here the
     universal is instantiated non-vacuously, at `a` itself, and the
     separation is carried entirely by that one `.derived` node: it genuinely
@@ -572,10 +576,10 @@ theorem no_vouchers_no_total (wellFormed : Payload → Bool) (labelOf : Payload 
     (`closureOk` is forced `false`, so `classify` lands `.vouched`, never
     `.closed`). `established` is asked directly at this node's own `(id,
     payload)` — exactly the fact this witness demonstrates. -/
-theorem provenanceThreshold_not_total :
+theorem provenanceThreshold_not_standsOnSeeds :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Unit),
       ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ a ∧
-      ¬ Total (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
+      ¬ StandsOnSeeds (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false) P σ a := by
   refine ⟨⟨fun _ => false, fun _ => true⟩, [Item.vouch () 1 ()], Node.derived 1 () [], ?_, ?_⟩
   · intro m hmem hnotSeed
     have hlist : depclosure (Node.derived (Payload := Unit) 1 () []) = [Node.derived 1 () []] := by
@@ -583,22 +587,22 @@ theorem provenanceThreshold_not_total :
     rw [hlist, List.mem_singleton] at hmem
     subst hmem
     exact ⟨1, (), [], rfl, by simp [established]⟩
-  · refine unclosed_member_defeats_total (fun _ : Unit => true) (fun _ : Unit => ())
+  · refine unclosed_member_defeats_standsOnSeeds (fun _ : Unit => true) (fun _ : Unit => ())
       (fun _ : Unit => false) ⟨fun _ => false, fun _ => true⟩ [Item.vouch () 1 ()]
       (Node.derived 1 () []) (Node.derived 1 () []) (self_mem_depclosure _) rfl ?_
     simp [classify, established, corroborated]
 
 /-- **`provenanceThreshold_interior_climbing`**: a witness genuinely PARTWAY UP
-    the interval from `ProvenanceThreshold` to `Total`, strictly stronger than
-    `provenanceThreshold_not_total` along both axes that witness left minimal.
+    the interval from `ProvenanceThreshold` to `StandsOnSeeds`, strictly stronger than
+    `provenanceThreshold_not_standsOnSeeds` along both axes that witness left minimal.
 
     `closureOk` is **non-constant** — `id : Bool → Bool` on a two-node
     payload, `true` for `child` and `false` for `root` — so the configuration
     is not a world where closure is structurally unreachable: `child` reaches
     `.closed`, `root` does not, and both outcomes are witnessed by the SAME
     `closureOk`, at the SAME `σ` and `P`, differing only in which payload is
-    asked. This is what makes the interval genuinely climbable rather than a
-    fixed unreachable ceiling.
+    asked. This is what makes the interval genuinely climbable rather than
+    one whose top is unreachable.
 
     `depclosure root` has **two members joined by a real dependency edge**:
     `root := .derived 2 false [child]` names `child` in its own `inputs`, so
@@ -627,7 +631,7 @@ theorem provenanceThreshold_not_total :
     the reportable gap, demonstrated at size 1 rather than merely shown
     non-empty.
 
-    `provenanceThreshold_not_total`'s singleton witness remains the minimal
+    `provenanceThreshold_not_standsOnSeeds`'s singleton witness remains the minimal
     case — no composition, `closureOk` constantly `false` — useful precisely
     because it isolates non-vacuity from every other moving part. This
     theorem is the case built on top of it: the same shape of claim, with
@@ -636,7 +640,7 @@ theorem provenanceThreshold_not_total :
 theorem provenanceThreshold_interior_climbing :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Bool),
       ProvenanceThreshold (fun _ : Bool => true) (fun _ : Bool => ()) P σ a ∧
-      ¬ Total (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
+      ¬ StandsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a ∧
       openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ a =
         [Node.derived 2 false [Node.derived 1 true []]] := by
   have hlist :
@@ -654,7 +658,7 @@ theorem provenanceThreshold_interior_climbing :
       exact ⟨2, false, [Node.derived 1 true []], rfl, by simp [established]⟩
     · subst hmem
       exact ⟨1, true, [], rfl, by simp [established]⟩
-  · refine unclosed_member_defeats_total (fun _ : Bool => true) (fun _ : Bool => ()) id
+  · refine unclosed_member_defeats_standsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id
       ⟨fun _ => true, fun _ => true⟩
       [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
       (Node.derived 2 false [Node.derived 1 true []]) (Node.derived 2 false [Node.derived 1 true []])
@@ -664,13 +668,13 @@ theorem provenanceThreshold_interior_climbing :
     simp [classify, established, corroborated, Node.id]
 
 /-- **`distance_interior_climbing`**: at `provenanceThreshold_interior_climbing`'s
-    two-node witness — threshold met (`ProvenanceThreshold`), ceiling missed
-    (`¬ Total`) — the distance remaining is exactly **one**. `openSurface`
+    two-node witness — threshold met (`ProvenanceThreshold`), not standing
+    on its seeds (`¬ StandsOnSeeds`) — the distance remaining is exactly **one**. `openSurface`
     there is `[root]` (that theorem's third conjunct); `root` is `vouched`
     (established via its own vouch and corroboration, recursively closed
     through `child`, failing only `closureOk`), so `distance`'s filter keeps
-    it alone: a two-node artifact past the threshold and short of the ceiling,
-    at distance exactly one. -/
+    it alone: a two-node artifact past the threshold and short of standing
+    on its seeds, at distance exactly one. -/
 theorem distance_interior_climbing :
     distance (fun _ : Bool => true) (fun _ : Bool => ()) id
       ⟨fun _ => true, fun _ => true⟩
@@ -714,22 +718,22 @@ theorem distance_diamond_shared :
 
 /-! As the evidence record grows, closure only spreads (`closedClaim_monotone`),
 and every fact below is that one monotonicity read over an artifact's
-closure. `Total`, once reached, persists. The basis, the evidence the
+closure. `StandsOnSeeds`, once reached, persists. The basis, the evidence the
 verdicts rest on, only grows. The open surface, the parts not closed, only
 contracts, and so its size only falls. The distance alone can rise, and the
 reason is exhibited: it counts a bucket a part can enter as evidence grows.
 Growth is the evidence record's own, inclusion (`Factoring.Incl`). -/
 
-/-- **`Total` persists** as the evidence record grows: under it every
-    non-seed part of the closure is closed (`total_iff_every_nonseed_closed`),
+/-- **`StandsOnSeeds` persists** as the evidence record grows: under it every
+    non-seed part of the closure is closed (`standsOnSeeds_iff_every_nonseed_closed`),
     and closure is monotone (`closedClaim_monotone`). -/
-theorem total_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) :
     Monotone (inclGrowth (Item Signer Label))
-      (fun σ a => Total wellFormed labelOf closureOk P σ a) :=
-  fun σ σ' a hTotal hg => (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' a).mpr
+      (fun σ a => StandsOnSeeds wellFormed labelOf closureOk P σ a) :=
+  fun σ σ' a hstands hg => (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' a).mpr
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
-      ((total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal m hmem hnotseed) hg
+      ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hstands m hmem hnotseed) hg
 
 /-- **The basis grows** as the evidence record grows: an item counted in an
     artifact's basis stays counted. A counted corroboration witnesses a part's
@@ -821,7 +825,7 @@ theorem card_openSurface_anti_evidence [DecidableEq Payload] (wellFormed : Paylo
 
 /-- **`distance_not_anti_evidence`**: `distance` is **NOT** antitone in the
     evidence record — the natural guess, by analogy with `openSurface`
-    and `Total` (both of which only shrink as `σ` grows,
+    and `StandsOnSeeds` (both of which only shrink as `σ` grows,
     `openSurface_anti_evidence`/`card_openSurface_anti_evidence`), is
     FALSE for `distance`, and this is the refutation. `vouched` is not a
     monotone filter of `σ` the way `¬ .closed` is: a member can gain an
@@ -1006,7 +1010,7 @@ section Nonvacuity
 
 /-- The witness closure: a single derived node closing directly onto the
     genesis seed — the neutral core's own instance of the base-bounded
-    `Total` shape `Evidence.SuretyLite` also exhibits, so the core's
+    `StandsOnSeeds` shape `Evidence.SuretyLite` also exhibits, so the core's
     witnesses here and in `Evidence.Realization` do not depend on that
     instance package. -/
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
@@ -1017,8 +1021,8 @@ def wWellFormed : Unit → Bool := fun _ => true
 def wLabelOf : Unit → Unit := fun _ => ()
 def wClosureOk : Unit → Bool := fun _ => true
 
-theorem wNode_total : Total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
-  apply (total_iff_every_nonseed_closed wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode).mpr
+theorem wNode_standsOnSeeds : StandsOnSeeds wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
+  apply (standsOnSeeds_iff_every_nonseed_closed wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode).mpr
   intro m hmem hnotseed
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
@@ -1043,14 +1047,14 @@ longer prove it. -/
 
 section Strictness
 
-/-- The pin, extracted at real data: over `wNode`'s `Total` closure the
-    counted corroboration names `wNode`'s OWN id: `total_carries_both_species`
+/-- The pin, extracted at real data: over `wNode`'s `StandsOnSeeds` closure the
+    counted corroboration names `wNode`'s OWN id: `standsOnSeeds_carries_both_species`
     firing on a real instance. -/
-theorem total_pins_to_its_member :
+theorem standsOnSeeds_pins_to_its_member :
     ∃ s, Item.corroboration (Label := Unit) s wNode.id ∈
       basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
   obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
-    total_carries_both_species wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode wNode_total
+    standsOnSeeds_carries_both_species wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode wNode_standsOnSeeds
       wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
   have hid : wNode.id = i := by rw [hm]; rfl
   rw [hid]

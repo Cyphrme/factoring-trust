@@ -119,9 +119,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the basis*: the admitted evidence the verdicts beneath an artifact rest
   on, a corroboration for each closed part and a vouch for each established
   one (`Evidence.basis`).
-* *the ceiling*: an artifact whose open surface holds nothing but seeds
-  (`Evidence.Total`). Read off one part's grade, it is the part's being
-  `closed` or `given`.
+* *stands on its seeds*: an artifact whose open surface holds nothing but
+  seeds (`Evidence.StandsOnSeeds`). Read off one part's grade, it is the
+  part's being `closed` or `given`.
 * *the provenance threshold*: `Evidence.ProvenanceThreshold`.
 * *the distance*: the number of the open surface's established parts
   (`Evidence.distance`).
@@ -1844,15 +1844,15 @@ info: 'Evidence.seed_mem_openSurface' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.seed_mem_openSurface
 
 /--
-info: @Evidence.total_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.standsOnSeeds_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.Total wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
 ---
-info: 'Evidence.total_subset_provenanceThreshold' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.standsOnSeeds_subset_provenanceThreshold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.total_subset_provenanceThreshold
+#flagship Evidence.standsOnSeeds_subset_provenanceThreshold
 
 /--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
@@ -1951,10 +1951,10 @@ info: 'Evidence.classify_rank_monotone' depends on axioms: [propext, Classical.c
 #flagship Evidence.classify_rank_monotone
 
 /--
-info: @Evidence.total_necessary : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
-  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+info: @Evidence.standsOnSeeds_necessary : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.Total wellFormed labelOf closureOk P σ a →
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a →
     (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
       (∀ m ∈ Evidence.depclosure a,
           ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
@@ -1962,15 +1962,15 @@ info: @Evidence.total_necessary : ∀ {Payload Label Signer : Type} [inst : Deci
         ((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
           (∃ s, P.admittedVoucher s = true) ∧ ∃ s, P.admittedCorroborator s = true)
 ---
-info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.standsOnSeeds_necessary' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.total_necessary
+#flagship Evidence.standsOnSeeds_necessary
 
 /--
 info: @Evidence.attainable_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
   (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
-  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) ↔
+  (∃ σ, Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a) ↔
     (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
       (∀ m ∈ Evidence.depclosure a,
           ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
@@ -2010,7 +2010,7 @@ info: 'Evidence.attainable_conditions_independent' depends on axioms: [propext, 
 /--
 info: @Evidence.seeds_least : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
   (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
-  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) →
+  (∃ σ, Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a) →
     (∀ (σ : Evidence.EvidenceRecord Signer Label),
         ∀ m ∈ Evidence.depclosure a, m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a) ∧
       ∃ σ,
@@ -2039,7 +2039,7 @@ info: 'Evidence.owedCount_anti' depends on axioms: [propext, Classical.choice, Q
 info: @Evidence.owedCount_eq_zero_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   [inst_1 : DecidableEq Payload] (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Evidence.Total wellFormed labelOf closureOk P σ a
+  Evidence.owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a
 ---
 info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/

@@ -26,7 +26,7 @@ conditions read on it as on any other claim.
   fixed, the claim reads the record alone, so it is determined; it is
   monotone; so it has an enduring scheme at the oracle stratum over any
   commitment to the evidence record. What `Evidence.Accounting` proves about
-  growing evidence (the open surface contracts, the basis grows, `Total`
+  growing evidence (the open surface contracts, the basis grows, `StandsOnSeeds`
   persists) is this monotonicity read over an artifact's closure.
 
 ## Refutation over the evidence record

@@ -26,8 +26,8 @@ here, not merely excluded.
 An artifact's grades are the distinctions its named landmarks require: a
 landmark on a notion is read off the grades exactly when they already
 separate that notion, and otherwise it needs a finer grading
-(`readable_iff`). Grounding names two landmarks, the open surface and the
-ceiling, and they give three grades: given, open and closed. These are
+(`readable_iff`). Grounding names two landmarks, the open surface and
+standing on the seeds, and they give three grades: given, open and closed. These are
 forced, and no coarser grading defines both (`baseLandmarks_eq_iff`,
 `base_coarsest`).
 
@@ -170,9 +170,9 @@ theorem seed_ground_given (wellFormed : Payload → Bool) (labelOf : Payload →
     classifies `anonymous`: it carries no payload, so nothing in the
     cascade can gate or vouch for it. This is the anonymous-leaf half of
     `classify`'s split on `isSeed`. Filing such a node `.given` instead
-    would count an undeclared leaf as a named seed, and the provenance-threshold
-    and total marks (`Evidence.Partition`) would then hold in one direction
-    only. -/
+    would count an undeclared leaf as a named seed, and the two marks,
+    `ProvenanceThreshold` and `StandsOnSeeds` (`Evidence.Partition`), would
+    then hold in one direction only. -/
 theorem nonseed_ground_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (i : Nat) :
@@ -320,8 +320,8 @@ theorem readable_iff {α γ : Type} (g : α → γ) (P : α → Bool) :
     exact (hsep _ _ hc.choose_spec).symm
 
 /-- Grounding's two landmarks read off one part's grade: whether the part is
-    off the open surface (`closed`), and whether it is as the ceiling
-    (`Total`) requires of every part (`closed` or `given`). -/
+    off the open surface (`closed`), and whether it is as standing on the
+    seeds (`StandsOnSeeds`) requires of every part (`closed` or `given`). -/
 def baseLandmarks (b : Bucket) : Bool × Bool := (b == .closed, b == .closed || b == .given)
 
 /-- **The base grading is given, open and closed**: the two landmarks
@@ -340,8 +340,8 @@ theorem base_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool)
   (baseLandmarks_eq_iff a b).mp (by rw [hg a, hg b, h])
 
 /-- The three landmarks read off one part's grade: whether the part is off
-    the open surface (`closed`), whether it is as the ceiling (`Total`)
-    requires of every part (`closed` or `given`), and whether it is as the
+    the open surface (`closed`), whether it is as standing on the seeds
+    (`StandsOnSeeds`) requires of every part (`closed` or `given`), and whether it is as the
     provenance threshold forbids (`anonymous`). -/
 def landmarks (b : Bucket) : Bool × Bool × Bool :=
   (b == .closed, b == .closed || b == .given, b == .anonymous)

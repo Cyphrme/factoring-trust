@@ -8,7 +8,7 @@ surface's size, the three parts' sizes, the distance — are about *parts*,
 so they are taken over distinct members: `card l` is the number of distinct
 elements of `l`, with a part identified by its whole `Node` value (see
 `Evidence.Node`, "Node identity"). The lists themselves are untouched, so
-every membership-level law (cover, disjointness, the marks, `Total`,
+every membership-level law (cover, disjointness, the marks, `StandsOnSeeds`,
 `ProvenanceThreshold`) stands as it was; only statements about sizes move to
 `card`.
 

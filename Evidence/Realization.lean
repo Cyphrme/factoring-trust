@@ -534,7 +534,7 @@ all). They differ only in `id`: `wNode` carries `1`, the id `wEvidence`'s eviden
 targets; `wUntargeted` carries `2`, which `wEvidence` targets nothing. Under the
 SAME `wWellFormed`/`wLabelOf`/`wClosureOk`/`wPolicy`/`wEvidence`, that one-field
 difference is invisible to the record (`recCount` never reads `id`) but
-decisive for `classify`: `wNode` closes (`wNode_total`'s computation) and so
+decisive for `classify`: `wNode` closes (`wNode_standsOnSeeds`'s computation) and so
 is *absent* from its own open surface, while `wUntargeted` fails
 establishment outright (`established` tests for a vouch keyed to its OWN
 `id`, and none exists) and so is *present* in its own open surface — visible
@@ -590,7 +590,7 @@ theorem wUntargeted_anonymous :
   simp [classify, hChk]
 
 /-- `wUntargeted` sits in its own open surface — the visible half of the
-    difference: unlike `wNode` (`wNode_total`), it never closes. -/
+    difference: unlike `wNode` (`wNode_standsOnSeeds`), it never closes. -/
 theorem wUntargeted_mem_own_openSurface :
     wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted := by
   simp only [openSurface, List.mem_filter]
@@ -620,7 +620,7 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     `wPolicy`/`wEvidence` held fixed throughout: `wUntargeted`
     belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
     own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
-    as `wNode_total` computes it) and `wUntargeted` (id `2`) is neither — so
+    as `wNode_standsOnSeeds` computes it) and `wUntargeted` (id `2`) is neither — so
     equal surfaces would place `wUntargeted` inside a closure it structurally
     cannot belong to. -/
 theorem wNode_wUntargeted_openSurface_ne :

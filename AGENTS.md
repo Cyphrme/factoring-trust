@@ -49,8 +49,9 @@ is wrong for this artifact.
 - The evidence record (`Evidence`): the general results read for what an
   artifact stands on, the claim that a part is closed over an evidence record
   growing by inclusion. Its law is Grounding: the seeds are the least the
-  open surface can be (`Evidence.seeds_least`), and the ceiling is reachable
-  exactly under `Evidence.attainable_iff`'s conditions. The provenance
+  open surface can be (`Evidence.seeds_least`), and an artifact can come to
+  stand on its seeds (`Evidence.StandsOnSeeds`) exactly under
+  `Evidence.attainable_iff`'s conditions. The provenance
   threshold and the distance stand first among the named thresholds; the
   threshold is not forced, and it is characterized by the party relied on
   (`Evidence.provenanceThreshold_iff_reliedOn_determined`).
@@ -137,8 +138,9 @@ of growth, credited to the home literature. The *monimic calculus* is the
 typing calculus of fold queries over a log (`Log`): its atoms, its
 profile-typing rules, and their soundness, completeness and adequacy
 theorems. The evidence record (`Evidence`) is an instance of the general
-results, not a calculus. The *ceiling* is `Evidence.Total`, the open surface
-holding nothing but seeds; the *surety ceiling* is the trust owed at the
-seeds at the build domain (the follow-up paper). The full list, one entry
+results, not a calculus. An artifact *stands on its seeds*
+(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds;
+the *surety ceiling* is the trust owed at the seeds at the build domain (the
+follow-up paper). The full list, one entry
 per word the paper uses with the Lean it names, is the Names section of
 `Checks.lean`.

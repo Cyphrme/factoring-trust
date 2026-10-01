@@ -14,8 +14,8 @@ claim endure: certifiable at a stratum `S`, hence determined
 instances: that a part is closed, over the evidence record, and that the
 part's own claim endures, over the log. They meet in one direction only.
 
-* **Closed forces endurance** (`closed_endures`, and `total_endures` for a
-  whole artifact at the ceiling): a part `classify` closes carries a claim
+* **Closed forces endurance** (`closed_endures`, and `standsOnSeeds_endures`
+  for a whole artifact standing on its seeds): a part `classify` closes carries a claim
   that is certifiable, hence determined, and monotone, because `classify`'s `closed`
   branch is guarded by the closure test
   (`Evidence.closed_passes_closureOk`).
@@ -74,17 +74,17 @@ theorem closed_endures (wellFormed : Claim Entry Context → Bool)
       have hc := closed_passes_closureOk _ _ _ P σ i φ inputs h
       exact ⟨i, φ, inputs, rfl, by simpa [endures] using hc⟩
 
-/-- **At the ceiling, every part endures.** Under `Total a`, every non-seed
-    part of `a`'s closure carries an enduring claim
-    (`Evidence.total_iff_every_nonseed_closed`, then `closed_endures`). -/
-theorem total_endures (wellFormed : Claim Entry Context → Bool)
+/-- **Standing on its seeds, every part endures.** Under `StandsOnSeeds a`,
+    every non-seed part of `a`'s closure carries an enduring claim
+    (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then `closed_endures`). -/
+theorem standsOnSeeds_endures (wellFormed : Claim Entry Context → Bool)
     (labelOf : Claim Entry Context → Label) (P : Policy Signer)
     (σ : EvidenceRecord Signer Label) {a : Node (Claim Entry Context)}
-    (hT : Total wellFormed labelOf (endures S eR) P σ a) :
+    (hT : StandsOnSeeds wellFormed labelOf (endures S eR) P σ a) :
     ∀ m ∈ depclosure a, m.seed? = false → ∃ i φ inputs, m = .derived i φ inputs ∧
       Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ :=
   fun m hm hs => closed_endures wellFormed labelOf P σ
-    ((total_iff_every_nonseed_closed _ _ _ P σ a).mp hT m hm hs)
+    ((standsOnSeeds_iff_every_nonseed_closed _ _ _ P σ a).mp hT m hm hs)
 
 /-- **Endurance does not force closure.** The claim true everywhere endures at
     the oracle stratum, yet a part carrying it with no evidence is
