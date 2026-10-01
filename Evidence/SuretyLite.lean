@@ -123,8 +123,8 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
         m ∈ openSurfaceI P σ a) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
-        (∃ s, Evidence.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
-        (∃ s, Evidence.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
+        (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
+        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
   ⟨determination_gate hfiber,
     fun S m hmem hseed =>
       let h := seeds_undischargeable_and_residual Γ (bindingClaim Genuine) hfiber a

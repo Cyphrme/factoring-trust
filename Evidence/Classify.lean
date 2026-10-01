@@ -9,7 +9,7 @@ supplies only payload-level predicates (`wellFormed`, `labelOf`, `closureOk`).
 Establishment is `wellFormed ∧ admitted-vouch`; closure additionally demands
 `closureOk ∧ corroborated ∧ recursive closure`. This is not domain
 parochialism promoted to a core — it is the derived/asserted evidence
-partition (`Evidence.Evidence`) made structural: every `closed` verdict rests
+partition (`Evidence.Item`) made structural: every `closed` verdict rests
 on at least one **derived** item (a corroboration) and at least one
 **asserted** item (a vouch), the two mandatory species of the determination
 split showing up in the accounting. (Monotonicity is not a third evidence
@@ -359,16 +359,16 @@ theorem grades_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool
     the same grade, `vouched`, one corroborated and one not. -/
 theorem corroboration_not_graded :
     classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
-        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) [Evidence.vouch () 1 ()]
+        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) [Item.vouch () 1 ()]
         (Node.derived 1 () []) = .vouched ∧
     classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
         (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
-        [Evidence.vouch () 1 (), Evidence.corroboration () 1]
+        [Item.vouch () 1 (), Item.corroboration () 1]
         (Node.derived 1 () []) = .vouched ∧
     corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
-        ([Evidence.vouch () 1 ()] : EvidenceRecord Unit Unit) (Node.derived 1 () []) = false ∧
+        ([Item.vouch () 1 ()] : EvidenceRecord Unit Unit) (Node.derived 1 () []) = false ∧
     corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
-        ([Evidence.vouch () 1 (), Evidence.corroboration () 1] : EvidenceRecord Unit Unit)
+        ([Item.vouch () 1 (), Item.corroboration () 1] : EvidenceRecord Unit Unit)
         (Node.derived 1 () []) = true := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [classify, established, corroborated, Node.id]
 

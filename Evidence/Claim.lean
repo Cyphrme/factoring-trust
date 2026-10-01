@@ -55,7 +55,7 @@ variable {Payload Label Signer : Type} [DecidableEq Label]
     the part `m` as the context. -/
 def closedClaim (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) :
-    Claim (Evidence Signer Label) (Node Payload) :=
+    Claim (Item Signer Label) (Node Payload) :=
   fun σ m => classify wellFormed labelOf closureOk P σ m = .closed
 
 omit [DecidableEq Label] in
@@ -74,7 +74,7 @@ theorem any_persists {E : Type} {σ σ' : Record E} (hg : Incl σ σ') {f : E �
     part's inputs, by the recursion `classify` itself uses. -/
 theorem closedClaim_monotone (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) :
-    Monotone (inclGrowth (Evidence Signer Label)) (closedClaim wellFormed labelOf closureOk P)
+    Monotone (inclGrowth (Item Signer Label)) (closedClaim wellFormed labelOf closureOk P)
   | σ, _, .ground i isSeed, h, _ =>
       absurd h (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
   | σ, σ', .derived i payload inputs, h, hg => by

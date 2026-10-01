@@ -34,7 +34,7 @@ inductive Node where
 
 variable {Payload}
 
-/-- The bare identity tag every `Node` carries — `Evidence` targets an `id`,
+/-- The bare identity tag every `Node` carries — an `Item` targets an `id`,
     not a full `Node` value, mirroring the reference's identity-not-structure
     comparison. An `id` names one part of an artifact exactly when the
     artifact is `Identified`. -/

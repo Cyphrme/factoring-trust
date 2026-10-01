@@ -208,10 +208,10 @@ theorem total_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = tru
   | derived i p xs =>
       right
       obtain ⟨hwf, hco⟩ := hchk _ hna i p xs rfl
-      have hvmem : (Evidence.vouch s₀ i (labelOf p) : Evidence Signer Label) ∈
+      have hvmem : (Item.vouch s₀ i (labelOf p) : Item Signer Label) ∈
           fullEvidence labelOf s₀ s₁ a :=
         List.mem_flatMap.2 ⟨_, hna, by simp⟩
-      have hcmem : (Evidence.corroboration s₁ i : Evidence Signer Label) ∈
+      have hcmem : (Item.corroboration s₁ i : Item Signer Label) ∈
           fullEvidence labelOf s₀ s₁ a :=
         List.mem_flatMap.2 ⟨_, hna, by simp⟩
       simp only [localOk, established, corroborated, hwf, hco, Bool.true_and, Bool.and_true,

@@ -76,7 +76,7 @@ second domain — one fixed shape serves every domain here.
 ## Module map, in reading order
 
 * `Evidence.Node` — `Node`, `depclosure`, seeds.
-* `Evidence.Items` — `Evidence`, `EvidenceRecord`, `Policy`.
+* `Evidence.Items` — `Item`, `EvidenceRecord`, `Policy`.
 * `Evidence.Classify` — `established`, `corroborated`, `classify`, the
   cascade lemmas, and the grades as the partition the named landmarks
   generate.

@@ -86,7 +86,7 @@ def d7 : Node Unit := .derived 7 () [d4, d5]
 def root : Node Unit := .derived 8 () [d7, d6]
 
 /-- The admissions, in order. -/
-def admissions : List (Evidence Unit Unit) :=
+def admissions : List (Item Unit Unit) :=
   [ .vouch () 4 (), .corroboration () 4, .vouch () 5 (), .vouch () 7 (),
     .corroboration () 5, .corroboration () 6, .vouch () 6 (), .vouch () 8 (),
     .corroboration () 7, .corroboration () 8 ]
@@ -145,7 +145,7 @@ structure Row where
   threshold : Bool
   ceiling : Bool
 
-def admissionKind : Evidence Unit Unit → String × Nat
+def admissionKind : Item Unit Unit → String × Nat
   | .corroboration _ t => ("c", t)
   | .vouch _ t _ => ("v", t)
 

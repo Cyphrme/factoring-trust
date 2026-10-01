@@ -1667,18 +1667,18 @@ info: 'Evidence.grades_coarsest' depends on axioms: [propext]
 
 /--
 info: Evidence.corroboration_not_graded : Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
-      { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Evidence.vouch () 1 ()]
+      { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Item.vouch () 1 ()]
       (Evidence.Node.derived 1 () []) =
     Evidence.Bucket.vouched ∧
   Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
         { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
-        [Evidence.Evidence.vouch () 1 (), Evidence.Evidence.corroboration () 1] (Evidence.Node.derived 1 () []) =
+        [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1] (Evidence.Node.derived 1 () []) =
       Evidence.Bucket.vouched ∧
     Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
-          [Evidence.Evidence.vouch () 1 ()] (Evidence.Node.derived 1 () []) =
+          [Evidence.Item.vouch () 1 ()] (Evidence.Node.derived 1 () []) =
         false ∧
       Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
-          [Evidence.Evidence.vouch () 1 (), Evidence.Evidence.corroboration () 1] (Evidence.Node.derived 1 () []) =
+          [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1] (Evidence.Node.derived 1 () []) =
         true
 ---
 info: 'Evidence.corroboration_not_graded' depends on axioms: [propext, Quot.sound]
@@ -1689,7 +1689,7 @@ info: 'Evidence.corroboration_not_graded' depends on axioms: [propext, Quot.soun
 /--
 info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer),
-  Factoring.Monotone (Factoring.inclGrowth (Evidence.Evidence Signer Label))
+  Factoring.Monotone (Factoring.inclGrowth (Evidence.Item Signer Label))
     (Evidence.closedClaim wellFormed labelOf closureOk P)
 ---
 info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
@@ -1735,7 +1735,7 @@ info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, 
 
 /--
 info: Evidence.distance_diamond_shared : Evidence.distance (fun x ↦ true) (fun x ↦ ()) (fun x ↦ true)
-    { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Evidence.vouch () 3 ()]
+    { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Item.vouch () 3 ()]
     (Evidence.Node.derived 0 ()
       [Evidence.Node.derived 1 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]],
         Evidence.Node.derived 2 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]]]) =
