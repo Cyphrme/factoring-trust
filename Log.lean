@@ -8,6 +8,7 @@ import Log.PositionalBoundary
 import Log.PositionalWindow
 import Log.Consistency
 import Log.PositionalGrammar
+import Log.Width
 import Log.OffImage
 
 /-!
@@ -33,5 +34,6 @@ the boundary theorem.
 * `Log.PositionalWindow` — the bounded positional window scheme.
 * `Log.Consistency` — the Certificate-Transparency-style consistency claim.
 * `Log.PositionalGrammar` — the query terms.
+* `Log.Width` — opening certificates, and the width of a claim.
 * `Log.OffImage` — the bounded window scheme is not image-sound.
 -/

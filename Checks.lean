@@ -400,6 +400,30 @@ info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, 
 #print axioms Log.PositionalBoundary.representation_flat
 
 /--
+info: 'Log.Width.width_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Log.Width.width_iff
+
+/--
+info: 'Log.Width.pointScheme_enduringSound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Log.Width.pointScheme_enduringSound
+
+/--
+info: 'Log.Width.pointScheme_cost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Log.Width.pointScheme_cost
+
+/--
+info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Log.Width.twoPointEq_width
+
+/--
 info: 'Log.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
