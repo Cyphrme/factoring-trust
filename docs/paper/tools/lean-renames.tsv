@@ -434,3 +434,9 @@ Factoring.splitClaimDec_iff	Log.splitClaimDec_iff	rename	6b	a declaration of the
 Instance.Window.windowFold	Checks.Strength.Base.ck6b.Instance.Window.windowFold	frozen	6b	the window scheme reads the log window fold, which it could not import before
 Instance.Window.windowFold	Log.rangeFold	replaced	6b	the same fold, the log window fold; a second copy kept only by import order
 Instance.Window.cover_fold_eq_windowFold	Log.Window.cover_fold_eq_rangeFold	generalized	6b	the same equation over the log window fold
+Monimic.PositionalGrammar.PositionalTerm	Checks.Strength.Base.ck6b.Monimic.PositionalGrammar.PositionalTerm	frozen	6b	the six-kind term, where the grammar has eight
+Monimic.PositionalGrammar.denote	Checks.Strength.Base.ck6b.Monimic.PositionalGrammar.denote	frozen	6b	the six-kind denotation, frozen with the six-kind term
+Effective.PositionalHonest.HonestPositionalTerm	Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm	frozen	6b	an honest six-kind term, frozen with the six-kind term
+Monimic.PositionalGrammar.PositionalTerm	Log.PositionalGrammar.PositionalTerm	generalized	6b	eight kinds: the six, and the checked world reads
+Effective.PositionalHonest.TaggedG	Effective.PositionalHonest.TaggedG	generalized	6b	atoms honest given the context: every honest record term, and the checked world reads
+Monimic.PositionalGrammar.adequacy_nominative	Log.PositionalGrammar.adequacy_nominative	restated	6b	[RA1] D4, [RA15] 3: every profile a term's, exact on D and M

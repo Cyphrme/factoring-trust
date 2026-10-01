@@ -80,6 +80,11 @@ theorem term_positive_sound {M : Nat → Nat → Type} {Γm : PositionalMonoid M
         Log.PositionalWindow.positionalWindowClaim_monotone Γm Context
           (fun i e => μ i e ξ) finalize a b v w w' ξ hφ hext⟩
   | worldMoving _ _ _ _ => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
+  | checkedWorldFixed μ finalize a b v =>
+      exact ⟨(fun h => nomatch h), fun _ w w' ξ hφ hext =>
+        Log.PositionalWindow.positionalWindowClaim_monotone Γm Context
+          (fun i e => μ i e ξ) finalize a b v w w' ξ hφ hext⟩
+  | checkedWorldMoving _ _ _ _ => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
 
 /-! ## The check signature, and honest terms -/
 
@@ -141,12 +146,39 @@ theorem holds_iff_signature (p : Profile) (φ : Claim Entry Context) :
     Effective.Profiles.Holds p φ ↔ positiveSignature p φ ∧ givenSignature p φ :=
   ⟨fun ⟨hd, hg, hm⟩ => ⟨⟨hd, hm⟩, hg⟩, fun ⟨⟨hd, hm⟩, hg⟩ => ⟨hd, hg, hm⟩⟩
 
+/-- A positional term whose profile meets the given signature at its
+    denotation: no term declared checked is honest without a computable
+    checker, reading the record and the context, for what it denotes. -/
+structure HonestTermG {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
+  /-- The underlying positional term. -/
+  term : @PositionalTerm Entry Context M Γm V
+  /-- Its checker, where its kind declares one. -/
+  honest : givenSignature term.profile (denote Context term)
+
+/-- An honest record-checked term is honest given the context: its checker
+    reads the record alone, and so reads the record and the context
+    (`Effective.Profiles.cert_iff_det_given`). -/
+def HonestPositionalTerm.toG {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    HonestTermG (Entry := Entry) (Context := Context) Γm V where
+  term := t.term
+  honest := fun hg => (Effective.Profiles.cert_iff_det_given.mp (t.honest hg)).2
+
+/-- **No over-claiming, given the context.** An honest term's profile asserts
+    nothing its denotation lacks: determination and monotonicity by
+    `term_positive_sound`, the checker by the term's own obligation. -/
+theorem HonestTermG.no_overclaim {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestTermG (Entry := Entry) (Context := Context) Γm V) :
+    positiveSignature t.term.profile (denote Context t.term) ∧
+      givenSignature t.term.profile (denote Context t.term) :=
+  ⟨term_positive_sound t.term, t.honest⟩
+
 /-- The connective closure of the honest terms, each compound tagged by the
     rule: an honest term by its own profile, `∧` and `∨` by the meet of their
     parts' tags, `¬` by `Profile.neg`. -/
 inductive TaggedG : Profile → Claim Entry Context → Prop where
   | atom {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
-      (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+      (t : HonestTermG (Entry := Entry) (Context := Context) Γm V) :
       TaggedG t.term.profile (denote Context t.term)
   | and {a b : Profile} {φ ψ : Claim Entry Context} :
       TaggedG a φ → TaggedG b ψ → TaggedG (a.meet b) (Claim.and φ ψ)
@@ -156,8 +188,7 @@ inductive TaggedG : Profile → Claim Entry Context → Prop where
 
 /-- **No compound tag over-claims.** Every claim built from honest terms by
     `∧`, `∨` and `¬`, tagged by the rule, meets both signatures of its tag.
-    The atoms are `HonestPositionalTerm.no_overclaim`, their checkers read as
-    certifiability given the context; each connective is part 3's
+    The atoms are `HonestTermG.no_overclaim`; each connective is part 3's
     `Factoring.holdsG_and`, `holdsG_or` or `holdsG_not` at the computable
     stratum, which is closed and meets `CertifiableOr`
     (`Effective.Connectives.computable_certifiableOr`). -/
@@ -165,10 +196,7 @@ theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : Tagge
     positiveSignature p φ ∧ givenSignature p φ := by
   refine (holds_iff_signature p φ).mp ?_
   induction h with
-  | atom t =>
-      obtain ⟨hpos, hchk⟩ := HonestPositionalTerm.no_overclaim t
-      exact (holds_iff_signature _ _).mpr
-        ⟨hpos, fun hg => (Effective.Profiles.cert_iff_det_given.mp (hchk hg)).2⟩
+  | atom t => exact (holds_iff_signature _ _).mpr (HonestTermG.no_overclaim t)
   | and _ _ ha hb => exact holdsG_and computable_closed ha hb
   | or _ _ ha hb => exact holdsG_or Effective.Connectives.computable_certifiableOr ha hb
   | not _ ha => exact holdsG_not ha
@@ -298,5 +326,32 @@ theorem checkedMoving_cannot_overclaim [Nonempty Context] :
     (certifiable_congr (fun w ξ => (hiff w ξ).symm) (hs rfl))
 
 end Exhibits
+
+/-! ## Every profile is an honest term's
+
+At the computable stratum, over an alphabet that names programs and the
+contexts `Bool`, each of the eight kinds is realized by an honest term whose
+denotation has exactly the kind's profile, the middle bit included. The
+record reads read the window `[0, 1)` or the one-entry record whole: an entry
+equal to a fixed one (certifiable) or a diverging one (not certifiable, by
+the halting problem). The world reads pair each entry with the context and
+read the same window conjoined with "the context is `true`", which loses
+determination and keeps the other two bits (`Effective.Profiles.onTrue_exact`).
+A world read reads the context only through an entry, so the moving reads
+ask for exactly one entry: over the empty record they must agree with the
+record read (`Log.PositionalGrammar.denote_context_blind_empty`). -/
+
+section Realized
+
+variable [Denumerable Entry]
+
+/-- **Every profile is realized exactly by an honest term.** -/
+theorem terms_realize_profiles (p : Profile) :
+    ∃ (M : Nat → Nat → Type) (Γm : PositionalMonoid M) (V : Type)
+      (t : HonestTermG (Entry := Entry) (Context := Bool) Γm V),
+      t.term.profile = p ∧ Effective.Profiles.Exact p (denote Bool t.term) := by
+  sorry
+
+end Realized
 
 end Effective.PositionalHonest

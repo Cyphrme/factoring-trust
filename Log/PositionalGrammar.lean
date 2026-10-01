@@ -117,10 +117,11 @@ open Log.PositionalBoundary (compactMonoid compactMeasure)
 
 variable {Entry Context : Type}
 
-/-- A positional query term, of six kinds. The measure places an entry's
-    summary at its own position; the finalizer answers at every window (see
-    the module doc for why that shape is forced); a world read's measure also
-    reads the ambient context. -/
+/-- A positional query term, of eight kinds: a record read or a world read,
+    checked or not, over a fixed or a moving window. The measure places an
+    entry's summary at its own position; the finalizer answers at every
+    window (see the module doc for why that shape is forced); a world read's
+    measure also reads the ambient context. -/
 inductive PositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type} : Type where
   /-- Checked record read, fixed window `[a, b)`. -/
   | checkedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
@@ -134,11 +135,17 @@ inductive PositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {
   /-- Unchecked record read, moving window. -/
   | uncheckedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
       (a : Nat) (v : V) : PositionalTerm Γm
-  /-- World read, fixed window `[a, b)`. -/
+  /-- Unchecked world read, fixed window `[a, b)`. -/
   | worldFixed (μ : (i : Nat) → Entry → Context → M i (i + 1))
       (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : PositionalTerm Γm
-  /-- World read, moving window `[a, now)`. -/
+  /-- Unchecked world read, moving window `[a, now)`. -/
   | worldMoving (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : PositionalTerm Γm
+  /-- Checked world read, fixed window `[a, b)`. -/
+  | checkedWorldFixed (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Checked world read, moving window `[a, now)`. -/
+  | checkedWorldMoving (μ : (i : Nat) → Entry → Context → M i (i + 1))
       (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : PositionalTerm Γm
 
 variable {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type}
@@ -166,11 +173,15 @@ def denote {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} (Con
       fun w ξ => positionalWindowClaim Γm Context (fun i e => μ i e ξ) finalize a b v w ξ
   | .worldMoving μ finalize a v =>
       fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
+  | .checkedWorldFixed μ finalize a b v =>
+      fun w ξ => positionalWindowClaim Γm Context (fun i e => μ i e ξ) finalize a b v w ξ
+  | .checkedWorldMoving μ finalize a v =>
+      fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
 
 /-- The profile a term's kind declares, one bit per choice: a record read
     declares determination, a checked term certifiability given the context,
-    a fixed window monotonicity. A world read declares no check: whether
-    a world read is checked is not yet a choice of the grammar's. -/
+    a fixed window monotonicity. The eight kinds declare the eight
+    profiles. -/
 def PositionalTerm.profile {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
     @PositionalTerm Entry Context M Γm V → Profile
   | .checkedFixed .. => ⟨true, true, true⟩
@@ -179,6 +190,8 @@ def PositionalTerm.profile {M : Nat → Nat → Type} {V : Type} {Γm : Position
   | .uncheckedMoving .. => ⟨true, false, false⟩
   | .worldFixed .. => ⟨false, false, true⟩
   | .worldMoving .. => ⟨false, false, false⟩
+  | .checkedWorldFixed .. => ⟨false, true, true⟩
+  | .checkedWorldMoving .. => ⟨false, true, false⟩
 
 /-- The moving-window claim over a flat monoid, with a measure that ignores
     the position, is the fold of the record past `a`, wherever `a` is within
@@ -226,7 +239,7 @@ context there, such as "the context is this one". -/
 
 /-- **Context-blind at the empty record.** Every term's denotation at the empty
     record is the same `Prop` in every context: the four record reads
-    never mention `ξ`, and the two world reads fold an empty window, whose
+    never mention `ξ`, and the four world reads fold an empty window, whose
     summary no measure reaches. -/
 theorem denote_context_blind_empty {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
     (t : @PositionalTerm Entry Context M Γm V) (ξ ξ' : Context) :
@@ -244,6 +257,20 @@ theorem denote_context_blind_empty {M : Nat → Nat → Type} {Γm : PositionalM
       constructor <;> rintro ⟨hab, hb, h⟩ <;> refine ⟨hab, hb, ?_⟩ <;>
         rw [positionalFold_nil] <;> exact h
   | worldMoving μ finalize a v =>
+      show (∃ ha : a ≤ ([] : Record Entry).length,
+              finalize (positionalFold Γm (fun i e => μ i e ξ) [] a _ ha (Nat.le_refl _)) = v) ↔
+           (∃ ha : a ≤ ([] : Record Entry).length,
+              finalize (positionalFold Γm (fun i e => μ i e ξ') [] a _ ha (Nat.le_refl _)) = v)
+      constructor <;> rintro ⟨ha, h⟩ <;> refine ⟨ha, ?_⟩ <;>
+        rw [positionalFold_nil] <;> exact h
+  | checkedWorldFixed μ finalize a b v =>
+      show (∃ (hab : a ≤ b) (hb : b ≤ ([] : Record Entry).length),
+              finalize (positionalFold Γm (fun i e => μ i e ξ) [] a b hab hb) = v) ↔
+           (∃ (hab : a ≤ b) (hb : b ≤ ([] : Record Entry).length),
+              finalize (positionalFold Γm (fun i e => μ i e ξ') [] a b hab hb) = v)
+      constructor <;> rintro ⟨hab, hb, h⟩ <;> refine ⟨hab, hb, ?_⟩ <;>
+        rw [positionalFold_nil] <;> exact h
+  | checkedWorldMoving μ finalize a v =>
       show (∃ ha : a ≤ ([] : Record Entry).length,
               finalize (positionalFold Γm (fun i e => μ i e ξ) [] a _ ha (Nat.le_refl _)) = v) ↔
            (∃ ha : a ≤ ([] : Record Entry).length,
@@ -318,108 +345,104 @@ theorem foldAll_list_id (w : Record Entry) :
       rw [foldAll_append, ih]
       rfl
 
-/-- **NOMINATIVE.** Each of the six kinds is realized by a term carrying its
-    kind's profile whose denotation is determined, and monotone, exactly where
-    that profile says, from fold behaviour and not from which constructor
-    built the term. The record reads embed the record into `listMonoid Entry`
-    and read it back with `isEmpty`, over `[0, 1)` and over `[0, now)`, where
-    the first appended entry flips it; the world reads read the context into
+/-- **NOMINATIVE.** Every profile is the declared profile of a term whose
+    denotation is determined, and monotone, exactly where the profile says,
+    from fold behaviour and not from which constructor built the term. The
+    record reads embed the record into `listMonoid Entry` and read it back
+    with `isEmpty`, over `[0, 1)` and over `[0, now)`, where the first
+    appended entry flips it; the world reads read the context into
     `listMonoid Context`, separated by `hnt`. `e` is supplied, never
-    manufactured: `Entry` carries no inhabitant. The checked kinds' third bit,
-    certifiability given the context, is the honest layer's
-    (`Effective.PositionalHonest`). -/
-theorem adequacy_nominative (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    (PositionalTerm.profile (Context := Context) (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = ⟨true, true, true⟩ ∧
-        Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
-    (PositionalTerm.profile (Context := Context) (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false) = ⟨true, false, true⟩ ∧
-        Factoring.Determined (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false)) ∧
-        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedFixed (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false))) ∧
-    (PositionalTerm.profile (Context := Context) (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = ⟨true, true, false⟩ ∧
-        Factoring.Determined (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) ∧
-    (PositionalTerm.profile (Context := Context) (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true) = ⟨true, false, false⟩ ∧
-        Factoring.Determined (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true)) ∧
-        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.uncheckedMoving (Γm := flat (listMonoid Entry))
-          (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 true))) ∧
-    (∃ ξ₁ : Context,
-        PositionalTerm.profile (Context := Context) (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]) = ⟨false, false, true⟩ ∧
-        ¬ Factoring.Determined (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) ∧
-        Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]))) ∧
-    (∃ ξ₁ : Context,
-        PositionalTerm.profile (Context := Context) (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]) = ⟨false, false, false⟩ ∧
-        ¬ Factoring.Determined (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁])) ∧
-        ¬ Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.worldMoving (Γm := flat (listMonoid Context))
-            (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]))) := by
+    manufactured: `Entry` carries no inhabitant. The middle bit, certifiability
+    given the context, is a fact of a stratum: at the computable stratum every
+    profile is realized exactly by an honest term
+    (`Effective.PositionalHonest.terms_realize_profiles`). -/
+theorem adequacy_nominative (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) (p : Profile) :
+    ∃ (M : Nat → Nat → Type) (Γm : PositionalMonoid M) (V : Type)
+      (t : @PositionalTerm Entry Context M Γm V),
+      t.profile = p ∧ (Factoring.Determined (denote Context t) ↔ p.det = true) ∧
+        (Factoring.Monotone (prefixGrowth Entry) (denote Context t) ↔ p.mono = true) := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
-  -- The moving record reads hold at the empty record and fail once `e` is appended.
-  have hmov : ∀ ξ, ¬ Factoring.Monotone (prefixGrowth Entry)
+  -- The record reads: `isEmpty` of the record's embedding into the list monoid.
+  have hfix : Factoring.Monotone (prefixGrowth Entry)
+      (positionalWindowClaim (flat (listMonoid Entry)) Context (fun _ e' => [e'])
+        (fun {_ _} l => List.isEmpty l) 0 1 false) :=
+    Log.PositionalWindow.positionalWindowClaim_monotone (flat (listMonoid Entry)) Context
+      (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false
+  -- The moving record read holds at the empty record and fails once `e` is appended.
+  have hmov : ¬ Factoring.Monotone (prefixGrowth Entry)
       (positionalMovingClaim (flat (listMonoid Entry)) Context (fun _ e' => [e'])
-        (fun {_ _} l => List.isEmpty l) 0 true) := fun ξ hm => by
+        (fun {_ _} l => List.isEmpty l) 0 true) := fun hm => by
     have h0 := (positionalMovingClaim_flat_iff (listMonoid Entry) (fun e' => [e']) List.isEmpty 0 true
-      ([] : Record Entry) ξ).mpr ⟨Nat.le_refl _, rfl⟩
+      ([] : Record Entry) ξ₁).mpr ⟨Nat.le_refl _, rfl⟩
     have h1 := ((positionalMovingClaim_flat_iff (listMonoid Entry) (fun e' => [e']) List.isEmpty 0
-      true [e] ξ).mp (hm [] [e] ξ h0 ⟨[e], rfl⟩)).2
+      true [e] ξ₁).mp (hm [] [e] ξ₁ h0 ⟨[e], rfl⟩)).2
     rw [List.drop_zero, foldAll_list_id] at h1
     simp at h1
-  -- The world reads read the context at the one-entry record.
-  have hfix : ∀ ξ, (denote Context (PositionalTerm.worldFixed (Γm := flat (listMonoid Context))
-      (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]) [e] ξ ↔ ξ = ξ₁) := fun ξ => by
+  -- The world reads read the context into the list monoid; at `[e]` they read `[ξ]`.
+  let wf : Claim Entry Context := fun w ξ => positionalWindowClaim (flat (listMonoid Context)) Context
+    (fun _ (_ : Entry) => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁] w ξ
+  let wm : Claim Entry Context := fun w ξ => positionalMovingClaim (flat (listMonoid Context)) Context
+    (fun _ (_ : Entry) => [ξ]) (fun {_ _} l => l) 0 [ξ₁] w ξ
+  have hwf : ∀ ξ, wf [e] ξ ↔ ξ = ξ₁ := fun ξ => by
     have hf : ∀ (hab : 0 ≤ 1) (hb : 1 ≤ [e].length),
         positionalFold (flat (listMonoid Context)) (fun _ (_ : Entry) => [ξ]) [e] 0 1 hab hb = [ξ] :=
       fun hab hb => by
-        rw [positionalFold_flat (listMonoid Context) (fun _ => [ξ]) [e] hab hb,
-          Log.rangeFold_singleton]
+        rw [positionalFold_flat (listMonoid Context) (fun _ => [ξ]) [e] hab hb, rangeFold_singleton]
     show (∃ (hab : 0 ≤ 1) (hb : 1 ≤ [e].length),
       positionalFold (flat (listMonoid Context)) (fun _ (_ : Entry) => [ξ]) [e] 0 1 hab hb = [ξ₁])
         ↔ ξ = ξ₁
     constructor
     · rintro ⟨hab, hb, h⟩
       rw [hf hab hb] at h
-      exact (List.cons.inj h).1.symm ▸ rfl
+      exact (List.cons.inj h).1
     · rintro rfl
       exact ⟨Nat.zero_le 1, Nat.le_refl 1, hf _ _⟩
-  have hmv : ∀ ξ (w : Record Entry), (denote Context (PositionalTerm.worldMoving
-      (Γm := flat (listMonoid Context)) (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁]) w ξ ↔
-        foldAll (listMonoid Context) (fun _ => [ξ]) w = [ξ₁]) := fun ξ w => by
-    show positionalMovingClaim (flat (listMonoid Context)) Context (fun _ _ => [ξ])
-      (fun {_ _} l => l) 0 [ξ₁] w ξ ↔ _
-    rw [positionalMovingClaim_flat_iff (listMonoid Context) (fun _ => [ξ]) (fun l => l) 0 [ξ₁],
-      List.drop_zero]
-    exact ⟨fun h => h.2, fun h => ⟨Nat.zero_le _, h⟩⟩
-  have hfm := Log.PositionalWindow.positionalWindowClaim_monotone (flat (listMonoid Entry))
-    Context (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false
-  refine ⟨⟨rfl, fun _ _ _ => Iff.rfl, hfm⟩, ⟨rfl, fun _ _ _ => Iff.rfl, hfm⟩,
-    ⟨rfl, fun _ _ _ => Iff.rfl, hmov ξ₁⟩, ⟨rfl, fun _ _ _ => Iff.rfl, hmov ξ₁⟩,
-    ⟨ξ₁, rfl, fun hd => hne ((hfix ξ₂).mp ((hd [e] ξ₁ ξ₂).mp ((hfix ξ₁).mpr rfl))).symm,
-      fun w w' ξ hφ hext => Log.PositionalWindow.positionalWindowClaim_monotone
-        (flat (listMonoid Context)) Context (fun _ (_ : Entry) => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]
-        w w' ξ hφ hext⟩,
-    ⟨ξ₁, rfl, fun hd => ?_, fun hm => ?_⟩⟩
-  · have h := (hmv ξ₂ [e]).mp ((hd [e] ξ₁ ξ₂).mp ((hmv ξ₁ [e]).mpr (foldAll_singleton _ _ e)))
+  have hwm : ∀ ξ (w : Record Entry), wm w ξ ↔ foldAll (listMonoid Context) (fun _ => [ξ]) w = [ξ₁] :=
+    fun ξ w => by
+      show positionalMovingClaim (flat (listMonoid Context)) Context (fun _ _ => [ξ])
+        (fun {_ _} l => l) 0 [ξ₁] w ξ ↔ _
+      rw [positionalMovingClaim_flat_iff (listMonoid Context) (fun _ => [ξ]) (fun l => l) 0 [ξ₁],
+        List.drop_zero]
+      exact ⟨fun h => h.2, fun h => ⟨Nat.zero_le _, h⟩⟩
+  have hwfDet : ¬ Factoring.Determined wf := fun hd =>
+    hne ((hwf ξ₂).mp ((hd [e] ξ₁ ξ₂).mp ((hwf ξ₁).mpr rfl))).symm
+  have hwfMono : Factoring.Monotone (prefixGrowth Entry) wf := fun w w' ξ hφ hext =>
+    Log.PositionalWindow.positionalWindowClaim_monotone (flat (listMonoid Context)) Context
+      (fun _ (_ : Entry) => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁] w w' ξ hφ hext
+  have hwmDet : ¬ Factoring.Determined wm := fun hd => by
+    have h := (hwm ξ₂ [e]).mp ((hd [e] ξ₁ ξ₂).mp ((hwm ξ₁ [e]).mpr (foldAll_singleton _ _ e)))
     rw [foldAll_singleton] at h
     exact hne (List.cons.inj h).1.symm
-  · have h := (hmv ξ₁ [e, e]).mp (hm [e] [e, e] ξ₁ ((hmv ξ₁ [e]).mpr (foldAll_singleton _ _ e))
+  have hwmMono : ¬ Factoring.Monotone (prefixGrowth Entry) wm := fun hm => by
+    have h := (hwm ξ₁ [e, e]).mp (hm [e] [e, e] ξ₁ ((hwm ξ₁ [e]).mpr (foldAll_singleton _ _ e))
       ⟨[e], rfl⟩)
     have hlen := congrArg List.length h
     rw [show ([e, e] : Record Entry) = [e] ++ [e] from rfl, foldAll_append, foldAll_singleton] at hlen
     simp [listMonoid] at hlen
+  have hdet : ∀ (φ : Claim Entry Context), (∀ w ξ ξ', φ w ξ ↔ φ w ξ') → Factoring.Determined φ :=
+    fun _ h => h
+  obtain ⟨d, g, m⟩ := p
+  cases d <;> cases g <;> cases m
+  · exact ⟨_, _, _, .worldMoving (Γm := flat (listMonoid Context)) (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁], rfl,
+      iff_of_false hwmDet Bool.false_ne_true, iff_of_false hwmMono Bool.false_ne_true⟩
+  · exact ⟨_, _, _, .worldFixed (Γm := flat (listMonoid Context)) (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁], rfl,
+      iff_of_false hwfDet Bool.false_ne_true, iff_of_true hwfMono rfl⟩
+  · exact ⟨_, _, _, .checkedWorldMoving (Γm := flat (listMonoid Context)) (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 [ξ₁], rfl,
+      iff_of_false hwmDet Bool.false_ne_true, iff_of_false hwmMono Bool.false_ne_true⟩
+  · exact ⟨_, _, _, .checkedWorldFixed (Γm := flat (listMonoid Context)) (fun _ (_ : Entry) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁], rfl,
+      iff_of_false hwfDet Bool.false_ne_true, iff_of_true hwfMono rfl⟩
+  · exact ⟨_, _, _, .uncheckedMoving (Γm := flat (listMonoid Entry)) (fun _ e' => [e'])
+      (fun {_ _} l => List.isEmpty l) 0 true, rfl,
+      iff_of_true (hdet _ fun _ _ _ => Iff.rfl) rfl, iff_of_false hmov Bool.false_ne_true⟩
+  · exact ⟨_, _, _, .uncheckedFixed (Γm := flat (listMonoid Entry)) (fun _ e' => [e'])
+      (fun {_ _} l => List.isEmpty l) 0 1 false, rfl,
+      iff_of_true (hdet _ fun _ _ _ => Iff.rfl) rfl, iff_of_true hfix rfl⟩
+  · exact ⟨_, _, _, .checkedMoving (Γm := flat (listMonoid Entry)) (fun _ e' => [e'])
+      (fun {_ _} l => List.isEmpty l) 0 true, rfl,
+      iff_of_true (hdet _ fun _ _ _ => Iff.rfl) rfl, iff_of_false hmov Bool.false_ne_true⟩
+  · exact ⟨_, _, _, .checkedFixed (Γm := flat (listMonoid Entry)) (fun _ e' => [e'])
+      (fun {_ _} l => List.isEmpty l) 0 1 false, rfl,
+      iff_of_true (hdet _ fun _ _ _ => Iff.rfl) rfl, iff_of_true hfix rfl⟩
 
 /-- **A constant measure sits in a kind by constructor alone.** A moving world
     read whose measure and finalizer are constant denotes "the window

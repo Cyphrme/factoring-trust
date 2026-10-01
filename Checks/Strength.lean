@@ -139,6 +139,133 @@ end Checks.Strength.Base.ck4.Factoring
 
 end
 
+/-! ## Frozen copies, checkpoint 6b
+
+The positional grammar gains two kinds, the checked world reads, so a term's
+kind ranges over all eight profiles. The six-kind term type, its
+denotation, its profile and its honest terms are frozen here; a six-kind
+term is the eight-kind term of the same kind and fields
+(`PositionalTerm.toNew`), with the same denotation and profile. The
+eight-kind terms of the two new kinds have no six-kind preimage, so the
+maps run one way: what the bridges carry is every statement about a
+six-kind term, read at its image. -/
+
+section
+
+open Factoring Effective Log.QueryProof Log Log.Positional
+open Log.PositionalWindow (positionalWindowClaim)
+open Log.PositionalGrammar (positionalMovingClaim)
+
+namespace Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+
+variable {Entry Context : Type}
+
+/-- Frozen: the six-kind positional term. -/
+inductive PositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type} : Type where
+  /-- Checked record read, fixed window `[a, b)`. -/
+  | checkedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Checked record read, moving window `[a, now)`. -/
+  | checkedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- Unchecked record read, fixed window. -/
+  | uncheckedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Unchecked record read, moving window. -/
+  | uncheckedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- World read, fixed window `[a, b)`. -/
+  | worldFixed (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- World read, moving window `[a, now)`. -/
+  | worldMoving (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : PositionalTerm Γm
+
+/-- Frozen: a six-kind term's denotation. -/
+def denote {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} (Context : Type) :
+    @PositionalTerm Entry Context M Γm V → Claim Entry Context
+  | .checkedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .checkedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .uncheckedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .worldFixed μ finalize a b v =>
+      fun w ξ => positionalWindowClaim Γm Context (fun i e => μ i e ξ) finalize a b v w ξ
+  | .worldMoving μ finalize a v =>
+      fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
+
+/-- Frozen: the profile a six-kind term's kind declares. -/
+def PositionalTerm.profile {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → Profile
+  | .checkedFixed .. => ⟨true, true, true⟩
+  | .uncheckedFixed .. => ⟨true, false, true⟩
+  | .checkedMoving .. => ⟨true, true, false⟩
+  | .uncheckedMoving .. => ⟨true, false, false⟩
+  | .worldFixed .. => ⟨false, false, true⟩
+  | .worldMoving .. => ⟨false, false, false⟩
+
+/-- A six-kind term as the eight-kind term of the same kind and fields. -/
+def PositionalTerm.toNew {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → @_root_.Log.PositionalGrammar.PositionalTerm Entry Context M Γm V
+  | .checkedFixed μ finalize a b v => .checkedFixed μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => .uncheckedFixed μ finalize a b v
+  | .checkedMoving μ finalize a v => .checkedMoving μ finalize a v
+  | .uncheckedMoving μ finalize a v => .uncheckedMoving μ finalize a v
+  | .worldFixed μ finalize a b v => .worldFixed μ finalize a b v
+  | .worldMoving μ finalize a v => .worldMoving μ finalize a v
+
+/-- A six-kind term and its image have one profile, and the image is
+    injective: the six kinds sit among the eight unchanged. The two checked
+    world reads are not images. -/
+theorem PositionalTerm.bridge {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    (∀ t : @PositionalTerm Entry Context M Γm V, (PositionalTerm.toNew t).profile = t.profile) ∧
+      ∀ t t' : @PositionalTerm Entry Context M Γm V,
+        PositionalTerm.toNew t = PositionalTerm.toNew t' → t = t' := by
+  refine ⟨fun t => by cases t <;> rfl, fun t t' h => ?_⟩
+  cases t <;> cases t' <;> simp_all [PositionalTerm.toNew]
+
+/-- A six-kind term denotes what its image does. -/
+theorem denote.bridge {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M}
+    (t : @PositionalTerm Entry Context M Γm V) :
+    denote Context t = _root_.Log.PositionalGrammar.denote Context (PositionalTerm.toNew t) := by
+  cases t <;> rfl
+
+end Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+
+namespace Checks.Strength.Base.ck6b.Effective.PositionalHonest
+
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+open _root_.Effective.PositionalHonest (checkSignature)
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+/-- Frozen: an honest six-kind term. -/
+structure HonestPositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
+  /-- The underlying positional term. -/
+  term : @PositionalTerm Entry Context M Γm V
+  /-- Its checker, where its kind declares one. -/
+  honest : checkSignature term.profile (denote Context term)
+
+/-- An honest six-kind term as an honest term: its image keeps its profile
+    and its denotation, so its checker carries over. -/
+def HonestPositionalTerm.toNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    _root_.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
+  ⟨PositionalTerm.toNew t.term, by
+    rw [PositionalTerm.bridge.1 t.term, ← denote.bridge t.term]; exact t.honest⟩
+
+/-- The map keeps the term up to `PositionalTerm.toNew`, so every statement
+    about an honest term's denotation and profile transfers through
+    `PositionalTerm.bridge` and `denote.bridge`. It runs one way: an honest
+    term of a checked world kind has no six-kind preimage. -/
+theorem HonestPositionalTerm.bridge {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    (HonestPositionalTerm.toNew t).term = PositionalTerm.toNew t.term :=
+  rfl
+
+end Checks.Strength.Base.ck6b.Effective.PositionalHonest
+
+end
+
 /-! ## Frozen copies, checkpoint 6a
 
 The six cells retire for the cube of profiles over determination,
@@ -282,8 +409,8 @@ def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Cont
 theorem Term.bridge {M V : Type} (Γm : FoldMonoid M) (μ : Entry → M) (f : M → V) (v : V)
     (w : Record Entry) (ξ : Context) :
     denote Context (Term.checkedMoving (Γm := Γm) μ f 0 v) w ξ ↔
-      _root_.Log.PositionalGrammar.denote Context
-        (_root_.Log.PositionalGrammar.PositionalTerm.checkedMoving
+      Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedMoving
           (Γm := _root_.Log.Positional.flat Γm) (fun _ e => μ e) (fun {_ _} x => f x) 0 v) w ξ :=
   ((_root_.Log.PositionalGrammar.positionalMovingClaim_flat_iff Γm μ f 0 v w ξ).trans
     ⟨fun h => h.2, fun h => ⟨Nat.zero_le _, h⟩⟩).symm
@@ -292,8 +419,8 @@ theorem Term.bridge {M V : Type} (Γm : FoldMonoid M) (μ : Entry → M) (f : M 
 theorem denote.bridge {M V : Type} (Γm : FoldMonoid M) (μ : Entry → M) (f : M → V) {a b : Nat}
     (hab : a ≤ b) (v : V) (w : Record Entry) (ξ : Context) :
     denote Context (Term.checkedFixed (Γm := Γm) μ f a b v) w ξ ↔
-      _root_.Log.PositionalGrammar.denote Context
-        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed
+      Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed
           (Γm := _root_.Log.Positional.flat Γm) (fun _ e => μ e) (fun {_ _} x => f x) a b v) w ξ :=
   (_root_.Log.PositionalWindow.positionalWindowClaim_flat_iff Γm μ f hab v w ξ).symm
 
@@ -384,7 +511,7 @@ end Checks.Strength.Base.ck6a.Effective.Connectives
 namespace Checks.Strength.Base.ck6a.Monimic.PositionalGrammar
 
 open Checks.Strength.Base.ck6a.Monimic.Grammar Log.Positional
-open _root_.Log.PositionalGrammar (PositionalTerm)
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar (PositionalTerm)
 
 variable {Entry Context : Type}
 
@@ -431,7 +558,7 @@ namespace Checks.Strength.Base.ck6a.Effective.PositionalHonest
 
 open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Effective.HonestGrammar
 open Checks.Strength.Base.ck6a.Monimic.PositionalGrammar Log.Positional
-open _root_.Log.PositionalGrammar (PositionalTerm denote)
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar (PositionalTerm denote)
 
 variable {Entry Context : Type} [Primcodable Entry]
 
@@ -446,12 +573,12 @@ structure HonestPositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoi
 /-- The frozen honest term as an honest term over its profile. -/
 def HonestPositionalTerm.toNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
     (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
-    _root_.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
+    Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
   ⟨t.term, PositionalTerm.cell.bridge t.term ▸ (certSignature.bridge _ _).mp t.honest⟩
 
 /-- An honest term over its profile as a frozen honest term. -/
 def HonestPositionalTerm.ofNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
-    (t : _root_.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    (t : Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
     HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
   ⟨t.term, (certSignature.bridge _ _).mpr ((PositionalTerm.cell.bridge t.term).symm ▸ t.honest)⟩
 
@@ -460,7 +587,7 @@ def HonestPositionalTerm.ofNew {M : Nat → Nat → Type} {Γm : PositionalMonoi
     `PositionalTerm.cell.bridge`. -/
 theorem HonestPositionalTerm.bridge {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type} :
     (∀ t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V, t.toNew.term = t.term) ∧
-      ∀ t : _root_.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V,
+      ∀ t : Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V,
         (HonestPositionalTerm.ofNew t).term = t.term :=
   ⟨fun _ => rfl, fun _ => rfl⟩
 
@@ -1850,11 +1977,14 @@ variable {Entry Context : Type} {M : Nat → Nat → Type} (Γm : PositionalMono
 theorem Monimic.PositionalGrammar.checkedFixed_sound {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+    Factoring.Determined (Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry)
-        (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+        (Base.ck6b.Monimic.PositionalGrammar.denote Context
+          (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       ∃ S : Base.ck1_0.Factoring.Scheme Γ
-          (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
+          (Base.ck6b.Monimic.PositionalGrammar.denote Context
+            (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
         Base.ck1_0.Factoring.EnduringSound S :=
   let ⟨h1, h2, h3⟩ := _root_.Log.PositionalGrammar.checkedFixed_sound (Context := Context) Γm Γ
     μ finalize a b v
@@ -3394,10 +3524,13 @@ variable {Entry Context : Type}
     term's row, read as a profile, is the profile its kind declares. -/
 theorem Effective.PositionalHonest.term_cell_positive_sound {M : Nat → Nat → Type}
     {Γm : PositionalMonoid M} {V : Type}
-    (t : @_root_.Log.PositionalGrammar.PositionalTerm Entry Context M Γm V) :
-    Cell.positiveSignature (PositionalTerm.cell t) (_root_.Log.PositionalGrammar.denote Context t) :=
-  (Cell.positiveSignature.bridge _ _).mpr
-    ((PositionalTerm.cell.bridge t).symm ▸ _root_.Effective.PositionalHonest.term_positive_sound t)
+    (t : @Base.ck6b.Monimic.PositionalGrammar.PositionalTerm Entry Context M Γm V) :
+    Cell.positiveSignature (PositionalTerm.cell t) (Base.ck6b.Monimic.PositionalGrammar.denote Context t) := by
+  have h := _root_.Effective.PositionalHonest.term_positive_sound
+    (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.toNew t)
+  rw [(Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.bridge).1 t,
+    ← Base.ck6b.Monimic.PositionalGrammar.denote.bridge t, ← PositionalTerm.cell.bridge t] at h
+  exact (Cell.positiveSignature.bridge _ _).mpr h
 
 /-- A flat world read represented by a fold without the context would be
     determined (`Factoring.determined_iff_factors`), which a separating

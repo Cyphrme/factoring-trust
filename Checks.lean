@@ -1088,19 +1088,16 @@ end TwoRecord
 
 /-- (j): a term is context-dependent at a nonempty record, so positional
     context-blindness at the empty record (r) is not "terms ignore context
-    altogether" in disguise: `adequacy_nominative`'s fixed world read, at
-    `Entry := ℕ`, `Context := Bool`. -/
+    altogether" in disguise: `adequacy_nominative`'s term of an undetermined
+    profile, at `Entry := ℕ`, `Context := Bool`. -/
 example :
-    ∃ ξ₁ : Bool,
-      ¬ Factoring.Determined
-        (Log.PositionalGrammar.denote Bool
-          (Log.PositionalGrammar.PositionalTerm.worldFixed
-            (Γm := Log.Positional.flat (Log.listMonoid Bool))
-            (fun _ (_ : ℕ) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) := by
-  obtain ⟨-, -, -, -, ⟨ξ₁, -, hnd, -⟩, -⟩ :=
+    ∃ (M : Nat → Nat → Type) (Γm : Log.Positional.PositionalMonoid M) (V : Type)
+      (t : @Log.PositionalGrammar.PositionalTerm ℕ Bool M Γm V),
+      ¬ Factoring.Determined (Log.PositionalGrammar.denote Bool t) := by
+  obtain ⟨M, Γm, V, t, -, hd, -⟩ :=
     Log.PositionalGrammar.adequacy_nominative (Entry := ℕ) (Context := Bool)
-      ⟨true, false, by decide⟩ (0 : ℕ)
-  exact ⟨ξ₁, hnd⟩
+      ⟨true, false, by decide⟩ (0 : ℕ) ⟨false, false, true⟩
+  exact ⟨M, Γm, V, t, fun h => Bool.false_ne_true (hd.mp h)⟩
 
 /-! ### (k) the checked certifiability probe: a checked term that is honest,
 and one that cannot be -/
@@ -1174,8 +1171,9 @@ example :=
 example :=
   Effective.PositionalHonest.TaggedG.no_overclaim
     (Effective.PositionalHonest.TaggedG.and
-      (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2))
-      (.not (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2))))
+      (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).toG)
+      (.not (.atom
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2).toG)))
 
 /-! ### (o) the canonical factoring and the cube's image, at `Entry := ℕ` -/
 
