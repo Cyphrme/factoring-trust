@@ -48,7 +48,9 @@ second instance — one instance, one fixed shape.
   biconditionals over it.
 * `Docimastic.Ceiling` — `Discharges` and the `ceiling` display: the actual
   junction between the accounting world (`Node`) and the scheme world
-  (`Record`/`Claim`/`Scheme`) (imports `Core`, for the determination gate).
+  (`Record`/`Claim`/`Scheme`) (imports `Core`, for the determination gate);
+  and a vouch's warrant, Refutation over the evidence record
+  (`vouch_refutation_endures`).
 
 ## The instance interface
 

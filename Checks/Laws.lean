@@ -126,7 +126,8 @@ def laws : Array Law := #[
   { name := "Admission"
     decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_enduring] },
+    decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
+      ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
   { name := "Equivocation"
     decls := #[``Instance.Identity.oneView_agreement_undetermined,
       ``Instance.Identity.oneView_agreement_no_scheme,

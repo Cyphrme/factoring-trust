@@ -670,6 +670,24 @@ info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Cl
 #guard_msgs in
 #print axioms Instance.MonimicGrade.endures_not_closed
 
+/--
+info: 'Factoring.asOfAlong_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOfAlong_verifiable
+
+/--
+info: 'Factoring.refuted_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.refuted_verifiable
+
+/--
+info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Docimastic.vouch_refutation_endures
+
 /-! ## What each law rests on
 
 `#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws

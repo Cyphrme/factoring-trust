@@ -53,6 +53,14 @@ because that fact — `hfiber` rules out every `SnapshotSound` scheme for
 `discharges_forces_binding` and `discharges_seed_iff_certifies_empty`, not in
 `no_seed_discharged`.
 
+## A vouch's warrant
+
+Refutation, stated growth-generically in `Core.Growth`, holds over the evidence
+record, which grows by inclusion: a vouch and a refutation of it both endure,
+and every verdict read at an evidence record endures as of that record
+(`vouch_refutation_endures`). That is what testimony's authority rests on: a
+false vouch stays on record as false.
+
 ## The instance constructs its realization
 
 An unconstructed `ρ` only shows the ceiling holds IF a realization exists;
@@ -626,6 +634,53 @@ theorem anonymous_basis_claim_is_degenerate :
     simp [wUncounted, wNode, classify, established, wWellFormed, wTagOf, wPolicy, wSnap]
 
 end Strictness
+
+-- ===========================================================================
+-- A vouch's warrant: Refutation over the evidence record
+-- ===========================================================================
+
+/-! **Why a vouch has authority.** A vouch and a binding claim answer
+different questions. Binding asks whether a part's content matches its label,
+and when the record carries the content that question is determined. A vouch
+asserts something no record determines: that a responsible party stands
+behind this part, in this artifact. What gives that assertion weight is not
+that it is believed but that it is accountable. The evidence record grows by
+inclusion and erases nothing, so Refutation holds over it exactly as over the
+log (`Factoring.refuted_verifiable`, `Factoring.asOfAlong_verifiable`): a vouch,
+once recorded, stays recorded; a refutation of it, once recorded, stays
+recorded beside it; and every verdict read at an evidence record stays the
+verdict as of that record. A false vouch is therefore on record as false for
+good, against the signer who made it, and verifiably so. -/
+
+section Warrant
+
+variable {Signer Label : Type}
+
+/-- The evidence record's growth is element inclusion. -/
+theorem evidenceExt_iff_incl (σ σ' : EvidenceRecord Signer Label) :
+    EvidenceExt σ σ' ↔ (inclGrowth (Evidence Signer Label)).grow σ σ' := Iff.rfl
+
+/-- **A vouch and its refutation both endure.** Over any commitment to the
+    evidence record's inclusion growth, at the oracle stratum: that the vouch
+    `v` is recorded and some recorded entry refutes it has an enduring scheme,
+    whatever the domain counts as refuting a vouch; and the verdict `b` that
+    `classify` gives a part at an evidence record `σ_t`, read as of `σ_t`, has
+    one too, however the part's current verdict moves as evidence grows. -/
+theorem vouch_refutation_endures [DecidableEq Label] {Comm : Type}
+    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) :
+    (∀ (v : Evidence Signer Label) (refutes : Evidence Signer Label → Prop),
+      Verifiable oracle () Γ.C EvidenceExt
+        (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e)) ∧
+    (∀ (σ_t : EvidenceRecord Signer Label) (m : Node Payload) (b : Bucket),
+      Verifiable oracle () Γ.C EvidenceExt
+        (asOfAlong (inclGrowth (Evidence Signer Label)) σ_t
+          (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b))) :=
+  ⟨fun v refutes => refuted_verifiable (fun _ _ h => h) Γ v refutes,
+    fun σ_t _ _ => asOfAlong_verifiable (fun _ _ _ => incl_trans) Γ (fun _ _ _ => Iff.rfl) σ_t⟩
+
+end Warrant
 
 -- ===========================================================================
 -- The trust surface is not a function of the record
