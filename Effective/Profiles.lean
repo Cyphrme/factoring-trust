@@ -60,7 +60,8 @@ namespace Effective.Profiles
 
 open Factoring Effective Effective.NonCertifiable Nat.Partrec
 open Effective.Connectives (certifiable_comp certifiable_of_computablePred join left right place
-  SameBits join_and_bits join_or_bits)
+  left_append left_inl left_inr right_append right_inl right_inr left_computable right_computable
+  place_left_computable place_right_computable join_and_bits join_or_bits)
 
 /-! ## Certifiability is determination and certifiability given the context -/
 
@@ -331,7 +332,11 @@ theorem profile_minimal_sufficient :
           CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) ψ) ∧
         (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ))) ∧
     ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ :=
-  sorry
+  ⟨verdicts_iff_profile computable_closed idCommitment inferInstance idCommitment_C_computable
+      idCommitment_VC_computablePred (fun _ _ h => h)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
+    cube_realized⟩
 
 end Statistic
 
@@ -339,14 +344,47 @@ end Statistic
 
 section Optimality
 
+/-- Certifiability given the context pulls back along a computable map of
+    records and contexts. -/
+theorem given_comp {E C E' C' : Type} [Primcodable E] [Primcodable C] [Primcodable E']
+    [Primcodable C'] {φ : Claim E C} {h : Record E' × C' → Record E × C} (hh : Computable h)
+    (hc : CertifiableGiven computable inferInstance (inferInstance : Primcodable C) φ) :
+    CertifiableGiven computable inferInstance (inferInstance : Primcodable C')
+      (fun w ξ => φ (h (w, ξ)).1 (h (w, ξ)).2) := by
+  unfold CertifiableGiven at hc ⊢
+  exact certifiable_comp hh id hc
+
 /-- Independent satisfiable parts conjoin bit by bit in certifiability given
     the context. -/
 theorem join_and_given {P Q : Claim ℕ Bool} (hP : ∃ u ξ, P u ξ) (hQ : ∃ v ζ, Q v ζ) :
     CertifiableGiven computable inferInstance (inferInstance : Primcodable (Bool × Bool))
         (join And P Q) ↔
       CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) P ∧
-        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) Q :=
-  sorry
+        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) Q := by
+  obtain ⟨u₀, ξ₀, hu₀⟩ := hP
+  obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
+  refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hp, hq⟩ => ?_⟩
+  · refine certifiable_congr (fun p _ => ?_) (given_comp
+      (h := fun p : Record ℕ × Bool => (place p.1 v₀, (p.2, ζ₀)))
+      (Computable.pair ((place_left_computable v₀).comp Computable.fst)
+        (Computable.pair Computable.snd (Computable.const ζ₀))) h)
+    simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
+      right_inr, List.append_nil, List.nil_append]
+    exact ⟨fun hp => ⟨hp, hv₀⟩, fun h => h.1⟩
+  · refine certifiable_congr (fun p _ => ?_) (given_comp
+      (h := fun p : Record ℕ × Bool => (place u₀ p.1, (ξ₀, p.2)))
+      (Computable.pair ((place_right_computable u₀).comp Computable.fst)
+        (Computable.pair (Computable.const ξ₀) Computable.snd)) h)
+    simp only [join, place, left_append, left_inl, left_inr, right_append, right_inl,
+      right_inr, List.append_nil, List.nil_append]
+    exact ⟨fun hq => ⟨hu₀, hq⟩, fun h => h.2⟩
+  · exact certifiable_and computable_closed
+      (given_comp (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (left p.1, p.2.1))
+        (Computable.pair (left_computable.comp Computable.fst)
+          (Computable.fst.comp Computable.snd)) hp)
+      (given_comp (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (right p.1, p.2.2))
+        (Computable.pair (right_computable.comp Computable.fst)
+          (Computable.snd.comp Computable.snd)) hq)
 
 /-- Independent falsifiable parts disjoin bit by bit in certifiability given
     the context. -/
@@ -354,25 +392,120 @@ theorem join_or_given {P Q : Claim ℕ Bool} (hP : ∃ u ξ, ¬ P u ξ) (hQ : �
     CertifiableGiven computable inferInstance (inferInstance : Primcodable (Bool × Bool))
         (join Or P Q) ↔
       CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) P ∧
-        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) Q :=
-  sorry
+        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) Q := by
+  obtain ⟨u₀, ξ₀, hu₀⟩ := hP
+  obtain ⟨v₀, ζ₀, hv₀⟩ := hQ
+  refine ⟨fun h => ⟨?_, ?_⟩, fun ⟨hp, hq⟩ => ?_⟩
+  · refine certifiable_congr (fun p _ => ?_) (given_comp
+      (h := fun p : Record ℕ × Bool => (place p.1 v₀, (p.2, ζ₀)))
+      (Computable.pair ((place_left_computable v₀).comp Computable.fst)
+        (Computable.pair Computable.snd (Computable.const ζ₀))) h)
+    simp [join, place, hv₀]
+  · refine certifiable_congr (fun p _ => ?_) (given_comp
+      (h := fun p : Record ℕ × Bool => (place u₀ p.1, (ξ₀, p.2)))
+      (Computable.pair ((place_right_computable u₀).comp Computable.fst)
+        (Computable.pair (Computable.const ξ₀) Computable.snd)) h)
+    simp [join, place, hu₀]
+  · exact Effective.Composition.certifiable_or
+      (given_comp (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (left p.1, p.2.1))
+        (Computable.pair (left_computable.comp Computable.fst)
+          (Computable.fst.comp Computable.snd)) hp)
+      (given_comp (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (right p.1, p.2.2))
+        (Computable.pair (right_computable.comp Computable.fst)
+          (Computable.snd.comp Computable.snd)) hq)
+
+/-- Bitwise agreement in the three conditions gives the exact meet. -/
+theorem exact_meet {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)} {P Q : Claim ℕ Bool} {a b : Profile}
+    (hD : Determined φ ↔ Determined P ∧ Determined Q)
+    (hG : CertifiableGiven computable inferInstance (inferInstance : Primcodable (Bool × Bool)) φ ↔
+      CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) P ∧
+        CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) Q)
+    (hM : Monotone (prefixGrowth (ℕ ⊕ ℕ)) φ ↔
+      Monotone (prefixGrowth ℕ) P ∧ Monotone (prefixGrowth ℕ) Q)
+    (ha : Exact a P) (hb : Exact b Q) : Exact (a.meet b) φ := by
+  simp only [Exact, ExactG, Profile.meet, Bool.and_eq_true]
+  exact ⟨hD.trans (and_congr ha.1 hb.1), hG.trans (and_congr ha.2.1 hb.2.1),
+    hM.trans (and_congr ha.2.2 hb.2.2)⟩
+
+theorem and_exact {P Q : Claim ℕ Bool} {a b : Profile} (ha : Exact a P) (hb : Exact b Q)
+    (hP : ∃ u ξ, P u ξ) (hQ : ∃ v ζ, Q v ζ) : Exact (a.meet b) (join And P Q) :=
+  have hj := join_and_bits hP hQ
+  exact_meet hj.1 (join_and_given hP hQ) hj.2.2 ha hb
+
+theorem or_exact {P Q : Claim ℕ Bool} {a b : Profile} (ha : Exact a P) (hb : Exact b Q)
+    (hP : ∃ u ξ, ¬ P u ξ) (hQ : ∃ v ζ, ¬ Q v ζ) : Exact (a.meet b) (join Or P Q) :=
+  have hj := join_or_bits hP hQ
+  exact_meet hj.1 (join_or_given hP hQ) hj.2.2 ha hb
+
+/-- The top profile: every condition holds. -/
+theorem trueClaim_exact : Exact ⟨true, true, true⟩ (trueClaim ℕ Bool) :=
+  ⟨iff_of_true trueClaim_determined rfl,
+    iff_of_true (given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun _ => True)
+      (ComputablePred.computable_iff.mpr ⟨fun _ => true, Computable.const true, by funext; simp⟩)) rfl,
+    iff_of_true trueClaim_monotone rfl⟩
+
+theorem meet_top (a : Profile) : a.meet ⟨true, true, true⟩ = a := by
+  obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
+
+theorem top_meet (a : Profile) : Profile.meet ⟨true, true, true⟩ a = a := by
+  obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
+
+/-- The part with profile `a`, on the left half. -/
+def leftPart (a : Profile) : Claim (ℕ ⊕ ℕ) (Bool × Bool) := join And (baseClaim a) (trueClaim ℕ Bool)
+
+/-- The part with profile `b`, on the right half. -/
+def rightPart (b : Profile) : Claim (ℕ ⊕ ℕ) (Bool × Bool) := join And (trueClaim ℕ Bool) (baseClaim b)
+
+theorem leftPart_exact (a : Profile) : Exact a (leftPart a) := by
+  have := and_exact (baseClaim_exact a) trueClaim_exact (baseClaim_sat a) ⟨[], true, trivial⟩
+  rwa [meet_top] at this
+
+theorem rightPart_exact (b : Profile) : Exact b (rightPart b) := by
+  have := and_exact trueClaim_exact (baseClaim_exact b) ⟨[], true, trivial⟩ (baseClaim_sat b)
+  rwa [top_meet] at this
 
 /-- **The meet is optimal for `∧` over the cube.** For every pair of
     profiles, parts with exactly those profiles whose conjunction has exactly
     their meet. -/
 theorem and_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-    Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.and φ ψ) :=
-  sorry
+    Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.and φ ψ) := by
+  refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
+  have heq : Claim.and (leftPart a) (rightPart b) = join And (baseClaim a) (baseClaim b) := by
+    funext w ξ; simp [Claim.and, leftPart, rightPart, join, trueClaim]
+  rw [heq]
+  exact and_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_sat a) (baseClaim_sat b)
 
 /-- **The meet is optimal for `∨` over the cube.** -/
 theorem or_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-    Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.or φ ψ) :=
-  sorry
+    Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.or φ ψ) := by
+  refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
+  have heq : Claim.or (leftPart a) (rightPart b) = join Or (baseClaim a) (baseClaim b) := by
+    funext w ξ; simp [Claim.or, leftPart, rightPart, join, trueClaim]
+  rw [heq]
+  exact or_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_fals a) (baseClaim_fals b)
 
 /-- **`Profile.neg` is optimal for `¬` over the cube.** -/
 theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-    Exact a φ ∧ Exact a.neg (Claim.not φ) :=
-  sorry
+    Exact a φ ∧ Exact a.neg (Claim.not φ) := by
+  have hhalt := detClaim_exact (Entry := ℕ) true true
+  refine ⟨join Or (baseClaim a) (haltClaim (Entry := ℕ) Bool), ?_, ?_⟩
+  · have := or_exact (baseClaim_exact a) hhalt (baseClaim_fals a) (detClaim_fals true true)
+    rwa [meet_top] at this
+  · have heq : Claim.not (join Or (baseClaim a) (haltClaim Bool)) =
+        join And (Claim.not (baseClaim a)) (unsettledClaim (Entry := ℕ) Bool) := by
+      funext w ξ
+      simp [Claim.not, join, haltClaim, unsettledClaim, Diverges, not_or]
+    rw [heq]
+    have h6 := detClaim_exact (Entry := ℕ) false false
+    obtain ⟨u, ξ, hu⟩ := baseClaim_fals (Entry := ℕ) a
+    have hj := join_and_bits (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
+    have hg := join_and_given (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
+    simp only [Exact, ExactG, Profile.neg]
+    refine ⟨hj.1.trans ?_, hg.trans ?_, hj.2.2.trans ?_⟩
+    · rw [not_determined_iff, ← (baseClaim_exact (Entry := ℕ) a).1]
+      exact and_iff_left (h6.1.mpr rfl)
+    · exact ⟨(fun h => nomatch h6.2.1.mp h.2), (fun h => nomatch h)⟩
+    · exact ⟨(fun h => nomatch h6.2.2.mp h.2), (fun h => nomatch h)⟩
 
 /-- **No sound rule over the cube reports more.** -/
 theorem sound_rules_belowG :
@@ -383,8 +516,14 @@ theorem sound_rules_belowG :
       Exact a φ → Exact b ψ → Holds (R a b) (Claim.or φ ψ)) →
       ∀ a b, (R a b).le (a.meet b)) ∧
     (∀ R : Profile → Profile, (∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
-      Exact a φ → Holds (R a) (Claim.not φ)) → ∀ a, (R a).le a.neg) :=
-  sorry
+      Exact a φ → Holds (R a) (Claim.not φ)) → ∀ a, (R a).le a.neg) := by
+  refine ⟨fun R hR a b => ?_, fun R hR a b => ?_, fun R hR a => ?_⟩
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := and_optimalG a b
+    exact (hR a b φ ψ hφ hψ).le_of_exact h
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := or_optimalG a b
+    exact (hR a b φ ψ hφ hψ).le_of_exact h
+  · obtain ⟨φ, hφ, h⟩ := not_optimalG a
+    exact (hR a φ hφ).le_of_exact h
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
 theorem no_exact_ruleG :
@@ -393,8 +532,55 @@ theorem no_exact_ruleG :
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.or φ ψ)) ∧
     (¬ ∃ f : Profile → Profile, ∀ (a : Profile) (φ : Claim ℕ Bool),
-      Exact a φ → Exact (f a) (Claim.not φ)) :=
-  sorry
+      Exact a φ → Exact (f a) (Claim.not φ)) := by
+  let κ : Claim ℕ Bool := fun _ ξ => ξ = true
+  let ν : Claim ℕ Bool := fun w ξ => ξ = true ∨ w ≠ []
+  have hT := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.2 = true)
+    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const true)))
+  have hF := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.2 = false)
+    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const false)))
+  have hNE := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.1 ≠ [])
+    (ComputablePred.not (PrimrecPred.computablePred
+      (PrimrecRel.comp Primrec.eq Primrec.fst (Primrec.const []))))
+  have hκ : Exact ⟨false, true, true⟩ κ :=
+    ⟨⟨fun h => absurd ((h [] true false).mp rfl) Bool.false_ne_true, fun h => nomatch h⟩,
+      iff_of_true hT rfl, iff_of_true (fun _ _ _ h _ => h) rfl⟩
+  have hnκ : Exact ⟨false, true, true⟩ (Claim.not κ) :=
+    ⟨⟨fun h => absurd ((not_determined_iff.mp h) [] true false |>.mp rfl) Bool.false_ne_true,
+      fun h => nomatch h⟩,
+      iff_of_true (certifiable_congr (fun p _ => by simp [Claim.not, κ]) hF) rfl,
+      iff_of_true (fun _ _ _ h _ => h) rfl⟩
+  have hν : Exact ⟨false, true, true⟩ ν :=
+    ⟨⟨fun h => absurd ((h [] true false).mp (Or.inl rfl))
+        (fun h' => Or.elim h' Bool.false_ne_true (fun e => e rfl)), fun h => nomatch h⟩,
+      iff_of_true (Effective.Composition.certifiable_or hT hNE) rfl,
+      iff_of_true (fun w w' ξ h ⟨x, hx⟩ => h.imp id (fun hw => by subst hx; simp [hw])) rfl⟩
+  refine ⟨fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_⟩
+  · -- `κ ∧ κ` is `κ`, undetermined; `¬κ ∧ κ` is false, determined.
+    have h1 := hf _ _ κ κ hκ hκ
+    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
+    have hd2 : Determined (Claim.and (Claim.not κ) κ) := fun w ξ ξ' => by
+      simp [Claim.and, Claim.not, κ]
+    have hnd1 : ¬ Determined (Claim.and κ κ) := fun h => by
+      have := (h [] true false).mp ⟨rfl, rfl⟩; exact Bool.false_ne_true this.1
+    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
+  · have h1 := hf _ _ κ κ hκ hκ
+    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
+    have hd2 : Determined (Claim.or (Claim.not κ) κ) := fun w ξ ξ' => by
+      simp only [Claim.or, Claim.not, κ]
+      exact ⟨fun _ => Classical.em _ |>.symm, fun _ => Classical.em _ |>.symm⟩
+    have hnd1 : ¬ Determined (Claim.or κ κ) := fun h => by
+      have := (h [] true false).mp (Or.inl rfl)
+      exact this.elim Bool.false_ne_true Bool.false_ne_true
+    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
+  · -- `κ` and `ν` share a profile; `¬κ` is monotone and `¬ν` is not.
+    have h1 := hf _ κ hκ
+    have h2 := hf _ ν hν
+    have hm1 : Monotone (prefixGrowth ℕ) (Claim.not κ) := fun _ _ _ h _ => h
+    have hnm2 : ¬ Monotone (prefixGrowth ℕ) (Claim.not ν) := fun h => by
+      have := h [] [0] false (by simp [Claim.not, ν]) ⟨[0], rfl⟩
+      simp [Claim.not, ν] at this
+    exact hnm2 (h2.2.2.mpr (h1.2.2.mp hm1))
 
 end Optimality
 

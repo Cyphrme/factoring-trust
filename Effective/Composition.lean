@@ -34,10 +34,10 @@ variable {Entry Context : Type} [Primcodable Entry]
     `Bool`-valued computable indicator (`ComputablePred.computable_iff`, the same
     route `Effective.entryMemComputable` uses) is built by `Sum.casesOn` on
     the two parts' own indicators, computable by `Computable.sumCasesOn`. -/
-theorem certifiable_or {X : Type} {φ ψ : Record Entry → X → Prop}
-    (h₁ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
-    (h₂ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ) :
-    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+theorem certifiable_or {R X : Type} [Primcodable R] {φ ψ : R → X → Prop}
+    (h₁ : Factoring.Certifiable computable (inferInstance : Primcodable R) φ)
+    (h₂ : Factoring.Certifiable computable (inferInstance : Primcodable R) ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable R)
       (fun w ξ => φ w ξ ∨ ψ w ξ) := by
   obtain ⟨W₁, hW₁, Chk₁, hChk₁, hiff₁⟩ := h₁
   obtain ⟨W₂, hW₂, Chk₂, hChk₂, hiff₂⟩ := h₂
@@ -49,12 +49,12 @@ theorem certifiable_or {X : Type} {φ ψ : Record Entry → X → Prop}
     fun w t => match t with
       | Sum.inl t1 => Chk₁ w t1
       | Sum.inr t2 => Chk₂ w t2, ?_, fun w ξ => ?_⟩
-  · have hg1 : Computable₂ (fun (a : Record Entry × (W₁ ⊕ W₂)) (t1 : W₁) => g₁ (a.1, t1)) :=
+  · have hg1 : Computable₂ (fun (a : R × (W₁ ⊕ W₂)) (t1 : W₁) => g₁ (a.1, t1)) :=
       (hg₁.comp (Computable.pair (Computable.fst.comp Computable.fst) Computable.snd)).to₂
-    have hg2 : Computable₂ (fun (a : Record Entry × (W₁ ⊕ W₂)) (t2 : W₂) => g₂ (a.1, t2)) :=
+    have hg2 : Computable₂ (fun (a : R × (W₁ ⊕ W₂)) (t2 : W₂) => g₂ (a.1, t2)) :=
       (hg₂.comp (Computable.pair (Computable.fst.comp Computable.fst) Computable.snd)).to₂
     have hg := Computable.sumCasesOn
-      (f := (Prod.snd : Record Entry × (W₁ ⊕ W₂) → W₁ ⊕ W₂)) Computable.snd hg1 hg2
+      (f := (Prod.snd : R × (W₁ ⊕ W₂) → W₁ ⊕ W₂)) Computable.snd hg1 hg2
     refine ComputablePred.computable_iff.2 ⟨_, hg, ?_⟩
     funext p
     rcases p with ⟨w, t | t⟩
