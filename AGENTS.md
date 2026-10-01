@@ -22,8 +22,8 @@ instruction here: the default pull is to preserve prior code, and that default
 is wrong for this artifact.
 
 ## Scope — the flagship
-- The one theorem: the trichotomy, stated once over any verifier stratum closed
-  under the operations its proof uses and any growth relation
+- The one theorem: the characterization, stated once over any verifier
+  stratum closed under the operations its proof uses and any growth relation
   (`Factoring.characterization`, with its snapshot leg `Factoring.snapshot`);
   the oracle and computable strata are its instances. The polynomial stratum
   is future work, and the statement says so.
@@ -108,8 +108,9 @@ never `sorryAx`), and fails on any axiom declaration in a project module. A
 change that adds a flagship adds its guard there.
 
 ## Names
-"Trichotomy" is the theorem; "Factoring Trust" is the work. There is one
-calculus, the *monimic*: claims over a record that grows. *Docimastic* names
+"The characterization" is the theorem (`Factoring.characterization`;
+"trichotomy" is retired from prose); "Factoring Trust" is the work. There is
+one calculus, the *monimic*: claims over a record that grows. *Docimastic* names
 its artifact instance (what an artifact stands on, after the Athenian
 scrutiny), not a second calculus; the `Monimic` and `Docimastic` libraries
 are named for the flagship's claim language and for that instance. The *seed
