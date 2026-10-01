@@ -5,14 +5,14 @@ import Evidence.Realization
 # Evidence.Trace — a concrete closure, traced admission by admission
 
 The paper's interval figure (the open surface partitioned between the
-provenance threshold and the total ceiling) is not drawn by hand: it is the
+provenance threshold and standing on the seeds) is not drawn by hand: it is the
 trace this module computes, over one concrete closure and one fixed
 sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
 `classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
 `surfaceAnonymous`, `distance` — evaluated at every prefix of that
 sequence. To change the figure, change the instance here; the drawing
 tool (`docs/paper/tools/make_fig_interval.py`) reads the JSON `main`
-prints and lays the cells out.
+prints and lays the figure out.
 
     lake env lean --run Evidence/Trace.lean
 
@@ -39,7 +39,7 @@ two the caption does not: the vouched part rises only when a vouch takes a
 member out of the anonymous part (`k = 1, 3, 4, 7, 8`); the provenance
 threshold is reached by a vouch (`k = 8`), so the surface is flat there and
 the distance equals the whole non-seed surface; after the threshold the
-distance only falls; the total ceiling is reached when only the three
+distance only falls; the root stands on its seeds when only the three
 seeds remain (`k = 10`). At `k = 6` a corroboration of the still-anonymous
 member 6 moves nothing — the column is empty because closure needs both
 evidence species (`Evidence.declaration_alone_never_closes`), so no member
@@ -50,13 +50,15 @@ distance.
 ## What is evaluated, and what is proved
 
 `classify` and `depclosure` are structurally recursive (well-founded on
-`sizeOf`), so every list above is computable and `#eval`-able. `Total` and
+`sizeOf`), so every list above is computable and `#eval`-able. `StandsOnSeeds` and
 `ProvenanceThreshold` are `Prop`s; the trace reports them through `thresholdB` and
-`ceilingB`, whose agreement with the definitions is not assumed but
-proved for every snapshot (`thresholdB_iff`, `ceilingB_iff`) from
-`Evidence.provenance_threshold_iff_no_anonymous` and
-`Evidence.total_iff_no_vouched_no_anonymous`; so the figure's threshold and
-ceiling columns, which `table_eq` decides over `Bool`, are the proved marks.
+`standsOnSeedsB`, whose agreement with the definitions is not assumed but
+proved for every snapshot (`thresholdB_iff`, `standsOnSeedsB_iff`) from
+`Evidence.provenanceThreshold_iff_no_anonymous` and
+`Evidence.standsOnSeeds_iff_no_vouched_no_anonymous`; so the figure's two
+mark columns (`threshold` and `ceiling`, the figure's label for
+`StandsOnSeeds`), which `table_eq` decides over `Bool`, are the proved
+marks.
 The instance facts below are kernel-checked by `decide +kernel` (the
 elaborator's `decide` cannot unfold the well-founded recursion, the kernel
 can), with no `native_decide`.
@@ -105,21 +107,21 @@ def snapshots : Nat := admissions.length + 1
 def thresholdB (σ : EvidenceRecord Unit Unit) : Bool :=
   (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
-/-- `Total` at `σ`, as a `Bool`: the vouched and anonymous parts are both
+/-- `StandsOnSeeds` at `σ`, as a `Bool`: the vouched and anonymous parts are both
     empty. -/
-def ceilingB (σ : EvidenceRecord Unit Unit) : Bool :=
+def standsOnSeedsB (σ : EvidenceRecord Unit Unit) : Bool :=
   (surfaceVouched wellFormed labelOf closureOk P σ root).isEmpty &&
     (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
 
 theorem thresholdB_iff (σ : EvidenceRecord Unit Unit) :
     thresholdB σ = true ↔ ProvenanceThreshold wellFormed labelOf P σ root := by
-  rw [provenance_threshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
+  rw [provenanceThreshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
   simp [thresholdB, List.isEmpty_iff]
 
-theorem ceilingB_iff (σ : EvidenceRecord Unit Unit) :
-    ceilingB σ = true ↔ Total wellFormed labelOf closureOk P σ root := by
-  rw [total_iff_no_vouched_no_anonymous]
-  simp [ceilingB, List.isEmpty_iff]
+theorem standsOnSeedsB_iff (σ : EvidenceRecord Unit Unit) :
+    standsOnSeedsB σ = true ↔ StandsOnSeeds wellFormed labelOf closureOk P σ root := by
+  rw [standsOnSeeds_iff_no_vouched_no_anonymous]
+  simp [standsOnSeedsB, List.isEmpty_iff]
 
 /-! ## The trace -/
 
@@ -165,7 +167,7 @@ def row (k : Nat) : Row :=
     surface := card (openSurface wellFormed labelOf closureOk P (σ k) root)
     distance := distance wellFormed labelOf closureOk P (σ k) root
     threshold := thresholdB (σ k)
-    ceiling := ceilingB (σ k) }
+    ceiling := standsOnSeedsB (σ k) }
 
 def trace : List Row := (List.range snapshots).map row
 

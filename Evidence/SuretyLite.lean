@@ -6,7 +6,7 @@ import Evidence.Realization
 
 A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
-case (a closure that reaches `Total`) and the determination failure through
+case (a closure that reaches `StandsOnSeeds`) and the determination failure through
 the gate (`bindingClaim` is not record-determined, so it admits no
 snapshot-sound scheme), together with the trust owed at the seeds: no scheme discharges
 a genesis seed, and every seed stays on the open surface. It does not
@@ -68,9 +68,9 @@ abbrev basisI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (a : Node (LitePayload ClassName)) : EvidenceRecord Signer ClassName :=
   Evidence.basis wellFormed labelOf closureOk P σ a
 
-abbrev TotalI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
+abbrev StandsOnSeedsI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (a : Node (LitePayload ClassName)) : Prop :=
-  Evidence.Total wellFormed labelOf closureOk P σ a
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a
 
 /-! ## The binding claim -/
 
@@ -109,10 +109,10 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     determination failure, through the gate. For every scheme
     `S : Scheme oracle () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the open surface
-    regardless (`Evidence.seeds_undischargeable_and_residual`). And under
-    `Total`, every non-seed member is `derived` and carries, in the
+    regardless (`Evidence.seeds_undischargeable_and_open`). And under
+    `StandsOnSeeds`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`
-    (`Evidence.total_carries_both_species`): the verifiable case. -/
+    (`Evidence.standsOnSeeds_carries_both_species`): the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
@@ -121,16 +121,16 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
       ¬ Evidence.Discharges Γ.C (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ openSurfaceI P σ a) ∧
-    (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
+    (StandsOnSeedsI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
   ⟨determination_gate hfiber,
     fun S m hmem hseed =>
-      let h := seeds_undischargeable_and_residual Γ.C (bindingClaim Genuine) hfiber a
+      let h := seeds_undischargeable_and_open Γ.C (bindingClaim Genuine) hfiber a
         wellFormed labelOf closureOk P σ S m hmem hseed
       ⟨fun hd => h.1 hd.1, h.2⟩,
-    total_carries_both_species wellFormed labelOf closureOk P σ a⟩
+    standsOnSeeds_carries_both_species wellFormed labelOf closureOk P σ a⟩
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 
@@ -150,11 +150,11 @@ theorem w1_closed_artifact :
   simp [classifyI, Evidence.classify, established, corroborated, wellFormed, labelOf, closureOk,
     policyAll, snapClosing, p0, Node.id]
 
-/-- **Base-bounded `Total`**: a single artifact closing directly onto
+/-- **Base-bounded `StandsOnSeeds`**: a single artifact closing directly onto
     the genesis seed. -/
-theorem w2_base_bounded_total :
-    TotalI policyAll (snapClosing 1) (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
-  apply (total_iff_every_nonseed_closed wellFormed labelOf closureOk policyAll (snapClosing 1)
+theorem w2_base_bounded_standsOnSeeds :
+    StandsOnSeedsI policyAll (snapClosing 1) (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
+  apply (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk policyAll (snapClosing 1)
     (Node.derived 1 p0 [genesisSeed (ClassName := Unit)])).mpr
   intro m hmem hnotseed
   have hlist : depclosure (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) =
@@ -167,24 +167,24 @@ theorem w2_base_bounded_total :
       policyAll, snapClosing, p0, Node.id, genesisSeed, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
-/-- **Defeated `Total`**: the same shape, an empty snapshot —
-    `anonymous` — defeats `Total` via `unclosed_member_defeats_total`. -/
-theorem w3_defeated_total :
-    ¬ TotalI policyAll ([] : EvidenceRecord Unit Unit)
+/-- **Defeated `StandsOnSeeds`**: the same shape, an empty snapshot —
+    `anonymous` — defeats `StandsOnSeeds` via `unclosed_member_defeats_standsOnSeeds`. -/
+theorem w3_defeated_standsOnSeeds :
+    ¬ StandsOnSeedsI policyAll ([] : EvidenceRecord Unit Unit)
       (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
-  apply unclosed_member_defeats_total wellFormed labelOf closureOk policyAll ([] : EvidenceRecord Unit Unit)
+  apply unclosed_member_defeats_standsOnSeeds wellFormed labelOf closureOk policyAll ([] : EvidenceRecord Unit Unit)
     (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) (Node.derived 1 p0
       [genesisSeed (ClassName := Unit)])
   · exact self_mem_depclosure _
   · rfl
   · simp [Evidence.classify, established, wellFormed, labelOf]
 
-/-- **`no_vouchers_no_total`, instantiated**: a policy admitting no
-    vouchers forbids `Total` at a concrete non-seed artifact. -/
-theorem w4_no_vouchers_no_total :
-    ¬ TotalI (ClassName := Unit) ⟨fun _ => true, fun _ => false⟩
+/-- **`no_vouchers_no_standsOnSeeds`, instantiated**: a policy admitting no
+    vouchers forbids `StandsOnSeeds` at a concrete non-seed artifact. -/
+theorem w4_no_vouchers_no_standsOnSeeds :
+    ¬ StandsOnSeedsI (ClassName := Unit) ⟨fun _ => true, fun _ => false⟩
       ([] : EvidenceRecord Unit Unit) (Node.derived 1 p0 []) :=
-  no_vouchers_no_total wellFormed labelOf closureOk ⟨fun _ => true, fun _ => false⟩
+  no_vouchers_no_standsOnSeeds wellFormed labelOf closureOk ⟨fun _ => true, fun _ => false⟩
     ([] : EvidenceRecord Unit Unit) (fun _ => rfl) (Node.derived 1 p0 []) rfl
 
 end Nonvacuity

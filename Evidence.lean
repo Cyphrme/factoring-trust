@@ -16,7 +16,7 @@ import Evidence.Endures
 /-!
 # Part 7: the evidence record, and what an artifact stands on
 
-`Core.Verification` states one calculus: claims over records that grow by a
+`Core.Verification` states one model: claims over records that grow by a
 reflexive relation, read by a verifier of bounded power. The log, records
 growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
@@ -29,8 +29,8 @@ chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
 so nothing recorded is erased, and it also reads logs by prefix, where an
 artifact is realized as logs (`Evidence.Realization`). It forces that the
 seeds stay open under every evidence record and every policy
-(`seeds_least`), the conditions under which the ceiling is reached
-(`attainable_iff`), and that the open surface is not a function of the build
+(`seeds_least`), the conditions under which an artifact comes to stand on
+its seeds (`attainable_iff`), and that the open surface is not a function of the build
 record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 5, read there.
 
@@ -41,22 +41,23 @@ record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 * **The claim** is that the part is closed (`closedClaim`): `classify`'s
   verdict, under an admission policy.
 
-The calculus's conditions read on that claim as on any other
+The model's conditions read on that claim as on any other
 (`Evidence.Claim`): it is monotone, it is not determined while the part is
 the context, and it endures once the part is fixed; Refutation holds over the
 evidence record. Nothing here is a second theory. Each result is a condition
-of the calculus read at this instance (closure's monotonicity is proved here,
+of the model read at this instance (closure's monotonicity is proved here,
 by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
 the artifact determines. The vocabulary (the open surface, the basis,
-`Total`, the provenance threshold, the distance) names what the per-part
+`StandsOnSeeds`, the provenance threshold, the distance) names what the per-part
 verdicts say about a whole closure. The library is Mathlib-free.
 
 **Grounding** is this part's law: the seeds are the least the open surface
-can be, when the ceiling is reachable (`Evidence.Grounding`). No evidence
-record removes a seed, and no scheme discharges one; and the ceiling is
-reachable exactly when the leaves are seeds, the derived parts pass their
-checks, and the policy admits whom the evidence needs.
+can be, when some evidence brings the artifact to stand on its seeds
+(`Evidence.Grounding`). No evidence record removes a seed, and no scheme
+discharges one; and some evidence brings an artifact to stand on its seeds
+exactly when the leaves are seeds, the derived parts pass their checks, and
+the policy admits whom the evidence needs.
 
 ## The shape of closure
 
@@ -69,7 +70,7 @@ certifiable from the record, and one asserted item, a vouch, which closes
 what the record does not determine and so, by the gate, only testimony
 closes (`closed_carries_corroboration_in_basis`,
 `closed_carries_vouch_in_basis`). Monotonicity is not a third species:
-it is the calculus's own condition, which closure meets
+it is the model's own condition, which closure meets
 (`closedClaim_monotone`).
 
 ## Module map, in reading order
@@ -79,23 +80,24 @@ it is the calculus's own condition, which closure meets
 * `Evidence.Classify` — `established`, `corroborated`, `classify`, the
   cascade lemmas, and the grades as the partition the named landmarks
   generate.
-* `Evidence.Claim` — closure as a claim of the calculus: monotone
+* `Evidence.Claim` — closure as a claim of the model: monotone
   (`closedClaim_monotone`), not determined while the part is the context
   (`closedClaim_not_determined`), enduring for a fixed part
   (`closed_fixed_verifiable`); and a vouch's warrant, Refutation over the
   evidence record (`vouch_refutation_verifiable`).
 * `Evidence.Distinct` — counting parts rather than paths.
-* `Evidence.Accounting` — `openSurface`, `basis`, `Total`,
+* `Evidence.Accounting` — `openSurface`, `basis`, `StandsOnSeeds`,
   `ProvenanceThreshold`, `distance`; completeness, non-vacuity, and closure's
   monotonicity read over a closure.
 * `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
-  the surface partition, and the provenance-threshold/total marks as
-  biconditionals over it.
-* `Evidence.Grounding` — the weakest link, grades that only rise,
-  attainability of the ceiling, the seeds as the least open surface, and
+  the surface partition, and its two marks, `ProvenanceThreshold` and
+  `StandsOnSeeds`, as biconditionals over it.
+* `Evidence.Grounding` — the weakest link, grades that only rise, when an
+  artifact can come to stand on its seeds, the seeds as the least open
+  surface, and
   Grounding's variant, the parts still owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
-  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_residual`);
+  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
@@ -107,9 +109,12 @@ Each domain supplies concrete `Payload`, `Label`, `Signer` types (with
 `labelOf`, `closureOk`. A domain that states the trust owed at the seeds supplies besides
 its own binding claim `φ_bind : Factoring.Claim` with its
 `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit, never proved,
-never a fresh axiom), a seed inventory, and the four non-vacuity witnesses (a
-closed node; a `Total` closure through a seed; a defeated `Total`; and, when
-the domain's policy admits no vouchers, `no_vouchers_no_total`'s witness).
+never a fresh axiom), a seed inventory, and the non-vacuity witnesses (a
+closed node; a `StandsOnSeeds` closure through a seed; a defeated
+`StandsOnSeeds`; and, when the domain's policy admits no vouchers,
+`no_vouchers_no_standsOnSeeds`'s witness). `Evidence.SuretyLite` supplies
+them as `w1_closed_artifact`, `w2_base_bounded_standsOnSeeds`,
+`w3_defeated_standsOnSeeds` and `w4_no_vouchers_no_standsOnSeeds`.
 The parametrization itself — the section variables threaded through
 `Evidence.Classify`/`Evidence.Accounting`/`Evidence.Realization` — IS
 the plug-in point; a domain is a module that opens these definitions at

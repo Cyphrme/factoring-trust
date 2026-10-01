@@ -18,7 +18,10 @@ Three dictionary lemmas translate between the two sides:
 then the bare record's lines applied to `ψ` over `R × D`: `design_S_G`,
 `design_S_Eq`, `design_oracle_G` and `design_oracle_Eq`. The four lines with
 the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
-`ξ`. `Owes` matches this exactly: the witness at `o` is the failure of the
+`ξ`. The context recorded is itself a design, the identity
+`o := fun _ ξ => ξ`: `designGrowth G o` then relates the same pairs as
+`withCtx G`, since growth is reflexive, and `recorded φ` is `φ`'s factor.
+`Owes` matches this exactly: the witness at `o` is the failure of the
 oracle/equality line at `o` (`owes_witness_iff`), and the voucher and the
 watcher do not depend on the design, so they are the bare record's recorded
 lines. So `owes_iff_setting` holds at every design, and the statements of

@@ -320,10 +320,6 @@ theorem LiftChain.verifierOf_spec :
 /-! ## Determination, preserved and reflected -/
 
 omit [Nonempty Context] in
-theorem liftC_record (embed : CommA → EB) (CA : Record EA → CommA) (ψ : Record EA → Prop) :
-    liftC (Context := Context) embed CA (fun w _ => ψ w) = fun wB _ => lift embed CA ψ wB := rfl
-
-omit [Nonempty Context] in
 theorem liftC_single (embed : CommA → EB) (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
     (φ : Claim EA Context) (wA : Record EA) (ξ : Context) :
@@ -356,16 +352,15 @@ theorem liftC_monotone {G : Growth (Record EB)} (hG : ErasesNothing G) (embed : 
     (CA : Record EA → CommA) (φ : Claim EA Context) : Monotone G (liftC embed CA φ) :=
   positive_presence_monotone hG fun _ _ _ hi ⟨wA, ⟨h, hm, hc⟩, hφ⟩ => ⟨wA, ⟨h, hi _ hm, hc⟩, hφ⟩
 
-/-- `lift`'s single-record reduction, derived from `liftC_single` and
-    `liftC_record` rather than reproved: `lift`'s context-free claim is
-    `liftC`'s over an A-claim ignoring context, so the two share one proof. -/
+/-- `lift`'s single-record reduction, `liftC_single` itself rather than a
+    second proof: `lift` is `liftC` at `Unit`, over an A-claim that ignores
+    its context. -/
 theorem lift_single (embed : CommA → EB)
     (hinjE : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) (hinjC : ∀ w w', CA w = CA w' → w = w')
     (ψ : Record EA → Prop) (wA : Record EA) :
-    lift embed CA ψ [embed (CA wA)] ↔ ψ wA := by
-  simpa [liftC_record] using
-    liftC_single embed hinjE CA hinjC (Context := Unit) (fun w _ => ψ w) wA (Classical.ofNonempty)
+    lift embed CA ψ [embed (CA wA)] ↔ ψ wA :=
+  liftC_single embed hinjE CA hinjC (Context := Unit) (fun w _ => ψ w) wA ()
 
 end Generic
 

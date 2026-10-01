@@ -16,11 +16,13 @@ development cites:
   so it is not determined and owes a witness;
 * `absenceClaim`: the entry `e` is not in the record — determined, and a
   safety claim, so not monotone: it owes a watcher;
-* `isTip`: the record is exactly `w₀` — determined, and a co-safety claim
-  (the record has passed through `w₀`) cut by a safety one (nothing more has
-  come), so not monotone: currency owes a watcher;
+* `isTip`: the record is exactly `w₀` — determined (`isTip_determined`), and
+  a co-safety claim (the record has passed through `w₀`) cut by a safety one
+  (nothing more has come), so not monotone (`isTip_not_monotone`): currency
+  owes a watcher;
 * `happened p`: some prefix of the record satisfies `p` — the finitely
-  witnessed half of liveness, monotone, so it owes no watcher.
+  witnessed half of liveness, monotone (`happened_monotone`), so it owes no
+  watcher.
 
 The certifiability of these claims is the computable stratum's question, and
 `stuckClaim` and `unsettledClaim`, which fail it, are defined there

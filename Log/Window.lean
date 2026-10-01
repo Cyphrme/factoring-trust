@@ -52,19 +52,12 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 /-! ## The block infrastructure
 
 `Block` is the vocabulary `Decomposition.cover` below returns and the opening
-interface (`Log.PositionalWindow.BlockOpener`) is stated over, and
-`blockFold` is a block's fold at a position-free measure. They live here
-because this module, and the positional window modules built on it, are
-their only users. -/
+interface (`Log.PositionalWindow.BlockOpener`) is stated over. It lives here
+because this module, and the positional window modules built on it, are its
+only users. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
-
-/-- The true fold of a single block within a given record, at a position-free
-    measure: the positional block fold at `flat`
-    (`Log.PositionalWindow.blockFold_flat`). -/
-def blockFold (μ : Entry → M) (w : Record Entry) (blk : Block) : M :=
-  foldAll Γm μ ((w.drop blk.1).take blk.2)
 
 /-! ## `Decomposition` — the block-supply interface the window scheme is generic over
 

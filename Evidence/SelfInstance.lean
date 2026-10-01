@@ -4,7 +4,7 @@
 import Evidence.Grades
 
 /-!
-# Evidence.SelfInstance — the paper, graded by its own calculus
+# Evidence.SelfInstance — the paper, graded by its own model
 
 Generated from the paper's claim markers: one entry per claim of the
 reviewer's guide, in its order, with the claim's obligation id and
@@ -216,7 +216,7 @@ def claims : List (String × Grade) := [
   ("ack-write", .anonymous)  -- gl
 ]
 
-/-- **The grades are the calculus's verdicts, admitting only the
+/-- **The grades are the classifier's verdicts, admitting only the
     build.** Given claims are given, anonymous ones
     unestablished, vouched and reasoned ones vouched, mechanized ones
     closed. -/
@@ -224,7 +224,7 @@ theorem grades_machineOnly :
     verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by
   decide +kernel
 
-/-- **The grades are the calculus's verdicts, admitting the reader's
+/-- **The grades are the classifier's verdicts, admitting the reader's
     re-run.** As `grades_machineOnly`, except that reasoned claims
     are closed. -/
 theorem grades_readerAdmitting :

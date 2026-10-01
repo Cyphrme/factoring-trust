@@ -49,9 +49,8 @@ open Factoring Effective Log
     reads as fully verified; yet it is not `Monotone`
     (`Factoring.absenceClaim_not_monotone`), so it admits no
     enduringly-sound scheme at all. The full model — which verifies across
-    growth, not at one snapshot — leaves this claim to whoever currently
-    holds the currency the absence claim is about: the party who must
-    re-attest that the entry is still absent as the record grows. -/
+    growth, not at one snapshot — leaves this claim to a watcher: the party
+    who must re-attest that the entry is still absent as the record grows. -/
 theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     (e : Entry) [Nonempty Context] :
     ∃ φ : Claim Entry Context,

@@ -49,8 +49,9 @@ is wrong for this artifact.
 - The evidence record (`Evidence`): the general results read for what an
   artifact stands on, the claim that a part is closed over an evidence record
   growing by inclusion. Its law is Grounding: the seeds are the least the
-  open surface can be (`Evidence.seeds_least`), and the ceiling is reachable
-  exactly under `Evidence.attainable_iff`'s conditions. The provenance
+  open surface can be (`Evidence.seeds_least`), and an artifact can come to
+  stand on its seeds (`Evidence.StandsOnSeeds`) exactly under
+  `Evidence.attainable_iff`'s conditions. The provenance
   threshold and the distance stand first among the named thresholds; the
   threshold is not forced, and it is characterized by the party relied on
   (`Evidence.provenanceThreshold_iff_reliedOn_determined`).
@@ -106,8 +107,10 @@ maps its modules.
   imports every library, so it is a library of its own. Its gates:
   `Checks/AxiomScan.lean`, `Checks/Laws.lean` (the law registry and
   `#rests_on`), `Checks/Roots.lean` (the Mathlib-free libraries),
-  `Checks/ListsOnly.lean` (the list model stays at the log), and
-  `Checks/Directions.lean` (which way the proofs run).
+  `Checks/ListsOnly.lean` (the list model stays at the log),
+  `Checks/Directions.lean` (which way the proofs run), and
+  `Checks/CorePath.lean` (the modules the headline rests on, named in the
+  front matter).
 - `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
   tools in `docs/paper/tools/`.
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
@@ -124,7 +127,9 @@ declaration's own axiom footprint (Lean's own three at most, never
 `sorryAx`), and fails on any axiom declaration in a project module. The
 build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
 general `Core` module uses the list model, when a law's pinned dependencies
-move, or when a direction the development claims is reversed. A change that adds a flagship
+move, when a direction the development claims is reversed, or when the
+headline's import closure is no longer the core path the front matter
+names. A change that adds a flagship
 adds its pin there. The paper's declaration appendix is generated:
 `python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
 current.
@@ -137,8 +142,9 @@ of growth, credited to the home literature. The *monimic calculus* is the
 typing calculus of fold queries over a log (`Log`): its atoms, its
 profile-typing rules, and their soundness, completeness and adequacy
 theorems. The evidence record (`Evidence`) is an instance of the general
-results, not a calculus. The *ceiling* is `Evidence.Total`, the open surface
-holding nothing but seeds; the *surety ceiling* is the trust owed at the
-seeds at the build domain (the follow-up paper). The full list, one entry
+results, not a calculus. An artifact *stands on its seeds*
+(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds;
+the *surety ceiling* is the trust owed at the seeds at the build domain (the
+follow-up paper). The full list, one entry
 per word the paper uses with the Lean it names, is the Names section of
 `Checks.lean`.

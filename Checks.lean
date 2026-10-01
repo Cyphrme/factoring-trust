@@ -7,6 +7,7 @@ import Checks.Laws
 import Checks.AxiomScan
 import Checks.ListsOnly
 import Checks.Directions
+import Checks.CorePath
 import Lean.Elab.Command
 
 /-!
@@ -44,13 +45,36 @@ Parts 1, 2, 3 and 5 of `Core` end with their running example, the log, in a
 module of their own named `AtTheLog`; part 4's forms at the log are read in
 part 6 (`Log.ListModel`). The checks below run last; each gate's module
 states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
-`Checks.ListsOnly`, `Checks.Directions`).
+`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`).
+
+## The core path
+
+The headline rests on five modules of part 1 and part 4:
+`Core.Verification.Model`, `Core.Verification.Characterization`,
+`Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
+are the import closure of the non-crossing theorem, and they state the
+characterization (`characterization`), the eight settings (`non_crossing`),
+the cube's law (`verdictAt_iff_live`), trust owed read off the settings
+(`owes_iff_setting`) and the profile as what the verdicts depend on
+(`verdicts_iff_profile`). That none of the three conditions can be dropped
+is the one fact of the headline proved at a reading: every profile is some
+claim's at the computable stratum (`Effective.Profiles.cube_realized`).
+Every other module refines or instantiates these. `#core_path_guard`
+(`Checks.CorePath`) fails the build when the import closure is not this
+list.
 
 ## Names
 
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
+* *the canonical factorization of trust*: the result, in two halves. The
+  conditions: a claim verifies for good exactly when it is determined,
+  certifiable and monotone (`characterization`), and no other factoring of
+  that shape exists (`unique_fibred`). The factors: each party owed is the
+  failure of verification at one setting (`owes_iff_setting`), and the
+  profile is a minimal sufficient statistic of the verdicts
+  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`).
 * *the characterization*: `characterization`, with its snapshot leg
   `snapshot`.
 * *the gate*: `Certifiable.determined`, a certifiable claim is determined.
@@ -59,6 +83,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`.
+* *repair*: the two ways a failure is undone, changing the failing
+  condition's coordinate or changing the claim into that condition's class
+  (`repair_determination`, `repair_certifiable`, `repair_monotone`); short
+  of a repair, the trust is owed.
+* *the bare record*: the record read with no design, to which every design
+  reduces (`Core.Owed.DesignReduction`).
 * *profile*: `Profile`, a point of the cube over (determined, certifiable
   given the context, monotone).
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
@@ -66,10 +96,16 @@ One entry per word the paper uses, with the Lean it names. Names are in
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
   (`determination_face`, `stratum_face`, `growth_face`).
-* *CAP*, *EON*: the pick-two impossibilities read as known trilemmas. CAP
-  (consistency, availability, partition tolerance) at determination
-  (`determination_face`, at the log `Log.determination_gate`); EON (eternal,
-  offline, now) at growth (`growth_face`, at the log
+* *the five verification classes*: the five verdict patterns the four lines
+  with the context hidden take, at the log
+  (`Effective.Profiles.hidden_patterns`).
+* *CAP*, *Rice*, *EON*: the pick-two impossibilities read as known
+  trilemmas. CAP (consistency, availability, partition tolerance) at
+  determination (`determination_face`, at the log `Log.determination_gate`);
+  Rice, the static-analysis trilemma Rice's theorem forces, at certifiability
+  (`stratum_face`, at the computable stratum
+  `Effective.certifiability_trilemma_impossibility`); EON (eternal, offline,
+  now) at growth (`growth_face`, at the log
   `Log.eon_trilemma_impossibility`).
 * *EALM*: the paper's endurance corollary at the log, for a determined claim
   endurance is monotonicity (`Log.endurance_iff_monotone`).
@@ -100,9 +136,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the basis*: the admitted evidence the verdicts beneath an artifact rest
   on, a corroboration for each closed part and a vouch for each established
   one (`Evidence.basis`).
-* *the ceiling*: an artifact whose open surface holds nothing but seeds
-  (`Evidence.Total`). Read off one part's grade, it is the part's being
-  `closed` or `given`.
+* *stands on its seeds*: an artifact whose open surface holds nothing but
+  seeds (`Evidence.StandsOnSeeds`). Read off the artifact's own grade, it is
+  its being `closed` or a seed (`Evidence.standsOnSeeds_iff_closed_or_seed`).
 * *the provenance threshold*: `Evidence.ProvenanceThreshold`.
 * *the distance*: the number of the open surface's established parts
   (`Evidence.distance`).
@@ -123,7 +159,7 @@ Fourteen laws, each registered by the declarations that state it
   monotonicity along the closure of growth is `asOf_joint_monotone`.
 * Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
   `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`.
-* Grounding: `Evidence.no_seed_discharged`, `Evidence.seeds_always_residual`,
+* Grounding: `Evidence.no_seed_discharged`, `Evidence.seed_mem_openSurface`,
   `Evidence.seeds_least`, `Evidence.attainable_iff`.
 * Least owed: `record_all_least_owed`.
 * Conservation: `neutral_cannot_cure`,
@@ -1653,8 +1689,7 @@ info: @Log.OffImage.positionalWindowScheme_not_imageSound : ∀ {Entry Comm : Ty
               have S :=
                 Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP;
               (∃ c, S.V h c) ∧
-                (∀ (ψ : Factoring.Record Entry → Prop),
-                    ¬∀ (h' : Comm) (c : S.Proof), S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
+                (∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ImageSound Γ.C ψ S.V) ∧
                   ∀ {EB : Type} (embed : Comm → EB),
                     (∀ (x y : Comm), embed x = embed y → x = y) →
                       ∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ReadsLift embed Γ.C ψ S.V
@@ -1815,26 +1850,38 @@ info: 'Evidence.distance_eq_card_established' depends on axioms: [propext, Class
 #flagship Evidence.distance_eq_card_established
 
 /--
-info: @Evidence.seeds_always_residual : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.seed_mem_openSurface : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a m : Evidence.Node Payload),
   m ∈ Evidence.depclosure a → m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a
 ---
-info: 'Evidence.seeds_always_residual' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.seed_mem_openSurface' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.seeds_always_residual
+#flagship Evidence.seed_mem_openSurface
 
 /--
-info: @Evidence.total_subset_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.standsOnSeeds_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.Total wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
 ---
-info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.standsOnSeeds_subset_provenanceThreshold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.total_subset_provenance_threshold
+#flagship Evidence.standsOnSeeds_subset_provenanceThreshold
+
+/--
+info: @Evidence.standsOnSeeds_iff_closed_or_seed : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
+    Evidence.classify wellFormed labelOf closureOk P σ a = Evidence.Bucket.closed ∨ a.seed? = true
+---
+info: 'Evidence.standsOnSeeds_iff_closed_or_seed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.standsOnSeeds_iff_closed_or_seed
 
 /--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
@@ -1882,7 +1929,7 @@ info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound
 #flagship Evidence.distance_diamond_shared
 
 /--
-info: @Evidence.distance_anti_evidence_of_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.distance_anti_evidence_of_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) {σ σ' : Evidence.EvidenceRecord Signer Label},
   Factoring.Incl σ σ' →
@@ -1890,10 +1937,10 @@ info: @Evidence.distance_anti_evidence_of_provenance_threshold : ∀ {Payload La
       Evidence.ProvenanceThreshold wellFormed labelOf P σ a →
         Evidence.distance wellFormed labelOf closureOk P σ' a ≤ Evidence.distance wellFormed labelOf closureOk P σ a
 ---
-info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.distance_anti_evidence_of_provenanceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.distance_anti_evidence_of_provenance_threshold
+#flagship Evidence.distance_anti_evidence_of_provenanceThreshold
 
 /--
 info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
@@ -1933,10 +1980,10 @@ info: 'Evidence.classify_rank_monotone' depends on axioms: [propext, Classical.c
 #flagship Evidence.classify_rank_monotone
 
 /--
-info: @Evidence.total_necessary : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
-  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+info: @Evidence.standsOnSeeds_necessary : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.Total wellFormed labelOf closureOk P σ a →
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a →
     (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
       (∀ m ∈ Evidence.depclosure a,
           ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
@@ -1944,15 +1991,15 @@ info: @Evidence.total_necessary : ∀ {Payload Label Signer : Type} [inst : Deci
         ((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
           (∃ s, P.admittedVoucher s = true) ∧ ∃ s, P.admittedCorroborator s = true)
 ---
-info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.standsOnSeeds_necessary' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.total_necessary
+#flagship Evidence.standsOnSeeds_necessary
 
 /--
 info: @Evidence.attainable_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
   (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
-  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) ↔
+  (∃ σ, Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a) ↔
     (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
       (∀ m ∈ Evidence.depclosure a,
           ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
@@ -1992,7 +2039,7 @@ info: 'Evidence.attainable_conditions_independent' depends on axioms: [propext, 
 /--
 info: @Evidence.seeds_least : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
   (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
-  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) →
+  (∃ σ, Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a) →
     (∀ (σ : Evidence.EvidenceRecord Signer Label),
         ∀ m ∈ Evidence.depclosure a, m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a) ∧
       ∃ σ,
@@ -2021,7 +2068,7 @@ info: 'Evidence.owedCount_anti' depends on axioms: [propext, Classical.choice, Q
 info: @Evidence.owedCount_eq_zero_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   [inst_1 : DecidableEq Payload] (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
-  Evidence.owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Evidence.Total wellFormed labelOf closureOk P σ a
+  Evidence.owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a
 ---
 info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -2048,6 +2095,16 @@ info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.no_seed_discharged
+
+/--
+info: @Evidence.discharges_nonvacuous : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
+  (C : Factoring.Record Entry → Comm) (ρ : Evidence.RecordRealization Payload Entry a) (m : Evidence.Node Payload)
+  [Nonempty Context], ∃ S, Evidence.Discharges C (Evidence.trivialClaim Entry Context) ρ S m
+---
+info: 'Evidence.discharges_nonvacuous' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.discharges_nonvacuous
 
 /--
 info: @Evidence.openSurface_of_linRecord : ∀ {Payload : Type} [inst : DecidableEq Payload] {Label Signer : Type}
@@ -2614,3 +2671,13 @@ info: D1 and D2 hold
 -/
 #guard_msgs in
 #directions
+
+/--
+info: the core path, the import closure of Core.Owed.NonCrossing, is [Core.Verification.Model,
+ Core.Verification.Characterization,
+ Core.Operations.Design,
+ Core.Owed.Owes,
+ Core.Owed.NonCrossing]
+-/
+#guard_msgs in
+#core_path_guard

@@ -6,9 +6,8 @@ import Log.Window
 
 The position-free development summarizes a window of a record by a value of
 one type `M`, the same type wherever the window sits: `Log.FoldMonoid`
-supplies the combine, `foldAll`/`Log.rangeFold`/
-`Log.Window.blockFold` fold a measure `μ : Entry → M` over the window's
-entries, and `IsListHom` (below) names the functions those folds are — the
+supplies the combine, `foldAll` and `Log.rangeFold` fold a measure
+`μ : Entry → M` over the window's entries, and `IsListHom` (below) names the functions those folds are — the
 monoid homomorphisms out of the free monoid `Record`. This module
 types the summary by its endpoints instead: `M : Nat → Nat → Type`, with
 `M a b` the summaries of the window `[a, b)`, and a composition `M a b → M b c
@@ -111,12 +110,10 @@ variable {Entry : Type}
 
 /-! ## Slices
 
-Locality has to say "the entries `[a, b)` covers", and the position-free
-development already has two spellings of that list: `rangeFold` takes then
-drops, `blockFold` drops then takes. `slice` fixes the first, so that
+Locality has to say "the entries `[a, b)` covers". `slice` spells that list
+take-then-drop, as `rangeFold` frames the entries it folds, so that
 `rangeFold` is literally `foldAll` over a slice (`rangeFold_eq_foldAll_slice`,
-by `rfl`), and `positionalFold_flat_blockFold` bridges to the second once. The
-lemmas are the four facts about slices the rest of the module needs: an empty
+by `rfl`). The lemmas are the four facts about slices the rest of the module needs: an empty
 window is `[]`, the whole record is one slice, adjacent slices concatenate,
 and a window grows on the right by one entry. -/
 
@@ -584,12 +581,11 @@ theorem leak_not_local : ¬ IsLocalPositionalHom xorMonoid leak :=
 /-! ## Conservativity — forgetting position returns the position-free results
 
 `flat` reads a `FoldMonoid` as a positional monoid whose carrier ignores both
-positions. Under it the positional fold *is* the position-free window fold —
-`rangeFold` in the take-then-drop framing (`positionalFold_flat`),
-`blockFold` in the drop-then-take one (`positionalFold_flat_blockFold`) — and
-a list homomorphism, read as a window summary through its slice
-(`ofListHom`), is a local positional homomorphism (`ofListHom_isLocalHom`)
-whose induced measure is `fun e => h [e]` (`measureOf_ofListHom`). Bird's
+positions. Under it the positional fold *is* the position-free window fold,
+`rangeFold` (`positionalFold_flat`), and a list homomorphism, read as a
+window summary through its slice (`ofListHom`), is a local positional
+homomorphism (`ofListHom_isLocalHom`) whose induced measure is
+`fun e => h [e]` (`measureOf_ofListHom`). Bird's
 lemma for this development, `foldAll_eq_of_isListHom`, then comes as a
 corollary of the positional lemma, and the proof runs no induction on the
 record of its own: it specializes `positionalFold_measureOf` to `flat` and
@@ -634,18 +630,6 @@ theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M
   obtain ⟨n, rfl⟩ := Nat.le.dest hab
   rw [positionalFold_eq_aux, positionalFoldAux_flat]
   rfl
-
-/-- Under `flat`, the positional fold of a present block is
-    `Log.Window.blockFold` — the bridge a positional window construction
-    uses to recover the flat `Log.Window` scheme as its position-forgotten case. -/
-theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
-    (w : Record Entry) (blk : Log.Window.Block) (hp : blk.1 + blk.2 ≤ w.length) :
-    positionalFold (flat Γflat) (fun _ e => μ e) w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
-      = Log.Window.blockFold Γflat μ w blk := by
-  rw [positionalFold_flat]
-  show foldAll Γflat μ ((w.take (blk.1 + blk.2)).drop blk.1)
-    = foldAll Γflat μ ((w.drop blk.1).take blk.2)
-  rw [List.drop_take, Nat.add_sub_cancel_left]
 
 /-- **The flat target class.** `h : Record → M` is a list homomorphism when
     `Record` (the free monoid on `Entry` under `++`/`[]`) maps to some monoid

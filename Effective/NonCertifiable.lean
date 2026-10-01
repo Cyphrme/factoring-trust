@@ -251,11 +251,13 @@ theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
 
 /-! ## No verifier, by the certifiability trilemma
 
-The certifiability trilemma's impossibility corner
+The certifiability trilemma's pick-two impossibility
 (`certifiability_trilemma_impossibility`, the contrapositive of
 `Factoring.Verifiable.certifiable`) turns each non-certifiability into the
 statement about verification: no verifier with a computable check,
-over any `Computable` commitment function, along equality or along the growth. -/
+over any `Computable` commitment function, along equality or along the growth.
+`stuckClaim_no_snapshot_scheme` is its instance at the snapshot, the witness
+that the impossibility is not vacuous. -/
 
 /-- `stuckClaim` has no snapshot verifier with a
     `ComputablePred` check, over any computable commitment function. -/

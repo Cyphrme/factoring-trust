@@ -7,12 +7,12 @@ import Log.PositionalWindow
 positional monoid, `compactRange_prefix_le` bounded its prefix form, and
 `Log.PositionalWindow.compactWindow_representation` put the
 construction under the boundary theorem. This module states, as a claim with
-a scheme, that a consistency-style assertion is one of the calculus's
-claims, twice, at two
-finalizers: the peak list (`compactPrefixClaim`), which is what the algebra
-computes, and the single root digest (`compactRootClaim`), which is what a
-Certificate Transparency verifier holds. The second is the first with the
-peaks bagged, and the last section prices the bagging exactly.
+a scheme, that a consistency-style assertion is a claim of the model, twice,
+at two finalizers: the peak list (`compactPrefixClaim`), which is what the
+algebra computes, and the single root digest (`compactRootClaim`), which is
+what a Certificate Transparency verifier holds. The second is the first with
+the peaks bagged (`compactRootClaim_iff_bag`), and the last section prices the
+bagging exactly.
 
 ## The claim
 
@@ -55,18 +55,18 @@ facts:
   `compact_foldBounded`, which gives only `O(log² n)`.
 
 The flat scheme has only the first bound, because its summary is a single
-`M` whose size the calculus does not see. The positional scheme's summary is
+`M` whose size the model does not see. The positional scheme's summary is
 a list, and the second bound is what makes "the summary is short" a theorem
 rather than a description.
 
 ## The size of a consistency certificate
 
 The summary and opening-size bounds above count **digests** (peaks), each as
-one cell; `compactPrefixScheme_certLen` counts openings, each of which holds at
+one unit; `compactPrefixScheme_certLen` counts openings, each of which holds at
 most one peak. That count is structural: it follows from the decomposition and
 the carrier alone, with no assumption about `comb`. The count bounds the
-certificate in bits only when a digest is a fixed-size cell of λ bits, and the
-model cannot say that. Binding here is an idealization, injectivity
+certificate in bits only when a digest is a fixed-size string of λ bits, and
+the model cannot say that. Binding here is an idealization, injectivity
 (`Factoring.prefix_commitment_binds`, and `PeakBinding`/`RootBinding` below), and no
 map from records into a finite digest type is injective once `Entry` is
 inhabited, since there are infinitely many records. The carrier of
@@ -94,7 +94,7 @@ record's own `[0, n)` summary *is* the retained one. The step from there to
 `[0, n)` compact summary agree on their first `n` entries —
 `Factoring.NoCollision`, in `Core.Parameters.Commitment`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
-same step by which a root hash is a commitment at all. The calculus proves
+same step by which a root hash is a commitment at all. The model proves
 the claim; the digest carries it to the record. A sentence saying the class
 contains CT's consistency *proof* must say this much, or it says more than
 the theorem.

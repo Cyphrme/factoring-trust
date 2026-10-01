@@ -75,8 +75,8 @@ theorem offImageOpener_complete (μ : PositionalMeasure M Entry)
     and `OpeningCompleteOn P` — the hypotheses
     `positionalWindowScheme_enduringSound` takes — while the scheme built
     from it accepts a certificate at `h`. So for every claim `ψ` it fails
-    image soundness in the form `readsLift_of` takes and
-    `forced_of_readsLift` forces, and no injective carrier reads a claim
+    `ImageSound`, the form `readsLift_of` takes and `forced_of_readsLift`
+    forces, and no injective carrier reads a claim
     lifted through it. The answer `v` is one some record realizes, so the
     acceptance is not an artifact of an unreachable answer. -/
 theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
@@ -88,7 +88,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
       (hc : OpeningCompleteOn Γm Γ Op μ P) (v : V),
       let S := positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP
       (∃ c, S.V h c) ∧
-      (∀ ψ : Record Entry → Prop, ¬ ∀ h' c, S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
+      (∀ ψ : Record Entry → Prop, ¬ Factoring.ImageSound Γ.C ψ S.V) ∧
       (∀ {EB : Type} (embed : Comm → EB), (∀ x y, embed x = embed y → x = y) →
         ∀ ψ, ¬ Factoring.ReadsLift embed Γ.C ψ S.V) := by
   let w₀ : Record Entry := List.replicate b default

@@ -18,7 +18,7 @@ component.
 | Component | Kind | Why |
 |:--|:--|:--|
 | The claim `φ : R → X → Prop` | input | Arbitrary: what is asked, not a choice of the model. |
-| The split into the record and the context | forced | The record is what the verifier holds; a claim it decides is determined (`Certifiable.determined`, `Verifiable.collapse`, part 1). |
+| The split into the record and the context | forced that it exists; where it falls is a setting | A verifier's verdict factors through what it holds, the record (`Verifiable.collapse`, part 1), and a claim it decides is determined (`Certifiable.determined`). Where the split falls is the context type's setting, below. |
 | Binding, the injectivity of the commitment | forced, for a preorder exactly where growth is antisymmetric; in general exactly where growth separates records by their neighbourhoods | `binding_iff_antisymm` and `binding_iff_nbhd_separates` (`Core.Parameters.Commitment`): records a commitment identifies have the same growth neighbourhoods (`ker_nbhd`), and the neighbourhood quotient is itself a commitment (`nbhdCommitment`); for a preorder, neighbourhood equivalence is mutual growth (`nbhdEq_iff_mutual`). Separation is strictly weaker than antisymmetry (`triadGrowth_not_antisymm`, `every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Parameters.AtTheLog`). |
 | The commitment function in general | forced up to what verification sees | Records it identifies have the same growth neighbourhoods (`ker_nbhd`); for a preorder, they grow into each other (`Commitment.ker'`). Monotone claims cannot tell such records apart. |
 | What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Owed.DesignReduction`). |
