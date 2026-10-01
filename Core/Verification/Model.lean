@@ -19,7 +19,8 @@ the three regularity hypotheses the characterization's sufficiency uses:
 stratum decides.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
-  Reflexivity is the only property of growth the proofs use.
+  Growth carries only reflexivity, which is all the characterization uses;
+  results that need transitivity or linearity take it as a hypothesis.
 * **The commitment** (`Commitment`) is a function `C : R → Comm` with an
   extension proof `VC` that is sound and complete for that growth.
 * **The stratum** (`Stratum`) fixes what a verifier may compute: an encoding
@@ -36,7 +37,7 @@ The three conditions are stated on the claim itself:
 * `Monotone G φ`: true at a record, it stays true at every record grown from
   it, in the same context.
 
-`CertifiableGiven` is the third coordinate's trust-side reading: a checker
+`CertifiableGiven` is the second coordinate's trust-side reading: a checker
 that reads the record and the context together. It is stated here so that
 the three coordinates of what is owed, determination, certifiability given
 the context and monotonicity, are stated together; `Profile` is a point of
@@ -187,9 +188,10 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
 A record whose contents are entries is a list of them (`Record`). The general
 results never ask that a record be a list. Those that quantify over entries
 do: that an entry is present in the record (`present`), what growth may erase
-(`Core.Parameters.Erasure`), and Refutation's fact half (`Core.Owed.Cures`). They
-read the record's entries and nothing else of the list, and each holds over
-any growth of such records. -/
+(`Core.Parameters.Erasure`), Refutation's fact half (`Core.Owed.Cures`), and
+the lift, which reads a carried commitment's presence in a record
+(`Core.Carrying.Image`). They read the record's entries and nothing else of
+the list, and each holds over any growth of such records. -/
 
 section Records
 
@@ -198,9 +200,7 @@ variable {Entry Context : Type}
 /-- Records over an entry alphabet `Entry`: finite lists of entries. How a
     record grows is a separate choice (`Growth`): by appending at the log
     (`Core.Verification.AtTheLog`), by inclusion (`inclGrowth`), or any other
-    reflexive relation. (`|·|`, the
-    length measure, is not modeled here; it is the effective stratum's
-    proof-size bound, and this package does not encode complexity bounds.) -/
+    reflexive relation. -/
 abbrev Record (Entry : Type) := List Entry
 
 /-- A claim about a record of entries, in a context. -/
@@ -247,12 +247,11 @@ def Scheme.Sound (s : Scheme S eC C φ) (reach : R → R → Prop) : Prop :=
 def Scheme.ImageSound (s : Scheme S eC C φ) : Prop :=
   ∀ h c, s.V h c → ∃ w, C w = h ∧ ∀ ξ, φ w ξ
 
-/-- Enduring soundness: soundness along the growth. It is the fold calculus's
-    judgment ⊢⁺. -/
+/-- Enduring soundness: soundness along the growth. The paper writes it ⊢⁺. -/
 abbrev EnduringSound (G : Growth R) (s : Scheme S eC C φ) : Prop := s.Sound G.grow
 
 /-- Snapshot soundness: soundness along equality, at the committed record
-    alone. It is the fold calculus's judgment ⊢. -/
+    alone. The paper writes it ⊢. -/
 abbrev SnapshotSound (s : Scheme S eC C φ) : Prop := s.Sound Eq
 
 end Soundness

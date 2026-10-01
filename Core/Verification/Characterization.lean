@@ -36,7 +36,8 @@ The construction the reverse leg builds is named at the oracle at the end
 
 The enduring claims are the determined claims that are open in the topology
 of growth on the space of records, and whose record part the stratum
-recognizes. In general they are the up-sets of growth. At the log they are
+recognizes. In general the monotone claims are the up-sets of growth. At the
+log the enduring claims are
 the co-safety claims, affirmed at a finite good prefix and never retracted;
 there a claim is monotone exactly when each of its context slices is
 co-safety. A claim that is not monotone owes a watcher. At the log: absence,
@@ -422,15 +423,16 @@ theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
 
 end FailureMode
 
-/-! ## The two constructions, at the oracle
+/-! ## The construction, at the oracle
 
-The schemes the reverse legs build, named at the oracle and over any growth,
-where their verifiers need no encoding: the snapshot construction, whose
-certificate is a record and a checker witness, and the enduring construction,
-whose certificate is an anchor record, a checker witness and an extension
-proof. The existence of a sound scheme is `Verifiable` by definition, so a
-scheme sound along the growth is an enduring verification, and one sound
-along equality a snapshot verification, with nothing to prove. -/
+The scheme the reverse leg builds, named at the oracle and over any growth,
+where its verifier needs no encoding (`enduringScheme`): its certificate is
+an anchor record, a checker witness and an extension proof. At equality,
+over a binding commitment function, it is the snapshot construction
+(`eqCommitment`). The existence of a sound scheme is `Verifiable` by
+definition, so a scheme sound along the growth is an enduring verification,
+and one sound along equality a snapshot verification, with nothing to
+prove. -/
 
 section Read
 

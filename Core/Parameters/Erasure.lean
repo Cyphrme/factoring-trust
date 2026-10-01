@@ -10,7 +10,8 @@ growth, every claim that an entry is present endures exactly when growth
 erases nothing (`presence_endures_iff_erases_nothing`), that is, when it is
 contained in inclusion (`ErasesNothing`). Erasing nothing is the weakest
 condition on growth under which presence endures. Appending erases nothing,
-so a log is a monimograph; overwriting erases (`overwrite_erases`), so a map
+so a log is a monimograph (`prefix_erases_nothing`, at the log, below);
+overwriting erases (`overwrite_erases`), so a map
 alone is not, and a map backed by a log is, because its record is the log.
 Where growth erases, some presence claim is not monotone and owes a watcher
 (`overwrite_presence_not_verifiable`).
@@ -57,9 +58,8 @@ theorem incl_not_antisymm (e : Entry) :
   · intro a ha; simp at ha; simp [ha]
   · simp
 
-/-- Non-vacuity witness for the inclusion instance, mirroring
-    `idCommitment` (`Log.ListModel`): `Comm := Record`, `C := id`, the extension check
-    inclusion itself. -/
+/-- The identity commitment to inclusion growth: `Comm := Record`, `C := id`,
+    the extension check inclusion itself. -/
 def inclIdCommitment : Commitment (inclGrowth Entry) (Record Entry) where
   C := id
   VCProof := Unit
@@ -72,16 +72,16 @@ def inclIdCommitment : Commitment (inclGrowth Entry) (Record Entry) where
 Erasure: over any reflexive growth, every claim that an entry is present
 endures exactly when growth never removes an entry, that is, when it is
 contained in inclusion (`ErasesNothing`). Erasing nothing is the weakest
-condition on growth under which presence endures. Appending erases nothing,
-so a log is a monimograph; overwriting erases, so a map alone is not, and a
-map backed by a log is, because its record is the log. Where growth erases,
-some presence claim is not monotone: it moves to the watcher's cell, and is
-re-checked as the record grows. -/
+condition on growth under which presence endures. Where growth erases, some
+presence claim is not monotone: it owes a watcher, and is re-checked as the
+record grows. -/
 
 /-- **Growth that erases nothing:** every entry of a record survives every
     step of growth, so the record grows by inclusion or finer. A record whose
-    growth satisfies this is a monimograph. Prefix and inclusion growth are
-    instances (`Checks`); growth that may overwrite is not. -/
+    growth satisfies this is a monimograph. Prefix growth is an instance
+    (`prefix_erases_nothing`, `Core.Parameters.AtTheLog`), and inclusion
+    growth one by definition (the example at the end of this module);
+    growth that may overwrite is not (`overwrite_erases`). -/
 def ErasesNothing (G : Growth (Record Entry)) : Prop := ∀ w w', G.grow w w' → Incl w w'
 
 /-- Growth erases nothing exactly when every presence claim is monotone over
