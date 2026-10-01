@@ -1073,7 +1073,7 @@ info: @Factoring.forced_of_readsLift : ∀ {EA EB CommA : Type} (embed : CommA �
   (∀ (h h' : CommA), embed h = embed h' → h = h') →
     ∀ (CA : Factoring.Record EA → CommA) {ψ : Factoring.Record EA → Prop} {P : Type} (V : CommA → P → Prop),
       Factoring.ReadsLift embed CA ψ V →
-        (∀ (wA : Factoring.Record EA), ψ wA → ∃ c, V (CA wA) c) ∧ ∀ (h : CommA) (c : P), V h c → ∃ wA, CA wA = h ∧ ψ wA
+        (∀ (wA : Factoring.Record EA), ψ wA → ∃ c, V (CA wA) c) ∧ Factoring.ImageSound CA ψ V
 ---
 info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
 -/
@@ -1110,9 +1110,8 @@ info: @Factoring.enduringScheme_imageSound_iff : ∀ {Context : Type} [inst : No
   Factoring.VCImageSound Γ ↔
     ∀ (φ : R → Context → Prop) (hd : Factoring.Determined φ),
       Factoring.Monotone G φ →
-        ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ (w : R) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t) (h : Comm)
-          (c : (Factoring.enduringScheme Γ φ W Chk hChk).Proof),
-          (Factoring.enduringScheme Γ φ W Chk hChk).V h c → ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w
+        ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ (w : R) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t),
+          Factoring.ImageSound Γ.C (Factoring.determinedProj φ hd) (Factoring.enduringScheme Γ φ W Chk hChk).V
 ---
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/

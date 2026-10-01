@@ -241,12 +241,6 @@ variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {φ 
 def Scheme.Sound (s : Scheme S eC C φ) (reach : R → R → Prop) : Prop :=
   ∀ w c, s.V (C w) c → ∀ w' ξ, reach w w' → φ w' ξ
 
-/-- The scheme is image-sound: a certificate it accepts at any committed value,
-    not only at a commitment the verifier has seen made, names a record with that
-    commitment at which `φ` holds, in every context. -/
-def Scheme.ImageSound (s : Scheme S eC C φ) : Prop :=
-  ∀ h c, s.V h c → ∃ w, C w = h ∧ ∀ ξ, φ w ξ
-
 /-- Enduring soundness: soundness along the growth. The paper writes it ⊢⁺. -/
 abbrev EnduringSound (G : Growth R) (s : Scheme S eC C φ) : Prop := s.Sound G.grow
 

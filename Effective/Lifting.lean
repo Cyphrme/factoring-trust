@@ -125,11 +125,11 @@ theorem certifiable_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA] {
       Effective.ComputablePred.comp hChk Computable.snd
     exact Effective.ComputablePred.and hMemPred hChkPred
   · constructor
-    · rintro ⟨h, hm, wA, rfl, hψ⟩
+    · rintro ⟨wA, ⟨h, hm, rfl⟩, hψ⟩
       obtain ⟨t, ht⟩ := (hiff wA ξ).1 hψ
       exact ⟨(wA, t), hm, ht⟩
     · rintro ⟨⟨wA, t⟩, hm, ht⟩
-      exact ⟨CA wA, hm, wA, rfl, (hiff wA ξ).2 ⟨t, ht⟩⟩
+      exact ⟨wA, ⟨CA wA, hm, rfl⟩, (hiff wA ξ).2 ⟨t, ht⟩⟩
 
 /-- Lifting reflects computable certifiability: it cannot create it. -/
 theorem certifiable_of_lift [Primcodable EA] [Primcodable EB] [Primcodable CommA] {X : Type}
