@@ -30,7 +30,9 @@ The evidence record that vouches for and corroborates every derived part
 seeds and its derived parts pass their checks (`total_attainable`).
 Conversely, at the ceiling every leaf is a seed, every derived part passes
 its checks, and the policy admits whom the evidence needs
-(`total_necessary`).
+(`total_necessary`). The five conditions `attainable_iff` sets are
+independent: every pattern of them is realized, by an artifact, its checks
+and a policy (`attainable_conditions_independent`).
 
 ## Grounding's variant
 
@@ -281,6 +283,35 @@ theorem attainable_iff (a : Node Payload) :
           cases s
           · exact absurd rfl (hleaf _ hm i)
           · simp [Node.seed?] at hns
+
+private theorem dc_leaf :
+    depclosure (Node.derived 1 () [Node.ground 0 false] : Node Unit) =
+      [Node.derived 1 () [Node.ground 0 false], Node.ground 0 false] := by
+  simp [depclosure]
+
+private theorem dc_nil :
+    depclosure (Node.derived 1 () [] : Node Unit) = [Node.derived 1 () []] := by
+  simp [depclosure]
+
+/-- **The conditions of attainability are independent.** Every pattern of the
+    five conditions `attainable_iff` sets is realized, by an artifact, its
+    checks and a policy: no anonymous leaf; every derived part well formed;
+    every derived part passing its closure check; a voucher admitted, and a
+    corroborator admitted, where some part is derived. -/
+theorem attainable_conditions_independent (b₁ b₂ b₃ b₄ b₅ : Bool) :
+    ∃ (a : Node Unit) (wellFormed closureOk : Unit → Bool) (P : Policy Unit),
+      ((∀ m ∈ depclosure a, ∀ i : Nat, m ≠ Node.ground i false) ↔ b₁ = true) ∧
+      ((∀ m ∈ depclosure a, ∀ (i : Nat) (p : Unit) (xs : List (Node Unit)),
+          m = Node.derived i p xs → wellFormed p = true) ↔ b₂ = true) ∧
+      ((∀ m ∈ depclosure a, ∀ (i : Nat) (p : Unit) (xs : List (Node Unit)),
+          m = Node.derived i p xs → closureOk p = true) ↔ b₃ = true) ∧
+      (((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
+          ∃ s, P.admittedVoucher s = true) ↔ b₄ = true) ∧
+      (((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
+          ∃ s, P.admittedCorroborator s = true) ↔ b₅ = true) := by
+  refine ⟨if b₁ then .derived 1 () [] else .derived 1 () [.ground 0 false],
+    fun _ => b₂, fun _ => b₃, ⟨fun _ => b₅, fun _ => b₄⟩, ?_⟩
+  cases b₁ <;> cases b₂ <;> cases b₃ <;> cases b₄ <;> cases b₅ <;> simp [dc_leaf, dc_nil]
 
 /-- **The seeds are the least the open surface can be, when the ceiling is
     reachable.** No evidence record removes a seed, and when some record

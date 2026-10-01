@@ -1870,6 +1870,30 @@ info: 'Evidence.attainable_iff' depends on axioms: [propext, Classical.choice, Q
 #flagship Evidence.attainable_iff
 
 /--
+info: Evidence.attainable_conditions_independent : ∀ (b₁ b₂ b₃ b₄ b₅ : Bool),
+  ∃ a wellFormed closureOk P,
+    ((∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ↔ b₁ = true) ∧
+      ((∀ m ∈ Evidence.depclosure a,
+            ∀ (i : ℕ) (p : Unit) (xs : List (Evidence.Node Unit)),
+              m = Evidence.Node.derived i p xs → wellFormed p = true) ↔
+          b₂ = true) ∧
+        ((∀ m ∈ Evidence.depclosure a,
+              ∀ (i : ℕ) (p : Unit) (xs : List (Evidence.Node Unit)),
+                m = Evidence.Node.derived i p xs → closureOk p = true) ↔
+            b₃ = true) ∧
+          (((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
+                ∃ s, P.admittedVoucher s = true) ↔
+              b₄ = true) ∧
+            (((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
+                ∃ s, P.admittedCorroborator s = true) ↔
+              b₅ = true)
+---
+info: 'Evidence.attainable_conditions_independent' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.attainable_conditions_independent
+
+/--
 info: @Evidence.seeds_least : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
   (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
   (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) →
@@ -2119,6 +2143,17 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 -/
 #guard_msgs in
 #flagship Effective.Profiles.profile_minimal_sufficient
+
+/--
+info: @Effective.Profiles.verdicts_complete : ∀ {Entry : Type} [inst : Denumerable Entry]
+  (f : (Effective.Profiles.Setting → Bool) → Bool),
+  (∀ (φ : Factoring.Claim Entry Bool), (f fun s ↦ decide (Effective.Profiles.verdict s φ)) = true) ↔
+    ∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true
+---
+info: 'Effective.Profiles.verdicts_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.verdicts_complete
 
 /--
 info: Effective.Profiles.and_optimal : ∀ (a b : Factoring.Profile),
