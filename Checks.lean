@@ -51,6 +51,13 @@ states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
+* *the canonical factorization of trust*: the result, in two halves. The
+  conditions: a claim verifies for good exactly when it is determined,
+  certifiable and monotone (`characterization`), and no other factoring of
+  that shape exists (`unique_fibred`). The factors: each party owed is the
+  failure of verification at one setting (`owes_iff_setting`), and the
+  profile is a minimal sufficient statistic of the verdicts
+  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`).
 * *the characterization*: `characterization`, with its snapshot leg
   `snapshot`.
 * *the gate*: `Certifiable.determined`, a certifiable claim is determined.
@@ -59,6 +66,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`.
+* *repair*: the two ways a failure is undone, changing the failing
+  condition's coordinate or changing the claim into that condition's class
+  (`repair_determination`, `repair_certifiable`, `repair_monotone`); short
+  of a repair, the trust is owed.
+* *the bare record*: the record read with no design, to which every design
+  reduces (`Core.Owed.DesignReduction`).
 * *profile*: `Profile`, a point of the cube over (determined, certifiable
   given the context, monotone).
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
@@ -66,10 +79,16 @@ One entry per word the paper uses, with the Lean it names. Names are in
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
   (`determination_face`, `stratum_face`, `growth_face`).
-* *CAP*, *EON*: the pick-two impossibilities read as known trilemmas. CAP
-  (consistency, availability, partition tolerance) at determination
-  (`determination_face`, at the log `Log.determination_gate`); EON (eternal,
-  offline, now) at growth (`growth_face`, at the log
+* *the five verification classes*: the five verdict patterns the four lines
+  with the context hidden take, at the log
+  (`Effective.Profiles.hidden_patterns`).
+* *CAP*, *Rice*, *EON*: the pick-two impossibilities read as known
+  trilemmas. CAP (consistency, availability, partition tolerance) at
+  determination (`determination_face`, at the log `Log.determination_gate`);
+  Rice, the static-analysis trilemma Rice's theorem forces, at certifiability
+  (`stratum_face`, at the computable stratum
+  `Effective.certifiability_trilemma_impossibility`); EON (eternal, offline,
+  now) at growth (`growth_face`, at the log
   `Log.eon_trilemma_impossibility`).
 * *EALM*: the paper's endurance corollary at the log, for a determined claim
   endurance is monotonicity (`Log.endurance_iff_monotone`).
