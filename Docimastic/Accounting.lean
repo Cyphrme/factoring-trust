@@ -2,7 +2,7 @@ import Docimastic.Claim
 import Docimastic.Distinct
 
 /-!
-# Docimastic — Accounting: the trust surface, the assumption basis, and `Total`
+# Docimastic — Accounting: the open surface, the assumption basis, and `Total`
 
 `classify` judges one part; an artifact is its whole dependency closure. This
 module reads the per-part verdicts over a closure, stated over the abstract
@@ -31,15 +31,16 @@ open Factoring (Incl inclGrowth Monotone)
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
-/-- **The trust surface `T(a)`**: the closure minus its `closed` members —
-    every node that classifies into one of the three residue buckets. -/
+/-- **The open surface of `a`**: the closure minus its `closed` members —
+    every node that classifies into one of the three buckets other than
+    `closed`. -/
 def openSurface (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
     List (Node Payload) :=
   (depclosure a).filter fun m => !decide (classify wellFormed labelOf closureOk P σ m = .closed)
 
 /-- **The assumption basis `B(a)`**: the policy-admitted evidence the walk's
-    non-residue classifications rest on — a counted corroboration for each
+    closed and established verdicts rest on — a counted corroboration for each
     `closed` member of `depclosure a`, and a counted vouch for each
     established member of `depclosure a`. (The genesis-seed identities
     themselves are a set of *nodes*, not evidence — read directly off
@@ -126,7 +127,7 @@ theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload �
       obtain ⟨hadm, m, hmem, hmatch⟩ := hpred
       exact ⟨hadm, m, depclosure_mono d c hc hmem, hmatch⟩
 
-/-- **`Total(a)`**: the trust surface contains nothing but genesis seeds —
+/-- **`Total(a)`**: the open surface contains nothing but genesis seeds —
     every non-seed closure member is `closed`. -/
 def Total (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
@@ -333,10 +334,10 @@ def distance [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Pa
     decide (classify wellFormed labelOf closureOk P σ m = .vouched))
 
 /-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
-    `Total` puts every trust-surface member into `.given` alone
+    `Total` puts every open-surface member into `.given` alone
     (`m.seed? = true`, and `seeds_are_given` is the only bucket a seed ever
     reaches — `vouched` is a non-seed bucket by that same lemma's
-    contrapositive), so no trust-surface member can classify `.vouched`
+    contrapositive), so no open-surface member can classify `.vouched`
     and `distance`'s filter keeps nothing: at the ceiling, no distance
     remains. -/
 theorem distance_eq_zero_of_total [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
@@ -356,7 +357,7 @@ theorem distance_eq_zero_of_total [DecidableEq Payload] (wellFormed : Payload �
 -- Completeness
 -- ===========================================================================
 
-/-- A seed anywhere in `a`'s closure sits in `a`'s trust surface regardless of
+/-- A seed anywhere in `a`'s closure sits in `a`'s open surface regardless of
     `σ` and `P` — structural: seeds classify `given`, never `closed`. -/
 theorem seeds_always_residual (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
@@ -370,7 +371,7 @@ theorem seeds_always_residual (wellFormed : Payload → Bool) (labelOf : Payload
 
 /-- **`total_iff_every_nonseed_closed`**: `Total a` holds iff every non-seed
     member of `a`'s closure classifies `closed` — the direct unfolding of
-    "the trust surface contains nothing but seeds," bypassing the
+    "the open surface contains nothing but seeds," bypassing the
     `openSurface` filter at call sites. -/
 theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
@@ -393,7 +394,7 @@ theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf 
 /-- One unclosed non-seed member anywhere in the closure defeats `Total` —
     the safety display (the reference's `laundered_never_total`,
     neutralized): a node whose verification did not close cannot be hidden
-    by any policy or evidence record; it sits in the trust surface and `Total`
+    by any policy or evidence record; it sits in the open surface and `Total`
     fails. The contrapositive of `total_iff_every_nonseed_closed`'s forward
     direction, named because it is the sentence instances quote against
     their defeated-`Total` witnesses. -/
@@ -503,7 +504,7 @@ theorem total_carries_both_species (wellFormed : Payload → Bool) (labelOf : Pa
         closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ a _ hmem hclosed
 
 /-- **`total_subset_provenance_floor`**: `Total a → ProvenanceFloor a` —
-    the trust-surface ceiling sits inside the provenance floor, so the two
+    the total ceiling sits inside the provenance floor, so the two
     bound an interval. Direct from
     `total_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
     under `Total`, every non-seed member classifies `closed`, and a `closed`
@@ -862,7 +863,7 @@ theorem distance_not_anti_evidence :
 
 /-- **`distance_le_card_openSurface_anti_evidence`**: what IS true in place
     of the false antitone claim above — `distance` at the grown record is
-    still bounded by the trust surface's size (its distinct parts) at the
+    still bounded by the open surface's size (its distinct parts) at the
     OLD one. `distance σ' a` counts the distinct parts of a filter of
     `openSurface σ' a`, so no more than that surface's own distinct parts
     (`card_le_of_subset`), and those are no more than `openSurface σ a`'s
@@ -904,7 +905,7 @@ private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool
 
 /-- **`distance_eq_nonseed_surface_of_provenance_floor`**: at the floor,
     `distance` is exactly the number of distinct non-seed parts of the
-    trust surface — the plain reading of "the number of parts that carry a
+    open surface — the plain reading of "the number of parts that carry a
     vouch and have not yet closed", made true by `ProvenanceFloor` rather
     than assumed. Every surface member is either
     a seed (`given`, never `vouched`, `seeds_are_given`) or, under the
@@ -1017,13 +1018,13 @@ section Nonvacuity
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
 def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩
-def wSnap : EvidenceRecord Unit Unit := [.vouch () 1 (), .corroboration () 1]
+def wEvidence : EvidenceRecord Unit Unit := [.vouch () 1 (), .corroboration () 1]
 def wWellFormed : Unit → Bool := fun _ => true
-def wTagOf : Unit → Unit := fun _ => ()
+def wLabelOf : Unit → Unit := fun _ => ()
 def wClosureOk : Unit → Bool := fun _ => true
 
-theorem wNode_total : Total wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
-  apply (total_iff_every_nonseed_closed wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mpr
+theorem wNode_total : Total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
+  apply (total_iff_every_nonseed_closed wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode).mpr
   intro m hmem hnotseed
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
     show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
@@ -1031,8 +1032,8 @@ theorem wNode_total : Total wWellFormed wTagOf wClosureOk wPolicy wSnap wNode :=
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Docimastic.classify, established, corroborated, wWellFormed, wTagOf, wClosureOk,
-      wPolicy, wSnap, Node.id, Node.seed?]
+  · simp [Docimastic.classify, established, corroborated, wWellFormed, wLabelOf, wClosureOk,
+      wPolicy, wEvidence, Node.id, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
 end Nonvacuity
@@ -1065,21 +1066,21 @@ section Strictness
     firing on a real instance. -/
 theorem total_pins_to_its_member :
     ∃ s, Evidence.corroboration (Label := Unit) s wNode.id ∈
-      basis wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+      basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
   obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
-    total_carries_both_species wWellFormed wTagOf wClosureOk wPolicy wSnap wNode wNode_total
+    total_carries_both_species wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode wNode_total
       wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
   have hid : wNode.id = i := by rw [hm]; rfl
   rw [hid]
   exact hcorr
 
-/-- `wNode` with an UNCOUNTED node above it: `wSnap` names id 1 only, so id 2
+/-- `wNode` with an UNCOUNTED node above it: `wEvidence` names id 1 only, so id 2
     carries no evidence of its own. -/
 def wUncounted : Node Unit := .derived 2 () [wNode]
 
 /-- **The anonymous conclusion is degenerate, and the pinned one is not.** At
     `wUncounted` — a genuine non-seed member of its own closure — the
-    anonymous conclusion is satisfied outright by the items `wSnap` supplies
+    anonymous conclusion is satisfied outright by the items `wEvidence` supplies
     for the DIFFERENT member below it, while the pinned conclusion is
     refuted. `Total` necessarily fails here (last conjunct): were it to hold,
     `total_carries_both_species` would supply the pin. That is the point —
@@ -1088,26 +1089,26 @@ def wUncounted : Node Unit := .derived 2 () [wNode]
     hypotheses are untouched. -/
 theorem anonymous_basis_claim_is_degenerate :
     wUncounted ∈ depclosure wUncounted ∧ wUncounted.seed? = false ∧
-      ((∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
+      ((∃ e ∈ basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted,
           ∃ s t, e = Evidence.corroboration s t) ∧
-        (∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
+        (∃ e ∈ basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted,
           ∃ s t label, e = Evidence.vouch s t label)) ∧
       ¬ (∃ s, Evidence.corroboration (Label := Unit) s wUncounted.id ∈
-          basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
-      ¬ Total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted := by
+          basis wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted) ∧
+      ¬ Total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted := by
   refine ⟨self_mem_depclosure wUncounted, by simp [wUncounted, Node.seed?], ⟨?_, ?_⟩, ?_, ?_⟩
   · refine ⟨Evidence.corroboration () 1, ?_, (), 1, rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?]
   · refine ⟨Evidence.vouch () 1 (), ?_, (), 1, (), rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?]
   · rintro ⟨s, hs⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+    simp [basis, wUncounted, wNode, wEvidence, wPolicy, wWellFormed, wLabelOf, wClosureOk, depclosure,
       classify, established, corroborated, Node.id, Node.seed?] at hs
-  · refine unclosed_member_defeats_total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted
+  · refine unclosed_member_defeats_total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUncounted
       wUncounted (self_mem_depclosure wUncounted) (by simp [wUncounted, Node.seed?]) ?_
-    simp [wUncounted, wNode, classify, established, wWellFormed, wTagOf, wPolicy, wSnap]
+    simp [wUncounted, wNode, classify, established, wWellFormed, wLabelOf, wPolicy, wEvidence]
 
 end Strictness
 

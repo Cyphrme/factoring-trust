@@ -3,8 +3,8 @@ import Docimastic.Accounting
 /-!
 # Docimastic — Partition: the surface partition, and its marks as biconditionals
 
-The trust surface splits three ways by `classify`'s own cascade, giving the
-paper's three named parts of the residue and its two boundary marks as
+The open surface splits three ways by `classify`'s own cascade, giving its
+three named parts and its two boundary marks as
 equations over them: seeds (`.given`), vouched-not-yet-closed
 (`.vouched`), and anonymous (`.anonymous`). The provenance floor is the
 statement that the anonymous part is empty; the total ceiling is the
@@ -36,7 +36,7 @@ namespace Docimastic
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
-/-- The surface's seed part: every trust-surface member `classify` puts in
+/-- The surface's seed part: every open-surface member `classify` puts in
     `.given` — declared seeds only, now that a non-seed `ground` member no
     longer classifies `.given` (`Docimastic.Classify.given_iff_seed`). -/
 def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
@@ -44,7 +44,7 @@ def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .given)
 
-/-- The surface's vouched-not-yet-closed part: every trust-surface member
+/-- The surface's vouched-not-yet-closed part: every open-surface member
     `classify` puts in `.vouched` — established but the closure-mode
     conjunction still fails. This is exactly `distance`'s own filter
     (`distance_eq_card_vouched`). -/
@@ -53,7 +53,7 @@ def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .vouched)
 
-/-- The surface's anonymous part: every trust-surface member `classify` puts
+/-- The surface's anonymous part: every open-surface member `classify` puts
     in `.anonymous` — not established at all, and this now
     includes an undeclared `ground` leaf (`Docimastic.Classify.
     nonseed_ground_anonymous`), not only an unestablished `derived` node.
@@ -90,7 +90,7 @@ private theorem length_eq_split_three (wellFormed : Payload → Bool) (labelOf :
       · simp only [List.filter_cons, List.length_cons, h]; simp; omega
       · exact absurd h hncm
 
-/-- The surface's cover half: every trust-surface member falls into one of
+/-- The surface's cover half: every open-surface member falls into one of
     the three named parts — the case split `classify_exhaustive` gives once
     `.closed` is excluded by `openSurface`'s own filter. -/
 theorem openSurface_partition_cover (wellFormed : Payload → Bool) (labelOf : Payload → Label)

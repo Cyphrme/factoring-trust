@@ -58,8 +58,8 @@ def established (wellFormed : Payload → Bool) (labelOf : Payload → Label)
 
 /-- **`classify`**: total by construction — every case of `Node` is matched,
     and the `if`/`else` cascade always yields exactly one `Bucket`. `.ground`
-    splits on `isSeed`: a DECLARED seed is clause 1 (`given`, the permanent,
-    named trust-given). An UNDECLARED leaf carries no payload at all —
+    splits on `isSeed`: a DECLARED seed is clause 1 (`given`: declared, named
+    and permanent). An UNDECLARED leaf carries no payload at all —
     nothing in the cascade can gate or vouch for it — so it lands
     `anonymous` (clause 2), permanently: its cure is the domain's (declare
     it given, or record it), not a later evidence event this file can
@@ -135,7 +135,8 @@ theorem ground_never_closed (wellFormed : Payload → Bool) (labelOf : Payload �
     classify wellFormed labelOf closureOk P σ (Node.ground i isSeed) ≠ .closed := by
   cases isSeed <;> simp [classify]
 
-/-- Genesis seeds classify `given` — the permanent, named trust-given. -/
+/-- Genesis seeds classify `given`, permanently: a declared seed is given,
+    never established. -/
 theorem seeds_are_given (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (m : Node Payload) (hseed : m.seed? = true) :

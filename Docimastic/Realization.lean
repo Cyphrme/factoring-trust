@@ -503,7 +503,7 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
      seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================
--- The trust surface is not a function of the record
+-- The open surface is not a function of the record
 -- ===========================================================================
 
 /-! This section asks whether `openSurface` FACTORS through `recordOf` at all
@@ -515,14 +515,14 @@ one shape: a single `.derived` node over one seed input, so `recCount` — and
 hence `countRecordOf e`, for any fixed `e : Entry` — agrees on both, *as the
 same function*, not merely as equal values (`countRealization`'s `recordOf`
 field is `countRecordOf e`, which never consults its scoping argument `a` at
-all). They differ only in `id`: `wNode` carries `1`, the id `wSnap`'s evidence
-targets; `wUntargeted` carries `2`, which `wSnap` targets nothing. Under the
-SAME `wWellFormed`/`wTagOf`/`wClosureOk`/`wPolicy`/`wSnap`, that one-field
+all). They differ only in `id`: `wNode` carries `1`, the id `wEvidence`'s evidence
+targets; `wUntargeted` carries `2`, which `wEvidence` targets nothing. Under the
+SAME `wWellFormed`/`wLabelOf`/`wClosureOk`/`wPolicy`/`wEvidence`, that one-field
 difference is invisible to the record (`recCount` never reads `id`) but
 decisive for `classify`: `wNode` closes (`wNode_total`'s computation) and so
-is *absent* from its own trust surface, while `wUntargeted` fails
+is *absent* from its own open surface, while `wUntargeted` fails
 establishment outright (`established` tests for a vouch keyed to its OWN
-`id`, and none exists) and so is *present* in its own trust surface — visible
+`id`, and none exists) and so is *present* in its own open surface — visible
 at a glance as membership in a list, not a fact requiring a decision
 procedure to see.
 
@@ -560,24 +560,24 @@ section RecordDoesNotDetermineTrustSurface
 
 /-- The second witness graph, sharing `wNode`'s shape (one `.derived` node over
     one seed input — so the same `recCount`, hence the same `countRecordOf e`
-    value, for any `e`) but a different `id`: `2`, which `wSnap`'s evidence
+    value, for any `e`) but a different `id`: `2`, which `wEvidence`'s evidence
     (keyed to `1`) does not target. -/
 def wUntargeted : Node Unit := .derived 2 () [Node.ground 0 true]
 
-/-- `wUntargeted` fails establishment outright: `wSnap`'s only vouch targets
+/-- `wUntargeted` fails establishment outright: `wEvidence`'s only vouch targets
     id `1`, not `wUntargeted.id = 2`, so `classify` cannot even reach the
     corroboration/closure conjuncts — the establishment clause fires first. -/
 theorem wUntargeted_anonymous :
-    classify wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted = .anonymous := by
-  have hChk : established wWellFormed wTagOf wPolicy wSnap 2 () = false := by
-    simp [established, wWellFormed, wPolicy, wSnap]
-  show classify wWellFormed wTagOf wClosureOk wPolicy wSnap (Node.derived 2 () [Node.ground 0 true]) = _
+    classify wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted = .anonymous := by
+  have hChk : established wWellFormed wLabelOf wPolicy wEvidence 2 () = false := by
+    simp [established, wWellFormed, wPolicy, wEvidence]
+  show classify wWellFormed wLabelOf wClosureOk wPolicy wEvidence (Node.derived 2 () [Node.ground 0 true]) = _
   simp [classify, hChk]
 
-/-- `wUntargeted` sits in its own trust surface — the visible half of the
+/-- `wUntargeted` sits in its own open surface — the visible half of the
     difference: unlike `wNode` (`wNode_total`), it never closes. -/
 theorem wUntargeted_mem_own_openSurface :
-    wUntargeted ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+    wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted := by
   simp only [openSurface, List.mem_filter]
   refine ⟨self_mem_depclosure wUntargeted, ?_⟩
   simp [wUntargeted_anonymous]
@@ -602,18 +602,18 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     simp [recCount]
   simp [countRecordOf, h1, h2]
 
-/-- **The trust surfaces genuinely differ**, `wWellFormed`/`wTagOf`/`wClosureOk`/
-    `wPolicy`/`wSnap` held fixed throughout (vacuity guard 2): `wUntargeted`
+/-- **The open surfaces genuinely differ**, `wWellFormed`/`wLabelOf`/`wClosureOk`/
+    `wPolicy`/`wEvidence` held fixed throughout (vacuity guard 2): `wUntargeted`
     belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
     own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
     as `wNode_total` computes it) and `wUntargeted` (id `2`) is neither — so
     equal surfaces would place `wUntargeted` inside a closure it structurally
     cannot belong to. -/
 theorem wNode_wUntargeted_openSurface_ne :
-    openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode ≠
-      openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wUntargeted := by
+    openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode ≠
+      openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wUntargeted := by
   intro heq
-  have hmem : wUntargeted ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+  have hmem : wUntargeted ∈ openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence wNode := by
     rw [heq]; exact wUntargeted_mem_own_openSurface
   have hdep : wUntargeted ∈ depclosure wNode := (List.mem_filter.mp hmem).1
   have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
@@ -623,7 +623,7 @@ theorem wNode_wUntargeted_openSurface_ne :
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hdep
   rcases hdep with h | h <;> simp [wUntargeted] at h
 
-/-- **The trust surface is not a function of the record.** No `F : Record →
+/-- **The open surface is not a function of the record.** No `F : Record →
     List (Node Unit)` recovers `openSurface a` from `ρ.recordOf a` alone,
     uniformly over every `a` and every `ρ : RecordRealization Unit a` —
     `wNode` and `wUntargeted`, both genuinely realized by
@@ -631,15 +631,15 @@ theorem wNode_wUntargeted_openSurface_ne :
     discharged by `countRecordOf_faithful`/`countRecordOf_seedBoundary`,
     never postulated), have the IDENTICAL record
     value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
-    trust surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wTagOf`/
-    `wClosureOk`/`wPolicy`/`wSnap` fixed throughout: `F` would have to equal
+    open surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wLabelOf`/
+    `wClosureOk`/`wPolicy`/`wEvidence` fixed throughout: `F` would have to equal
     both. A record need not determine the accounting; one that records the
     parts does (`openSurface_of_linRecord`) — see the section docstring above
     for what this claim does and does not cover. -/
 theorem openSurface_not_function_of_record (e : Entry) :
     ¬ ∃ F : Record Entry → List (Node Unit),
         ∀ (a : Node Unit) (ρ : RecordRealization Unit Entry a),
-          openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap a = F (ρ.recordOf a) := by
+          openSurface wWellFormed wLabelOf wClosureOk wPolicy wEvidence a = F (ρ.recordOf a) := by
   rintro ⟨F, hF⟩
   apply wNode_wUntargeted_openSurface_ne
   rw [hF wNode (countRealization e wNode), hF wUntargeted (countRealization e wUntargeted),
