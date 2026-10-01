@@ -22,12 +22,12 @@ query `Q = ⟨μ ; M ; f⟩ˢ ρ` as syntax with a denotation — `Term` below i
 and only that: the fold triple (measure, monoid, finalizer) plus a range, tagged
 by the three modes the cell table's six rows are built from. The connectives
 `∧`, `∨` and `¬` are not constructors of `Term`: they are `Prop`'s own,
-applied pointwise to claims (`Monimic.Composition`'s `Claim.and`, `Claim.or`,
-`Claim.not`). A compound's cell is computed from its parts' cells by one rule,
+applied pointwise to claims (`Factoring.Claim.and`, `Factoring.Claim.or`,
+`Factoring.Claim.not`, in `Core.Operations.Connectives`). A compound's cell is computed from its parts' cells by one rule,
 the meet of the three guarantee bits for `∧` and `∨` and determination alone
 for `¬`. `Monimic.Connectives` proves the rule never over-claims
 at every stratum closed under the connective (`∧` under `Stratum.Closed`,
-`∨` under the added `CertifiableOr`; `¬` needs nothing) and that no rule from the parts' cells is exact;
+`∨` under the added `Factoring.CertifiableOr`; `¬` needs nothing) and that no rule from the parts' cells is exact;
 `Effective.Connectives` proves it optimal at the computable stratum and
 extends the tags' honesty to every compound (`Tagged.no_overclaim`). The form
 `| k` and the closure judgment are not mechanized here; closure is a claim of

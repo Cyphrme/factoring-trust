@@ -73,6 +73,171 @@ the last checkpoint at which `moves.py` exited 0. Until then nothing here is wea
 or removed without the maintainer's consent.
 -/
 
+/-! ## Frozen copies, checkpoint 3
+
+The connectives, the point claim, closure under `∨` and the determined
+projection were stated over records of entries; they are now stated over any
+record type, and up-closure along any growth. Their definitions change type
+with them. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength.Base.ck3.Monimic.Composition
+
+variable {Entry Context : Type}
+
+/-- Frozen: conjunction of claims about records of entries. -/
+def Claim.and (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ => φ w ξ ∧ ψ w ξ
+
+/-- Frozen: disjunction of claims about records of entries. -/
+def Claim.or (φ ψ : Claim Entry Context) : Claim Entry Context := fun w ξ => φ w ξ ∨ ψ w ξ
+
+/-- Frozen: negation of a claim about records of entries. -/
+def Claim.not (φ : Claim Entry Context) : Claim Entry Context := fun w ξ => ¬ φ w ξ
+
+theorem Claim.and.bridge (φ ψ : Claim Entry Context) (w : Record Entry) (ξ : Context) :
+    Claim.and φ ψ w ξ ↔ _root_.Factoring.Claim.and φ ψ w ξ :=
+  Iff.rfl
+
+theorem Claim.or.bridge (φ ψ : Claim Entry Context) (w : Record Entry) (ξ : Context) :
+    Claim.or φ ψ w ξ ↔ _root_.Factoring.Claim.or φ ψ w ξ :=
+  Iff.rfl
+
+theorem Claim.not.bridge (φ : Claim Entry Context) (w : Record Entry) (ξ : Context) :
+    Claim.not φ w ξ ↔ _root_.Factoring.Claim.not φ w ξ :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck3.Monimic.Composition
+
+namespace Checks.Strength.Base.ck3.Monimic.Connectives
+
+universe u
+
+variable {Entry Context : Type}
+
+section Certifiability
+
+variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)}
+
+variable (S eR) in
+/-- Frozen: closure under `∨` over records of entries. -/
+def CertifiableOr : Prop :=
+  ∀ (X : Type) (φ ψ : Record Entry → X → Prop), Factoring.Certifiable S eR φ →
+    Factoring.Certifiable S eR ψ → Factoring.Certifiable S eR (fun w ξ => φ w ξ ∨ ψ w ξ)
+
+theorem CertifiableOr.bridge (S : Stratum.{u}) (eR : S.Enc (Record Entry)) :
+    CertifiableOr S eR ↔ _root_.Factoring.CertifiableOr S eR :=
+  Iff.rfl
+
+end Certifiability
+
+/-- Frozen: the point claim about records of entries. -/
+def pointClaim (w₀ : Record Entry) (ξ₀ : Context) : Claim Entry Context :=
+  fun w ξ => w = w₀ ∧ ξ = ξ₀
+
+theorem pointClaim.bridge (w₀ : Record Entry) (ξ₀ : Context) (w : Record Entry) (ξ : Context) :
+    pointClaim w₀ ξ₀ w ξ ↔ _root_.Factoring.pointClaim w₀ ξ₀ w ξ :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck3.Monimic.Connectives
+
+namespace Checks.Strength.Base.ck3.Factoring
+
+variable {Entry Context : Type}
+
+section DeterminedProj
+
+variable [Nonempty Context]
+
+/-- Frozen: the record-only projection of a determined claim, at records of
+    entries. -/
+noncomputable def determinedProj (φ : Claim Entry Context) (_hd : Determined φ) :
+    Record Entry → Prop :=
+  fun w => φ w Classical.ofNonempty
+
+/-- Frozen: up-closure along the prefix order. -/
+def UpClosed (ψ : Record Entry → Prop) : Prop := ∀ w w', w ⊑ w' → ψ w → ψ w'
+
+theorem determinedProj.bridge (φ : Claim Entry Context) (hd : Determined φ) (w : Record Entry) :
+    determinedProj φ hd w ↔ _root_.Factoring.determinedProj φ hd w :=
+  Iff.rfl
+
+end DeterminedProj
+
+/-- The log's up-closure is the general one at the log's growth. -/
+theorem UpClosed.bridge (ψ : Record Entry → Prop) :
+    UpClosed ψ ↔ _root_.Factoring.UpClosed (prefixGrowth Entry) ψ :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck3.Factoring
+
+/-! The lift conjoined with a native claim is a scheme for a conjunction, so
+its two scheme definitions change type with `Claim.and`; the earlier node's
+bridges reach the tip through these copies. -/
+
+namespace Checks.Strength.Base.ck3.Transport
+
+variable {Context : Type} [Nonempty Context]
+
+section CorePart
+
+variable {EA EB CommA CommB : Type}
+
+/-- Frozen: the lift conjoined with a native claim, at scheme level. -/
+def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.Scheme oracle () Γ.C
+      (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+  Factoring.enduringScheme Γ
+    (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ)
+    ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
+    (_root_.Transport.liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
+
+/-- Frozen: a chain's claim at its last record, conjoined there. -/
+def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
+    Scheme oracle () Γ.C
+      (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+  liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+    W Chk hChkφ Γ
+
+omit [Nonempty Context] in
+theorem liftingChainScheme.bridge (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ =
+      _root_.Transport.liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ :=
+  rfl
+
+omit [Nonempty Context] in
+theorem LiftChain.andScheme.bridge {CA : Record EA → CommA} {ψ : Record EA → Prop}
+    (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
+    LiftChain.andScheme prev embed W Chk hChkφ Γ =
+      _root_.Transport.LiftChain.andScheme prev embed W Chk hChkφ Γ :=
+  rfl
+
+end CorePart
+
+end Checks.Strength.Base.ck3.Transport
+
+end
+
 /-! ## Frozen copies, checkpoint 2
 
 The collision family was stated over records of entries growing by prefix;
@@ -299,7 +464,7 @@ theorem liftingChain_checker (embed : CommA → EB) (CA : _root_.Factoring.Recor
     {φ : _root_.Factoring.Claim EB Context} (W : Type)
     (Chk : _root_.Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : _root_.Factoring.Record EB) (ξ : Context) :
-    _root_.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ w ξ ↔
+    _root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ w ξ ↔
       ∃ t : (CommA × S.Proof) × W, (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2 :=
   _root_.Transport.liftingChain_checker embed CA S.V hcomplete himageSound W Chk hChkφ w ξ
 
@@ -313,9 +478,9 @@ def liftingChainScheme (embed : CommA → EB) (CA : _root_.Factoring.Record EA �
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     Base.ck1_0.Factoring.Scheme Γ
-      (_root_.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
   Base.ck1_0.Factoring.enduringScheme Γ
-    (_root_.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ)
+    (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ)
     ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
 
@@ -523,7 +688,7 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : _root_.Factoring.Record
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     Base.ck1_0.Factoring.Scheme Γ
-      (_root_.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
   liftingChainScheme embed CA prev.verifierOf
     (Checks.Strength.Transport.LiftChain.verifierOf_spec prev).1
     (Checks.Strength.Transport.LiftChain.verifierOf_spec prev).2 W Chk hChkφ Γ
@@ -585,7 +750,7 @@ theorem liftingChainScheme.bridge (embed : CommA → EB) (CA : _root_.Factoring.
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     (liftingChainScheme embed CA S hcomplete himageSound W Chk hChkφ Γ).toNew =
-      _root_.Transport.liftingChainScheme embed CA S.V hcomplete himageSound W Chk hChkφ Γ :=
+      _root_.Checks.Strength.Base.ck3.Transport.liftingChainScheme embed CA S.V hcomplete himageSound W Chk hChkφ Γ :=
   rfl
 
 omit [Nonempty Context] in
@@ -597,7 +762,7 @@ theorem LiftChain.andScheme.bridge {CA : _root_.Factoring.Record EA → CommA}
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) (h : CommB) :
     (∃ c, (LiftChain.andScheme prev embed W Chk hChkφ Γ).V h c) ↔
-      ∃ c, (_root_.Transport.LiftChain.andScheme (LiftChain.toNew prev) embed W Chk hChkφ Γ).V h c := by
+      ∃ c, (_root_.Checks.Strength.Base.ck3.Transport.LiftChain.andScheme (LiftChain.toNew prev) embed W Chk hChkφ Γ).V h c := by
   have hb := LiftChain.verifierOf.bridge prev
   constructor
   · rintro ⟨⟨w, ⟨⟨h', cS⟩, t⟩, π⟩, ⟨⟨hm, hv⟩, ht⟩, hπ⟩
@@ -1419,7 +1584,7 @@ theorem Transport.enduringScheme_imageSound_iff {Context : Type} [Nonempty Conte
         ∀ (W : Type) (Chk : Factoring.Record E → W → Prop)
           (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
         ∀ h c, (Base.ck1_0.Transport.schemeVerifier (Base.ck1_0.Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
-          ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w :=
+          ∃ w, Γ.C w = h ∧ Base.ck3.Factoring.determinedProj φ hd w :=
   _root_.Transport.enduringScheme_imageSound_iff Γ
 
 theorem Transport.enduringScheme_not_imageSound {Context EB : Type} :
@@ -1437,6 +1602,7 @@ theorem Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB Comm
     (ΓB : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
     Base.ck1_0.Factoring.EnduringSound
       (Base.ck1_0.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
+        (ψ := Base.ck3.Factoring.determinedProj φ hd)
         (Base.ck1_0.Transport.schemeVerifier (Base.ck1_0.Factoring.snapshotScheme Γ φ W Chk hChk))
         (_root_.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
         (_root_.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
@@ -1604,6 +1770,377 @@ theorem Factoring.erases_nothing_of_presence_verifiable {Context : Type} [Nonemp
     ErasesNothing G :=
   (erases_nothing_iff G).mpr fun e =>
     ((h e).collapse G.refl).elim fun _ h' => h'.2
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 3
+
+The connectives, the point claim, closure under `∨`, the atoms and the
+determined projection are stated over any record type and growth; each old
+statement over records of entries is the new one at the log, through the
+checkpoint's frozen copies. A declaration that already carries an earlier
+node's strength theorem takes this node's under `Checks.Strength.ck3`. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+universe u
+
+/-! ### The determined projection -/
+
+section DeterminedProj
+
+variable {Entry Context : Type} [Nonempty Context]
+
+theorem Factoring.determinedProj_iff {φ : Claim Entry Context} (hd : Determined φ)
+    (w : Record Entry) (ξ : Context) : Base.ck3.Factoring.determinedProj φ hd w ↔ φ w ξ :=
+  _root_.Factoring.determinedProj_iff hd w ξ
+
+theorem Factoring.determinedProj_monotone {φ : Claim Entry Context} (hd : Determined φ)
+    (hm : Monotone (prefixGrowth Entry) φ) (w w' : Record Entry)
+    (h : Base.ck3.Factoring.determinedProj φ hd w) (hext : w ⊑ w') :
+    Base.ck3.Factoring.determinedProj φ hd w' :=
+  _root_.Factoring.determinedProj_monotone (prefixGrowth Entry) hd hm w w' h hext
+
+theorem Factoring.determined_eq_proj {φ : Claim Entry Context} (hd : Determined φ) :
+    φ = fun w _ => Base.ck3.Factoring.determinedProj φ hd w :=
+  _root_.Factoring.determined_eq_proj hd
+
+theorem Factoring.determined_iff_factors (φ : Claim Entry Context) :
+    Determined φ ↔ ∃ ψ : Record Entry → Prop, φ = fun w _ => ψ w :=
+  _root_.Factoring.determined_iff_factors φ
+
+theorem Factoring.monotone_iff_projUpClosed {φ : Claim Entry Context} (hd : Determined φ) :
+    Monotone (prefixGrowth Entry) φ ↔
+      Base.ck3.Factoring.UpClosed (Base.ck3.Factoring.determinedProj φ hd) :=
+  _root_.Factoring.monotone_iff_projUpClosed (prefixGrowth Entry) hd
+
+end DeterminedProj
+
+/-! ### The connectives and their examples -/
+
+section Connectives
+
+variable {Entry Context : Type}
+
+theorem Monimic.Composition.and_determined {φ ψ : Claim Entry Context} (hφ : Determined φ)
+    (hψ : Determined ψ) : Determined (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Factoring.and_determined hφ hψ
+
+theorem Monimic.Composition.or_determined {φ ψ : Claim Entry Context} (hφ : Determined φ)
+    (hψ : Determined ψ) : Determined (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Factoring.or_determined hφ hψ
+
+theorem Monimic.Composition.not_determined_iff {φ : Claim Entry Context} :
+    Determined (Base.ck3.Monimic.Composition.Claim.not φ) ↔ Determined φ :=
+  _root_.Factoring.not_determined_iff
+
+theorem Monimic.Composition.and_monotone {φ ψ : Claim Entry Context}
+    (hφ : Monotone (prefixGrowth Entry) φ) (hψ : Monotone (prefixGrowth Entry) ψ) :
+    Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Factoring.and_monotone hφ hψ
+
+theorem Monimic.Composition.or_monotone {φ ψ : Claim Entry Context}
+    (hφ : Monotone (prefixGrowth Entry) φ) (hψ : Monotone (prefixGrowth Entry) ψ) :
+    Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Factoring.or_monotone hφ hψ
+
+theorem Monimic.Composition.and_closed_row1 {φ ψ : Claim Entry Context}
+    (hφc : Certifiable oracle () φ) (hψc : Certifiable oracle () ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable oracle () (Base.ck3.Monimic.Composition.Claim.and φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Monimic.Composition.and_closed_row1 hφc hψc hφm hψm
+
+theorem Monimic.Composition.or_closed_row1 {φ ψ : Claim Entry Context}
+    (hφc : Certifiable oracle () φ) (hψc : Certifiable oracle () ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable oracle () (Base.ck3.Monimic.Composition.Claim.or φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Monimic.Composition.or_closed_row1 hφc hψc hφm hψm
+
+theorem Monimic.Composition.and_contamination_not_universal [Nonempty Context] (e : Entry) :
+    Monotone (prefixGrowth Entry) (_root_.Factoring.falseClaim Entry Context) ∧
+      ¬ Monotone (prefixGrowth Entry) (_root_.Factoring.emptyClaim Entry Context) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and
+        (_root_.Factoring.falseClaim Entry Context) (_root_.Factoring.emptyClaim Entry Context)) :=
+  _root_.Factoring.and_contamination_not_universal e
+
+theorem Monimic.Composition.or_contamination_not_universal [Nonempty Context] (e : Entry) :
+    Monotone (prefixGrowth Entry) (_root_.Factoring.trueClaim Entry Context) ∧
+      ¬ Monotone (prefixGrowth Entry) (_root_.Factoring.emptyClaim Entry Context) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or
+        (_root_.Factoring.trueClaim Entry Context) (_root_.Factoring.emptyClaim Entry Context)) :=
+  _root_.Factoring.or_contamination_not_universal e
+
+theorem Monimic.Composition.and_determined_contamination_not_universal
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
+    ∃ ξ₁ : Context, Determined (_root_.Factoring.falseClaim Entry Context) ∧
+      ¬ Determined (contextClaim Entry ξ₁) ∧
+      Determined (Base.ck3.Monimic.Composition.Claim.and
+        (_root_.Factoring.falseClaim Entry Context) (contextClaim Entry ξ₁)) :=
+  _root_.Factoring.and_determined_contamination_not_universal hnt
+
+theorem Monimic.Composition.and_contamination {φ ψ : Claim Entry Context}
+    {w w' : Record Entry} {ξ : Context} (hφw : φ w ξ) (hψw : ψ w ξ) (hψw' : ¬ ψ w' ξ)
+    (hext : w ⊑ w') :
+    ¬ Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Factoring.and_contamination hφw hψw hψw' hext
+
+theorem Monimic.Composition.or_contamination {φ ψ : Claim Entry Context}
+    {w w' : Record Entry} {ξ : Context} (hψw : ψ w ξ) (hψw' : ¬ ψ w' ξ) (hφw' : ¬ φ w' ξ)
+    (hext : w ⊑ w') :
+    ¬ Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Factoring.or_contamination hψw hψw' hφw' hext
+
+theorem Monimic.Composition.and_determined_contamination {φ ψ : Claim Entry Context}
+    {w : Record Entry} {ξ₁ ξ₂ : Context} (hφ : φ w ξ₁) (hψ1 : ψ w ξ₁) (hψ2 : ¬ ψ w ξ₂) :
+    ¬ Determined (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Factoring.and_determined_contamination hφ hψ1 hψ2
+
+end Connectives
+
+/-! ### Certifiability under the connectives, and the atoms -/
+
+section Certifiability
+
+variable {Entry Context : Type} {S : Stratum.{u}} {eR : S.Enc (Record Entry)}
+
+theorem Monimic.Connectives.certifiable_congr {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h : ∀ w ξ, φ w ξ ↔ ψ w ξ) (hc : Certifiable S eR ψ) : Certifiable S eR φ :=
+  _root_.Factoring.certifiable_congr h hc
+
+theorem Monimic.Connectives.certifiable_and (hS : S.Closed) {X : Type}
+    {φ ψ : Record Entry → X → Prop} (h₁ : Certifiable S eR φ) (h₂ : Certifiable S eR ψ) :
+    Certifiable S eR (fun w ξ => φ w ξ ∧ ψ w ξ) :=
+  _root_.Factoring.certifiable_and hS h₁ h₂
+
+theorem Monimic.Connectives.oracle_certifiableOr :
+    Base.ck3.Monimic.Connectives.CertifiableOr (Entry := Entry) oracle () :=
+  (Base.ck3.Monimic.Connectives.CertifiableOr.bridge oracle ()).mpr
+    _root_.Factoring.oracle_certifiableOr
+
+end Certifiability
+
+section Atoms
+
+variable {Entry Context : Type}
+
+theorem Monimic.Connectives.and_pointClaim_determined_iff (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
+    (φ : Claim Entry Context) (w₀ : Record Entry) (ξ₀ : Context) :
+    Determined (Base.ck3.Monimic.Composition.Claim.and φ
+      (Base.ck3.Monimic.Connectives.pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ :=
+  _root_.Factoring.and_pointClaim_determined_iff hnt φ w₀ ξ₀
+
+/-- At the log every record grows into a longer one, given an entry. -/
+theorem Monimic.Connectives.and_pointClaim_monotone_iff (e : Entry) (φ : Claim Entry Context)
+    (w₀ : Record Entry) (ξ₀ : Context) :
+    Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ
+      (Base.ck3.Monimic.Connectives.pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ :=
+  _root_.Factoring.and_pointClaim_monotone_iff (prefixGrowth Entry)
+    (fun w => ⟨w ++ [e], ⟨[e], rfl⟩, fun h => by simpa using congrArg List.length h⟩) φ w₀ ξ₀
+
+theorem Monimic.Connectives.and_det_summary_injective {B : Type}
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Determined (Base.ck3.Monimic.Composition.Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
+    Function.Injective β :=
+  _root_.Factoring.and_det_summary_injective hnt β g hg
+
+theorem Monimic.Connectives.and_mono_summary_injective {B : Type} (e : Entry)
+    (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) ↔
+      g (β φ) (β ψ)) :
+    Function.Injective β :=
+  _root_.Factoring.and_mono_summary_injective (prefixGrowth Entry)
+    (fun w => ⟨w ++ [e], ⟨[e], rfl⟩, fun h => by simpa using congrArg List.length h⟩) β g hg
+
+theorem Monimic.Connectives.or_det_summary_injective {B : Type}
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (β : Claim Entry Context → B) (g : B → B → Prop)
+    (hg : ∀ φ ψ, Determined (Base.ck3.Monimic.Composition.Claim.or φ ψ) ↔ g (β φ) (β ψ)) :
+    Function.Injective β :=
+  _root_.Factoring.or_det_summary_injective hnt β g hg
+
+end Atoms
+
+end Checks.Strength
+
+end
+
+section
+
+open Factoring Monimic.Grammar Monimic.Connectives
+
+namespace Checks.Strength
+
+universe u
+
+section Cells
+
+variable {Entry Context : Type} {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {a b : Cell}
+  {φ ψ : Claim Entry Context}
+
+theorem Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Monimic.Connectives.holds_and hS ha hb
+
+theorem Monimic.Connectives.holds_or (hS : Base.ck3.Monimic.Connectives.CertifiableOr S eR)
+    (ha : Holds S eR a φ) (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Monimic.Connectives.holds_or ((Base.ck3.Monimic.Connectives.CertifiableOr.bridge S eR).mp hS)
+    ha hb
+
+theorem Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
+    Holds S eR a.neg (Base.ck3.Monimic.Composition.Claim.not φ) :=
+  _root_.Monimic.Connectives.holds_not ha
+
+theorem Monimic.Connectives.exact_not_rule :
+    ∃ f : NegCell → NegCell, ∀ (t : NegCell) (φ : Claim Entry Context),
+      ExactNeg S eR t φ → ExactNeg S eR (f t) (Base.ck3.Monimic.Composition.Claim.not φ) :=
+  _root_.Monimic.Connectives.exact_not_rule
+
+end Cells
+
+section Inexact
+
+variable {Entry Context : Type}
+
+theorem Monimic.Connectives.no_exact_rule (S : Stratum.{u}) (eR : S.Enc (Record Entry))
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
+    (¬ ∃ f : Cell → Cell → Cell, ∀ (a b : Cell) (φ ψ : Claim Entry Context),
+      Exact S eR a φ → Exact S eR b ψ →
+        Exact S eR (f a b) (Base.ck3.Monimic.Composition.Claim.and φ ψ)) ∧
+    (¬ ∃ f : Cell → Cell → Cell, ∀ (a b : Cell) (φ ψ : Claim Entry Context),
+      Exact S eR a φ → Exact S eR b ψ →
+        Exact S eR (f a b) (Base.ck3.Monimic.Composition.Claim.or φ ψ)) ∧
+    (¬ ∃ f : Cell → Cell, ∀ (a : Cell) (φ : Claim Entry Context),
+      Exact S eR a φ → Exact S eR (f a) (Base.ck3.Monimic.Composition.Claim.not φ)) :=
+  _root_.Monimic.Connectives.no_exact_rule S eR hnt e
+
+end Inexact
+
+end Checks.Strength
+
+end
+
+section
+
+open Factoring Effective Monimic.Grammar Monimic.Connectives Effective.Connectives
+
+namespace Checks.Strength
+
+section Effective
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+theorem Effective.Connectives.computable_certifiableOr :
+    Base.ck3.Monimic.Connectives.CertifiableOr computable
+      (inferInstance : Primcodable (Record Entry)) :=
+  _root_.Effective.Connectives.computable_certifiableOr
+
+theorem Effective.Composition.and_closed_row1_comp {φ ψ : Claim Entry Context}
+    (hφc : Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (hψc : Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable computable (inferInstance : Primcodable (Record Entry))
+        (Base.ck3.Monimic.Composition.Claim.and φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Effective.Composition.and_closed_row1_comp hφc hψc hφm hψm
+
+theorem Effective.Composition.or_closed_row1_comp {φ ψ : Claim Entry Context}
+    (hφc : Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (hψc : Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable computable (inferInstance : Primcodable (Record Entry))
+        (Base.ck3.Monimic.Composition.Claim.or φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Effective.Composition.or_closed_row1_comp hφc hψc hφm hψm
+
+theorem Effective.Connectives.and_optimal (a b : Cell) :
+    ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
+  _root_.Effective.Connectives.and_optimal a b
+
+theorem Effective.Connectives.or_optimal (a b : Cell) :
+    ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
+  _root_.Effective.Connectives.or_optimal a b
+
+theorem Effective.Connectives.not_optimal (a : Cell) :
+    ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC a.neg (Base.ck3.Monimic.Composition.Claim.not φ) :=
+  _root_.Effective.Connectives.not_optimal a
+
+theorem Effective.Connectives.sound_rules_below :
+    (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → ExactC b ψ →
+        Holds computable inferInstance (R a b) (Base.ck3.Monimic.Composition.Claim.and φ ψ)) →
+      ∀ a b, (R a b).le (a.meet b)) ∧
+    (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → ExactC b ψ →
+        Holds computable inferInstance (R a b) (Base.ck3.Monimic.Composition.Claim.or φ ψ)) →
+      ∀ a b, (R a b).le (a.meet b)) ∧
+    (∀ R : Cell → Cell, (∀ (a : Cell) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → Holds computable inferInstance (R a) (Base.ck3.Monimic.Composition.Claim.not φ)) →
+      ∀ a, (R a).le a.neg) :=
+  _root_.Effective.Connectives.sound_rules_below
+
+end Effective
+
+end Checks.Strength
+
+end
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+/-! ### Declarations an earlier node already carries
+
+Each of these has a checkpoint 1.0 strength theorem under its own name, so
+this node's states the checkpoint 2 statement under `Checks.Strength.ck3`. -/
+
+section Transport
+
+theorem ck3.Transport.LiftChain.andScheme_enduringSound {Context EA CommA EB CommB : Type}
+    {CA : Record EA → CommA} {ψ : Record EA → Prop}
+    (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (hmφ : Monotone (prefixGrowth EB) φ) (W : Type)
+    (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (Base.ck3.Transport.LiftChain.andScheme (Context := Context) prev embed W Chk hChkφ Γ) :=
+  _root_.Transport.LiftChain.andScheme_enduringSound prev embed hmφ W Chk hChkφ Γ
+
+theorem ck3.Transport.enduringScheme_imageSound_iff {Context : Type} [Nonempty Context]
+    {E Comm : Type} (Γ : Factoring.Commitment (prefixGrowth E) Comm) :
+    _root_.Transport.VCImageSound Γ ↔
+      ∀ (φ : Claim E Context) (hd : Determined φ), Monotone (prefixGrowth E) φ →
+        ∀ (W : Type) (Chk : Record E → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
+        ∀ h c, (_root_.Transport.schemeVerifier (enduringScheme Γ φ W Chk hChk)) h c →
+          ∃ w, Γ.C w = h ∧ Base.ck3.Factoring.determinedProj φ hd w :=
+  _root_.Transport.enduringScheme_imageSound_iff Γ
+
+theorem ck3.Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB CommB Comm : Type}
+    (embed : Comm → EB) (Γ : Factoring.Commitment (prefixGrowth EA) Comm)
+    (φ : Claim EA Context) (hd : Determined φ) (W : Type) (Chk : Record EA → W → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (ΓB : Factoring.Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (_root_.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
+        (ψ := Base.ck3.Factoring.determinedProj φ hd)
+        (_root_.Transport.schemeVerifier (snapshotScheme Γ φ W Chk hChk))
+        (_root_.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+        (_root_.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
+  _root_.Transport.verified_lifts embed Γ φ hd W Chk hChk ΓB
+
+end Transport
 
 end Checks.Strength
 

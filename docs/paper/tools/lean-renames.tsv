@@ -114,3 +114,66 @@ Factoring.overwriteGrowth	Factoring.totalGrowth	replaced	3	a second name for tot
 Factoring.overwriteCommitment	Factoring.overwriteCommitment	retyped	3	its statement names total growth where it named the removed alias
 Factoring.overwrite_erases	Factoring.overwrite_erases	retyped	3	its statement names total growth where it named the removed alias
 Factoring.overwrite_presence_not_verifiable	Factoring.overwrite_presence_not_verifiable	retyped	3	its statement names total growth where it named the removed alias
+Monimic.Composition.Claim.and	Checks.Strength.Base.ck3.Monimic.Composition.Claim.and	frozen	3	stated over any record type, not only records of entries
+Monimic.Composition.Claim.and	Factoring.Claim.and	generalized	3	the pointwise connective over any record type, in part 3
+Monimic.Composition.Claim.or	Checks.Strength.Base.ck3.Monimic.Composition.Claim.or	frozen	3	stated over any record type, not only records of entries
+Monimic.Composition.Claim.or	Factoring.Claim.or	generalized	3	the pointwise connective over any record type, in part 3
+Monimic.Composition.Claim.not	Checks.Strength.Base.ck3.Monimic.Composition.Claim.not	frozen	3	stated over any record type, not only records of entries
+Monimic.Composition.Claim.not	Factoring.Claim.not	generalized	3	the pointwise connective over any record type, in part 3
+Monimic.Connectives.CertifiableOr	Checks.Strength.Base.ck3.Monimic.Connectives.CertifiableOr	frozen	3	closure under or over any encoded record type, not only records of entries
+Monimic.Connectives.CertifiableOr	Factoring.CertifiableOr	generalized	3	closure under or over any encoded record type, in part 3
+Monimic.Connectives.pointClaim	Checks.Strength.Base.ck3.Monimic.Connectives.pointClaim	frozen	3	the point claim over any record type, not only records of entries
+Monimic.Connectives.pointClaim	Factoring.pointClaim	generalized	3	the point claim over any record type, in part 3
+Factoring.determinedProj	Checks.Strength.Base.ck3.Factoring.determinedProj	frozen	3	stated over any record type and growth, not only the log
+Factoring.UpClosed	Checks.Strength.Base.ck3.Factoring.UpClosed	frozen	3	stated over any record type and growth, not only the log
+Factoring.determinedProj	Factoring.determinedProj	generalized	3	the record-only projection over any record type
+Factoring.UpClosed	Factoring.UpClosed	generalized	3	up-closure along any growth, not only the prefix order
+Factoring.determinedProj_iff	Factoring.determinedProj_iff	generalized	3	over any record type and growth, in part 3
+Factoring.determinedProj_monotone	Factoring.determinedProj_monotone	generalized	3	over any record type and growth, in part 3
+Factoring.determined_eq_proj	Factoring.determined_eq_proj	generalized	3	over any record type and growth, in part 3
+Factoring.determined_iff_factors	Factoring.determined_iff_factors	generalized	3	over any record type and growth, in part 3
+Factoring.monotone_iff_projUpClosed	Factoring.monotone_iff_projUpClosed	generalized	3	over any record type and growth, in part 3
+Monimic.Composition.and_determined	Factoring.and_determined	generalized	3	over any record type, in part 3
+Monimic.Composition.or_determined	Factoring.or_determined	generalized	3	over any record type, in part 3
+Monimic.Composition.not_determined_iff	Factoring.not_determined_iff	generalized	3	over any record type, in part 3
+Monimic.Composition.and_monotone	Factoring.and_monotone	generalized	3	over any record type and growth, in part 3
+Monimic.Composition.or_monotone	Factoring.or_monotone	generalized	3	over any record type and growth, in part 3
+Monimic.Connectives.certifiable_congr	Factoring.certifiable_congr	generalized	3	over any encoded record type, in part 3
+Monimic.Connectives.certifiable_and	Factoring.certifiable_and	generalized	3	over any encoded record type, in part 3
+Monimic.Connectives.oracle_certifiableOr	Factoring.oracle_certifiableOr	generalized	3	over any encoded record type, in part 3
+Monimic.Connectives.and_pointClaim_determined_iff	Factoring.and_pointClaim_determined_iff	generalized	3	over any record type, in part 3
+Monimic.Connectives.eq_of_pointwise	Factoring.eq_of_pointwise	generalized	3	over any record type, in part 3
+Monimic.Connectives.and_det_summary_injective	Factoring.and_det_summary_injective	generalized	3	over any record type, in part 3
+Monimic.Connectives.or_det_summary_injective	Factoring.or_det_summary_injective	generalized	3	over any record type, in part 3
+Monimic.Connectives.and_pointClaim_monotone_iff	Factoring.and_pointClaim_monotone_iff	generalized	3	over any growth in which every record grows into another, in part 3
+Monimic.Connectives.and_mono_summary_injective	Factoring.and_mono_summary_injective	generalized	3	over any growth in which every record grows into another, in part 3
+Monimic.Composition.falseClaim	Factoring.falseClaim	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.trueClaim	Factoring.trueClaim	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.emptyClaim	Factoring.emptyClaim	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.falseClaim_monotone	Factoring.falseClaim_monotone	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.trueClaim_monotone	Factoring.trueClaim_monotone	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.falseClaim_determined	Factoring.falseClaim_determined	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.trueClaim_determined	Factoring.trueClaim_determined	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.emptyClaim_not_monotone	Factoring.emptyClaim_not_monotone	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.and_contamination_not_universal	Factoring.and_contamination_not_universal	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.or_contamination_not_universal	Factoring.or_contamination_not_universal	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.and_determined_contamination_not_universal	Factoring.and_determined_contamination_not_universal	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.and_contamination	Factoring.and_contamination	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.or_contamination	Factoring.or_contamination	rename	3	an example of the connectives at the log, in part 3
+Monimic.Composition.and_determined_contamination	Factoring.and_determined_contamination	rename	3	an example of the connectives at the log, in part 3
+Transport.liftingChainScheme	Checks.Strength.Base.ck3.Transport.liftingChainScheme	frozen	3	a scheme for a conjunction, whose type names the connective re-typed at this node
+Transport.LiftChain.andScheme	Checks.Strength.Base.ck3.Transport.LiftChain.andScheme	frozen	3	a scheme for a conjunction, whose type names the connective re-typed at this node
+Checks.twoRecordScheme	Checks.twoRecordScheme	retyped	3	its statement names a connective or projection re-typed at this node
+Checks.twoRecordScheme_enduringSound	Checks.twoRecordScheme_enduringSound	retyped	3	its statement names a connective or projection re-typed at this node
+Effective.Connectives.Tagged	Effective.Connectives.Tagged	retyped	3	its statement names a connective or projection re-typed at this node
+Effective.Lifting.stuck_lift_no_snapshot_scheme	Effective.Lifting.stuck_lift_no_snapshot_scheme	retyped	3	its statement names a connective or projection re-typed at this node
+Effective.Lifting.stuck_lift_not_certifiable	Effective.Lifting.stuck_lift_not_certifiable	retyped	3	its statement names a connective or projection re-typed at this node
+Monimic.Connectives.exact_neg	Monimic.Connectives.exact_neg	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.LiftChain.andScheme	Transport.LiftChain.andScheme	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.enduringScheme_imageSound_of	Transport.enduringScheme_imageSound_of	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.liftingChainScheme	Transport.liftingChainScheme	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.liftingChainScheme_enduringSound	Transport.liftingChainScheme_enduringSound	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.liftingChain_checker	Transport.liftingChain_checker	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.snapshotScheme_complete	Transport.snapshotScheme_complete	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.snapshotScheme_imageSound	Transport.snapshotScheme_imageSound	retyped	3	its statement names a connective or projection re-typed at this node
+Transport.vcImageSound_of_enduringScheme_imageSound	Transport.vcImageSound_of_enduringScheme_imageSound	retyped	3	its statement names a connective or projection re-typed at this node

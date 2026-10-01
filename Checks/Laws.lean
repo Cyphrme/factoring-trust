@@ -154,8 +154,8 @@ def laws : Array Law := #[
     decls := #[``Transport.forced_of_readsLift,
       ``Transport.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Monimic.Connectives.and_det_summary_injective,
-      ``Monimic.Connectives.and_mono_summary_injective, ``Monimic.Connectives.or_det_summary_injective,
+    decls := #[``Monimic.Connectives.no_exact_rule, ``Factoring.and_det_summary_injective,
+      ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
       ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
   { name := "Boundary"
     decls := #[``Monimic.PositionalBoundary.representation,

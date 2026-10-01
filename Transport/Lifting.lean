@@ -1,6 +1,6 @@
 import Transport.Conservation
 import Log.ListModel
-import Monimic.Composition
+import Core.Operations.Connectives
 
 /-!
 # Lifting — a claim settled in one record, read in another
@@ -588,11 +588,8 @@ theorem forced_at_enduring_scheme_level (embed : CommA → EB)
 
 /-! ## The chain at scheme level
 
-`Monimic.Composition.Claim.and` conjoins a lift with a native Core claim; no
-import cycle arises (`Monimic.Composition` never imports `Transport`), so the
+`Factoring.Claim.and` conjoins a lift with a native Core claim, so the
 conjunction is genuine sugar rather than an inlined ad hoc `∧`. -/
-
-open Monimic.Composition
 
 omit [Nonempty Context] in
 /-- The explicit paired checker `enduringScheme` needs for
@@ -656,7 +653,7 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
     {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
-    Scheme oracle () Γ.C (Monimic.Composition.Claim.and (liftedClaim embed CA ψ) φ) :=
+    Scheme oracle () Γ.C (Factoring.Claim.and (liftedClaim embed CA ψ) φ) :=
   liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
     (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
     W Chk hChkφ Γ
@@ -746,7 +743,7 @@ theorem vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
     (h : ∀ h c, (schemeVerifier (Factoring.enduringScheme Γ (fun _ (_ : Context) => True)
         Unit (fun _ _ => True)
         (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))) h c →
-      ∃ w, Γ.C w = h ∧ Factoring.determinedProj (Context := Context) (fun _ _ => True)
+      ∃ w, Γ.C w = h ∧ Factoring.determinedProj (X := Context) (fun _ _ => True)
         (fun _ _ _ => Iff.rfl) w) :
     VCImageSound Γ := by
   intro w₀ hh π hvc

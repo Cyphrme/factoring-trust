@@ -24,11 +24,6 @@ development cites:
 
 The certifiability of these claims is the computable stratum's question, and
 `stuckClaim`, which fails it, is defined there (`Effective.NonCertifiable`).
-
-For a determined claim the module also gives its record-only projection
-(`determinedProj`): determination is factoring through the record
-(`determined_iff_factors`), and at the log monotonicity of a determined claim
-is up-closure of its projection (`monotone_iff_projUpClosed`).
 -/
 
 namespace Factoring
@@ -139,65 +134,5 @@ def happened (p : Record Entry → Prop) : Claim Entry Context :=
 theorem happened_monotone (p : Record Entry → Prop) :
     Monotone (prefixGrowth Entry) (happened (Context := Context) p) :=
   fun _ _ _ ⟨u, hu, hp⟩ hx => ⟨u, ext_trans hu hx, hp⟩
-
-/-! ## The determined projection -/
-
-section DeterminedProj
-
-variable [Nonempty Context]
-
-/-- The unique record-only projection `φ̂` of a determined claim (`[Nonempty Context]`
-    licenses picking any witness context, via `Classical.ofNonempty`). -/
-noncomputable def determinedProj (φ : Claim Entry Context) (_hd : Determined φ) :
-    Record Entry → Prop :=
-  fun w => φ w Classical.ofNonempty
-
-theorem determinedProj_iff {φ : Claim Entry Context} (hd : Determined φ)
-    (w : Record Entry) (ξ : Context) : determinedProj φ hd w ↔ φ w ξ :=
-  hd w Classical.ofNonempty ξ
-
-/-- For a determined `φ`, monotonicity lifts along `⊑` on the record-only projection
-    `φ̂`. -/
-theorem determinedProj_monotone {φ : Claim Entry Context} (hd : Determined φ)
-    (hm : Monotone (prefixGrowth Entry) φ) (w w' : Record Entry) (h : determinedProj φ hd w)
-    (hext : w ⊑ w') :
-    determinedProj φ hd w' :=
-  (determinedProj_iff hd w' Classical.ofNonempty).mpr
-    (hm w w' Classical.ofNonempty ((determinedProj_iff hd w Classical.ofNonempty).mp h) hext)
-
-/-- A determined claim equals its own record-only projection, restated as
-    ambient-context-blind. The `Eq` (not just `Iff`) form `determined_iff_factors`
-    packages existentially. -/
-theorem determined_eq_proj {φ : Claim Entry Context} (hd : Determined φ) :
-    φ = fun w _ => determinedProj φ hd w :=
-  funext fun w => funext fun ξ => propext (determinedProj_iff hd w ξ).symm
-
-/-- Determination, restated: `φ` is record-determined iff it factors through some
-    record-only predicate `ψ`, i.e. is in the image of the pullback along
-    `Record × Context → Record`. -/
-theorem determined_iff_factors (φ : Claim Entry Context) :
-    Determined φ ↔ ∃ ψ : Record Entry → Prop, φ = fun w _ => ψ w := by
-  constructor
-  · intro hd
-    exact ⟨determinedProj φ hd, determined_eq_proj hd⟩
-  · rintro ⟨ψ, rfl⟩
-    exact fun _ _ _ => Iff.rfl
-
-/-- Up-closure along `⊑`: the record-only analogue of `Monotone`. -/
-def UpClosed (ψ : Record Entry → Prop) : Prop := ∀ w w', w ⊑ w' → ψ w → ψ w'
-
-/-- For a determined `φ`, monotonicity is exactly up-closure of its projection.
-    The forward direction is `determinedProj_monotone`; the reverse transports
-    up-closure back across the projection at a fixed witness context. -/
-theorem monotone_iff_projUpClosed {φ : Claim Entry Context} (hd : Determined φ) :
-    Monotone (prefixGrowth Entry) φ ↔ UpClosed (determinedProj φ hd) := by
-  constructor
-  · intro hm w w' hext h
-    exact determinedProj_monotone hd hm w w' h hext
-  · intro hup w w' ξ hφ hext
-    have h1 : determinedProj φ hd w := (determinedProj_iff hd w ξ).mpr hφ
-    exact (determinedProj_iff hd w' ξ).mp (hup w w' hext h1)
-
-end DeterminedProj
 
 end Factoring

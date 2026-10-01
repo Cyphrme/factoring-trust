@@ -1,5 +1,5 @@
 import Monimic.Grammar
-import Monimic.Composition
+import Core.Operations.Connectives
 
 /-!
 # Monimic.Connectives — a cell for every compound claim
@@ -48,23 +48,18 @@ the stratum's closure (`Stratum.Closed`): the compound's checker pairs the
 parts' certificates and conjoins their checkers. Certifiability under `∨`
 needs a checker that accepts either part's certificate, and `Stratum` has no
 encoding of sums to build one from, so `holds_or` takes that closure as the
-explicit hypothesis `CertifiableOr`. The oracle stratum meets it
-(`oracle_certifiableOr`), as does the computable one
+explicit hypothesis `Factoring.CertifiableOr`. The oracle stratum meets it
+(`Factoring.oracle_certifiableOr`), as does the computable one
 (`Effective.Connectives.computable_certifiableOr`). Negation needs nothing: its
 rule asserts no certifiability.
 
 ## Atoms separate: `∧` and `∨` are inexact for every summary
 
-No summary of a claim, into any type and of any size, determines even the
-conjunction's determination bit unless the summary is injective, that is,
-unless it remembers the claim itself (`and_det_summary_injective`). The same
-holds of the conjunction's monotonicity bit (`and_mono_summary_injective`) and
-of the disjunction's determination bit (`or_det_summary_injective`). The
-mechanism is the point claim (`pointClaim w₀ ξ₀`, true at exactly one world).
-Where `φ` holds at that world, `φ ∧ pointClaim w₀ ξ₀` is the point claim itself,
-neither determined nor monotone; where it fails, the conjunction is false
-everywhere, and so both. The compound's one bit therefore reads off `φ`'s value
-at every world, and two claims with the same summary are equal.
+For `∧`, no summary of the parts determines the compound's determination or
+its monotonicity, short of remembering the claims themselves; for `∨`, the
+same holds of its determination (`Factoring.and_det_summary_injective`,
+`Factoring.and_mono_summary_injective`, `Factoring.or_det_summary_injective`,
+in `Core.Operations.Connectives`).
 
 `no_exact_rule`'s `∧` and `∨` legs follow: an exact rule would make the map
 from a claim to its cell injective, yet a context-reading claim `κ` and its
@@ -180,7 +175,7 @@ end Monimic.Grammar
 
 namespace Monimic.Connectives
 
-open Factoring Monimic.Grammar Monimic.Composition
+open Factoring Monimic.Grammar
 
 universe u
 
@@ -242,54 +237,6 @@ theorem Exact.unique {c d : Cell} {φ : Claim Entry Context} (hc : Exact S eR c 
 
 end Semantics
 
-/-! ## Certifiability under the connectives -/
-
-section Certifiability
-
-variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)}
-
-/-- Certifiability transports along pointwise agreement of claims. -/
-theorem certifiable_congr {X : Type} {φ ψ : Record Entry → X → Prop}
-    (h : ∀ w ξ, φ w ξ ↔ ψ w ξ) (hc : Factoring.Certifiable S eR ψ) :
-    Factoring.Certifiable S eR φ := by
-  obtain ⟨W, eW, Chk, hChk, hiff⟩ := hc
-  exact ⟨W, eW, Chk, hChk, fun w ξ => (h w ξ).trans (hiff w ξ)⟩
-
-/-- **Certifiability closes under `∧` at every closed stratum.** The checker
-    takes a pair of certificates and conjoins the parts' checkers, each
-    reindexed along a projection. -/
-theorem certifiable_and (hS : S.Closed) {X : Type} {φ ψ : Record Entry → X → Prop}
-    (h₁ : Factoring.Certifiable S eR φ) (h₂ : Factoring.Certifiable S eR ψ) :
-    Factoring.Certifiable S eR (fun w ξ => φ w ξ ∧ ψ w ξ) := by
-  obtain ⟨W₁, e₁, C₁, hC₁, hi₁⟩ := h₁
-  obtain ⟨W₂, e₂, C₂, hC₂, hi₂⟩ := h₂
-  refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∧ C₂ w t.2, ?_, fun w ξ => ?_⟩
-  · exact hS.dec_and
-      (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.1)) hC₁
-        (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd)))
-      (hS.dec_comp (f := fun p : Record Entry × (W₁ × W₂) => (p.1, p.2.2)) hC₂
-        (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd)))
-  · show φ w ξ ∧ ψ w ξ ↔ ∃ t : W₁ × W₂, C₁ w t.1 ∧ C₂ w t.2
-    rw [hi₁, hi₂]
-    exact ⟨fun ⟨⟨t₁, h₁⟩, ⟨t₂, h₂⟩⟩ => ⟨(t₁, t₂), h₁, h₂⟩,
-      fun ⟨t, h₁, h₂⟩ => ⟨⟨t.1, h₁⟩, ⟨t.2, h₂⟩⟩⟩
-
-variable (S eR) in
-/-- Certifiability closes under `∨` in `S`: the hypothesis `holds_or` takes.
-    `Stratum` encodes pairs but not sums, so the checker accepting either
-    part's certificate cannot be built from `Stratum.Closed`. -/
-def CertifiableOr : Prop :=
-  ∀ (X : Type) (φ ψ : Record Entry → X → Prop), Factoring.Certifiable S eR φ →
-    Factoring.Certifiable S eR ψ → Factoring.Certifiable S eR (fun w ξ => φ w ξ ∨ ψ w ξ)
-
-/-- The oracle stratum meets `CertifiableOr`: there certifiability is
-    determination (`Factoring.oracle_certifiable_iff`), which `∨` keeps. -/
-theorem oracle_certifiableOr : CertifiableOr (Entry := Entry) oracle () :=
-  fun _ _ _ h₁ h₂ => (Factoring.oracle_certifiable_iff _).mpr fun w ξ ξ' =>
-    or_congr (h₁.determined w ξ ξ') (h₂.determined w ξ ξ')
-
-end Certifiability
-
 /-! ## Soundness: the rule never over-claims -/
 
 section Soundness
@@ -326,98 +273,6 @@ theorem holds_not (ha : Holds S eR a φ) : Holds S eR a.neg (Claim.not φ) := by
   exact ⟨fun h => not_determined_iff.mpr (ha.1 h), (fun h => nomatch h), (fun h => nomatch h)⟩
 
 end Soundness
-
-/-! ## Atoms separate -/
-
-section Atoms
-
-/-- The point claim: true at the world `(w₀, ξ₀)` and nowhere else. -/
-def pointClaim (w₀ : Record Entry) (ξ₀ : Context) : Claim Entry Context :=
-  fun w ξ => w = w₀ ∧ ξ = ξ₀
-
-/-- A claim conjoined with a point claim is determined exactly when the claim
-    fails at the point: where it holds, the conjunction is the point claim,
-    which another context falsifies; where it fails, the conjunction is false
-    everywhere. -/
-theorem and_pointClaim_determined_iff (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
-    (φ : Claim Entry Context) (w₀ : Record Entry) (ξ₀ : Context) :
-    Factoring.Determined (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
-  refine ⟨fun hd hφ => ?_, fun hφ w ξ ξ' => ?_⟩
-  · obtain ⟨ξ', hξ'⟩ : ∃ ξ', ξ' ≠ ξ₀ := by
-      by_cases h : ξ₁ = ξ₀
-      · exact ⟨ξ₂, fun h' => hne (h.trans h'.symm)⟩
-      · exact ⟨ξ₁, h⟩
-    exact hξ' ((hd w₀ ξ₀ ξ').mp ⟨hφ, rfl, rfl⟩).2.2
-  · constructor <;> rintro ⟨h, rfl, rfl⟩ <;> exact absurd h hφ
-
-/-- A claim conjoined with a point claim is monotone exactly when the claim
-    fails at the point: the point claim is lost at the first entry appended. -/
-theorem and_pointClaim_monotone_iff (e : Entry) (φ : Claim Entry Context)
-    (w₀ : Record Entry) (ξ₀ : Context) :
-    Factoring.Monotone (prefixGrowth Entry) (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀ := by
-  refine ⟨fun hm hφ => ?_, ?_⟩
-  · have h := (hm w₀ (w₀ ++ [e]) ξ₀ ⟨hφ, rfl, rfl⟩ ⟨[e], rfl⟩).2.1
-    simp at h
-  · rintro hφ w w' ξ ⟨h, rfl, rfl⟩ _
-    exact absurd h hφ
-
-/-- Two claims agree at every world when some bit of their conjunctions with
-    every point claim agrees and reads off the claim's value there. -/
-private theorem eq_of_pointwise {B : Type} {β : Claim Entry Context → B}
-    (bit : Claim Entry Context → Prop) (g : B → B → Prop)
-    (hg : ∀ φ ψ, bit (Claim.and φ ψ) ↔ g (β φ) (β ψ))
-    (hpt : ∀ φ w₀ ξ₀, bit (Claim.and φ (pointClaim w₀ ξ₀)) ↔ ¬ φ w₀ ξ₀)
-    {φ φ' : Claim Entry Context} (h : β φ = β φ') : φ = φ' := by
-  funext w₀ ξ₀
-  have k : ¬ φ w₀ ξ₀ ↔ ¬ φ' w₀ ξ₀ :=
-    (hpt φ w₀ ξ₀).symm.trans ((hg _ _).trans (h ▸ (hg _ _).symm) |>.trans (hpt φ' w₀ ξ₀))
-  exact propext ⟨fun hx => Classical.byContradiction fun hn => k.mpr hn hx,
-    fun hx => Classical.byContradiction fun hn => k.mp hn hx⟩
-
-/-- **Atoms separate, for the determination bit of `∧`.** Over any context
-    type with two distinct contexts, if a conjunction's determination is any
-    function `g` of its parts' summaries `β`, into any type, then `β` is
-    injective: the summary is the claim itself. -/
-theorem and_det_summary_injective {B : Type} (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
-    (β : Claim Entry Context → B) (g : B → B → Prop)
-    (hg : ∀ φ ψ, Factoring.Determined (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
-    Function.Injective β :=
-  fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_determined_iff hnt φ)
-
-/-- **Atoms separate, for the monotonicity bit of `∧`**, over any alphabet
-    with an entry. -/
-theorem and_mono_summary_injective {B : Type} (e : Entry)
-    (β : Claim Entry Context → B) (g : B → B → Prop)
-    (hg : ∀ φ ψ, Factoring.Monotone (prefixGrowth Entry) (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
-    Function.Injective β :=
-  fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_monotone_iff e φ)
-
-/-- **Atoms separate, for the determination bit of `∨`**, by duality: `φ ∨ ψ`
-    is `¬(¬φ ∧ ¬ψ)`, negation keeps determination (`not_determined_iff`), and
-    `¬φ` is a function of `φ`, so a summary determining `∨`'s bit yields one
-    determining `∧`'s bit through `¬`. -/
-theorem or_det_summary_injective {B : Type} (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ')
-    (β : Claim Entry Context → B) (g : B → B → Prop)
-    (hg : ∀ φ ψ, Factoring.Determined (Claim.or φ ψ) ↔ g (β φ) (β ψ)) :
-    Function.Injective β := by
-  have hnn : ∀ φ : Claim Entry Context, Claim.not (Claim.not φ) = φ := fun φ => by
-    funext w ξ; exact propext Classical.not_not
-  have hdual : ∀ φ ψ : Claim Entry Context,
-      Claim.or φ ψ = Claim.not (Claim.and (Claim.not φ) (Claim.not ψ)) := fun φ ψ => by
-    funext w ξ; exact propext (by simp only [Claim.or, Claim.and, Claim.not]; exact
-      ⟨fun h ⟨h₁, h₂⟩ => h.elim h₁ h₂, fun h => Classical.byContradiction fun hn =>
-        h ⟨fun h₁ => hn (Or.inl h₁), fun h₂ => hn (Or.inr h₂)⟩⟩)
-  -- The summary `φ ↦ β ¬φ` determines `∧`'s bit, so it is injective.
-  have hinj := and_det_summary_injective hnt (fun φ => β (Claim.not φ)) g fun φ ψ => by
-    rw [← not_determined_iff, ← hnn φ, ← hnn ψ, ← hdual, hnn, hnn]
-    exact hg _ _
-  intro φ φ' h
-  rw [← hnn φ, ← hnn φ'] at h
-  have := hinj h
-  rw [← hnn φ, ← hnn φ', this]
-
-end Atoms
 
 /-! ## The negation closure of a cell -/
 

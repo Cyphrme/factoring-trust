@@ -1,4 +1,5 @@
 import Core.Verification.AtTheLog
+import Core.Operations.Reindex
 import Core.Growth
 
 /-!
@@ -101,55 +102,40 @@ def erasurePullback (φ : Claim EntryR Context) : Claim (EntryR' EntryR New) Con
 /-- **Preservation, monotonicity half**: erasure-pullback can never destroy
     `Monotone`. -/
 theorem erasurePullback_monotone {φ : Claim EntryR Context} (hm : Factoring.Monotone (prefixGrowth EntryR) φ) :
-    Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ) := by
-  intro w' w'' ξ hφ hext
-  exact hm (pi EntryR New w') (pi EntryR New w'') ξ hφ (pi_monotone_ext EntryR New hext)
+    Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ) :=
+  Monotone.pull (pi EntryR New) (fun _ _ => pi_monotone_ext EntryR New) hm
 
 /-- **Preservation, determination half**: erasure-pullback inherits `Determined` for
     free — `π` never touches `ξ`. -/
 theorem erasurePullback_determined {φ : Claim EntryR Context} (hd : Factoring.Determined φ) :
     Factoring.Determined (erasurePullback EntryR New φ) :=
-  fun w' ξ ξ' => hd (pi EntryR New w') ξ ξ'
+  Determined.pull (pi EntryR New) hd
 
 /-! ## Reflection — Neutral cures are uninhabited off the complexity axis
 
-`π ∘ ι̂ = id` (`pi_iotaHat`) means erasure-pullback does not merely preserve
-`Determined`/`Monotone` — it *reflects* their failure too: pull a witness back along
-`ι̂`, run the preservation-direction argument on it, then erase along `π ∘ ι̂ = id` to
-land exactly where it started. -/
+Erasure-pullback is reindexing along `π`, and `π ∘ ι̂ = id` (`pi_iotaHat`) makes
+`ι̂` a section of it, so it reflects determination and monotonicity as well as
+preserving them: `Factoring.reflect`, with stability along `ι̂` from
+`Factoring.Determined.pull` and from `Factoring.Monotone.pull` at
+`iotaHat_monotone_ext`. -/
 
 /-- **Reflection, monotonicity half**: if the erasure-pullback of `φ` is `Monotone`,
-    so was `φ` — the converse of `erasurePullback_monotone`, via `ι̂`'s
-    order-preservation (`iotaHat_monotone_ext`) and the section `π ∘ ι̂ = id`
-    (`pi_iotaHat`). -/
+    so was `φ` — the converse of `erasurePullback_monotone`, by reflection
+    along the section `ι̂` of `π` (`pi_iotaHat`), which preserves `⊑`
+    (`iotaHat_monotone_ext`). -/
 theorem erasurePullback_reflects_monotone {φ : Claim EntryR Context}
-    (hrefl : Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) : Factoring.Monotone (prefixGrowth EntryR) φ := by
-  intro w w' ξ hφ hext
-  -- The `have`'s type ascription unfolds `erasurePullback` by defeq (delta+beta
-  -- only — no induction, valid for a free variable); the further reduction
-  -- `pi (iotaHat _) = _` is `pi_iotaHat`, a proved equality (by induction), not
-  -- defeq, so it needs an explicit `rw`.
-  have h1 : erasurePullback EntryR New φ (iotaHat EntryR New w) ξ := by
-    show φ (pi EntryR New (iotaHat EntryR New w)) ξ
-    rwa [pi_iotaHat]
-  have h2 : φ (pi EntryR New (iotaHat EntryR New w')) ξ :=
-    hrefl (iotaHat EntryR New w) (iotaHat EntryR New w') ξ h1
-      (iotaHat_monotone_ext EntryR New hext)
-  rwa [pi_iotaHat] at h2
+    (hrefl : Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) : Factoring.Monotone (prefixGrowth EntryR) φ :=
+  reflect _ _ (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
+    (fun _ h => Monotone.pull (iotaHat EntryR New) (fun _ _ => iotaHat_monotone_ext EntryR New) h)
+    hrefl
 
 /-- **Reflection, determination half**: if the erasure-pullback of `φ` is
-    `Determined`, so was `φ` — instantiate at `ι̂ w` and erase back via
-    `π ∘ ι̂ = id`. -/
+    `Determined`, so was `φ` — by reflection along the section `ι̂` of `π`
+    (`pi_iotaHat`). -/
 theorem erasurePullback_reflects_determined {φ : Claim EntryR Context}
-    (hrefl : Factoring.Determined (erasurePullback EntryR New φ)) : Factoring.Determined φ := by
-  intro w ξ ξ'
-  -- Ascribed type unfolds `erasurePullback` by defeq (delta+beta); `at` doesn't
-  -- apply to `show`, so the unfold is done via the `have`'s type annotation
-  -- instead, then `pi_iotaHat` closes the rest by `rw`.
-  have h : φ (pi EntryR New (iotaHat EntryR New w)) ξ ↔
-      φ (pi EntryR New (iotaHat EntryR New w)) ξ' :=
-    hrefl (iotaHat EntryR New w) ξ ξ'
-  rwa [pi_iotaHat] at h
+    (hrefl : Factoring.Determined (erasurePullback EntryR New φ)) : Factoring.Determined φ :=
+  reflect _ _ (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
+    (fun _ h => Determined.pull (iotaHat EntryR New) h) hrefl
 
 /-- Erasure-pullback preserves AND reflects `Monotone` — a π-coherent claim's
     monotonicity status is exactly its pre-image's, in both directions. -/

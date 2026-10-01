@@ -5,6 +5,10 @@ import Core.Parameters.Signature
 import Core.Parameters.Commitment
 import Core.Parameters.Erasure
 import Core.Parameters.AtTheLog
+import Core.Operations.Reindex
+import Core.Operations.Design
+import Core.Operations.Connectives
+import Core.Operations.AtTheLog
 import Core.Growth
 import Core.Design
 
@@ -52,11 +56,28 @@ Part 2, why the model is what it is:
 * `Core.Parameters.AtTheLog` — binding at the log (`prefix_commitment_binds`)
   and incompressibility.
 
+Part 3, what happens to a claim under operations:
+* `Core.Operations.Reindex` — reindexing along maps of records (`reindex`)
+  and existential image along relations (`image`); the conditions' stability
+  under reindexing (`Monotone.pull`, `Determined.pull`) and reflection along a
+  retraction (`reflect`); determination as factoring through the record
+  (`determined_iff_factors`, `monotone_iff_projUpClosed`).
+* `Core.Operations.Design` — what the record carries: determination and
+  certifiability under a design, recording more (`record_more_keeps`,
+  `record_more_gains`), and certifiability as determination with
+  certifiability given the context (`certifiableUnder_iff_given`,
+  `certifiable_iff_det_given_at`).
+* `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
+  (`verifiable_positive_closure`); soundness over the cube of profiles
+  (`holdsG_and`, `holdsG_or`, `holdsG_not`); atoms separate
+  (`and_det_summary_injective`).
+* `Core.Operations.AtTheLog` — the constant and empty claims, and
+  contamination on overlap.
+
 The modules not yet reorganized into parts:
 * `Core.Growth` — Refutation over any growth that erases nothing.
-* `Core.Design` — what the record carries: determination and certifiability
-  under a design, the trust a claim owes (`Owes`), and the least design over a
-  domain's recordable facts (`record_all_least_owed`).
+* `Core.Design` — the trust a claim owes under a design (`Owes`), and the
+  least design over a domain's recordable facts (`record_all_least_owed`).
 
 The log's results at the oracle stratum are in the `Log` library
 (`Log.ListModel`).

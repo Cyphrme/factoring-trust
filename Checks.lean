@@ -371,22 +371,22 @@ info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical
 #print axioms Monimic.Connectives.no_exact_rule
 
 /--
-info: 'Monimic.Connectives.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.and_det_summary_injective
+#print axioms Factoring.and_det_summary_injective
 
 /--
-info: 'Monimic.Connectives.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.and_mono_summary_injective
+#print axioms Factoring.and_mono_summary_injective
 
 /--
-info: 'Monimic.Connectives.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.or_det_summary_injective
+#print axioms Factoring.or_det_summary_injective
 
 /--
 info: 'Monimic.Connectives.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -629,6 +629,18 @@ info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
 #print axioms Factoring.certifiableUnder_iff_given
 
 /--
+info: 'Factoring.certifiable_iff_det_given_at' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.certifiable_iff_det_given_at
+
+/--
+info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.verifiable_positive_closure
+
+/--
 info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -862,7 +874,6 @@ verified by the next record's own scheme -/
 section TwoRecord
 
 open Transport
-open Monimic.Composition
 
 /-- A's four readings: whether the record's entries 0 through 3 are `true`
     (`List.getD` defaults a missing entry to `false`, so a record shorter
@@ -1107,7 +1118,6 @@ example :
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
 
-open Monimic.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
@@ -1122,7 +1132,6 @@ example :
     (present_monotone 3)
     (present_monotone 5)
 
-open Monimic.Composition in
 /-- The conjunction is refuted by the empty record — not the trivially-true
     claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
     for. -/
@@ -1132,7 +1141,6 @@ example :
   rintro ⟨h3, _⟩
   simp [present] at h3
 
-open Monimic.Composition in
 /-- ...and satisfied by a record carrying both entries — genuinely
     non-trivial in both directions. -/
 example :

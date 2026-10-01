@@ -61,7 +61,6 @@ open Monimic.Positional
 open Monimic.Grammar (Term Cell)
 open Monimic.PositionalGrammar (PositionalTerm denote ofFlat Ordered)
 open Effective.HonestGrammar (certSignature)
-open Monimic.Connectives (certifiable_congr)
 
 variable {Entry Context : Type}
 
