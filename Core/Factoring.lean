@@ -194,11 +194,12 @@ def Scheme.Sound (s : Scheme S eC C φ) (reach : R → R → Prop) : Prop :=
 def Scheme.ImageSound (s : Scheme S eC C φ) : Prop :=
   ∀ h c, s.V h c → ∃ w, C w = h ∧ ∀ ξ, φ w ξ
 
-/-- Enduring soundness, ⊢⁺: soundness along the growth. -/
+/-- Enduring soundness: soundness along the growth. It is the fold calculus's
+    judgment ⊢⁺. -/
 abbrev EnduringSound (G : Growth R) (s : Scheme S eC C φ) : Prop := s.Sound G.grow
 
-/-- Snapshot soundness, ⊢: soundness along equality, at the committed record
-    alone. -/
+/-- Snapshot soundness: soundness along equality, at the committed record
+    alone. It is the fold calculus's judgment ⊢. -/
 abbrev SnapshotSound (s : Scheme S eC C φ) : Prop := s.Sound Eq
 
 end Soundness
