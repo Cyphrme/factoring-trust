@@ -53,13 +53,16 @@ than proved; everything else those artifacts do is follow-up work.
 ## Structure — target
 A single self-contained Lean workspace:
 - `Core/` — no Mathlib: the model stated once (`Core/Factoring.lean`: growth,
-  commitment, the three conditions, one trichotomy over any stratum and growth
-  relation, and the canonical factoring), the list model as its instance,
-  axes, schemes, corollaries, the erasure property, design-level optimality
-  (`Core/Design.lean`: the design that records every recordable fact is least
-  in trust owed), Admission, the law of unenforced invariants
-  (`Core/Admission.lean`), and the feeding lemmas for the factorization
-  display.
+  commitment, the three conditions, the characterization over any stratum and
+  growth relation, and the canonical factoring); the record class and
+  the erasure property, with Refutation over any growth that erases nothing
+  (`Core/Growth.lean`); the list model as its instance, with the record-side
+  forms of determination and monotonicity (`Core/Model.lean`); binding and
+  incompressibility (`Core/Commitment.lean`, `Core/CollisionExtraction.lean`);
+  schemes; corollaries, including the order of failure (`failureMode`, over
+  `Factor`); design-level optimality (`Core/Design.lean`: the design that
+  records every recordable fact is least in trust owed); and Admission, the
+  law of unenforced invariants (`Core/Admission.lean`).
 - `Effective/` — Mathlib: the computable stratum, the necessity ablations,
   lifting at the computable stratum, the conservation of certifiability
   under neutral transport, honest tags, the connective rule for compound

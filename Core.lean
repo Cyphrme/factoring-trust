@@ -44,8 +44,8 @@ instances (`Context := Bool` and others) discharge these hypotheses concretely.
   that erases nothing (`ErasesNothing`), characterized by Erasure
   (`presence_endures_iff_erases_nothing`), with inclusion as an instance.
 * `Core.Model` — the list model under prefix growth: `⊑`, `prefixGrowth`, the
-  determined projection, and the record-side forms `determined_iff_factors` and
-  `monotone_iff_projUpClosed` the factorization display assembles.
+  determined projection, and the record-side forms of determination and
+  monotonicity, `determined_iff_factors` and `monotone_iff_projUpClosed`.
 * `Core.Commitment` — binding forced at prefix growth
   (`prefix_commitment_binds`), the identity commitment as non-vacuity witness,
   and incompressibility (`commitment_codomain_embeds_record`).
