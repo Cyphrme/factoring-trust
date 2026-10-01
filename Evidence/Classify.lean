@@ -1,28 +1,28 @@
-import Docimastic.Node
-import Docimastic.Evidence
+import Evidence.Node
+import Evidence.Evidence
 
 /-!
-# Docimastic — Classify: establishment and the four-bucket cascade
+# Evidence — Classify: establishment and the four-bucket cascade
 
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates (`wellFormed`, `labelOf`, `closureOk`).
 Establishment is `wellFormed ∧ admitted-vouch`; closure additionally demands
 `closureOk ∧ corroborated ∧ recursive closure`. This is not domain
 parochialism promoted to a core — it is the derived/asserted evidence
-partition (`Docimastic.Evidence`) made structural: every `closed` verdict rests
+partition (`Evidence.Evidence`) made structural: every `closed` verdict rests
 on at least one **derived** item (a corroboration) and at least one
 **asserted** item (a vouch), the two mandatory species of the determination
 split showing up in the accounting. (Monotonicity is not a third evidence
 species: it is the calculus's own condition, which the verdict `closed`
-meets as the evidence record grows, `Docimastic.Claim`.)
+meets as the evidence record grows, `Evidence.Claim`.)
 
 Recursive closure: every build input is either a seed or itself classifies
-`closed` — acyclicity by the shape of `Node` (`Docimastic.Node`'s module
+`closed` — acyclicity by the shape of `Node` (`Evidence.Node`'s module
 docstring), so the circular-justification differential is inexpressible
 here, not merely excluded.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
@@ -118,7 +118,7 @@ theorem seed_ground_given (wellFormed : Payload → Bool) (labelOf : Payload →
     cascade can gate or vouch for it. This is the anonymous-leaf half of
     `classify`'s split on `isSeed`. Filing such a node `.given` instead
     would count an undeclared leaf as a named seed, and the provenance-floor
-    and total marks (`Docimastic.Partition`) would then hold in one direction
+    and total marks (`Evidence.Partition`) would then hold in one direction
     only. -/
 theorem nonseed_ground_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
@@ -228,4 +228,4 @@ theorem given_iff_seed (wellFormed : Payload → Bool) (labelOf : Payload → La
   · intro h
     exact seeds_are_given wellFormed labelOf closureOk P σ m h
 
-end Docimastic
+end Evidence

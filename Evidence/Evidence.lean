@@ -1,7 +1,7 @@
 import Core.Owed.Cures
 
 /-!
-# Docimastic — Evidence: the evidence record and its two species
+# Evidence — Evidence: the evidence record and its two species
 
 The artifact instance's records are evidence records: a `Factoring.Record`
 whose entries are signed evidence about an artifact's parts, growing by
@@ -18,7 +18,7 @@ consumer's admission rule: which signers count as corroborators, and which as
 vouchers — a relativity the classifier itself never resolves.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 /-- Evidence over the closure: a **corroboration** (derived species — a
     re-runnable record naming its `target`) or a **vouch** (asserted species
@@ -39,4 +39,4 @@ structure Policy (Signer : Type) where
   admittedCorroborator : Signer → Bool
   admittedVoucher      : Signer → Bool
 
-end Docimastic
+end Evidence

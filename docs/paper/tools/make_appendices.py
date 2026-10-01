@@ -28,13 +28,13 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     tag each obligation and each declaration name was given. Read by
     _claim-filter.lua; see NUMBERING below.
 
-  - Instance/SelfInstance.lean, in the Lean tree — the paper graded by
+  - Evidence/SelfInstance.lean, in the Lean tree — the paper graded by
     its own calculus, at the artifact instance: one entry per claim, in the guide's
     order, its obligation id and grade, and two theorems checked by
-    kernel evaluation that each grade is `Docimastic.classify`'s verdict
+    kernel evaluation that each grade is `Evidence.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
     that admits the reader's re-run of an argument (the instantiation
-    is `Instance/Grades.lean`). `lake build` checks it; rebuild after
+    is `Evidence/Grades.lean`). `lake build` checks it; rebuild after
     regenerating, since a stale file fails --check like any output.
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
@@ -65,7 +65,7 @@ a `\decl` naming a declaration Lean does not know.
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
 markers and includes), the Lean source tree and the index `lake` builds
 beside it (for declaration locations), and writes nothing outside
-`docs/paper/` but `Instance/SelfInstance.lean`. It does NOT read the project's
+`docs/paper/` but `Evidence/SelfInstance.lean`. It does NOT read the project's
 own record — that is a separate repository that does not ship with this
 one, and a generator that shipped with the paper but depended on it
 would silently break for anyone who clones only this repository.
@@ -693,7 +693,7 @@ def spells(name: str, found: str | None) -> bool:
     """Whether the text at the recorded position spells this declaration.
 
     Source writes whatever suffix of the qualified name the surrounding
-    `namespace` leaves it: `Docimastic.distance` is written `distance`, and
+    `namespace` leaves it: `Evidence.distance` is written `distance`, and
     `Monimic.Composition.Claim.and` is written `Claim.and`."""
     return found is not None and (found == name or name.endswith("." + found))
 
@@ -1310,7 +1310,7 @@ def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
     return "".join(out)
 
 
-# The Lean grade each guide grade is, in `Instance.Grades.Grade`.
+# The Lean grade each guide grade is, in `Evidence.Grades.Grade`.
 LEAN_GRADE = {
     "machine": "mechanized",
     "reader": "reasoned",
@@ -1324,7 +1324,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
     """The paper graded by its own calculus, as a Lean module.
 
     One entry per guide row, in the guide's order, so entry n is claim
-    node n (`Instance.Grades.claimNodes`) and carries that row's letter
+    node n (`Evidence.Grades.claimNodes`) and carries that row's letter
     as a comment. Every row reaching here has one of the five known
     grades: an unrecognized `final:` is FATAL before any output."""
     entries = "\n".join(
@@ -1335,22 +1335,22 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "-- GENERATED — DO NOT EDIT.\n"
         "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
         "--   Source: the claim markers in every section file index.qmd includes.\n"
-        "import Instance.Grades\n"
+        "import Evidence.Grades\n"
         "\n"
         "/-!\n"
-        "# Instance.SelfInstance — the paper, graded by its own calculus\n"
+        "# Evidence.SelfInstance — the paper, graded by its own calculus\n"
         "\n"
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
         "grade. The two theorems check by kernel evaluation that every claim's\n"
-        "grade is `Docimastic.classify`'s verdict on it, under the\n"
-        "instantiation of `Instance.Grades`: once admitting only the build as\n"
+        "grade is `Evidence.classify`'s verdict on it, under the\n"
+        "instantiation of `Evidence.Grades`: once admitting only the build as\n"
         "corroborator, once admitting the reader's re-run of an argument too.\n"
         "-/\n"
         "\n"
-        "namespace Instance.SelfInstance\n"
+        "namespace Evidence.SelfInstance\n"
         "\n"
-        "open Instance.Grades\n"
+        "open Evidence.Grades\n"
         "\n"
         "/-- The paper's claims in the guide's order: obligation id and grade. -/\n"
         "def claims : List (String × Grade) := [\n"
@@ -1372,7 +1372,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"
         "  decide +kernel\n"
         "\n"
-        "end Instance.SelfInstance\n"
+        "end Evidence.SelfInstance\n"
     )
 
 
@@ -1477,7 +1477,7 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
-        (lean_dir / "Instance" / "SelfInstance.lean", render_self_instance(guide_rows)),
+        (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
     )
 
     if args.floor:

@@ -1,8 +1,8 @@
 import Core
 import Log
 import Effective
-import Docimastic
-import Instance
+import Evidence
+import Evidence
 
 /-!
 # Checks.Strength — no statement lost strength
@@ -1689,7 +1689,7 @@ end
 section
 
 open Factoring Log
-open Docimastic
+open Evidence
 
 namespace Checks.Strength.Base.ck1_0.Docimastic
 
@@ -1779,7 +1779,7 @@ end
 
 section
 
-open Factoring Docimastic Log
+open Factoring Evidence Log
 
 namespace Checks.Strength.Base.ck1_0.Docimastic
 
@@ -1789,7 +1789,7 @@ theorem Discharges.bridge {Comm : Type} {a : Node Payload}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (ρ : RecordRealization Payload Entry a) (S : Checks.Strength.Base.ck1_0.Factoring.Scheme Γ φ_bind)
     (m : Node Payload) :
-    Discharges Γ φ_bind ρ S m ↔ _root_.Docimastic.Discharges Γ φ_bind ρ S.toNew m :=
+    Discharges Γ φ_bind ρ S m ↔ _root_.Evidence.Discharges Γ φ_bind ρ S.toNew m :=
   and_congr_left' (Checks.Strength.Base.ck1_0.Factoring.SnapshotSound.bridge S)
 
 end Checks.Strength.Base.ck1_0.Docimastic
@@ -2218,7 +2218,7 @@ end
 
 section
 
-open Factoring Docimastic Log
+open Factoring Evidence Log
 
 namespace Checks.Strength
 
@@ -2230,7 +2230,7 @@ theorem Docimastic.no_seed_discharged {Comm : Type} {a : Node Payload}
     (ρ : RecordRealization Payload Entry a)
     (S : Base.ck1_0.Factoring.Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Base.ck1_0.Docimastic.Discharges Γ φ_bind ρ S m :=
-  fun h => _root_.Docimastic.no_seed_discharged Γ φ_bind hfiber ρ S.toNew m
+  fun h => _root_.Evidence.no_seed_discharged Γ φ_bind hfiber ρ S.toNew m
     ((Base.ck1_0.Docimastic.Discharges.bridge Γ φ_bind ρ S m).mp h)
 
 end Checks.Strength
@@ -2239,7 +2239,7 @@ end
 
 section
 
-open Factoring Docimastic Instance.SuretyLite Log
+open Factoring Evidence Evidence.SuretyLite Log
 
 namespace Checks.Strength
 
@@ -2258,7 +2258,7 @@ theorem Instance.SuretyLite.surety_ceiling {Comm : Type}
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Evidence.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Evidence.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
-  let t := _root_.Instance.SuretyLite.surety_ceiling Γ Genuine hfiber e0 a P σ
+  let t := _root_.Evidence.SuretyLite.surety_ceiling Γ Genuine hfiber e0 a P σ
   ⟨fun h => t.1 (Base.ck1_0.Factoring.exists_snapshot.mp h),
     fun S m hm hs =>
       let ⟨h1, h2⟩ := t.2.1 S.toNew m hm hs

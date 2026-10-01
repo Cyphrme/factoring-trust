@@ -1,19 +1,20 @@
-import Docimastic
+import Evidence.Partition
+import Evidence.Realization
 
 /-!
-# Instance.Trace — a concrete closure, traced admission by admission
+# Evidence.Trace — a concrete closure, traced admission by admission
 
 The paper's interval figure (the open surface partitioned between the
 provenance floor and the total ceiling) is not drawn by hand: it is the
 trace this module computes, over one concrete closure and one fixed
-sequence of admissions, with `Docimastic`'s own definitions — `depclosure`,
+sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
 `classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
 `surfaceAnonymous`, `distance` — evaluated at every prefix of that
 sequence. To change the figure, change the instance here; the drawing
 tool (`docs/paper/tools/make_fig_interval.py`) reads the JSON `main`
 prints and lays the cells out.
 
-    lake env lean --run Instance/Trace.lean
+    lake env lean --run Evidence/Trace.lean
 
 ## The instance
 
@@ -41,7 +42,7 @@ the distance equals the whole non-seed surface; after the floor the
 distance only falls; the total ceiling is reached when only the three
 seeds remain (`k = 10`). At `k = 6` a corroboration of the still-anonymous
 member 6 moves nothing — the column is empty because closure needs both
-evidence species (`Docimastic.declaration_alone_never_closes`), so no member
+evidence species (`Evidence.declaration_alone_never_closes`), so no member
 ever closes by corroboration alone; at `k = 7` the vouch for 6 then closes
 it straight out of the anonymous part, without ever counting toward the
 distance.
@@ -53,17 +54,17 @@ distance.
 `ProvenanceFloor` are `Prop`s; the trace reports them through `floorB` and
 `ceilingB`, whose agreement with the definitions is not assumed but
 proved for every snapshot (`floorB_iff`, `ceilingB_iff`) from
-`Docimastic.provenance_floor_iff_no_anonymous` and
-`Docimastic.total_iff_no_vouched_no_anonymous`. The instance facts below are
+`Evidence.provenance_floor_iff_no_anonymous` and
+`Evidence.total_iff_no_vouched_no_anonymous`. The instance facts below are
 kernel-checked by `decide +kernel` — the elaborator's `decide` cannot
 unfold the well-founded recursion, the kernel can — and `#print axioms`
 shows only Lean's standard three (`propext`, `Classical.choice`,
 `Quot.sound`): no `native_decide`, nothing left unproved.
 -/
 
-namespace Instance.Trace
+namespace Evidence.Trace
 
-open Docimastic
+open Evidence
 
 /-- One admitted signer, admitted for both species. -/
 def P : Policy Unit := ⟨fun _ => true, fun _ => true⟩
@@ -92,7 +93,7 @@ def admissions : List (Evidence Unit Unit) :=
 
 /-- Evidence record `k`: the first `k` admissions. Consecutive records are
     prefixes, so `Factoring.Incl (σ k) (σ (k+1))` holds and every growth
-    theorem of `Docimastic.Accounting` applies between adjacent columns. -/
+    theorem of `Evidence.Accounting` applies between adjacent columns. -/
 def σ (k : Nat) : EvidenceRecord Unit Unit := admissions.take k
 
 /-- The number of snapshots: the empty one plus one per admission. -/
@@ -243,6 +244,6 @@ def traceJson : String :=
     ",\n \"members\": [" ++ ", ".intercalate ((depclosure root).map memberJson) ++ "],\n" ++
     " \"snapshots\": [\n  " ++ ",\n  ".intercalate (trace.map rowJson) ++ "\n ]}"
 
-end Instance.Trace
+end Evidence.Trace
 
-def main : IO Unit := IO.println Instance.Trace.traceJson
+def main : IO Unit := IO.println Evidence.Trace.traceJson

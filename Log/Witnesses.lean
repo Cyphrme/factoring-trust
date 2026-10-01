@@ -34,7 +34,7 @@ variable {Entry Context : Type}
 /-- "The context is `ξ₁`", given a second context: monotone, since it never
     reads the record, and not determined. The same shape recurs, under a
     hypothesis rather than unconditionally, as the surety instance's binding
-    claim (`Instance.SuretyLite.bindingClaim`). -/
+    claim (`Evidence.SuretyLite.bindingClaim`). -/
 theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, ¬ Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt

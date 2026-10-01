@@ -1,12 +1,13 @@
-import Docimastic
+import Evidence.Partition
+import Evidence.Realization
 
 /-!
-# Instance.Grades — the paper's grades as the artifact instance's verdicts
+# Evidence.Grades — the paper's grades as the artifact instance's verdicts
 
 The reviewer's guide grades every claim of the paper: given, anonymous,
 vouched, closed by a machine-checked proof, or closed by reasoning the text
 carries. This module reads those grades as the artifact instance
-(`Docimastic`) judging the paper, and `Instance.SelfInstance`, generated from the
+(`Evidence`) judging the paper, and `Evidence.SelfInstance`, generated from the
 paper's own claim markers, proves by kernel evaluation that each claim's grade
 is `classify`'s verdict on it.
 
@@ -40,9 +41,9 @@ one (`Grade.bucket`): what closes it is the reader's admission of their own
 re-run, a relativity the classifier itself never resolves.
 -/
 
-namespace Instance.Grades
+namespace Evidence.Grades
 
-open Docimastic
+open Evidence
 
 /-- The guide's grades, with closure split by what corroborates it. -/
 inductive Grade where
@@ -113,4 +114,4 @@ def verdicts (P : Policy Signer) (claims : List (String × Grade)) : List Bucket
   ((depclosure (paper claims)).drop 1).map
     (classify (fun _ => true) id (fun _ => true) P (evidence claims))
 
-end Instance.Grades
+end Evidence.Grades

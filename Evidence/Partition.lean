@@ -1,7 +1,7 @@
-import Docimastic.Accounting
+import Evidence.Accounting
 
 /-!
-# Docimastic — Partition: the surface partition, and its marks as biconditionals
+# Evidence — Partition: the surface partition, and its marks as biconditionals
 
 The open surface splits three ways by `classify`'s own cascade, giving its
 three named parts and its two boundary marks as
@@ -11,7 +11,7 @@ statement that the anonymous part is empty; the total ceiling is the
 statement that the surface holds nothing but seeds; the distance to the
 ceiling is the size of the vouched part.
 
-Sizes here are numbers of distinct parts (`Docimastic.card`), a part being a
+Sizes here are numbers of distinct parts (`Evidence.card`), a part being a
 `Node` value: the surface is filtered from the tree unfolding `depclosure`,
 which lists a shared part once per build path, and the partition's counts
 count it once. Cover and disjointness are membership facts and need no such
@@ -24,7 +24,7 @@ Homed in its own file because the partition depends only on
 imported rather than re-derived.
 
 All three marks below are stated as `Iff`s. They are biconditionals because
-`classify`'s ground case splits on `isSeed` (`Docimastic.Classify.classify`): a
+`classify`'s ground case splits on `isSeed` (`Evidence.Classify.classify`): a
 declared seed is `.given`; an undeclared leaf (no build record and no
 declaration — the purest anonymous part) is `.anonymous`, anonymous,
 because nothing can be gated or vouched for a node with no payload. Were
@@ -32,13 +32,13 @@ every `ground` node filed `.given`, the witness `Node.ground 1 false` would
 pass for a seed, and each mark would hold in one direction only.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
 /-- The surface's seed part: every open-surface member `classify` puts in
     `.given` — declared seeds only, now that a non-seed `ground` member no
-    longer classifies `.given` (`Docimastic.Classify.given_iff_seed`). -/
+    longer classifies `.given` (`Evidence.Classify.given_iff_seed`). -/
 def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
@@ -55,7 +55,7 @@ def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
 
 /-- The surface's anonymous part: every open-surface member `classify` puts
     in `.anonymous` — not established at all, and this now
-    includes an undeclared `ground` leaf (`Docimastic.Classify.
+    includes an undeclared `ground` leaf (`Evidence.Classify.
     nonseed_ground_anonymous`), not only an unestablished `derived` node.
     Empty exactly when the provenance floor holds
     (`provenance_floor_iff_no_anonymous`). -/
@@ -213,7 +213,7 @@ private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (
     member, such as `Node.ground 1 false`, defeats `ProvenanceFloor` (its
     existential demands a `.derived` node, which no `ground` value can be),
     and it classifies `.anonymous`
-    (`Docimastic.Classify.nonseed_ground_anonymous`), so it is counted
+    (`Evidence.Classify.nonseed_ground_anonymous`), so it is counted
     anonymous: the two sides agree on it, and the converse closes. In the
     forward direction, a non-seed `ground` member either classifies
     `.given` (impossible, since it is not a seed) or is ruled out directly
@@ -270,7 +270,7 @@ theorem provenance_floor_iff_no_anonymous (wellFormed : Payload → Bool) (label
 
 /-- **`total_iff_surface_eq_seeds`**: `Total a` holds exactly when the
     surface equals its own seed part. The converse holds because `.given`
-    is reached only by a declared seed (`Docimastic.Classify.given_iff_seed`),
+    is reached only by a declared seed (`Evidence.Classify.given_iff_seed`),
     so `openSurface = surfaceSeeds` forces every surface member to be
     one. -/
 theorem total_iff_surface_eq_seeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
@@ -338,4 +338,4 @@ theorem total_iff_no_vouched_no_anonymous (wellFormed : Payload → Bool) (label
       · exact absurd h hnc
     exact (given_iff_seed wellFormed labelOf closureOk P σ m).mp hgiven
 
-end Docimastic
+end Evidence

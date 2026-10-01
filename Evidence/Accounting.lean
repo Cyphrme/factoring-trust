@@ -1,8 +1,8 @@
-import Docimastic.Claim
-import Docimastic.Distinct
+import Evidence.Claim
+import Evidence.Distinct
 
 /-!
-# Docimastic — Accounting: the open surface, the assumption basis, and `Total`
+# Evidence — Accounting: the open surface, the assumption basis, and `Total`
 
 `classify` judges one part; an artifact is its whole dependency closure. This
 module reads the per-part verdicts over a closure, stated over the abstract
@@ -25,7 +25,7 @@ grows, each of these moves the one way closure's monotonicity
 the floor is met.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 open Factoring (Incl inclGrowth Monotone)
 
@@ -291,7 +291,7 @@ theorem provenanceFloorByBasis_iff (wellFormed : Payload → Bool) (labelOf : Pa
 -- ===========================================================================
 
 /-- **`distance(a)`**: the number of distinct parts of `openSurface … a`
-    that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Docimastic.Node`,
+    that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Evidence.Node`,
     "Node identity"): `openSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
     diamond whose one shared part is vouched and open is one
@@ -410,7 +410,7 @@ theorem unclosed_member_defeats_total (wellFormed : Payload → Bool) (labelOf :
     corroboration **targeting that member** enumerated in `basis a` — the
     derived-species half of the two-species story (surety's reference proved
     only the vouch half). The conclusion is pinned to `m` through `m.id`,
-    which is what `Evidence` targets (`Docimastic.Node.id`): an unrelated
+    which is what `Evidence` targets (`Evidence.Node.id`): an unrelated
     corroboration sitting elsewhere in the basis does not discharge it. -/
 theorem closed_carries_corroboration_in_basis (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
@@ -480,7 +480,7 @@ theorem closed_carries_vouch_in_basis (wellFormed : Payload → Bool) (labelOf :
     closure, not just the root, and a counted item can stand in for another
     member only where the two share an `id` — i.e. are the same principal
     under the model's identity notion, which is exactly what `Evidence`
-    targets (`Docimastic.Node.id`), and on an `Identified` artifact are the
+    targets (`Evidence.Node.id`), and on an `Identified` artifact are the
     same part; the vouch half pins the member's `labelOf`
     payload besides. It needs `Total` nontrivially (an unclosed member has
     no counted evidence to enumerate). The root-only reading follows at
@@ -886,7 +886,7 @@ theorem distance_le_card_openSurface_anti_evidence [DecidableEq Payload]
     close is `vouched` — the direct reading of `classify`'s cascade with
     `est` fixed `true`, so the only remaining branch-point is
     `closureOk ∧ corroborated ∧ recClosed`, which `hnc` rules out of the
-    `.closed` side. Mirrors `Docimastic.Classify.declaration_alone_never_closes`'s
+    `.closed` side. Mirrors `Evidence.Classify.declaration_alone_never_closes`'s
     unfolding, homed here (not in `Classify`) beside the floor theorems that
     consume it. -/
 private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)
@@ -1012,8 +1012,8 @@ section Nonvacuity
 
 /-- The witness closure: a single derived node closing directly onto the
     genesis seed — the neutral core's own instance of the base-bounded
-    `Total` shape `Instance.SuretyLite` also exhibits, so the core's
-    witnesses here and in `Docimastic.Realization` do not depend on that
+    `Total` shape `Evidence.SuretyLite` also exhibits, so the core's
+    witnesses here and in `Evidence.Realization` do not depend on that
     instance package. -/
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
@@ -1032,7 +1032,7 @@ theorem wNode_total : Total wWellFormed wLabelOf wClosureOk wPolicy wEvidence wN
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Docimastic.classify, established, corroborated, wWellFormed, wLabelOf, wClosureOk,
+  · simp [Evidence.classify, established, corroborated, wWellFormed, wLabelOf, wClosureOk,
       wPolicy, wEvidence, Node.id, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
@@ -1112,4 +1112,4 @@ theorem anonymous_basis_claim_is_degenerate :
 
 end Strictness
 
-end Docimastic
+end Evidence

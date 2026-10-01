@@ -1,5 +1,5 @@
 /-!
-# Docimastic — Distinct: counting parts rather than paths
+# Evidence — Distinct: counting parts rather than paths
 
 `depclosure` is the tree unfolding of a node, so a part shared along two
 build paths appears in it once per path, and every list the accounting
@@ -7,17 +7,17 @@ filters from it inherits the repetition. The accounting's counts — the
 surface's size, the three parts' sizes, the distance — are about *parts*,
 so they are taken over distinct members: `card l` is the number of distinct
 elements of `l`, with a part identified by its whole `Node` value (see
-`Docimastic.Node`, "Node identity"). The lists themselves are untouched, so
+`Evidence.Node`, "Node identity"). The lists themselves are untouched, so
 every membership-level law (cover, disjointness, the marks, `Total`,
 `ProvenanceFloor`) stands as it was; only statements about sizes move to
 `card`.
 
-Mathlib-free, like the rest of `Docimastic`: `nub` is the order-preserving
+Mathlib-free, like the rest of `Evidence`: `nub` is the order-preserving
 deduplication (keep the last occurrence), and the few facts the counts
 need about it are proved here.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 variable {α : Type} [DecidableEq α]
 
@@ -93,4 +93,4 @@ theorem card_eq_zero_iff {l : List α} : card l = 0 ↔ l = [] := by
   rw [card, List.length_eq_zero_iff, List.eq_nil_iff_forall_not_mem, List.eq_nil_iff_forall_not_mem]
   exact forall_congr' fun _ => not_congr mem_nub
 
-end Docimastic
+end Evidence

@@ -441,3 +441,9 @@ Monimic.PositionalGrammar.PositionalTerm	Log.PositionalGrammar.PositionalTerm	ge
 Effective.PositionalHonest.TaggedG	Effective.PositionalHonest.TaggedG	generalized	6b	atoms honest given the context: every honest record term, and the checked world reads
 Monimic.PositionalGrammar.adequacy_nominative	Log.PositionalGrammar.adequacy_nominative	restated	6b	[RA1] D4, [RA15] 3: every profile a term's, exact on D and M
 Effective.PositionalHonest.TaggedG	Checks.Strength.Base.ck6b.Effective.PositionalHonest.TaggedG	frozen	6b	tags over honest six-kind terms, which needed no encoded context
+Docimastic	Evidence	rename	7	part 7: the evidence record takes the library's name
+Instance.SuretyLite	Evidence.SuretyLite	rename	7	a domain of the evidence record moves into its library
+Instance.Grades	Evidence.Grades	rename	7	a domain of the evidence record moves into its library
+Instance.SelfInstance	Evidence.SelfInstance	rename	7	a domain of the evidence record moves into its library
+Instance.Trace	Evidence.Trace	rename	7	a domain of the evidence record moves into its library
+Instance.MonimicGrade	Evidence.Endures	rename	7	the domain whose closed parts' claims endure, named for what it shows

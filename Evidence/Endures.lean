@@ -1,10 +1,11 @@
 import Core
-import Docimastic
+import Evidence.Partition
+import Evidence.Realization
 
 /-!
-# Instance.MonimicGrade — the artifact instance over the list model's claims
+# Evidence.Endures — the artifact instance over the list model's claims
 
-`Instance.Grades` grades the paper's sentences. This module grades claims of
+`Evidence.Grades` grades the paper's sentences. This module grades claims of
 the list model instead: each part of an artifact carries a claim
 (`Factoring.Claim`) as its payload, and the domain's closure test asks that the
 claim endure: certifiable at a stratum `S`, hence determined
@@ -17,7 +18,7 @@ part's own claim endures, over the log. They meet in one direction only.
   whole artifact at the ceiling): a part `classify` closes carries a claim
   that is certifiable, hence determined, and monotone, because `classify`'s `closed`
   branch is guarded by the closure test
-  (`Docimastic.closed_passes_closureOk`).
+  (`Evidence.closed_passes_closureOk`).
 * **Endurance does not force closure** (`endures_not_closed`): an enduring
   claim on a part with no evidence is `anonymous`. Endurance says a checker
   exists; `closed` says an admitted vouch and an admitted corroboration are on
@@ -27,7 +28,7 @@ part's own claim endures, over the log. They meet in one direction only.
 
 ## A classical domain
 
-`Docimastic`'s closure test is meant to be mechanical, a computable `Bool`
+`Evidence`'s closure test is meant to be mechanical, a computable `Bool`
 over the payload, so that `classify` evaluates. The three conditions are
 propositions about arbitrary claims, with no decision procedure in general,
 so `endures` decides its two classically (`Classical.propDecidable`) and is
@@ -35,9 +36,9 @@ so `endures` decides its two classically (`Classical.propDecidable`) and is
 none of them is checked by evaluation.
 -/
 
-namespace Instance.MonimicGrade
+namespace Evidence.Endures
 
-open Factoring Docimastic
+open Factoring Evidence
 
 universe u
 
@@ -69,7 +70,7 @@ theorem closed_endures (wellFormed : Claim Entry Context → Bool)
 
 /-- **At the ceiling, every part endures.** Under `Total a`, every non-seed
     part of `a`'s closure carries an enduring claim
-    (`Docimastic.total_iff_every_nonseed_closed`, then `closed_endures`). -/
+    (`Evidence.total_iff_every_nonseed_closed`, then `closed_endures`). -/
 theorem total_endures (wellFormed : Claim Entry Context → Bool)
     (labelOf : Claim Entry Context → Label) (P : Policy Signer)
     (σ : EvidenceRecord Signer Label) {a : Node (Claim Entry Context)}
@@ -96,4 +97,4 @@ theorem endures_not_closed :
       (fun _ _ => True) = false := by simp [established]
   simp [classify, hest]
 
-end Instance.MonimicGrade
+end Evidence.Endures

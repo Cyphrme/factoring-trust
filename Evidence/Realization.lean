@@ -1,9 +1,9 @@
 import Core
 import Log.ListModel
-import Docimastic.Accounting
+import Evidence.Accounting
 
 /-!
-# Docimastic — Realization: an artifact's parts as logs, and the gate at its seeds
+# Evidence — Realization: an artifact's parts as logs, and the gate at its seeds
 
 The artifact instance's records are evidence records, which grow by inclusion;
 the list model's records are logs, which grow by prefix. A **record
@@ -44,19 +44,19 @@ does not depend on the part.
 ## What a log determines
 
 Whether a part is closed is not determined by the evidence record while the
-part is the context (`Docimastic.closedClaim_not_determined`): the artifact is
+part is the context (`Evidence.closedClaim_not_determined`): the artifact is
 what is unrecorded. A realization records it, more or less. The count
 realization records too little: no function of an artifact's log recovers its
 open surface (`openSurface_not_function_of_record`). The realization that
 records the parts recovers it from the log alone (`openSurface_of_linRecord`).
 Record the parts and their edges, and the record determines what is open.
 
-A domain constructs its realization: `Instance.SuretyLite.suretyRealization`
+A domain constructs its realization: `Evidence.SuretyLite.suretyRealization`
 builds one from a single entry, so the surety instance's seed residue takes no
 realization as a hypothesis.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 open Factoring Log
 
@@ -472,7 +472,7 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (pre
     one internally would only be for `S.complete`'s sake — and manufacturing
     a `Context` value from a bare `[Nonempty Context]` instance needs
     `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
-    everything in `Docimastic/` that depends on it, in that choice's absence. -/
+    everything in `Evidence/` that depends on it, in that choice's absence. -/
 theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
     ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
@@ -513,7 +513,7 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
 — whether the accounting could, in principle, be recomputed from the log a
 realization supplies rather than from `Node Payload` directly.
 
-**The witness.** `wNode` (`Docimastic.Accounting`) and `wUntargeted` below share
+**The witness.** `wNode` (`Evidence.Accounting`) and `wUntargeted` below share
 one shape: a single `.derived` node over one seed input, so `recCount` — and
 hence `countRecordOf e`, for any fixed `e : Entry` — agrees on both, *as the
 same function*, not merely as equal values (`countRealization`'s `recordOf`
@@ -667,4 +667,4 @@ theorem openSurface_of_linRecord [DecidableEq Payload] {Label Signer : Type} [De
 
 end RecordDoesNotDetermineTrustSurface
 
-end Docimastic
+end Evidence

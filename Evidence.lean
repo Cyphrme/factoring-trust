@@ -1,14 +1,19 @@
-import Docimastic.Node
-import Docimastic.Evidence
-import Docimastic.Classify
-import Docimastic.Claim
-import Docimastic.Distinct
-import Docimastic.Accounting
-import Docimastic.Partition
-import Docimastic.Realization
+import Evidence.Node
+import Evidence.Evidence
+import Evidence.Classify
+import Evidence.Claim
+import Evidence.Distinct
+import Evidence.Accounting
+import Evidence.Partition
+import Evidence.Realization
+import Evidence.SuretyLite
+import Evidence.Grades
+import Evidence.SelfInstance
+import Evidence.Trace
+import Evidence.Endures
 
 /-!
-# Docimastic — the artifact instance
+# Evidence — the artifact instance
 
 `Core.Verification` states one calculus: claims over records that grow by a
 reflexive relation, read by a verifier of bounded power. The list model, logs
@@ -25,7 +30,7 @@ built from parts, and each part is judged on the evidence recorded about it.
   verdict, under an admission policy.
 
 The calculus's conditions read on that claim as on any other
-(`Docimastic.Claim`): it is monotone, it is not determined while the part is
+(`Evidence.Claim`): it is monotone, it is not determined while the part is
 the context, and it endures once the part is fixed; Refutation holds over the
 evidence record. Nothing here is a second theory. Each result is a condition
 of the calculus read at this instance (closure's monotonicity is proved here,
@@ -59,23 +64,23 @@ second domain — one fixed shape serves every domain here.
 
 ## Module map, in reading order
 
-* `Docimastic.Node` — `Node`, `depclosure`, seeds.
-* `Docimastic.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
-* `Docimastic.Classify` — `established`, `corroborated`, `classify`, and the
+* `Evidence.Node` — `Node`, `depclosure`, seeds.
+* `Evidence.Evidence` — `Evidence`, `EvidenceRecord`, `Policy`.
+* `Evidence.Classify` — `established`, `corroborated`, `classify`, and the
   cascade lemmas.
-* `Docimastic.Claim` — closure as a claim of the calculus: monotone
+* `Evidence.Claim` — closure as a claim of the calculus: monotone
   (`closedClaim_monotone`), not determined while the part is the context
   (`closedClaim_not_determined`), enduring for a fixed part
   (`closedClaim_verifiable`); and a vouch's warrant, Refutation over the
   evidence record (`vouch_refutation_endures`).
-* `Docimastic.Distinct` — counting parts rather than paths.
-* `Docimastic.Accounting` — `openSurface`, `basis`, `Total`,
+* `Evidence.Distinct` — counting parts rather than paths.
+* `Evidence.Accounting` — `openSurface`, `basis`, `Total`,
   `ProvenanceFloor`, `distance`; completeness, non-vacuity, and closure's
   monotonicity read over a closure.
-* `Docimastic.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
+* `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-floor/total marks as
   biconditionals over it.
-* `Docimastic.Realization` — an artifact's parts as logs of the list model;
+* `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the seed residue (`seeds_undischargeable_and_residual`);
   and what a log determines of the open surface.
 
@@ -90,12 +95,12 @@ never a fresh axiom), a seed inventory, and the four non-vacuity witnesses (a
 closed node; a `Total` closure through a seed; a defeated `Total`; and, when
 the domain's policy admits no vouchers, `no_vouchers_no_total`'s witness).
 The parametrization itself — the section variables threaded through
-`Docimastic.Classify`/`Docimastic.Accounting`/`Docimastic.Realization` — IS
+`Evidence.Classify`/`Evidence.Accounting`/`Evidence.Realization` — IS
 the plug-in point; a domain is a module that opens these definitions at
 concrete types rather than a separate bundling structure. The domains live in
-the `Instance` library, outside this package: `Instance.SuretyLite`, the
-surety ceiling; `Instance.Grades`, the paper's own grades; and
-`Instance.MonimicGrade`, parts whose payloads are claims of the list model.
+the `Instance` library, outside this package: `Evidence.SuretyLite`, the
+surety ceiling; `Evidence.Grades`, the paper's own grades; and
+`Evidence.Endures`, parts whose payloads are claims of the list model.
 
 The light surety witness's scope is enforced structurally: this workspace's
 `lakefile.toml` requires only `mathlib`, so no fuller build-domain model is

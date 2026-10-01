@@ -1,8 +1,7 @@
 import Core
 import Log
 import Effective
-import Docimastic
-import Instance
+import Evidence
 import Checks.Roots
 import Checks.Laws
 import Checks.AxiomScan
@@ -24,12 +23,12 @@ instances here show the parameters' hypotheses are jointly satisfiable.
 ## Why this library, and not one of the five
 
 The flagships checked below span all five of the project's libraries
-(`Core`, `Log`, `Docimastic`, `Effective`, `Instance`), and
+(`Core`, `Log`, `Evidence`, `Effective`, `Instance`), and
 each of the five is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all five
-instead, and imports every one of them: `Core`, `Log`, `Docimastic`,
+instead, and imports every one of them: `Core`, `Log`, `Evidence`,
 `Effective` and `Instance` for the flagship footprints above,
 the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
@@ -133,16 +132,16 @@ info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propex
 #print axioms Effective.Profiles.profile_minimal_sufficient
 
 /--
-info: 'Instance.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.SelfInstance.grades_machineOnly
+#print axioms Evidence.SelfInstance.grades_machineOnly
 
 /--
-info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.SelfInstance.grades_readerAdmitting
+#print axioms Evidence.SelfInstance.grades_readerAdmitting
 
 /--
 info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
@@ -175,34 +174,34 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
-info: 'Docimastic.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.total_subset_provenance_floor
+#print axioms Evidence.total_subset_provenance_floor
 
 /--
-info: 'Docimastic.openSurface_partition' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.openSurface_partition
+#print axioms Evidence.openSurface_partition
 
 /--
-info: 'Docimastic.card_openSurface_anti_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.card_openSurface_anti_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.card_openSurface_anti_evidence
+#print axioms Evidence.card_openSurface_anti_evidence
 
 /--
-info: 'Docimastic.distance_anti_evidence_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.distance_anti_evidence_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.distance_anti_evidence_of_provenance_floor
+#print axioms Evidence.distance_anti_evidence_of_provenance_floor
 
 /--
-info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.distance_diamond_shared
+#print axioms Evidence.distance_diamond_shared
 
 /--
 info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
@@ -738,16 +737,16 @@ info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propex
 #print axioms Effective.presence_endures_iff_erases_nothing
 
 /--
-info: 'Instance.MonimicGrade.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.MonimicGrade.closed_endures
+#print axioms Evidence.Endures.closed_endures
 
 /--
-info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.MonimicGrade.endures_not_closed
+#print axioms Evidence.Endures.endures_not_closed
 
 /--
 info: 'Factoring.refuted_verifiable' does not depend on any axioms
@@ -756,40 +755,40 @@ info: 'Factoring.refuted_verifiable' does not depend on any axioms
 #print axioms Factoring.refuted_verifiable
 
 /--
-info: 'Docimastic.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.closedClaim_monotone
+#print axioms Evidence.closedClaim_monotone
 
 /--
-info: 'Docimastic.closedClaim_verifiable' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.closedClaim_verifiable' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.closedClaim_verifiable
+#print axioms Evidence.closedClaim_verifiable
 
 /--
-info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.vouch_refutation_endures
+#print axioms Evidence.vouch_refutation_endures
 
 /--
-info: 'Docimastic.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.provenanceFloorByBasis_iff
+#print axioms Evidence.provenanceFloorByBasis_iff
 
 /--
-info: 'Docimastic.linRealization' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.linRealization
+#print axioms Evidence.linRealization
 
 /--
-info: 'Docimastic.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.openSurface_of_linRecord
+#print axioms Evidence.openSurface_of_linRecord
 
 /-! ## What each law rests on
 
@@ -1239,8 +1238,8 @@ example : failureMode Effective.computable (inferInstance : Primcodable (Record 
 
 /-- A vouched claim is vouched and not closed under either policy: its
     source's vouch establishes it, and nothing corroborates it. -/
-example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
-    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
+example : Evidence.Grades.verdicts Evidence.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
+    Evidence.Grades.verdicts Evidence.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel
 
 /-! ### (q) the erasure lemma: the log's side
@@ -1442,14 +1441,14 @@ numbered positionally, are identified; the closure behind
 `provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
 is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/
 
-example : Docimastic.Identified Docimastic.wNode := by decide +kernel
+example : Evidence.Identified Evidence.wNode := by decide +kernel
 
-example : Docimastic.Identified (Instance.Grades.paper Instance.SelfInstance.claims) := by
+example : Evidence.Identified (Evidence.Grades.paper Evidence.SelfInstance.claims) := by
   decide +kernel
 
-example : ¬ Docimastic.Identified
-    (Docimastic.Node.derived (Payload := Bool) 2 true
-      [Docimastic.Node.derived 1 true [], Docimastic.Node.derived 1 false []]) := by decide +kernel
+example : ¬ Evidence.Identified
+    (Evidence.Node.derived (Payload := Bool) 2 true
+      [Evidence.Node.derived 1 true [], Evidence.Node.derived 1 false []]) := by decide +kernel
 
 end Checks
 

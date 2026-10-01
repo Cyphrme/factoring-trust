@@ -6,7 +6,7 @@ WHAT THIS GENERATES: `docs/paper/fig-interval.tex` (stamped GENERATED — DO
 NOT EDIT), the TikZ picture the PDF build \input's and the SVG for the HTML
 build is derived from.
 
-SOURCE OF TRUTH: `Instance/Trace.lean`, a concrete closure and a fixed
+SOURCE OF TRUTH: `Evidence/Trace.lean`, a concrete closure and a fixed
 sequence of admissions evaluated with `Ceiling`'s own definitions at every
 snapshot. This script reads the JSON that module's `main` prints and lays
 the cells out; it computes nothing about the partition itself. To change
@@ -14,7 +14,7 @@ the figure, change the instance there — never this file's output.
 
 USAGE (from the repository root)
 --------------------------------
-    nix-shell lean.nix --run "lake env lean --run Instance/Trace.lean" \
+    nix-shell lean.nix --run "lake env lean --run Evidence/Trace.lean" \
         > trace.json
     python3 docs/paper/tools/make_fig_interval.py trace.json
     nix-shell --run 'cd docs/paper && \
@@ -285,7 +285,7 @@ def summary(trace: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("trace", help="the JSON trace Instance/Trace.lean prints, or - for stdin")
+    p.add_argument("trace", help="the JSON trace Evidence/Trace.lean prints, or - for stdin")
     p.add_argument(
         "--out",
         default=str(Path(__file__).resolve().parent.parent / "fig-interval.tex"),

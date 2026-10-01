@@ -39,8 +39,8 @@ Reading a claim lifted into another record needs a verifier that is image-sound,
 <!-- obl:scope-commitment-source final:proved/reader via:Log.OffImage.positionalWindowScheme_not_imageSound -->
 <!-- obl:scope-commitment-source status:dispatchable target:cited via:citation register (bitansky-canetti-chiesa-tromer-2013 at ePrint 2012/095, read 2026-09-17) -->
 
-One admitted vouch establishes a part, and a second changes no classification$\decl{Docimastic.established}$: the accounting counts the species of evidence, not the number of witnesses, so a threshold of witnesses, such as the quorum a transparency log answers to, is outside it.$\claim{scope-one-vouch}$
-<!-- obl:scope-one-vouch final:proved/machine via:Docimastic.established -->
+One admitted vouch establishes a part, and a second changes no classification$\decl{Evidence.established}$: the accounting counts the species of evidence, not the number of witnesses, so a threshold of witnesses, such as the quorum a transparency log answers to, is outside it.$\claim{scope-one-vouch}$
+<!-- obl:scope-one-vouch final:proved/machine via:Evidence.established -->
 
 Out of scope: a polynomial stratum; the full surety model; and two steps of the enduring verifier's reduction to computational binding, composing the extension proof's reduction into the verifier and compressing the extension proof (@sec-model). Out of reach: the floor's two grants, that the cryptography binds and that the verifier run is the one specified [@thompson-1984]; they concern the physical realization of the model, no proof about the model discharges them, and deployed hashes meet the first only computationally.$\claim{scope-out}$
 <!-- obl:scope-out final:directive -->

@@ -1,9 +1,7 @@
 import Core
 import Log
 import Effective
-import Log
-import Docimastic
-import Instance
+import Evidence
 import Checks.Roots
 import Lean.Elab.Command
 
@@ -139,7 +137,7 @@ def laws : Array Law := #[
     decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
       ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
-    decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
+    decls := #[``Evidence.no_seed_discharged, ``Evidence.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"

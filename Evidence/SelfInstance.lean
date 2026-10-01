@@ -1,22 +1,22 @@
 -- GENERATED — DO NOT EDIT.
 --   Regenerate with: python3 docs/paper/tools/make_appendices.py
 --   Source: the claim markers in every section file index.qmd includes.
-import Instance.Grades
+import Evidence.Grades
 
 /-!
-# Instance.SelfInstance — the paper, graded by its own calculus
+# Evidence.SelfInstance — the paper, graded by its own calculus
 
 Generated from the paper's claim markers: one entry per claim of the
 reviewer's guide, in its order, with the claim's obligation id and
 grade. The two theorems check by kernel evaluation that every claim's
-grade is `Docimastic.classify`'s verdict on it, under the
-instantiation of `Instance.Grades`: once admitting only the build as
+grade is `Evidence.classify`'s verdict on it, under the
+instantiation of `Evidence.Grades`: once admitting only the build as
 corroborator, once admitting the reader's re-run of an argument too.
 -/
 
-namespace Instance.SelfInstance
+namespace Evidence.SelfInstance
 
-open Instance.Grades
+open Evidence.Grades
 
 /-- The paper's claims in the guide's order: obligation id and grade. -/
 def claims : List (String × Grade) := [
@@ -231,4 +231,4 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-end Instance.SelfInstance
+end Evidence.SelfInstance

@@ -1,12 +1,12 @@
 /-!
-# Docimastic — Node: the neutral closure-member shape
+# Evidence — Node: the neutral closure-member shape
 
 A closure member is either `ground` (no domain payload — a raw admitted
 input, a genesis seed when `isSeed = true`, or any other build-recordless
 member) or `derived` (a domain payload plus a list of build inputs). Any
 domain-specific fields (class, mode, gates, …) are collapsed into one
 abstract `Payload` — the domain supplies its own predicates over `Payload`
-in `Docimastic.Classify`, rather than this file baking in any particular
+in `Evidence.Classify`, rather than this file baking in any particular
 domain's field list.
 
 Acyclicity is by construction, not by axiom: `inputs : List (Node Payload)`
@@ -17,7 +17,7 @@ point; that is a stronger property than a bounded model-checked absence, but
 a different claim, not a re-derivation of one.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 variable (Payload : Type)
 
@@ -48,7 +48,7 @@ def Node.seed? : Node Payload → Bool
 
 Two closure members are the same part exactly when they are the same `Node`
 value: same tag, same payload, same inputs. That is the key the distinct
-counts in `Docimastic.Accounting` and `Docimastic.Partition` deduplicate by — not
+counts in `Evidence.Accounting` and `Evidence.Partition` deduplicate by — not
 `Node.id`, which in general two different parts can share; the closures where
 they cannot are `Identified` (below). `deriving
 DecidableEq` does not apply to this nested inductive, so the decision
@@ -89,7 +89,7 @@ instance [DecidableEq Payload] : DecidableEq (Node Payload) := Node.decEq
     and the transitive image of `.derived`'s `inputs`. It is the tree
     unfolding, not a set: an input reached along two build paths is listed
     once per path, so its length counts paths. Every count of parts is taken
-    over its distinct members instead (`Docimastic.card`). Well-founded by
+    over its distinct members instead (`Evidence.card`). Well-founded by
     construction: each `p` drawn from `inputs.attach` is a strictly smaller
     subterm of `m`, discharged by `List.sizeOf_lt_of_mem`. No fuel, no axiom. -/
 def depclosure : Node Payload → List (Node Payload)
@@ -112,12 +112,12 @@ A part is a `Node` value, and evidence names an `id`. The two identities agree
 on an artifact exactly when no two distinct parts of its closure share an `id`
 (`Identified`); then each evidence item names at most one part, and an id-keyed
 account of the artifact is a part-wise one
-(`Docimastic.provenanceFloorByBasis_iff`). The invariant is per closure: an
+(`Evidence.provenanceFloorByBasis_iff`). The invariant is per closure: an
 evidence record serving several artifacts needs it of a closure holding them
 all. A domain that derives each `derived` part's `id` as a collision-resistant
 digest of its payload and its inputs' ids (content addressing) meets it for
 every closure, up to a collision; one that numbers parts positionally, as
-`Instance.Grades` does, meets it by construction. -/
+`Evidence.Grades` does, meets it by construction. -/
 
 /-- **`Identified a`**: within `a`'s closure, an `id` names one part — two
     parts sharing an `id` are the same part. -/
@@ -127,4 +127,4 @@ def Identified (a : Node Payload) : Prop :=
 instance [DecidableEq Payload] (a : Node Payload) : Decidable (Identified a) :=
   inferInstanceAs (Decidable (∀ m ∈ depclosure a, ∀ n ∈ depclosure a, m.id = n.id → m = n))
 
-end Docimastic
+end Evidence

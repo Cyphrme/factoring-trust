@@ -1,8 +1,7 @@
 import Core
 import Effective
 import Log
-import Docimastic
-import Instance
+import Evidence
 import Checks.Roots
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms

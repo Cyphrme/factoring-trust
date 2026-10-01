@@ -25,8 +25,8 @@ abstract: |
   <!-- obl:abs-arity final:proved/reader -->
   <!-- obl:abs-grammar final:proved/machine via:Log.Positional.isLocalHom_iff_fold, Log.PositionalGrammar.coverage, Log.PositionalGrammar.coverage_moving, Log.PositionalGrammar.adequacy_nominative -->
   <!-- obl:gram-composition final:proved/machine via:Factoring.verifiable_positive_closure, Factoring.and_contamination, Factoring.and_contamination_not_universal -->
-  <!-- obl:gram-interval final:proved/machine via:Docimastic.total_subset_provenance_floor, Docimastic.provenance_floor_interior_climbing, Docimastic.provenance_floor_not_total, Docimastic.ProvenanceFloor, Docimastic.distance_eq_nonseed_surface_of_provenance_floor, Docimastic.distance_anti_evidence_of_provenance_floor -->
-  <!-- obl:gram-two-calculi final:proved/machine via:Docimastic.openSurface_not_function_of_record -->
+  <!-- obl:gram-interval final:proved/machine via:Evidence.total_subset_provenance_floor, Evidence.provenance_floor_interior_climbing, Evidence.provenance_floor_not_total, Evidence.ProvenanceFloor, Evidence.distance_eq_nonseed_surface_of_provenance_floor, Evidence.distance_anti_evidence_of_provenance_floor -->
+  <!-- obl:gram-two-calculi final:proved/machine via:Evidence.openSurface_not_function_of_record -->
   <!-- obl:abs-demonstration final:proved/machine via:Log.QueryProof.queryClaim_enduring_exists, Factoring.isTip_not_monotone -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
   <!-- obl:abs-break final:proved/machine via:Factoring.no_uniform_soundness_over_bool -->

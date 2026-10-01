@@ -5,14 +5,14 @@ keywords = ["math", "formal-verification"]
 # name the same set; `#roots_guard` fails the build otherwise, so a library
 # is added or removed in all three at once. Keep `defaultTargets` on one line:
 # the guard reads it from there.
-defaultTargets = ["Core", "Log", "Effective", "Docimastic", "Instance", "Checks"]
+defaultTargets = ["Core", "Log", "Effective", "Evidence", "Checks"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 
 # Only `Effective` imports Mathlib (the computable stratum's `ComputablePred`/
-# `Primcodable` vocabulary); `Core`, `Log`, and `Docimastic` stay
+# `Primcodable` vocabulary); `Core`, `Log`, and `Evidence` stay
 # Mathlib-free by not importing it, per the project boundary's per-package TCB
 # discipline.
 [[require]]
@@ -30,10 +30,7 @@ name = "Log"
 name = "Effective"
 
 [[lean_lib]]
-name = "Docimastic"
-
-[[lean_lib]]
-name = "Instance"
+name = "Evidence"
 
 [[lean_lib]]
 name = "Checks"

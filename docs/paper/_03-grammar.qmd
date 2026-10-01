@@ -24,25 +24,25 @@ The standing calculus judges an artifact $a$ against the evidence $\sigma$ admit
 $$\sigma \therefore a \because \langle \Sigma \mid B \rangle$$
 
 From $\sigma$, $a$ stands, with $\Sigma$ still open and $B$ standing. A second calculus, over other objects: a claim endures, an artifact is grounded, and a record need not determine what is still open beneath an artifact (@sec-model).$\claim{gram-two-calculi}$
-<!-- obl:gram-two-calculi final:proved/machine via:Docimastic.openSurface_not_function_of_record -->
+<!-- obl:gram-two-calculi final:proved/machine via:Evidence.openSurface_not_function_of_record -->
 
-The six cells of @tbl-residues are the terms$\decl{Log.PositionalGrammar.PositionalTerm}$: a *world* measure reads the context; an *opaque* measure has no checker at the stratum. The current tip is $R \vdash c \triangleleft \pi$ with $\neg\, R \vdash^{+} c$, unmade by the next append$\decl{Factoring.isTip_not_monotone}$; for every $\sigma$, $\sigma \therefore a \because \langle \Sigma \mid B \rangle$ has every seed of $a$ in $\Sigma$$\decl{Docimastic.seeds_always_residual}$ and, since the domain's binding claim, what discharging a seed would certify, is undetermined, no scheme discharges it$\decl{Docimastic.no_seed_discharged}$.$\claim{gram-terms}$$\claim{gram-sentences}$
+The six cells of @tbl-residues are the terms$\decl{Log.PositionalGrammar.PositionalTerm}$: a *world* measure reads the context; an *opaque* measure has no checker at the stratum. The current tip is $R \vdash c \triangleleft \pi$ with $\neg\, R \vdash^{+} c$, unmade by the next append$\decl{Factoring.isTip_not_monotone}$; for every $\sigma$, $\sigma \therefore a \because \langle \Sigma \mid B \rangle$ has every seed of $a$ in $\Sigma$$\decl{Evidence.seeds_always_residual}$ and, since the domain's binding claim, what discharging a seed would certify, is undetermined, no scheme discharges it$\decl{Evidence.no_seed_discharged}$.$\claim{gram-terms}$$\claim{gram-sentences}$
 <!-- obl:gram-terms final:proved/machine via:Log.PositionalGrammar.PositionalTerm, Log.PositionalGrammar.PositionalTerm.profile, Factoring.failureMode -->
-<!-- obl:gram-sentences final:proved/machine via:Factoring.isTip_not_monotone, Docimastic.seeds_always_residual, Docimastic.no_seed_discharged -->
+<!-- obl:gram-sentences final:proved/machine via:Factoring.isTip_not_monotone, Evidence.seeds_always_residual, Evidence.no_seed_discharged -->
 
 Three growth laws, each over its own order.
 
 **Persistence**$\decl{Factoring.EnduringSound}$. *If $R \sqsubseteq R'$ and $R \vdash^{+} c \triangleleft \pi$, then $c$ holds at $R'$, in every context.*$\claim{gram-law-persistence}$
 
-**Contraction**$\decl{Docimastic.openSurface_anti_evidence}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $\Sigma' \subseteq \Sigma$.*$\claim{gram-law-surface}$
+**Contraction**$\decl{Evidence.openSurface_anti_evidence}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $\Sigma' \subseteq \Sigma$.*$\claim{gram-law-surface}$
 
-**Growth**$\decl{Docimastic.basis_mono_evidence}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $B \subseteq B'$.*$\claim{gram-law-basis}$
+**Growth**$\decl{Evidence.basis_mono_evidence}$. *For any artifact $a$, if $\sigma \preccurlyeq \sigma'$, then $B \subseteq B'$.*$\claim{gram-law-basis}$
 
-Re-read after new evidence, a standing judgment has a smaller $\Sigma$ and a larger $B$, never the reverse; an artifact's basis contains its inputs' bases$\decl{Docimastic.basis_mono_closure}$, and a closed non-seed member carries its vouch in the basis$\decl{Docimastic.closed_carries_vouch_in_basis}$.$\claim{gram-f1-guard}$
+Re-read after new evidence, a standing judgment has a smaller $\Sigma$ and a larger $B$, never the reverse; an artifact's basis contains its inputs' bases$\decl{Evidence.basis_mono_closure}$, and a closed non-seed member carries its vouch in the basis$\decl{Evidence.closed_carries_vouch_in_basis}$.$\claim{gram-f1-guard}$
 <!-- obl:gram-law-persistence final:proved/machine via:Factoring.EnduringSound -->
-<!-- obl:gram-law-surface final:proved/machine via:Docimastic.openSurface_anti_evidence -->
-<!-- obl:gram-law-basis final:proved/machine via:Docimastic.basis_mono_evidence, Docimastic.basis_mono_closure, Docimastic.closed_carries_vouch_in_basis -->
-<!-- obl:gram-f1-guard final:proved/machine via:Docimastic.closed_carries_vouch_in_basis, Docimastic.no_vouchers_no_total, Docimastic.total_carries_both_species -->
+<!-- obl:gram-law-surface final:proved/machine via:Evidence.openSurface_anti_evidence -->
+<!-- obl:gram-law-basis final:proved/machine via:Evidence.basis_mono_evidence, Evidence.basis_mono_closure, Evidence.closed_carries_vouch_in_basis -->
+<!-- obl:gram-f1-guard final:proved/machine via:Evidence.closed_carries_vouch_in_basis, Evidence.no_vouchers_no_total, Evidence.total_carries_both_species -->
 
 **Refutation**, the elenctic law. *A refutation is an entry; it moves a current-window verdict and never an as-of one.* Given $R \vdash^{+} c \triangleleft \pi$ with $c$ the claim $\langle\mu;M;f\rangle[0,b) = v$, and a refuting entry at $j > b$, $c$ over $[0,b)$ holds at $R'$ by persistence while $R' \nvdash \langle\mu;M;f\rangle[0,\mathit{now}) = v$; nothing is deleted: the refuted claim remains as testimony and the refutation as fact. Both claims endure: $c$ over $[0,b)$ by persistence, and "some entry refutes $c$" because it is itself a fold over the record, an existential, a union fold, so monotone and bounded to verify: refutation is always available and always within a bounded verifier's reach.$\claim{gram-refutation}$
 <!-- obl:gram-refutation final:proved/reader via:Log.existsEntry_monotone, Factoring.Monotone, Factoring.EnduringSound -->
@@ -57,10 +57,10 @@ A claim in a residue row is healed by one parameter edit (@tbl-healing) or, for 
 
 : The three cures. {#tbl-healing}
 
-<!-- obl:gram-healing final:proved/machine via:Factoring.asOfAlong_monotone, Factoring.asOfAlong_at_anchor, Log.asOf_enduring, Log.rangeClaim_monotone, Docimastic.total_mono_evidence -->
+<!-- obl:gram-healing final:proved/machine via:Factoring.asOfAlong_monotone, Factoring.asOfAlong_at_anchor, Log.asOf_enduring, Log.rangeClaim_monotone, Evidence.total_mono_evidence -->
 
 A record realization carries dependency onto prefix and seedhood onto the empty record, which buys generality at a cost the calculus names: "this artifact was built from those" is fixed by the record only where the edges are entered, and elsewhere lands in one of the two witness-of-history rows, and the witness cure heals it. The builder has one decision. Record your derivation edges, and the standing calculus collapses into the monimic and the residue vanishes. Assert them instead, and keep full generality at one witness residue per undetermined dependency, and the standing calculus's results are then about the graph it was given. At entry level the same move is *attestation-addressed* naming, one digest over content and attestation: everything determinable about the attestation enters the record, only custody stays outside. Two calculi is the general case; one calculus is a property some domains have.$\claim{gram-design-dial}$
-<!-- obl:gram-design-dial final:proved/reader via:Docimastic.RecordRealization, Docimastic.openSurface_not_function_of_record, Log.determination_gate -->
+<!-- obl:gram-design-dial final:proved/reader via:Evidence.RecordRealization, Evidence.openSurface_not_function_of_record, Log.determination_gate -->
 
 The calculus supplies eligibility; the construction supplies the bound. Given a measure, a carrier, a finalizer, and a window, it places the claim in a row and says, in the verifiable row, that an enduring scheme exists$\decl{Log.PositionalGrammar.checkedFixed_sound}$; in a residue row no construction yields an enduring bounded proof, and the claim itself must change. The homomorphism is the bound's mechanism$\decl{Log.Positional.positionalFold_isLocalHom}$:
 
@@ -117,7 +117,7 @@ Adequacy is to a partition. The trichotomy, stated next, is exhaustive over arbi
 <!-- obl:gram-adequacy-claim final:proved/reader via:Log.PositionalGrammar.denote, Log.Positional.positionalFold_isLocalHom, Factoring.determined_iff_factors -->
 <!-- obl:gram-adequacy-claim status:dispatchable target:cited via:citation register (bird-1986-prg56 §2.3 Lemma 1 read at source 2026-09-10; maclane-1998-cwm §II.7 Theorem 1 read at the Springer 1998 second edition, 2026-09-22) -->
 
-The open surface has three kinds of part: the seeds, which the domain declared given, $G$; the members vouched for and not yet closed, $V$; and the anonymous, $A$, where a leaf with no record and no declaration is anonymous and stays so until the domain declares it given or records it$\decl{Docimastic.nonseed_ground_anonymous}$. The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($A = \emptyset$)$\decl{Docimastic.ProvenanceFloor}$, and the *total ceiling*, nothing open but the seeds ($\Sigma = G$)$\decl{Docimastic.Total}$. Every artifact at the ceiling is at the provenance floor$\decl{Docimastic.total_subset_provenance_floor}$, and the distance between them counts the surface's vouched, unclosed members$\decl{Docimastic.distance}$ (@sec-model, @fig-partition).
+The open surface has three kinds of part: the seeds, which the domain declared given, $G$; the members vouched for and not yet closed, $V$; and the anonymous, $A$, where a leaf with no record and no declaration is anonymous and stays so until the domain declares it given or records it$\decl{Evidence.nonseed_ground_anonymous}$. The standing calculus places an artifact between two marks: the *provenance floor*, nothing beneath it anonymous ($A = \emptyset$)$\decl{Evidence.ProvenanceFloor}$, and the *total ceiling*, nothing open but the seeds ($\Sigma = G$)$\decl{Evidence.Total}$. Every artifact at the ceiling is at the provenance floor$\decl{Evidence.total_subset_provenance_floor}$, and the distance between them counts the surface's vouched, unclosed members$\decl{Evidence.distance}$ (@sec-model, @fig-partition).
 
 ::: {#fig-partition .formula-box style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 0.25rem 1rem;"}
 ```{=latex}
@@ -135,26 +135,26 @@ $$
 \end{minipage}}
 ```
 
-The open surface partitioned, the two marks, and the distance; the declarations, line by line: $\decl{Docimastic.openSurface_partition}$; $\decl{Docimastic.provenance_floor_iff_no_anonymous}$; $\decl{Docimastic.total_iff_surface_eq_seeds}$, $\decl{Docimastic.total_iff_no_vouched_no_anonymous}$; $\decl{Docimastic.distance_eq_card_vouched}$.
+The open surface partitioned, the two marks, and the distance; the declarations, line by line: $\decl{Evidence.openSurface_partition}$; $\decl{Evidence.provenance_floor_iff_no_anonymous}$; $\decl{Evidence.total_iff_surface_eq_seeds}$, $\decl{Evidence.total_iff_no_vouched_no_anonymous}$; $\decl{Evidence.distance_eq_card_vouched}$.
 :::
 
 As evidence is admitted, $|\Sigma|$ only falls; $|V|$ can rise before the floor, and only by taking from $A$$\claim{gram-interval}$, is $|\Sigma| - |G|$ at the floor, and only falls after it, to zero at the ceiling. [`Figure~\ref{fig-interval}`{=latex}]{.content-visible when-format="pdf"}[@fig-interval]{.content-visible when-format="html"} draws the partition. Hold a system to the provenance floor first; the ceiling is an ambition, and the gap is a number a corpus reports.$\claim{gram-interval}$
-<!-- obl:gram-interval final:proved/reader via:Docimastic.openSurface_anti_evidence, Docimastic.given_iff_seed, Docimastic.openSurface_partition, Docimastic.distance_not_anti_evidence -->
-<!-- obl:gram-interval final:proved/machine via:Docimastic.ProvenanceFloor, Docimastic.Total, Docimastic.total_subset_provenance_floor, Docimastic.provenance_floor_interior_climbing, Docimastic.distance, Docimastic.distance_eq_zero_of_total, Docimastic.distance_interior_climbing, Docimastic.distance_not_anti_evidence, Docimastic.distance_eq_nonseed_surface_of_provenance_floor, Docimastic.distance_anti_evidence_of_provenance_floor, Docimastic.openSurface_anti_evidence, Docimastic.card_openSurface_anti_evidence, Docimastic.openSurface_partition, Docimastic.provenance_floor_iff_no_anonymous, Docimastic.total_iff_surface_eq_seeds, Docimastic.total_iff_no_vouched_no_anonymous, Docimastic.distance_eq_card_vouched, Docimastic.nonseed_ground_anonymous, Instance.Trace.table_eq -->
+<!-- obl:gram-interval final:proved/reader via:Evidence.openSurface_anti_evidence, Evidence.given_iff_seed, Evidence.openSurface_partition, Evidence.distance_not_anti_evidence -->
+<!-- obl:gram-interval final:proved/machine via:Evidence.ProvenanceFloor, Evidence.Total, Evidence.total_subset_provenance_floor, Evidence.provenance_floor_interior_climbing, Evidence.distance, Evidence.distance_eq_zero_of_total, Evidence.distance_interior_climbing, Evidence.distance_not_anti_evidence, Evidence.distance_eq_nonseed_surface_of_provenance_floor, Evidence.distance_anti_evidence_of_provenance_floor, Evidence.openSurface_anti_evidence, Evidence.card_openSurface_anti_evidence, Evidence.openSurface_partition, Evidence.provenance_floor_iff_no_anonymous, Evidence.total_iff_surface_eq_seeds, Evidence.total_iff_no_vouched_no_anonymous, Evidence.distance_eq_card_vouched, Evidence.nonseed_ground_anonymous, Evidence.Trace.table_eq -->
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}
 \begin{figure}[t]
 \centering
 \input{fig-interval.tex}
-\caption{The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part, computed over one eight-member closure$\decl{Instance.Trace.table_eq}$. Nothing enters from above, so $|\Sigma|$ only falls$\decl{Docimastic.card_openSurface_anti_evidence}$, and no seed leaves$\decl{Docimastic.seeds_always_residual}$; $|V|$, the distance, can rise$\decl{Docimastic.distance_not_anti_evidence}$, and only as parts leave $A$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{Docimastic.distance_eq_nonseed_surface_of_provenance_floor}$, and only falls after it$\decl{Docimastic.distance_anti_evidence_of_provenance_floor}$, to zero at the total ceiling, $\Sigma=G$$\decl{Docimastic.distance_eq_zero_of_total}$.}
+\caption{The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part, computed over one eight-member closure$\decl{Evidence.Trace.table_eq}$. Nothing enters from above, so $|\Sigma|$ only falls$\decl{Evidence.card_openSurface_anti_evidence}$, and no seed leaves$\decl{Evidence.seeds_always_residual}$; $|V|$, the distance, can rise$\decl{Evidence.distance_not_anti_evidence}$, and only as parts leave $A$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{Evidence.distance_eq_nonseed_surface_of_provenance_floor}$, and only falls after it$\decl{Evidence.distance_anti_evidence_of_provenance_floor}$, to zero at the total ceiling, $\Sigma=G$$\decl{Evidence.distance_eq_zero_of_total}$.}
 \label{fig-interval}
 \end{figure}
 ```
 :::
 
 ::: {.content-visible when-format="html"}
-![The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part, computed over one eight-member closure$\decl{Instance.Trace.table_eq}$. Nothing enters from above, so $|\Sigma|$ only falls$\decl{Docimastic.card_openSurface_anti_evidence}$, and no seed leaves$\decl{Docimastic.seeds_always_residual}$; $|V|$, the distance, can rise$\decl{Docimastic.distance_not_anti_evidence}$, and only as parts leave $A$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{Docimastic.distance_eq_nonseed_surface_of_provenance_floor}$, and only falls after it$\decl{Docimastic.distance_anti_evidence_of_provenance_floor}$, to zero at the total ceiling, $\Sigma=G$$\decl{Docimastic.distance_eq_zero_of_total}$.](fig-interval.svg){#fig-interval}
+![The open surface $\Sigma=G\uplus V\uplus A$ as evidence is admitted, one cell per part, computed over one eight-member closure$\decl{Evidence.Trace.table_eq}$. Nothing enters from above, so $|\Sigma|$ only falls$\decl{Evidence.card_openSurface_anti_evidence}$, and no seed leaves$\decl{Evidence.seeds_always_residual}$; $|V|$, the distance, can rise$\decl{Evidence.distance_not_anti_evidence}$, and only as parts leave $A$, is $|\Sigma|-|G|$ at the provenance floor, $A=\emptyset$$\decl{Evidence.distance_eq_nonseed_surface_of_provenance_floor}$, and only falls after it$\decl{Evidence.distance_anti_evidence_of_provenance_floor}$, to zero at the total ceiling, $\Sigma=G$$\decl{Evidence.distance_eq_zero_of_total}$.](fig-interval.svg){#fig-interval}
 :::
 
 Everything not borrowed is a theorem, the strongest of them $\vdash^{+}$, a certificate whose claim survives extension; every rule is a declaration of the accompanying Lean development. Every symbol has a home, and related work draws each line: no field held all three parameters of a fold. The trichotomy takes from here its forms, $\models$, $\vdash$, $\vdash^{+}$, and the six residues as terms, and proves the adequacy claimed here; the laws are proved with the corollaries that follow.$\claim{gram-line}$

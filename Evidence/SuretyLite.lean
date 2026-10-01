@@ -1,7 +1,8 @@
-import Docimastic
+import Evidence.Partition
+import Evidence.Realization
 
 /-!
-# Instance.SuretyLite — the surety ceiling, a deliberately light witness
+# Evidence.SuretyLite — the surety ceiling, a deliberately light witness
 
 A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
@@ -24,10 +25,10 @@ format, parse or reproducibility reading belongs to the follow-up treatment,
 not to this witness.
 -/
 
-namespace Instance.SuretyLite
+namespace Evidence.SuretyLite
 
 open Factoring Log
-open Docimastic
+open Evidence
 
 variable {Entry Context : Type}
 
@@ -57,19 +58,19 @@ variable {Signer : Type}
 
 abbrev classifyI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (m : Node (LitePayload ClassName)) : Bucket :=
-  Docimastic.classify wellFormed labelOf closureOk P σ m
+  Evidence.classify wellFormed labelOf closureOk P σ m
 
 abbrev openSurfaceI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (a : Node (LitePayload ClassName)) : List (Node (LitePayload ClassName)) :=
-  Docimastic.openSurface wellFormed labelOf closureOk P σ a
+  Evidence.openSurface wellFormed labelOf closureOk P σ a
 
 abbrev basisI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (a : Node (LitePayload ClassName)) : EvidenceRecord Signer ClassName :=
-  Docimastic.basis wellFormed labelOf closureOk P σ a
+  Evidence.basis wellFormed labelOf closureOk P σ a
 
 abbrev TotalI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
     (a : Node (LitePayload ClassName)) : Prop :=
-  Docimastic.Total wellFormed labelOf closureOk P σ a
+  Evidence.Total wellFormed labelOf closureOk P σ a
 
 /-! ## The binding claim -/
 
@@ -90,16 +91,16 @@ needs it, never proved here, never a fresh axiom. -/
 abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
 
 /-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
-    CONSTRUCTED, not assumed: `Docimastic.countRealization`, scoped to
+    CONSTRUCTED, not assumed: `Evidence.countRealization`, scoped to
     whichever `a` the caller supplies, over this instance's abstract
     `Entry`. It is content-neutral and unconditional, and claims no more than
     `LitePayload` supports. A realization that carries the parts exists too
-    (`Docimastic.linRealization`), but its entries are the parts themselves,
+    (`Evidence.linRealization`), but its entries are the parts themselves,
     which fixes `Entry` to the node type; this instance keeps `Entry`
     abstract, and its seed residue needs no more than the count. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
-    Docimastic.RecordRealization (LitePayload ClassName) Entry a :=
-  Docimastic.countRealization e0 a
+    Evidence.RecordRealization (LitePayload ClassName) Entry a :=
+  Evidence.countRealization e0 a
 
 /-- **`surety_ceiling`** — the surety ceiling: the gate and the seed residue
     at this domain, under the domain's own `hfiber`, over the constructed
@@ -108,17 +109,17 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     determination failure, through the gate. For every scheme
     `S : Scheme oracle () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the open surface
-    regardless (`Docimastic.seeds_undischargeable_and_residual`). And under
+    regardless (`Evidence.seeds_undischargeable_and_residual`). And under
     `Total`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`
-    (`Docimastic.total_carries_both_species`): the verifiable case. -/
+    (`Evidence.total_carries_both_species`): the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : EvidenceRecord Signer ClassName) :
     ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
     (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Docimastic.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
+      ¬ Evidence.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ openSurfaceI P σ a) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
@@ -144,7 +145,7 @@ def snapClosing (i : Nat) : EvidenceRecord Unit Unit := [.vouch () i (), .corrob
     admitted corroboration targeting it. -/
 theorem w1_closed_artifact :
     classifyI policyAll (snapClosing 1) (Node.derived 1 p0 []) = .closed := by
-  simp [classifyI, Docimastic.classify, established, corroborated, wellFormed, labelOf, closureOk,
+  simp [classifyI, Evidence.classify, established, corroborated, wellFormed, labelOf, closureOk,
     policyAll, snapClosing, p0, Node.id]
 
 /-- **Base-bounded `Total`**: a single artifact closing directly onto
@@ -160,7 +161,7 @@ theorem w2_base_bounded_total :
   rw [hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
-  · simp [Docimastic.classify, established, corroborated, wellFormed, labelOf, closureOk,
+  · simp [Evidence.classify, established, corroborated, wellFormed, labelOf, closureOk,
       policyAll, snapClosing, p0, Node.id, genesisSeed, Node.seed?]
   · simp [Node.seed?] at hnotseed
 
@@ -174,7 +175,7 @@ theorem w3_defeated_total :
       [genesisSeed (ClassName := Unit)])
   · exact self_mem_depclosure _
   · rfl
-  · simp [Docimastic.classify, established, wellFormed, labelOf]
+  · simp [Evidence.classify, established, wellFormed, labelOf]
 
 /-- **`no_vouchers_no_total`, instantiated**: a policy admitting no
     vouchers forbids `Total` at a concrete non-seed artifact. -/
@@ -186,4 +187,4 @@ theorem w4_no_vouchers_no_total :
 
 end Nonvacuity
 
-end Instance.SuretyLite
+end Evidence.SuretyLite

@@ -1,12 +1,12 @@
-import Docimastic.Classify
+import Evidence.Classify
 
 /-!
-# Docimastic — Claim: closure is a claim of the calculus
+# Evidence — Claim: closure is a claim of the calculus
 
 `classify`'s verdict `closed`, read at an evidence record with a part as the
 context, is a claim of the calculus `Core.Verification` states once
 (`closedClaim`). Its records are evidence records, which grow by inclusion
-(`Docimastic.Evidence`); its context is the part asked about. The three
+(`Evidence.Evidence`); its context is the part asked about. The three
 conditions read on it as on any other claim.
 
 * **Monotone** (`closedClaim_monotone`). `classify` only ever asks whether a
@@ -25,7 +25,7 @@ conditions read on it as on any other claim.
 * **Enduring, for a fixed part** (`closedClaim_verifiable`). Determined and
   monotone, the claim that a fixed part is closed has an enduring scheme at
   the oracle stratum over any commitment to the evidence record, by the
-  characterization's sufficiency. What `Docimastic.Accounting` proves about
+  characterization's sufficiency. What `Evidence.Accounting` proves about
   growing evidence (the open surface contracts, the basis grows, `Total`
   persists) is this monotonicity read over an artifact's closure.
 
@@ -44,7 +44,7 @@ of that record. A false vouch is therefore on record as false for good,
 against the signer who made it, and verifiably so.
 -/
 
-namespace Docimastic
+namespace Evidence
 
 open Factoring
 
@@ -163,4 +163,4 @@ theorem vouch_refutation_endures {Context Comm : Type}
   ⟨fun v refutes => refuted_verifiable (fun _ _ h => h) Γ v refutes,
     fun σ_t _ _ => asOfAlong_verifiable (fun _ _ _ => incl_trans) Γ (fun _ _ _ => Iff.rfl) σ_t⟩
 
-end Docimastic
+end Evidence
