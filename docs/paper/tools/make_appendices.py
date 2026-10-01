@@ -87,9 +87,11 @@ whole checkout finds those too.
 
 An index is only as good as its currency, so every row's `path:line` is
 re-read against the source before it is written: the declaration's own
-name must still be at the position the index gives. A source file newer
-than its `.ilean` is re-read in full rather than only where this paper
-cites it. Either way a build left behind by an edit cannot certify a row.
+name must still be at the position the index gives. Every indexed source is
+re-read in full, not only where this paper cites it, and whatever the files'
+times say: a checkout or a cache replay moves times without moving content,
+so the content is what is compared. A build left behind by an edit cannot
+certify a row.
 
 MARKER GRAMMAR
 --------------
@@ -297,7 +299,6 @@ DEFAULT_TARGETS_RE = re.compile(r"^defaultTargets\s*=\s*\[(.*?)\]",
 # own generated roots (`_private`, `main`) are dropped by the uppercase
 # test below — a lowercase root would match ordinary English in a `via:`.
 LEAN_NAME_TAIL = r"(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*"
-IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
 # A `.lean` FILE path in `via:` prose (see FILE BACKING) — spotted by its
 # own extension rather than by a root namespace, since a whole-file
@@ -546,7 +547,6 @@ class DeclIndex:
     roots: tuple[str, ...]
     name_re: re.Pattern[str]
     unindexed: list[Path]   # library sources with no `.ilean` beside them
-    touched: list[Path]     # library sources newer than their `.ilean`
     default_sources: frozenset[Path]  # every source `lake build` elaborates
                                        # (a defaultTargets library) — see
                                        # FILE BACKING in the module docstring
@@ -636,14 +636,11 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
         library_sources(lean_dir, [lib for lib in libs if lib in targets]))
     decls: dict[str, DeclHit] = {}
     unindexed: list[Path] = []
-    touched: list[Path] = []
     for src in library_sources(lean_dir, libs):
         ilean = build_dir / src.with_suffix(".ilean")
         if not ilean.is_file():
             unindexed.append(src)
             continue
-        if (lean_dir / src).stat().st_mtime > ilean.stat().st_mtime:
-            touched.append(src)
         data = json.loads(ilean.read_text(encoding="utf-8"))
         for name, r in data.get("decls", {}).items():
             decls[name] = DeclHit(src, r[4] + 1, r[0] + 1, (r[5], r[7]))
@@ -673,7 +670,7 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
     # an empty alternation would match everywhere.
     name_re = re.compile(
         (r"\b(?:" + "|".join(roots) + r")" + LEAN_NAME_TAIL + r"\b") if roots else r"(?!)")
-    return DeclIndex(decls, roots, name_re, unindexed, touched, default_sources)
+    return DeclIndex(decls, roots, name_re, unindexed, default_sources)
 
 
 def source_lines(lean_dir: Path, path: Path, cache: dict[Path, list[str]]) -> list[str]:
@@ -714,20 +711,28 @@ def stale_at(lean_dir: Path, name: str, hit: DeclHit,
     return None
 
 
-def touched_problems(lean_dir: Path, index: DeclIndex,
-                     cache: dict[Path, list[str]]) -> list[str]:
-    """A source file newer than its `.ilean` may have moved declarations
-    this paper never cites, so the whole of such a file is re-read rather
-    than only the rows the appendix draws from it. Lean's own generated
-    names (an anonymous `instance`, a notation) point at a keyword rather
-    than an identifier and carry nothing to compare; they are skipped."""
-    behind = set(index.touched)
+# The keywords at which Lean records a name it generated itself: an
+# anonymous `instance`, an `example`, a `deriving` clause, a notation or a
+# macro. The name carries nothing to compare against the source.
+GENERATED_AT = frozenset({"instance", "example", "deriving", "notation", "infix", "infixl",
+                          "infixr", "prefix", "postfix", "macro", "macro_rules", "syntax",
+                          "elab", "elab_rules"})
+
+
+def index_problems(lean_dir: Path, index: DeclIndex,
+                   cache: dict[Path, list[str]]) -> list[str]:
+    """Every indexed declaration is re-read where the index puts it, not
+    only the rows the appendix draws from, since an edit may have moved
+    declarations this paper never cites. Lean's own generated names carry
+    nothing to compare and are skipped: they point at a keyword, or, for an
+    elaborator or a notation, are spelled with guillemets no source
+    declaration of this project uses."""
     problems: list[str] = []
     for name, hit in sorted(index.decls.items()):
-        if hit.path not in behind:
+        if "«" in name:
             continue
         found = name_at(source_lines(lean_dir, hit.path, cache), hit)
-        if found is None or not IDENT_RE.fullmatch(found):
+        if found in GENERATED_AT:
             continue
         if not spells(name, found):
             problems.append(f"{name}: {stale_at(lean_dir, name, hit, cache)}")
@@ -1428,10 +1433,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {src.as_posix()}", file=sys.stderr)
         return 1
 
-    behind = touched_problems(lean_dir, index, {})
+    behind = index_problems(lean_dir, index, {})
     if behind:
-        print(f"FATAL: the index has fallen behind its source in "
-              f"{len(index.touched)} touched file(s):", file=sys.stderr)
+        print(f"FATAL: the index has fallen behind its source at "
+              f"{len(behind)} declaration(s); build the Lean tree first:", file=sys.stderr)
         for problem in behind:
             print(f"  {problem}", file=sys.stderr)
         return 1
