@@ -3,19 +3,17 @@ import Docimastic
 /-!
 # Instance.SuretyLite — the surety ceiling, a deliberately light witness
 
-The neutral core's instance: an abstract, vouch-shaped source-establishment
-predicate. `surety_ceiling` instantiates
-the general verification ceiling at this domain and exercises the
-verifiable case (a closure that reaches `Total`) and the determination
-failure through the gate (`bindingClaim` is not record-determined, so it
-admits no snapshot-sound scheme), together with the ceiling's seed facts:
-no scheme discharges a genesis seed, and every seed stays on the trust
-surface. It does not exercise the monotonicity or certifiability
-failures; the certifiability failure's witnesses are the divergence
-claims of `Effective.NonCertifiable`.
+A domain of the artifact instance: an abstract, vouch-shaped
+source-establishment predicate. `surety_ceiling` exercises the verifiable
+case (a closure that reaches `Total`) and the determination failure through
+the gate (`bindingClaim` is not record-determined, so it admits no
+snapshot-sound scheme), together with the seed residue: no scheme discharges
+a genesis seed, and every seed stays on the open surface. It does not
+exercise the monotonicity or certifiability failures; the certifiability
+failure's witnesses are the divergence claims of `Effective.NonCertifiable`.
 
-The general verification ceiling instantiated to the build domain is the
-**surety ceiling**. This instance is deliberately light: no format or parse
+The seed residue at the build domain is the **surety ceiling**. This
+instance is deliberately light: no format or parse
 gates, no corroboration quorum, no generator or Rice–Shapiro tightness
 result. The full build-domain treatment is a follow-up paper, cited and not
 reproduced here.
@@ -98,23 +96,22 @@ abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
     `LitePayload` supports. A realization that carries the parts exists too
     (`Docimastic.linRealization`), but its entries are the parts themselves,
     which fixes `Entry` to the node type; this instance keeps `Entry`
-    abstract, and its ceiling needs no more than the count. -/
+    abstract, and its seed residue needs no more than the count. -/
 def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Docimastic.RecordRealization (LitePayload ClassName) Entry a :=
   Docimastic.countRealization e0 a
 
-/-- **`surety_ceiling`** — the surety ceiling: one application of
-    `Docimastic.ceiling` at this domain, under the domain's own `hfiber`, over
-    the constructed `suretyRealization`. It states four things. No
+/-- **`surety_ceiling`** — the surety ceiling: the gate and the seed residue
+    at this domain, under the domain's own `hfiber`, over the constructed
+    `suretyRealization`, with the verifiable case beside them. No
     snapshot-sound scheme exists for `bindingClaim Genuine`: the
     determination failure, through the gate. For every scheme
     `S : Scheme Γ (bindingClaim Genuine)`, every genesis seed in `a`'s
-    closure is undischargeable by `S` and stays on the trust surface
-    regardless (`Docimastic.seeds_undischargeable_and_residual`). Under
-    `Total`, the trust surface is exactly the closure's seeds. And under
+    closure is undischargeable by `S` and stays on the open surface
+    regardless (`Docimastic.seeds_undischargeable_and_residual`). And under
     `Total`, every non-seed member is `derived` and carries, in the
-    assumption basis, both a corroboration and a vouch for its own `id`:
-    the verifiable case. -/
+    assumption basis, both a corroboration and a vouch for its own `id`
+    (`Docimastic.total_carries_both_species`): the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (e0 : Entry) (a : Node (LitePayload ClassName))
@@ -123,12 +120,14 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     (∀ S : Scheme Γ (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
       ¬ Docimastic.Discharges Γ (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
         m ∈ openSurfaceI P σ a) ∧
-    (TotalI P σ a → openSurfaceI P σ a = (depclosure a).filter (fun m => m.seed?)) ∧
     (TotalI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Evidence.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Evidence.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
-  Docimastic.ceiling Γ (bindingClaim Genuine) hfiber a (suretyRealization e0 a) wellFormed labelOf closureOk P σ
+  ⟨determination_gate hfiber,
+    seeds_undischargeable_and_residual Γ (bindingClaim Genuine) hfiber a (suretyRealization e0 a)
+      wellFormed labelOf closureOk P σ,
+    total_carries_both_species wellFormed labelOf closureOk P σ a⟩
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 

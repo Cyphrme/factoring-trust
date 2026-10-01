@@ -1416,8 +1416,8 @@ example :
     splitDiverge_determined id, divergence_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩
 
-/-! ### (w) evidence names a part: `Identified` both ways. The ceiling's
-witness artifact and the paper graded by its own calculus, whose parts are
+/-! ### (w) evidence names a part: `Identified` both ways. The artifact
+instance's witness closure and the paper graded by its own grades, whose parts are
 numbered positionally, are identified; the closure behind
 `provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
 is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/

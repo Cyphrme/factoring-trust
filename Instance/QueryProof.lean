@@ -3,7 +3,7 @@ import Core
 /-!
 # Instance.QueryProof — the prefix-range fold, a third member of the query class
 
-`Instance.Identity` and `Instance.SuretyLite` exercise the neutral ceiling and the
+`Instance.Identity` and `Instance.SuretyLite` exercise the seed residue and the
 D/C/M trichotomy over two record domains; this third instance stays inside `Core`
 alone (no `Docimastic`) and exercises the **scheme** side directly — a list-homomorphic
 query answered against the record's own commitment, rather than a claim about

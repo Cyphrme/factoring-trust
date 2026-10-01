@@ -2,67 +2,57 @@ import Core
 import Docimastic.Accounting
 
 /-!
-# Docimastic — Ceiling: the gate's scheme-world result forces the accounting-world
-# trust surface to contain the seeds, for every scheme
+# Docimastic — Realization: an artifact's parts as logs, and the gate at its seeds
 
-The determination gate (`Factoring.determination_gate`) proves a scheme-world
-fact about a binding claim `φ_bind : Claim` and the accounting works over a
-closure `a : Node Payload`; nothing in either relates the two. This file
-builds that junction: a map from
-the accounting world into the scheme world, and a notion of a scheme
-discharging a node that genuinely consumes both.
+The artifact instance's records are evidence records, which grow by inclusion;
+the list model's records are logs, which grow by prefix. A **record
+realization** (`RecordRealization`) maps an artifact's parts into logs so that
+whatever a part depends on has a prefix of its log: the artifact read inside
+the list model. It is supplied per domain, a function bundled with the
+properties it must satisfy, the same shape `Factoring.Commitment` takes;
+`Entry` is a parameter, opaque here, so the core cannot manufacture one.
 
-## A conjunction is not a relation
+- **(R1) faithful** — `m ∈ depclosure n → recordOf m ⊑ recordOf n`, so building
+  atop a part extends its log.
+- **(R2) seedBoundary** — a part is a seed exactly when its log commits no
+  prior entries: `m.seed? = true ↔ recordOf m = []`, tying the seed flag to a
+  fact about the log.
 
-Taking "`S` discharges `m`" to be `m.seed? = true ∧ SnapshotSound S` fails:
-every consumer of such a definition projects exactly one component, so it is
-two independent facts riding in a pair rather than a relation, and the
-non-vacuity of each half is no evidence the two interact. Nor can the
-neutral core relate them directly. `Scheme Γ φ_bind`'s only surface is
-`Comm`/`Proof` (`V : Comm → Proof → Prop`), and nothing in `Node Payload` —
-abstract, carrying no `Record` — can reach it without a map. `Entry` is a
-parameter, opaque here, so the core cannot manufacture one: the map is
-supplied per domain, a function bundled with the properties it must satisfy,
-the same shape `Core.Commitment` takes.
+Two realizations exist at the prefix order: `countRealization` forgets every
+part's identity, and `linRealization` records the parts themselves.
 
-## `RecordRealization` — the embedding, named and required
+## The gate at the seeds
 
-A **record realization** `ρ : RecordRealization Payload Entry` is `recordOf : Node
-Payload → Record` satisfying:
-- **(R1) faithful** — dependency-order faithfulness: `m ∈ depclosure n →
-  recordOf m ⊑ recordOf n`, so building atop an artifact EXTENDS its record.
-- **(R2) seedBoundary** — a node is a seed exactly when its record commits no
-  prior entries: `m.seed? = true ↔ recordOf m = []`. This ties the
-  accounting-side seed flag to a scheme-side FACT ABOUT THE RECORD, not to a
-  bare Boolean sitting next to an unrelated one.
+A domain's binding claim `φ_bind`, a claim over logs, is what discharging a
+part would certify. A scheme **discharges** a part when it is snapshot-sound
+for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
+When `φ_bind` is not determined, the gate (`Factoring.determination_gate`)
+leaves it no snapshot-sound scheme, so no scheme discharges any part
+(`no_seed_discharged`); and every seed stays on the open surface whatever the
+evidence (`seeds_always_residual`). Together these are the **seed residue**
+(`seeds_undischargeable_and_residual`), a corollary of the gate: an
+artifact's trust bottoms out at its declared seeds, and no verifier removes
+them.
 
-`countRealization` below (parametric in one `Entry`, since the parameter
-carries no inhabitedness assumption) proves R1 and R2 jointly satisfiable —
-the structure itself is non-vacuous before anything is built on it. It
-forgets every part's identity. `linRealization` is a second realization, at
-the same prefix order, that records the parts themselves, and under it the
-record determines the open surface (`openSurface_of_linRecord`).
+`Discharges` is a relation, not two facts riding in a pair:
+`discharges_forces_binding` consumes both halves in one step, and at a seed
+it reads the empty log (`discharges_seed_iff_certifies_empty`).
+`no_seed_discharged` needs only the first half, because the gate's verdict
+does not depend on the part.
 
-## `Discharges` — a genuine relation
+## What a log determines
 
-`Discharges Γ φ_bind ρ S m := SnapshotSound S ∧ ∃ c, S.V (Γ.C (ρ.recordOf m))
-c` — "S certifies m's establishment from `ρ.recordOf m` alone." Some proof
-consumes both components in one step: `discharges_forces_binding` applies the
-first component (a function), `hsound (ρ.recordOf m) c hc`, to witnesses
-extracted from the second, so neither half is discardable there.
-`no_seed_discharged` proves its conclusion from `SnapshotSound S` alone,
-because that fact — `hfiber` rules out every `SnapshotSound` scheme for
-`φ_bind` — is genuinely `m`-independent; the joint content lives in
-`discharges_forces_binding` and `discharges_seed_iff_certifies_empty`, not in
-`no_seed_discharged`.
+Whether a part is closed is not determined by the evidence record while the
+part is the context (`Docimastic.closedClaim_not_determined`): the artifact is
+what is unrecorded. A realization records it, more or less. The count
+realization records too little: no function of an artifact's log recovers its
+open surface (`openSurface_not_function_of_record`). The realization that
+records the parts recovers it from the log alone (`openSurface_of_linRecord`).
+Record the parts and their edges, and the record determines what is open.
 
-## The instance constructs its realization
-
-An unconstructed `ρ` only shows the ceiling holds IF a realization exists;
-it never shows one does. `Instance.SuretyLite.suretyRealization` builds its
-realization concretely from one entry `e0`, so `surety_ceiling` takes no `ρ`
-argument. The instance's model (`LitePayload`) is local to this repository
-and self-contained.
+A domain constructs its realization: `Instance.SuretyLite.suretyRealization`
+builds one from a single entry, so the surety instance's seed residue takes no
+realization as a hypothesis.
 -/
 
 namespace Docimastic
@@ -72,22 +62,21 @@ open Factoring
 variable {Payload Entry Context : Type}
 
 -- ===========================================================================
--- RecordRealization — the missing embedding
+-- RecordRealization — an artifact's parts as logs
 -- ===========================================================================
 
-/-- **A record realization for `a`**: the domain-supplied map from the
-    accounting world into the scheme world, subject to (R1) dependency-order
-    faithfulness and (R2) the seed boundary — both scoped to `a`'s own
-    closure, not the whole `Node Payload` type. **Why scoped:**
-    the ceiling itself is always a statement about one specific `a`
-    (`Docimastic.ceiling` takes it as a parameter); `recordOf` is never
-    consulted outside `depclosure a`. The unscoped version demanded a
-    property the theorem never uses — `∀ m : Node Payload, m.seed? = true ↔
+/-- **A record realization for `a`**: the domain-supplied map from `a`'s
+    parts into logs, subject to (R1) dependency-order faithfulness and (R2)
+    the seed boundary — both scoped to `a`'s own closure, not the whole
+    `Node Payload` type. **Why scoped:** every statement over a realization
+    is about one artifact `a` (`Discharges`, the seed residue); `recordOf` is
+    never consulted outside `depclosure a`. The unscoped version demanded a
+    property no statement uses — `∀ m : Node Payload, m.seed? = true ↔
     m.id = 0` is REFUTABLE by `Node.ground 5 true`, a value no domain's
     builder ever constructs but the open `Node` type still contains, and no
     refinement of a builder's own signature changes what `Node.ground`/
     `Node.derived` — the type's OWN constructors — allow. Scoping to
-    `depclosure a` weakens nothing the ceiling depends on and makes the
+    `depclosure a` weakens nothing those statements use and makes the
     obligation exactly the theorem a real builder's structure can prove
     (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
     function plus the properties it must satisfy — mirroring
@@ -375,7 +364,7 @@ def linRealization (a : Node Payload) : RecordRealization Payload (Node Payload)
 end Linearization
 
 -- ===========================================================================
--- Discharges, second attempt — a genuine relation
+-- Discharges — a relation
 -- ===========================================================================
 
 /-- **`Discharges`**: `S : Scheme Γ φ_bind` discharges `m`'s establishment
@@ -408,8 +397,8 @@ theorem discharges_forces_binding {Comm : Type} {a : Node Payload} (Γ : Factori
     certify at that node's own, generally nonempty, record). Uses R2
     (`ρ.seedBoundary`, needing `hm : m ∈ depclosure a` now that it is
     scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
-    the accounting-side flag and the realization's own law combining to
-    produce a scheme-world fact, not decoration. -/
+    the part's seed flag and the realization's own law combining to
+    produce a fact about the log, not decoration. -/
 theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme Γ φ_bind) (m : Node Payload)
     (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
@@ -445,8 +434,8 @@ section DischargesNonvacuity
     context — genuinely context-free by inspection, not merely `Determined`
     (a weaker, context-INDEPENDENT-VALUE fact) in the sense the general
     machinery below would need. Used only to witness that `Discharges` is
-    genuinely SATISFIABLE in general (contrast `ceiling_nonvacuous` below,
-    where `hfiber` makes it never hold). -/
+    genuinely SATISFIABLE in general (contrast `no_seed_discharged`, where
+    `hfiber` makes it never hold). -/
 def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
 /-- **Hand-built, not routed through `snapshot_oracle`.** That general
@@ -491,23 +480,17 @@ theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.C
 end DischargesNonvacuity
 
 -- ===========================================================================
--- The seed junction: surface lower bound, genuinely joint
+-- The seed residue: a corollary of the gate
 -- ===========================================================================
 
 variable {Label Signer : Type} [DecidableEq Label]
 
-/-- **The quantified-over-schemes seed junction.** For EVERY
-    scheme `S : Scheme Γ φ_bind`, every seed `m` in `a`'s closure is
-    simultaneously (a) undischargeable by `S` (`no_seed_discharged`, the
-    scheme-world side)
-    and (b) forced into `a`'s trust surface regardless (`seeds_always_
-    residual`, the accounting-world side) — the SAME `m`, in the SAME
-    theorem, under the SAME hypothesis. Honest about (a): its own proof does
-    not need `ρ` (`no_seed_discharged` is `m`-independent, see its
-    docstring) — `ρ` enters here only to give `Discharges` a well-typed
-    statement to negate. The genuine node/scheme interaction lives in
-    `discharges_forces_binding`, not here; what this theorem adds is `φ_bind`
-    and `a` co-occurring in one theorem's conclusion. -/
+/-- **The seed residue.** Under the domain's `hfiber`, for every scheme
+    `S : Scheme Γ φ_bind`, every seed `m` in `a`'s closure is undischargeable
+    by `S` (`no_seed_discharged`, the gate applied to the binding claim) and
+    stays on `a`'s open surface whatever the evidence
+    (`seeds_always_residual`, `classify`'s own cascade). Neither half needs
+    `ρ`; it enters only so that `Discharges` is well-typed. -/
 theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (ρ : RecordRealization Payload Entry a)
@@ -520,247 +503,14 @@ theorem seeds_undischargeable_and_residual {Comm : Type} (Γ : Factoring.Commitm
      seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================
--- The ceiling: minimality attained, not merely bounded
--- ===========================================================================
-
-/-- **Minimality attained.** Under `Total a`, the trust surface is EXACTLY the seed members of
-    the closure — not merely bounded below by them (`seeds_always_residual`
-    gives that unconditionally) but equal, the "minimality attained" reading
-    of the total ceiling. Restates
-    `Docimastic.Accounting.total_iff_every_nonseed_closed` (stated in
-    accounting-internal terms) in the companion theorem's own vocabulary
-    (`openSurface`/seed-filter over `depclosure`). -/
-theorem ceiling_minimality (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (a : Node Payload) :
-    Total wellFormed labelOf closureOk P σ a ↔
-      openSurface wellFormed labelOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?) := by
-  constructor
-  · intro hTotal
-    have hnonseed := (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mp hTotal
-    show (depclosure a).filter (fun m => !decide (classify wellFormed labelOf closureOk P σ m = .closed)) =
-        (depclosure a).filter (fun m => m.seed?)
-    apply List.filter_congr
-    intro m hmem
-    by_cases hseed : m.seed? = true
-    · simp [hseed, seeds_are_given wellFormed labelOf closureOk P σ m hseed]
-    · have hnotseed : m.seed? = false := by simpa using hseed
-      simp [hnotseed, hnonseed m hmem hnotseed]
-  · intro heq
-    apply (total_iff_every_nonseed_closed wellFormed labelOf closureOk P σ a).mpr
-    intro m hmem hnotseed
-    by_cases hnc : classify wellFormed labelOf closureOk P σ m = .closed
-    · exact hnc
-    · exfalso
-      have hmemSurface : m ∈ openSurface wellFormed labelOf closureOk P σ a := by
-        simp only [openSurface, List.mem_filter]
-        exact ⟨hmem, by simp [hnc]⟩
-      rw [heq] at hmemSurface
-      simp only [List.mem_filter] at hmemSurface
-      rw [hmemSurface.2] at hnotseed
-      exact absurd hnotseed (by simp)
-
--- ===========================================================================
--- Growth alignment — resolved in two halves
--- ===========================================================================
-
-/-! **Growth alignment, cross-domain half — resolved by `RecordRealization`
-above.** "Record extension `⊑`" is an order on `Factoring.Record`;
-inclusion is the evidence record's growth. `RecordRealization`'s own (R1) IS the
-growth-alignment hypothesis, scoped to `a`'s closure — `ρ.faithful` is
-literally "`depclosure`-membership within `a`'s own closure transports to
-`⊑`." `growth_alignment` below is the `Monotone` consequence of R1, stated
-directly in `depclosure`'s own vocabulary rather than a bare `⊑` hypothesis. -/
-
-/-- **Growth alignment.** Given a realization `ρ` for `a` and `φ_bind`
-    `Monotone`: `φ_bind` holding at `m`'s record transports to any `n` in
-    `a`'s closure with `m` in its dependency closure — accounting-world
-    growth (`depclosure` membership) forces scheme-world growth (`⊑`) via
-    (R1), and `Monotone` does the rest. -/
-theorem growth_alignment {Payload : Type} {a : Node Payload} (φ_bind : Claim Entry Context)
-    (hmono : Factoring.Monotone (prefixGrowth Entry) φ_bind) (ρ : RecordRealization Payload Entry a)
-    (n : Node Payload) (hn : n ∈ depclosure a) (m : Node Payload) (hmem : m ∈ depclosure n)
-    (ξ : Context) (h : φ_bind (ρ.recordOf m) ξ) :
-    φ_bind (ρ.recordOf n) ξ :=
-  hmono (ρ.recordOf m) (ρ.recordOf n) ξ h (ρ.faithful n hn m hmem)
-
--- ===========================================================================
--- `ceiling`, restated — φ_bind and a genuinely linked
--- ===========================================================================
-
-/-- **`ceiling`.** The companion display: the gate
-    (`Factoring.determination_gate`); the quantified-over-schemes seed junction
-    (`seeds_undischargeable_and_residual`); the ceiling's minimality
-    equality (`ceiling_minimality`); and completeness
-    (`total_carries_both_species` — per-member: each non-seed closure member
-    is `derived`, and both counted items name that member's own `id`, the
-    vouch its own `labelOf` payload besides). `ρ` is threaded through
-    for `Discharges` to be well-typed — supplied by the caller (an instance)
-    or, absent one, taken as an explicit hypothesis exactly like `hfiber`. -/
-theorem ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
-    (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload) (ρ : RecordRealization Payload Entry a)
-    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
-    (¬ ∃ S : Scheme Γ φ_bind, SnapshotSound S) ∧
-    (∀ S : Scheme Γ φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a) ∧
-    (Total wellFormed labelOf closureOk P σ a →
-      openSurface wellFormed labelOf closureOk P σ a = (depclosure a).filter (fun m => m.seed?)) ∧
-    (Total wellFormed labelOf closureOk P σ a →
-      ∀ m ∈ depclosure a, m.seed? = false →
-        ∃ i payload inputs, m = .derived i payload inputs ∧
-          (∃ s, Evidence.corroboration (Label := Label) s i ∈ basis wellFormed labelOf closureOk P σ a) ∧
-          (∃ s, Evidence.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a)) :=
-  ⟨determination_gate hfiber,
-   seeds_undischargeable_and_residual Γ φ_bind hfiber a ρ wellFormed labelOf closureOk P σ,
-   fun hTotal => (ceiling_minimality wellFormed labelOf closureOk P σ a).mp hTotal,
-   fun hTotal m hmem hnotSeed =>
-     total_carries_both_species wellFormed labelOf closureOk P σ a hTotal m hmem hnotSeed⟩
-
--- ===========================================================================
--- Non-vacuity for the junction itself
--- ===========================================================================
-
-section Nonvacuity
-
-/-- The witness closure: a single derived node closing directly onto the
-    genesis seed — the neutral core's own instance of the base-bounded
-    `Total` shape `Instance.SuretyLite` also exhibits, reused here so the
-    junction's own witnesses do not depend on that instance package. -/
-def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
-
-def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩
-def wSnap : EvidenceRecord Unit Unit := [.vouch () 1 (), .corroboration () 1]
-def wWellFormed : Unit → Bool := fun _ => true
-def wTagOf : Unit → Unit := fun _ => ()
-def wClosureOk : Unit → Bool := fun _ => true
-
-theorem wNode_total : Total wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
-  apply (total_iff_every_nonseed_closed wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mpr
-  intro m hmem hnotseed
-  have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
-    show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
-    rw [depclosure]; simp [depclosure]
-  rw [hlist] at hmem
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
-  rcases hmem with rfl | rfl
-  · simp [Docimastic.classify, established, corroborated, wWellFormed, wTagOf, wClosureOk,
-      wPolicy, wSnap, Node.id, Node.seed?]
-  · simp [Node.seed?] at hnotseed
-
-/-- **Non-vacuity for `ceiling` itself**, in the development's own style
-    (as `Effective.characterization_nonvacuous`): a genuinely undetermined
-    `φ_bind` — `Factoring.exists_undetermined_claim`'s witness, reused
-    rather than re-extracted: this theorem threads the separating-pair
-    hypothesis `hnt` through to that call rather than destructuring it
-    itself, so it adds no new destructuring site — over a genuine `Total`
-    closure (`wNode_total`) and a genuine
-    `RecordRealization` (`countRealization e`, parametric in one `Entry`),
-    with the restated `ceiling`'s first three conjuncts firing on real data.
-    The fourth (completeness) is witnessed separately, over this same
-    closure, by `total_pins_to_its_member` below. -/
-theorem ceiling_nonvacuous (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    ∃ (φ_bind : Claim Entry Context), ¬ Factoring.Determined φ_bind ∧
-      (¬ ∃ S : Scheme idCommitment φ_bind, SnapshotSound S) ∧
-      (∀ S : Scheme idCommitment φ_bind, ∀ m ∈ depclosure wNode, m.seed? = true →
-        ¬ Discharges idCommitment φ_bind (countRealization e wNode) S m ∧
-          m ∈ openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode) ∧
-      openSurface wWellFormed wTagOf wClosureOk wPolicy wSnap wNode =
-        (depclosure wNode).filter (fun m => m.seed?) := by
-  obtain ⟨φ_bind, hnd⟩ := exists_undetermined_claim hnt
-  exact ⟨φ_bind, hnd, determination_gate hnd,
-    seeds_undischargeable_and_residual idCommitment φ_bind hnd wNode (countRealization e wNode)
-      wWellFormed wTagOf wClosureOk wPolicy wSnap,
-    (ceiling_minimality wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mp wNode_total⟩
-
-end Nonvacuity
-
--- ===========================================================================
--- Strictness of the per-member accounting conclusions
--- ===========================================================================
-
-/-! **A different question from the block above.** Non-vacuity asks whether a
-statement's hypotheses are inhabited. **Strictness** asks whether its
-CONCLUSION says more than the degenerate reading it replaced —
-`Docimastic.Accounting`'s completeness theorems once concluded with an
-unconstrained `∃ e ∈ basis a, ∃ s t, e = .corroboration s t`, a sentence in
-which the member being spoken about does not occur, hence identical for
-every member and satisfiable, for a closure of any size, by a single counted
-item. A referee who reads the two sections as one learns nothing from
-either.
-
-The pair below fixes the per-member reading in place. `total_pins_to_its_member`
-extracts the pin from real data — it has no proof against the anonymous
-conclusion, so relaxing the statement breaks the build.
-`anonymous_basis_claim_is_degenerate` exhibits the gap directly: a legitimate
-non-seed closure member at which the anonymous conclusion holds and the
-pinned one is refuted. -/
-
-section Strictness
-
-/-- The pin, extracted at real data: over `wNode`'s `Total` closure the
-    counted corroboration names `wNode`'s OWN id. This is also the `ceiling`
-    completeness conjunct firing on a real instance — the one conjunct
-    `ceiling_nonvacuous` does not reach. -/
-theorem total_pins_to_its_member :
-    ∃ s, Evidence.corroboration (Label := Unit) s wNode.id ∈
-      basis wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
-  obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
-    total_carries_both_species wWellFormed wTagOf wClosureOk wPolicy wSnap wNode wNode_total
-      wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
-  have hid : wNode.id = i := by rw [hm]; rfl
-  rw [hid]
-  exact hcorr
-
-/-- `wNode` with an UNCOUNTED node above it: `wSnap` names id 1 only, so id 2
-    carries no evidence of its own. -/
-def wUncounted : Node Unit := .derived 2 () [wNode]
-
-/-- **The anonymous conclusion is degenerate, and the pinned one is not.** At
-    `wUncounted` — a genuine non-seed member of its own closure — the
-    anonymous conclusion is satisfied outright by the items `wSnap` supplies
-    for the DIFFERENT member below it, while the pinned conclusion is
-    refuted. `Total` necessarily fails here (last conjunct): were it to hold,
-    `total_carries_both_species` would supply the pin. That is the point —
-    the two conclusions are compared at a fixed member, which is where the
-    anonymous form's member-independence lived, and the theorem's own
-    hypotheses are untouched. -/
-theorem anonymous_basis_claim_is_degenerate :
-    wUncounted ∈ depclosure wUncounted ∧ wUncounted.seed? = false ∧
-      ((∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
-          ∃ s t, e = Evidence.corroboration s t) ∧
-        (∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
-          ∃ s t label, e = Evidence.vouch s t label)) ∧
-      ¬ (∃ s, Evidence.corroboration (Label := Unit) s wUncounted.id ∈
-          basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
-      ¬ Total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted := by
-  refine ⟨self_mem_depclosure wUncounted, by simp [wUncounted, Node.seed?], ⟨?_, ?_⟩, ?_, ?_⟩
-  · refine ⟨Evidence.corroboration () 1, ?_, (), 1, rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?]
-  · refine ⟨Evidence.vouch () 1 (), ?_, (), 1, (), rfl⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?]
-  · rintro ⟨s, hs⟩
-    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
-      classify, established, corroborated, Node.id, Node.seed?] at hs
-  · refine unclosed_member_defeats_total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted
-      wUncounted (self_mem_depclosure wUncounted) (by simp [wUncounted, Node.seed?]) ?_
-    simp [wUncounted, wNode, classify, established, wWellFormed, wTagOf, wPolicy, wSnap]
-
-end Strictness
-
--- ===========================================================================
 -- The trust surface is not a function of the record
 -- ===========================================================================
 
-/-! **A different question from both blocks above.** Non-vacuity asks whether
-`ceiling`'s hypotheses are inhabited; strictness asks whether a conclusion is
-degenerate. This section asks whether `openSurface` FACTORS through
-`recordOf` at all — whether the accounting could, in principle, be recomputed
-from the record alone rather than from `Node Payload` directly.
+/-! This section asks whether `openSurface` FACTORS through `recordOf` at all
+— whether the accounting could, in principle, be recomputed from the log a
+realization supplies rather than from `Node Payload` directly.
 
-**The witness.** `wNode` (already used above) and `wUntargeted` below share
+**The witness.** `wNode` (`Docimastic.Accounting`) and `wUntargeted` below share
 one shape: a single `.derived` node over one seed input, so `recCount` — and
 hence `countRecordOf e`, for any fixed `e : Entry` — agrees on both, *as the
 same function*, not merely as equal values (`countRealization`'s `recordOf`
@@ -802,12 +552,9 @@ seed-respecting (R2) realization is not obliged to retain, and
   NEED not determine it, and `countRealization` is a genuine
   `RecordRealization` witnessing that — one witness suffices to refute a
   universally-quantified `∃ F`.
-- It does not touch anything `ceiling`, `no_seed_discharged`,
-  `seeds_undischargeable_and_residual`, `ceiling_minimality`, or growth alignment already
-  established; those all consume `RecordRealization` for `Discharges`
-  (the scheme-world side), never as a purported *source* for
-  `openSurface` (the accounting-world side). This section is the first
-  place the two are compared directly. -/
+- It does not touch the seed residue, which consumes a realization only
+  for `Discharges`, never as a purported *source* for `openSurface`. This
+  section is the one place the two are compared directly. -/
 
 section RecordDoesNotDetermineTrustSurface
 
@@ -841,7 +588,7 @@ theorem wUntargeted_mem_own_openSurface :
     same `recCount` (both are one `.derived` node over one seed input), so
     the SAME function returns the SAME value at both. This is not "two
     records that happen to compute equal by coincidence of content," it is
-    one function, applied to two different accounting-world arguments,
+    one function, applied to two different artifacts,
     landing on one value — discharging vacuity guard 3 in its strongest
     form. -/
 theorem wNode_wUntargeted_recordOf_eq (e : Entry) :

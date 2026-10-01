@@ -1003,4 +1003,112 @@ theorem distance_anti_evidence_of_provenance_floor [DecidableEq Payload] (wellFo
   have hatt := vouched_of_established_not_closed wellFormed labelOf closureOk P σ i payload inputs hest hnc
   simp [hatt]
 
+-- ===========================================================================
+-- A witness closure
+-- ===========================================================================
+
+section Nonvacuity
+
+/-- The witness closure: a single derived node closing directly onto the
+    genesis seed — the neutral core's own instance of the base-bounded
+    `Total` shape `Instance.SuretyLite` also exhibits, so the core's
+    witnesses here and in `Docimastic.Realization` do not depend on that
+    instance package. -/
+def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
+
+def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩
+def wSnap : EvidenceRecord Unit Unit := [.vouch () 1 (), .corroboration () 1]
+def wWellFormed : Unit → Bool := fun _ => true
+def wTagOf : Unit → Unit := fun _ => ()
+def wClosureOk : Unit → Bool := fun _ => true
+
+theorem wNode_total : Total wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+  apply (total_iff_every_nonseed_closed wWellFormed wTagOf wClosureOk wPolicy wSnap wNode).mpr
+  intro m hmem hnotseed
+  have hlist : depclosure wNode = [Node.derived 1 () [Node.ground 0 true], Node.ground 0 true] := by
+    show depclosure (Node.derived 1 () [Node.ground 0 true]) = _
+    rw [depclosure]; simp [depclosure]
+  rw [hlist] at hmem
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+  rcases hmem with rfl | rfl
+  · simp [Docimastic.classify, established, corroborated, wWellFormed, wTagOf, wClosureOk,
+      wPolicy, wSnap, Node.id, Node.seed?]
+  · simp [Node.seed?] at hnotseed
+
+end Nonvacuity
+
+-- ===========================================================================
+-- Strictness of the per-member accounting conclusions
+-- ===========================================================================
+
+/-! **A different question from non-vacuity.** Non-vacuity asks whether a
+statement's hypotheses are inhabited. **Strictness** asks whether its
+CONCLUSION says more than the degenerate reading it replaced — this module's
+completeness theorems once concluded with an
+unconstrained `∃ e ∈ basis a, ∃ s t, e = .corroboration s t`, a sentence in
+which the member being spoken about does not occur, hence identical for
+every member and satisfiable, for a closure of any size, by a single counted
+item. A referee who reads the two sections as one learns nothing from
+either.
+
+The pair below fixes the per-member reading in place. `total_pins_to_its_member`
+extracts the pin from real data — it has no proof against the anonymous
+conclusion, so relaxing the statement breaks the build.
+`anonymous_basis_claim_is_degenerate` exhibits the gap directly: a legitimate
+non-seed closure member at which the anonymous conclusion holds and the
+pinned one is refuted. -/
+
+section Strictness
+
+/-- The pin, extracted at real data: over `wNode`'s `Total` closure the
+    counted corroboration names `wNode`'s OWN id: `total_carries_both_species`
+    firing on a real instance. -/
+theorem total_pins_to_its_member :
+    ∃ s, Evidence.corroboration (Label := Unit) s wNode.id ∈
+      basis wWellFormed wTagOf wClosureOk wPolicy wSnap wNode := by
+  obtain ⟨i, _payload, _inputs, hm, hcorr, _⟩ :=
+    total_carries_both_species wWellFormed wTagOf wClosureOk wPolicy wSnap wNode wNode_total
+      wNode (self_mem_depclosure wNode) (by simp [wNode, Node.seed?])
+  have hid : wNode.id = i := by rw [hm]; rfl
+  rw [hid]
+  exact hcorr
+
+/-- `wNode` with an UNCOUNTED node above it: `wSnap` names id 1 only, so id 2
+    carries no evidence of its own. -/
+def wUncounted : Node Unit := .derived 2 () [wNode]
+
+/-- **The anonymous conclusion is degenerate, and the pinned one is not.** At
+    `wUncounted` — a genuine non-seed member of its own closure — the
+    anonymous conclusion is satisfied outright by the items `wSnap` supplies
+    for the DIFFERENT member below it, while the pinned conclusion is
+    refuted. `Total` necessarily fails here (last conjunct): were it to hold,
+    `total_carries_both_species` would supply the pin. That is the point —
+    the two conclusions are compared at a fixed member, which is where the
+    anonymous form's member-independence lived, and the theorem's own
+    hypotheses are untouched. -/
+theorem anonymous_basis_claim_is_degenerate :
+    wUncounted ∈ depclosure wUncounted ∧ wUncounted.seed? = false ∧
+      ((∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
+          ∃ s t, e = Evidence.corroboration s t) ∧
+        (∃ e ∈ basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted,
+          ∃ s t label, e = Evidence.vouch s t label)) ∧
+      ¬ (∃ s, Evidence.corroboration (Label := Unit) s wUncounted.id ∈
+          basis wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted) ∧
+      ¬ Total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted := by
+  refine ⟨self_mem_depclosure wUncounted, by simp [wUncounted, Node.seed?], ⟨?_, ?_⟩, ?_, ?_⟩
+  · refine ⟨Evidence.corroboration () 1, ?_, (), 1, rfl⟩
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+      classify, established, corroborated, Node.id, Node.seed?]
+  · refine ⟨Evidence.vouch () 1 (), ?_, (), 1, (), rfl⟩
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+      classify, established, corroborated, Node.id, Node.seed?]
+  · rintro ⟨s, hs⟩
+    simp [basis, wUncounted, wNode, wSnap, wPolicy, wWellFormed, wTagOf, wClosureOk, depclosure,
+      classify, established, corroborated, Node.id, Node.seed?] at hs
+  · refine unclosed_member_defeats_total wWellFormed wTagOf wClosureOk wPolicy wSnap wUncounted
+      wUncounted (self_mem_depclosure wUncounted) (by simp [wUncounted, Node.seed?]) ?_
+    simp [wUncounted, wNode, classify, established, wWellFormed, wTagOf, wPolicy, wSnap]
+
+end Strictness
+
 end Docimastic
