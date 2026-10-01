@@ -129,6 +129,12 @@ theorem root_mem_parts {as : List (Node Payload)} {a : Node Payload} (h : a ∈ 
     a ∈ parts as :=
   mem_parts.mpr ⟨a, h, self_mem_depclosure a⟩
 
+/-- Fewer roots stand on fewer parts. -/
+theorem parts_subset_of_subset {as bs : List (Node Payload)} (h : bs ⊆ as) :
+    parts bs ⊆ parts as := fun _ hm =>
+  let ⟨b, hb, hm⟩ := mem_parts.mp hm
+  mem_parts.mpr ⟨b, h hb, hm⟩
+
 /-! ## Evidence names a part when ids are unique
 
 A part is a `Node` value, and evidence names an `id`. The two identities agree

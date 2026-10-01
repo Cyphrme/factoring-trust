@@ -737,6 +737,19 @@ theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : P
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
       ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
 
+/-- **Standing passes to fewer roots.** Standing on the seeds is antitone
+    in the roots: when a list of roots stands on its seeds, so does every
+    list drawn from it. It is not monotone in them: a root added later can
+    leave parts open until its own evidence arrives. -/
+theorem standsOnSeeds_of_subset (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {as bs : List (Node Payload)} (hsub : bs ⊆ as)
+    (h : StandsOnSeeds wellFormed labelOf closureOk P σ as) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ bs :=
+  (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ bs).mpr fun m hm =>
+    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp h m
+      (parts_subset_of_subset hsub hm)
+
 /-- **The provenance threshold persists** as the evidence record grows: a
     part established stays established, its well-formedness unchanged and
     its admitted vouch still on record (`established_iff`, `names_mono`). -/
