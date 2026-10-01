@@ -492,8 +492,12 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                 m_fail.append(f"row {r.old} -> {r.new} (restated): {r.new} is missing at the tip")
             elif r.old != r.new and r.old in tip:
                 m_fail.append(f"row {r.old} -> {r.new} (restated): {r.old} is still declared")
-            elif r.old == r.new and r.old in start and start[r.old].term == tip[r.old].term:
-                m_fail.append(f"row {r.old} (restated in place): its statement did not change")
+            elif r.old == r.new and r.old in start and start[r.old].term == tip[r.old].term \
+                    and not any(n.startswith(r.old + ".") and n in tip
+                                and renamed(d.term) != tip[n].term
+                                for n, d in start.items()):
+                m_fail.append(f"row {r.old} (restated in place): neither its statement nor that "
+                              f"of a name beneath it changed")
         if r.kind == "lost":
             if r.old != r.new:
                 m_fail.append(f"row {r.old} -> {r.new} (lost): new must be old")
@@ -545,7 +549,8 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
         row = governing(name)
         if row is not None:
             target = row.new + name[len(row.old):] if name.startswith(row.old) else name
-            if row.kind in ("generalized", "restated") and target in tip:
+            if (row.kind == "generalized" or (row.kind == "restated" and row.old == row.new)) \
+                    and target in tip:
                 image.setdefault(target, name)
             continue
         target = rename(name)
