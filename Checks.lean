@@ -275,6 +275,12 @@ info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Cl
 #print axioms Effective.NoBestRepair.no_greatest_below
 
 /--
+info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Clocks.iInter_member_not_certifiable
+
+/--
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in

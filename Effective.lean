@@ -9,6 +9,7 @@ import Effective.Necessity
 import Effective.NormalForm
 import Effective.Pins
 import Effective.NoBestRepair
+import Effective.Clocks
 
 /-!
 # Effective — the computable stratum
