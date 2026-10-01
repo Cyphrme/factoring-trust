@@ -143,7 +143,33 @@ decreasing_by
 theorem classify_rank_monotone {σ σ' : EvidenceRecord Signer Label} (hg : Factoring.Incl σ σ')
     (m : Node Payload) :
     classify wellFormed labelOf closureOk P σ m ≤ classify wellFormed labelOf closureOk P σ' m := by
-  sorry
+  cases m with
+  | ground i s => cases s <;> simp [classify, LE.le, Bucket.Le]
+  | derived i payload inputs =>
+      have hest : established wellFormed labelOf P σ i payload = true →
+          established wellFormed labelOf P σ' i payload = true := by
+        simp only [established, Bool.and_eq_true_iff]
+        exact fun h => ⟨h.1, any_persists hg h.2⟩
+      have hng : ∀ τ, classify wellFormed labelOf closureOk P τ (.derived i payload inputs) ≠ .given :=
+        fun τ h => by
+          have := (given_iff_seed wellFormed labelOf closureOk P τ _).mp h
+          simp [Node.seed?] at this
+      show Bucket.Le _ _
+      rcases classify_exhaustive wellFormed labelOf closureOk P σ (.derived i payload inputs)
+        with h | h | h | h
+      · exact absurd h (hng σ)
+      · rw [h]; exact hng σ'
+      · rw [h]
+        have he' := hest ((vouched_iff wellFormed labelOf closureOk P σ _).mp h).1
+        rcases classify_exhaustive wellFormed labelOf closureOk P σ' (.derived i payload inputs)
+          with h' | h' | h' | h'
+        · exact absurd h' (hng σ')
+        · have hv := (vouched_iff wellFormed labelOf closureOk P σ' (.derived i payload inputs)).mpr
+            ⟨he', by rw [h']; decide⟩
+          rw [h'] at hv; cases hv
+        · exact Or.inl h'
+        · exact Or.inr h'
+      · rw [h]; exact closedClaim_monotone wellFormed labelOf closureOk P σ σ' _ h hg
 
 /-- The evidence record that vouches for and corroborates every derived
     part of `a`'s closure, by the signers `s₀` and `s₁`. -/

@@ -262,6 +262,16 @@ theorem vouched_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label
     (m : Node Payload) :
     classify wellFormed labelOf closureOk P σ m = .vouched ↔
       estOf wellFormed labelOf P σ m = true ∧ classify wellFormed labelOf closureOk P σ m ≠ .closed := by
-  sorry
+  cases m with
+  | ground i s => cases s <;> simp [classify, estOf]
+  | derived i payload inputs =>
+      by_cases he : established wellFormed labelOf P σ i payload = true
+      · simp only [estOf, he, true_and]
+        constructor
+        · intro h hc; rw [h] at hc; cases hc
+        · intro hnc
+          simp only [classify, he, Bool.not_true] at hnc ⊢
+          split <;> simp_all
+      · simp [estOf, classify, he]
 
 end Evidence

@@ -216,7 +216,18 @@ theorem distance_eq_card_established [DecidableEq Payload] (wellFormed : Payload
     distance wellFormed labelOf closureOk P σ a =
       card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
         estOf wellFormed labelOf P σ m) := by
-  sorry
+  unfold distance
+  congr 1
+  apply List.filter_congr
+  intro m hm
+  have hnc : classify wellFormed labelOf closureOk P σ m ≠ .closed := by
+    simp only [openSurface, List.mem_filter] at hm
+    simpa using hm.2
+  by_cases h : estOf wellFormed labelOf P σ m = true
+  · simp [(vouched_iff wellFormed labelOf closureOk P σ m).mpr ⟨h, hnc⟩, h]
+  · have : classify wellFormed labelOf closureOk P σ m ≠ .vouched :=
+      fun hv => h ((vouched_iff wellFormed labelOf closureOk P σ m).mp hv).1
+    simp [this, h]
 
 /-- **`distance_eq_zero_of_total`**: `Total` forces `distance` to zero.
     `Total` puts every open-surface member into `.given` alone
