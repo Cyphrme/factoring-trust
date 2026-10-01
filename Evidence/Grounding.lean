@@ -311,6 +311,61 @@ theorem attainable_iff (as : List (Node Payload)) :
           · exact absurd rfl (hleaf _ hm i)
           · simp [Node.seed?] at hns
 
+/-- The evidence record that vouches, by `s₀`, for every derived part `as`
+    stands on. -/
+def vouchAll (s₀ : Signer) (as : List (Node Payload)) : EvidenceRecord Signer Label :=
+  (parts as).flatMap fun m => match m with
+    | .derived i p _ => [.vouch s₀ i (labelOf p)]
+    | .ground _ _ => []
+
+/-- **The provenance threshold, attainable.** Some evidence record brings
+    `as` to the provenance threshold exactly when no leaf it stands on is
+    anonymous, every derived part is well formed, and, where a part is
+    derived, the policy admits a voucher: `attainable_iff` without the
+    closure check and the corroborator. The witness is `vouchAll`, one
+    admitted vouch per derived part. -/
+theorem provenanceThreshold_attainable_iff (as : List (Node Payload)) :
+    (∃ σ : EvidenceRecord Signer Label, ProvenanceThreshold wellFormed labelOf P σ as) ↔
+      (∀ m ∈ parts as, ∀ i, m ≠ .ground i false) ∧
+        (∀ m ∈ parts as, ∀ i p xs, m = .derived i p xs → wellFormed p = true) ∧
+        ((∃ m ∈ parts as, ∃ i p xs, m = Node.derived i p xs) →
+          ∃ s, P.admittedVoucher s = true) := by
+  constructor
+  · rintro ⟨σ, h⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rintro m hm i rfl
+      obtain ⟨_, _, _, he, _⟩ := h _ hm rfl
+      cases he
+    · rintro m hm i p xs rfl
+      obtain ⟨_, _, _, he, hest⟩ := h _ hm rfl
+      cases he
+      exact ((established_iff wellFormed labelOf P σ _ _ xs).mp hest).1
+    · rintro ⟨m, hm, i, p, xs, rfl⟩
+      obtain ⟨_, _, _, he, hest⟩ := h _ hm rfl
+      cases he
+      obtain ⟨_, s, hs, -⟩ := (established_iff wellFormed labelOf P σ _ _ xs).mp hest
+      exact ⟨s, hs⟩
+  · rintro ⟨hleaf, hwf, hpol⟩
+    by_cases hd : ∃ m ∈ parts as, ∃ i p xs, m = Node.derived i p xs
+    · obtain ⟨s₀, hs₀⟩ := hpol hd
+      refine ⟨vouchAll labelOf s₀ as, fun m hm hns => ?_⟩
+      cases m with
+      | ground i s =>
+          cases s
+          · exact absurd rfl (hleaf _ hm i)
+          · simp [Node.seed?] at hns
+      | derived i p xs =>
+          refine ⟨i, p, xs, rfl, (established_iff wellFormed labelOf P _ i p xs).mpr
+            ⟨hwf _ hm i p xs rfl, s₀, hs₀, ?_⟩⟩
+          exact List.mem_flatMap.mpr ⟨_, hm, by simp⟩
+    · refine ⟨[], fun m hm hns => ?_⟩
+      cases m with
+      | derived i p xs => exact absurd ⟨_, hm, i, p, xs, rfl⟩ hd
+      | ground i s =>
+          cases s
+          · exact absurd rfl (hleaf _ hm i)
+          · simp [Node.seed?] at hns
+
 private theorem dc_leaf :
     depclosure (Node.derived 1 () [Node.ground 0 false] : Node Unit) =
       [Node.derived 1 () [Node.ground 0 false], Node.ground 0 false] := by
