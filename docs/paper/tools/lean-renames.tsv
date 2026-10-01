@@ -1,0 +1,3 @@
+old	new	kind	node	reason
+Checks.Laws.projectRoots	Checks.Roots.projectRoots	rename	P0	the one list of project roots every scan reads
+Checks.AxiomScan.projectRoots	Checks.Roots.projectRoots	replaced	P0	the one list of project roots; an Array, where the scan kept a List
