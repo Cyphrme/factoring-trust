@@ -65,11 +65,12 @@ is wrong for this artifact.
   the paper's claim markers by `docs/paper/tools/make_appendices.py`), one
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
   whose payloads are claims of the log (`Evidence/Endures.lean`).
-- The two grants: the commitment binds, which the model takes in the
-  commitment's definition and relates to computational binding by collision
-  extraction (`Factoring.collision_extraction_reduction`); and the verifier
-  that runs is the verifier specified. Where a grant is unmechanized, the
-  paper states it as prose and says so.
+- The two grants: the commitment's extension check is sound
+  (`Commitment.sound`), which a deployed commitment supplies by binding and
+  which collision extraction relates to computational binding
+  (`Factoring.collision_extraction_reduction`); and the verifier that runs is
+  the verifier specified. Where a grant is unmechanized, the paper states it
+  as prose and says so.
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
 minimal: the full surety/build model, the deployment (eml) bridge, and the
