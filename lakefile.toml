@@ -1,6 +1,10 @@
 name = "FactoringTrust"
 version = "0.1.0"
 keywords = ["math", "formal-verification"]
+# The libraries below, the default targets, and `Checks.Roots.projectRoots`
+# name the same set; `#roots_guard` fails the build otherwise, so a library
+# is added or removed in all three at once. Keep `defaultTargets` on one line:
+# the guard reads it from there.
 defaultTargets = ["Core", "Effective", "Transport", "Monimic", "Docimastic", "Instance", "Checks"]
 
 [leanOptions]

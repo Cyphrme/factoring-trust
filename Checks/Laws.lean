@@ -4,6 +4,7 @@ import Transport
 import Monimic
 import Docimastic
 import Instance
+import Checks.Roots
 import Lean.Elab.Command
 
 /-!
@@ -61,9 +62,8 @@ For one law `L`, the command traverses the value of each declaration in
    through `Iff.mp` it charges the entry's `mp` list, through `Iff.mpr` its
    `mpr` list, and used any other way both lists (a variable a `let` or
    `have` binds to `c`'s application is charged the same way at each use);
-3. otherwise, if `c` is declared in a module of this project (`Core`,
-   `Effective`, `Transport`, `Monimic`, `Docimastic`, `Instance`), its value is
-   traversed in turn, once per law;
+3. otherwise, if `c` is declared in a module of this project (a root in
+   `Checks.Roots.projectRoots`), its value is traversed in turn, once per law;
 4. otherwise (Lean's core library, Mathlib and other dependencies) it charges
    nothing and is not entered.
 
@@ -182,9 +182,6 @@ def halves : Array Halves :=
 
 /-! ## The traversal -/
 
-/-- The libraries whose declarations a traversal enters. -/
-def projectRoots : Array Name := #[`Core, `Effective, `Transport, `Monimic, `Docimastic, `Instance]
-
 /-- What a constant is to the traversal of one law's proofs. -/
 inductive Role where
   /-- A declaration of the law being traversed: charges nothing. -/
@@ -207,7 +204,8 @@ def role (env : Environment) (law : Law) (c : Name) : Role := Id.run do
   if let some h := halves.find? (·.decl == c) then return .halves h
   match env.getModuleIdxFor? c with
   | some idx =>
-    if projectRoots.contains env.header.moduleNames[idx]!.getRoot then .enter else .leaf
+    if Checks.Roots.projectRoots.contains env.header.moduleNames[idx]!.getRoot then .enter
+    else .leaf
   | none => .leaf
 
 /-- The traversal state: the nodes charged, the project declarations already

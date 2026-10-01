@@ -4,6 +4,7 @@ import Transport
 import Monimic
 import Docimastic
 import Instance
+import Checks.Roots
 import Checks.Laws
 import Checks.AxiomScan
 import Lean.Elab.Command
@@ -32,7 +33,7 @@ the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
 
-## Reading the five sections
+## Reading the six sections
 
 `#guard_msgs in #print axioms <name>` below is red/green: it fails the
 build the moment `<name>`'s printed axiom list stops matching the exact
@@ -51,7 +52,9 @@ anywhere in this project's own modules, reachable or not. The final section,
 `#axiom_scan` (`Checks.AxiomScan`), closes the same directive from the other
 side: not "no declared axiom", but "no declaration — flagship or not,
 reachable from one or not — depends on an axiom outside the three", which is
-what actually catches a stray `sorry`.
+what actually catches a stray `sorry`. The last section runs the structural
+gates: `#roots_guard` (`Checks.Roots`), which keeps every scan's notion of
+"this project" equal to the libraries the build has.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
@@ -1440,19 +1443,17 @@ named flagships; a foreign `axiom` sitting in a module nothing here calls
 would pass it untouched. `#print axioms` cannot answer "does an axiom exist
 anywhere in this project," only "does this one declaration depend on one."
 The command below closes that directive directly: it walks every constant
-in the current environment whose *module* falls under this project's own
-prefixes (`Core`, `Monimic`, `Docimastic`, `Instance`, `Effective`, `Transport`,
-`Checks`) — independent of whether any flagship reaches it — and fails
-elaboration, hence `lake build`, the moment one of them is an `axiom`. -/
+in the current environment whose *module* has a root in this project's own
+libraries (`Checks.Roots.projectRoots`) — independent of whether any
+flagship reaches it — and fails elaboration, hence `lake build`, the moment
+one of them is an `axiom`. -/
 
 open Lean Elab Meta in
 run_cmd do
   let env ← getEnv
-  let prefixes : List String :=
-    ["Core", "Monimic", "Docimastic", "Instance", "Effective", "Transport", "Checks"]
   let ownModule (n : Name) : Bool :=
     match env.getModuleIdxFor? n with
-    | some idx => prefixes.any (fun p => (toString env.header.moduleNames[idx]!).startsWith p)
+    | some idx => Checks.Roots.projectRoots.contains env.header.moduleNames[idx]!.getRoot
     | none => true -- declared directly in this file
   let axioms := env.constants.toList.filterMap fun (n, ci) =>
     if ci.isAxiom && ownModule n then some n else none
@@ -1476,3 +1477,14 @@ info: every project declaration uses at most propext, Classical.choice, Quot.sou
 -/
 #guard_msgs in
 #axiom_scan
+
+/-! ## The structural gates
+
+Each gate's module states its rule. Each fails the build on a violation,
+and the message pinned above it is what it prints when it passes. -/
+
+/--
+info: every imported module's root is a project or dependency root, and the lakefile's libraries and default targets are the project roots
+-/
+#guard_msgs in
+#roots_guard

@@ -4,7 +4,7 @@ import Transport
 import Monimic
 import Docimastic
 import Instance
-import Checks.Laws
+import Checks.Roots
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -25,8 +25,8 @@ reachable from a flagship or not.
 ## Scope
 
 `projectDecls` enumerates every `def`/`theorem`/`opaque` whose module falls
-under this project's own libraries (`Core`, `Effective`, `Transport`,
-`Monimic`, `Docimastic`, `Instance`, `Checks`), or has no recorded module at all
+under this project's own libraries (`Checks.Roots.projectRoots`), or has no
+recorded module at all
 — which means it was declared directly in the file currently being
 elaborated, i.e. `Checks.lean` itself invoking `#axiom_scan` at its own end.
 Treating that case as foreign would silently exempt the invoking file from
@@ -61,21 +61,13 @@ namespace Checks.AxiomScan
 
 open Lean Elab Command
 
-/-- This project's own library roots — the module roots `#axiom_scan`
-    treats as in scope. `Checks.Laws.projectRoots` is the single source for
-    the six libraries beneath `Checks`; `Checks` itself is added here, since
-    `Checks.Laws`'s own traversal has no reason to enter its own library and
-    this one does. -/
-def projectRoots : List Name :=
-  Checks.Laws.projectRoots.toList ++ [`Checks]
-
 /-- Whether `n` belongs to this project: its module's root is one of
-    `projectRoots`, or it has no recorded module because it was declared
-    directly in the file currently being elaborated (see the module
+    `Checks.Roots.projectRoots`, or it has no recorded module because it was
+    declared directly in the file currently being elaborated (see the module
     doc). -/
 def ownedByProject (env : Environment) (n : Name) : Bool :=
   match env.getModuleIdxFor? n with
-  | some idx => projectRoots.contains env.header.moduleNames[idx]!.getRoot
+  | some idx => Checks.Roots.projectRoots.contains env.header.moduleNames[idx]!.getRoot
   | none => true
 
 /-- The three axioms this development declares itself free of adding to. -/
