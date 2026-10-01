@@ -1,4 +1,5 @@
 import Core
+import Log
 import Effective
 import Transport
 import Monimic
@@ -72,6 +73,38 @@ the last checkpoint at which `moves.py` exited 0. Until then nothing here is wea
 or removed without the maintainer's consent.
 -/
 
+/-! ## Frozen copies, checkpoint 1
+
+The snapshot leg became the characterization at the discrete growth, and its
+own verifier went with it. The checkpoint 1.0 copy of the snapshot
+construction names that verifier, so it is frozen here, before it. -/
+
+namespace Checks.Strength.Base.ck1.Factoring
+
+variable {R : Type}
+
+section Verifiers
+
+variable {Comm W : Type}
+
+/-- Frozen: the snapshot verifier. -/
+def snapshotVerifier (C : R → Comm) (Chk : R → W → Prop) : Comm → R × W → Prop :=
+  fun h c => C c.1 = h ∧ Chk c.1 c.2
+
+/-- The snapshot verifier is the enduring verifier at the discrete growth, over
+    an injective commitment: the certificate's extension proof is any committed
+    value, and the extension check is equality. -/
+theorem snapshotVerifier.bridge (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w')
+    (Chk : R → W → Prop) (h : Comm) (c : R × W) (π : Comm) :
+    snapshotVerifier C Chk h c ↔
+      _root_.Factoring.enduringVerifier (_root_.Factoring.eqCommitment C hbind) Chk h
+        (c.1, c.2, π) :=
+  And.comm
+
+end Verifiers
+
+end Checks.Strength.Base.ck1.Factoring
+
 /-! ## Frozen copies, checkpoint 1.0
 
 The scheme was a structure at the list model, with its soundness flavors and
@@ -111,7 +144,7 @@ def snapshotScheme {Comm : Type}
     (Chk : _root_.Factoring.Record Entry → Cert → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) : Scheme Γ φ where
   Proof := _root_.Factoring.Record Entry × Cert
-  V := _root_.Factoring.snapshotVerifier Γ.C Chk
+  V := Checks.Strength.Base.ck1.Factoring.snapshotVerifier Γ.C Chk
   completeness := fun w ξ hφ =>
     let ⟨t, ht⟩ := (hChk w ξ).mp hφ
     ⟨(w, t), rfl, ht⟩
@@ -1398,6 +1431,76 @@ theorem Factoring.Verifiable {R X : Type} (S : Stratum.{u}) {Comm : Type} (eC : 
       _root_.Factoring.Verifiable S eC C reach φ :=
   ⟨fun ⟨P, eP, V, hD, hc, hs⟩ => ⟨⟨P, eP, V, hD, hc⟩, hs⟩,
     fun ⟨⟨P, eP, V, hD, hc⟩, hs⟩ => ⟨P, eP, V, hD, hc, hs⟩⟩
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 1 -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+universe u
+
+theorem Factoring.exists_undetermined_claim {Entry Context : Type}
+    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') : ∃ φ : Claim Entry Context, ¬ Determined φ :=
+  _root_.Factoring.exists_undetermined_claim [] hnt
+
+theorem Factoring.subsingleton_context_trivializes {Entry Context : Type}
+    (hsub : ∀ ξ ξ' : Context, ξ = ξ') : ∀ φ : Claim Entry Context, Determined φ :=
+  _root_.Factoring.subsingleton_context_trivializes hsub
+
+/-- Strength for the removed snapshot verifier's soundness, from the enduring
+    verifier's at the discrete growth, through the frozen verifier's bridge. -/
+theorem Factoring.snapshotVerifier_sound {R X : Type} {φ : R → X → Prop} {Comm W : Type}
+    {C : R → Comm} (hbind : ∀ w w', C w = C w' → w = w')
+    {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ w c, Base.ck1.Factoring.snapshotVerifier C Chk (C w) c → ∀ w' ξ, w = w' → φ w' ξ :=
+  fun w c hc w' ξ hw =>
+    _root_.Factoring.enduringVerifier_sound (_root_.Factoring.eqCommitment C hbind) hChk
+      (fun _ _ _ hφ hg => hg ▸ hφ) w (c.1, c.2, C w)
+      ((Base.ck1.Factoring.snapshotVerifier.bridge C hbind Chk (C w) c (C w)).mp hc) w' ξ hw
+
+/-! The guards cut at this checkpoint, each restated and proved from its
+successor without naming itself. -/
+
+/-- The snapshot leg, from the characterization at the discrete growth. -/
+theorem Factoring.snapshot {R X : Type} {S : Stratum.{u}} (hS : S.Closed) {Comm : Type}
+    {eR : S.Enc R} {eC : S.Enc Comm} (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w')
+    (hC : S.Fn eR eC C) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    _root_.Factoring.Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
+  (_root_.Factoring.characterization hS (eqCommitment C hbind) eC hC
+      (hS.dec_comp (f := fun p : Comm × (Comm × Comm) => (p.1, p.2.1)) hEq
+        (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
+    ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
+
+/-- Determination of a verifiable claim, from the collapse. -/
+theorem Factoring.Verifiable.determined {R X : Type} {S : Stratum.{u}} {φ : R → X → Prop}
+    {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {reach : R → R → Prop}
+    (hrefl : ∀ w, reach w w) (h : _root_.Factoring.Verifiable S eC C reach φ) :
+    Determined φ :=
+  let ⟨_, hA, _⟩ := _root_.Factoring.Verifiable.collapse hrefl h
+  fun w ξ ξ' => (hA w ξ).trans (hA w ξ').symm
+
+/-- Monotonicity of a claim verifiable along the growth, from the collapse. -/
+theorem Factoring.Verifiable.monotone {R X : Type} {S : Stratum.{u}} {φ : R → X → Prop}
+    {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {G : Growth R}
+    (h : _root_.Factoring.Verifiable S eC C G.grow φ) : Monotone G φ :=
+  (_root_.Factoring.Verifiable.collapse G.refl h).elim fun _ h' => h'.2
+
+/-- An exact admission check is a certifier: the two are the same data,
+    rearranged, so the statement is proved by unfolding. -/
+theorem Factoring.enforceable_iff_certifiable {R X : Type} {S : Stratum.{u}} (eR : S.Enc R)
+    (φ : R → X → Prop) :
+    Enforceable S eR φ ↔ Certifiable S eR φ :=
+  ⟨fun ⟨W, eW, Chk, hD, hs, hp⟩ =>
+      ⟨W, eW, Chk, hD, fun w ξ => ⟨hp w ξ, fun ⟨t, ht⟩ => hs w t ht ξ⟩⟩,
+    fun ⟨W, eW, Chk, hD, h⟩ =>
+      ⟨W, eW, Chk, hD, fun w t ht ξ => (h w ξ).mpr ⟨t, ht⟩, fun w ξ hφ => (h w ξ).mp hφ⟩⟩
 
 end Checks.Strength
 

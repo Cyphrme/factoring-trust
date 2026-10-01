@@ -1,5 +1,5 @@
 import Transport.Conservation
-import Core.Corollaries
+import Log.ListModel
 import Monimic.Composition
 
 /-!

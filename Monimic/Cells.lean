@@ -1,4 +1,5 @@
 import Core
+import Log.ListModel
 
 /-!
 # Monimic.Cells — the corrected cell table
@@ -83,27 +84,11 @@ theorem exists_undetermined_monotone (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
 determination gate (the module-doc convention above), so `C` is never a
 free coordinate here. -/
 
-/-! ## Row 3 — (D, C, ¬M), "trust the currency-holder" -/
+/-! ## Row 3 — (D, C, ¬M), "trust the currency-holder"
 
-/-- The single-record absence form, parametric in a
-    given entry `e` (the `Entry` parameter carries no assumed inhabitant, so
-    every witness extending a record takes its entry as a parameter — the
-    `present`/`absenceClaim` idiom). -/
-def absenceClaim (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∉ w
-
-theorem absenceClaim_determined (e : Entry) : Factoring.Determined (absenceClaim Context e) :=
-  fun _ _ _ => Iff.rfl
-
-/-- Non-monotone: `e` is absent from `[]`, but appending `e` makes it
-    present — the `[] → [e]` flip. -/
-theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
-    ¬ Factoring.Monotone (prefixGrowth Entry) (absenceClaim Context e) := by
-  intro hmono
-  have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
-  have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
-  exact (hmono [] [e] ξ h0 hext) (by simp)
-
-/-! Certifiability is annotated in `Effective.Cells` (this file stays
+The witness is the absence claim, `Factoring.absenceClaim`, a running example
+of part 1 (`Core.Verification.AtTheLog`): determined, and not monotone.
+Certifiability is annotated in `Effective.Cells` (this file stays
 Core-only). -/
 
 /-! ## Row 4 — (D, ¬C, M), "trust the voucher"

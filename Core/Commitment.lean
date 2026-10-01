@@ -1,4 +1,4 @@
-import Core.Model
+import Core.Verification.AtTheLog
 
 /-!
 # Commitment — the list model's commitment, and what binding costs
@@ -12,8 +12,8 @@ it (`prefix_commitment_binds`).
 Deliberately **not** a set of bare top-level axioms: binding **without** compression
 (`C = id` is a valid instance; binding-with-compression is unsatisfiable) only
 typechecks as a genuine non-vacuity witness if `Commitment` is a first-class structure
-with multiple inhabitants, not a global axiom. `idCommitment` below is exactly that
-witness.
+with multiple inhabitants, not a global axiom. `idCommitment` (`Log.ListModel`) is
+exactly that witness.
 -/
 
 namespace Factoring
@@ -37,16 +37,6 @@ theorem prefix_commitment_binds {Comm : Type}
   obtain ⟨π, hπ⟩ := Γ.complete w w (ext_refl w)
   obtain ⟨π', hπ'⟩ := Γ.complete w' w' (ext_refl w')
   exact ext_antisymm (Γ.sound w w' π (h ▸ hπ)) (Γ.sound w' w π' (h ▸ hπ'))
-
-/-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
-    itself (no cryptography, no compression). Confirms the `Commitment` structure's
-    fields are jointly satisfiable. -/
-def idCommitment : Commitment (prefixGrowth Entry) (Record Entry) where
-  C := id
-  VCProof := Unit
-  VC h₀ h _ := h₀ ⊑ h
-  sound _ _ _ h := h
-  complete _ _ h := ⟨(), h⟩
 
 /-! ## Incompressibility — binding's price, mechanized
 
@@ -94,7 +84,7 @@ The consequence belongs to the polynomial stratum and is why that stratum differ
 kind rather than degree from the ones above it: injectivity forces the codomain to
 receive all of `Record`, so a *succinct* commitment must surrender uniform
 information-theoretic soundness. Stating that quantitatively needs a size measure on
-`Entry`, which this package deliberately does not have (`Core.Model`); the
+`Entry`, which this package deliberately does not have (`Core.Verification.AtTheLog`); the
 `Bool` endpoint below is the qualitative form, and it is enough to fix the shape. -/
 
 /-- No verifier is both complete and sound at a collision. If `Cw w₁ = Cw w₂` while
@@ -136,43 +126,5 @@ theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
     (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
       (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
   no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
-
-/-! ## Deciding the prefix order
-
-`⊑` (`Ext`) is a bare `∃`, not decidable in general over an abstract `Entry`;
-under `[DecidableEq Entry]` a prefix check is a standard structural walk, so
-this section adds a computable decision procedure for `⊑`
-(`extDec`/`extDec_iff`). -/
-
-/-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
-    `w'` iff they agree element-wise up to `w`'s length. -/
-def extDec [DecidableEq Entry] : Record Entry → Record Entry → Bool
-  | [], _ => true
-  | _ :: _, [] => false
-  | a :: as, b :: bs => if a = b then extDec as bs else false
-
-theorem extDec_iff [DecidableEq Entry] :
-    ∀ w w' : Record Entry, extDec w w' = true ↔ w ⊑ w'
-  | [], w' => by simp [extDec, Ext]
-  | _ :: _, [] => by
-      simp only [extDec, Bool.false_eq_true, false_iff]
-      rintro ⟨u, hu⟩
-      simp at hu
-  | a :: as, b :: bs => by
-      simp only [extDec]
-      split
-      · rename_i hab
-        subst hab
-        rw [extDec_iff as bs]
-        constructor
-        · rintro ⟨u, hu⟩
-          exact ⟨u, by simp [hu]⟩
-        · rintro ⟨u, hu⟩
-          exact ⟨u, by simpa using hu⟩
-      · rename_i hab
-        simp only [Bool.false_eq_true, false_iff]
-        rintro ⟨u, hu⟩
-        simp at hu
-        exact hab hu.1.symm
 
 end Factoring

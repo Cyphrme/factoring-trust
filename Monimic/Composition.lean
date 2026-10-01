@@ -1,4 +1,4 @@
-import Core.Corollaries
+import Log.ListModel
 
 /-!
 # Monimic.Composition — does verifiability compose?
@@ -147,7 +147,7 @@ theorem or_closed_row1 {φ ψ : Claim Entry Context}
 no-op). `emptyClaim` is a genuine, non-degenerate non-monotone claim — "the record
 is empty" — true at `[]`, false the instant any entry is appended, driven by the
 record's own content at a supplied `e : Entry` (never manufactured: `Entry`,
-`Core.Model`'s own type parameter, carries no inhabitant of its own, matching
+`Core.Verification.AtTheLog`'s own type parameter, carries no inhabitant of its own, matching
 `Monimic.Grammar`'s `row3_nondegenerate` idiom). `contextClaim` is the world-reading analogue
 for `Determined`, literally `Factoring.exists_undetermined_claim`'s own witness. -/
 
@@ -175,15 +175,6 @@ theorem emptyClaim_not_monotone [Nonempty Context] (e : Entry) : ¬ Factoring.Mo
   have h0 : emptyClaim Entry Context [] (Classical.ofNonempty) := rfl
   have h1 : emptyClaim Entry Context [e] (Classical.ofNonempty) := hmono [] [e] (Classical.ofNonempty) h0 ⟨[e], rfl⟩
   injection h1
-
-/-- The world-reading witness `Factoring.exists_undetermined_claim` already builds
-    — reused here, not re-derived, for the `Determined` boundary. -/
-def contextClaim (Entry : Type) (ξ₁ : Context) : Claim Entry Context := fun _ ξ => ξ = ξ₁
-
-theorem contextClaim_not_determined (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
-    ∃ ξ₁ : Context, ¬ Factoring.Determined (contextClaim Entry ξ₁) := by
-  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
-  exact ⟨ξ₁, fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm)⟩
 
 /-! ### The naive universal is FALSE
 

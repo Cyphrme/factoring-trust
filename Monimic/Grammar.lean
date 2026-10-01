@@ -16,7 +16,7 @@ claims over another instance, an artifact's evidence record
 The grammar's `c ::= Q = v | c ∧ c | c ∨ c | c | k` and its three judgments
 `R ⊨ c`, `R ⊢ c ◁ π`, `R ⊢⁺ c ◁ π` are **not** re-mechanized here. The judgments
 already exist — `Factoring.Determined`/`Scheme`/`SnapshotSound`/`EnduringSound` (
-`Core.Schemes`) are exactly `⊨`/`⊢`/`⊢⁺` under other names, `⊢⁺` being
+`Core.Verification.Model`) are exactly `⊨`/`⊢`/`⊢⁺` under other names, `⊢⁺` being
 `EnduringSound` where `⊢` is `SnapshotSound`. What did not exist is the atomic
 query `Q = ⟨μ ; M ; f⟩ˢ ρ` as syntax with a denotation — `Term` below is that,
 and only that: the fold triple (measure, monoid, finalizer) plus a range, tagged
@@ -267,7 +267,7 @@ context pair** (two contexts whose measures disagree at some record, for the two
 world-measure rows). This generalizes the `Factoring.exists_undetermined_claim` /
 `Monimic.Cells` rows-2-and-5 idiom from a fixed concrete claim to an arbitrary
 term's abstract fields — the witness must be supplied because `Entry` and
-`Context` are bare parameters (`Core.Model` grants no inhabitant of either, and
+`Context` are bare parameters (`Core.Verification.AtTheLog` grants no inhabitant of either, and
 `[Nonempty Context]` alone is not enough to separate two values).
 
 **This is the honest gap**: `Term` as built admits
@@ -292,7 +292,7 @@ theorem uncheckedMoving_determined {M V : Type} (Γm : FoldMonoid M)
 
 /-- **Row 3, the ¬M half, honestly.** A `checkedMoving` term fails `Monotone` given a
     *separating entry*: a record `w` at which the term's claim holds, extended by one
-    entry `e` at which it fails — the `Instance.QueryProof.isTip_not_monotone` /
+    entry `e` at which it fails — the `Factoring.isTip_not_monotone` /
     `movingAbsence_not_monotone` idiom, transported from those concrete claims to the
     abstract fold. Both sides carry the term's own lower bound `a`, matching what
     `denote` actually unfolds to (`w.drop a`, not `w`). -/
@@ -578,7 +578,7 @@ theorem row4_nondegenerate :
 The same embedding measure, now exhibiting the negative half: at `w := []` the
 fold is empty (`isEmpty = true`); appending any single entry `e` makes it
 nonempty (`isEmpty = false`) — a genuine flip driven by the record's own content,
-parametric in `e : Entry` alone (`Entry`, `Core.Model`'s own type parameter,
+parametric in `e : Entry` alone (`Entry`, `Core.Verification.AtTheLog`'s own type parameter,
 carries no inhabitant, so `e` is supplied, never manufactured, matching the
 `isTip_not_monotone`/
 `absenceClaim_not_monotone` idiom already in this corpus). -/

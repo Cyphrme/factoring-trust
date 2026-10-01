@@ -46,10 +46,10 @@ namespace Effective.Necessity
 open Factoring Effective
 
 /-- **Drop the growth order — verify at a snapshot only.** Row 3's
-    single-record absence claim (`Monimic.Cells.absenceClaim`) has a
+    single-record absence claim (`Factoring.absenceClaim`) has a
     computable snapshot-sound scheme, so under snapshot-only verification it
     reads as fully verified; yet it is not `Monotone`
-    (`Monimic.Cells.absenceClaim_not_monotone`), so it admits no
+    (`Factoring.absenceClaim_not_monotone`), so it admits no
     enduringly-sound scheme at all. The full model — which verifies across
     growth, not at one snapshot — leaves this claim to whoever currently
     holds the currency the absence claim is about: the party who must
@@ -60,14 +60,14 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
       Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C Eq φ ∧
       ¬ Factoring.Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
-  refine ⟨Monimic.Cells.absenceClaim Context e, ?_, ?_⟩
+  refine ⟨Factoring.absenceClaim Context e, ?_, ?_⟩
   · exact (Factoring.snapshot computable_closed idCommitment.C
       (prefix_commitment_binds idCommitment) idCommitment_C_computable
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · intro h
-    exact Monimic.Cells.absenceClaim_not_monotone e ξ
+    exact Factoring.absenceClaim_not_monotone e ξ
       ((characterization_oracle idCommitment _).mp h).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence

@@ -38,7 +38,7 @@ variable {Entry : Type} [Primcodable Entry]
     negation of `entryMemComputable`'s membership predicate. -/
 theorem absenceClaim_certifiable (Context : Type) (e : Entry) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
-      (Monimic.Cells.absenceClaim Context e) :=
+      (Factoring.absenceClaim Context e) :=
   ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
@@ -66,10 +66,10 @@ theorem cell_inhabited (x : Cell) :
       iff_of_true (present_monotone e) rfl⟩⟩
   · obtain ⟨φ, hnd, hm⟩ := Monimic.Cells.exists_undetermined_monotone (Entry := Entry) hnt
     exact ⟨φ, exact_row2 hnd hm⟩
-  · refine ⟨Monimic.Cells.absenceClaim Bool e,
-      ⟨iff_of_true (Monimic.Cells.absenceClaim_determined e) rfl,
+  · refine ⟨Factoring.absenceClaim Bool e,
+      ⟨iff_of_true (Factoring.absenceClaim_determined e) rfl,
       iff_of_true (absenceClaim_certifiable Bool e) rfl,
-      iff_of_false (Monimic.Cells.absenceClaim_not_monotone e true) (by decide)⟩⟩
+      iff_of_false (Factoring.absenceClaim_not_monotone e true) (by decide)⟩⟩
   · refine ⟨stuckClaim Bool, ⟨iff_of_true (stuckClaim_determined Bool) rfl,
       iff_of_false (fun h => stuckClaim_not_certifiable Bool h) (by decide),
       iff_of_true (stuckClaim_monotone Bool) rfl⟩⟩

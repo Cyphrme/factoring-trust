@@ -1,17 +1,17 @@
-import Core.Factoring
+import Core.Verification.AtTheLog
 
 /-!
 # Growth — the monimograph class: growth that erases nothing
 
 A record is a finite list of entries, and how it grows is a separate choice: any
-reflexive relation (`Growth`), over which `Core.Factoring` states the
-characterization once. This module names the class of growths a monimograph
+reflexive relation (`Growth`), over which part 1
+(`Core.Verification.Characterization`) states the characterization once. This module names the class of growths a monimograph
 has — growth that erases nothing (`ErasesNothing`) — and characterizes it by
 Erasure: over any reflexive growth, every claim that an entry is present endures
 exactly when growth erases nothing (`presence_endures_iff_erases_nothing`), and
 at every stratum a verifier for every presence claim forces it
 (`erases_nothing_of_presence_verifiable`). Prefix growth (`prefixGrowth`,
-`Core.Model`, the list model) and element inclusion (`inclGrowth`, below, the
+`Core.Verification.AtTheLog`, the log) and element inclusion (`inclGrowth`, below, the
 order CALM's monotonicity lives over) are instances; growth that may overwrite
 is not (`Checks`).
 
@@ -30,23 +30,12 @@ universe u
 
 variable {Entry Context : Type}
 
-/-- Record space `R = Σ*` over an entry alphabet `Entry`: records are finite lists
-    of entries. How a record grows is a separate choice (`Growth`): by prefix
-    (`prefixGrowth`), by inclusion (`inclGrowth`), or any other reflexive
-    relation. (`|·|`, the poly-time-computable length measure, is not modeled
-    here; it is the effective stratum's proof-size bound, and this package does
-    not encode complexity bounds at all.) -/
-abbrev Record (Entry : Type) := List Entry
-
-/-- A claim is a predicate over worlds, `R × Ξ`. -/
-abbrev Claim (Entry Context : Type) := Record Entry → Context → Prop
-
 /-! ## Element inclusion, which is not a prefix order
 
 The order CALM's monotonicity is stated over is set inclusion on fact bases, not
 prefix on a log. `Incl` is its shape here: reflexive, transitive, and **not**
 antisymmetric — so it is not a partial order at all, and prefix's
-antisymmetry (`ext_antisymm`, `Core.Model`) has no analogue. `characterization` holds over it regardless. -/
+antisymmetry (`ext_antisymm`, `Core.Verification.AtTheLog`) has no analogue. `characterization` holds over it regardless. -/
 
 /-- Element inclusion: every entry of `w` occurs in `w'`. -/
 def Incl (w w' : Record Entry) : Prop := ∀ e, e ∈ w → e ∈ w'
@@ -70,7 +59,7 @@ theorem incl_not_antisymm (e : Entry) :
   · simp
 
 /-- Non-vacuity witness for the inclusion instance, mirroring
-    `Core.Commitment.idCommitment`: `Comm := Record`, `C := id`, the extension check
+    `idCommitment` (`Log.ListModel`): `Comm := Record`, `C := id`, the extension check
     inclusion itself. -/
 def inclIdCommitment : Commitment (inclGrowth Entry) (Record Entry) where
   C := id
@@ -95,13 +84,6 @@ re-checked as the record grows. -/
     growth satisfies this is a monimograph. Prefix and inclusion growth are
     instances (`Checks`); growth that may overwrite is not. -/
 def ErasesNothing (G : Growth (Record Entry)) : Prop := ∀ w w', G.grow w w' → Incl w w'
-
-/-- The claim that the entry `e` is present in the record. -/
-def present (Context : Type) (e : Entry) : Claim Entry Context := fun w _ => e ∈ w
-
-/-- A presence claim reads only the record. -/
-theorem present_determined (e : Entry) : Determined (present Context e) :=
-  fun _ _ _ => Iff.rfl
 
 /-- Growth erases nothing exactly when every presence claim is monotone over
     it. The backward direction reads monotonicity at any one context. -/

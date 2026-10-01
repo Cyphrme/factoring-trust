@@ -35,8 +35,7 @@ def listConstants : Array Name := #[``Factoring.prefixGrowth, ``Factoring.Ext]
 
 /-- The `Core` modules still allowed to use the list model. -/
 def allowlist : Array Name :=
-  #[`Core, `Core.CollisionExtraction, `Core.Commitment, `Core.Corollaries, `Core.Factoring,
-    `Core.Growth, `Core.Model]
+  #[`Core.CollisionExtraction, `Core.Commitment, `Core.Growth]
 
 /-- The source file of a module, relative to the package root. -/
 def sourceFile (m : Name) : System.FilePath :=

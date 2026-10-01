@@ -1,11 +1,11 @@
-import Core.Factoring
+import Core.Verification.Model
 
 /-!
 # Design — what the record carries, and the least residue
 
 The trichotomy takes the record as given. A domain chooses part of it: which
 facts the record carries beside what it already holds. This module compares
-those choices, over the model `Core.Factoring` states.
+those choices, over the model `Core.Verification.Model` states.
 
 * A **design** `o : R → X → D` says what the record carries at record `w` in
   context `ξ`: a verifier reads the designed record `(w, o w ξ)`. The growth
@@ -142,13 +142,6 @@ inductive Owed where
   | witness
   | voucher
   | watcher
-
-/-- `φ` is certifiable given the context at `S`: a checker in `S` reading the
-    record and the context together decides `φ`. This is what is left to check
-    once a witness has supplied the context, and no design enters it. -/
-def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R → X → Prop) :
-    Prop :=
-  Certifiable S (S.prod eR eX) (fun (p : R × X) (_ : Unit) => φ p.1 p.2)
 
 /-- **Over an admissible design, certifiability given the context is
     certifiability under the design, on the claims the design determines.** Let

@@ -1,4 +1,5 @@
 import Core
+import Log
 import Effective
 import Transport
 import Monimic
@@ -70,6 +71,10 @@ For one law `L`, the command traverses the value of each declaration in
 The arguments of every application are traversed, including those passed to
 a registered biconditional.
 
+A declaration may sit in at most one row, `sufficiency` included: the
+traversal charges the first row it finds, so a second row would be charged by
+nothing. `#rests_on` fails when any declaration is in two.
+
 ## Output
 
 One `info` message, one line per law in the order of `laws`:
@@ -104,12 +109,12 @@ structure Halves where
   /-- Charged when the proof uses `Iff.mpr` of it. -/
   mpr : Array String
 
-/-- The characterization's sufficiency: the soundness of the two verifiers the
-    reverse legs build, and the packaged enduring construction. -/
+/-- The characterization's sufficiency: the soundness of the verifier the
+    reverse leg builds, which the snapshot leg reuses at the discrete growth,
+    and the packaged enduring construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
-    ``Factoring.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
@@ -128,7 +133,7 @@ def laws : Array Law := #[
       ``Factoring.erases_nothing_of_presence_verifiable,
       ``Effective.presence_endures_iff_erases_nothing] },
   { name := "Admission"
-    decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
+    decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"
     decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
       ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
@@ -307,6 +312,14 @@ open Elab Command in
     not from a use in the proof. -/
 elab "#rests_on" : command => do
   let known := (laws.push sufficiency).map (·.name)
+  -- `role` charges the first row a declaration is in, so a declaration in two
+  -- rows would charge only one of them, silently.
+  let rows := (laws.push sufficiency).toList
+  for (row, i) in rows.zipIdx do
+    for other in rows.drop (i + 1) do
+      for d in row.decls do
+        if other.decls.contains d then
+          throwError "#rests_on: {d} is registered under both {row.name} and {other.name}"
   for h in halves do
     for n in h.mp ++ h.mpr do
       unless known.contains n do

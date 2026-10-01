@@ -84,3 +84,16 @@ Checks.Strength.Base.Factoring	Checks.Strength.Base.ck1_0.Factoring	rename	1	che
 Checks.Strength.Base.Transport	Checks.Strength.Base.ck1_0.Transport	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
 Checks.Strength.Base.Instance	Checks.Strength.Base.ck1_0.Instance	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
 Checks.Strength.Base.Docimastic	Checks.Strength.Base.ck1_0.Docimastic	rename	1	checkpoint 1.0's frozen copies, under that checkpoint's identifier
+Monimic.Cells.absenceClaim	Factoring.absenceClaim	rename	1	a running example of part 1, at the log
+Monimic.Cells.absenceClaim_determined	Factoring.absenceClaim_determined	rename	1	a running example of part 1, at the log
+Monimic.Cells.absenceClaim_not_monotone	Factoring.absenceClaim_not_monotone	rename	1	a running example of part 1, at the log
+Monimic.Composition.contextClaim	Factoring.contextClaim	rename	1	a running example of part 1, at the log
+Monimic.Composition.contextClaim_not_determined	Factoring.contextClaim_not_determined	rename	1	a running example of part 1, at the log
+Instance.QueryProof.isTip	Factoring.isTip	rename	1	a running example of part 1, at the log
+Instance.QueryProof.isTip_determined	Factoring.isTip_determined	rename	1	a running example of part 1, at the log
+Instance.QueryProof.isTip_not_monotone	Factoring.isTip_not_monotone	rename	1	a running example of part 1, at the log
+Factoring.exists_undetermined_claim	Factoring.exists_undetermined_claim	generalized	1	stated over any record type
+Factoring.subsingleton_context_trivializes	Factoring.subsingleton_context_trivializes	generalized	1	stated over any record type
+Factoring.snapshotVerifier	Checks.Strength.Base.ck1.Factoring.snapshotVerifier	frozen	1	removed with the snapshot leg's own construction
+Factoring.snapshotVerifier	Factoring.enduringVerifier	replaced	1	the snapshot leg is the characterization at the discrete growth, whose verifier is the enduring one over the equality commitment
+Factoring.snapshotVerifier_sound	Factoring.enduringVerifier_sound	replaced	1	the enduring verifier's soundness at the equality commitment

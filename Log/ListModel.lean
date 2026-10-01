@@ -1,31 +1,26 @@
-import Core.Schemes
+import Core
 
 /-!
-# Corollaries — the oracle forms, EALM, the cures and corners, and the order of failure
+# Log, the list model
 
-The characterization's consequences at the list model:
+The log is the running example's record: a finite list of entries growing by
+appending (`Core.Verification.AtTheLog`). This module reads part 1's results
+there, at the oracle stratum, where certifiability is determination
+(`oracle_certifiable_iff`):
 
-* **the oracle forms** — at the oracle stratum certifiability is determination,
-  so an enduring scheme exists iff the claim is determined and monotone
+* an enduring scheme exists iff the claim is determined and monotone
   (`characterization_oracle`), a snapshot scheme iff it is determined
-  (`snapshot_oracle`), and for a determined claim endurance is monotonicity
-  (`endurance_iff_monotone`, EALM);
-* the **determination gate** — a claim that is not record-determined admits no scheme
-  at any stratum, since the underlying fact (`Verifiable.determined`)
-  does not depend on the verifier's certifiability at all. It is the determination
-  trilemma's impossibility corner (offline, sound, complete: pick two), the CAP
-  reading, as `eon_trilemma_impossibility` below is the monotonicity one;
-* **the EON trilemma's impossibility corner** — no scheme for a **non-monotone**
-  claim is both offline and eternal. Offline is not a separate hypothesis:
-  `Scheme.V`'s type already excludes record/oracle/clock/`ξ` access, so every
-  `Scheme` in this model is offline by construction — what remains to state is
-  the impossibility content itself, a direct consequence of
-  `characterization_oracle`'s forward direction;
-* **the cures** — an existential entry-claim is monotone (`existsEntry_monotone`),
-  and pinning a claim to an anchor record makes it monotone
-  (`asOf_monotone`), hence enduring (`asOf_enduring`);
-* **`failureMode`** — the three conditions checked in order, the first that
-  fails being the mode, at any stratum over any growth.
+  (`snapshot_oracle`, over the binding prefix growth forces), and for a
+  determined claim endurance is monotonicity (`endurance_iff_monotone`, EALM);
+* the impossibility corners at the log: a claim the record does not determine
+  has no snapshot scheme (`determination_gate`, the CAP reading), and a claim
+  that is not monotone has no enduring one (`eon_trilemma_impossibility`, the
+  EON reading);
+* the cures at the log: an existential entry-claim is monotone
+  (`existsEntry_monotone`), and pinning a claim to an anchor record makes it
+  monotone (`asOf_monotone`), hence enduring (`asOf_enduring`);
+* the identity commitment, the non-vacuity witness of `Commitment` at the log
+  (`idCommitment`), and a decision procedure for the prefix order (`extDec`).
 -/
 
 namespace Factoring
@@ -33,6 +28,16 @@ namespace Factoring
 section ListModel
 
 variable {Entry Context : Type}
+
+/-- Non-vacuity witness: `Comm := Record`, `C := id`, and `VC` the extension relation
+    itself (no cryptography, no compression). Confirms the `Commitment` structure's
+    fields are jointly satisfiable. -/
+def idCommitment : Commitment (prefixGrowth Entry) (Record Entry) where
+  C := id
+  VCProof := Unit
+  VC h₀ h _ := h₀ ⊑ h
+  sound _ _ _ h := h
+  complete _ _ h := ⟨(), h⟩
 
 /-- **The characterization at the oracle.** A claim has an enduring scheme iff
     it is determined and monotone over prefix growth: `characterization` at
@@ -174,127 +179,48 @@ theorem asOf_eq_asOfAlong (w_t : Record Entry) (φ : Claim Entry Context) :
 
 end ListModel
 
-/-! ## `failureMode` — the ordered gates
+section Decide
 
-`Certifiable.determined`, `snapshot`, and
-`characterization` are three separately-stated facts that share a
-nesting: determination gates everything, certifiability additionally gates
-snapshot verification, monotonicity additionally gates enduring
-verification. `failureMode` below is the single evaluator that makes
-"verification fails in order, and the first failing gate is the mode" a
-theorem rather than a reading of three theorems side by side. It is indexed
-by the stratum and by the growth, as the characterization it orders is: over
-any records, any reflexive growth and any stratum, it repackages the same
-three facts and introduces no new axiom or hypothesis beyond theirs. The list
-model at the oracle is one instance; at the computable stratum the
-certifiability case is inhabited (`Checks`). -/
+variable {Entry : Type}
 
-/-- The three gates a scheme's existence is checked against, in the order the
-    paper's prose checks them: nothing downstream of a failed gate is
-    reachable, so `failureMode` never needs to look past the first one that
-    fails. -/
-inductive Factor where
-  | determination
-  | certifiability
-  | monotonicity
-  deriving DecidableEq, Repr
+/-! ## Deciding the prefix order
 
-section FailureMode
+`⊑` (`Ext`) is a bare `∃`, not decidable in general over an abstract `Entry`;
+under `[DecidableEq Entry]` a prefix check is a standard structural walk, so
+this section adds a computable decision procedure for `⊑`
+(`extDec`/`extDec_iff`). -/
 
-universe u
+/-- Decision procedure for `⊑` given decidable equality on `Entry`: `w` is a prefix of
+    `w'` iff they agree element-wise up to `w`'s length. -/
+def extDec [DecidableEq Entry] : Record Entry → Record Entry → Bool
+  | [], _ => true
+  | _ :: _, [] => false
+  | a :: as, b :: bs => if a = b then extDec as bs else false
 
-variable {R X : Type} (S : Stratum.{u}) (eR : S.Enc R) (G : Growth R)
+theorem extDec_iff [DecidableEq Entry] :
+    ∀ w w' : Record Entry, extDec w w' = true ↔ w ⊑ w'
+  | [], w' => by simp [extDec, Ext]
+  | _ :: _, [] => by
+      simp only [extDec, Bool.false_eq_true, false_iff]
+      rintro ⟨u, hu⟩
+      simp at hu
+  | a :: as, b :: bs => by
+      simp only [extDec]
+      split
+      · rename_i hab
+        subst hab
+        rw [extDec_iff as bs]
+        constructor
+        · rintro ⟨u, hu⟩
+          exact ⟨u, by simp [hu]⟩
+        · rintro ⟨u, hu⟩
+          exact ⟨u, by simpa using hu⟩
+      · rename_i hab
+        simp only [Bool.false_eq_true, false_iff]
+        rintro ⟨u, hu⟩
+        simp at hu
+        exact hab hu.1.symm
 
-open Classical in
-/-- **`failureMode S eR G φ`**: the least condition that fails for `φ`, at the
-    stratum `S` over records growing by `G`, `none` when all three hold.
-    `Determined`, `Certifiable`, and `Monotone` carry no `Decidable` instance
-    in general, so the branching goes through `Classical.propDecidable` —
-    licensed by `Classical.choice`, already in every theorem's axiom budget
-    here, and consumed by this `def` for the branching alone. -/
-noncomputable def failureMode (φ : R → X → Prop) : Option Factor :=
-  if Determined φ then
-    if Certifiable S eR φ then
-      if Monotone G φ then none else some .monotonicity
-    else some .certifiability
-  else some .determination
-
-/-- **The four ways `failureMode` can land**, read off its own `ite`
-    nesting by hand (no `split_ifs` — `Core` stays Mathlib-free, and that
-    tactic lives in `Mathlib.Tactic.SplitIfs`). Every downstream theorem below
-    case-splits on this rather than re-unfolding `failureMode` itself. -/
-theorem failureMode_cases (φ : R → X → Prop) :
-    (¬ Determined φ ∧ failureMode S eR G φ = some .determination) ∨
-    (Determined φ ∧ ¬ Certifiable S eR φ ∧
-      failureMode S eR G φ = some .certifiability) ∨
-    (Certifiable S eR φ ∧ ¬ Monotone G φ ∧
-      failureMode S eR G φ = some .monotonicity) ∨
-    (Certifiable S eR φ ∧ Monotone G φ ∧ failureMode S eR G φ = none) := by
-  unfold failureMode
-  by_cases hd : Determined φ
-  · by_cases hc : Certifiable S eR φ
-    · by_cases hm : Monotone G φ
-      · exact Or.inr (Or.inr (Or.inr ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_pos hm]⟩))
-      · exact Or.inr (Or.inr (Or.inl ⟨hc, hm, by rw [if_pos hd, if_pos hc, if_neg hm]⟩))
-    · exact Or.inr (Or.inl ⟨hd, hc, by rw [if_pos hd, if_neg hc]⟩)
-  · exact Or.inl ⟨hd, by rw [if_neg hd]⟩
-
-variable {S eR G}
-
-/-- **Base case.** Once `failureMode` reaches `.determination`, no verifier of
-    either soundness flavor exists, at the stratum or any other, over any
-    commitment function: a verifier sound along any reflexive relation —
-    equality for the snapshot, the growth for endurance — forces
-    determination (`Verifiable.determined`). -/
-theorem failureMode_determination_no_scheme {Comm : Type} {eC : S.Enc Comm} (C : R → Comm)
-    {reach : R → R → Prop} (hrefl : ∀ w, reach w w) {φ : R → X → Prop}
-    (h : failureMode S eR G φ = some .determination) :
-    ¬ Verifiable S eC C reach φ := by
-  rcases failureMode_cases S eR G φ with ⟨hnd, _⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩ | ⟨_, _, heq⟩
-  · exact fun hv => hnd (hv.determined hrefl)
-  · exact absurd (h.symm.trans heq) (by decide)
-  · exact absurd (h.symm.trans heq) (by decide)
-  · exact absurd (h.symm.trans heq) (by decide)
-
-/-- **Snapshot level.** A snapshot verifier exists iff `failureMode` has not
-    stopped at `.determination` or `.certifiability` — i.e. is `none` or
-    `.monotonicity`, the one condition snapshot verification never depends
-    on. Exactly `snapshot`, repackaged through `failureMode`. -/
-theorem failureMode_le_certifiability_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
-    (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') (hC : S.Fn eR eC C)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    (failureMode S eR G φ = none ∨ failureMode S eR G φ = some .monotonicity) ↔
-      Verifiable S eC C Eq φ := by
-  rw [snapshot hS C hbind hC hEq φ]
-  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨hc, _, heq⟩ | ⟨hc, _, heq⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun hc => absurd hc.determined hnd⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun hc => absurd hc hnc⟩
-  · rw [heq]
-    exact ⟨fun _ => hc, fun _ => Or.inr rfl⟩
-  · rw [heq]
-    exact ⟨fun _ => hc, fun _ => Or.inl rfl⟩
-
-/-- **Enduring level.** An enduring verifier exists iff every gate passes —
-    `failureMode` is `none`. Exactly `characterization`, repackaged
-    through `failureMode`. -/
-theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
-    (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    failureMode S eR G φ = none ↔ Verifiable S eC Γ.C G.grow φ := by
-  rw [characterization hS Γ eπ hC hVC φ]
-  rcases failureMode_cases S eR G φ with ⟨hnd, heq⟩ | ⟨_, hnc, heq⟩ | ⟨_, hnm, heq⟩ | ⟨hc, hm, heq⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc.determined hnd⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨hc, _⟩ => absurd hc hnc⟩
-  · rw [heq]
-    exact ⟨fun h => absurd h (by decide), fun ⟨_, hm⟩ => absurd hm hnm⟩
-  · rw [heq]
-    exact ⟨fun _ => ⟨hc, hm⟩, fun _ => rfl⟩
-
-end FailureMode
+end Decide
 
 end Factoring

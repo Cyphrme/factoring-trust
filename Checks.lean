@@ -1,4 +1,5 @@
 import Core
+import Log
 import Effective
 import Transport
 import Monimic
@@ -74,10 +75,16 @@ info: 'Factoring.characterization' does not depend on any axioms
 #print axioms Factoring.characterization
 
 /--
-info: 'Factoring.snapshot' does not depend on any axioms
+info: 'Factoring.Verifiable.collapse' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Factoring.snapshot
+#print axioms Factoring.Verifiable.collapse
+
+/--
+info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.characterization_of_writeOnce
 
 /--
 info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
@@ -174,18 +181,6 @@ info: 'Factoring.endurance_iff_monotone' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms Factoring.endurance_iff_monotone
-
-/--
-info: 'Factoring.Verifiable.determined' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Verifiable.determined
-
-/--
-info: 'Factoring.Verifiable.monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Verifiable.monotone
 
 /--
 info: 'Effective.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -634,12 +629,6 @@ info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classi
 #print axioms Effective.certifiableUnder_iff_given
 
 /--
-info: 'Factoring.enforceable_iff_certifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.enforceable_iff_certifiable
-
-/--
 info: 'Factoring.writeOnce_iff' does not depend on any axioms
 -/
 #guard_msgs in
@@ -771,7 +760,7 @@ open Factoring
     genuine restriction over a genuinely two-valued context, not a vacuous
     one, for any entry alphabet. -/
 example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Factoring.Determined φ :=
-  exists_undetermined_claim ⟨true, false, by decide⟩
+  exists_undetermined_claim [] ⟨true, false, by decide⟩
 
 /-- (b), first half: the `(D, ¬C, M)` witness's non-certifiability, at
     `Entry := ℕ` under Mathlib's `Denumerable ℕ` — the alphabet hypothesis

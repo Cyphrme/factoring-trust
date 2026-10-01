@@ -8,10 +8,10 @@ Two results are stated without the stratum's closure, and must stay so, and
 one result must not be derived from the characterization. `#directions`
 fails the build when either direction is reversed.
 
-* **D1.** The readings of a verifiable claim as determined and as monotone
-  hold at any stratum. Their statements use neither `Stratum.Closed` nor
-  `Stratum.Fn`: they are not conditions of the closure the
-  characterization needs.
+* **D1.** The collapse of a verifiable claim, from which its readings as
+  determined and as monotone follow, holds at any stratum. Its statement
+  uses neither `Stratum.Closed` nor `Stratum.Fn`: it is not a condition of
+  the closure the characterization needs.
 * **D2.** Admission is its own law, not a corollary of the
   characterization. The statements of its declarations use neither closure
   constant, and no proof reached from theirs names
@@ -23,8 +23,8 @@ fails the build when either direction is reversed.
   characterization and also on a mention it would not, such as an unused
   `have`.
 
-"Uses" is direct use: a constant the statement's own term names. Both
-readings are about a verifiable claim, and `Verifiable` mentions the
+"Uses" is direct use: a constant the statement's own term names. The
+collapse is about a verifiable claim, and `Verifiable` mentions the
 stratum's maps in its definition; what D1 forbids is a hypothesis on the
 statement, not the stratum the statement is about.
 
@@ -54,8 +54,8 @@ structure Table where
 
 /-- The governed names. -/
 def table : Table where
-  readings := #[``Factoring.Verifiable.determined, ``Factoring.Verifiable.monotone]
-  admission := #[``Factoring.writeOnce_iff, ``Factoring.enforceable_iff_certifiable]
+  readings := #[``Factoring.Verifiable.collapse]
+  admission := #[``Factoring.writeOnce_iff]
   closure := #[``Factoring.Stratum.Closed, ``Factoring.Stratum.Fn]
   characterization := ``Factoring.characterization
 

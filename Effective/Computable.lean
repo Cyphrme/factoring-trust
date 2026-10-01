@@ -1,4 +1,5 @@
 import Core
+import Log.ListModel
 import Mathlib.Computability.Halting
 
 /-!
@@ -62,10 +63,10 @@ instance.
 
 ## The snapshot-only leg: raw `Comm` equality, not `VC`
 
-The enduring construction's verifier checks `Γ.VC`; the snapshot-only construction
-(`Factoring.snapshotVerifier`) instead checks `Γ.C c.1 = h` by **raw equality**, since a
-snapshot verifier commits to *this* record, not one reached from an earlier one via
-monotonicity. At the decidable-Lean waypoint that equality needs its own hypothesis
+The enduring construction's verifier checks `Γ.VC`; the snapshot leg is the same
+construction at the discrete growth (`Factoring.eqCommitment`), whose extension check
+is **raw equality** of committed values, since a snapshot verifier commits to *this*
+record, not one reached from an earlier one via monotonicity. At the decidable-Lean waypoint that equality needs its own hypothesis
 (`Decidable (a = b)` on `Comm`, unrelated to `Chk` or `Γ.VC`'s decidability). At the
 computable stratum that hypothesis **dissolves**: equality on any `[Primcodable Comm]`
 type is `PrimrecRel` via Mathlib's encode-then-compare construction (`Primrec.eq`),

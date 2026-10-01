@@ -1,4 +1,5 @@
 import Core
+import Log.ListModel
 import Docimastic.Accounting
 
 /-!
@@ -184,7 +185,7 @@ decreasing_by
   omega
 
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
-    in a single `Entry` — `Entry`, `Core.Model`'s own type parameter, carries
+    in a single `Entry` — `Entry`, `Core.Verification.AtTheLog`'s own type parameter, carries
     no inhabitedness assumption, so this (like every entry-parametric witness
     in the corpus, e.g. `Factoring.present`) takes one as a
     hypothesis rather than manufacturing it. -/

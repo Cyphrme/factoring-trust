@@ -27,7 +27,7 @@ abstract: |
   <!-- obl:gram-composition final:proved/machine via:Monimic.Composition.and_closed_row1, Monimic.Composition.or_closed_row1, Effective.Composition.and_closed_row1_comp, Effective.Composition.or_closed_row1_comp, Monimic.Composition.and_contamination, Monimic.Composition.and_contamination_not_universal -->
   <!-- obl:gram-interval final:proved/machine via:Docimastic.total_subset_provenance_floor, Docimastic.provenance_floor_interior_climbing, Docimastic.provenance_floor_not_total, Docimastic.ProvenanceFloor, Docimastic.distance_eq_nonseed_surface_of_provenance_floor, Docimastic.distance_anti_evidence_of_provenance_floor -->
   <!-- obl:gram-two-calculi final:proved/machine via:Docimastic.openSurface_not_function_of_record -->
-  <!-- obl:abs-demonstration final:proved/machine via:Instance.QueryProof.queryClaim_enduring_exists, Instance.QueryProof.isTip_not_monotone -->
+  <!-- obl:abs-demonstration final:proved/machine via:Instance.QueryProof.queryClaim_enduring_exists, Factoring.isTip_not_monotone -->
   <!-- obl:abs-liveness-retro status:dispatchable target:cited via:citation register (rfc6962 to-add; source read 2026-09-06) -->
   <!-- obl:abs-break final:proved/machine via:Factoring.no_uniform_soundness_over_bool -->
   <!-- obl:abs-axioms final:proved/machine via:Checks.lean -->

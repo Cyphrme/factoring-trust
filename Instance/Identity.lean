@@ -1,4 +1,5 @@
 import Core
+import Log.ListModel
 
 /-!
 # Instance.Identity — Equivocation: two views of a record, and why disagreement endures
@@ -333,7 +334,7 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     (`splitClaim_determined`), so the context argument is immaterial; the
     equivalence is stated for an arbitrary `ξ`.
 
-    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Model`'s
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Verification.AtTheLog`'s
     own type parameter) is bare and uninterpreted — no constructors, no
     case-splitting principle, and no equality decision procedure derivable from
     its own declaration alone. So `[DecidableEq Entry]` is never manufactured
