@@ -1,24 +1,19 @@
-import Transport.Conservation
-import Effective.Connectives
+import Effective.Computable
 
 /-!
 # Effective.Conservation — the certifiability clause of Conservation
 
 Conservation says a neutral extension neither cures nor creates the trust a
-claim owes. `Transport.Conservation` states the extension as the coproduct
+claim owes. `Core.Carrying.AtTheLog` states the extension as the coproduct
 alphabet `EntryR ⊕ New` and the neutral move as the erasure pullback
 `erasurePullback EntryR New φ = φ ∘ π`, where `π` strips the new entries, and
 proves that the pullback preserves and reflects determination and
 monotonicity (`erasurePullback_determined_iff`, `erasurePullback_monotone_iff`).
 This module adds the third condition at the computable stratum:
 the pullback preserves and reflects certifiability
-(`erasurePullback_certifiable_iff`).
-
-Both directions reindex a checker along a computable map of records
-(`Effective.Connectives.certifiable_comp`).
-Preservation reads the original checker at `π w'`; reflection reads the
-pullback's checker at `ι̂ w`, the record embedded in the larger alphabet, and
-`π ∘ ι̂ = id` (`pi_iotaHat`) brings it back to `w`.
+(`erasurePullback_certifiable_iff`). It is Conservation's certifiability
+clause (`conservation_certifiable_iff`) at the retraction `π ∘ ι̂ = id`, both
+maps computable.
 
 This is not the carrying lift of `Effective.Lifting`: that lift reads a claim
 through carried commitments and confers monotonicity, while the erasure
@@ -27,7 +22,7 @@ pullback leaves every condition where it was.
 
 namespace Effective.Conservation
 
-open Factoring Transport Effective
+open Factoring Effective
 
 variable (EntryR New : Type) [Primcodable EntryR] [Primcodable New] {Context : Type}
 
@@ -51,11 +46,8 @@ theorem iotaHat_computable : Computable (iotaHat EntryR New) :=
 theorem erasurePullback_certifiable_iff {φ : Claim EntryR Context} :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record (EntryR' EntryR New)))
         (erasurePullback EntryR New φ) ↔
-      Factoring.Certifiable computable (inferInstance : Primcodable (Record EntryR)) φ := by
-  refine ⟨fun h => ?_, Effective.Connectives.certifiable_comp (pi_computable EntryR New) id⟩
-  obtain ⟨W, eW, Chk, hChk, hφ⟩ :=
-    Effective.Connectives.certifiable_comp (iotaHat_computable EntryR New) id h
-  exact ⟨W, eW, Chk, hChk, fun w ξ => by
-    simpa only [erasurePullback, pi_iotaHat] using hφ w ξ⟩
+      Factoring.Certifiable computable (inferInstance : Primcodable (Record EntryR)) φ :=
+  conservation_certifiable_iff computable_closed (pi EntryR New) (iotaHat EntryR New)
+    (pi_iotaHat EntryR New) (pi_computable EntryR New) (iotaHat_computable EntryR New)
 
 end Effective.Conservation

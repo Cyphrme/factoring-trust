@@ -1,14 +1,18 @@
 name = "FactoringTrust"
 version = "0.1.0"
 keywords = ["math", "formal-verification"]
-defaultTargets = ["Core", "Effective", "Transport", "Monimic", "Docimastic", "Instance", "Checks"]
+# The libraries below, the default targets, and `Checks.Roots.projectRoots`
+# name the same set; `#roots_guard` fails the build otherwise, so a library
+# is added or removed in all three at once. Keep `defaultTargets` on one line:
+# the guard reads it from there.
+defaultTargets = ["Core", "Log", "Effective", "Evidence", "Checks"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 relaxedAutoImplicit = false
 
 # Only `Effective` imports Mathlib (the computable stratum's `ComputablePred`/
-# `Primcodable` vocabulary); `Core`, `Transport`, `Monimic`, and `Docimastic` stay
+# `Primcodable` vocabulary); `Core`, `Log`, and `Evidence` stay
 # Mathlib-free by not importing it, per the project boundary's per-package TCB
 # discipline.
 [[require]]
@@ -20,19 +24,13 @@ rev = "v4.29.1"
 name = "Core"
 
 [[lean_lib]]
+name = "Log"
+
+[[lean_lib]]
 name = "Effective"
 
 [[lean_lib]]
-name = "Transport"
-
-[[lean_lib]]
-name = "Monimic"
-
-[[lean_lib]]
-name = "Docimastic"
-
-[[lean_lib]]
-name = "Instance"
+name = "Evidence"
 
 [[lean_lib]]
 name = "Checks"

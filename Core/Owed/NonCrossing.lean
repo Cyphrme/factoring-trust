@@ -1,0 +1,363 @@
+import Core.Owed.Owes
+
+/-!
+# Part 4: non-crossing
+
+The model has three free settings, each with a trivial value: the context
+hidden or recorded, the stratum `S` or the oracle, the growth `G` or
+equality. At each of the eight settings, verification is exactly the
+conjunction of the conditions whose coordinate is live there, and no failure
+of one condition is repaired by a change of another's coordinate
+(`non_crossing`).
+
+Recording the context is a record of its own: the record is `R × X`, growth
+moves only the `R` part (`withCtx`), the claim is read there with no context
+left (`recorded`), and a commitment to `G` gives one to that growth
+(`Commitment.withCtx`). A recorded claim is determined (`recorded_determined`)
+and is monotone exactly when the claim is (`monotone_recorded_iff`).
+
+## The eight settings, each with only its own premises
+
+| Context | Stratum | Growth | Verification is | Premises |
+|:--|:--|:--|:--|:--|
+| hidden | `S` | `G` | certifiable ∧ monotone | `S.Closed`, `Fn C`, `VC ∈ Dec` |
+| hidden | `S` | equality | certifiable | `S.Closed`, `Fn C`, injective `C`, equality on `Comm` decided |
+| hidden | oracle | `G` | determined ∧ monotone | none |
+| hidden | oracle | equality | determined | injective `C` |
+| recorded | `S` | `G` | certifiable given the context ∧ monotone | `S.Closed`, `Fn C`, `VC ∈ Dec`, equality on `X` decided |
+| recorded | `S` | equality | certifiable given the context | `S.Closed`, `Fn C`, injective `C`, equality on `Comm` and on `X` decided |
+| recorded | oracle | `G` | monotone | none |
+| recorded | oracle | equality | always | injective `C` |
+
+Each line is its own lemma (`non_crossing_<hidden|recorded>_<S|oracle>_<G|eq>`),
+and `non_crossing` is their conjunction, each line carrying only its own
+premises. They hold for any commitment to a reflexive growth; the four lines
+along equality ask only for the commitment function, since no growth enters
+them.
+
+## The two faces
+
+* **The hidden face** reads `Certifiable` over the record alone. Its four
+  lines take exactly five verdict patterns, the five verification classes
+  (`Effective.Profiles.hidden_patterns`): determination, then certifiability
+  given the context or monotonicity, then both. Determination reappears on
+  its oracle lines.
+* **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
+  each party owed is the failure of verification at the setting that
+  trivializes the other two coordinates, so trust owed ranges over the cube
+  of profiles over determination, certifiability given the context and
+  monotonicity (`Profile`). The statement is made at the bare record, which
+  every design reduces to (`Core.Owed.DesignReduction`).
+
+The three conditions are then a sufficient statistic of verification: two
+claims receive the same verdict at all eight settings exactly when they have
+the same profile (`verdicts_iff_profile`). That every profile occurs, so that
+none of the three can be dropped, is a fact of the computable stratum
+(`Effective.Profiles.cube_realized`).
+
+## The faces of a failure
+
+A failure of one condition blocks verification at every setting where that
+condition's coordinate is live, whatever the other two coordinates are, and
+at any commitment function and reflexive reach (`determination_face`,
+`stratum_face`, `growth_face`). These are the three
+pick-two impossibilities as the cube's three directions: an undetermined claim has no
+verifier with the context hidden, at any stratum, commitment or reflexive
+reach (the reading behind CAP); a claim not certifiable given the context has
+none at the stratum (the reading behind Rice's theorem); a claim that
+is not monotone has none along the growth (EON).
+-/
+
+namespace Factoring
+
+universe u
+
+variable {R X : Type} {S : Stratum.{u}}
+
+/-! ## The context recorded -/
+
+/-- Growth with the context recorded: the record is `R × X`, and growth moves
+    only the `R` part. -/
+def withCtx (G : Growth R) : Growth (R × X) :=
+  ⟨fun p q => G.grow p.1 q.1 ∧ p.2 = q.2, fun p => ⟨G.refl p.1, rfl⟩⟩
+
+/-- A claim read over the record with the context recorded; its own context is
+    `Unit`. -/
+def recorded (φ : R → X → Prop) : R × X → Unit → Prop := fun p _ => φ p.1 p.2
+
+/-- A commitment to `G` gives one to the recorded growth: the committed value
+    carries the context beside the record's. -/
+def Commitment.withCtx {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) :
+    Commitment (withCtx (X := X) G) (Comm × X) where
+  C p := (Γ.C p.1, p.2)
+  VCProof := Γ.VCProof
+  VC h₀ h π := Γ.VC h₀.1 h.1 π ∧ h₀.2 = h.2
+  sound _ _ π h := ⟨Γ.sound _ _ π h.1, h.2⟩
+  complete _ _ h := let ⟨π, hπ⟩ := Γ.complete _ _ h.1; ⟨π, hπ, h.2⟩
+
+theorem monotone_recorded_iff {G : Growth R} {φ : R → X → Prop} :
+    Monotone (withCtx G) (recorded φ) ↔ Monotone G φ :=
+  ⟨fun h w w' ξ hφ hg => h (w, ξ) (w', ξ) () hφ ⟨hg, rfl⟩,
+   fun h p q _ hφ ⟨hg, he⟩ => by
+     obtain ⟨w, ξ⟩ := p; obtain ⟨w', ξ'⟩ := q; cases he; exact h w w' ξ hφ hg⟩
+
+/-- A recorded claim is determined: its only context is `Unit`. -/
+theorem recorded_determined (φ : R → X → Prop) : Determined (recorded φ) :=
+  fun _ u u' => by cases u; cases u'; exact Iff.rfl
+
+/-- An injective commitment function stays injective with the context
+    recorded. -/
+private theorem withCtx_injective {Comm : Type} {C : R → Comm}
+    (hbind : ∀ w w', C w = C w' → w = w') :
+    ∀ p q : R × X, (C p.1, p.2) = (C q.1, q.2) → p = q :=
+  fun _ _ h => by
+    have h1 := congrArg Prod.fst h
+    have h2 := congrArg Prod.snd h
+    exact Prod.ext (hbind _ _ h1) h2
+
+/-! ## The eight settings -/
+
+section Lines
+
+variable {G : Growth R} {Comm : Type} {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm}
+
+/-- Context hidden, stratum `S`, growth `G`: certifiable and monotone. -/
+theorem non_crossing_hidden_S_G (hS : S.Closed) (Γ : Commitment G Comm)
+    (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ :=
+  characterization hS Γ eπ hC hVC φ
+
+/-- Context hidden, stratum `S`, equality: certifiable. Along equality no
+    growth enters, so the line asks only for the commitment function. -/
+theorem non_crossing_hidden_S_eq (hS : S.Closed) (C : R → Comm)
+    (hC : S.Fn eR eC C) (hbind : ∀ w w', C w = C w' → w = w')
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
+  snapshot hS C hbind hC hEq φ
+
+/-- Context hidden, the oracle, growth `G`: determined and monotone. -/
+theorem non_crossing_hidden_oracle_G (Γ : Commitment G Comm) (φ : R → X → Prop) :
+    Verifiable oracle () Γ.C G.grow φ ↔ Determined φ ∧ Monotone G φ :=
+  (characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
+    (and_congr_left' (oracle_certifiable_iff φ))
+
+/-- Context hidden, the oracle, equality: determined. -/
+theorem non_crossing_hidden_oracle_eq (C : R → Comm)
+    (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
+    Verifiable oracle () C Eq φ ↔ Determined φ :=
+  (snapshot (eR := ()) oracle_closed C hbind trivial trivial φ).trans (oracle_certifiable_iff φ)
+
+/-- Context recorded, stratum `S`, growth `G`: certifiable given the context,
+    and monotone. -/
+theorem non_crossing_recorded_S_G (hS : S.Closed) (Γ : Commitment G Comm)
+    (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+      CertifiableGiven S eR eX φ ∧ Monotone G φ := by
+  have hC' : S.Fn (S.prod eR eX) (S.prod eC eX) (Γ.withCtx (X := X)).C :=
+    hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd
+  have hVC' : S.Dec (S.prod (S.prod eC eX) (S.prod (S.prod eC eX) eπ))
+      (fun p => (Γ.withCtx (X := X)).VC p.1 p.2.1 p.2.2) :=
+    hS.dec_and
+      (hS.dec_comp (f := fun p : (Comm × X) × ((Comm × X) × Γ.VCProof) =>
+          (p.1.1, p.2.1.1, p.2.2)) hVC
+        (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst)
+          (hS.fn_pair (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
+            (hS.fn_comp hS.fn_snd hS.fn_snd))))
+      (hS.dec_comp (f := fun p : (Comm × X) × ((Comm × X) × Γ.VCProof) =>
+          (p.1.2, p.2.1.2)) hEqX
+        (hS.fn_pair (hS.fn_comp hS.fn_snd hS.fn_fst)
+          (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_fst hS.fn_snd))))
+  exact (characterization hS (Γ.withCtx (X := X)) eπ hC' hVC' (recorded φ)).trans
+    (and_congr Iff.rfl monotone_recorded_iff)
+
+/-- Context recorded, stratum `S`, equality: certifiable given the context. -/
+theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
+    (hC : S.Fn eR eC C) (hbind : ∀ w w', C w = C w' → w = w')
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    Verifiable S (S.prod eC eX) (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔
+      CertifiableGiven S eR eX φ := by
+  have hC' : S.Fn (S.prod eR eX) (S.prod eC eX) (fun p : R × X => (C p.1, p.2)) :=
+    hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd
+  have hEq' : S.Dec (S.prod (S.prod eC eX) (S.prod eC eX)) (fun p => p.1 = p.2) := by
+    have h := hS.dec_and
+      (hS.dec_comp (f := fun p : (Comm × X) × (Comm × X) => (p.1.1, p.2.1)) hEq
+        (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp hS.fn_fst hS.fn_snd)))
+      (hS.dec_comp (f := fun p : (Comm × X) × (Comm × X) => (p.1.2, p.2.2)) hEqX
+        (hS.fn_pair (hS.fn_comp hS.fn_snd hS.fn_fst) (hS.fn_comp hS.fn_snd hS.fn_snd)))
+    exact (congrArg (S.Dec _) (funext fun p => propext Prod.ext_iff.symm)) ▸ h
+  exact snapshot hS _ (withCtx_injective hbind) hC' hEq' (recorded φ)
+
+/-- Context recorded, the oracle, growth `G`: monotone. -/
+theorem non_crossing_recorded_oracle_G (Γ : Commitment G Comm) (φ : R → X → Prop) :
+    Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+      Monotone G φ :=
+  (characterization (eR := ()) oracle_closed (Γ.withCtx (X := X)) () trivial trivial
+    (recorded φ)).trans
+    ⟨fun h => monotone_recorded_iff.mp h.2,
+      fun h => ⟨(oracle_certifiable_iff _).mpr (recorded_determined φ),
+        monotone_recorded_iff.mpr h⟩⟩
+
+/-- Context recorded, the oracle, equality: every claim. -/
+theorem non_crossing_recorded_oracle_eq (C : R → Comm)
+    (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
+    Verifiable oracle () (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔ True :=
+  ((snapshot (eR := ()) oracle_closed _ (withCtx_injective hbind) trivial trivial
+    (recorded φ)).trans (oracle_certifiable_iff _)).trans
+    ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
+
+/-- **Non-crossing.** At each of the eight settings, verification is exactly
+    the conjunction of the conditions whose coordinate is live there; each
+    line carries only its own premises. -/
+theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop) :
+    (S.Closed → S.Fn eR eC Γ.C →
+      S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2) →
+      (Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ)) ∧
+    (S.Closed → S.Fn eR eC Γ.C → (∀ w w', Γ.C w = Γ.C w' → w = w') →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
+      (Verifiable S eC Γ.C Eq φ ↔ Certifiable S eR φ)) ∧
+    (Verifiable oracle () Γ.C G.grow φ ↔ Determined φ ∧ Monotone G φ) ∧
+    ((∀ w w', Γ.C w = Γ.C w' → w = w') → (Verifiable oracle () Γ.C Eq φ ↔ Determined φ)) ∧
+    (S.Closed → S.Fn eR eC Γ.C →
+      S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2) →
+      S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+        CertifiableGiven S eR eX φ ∧ Monotone G φ)) ∧
+    (S.Closed → S.Fn eR eC Γ.C → (∀ w w', Γ.C w = Γ.C w' → w = w') →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
+        CertifiableGiven S eR eX φ)) ∧
+    (Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔ Monotone G φ) ∧
+    ((∀ w w', Γ.C w = Γ.C w' → w = w') →
+      (Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ) ↔ True)) :=
+  ⟨fun hS hC hVC => non_crossing_hidden_S_G hS Γ eπ hC hVC φ,
+    fun hS hC hbind hEq => non_crossing_hidden_S_eq hS Γ.C hC hbind hEq φ,
+    non_crossing_hidden_oracle_G Γ φ,
+    fun hbind => non_crossing_hidden_oracle_eq Γ.C hbind φ,
+    fun hS hC hVC hEqX => non_crossing_recorded_S_G hS Γ eπ hC hVC hEqX φ,
+    fun hS hC hbind hEq hEqX => non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX φ,
+    non_crossing_recorded_oracle_G Γ φ,
+    fun hbind => non_crossing_recorded_oracle_eq Γ.C hbind φ⟩
+
+/-! ## Trust owed, read off the settings -/
+
+/-- **Each party owed is the failure of verification at the setting that
+    trivializes the other two coordinates**, at the bare record, which every
+    design reduces to (`Core.Owed.DesignReduction`): the witness at the
+    oracle with the context hidden and equality; the voucher at the stratum
+    with the context recorded and equality; the watcher at the oracle with the
+    context recorded and growth. Each line carries only its own premises. -/
+theorem owes_iff_setting (Γ : Commitment G Comm) (φ : R → X → Prop) :
+    ((∀ w w', Γ.C w = Γ.C w' → w = w') →
+      (Owes S eR eX G (fun _ _ => ()) φ .determination ↔ ¬ Verifiable oracle () Γ.C Eq φ)) ∧
+    (S.Closed → S.Fn eR eC Γ.C → (∀ w w', Γ.C w = Γ.C w' → w = w') →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      (Owes S eR eX G (fun _ _ => ()) φ .certifiability ↔
+        ¬ Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ))) ∧
+    (Owes S eR eX G (fun _ _ => ()) φ .monotonicity ↔
+      ¬ Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)) :=
+  ⟨fun hbind => (not_congr determinedUnder_const_iff).trans
+      (not_congr (non_crossing_hidden_oracle_eq Γ.C hbind φ)).symm,
+    fun hS hC hbind hEq hEqX =>
+      (not_congr (non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX φ)).symm,
+    (not_congr (non_crossing_recorded_oracle_G Γ φ)).symm⟩
+
+/-- **The three conditions are a sufficient statistic of verification.** Two
+    claims receive the same verdict at all eight settings exactly when they
+    agree on determination, certifiability given the context and
+    monotonicity. Forward, the three are read off three lines (the oracle with
+    the context hidden and equality; the stratum with the context recorded and
+    equality; the oracle with the context recorded and growth). Back, every
+    line is a function of the three, the hidden lines at the stratum through
+    certifiability as determination with certifiability given the context
+    (`certifiable_iff_det_given_at`). -/
+theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
+    ((Verifiable S eC Γ.C G.grow φ ↔ Verifiable S eC Γ.C G.grow ψ) ∧
+      (Verifiable S eC Γ.C Eq φ ↔ Verifiable S eC Γ.C Eq ψ) ∧
+      (Verifiable oracle () Γ.C G.grow φ ↔ Verifiable oracle () Γ.C G.grow ψ) ∧
+      (Verifiable oracle () Γ.C Eq φ ↔ Verifiable oracle () Γ.C Eq ψ) ∧
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
+        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded ψ)) ∧
+      (Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+        Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
+      (Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
+        Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded ψ))) ↔
+    ((Determined φ ↔ Determined ψ) ∧
+      (CertifiableGiven S eR eX φ ↔ CertifiableGiven S eR eX ψ) ∧
+      (Monotone G φ ↔ Monotone G ψ)) := by
+  have l1 := fun χ => (non_crossing_hidden_S_G hS Γ eπ hC hVC χ).trans
+    (and_congr_left' (certifiable_iff_det_given_at (eR := eR) hS eX))
+  have l2 := fun χ => (non_crossing_hidden_S_eq hS Γ.C hC hbind hEq χ).trans
+    (certifiable_iff_det_given_at (eR := eR) hS eX)
+  have l3 := non_crossing_hidden_oracle_G (X := X) Γ
+  have l4 := non_crossing_hidden_oracle_eq (X := X) Γ.C hbind
+  have l5 := non_crossing_recorded_S_G hS Γ eπ hC hVC hEqX
+  have l6 := non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX
+  have l7 := non_crossing_recorded_oracle_G (X := X) Γ
+  have l8 := non_crossing_recorded_oracle_eq (X := X) Γ.C hbind
+  constructor
+  · rintro ⟨-, -, -, h4, -, h6, h7, -⟩
+    exact ⟨(l4 φ).symm.trans (h4.trans (l4 ψ)), (l6 φ).symm.trans (h6.trans (l6 ψ)),
+      (l7 φ).symm.trans (h7.trans (l7 ψ))⟩
+  · rintro ⟨hd, hg, hm⟩
+    exact ⟨(l1 φ).trans ((and_congr (and_congr hd hg) hm).trans (l1 ψ).symm),
+      (l2 φ).trans ((and_congr hd hg).trans (l2 ψ).symm),
+      (l3 φ).trans ((and_congr hd hm).trans (l3 ψ).symm),
+      (l4 φ).trans (hd.trans (l4 ψ).symm),
+      (l5 φ).trans ((and_congr hg hm).trans (l5 ψ).symm),
+      (l6 φ).trans (hg.trans (l6 ψ).symm),
+      (l7 φ).trans (hm.trans (l7 ψ).symm),
+      (l8 φ).trans (l8 ψ).symm⟩
+
+/-! ## The faces of a failure -/
+
+/-- **The determination face (CAP).** An undetermined claim has no verifier
+    with the context hidden: at any stratum, commitment function and reflexive
+    reach. No other hypothesis. -/
+theorem determination_face {φ : R → X → Prop} (hnd : ¬ Determined φ) {T : Stratum.{u}}
+    {Comm' : Type} {e : T.Enc Comm'} (C : R → Comm') {reach : R → R → Prop}
+    (hrefl : ∀ w, reach w w) : ¬ Verifiable T e C reach φ :=
+  fun h => hnd (h.determined hrefl)
+
+end Lines
+
+/-- **The growth face (EON).** A claim that is not monotone has no verifier
+    along the growth `G`, the context hidden or recorded: at any stratum and
+    any commitment function. No other hypothesis. -/
+theorem growth_face {G : Growth R} {φ : R → X → Prop} (hnm : ¬ Monotone G φ) :
+    (∀ {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (C : R → Comm),
+      ¬ Verifiable T e C G.grow φ) ∧
+    (∀ {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (C : R × X → Comm),
+      ¬ Verifiable T e C (withCtx G).grow (recorded φ)) :=
+  ⟨fun _ _ h => hnm h.monotone, fun _ _ h => hnm (monotone_recorded_iff.mp h.monotone)⟩
+
+/-- **The stratum face (the reading behind Rice's theorem).** At a closed
+    stratum, a claim not certifiable has no verifier with the context hidden,
+    and a claim not certifiable given the context has none with the context
+    recorded: at any admissible commitment function and any reflexive reach,
+    the growth or equality. A claim not certifiable given the context is not
+    certifiable either (`certifiable_iff_det_given_at`), so it fails at all
+    four settings at the stratum. -/
+theorem stratum_face (hS : S.Closed) {eR : S.Enc R} {φ : R → X → Prop} :
+    (¬ Certifiable S eR φ → ∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm)
+      {reach : R → R → Prop}, S.Fn eR e C → (∀ w, reach w w) →
+        ¬ Verifiable S e C reach φ) ∧
+    (∀ eX : S.Enc X, ¬ CertifiableGiven S eR eX φ → ∀ {Comm : Type} (e : S.Enc Comm)
+      (C : R × X → Comm) {reach : R × X → R × X → Prop}, S.Fn (S.prod eR eX) e C →
+        (∀ p, reach p p) → ¬ Verifiable S e C reach (recorded φ)) :=
+  ⟨fun hnc {_} _ _ {_} hC hrefl h => hnc (h.certifiable hS hC hrefl),
+    fun _ hng {_} _ _ {_} hC hrefl h => hng (h.certifiable hS hC hrefl)⟩
+
+
+end Factoring

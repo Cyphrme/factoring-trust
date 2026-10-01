@@ -1,10 +1,10 @@
 import Effective.NonCertifiable
-import Transport.Lifting
+import Core
 
 /-!
 # Effective.Lifting — computable certifiability, invariant on the factoring
 
-`Transport.Lifting`'s `lift` carries a claim `ψ`, settled over one record
+`Core.Carrying.Image`'s `lift` carries a claim `ψ`, settled over one record
 alphabet, into a second alphabet through a carrier `embed` and a commitment
 `CA`. This module shows that computable certifiability, over any `Primcodable`
 alphabet, is preserved and reflected by that same lift, and that a claim no
@@ -40,7 +40,8 @@ both results have inhabited hypotheses.
 `lift_snapshot_scheme_iff` states the positive link these stuck results are
 the contrapositive of, as the pair of its two halves: over a B commitment
 with computable `C`, a computable snapshot-sound scheme for the lifted claim
-exists exactly when A's claim is computably certifiable.
+exists whenever A's claim is computably certifiable, and, for an injective
+carrier and commitment, only then.
 `lift_snapshot_scheme_of_certifiable` is the forward direction and
 `certifiable_of_lift_snapshot_scheme` the reverse, each built through
 `Factoring.snapshot` at the computable stratum, which turns claim-level
@@ -57,16 +58,16 @@ is inverted.
 Reflection (`certifiable_of_lift`, and at scheme level
 `certifiable_of_lift_snapshot_scheme`) needs both **computability** (to build
 a checker for `ψ` by composing the lift's checker with the computable map
-`wA ↦ [embed (CA wA)]`) and **injectivity** (`Transport.
+`wA ↦ [embed (CA wA)]`) and **injectivity** (`Factoring.
 lift_single`), against two separate failures. A non-injective `CA` shares
 `[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
 non-injective `embed` makes that same entry name other commitments besides
 `CA wA`'s. Either failure keeps the restriction from reading back as `ψ wA`
 itself: reflection reads A's claim back off a single carried commitment, so
 it needs both maps one-to-one, while preservation never inverts anything, so
-it needs neither. `certifiable_lift_iff` and `lift_snapshot_scheme_iff`
-therefore each carry the full hypothesis set their two directions ask for,
-even though only one direction of each uses the injectivity.
+it needs neither. `certifiable_lift_iff` carries the full hypothesis set its
+two directions ask for, though only one direction uses the injectivity;
+`lift_snapshot_scheme_iff` asks for injectivity on its reverse half only.
 
 ## The standing alphabet hypothesis
 
@@ -80,13 +81,12 @@ strengthens or weakens it.
 No polynomial stratum: every checker here is a bare `ComputablePred`
 existence claim, never bounded by a resource measure. The reading- and
 scheme-level necessity results for the lift, and chain length past one
-further lift, are `Transport.Lifting`'s; neither is restated at this stratum.
+further lift, are `Core.Carrying.Image`'s; neither is restated at this stratum.
 -/
 
 namespace Effective.Lifting
 
 open Factoring
-open Transport
 open Effective (computable)
 
 variable {Entry Context : Type} {EA EB CommA : Type}
@@ -198,23 +198,27 @@ theorem certifiable_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
     ((Factoring.snapshot computable_closed ΓB.C (Factoring.prefix_commitment_binds ΓB) hCB
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq CommB))) _).mp h)
 
-/-- At the computable stratum, a record over Core's alphabet carrying A's commitments
-    has a computable snapshot-sound scheme for the lifted claim exactly when A's claim
-    is computably certifiable, as the pair of `lift_snapshot_scheme_of_certifiable` and
-    `certifiable_of_lift_snapshot_scheme`. The snapshot biconditional at the computable
-    stratum turns claim-level invariance into scheme-level invariance. -/
+/-- At the computable stratum, a record over Core's alphabet carrying A's
+    commitments has a computable snapshot-sound scheme for the lifted claim
+    whenever A's claim is computably certifiable, and, when the carrier and
+    A's commitment are injective, only then. The forward half needs no
+    injectivity; the reverse half needs both maps one-to-one. -/
 theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
     [Primcodable CommA] {CommB : Type} [Primcodable CommB]
     (embed : CommA → Entry) (hE : Computable embed)
-    (hinjE : ∀ h h', embed h = embed h' → h = h')
-    (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (CA : Record EA → CommA) (hC : Computable CA)
     (ψ : Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB) (hCB : Computable ΓB.C) :
-    Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
-        (liftedClaim (Context := Context) embed CA ψ) ↔
+    (Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
+        (fun wA (_ : Context) => ψ wA) →
+      Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (Context := Context) embed CA ψ)) ∧
+    ((∀ h h', embed h = embed h' → h = h') → (∀ w w', CA w = CA w' → w = w') →
+      Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (Context := Context) embed CA ψ) →
       Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
-        (fun wA (_ : Context) => ψ wA) :=
-  ⟨certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB,
-   lift_snapshot_scheme_of_certifiable embed hE CA hC ψ ΓB hCB⟩
+        (fun wA (_ : Context) => ψ wA)) :=
+  ⟨lift_snapshot_scheme_of_certifiable embed hE CA hC ψ ΓB hCB,
+    fun hinjE hinjC => certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB⟩
 
 variable [Nonempty Context] [Denumerable Entry]
 
@@ -268,6 +272,28 @@ theorem stuck_lift_hypotheses_inhabited :
   obtain ⟨embed, hE, hinj⟩ :=
     exists_computable_injective_embed (Entry := Entry) (Factoring.Record Entry)
   exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,
-    Factoring.idCommitment, Computable.id⟩
+    Log.idCommitment, Computable.id⟩
 
 end Effective.Lifting
+
+open Factoring
+
+/-! ## An instance at `Entry := ℕ` -/
+
+/-- `lift_snapshot_scheme_iff`'s forward half: A's claim "entry 3 is in the
+    record", lifted along the computable carrier `Encodable.encode` over the
+    identity commitment, has a snapshot verifier with a computable check. -/
+example :
+    Factoring.Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Log.idCommitment (Entry := ℕ)).C Eq
+      (Factoring.liftedClaim (Context := Bool)
+        (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
+        (Factoring.determinedProj (Factoring.present (Entry := ℕ) Bool 3)
+          (Factoring.present_determined 3))) :=
+  (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode
+      (id : Record ℕ → Record ℕ) Computable.id
+      (Factoring.determinedProj (Factoring.present (Entry := ℕ) Bool 3)
+        (Factoring.present_determined 3))
+      (Log.idCommitment (Entry := ℕ)) Computable.id).1
+    (Effective.present_certifiable (Entry := ℕ) Bool 3)

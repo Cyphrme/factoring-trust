@@ -1,42 +1,54 @@
 import Effective.Computable
-import Effective.Cells
 import Effective.NonCertifiable
 import Effective.Lifting
 import Effective.Conservation
-import Effective.HonestGrammar
-import Effective.PositionalHonest
-import Effective.Composition
 import Effective.Connectives
+import Effective.Profiles
+import Effective.PositionalHonest
 import Effective.Necessity
+import Effective.NormalForm
+import Effective.Pins
+import Effective.NoBestRepair
+import Effective.Clocks
 
 /-!
-# Effective — the computable stratum
+# Part 8: the computable stratum
 
-The one Mathlib-dependent package: `Effective.Computable` instantiates `Factoring.Stratum`
-at Turing-computability, using `Mathlib.Computability.Halting`'s
-`Computable`/`ComputablePred`/`Primcodable` vocabulary in place of Lean-internal
-`Decidable`, so `Core`'s snapshot and enduring biconditionals hold there as
-instances. `Effective.Cells` annotates the
-cell table's (`Monimic.Cells`) fibered rows with `ComputablePred` witnesses and
-proves the table as one theorem, eight bit triples of which exactly the six
-rows are realized (`cells_realized`), and
-`Effective.NonCertifiable` inhabits the two certifiability-failure rows with
-`Claim`-typed witnesses whose non-certifiability is proved from the halting problem.
-`Effective.Lifting` shows computable certifiability is preserved and reflected by
-`Transport.Lifting`'s lift, so `NonCertifiable`'s witnesses stay uncertifiable
-under every computable injective lift. `Effective.Conservation` shows the
-neutral erasure pullback of `Transport.Conservation` preserves and reflects
-computable certifiability, the third condition beside determination and
-monotonicity. `Effective.HonestGrammar` and
-`Effective.PositionalHonest` show a checked term (`HonestTerm`,
-`HonestPositionalTerm`) carries a computable certifiability proof, and
-exhibit checked tags over checker-less claims that no such term carries,
-over the flat and the positional term grammars. `Effective.Connectives`
-extends that honesty to every compound built by `∧`, `∨` and `¬`, each tagged
-by the rule from its parts' cells, and proves the rule optimal at this
-stratum. `Effective.Necessity` shows the model's
-three structural parts — growth order, verifier's bound, and context — are
-jointly necessary: none can be dropped, and for each of the first two plus one
-context shape, dropping it lets some claim the full model leaves to trust read
-as fully verified.
+The parts before this one state the model at any stratum, a class of
+verifier predicates closed under the operations the proofs use. This part
+reads it at Turing computability, the one Mathlib-dependent library:
+`Effective.Computable` instantiates `Factoring.Stratum` with
+`Mathlib.Computability.Halting`'s `Computable`, `ComputablePred` and
+`Primcodable` vocabulary, so `Core`'s snapshot and enduring biconditionals
+hold there as instances (`Effective.characterization`).
+
+**What this part takes as given, forces and absorbs.** It forces no
+component and absorbs none. It takes as given one value of a free setting,
+the stratum: the computable one, over alphabets with a computable coding.
+Everything else is parts 1 to 7, read there.
+
+At this stratum certifiability is a real restriction, and its failure is
+the voucher's:
+
+* **Claims no checker certifies** (`Effective.NonCertifiable`): determined
+  claims, one monotone and one not, whose non-certifiability is the halting
+  problem.
+* **Certifiability survives a change of record** (`Effective.Lifting`,
+  `Effective.Conservation`): computable lifts and the neutral erasure
+  pullback preserve and reflect it.
+* **The cube** (`Effective.Connectives`, `Effective.Profiles`): all eight
+  profiles occur, the profile is a minimal sufficient statistic of
+  verification, and the connective rule over profiles is optimal with no
+  rule exact; honest positional terms never over-claim and realize every
+  profile (`Effective.PositionalHonest`).
+* **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
+  and the context are jointly necessary parts of the model.
+* **The normal form** (`Effective.NormalForm`): a claim is certifiable and
+  monotone exactly when it is a certifiable union of anchors, at the log and
+  at the evidence record.
+* **The voucher's repair** (`Effective.Pins`): the record pin repairs
+  certifiability anchor by anchor and not uniformly, and certifiability has
+  no best repair from either side (`Effective.NoBestRepair`).
+* **Machine time is not record time** (`Effective.Clocks`): an intersection
+  of certifiable claims need not be certifiable.
 -/

@@ -2,11 +2,12 @@
 
 ## Goal
 The canonical, self-contained, machine-checked Lean artifact and paper for
-**Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims**. The result: trust is the complement of verifiability, and above a floor
-that complement FACTORS — verification fails for exactly three reasons
-(determination, certifiability, monotonicity), each failure naming whom you must
-trust and what the cure costs, with the "exactly" carried by a machine-checked
-biconditional.
+**Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims**. The result: trust is the complement of verifiability, and given the two
+grants the model stands on, that complement FACTORS — verification fails for
+exactly three reasons (determination, certifiability, monotonicity), each
+failure naming the trust owed, whom you must trust and what the cure costs,
+with the "exactly" carried by a machine-checked biconditional, the
+characterization.
 
 This repository is the CANONICAL home of that contribution — a stand-alone
 result, independent of any product — built for a reviewer: one small repository
@@ -22,19 +23,55 @@ instruction here: the default pull is to preserve prior code, and that default
 is wrong for this artifact.
 
 ## Scope — the flagship
-- The one theorem: the trichotomy, stated once over any verifier stratum closed
-  under the operations its proof uses (`EonEalm.trichotomy_at`); the oracle and
-  computable strata are its instances. The polynomial stratum is future work,
-  and the statement says so.
-- Corollaries: EON and EALM, as clean specializations of the one theorem, and
-  one impossibility corner ("pick two") per condition.
-- Companion theorem: the general **verification ceiling** — the trust residue is
-  minimal and bounded.
-- Two witnesses of generality over ONE neutral core: an identity instance and a
-  deliberately light surety instance (the surety instance is not fully exposited;
-  its empirical treatment is a follow-up paper, cited not included).
-- The floor: two residuals (binding, fidelity), scoped as prose where
-  unmechanized (and said so).
+- The one theorem: the characterization, stated once over any verifier
+  stratum closed under the operations its proof uses and any growth relation
+  (`Factoring.characterization`, with its snapshot leg `Factoring.snapshot`);
+  the oracle (`Log.characterization_oracle`) and computable
+  (`Effective.characterization`) strata are its instances. The polynomial
+  stratum is future work, and the model says so
+  (`Core/Verification/Model.lean`).
+- Corollaries: EON and EALM, as specializations of the one theorem at the log
+  (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
+  settings of the non-crossing theorem (`Factoring.non_crossing`), each line
+  carrying only its own premises; and the cube's three directions, one per
+  condition (`Factoring.determination_face`, `Factoring.stratum_face`,
+  `Factoring.growth_face`), where CAP and EON are read at determination and
+  at growth.
+- Trust owed: a claim that fails a condition owes one party for it, a
+  witness, a voucher or a watcher (`Factoring.Owes`), and the design that
+  records every recordable fact is least in trust owed
+  (`Factoring.record_all_least_owed`).
+- The laws: fourteen, each registered by the declarations that state it
+  (`Checks/Laws.lean`), with what each rests on pinned in the build.
+- The monimic calculus: the typing calculus of fold queries over a log
+  (`Log`), sound, complete over profiles and adequate, and bounded by the
+  boundary theorem (`Log.PositionalBoundary.representation`).
+- The evidence record (`Evidence`): the general results read for what an
+  artifact stands on, the claim that a part is closed over an evidence record
+  growing by inclusion. Its law is Grounding: the seeds are the least the
+  open surface can be (`Evidence.seeds_least`), and the ceiling is reachable
+  exactly under `Evidence.attainable_iff`'s conditions. The provenance
+  threshold and the distance stand first among the named thresholds; the
+  threshold is not forced, and it is characterized by the party relied on
+  (`Evidence.provenanceThreshold_iff_reliedOn_determined`).
+- The domains: equivocation over the log, which the paper's identity
+  instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
+  at the log in `Core/Carrying/AtTheLog.lean`); the
+  Certificate-Transparency-style
+  consistency claim (`Log/Consistency.lean`); and, over the evidence record,
+  a deliberately light surety instance (`Evidence/SuretyLite.lean`; the
+  surety instance is not fully exposited, its empirical treatment is a
+  follow-up paper, cited not included), the paper's own grades
+  (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` generated from
+  the paper's claim markers by `docs/paper/tools/make_appendices.py`), one
+  closure traced admission by admission (`Evidence/Trace.lean`), and parts
+  whose payloads are claims of the log (`Evidence/Endures.lean`).
+- The two grants: the commitment's extension check is sound
+  (`Commitment.sound`), which a deployed commitment supplies by binding and
+  which collision extraction relates to computational binding
+  (`Factoring.collision_extraction_reduction`); and the verifier that runs is
+  the verifier specified. Where a grant is unmechanized, the paper states it
+  as prose and says so.
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
 minimal: the full surety/build model, the deployment (eml) bridge, and the
@@ -42,56 +79,66 @@ companion engine. The paper reports the engine's scale run of the bounded
 construction in one paragraph, cited as a companion artifact, measured rather
 than proved; everything else those artifacts do is follow-up work.
 
-## Structure — target
-A single self-contained Lean workspace:
-- `Core/` — no Mathlib: the model stated once (`Core/Factoring.lean`: growth,
-  commitment, the three conditions, one trichotomy over any stratum and growth
-  relation, and the canonical factoring), the list model as its instance,
-  axes, schemes, corollaries, the erasure property, design-level optimality
-  (`Core/Design.lean`: the design that records every recordable fact is least
-  in trust owed), Admission, the law of unenforced invariants
-  (`Core/Admission.lean`), and the feeding lemmas for the factorization
-  display.
-- `Effective/` — Mathlib: the computable stratum, the necessity ablations,
-  lifting at the computable stratum, the conservation of certifiability
-  under neutral transport, honest tags, the connective rule for compound
-  claims, and the canonical factoring and its cells at the computable
-  stratum.
-- `Transport/` — the record-transport law.
-- `Docimastic/` — the docimastic calculus: what an artifact stands on (closed,
-  vouched, anonymous parts; distance), and the general (domain-neutral)
-  verification ceiling.
-- `Monimic/` — the cell table; the connective rule's
-  soundness, optimality and inexactness; the query term
-  grammar and its coverage/nominative adequacy legs, over a flat fold monoid
-  and, widened, over positional summaries typed by their window's endpoints;
-  and the positional boundary theorem (extracting a local positional
-  homomorphism from any sound, complete, non-over-revealing window scheme).
-- `Instance/` — the identity and light-surety witnesses; the prefix/window
-  bounded schemes and their positional generalization; and the
-  Certificate-Transparency-style consistency claim, exhibited as a member of
-  the positional grammar; and the paper's own grades as an instance of the
-  docimastic calculus (`Instance/Grades.lean`, with `Instance/SelfInstance.lean`
-  generated from the paper's claim markers by `docs/paper/tools/make_appendices.py`).
-- `Checks.lean` — the axiom evaluator and the kernel-checked non-vacuity
-  instances; it imports every library, so it is its own library. With it,
-  `Checks/Laws.lean`: the law registry, whose `#rests_on` output, pinned in
-  the build, is what each law rests on.
-- `docs/` — the paper.
+## Structure
+A single self-contained Lean workspace, one argument in eight parts; the
+reading order is `Checks.lean`'s front matter, and each library's root module
+maps its modules.
+- `Core.lean`, `Core/` — parts 1 to 5, no Mathlib, over any record, context,
+  growth relation and stratum: `Core/Verification/` (the model, the three
+  conditions, the characterization), `Core/Parameters/` (why the model is
+  what it is, opening with the component table in
+  `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
+  connectives), `Core/Owed/` (trust owed, the non-crossing theorem, design
+  reduction, cures), and `Core/Carrying/` (conservation, image,
+  equivocation). Parts 1, 2, 3 and 5 close with their running example,
+  the log, in a module named `AtTheLog`.
+- `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
+  (`Log/ListModel.lean`), the monimic calculus (`Log/PositionalGrammar.lean`),
+  the window schemes (`Log/Window.lean`, `Log/PositionalWindow.lean`), the
+  boundary theorem (`Log/PositionalBoundary.lean`), the compact range, the
+  consistency claim, and bounded width.
+- `Evidence.lean`, `Evidence/` — part 7, no Mathlib: the evidence record,
+  what an artifact stands on, and its domains.
+- `Effective.lean`, `Effective/` — part 8, the one library that imports
+  Mathlib: the computable stratum.
+- `Checks.lean`, `Checks/` — the front matter (reading order, names, laws)
+  and every flagship pinned by its statement and its axiom footprint; it
+  imports every library, so it is a library of its own. Its gates:
+  `Checks/AxiomScan.lean`, `Checks/Laws.lean` (the law registry and
+  `#rests_on`), `Checks/Roots.lean` (the Mathlib-free libraries),
+  `Checks/ListsOnly.lean` (the list model stays at the log), and
+  `Checks/Directions.lean` (which way the proofs run).
+- `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
+  tools in `docs/paper/tools/`.
+- `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
+  `lean.nix` and `shell.nix` — the Lean shell and the paper's shell.
 
 ## Toolchain, build, acceptance
 Lean `leanprover/lean4:v4.29.1` (pinned in `lean-toolchain`); build with
-`lake build`. Acceptance bar for any change: `lake build` clean with zero
-warnings. `Entry` and `Context` are parameters, so the development declares no
-axiom of its own, and `Checks.lean` enforces that inside the build: it guards
-the flagship theorems' `#print axioms` footprints, scans every project
-declaration's own axiom footprint the same way (Lean's own three at most,
-never `sorryAx`), and fails on any axiom declaration in a project module. A
-change that adds a flagship adds its guard there.
+`lake build` (`nix-shell lean.nix --run "lake build"`). Acceptance bar for any
+change: `lake build` clean with zero warnings. `Entry` and `Context` are
+parameters, so the development declares no axiom of its own, and
+`Checks.lean` enforces that inside the build: it pins each flagship's
+statement and axiom footprint (`#flagship`), scans every project
+declaration's own axiom footprint (Lean's own three at most, never
+`sorryAx`), and fails on any axiom declaration in a project module. The
+build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
+general `Core` module uses the list model, when a law's pinned dependencies
+move, or when a direction the development claims is reversed. A change that adds a flagship
+adds its pin there. The paper's declaration appendix is generated:
+`python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
+current.
 
 ## Names
-"Trichotomy" is the theorem; "Factoring Trust" is the work; the two calculi
-are the *monimic* (claims over a record) and the *docimastic* (what an artifact
-stands on); "verification ceiling" is the docimastic calculus's general
-theorem; "surety ceiling" is its build-domain specialization (the follow-up
-paper).
+"The characterization" is the theorem (`Factoring.characterization`);
+"Factoring Trust" is the work. Claims over a record carry no coined name;
+the claims verifiable for good are the geometric fragment over the topology
+of growth, credited to the home literature. The *monimic calculus* is the
+typing calculus of fold queries over a log (`Log`): its atoms, its
+profile-typing rules, and their soundness, completeness and adequacy
+theorems. The evidence record (`Evidence`) is an instance of the general
+results, not a calculus. The *ceiling* is `Evidence.Total`, the open surface
+holding nothing but seeds; the *surety ceiling* is the trust owed at the
+seeds at the build domain (the follow-up paper). The full list, one entry
+per word the paper uses with the Lean it names, is the Names section of
+`Checks.lean`.

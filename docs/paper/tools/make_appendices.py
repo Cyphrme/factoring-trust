@@ -28,13 +28,13 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     tag each obligation and each declaration name was given. Read by
     _claim-filter.lua; see NUMBERING below.
 
-  - Instance/SelfInstance.lean, in the Lean tree — the paper graded by
-    its own standing calculus: one entry per claim, in the guide's
+  - Evidence/SelfInstance.lean, in the Lean tree — the paper graded by
+    its own calculus, at the artifact instance: one entry per claim, in the guide's
     order, its obligation id and grade, and two theorems checked by
-    kernel evaluation that each grade is `Docimastic.classify`'s verdict
+    kernel evaluation that each grade is `Evidence.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
     that admits the reader's re-run of an argument (the instantiation
-    is `Instance/Grades.lean`). `lake build` checks it; rebuild after
+    is `Evidence/Grades.lean`). `lake build` checks it; rebuild after
     regenerating, since a stale file fails --check like any output.
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
@@ -65,7 +65,7 @@ a `\decl` naming a declaration Lean does not know.
 SELF-CONTAINMENT: this script reads nothing outside `docs/paper/` (for
 markers and includes), the Lean source tree and the index `lake` builds
 beside it (for declaration locations), and writes nothing outside
-`docs/paper/` but `Instance/SelfInstance.lean`. It does NOT read the project's
+`docs/paper/` but `Evidence/SelfInstance.lean`. It does NOT read the project's
 own record — that is a separate repository that does not ship with this
 one, and a generator that shipped with the paper but depended on it
 would silently break for anyone who clones only this repository.
@@ -87,9 +87,11 @@ whole checkout finds those too.
 
 An index is only as good as its currency, so every row's `path:line` is
 re-read against the source before it is written: the declaration's own
-name must still be at the position the index gives. A source file newer
-than its `.ilean` is re-read in full rather than only where this paper
-cites it. Either way a build left behind by an edit cannot certify a row.
+name must still be at the position the index gives. Every indexed source is
+re-read in full, not only where this paper cites it, and whatever the files'
+times say: a checkout or a cache replay moves times without moving content,
+so the content is what is compared. A build left behind by an edit cannot
+certify a row.
 
 MARKER GRAMMAR
 --------------
@@ -223,8 +225,8 @@ USAGE
     --check      exit 1 if regenerating would change any output file on
                  disk, without writing (for use as a pre-merge check);
                  exit 0 and print nothing further otherwise.
-    --floor      exit 1 if any claim is still anonymous, listing them.
-                 This is the paper's own provenance floor, and it is a
+    --threshold  exit 1 if any claim is still anonymous, listing them.
+                 This is the paper's own provenance threshold, and it is a
                  separate gate from --check on purpose: --check asks
                  whether the generated files are current, which they can
                  be while claims remain open, and this asks whether the
@@ -234,9 +236,9 @@ USAGE
 A row graded "closed (mechanized)" with no Lean name or `.lean` file in
 its via:, one graded "cited" with no recognized citation key, or a
 marker whose final: matches none of the four known grades, is FATAL in
-every mode above (plain write, --check, and --floor alike) — printed and
+every mode above (plain write, --check, and --threshold alike) — printed and
 exit 1 before any output file is written. An anonymous row is not this
-failure (that is --floor's own business), and neither is "closed
+failure (that is --threshold's own business), and neither is "closed
 (reasoning)" or "stipulated": a grade the guide claims to have
 machine-checked or cited, with nothing behind it, is a false claim the
 venue would reject the paper over, so this never degrades to a warning.
@@ -297,7 +299,6 @@ DEFAULT_TARGETS_RE = re.compile(r"^defaultTargets\s*=\s*\[(.*?)\]",
 # own generated roots (`_private`, `main`) are dropped by the uppercase
 # test below — a lowercase root would match ordinary English in a `via:`.
 LEAN_NAME_TAIL = r"(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*"
-IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 
 # A `.lean` FILE path in `via:` prose (see FILE BACKING) — spotted by its
 # own extension rather than by a root namespace, since a whole-file
@@ -478,7 +479,7 @@ def section_label(f: Path) -> str:
 # proof or by reasoning the text carries; a CITED one is vouched for at
 # its source; a STIPULATED one is given. A claim with none of those is
 # ANONYMOUS, which is the calculus's word for a part nothing has spoken
-# for yet, and the provenance floor is where the last one goes.
+# for yet, and the provenance threshold is where the last one goes.
 #
 # These four are fixed by editorial policy, not by this script; do not
 # change them here.
@@ -546,7 +547,6 @@ class DeclIndex:
     roots: tuple[str, ...]
     name_re: re.Pattern[str]
     unindexed: list[Path]   # library sources with no `.ilean` beside them
-    touched: list[Path]     # library sources newer than their `.ilean`
     default_sources: frozenset[Path]  # every source `lake build` elaborates
                                        # (a defaultTargets library) — see
                                        # FILE BACKING in the module docstring
@@ -636,14 +636,11 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
         library_sources(lean_dir, [lib for lib in libs if lib in targets]))
     decls: dict[str, DeclHit] = {}
     unindexed: list[Path] = []
-    touched: list[Path] = []
     for src in library_sources(lean_dir, libs):
         ilean = build_dir / src.with_suffix(".ilean")
         if not ilean.is_file():
             unindexed.append(src)
             continue
-        if (lean_dir / src).stat().st_mtime > ilean.stat().st_mtime:
-            touched.append(src)
         data = json.loads(ilean.read_text(encoding="utf-8"))
         for name, r in data.get("decls", {}).items():
             decls[name] = DeclHit(src, r[4] + 1, r[0] + 1, (r[5], r[7]))
@@ -673,7 +670,7 @@ def build_decl_index(lean_dir: Path, build_dir: Path) -> DeclIndex:
     # an empty alternation would match everywhere.
     name_re = re.compile(
         (r"\b(?:" + "|".join(roots) + r")" + LEAN_NAME_TAIL + r"\b") if roots else r"(?!)")
-    return DeclIndex(decls, roots, name_re, unindexed, touched, default_sources)
+    return DeclIndex(decls, roots, name_re, unindexed, default_sources)
 
 
 def source_lines(lean_dir: Path, path: Path, cache: dict[Path, list[str]]) -> list[str]:
@@ -693,7 +690,7 @@ def spells(name: str, found: str | None) -> bool:
     """Whether the text at the recorded position spells this declaration.
 
     Source writes whatever suffix of the qualified name the surrounding
-    `namespace` leaves it: `Docimastic.distance` is written `distance`, and
+    `namespace` leaves it: `Evidence.distance` is written `distance`, and
     `Monimic.Composition.Claim.and` is written `Claim.and`."""
     return found is not None and (found == name or name.endswith("." + found))
 
@@ -714,20 +711,28 @@ def stale_at(lean_dir: Path, name: str, hit: DeclHit,
     return None
 
 
-def touched_problems(lean_dir: Path, index: DeclIndex,
-                     cache: dict[Path, list[str]]) -> list[str]:
-    """A source file newer than its `.ilean` may have moved declarations
-    this paper never cites, so the whole of such a file is re-read rather
-    than only the rows the appendix draws from it. Lean's own generated
-    names (an anonymous `instance`, a notation) point at a keyword rather
-    than an identifier and carry nothing to compare; they are skipped."""
-    behind = set(index.touched)
+# The keywords at which Lean records a name it generated itself: an
+# anonymous `instance`, an `example`, a `deriving` clause, a notation or a
+# macro. The name carries nothing to compare against the source.
+GENERATED_AT = frozenset({"instance", "example", "deriving", "notation", "infix", "infixl",
+                          "infixr", "prefix", "postfix", "macro", "macro_rules", "syntax",
+                          "elab", "elab_rules"})
+
+
+def index_problems(lean_dir: Path, index: DeclIndex,
+                   cache: dict[Path, list[str]]) -> list[str]:
+    """Every indexed declaration is re-read where the index puts it, not
+    only the rows the appendix draws from, since an edit may have moved
+    declarations this paper never cites. Lean's own generated names carry
+    nothing to compare and are skipped: they point at a keyword, or, for an
+    elaborator or a notation, are spelled with guillemets no source
+    declaration of this project uses."""
     problems: list[str] = []
     for name, hit in sorted(index.decls.items()):
-        if hit.path not in behind:
+        if "«" in name:
             continue
         found = name_at(source_lines(lean_dir, hit.path, cache), hit)
-        if found is None or not IDENT_RE.fullmatch(found):
+        if found in GENERATED_AT:
             continue
         if not spells(name, found):
             problems.append(f"{name}: {stale_at(lean_dir, name, hit, cache)}")
@@ -1199,15 +1204,15 @@ def anonymous_rows(guide_rows: list[GuideRow]) -> list[GuideRow]:
     return [r for r in guide_rows if r.grade.kind == "anonymous"]
 
 
-def floor_sentence(guide_rows: list[GuideRow]) -> str:
-    """The provenance floor, reported rather than asserted. The paper's
-    own result is that no residue above the floor need be anonymous, so
-    this table says plainly whether the paper has reached its own."""
+def threshold_sentence(guide_rows: list[GuideRow]) -> str:
+    """The provenance threshold, reported rather than asserted. The paper's
+    own result is that no part past the threshold is anonymous, so this
+    table says plainly whether the paper has reached its own."""
     open_rows = anonymous_rows(guide_rows)
     if not open_rows:
         return "No claim in this paper is anonymous."
     return (f"{len(open_rows)} rows below are still anonymous, so the paper "
-            "has not yet reached its own provenance floor.")
+            "has not yet reached its own provenance threshold.")
 
 
 def render_guide(guide_rows: list[GuideRow]) -> str:
@@ -1222,7 +1227,7 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
         "in the standing calculus's sense, mechanized or reasoned; a "
         "*cited* one is vouched for at its source; a *stipulated* one is "
         "given; and an *anonymous* one is a claim nothing backs yet. "
-        + floor_sentence(guide_rows) +
+        + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
         "asks a reviewer to judge.\n\n"
     )
@@ -1310,7 +1315,7 @@ def render_map(guide_rows: list[GuideRow], decl_rows: list[DeclRow]) -> str:
     return "".join(out)
 
 
-# The Lean grade each guide grade is, in `Instance.Grades.Grade`.
+# The Lean grade each guide grade is, in `Evidence.Grades.Grade`.
 LEAN_GRADE = {
     "machine": "mechanized",
     "reader": "reasoned",
@@ -1324,7 +1329,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
     """The paper graded by its own calculus, as a Lean module.
 
     One entry per guide row, in the guide's order, so entry n is claim
-    node n (`Instance.Grades.claimNodes`) and carries that row's letter
+    node n (`Evidence.Grades.claimNodes`) and carries that row's letter
     as a comment. Every row reaching here has one of the five known
     grades: an unrecognized `final:` is FATAL before any output."""
     entries = "\n".join(
@@ -1335,22 +1340,22 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "-- GENERATED — DO NOT EDIT.\n"
         "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
         "--   Source: the claim markers in every section file index.qmd includes.\n"
-        "import Instance.Grades\n"
+        "import Evidence.Grades\n"
         "\n"
         "/-!\n"
-        "# Instance.SelfInstance — the paper, graded by its own calculus\n"
+        "# Evidence.SelfInstance — the paper, graded by its own calculus\n"
         "\n"
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
         "grade. The two theorems check by kernel evaluation that every claim's\n"
-        "grade is the standing calculus's verdict on it, under the\n"
-        "instantiation of `Instance.Grades`: once admitting only the build as\n"
+        "grade is `Evidence.classify`'s verdict on it, under the\n"
+        "instantiation of `Evidence.Grades`: once admitting only the build as\n"
         "corroborator, once admitting the reader's re-run of an argument too.\n"
         "-/\n"
         "\n"
-        "namespace Instance.SelfInstance\n"
+        "namespace Evidence.SelfInstance\n"
         "\n"
-        "open Instance.Grades\n"
+        "open Evidence.Grades\n"
         "\n"
         "/-- The paper's claims in the guide's order: obligation id and grade. -/\n"
         "def claims : List (String × Grade) := [\n"
@@ -1372,7 +1377,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"
         "  decide +kernel\n"
         "\n"
-        "end Instance.SelfInstance\n"
+        "end Evidence.SelfInstance\n"
     )
 
 
@@ -1385,9 +1390,9 @@ def build_argparser() -> argparse.ArgumentParser:
                          "default: <lean-dir>/.lake/build/lib/lean")
     p.add_argument("--check", action="store_true",
                     help="exit 1 if regenerating would change any output file; write nothing")
-    p.add_argument("--floor", action="store_true",
+    p.add_argument("--threshold", action="store_true",
                     help="exit 1 if any claim is still anonymous — the paper's "
-                         "own provenance floor, which submission must reach")
+                         "own provenance threshold, which submission must reach")
     return p
 
 
@@ -1428,10 +1433,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {src.as_posix()}", file=sys.stderr)
         return 1
 
-    behind = touched_problems(lean_dir, index, {})
+    behind = index_problems(lean_dir, index, {})
     if behind:
-        print(f"FATAL: the index has fallen behind its source in "
-              f"{len(index.touched)} touched file(s):", file=sys.stderr)
+        print(f"FATAL: the index has fallen behind its source at "
+              f"{len(behind)} declaration(s); build the Lean tree first:", file=sys.stderr)
         for problem in behind:
             print(f"  {problem}", file=sys.stderr)
         return 1
@@ -1455,9 +1460,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # A closed or cited grade the guide cannot back is a false claim: the
     # paper tells reviewers to trust the grade, so this is FATAL in every
-    # mode (plain write, --check, --floor), before anything is written —
+    # mode (plain write, --check, --threshold), before anything is written —
     # in the same style as the dangling/unresolved FATALs above. Anonymous
-    # rows are excluded on purpose (that is --floor's own gate: a marker
+    # rows are excluded on purpose (that is --threshold's own gate: a marker
     # can carry an unrecognized non-final status and still grade
     # "anonymous" with a note — see grade_marker), and "reader"/"directive"
     # rows never reach here at all, since backing_problem and grade.problem
@@ -1477,13 +1482,13 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
-        (lean_dir / "Instance" / "SelfInstance.lean", render_self_instance(guide_rows)),
+        (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
     )
 
-    if args.floor:
+    if args.threshold:
         open_rows = anonymous_rows(guide_rows)
         if open_rows:
-            print(f"BELOW THE FLOOR: {len(open_rows)} of {len(guide_rows)} "
+            print(f"BELOW THE THRESHOLD: {len(open_rows)} of {len(guide_rows)} "
                   "claims are anonymous — nothing backs them yet:", file=sys.stderr)
             for r in open_rows:
                 print(f"  claim {r.tag} (obl:{r.obl_id}, {r.section})", file=sys.stderr)

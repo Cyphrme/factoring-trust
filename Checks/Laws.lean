@@ -1,9 +1,8 @@
 import Core
+import Log
 import Effective
-import Transport
-import Monimic
-import Docimastic
-import Instance
+import Evidence
+import Checks.Roots
 import Lean.Elab.Command
 
 /-!
@@ -26,14 +25,18 @@ starts or stops using a law fails the build.
 * `halves` lists the biconditionals that state the characterization: the
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
-  forms at the oracle (`Factoring.characterization_oracle`,
-  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`). Each is
-  charged by the half a proof uses: the necessity half (`Iff.mp`) charges
-  each condition its right side states, with Determination wherever it
-  states Certifiability, since certifiability entails determination
-  (`Factoring.Certifiable.determined`); the sufficiency half (`Iff.mpr`)
-  charges `sufficiency`. At the oracle certifiability is determination, so
-  the oracle forms state no Certifiability. The list model's snapshot form
+  forms at the oracle (`Log.characterization_oracle`,
+  `Log.snapshot_oracle`, `Log.endurance_iff_monotone`), and the
+  general forms at the oracle with the context hidden, two of
+  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
+  growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
+  charged by the half a proof uses, and each half charges the nodes its own
+  proof reaches, with Determination wherever the statement asserts
+  certifiability, since certifiability entails determination
+  (`Factoring.Certifiable.determined`). The characterization is Admission
+  moved across the commitment, so its necessity half, and that of each
+  reading proved through it, charges Admission; the sufficiency half
+  (`Iff.mpr`) charges `sufficiency`. The list model's snapshot form
   builds a verifier that needs the commitment injective, which is
   `Factoring.prefix_commitment_binds`, so its sufficiency half charges
   Incompressibility as well. One more biconditional is registered, not a
@@ -44,6 +47,16 @@ starts or stops using a law fails the build.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
+
+## Two candidates, not registered
+
+Two results have a law's shape and are recorded here without a row: the
+repair theorem, that a failed condition is repaired in two ways or is trust
+owed (`Factoring.repair_determination`, `Factoring.repair_monotone`,
+`Factoring.repair_certifiable`); and that certifiability has no best repair
+from either side at the computable stratum
+(`Effective.NoBestRepair.no_least_above`,
+`Effective.NoBestRepair.no_greatest_below`).
 
 ## What `#rests_on` computes
 
@@ -61,14 +74,17 @@ For one law `L`, the command traverses the value of each declaration in
    through `Iff.mp` it charges the entry's `mp` list, through `Iff.mpr` its
    `mpr` list, and used any other way both lists (a variable a `let` or
    `have` binds to `c`'s application is charged the same way at each use);
-3. otherwise, if `c` is declared in a module of this project (`Core`,
-   `Effective`, `Transport`, `Monimic`, `Docimastic`, `Instance`), its value is
-   traversed in turn, once per law;
+3. otherwise, if `c` is declared in a module of this project (a root in
+   `Checks.Roots.projectRoots`), its value is traversed in turn, once per law;
 4. otherwise (Lean's core library, Mathlib and other dependencies) it charges
    nothing and is not entered.
 
 The arguments of every application are traversed, including those passed to
 a registered biconditional.
+
+A declaration may sit in at most one row, `sufficiency` included: the
+traversal charges the first row it finds, so a second row would be charged by
+nothing. `#rests_on` fails when any declaration is in two.
 
 ## Output
 
@@ -104,18 +120,17 @@ structure Halves where
   /-- Charged when the proof uses `Iff.mpr` of it. -/
   mpr : Array String
 
-/-- The characterization's sufficiency: the soundness of the two verifiers the
-    reverse legs build, and the packaged enduring construction. -/
+/-- The characterization's sufficiency: the soundness of the verifier the
+    reverse leg builds, which the snapshot leg reuses at the discrete growth,
+    and the packaged enduring construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
-    ``Factoring.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
-    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
-      ``Factoring.determination_gate] },
+    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined] },
   { name := "Certifiability"
     decls := #[``Factoring.Verifiable.certifiable] },
   { name := "Endurance"
@@ -124,66 +139,55 @@ def laws : Array Law := #[
     decls := #[``Factoring.binding_forced_of_uniform_soundness,
       ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
-    decls := #[``Factoring.presence_endures_iff_erases_nothing,
-      ``Factoring.erases_nothing_of_presence_verifiable,
-      ``Effective.presence_endures_iff_erases_nothing] },
+    decls := #[``Factoring.presence_endures_iff_erases_nothing] },
   { name := "Admission"
-    decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
+    decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
-      ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
+    decls := #[``Factoring.asOfStar_verifiable, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
-    decls := #[``Instance.Identity.oneView_agreement_undetermined,
-      ``Instance.Identity.oneView_agreement_no_scheme,
-      ``Instance.Identity.no_enduring_scheme_for_view_consistency,
-      ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
-      ``Instance.Identity.splitClaim_snapshot] },
+    decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
+      ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
-    decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
+    decls := #[``Evidence.no_seed_discharged, ``Evidence.seeds_always_residual,
+      ``Evidence.seeds_least, ``Evidence.attainable_iff] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Transport.neutral_cannot_cure,
-      ``Transport.erasurePullback_determined_iff,
-      ``Transport.erasurePullback_monotone_iff,
+    decls := #[``Factoring.neutral_cannot_cure,
       ``Effective.Conservation.erasurePullback_certifiable_iff] },
   { name := "Image"
-    decls := #[``Transport.forced_of_readsLift,
-      ``Transport.enduringScheme_imageSound_iff] },
+    decls := #[``Factoring.forced_of_readsLift,
+      ``Factoring.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Monimic.Connectives.and_det_summary_injective,
-      ``Monimic.Connectives.and_mono_summary_injective, ``Monimic.Connectives.or_det_summary_injective,
-      ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
+    decls := #[``Factoring.no_exact_rule, ``Factoring.and_det_summary_injective,
+      ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
+      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_below] },
   { name := "Boundary"
-    decls := #[``Monimic.PositionalBoundary.representation,
-      ``Monimic.PositionalBoundary.representation_fold] }
+    decls := #[``Log.PositionalBoundary.representation] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
     and certifiability at the oracle, with the laws each half charges. -/
 def halves : Array Halves :=
-  let enduring := #["Determination", "Certifiability", "Endurance"]
-  let snapshot := #["Determination", "Certifiability"]
+  let admission := #["Determination", "Admission"]
   let suff := #[sufficiency.name]
   -- The list model's snapshot verifier recomputes a commitment, so it is
   -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
-  #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
-    { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
-      mpr := suff },
-    { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``Effective.characterization, mp := enduring, mpr := suff },
+  #[{ decl := ``Factoring.characterization, mp := admission, mpr := suff },
+    { decl := ``Factoring.snapshot, mp := admission, mpr := suff },
+    { decl := ``Log.characterization_oracle, mp := admission, mpr := suff },
+    { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
+    { decl := ``Log.endurance_iff_monotone, mp := #["Admission"], mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := admission, mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
+    { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses the gate, building a checker for a determined
     -- one uses nothing.
     { decl := ``Factoring.oracle_certifiable_iff, mp := #["Determination"], mpr := #[] }]
 
 /-! ## The traversal -/
-
-/-- The libraries whose declarations a traversal enters. -/
-def projectRoots : Array Name := #[`Core, `Effective, `Transport, `Monimic, `Docimastic, `Instance]
 
 /-- What a constant is to the traversal of one law's proofs. -/
 inductive Role where
@@ -207,7 +211,8 @@ def role (env : Environment) (law : Law) (c : Name) : Role := Id.run do
   if let some h := halves.find? (·.decl == c) then return .halves h
   match env.getModuleIdxFor? c with
   | some idx =>
-    if projectRoots.contains env.header.moduleNames[idx]!.getRoot then .enter else .leaf
+    if Checks.Roots.projectRoots.contains env.header.moduleNames[idx]!.getRoot then .enter
+    else .leaf
   | none => .leaf
 
 /-- The traversal state: the nodes charged, the project declarations already
@@ -309,6 +314,14 @@ open Elab Command in
     not from a use in the proof. -/
 elab "#rests_on" : command => do
   let known := (laws.push sufficiency).map (·.name)
+  -- `role` charges the first row a declaration is in, so a declaration in two
+  -- rows would charge only one of them, silently.
+  let rows := (laws.push sufficiency).toList
+  for (row, i) in rows.zipIdx do
+    for other in rows.drop (i + 1) do
+      for d in row.decls do
+        if other.decls.contains d then
+          throwError "#rests_on: {d} is registered under both {row.name} and {other.name}"
   for h in halves do
     for n in h.mp ++ h.mpr do
       unless known.contains n do

@@ -2,10 +2,10 @@ import Effective.Computable
 import Mathlib.Computability.PartrecCode
 
 /-!
-# Effective.NonCertifiable — inhabiting the two certifiability-failure cells
+# Effective.NonCertifiable — determined claims no computable checker decides
 
-`Monimic.Cells`'s rows 4 and 6 — the `(D, ¬C, M)` and `(D, ¬C, ¬M)` cells — need
-inhabitants, and their cited witness, generator degeneracy, is not a `Claim` the
+The profiles that are determined and not certifiable, monotone or not, need
+witnesses, and their cited witness, generator degeneracy, is not a `Claim` the
 development models, so it cannot supply them. This module
 exhibits them: two genuine `Claim`s,
 `Determined`, one `Monotone` and one not, each **proved** — not posited — to admit
@@ -13,9 +13,9 @@ no computable-stratum evidence scheme.
 
 ## Where the non-certifiability comes from
 
-Not from a hypothesis. Certifiability at the computable stratum is the Σ₁ side of
-the computable trichotomy; `certifiable_rePred` below identifies it with
-Mathlib's `REPred` (recursive enumerability), and the two claims' projections
+Not from a hypothesis. Certifiability at the computable stratum is Σ₁:
+`certifiable_rePred` below identifies it with Mathlib's `REPred` (recursive
+enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
 is then read off the certifiability trilemma (`certifiability_trilemma_impossibility`):
@@ -24,7 +24,7 @@ no `Computable` commitment function admits even a *snapshot* verifier with a
 
 This is a different witness from generator degeneracy, which is Rice–Shapiro-grade
 and stays cited; divergence of a committed build is Π₁ and is
-mechanized here. Both inhabit the same cell, and the cell needs one inhabitant.
+mechanized here. Both witness the same profile, and the profile needs one witness.
 
 ## The alphabet hypothesis, and why some hypothesis is unavoidable
 
@@ -36,7 +36,7 @@ certifiability.
 
 Some such hypothesis is forced, and `certifiable_of_isEmpty` proves it: over
 an empty alphabet `Record` collapses to `{[]}` and *every* claim that reads only
-the record is computably certifiable, so the `¬C` cells are genuinely empty there: the degenerate
+the record is computably certifiable, so no claim there lacks certifiability: the degenerate
 case stated as a theorem rather than left as a warning.
 
 `[Denumerable Entry]` is satisfiable (nothing in `Core` constrains `Entry`'s
@@ -106,7 +106,7 @@ theorem rePred_comp {α β} [Primcodable α] [Primcodable β] {p : β → Prop} 
 /-! ## The degenerate alphabet — why the hypothesis below is forced -/
 
 /-- Over an empty alphabet `Record` has exactly one element, so every claim that
-    reads only the record is computably certifiable and the `¬C` cells are empty:
+    reads only the record is computably certifiable and no claim lacks certifiability:
     it is the alphabet's richness, not any choice of claim, that makes
     non-certifiability reachable at all. -/
 theorem certifiable_of_isEmpty [Primcodable Entry] [IsEmpty Entry] {X : Type}
@@ -174,7 +174,7 @@ theorem not_diverges_settledEntry :
 
 end Alphabet
 
-/-! ## Row 4 — `(D, ¬C, M)`, "trust the voucher"
+/-! ## Determined, monotone, not certifiable: "trust the voucher"
 
 "Some build in the record never terminates." Fixed by the bytes, monotone (an entry
 already in the record stays in it), and not semi-decidable: restricted to
@@ -212,13 +212,13 @@ theorem stuckClaim_not_certifiable (Context : Type) [Nonempty Context] :
     fun c => ?_
   simp [stuckClaim, Diverges, entryCode_codeEntry]
 
-/-! ## Row 6 — `(D, ¬C, ¬M)`, the same failure composed with expiry
+/-! ## Determined, neither certifiable nor monotone
 
 "No build in the record has terminated." Fixed by the bytes and non-certifiable for
 the same reason, but refuted by the next append that lands a settled build — the
 monotonicity failure is exhibited, not assumed. -/
 
-/-- The `(D, ¬C, ¬M)` witness: every entry in the record names a divergent build. -/
+/-- Every entry in the record names a divergent build. -/
 def unsettledClaim (Context : Type) : Claim Entry Context := fun w _ => ∀ e ∈ w, Diverges e
 
 theorem unsettledClaim_determined (Context : Type) :
@@ -227,16 +227,17 @@ theorem unsettledClaim_determined (Context : Type) :
 
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
-theorem unsettledClaim_not_monotone (ξ : Context) :
+theorem unsettledClaim_not_monotone [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth Entry) (unsettledClaim (Entry := Entry) Context) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : unsettledClaim Context ([] : Record Entry) ξ := by simp [unsettledClaim]
   have hext : ([] : Record Entry) ⊑ [codeEntry (Entry := Entry) Nat.Partrec.Code.zero] :=
     ⟨[codeEntry (Entry := Entry) Nat.Partrec.Code.zero], by simp⟩
   exact not_diverges_settledEntry
     (hmono [] _ ξ h0 hext _ (List.mem_singleton_self _))
 
-/-- Row 6's non-certifiability, by the same restriction as
+/-- `unsettledClaim`'s non-certifiability, by the same restriction as
     `stuckClaim_not_certifiable`. -/
 theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
     ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
@@ -248,15 +249,15 @@ theorem unsettledClaim_not_certifiable (Context : Type) [Nonempty Context] :
     fun c => ?_
   simp [unsettledClaim, Diverges, entryCode_codeEntry]
 
-/-! ## The cells, closed against the certifiability trilemma
+/-! ## No verifier, by the certifiability trilemma
 
 The certifiability trilemma's impossibility corner
 (`certifiability_trilemma_impossibility`, the contrapositive of
 `Factoring.Verifiable.certifiable`) turns each non-certifiability into the
-statement the cell table actually makes: no verifier with a computable check,
+statement about verification: no verifier with a computable check,
 over any `Computable` commitment function, along equality or along the growth. -/
 
-/-- Row 4's cell, closed: `stuckClaim` has no snapshot verifier with a
+/-- `stuckClaim` has no snapshot verifier with a
     `ComputablePred` check, over any computable commitment function. -/
 theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm : Type}
     [Primcodable Comm] (C : Record Entry → Comm) (hC : Computable C) :
@@ -264,7 +265,7 @@ theorem stuckClaim_no_snapshot_scheme (Context : Type) [Nonempty Context] {Comm 
       (stuckClaim Context) :=
   certifiability_trilemma_impossibility C hC (fun _ => rfl) _ (stuckClaim_not_certifiable Context)
 
-/-- The enduring form of row 4's cell, which is the one the row's monotonicity would
+/-- The enduring form, which is the one `stuckClaim`'s monotonicity would
     otherwise buy: the trilemma covers verification along the growth as much as
     along equality. -/
 theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm : Type}
@@ -276,3 +277,29 @@ theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm 
 end Witnesses
 
 end Effective.NonCertifiable
+
+open Factoring
+
+/-! ## Instances at `Entry := ℕ`
+
+Mathlib's `Denumerable ℕ` meets the alphabet hypothesis this module needs,
+so its claims are inhabited at the simplest alphabet. -/
+
+/-- The determined, monotone claim no computable checker certifies. -/
+example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+    (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
+  Effective.NonCertifiable.stuckClaim_not_certifiable Bool
+
+/-- The order of failure stops at certifiability for that claim: at the
+    computable stratum, over prefix growth, `failureMode`'s middle branch is
+    inhabited. -/
+example : Factoring.failureMode Effective.computable (inferInstance : Primcodable (Record ℕ))
+    (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) =
+      some .certifiability := by
+  rcases Factoring.failureMode_cases Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) with
+    ⟨hnd, _⟩ | ⟨_, _, h⟩ | ⟨hc, _, _⟩ | ⟨hc, _, _⟩
+  · exact absurd (Effective.NonCertifiable.stuckClaim_determined Bool) hnd
+  · exact h
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)

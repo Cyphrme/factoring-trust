@@ -1,0 +1,326 @@
+import Core.Owed.NonCrossing
+import Core.Operations.Reindex
+import Core.Parameters.Erasure
+
+/-!
+# Part 4: the cures
+
+A failure of verification is cured in one of two ways or not at all: change
+the failing condition's own coordinate, or change the claim into that
+condition's class (`repair_determination`, `repair_monotone`,
+`repair_certifiable`). Each lemma says that a verifying setting which keeps
+the condition's coordinate, whatever the other two, verifies only claims in
+the condition's class: two repairs, or trust owed.
+
+**The cures.** The witness and the watcher are repaired by fixing a
+coordinate of the claim, the context or the record, and the repair is
+uniform: the claim read over every value of that coordinate at once stays in
+the class (`UniformPin`; `uniformPin_witness`, `asOf_joint_monotone`). Each
+also has a best repair from either side (`det_above`, `det_below`,
+`mono_above`, `mono_below`). At the computable stratum, the voucher is
+repaired by the same record pin only anchor by anchor: read over every anchor
+at once, the pinned claim is not certifiable, so choosing the checker at each
+anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
+(`Effective.NoBestRepair`).
+
+## The closure of growth
+
+Growth is reflexive and need not be transitive. Its reflexive-transitive
+closure (`Growth.star`) has the same monotone claims (`mono_closure`), so
+images and as-of claims taken along it are monotone over every growth, with
+no transitivity assumed.
+
+* **The best repairs.** Determination's are the claim read for some context
+  above and for every context below; monotonicity's are "has held" above
+  (the image along the closure) and "holds from here on" below.
+* **The as-of restriction.** Pinning a claim to an anchor record
+  (`asOfAlong`) makes it monotone over a transitive growth; it is the least
+  monotone claim agreeing with the claim at the anchor (`asOfAlong_least`),
+  and every monotone claim is the union of its as-of restrictions
+  (`monotone_basis`). Taken along the closure (`asOfStar`), the as-of repair
+  needs no transitivity, and it holds over growth that erases
+  (`asOfStar_verifiable`).
+* **The normal form.** At a closed stratum where the closure's graph is
+  certifiable, a claim is certifiable and monotone, so verifiable, exactly
+  when it is the image along the closure of a certifiable set of anchors
+  (`normal_form`, through `image_certifiable`).
+
+## Refutation
+
+Once the record has grown from the anchor, no entry moves an as-of verdict,
+over every growth (`asOfStar_verifiable`, through `asOf_joint_monotone`).
+Over growth that erases nothing, an entry together with a recorded
+refutation of it endures (`refuted_verifiable`).
+-/
+
+namespace Factoring
+
+universe u
+
+variable {R X : Type} {S : Stratum.{u}}
+
+/-! ## Two repairs, or trust owed -/
+
+/-- **The context direction.** With the context hidden, at any stratum,
+    commitment function and reflexive reach, a verified claim is determined.
+    So an undetermined claim is repaired only by recording the context or by a
+    determined replacement claim. -/
+theorem repair_determination {φ : R → X → Prop} (hnd : ¬ Determined φ) {T : Stratum.{u}}
+    {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {reach : R → R → Prop}
+    (hrefl : ∀ w, reach w w) (φ' : R → X → Prop) (h : Verifiable T e C reach φ') :
+    Determined φ' ∧ φ' ≠ φ :=
+  ⟨h.determined hrefl, fun he => hnd (he ▸ h.determined hrefl)⟩
+
+/-- **The growth direction.** With the growth `G` kept, at any stratum and
+    commitment function, the context hidden or recorded, a verified claim is
+    monotone over `G`. -/
+theorem repair_monotone {G : Growth R} {φ : R → X → Prop} (hnm : ¬ Monotone G φ)
+    {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (C : R → Comm)
+    {Comm' : Type} (e' : T.Enc Comm') (C' : R × X → Comm') (φ' : R → X → Prop) :
+    (Verifiable T e C G.grow φ' → Monotone G φ' ∧ φ' ≠ φ) ∧
+    (Verifiable T e' C' (withCtx G).grow (recorded φ') → Monotone G φ' ∧ φ' ≠ φ) :=
+  ⟨fun h => ⟨h.monotone, fun he => hnm (he ▸ h.monotone)⟩,
+   fun h => have hm := monotone_recorded_iff.mp h.monotone
+     ⟨hm, fun he => hnm (he ▸ hm)⟩⟩
+
+/-- **The stratum direction.** With the stratum `S` kept, closed, at any
+    admissible commitment function and reflexive reach, the context hidden or
+    recorded, a verified claim is certifiable given the context. -/
+theorem repair_certifiable (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
+    {φ : R → X → Prop} (hng : ¬ CertifiableGiven S eR eX φ) (φ' : R → X → Prop) :
+    (∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm) {reach : R → R → Prop},
+      S.Fn eR e C → (∀ w, reach w w) → Verifiable S e C reach φ' →
+        CertifiableGiven S eR eX φ' ∧ φ' ≠ φ) ∧
+    (∀ {Comm : Type} (e : S.Enc Comm) (C : R × X → Comm) {reach : R × X → R × X → Prop},
+      S.Fn (S.prod eR eX) e C → (∀ p, reach p p) → Verifiable S e C reach (recorded φ') →
+        CertifiableGiven S eR eX φ' ∧ φ' ≠ φ) := by
+  refine ⟨fun {_} e C {_} hC hrefl h => ?_, fun {_} e C {_} hC hrefl h => ?_⟩
+  · have hg := ((certifiable_iff_det_given_at hS eX).mp (h.certifiable hS hC hrefl)).2
+    exact ⟨hg, fun he => hng (he ▸ hg)⟩
+  · have hg : CertifiableGiven S eR eX φ' := h.certifiable hS hC hrefl
+    exact ⟨hg, fun he => hng (he ▸ hg)⟩
+
+/-! ## The closure of growth -/
+
+/-- The reflexive-transitive closure of a growth relation. -/
+inductive Growth.star (G : Growth R) : R → R → Prop
+  | refl (w : R) : Growth.star G w w
+  | tail {w w' w'' : R} : Growth.star G w w' → G.grow w' w'' → Growth.star G w w''
+
+/-- A monotone claim stays true along the closure of growth. -/
+theorem mono_closure {G : Growth R} {ψ : R → X → Prop} (h : Monotone G ψ) :
+    ∀ w w' ξ, ψ w ξ → G.star w w' → ψ w' ξ := by
+  intro w w' ξ hψ hr
+  induction hr with
+  | refl => exact hψ
+  | tail _ hg ih => exact h _ _ ξ ih hg
+
+/-! ## The best repairs, from either side -/
+
+/-- **Determination's best repair from above**: the claim read for some
+    context. It is determined, it contains the claim, and it is below every
+    determined claim containing the claim. -/
+theorem det_above (φ : R → X → Prop) :
+    Determined (fun w (_ : X) => ∃ ξ', φ w ξ') ∧ (∀ w ξ, φ w ξ → ∃ ξ', φ w ξ') ∧
+    ∀ ψ : R → X → Prop, Determined ψ → (∀ w ξ, φ w ξ → ψ w ξ) →
+      ∀ w ξ, (∃ ξ', φ w ξ') → ψ w ξ :=
+  ⟨fun _ _ _ => Iff.rfl, fun _ ξ h => ⟨ξ, h⟩,
+   fun _ hd hle w ξ ⟨ξ', h⟩ => (hd w ξ' ξ).1 (hle w ξ' h)⟩
+
+/-- **Determination's best repair from below**: the claim read for every
+    context. -/
+theorem det_below (φ : R → X → Prop) :
+    Determined (fun w (_ : X) => ∀ ξ', φ w ξ') ∧ (∀ w ξ, (∀ ξ', φ w ξ') → φ w ξ) ∧
+    ∀ ψ : R → X → Prop, Determined ψ → (∀ w ξ, ψ w ξ → φ w ξ) →
+      ∀ w ξ, ψ w ξ → ∀ ξ', φ w ξ' :=
+  ⟨fun _ _ _ => Iff.rfl, fun _ ξ h => h ξ,
+   fun _ hd hle w ξ h ξ' => hle w ξ' ((hd w ξ ξ').1 h)⟩
+
+/-- **Monotonicity's best repair from above**: "has held", the image along the
+    closure of growth. -/
+theorem mono_above {G : Growth R} (φ : R → X → Prop) :
+    Monotone G (image G.star φ) ∧ (∀ w ξ, φ w ξ → image G.star φ w ξ) ∧
+    ∀ ψ : R → X → Prop, Monotone G ψ → (∀ w ξ, φ w ξ → ψ w ξ) →
+      ∀ w ξ, image G.star φ w ξ → ψ w ξ :=
+  ⟨fun _ _ _ ⟨w₀, hr, h⟩ hg => ⟨w₀, hr.tail hg, h⟩,
+   fun w _ h => ⟨w, .refl w, h⟩,
+   fun _ hψ hle w ξ ⟨w₀, hr, h⟩ => mono_closure hψ w₀ w ξ (hle w₀ ξ h) hr⟩
+
+/-- A step of growth followed by the closure is in the closure. -/
+private theorem Growth.star.head {G : Growth R} {w w' w'' : R} (hg : G.grow w w')
+    (hr : G.star w' w'') : G.star w w'' := by
+  induction hr with
+  | refl => exact .tail (.refl w) hg
+  | tail _ hg' ih => exact .tail ih hg'
+
+/-- **Monotonicity's best repair from below**: "holds from here on", along the
+    closure of growth. -/
+theorem mono_below {G : Growth R} (φ : R → X → Prop) :
+    Monotone G (fun w ξ => ∀ w', G.star w w' → φ w' ξ) ∧
+    (∀ w ξ, (∀ w', G.star w w' → φ w' ξ) → φ w ξ) ∧
+    ∀ ψ : R → X → Prop, Monotone G ψ → (∀ w ξ, ψ w ξ → φ w ξ) →
+      ∀ w ξ, ψ w ξ → ∀ w', G.star w w' → φ w' ξ :=
+  ⟨fun _ _ _ h hg w'' hr => h w'' (Growth.star.head hg hr),
+   fun w _ h => h w (.refl w),
+   fun _ hψ hle w ξ h w' hr => hle w' ξ (mono_closure hψ w w' ξ h hr)⟩
+
+/-! ## The as-of restriction -/
+
+/-- The as-of restriction of `φ` along a growth `G`: true at `w` once `G` has
+    grown the anchor `w_t` into `w` and `φ` held at the anchor. -/
+def asOfAlong (G : Growth R) (w_t : R) (φ : R → X → Prop) : R → X → Prop :=
+  fun w ξ => G.grow w_t w ∧ φ w_t ξ
+
+/-- The as-of restriction is monotone for every claim, by transitivity of the
+    growth alone. -/
+theorem asOfAlong_monotone {G : Growth R} (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c)
+    (w_t : R) (φ : R → X → Prop) : Monotone G (asOfAlong G w_t φ) :=
+  fun _ _ _ ⟨hg, hφ⟩ hg' => ⟨htrans _ _ _ hg hg', hφ⟩
+
+/-- The as-of restriction of a determined claim is determined. -/
+theorem asOfAlong_determined (G : Growth R) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
+    Determined (asOfAlong G w_t φ) :=
+  fun _ ξ ξ' => and_congr Iff.rfl (hd w_t ξ ξ')
+
+/-- At the anchor, the as-of restriction is the claim itself, by reflexivity. -/
+theorem asOfAlong_at_anchor (G : Growth R) (w_t : R) (φ : R → X → Prop) (ξ : X) :
+    asOfAlong G w_t φ w_t ξ ↔ φ w_t ξ :=
+  ⟨And.right, fun h => ⟨G.refl w_t, h⟩⟩
+
+/-- **The as-of restriction is least**: a monotone claim that agrees with `φ`
+    at the anchor holds wherever the as-of restriction does. -/
+theorem asOfAlong_least {G : Growth R} {w_t : R} {φ ψ : R → X → Prop} (hψ : Monotone G ψ)
+    (h : ∀ ξ, φ w_t ξ → ψ w_t ξ) : ∀ w ξ, asOfAlong G w_t φ w ξ → ψ w ξ :=
+  fun w ξ ⟨hg, hφ⟩ => hψ w_t w ξ (h ξ hφ) hg
+
+/-- **Every monotone claim is the union of its as-of restrictions**, by
+    reflexivity and monotonicity, with no transitivity. -/
+theorem monotone_basis {G : Growth R} {φ : R → X → Prop} (h : Monotone G φ) (w : R) (ξ : X) :
+    φ w ξ ↔ ∃ w_t, asOfAlong G w_t φ w ξ :=
+  ⟨fun hφ => ⟨w, G.refl w, hφ⟩, fun ⟨w_t, hg, hφ⟩ => h w_t w ξ hφ hg⟩
+
+/-- **The as-of repair, over a transitive growth.** Every determined claim
+    pinned to an anchor has an enduring scheme at the oracle stratum, over any
+    commitment to the growth. Refutation's as-of half is the closure form,
+    which needs no transitivity (`asOfStar_verifiable`). -/
+theorem asOfAlong_verifiable {G : Growth R} (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c)
+    {Comm : Type} (Γ : Commitment G Comm) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
+    Verifiable oracle () Γ.C G.grow (asOfAlong G w_t φ) :=
+  (non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨asOfAlong_determined G hd w_t, asOfAlong_monotone htrans w_t φ⟩
+
+/-- The as-of restriction along the closure of growth: true at `w` once the
+    anchor has grown into `w` by any number of steps, and `φ` held at the
+    anchor. -/
+def asOfStar (G : Growth R) (w_t : R) (φ : R → X → Prop) : R → X → Prop :=
+  fun w ξ => G.star w_t w ∧ φ w_t ξ
+
+/-! ## Uniform pins -/
+
+/-- A pin fixes one coordinate of a claim to a value `a`, giving the claim
+    `pin a`. **It is uniform for a class `P`** when the claim read jointly over
+    the record and the pinned coordinate, `(w, a) ↦ pin a w`, is in `P`. -/
+def UniformPin {A Y : Type} (P : (R × A → Y → Prop) → Prop) (pin : A → R → Y → Prop) : Prop :=
+  P (fun p y => pin p.2 p.1 y)
+
+/-- **The witness's pin is uniform.** Pinning the context gives, read over the
+    record and the context together, the recorded claim, which is
+    determined. -/
+theorem uniformPin_witness (φ : R → X → Prop) :
+    UniformPin Determined (fun (ξ : X) (w : R) (_ : Unit) => φ w ξ) :=
+  recorded_determined φ
+
+/-- **The watcher's pin is uniform**: the as-of claim along the closure, read
+    over the record and the anchor, with the record growing and the anchor
+    fixed, is monotone for every claim, over every growth. Refutation's as-of
+    half (`asOfStar_verifiable`) rests on it. -/
+theorem asOf_joint_monotone (G : Growth R) (φ : R → X → Prop) :
+    UniformPin (Monotone (withCtx G)) (fun (w_t : R) => asOfStar G w_t φ) := by
+  rintro ⟨w, a⟩ ⟨w', a'⟩ ξ ⟨hr, h⟩ ⟨hg, he⟩
+  cases he
+  exact ⟨hr.tail hg, h⟩
+
+/-- **The as-of repair on any growth**, transitive or not, erasing or not:
+    every determined claim pinned to an anchor along the closure has an
+    enduring scheme at the oracle stratum. This is Refutation's as-of
+    half. -/
+theorem asOfStar_verifiable {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (w_t : R)
+    {φ : R → X → Prop} (hd : Determined φ) :
+    Verifiable oracle () Γ.C G.grow (asOfStar G w_t φ) :=
+  (non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨fun _ ξ ξ' => and_congr Iff.rfl (hd w_t ξ ξ'),
+      fun w w' ξ h hg => asOf_joint_monotone G φ (w, w_t) (w', w_t) ξ h ⟨hg, rfl⟩⟩
+
+/-! ## The normal form -/
+
+/-- The image of a certifiable set of anchors along a relation whose graph is
+    certifiable is certifiable: the certificate is the anchor, its
+    certificate, and the relation's. -/
+theorem image_certifiable (hS : S.Closed) {eR : S.Enc R} {ρ : R → R → Prop}
+    (hρ : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => ρ p.1 p.2))
+    {A : R → X → Prop} (hA : Certifiable S eR A) : Certifiable S eR (image ρ A) := by
+  obtain ⟨W, eW, Chk, hChk, hiff⟩ := hA
+  obtain ⟨V, eV, ChkR, hChkR, hiffR⟩ := hρ
+  refine ⟨R × W × V, S.prod eR (S.prod eW eV),
+    fun w c => Chk c.1 c.2.1 ∧ ChkR (c.1, w) c.2.2, ?_, fun w ξ => ?_⟩
+  · exact hS.dec_and
+      (hS.dec_comp (f := fun p : R × (R × W × V) => (p.2.1, p.2.2.1)) hChk
+        (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
+          (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
+      (hS.dec_comp (f := fun p : R × (R × W × V) => ((p.2.1, p.1), p.2.2.2)) hChkR
+        (hS.fn_pair (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd) hS.fn_fst)
+          (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd))))
+  · constructor
+    · rintro ⟨w₀, hr, ha⟩
+      obtain ⟨t, ht⟩ := (hiff w₀ ξ).1 ha
+      obtain ⟨t', ht'⟩ := (hiffR (w₀, w) ()).1 hr
+      exact ⟨(w₀, t, t'), ht, ht'⟩
+    · rintro ⟨⟨w₀, t, t'⟩, ht, ht'⟩
+      exact ⟨w₀, (hiffR (w₀, w) ()).2 ⟨t', ht'⟩, (hiff w₀ ξ).2 ⟨t, ht⟩⟩
+
+/-- **The geometric normal form.** At a closed stratum where the closure of
+    growth has a certifiable graph, a claim is certifiable and monotone
+    exactly when it is the image along the closure of a certifiable set of
+    anchors. No transitivity of the growth is assumed. -/
+theorem normal_form (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
+    (φ : R → X → Prop) :
+    (Certifiable S eR φ ∧ Monotone G φ) ↔
+      ∃ A : R → X → Prop, Certifiable S eR A ∧ ∀ w ξ, φ w ξ ↔ image G.star A w ξ := by
+  constructor
+  · rintro ⟨hc, hm⟩
+    exact ⟨φ, hc, fun w ξ => ⟨fun h => ⟨w, .refl w, h⟩,
+      fun ⟨w₀, hr, h⟩ => mono_closure hm w₀ w ξ h hr⟩⟩
+  · rintro ⟨A, hA, hφ⟩
+    obtain ⟨W, eW, Chk, hChk, hiff⟩ := image_certifiable hS hG hA
+    exact ⟨⟨W, eW, Chk, hChk, fun w ξ => (hφ w ξ).trans (hiff w ξ)⟩,
+      fun w w' ξ h hg => (hφ w' ξ).2 (by
+        obtain ⟨w₀, hr, ha⟩ := (hφ w ξ).1 h
+        exact ⟨w₀, hr.tail hg, ha⟩)⟩
+
+/-! ## Refutation's fact half -/
+
+section Refutation
+
+variable {Entry Context : Type}
+
+/-- "The entry `v` is recorded, and some recorded entry refutes it" is
+    monotone over any growth that erases nothing: it reads only which entries
+    are present (`positive_presence_monotone`). -/
+theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v : Entry)
+    (refutes : Entry → Prop) :
+    Monotone G (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
+  positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ => ⟨hi v hv, e, hi e he, hr⟩
+
+/-- **Refutation's fact half, over any growth that erases nothing.** That an
+    entry is recorded and refuted has an enduring scheme at the oracle stratum,
+    over any commitment to the growth: the testimony and its refutation both
+    endure. `refutes` is whatever the domain counts as refuting `v`. -/
+theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
+    (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
+    Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
+  (non_crossing_hidden_oracle_G Γ _).mpr ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
+
+end Refutation
+
+end Factoring
