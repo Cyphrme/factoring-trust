@@ -52,8 +52,8 @@ them.
 The three conditions are then a sufficient statistic of verification: two
 claims receive the same verdict at all eight settings exactly when they have
 the same profile (`verdicts_iff_profile`). That every profile occurs, so that
-none of the three can be dropped, is a fact of the computable stratum and
-lands with its profiles.
+none of the three can be dropped, is a fact of the computable stratum
+(`Effective.Profiles.cube_realized`).
 
 ## The faces of a failure
 

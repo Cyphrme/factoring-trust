@@ -355,10 +355,8 @@ section CorePart
 
 /-! ## The lift as an enduring scheme
 
-`lift embed CA ψ : Record EB → Prop` already has the type a Core `Claim`'s record
-argument expects, for *any* `EB` — `Core`'s own `Record`/`Claim`/`Determined`/
-`Monotone`/`Scheme` are generic now, so every Core theorem below applies to it
-directly, with no bridge lemma and no translation. -/
+`lift embed CA ψ : Record EB → Prop` has the type of a claim's record
+argument for any `EB`, so every general result applies to it directly. -/
 
 variable {EA EB CommA CommB : Type}
 
@@ -480,8 +478,8 @@ theorem forced_at_enduring_scheme_level {G : Growth (Record EB)} (hG : ErasesNot
 
 /-! ## The chain at scheme level
 
-`Factoring.Claim.and` conjoins a lift with a native Core claim, so the
-conjunction is genuine sugar rather than an inlined ad hoc `∧`. -/
+`Factoring.Claim.and` conjoins a lift with a claim native to the last
+record. -/
 
 omit [Nonempty Context] in
 /-- The explicit paired checker `enduringScheme` needs for
@@ -646,7 +644,7 @@ theorem vcImageSound_of_enduringScheme_imageSound {G : Growth R} (Γ : Commitmen
   obtain ⟨w, hw, _⟩ := h hh (w₀, (), π) ⟨trivial, hvc⟩
   exact ⟨w, hw⟩
 
-/-- The characterization: the enduring construction's verifier is image-sound
+/-- **The image-soundness criterion.** The enduring construction's verifier is image-sound
     for every monotone determined claim exactly when the extension proof is
     image-sound from committed values, over any growth. -/
 theorem enduringScheme_imageSound_iff {G : Growth R} (Γ : Commitment G Comm) :
@@ -661,8 +659,8 @@ theorem enduringScheme_imageSound_iff {G : Growth R} (Γ : Commitment G Comm) :
 omit [Nonempty Context] in
 /-- The enduring construction's verifier is NOT image-sound in general, over
     any growth with a record: `VC` soundness says nothing at values outside
-    the commitment's image. The characterization above names exactly what
-    closes this gap; this is the demonstration that it is not closed by
+    the commitment's image. The image-soundness criterion above names exactly
+    what closes this gap; this is the demonstration that it is not closed by
     itself. -/
 theorem enduringScheme_not_imageSound (G : Growth R) (w₀ : R) :
     ∃ (Γ : Commitment G (Option R)) (hChk : ∀ (_ : R) (_ : Context), True ↔ ∃ _t : Unit, True),

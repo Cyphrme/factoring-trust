@@ -12,7 +12,7 @@ condition's class (`repair_determination`, `repair_monotone`,
 the condition's coordinate, whatever the other two, verifies only claims in
 the condition's class: two repairs, or trust owed.
 
-**The cures paragraph.** The witness and the watcher are repaired by fixing a
+**The cures.** The witness and the watcher are repaired by fixing a
 coordinate of the claim, the context or the record, and the repair is
 uniform: the claim read over every value of that coordinate at once stays in
 the class (`UniformPin`; `uniformPin_witness`, `asOf_joint_monotone`). Each
@@ -47,9 +47,10 @@ no transitivity assumed.
 
 ## Refutation
 
-Over growth that erases nothing, once the record has grown from the anchor no
-entry moves an as-of verdict, and an entry together with a recorded
-refutation of it endures (`asOf_joint_monotone`, `refuted_verifiable`).
+Once the record has grown from the anchor, no entry moves an as-of verdict,
+over every growth (`asOfStar_verifiable`, through `asOf_joint_monotone`).
+Over growth that erases nothing, an entry together with a recorded
+refutation of it endures (`refuted_verifiable`).
 -/
 
 namespace Factoring
@@ -198,9 +199,10 @@ theorem monotone_basis {G : Growth R} {φ : R → X → Prop} (h : Monotone G φ
     φ w ξ ↔ ∃ w_t, asOfAlong G w_t φ w ξ :=
   ⟨fun hφ => ⟨w, G.refl w, hφ⟩, fun ⟨w_t, hg, hφ⟩ => h w_t w ξ hφ hg⟩
 
-/-- **Refutation's as-of half, over any transitive growth.** Every determined
-    claim pinned to an anchor has an enduring scheme at the oracle stratum,
-    over any commitment to the growth. -/
+/-- **The as-of repair, over a transitive growth.** Every determined claim
+    pinned to an anchor has an enduring scheme at the oracle stratum, over any
+    commitment to the growth. Refutation's as-of half is the closure form,
+    which needs no transitivity (`asOfStar_verifiable`). -/
 theorem asOfAlong_verifiable {G : Growth R} (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c)
     {Comm : Type} (Γ : Commitment G Comm) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
     Verifiable oracle () Γ.C G.grow (asOfAlong G w_t φ) :=
@@ -228,10 +230,10 @@ theorem uniformPin_witness (φ : R → X → Prop) :
     UniformPin Determined (fun (ξ : X) (w : R) (_ : Unit) => φ w ξ) :=
   recorded_determined φ
 
-/-- **The watcher's pin is uniform**, and this is Refutation's as-of half: the
-    as-of claim along the closure, read over the record and the anchor, with
-    the record growing and the anchor fixed, is monotone for every claim,
-    over every growth. -/
+/-- **The watcher's pin is uniform**: the as-of claim along the closure, read
+    over the record and the anchor, with the record growing and the anchor
+    fixed, is monotone for every claim, over every growth. Refutation's as-of
+    half (`asOfStar_verifiable`) rests on it. -/
 theorem asOf_joint_monotone (G : Growth R) (φ : R → X → Prop) :
     UniformPin (Monotone (withCtx G)) (fun (w_t : R) => asOfStar G w_t φ) := by
   rintro ⟨w, a⟩ ⟨w', a'⟩ ξ ⟨hr, h⟩ ⟨hg, he⟩
@@ -240,7 +242,8 @@ theorem asOf_joint_monotone (G : Growth R) (φ : R → X → Prop) :
 
 /-- **The as-of repair on any growth**, transitive or not, erasing or not:
     every determined claim pinned to an anchor along the closure has an
-    enduring scheme at the oracle stratum. -/
+    enduring scheme at the oracle stratum. This is Refutation's as-of
+    half. -/
 theorem asOfStar_verifiable {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (w_t : R)
     {φ : R → X → Prop} (hd : Determined φ) :
     Verifiable oracle () Γ.C G.grow (asOfStar G w_t φ) :=

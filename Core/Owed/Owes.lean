@@ -7,16 +7,16 @@ Part 1 characterized verification for good; part 3 acted on claims. This
 part reads a failure of verification as trust owed: one party per condition
 that fails, and the setting at which each failure shows.
 
-**What this part takes as given, forces and absorbs.** It forces no
-component and takes none as given beyond parts 1 and 2. Its index is the
-model's three free settings, each with a trivial value: the context hidden or
-recorded, the stratum `S` or the oracle, the growth `G` or equality. At each
-of the eight settings, verification is exactly the conditions whose
-coordinate is live there (`non_crossing`, `Core.Owed.NonCrossing`). It
-absorbs the one component part 3 left open: what a domain records beside the
-record, a design, reduces to the bare record over its designed record
-(`Core.Owed.DesignReduction`), so the statements are made at the bare
-record, which every design reduces to.
+**What this part takes as given, forces and absorbs.** It forces the three
+parties owed: each is the failure of verification at the setting that
+trivializes the other two coordinates (`owes_iff_setting`). It absorbs
+designs: what a domain records beside the record reduces to the bare record
+over its designed record (`Core.Owed.DesignReduction`), so the statements are
+made at the bare record. It takes nothing new: its eight settings are the
+model's three free settings at their trivial values, the context hidden or
+recorded, the stratum `S` or the oracle, the growth `G` or equality, and at
+each verification is exactly the conditions whose coordinate is live there
+(`non_crossing`, `Core.Owed.NonCrossing`).
 
 This module states what is owed. `Owes S eR eX G o φ f` says the claim `φ`
 owes the party of the condition `f` (`Factor`) under the design `o`:
@@ -36,7 +36,7 @@ The optimum is relative to what a domain can record, `rec`. That is the
 domain's input, not something the model derives. Facts outside it, such as
 custody or intent, enter only as testimony: a claim the optimal design does
 not determine owes a witness under every design within the domain, and
-`Checks` exhibits one.
+`Effective.Profiles` exhibits one at the computable stratum.
 -/
 
 namespace Factoring
