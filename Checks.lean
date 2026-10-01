@@ -120,8 +120,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   on, a corroboration for each closed part and a vouch for each established
   one (`Evidence.basis`).
 * *stands on its seeds*: an artifact whose open surface holds nothing but
-  seeds (`Evidence.StandsOnSeeds`). Read off one part's grade, it is the
-  part's being `closed` or `given`.
+  seeds (`Evidence.StandsOnSeeds`). Read off the artifact's own grade, it is
+  its being `closed` or a seed (`Evidence.standsOnSeeds_iff_closed_or_seed`).
 * *the provenance threshold*: `Evidence.ProvenanceThreshold`.
 * *the distance*: the number of the open surface's established parts
   (`Evidence.distance`).
@@ -1853,6 +1853,18 @@ info: 'Evidence.standsOnSeeds_subset_provenanceThreshold' depends on axioms: [pr
 -/
 #guard_msgs in
 #flagship Evidence.standsOnSeeds_subset_provenanceThreshold
+
+/--
+info: @Evidence.standsOnSeeds_iff_closed_or_seed : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
+    Evidence.classify wellFormed labelOf closureOk P σ a = Evidence.Bucket.closed ∨ a.seed? = true
+---
+info: 'Evidence.standsOnSeeds_iff_closed_or_seed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.standsOnSeeds_iff_closed_or_seed
 
 /--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],

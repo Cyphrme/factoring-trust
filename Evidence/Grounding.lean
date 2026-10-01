@@ -21,7 +21,9 @@ A part's own evidence is complete when it is derived, established, passes
 the domain's closure test and is corroborated (`localOk`); nothing about its
 inputs. A part is closed exactly when it is not a seed and every member of
 its closure is a seed or locally complete (`closed_iff_weakest_link`):
-closure fails at its weakest member.
+closure fails at its weakest member. So an artifact stands on its seeds
+exactly when its own grade is closed or it is itself a seed
+(`standsOnSeeds_iff_closed_or_seed`).
 
 ## Attainability
 
@@ -146,6 +148,26 @@ decreasing_by
   all_goals simp_wf
   all_goals have := List.sizeOf_lt_of_mem hq
   all_goals omega
+
+/-- **Standing on its seeds is the artifact's own grade.** An artifact stands
+    on its seeds exactly when it is itself closed or a declared seed: closure
+    is the weakest link along the closure, so the artifact's own verdict
+    already reads every part beneath it. -/
+theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label) (a : Node Payload) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
+      classify wellFormed labelOf closureOk P σ a = .closed ∨ a.seed? = true := by
+  rw [standsOnSeeds_iff_every_nonseed_closed]
+  constructor
+  · intro h
+    by_cases hs : a.seed? = true
+    · exact Or.inr hs
+    · exact Or.inl (h a (self_mem_depclosure a) (by simpa using hs))
+  · rintro (hc | hs) m hm hns
+    · obtain ⟨_, hall⟩ := (closed_iff_weakest_link wellFormed labelOf closureOk P σ a).mp hc
+      refine (closed_iff_weakest_link wellFormed labelOf closureOk P σ m).mpr ⟨hns, fun n hn => ?_⟩
+      exact hall n (depclosure_mono a m hm hn)
+    · rw [seed_depclosure hs] at hm
+      simp at hm; subst hm; simp [hs] at hns
 
 /-- **Grades only rise as evidence arrives.** Along the evidence record's
     growth by inclusion, a part's grade never falls in the order
