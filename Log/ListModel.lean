@@ -174,7 +174,7 @@ theorem extDec_iff [DecidableEq Entry] :
 
 /-! ## A decidable checker for `splitClaim`
 
-`viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
+Consistency at the log, `Consistent (prefixGrowth _)`, is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁`: a bare existential, undecidable in
 general over the abstract `Entry`. `Log.extDec`/`extDec_iff` already
 supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
 `splitClaimDec` below reuses that procedure rather than re-deriving prefix
@@ -185,7 +185,7 @@ variable {Context : Type}
 
 /-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
     check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
-    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+    disjunction, consistency's `∨` computed rather than merely asserted. -/
 def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) : Bool :=
   extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
     extDec (w.filter (fun e => ! tag e)) (w.filter tag)
@@ -209,8 +209,9 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     decidable `Entry` — exactly what `Bool` already does above. -/
 theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
     (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
-  unfold splitClaimDec splitClaim viewsConsistent
+  unfold splitClaimDec splitClaim Consistent
   rw [Bool.or_eq_true, extDec_iff, extDec_iff]
+  rfl
 
 
 end Decide
@@ -250,7 +251,7 @@ example :
     (idCommitment (Entry := Record Bool))
 
 /-- The identity commitment is image-sound, but only because it commits
-    every value; `Factoring.someImageSoundCommitment` gives the condition
+    every value; `Log.OffImage.someCommitment` gives the condition
     content where the commitment is not onto. -/
 example : VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
@@ -268,7 +269,7 @@ example : ∀ e : Nat, Verifiable oracle () (idCommitment (Entry := Nat)).C
     over the identity commitment. -/
 example :
     ¬ Determined (R := Record Bool) (X := Record Bool)
-        (fun w ξ => viewsConsistent w ξ) ∧
+        (fun w ξ => Consistent (prefixGrowth _) w ξ) ∧
     Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     Verifiable oracle () (idCommitment (Entry := Bool)).C (prefixGrowth Bool).grow

@@ -55,7 +55,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [aq](#p-aq){#rg-aq} | model-floor | model | closed (mechanized) | $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.collisionCommitment}$ |
 | [ar](#p-ar){#rg-ar} | model-coinages | model | stipulated | — |
 | [as](#p-as){#rg-as} | model-etymology | model | anonymous | — |
-| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Factoring.viewsConsistent}$, $\decl{Factoring.jointConsistent_determined}$, $\decl{Factoring.jointConsistent_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$, $\decl{Factoring.divergence_permanent}$ |
+| [at](#p-at){#rg-at} | model-branching | model | closed (mechanized) | $\decl{Factoring.Monotone}$, $\decl{Factoring.Consistent}$, $\decl{Factoring.jointConsistent_determined}$, $\decl{Factoring.jointConsistent_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$, $\decl{Factoring.divergence_permanent}$ |
 | [au](#p-au){#rg-au} | model-closure | model | closed (mechanized) | $\decl{Evidence.openSurface}$, $\decl{Evidence.basis}$, $\decl{Evidence.Total}$, $\decl{Evidence.total_carries_both_species}$, $\decl{Evidence.distance}$, $\decl{Evidence.distance_eq_zero_of_total}$, $\decl{Evidence.distance_interior_climbing}$ |
 | [av](#p-av){#rg-av} | model-closure | model | closed (mechanized) | $\decl{Evidence.distance}$, $\decl{Evidence.distance_eq_zero_of_total}$, $\decl{Evidence.distance_interior_climbing}$, $\decl{Evidence.distance_not_anti_evidence}$, $\decl{Evidence.distance_le_card_openSurface_anti_evidence}$, $\decl{Evidence.card_openSurface_anti_evidence}$, $\decl{Evidence.distance_diamond_shared}$ |
 | [aw](#p-aw){#rg-aw} | model-two-orders | model | closed (mechanized) | $\decl{Evidence.openSurface_anti_evidence}$, $\decl{Evidence.basis_mono_evidence}$, $\decl{Evidence.openSurface_not_function_of_record}$ |
@@ -133,7 +133,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dq](#p-dq){#rg-dq} | inst-why-eusynoptic-proofs | instances | closed (reasoning) | $\decl{Log.QueryProof.refutationAbsenceClaim}$, $\decl{Log.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Log.Window.refutationAbsence_certLen}$ |
 | [dr](#p-dr){#rg-dr} | inst-ads-line | instances | anonymous | — |
 | [ds](#p-ds){#rg-ds} | inst-practical-natural | instances | anonymous | — |
-| [dt](#p-dt){#rg-dt} | inst-identity | instances | closed (mechanized) | $\decl{Factoring.viewsConsistent}$, $\decl{Factoring.splitClaim_determined}$, $\decl{Factoring.splitClaim_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
+| [dt](#p-dt){#rg-dt} | inst-identity | instances | closed (mechanized) | $\decl{Factoring.Consistent}$, $\decl{Factoring.splitClaim_determined}$, $\decl{Factoring.splitClaim_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
 | [du](#p-du){#rg-du} | inst-identity | instances | anonymous | — |
 | [dv](#p-dv){#rg-dv} | inst-identity-residue | instances | closed (reasoning) | $\decl{Factoring.splitClaim_determined}$, $\decl{Factoring.splitClaim_not_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$ |
 | [dw](#p-dw){#rg-dw} | inst-identity-joint | instances | closed (mechanized) | $\decl{Factoring.jointConsistentClaim}$, $\decl{Factoring.jointConsistent_not_monotone}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |

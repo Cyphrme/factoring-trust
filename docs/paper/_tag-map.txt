@@ -195,7 +195,7 @@ decl	Factoring.collision_extraction_reduction	D9
 decl	Factoring.preimageVC_soundness_up_to_collision	D10
 decl	Factoring.collisionCommitment	D11
 decl	Factoring.Monotone	D12
-decl	Factoring.viewsConsistent	D13
+decl	Factoring.Consistent	D13
 decl	Factoring.jointConsistent_determined	D14
 decl	Factoring.jointConsistent_not_monotone	D15
 decl	Factoring.no_enduring_scheme_for_view_consistency	D16

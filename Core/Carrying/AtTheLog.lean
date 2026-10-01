@@ -11,17 +11,20 @@ new kinds is the coproduct alphabet `EntryR ⊕ New`. Erasing the new entries
 (`pi`) is a growth map with a section, the embedding `iotaHat`
 (`pi_iotaHat`), so the erasure pullback of a claim, `φ ∘ π`, is determined
 and monotone exactly when `φ` is (`erasurePullback_determined_iff`,
-`erasurePullback_monotone_iff`, Conservation at that retraction): a neutral
-extension cannot cure (`neutral_cannot_cure`). A claim that is only restricted
-to the old entries, not pulled back along the erasure, can lose monotonicity:
-a revocation entry of a new kind does it (`revokedClaim_not_pi_coherent`).
+`erasurePullback_monotone_iff`, Conservation at that retraction): extending
+the alphabet cannot repair a claim's determination or monotonicity
+(`neutral_cannot_cure`). A claim over the larger alphabet that agrees with
+`φ` on the embedded records but is not its erasure pullback can lose
+monotonicity: a revocation entry of a new kind does it
+(`revokedClaim_not_pi_coherent`).
 
 **The lift at the log.** Appending erases nothing
-(`prefix_erases_nothing`), so the lift and its schemes are monotone and
-enduring there; the negated lift is not monotone (`not_lift_not_monotone`).
+(`Factoring.prefix_erases_nothing`, part 2), so the lift and its schemes are
+monotone and enduring there; the negated lift is not monotone
+(`not_lift_not_monotone`).
 
 **Equivocation at the log.** Two views of one log are consistent when one is
-a prefix of the other (`viewsConsistent`), and prefixes of one record are
+a prefix of the other (`Consistent (prefixGrowth _)`), and prefixes of one record are
 consistent (`prefix_consistent_below`), so disagreement, once real, is
 permanent (`divergence_permanent`). Held in one record split by a tag, the
 two halves' disagreement is monotone (`splitDiverge_monotone`) and has an
@@ -44,9 +47,9 @@ section CoproductExtension
 
 /-! ## The coproduct extension `R ⊑ R'`
 
-Pinned as `Entry_R' ≅ Entry_R ⊕ New` (an inclusion `ι : Entry_R ↪ Entry_R'`) — the
-only reading under which the named levers (signer, cosign, revocation entries) are
-"new entry kinds." -/
+The larger alphabet is `Entry_R' = Entry_R ⊕ New`, with the inclusion
+`ι : Entry_R ↪ Entry_R'`: the old entries, and entries of new kinds such as a
+signature, a cosignature or a revocation. -/
 
 variable (EntryR New : Type)
 
@@ -108,11 +111,6 @@ section Transports
 
 variable (EntryR New : Type)
 
-/-- **Restriction** `ρ : Claim_R' → Claim_R` — "what does the R'-claim say about
-    pure-R records." Always exists; needs nothing beyond `ι̂`. -/
-def rho (φ' : Claim (EntryR' EntryR New) Context) : Claim EntryR Context :=
-  fun w ξ => φ' (iotaHat EntryR New w) ξ
-
 /-- **Erasure-pullback** `φ ↦ φ∘π : Claim_R → Claim_R'` — needs the coproduct
     (`π`). -/
 def erasurePullback (φ : Claim EntryR Context) : Claim (EntryR' EntryR New) Context :=
@@ -124,37 +122,13 @@ theorem erasurePullback_monotone {φ : Claim EntryR Context} (hm : Factoring.Mon
     Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ) :=
   Monotone.pull (pi EntryR New) (fun _ _ => pi_monotone_ext EntryR New) hm
 
-/-- **Preservation, determination half**: erasure-pullback inherits `Determined` for
-    free — `π` never touches `ξ`. -/
-theorem erasurePullback_determined {φ : Claim EntryR Context} (hd : Factoring.Determined φ) :
-    Factoring.Determined (erasurePullback EntryR New φ) :=
-  Determined.pull (pi EntryR New) hd
+/-! ## Conservation at the retraction
 
-/-! ## Reflection — Neutral cures are uninhabited off the complexity axis
-
-Erasure-pullback is reindexing along `π`, and `π ∘ ι̂ = id` (`pi_iotaHat`) makes
-`ι̂` a section of it, so it reflects determination and monotonicity as well as
-preserving them: `Factoring.reflect`, with stability along `ι̂` from
-`Factoring.Determined.pull` and from `Factoring.Monotone.pull` at
-`iotaHat_monotone_ext`. -/
-
-/-- **Reflection, monotonicity half**: if the erasure-pullback of `φ` is `Monotone`,
-    so was `φ` — the converse of `erasurePullback_monotone`, by reflection
-    along the section `ι̂` of `π` (`pi_iotaHat`), which preserves `⊑`
-    (`iotaHat_monotone_ext`). -/
-theorem erasurePullback_reflects_monotone {φ : Claim EntryR Context}
-    (hrefl : Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) : Factoring.Monotone (prefixGrowth EntryR) φ :=
-  reflect _ _ (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
-    (fun _ h => Monotone.pull (iotaHat EntryR New) (fun _ _ => iotaHat_monotone_ext EntryR New) h)
-    hrefl
-
-/-- **Reflection, determination half**: if the erasure-pullback of `φ` is
-    `Determined`, so was `φ` — by reflection along the section `ι̂` of `π`
-    (`pi_iotaHat`). -/
-theorem erasurePullback_reflects_determined {φ : Claim EntryR Context}
-    (hrefl : Factoring.Determined (erasurePullback EntryR New φ)) : Factoring.Determined φ :=
-  reflect _ _ (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
-    (fun _ h => Determined.pull (iotaHat EntryR New) h) hrefl
+Erasure pullback is reindexing along `π`, and `π ∘ ι̂ = id` (`pi_iotaHat`)
+makes `ι̂` a section of it, both maps preserving `⊑`. So by Conservation it
+preserves and reflects determination and monotonicity
+(`Factoring.conservation_determined_iff`,
+`Factoring.conservation_monotone_iff`). -/
 
 /-- Erasure-pullback preserves AND reflects `Monotone`: Conservation at the
     retraction `π ∘ ι̂ = id`, both maps preserving `⊑`. -/
@@ -169,12 +143,11 @@ theorem erasurePullback_determined_iff {φ : Claim EntryR Context} :
     Factoring.Determined (erasurePullback EntryR New φ) ↔ Factoring.Determined φ :=
   conservation_determined_iff (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
 
-/-- **Neutral cannot cure**: since erasure-pullback both preserves and reflects
-    determination and monotonicity, a Neutral (π-coherent) move cannot turn a
-    `¬Determined` or `¬Monotone` claim into a fixed one — a π-coherent `φ' = φ∘π`
-    inherits every determination and monotonicity failure of `φ` exactly, so a
-    Neutral "cure" is uninhabited for those two axes; every genuine cure for them is
-    entailment-shaped, never Neutral. -/
+/-- **Extending the alphabet cannot cure**: since erasure pullback preserves
+    and reflects determination and monotonicity, a claim that fails either
+    fails it still when pulled back to the larger alphabet. Adding entries of
+    new kinds repairs neither condition; Conservation at the retraction
+    `π ∘ ι̂ = id`. -/
 theorem neutral_cannot_cure {φ : Claim EntryR Context} :
     (¬ Factoring.Determined φ → ¬ Factoring.Determined (erasurePullback EntryR New φ)) ∧
     (¬ Factoring.Monotone (prefixGrowth EntryR) φ → ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) :=
@@ -183,10 +156,13 @@ theorem neutral_cannot_cure {φ : Claim EntryR Context} :
 
 end Transports
 
-section DestroysCase
+section NotPullback
 
-/-! ## The destroys-case, correctly typed: a concrete `φ'` that is `ρ`-coherent but
-provably NOT `π`-coherent. -/
+/-! ## A transport that is not an erasure pullback
+
+A claim over the larger alphabet can agree with `φ` on every embedded record
+and still not be `φ`'s erasure pullback: then Conservation does not apply,
+and monotonicity can be lost. -/
 
 variable {EntryR : Type} (e : EntryR)
 
@@ -194,16 +170,14 @@ variable {EntryR : Type} (e : EntryR)
     it revokes — one revocation kind per `EntryR` value. -/
 abbrev Revoke (EntryR : Type) := EntryR
 
-/-- `φ'` over R': "`e` is present and has never been revoked" — simplified to "no
-    revocation of `e` anywhere in `w'`" (sufficient to exhibit the non-monotonicity
-    the destroys-case names; the "later than last occurrence" reading only makes the
-    failure easier to witness, never harder). -/
+/-- The claim over the larger alphabet that `e` is present and no revocation of
+    `e` is on record. -/
 def revokedClaim (w' : Record (EntryR' EntryR (Revoke EntryR))) (_ : Context) : Prop :=
   Sum.inl e ∈ w' ∧ Sum.inr e ∉ w'
 
-/-- **ρ-coherent**: at `w' = ι̂(w)` (no revocation entries at all — every embedded
-    entry is `Sum.inl`), `φ'` collapses to exactly `φ`. -/
-theorem revokedClaim_rho_coherent (w : Record EntryR) (ξ : Context) :
+/-- On an embedded record `ι̂ w`, which carries no revocation, the claim is
+    presence of `e`. -/
+theorem revokedClaim_iotaHat (w : Record EntryR) (ξ : Context) :
     revokedClaim e (iotaHat EntryR (Revoke EntryR) w) ξ ↔ present Context e w ξ := by
   simp only [revokedClaim, present, iotaHat, iota, List.mem_map]
   constructor
@@ -225,14 +199,12 @@ def revokedExtended : Record (EntryR' EntryR (Revoke EntryR)) :=
 theorem revokedWitness_ext_revokedExtended :
     revokedWitness e ⊑ revokedExtended e := ⟨[Sum.inr e], rfl⟩
 
-/-- **NOT π-coherent**: `φ'` is not `Monotone` — the witness record has `e`
-    present-and-unrevoked, but appending a single revocation of `e` flips it false.
-    By the preservation theorem, `φ ∘ π` (erasure-pullback of the monotone
-    `present`) IS `Monotone`; hence `φ' ≠ φ ∘ π`, the destroys-case's exact
-    typing (ρ-coherent, not π-coherent). -/
-theorem revokedClaim_not_monotone (ξ : Context) :
+/-- The claim is not monotone: at `[ι e]`, `e` is present and unrevoked, and
+    appending one revocation of `e` makes it false. -/
+theorem revokedClaim_not_monotone [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR (Revoke EntryR))) (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
   intro hmono
+  have ξ : Context := Classical.ofNonempty
   have hwit : revokedClaim e (revokedWitness e) ξ := by
     constructor
     · simp [revokedWitness]
@@ -242,30 +214,26 @@ theorem revokedClaim_not_monotone (ξ : Context) :
   have hnotrevoked := hext.2
   exact hnotrevoked (by simp [revokedExtended])
 
-/-- **The destroys-case, as a theorem**: `revokedClaim e` is ρ-coherent with
-    `present Context e` (previous lemma) yet not equal to its erasure-pullback, since
-    the erasure-pullback of a `Monotone` claim is always `Monotone` (the
-    preservation theorem) while `revokedClaim e` provably is not. -/
-theorem revokedClaim_not_pi_coherent (Context : Type) (ξ : Context) :
+/-- **Not an erasure pullback.** `revokedClaim e` agrees with `present Context e`
+    on embedded records (`revokedClaim_iotaHat`) but is not its erasure
+    pullback: the pullback of a monotone claim is monotone
+    (`erasurePullback_monotone`), and `revokedClaim e` is not. -/
+theorem revokedClaim_not_pi_coherent (Context : Type) [Nonempty Context] :
     revokedClaim (EntryR := EntryR) (Context := Context) e ≠
       erasurePullback EntryR (Revoke EntryR) (present Context e) := by
   intro heq
   have : Factoring.Monotone (prefixGrowth (EntryR' EntryR (Revoke EntryR))) (revokedClaim (EntryR := EntryR) (Context := Context) e) := by
     rw [heq]
     exact erasurePullback_monotone EntryR (Revoke EntryR) (present_monotone e)
-  exact revokedClaim_not_monotone e ξ this
+  exact revokedClaim_not_monotone e this
 
-end DestroysCase
+end NotPullback
 
 end Coproduct
 
 section Lift
 
 variable {Context : Type}
-
-/-- Appending erases nothing: the log's growth keeps every entry. -/
-theorem prefix_erases_nothing {Entry : Type} : ErasesNothing (prefixGrowth Entry) :=
-  fun _ _ ⟨u, h⟩ _ he => h ▸ List.mem_append_left u he
 
 variable [Nonempty Context]
 
@@ -286,10 +254,6 @@ variable {Entry Context : Type}
 
 variable {E : Type}
 
-/-- Two views are consistent iff one extends the other — `⊑` (`Ext`), the
-    meta-record analogue of a Merkle consistency proof. -/
-def viewsConsistent (w₁ w₂ : Record E) : Prop := w₁ ⊑ w₂ ∨ w₂ ⊑ w₁
-
 /-- Shared step for `divergence_permanent`'s two symmetric halves: given
     `w' ++ u' = (w ++ u) ++ u''` for some `u''` (i.e. `(w ++ u) ⊑ (w' ++ u')`
     after re-associating), `w` and `w'` are themselves consistent — whichever
@@ -297,7 +261,7 @@ def viewsConsistent (w₁ w₂ : Record E) : Prop := w₁ ⊑ w₂ ∨ w₂ ⊑ 
     (`List.take_left`) once the shorter side's take ignores the longer
     side's tail (`List.take_append_of_le_length`). -/
 private theorem consistent_of_ext_append {w w' : Record E} {u u' u'' : List E}
-    (hu : w' ++ u' = (w ++ u) ++ u'') : viewsConsistent w w' := by
+    (hu : w' ++ u' = (w ++ u) ++ u'') : Consistent (prefixGrowth _) w w' := by
   rw [List.append_assoc] at hu
   by_cases hle : w.length ≤ w'.length
   · left
@@ -317,8 +281,8 @@ private theorem consistent_of_ext_append {w w' : Record E} {u u' u'' : List E}
 /-- **`divergence_permanent`**: once two views disagree, no further
     extension of either can reconcile them — equivocation, once real, is
     permanent. -/
-theorem divergence_permanent {w₁ w₂ : Record E} (hdiv : ¬ viewsConsistent w₁ w₂) :
-    ∀ u₁ u₂ : List E, ¬ viewsConsistent (w₁ ++ u₁) (w₂ ++ u₂) := by
+theorem divergence_permanent {w₁ w₂ : Record E} (hdiv : ¬ Consistent (prefixGrowth _) w₁ w₂) :
+    ∀ u₁ u₂ : List E, ¬ Consistent (prefixGrowth _) (w₁ ++ u₁) (w₂ ++ u₂) := by
   intro u₁ u₂ hcons
   apply hdiv
   rcases hcons with ⟨u, hu⟩ | ⟨u, hu⟩
@@ -330,22 +294,21 @@ theorem divergence_permanent {w₁ w₂ : Record E} (hdiv : ¬ viewsConsistent w
     `[true]` vs. `[false]` — is not; they diverge at index 0. Over `E :=
     Bool`, the two-element alphabet `divergence_permanent` needs. -/
 theorem consistency_flips :
-    viewsConsistent ([] : Record Bool) [] ∧
-      ¬ viewsConsistent (([] : Record Bool) ++ [true]) ([] ++ [false]) := by
+    Consistent (prefixGrowth _) ([] : Record Bool) [] ∧
+      ¬ Consistent (prefixGrowth _) (([] : Record Bool) ++ [true]) ([] ++ [false]) := by
   refine ⟨Or.inl ⟨[], rfl⟩, ?_⟩
   rintro (⟨u, hu⟩ | ⟨u, hu⟩) <;> simp at hu
 
 /-! ## The joint-record encoding of view consistency
 
-`viewsConsistent` above is a relation between two separate records; `Monotone` is
-never instantiated at it, and `consistency_flips` exhibits a flip in that relation,
-not a monotonicity failure for any claim in this model's own `Claim` type. The fix:
-interleave both views' entries into one record, each tagged by which view produced
-it, so extending the joint record corresponds exactly to extending one view. -/
+Consistency of two views is a relation between two records. As a claim, it
+is read over one record that interleaves both views' entries, each tagged by
+the view that produced it, so that extending the joint record extends
+exactly one view. -/
 
 /-- A joint entry: an original entry from view one (`Sum.inl`) or view two
-    (`Sum.inr`). The tag is the whole interface — which view "means" is not
-    modeled, exactly as `refutes` is left abstract in `Log.QueryProof`. -/
+    (`Sum.inr`). The tag is the whole interface; what a view is is not
+    modeled. -/
 abbrev Joint (E : Type) := E ⊕ E
 
 /-- The joint record: the actual chronological interleaving of both views'
@@ -444,35 +407,25 @@ theorem toJoint_proj2 {E : Type} (w₁ w₂ : Record E) : proj2 (toJoint w₁ w�
     joint record rather than a relation between two views, so `Monotone` has
     a real term of the model's own `Claim` to be instantiated (or refuted) at. -/
 def jointConsistentClaim {E : Type} : Claim (Joint E) Context :=
-  fun w' _ => viewsConsistent (proj1 w') (proj2 w')
+  fun w' _ => Consistent (prefixGrowth _) (proj1 w') (proj2 w')
 
 theorem jointConsistent_determined {E : Type} :
     Factoring.Determined (jointConsistentClaim (Context := Context) (E := E)) :=
   fun _ _ _ => Iff.rfl
 
-/-- **The flip, at a convenience two-element alphabet.** `jointConsistentClaim`
-    is `Claim (Joint E) Context` — Core's own generic `Claim`, since
-    `Record`/`Claim`/`Determined`/`Monotone` all take their alphabet as a
-    genuine parameter. What this witness IS specific to is which alphabet it
-    is instantiated at: `E := Bool`, i.e. `Claim (Bool ⊕ Bool) Context`, chosen
-    purely for convenience — `divergence_permanent`/`consistency_flips` need a
-    genuinely two-element alphabet (over a unary one, prefix is a total
-    order and two views never diverge), and `Bool` is the
-    smallest one, not this development's own `Entry` parameter. The
-    tag-split witness below (`splitClaim`) reaches the same instability
-    directly over `Entry`, without switching alphabets.
-
-    The proof itself: the joint record for two empty views is consistent
-    (trivially); appending one `Sum.inl true` and one `Sum.inr false` (the
-    same divergent pair `consistency_flips` uses) breaks it. This is
-    `¬ Monotone jointConsistentClaim`, not merely a relation flip — the
-    defect `consistency_flips` alone could not close. -/
+/-- **Joint consistency is not monotone**, at the two-element alphabet
+    `E := Bool`: over a one-element alphabet prefix is a total order and two
+    views never diverge. The joint record of two empty views is consistent;
+    appending one `Sum.inl true` and one `Sum.inr false` (the divergent pair of
+    `consistency_flips`) makes it inconsistent. The tag-split claim below
+    (`splitClaim`) shows the same over any alphabet with two distinct
+    entries. -/
 theorem jointConsistent_not_monotone (ξ : Context) :
     ¬ Factoring.Monotone (prefixGrowth (Joint Bool)) (jointConsistentClaim (Context := Context) (E := Bool)) := by
   intro hmono
   have htoJoint0 : toJoint ([] : Record Bool) [] = [] := rfl
   have h0 : jointConsistentClaim (toJoint ([] : Record Bool) []) ξ := by
-    show viewsConsistent (proj1 (toJoint ([] : Record Bool) []))
+    show Consistent (prefixGrowth _) (proj1 (toJoint ([] : Record Bool) []))
       (proj2 (toJoint ([] : Record Bool) []))
     rw [htoJoint0]
     exact consistency_flips.1
@@ -486,34 +439,21 @@ theorem jointConsistent_not_monotone (ξ : Context) :
   have heq2 : proj2 (toJoint ([] : Record Bool) [] ++ [Sum.inl true, Sum.inr false])
       = [false] := by
     rw [htoJoint0]; rfl
-  have hcontra : viewsConsistent ([true] : Record Bool) [false] := by
+  have hcontra : Consistent (prefixGrowth _) ([true] : Record Bool) [false] := by
     rw [← heq1, ← heq2]; exact hfail
   exact consistency_flips.2 hcontra
 
-/-! ## The tag-split witness — the endurance conclusion, at `Entry`
+/-! ## The tag-split claim, over any alphabet
 
-`jointConsistent_not_monotone` above is non-monotone in `jointConsistentClaim`
-instantiated at the convenience alphabet `E := Bool` — already a genuine
-`Factoring.Claim`, per the doc above, just not at `Entry`, this development's
-own alphabet parameter. The two constructions coexist rather than compete:
-the joint-record encoding above is the general statement of view consistency
-as a single claim over any alphabet `E`; this construction reaches the *same* kind of
-instability directly at `Entry`, by splitting one record by a domain-supplied
-tag rather than carrying two separate records — this package's own
-established idiom (`RecordRealization` in `Evidence.Realization`, `refutes` in
-`Log.QueryProof`). The two-element-alphabet need
-`jointConsistent_not_monotone` sidesteps by choosing `E := Bool` is stated
-here as a HYPOTHESIS on `Entry` instead (`e1 ≠ e2`): `Entry` is a bare type
-parameter with no cardinality assumption, so nothing here manufactures such a
-pair — the base file already concedes divergence needs a two-element
-alphabet (above), and this route states that need rather than escaping it by
-changing alphabets. -/
+One record split by a tag the domain supplies holds two views. Divergence
+needs two distinct entries, and `Entry` is a bare type, so they are a
+hypothesis here (`e1 ≠ e2`). -/
 
 /-- **`splitClaim tag`**: view consistency at the real alphabet, splitting one
     record into its `tag`-true and `tag`-false sub-records rather than
     carrying two separate records the way `jointConsistentClaim` does. -/
 def splitClaim (tag : Entry → Bool) : Claim Entry Context :=
-  fun w _ => viewsConsistent (w.filter tag) (w.filter (fun e => ! tag e))
+  fun w _ => Consistent (prefixGrowth _) (w.filter tag) (w.filter (fun e => ! tag e))
 
 /-- `splitClaim` only ever inspects the record, never the context. -/
 theorem splitClaim_determined (tag : Entry → Bool) :
@@ -531,11 +471,11 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     ¬ Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) := by
   intro hmono
   have h0 : splitClaim tag [] ξ := by
-    show viewsConsistent (([] : Record Entry).filter tag) (([] : Record Entry).filter (fun e => ! tag e))
+    show Consistent (prefixGrowth _) (([] : Record Entry).filter tag) (([] : Record Entry).filter (fun e => ! tag e))
     exact Or.inl ⟨[], rfl⟩
   have hext : ([] : Record Entry) ⊑ ([] ++ [e1, e2]) := ⟨[e1, e2], rfl⟩
   have hfail : splitClaim tag ([] ++ [e1, e2]) ξ := hmono _ _ ξ h0 hext
-  have hfail' : viewsConsistent ((([] : Record Entry) ++ [e1, e2]).filter tag)
+  have hfail' : Consistent (prefixGrowth _) ((([] : Record Entry) ++ [e1, e2]).filter tag)
       ((([] : Record Entry) ++ [e1, e2]).filter (fun e => ! tag e)) := hfail
   have heq1 : (([] : Record Entry) ++ [e1, e2]).filter tag = [e1] := by
     simp [h1, h2]
@@ -548,15 +488,11 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
-/-- **The endurance conclusion, at the real alphabet.** No enduring-sound
-    scheme exists for view consistency stated as `splitClaim tag`, for any tag
-    that genuinely separates two distinct entries — straight through
-    the oracle line with the context hidden and growth (`splitClaim` is
-    `Determined`) and
-    `splitClaim_not_monotone` above. This is the sentence
-    `jointConsistent_not_monotone` could not make at `E := Bool`: view
-    consistency, in this model's own `Claim` type, admits no enduring-sound
-    scheme, under the stated two-distinct-tagged-entries hypothesis. -/
+/-- **View consistency has no enduring scheme.** For any tag that separates
+    two distinct entries, `splitClaim tag` is determined and not monotone
+    (`splitClaim_not_monotone`), so by `non_crossing`'s line at the oracle
+    with the context hidden and growth no scheme over any commitment endures
+    for it. -/
 theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
     (hne : e1 ≠ e2) (ξ : Context) :
@@ -566,21 +502,18 @@ theorem no_enduring_scheme_for_view_consistency {Comm : Type} (Γ : Factoring.Co
     ((non_crossing_hidden_oracle_G Γ _).mp hex).2
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
 
-/-! ## The lone view, and disagreement over the real alphabet
+/-! ## The lone view, and disagreement
 
-`splitClaim` above states agreement between a record's tag-split halves;
-`splitDiverge` below is its negation, disagreement, over the same tag. The
-declarations here complete the equivocation reading `splitClaim` began: from
-one view alone, whether another view agrees with it is not fixed by
-anything the record carries; recorded side by side, their disagreement —
-once real — survives every extension and has an enduring scheme, at the
-oracle stratum; their agreement is verifiable only as of the record it
-names. -/
+`splitDiverge` is the negation of `splitClaim`: the halves disagree. From one
+view alone, whether another view agrees with it is not fixed by the record.
+Recorded side by side, their disagreement, once real, survives every
+extension and has an enduring scheme at the oracle stratum; their agreement
+is verifiable only as of the record it names. -/
 
 /-- Two distinct singletons are not consistent: neither is a prefix of the
     other. -/
 theorem singleton_not_consistent {e1 e2 : Entry} (hne : e1 ≠ e2) :
-    ¬ viewsConsistent ([e1] : Record Entry) [e2] := by
+    ¬ Consistent (prefixGrowth _) ([e1] : Record Entry) [e2] := by
   rintro (⟨u, hu⟩ | ⟨u, hu⟩)
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1.symm
@@ -594,14 +527,14 @@ theorem singleton_not_consistent {e1 e2 : Entry} (hne : e1 ≠ e2) :
     for it. -/
 theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ¬ Verifiable oracle () Γ.C Eq (fun w (ξ : Record Entry) => viewsConsistent w ξ) :=
+    ¬ Verifiable oracle () Γ.C Eq (fun w (ξ : Record Entry) => Consistent (prefixGrowth _) w ξ) :=
   determination_face (oneView_agreement_undetermined (prefixGrowth Entry)
     (singleton_not_consistent hne)) Γ.C fun _ => rfl
 
 /-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
     and `tag`-false halves do not agree. -/
 def splitDiverge (tag : Entry → Bool) : Claim Entry Context :=
-  fun w _ => ¬ viewsConsistent (w.filter tag) (w.filter (fun e => ! tag e))
+  fun w _ => ¬ Consistent (prefixGrowth _) (w.filter tag) (w.filter (fun e => ! tag e))
 
 /-- `splitDiverge` only ever inspects the record, never the context. -/
 theorem splitDiverge_determined (tag : Entry → Bool) :
@@ -611,7 +544,7 @@ theorem splitDiverge_determined (tag : Entry → Bool) :
 /-- Two prefixes of one record are consistent: the shorter is a prefix of the
     longer. -/
 theorem prefix_consistent_below {w₁ w₂ w : Record E} (h₁ : w₁ ⊑ w) (h₂ : w₂ ⊑ w) :
-    viewsConsistent w₁ w₂ := by
+    Consistent (prefixGrowth _) w₁ w₂ := by
   obtain ⟨u₁, rfl⟩ := h₁
   obtain ⟨u₂, hu⟩ := h₂
   exact consistent_of_ext_append (u := []) (u' := u₂) (u'' := u₁) (by simpa using hu.symm)
@@ -644,40 +577,5 @@ theorem splitClaim_snapshot {Comm : Type} (Γ : Factoring.Commitment (prefixGrow
   (non_crossing_hidden_oracle_eq Γ.C (prefix_commitment_binds Γ) _).mpr (splitClaim_determined tag)
 
 end SplitView
-
-/-! This is the monotonicity-failure cell at the meta-record level: equivocation, once real,
-is *permanent* (`divergence_permanent`), hence affirmable — its evidence
-endures — while honesty is only ever refutative, never provable forever.
-The minimal cure is a witness quorum or gossip protocol (cosigned
-checkpoints), or restriction to "consistent as of time `t`." -/
-
-end Factoring
-
-/-! ## Image soundness, inhabited
-
-`enduringScheme_not_imageSound` shows that image soundness is not automatic.
-It is satisfiable with content: the commitment below shares that witness's
-`C := some` and narrows its extension check to accept only between `some`
-values, never to the target `none`, which no record commits to. -/
-
-namespace Factoring
-
-/-- A lawful commitment to the log with `C := some`, whose extension check
-    accepts only between committed values. -/
-def someImageSoundCommitment : Commitment (prefixGrowth Bool) (Option (Record Bool)) where
-  C := some
-  VCProof := Unit
-  VC h₀ h _ := ∃ w₀ w, h₀ = some w₀ ∧ h = some w ∧ Ext w₀ w
-  sound := by
-    rintro w₀ w _ ⟨a, b, h0, hh, hab⟩
-    obtain rfl := Option.some.inj h0
-    obtain rfl := Option.some.inj hh
-    exact hab
-  complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
-
-/-- `someImageSoundCommitment` is image-sound. -/
-example : VCImageSound someImageSoundCommitment := by
-  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
-  exact ⟨w, rfl⟩
 
 end Factoring

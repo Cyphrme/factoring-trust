@@ -1102,7 +1102,7 @@ info: 'Factoring.no_enduring_scheme_for_view_consistency' depends on axioms: [pr
 info: @Factoring.oneView_agreement_no_scheme : ∀ {Entry : Type} {e1 e2 : Entry},
   e1 ≠ e2 →
     ∀ {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm),
-      ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq fun w ξ ↦ Factoring.viewsConsistent w ξ
+      ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq fun w ξ ↦ Factoring.Consistent (Factoring.prefixGrowth Entry) w ξ
 ---
 info: 'Factoring.oneView_agreement_no_scheme' depends on axioms: [propext]
 -/

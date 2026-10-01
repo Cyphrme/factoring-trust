@@ -126,6 +126,15 @@ def someCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record E
     exact hab
   complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
+/-- `someCommitment` is image-sound: its extension check accepts only between
+    committed values. So image soundness is satisfiable with content, where
+    `Factoring.enduringScheme_not_imageSound` shows it is not automatic, and
+    the scheme over this commitment fails it although the commitment does
+    not (`positionalWindowScheme_not_imageSound`). -/
+example : Factoring.VCImageSound (someCommitment (Entry := Entry)) := by
+  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
+  exact ⟨w, rfl⟩
+
 /-- `none` is outside `someCommitment`'s image. -/
 theorem someCommitment_none_off_image : ∀ w, (someCommitment (Entry := Entry)).C w ≠ none :=
   fun _ => Option.some_ne_none _
