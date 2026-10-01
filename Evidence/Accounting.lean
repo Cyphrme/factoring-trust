@@ -811,7 +811,7 @@ private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool
     gives the same list, and hence the same distinct count. -/
 theorem distance_eq_nonseed_surface_of_provenance_threshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (hCeil : ProvenanceThreshold wellFormed labelOf P σ a) :
+    (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :
     distance wellFormed labelOf closureOk P σ a =
       card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m => !m.seed?) := by
   simp only [distance]
@@ -824,7 +824,7 @@ theorem distance_eq_nonseed_surface_of_provenance_threshold [DecidableEq Payload
   · have hgiven := seeds_are_given wellFormed labelOf closureOk P σ m hseed
     simp [hgiven, hseed]
   · have hnotSeed : m.seed? = false := by simpa using hseed
-    obtain ⟨i, payload, inputs, heq, hest⟩ := hCeil m hmemDC hnotSeed
+    obtain ⟨i, payload, inputs, heq, hest⟩ := hThr m hmemDC hnotSeed
     subst heq
     have hnc' : classify wellFormed labelOf closureOk P σ (Node.derived i payload inputs) ≠ .closed := by
       simpa using hnc
@@ -875,7 +875,7 @@ private theorem distance_eq_depclosure_filter_vouched [DecidableEq Payload] (wel
 theorem distance_anti_evidence_of_provenance_threshold [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) {σ σ' : EvidenceRecord Signer Label}
     (hg : Incl σ σ') (a : Node Payload)
-    (hCeil : ProvenanceThreshold wellFormed labelOf P σ a) :
+    (hThr : ProvenanceThreshold wellFormed labelOf P σ a) :
     distance wellFormed labelOf closureOk P σ' a ≤ distance wellFormed labelOf closureOk P σ a := by
   rw [distance_eq_depclosure_filter_vouched, distance_eq_depclosure_filter_vouched]
   apply card_le_of_subset
@@ -890,7 +890,7 @@ theorem distance_anti_evidence_of_provenance_threshold [DecidableEq Payload] (we
       rw [hgiven] at hattσ'
       exact absurd hattσ' (by decide)
     · simpa using hseed
-  obtain ⟨i, payload, inputs, heq, hest⟩ := hCeil m hmem hnotSeed
+  obtain ⟨i, payload, inputs, heq, hest⟩ := hThr m hmem hnotSeed
   subst heq
   have hnc' : classify wellFormed labelOf closureOk P σ' (Node.derived i payload inputs) ≠ .closed := by
     rw [hattσ']; decide

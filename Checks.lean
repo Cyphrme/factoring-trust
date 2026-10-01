@@ -39,8 +39,9 @@ absorbs or takes as given, and maps its modules in reading order.
 8. The computable stratum. `Effective`, the one library that imports
    Mathlib.
 
-Each part of `Core` ends with its running example, the log, in a module of
-its own named `AtTheLog`. The checks below run last; each gate's module
+Parts 1, 2, 3 and 5 of `Core` end with their running example, the log, in a
+module of their own named `AtTheLog`; part 4's forms at the log are read in
+part 6 (`Log.ListModel`). The checks below run last; each gate's module
 states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
 `Checks.ListsOnly`, `Checks.Directions`).
 
@@ -61,8 +62,16 @@ One entry per word the paper uses, with the Lean it names. Names are in
   given the context, monotone).
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
   observer's settings: the context hidden or recorded, the stratum or the
-  oracle, the growth or equality. Its three edges are the pick-two corners
-  (`determination_face`, `stratum_face`, `growth_face`).
+  oracle, the growth or equality. Its three directions (each a parallel
+  class of four edges) are the pick-two corners (`determination_face`,
+  `stratum_face`, `growth_face`).
+* *CAP*, *EON*: the pick-two corners read as known trilemmas. CAP
+  (consistency, availability, partition tolerance) at determination
+  (`determination_face`, at the log `Log.determination_gate`); EON (eternal,
+  offline, now) at growth (`growth_face`, at the log
+  `Log.eon_trilemma_impossibility`).
+* *EALM*: the paper's endurance corollary at the log, for a determined claim
+  endurance is monotonicity (`Log.endurance_iff_monotone`).
 * *scheme*: `Scheme`, a verifier with its certificate type, its membership in
   the stratum and its completeness. `Verifiable` is the existence of one
   sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
@@ -75,16 +84,31 @@ One entry per word the paper uses, with the Lean it names. Names are in
   properties; in general, they are the up-sets of growth.
 * *Recording*: the paper's grouping of two laws, Least owed and
   Conservation.
-* *the monimic calculus*: the fold calculus, query terms over a record typed
-  over the cube (`Log.PositionalGrammar`).
+* *the monimic calculus*: the typing calculus of fold queries over a log.
+  Atoms `Log.PositionalGrammar.PositionalTerm`, typed by
+  `PositionalTerm.profile`; compounds typed by the rules of
+  `Effective.PositionalHonest.TaggedG`; sound (`TaggedG.no_overclaim`),
+  complete over profiles (`terms_realize_profiles`), adequate
+  (`Log.PositionalGrammar.coverage`, `adequacy_nominative`), and bounded by
+  `Log.PositionalBoundary.representation`.
 * *the evidence record*: part 7, `Evidence`.
 * *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
+* *the open surface*: the parts beneath an artifact not yet closed
+  (`Evidence.openSurface`).
+* *the basis*: the admitted evidence the verdicts beneath an artifact rest
+  on, a corroboration for each closed part and a vouch for each established
+  one (`Evidence.basis`).
+* *the ceiling*: an artifact whose open surface holds nothing but seeds
+  (`Evidence.Total`). Read off one part's grade, it is the part's being
+  `closed` or `given`.
 * *the provenance threshold*: `Evidence.ProvenanceThreshold`.
+* *the distance*: the number of the open surface's established parts
+  (`Evidence.distance`).
 
 ## The laws
 
-Fourteen laws, each registered by the declarations that state its necessity
-form (`Checks.Laws`):
+Fourteen laws, each registered by the declarations that state it
+(`Checks.Laws`):
 
 * Determination: `Verifiable.determined`, `Certifiable.determined`.
 * Certifiability: `Verifiable.certifiable`.
@@ -113,8 +137,8 @@ form (`Checks.Laws`):
 the block below pins its output. An edge means a proof cites the law,
 directly or through lemmas no law registers; the traversal stops at a law's
 declarations, so it reads one level deep. A law a proof takes as a
-hypothesis is no edge: Refutation assumes growth that erases nothing
-(`ErasesNothing`) and does not rest on Erasure.
+hypothesis is no edge: Refutation's fact half assumes growth that erases
+nothing (`ErasesNothing`) and does not rest on Erasure.
 -/
 
 /--
@@ -141,11 +165,17 @@ Boundary: —
 `#flagship` (`Checks.AxiomScan`) prints a declaration's statement and its
 axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
-pinned, and every declaration the law registry names. The hypotheses the
-statements carry are the components part 2's table classifies, the three
-regularity hypotheses among them: the stratum's closure (`Stratum.Closed`),
-a commitment function in the stratum, and the extension check decided in
-it. -/
+pinned, and every declaration the law registry names. Beyond stating the
+problem, the theorems assume only regularity of the verifier's power: that
+it is closed under the operations the proofs perform, that it admits the
+commitment function, and that it decides the commitment's extension check
+(read at whichever commitment a theorem uses: the discrete one for
+snapshots, the one carrying the context where the context is recorded); the
+results about disjunction assume as well that certifiability is closed
+under it. Some secondary results are stated over a narrower growth
+(transitive, or down-linear), and the existence results need a domain rich
+enough to exhibit them (two contexts, an alphabet that names programs).
+Part 2's table classifies each hypothesis the pinned statements carry. -/
 
 /-! ### Part 1: when can a claim be verified for good? -/
 

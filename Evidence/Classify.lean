@@ -317,8 +317,9 @@ theorem readable_iff {α γ : Type} (g : α → γ) (P : α → Bool) :
     simp only [hc, dite_true]
     exact (hsep _ _ hc.choose_spec).symm
 
-/-- Grounding's two landmarks read off a grade: the open surface (not
-    `closed`) and the ceiling (`closed` or `given`). -/
+/-- Grounding's two landmarks read off one part's grade: whether the part is
+    off the open surface (`closed`), and whether it is as the ceiling
+    (`Total`) requires of every part (`closed` or `given`). -/
 def baseLandmarks (b : Bucket) : Bool × Bool := (b == .closed, b == .closed || b == .given)
 
 /-- **The base grading is given, open and closed**: the two landmarks
@@ -336,9 +337,10 @@ theorem base_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool)
     a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧ (b = .vouched ∨ b = .anonymous)) :=
   (baseLandmarks_eq_iff a b).mp (by rw [hg a, hg b, h])
 
-/-- The three landmarks read off a grade: the open surface (not `closed`),
-    the ceiling (`closed` or `given`), and the provenance threshold
-    (`anonymous`). -/
+/-- The three landmarks read off one part's grade: whether the part is off
+    the open surface (`closed`), whether it is as the ceiling (`Total`)
+    requires of every part (`closed` or `given`), and whether it is as the
+    provenance threshold forbids (`anonymous`). -/
 def landmarks (b : Bucket) : Bool × Bool × Bool :=
   (b == .closed, b == .closed || b == .given, b == .anonymous)
 
