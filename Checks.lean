@@ -2381,7 +2381,7 @@ Each gate's module states its rule. Each fails the build on a violation,
 and the message pinned above it is what it prints when it passes. -/
 
 /--
-info: every imported module's root is a project or dependency root, and the lakefile's libraries and default targets are the project roots
+info: every imported module's root is a project or dependency root, Core, Log and Evidence import no dependency beyond Lean's own, and the lakefile's libraries and default targets are the project roots
 -/
 #guard_msgs in
 #roots_guard
