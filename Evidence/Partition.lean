@@ -12,9 +12,9 @@ statement that the surface holds nothing but seeds; the distance to
 standing on them is the size of the vouched part.
 
 Sizes here are numbers of distinct parts (`Evidence.card`), a part being a
-`Node` value: the surface is filtered from the tree unfolding `depclosure`,
-which lists a shared part once per build path, and the partition's counts
-count it once. Cover and disjointness are membership facts and need no such
+`Node` value: the surface is filtered from `parts`, the roots' tree
+unfoldings, which list a shared part once per build path and once per root,
+and the partition's counts count it once. Cover and disjointness are membership facts and need no such
 care; the size identity (`openSurface_partition_card`) holds for distinct
 counts because the three parts are cut from one list by one function,
 `classify`, so deduplicating commutes with each cut (`nub_filter`).
@@ -39,8 +39,8 @@ variable {Payload Label Signer : Type} [DecidableEq Label]
 /-- The surface's seed part: every open-surface member `classify` puts in
     `.given`, the declared seeds only (`Evidence.Classify.given_iff_seed`). -/
 def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
-  (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : List (Node Payload) :=
+  (openSurface wellFormed labelOf closureOk P σ as).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .given)
 
 /-- The surface's vouched-not-yet-closed part: every open-surface member
@@ -49,8 +49,8 @@ def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (
     these are exactly the established members (`vouched_iff`). This is
     `distance`'s own filter (`distance_eq_card_vouched`). -/
 def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
-  (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : List (Node Payload) :=
+  (openSurface wellFormed labelOf closureOk P σ as).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .vouched)
 
 /-- The surface's anonymous part: every open-surface member `classify` puts
@@ -60,8 +60,8 @@ def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     Empty exactly when the provenance threshold holds
     (`provenanceThreshold_iff_no_anonymous`). -/
 def surfaceAnonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
-  (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : List (Node Payload) :=
+  (openSurface wellFormed labelOf closureOk P σ as).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .anonymous)
 
 /-- Step lemma: a list none of whose members classify `.closed` splits by
@@ -94,11 +94,11 @@ private theorem length_eq_split_three (wellFormed : Payload → Bool) (labelOf :
     the three named parts — the case split `classify_exhaustive` gives once
     `.closed` is excluded by `openSurface`'s own filter. -/
 theorem openSurface_partition_cover (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (m : Node Payload) (hmem : m ∈ openSurface wellFormed labelOf closureOk P σ a) :
-    m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a ∨
-    m ∈ surfaceVouched wellFormed labelOf closureOk P σ a ∨
-    m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ a := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (m : Node Payload) (hmem : m ∈ openSurface wellFormed labelOf closureOk P σ as) :
+    m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as ∨
+    m ∈ surfaceVouched wellFormed labelOf closureOk P σ as ∨
+    m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as := by
   simp only [openSurface, List.mem_filter] at hmem
   obtain ⟨hmemDC, hnc⟩ := hmem
   rcases classify_exhaustive wellFormed labelOf closureOk P σ m with h | h | h | h
@@ -111,25 +111,25 @@ theorem openSurface_partition_cover (wellFormed : Payload → Bool) (labelOf : P
     `Bucket`'s constructors are pairwise distinct, so no member's `classify`
     can match two of the three filters at once. -/
 theorem openSurface_partition_disjoint_seeds_vouched (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (m : Node Payload) (h1 : m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a)
-    (h2 : m ∈ surfaceVouched wellFormed labelOf closureOk P σ a) : False := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (m : Node Payload) (h1 : m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as)
+    (h2 : m ∈ surfaceVouched wellFormed labelOf closureOk P σ as) : False := by
   simp only [surfaceSeeds, surfaceVouched, List.mem_filter, decide_eq_true_eq] at h1 h2
   rw [h1.2] at h2
   exact absurd h2.2 (by decide)
 
 theorem openSurface_partition_disjoint_seeds_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (m : Node Payload) (h1 : m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a)
-    (h2 : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ a) : False := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (m : Node Payload) (h1 : m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as)
+    (h2 : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as) : False := by
   simp only [surfaceSeeds, surfaceAnonymous, List.mem_filter, decide_eq_true_eq] at h1 h2
   rw [h1.2] at h2
   exact absurd h2.2 (by decide)
 
 theorem openSurface_partition_disjoint_vouched_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload)
-    (m : Node Payload) (h1 : m ∈ surfaceVouched wellFormed labelOf closureOk P σ a)
-    (h2 : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ a) : False := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload))
+    (m : Node Payload) (h1 : m ∈ surfaceVouched wellFormed labelOf closureOk P σ as)
+    (h2 : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as) : False := by
   simp only [surfaceVouched, surfaceAnonymous, List.mem_filter, decide_eq_true_eq] at h1 h2
   rw [h1.2] at h2
   exact absurd h2.2 (by decide)
@@ -141,11 +141,11 @@ theorem openSurface_partition_disjoint_vouched_anonymous (wellFormed : Payload �
     deduplicated parts, and `length_eq_split_three` splits that list. -/
 theorem openSurface_partition_card [DecidableEq Payload] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    card (openSurface wellFormed labelOf closureOk P σ a) =
-      card (surfaceSeeds wellFormed labelOf closureOk P σ a) +
-      card (surfaceVouched wellFormed labelOf closureOk P σ a) +
-      card (surfaceAnonymous wellFormed labelOf closureOk P σ a) := by
+    (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    card (openSurface wellFormed labelOf closureOk P σ as) =
+      card (surfaceSeeds wellFormed labelOf closureOk P σ as) +
+      card (surfaceVouched wellFormed labelOf closureOk P σ as) +
+      card (surfaceAnonymous wellFormed labelOf closureOk P σ as) := by
   unfold surfaceSeeds surfaceVouched surfaceAnonymous card
   rw [nub_filter, nub_filter, nub_filter]
   apply length_eq_split_three
@@ -163,23 +163,23 @@ theorem openSurface_partition_card [DecidableEq Payload] (wellFormed : Payload �
     `openSurface_partition_cover`, the three `openSurface_partition_disjoint_*`
     lemmas, and `openSurface_partition_card`. -/
 theorem openSurface_partition [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    (∀ m ∈ openSurface wellFormed labelOf closureOk P σ a,
-        m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a ∨
-        m ∈ surfaceVouched wellFormed labelOf closureOk P σ a ∨
-        m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ a) ∧
-    ((∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a → m ∉ surfaceVouched wellFormed labelOf closureOk P σ a) ∧
-     (∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ a → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ a) ∧
-     (∀ m, m ∈ surfaceVouched wellFormed labelOf closureOk P σ a → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ a)) ∧
-    card (openSurface wellFormed labelOf closureOk P σ a) =
-      card (surfaceSeeds wellFormed labelOf closureOk P σ a) +
-      card (surfaceVouched wellFormed labelOf closureOk P σ a) +
-      card (surfaceAnonymous wellFormed labelOf closureOk P σ a) :=
-  ⟨fun m hmem => openSurface_partition_cover wellFormed labelOf closureOk P σ a m hmem,
-    ⟨fun m h1 h2 => openSurface_partition_disjoint_seeds_vouched wellFormed labelOf closureOk P σ a m h1 h2,
-     fun m h1 h2 => openSurface_partition_disjoint_seeds_anonymous wellFormed labelOf closureOk P σ a m h1 h2,
-     fun m h1 h2 => openSurface_partition_disjoint_vouched_anonymous wellFormed labelOf closureOk P σ a m h1 h2⟩,
-    openSurface_partition_card wellFormed labelOf closureOk P σ a⟩
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    (∀ m ∈ openSurface wellFormed labelOf closureOk P σ as,
+        m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as ∨
+        m ∈ surfaceVouched wellFormed labelOf closureOk P σ as ∨
+        m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
+    ((∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as → m ∉ surfaceVouched wellFormed labelOf closureOk P σ as) ∧
+     (∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
+     (∀ m, m ∈ surfaceVouched wellFormed labelOf closureOk P σ as → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as)) ∧
+    card (openSurface wellFormed labelOf closureOk P σ as) =
+      card (surfaceSeeds wellFormed labelOf closureOk P σ as) +
+      card (surfaceVouched wellFormed labelOf closureOk P σ as) +
+      card (surfaceAnonymous wellFormed labelOf closureOk P σ as) :=
+  ⟨fun m hmem => openSurface_partition_cover wellFormed labelOf closureOk P σ as m hmem,
+    ⟨fun m h1 h2 => openSurface_partition_disjoint_seeds_vouched wellFormed labelOf closureOk P σ as m h1 h2,
+     fun m h1 h2 => openSurface_partition_disjoint_seeds_anonymous wellFormed labelOf closureOk P σ as m h1 h2,
+     fun m h1 h2 => openSurface_partition_disjoint_vouched_anonymous wellFormed labelOf closureOk P σ as m h1 h2⟩,
+    openSurface_partition_card wellFormed labelOf closureOk P σ as⟩
 
 /-- **`distance_eq_card_vouched`**: the distance to standing on the seeds is exactly
     the size of the vouched-not-yet-closed part, its number of distinct
@@ -188,8 +188,8 @@ theorem openSurface_partition [DecidableEq Payload] (wellFormed : Payload → Bo
     directly. -/
 theorem distance_eq_card_vouched [DecidableEq Payload] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    distance wellFormed labelOf closureOk P σ a = card (surfaceVouched wellFormed labelOf closureOk P σ a) := rfl
+    (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    distance wellFormed labelOf closureOk P σ as = card (surfaceVouched wellFormed labelOf closureOk P σ as) := rfl
 
 /-- Step lemma: a `derived` node's `classify` verdict `.anonymous` forces
     its own establishment false — the cascade only reaches `.anonymous`
@@ -221,16 +221,16 @@ private theorem anonymous_forces_unestablished (wellFormed : Payload → Bool) (
     `.given` (impossible, since it is not a seed) or is ruled out directly
     by `ProvenanceThreshold`'s `.derived`-shaped existential. -/
 theorem provenanceThreshold_iff_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    ProvenanceThreshold wellFormed labelOf P σ a ↔
-      surfaceAnonymous wellFormed labelOf closureOk P σ a = [] := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    ProvenanceThreshold wellFormed labelOf P σ as ↔
+      surfaceAnonymous wellFormed labelOf closureOk P σ as = [] := by
   constructor
   · intro hpf
     simp only [surfaceAnonymous, List.filter_eq_nil_iff]
     intro m hmem
     simp only [decide_eq_true_eq]
     intro heg
-    have hmemDC : m ∈ depclosure a := by
+    have hmemDC : m ∈ parts as := by
       simp only [openSurface, List.mem_filter] at hmem; exact hmem.1
     cases m with
     | ground i s =>
@@ -270,15 +270,15 @@ theorem provenanceThreshold_iff_no_anonymous (wellFormed : Payload → Bool) (la
             simp [classify, hest]
           exact hAnon _ (by simp only [openSurface, List.mem_filter]; exact ⟨hmem, by simp [heg]⟩) heg
 
-/-- **`standsOnSeeds_iff_surface_eq_seeds`**: `StandsOnSeeds a` holds exactly when the
+/-- **`standsOnSeeds_iff_surface_eq_seeds`**: `StandsOnSeeds as` holds exactly when the
     surface equals its own seed part. The converse holds because `.given`
     is reached only by a declared seed (`Evidence.Classify.given_iff_seed`),
     so `openSurface = surfaceSeeds` forces every surface member to be
     one. -/
 theorem standsOnSeeds_iff_surface_eq_seeds (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
-      openSurface wellFormed labelOf closureOk P σ a = surfaceSeeds wellFormed labelOf closureOk P σ a := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ as ↔
+      openSurface wellFormed labelOf closureOk P σ as = surfaceSeeds wellFormed labelOf closureOk P σ as := by
   constructor
   · intro hstands
     unfold surfaceSeeds
@@ -292,15 +292,15 @@ theorem standsOnSeeds_iff_surface_eq_seeds (wellFormed : Payload → Bool) (labe
     simp only [surfaceSeeds, List.mem_filter, decide_eq_true_eq] at hmem
     exact (given_iff_seed wellFormed labelOf closureOk P σ m).mp hmem.2
 
-/-- **`standsOnSeeds_iff_no_vouched_no_anonymous`**: `StandsOnSeeds a` holds exactly when
+/-- **`standsOnSeeds_iff_no_vouched_no_anonymous`**: `StandsOnSeeds as` holds exactly when
     both the vouched and the anonymous parts are empty. For the converse,
     `V = [] ∧ A = []` rules out every surface member being `.vouched` or `.anonymous`;
     `classify_exhaustive` then forces `.given` (the surface already
     excludes `.closed`), and `given_iff_seed` turns that into `StandsOnSeeds`. -/
 theorem standsOnSeeds_iff_no_vouched_no_anonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
-    StandsOnSeeds wellFormed labelOf closureOk P σ a ↔
-      surfaceVouched wellFormed labelOf closureOk P σ a = [] ∧ surfaceAnonymous wellFormed labelOf closureOk P σ a = [] := by
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+    StandsOnSeeds wellFormed labelOf closureOk P σ as ↔
+      surfaceVouched wellFormed labelOf closureOk P σ as = [] ∧ surfaceAnonymous wellFormed labelOf closureOk P σ as = [] := by
   constructor
   · intro hstands
     constructor
@@ -320,14 +320,14 @@ theorem standsOnSeeds_iff_no_vouched_no_anonymous (wellFormed : Payload → Bool
       simpa using hmem.2
     have hnAtt : classify wellFormed labelOf closureOk P σ m ≠ .vouched := by
       intro hatt
-      have hmemV : m ∈ surfaceVouched wellFormed labelOf closureOk P σ a := by
+      have hmemV : m ∈ surfaceVouched wellFormed labelOf closureOk P σ as := by
         simp only [surfaceVouched, List.mem_filter]
         exact ⟨hmem, by simp [hatt]⟩
       rw [hV] at hmemV
       simp at hmemV
     have hnEst : classify wellFormed labelOf closureOk P σ m ≠ .anonymous := by
       intro heg
-      have hmemA : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ a := by
+      have hmemA : m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as := by
         simp only [surfaceAnonymous, List.mem_filter]
         exact ⟨hmem, by simp [heg]⟩
       rw [hA] at hmemA

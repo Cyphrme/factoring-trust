@@ -61,16 +61,16 @@ abbrev classifyI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
   Evidence.classify wellFormed labelOf closureOk P σ m
 
 abbrev openSurfaceI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
-    (a : Node (LitePayload ClassName)) : List (Node (LitePayload ClassName)) :=
-  Evidence.openSurface wellFormed labelOf closureOk P σ a
+    (as : List (Node (LitePayload ClassName))) : List (Node (LitePayload ClassName)) :=
+  Evidence.openSurface wellFormed labelOf closureOk P σ as
 
 abbrev basisI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
-    (a : Node (LitePayload ClassName)) : EvidenceRecord Signer ClassName :=
-  Evidence.basis wellFormed labelOf closureOk P σ a
+    (as : List (Node (LitePayload ClassName))) : EvidenceRecord Signer ClassName :=
+  Evidence.basis wellFormed labelOf closureOk P σ as
 
 abbrev StandsOnSeedsI (P : Policy Signer) (σ : EvidenceRecord Signer ClassName)
-    (a : Node (LitePayload ClassName)) : Prop :=
-  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ a
+    (as : List (Node (LitePayload ClassName))) : Prop :=
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ as
 
 /-! ## The binding claim -/
 
@@ -120,17 +120,18 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
     ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
     (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
       ¬ Evidence.Discharges Γ.C (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
-        m ∈ openSurfaceI P σ a) ∧
-    (StandsOnSeedsI P σ a → ∀ m ∈ depclosure a, m.seed? = false →
+        m ∈ openSurfaceI P σ [a]) ∧
+    (StandsOnSeedsI P σ [a] → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
-        (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
-        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
+        (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ [a]) ∧
+        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ [a])) :=
   ⟨determination_gate hfiber,
     fun S m hmem hseed =>
-      let h := seeds_undischargeable_and_open Γ.C (bindingClaim Genuine) hfiber a
-        wellFormed labelOf closureOk P σ S m hmem hseed
+      let h := seeds_undischargeable_and_open Γ.C (bindingClaim Genuine) hfiber [a]
+        wellFormed labelOf closureOk P σ S m (parts_singleton a ▸ hmem) hseed
       ⟨fun hd => h.1 hd.1, h.2⟩,
-    standsOnSeeds_carries_both_species wellFormed labelOf closureOk P σ a⟩
+    fun h m hm => standsOnSeeds_carries_both_species wellFormed labelOf closureOk P σ [a] h m
+      (parts_singleton a ▸ hm)⟩
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 
@@ -153,14 +154,14 @@ theorem w1_closed_artifact :
 /-- **Base-bounded `StandsOnSeeds`**: a single artifact closing directly onto
     the genesis seed. -/
 theorem w2_base_bounded_standsOnSeeds :
-    StandsOnSeedsI policyAll (snapClosing 1) (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
+    StandsOnSeedsI policyAll (snapClosing 1) [Node.derived 1 p0 [genesisSeed (ClassName := Unit)]] := by
   apply (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk policyAll (snapClosing 1)
-    (Node.derived 1 p0 [genesisSeed (ClassName := Unit)])).mpr
+    [Node.derived 1 p0 [genesisSeed (ClassName := Unit)]]).mpr
   intro m hmem hnotseed
   have hlist : depclosure (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) =
       [Node.derived 1 p0 [genesisSeed (ClassName := Unit)], genesisSeed (ClassName := Unit)] := by
     rw [depclosure]; simp [genesisSeed, depclosure]
-  rw [hlist] at hmem
+  rw [parts_singleton, hlist] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
   rcases hmem with rfl | rfl
   · simp [Evidence.classify, established, corroborated, wellFormed, labelOf, closureOk,
@@ -171,11 +172,11 @@ theorem w2_base_bounded_standsOnSeeds :
     `anonymous` — defeats `StandsOnSeeds` via `unclosed_member_defeats_standsOnSeeds`. -/
 theorem w3_defeated_standsOnSeeds :
     ¬ StandsOnSeedsI policyAll ([] : EvidenceRecord Unit Unit)
-      (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) := by
+      [Node.derived 1 p0 [genesisSeed (ClassName := Unit)]] := by
   apply unclosed_member_defeats_standsOnSeeds wellFormed labelOf closureOk policyAll ([] : EvidenceRecord Unit Unit)
-    (Node.derived 1 p0 [genesisSeed (ClassName := Unit)]) (Node.derived 1 p0
+    [Node.derived 1 p0 [genesisSeed (ClassName := Unit)]] (Node.derived 1 p0
       [genesisSeed (ClassName := Unit)])
-  · exact self_mem_depclosure _
+  · exact root_mem_parts List.mem_cons_self
   · rfl
   · simp [Evidence.classify, established, wellFormed, labelOf]
 
@@ -183,9 +184,10 @@ theorem w3_defeated_standsOnSeeds :
     vouchers forbids `StandsOnSeeds` at a concrete non-seed artifact. -/
 theorem w4_no_vouchers_no_standsOnSeeds :
     ¬ StandsOnSeedsI (ClassName := Unit) ⟨fun _ => true, fun _ => false⟩
-      ([] : EvidenceRecord Unit Unit) (Node.derived 1 p0 []) :=
+      ([] : EvidenceRecord Unit Unit) [Node.derived 1 p0 []] :=
   no_vouchers_no_standsOnSeeds wellFormed labelOf closureOk ⟨fun _ => true, fun _ => false⟩
-    ([] : EvidenceRecord Unit Unit) (fun _ => rfl) (Node.derived 1 p0 []) rfl
+    ([] : EvidenceRecord Unit Unit) (fun _ => rfl) [Node.derived 1 p0 []] (Node.derived 1 p0 [])
+    (root_mem_parts List.mem_cons_self) rfl
 
 end Nonvacuity
 

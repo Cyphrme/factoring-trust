@@ -105,21 +105,21 @@ def snapshots : Nat := admissions.length + 1
 
 /-- `ProvenanceThreshold` at `σ`, as a `Bool`: the anonymous part is empty. -/
 def thresholdB (σ : EvidenceRecord Unit Unit) : Bool :=
-  (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
+  (surfaceAnonymous wellFormed labelOf closureOk P σ [root]).isEmpty
 
 /-- `StandsOnSeeds` at `σ`, as a `Bool`: the vouched and anonymous parts are both
     empty. -/
 def standsOnSeedsB (σ : EvidenceRecord Unit Unit) : Bool :=
-  (surfaceVouched wellFormed labelOf closureOk P σ root).isEmpty &&
-    (surfaceAnonymous wellFormed labelOf closureOk P σ root).isEmpty
+  (surfaceVouched wellFormed labelOf closureOk P σ [root]).isEmpty &&
+    (surfaceAnonymous wellFormed labelOf closureOk P σ [root]).isEmpty
 
 theorem thresholdB_iff (σ : EvidenceRecord Unit Unit) :
-    thresholdB σ = true ↔ ProvenanceThreshold wellFormed labelOf P σ root := by
-  rw [provenanceThreshold_iff_no_anonymous wellFormed labelOf closureOk P σ root]
+    thresholdB σ = true ↔ ProvenanceThreshold wellFormed labelOf P σ [root] := by
+  rw [provenanceThreshold_iff_no_anonymous wellFormed labelOf closureOk P σ [root]]
   simp [thresholdB, List.isEmpty_iff]
 
 theorem standsOnSeedsB_iff (σ : EvidenceRecord Unit Unit) :
-    standsOnSeedsB σ = true ↔ StandsOnSeeds wellFormed labelOf closureOk P σ root := by
+    standsOnSeedsB σ = true ↔ StandsOnSeeds wellFormed labelOf closureOk P σ [root] := by
   rw [standsOnSeeds_iff_no_vouched_no_anonymous]
   simp [standsOnSeedsB, List.isEmpty_iff]
 
@@ -161,11 +161,11 @@ def row (k : Nat) : Row :=
     kind := kind
     target := target
     closed := ids (closedPart (σ k))
-    seeds := ids (surfaceSeeds wellFormed labelOf closureOk P (σ k) root)
-    vouched := ids (surfaceVouched wellFormed labelOf closureOk P (σ k) root)
-    anonymous := ids (surfaceAnonymous wellFormed labelOf closureOk P (σ k) root)
-    surface := card (openSurface wellFormed labelOf closureOk P (σ k) root)
-    distance := distance wellFormed labelOf closureOk P (σ k) root
+    seeds := ids (surfaceSeeds wellFormed labelOf closureOk P (σ k) [root])
+    vouched := ids (surfaceVouched wellFormed labelOf closureOk P (σ k) [root])
+    anonymous := ids (surfaceAnonymous wellFormed labelOf closureOk P (σ k) [root])
+    surface := card (openSurface wellFormed labelOf closureOk P (σ k) [root])
+    distance := distance wellFormed labelOf closureOk P (σ k) [root]
     threshold := thresholdB (σ k)
     ceiling := standsOnSeedsB (σ k) }
 
