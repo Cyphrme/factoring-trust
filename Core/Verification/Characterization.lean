@@ -472,9 +472,9 @@ The schemes the reverse legs build, named at the oracle and over any growth,
 where their verifiers need no encoding: the snapshot construction, whose
 certificate is a record and a checker witness, and the enduring construction,
 whose certificate is an anchor record, a checker witness and an extension
-proof. The existence of a sound scheme is `Verifiable` by definition, so the
-two readings agree by `Iff.rfl` (`enduringSound_iff_verifiable`,
-`snapshotSound_iff_verifiable`). -/
+proof. The existence of a sound scheme is `Verifiable` by definition, so a
+scheme sound along the growth is an enduring verification, and one sound
+along equality a snapshot verification, with nothing to prove. -/
 
 section Read
 
@@ -490,17 +490,6 @@ theorem SnapshotSound.determined {s : Scheme S eC C φ}
 theorem enduringSound_snapshotSound {G : Growth R}
     {s : Scheme S eC C φ} (h : EnduringSound G s) : SnapshotSound s :=
   fun w c hacc w' ξ hw => h w c hacc w' ξ (hw ▸ G.refl w)
-
-/-- A scheme sound along the growth is an enduring verification: the
-    definition of `Verifiable`, read. -/
-theorem enduringSound_iff_verifiable (G : Growth R) :
-    (∃ s : Scheme S eC C φ, EnduringSound G s) ↔ Verifiable S eC C G.grow φ :=
-  Iff.rfl
-
-/-- A scheme sound along equality is a snapshot verification. -/
-theorem snapshotSound_iff_verifiable :
-    (∃ s : Scheme S eC C φ, SnapshotSound s) ↔ Verifiable S eC C Eq φ :=
-  Iff.rfl
 
 end Read
 

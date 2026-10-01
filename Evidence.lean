@@ -81,9 +81,8 @@ second domain — one fixed shape serves every domain here.
   cascade lemmas.
 * `Evidence.Claim` — closure as a claim of the calculus: monotone
   (`closedClaim_monotone`), not determined while the part is the context
-  (`closedClaim_not_determined`), enduring for a fixed part
-  (`closedClaim_verifiable`); and a vouch's warrant, Refutation over the
-  evidence record (`vouch_refutation_endures`).
+  (`closedClaim_not_determined`), enduring for a fixed part; and a vouch's
+  warrant, Refutation over the evidence record.
 * `Evidence.Distinct` — counting parts rather than paths.
 * `Evidence.Accounting` — `openSurface`, `basis`, `Total`,
   `ProvenanceThreshold`, `distance`; completeness, non-vacuity, and closure's

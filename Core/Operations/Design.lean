@@ -14,9 +14,8 @@ the same under every design.
 
 * `DeterminedUnder o φ`: the designed record fixes `φ`. `CertifiableUnder`:
   a checker in the stratum that reads the designed record alone decides `φ`.
-* Recording nothing is the bare record: determination itself
-  (`determinedUnder_const_iff`) and certifiability itself
-  (`certifiableUnder_const_iff`).
+* Recording nothing is the bare record: determination under it is
+  determination itself (`determinedUnder_const_iff`).
 * Recording one component of a context split in two is determination and
   certifiability of the claim read over the record extended by that
   component (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the
@@ -67,25 +66,6 @@ def CertifiableUnder (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (o : R → 
 theorem determinedUnder_const_iff {φ : R → X → Prop} :
     DeterminedUnder (fun _ _ => ()) φ ↔ Determined φ :=
   ⟨fun h w ξ ξ' => h w ξ ξ' rfl, fun h w ξ ξ' _ => h w ξ ξ'⟩
-
-/-- **Certifiability is certifiability under the design that records
-    nothing**, at a closed stratum and any encoding of the recorded unit. Back,
-    the unit joins the checker's witness, so no constant map need be
-    admissible. -/
-theorem certifiableUnder_const_iff (hS : S.Closed) {eR : S.Enc R} (eU : S.Enc Unit)
-    {φ : R → X → Prop} :
-    CertifiableUnder S eR eU (fun _ _ => ()) φ ↔ Certifiable S eR φ := by
-  constructor
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨Unit × W, S.prod eU eW, fun w t => Chk (w, t.1) t.2, ?_,
-      fun w ξ => (hφ w ξ).trans ⟨fun ⟨t, h⟩ => ⟨((), t), h⟩, fun ⟨t, h⟩ => ⟨t.2, h⟩⟩⟩
-    exact hS.dec_comp (f := fun q : R × (Unit × W) => ((q.1, q.2.1), q.2.2)) hChk
-      (hS.fn_pair (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
-        (hS.fn_comp hS.fn_snd hS.fn_snd))
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨W, eW, fun p t => Chk p.1 t, ?_, hφ⟩
-    exact hS.dec_comp (f := fun q : (R × Unit) × W => (q.1.1, q.2)) hChk
-      (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) hS.fn_snd)
 
 /-- For a context split as `A × Y`, determination under the design that
     records `A` is determination of the claim read over the record extended

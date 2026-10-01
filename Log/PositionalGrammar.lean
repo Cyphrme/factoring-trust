@@ -207,27 +207,6 @@ theorem positionalMovingClaim_flat_iff {M' : Type} (Γflat : FoldMonoid M') (μ'
     rw [positionalFold_flat, rangeFold_eq_foldAll_slice, hslice]
   exact ⟨fun ⟨ha, heq⟩ => ⟨ha, hstep ha ▸ heq⟩, fun ⟨ha, heq⟩ => ⟨ha, (hstep ha).symm ▸ heq⟩⟩
 
-/-! ## SOUNDNESS — a checked fixed term's claim is verifiable for good -/
-
-/-- **SOUNDNESS.** A `checkedFixed` term denotes a claim that is
-    `Determined` and `Monotone` and admits an enduring-sound scheme over any
-    commitment, positionally. `denote`
-    unfolds the term to `positionalWindowClaim`, so this is
-    `Log.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `Log.endurance_construction`, the route `Log`'s
-    `rangeClaim_enduring_exists` takes for the fixed window's fold. -/
-theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Verifiable oracle () Γ.C (prefixGrowth Entry).grow
-        (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) :=
-  ⟨Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
-    Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
-    endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
-      (Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
-      (Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
-
 /-! ## CONTEXT-BLINDNESS — no term reads the context at the empty record
 
 A world read folds a measure that reads the context, but over the empty

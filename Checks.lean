@@ -1202,13 +1202,7 @@ example :=
       (.not (.atom
         (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2).toG)))
 
-/-! ### (o) the canonical factoring and the cube's image, at `Entry := ℕ` -/
-
-/-- The canonical factoring's existence half at the computable identity
-    commitment: each of the four verification questions is its factors. -/
-example := (Effective.factoring_canonical (Context := Bool)
-  (idCommitment (Entry := ℕ)) Effective.idCommitment_C_computable
-  Effective.idCommitment_VC_computablePred).1
+/-! ### (o) the cube's image, at `Entry := ℕ` -/
 
 /-- An empty triple: no claim over `ℕ` is certifiable, monotone and
     undetermined. -/
@@ -1394,8 +1388,9 @@ example (D : Type) (d : Record ℕ × Bool → D) :
     designed record alone: `Owes` charges no voucher, and none is owed. -/
 example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
-  (Effective.certifiableUnder_iff_given (o := recNumber)
+  (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
       (Computable.fst.comp Computable.snd)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq ℕ)))
       fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
     ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
       PrimrecPred.computablePred (Primrec.eq.comp

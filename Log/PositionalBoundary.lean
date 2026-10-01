@@ -19,7 +19,7 @@ side condition.
 conclusion to manufacture them; `sound_unsatisfiable`, stated against the
 existential alternative, is why — that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
-`w.length`. `representation`/`representation_fold` are stated over this
+`w.length`. `representation` is stated over this
 `Sound`, so they are applicable, not merely valid in isolation — and
 applied: `Log.PositionalWindow.sound_of_openingSound` discharges
 `Sound` for that module's construction from its `OpeningSound`
@@ -103,10 +103,9 @@ definition of "a window query") — `representation` extracts a genuine
 and shows it is a local positional homomorphism whose finalization *is* `q`.
 `Log.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
 as this formulation calls for: only width-one locality is established from
-`NonOverRevealing`, and the general law comes for free. Combined with
-`Log.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
-conclusion in that formulation's own phrasing: the query is a finalized
-positional fold.
+`NonOverRevealing`, and the general law comes for free. Read through
+`Log.Positional.isLocalHom_iff_fold`, the conclusion is that formulation's
+own phrasing: the query is a finalized positional fold.
 
 No third hypothesis is needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
@@ -667,17 +666,6 @@ theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize 
         q a b w hab hb = finalize (hh a b w hab hb) :=
   ⟨h Γm Γ Op finalize q hcomp, h_isLocalHom Γm Γ Op finalize q hloc hsound hcomp hfaithful,
     fun w a b hab hb => (h_finalize Γm Γ Op finalize q hcomp a b w hab hb).symm⟩
-
-/-- **The boundary theorem, as a fold**: the query is a
-    *finalized positional fold* — `representation` plus
-    `Log.Positional.isLocalHom_iff_fold`. -/
-theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
-    (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
-    ∃ μ : PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b)
-      (hb : b ≤ w.length), q a b w hab hb = finalize (positionalFold Γm μ w a b hab hb) := by
-  obtain ⟨hh, hhh, hq⟩ := representation Γm Γ Op finalize q hloc hsound hcomp hfaithful
-  obtain ⟨μ, hμ⟩ := (isLocalHom_iff_fold Γm hh).mp hhh
-  exact ⟨μ, fun w a b hab hb => by rw [hq, ← hμ w a b hab hb]⟩
 
 end Extraction
 

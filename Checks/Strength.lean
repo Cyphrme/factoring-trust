@@ -2031,9 +2031,11 @@ theorem Monimic.PositionalGrammar.checkedFixed_sound {Comm : Type}
           (Base.ck6b.Monimic.PositionalGrammar.denote Context
             (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
         Base.ck1_0.Factoring.EnduringSound S :=
-  let ⟨h1, h2, h3⟩ := _root_.Log.PositionalGrammar.checkedFixed_sound (Context := Context) Γm Γ
-    μ finalize a b v
-  ⟨h1, h2, Base.ck1_0.Factoring.exists_enduring.mpr h3⟩
+  let ⟨hd, hm⟩ := _root_.Effective.PositionalHonest.term_positive_sound
+    (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Context := Context) (Γm := Γm)
+      μ finalize a b v)
+  ⟨hd rfl, hm rfl, Base.ck1_0.Factoring.exists_enduring.mpr
+    ((_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr ⟨hd rfl, hm rfl⟩)⟩
 
 end Checks.Strength
 
@@ -4076,6 +4078,64 @@ theorem Effective.presence_endures_iff_erases_nothing {Entry Context : Type} [Pr
   · intro h
     exact hlaw.mpr fun e => (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
       ⟨fun _ _ _ => Iff.rfl, ((_root_.Effective.characterization Γ hC hVC _).mp (h e)).2⟩
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 9a
+
+The sweep deletes the guard-cut declarations nothing uses. The two the
+paper cites keep their statements here, proved from the successors their
+markers now name. -/
+
+section
+
+open Factoring Log
+
+namespace Checks.Strength
+
+/-- The sweep deletes #62, cited by the paper: the boundary theorem as a fold is
+    the boundary theorem with the characterization of the positional
+    homomorphisms as finalized folds. -/
+theorem ck9a.Log.PositionalBoundary.representation_fold {Entry Comm Val : Type}
+    {M : Nat → Nat → Type} (Γm : _root_.Log.Positional.PositionalMonoid M)
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → (blk : _root_.Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop)
+    (finalize : ∀ {a b : Nat}, M a b → Val)
+    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+    (hloc : _root_.Log.PositionalBoundary.QueryLocal q)
+    (hsound : _root_.Log.PositionalBoundary.Sound Γm Γ Op finalize q)
+    (hcomp : _root_.Log.PositionalBoundary.Complete Γm Γ Op finalize q)
+    (hfaithful : _root_.Log.PositionalBoundary.NonOverRevealing Γm Γ Op finalize) :
+    ∃ μ : _root_.Log.Positional.PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat)
+      (hab : a ≤ b) (hb : b ≤ w.length),
+        q a b w hab hb = finalize (_root_.Log.Positional.positionalFold Γm μ w a b hab hb) := by
+  obtain ⟨hh, hhh, hq⟩ :=
+    _root_.Log.PositionalBoundary.representation Γm Γ Op finalize q hloc hsound hcomp hfaithful
+  obtain ⟨μ, hμ⟩ := (_root_.Log.Positional.isLocalHom_iff_fold Γm hh).mp hhh
+  exact ⟨μ, fun w a b hab hb => by rw [hq, ← hμ w a b hab hb]⟩
+
+/-- The sweep deletes #79, cited by the paper: a checked fixed term's denotation
+    is determined and monotone by the positive half at its profile, the top
+    one, and so verifiable for good at the oracle by `non_crossing`'s line
+    for a hidden context, the oracle and the growth. -/
+theorem ck9a.Log.PositionalGrammar.checkedFixed_sound {Entry Context : Type} {M : Nat → Nat → Type}
+    (Γm : _root_.Log.Positional.PositionalMonoid M) {V : Type} {Comm : Type}
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (μ : _root_.Log.Positional.PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (a b : Nat) (v : V) :
+    _root_.Factoring.Determined (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Monotone (prefixGrowth Entry) (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow
+        (_root_.Log.PositionalGrammar.denote Context
+          (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) := by
+  obtain ⟨hd, hm⟩ := _root_.Effective.PositionalHonest.term_positive_sound
+    (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Context := Context) (Γm := Γm)
+      μ finalize a b v)
+  exact ⟨hd rfl, hm rfl, (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr ⟨hd rfl, hm rfl⟩⟩
 
 end Checks.Strength
 

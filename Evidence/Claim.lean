@@ -22,10 +22,10 @@ conditions read on it as on any other claim.
   the part is left to the context (`Factoring.Verifiable.determined`); what is
   unrecorded is the artifact itself. Fix the part, and the claim reads the
   record alone.
-* **Enduring, for a fixed part** (`closedClaim_verifiable`). Determined and
-  monotone, the claim that a fixed part is closed has an enduring scheme at
-  the oracle stratum over any commitment to the evidence record, by the
-  characterization's sufficiency. What `Evidence.Accounting` proves about
+* **Enduring, for a fixed part.** With the part fixed, the claim reads the
+  record alone, so it is determined; it is monotone; so it has an enduring
+  scheme at the oracle stratum over any commitment to the evidence record
+  (`Factoring.non_crossing_hidden_oracle_G`). What `Evidence.Accounting` proves about
   growing evidence (the open surface contracts, the basis grows, `Total`
   persists) is this monotonicity read over an artifact's closure.
 
@@ -37,10 +37,11 @@ question is determined. A vouch asserts something no record determines: that a
 responsible party stands behind this part, in this artifact. What gives that
 assertion weight is not that it is believed but that it is accountable.
 Refutation, stated growth-generically in `Core.Owed.Cures`, holds over the
-evidence record as over the log (`vouch_refutation_endures`): a vouch, once
-recorded, stays recorded; a refutation of it, once recorded, stays recorded
-beside it; and every verdict read at an evidence record stays the verdict as
-of that record. A false vouch is therefore on record as false for good,
+evidence record as over the log, since growth by inclusion erases nothing
+(`Factoring.refuted_verifiable`, `Factoring.asOfStar_verifiable`): a vouch,
+once recorded, stays recorded; a refutation of it, once recorded, stays
+recorded beside it; and every verdict read at an evidence record stays the
+verdict as of that record. A false vouch is therefore on record as false for good,
 against the signer who made it, and verifiably so.
 -/
 
@@ -128,39 +129,5 @@ theorem closedClaim_not_determined :
   have h2 := (h [.vouch () 1 (), .corroboration () 1] (.derived 1 () []) (.derived 2 () [])).mp
     (by simp [closedClaim, classify, established, corroborated, Node.id])
   simp [closedClaim, classify, established] at h2
-
-/-- **A fixed part's closure endures.** Over any commitment to the evidence
-    record's growth, at the oracle stratum, the claim that the part `m` is
-    closed has an enduring scheme: with `m` fixed it reads the record alone,
-    and it is monotone (`closedClaim_monotone`). -/
-theorem closedClaim_verifiable {Context Comm : Type}
-    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
-    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (m : Node Payload) :
-    Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
-      (fun σ (_ : Context) => closedClaim wellFormed labelOf closureOk P σ m) :=
-  (characterization (eR := ()) oracle_closed Γ () trivial trivial _).mpr
-    ⟨(oracle_certifiable_iff _).mpr fun _ _ _ => Iff.rfl,
-      fun σ σ' _ h hg => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m h hg⟩
-
-/-- **A vouch and its refutation both endure.** Over any commitment to the
-    evidence record's inclusion growth, at the oracle stratum: that the vouch
-    `v` is recorded and some recorded entry refutes it has an enduring scheme,
-    whatever the domain counts as refuting a vouch; and the verdict `b` that
-    `classify` gives a part at an evidence record `σ_t`, read as of `σ_t`, has
-    one too, however the part's current verdict moves as evidence grows. -/
-theorem vouch_refutation_endures {Context Comm : Type}
-    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
-    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) :
-    (∀ (v : Evidence Signer Label) (refutes : Evidence Signer Label → Prop),
-      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
-        (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e)) ∧
-    (∀ (σ_t : EvidenceRecord Signer Label) (m : Node Payload) (b : Bucket),
-      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
-        (asOfAlong (inclGrowth (Evidence Signer Label)) σ_t
-          (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b))) :=
-  ⟨fun v refutes => refuted_verifiable (fun _ _ h => h) Γ v refutes,
-    fun σ_t _ _ => asOfAlong_verifiable (fun _ _ _ => incl_trans) Γ (fun _ _ _ => Iff.rfl) σ_t⟩
 
 end Evidence

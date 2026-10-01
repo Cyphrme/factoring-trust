@@ -464,3 +464,13 @@ Instance.Trace.Row.floor	Evidence.Trace.Row.threshold	rename	7	[LA10]: the prove
 Instance.Trace.Counts.floor	Evidence.Trace.Counts.threshold	rename	7	[LA10]: the provenance threshold, never a floor
 Docimastic.seeds_undischargeable_and_residual	Evidence.seeds_undischargeable_and_residual	generalized	7	[LW21]: the realization it never used is gone; no scheme for the binding claim is snapshot-sound
 Effective.Lifting.lift_snapshot_scheme_iff	Effective.Lifting.lift_snapshot_scheme_iff	generalized	8	[RA2] #31: injectivity on the reverse half only, where reflection needs it
+Effective.factoring_canonical	Factoring.unique_fibred	replaced	9a	[RA2] #8: the hidden face of non_crossing at computable_closed, with unique_fibred; unused, so deleted at the sweep
+Log.PositionalBoundary.representation_fold	Log.PositionalBoundary.representation	replaced	9a	[RA2] #62: representation with isLocalHom_iff_fold; unused, so deleted at the sweep
+Log.PositionalGrammar.checkedFixed_sound	Effective.PositionalHonest.term_positive_sound	replaced	9a	[RA2] #79: term_positive_sound at the top profile, with non_crossing's oracle/growth line; unused, so deleted at the sweep
+Effective.certifiableUnder_iff_given	Factoring.certifiableUnder_iff_given	replaced	9a	[RA2] #94: certifiableUnder_iff_given at computable_closed with Primrec.eq; unused, so deleted at the sweep
+Effective.presence_endures_iff_erases_nothing	Factoring.presence_endures_iff_erases_nothing	replaced	9a	[RA2] #101: Erasure with present_certifiable and Effective.characterization; unused, so deleted at the sweep
+Evidence.closedClaim_verifiable	Evidence.closedClaim_monotone	replaced	9a	[RA2] #107: closedClaim_monotone, determined at a fixed part, with non_crossing's oracle/growth line; unused, so deleted at the sweep
+Evidence.vouch_refutation_endures	Factoring.refuted_verifiable	replaced	9a	[RA2] #108: refuted_verifiable and the as-of pin at inclusion growth; unused, so deleted at the sweep
+Factoring.certifiableUnder_const_iff	Factoring.certifiable_iff_det_given_at	replaced	9a	[MP36]: unused after checkpoint 4's design reduction, so cut at the sweep
+Factoring.enduringSound_iff_verifiable	Factoring.Verifiable	replaced	9a	[MP24] 1.0: a one-line bridge, Verifiable by definition; unused, so deleted at the sweep
+Factoring.snapshotSound_iff_verifiable	Factoring.Verifiable	replaced	9a	[MP24] 1.0: a one-line bridge, Verifiable by definition; unused, so deleted at the sweep

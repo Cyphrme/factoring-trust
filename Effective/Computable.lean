@@ -28,24 +28,17 @@ is `Factoring.characterization` at this stratum, over any record type and any
 reflexive growth, inclusion as much as prefix, and the snapshot form is
 `Factoring.snapshot` at this stratum. `Factoring.Verifiable.certifiable` gives the
 certifiability trilemma's impossibility corner
-(`certifiability_trilemma_impossibility`). At this stratum the erasure lemma
-holds as at the oracle: every presence claim endures exactly when growth erases
-nothing (`presence_endures_iff_erases_nothing`).
+(`certifiability_trilemma_impossibility`).
 
 ## The factoring is canonical
 
-A claim has four verification questions, snapshot or enduring, at the oracle
-or at this stratum. `factoring_canonical` answers each by the three conditions
-(determination; computable certifiability of the claim; monotonicity), and
-shows by `Factoring.unique_fibred` that any factoring into a condition on the
-claim, one on the power asked only of claims meeting it, and one on growth,
-each vacuous where its part is trivial, has those same factors.
-Each question is `Factoring.Verifiable` at a stratum, along the growth or along
-equality, so each is one application of `Factoring.characterization` or
-`Factoring.snapshot`. `hCComp : Computable Γ.C` enters
-both directions: the forward one reindexes the verifier along `(w, t) ↦ (Γ.C w, t)`
-to get the checker, and the reverse one evaluates `Γ.C` inside the enduring
-verifier's `VC` check (or the snapshot verifier's equality).
+The factoring is canonical at this stratum as at any: of a claim's four
+verification questions, snapshot or enduring, at the oracle or at a closed
+stratum, `non_crossing`'s hidden lines answer each by the three conditions,
+and `Factoring.unique_fibred` shows that any factoring into a condition on
+the claim, one on the power asked only of claims meeting it, and one on
+growth, each vacuous where its part is trivial, has those same factors;
+`computable_closed` makes this stratum one of them.
 
 ## Two closure lemmas absent from Mathlib under this name
 
@@ -160,13 +153,6 @@ theorem certifiability_trilemma_impossibility {R X Comm : Type} [Primcodable R]
     ¬ Factoring.Verifiable computable (inferInstance : Primcodable Comm) C reach φ :=
   fun hv => hnc (hv.certifiable computable_closed hC hrefl)
 
-/-! ## The factoring is canonical, at the oracle and computable strata
-
-`Factoring.unique_fibred` instantiated with the list model's own marginals: of a
-claim's four verification questions, snapshot or enduring at the oracle or the
-computable stratum, the three conditions are the factors, and any other
-factoring by parts has the same factors. -/
-
 /-- Verification of a list-model claim over `Γ`, indexed by the stratum's power
     (`false` the oracle, `true` the computable stratum) and by growth (`false`
     the snapshot, `true` growth by prefix). -/
@@ -177,56 +163,6 @@ def verification {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (pr
   | false, true, φ => Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ
   | true, true, φ =>
     Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ
-
-/-- **The factoring is canonical.** Over a commitment whose function is
-    `Computable` and whose extension check is `ComputablePred`: each of the four
-    verification questions is determination, then computable certifiability
-    of the claim if the stratum is the computable one, then monotonicity if the
-    growth is the record's (existence); and any factoring into a condition `A`
-    on the claim, a condition `B` on the power asked only of claims meeting `A`
-    and vacuous at the oracle, and a condition `C` on growth vacuous for the
-    snapshot, has `A` determination, `B` computable certifiability, and `C`
-    monotonicity on the determined claims (uniqueness). -/
-theorem factoring_canonical {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    [Primcodable Γ.VCProof] (hCComp : Computable Γ.C)
-    (hVCComp : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
-    (∀ s g (φ : Claim Entry Context), verification Γ s g φ ↔
-        ∃ _ : Factoring.Determined φ, (s = true → Factoring.Certifiable computable
-          (inferInstance : Primcodable (Record Entry)) φ) ∧ (g = true → Factoring.Monotone (prefixGrowth Entry) φ)) ∧
-    ∀ (A : Claim Entry Context → Prop) (B : Bool → ∀ φ, A φ → Prop)
-      (C : Bool → Claim Entry Context → Prop),
-      (∀ s g φ, verification Γ s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ) →
-      (∀ φ a, B false φ a) → (∀ φ, C false φ) →
-        (∀ φ, A φ ↔ Factoring.Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔
-          Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ) ∧
-          (∀ φ, Factoring.Determined φ → (C true φ ↔ Factoring.Monotone (prefixGrowth Entry) φ)) := by
-  let Cert : Claim Entry Context → Prop :=
-    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
-  have hcert : ∀ φ : Claim Entry Context, Cert φ ↔ Factoring.Determined φ ∧ Cert φ :=
-    fun _ => ⟨fun h => ⟨h.determined, h⟩, And.right⟩
-  have m_oo : ∀ φ : Claim Entry Context, verification Γ false false φ ↔ Factoring.Determined φ :=
-    snapshot_oracle Γ
-  have m_co : ∀ φ : Claim Entry Context,
-      verification Γ true false φ ↔ Factoring.Determined φ ∧ Cert φ := fun φ =>
-    (Factoring.snapshot computable_closed Γ.C (prefix_commitment_binds Γ) hCComp
-      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Comm))) φ).trans (hcert φ)
-  have m_oe : ∀ φ : Claim Entry Context, verification Γ false true φ ↔
-      Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ := fun φ =>
-    characterization_oracle Γ φ
-  have m_ce : ∀ φ : Claim Entry Context, verification Γ true true φ ↔
-      (Factoring.Determined φ ∧ Cert φ) ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
-    fun φ => (characterization Γ hCComp hVCComp φ).trans (and_congr_left' (hcert φ))
-  refine ⟨fun s g φ => ?_, fun A B C hfac hB hC =>
-    Factoring.unique_fibred Factoring.Determined Cert (Factoring.Monotone (prefixGrowth Entry)) (verification Γ) m_oo m_co m_oe
-      A B C hfac hB hC⟩
-  cases s <;> cases g
-  · exact (m_oo φ).trans ⟨fun hd => ⟨hd, nofun, nofun⟩, fun ⟨hd, _⟩ => hd⟩
-  · exact (m_oe φ).trans ⟨fun ⟨hd, hm⟩ => ⟨hd, nofun, fun _ => hm⟩,
-      fun ⟨hd, _, hm⟩ => ⟨hd, hm rfl⟩⟩
-  · exact (m_co φ).trans ⟨fun ⟨hd, hc⟩ => ⟨hd, fun _ => hc, nofun⟩,
-      fun ⟨hd, hc, _⟩ => ⟨hd, hc rfl⟩⟩
-  · exact (m_ce φ).trans ⟨fun ⟨⟨hd, hc⟩, hm⟩ => ⟨hd, fun _ => hc, fun _ => hm⟩,
-      fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hc rfl⟩, hm rfl⟩⟩
 
 /-! ## Non-vacuity — a contentful computable-stratum witness -/
 
@@ -376,50 +312,5 @@ theorem present_enduring_incl (Context : Type) (e : Entry) :
       (inclIdCommitment (Entry := Entry)).C (inclGrowth Entry).grow (present Context e) :=
   (characterization inclIdCommitment Computable.id inclComputable _).mpr
     ⟨present_certifiable Context e, fun _ _ _ h hincl => hincl e h⟩
-
-/-! ## Erasure at the computable stratum -/
-
-/-- **Presence endures exactly when growth erases nothing, at the computable
-    stratum.** For records over a `Primcodable` alphabet growing by any
-    reflexive relation `G`, and a commitment to `G` whose function is
-    `Computable` and whose extension check is `ComputablePred`, every claim
-    that an entry is present has an enduring scheme with a `ComputablePred`
-    verifier iff `G` is contained in inclusion. Necessity is
-    `Factoring.erases_nothing_of_presence_verifiable`, which holds at every
-    stratum. Sufficiency needs a computable checker for membership, which a
-    `Primcodable` alphabet supplies with no decidable-equality instance
-    (`entryMemComputable`); growth that erases nothing keeps each presence
-    claim monotone, and `characterization`'s sufficiency builds the scheme. -/
-theorem presence_endures_iff_erases_nothing [Nonempty Context] (G : Factoring.Growth (Record Entry))
-    {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
-    (hC : Computable Γ.C)
-    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
-    ErasesNothing G ↔
-      ∀ e, Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C G.grow
-        (present Context e) :=
-  ⟨fun h e => (characterization Γ hC hVC _).mpr
-      ⟨⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
-          fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
-        fun w w' _ he hg => h w w' hg e he⟩,
-    erases_nothing_of_presence_verifiable G⟩
-
-
-/-! ## Designs at the computable stratum -/
-
-/-- **Over a computable design, certifiability given the context is
-    certifiability under the design, on the claims the design determines.**
-    `Factoring.certifiableUnder_iff_given` at the computable stratum, where
-    equality of recorded values is decidable for free (`Primrec.eq`). A design
-    within a domain, `d (w, rec w ξ)`, meets the hypothesis when `d` and `rec`
-    are computable. -/
-theorem certifiableUnder_iff_given {R X D : Type} [Primcodable R] [Primcodable X]
-    [Primcodable D] {o : R → X → D} (ho : Computable (fun p : R × X => o p.1 p.2))
-    {φ : R → X → Prop} (hd : Factoring.DeterminedUnder o φ) :
-    Factoring.CertifiableUnder computable (inferInstance : Primcodable R)
-        (inferInstance : Primcodable D) o φ ↔
-      Factoring.CertifiableGiven computable (inferInstance : Primcodable R)
-        (inferInstance : Primcodable X) φ :=
-  Factoring.certifiableUnder_iff_given computable_closed ho
-    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq D))) hd
 
 end Effective
