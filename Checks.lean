@@ -293,12 +293,6 @@ info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
 #print axioms Factoring.LiftChain.verifierOf_spec
 
 /--
-info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
-
-/--
 info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
@@ -748,12 +742,6 @@ info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
 #print axioms Factoring.verifiable_positive_closure
 
 /--
-info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.certifiableUnder_iff_given
-
-/--
 info: 'Factoring.writeOnce_iff' does not depend on any axioms
 -/
 #guard_msgs in
@@ -770,12 +758,6 @@ info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms
 -/
 #guard_msgs in
 #print axioms Effective.Conservation.erasurePullback_certifiable_iff
-
-/--
-info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.presence_endures_iff_erases_nothing
 
 /--
 info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]

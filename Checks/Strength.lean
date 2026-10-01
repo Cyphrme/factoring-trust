@@ -4023,6 +4023,60 @@ theorem Effective.Lifting.lift_snapshot_scheme_iff {Entry Context EA CommA : Typ
   let h := _root_.Effective.Lifting.lift_snapshot_scheme_iff (Context := Context) embed hE CA hC ψ ΓB hCB
   ⟨h.2 hinjE hinjC, h.1⟩
 
+/-- The guard cut at this checkpoint, #35: the forward half of
+    `lift_snapshot_scheme_iff`, which needs no injectivity. -/
+theorem Effective.Lifting.lift_snapshot_scheme_of_certifiable {Entry Context EA CommA : Type}
+    [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (CA : Record EA → CommA) (hC : Computable CA)
+    (ψ : Record EA → Prop) (ΓB : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth Entry) CommB)
+    (hCB : Computable ΓB.C)
+    (h : _root_.Factoring.Certifiable _root_.Effective.computable (inferInstance : Primcodable (Record EA))
+      (fun wA (_ : Context) => ψ wA)) :
+    _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable CommB) ΓB.C Eq
+      (liftedClaim (Context := Context) embed CA ψ) :=
+  (_root_.Effective.Lifting.lift_snapshot_scheme_iff (Context := Context) embed hE CA hC ψ ΓB hCB).1 h
+
+/-- The guard cut at this checkpoint, #94: certifiability under a design is
+    certifiability given the context, at a closed stratum
+    (`Factoring.certifiableUnder_iff_given`), read at the computable stratum
+    with equality decided by `Primrec.eq`. -/
+theorem Effective.certifiableUnder_iff_given {R X D : Type} [Primcodable R] [Primcodable X]
+    [Primcodable D] {o : R → X → D} (ho : Computable (fun p : R × X => o p.1 p.2))
+    {φ : R → X → Prop} (hd : _root_.Factoring.DeterminedUnder o φ) :
+    _root_.Factoring.CertifiableUnder _root_.Effective.computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable D) o φ ↔
+      _root_.Factoring.CertifiableGiven _root_.Effective.computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable X) φ :=
+  _root_.Factoring.certifiableUnder_iff_given _root_.Effective.computable_closed ho
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq D))) hd
+
+/-- The guard cut at this checkpoint, #101: presence endures at the
+    computable stratum exactly when growth erases nothing. Erasure's law at
+    the oracle (`Factoring.presence_endures_iff_erases_nothing`) gives
+    monotonicity of every presence claim exactly when growth erases nothing;
+    presence is computably certifiable (`present_certifiable`); and the
+    characterization at the computable stratum (`Effective.characterization`)
+    joins the two. -/
+theorem Effective.presence_endures_iff_erases_nothing {Entry Context : Type} [Primcodable Entry]
+    [Nonempty Context] (G : _root_.Factoring.Growth (Record Entry))
+    {Comm : Type} [Primcodable Comm] (Γ : _root_.Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
+    (hC : Computable Γ.C)
+    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
+    _root_.Factoring.ErasesNothing G ↔
+      ∀ e, _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable Comm)
+        Γ.C G.grow (present Context e) := by
+  have hlaw := _root_.Factoring.presence_endures_iff_erases_nothing (Context := Context) G Γ
+  constructor
+  · intro h e
+    have hmono := ((_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mp (hlaw.mp h e)).2
+    exact (_root_.Effective.characterization Γ hC hVC _).mpr
+      ⟨_root_.Effective.present_certifiable Context e, hmono⟩
+  · intro h
+    exact hlaw.mpr fun e => (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+      ⟨fun _ _ _ => Iff.rfl, ((_root_.Effective.characterization Γ hC hVC _).mp (h e)).2⟩
+
 end Checks.Strength
 
 end
