@@ -310,12 +310,16 @@ def owedCount [DecidableEq Payload] (σ : EvidenceRecord Signer Label) (a : Node
 theorem owedCount_anti [DecidableEq Payload] {σ σ' : EvidenceRecord Signer Label}
     (hg : Factoring.Incl σ σ') (a : Node Payload) :
     owedCount wellFormed labelOf closureOk P σ' a ≤ owedCount wellFormed labelOf closureOk P σ a := by
-  sorry
+  apply card_le_of_subset
+  intro m hm
+  simp only [List.mem_filter] at hm ⊢
+  exact ⟨openSurface_anti_evidence wellFormed labelOf closureOk P hg a m hm.1, hm.2⟩
 
 /-- **No part is still owed exactly at the ceiling.** -/
 theorem owedCount_eq_zero_iff [DecidableEq Payload] (σ : EvidenceRecord Signer Label)
     (a : Node Payload) :
     owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Total wellFormed labelOf closureOk P σ a := by
-  sorry
+  rw [owedCount, card_eq_zero_iff, List.filter_eq_nil_iff]
+  exact ⟨fun h m hm => by simpa using h m hm, fun h m hm => by simp [h m hm]⟩
 
 end Evidence
