@@ -27,7 +27,8 @@ internal (`_private` aside, see below), numeric, `match_n`, `proof_n`,
 dumped under its user name, kind `private <kind>`. Where a dumped term
 mentions a matcher, the matcher is written as its own type, the shape of
 its patterns, and not by its number, which is only its order of
-elaboration.
+elaboration; an auxiliary proof (`_proof_n`) is written as the proposition
+it proves, since Lean shares one among identical proofs.
 
 The tip is dumped from the working tree when `--tip worktree` is given, or
 when the tip is `HEAD` and no tracked file and no `.lean` file differs from
@@ -184,15 +185,29 @@ def mvParent (env : Environment) (n : Name) : ConstantInfo → String
 
 def mvClean (s : String) : String := (s.replace "\t" " ").replace "\n" " "
 
+/-- Whether `n` is an auxiliary proof Lean abstracted out of a definition
+    (`foo._proof_1`). Lean reuses one such lemma for every identical proof it
+    meets, so which declaration's name it carries is an accident of
+    elaboration order. -/
+def mvAuxProof : Name → Bool
+  | .str _ s => s.startsWith "_proof_"
+  | _ => false
+
 /-- A matcher's number is its order of elaboration in the file, but its type
     is its patterns' shape: each matcher is written as its own type, under
-    the marker `matcher`, so the number drops out and the shape is compared. -/
+    the marker `matcher`, so the number drops out and the shape is compared.
+    An auxiliary proof is likewise written as the proposition it proves,
+    under the marker `proof`: proofs are irrelevant, and its name is not part
+    of what the definition is. -/
 def mvMatchers (env : Environment) (e : Expr) : Expr :=
   e.replace fun
     | .const n ls =>
       if isMatcherCore env n then
         (env.find? n).map fun ci =>
           mkApp (mkConst `matcher) (ci.type.instantiateLevelParams ci.levelParams ls)
+      else if mvAuxProof n then
+        (env.find? n).map fun ci =>
+          mkApp (mkConst `proof) (ci.type.instantiateLevelParams ci.levelParams ls)
       else none
     | _ => none
 
