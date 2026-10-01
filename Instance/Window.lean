@@ -196,7 +196,7 @@ def Consecutive : List Block → Nat → Prop
     `cover a b` to stay within `[0, b]`. A `cover` could satisfy `consecutive`,
     a one-conjunct `pinsEnd`, and `count` while also including a garbage
     zero-length block at an arbitrary out-of-range offset, and `windowScheme`'s
-    `completeness` would then be unprovable for it: `hc : OpeningCompleteOn`
+    `complete` field would then be unprovable for it: `hc : OpeningCompleteOn`
     needs presence (`blk.1 + blk.2 ≤ w.length`) to manufacture an honest
     opening for *every* block `V` demands (`c.map Prod.fst = cover a b`), and
     nothing in the one-conjunct field supplies it for that stray block. The
@@ -212,7 +212,7 @@ structure Decomposition where
       doc comment for why the unconditional form is both required and free —
       the positive-length blocks of `cover a b` are laid out consecutively
       from `a` and their lengths sum to exactly `b - a` (Nat-truncating, `0`
-      when `a > b`) — the fact `windowScheme`'s `completeness` needs to
+      when `a > b`) — the fact `windowScheme`'s `complete` field needs to
       exhibit a certificate whose recombination equals `windowFold w a b`,
       and the fact `windowScheme_snapshotSound` needs to rule out a
       `cover` that supplies stray positive-length blocks for an inverted
@@ -224,7 +224,7 @@ structure Decomposition where
       (((cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = b - a
   /-- **Reach**, two halves (see the structure's own doc comment for why the
       first is here at all). Every block of `cover a b` ends at or before
-      `b` — the fact `windowScheme`'s `completeness` needs so that `hc :
+      `b` — the fact `windowScheme`'s `complete` field needs so that `hc :
       OpeningCompleteOn`'s presence precondition is met for *every* block the
       certificate must open, not only the positive-length ones `consecutive`
       bounds. Some block ends exactly at `b` — the fact
@@ -312,7 +312,7 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
     by the injectivity `prefix_commitment_binds Γ` gives, which is also exactly what
     makes it sound. Confirms
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
-    individually — the non-vacuity witness `Core.Commitment.idCommitment` supplies
+    individually — the non-vacuity witness `Factoring.idCommitment` supplies
     for `Commitment` itself. -/
 def exactOpener (μ : Entry → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
@@ -439,13 +439,15 @@ theorem cover_fold_eq_windowFold (μ : Entry → M) (D : Decomposition) (w : Rec
 def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finalize : M → V)
     (a b : Nat) (v : V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
-    Scheme Γ (windowClaim Γm Context μ finalize a b v) where
+    Scheme oracle () Γ.C (windowClaim Γm Context μ finalize a b v) where
   Proof := List (Block × M)
+  eP := ()
   V := fun h c =>
     c.map Prod.fst = D.cover a b ∧
       (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
       finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v
-  completeness := by
+  dec := trivial
+  complete := by
     intro w ξ hφ
     obtain ⟨hble, heq⟩ := hφ
     refine ⟨(D.cover a b).map (fun blk => (blk, blockFold Γm μ w blk)), ?_, ?_, ?_⟩
@@ -481,8 +483,9 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
   show ∀ w (c : List (Block × M)),
       (c.map Prod.fst = D.cover a b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
         finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
-      ∀ ξ, windowClaim Γm Context μ finalize a b v w ξ
-  intro w c hacc ξ
+      ∀ w' ξ, w = w' → windowClaim Γm Context μ finalize a b v w' ξ
+  intro w c hacc w' ξ hw
+  subst hw
   obtain ⟨hmap, hopen, hfin⟩ := hacc
   obtain ⟨blk, hblk, hend⟩ := (D.pinsEnd a b).2
   have hblk_mem : blk ∈ c.map Prod.fst := hmap ▸ hblk
@@ -503,10 +506,10 @@ theorem windowScheme_enduringSound (D : Decomposition) (Context : Type) (μ : En
     (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
     (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
-    EnduringSound (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
+    EnduringSound (prefixGrowth Entry) (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   intro w c hacc w' ξ hext
   exact windowClaim_monotone Γm Context μ finalize a b v w w' ξ
-    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc ξ) hext
+    (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc w ξ rfl) hext
 
 /-- The certificate-length bound, structural (needs neither `H` nor `hc`): an
     accepted certificate's blocks are `D.cover a b` by `V`'s own definition, so
@@ -1527,12 +1530,12 @@ binaryCover … 0 b` is
     satisfy. -/
 def prefixScheme (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
     (hc : OpeningCompleteOn Γm Γ Op μ Aligned) :
-    Scheme Γ (queryClaim Γm μ finalize Context b v) :=
+    Scheme oracle () Γ.C (queryClaim Γm μ finalize Context b v) :=
   windowScheme Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc binaryCover_aligned
 
 theorem prefixScheme_enduringSound (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat)
     (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (H : OpeningSound Γm Γ Op μ) :
-    EnduringSound (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
+    EnduringSound (prefixGrowth Entry) (prefixScheme Γm Γ Op Context μ finalize b v hc) :=
   windowScheme_enduringSound Γm Γ Op binaryCover Context μ finalize 0 b v Aligned hc
     binaryCover_aligned H
 

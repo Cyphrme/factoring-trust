@@ -1,70 +1,119 @@
-import Core.Factoring
-import Core.Growth
-import Core.Model
-import Core.Commitment
-import Core.Schemes
-import Core.CollisionExtraction
-import Core.Corollaries
-import Core.Design
-import Core.Admission
+import Core.Verification.Model
+import Core.Verification.Characterization
+import Core.Verification.AtTheLog
+import Core.Parameters.Signature
+import Core.Parameters.Commitment
+import Core.Parameters.Erasure
+import Core.Parameters.AtTheLog
+import Core.Operations.Reindex
+import Core.Operations.Design
+import Core.Operations.Connectives
+import Core.Operations.AtTheLog
+import Core.Owed.Owes
+import Core.Owed.NonCrossing
+import Core.Owed.DesignReduction
+import Core.Owed.Cures
+import Core.Carrying.Conservation
+import Core.Carrying.Image
+import Core.Carrying.Equivocation
+import Core.Carrying.AtTheLog
 
 /-!
-# Core — the trichotomy's logical model, Mathlib-free
+# Core — the model and its general results, Mathlib-free
 
-`Entry` (the abstract entry alphabet) and `Context` (the ambient-context type)
-are parameters, not axioms: every declaration that needs them takes them as a
-type argument — `{Entry Context : Type}` implicitly on most, explicitly where
-inference cannot recover them from the rest of the signature
-(`Core/Growth.lean`'s `Record`/`Claim`, for instance) — so `Core` adds
-no axiom of its own beyond Lean's built-ins (`propext`, `Classical.choice`,
-`Quot.sound`). Where a declaration needs a witness context, it takes
-`[Nonempty Context]`, which `Classical.ofNonempty` consumes to produce the
-witness (`Factoring.determinedProj`). Where a declaration needs two distinct
-contexts, it takes an explicit hypothesis
-`hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`, consumed by
-`Factoring.exists_undetermined_claim`, which witnesses that `Determined` is a
-genuine restriction rather than vacuous truth, and — by design — by the cell
-table's two `¬D` rows (`Monimic.Cells.exists_undetermined_monotone`,
-`Monimic.Cells.authoredAbsentClaim_not_determined`), which are that same
-witness shape carried into the table. The same separating-pair shape recurs
-wherever a construction needs a genuinely distinguishing context pair rather
-than being unique to these three sites — `Monimic.Composition`'s
-non-degenerate contamination witnesses and `Monimic.Grammar`'s row
-2/5/nominative witnesses among them. Kernel-checked
-instances (`Context := Bool` and others) discharge these hypotheses concretely.
+`Core` states the problem once, over any record type, context type, growth
+relation and stratum, and proves what holds there. Each part closes with its
+running example, the log, in a module of its own named `AtTheLog`; nothing
+else in `Core` mentions the log's growth. The development declares no axiom:
+the record and context types are parameters, and a declaration that needs a
+witness context takes `[Nonempty Context]`, one that needs two distinct
+contexts an explicit separating pair `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`.
 
 ## Module map, in reading order
-* `Core.Factoring` — the model stated once: records with a reflexive growth
-  relation, a commitment whose extension proof is sound and complete for it, a
-  stratum; the gate (`Certifiable.determined`), the characterization (`characterization`) and
-  its snapshot leg (`snapshot`) proved once over them, certifiability at the
-  oracle (`oracle_certifiable_iff`), and the uniqueness of the factoring
-  (`unique_fibred`).
-* `Core.Growth` — the monimograph class: records as lists of entries, growth
-  that erases nothing (`ErasesNothing`), characterized by Erasure
-  (`presence_endures_iff_erases_nothing`), with inclusion as an instance.
-* `Core.Model` — the list model under prefix growth: `⊑`, `prefixGrowth`, the
-  determined projection, and the record-side forms of determination and
-  monotonicity, `determined_iff_factors` and `monotone_iff_projUpClosed`.
-* `Core.Commitment` — binding forced at prefix growth
-  (`prefix_commitment_binds`), the identity commitment as non-vacuity witness,
-  and incompressibility (`commitment_codomain_embeds_record`).
-* `Core.Schemes` — the verification scheme, snapshot/enduring soundness, the
-  list model's snapshot and enduring schemes, and schemes as verifiers at the
-  oracle (`enduringSound_iff_verifiable`, `snapshotSound_iff_verifiable`).
-* `Core.CollisionExtraction` — the collision-extraction reduction, the commitment it
-  constructs from a collision-resistance hypothesis, and the compressing digest that
-  shows what the reduction reaches and `Commitment` cannot.
-* `Core.Corollaries` — the oracle forms (`characterization_oracle`,
-  `snapshot_oracle`), EALM (`endurance_iff_monotone`), the determination gate, the
-  EON trilemma, the cures (`existsEntry_monotone`, `asOf_enduring`), and the order
-  of failure (`failureMode`).
-* `Core.Design` — what the record carries: determination and certifiability under a
-  design, the trust a claim owes (`Owes`), and the least design over a domain's
-  recordable facts (`record_all_least_owed`).
-* `Core.Admission` — the law of unenforced invariants: left unchecked, a claim
-  that holds is kept exactly when it is monotone; checked once at admission by
-  a certifier — an exact admission check, the same data as a certifiable claim
-  (`enforceable_iff_certifiable`) — it is kept exactly when it is also
-  certifiable (`writeOnce_iff`).
+
+Part 1, when a claim can be verified for good:
+* `Core.Verification.Model` — the model: records with a reflexive growth
+  relation, a commitment to it, a stratum, a claim; the three conditions
+  (`Determined`, `Certifiable`, `Monotone`) and certifiability given the
+  context; the scheme (`Scheme`), its soundness along a relation, and
+  `Verifiable`; the index of the three conditions (`Factor`) and the cube of
+  profiles (`Profile`).
+* `Core.Verification.Characterization` — the gate (`Certifiable.determined`),
+  the collapse (`Verifiable.collapse`) and its three readings, Admission
+  (`writeOnce_iff`), the characterization (`characterization`) and its
+  snapshot leg (`snapshot`), certifiability at the oracle
+  (`oracle_certifiable_iff`), the uniqueness of the factoring
+  (`unique_fibred`), and the order of failure (`failureMode`).
+* `Core.Verification.AtTheLog` — the log, and the running examples under the
+  names the development cites (`present`, `contextClaim`, `absenceClaim`,
+  `isTip`, `happened`).
+
+Part 2, why the model is what it is:
+* `Core.Parameters.Signature` — the component table: each component of the
+  model forced, absorbed, a setting, a clause of the problem, or one of the
+  three regularity hypotheses, named there once.
+* `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
+  `Commitment.ker'`), binding where growth is antisymmetric and from uniform
+  soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
+  (`snapshot_needs_binding`), and collision extraction.
+* `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
+  characterized by Erasure (`presence_endures_iff_erases_nothing`), with
+  inclusion and overwriting as its two sides.
+* `Core.Parameters.AtTheLog` — binding at the log (`prefix_commitment_binds`)
+  and incompressibility.
+
+Part 3, what happens to a claim under operations:
+* `Core.Operations.Reindex` — reindexing along maps of records (`reindex`)
+  and existential image along relations (`image`); the conditions' stability
+  under reindexing (`Monotone.pull`, `Determined.pull`) and reflection along a
+  retraction (`reflect`); determination as factoring through the record
+  (`determined_iff_factors`, `monotone_iff_projUpClosed`).
+* `Core.Operations.Design` — what the record carries: determination and
+  certifiability under a design, recording more (`record_more_keeps`,
+  `record_more_gains`), and certifiability as determination with
+  certifiability given the context (`certifiableUnder_iff_given`,
+  `certifiable_iff_det_given_at`).
+* `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
+  (`verifiable_positive_closure`); soundness over the cube of profiles
+  (`holdsG_and`, `holdsG_or`, `holdsG_not`); atoms separate
+  (`and_det_summary_injective`).
+* `Core.Operations.AtTheLog` — the constant and empty claims, and
+  contamination on overlap.
+
+Part 4, when verification fails, whom must you trust:
+* `Core.Owed.Owes` — the trust a claim owes, one party per condition
+  (`Owes`), and the least design over a domain's recordable facts
+  (`record_all_least_owed`).
+* `Core.Owed.NonCrossing` — the eight settings, each line with only its own
+  premises (`non_crossing`); trust owed read off them (`owes_iff_setting`);
+  the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
+  the faces of a failure (`determination_face`, `stratum_face`,
+  `growth_face`).
+* `Core.Owed.DesignReduction` — every design reduces to the bare record
+  (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
+  `owes_witness_iff`).
+* `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
+  `repair_monotone`, `repair_certifiable`); the closure of growth
+  (`Growth.star`) and the best repairs; the as-of restriction and uniform pins
+  (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
+  fact half (`refuted_verifiable`).
+
+Part 5, what happens when a claim is carried to another record:
+* `Core.Carrying.Conservation` — reindexing along a map with a section
+  preserves and reflects each condition (`conservation_determined_iff`,
+  `conservation_monotone_iff`, `conservation_certifiable_iff`).
+* `Core.Carrying.Image` — the lift as an existential image, read by a
+  verifier exactly when it is complete and image-sound
+  (`forced_of_readsLift`), monotone over growth that erases nothing, with its
+  schemes and chains (`LiftChain.verifierOf_spec`,
+  `LiftChain.andScheme_enduringSound`, `enduringScheme_imageSound_iff`).
+* `Core.Carrying.Equivocation` — two views along a pair of growth maps:
+  agreement from one view is undetermined
+  (`oneView_agreement_undetermined`), and disagreement is monotone
+  (`divergence_monotone`).
+* `Core.Carrying.AtTheLog` — the coproduct alphabet and its erasure, the
+  negated lift, and the split and joint views of one log.
+
+The log's results at the oracle stratum are in the `Log` library
+(`Log.ListModel`).
 -/

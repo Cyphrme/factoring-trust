@@ -1,6 +1,6 @@
 import Core
+import Log
 import Effective
-import Transport
 import Monimic
 import Docimastic
 import Instance
@@ -25,13 +25,13 @@ instances here show the parameters' hypotheses are jointly satisfiable.
 ## Why this library, and not one of the six
 
 The flagships checked below span all six of the project's libraries
-(`Core`, `Monimic`, `Docimastic`, `Effective`, `Transport`, `Instance`), and
+(`Core`, `Log`, `Monimic`, `Docimastic`, `Effective`, `Instance`), and
 each of the six is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all six
-instead, and imports every one of them: `Core`, `Monimic`, `Docimastic`,
-`Effective`, `Transport` and `Instance` for the flagship footprints above,
+instead, and imports every one of them: `Core`, `Log`, `Monimic`, `Docimastic`,
+`Effective` and `Instance` for the flagship footprints above,
 the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
@@ -74,10 +74,22 @@ info: 'Factoring.characterization' does not depend on any axioms
 #print axioms Factoring.characterization
 
 /--
-info: 'Factoring.snapshot' does not depend on any axioms
+info: 'Factoring.Verifiable.collapse' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Factoring.snapshot
+#print axioms Factoring.Verifiable.collapse
+
+/--
+info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.characterization_of_writeOnce
+
+/--
+info: 'Factoring.binding_iff_antisymm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.binding_iff_antisymm
 
 /--
 info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
@@ -92,12 +104,6 @@ info: 'Factoring.Certifiable.determined' does not depend on any axioms
 #print axioms Factoring.Certifiable.determined
 
 /--
-info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.oracle_certifiable_iff
-
-/--
 info: 'Effective.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -108,12 +114,6 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Factoring.unique_fibred
-
-/--
-info: 'Effective.factoring_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.factoring_canonical
 
 /--
 info: 'Monimic.Grammar.Cell.bits_iff' depends on axioms: [propext]
@@ -164,36 +164,6 @@ info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Qu
 #print axioms Instance.PositionalWindow.count_certCost
 
 /--
-info: 'Factoring.snapshot_oracle' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.snapshot_oracle
-
-/--
-info: 'Factoring.endurance_iff_monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.endurance_iff_monotone
-
-/--
-info: 'Factoring.Verifiable.determined' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Verifiable.determined
-
-/--
-info: 'Factoring.Verifiable.monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Verifiable.monotone
-
-/--
-info: 'Effective.certifiability_trilemma_impossibility' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.certifiability_trilemma_impossibility
-
-/--
 info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
@@ -242,10 +212,34 @@ info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sou
 #print axioms Docimastic.distance_diamond_shared
 
 /--
-info: 'Transport.forced_of_readsLift' depends on axioms: [propext]
+info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Transport.forced_of_readsLift
+#print axioms Factoring.forced_of_readsLift
+
+/--
+info: 'Factoring.conservation_determined_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_determined_iff
+
+/--
+info: 'Factoring.conservation_monotone_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_monotone_iff
+
+/--
+info: 'Factoring.conservation_certifiable_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_certifiable_iff
+
+/--
+info: 'Factoring.divergence_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.divergence_monotone
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -254,22 +248,16 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #print axioms Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
-info: 'Transport.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
+info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
-#print axioms Transport.neutral_cannot_cure
+#print axioms Factoring.enduringScheme_imageSound_iff
 
 /--
-info: 'Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
+info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Transport.enduringScheme_imageSound_iff
-
-/--
-info: 'Transport.LiftChain.verifierOf_spec' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Transport.LiftChain.verifierOf_spec
+#print axioms Factoring.LiftChain.verifierOf_spec
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -278,16 +266,10 @@ info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms:
 #print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
 
 /--
-info: 'Transport.liftedAndVerifier_imageSound' does not depend on any axioms
+info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Transport.liftedAndVerifier_imageSound
-
-/--
-info: 'Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Transport.LiftChain.andScheme_enduringSound
+#print axioms Factoring.LiftChain.andScheme_enduringSound
 
 /--
 info: 'Effective.HonestGrammar.HonestTerm.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -370,22 +352,22 @@ info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical
 #print axioms Monimic.Connectives.no_exact_rule
 
 /--
-info: 'Monimic.Connectives.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.and_det_summary_injective
+#print axioms Factoring.and_det_summary_injective
 
 /--
-info: 'Monimic.Connectives.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.and_mono_summary_injective
+#print axioms Factoring.and_mono_summary_injective
 
 /--
-info: 'Monimic.Connectives.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.or_det_summary_injective
+#print axioms Factoring.or_det_summary_injective
 
 /--
 info: 'Monimic.Connectives.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -622,10 +604,124 @@ info: 'Factoring.record_all_least_owed' does not depend on any axioms
 #print axioms Factoring.record_all_least_owed
 
 /--
+info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.non_crossing
+
+/--
+info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.owes_iff_setting
+
+/--
+info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.verdicts_iff_profile
+
+/--
+info: 'Factoring.determination_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.determination_face
+
+/--
+info: 'Factoring.stratum_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.stratum_face
+
+/--
+info: 'Factoring.growth_face' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.growth_face
+
+/--
+info: 'Factoring.repair_determination' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_determination
+
+/--
+info: 'Factoring.repair_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_monotone
+
+/--
+info: 'Factoring.repair_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.repair_certifiable
+
+/--
+info: 'Factoring.design_S_G' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.design_S_G
+
+/--
+info: 'Factoring.design_S_Eq' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.design_S_Eq
+
+/--
+info: 'Factoring.design_oracle_G' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.design_oracle_G
+
+/--
+info: 'Factoring.design_oracle_Eq' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.design_oracle_Eq
+
+/--
+info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.owes_witness_iff
+
+/--
+info: 'Factoring.asOf_joint_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOf_joint_monotone
+
+/--
+info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.asOfStar_verifiable
+
+/--
+info: 'Factoring.normal_form' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.normal_form
+
+/--
 info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms Factoring.certifiableUnder_iff_given
+
+/--
+info: 'Factoring.certifiable_iff_det_given_at' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.certifiable_iff_det_given_at
+
+/--
+info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
+-/
+#guard_msgs in
+#print axioms Factoring.verifiable_positive_closure
 
 /--
 info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -634,40 +730,22 @@ info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classi
 #print axioms Effective.certifiableUnder_iff_given
 
 /--
-info: 'Factoring.enforceable_iff_certifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.enforceable_iff_certifiable
-
-/--
 info: 'Factoring.writeOnce_iff' does not depend on any axioms
 -/
 #guard_msgs in
 #print axioms Factoring.writeOnce_iff
 
 /--
-info: 'Instance.Identity.oneView_agreement_undetermined' depends on axioms: [propext]
+info: 'Factoring.oneView_agreement_undetermined' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Instance.Identity.oneView_agreement_undetermined
-
-/--
-info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Instance.Identity.divergence_enduring
+#print axioms Factoring.oneView_agreement_undetermined
 
 /--
 info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms Effective.Conservation.erasurePullback_certifiable_iff
-
-/--
-info: 'Factoring.erases_nothing_of_presence_verifiable' depends on axioms: [Classical.choice]
--/
-#guard_msgs in
-#print axioms Factoring.erases_nothing_of_presence_verifiable
 
 /--
 info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -686,12 +764,6 @@ info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms Instance.MonimicGrade.endures_not_closed
-
-/--
-info: 'Factoring.asOfAlong_verifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.asOfAlong_verifiable
 
 /--
 info: 'Factoring.refuted_verifiable' does not depend on any axioms
@@ -771,7 +843,7 @@ open Factoring
     genuine restriction over a genuinely two-valued context, not a vacuous
     one, for any entry alphabet. -/
 example {Entry : Type} : ∃ φ : Claim Entry Bool, ¬ Factoring.Determined φ :=
-  exists_undetermined_claim ⟨true, false, by decide⟩
+  exists_undetermined_claim [] ⟨true, false, by decide⟩
 
 /-- (b), first half: the `(D, ¬C, M)` witness's non-certifiability, at
     `Entry := ℕ` under Mathlib's `Denumerable ℕ` — the alphabet hypothesis
@@ -781,7 +853,6 @@ example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcod
     (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
   Effective.NonCertifiable.stuckClaim_not_certifiable Bool
 
-open Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
     `EB := Record Bool`) with a concrete injective carrier (`id`) and a
     non-constant verifier that accepts exactly the record `[true]` — every
@@ -789,27 +860,25 @@ open Transport in
     discriminates: it rejects `[false]` (below), so this is not the
     always-accepting verifier in disguise. -/
 example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
-    id id (fun w => w = [true]) ⟨Unit, fun h _ => h = [true]⟩ :=
-  readsLift_of id id ⟨Unit, fun h _ => h = [true]⟩
+    id id (fun w => w = [true]) (fun h (_ : Unit) => h = [true]) :=
+  readsLift_of id id (fun h (_ : Unit) => h = [true])
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
 
 /-- The witness verifier above is not the always-accepting one: it provably
     rejects `[false]`. -/
-example :
-    ¬ (⟨Unit, fun h (_ : Unit) => h = [true]⟩ :
-        Transport.Verifier (Record Bool)).V [false] () := by decide
+example : ¬ (fun (h : Record Bool) (_ : Unit) => h = [true]) [false] () := by decide
 
-open Transport in
 /-- (c), second half: `liftingScheme_enduringSound` at the same concrete
     alphabets and non-constant verifier, over the computable identity
     commitment as the concrete `Γ`. -/
 example :
-    EnduringSound
+    EnduringSound (prefixGrowth (Record Bool))
       (liftingScheme (Context := Unit) (EA := Bool) (EB := Record Bool)
-        id id (S := ⟨Unit, fun h _ => h = [true]⟩) (ψ := fun w => w = [true])
+        id id (V := fun h (_ : Unit) => h = [true]) (ψ := fun w => w = [true])
         (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
         (idCommitment (Entry := Record Bool))) :=
-  liftingScheme_enduringSound (Context := Unit) id id ⟨Unit, fun h _ => h = [true]⟩
+  liftingScheme_enduringSound (Context := Unit) prefix_erases_nothing id id
+    (fun h (_ : Unit) => h = [true])
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitment (Entry := Record Bool))
 
@@ -826,7 +895,7 @@ example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
 example :
     Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (idCommitment (Entry := ℕ)).C Eq
-      (Transport.liftedClaim (Context := Bool)
+      (Factoring.liftedClaim (Context := Bool)
         (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
         (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
@@ -843,7 +912,7 @@ example :
     every value, so `VCImageSound` holds here whatever `VC` does. Instance
     (f′) below gives the condition's genuine content, where `C` is not
     surjective. -/
-example : Transport.VCImageSound (idCommitment (Entry := Bool)) :=
+example : Factoring.VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
 
 /-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
@@ -863,7 +932,6 @@ def someImageSoundCommitment : Factoring.Commitment (prefixGrowth Bool) (Option 
     exact hab
   complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
-open Transport in
 /-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
 example : VCImageSound someImageSoundCommitment := by
   rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
@@ -874,8 +942,6 @@ verified by the next record's own scheme -/
 
 section TwoRecord
 
-open Transport
-open Monimic.Composition
 
 /-- A's four readings: whether the record's entries 0 through 3 are `true`
     (`List.getD` defaults a missing entry to `false`, so a record shorter
@@ -892,13 +958,19 @@ def twoRecordP3 (w : Record Bool) : Prop := w.getD 3 false = true
 def twoRecordψ (w : Record Bool) : Prop :=
   twoRecordP0 w ∧ twoRecordP1 w ∧ twoRecordP2 w ∧ twoRecordP3 w
 
-/-- A's verifier: checks all four readings of `twoRecordψ`. -/
-def twoRecordS : Verifier (Record Bool) := ⟨Unit, fun h _ => twoRecordψ h⟩
+/-- A's scheme: its verifier checks all four readings of `twoRecordψ`. -/
+def twoRecordS : Scheme oracle () (id : Record Bool → Record Bool) (fun w (_ : Unit) => twoRecordψ w)
+    where
+  Proof := Unit
+  eP := ()
+  V := fun h _ => twoRecordψ h
+  dec := trivial
+  complete := fun _ _ hψ => ⟨(), hψ⟩
 
 /-- The base link of the head's chain: one record, `twoRecordS` checking the
-    four-conjunct claim. -/
+    four-conjunct claim, image-sound since its commitment is the identity. -/
 def twoRecordPrev : LiftChain Bool (Record Bool) id twoRecordψ :=
-  .base id twoRecordψ twoRecordS (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+  .base id twoRecordψ twoRecordS (fun h _ hv => ⟨h, rfl, fun _ => hv⟩)
 
 /-- `twoRecordS` is not the always-accepting verifier: it provably rejects
     `[false]` — its first reading, entry 0, is `false`, not `true`. -/
@@ -1002,7 +1074,7 @@ theorem twoRecordφ_checker : ∀ w ξ, twoRecordφ w ξ ↔ ∃ t, twoRecordChk
 /-- The head's chain, verified at its own last record: `LiftChain.andScheme` at
     `idCommitment` over B's alphabet. -/
 noncomputable def twoRecordScheme :
-    Scheme (idCommitment (Entry := TwoRecordB))
+    Scheme oracle () (idCommitment (Entry := TwoRecordB)).C
       (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → TwoRecordB) id twoRecordψ)
         twoRecordφ) :=
   twoRecordPrev.andScheme (Context := Bool) id Unit twoRecordChk twoRecordφ_checker
@@ -1011,8 +1083,8 @@ noncomputable def twoRecordScheme :
 /-- (i), first half: `LiftChain.andScheme_enduringSound` at the concrete instance
     above — the head's example, four results settled in one record and three
     more in the next, verified by the next record's own scheme. -/
-theorem twoRecordScheme_enduringSound : EnduringSound twoRecordScheme :=
-  twoRecordPrev.andScheme_enduringSound (Context := Bool) id twoRecordφ_mono
+theorem twoRecordScheme_enduringSound : EnduringSound (prefixGrowth TwoRecordB) twoRecordScheme :=
+  twoRecordPrev.andScheme_enduringSound (Context := Bool) prefix_erases_nothing id twoRecordφ_mono
     Unit twoRecordChk twoRecordφ_checker (idCommitment (Entry := TwoRecordB))
 
 /-- (i), at the rejected record: A's lifted claim holds there, carried by
@@ -1114,7 +1186,6 @@ example :
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
 
-open Monimic.Composition in
 /-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
     close under `∧` at the computable stratum. -/
 example :
@@ -1129,7 +1200,6 @@ example :
     (present_monotone 3)
     (present_monotone 5)
 
-open Monimic.Composition in
 /-- The conjunction is refuted by the empty record — not the trivially-true
     claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
     for. -/
@@ -1139,7 +1209,6 @@ example :
   rintro ⟨h3, _⟩
   simp [present] at h3
 
-open Monimic.Composition in
 /-- ...and satisfied by a record carrying both entries — genuinely
     non-trivial in both directions. -/
 example :
@@ -1219,7 +1288,10 @@ example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .vouched)]
     Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel
 
-/-! ### (q) the erasure lemma, both ways -/
+/-! ### (q) the erasure lemma: the log's side
+
+Its other side, growth that overwrites, is part 2's own instance
+(`Factoring.overwrite_erases`, `Factoring.overwrite_presence_not_verifiable`). -/
 
 /-- Prefix growth erases nothing: appending keeps every entry, so a log is a
     monimograph. -/
@@ -1237,24 +1309,6 @@ example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := �
     (prefixGrowth ℕ).grow (present Bool e) :=
   (presence_endures_iff_erases_nothing (prefixGrowth ℕ) idCommitment).mp
     fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
-
-/-- Growth that may overwrite the record: any record may follow any other. -/
-def overwriteGrowth : Factoring.Growth (Record ℕ) := ⟨fun _ _ => True, fun _ => trivial⟩
-
-/-- Growth that may overwrite erases: `[0]` may be followed by `[]`. -/
-example : ¬ ErasesNothing overwriteGrowth := fun h =>
-  absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
-
-/-- The identity commitment to records that may be overwritten. -/
-def overwriteCommitment : Factoring.Commitment overwriteGrowth (Record ℕ) :=
-  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
-
-/-- A record that may be overwritten erases: some presence claim does not
-    endure, since `[0]` may be followed by `[]`. -/
-example : ¬ ∀ e : ℕ, Factoring.Verifiable oracle () overwriteCommitment.C
-    overwriteGrowth.grow (present Bool e) := fun h =>
-  absurd ((presence_endures_iff_erases_nothing overwriteGrowth overwriteCommitment).mpr h
-    [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-! ### (r) positional context-blindness at `Context := Bool` -/
 
@@ -1305,17 +1359,17 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
     nothing. -/
 example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
-  | .witness => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
-  | .voucher => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+  | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
+  | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
       PrimrecPred.computablePred (Primrec.eq.comp
         (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
       fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
-  | .watcher => fun h => h fun _ _ _ h _ => h
+  | .monotonicity => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
 example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .witness :=
+    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
 
 /-- The claim that the bit is set owes a witness under every design that
@@ -1324,8 +1378,8 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
 example (D : Type) (d : ℕ × ℕ → D) :
     Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
-      (fun _ ξ => ξ.2 = true) .witness :=
-  Factoring.record_all_least_owed counterGrowth recNumber d _ .witness
+      (fun _ ξ => ξ.2 = true) .determination :=
+  Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
     fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
 
 /-- A claim about a fact the domain cannot record, such as who holds a key,
@@ -1335,13 +1389,13 @@ example (D : Type) (d : ℕ × ℕ → D) :
     still no voucher is owed. -/
 example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .witness ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
     ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .voucher ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
     ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
-      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .watcher ∧
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
     ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable Unit)
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
@@ -1363,8 +1417,8 @@ example (D : Type) (d : Record ℕ × Bool → D) :
     Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
-      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .voucher := by
-  refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .voucher ?_
+      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
+  refine Factoring.record_all_least_owed (prefixGrowth ℕ) (fun _ ξ => ξ) d _ .certifiability ?_
   rintro ⟨W, eW, Chk, hChk, hφ⟩
   letI := eW
   exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool
@@ -1407,24 +1461,24 @@ example :
     ⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   have hnmonoZero : ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ) (fun (n : ℕ) (_ : Unit) => n = 0) :=
     fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)
-  exact ⟨(writeOnce_iff _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
-    fun h => hnmonoZero ((writeOnce_iff _ () _).mp h).2⟩
+  exact ⟨(writeOnce_iff (S := oracle) _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
+    fun h => hnmonoZero ((writeOnce_iff (S := oracle) _ () _).mp h).2⟩
 
 /-! ### (v) Equivocation (Q1–Q3) non-vacuity, at `Entry := Bool`,
 `Context := Unit`: the lone view is undetermined; disagreement under the
 identity tag is determined and monotone, and it has an enduring scheme at
 the oracle stratum over the identity commitment. -/
 
-open Instance.Identity in
 example :
     ¬ Factoring.Determined (R := Record Bool) (X := Record Bool)
         (fun w ξ => viewsConsistent w ξ) ∧
     Factoring.Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     Factoring.Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
-    ∃ S : Scheme (idCommitment (Entry := Bool)) (splitDiverge (Context := Unit) id),
-      EnduringSound S :=
-  ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
-    splitDiverge_determined id, divergence_monotone id,
+    Verifiable oracle () (idCommitment (Entry := Bool)).C (prefixGrowth Bool).grow
+      (splitDiverge (Context := Unit) id) :=
+  ⟨oneView_agreement_undetermined (prefixGrowth Bool)
+      (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
+    splitDiverge_determined id, splitDiverge_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩
 
 /-! ### (w) evidence names a part: `Identified` both ways. The artifact
@@ -1498,7 +1552,7 @@ info: every imported module's root is a project or dependency root, and the lake
 #roots_guard
 
 /--
-info: the list model appears only in allowlisted Core modules and at the log
+info: the list model appears only at the log
 -/
 #guard_msgs in
 #lists_only

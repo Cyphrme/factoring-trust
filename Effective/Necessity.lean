@@ -46,10 +46,10 @@ namespace Effective.Necessity
 open Factoring Effective
 
 /-- **Drop the growth order — verify at a snapshot only.** Row 3's
-    single-record absence claim (`Monimic.Cells.absenceClaim`) has a
+    single-record absence claim (`Factoring.absenceClaim`) has a
     computable snapshot-sound scheme, so under snapshot-only verification it
     reads as fully verified; yet it is not `Monotone`
-    (`Monimic.Cells.absenceClaim_not_monotone`), so it admits no
+    (`Factoring.absenceClaim_not_monotone`), so it admits no
     enduringly-sound scheme at all. The full model — which verifies across
     growth, not at one snapshot — leaves this claim to whoever currently
     holds the currency the absence claim is about: the party who must
@@ -59,16 +59,16 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     ∃ φ : Claim Entry Context,
       Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C Eq φ ∧
-      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S := by
-  refine ⟨Monimic.Cells.absenceClaim Context e, ?_, ?_⟩
+      ¬ Factoring.Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
+  refine ⟨Factoring.absenceClaim Context e, ?_, ?_⟩
   · exact (Factoring.snapshot computable_closed idCommitment.C
       (prefix_commitment_binds idCommitment) idCommitment_C_computable
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
-  · rintro ⟨S, hS⟩
-    exact Monimic.Cells.absenceClaim_not_monotone e ξ
-      ((characterization_oracle idCommitment _).mp ⟨S, hS⟩).2
+  · intro h
+    exact Factoring.absenceClaim_not_monotone e ξ
+      ((characterization_oracle idCommitment _).mp h).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence
     claim (`Effective.NonCertifiable.stuckClaim`) has an enduringly-sound
@@ -80,7 +80,7 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
     vouches for the divergence the oracle merely posits. -/
 theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty Context] :
     ∃ φ : Claim Entry Context,
-      (∃ S : Scheme (idCommitment (Entry := Entry)) φ, EnduringSound S) ∧
+      Factoring.Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ∧
       ¬ Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
   refine ⟨Effective.NonCertifiable.stuckClaim Context, ?_, ?_⟩
@@ -99,7 +99,8 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry] [Nonempty C
     first place. -/
 theorem context_factor_live {Entry Context : Type} {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
-    ∃ φ : Claim Entry Context, Factoring.Monotone (prefixGrowth Entry) φ ∧ ¬ ∃ S : Scheme Γ φ, SnapshotSound S := by
+    ∃ φ : Claim Entry Context, Factoring.Monotone (prefixGrowth Entry) φ ∧
+      ¬ Factoring.Verifiable oracle () Γ.C Eq φ := by
   obtain ⟨φ, hnd, hm⟩ := Monimic.Cells.exists_undetermined_monotone (Entry := Entry) hnt
   exact ⟨φ, hm, determination_gate hnd⟩
 
@@ -121,7 +122,7 @@ theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry]
       Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow
         (fun w (_ : Context) => φ w ξ₀) ∧
-      ¬ ∃ S : Scheme (idCommitment (Entry := Entry)) φ, SnapshotSound S := by
+      ¬ Factoring.Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ := by
   obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
   refine ⟨fun _ ξ => ξ = ξ₁, ξ₁, ?_, ?_⟩
   · refine (characterization idCommitment idCommitment_C_computable

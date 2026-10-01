@@ -4,7 +4,7 @@ import Docimastic.Classify
 # Docimastic — Claim: closure is a claim of the calculus
 
 `classify`'s verdict `closed`, read at an evidence record with a part as the
-context, is a claim of the calculus `Core.Factoring` states once
+context, is a claim of the calculus `Core.Verification` states once
 (`closedClaim`). Its records are evidence records, which grow by inclusion
 (`Docimastic.Evidence`); its context is the part asked about. The three
 conditions read on it as on any other claim.
@@ -36,7 +36,7 @@ part's content matches its label, and when the record carries the content that
 question is determined. A vouch asserts something no record determines: that a
 responsible party stands behind this part, in this artifact. What gives that
 assertion weight is not that it is believed but that it is accountable.
-Refutation, stated growth-generically in `Core.Growth`, holds over the
+Refutation, stated growth-generically in `Core.Owed.Cures`, holds over the
 evidence record as over the log (`vouch_refutation_endures`): a vouch, once
 recorded, stays recorded; a refutation of it, once recorded, stays recorded
 beside it; and every verdict read at an evidence record stays the verdict as

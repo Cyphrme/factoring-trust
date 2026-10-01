@@ -10,7 +10,7 @@ import Docimastic.Realization
 /-!
 # Docimastic — the artifact instance
 
-`Core.Factoring` states one calculus: claims over records that grow by a
+`Core.Verification` states one calculus: claims over records that grow by a
 reflexive relation, read by a verifier of bounded power. The list model, logs
 growing by prefix, is its flagship instance. This package is a second
 instance, for the question of what an artifact stands on: an artifact is

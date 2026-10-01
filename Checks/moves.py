@@ -12,20 +12,23 @@ revision declares and writes one line per project declaration: its name, its
 kind, the declaration it was generated from (a constructor's inductive, a
 recursor's or projection's type, or the type or constructor a generated
 name such as `casesOn` or `injEq` sits beneath; empty otherwise), its
-statement, and
-its statement pretty-printed with `pp.fullNames`. The statement is compared
-as a term, not as text: constants by full name, bound variables by index,
-universe parameters by position, binder names dropped, so renaming a bound
-variable or a universe, or a re-wrapped line, is no change, and a changed
-binder kind is one. The pretty-printed form is
-only shown when a statement differs.
+statement, its statement pretty-printed with `pp.fullNames`, and, for a
+definition, its value. Statements and values are compared as terms, not as
+text: constants by full name, bound variables by index, universe parameters
+by position, binder names dropped, so renaming a bound variable or a
+universe, or a re-wrapped line, is no change, and a changed binder kind is
+one. The pretty-printed form is only shown when a statement differs.
 
 Left out are the names Lean generates for itself and may generate
 differently after an unrelated edit: any name with a component that is
 internal (`_private` aside, see below), numeric, `match_n`, `proof_n`,
 `eq_n` or `omega_n`, and every reserved name Lean realizes on demand
 (`eq_def`, `eq_unfold`, functional induction). A private declaration is
-dumped under its user name, kind `private <kind>`.
+dumped under its user name, kind `private <kind>`. Where a dumped term
+mentions a matcher, the matcher is written as its own type, the shape of
+its patterns, and not by its number, which is only its order of
+elaboration; an auxiliary proof (`_proof_n`) is written as the proposition
+it proves, since Lean shares one among identical proofs.
 
 The tip is dumped from the working tree when `--tip worktree` is given, or
 when the tip is `HEAD` and no tracked file and no `.lean` file differs from
@@ -41,24 +44,65 @@ format). Only its `rename` rows rename: a name is mapped through them to a
 fixed point, the longest `old` winning, and a row moves the names beneath
 its `old` too.
 
+Two kinds of row mark a definition the node re-types or removes
+(`Checks/Strength.lean` states the rule):
+
+  - a `frozen` row names the base declaration and its verbatim copy,
+    `Checks.Strength.Base.<ck>.<old>`, `<ck>` the node. THE [SR3] MAPPING
+    sends every name the node's own rows freeze, and every name generated
+    from one, to the node's copy, and every other name through the `rename`
+    rows. Copies an earlier node declared are start declarations like any
+    other: M compares them under the mapping, so they stay what they were,
+    and the evidence of successive nodes composes;
+  - a `retyped` row names a declaration whose statement changed only
+    because a definition it mentions was frozen, and which owes no strength
+    theorem. It covers the names generated from that declaration too (an
+    inductive's constructors and recursors).
+
+A declaration OWES a strength theorem when it is registered (a name in
+`Checks/Laws.lean`), guarded (a `#print axioms` line of `Checks.lean`),
+cited by the hand-written paper (a `\decl{…}` token or a `via:` name), at
+the start or at the tip, or the `old` of a `generalized` or `replaced` row.
+
 M FAILS when, for a declaration at the start:
 
+  - it is frozen and its copy is missing at the tip, or its copy's kind,
+    statement or value differs from its own under the [SR3] mapping;
   - it is not the `old` of a `generalized` or `replaced` row, nor generated
-    from one, and its renamed name is missing at the tip, or has another
-    kind, or a statement that differs from its own with the renames
-    applied; or
+    from one, and its renamed name is missing at the tip or has another
+    kind; or its statement differs from its own with the renames applied,
+    and neither a `retyped` row names it or the declaration it was
+    generated from, nor a theorem
+    `Checks.Strength.<name>` states its start statement under the [SR3]
+    mapping with a proof that names its tip declaration. Where an earlier
+    node's theorem already holds that name, this node's is
+    `Checks.Strength.<ck>.<name>`, `<ck>` the node as in the copies;
+  - it is evidence (a name beneath `Checks.Strength`) and its statement or
+    value at the tip is not its own under the [SR3] mapping, or it mentions
+    a definition, structure or inductive whose statement changed and which
+    is not frozen: a copy or a strength theorem goes on stating the base
+    only if everything it mentions that the node re-types is frozen too. A
+    theorem is not re-typed: its change is carried by its own row or
+    strength theorem. Evidence counts as changed only when it differs
+    under the mapping, so an earlier node's evidence that states what it
+    stated composes with this node's;
   - two start declarations land on one tip name.
 
 A `replaced` row's `old` must be gone at the tip and its `new` present; a
 `generalized` row's `new` must be present and, when the names differ, its
-`old` gone. Every row's `old` must name something at the start. Tip
+`old` gone. A `frozen` row's copy must be present with a bridge,
+`<copy>.bridge`, whose statement mentions the copy and, when the base name
+survives, the successor. A `retyped` row's name must be present, with a
+changed statement. Every row's `old` must name something at the start. Tip
 declarations no start declaration lands on are additions, listed in the
-report.
+report, beside the frozen rows, the declarations carried by a strength
+theorem, and the retyped rows with their statements before and after.
 
 S FAILS when a `generalized` or `replaced` row's `old` was a theorem and the
 tip has no theorem `Checks.Strength.<old>` whose statement is `old`'s
-statement at the start, with the renames applied, and whose proof names the
-row's `new` (`Checks/Strength.lean`).
+statement at the start under the [SR3] mapping and whose proof names the
+row's `new` (`Checks/Strength.lean`); or when a declaration that owes a
+strength theorem has only a `retyped` row.
 
 Exit 0 when both hold, 1 when either fails, 2 when a revision cannot be
 built or dumped or the map cannot be read.
@@ -141,6 +185,32 @@ def mvParent (env : Environment) (n : Name) : ConstantInfo → String
 
 def mvClean (s : String) : String := (s.replace "\t" " ").replace "\n" " "
 
+/-- Whether `n` is an auxiliary proof Lean abstracted out of a definition
+    (`foo._proof_1`). Lean reuses one such lemma for every identical proof it
+    meets, so which declaration's name it carries is an accident of
+    elaboration order. -/
+def mvAuxProof : Name → Bool
+  | .str _ s => s.startsWith "_proof_"
+  | _ => false
+
+/-- A matcher's number is its order of elaboration in the file, but its type
+    is its patterns' shape: each matcher is written as its own type, under
+    the marker `matcher`, so the number drops out and the shape is compared.
+    An auxiliary proof is likewise written as the proposition it proves,
+    under the marker `proof`: proofs are irrelevant, and its name is not part
+    of what the definition is. -/
+def mvMatchers (env : Environment) (e : Expr) : Expr :=
+  e.replace fun
+    | .const n ls =>
+      if isMatcherCore env n then
+        (env.find? n).map fun ci =>
+          mkApp (mkConst `matcher) (ci.type.instantiateLevelParams ci.levelParams ls)
+      else if mvAuxProof n then
+        (env.find? n).map fun ci =>
+          mkApp (mkConst `proof) (ci.type.instantiateLevelParams ci.levelParams ls)
+      else none
+    | _ => none
+
 run_cmd do
   let env ← getEnv
   let roots : List Name := ROOTS
@@ -160,8 +230,12 @@ run_cmd do
     -- Universe parameters, like bound variables, are compared by position.
     let us := (List.range ci.levelParams.length).map fun i => Level.param (.mkSimple s!"ᵘ{i}")
     let type := ci.type.instantiateLevelParams ci.levelParams us
+    -- A definition's value, for the verbatim check of frozen copies.
+    let body := match ci with
+      | .defnInfo d => mvTerm (mvMatchers env (d.value.instantiateLevelParams ci.levelParams us))
+      | _ => ""
     lines := lines.push ("\t".intercalate
-      [mvName n, kind, mvParent env n ci, mvTerm type, mvClean pp, value])
+      [mvName n, kind, mvParent env n ci, mvTerm (mvMatchers env type), mvClean pp, value, body])
   IO.FS.writeFile out ("\n".intercalate (lines.qsort (· < ·)).toList ++ "\n")
 """
 
@@ -177,6 +251,7 @@ class Decl:
     term: str
     pp: str
     uses: set[str]
+    body: str
 
 
 def run(cmd: list[str], cwd: Path, env: dict | None = None) -> str:
@@ -262,10 +337,10 @@ def read_dump(path: Path) -> dict[str, Decl]:
     for line in path.read_text(encoding="utf-8").split("\n"):
         if not line:
             continue
-        name, kind, parent, term, pp, uses = line.split("\t")
+        name, kind, parent, term, pp, uses, body = line.split("\t")
         if name in decls:
             raise ToolError(f"{path}: {name} is dumped twice (two private declarations?)")
-        decls[name] = Decl(kind, parent, term, pp, set(uses.split()))
+        decls[name] = Decl(kind, parent, term, pp, set(uses.split()), body)
     return decls
 
 
@@ -273,10 +348,62 @@ def rows_of(text: str) -> list[apply_renames.Row]:
     return apply_renames.parse_map(text, MAP_PATH) if text else []
 
 
-def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renames.Row]
-            ) -> tuple[list[str], list[str], list[str]]:
+GUARD_RE = re.compile(r"^#print axioms\s+(\S+)", re.MULTILINE)
+REGISTRY_RE = re.compile(r"``([A-Za-z_][A-Za-z0-9_'!?.]*)")
+
+
+def is_worktree(rev: str) -> bool:
+    return rev == "worktree" or (git("rev-parse", rev).strip() == git("rev-parse", "HEAD").strip()
+                                 and clean_head())
+
+
+def read_at(rev: str, path: str) -> str:
+    """The text of `path` at `rev` (or in the working tree), empty if absent."""
+    if is_worktree(rev):
+        f = ROOT / path
+        return f.read_text(encoding="utf-8") if f.exists() else ""
+    try:
+        return git("show", f"{rev}:{path}")
+    except ToolError:
+        return ""
+
+
+def owed_at(rev: str) -> set[str]:
+    """The names readers rely on at `rev`: the law registry's names
+    (`Checks/Laws.lean`), the guarded names (`Checks.lean`'s
+    `#print axioms` lines), and the names the hand-written paper cites (its
+    `\\decl{…}` tokens and `via:` names)."""
+    names = set(GUARD_RE.findall(read_at(rev, "Checks.lean")))
+    names |= set(REGISTRY_RE.findall(read_at(rev, "Checks/Laws.lean")))
+    paper = "docs/paper"
+    if is_worktree(rev):
+        files = [p.name for p in (ROOT / paper).glob("*.qmd")]
+    else:
+        files = [n for n in git("ls-tree", "--name-only", f"{rev}:{paper}").split("\n")
+                 if n.endswith(".qmd")]
+    for f in files:
+        text = read_at(rev, f"{paper}/{f}")
+        if not text.startswith("<!-- GENERATED"):
+            apply_renames.rewrite(text, lambda name, _line: names.add(name) or name)
+    return names
+
+
+@dataclass
+class Report:
+    m_fail: list[str]
+    s_fail: list[str]
+    additions: list[str]
+    retyped: list[tuple[str, str, str]]
+    carried: list[str]
+    frozen: list[str]
+
+
+def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renames.Row],
+            owed: set[str]) -> Report:
     renames = [r for r in rows if r.kind == "rename"]
-    exact = {r.old: r for r in rows if r.kind != "rename"}
+    exact = {r.old: r for r in rows if r.kind in ("generalized", "replaced")}
+    frozen = {r.old: r for r in rows if r.kind == "frozen"}
+    retyped = {r.old for r in rows if r.kind == "retyped"}
 
     def rename(name: str) -> str:
         return apply_renames.resolve(name, renames)[0]
@@ -284,30 +411,111 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
     def renamed(term: str) -> str:
         return CONST_RE.sub(lambda m: "⟪" + rename(m.group(1)) + "⟫", term)
 
+    def chain(name: str):
+        """`name` and the declarations it was generated from, innermost
+        first."""
+        seen = set()
+        while name and name not in seen:
+            yield name
+            seen.add(name)
+            name = start[name].parent if name in start else ""
+
     def governing(name: str) -> apply_renames.Row | None:
         """The generalized or replaced row `name` falls under: its own, or
         the one of the declaration it was generated from."""
-        seen = set()
-        while name and name not in seen:
-            if name in exact:
-                return exact[name]
-            seen.add(name)
-            name = start[name].parent if name in start else ""
+        return next((exact[n] for n in chain(name) if n in exact), None)
+
+    def frozen_copy(name: str) -> str | None:
+        """The name `name` has among the frozen copies: a frozen name, a
+        name generated from one, or a name beneath one that is no
+        declaration of its own at the start (an auxiliary such as a
+        matcher) or whose copy the tip declares (an auxiliary the dump
+        cannot tell from a declaration, such as `brecOn.go`)."""
+        for old, r in frozen.items():
+            copy = r.new + name[len(old):]
+            if name == old or (name.startswith(old + ".")
+                               and (name not in start or old in chain(name) or copy in tip)):
+                return copy
         return None
 
-    m_fail: list[str] = []
-    s_fail: list[str] = []
+    def mapped(term: str) -> str:
+        """`term` with every frozen name sent to its copy and every other
+        name through the rename rows: the [SR3] mapping."""
+        return CONST_RE.sub(lambda m: "⟪" + (frozen_copy(m.group(1)) or rename(m.group(1))) + "⟫",
+                            term)
+
+    def mentions(term: str) -> set[str]:
+        return set(CONST_RE.findall(term))
+
+    nodes = sorted({apply_renames.checkpoint_id(r.node) for r in rows})
+
+    def strength(name: str) -> str:
+        """The strength theorem's name for `name`: `Checks.Strength.<name>`,
+        or, where an earlier node's theorem already holds that name, the
+        node's own `Checks.Strength.<ck>.<name>`."""
+        plain = f"Checks.Strength.{name}"
+        if plain not in start:
+            return plain
+        return next((f"Checks.Strength.{ck}.{name}" for ck in nodes
+                     if f"Checks.Strength.{ck}.{name}" in tip),
+                    f"Checks.Strength.{nodes[-1]}.{name}" if nodes else plain)
+
+    rep = Report([], [], [], [], [], [])
+    m_fail, s_fail = rep.m_fail, rep.s_fail
     for r in rows:
         known = r.old in start or (r.kind == "rename" and any(k.startswith(r.old + ".") for k in start))
         if not known:
             m_fail.append(f"row {r.old} -> {r.new} ({r.kind}): {r.old} names nothing at the start")
-        if r.kind != "rename":
+        if r.kind in ("generalized", "replaced"):
             if r.new not in tip:
                 m_fail.append(f"row {r.old} -> {r.new} ({r.kind}): {r.new} is missing at the tip")
             if r.old != r.new and r.old in tip:
                 m_fail.append(f"row {r.old} -> {r.new} ({r.kind}): {r.old} is still declared")
+        if r.kind == "retyped" and r.old not in tip:
+            m_fail.append(f"row {r.old} (retyped): missing at the tip")
+        if r.kind == "frozen":
+            bridge = r.new + ".bridge"
+            if bridge not in tip:
+                m_fail.append(f"row {r.old} (frozen): no bridge {bridge} at the tip")
+            else:
+                said = mentions(tip[bridge].term)
+                beneath = lambda n: any(c == n or c.startswith(n + ".") for c in said)  # noqa: E731
+                if not beneath(r.new):
+                    m_fail.append(f"{bridge} does not mention the copy {r.new}")
+                if rename(r.old) in tip and not beneath(rename(r.old)):
+                    m_fail.append(f"{bridge} does not mention the successor {rename(r.old)}")
+            rep.frozen.append(f"{r.old} -> {r.new}, bridged by {bridge}")
+
+    # Statements that changed under the renames alone. Evidence is read
+    # under the [SR3] mapping instead: an earlier node's copy or strength
+    # theorem that states what it stated, with this node's frozen names sent
+    # to their copies, has not changed, which is how the evidence of
+    # successive nodes composes.
+    def is_evidence(n: str) -> bool:
+        return n.startswith("Checks.Strength.")
+
+    changed = {n for n, d in start.items()
+               if rename(n) in tip
+               and (mapped(d.term) if is_evidence(n) else renamed(d.term)) != tip[rename(n)].term}
+
     image: dict[str, str] = {}
     for name, d in start.items():
+        copy = frozen_copy(name)
+        if copy is not None and name in start:
+            # The verbatim check: the copy states, and for a definition is,
+            # what the base declaration did, under the [SR3] mapping.
+            if copy not in tip:
+                m_fail.append(f"{name}: frozen, but its copy {copy} is missing at the tip")
+            else:
+                t = tip[copy]
+                if t.kind != d.kind:
+                    m_fail.append(f"{copy}: a {t.kind}, where {name} was a {d.kind}")
+                elif t.term != mapped(d.term):
+                    m_fail.append(f"{copy} does not state what {name} did\n"
+                                  f"      start: {d.pp}\n      copy:  {t.pp}")
+                elif t.body != mapped(d.body):
+                    m_fail.append(f"{copy} is not {name}'s value: the copy is not verbatim")
+                image[copy] = name
         row = governing(name)
         if row is not None:
             target = row.new + name[len(row.old):] if name.startswith(row.old) else name
@@ -323,25 +531,64 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             m_fail.append(f"{name} and {image[target]} both land on {target}")
         image[target] = name
         t = tip[target]
+        evidence = is_evidence(name)
         if t.kind != d.kind:
             m_fail.append(f"{name}: a {d.kind} at the start, a {t.kind} at the tip ({target})")
-        elif renamed(d.term) != t.term:
-            m_fail.append(f"{name}: its statement changed under the renames\n"
+            continue
+        if evidence:
+            # Evidence keeps stating the base: a frozen copy or a strength
+            # theorem whose statement mentions a declaration re-typed at this
+            # node, without that declaration being frozen too, no longer
+            # states what it stated.
+            if t.term != mapped(d.term) or t.body != mapped(d.body):
+                m_fail.append(f"{name}: evidence changed\n      start: {d.pp}\n      tip:   {t.pp}")
+            # Only a definition, structure or inductive is re-typed; a
+            # theorem whose statement changed is carried by its own row or
+            # strength theorem, and evidence naming it states what it did.
+            stale = sorted(c for c in mentions(d.term) | mentions(d.body)
+                           if c in changed and frozen_copy(c) is None
+                           and start[c].kind not in ("theorem", "private theorem"))
+            for c in stale:
+                m_fail.append(f"{name} mentions {c}, whose statement changed: freeze {c}")
+            continue
+        typed = next((n for n in chain(name) if n in retyped), None)
+        if renamed(d.term) == t.term:
+            if name in retyped and not any(name in chain(c) for c in changed):
+                m_fail.append(f"{name}: a retyped row, but neither its statement nor that of "
+                              f"a name generated from it changed")
+            continue
+        s_name = strength(name)
+        s = tip.get(s_name)
+        if s is not None and s.kind == "theorem" and s.term == mapped(d.term) and target in s.uses:
+            rep.carried.append(f"{name} (by {s_name})")
+            if name in retyped:
+                m_fail.append(f"{name}: both a retyped row and {s_name}; drop the row")
+        elif typed is not None:
+            if typed == name:
+                rep.retyped.append((name, d.pp, t.pp))
+            if name in owed or target in owed:
+                s_fail.append(f"{name} is registered, guarded or cited, so it owes {s_name}; "
+                              f"a retyped row does not carry it")
+        else:
+            why = (f"owes {s_name}" if name in owed or target in owed
+                   else f"needs {s_name} or a retyped row")
+            m_fail.append(f"{name}: its statement changed; it {why}\n"
                           f"      start: {d.pp}\n      tip:   {t.pp}")
     for r in rows:
-        if r.kind == "rename" or r.old not in start or start[r.old].kind != "theorem":
+        if r.kind not in ("generalized", "replaced") or r.old not in start \
+                or start[r.old].kind != "theorem":
             continue
-        s_name = f"Checks.Strength.{r.old}"
+        s_name = strength(r.old)
         s = tip.get(s_name)
         if s is None or s.kind != "theorem":
             s_fail.append(f"{r.old} ({r.kind} into {r.new}): no theorem {s_name}")
-        elif s.term != renamed(start[r.old].term):
+        elif s.term != mapped(start[r.old].term):
             s_fail.append(f"{s_name} does not state {r.old}'s statement at the start\n"
                           f"      start:    {start[r.old].pp}\n      Strength: {s.pp}")
         elif r.new not in s.uses:
             s_fail.append(f"{s_name}'s proof does not name {r.new}")
-    additions = sorted(set(tip) - set(image))
-    return m_fail, s_fail, additions
+    rep.additions = sorted(set(tip) - set(image))
+    return rep
 
 
 def main() -> int:
@@ -352,12 +599,14 @@ def main() -> int:
     try:
         start, start_map = dump(args.start)
         tip, tip_map = dump(args.tip)
-        before = {(r.old, r.new, r.kind) for r in rows_of(start_map)}
-        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind) not in before]
+        before = {(r.old, r.new, r.kind, r.node) for r in rows_of(start_map)}
+        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
+        owed = owed_at(args.start) | owed_at(args.tip)
     except (ToolError, apply_renames.MapError) as e:
         print(f"moves: {e}", file=sys.stderr)
         return 2
-    m_fail, s_fail, additions = compare(start, tip, rows)
+    rep = compare(start, tip, rows, owed)
+    m_fail, s_fail, additions = rep.m_fail, rep.s_fail, rep.additions
     print(f"start {args.start}: {len(start)} declarations; tip {args.tip}: {len(tip)}; "
           f"node rows: {len(rows)}")
     for r in rows:
@@ -365,6 +614,15 @@ def main() -> int:
     print(f"additions ({len(additions)}):")
     for a in additions:
         print(f"  {a}")
+    print(f"frozen ({len(rep.frozen)}):")
+    for f in rep.frozen:
+        print(f"  {f}")
+    print(f"carried by a strength theorem ({len(rep.carried)}):")
+    for c in rep.carried:
+        print(f"  {c}")
+    print(f"retyped ({len(rep.retyped)}):")
+    for name, before_pp, after_pp in rep.retyped:
+        print(f"  {name}\n      before: {before_pp}\n      after:  {after_pp}")
     for label, fails in (("M", m_fail), ("S", s_fail)):
         if fails:
             print(f"{label} FAILS ({len(fails)}):", file=sys.stderr)

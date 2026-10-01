@@ -18,10 +18,26 @@ and one row per rename, move or removal of a declaration:
     from it (`Checks/Strength.lean`). `old` may equal `new`.
   - `replaced`: `old` is removed and `new` is its successor, whose
     statement differs.
+  - `frozen`: `old` is a definition, structure or inductive the node
+    re-types or removes, and `new` is its verbatim copy,
+    `Checks.Strength.Base.<ck>.<old>`, kept as evidence for the strength
+    check (`Checks/Strength.lean`, `Checks/moves.py`). `<ck>` is the node as
+    a Lean identifier: `ck1_0` for node `1.0`, `ck6a` for `6a`, and so on,
+    so a name re-typed at two nodes has a copy for each. The node `1.0`
+    rows, written before that ruling, name `Checks.Strength.Base.<old>`; a
+    `rename` row moves those copies under `ck1_0`. A frozen row is never
+    applied to a citation: the paper never cites the copy.
+  - `retyped`: `old` is `new`. Its statement changed only because a
+    definition it mentions was frozen, and it owes no strength theorem.
+    It is never applied either.
 
 A `generalized` or `replaced` row moves only the name itself. Every row
-names a successor: `new` is never empty and never `none`. A malformed map
-stops the script (exit 2) before any file is read.
+names a successor: `new` is never empty and never `none`. A name has at
+most one row per node, except that a `frozen` row may stand beside one
+other, so a name re-typed or re-frozen at a later node takes that node's
+row too; a name a row moves away from (`old` ≠ `new`) has no second such
+row at any node. A malformed map stops the script (exit 2) before any file
+is read.
 
 WHAT IS REWRITTEN
 
@@ -38,15 +54,23 @@ Names are mapped to a fixed point, so rows from different nodes chain
 
 A marker re-pointed through a `generalized` or `replaced` row may now cite
 a statement that says something else, so each one is printed with its file
-and line. A citation of a name a `generalized` row changed in place
-(`old` = `new`) is printed the same way, on every run, since nothing in
-the file records that it was seen.
+and line. A citation of a name a `generalized` or `retyped` row changed in
+place (`old` = `new`) is printed the same way, on every run, since nothing
+in the file records that it was seen.
+
+A citation of a name with a `frozen` row cites a definition whose meaning
+the node changed. Its strength evidence is the copy's bridge, `<copy>.bridge`,
+the copy's name taken through the `rename` rows; `--check` fails when no
+source under `Checks/` declares it. (A citation of a declaration whose statement
+mentions a frozen definition owes `Checks.Strength.<name>`; `moves.py`,
+which reads the statements, checks that one.)
 
 MODES
 
     apply_renames.py                  rewrite the markers through the map
     apply_renames.py --check          exit 1 if a name the map moves away
-                                      from is still cited in a marker
+                                      from is still cited in a marker, or
+                                      a cited frozen name has no bridge
     apply_renames.py --prose-diff REV exit 1 unless every hand-written
                                       .qmd, at REV and in the working
                                       tree, reads the same with every
@@ -71,7 +95,16 @@ TOOLS = Path(__file__).resolve().parent
 PAPER = TOOLS.parent
 MAP = TOOLS / "lean-renames.tsv"
 HEADER = ["old", "new", "kind", "node", "reason"]
-KINDS = ("rename", "generalized", "replaced")
+KINDS = ("rename", "generalized", "replaced", "frozen", "retyped")
+# Rows that are never applied to a citation.
+INERT = ("frozen", "retyped")
+BASE = "Checks.Strength.Base."
+# The nodes, and the identifier each one's frozen copies sit under.
+CHECKPOINTS = ("1.0", "1", "2", "3", "4", "5", "6a", "6b", "7", "8")
+
+
+def checkpoint_id(node: str) -> str:
+    return "ck" + node.replace(".", "_")
 
 # The same grammar `make_appendices.py` reads: a marker, its via: list, a
 # Lean name, and a `.lean` path.
@@ -108,7 +141,7 @@ def parse_map(text: str, path) -> list[Row]:
     if not lines or lines[0].split("\t") != HEADER:
         raise MapError(f"{path}: the first line must be the header {'<TAB>'.join(HEADER)}")
     rows: list[Row] = []
-    seen: dict[str, Row] = {}
+    seen: dict[tuple[str, bool], Row] = {}
     for n, line in enumerate(lines[1:], start=2):
         fields = line.split("\t")
         if len(fields) != len(HEADER):
@@ -121,22 +154,40 @@ def parse_map(text: str, path) -> list[Row]:
             raise MapError(f"{path}:{n}: kind {kind!r} is not one of {', '.join(KINDS)}")
         if not node or not reason:
             raise MapError(f"{path}:{n}: node and reason are required")
-        if old in seen:
-            raise MapError(f"{path}:{n}: {old} already has a row, at line {seen[old].line}")
+        if kind == "frozen":
+            if node not in CHECKPOINTS:
+                raise MapError(f"{path}:{n}: a frozen row's node must be one of {', '.join(CHECKPOINTS)}")
+            want = BASE + checkpoint_id(node) + "." + old
+            legacy = node == "1.0" and new == BASE + old
+            if new != want and not legacy:
+                raise MapError(f"{path}:{n}: a frozen row's new must be {want}")
+        if kind == "retyped" and new != old:
+            raise MapError(f"{path}:{n}: a retyped row's new must be its old")
+        # One frozen row and one other per name and node; a name a row moves
+        # away from has no second such row at any node.
+        keys = [(old, kind == "frozen", node)]
+        if kind in ("rename", "generalized", "replaced") and old != new:
+            keys.append((old, "moved"))
         row = Row(old, new, kind, node, reason, n)
-        seen[old] = row
+        for key in keys:
+            if key in seen:
+                raise MapError(f"{path}:{n}: {old} already has a row, at line {seen[key].line}")
+            seen[key] = row
         rows.append(row)
     return rows
 
 
 def step(name: str, rows: list[Row]) -> Row | None:
-    """The row that moves `name` one step, if any. The rows that match are
+    """The row that moves `name` one step, if any. `frozen` and `retyped`
+    rows never move a name. The rows that match are
     the one whose `old` is `name` and the rename rows whose `old` is a
     namespace above it; the longest `old` wins, and if that row's `old` is
     its `new`, the name stays. So an identity rename row keeps one name in
     place while a namespace row moves its neighbours."""
     best: Row | None = None
     for r in rows:
+        if r.kind in INERT:
+            continue
         hit = name == r.old or (r.kind == "rename" and name.startswith(r.old + "."))
         if hit and (best is None or len(r.old) > len(best.old)):
             best = r
@@ -204,8 +255,8 @@ def apply(rows: list[Row]) -> int:
                     shifted.append((str(rel), line, f"{name} -> {new} (through {r.kind} row "
                                     f"{r.old} -> {r.new}, {r.node})"))
             for r in rows:
-                if r.old == r.new == name and r.kind == "generalized":
-                    shifted.append((str(rel), line, f"{name} (generalized in place, {r.node})"))
+                if r.old == r.new == name and r.kind in ("generalized", "retyped"):
+                    shifted.append((str(rel), line, f"{name} ({r.kind} in place, {r.node})"))
             if new != name:
                 changed += 1
             return new
@@ -221,14 +272,50 @@ def apply(rows: list[Row]) -> int:
     return 0
 
 
+DECLARED_RE = re.compile(
+    r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+)?(?:theorem|def|abbrev|structure|inductive)\s+"
+    r"([^\s:({\[]+)", re.MULTILINE)
+NAMESPACE_RE = re.compile(r"^(namespace|end)\s+(\S+)", re.MULTILINE)
+
+
+def declared_under_checks() -> set[str]:
+    """The full names the sources under `Checks/` declare by `theorem`,
+    `def`, `abbrev`, `structure` or `inductive`, resolved against their
+    `namespace … end` blocks. Enough for the names the strength evidence
+    is declared under, which are written out in full beneath one
+    namespace."""
+    names: set[str] = set()
+    for path in sorted((PAPER.parent.parent / "Checks").rglob("*.lean")):
+        text = path.read_text(encoding="utf-8")
+        events = [(m.start(), "ns", m) for m in NAMESPACE_RE.finditer(text)]
+        events += [(m.start(), "decl", m) for m in DECLARED_RE.finditer(text)]
+        stack: list[str] = []
+        for _, what, m in sorted(events, key=lambda e: e[0]):
+            if what == "ns":
+                if m.group(1) == "namespace":
+                    stack.append(m.group(2))
+                elif stack and stack[-1] == m.group(2):
+                    stack.pop()
+            else:
+                names.add(".".join(stack + [m.group(1)]))
+    return names
+
+
 def check(rows: list[Row]) -> int:
     stale: list[str] = []
+    frozen = {r.old: r for r in rows if r.kind == "frozen"}
+    unbridged: list[str] = []
+    declared = declared_under_checks() if frozen else set()
     for path in sources():
         rel = path.relative_to(PAPER.parent.parent)
 
         def fn(name: str, line: int) -> str:
             if step(name, rows) is not None:
                 stale.append(f"{rel}:{line}: {name}")
+            if name in frozen:
+                bridge = resolve(frozen[name].new, rows)[0] + ".bridge"
+                if bridge not in declared:
+                    unbridged.append(f"{rel}:{line}: {name} (no {bridge})")
             return name
 
         rewrite(path.read_text(encoding="utf-8"), fn)
@@ -236,8 +323,13 @@ def check(rows: list[Row]) -> int:
         print("cited names the map moves away from (run apply_renames.py):", file=sys.stderr)
         for s in stale:
             print(f"  {s}", file=sys.stderr)
+    if unbridged:
+        print("cited frozen names with no bridge declared under Checks/:", file=sys.stderr)
+        for s in unbridged:
+            print(f"  {s}", file=sys.stderr)
+    if stale or unbridged:
         return 1
-    print("no cited name is one the map moves away from")
+    print("no cited name is one the map moves away from, and every cited frozen name is bridged")
     return 0
 
 

@@ -1,5 +1,5 @@
 import Instance.PositionalWindow
-import Transport.Lifting
+import Core
 
 /-!
 # Instance.OffImage — the bounded window scheme is not image-sound
@@ -8,8 +8,8 @@ A verifier over one record's commitments reads a claim carried into another
 record when it is complete and *image-sound*, and, when the other record's
 carrier entry is injective, only then: every acceptance, at any
 value of the commitment codomain, exhibits a record committing to that value
-and satisfying the claim (`Transport.readsLift_of`,
-`Transport.forced_of_readsLift`).
+and satisfying the claim (`Factoring.readsLift_of`,
+`Factoring.forced_of_readsLift`).
 
 The bounded window scheme `Instance.PositionalWindow.positionalWindowScheme`
 is enduring-sound under `OpeningSound`, and complete under `OpeningCompleteOn`
@@ -90,7 +90,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
       (∃ c, S.V h c) ∧
       (∀ ψ : Record Entry → Prop, ¬ ∀ h' c, S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
       (∀ {EB : Type} (embed : Comm → EB), (∀ x y, embed x = embed y → x = y) →
-        ∀ ψ, ¬ Transport.ReadsLift embed Γ.C ψ ⟨S.Proof, S.V⟩) := by
+        ∀ ψ, ¬ Factoring.ReadsLift embed Γ.C ψ S.V) := by
   let w₀ : Record Entry := List.replicate b default
   have hb : b ≤ w₀.length := by simp [w₀]
   let Op := offImageOpener Γm Γ μ
@@ -100,7 +100,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
   -- completeness asks for, and the certificate it yields at `w₀` is the one
   -- accepted at `h`.
   obtain ⟨c, hmap, _, hrec⟩ :=
-    (positionalWindowScheme Γm Γ Op D Unit μ finalize a b v P hc hP).completeness
+    (positionalWindowScheme Γm Γ Op D Unit μ finalize a b v P hc hP).complete
       w₀ () ⟨hab, hb, rfl⟩
   have hacc : (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c :=
     ⟨hmap, fun _ _ => Or.inl hout, hrec⟩
@@ -109,7 +109,7 @@ theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
     obtain ⟨w, hw, _⟩ := himg h c hacc
     exact hout w hw
   · intro EB embed hinj ψ hr
-    obtain ⟨w, hw, _⟩ := (Transport.forced_of_readsLift embed hinj Γ.C _ hr).2 h c hacc
+    obtain ⟨w, hw, _⟩ := (Factoring.forced_of_readsLift embed hinj Γ.C _ hr).2 h c hacc
     exact hout w hw
 
 /-- A lawful commitment whose codomain is strictly larger than its image:

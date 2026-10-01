@@ -1,6 +1,6 @@
 import Core
+import Log
 import Effective
-import Transport
 import Monimic
 import Docimastic
 import Instance
@@ -28,7 +28,9 @@ starts or stops using a law fails the build.
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
   forms at the oracle (`Factoring.characterization_oracle`,
-  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`). Each is
+  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`), and the
+  general form at the oracle with the context hidden and growth, one of
+  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G`). Each is
   charged by the half a proof uses: the necessity half (`Iff.mp`) charges
   each condition its right side states, with Determination wherever it
   states Certifiability, since certifiability entails determination
@@ -70,6 +72,10 @@ For one law `L`, the command traverses the value of each declaration in
 The arguments of every application are traversed, including those passed to
 a registered biconditional.
 
+A declaration may sit in at most one row, `sufficiency` included: the
+traversal charges the first row it finds, so a second row would be charged by
+nothing. `#rests_on` fails when any declaration is in two.
+
 ## Output
 
 One `info` message, one line per law in the order of `laws`:
@@ -104,18 +110,17 @@ structure Halves where
   /-- Charged when the proof uses `Iff.mpr` of it. -/
   mpr : Array String
 
-/-- The characterization's sufficiency: the soundness of the two verifiers the
-    reverse legs build, and the packaged enduring construction. -/
+/-- The characterization's sufficiency: the soundness of the verifier the
+    reverse leg builds, which the snapshot leg reuses at the discrete growth,
+    and the packaged enduring construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.snapshotVerifier_sound,
-    ``Factoring.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
-    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined,
-      ``Factoring.determination_gate] },
+    decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined] },
   { name := "Certifiability"
     decls := #[``Factoring.Verifiable.certifiable] },
   { name := "Endurance"
@@ -124,35 +129,27 @@ def laws : Array Law := #[
     decls := #[``Factoring.binding_forced_of_uniform_soundness,
       ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
-    decls := #[``Factoring.presence_endures_iff_erases_nothing,
-      ``Factoring.erases_nothing_of_presence_verifiable,
-      ``Effective.presence_endures_iff_erases_nothing] },
+    decls := #[``Factoring.presence_endures_iff_erases_nothing] },
   { name := "Admission"
-    decls := #[``Factoring.enforceable_iff_certifiable, ``Factoring.writeOnce_iff] },
+    decls := #[``Factoring.writeOnce_iff] },
   { name := "Refutation"
-    decls := #[``Factoring.asOf_enduring, ``Factoring.asOfAlong_verifiable,
-      ``Factoring.refuted_verifiable, ``Docimastic.vouch_refutation_endures] },
+    decls := #[``Factoring.asOfStar_verifiable, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
-    decls := #[``Instance.Identity.oneView_agreement_undetermined,
-      ``Instance.Identity.oneView_agreement_no_scheme,
-      ``Instance.Identity.no_enduring_scheme_for_view_consistency,
-      ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
-      ``Instance.Identity.splitClaim_snapshot] },
+    decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
+      ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
     decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Transport.neutral_cannot_cure,
-      ``Transport.erasurePullback_determined_iff,
-      ``Transport.erasurePullback_monotone_iff,
+    decls := #[``Factoring.neutral_cannot_cure,
       ``Effective.Conservation.erasurePullback_certifiable_iff] },
   { name := "Image"
-    decls := #[``Transport.forced_of_readsLift,
-      ``Transport.enduringScheme_imageSound_iff] },
+    decls := #[``Factoring.forced_of_readsLift,
+      ``Factoring.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Monimic.Connectives.and_det_summary_injective,
-      ``Monimic.Connectives.and_mono_summary_injective, ``Monimic.Connectives.or_det_summary_injective,
+    decls := #[``Monimic.Connectives.no_exact_rule, ``Factoring.and_det_summary_injective,
+      ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
       ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
   { name := "Boundary"
     decls := #[``Monimic.PositionalBoundary.representation,
@@ -174,6 +171,9 @@ def halves : Array Halves :=
       mpr := suff },
     { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
+      mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := enduring, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses the gate, building a checker for a determined
@@ -307,6 +307,14 @@ open Elab Command in
     not from a use in the proof. -/
 elab "#rests_on" : command => do
   let known := (laws.push sufficiency).map (·.name)
+  -- `role` charges the first row a declaration is in, so a declaration in two
+  -- rows would charge only one of them, silently.
+  let rows := (laws.push sufficiency).toList
+  for (row, i) in rows.zipIdx do
+    for other in rows.drop (i + 1) do
+      for d in row.decls do
+        if other.decls.contains d then
+          throwError "#rests_on: {d} is registered under both {row.name} and {other.name}"
   for h in halves do
     for n in h.mp ++ h.mpr do
       unless known.contains n do

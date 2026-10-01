@@ -444,15 +444,17 @@ theorem recombine_cover_eq (D : Decomposition) (μ : PositionalMeasure M Entry) 
 def positionalWindowScheme (D : Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) (P : Block → Prop)
     (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
-    Scheme Γ (positionalWindowClaim Γm Context μ finalize a b v) where
+    Scheme oracle () Γ.C (positionalWindowClaim Γm Context μ finalize a b v) where
   Proof := List (Σ blk : Block, M blk.1 (blk.1 + blk.2))
+  eP := ()
   V := fun h c =>
     c.map Sigma.fst = D.cover a b ∧
       (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
       ∃ (hcons : Consecutive ((c.filter (fun p => 0 < p.1.2)).map Sigma.fst) a)
         (heq : a + ((c.filter (fun p => 0 < p.1.2)).map (fun p => p.1.2)).sum = b),
         finalize (castEnd heq (recombine Γm (c.filter (fun p => 0 < p.1.2)) a hcons)) = v
-  completeness := by
+  dec := trivial
+  complete := by
     intro w ξ hφ
     obtain ⟨hab, hble, heqv⟩ := hφ
     have hpresent : ∀ blk ∈ D.cover a b, blk.1 + blk.2 ≤ w.length :=
@@ -473,7 +475,8 @@ theorem positionalWindowScheme_snapshotSound (D : Decomposition) (Context : Type
     (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
     SnapshotSound (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
-  intro w c hacc ξ
+  intro w c hacc w' ξ hw
+  subst hw
   obtain ⟨hmap, hopen, hcons, heq, hfin⟩ := hacc
   obtain ⟨blk, hblk, hend⟩ := (D.pinsEnd a b).2
   have hblk_mem : blk ∈ c.map Sigma.fst := hmap ▸ hblk
@@ -499,10 +502,12 @@ theorem positionalWindowScheme_enduringSound (D : Decomposition) (Context : Type
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V)
     (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
-    EnduringSound (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
+    EnduringSound (prefixGrowth Entry)
+      (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   intro w c hacc w' ξ hext
   exact positionalWindowClaim_monotone Γm Context μ finalize a b v w w' ξ
-    (positionalWindowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc ξ) hext
+    (positionalWindowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc
+      w ξ rfl) hext
 
 /-- The certificate-length bound, structural: an accepted certificate's
     blocks are `D.cover a b` by `V`'s own definition, so its length is

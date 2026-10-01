@@ -254,8 +254,8 @@ theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowt
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
     Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      ∃ S : Scheme Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
-        EnduringSound S :=
+      Verifiable oracle () Γ.C (prefixGrowth Entry).grow
+        (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) :=
   ⟨Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
     Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
     endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))

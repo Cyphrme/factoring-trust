@@ -1,4 +1,5 @@
 import Core
+import Log.ListModel
 
 /-!
 # Instance.QueryProof — the prefix-range fold, a third member of the query class
@@ -11,7 +12,7 @@ authorship or well-formedness. The query itself is `Σ_μ [0, b)`: a monoid-valu
 over the prefix `w.take b`, for an abstract measure `μ : Entry → M`.
 
 `queryClaim` admits an enduring-sound scheme immediately: it is `Determined` and
-`Monotone`, so `endurance_construction` (`Core.Corollaries`) hands one
+`Monotone`, so `endurance_construction` (`Log.ListModel`) hands one
 back at the oracle stratum, and the constructed verifier is the
 demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
@@ -29,7 +30,8 @@ opening relation's rationale). This module supplies what `Instance.Window` is bu
 from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
 `queryClaim` itself, and the refutation and tip instances.
 
-Row 3's witness sits beside the query scheme rather than inside it: `isTip` is the
+Row 3's witness sits beside the query scheme rather than inside it: `isTip`
+(`Core.Verification.AtTheLog`) is the
 "currency" claim ("`w₀` is the current tip") — `Determined` (a record either
 is `w₀` or it is not, independent of context) but **not** `Monotone` (the very next
 append refutes it), so `eon_trilemma_impossibility` forecloses any enduring-sound
@@ -50,7 +52,7 @@ No Mathlib: a bare structure standing in for Mathlib's `Monoid`, carrying exactl
 three laws the split lemma (`foldAll_append`) needs and nothing else — `Instance/`
 stays Mathlib-free unless `Instance.Identity` already imports it, and it does not. -/
 
-/-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Model`'s `⊑` is: the three
+/-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Verification.AtTheLog`'s `⊑` is: the three
     laws as explicit fields rather than a borrowed typeclass. -/
 structure FoldMonoid (M : Type) where
   /-- The combine `⊕`. -/
@@ -137,7 +139,7 @@ which is exactly why the concrete, bounded scheme is exhibited separately
 (`Instance.Window.prefixScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
-    ∃ S : Scheme Γ (queryClaim Γm μ finalize Context b v), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth _).grow (queryClaim Γm μ finalize Context b v) :=
   endurance_construction Γ (queryClaim Γm μ finalize Context b v)
     (queryClaim_determined Γm μ finalize b v)
     (queryClaim_monotone Γm μ finalize b v)
@@ -180,7 +182,7 @@ def refutationAbsenceClaim (refutes : Entry → Bool) (b : Nat) : Claim Entry Co
     hands it to every instance of the query class. -/
 theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry → Bool)
     {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) :
-    ∃ S : Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b), EnduringSound S :=
+    Verifiable oracle () Γ.C (prefixGrowth _).grow (refutationAbsenceClaim (Context := Context) refutes b) :=
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
 /-! The bound on the number of block **openings** this instance's certificates carry
@@ -225,28 +227,9 @@ theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
 
 /-! ## Row 3 — the currency witness, beside the query scheme
 
-`isTip w₀` is `queryClaim`'s dual: "no proof of currency," stated in this model's
-own `Claim` type. -/
-
-/-- "The record is exactly `w₀`" — `Determined` (ignores `ξ`), refuted by the very next
-    append. -/
-def isTip (w₀ : Record Entry) : Claim Entry Context := fun w _ => w = w₀
-
-theorem isTip_determined (w₀ : Record Entry) : Factoring.Determined (isTip (Context := Context) w₀) :=
-  fun _ _ _ => Iff.rfl
-
-/-- Not `Monotone`: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀` and fails at
-    `w₀ ++ [e]` — the `[] → [e]` flip idiom `Monimic.Cells.absenceClaim_not_monotone`
-    uses, parametric in `e` since `Entry` (`Core.Model`'s own type parameter)
-    carries no inhabitedness assumption. -/
-theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
-    ¬ Factoring.Monotone (prefixGrowth Entry) (isTip (Context := Context) w₀) := by
-  intro hmono
-  have h0 : isTip w₀ w₀ ξ := rfl
-  have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
-  have heq : w₀ ++ [e] = w₀ := hmono w₀ (w₀ ++ [e]) ξ h0 hext
-  have hlen : (w₀ ++ [e]).length = w₀.length := by rw [heq]
-  simp at hlen
+`isTip w₀`, a running example of part 1 (`Core.Verification.AtTheLog`), is
+`queryClaim`'s dual: "no proof of currency," stated in this model's own `Claim`
+type. -/
 
 /-- The connection to the endurance biconditional: `isTip` admits no enduring-sound
     scheme at any commitment, at the oracle stratum — `eon_trilemma_impossibility`
@@ -254,7 +237,7 @@ theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
 theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (w₀ : Record Entry)
     (e : Entry) (ξ : Context) :
-    ¬ ∃ S : Scheme Γ (isTip (Context := Context) w₀), EnduringSound S :=
+    ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (isTip (Context := Context) w₀) :=
   eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
 
 end Instance.QueryProof

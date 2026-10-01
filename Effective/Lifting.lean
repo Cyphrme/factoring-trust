@@ -1,10 +1,10 @@
 import Effective.NonCertifiable
-import Transport.Lifting
+import Core
 
 /-!
 # Effective.Lifting — computable certifiability, invariant on the factoring
 
-`Transport.Lifting`'s `lift` carries a claim `ψ`, settled over one record
+`Core.Carrying.Image`'s `lift` carries a claim `ψ`, settled over one record
 alphabet, into a second alphabet through a carrier `embed` and a commitment
 `CA`. This module shows that computable certifiability, over any `Primcodable`
 alphabet, is preserved and reflected by that same lift, and that a claim no
@@ -57,7 +57,7 @@ is inverted.
 Reflection (`certifiable_of_lift`, and at scheme level
 `certifiable_of_lift_snapshot_scheme`) needs both **computability** (to build
 a checker for `ψ` by composing the lift's checker with the computable map
-`wA ↦ [embed (CA wA)]`) and **injectivity** (`Transport.
+`wA ↦ [embed (CA wA)]`) and **injectivity** (`Factoring.
 lift_single`), against two separate failures. A non-injective `CA` shares
 `[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
 non-injective `embed` makes that same entry name other commitments besides
@@ -80,13 +80,12 @@ strengthens or weakens it.
 No polynomial stratum: every checker here is a bare `ComputablePred`
 existence claim, never bounded by a resource measure. The reading- and
 scheme-level necessity results for the lift, and chain length past one
-further lift, are `Transport.Lifting`'s; neither is restated at this stratum.
+further lift, are `Core.Carrying.Image`'s; neither is restated at this stratum.
 -/
 
 namespace Effective.Lifting
 
 open Factoring
-open Transport
 open Effective (computable)
 
 variable {Entry Context : Type} {EA EB CommA : Type}

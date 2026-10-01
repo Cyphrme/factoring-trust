@@ -1,54 +1,46 @@
-import Core.Factoring
+import Core.Verification.Characterization
 
 /-!
-# Design — what the record carries, and the least residue
+# Part 3: what the record carries
 
 The trichotomy takes the record as given. A domain chooses part of it: which
-facts the record carries beside what it already holds. This module compares
-those choices, over the model `Core.Factoring` states.
+facts the record carries beside what it already holds. A **design**
+`o : R → X → D` says what the record carries at record `w` in context `ξ`,
+and a verifier reads the designed record `(w, o w ξ)`. A design is
+reindexing along the map `(w, ξ) ↦ (w, o w ξ)`: the record is extended by
+what is recorded, and the growth is the record's own. A design changes what
+the record carries, not how it grows, so the monotonicity a claim needs is
+the same under every design.
 
-* A **design** `o : R → X → D` says what the record carries at record `w` in
-  context `ξ`: a verifier reads the designed record `(w, o w ξ)`. The growth
-  is the record's own. A design changes what the record carries, not how it
-  grows, so the monotonicity a claim needs is the same under every design.
-* `DeterminedUnder o φ`: the designed record fixes `φ`. `CertifiableUnder`: a
-  checker in the stratum that reads the designed record alone decides `φ`.
-  Recording nothing is determination itself (`determinedUnder_const_iff`).
-  Recording one component of a context split in two is determination and
-  certifiability of the claim read over the record extended by that component
-  (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the trichotomy
-  applies to it.
-* `Owes`: the trust a claim owes under a design. A witness where the designed
-  record does not fix it; a voucher where no checker in the stratum decides
-  it even given the context, which is what is left to check once a witness
-  has supplied the context (`CertifiableGiven`); a watcher where growth can
-  revoke it.
+* `DeterminedUnder o φ`: the designed record fixes `φ`. `CertifiableUnder`:
+  a checker in the stratum that reads the designed record alone decides `φ`.
+* Recording nothing is the bare record: determination itself
+  (`determinedUnder_const_iff`) and certifiability itself
+  (`certifiableUnder_const_iff`).
+* Recording one component of a context split in two is determination and
+  certifiability of the claim read over the record extended by that
+  component (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the
+  trichotomy applies to it.
 
 ## The results
 
-* `record_more_keeps`, `record_more_keeps_certifiable`: take two designs, and
-  suppose what the first records is a function of the record and of what the
-  second records. Then every claim the first determines, the second
-  determines. If that function is admissible in a closed stratum, every claim
-  the first certifies, the second certifies.
+* `record_more_keeps`: if what one design records is a function of the
+  record and of what a second records, every claim the first determines,
+  the second determines. `record_more_keeps_certifiable` is its
+  certifiability half, when that function is admissible in a closed stratum.
 * `record_more_gains`: a design that tells apart two contexts at a record
   where another does not determines a claim the other does not.
-* `record_all_least_owed`: fix what the domain can record, `rec w ξ`, the
-  facts produced by record `w` in context `ξ` that the record could carry.
-  Among the designs that record a function of the record and those facts, the
-  design that records all of them at every record, each fact when it is
-  produced, is least in trust owed, claim by claim: whatever it owes, every
-  such design owes.
 * `certifiableUnder_iff_given`: over a design admissible in the stratum, a
   claim the design determines is certifiable under it exactly when it is
-  certifiable given the context, so over such designs `Owes` is the trust
-  owed.
-
-The optimum is relative to `rec`. What a domain can record is its input, not
-something the model derives. Facts outside it, such as custody or intent,
-enter only as testimony. A claim the optimal design does not determine, such
-as one reading custody or intent, owes a witness under every design within the
-domain; `Checks` exhibits one.
+  certifiable given the context. What is left to check once the designed
+  record fixes the claim does not depend on the design.
+* `certifiable_iff_det_given_at`: **certifiability is determination and
+  certifiability given the context**, at every closed stratum. A checker
+  reading the record alone gives one reading the record and the context; back,
+  a determined claim's checker may take the context as part of its witness.
+  So certifiability is not a third coordinate beside the two: the cube of
+  owed trust is over determination, certifiability given the context and
+  monotonicity (`Profile`).
 -/
 
 namespace Factoring
@@ -75,6 +67,25 @@ def CertifiableUnder (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (o : R → 
 theorem determinedUnder_const_iff {φ : R → X → Prop} :
     DeterminedUnder (fun _ _ => ()) φ ↔ Determined φ :=
   ⟨fun h w ξ ξ' => h w ξ ξ' rfl, fun h w ξ ξ' _ => h w ξ ξ'⟩
+
+/-- **Certifiability is certifiability under the design that records
+    nothing**, at a closed stratum and any encoding of the recorded unit. Back,
+    the unit joins the checker's witness, so no constant map need be
+    admissible. -/
+theorem certifiableUnder_const_iff (hS : S.Closed) {eR : S.Enc R} (eU : S.Enc Unit)
+    {φ : R → X → Prop} :
+    CertifiableUnder S eR eU (fun _ _ => ()) φ ↔ Certifiable S eR φ := by
+  constructor
+  · rintro ⟨W, eW, Chk, hChk, hφ⟩
+    refine ⟨Unit × W, S.prod eU eW, fun w t => Chk (w, t.1) t.2, ?_,
+      fun w ξ => (hφ w ξ).trans ⟨fun ⟨t, h⟩ => ⟨((), t), h⟩, fun ⟨t, h⟩ => ⟨t.2, h⟩⟩⟩
+    exact hS.dec_comp (f := fun q : R × (Unit × W) => ((q.1, q.2.1), q.2.2)) hChk
+      (hS.fn_pair (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
+        (hS.fn_comp hS.fn_snd hS.fn_snd))
+  · rintro ⟨W, eW, Chk, hChk, hφ⟩
+    refine ⟨W, eW, fun p t => Chk p.1 t, ?_, hφ⟩
+    exact hS.dec_comp (f := fun q : (R × Unit) × W => (q.1.1, q.2)) hChk
+      (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) hS.fn_snd)
 
 /-- For a context split as `A × Y`, determination under the design that
     records `A` is determination of the claim read over the record extended
@@ -135,21 +146,6 @@ theorem record_more_gains {o : R → X → D} {o' : R → X → D'} {w : R} {ξ 
   ⟨fun v ζ => o' v ζ = o' w ξ, fun _ _ _ h => by show _ = _ ↔ _ = _; rw [h],
     fun h => hdiff ((h w ξ ξ' hsame).mp rfl).symm⟩
 
-/-- The three kinds of trust, one per condition: a witness stands in for
-    determination, a voucher for certifiability, a watcher for
-    monotonicity. -/
-inductive Owed where
-  | witness
-  | voucher
-  | watcher
-
-/-- `φ` is certifiable given the context at `S`: a checker in `S` reading the
-    record and the context together decides `φ`. This is what is left to check
-    once a witness has supplied the context, and no design enters it. -/
-def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R → X → Prop) :
-    Prop :=
-  Certifiable S (S.prod eR eX) (fun (p : R × X) (_ : Unit) => φ p.1 p.2)
-
 /-- **Over an admissible design, certifiability given the context is
     certifiability under the design, on the claims the design determines.** Let
     the design `o`, read as a map on record and context, be admissible in the
@@ -186,40 +182,30 @@ theorem certifiableUnder_iff_given (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
       exact ⟨(ξ, t), rfl, ht⟩
     · exact (hd w ξ' ξ he).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)
 
-/-- The trust `φ` owes under the design `o`, at the stratum `S` and over the
-    growth `G`: a witness if the designed record does not fix `φ`; a voucher if
-    no checker in `S` decides `φ` even given the context; a watcher if `φ` is
-    not monotone. Only the witness depends on the design.
-
-    Where the design leaves `φ` undetermined, a witness supplies the context,
-    and what is left to check is `CertifiableGiven`. Where the design determines
-    `φ`, no witness enters, and a voucher is owed when no checker reads the
-    designed record (`CertifiableUnder`). For a design admissible in a closed
-    stratum that decides equality of recorded values, the two agree on such
-    claims (`certifiableUnder_iff_given`), so over those designs `Owes` is the
-    trust owed. At the computable stratum those are the computable designs. -/
-def Owes (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (o : R → X → D)
-    (φ : R → X → Prop) : Owed → Prop
-  | .witness => ¬ DeterminedUnder o φ
-  | .voucher => ¬ CertifiableGiven S eR eX φ
-  | .watcher => ¬ Monotone G φ
-
-/-- **Recording every recordable fact when it is produced is least in trust
-    owed.** Fix what the domain can record, `rec w ξ`. For every claim, whatever
-    trust the design `rec` owes, every design recording `d (w, rec w ξ)`, for
-    any function `d`, owes too. The voucher and the watcher do not depend on the
-    design, and the witness only shrinks as the design records more
-    (`record_more_keeps`), so neither an admissible `d` nor a closed stratum is
-    needed. Where `rec` and `d` are admissible (at the computable stratum,
-    computable), `Owes` is the trust owed under each design compared
-    (`certifiableUnder_iff_given`), and `rec` is the design least in trust
-    owed. -/
-theorem record_all_least_owed (G : Growth R) {A : Type} {eR : S.Enc R} {eX : S.Enc X}
-    (rec : R → X → A) (d : R × A → D) (φ : R → X → Prop) (k : Owed) :
-    Owes S eR eX G rec φ k → Owes S eR eX G (fun w ξ => d (w, rec w ξ)) φ k := by
-  cases k
-  · exact mt (record_more_keeps d fun _ _ => rfl)
-  · exact id
-  · exact id
+/-- **Certifiability is determination and certifiability given the context**,
+    at every closed stratum. Forward, the gate gives determination, and the
+    record's checker reads the record off the record and context. Back, the
+    checker for the record alone takes a context in its witness, runs the
+    checker given that context, and determination carries the claim from the
+    witnessed context to every other. No context is fixed in advance, so no
+    witness context and no admissible constant are needed. -/
+theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc X)
+    {φ : R → X → Prop} :
+    Certifiable S eR φ ↔ Determined φ ∧ CertifiableGiven S eR eX φ := by
+  constructor
+  · intro h
+    refine ⟨h.determined, ?_⟩
+    obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
+    refine ⟨W, eW, fun p t => Chk p.1 t, ?_, fun p _ => hφ p.1 p.2⟩
+    exact hS.dec_comp (f := fun q : (R × X) × W => (q.1.1, q.2)) hChk
+      (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) hS.fn_snd)
+  · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
+    refine ⟨X × W, S.prod eX eW, fun w c => Chk (w, c.1) c.2, ?_, fun w ξ =>
+      ⟨fun h => ?_, fun ⟨⟨ξ', t⟩, ht⟩ => (hd w ξ' ξ).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)⟩⟩
+    · exact hS.dec_comp (f := fun q : R × (X × W) => ((q.1, q.2.1), q.2.2)) hChk
+        (hS.fn_pair (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
+          (hS.fn_comp hS.fn_snd hS.fn_snd))
+    · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
+      exact ⟨(ξ, t), ht⟩
 
 end Factoring

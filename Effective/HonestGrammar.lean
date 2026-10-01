@@ -227,7 +227,7 @@ theorem row1_window_certifiable {X : Type} (e : Entry) (a b : Nat) :
 
 theorem row1_honest (e : Entry) (a b : Nat) :
     certSignature (Entry := Entry) (Context := Context) .row1 (denote Context (row1Term e a b)) :=
-  Monimic.Connectives.certifiable_congr (row1_denote_iff e a b) (row1_window_certifiable e a b)
+  Factoring.certifiable_congr (row1_denote_iff e a b) (row1_window_certifiable e a b)
 
 def row1HonestTerm (e : Entry) (a b : Nat) :
     @HonestTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
@@ -265,7 +265,7 @@ theorem row3_denote_iff (e : Entry) (w : Record Entry) (ξ : Context) :
 
 theorem row3_honest (e : Entry) :
     certSignature (Entry := Entry) (Context := Context) .row3 (denote Context (row3Term e)) :=
-  Monimic.Connectives.certifiable_congr (row3_denote_iff e)
+  Factoring.certifiable_congr (row3_denote_iff e)
     (Effective.Cells.absenceClaim_certifiable Context e)
 
 def row3HonestTerm (e : Entry) : @HonestTerm Entry Context _ (Record Entry) Prop (listMonoid Entry) where
@@ -331,7 +331,7 @@ theorem row4_not_certifiable [Nonempty Context] :
       ¬ Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
         (denote Context (row4Term (Entry := Entry))) :=
   ⟨row4_det, fun h => row4_window_not_certifiable
-    (Monimic.Connectives.certifiable_congr (fun w ξ => (row4_denote_iff w ξ).symm) h)⟩
+    (Factoring.certifiable_congr (fun w ξ => (row4_denote_iff w ξ).symm) h)⟩
 
 end StuckWindow
 
@@ -411,7 +411,7 @@ theorem row3_cannot_overclaim [Nonempty Context] :
       (denote Context (row3OverclaimAttempt (Entry := Entry))) := by
   rw [row3OverclaimAttempt_denote]
   exact fun h => Effective.NonCertifiable.unsettledClaim_not_certifiable Context
-    (Monimic.Connectives.certifiable_congr (fun w ξ => (row6_denote_iff w ξ).symm) h)
+    (Factoring.certifiable_congr (fun w ξ => (row6_denote_iff w ξ).symm) h)
 
 end Overclaiming
 

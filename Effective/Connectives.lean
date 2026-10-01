@@ -54,7 +54,7 @@ whose negation is `Effective.NonCertifiable.unsettledClaim`.
 
 namespace Effective.Connectives
 
-open Factoring Effective Monimic.Grammar Monimic.Composition Monimic.Connectives
+open Factoring Effective Monimic.Grammar Monimic.Connectives
 open Effective.HonestGrammar (certSignature)
 
 /-! ## Soundness at the computable stratum -/
