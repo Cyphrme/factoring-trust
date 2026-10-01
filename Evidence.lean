@@ -95,7 +95,7 @@ it is the calculus's own condition, which closure meets
   attainability of the ceiling, the seeds as the least open surface, and
   Grounding's variant, the parts still owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
-  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_residual`);
+  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).

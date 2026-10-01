@@ -216,7 +216,7 @@ decl	Effective.NonCertifiable.unsettledClaim_not_certifiable	D30
 decl	Log.snapshot_oracle	D31
 decl	Log.PositionalGrammar.PositionalTerm	D32
 decl	Factoring.isTip_not_monotone	D33
-decl	Evidence.seeds_always_residual	D34
+decl	Evidence.seed_mem_openSurface	D34
 decl	Evidence.no_seed_discharged	D35
 decl	Evidence.openSurface_anti_evidence	D36
 decl	Evidence.basis_mono_evidence	D37

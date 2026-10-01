@@ -123,7 +123,7 @@ Fourteen laws, each registered by the declarations that state it
   monotonicity along the closure of growth is `asOf_joint_monotone`.
 * Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
   `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`.
-* Grounding: `Evidence.no_seed_discharged`, `Evidence.seeds_always_residual`,
+* Grounding: `Evidence.no_seed_discharged`, `Evidence.seed_mem_openSurface`,
   `Evidence.seeds_least`, `Evidence.attainable_iff`.
 * Least owed: `record_all_least_owed`.
 * Conservation: `neutral_cannot_cure`,
@@ -1814,15 +1814,15 @@ info: 'Evidence.distance_eq_card_established' depends on axioms: [propext, Class
 #flagship Evidence.distance_eq_card_established
 
 /--
-info: @Evidence.seeds_always_residual : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+info: @Evidence.seed_mem_openSurface : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (a m : Evidence.Node Payload),
   m ∈ Evidence.depclosure a → m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a
 ---
-info: 'Evidence.seeds_always_residual' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.seed_mem_openSurface' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.seeds_always_residual
+#flagship Evidence.seed_mem_openSurface
 
 /--
 info: @Evidence.total_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]

@@ -66,7 +66,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bb](#p-bb){#rg-bb} | gram-fstar | grammar | anonymous | — |
 | [bc](#p-bc){#rg-bc} | gram-two-calculi | grammar | closed (mechanized) | $\decl{Evidence.openSurface_not_function_of_record}$ |
 | [bd](#p-bd){#rg-bd} | gram-terms | grammar | closed (mechanized) | $\decl{Log.PositionalGrammar.PositionalTerm}$, $\decl{Log.PositionalGrammar.PositionalTerm.profile}$ |
-| [be](#p-be){#rg-be} | gram-sentences | grammar | closed (mechanized) | $\decl{Factoring.isTip_not_monotone}$, $\decl{Evidence.seeds_always_residual}$, $\decl{Evidence.no_seed_discharged}$ |
+| [be](#p-be){#rg-be} | gram-sentences | grammar | closed (mechanized) | $\decl{Factoring.isTip_not_monotone}$, $\decl{Evidence.seed_mem_openSurface}$, $\decl{Evidence.no_seed_discharged}$ |
 | [bf](#p-bf){#rg-bf} | gram-law-persistence | grammar | closed (mechanized) | $\decl{Factoring.EnduringSound}$ |
 | [bg](#p-bg){#rg-bg} | gram-law-surface | grammar | closed (mechanized) | $\decl{Evidence.openSurface_anti_evidence}$ |
 | [bh](#p-bh){#rg-bh} | gram-law-basis | grammar | closed (mechanized) | $\decl{Evidence.basis_mono_evidence}$, $\decl{Evidence.basis_mono_closure}$, $\decl{Evidence.closed_carries_vouch_in_basis}$ |

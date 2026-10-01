@@ -31,15 +31,15 @@ When `φ_bind` is not determined, the gate's face
 (`Factoring.determination_face`, at the log `Log.determination_gate`) leaves
 it no snapshot-sound scheme, so no scheme discharges any part, at any
 stratum and any commitment function (`no_seed_discharged`); and every seed stays on the open surface whatever the
-evidence (`seeds_always_residual`). Together these are the **trust owed at the seeds**
-(`seeds_undischargeable_and_residual`), a corollary of the gate: an
+evidence (`seed_mem_openSurface`). Together these are the **trust owed at the seeds**
+(`seeds_undischargeable_and_open`), a corollary of the gate: an
 artifact's trust bottoms out at its declared seeds, and no verifier removes
 them.
 
 That `φ_bind` is not determined (`hfiber`) is the domain's hypothesis,
 stated by the domain and never proved here: that what its seeds bind reads
 the world, not the log. For a domain whose binding claim is determined the
-gate does not apply, and only the residual half remains.
+gate does not apply, and only the open-surface half remains.
 
 `Discharges` is a relation, not two facts riding in a pair:
 `discharges_forces_binding` consumes both halves in one step, and at a seed
@@ -504,9 +504,9 @@ variable {Label Signer : Type} [DecidableEq Label]
     snapshot-sound, so none discharges
     any seed under any realization (`no_seed_discharged`, the gate applied to
     the binding claim), and every seed `m` in `a`'s closure stays on `a`'s
-    open surface whatever the evidence (`seeds_always_residual`,
+    open surface whatever the evidence (`seed_mem_openSurface`,
     `classify`'s own cascade). -/
-theorem seeds_undischargeable_and_residual {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
+theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
     (C : Record Entry → Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
@@ -515,7 +515,7 @@ theorem seeds_undischargeable_and_residual {T : Stratum.{u}} {Comm : Type} {e : 
       ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
   fun S m hmem hseed =>
     ⟨fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h⟩,
-     seeds_always_residual wellFormed labelOf closureOk P σ a m hmem hseed⟩
+     seed_mem_openSurface wellFormed labelOf closureOk P σ a m hmem hseed⟩
 
 -- ===========================================================================
 -- The open surface is not a function of the record

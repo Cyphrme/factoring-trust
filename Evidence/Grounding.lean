@@ -4,7 +4,7 @@ import Evidence.Accounting
 # Evidence.Grounding — the seeds are the least the open surface can be
 
 Grounding in its stronger form. Its necessity half: no evidence record
-removes a seed from the open surface (`seeds_always_residual`, in
+removes a seed from the open surface (`seed_mem_openSurface`, in
 `Evidence.Accounting`), and no scheme discharges a seed's binding claim
 (`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
 proves the other half: the seeds are
@@ -323,10 +323,10 @@ theorem seeds_least (a : Node Payload)
       m ∈ openSurface wellFormed labelOf closureOk P σ a) ∧
       ∃ σ : EvidenceRecord Signer Label, ∀ m,
         m ∈ openSurface wellFormed labelOf closureOk P σ a ↔ m ∈ depclosure a ∧ m.seed? = true := by
-  refine ⟨fun σ m hm hs => seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs, ?_⟩
+  refine ⟨fun σ m hm hs => seed_mem_openSurface wellFormed labelOf closureOk P σ a m hm hs, ?_⟩
   obtain ⟨σ, hT⟩ := hatt
   refine ⟨σ, fun m => ⟨fun h => ⟨?_, hT m h⟩, fun ⟨hm, hs⟩ =>
-    seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs⟩⟩
+    seed_mem_openSurface wellFormed labelOf closureOk P σ a m hm hs⟩⟩
   simp only [openSurface, List.mem_filter] at h
   exact h.1
 

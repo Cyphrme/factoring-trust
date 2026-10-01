@@ -109,7 +109,7 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     determination failure, through the gate. For every scheme
     `S : Scheme oracle () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s
     closure is undischargeable by `S` and stays on the open surface
-    regardless (`Evidence.seeds_undischargeable_and_residual`). And under
+    regardless (`Evidence.seeds_undischargeable_and_open`). And under
     `Total`, every non-seed member is `derived` and carries, in the
     assumption basis, both a corroboration and a vouch for its own `id`
     (`Evidence.total_carries_both_species`): the verifiable case. -/
@@ -127,7 +127,7 @@ theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth En
         (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
   ⟨determination_gate hfiber,
     fun S m hmem hseed =>
-      let h := seeds_undischargeable_and_residual Γ.C (bindingClaim Genuine) hfiber a
+      let h := seeds_undischargeable_and_open Γ.C (bindingClaim Genuine) hfiber a
         wellFormed labelOf closureOk P σ S m hmem hseed
       ⟨fun hd => h.1 hd.1, h.2⟩,
     total_carries_both_species wellFormed labelOf closureOk P σ a⟩

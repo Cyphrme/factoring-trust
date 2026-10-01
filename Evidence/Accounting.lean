@@ -356,7 +356,7 @@ theorem distance_eq_zero_of_total [DecidableEq Payload] (wellFormed : Payload �
 
 /-- A seed anywhere in `a`'s closure sits in `a`'s open surface regardless of
     `σ` and `P` — structural: seeds classify `given`, never `closed`. -/
-theorem seeds_always_residual (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+theorem seed_mem_openSurface (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (a m : Node Payload) (hmem : m ∈ depclosure a) (hseed : m.seed? = true) :
     m ∈ openSurface wellFormed labelOf closureOk P σ a := by

@@ -148,7 +148,7 @@ def laws : Array Law := #[
     decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
       ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
-    decls := #[``Evidence.no_seed_discharged, ``Evidence.seeds_always_residual,
+    decls := #[``Evidence.no_seed_discharged, ``Evidence.seed_mem_openSurface,
       ``Evidence.seeds_least, ``Evidence.attainable_iff] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
