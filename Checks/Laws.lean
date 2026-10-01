@@ -47,6 +47,16 @@ starts or stops using a law fails the build.
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
 
+## Two candidates, not registered
+
+Two results have a law's shape and are recorded here without a row: the
+repair theorem, that a failed condition is repaired in two ways or is trust
+owed (`Factoring.repair_determination`, `Factoring.repair_monotone`,
+`Factoring.repair_certifiable`); and that certifiability has no best repair
+from either side at the computable stratum
+(`Effective.NoBestRepair.no_least_above`,
+`Effective.NoBestRepair.no_greatest_below`).
+
 ## What `#rests_on` computes
 
 The dependence it reports is CONTENT dependence: what a proof actually uses,

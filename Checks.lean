@@ -11,795 +11,112 @@ import Checks.Strength
 import Lean.Elab.Command
 
 /-!
-# Checks — the axiom footprint evaluator and non-vacuity instances
+# Checks — the front matter, and what the build guarantees
 
 The development adds no axiom to Lean's own three (`propext`,
-`Classical.choice`, `Quot.sound`), and this file fails the build otherwise:
-it pins its flagship theorems' `#print axioms` footprints within
-those three and rejects any axiom declared in a project module. `Entry` and
-`Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
-instances here show the parameters' hypotheses are jointly satisfiable.
-
-## Why this library, and not one of the four
-
-The flagships checked below span all four of the project's libraries
-(`Core`, `Log`, `Evidence`, `Effective`), and each of the four is layered so
-that none imports all the others — `Core` in particular stays import-free of
-everything downstream, by design (`Core.lean`'s own TCB note). A file living
-inside any one of them could not import the rest without breaking that
-layering. `Checks` sits above all four instead, and imports every one of
-them, for the flagship footprints above and so that the wider axiom scan
-below sees every declaration. It is its own default-built `lean_lib` target
-(`lakefile.toml`) so `lake build` always re-runs it.
-
-## Reading the six sections
-
-`#guard_msgs in #print axioms <name>` below is red/green: it fails the
-build the moment `<name>`'s printed axiom list stops matching the exact
-text recorded above it, so a foreign axiom entering any of these
-flagships' proof terms is a build failure, not a silent
-regression. The `#rests_on` block after them pins which laws each law's
-proof is built from (`Checks.Laws`), in the same red/green way. The
-instances that show the parameters' hypotheses jointly satisfiable sit
-beside the theorems they exercise, in each part's modules. The `run_cmd` near the end checks the wider
-requirement directly, independent of the flagships: no `axiom` declaration
-anywhere in this project's own modules, reachable or not. The final section,
-`#axiom_scan` (`Checks.AxiomScan`), closes the same directive from the other
-side: not "no declared axiom", but "no declaration — flagship or not,
-reachable from one or not — depends on an axiom outside the three", which is
-what actually catches a stray `sorry`. The last section runs the structural
-gates: `#roots_guard` (`Checks.Roots`), which keeps every scan's notion of
-"this project" equal to the libraries the build has, `#lists_only`
-(`Checks.ListsOnly`), which keeps the list model out of `Core`'s general
-modules, and `#directions` (`Checks.Directions`), which keeps two results
-stated without the stratum's closure and Admission underived from the
-characterization. `Checks.Strength`, imported above, holds the old
-statements re-derived from their generalizations.
--/
-
-/-! ## The axiom footprint, flagship by flagship -/
-
-/--
-info: 'Factoring.characterization' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.characterization
-
-/--
-info: 'Factoring.Verifiable.collapse' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Verifiable.collapse
-
-/--
-info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.characterization_of_writeOnce
-
-/--
-info: 'Factoring.binding_iff_antisymm' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.binding_iff_antisymm
-
-/--
-info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.prefix_commitment_binds
-
-/--
-info: 'Factoring.Certifiable.determined' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.Certifiable.determined
-
-/--
-info: 'Effective.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.characterization
-
-/--
-info: 'Factoring.unique_fibred' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.unique_fibred
-
-/--
-info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.cube_realized
-
-/--
-info: 'Effective.Profiles.cells_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.cells_of_cube
-
-/--
-info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.profile_minimal_sufficient
-
-/--
-info: 'Evidence.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.SelfInstance.grades_machineOnly
-
-/--
-info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.SelfInstance.grades_readerAdmitting
-
-/--
-info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
--/
-#guard_msgs in
-#print axioms Factoring.presence_endures_iff_erases_nothing
-
-/--
-info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.denote_context_blind_empty
-
-/--
-info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.no_term_denotes_context_claim
-
-/--
-info: 'Log.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.count_certCost
-
-/--
-info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
-
-/--
-info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.total_subset_provenance_threshold
-
-/--
-info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.openSurface_partition
-
-
-/--
-info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.distance_anti_evidence_of_provenance_threshold
-
-/--
-info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.total_necessary
-
-/--
-info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.distance_diamond_shared
-
-/--
-info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.forced_of_readsLift
-
-/--
-info: 'Factoring.conservation_determined_iff' depends on axioms: [Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.conservation_determined_iff
-
-/--
-info: 'Factoring.conservation_monotone_iff' depends on axioms: [Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.conservation_monotone_iff
-
-/--
-info: 'Factoring.conservation_certifiable_iff' depends on axioms: [Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.conservation_certifiable_iff
-
-/--
-info: 'Factoring.divergence_monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.divergence_monotone
-
-/--
-info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Lifting.lift_snapshot_scheme_iff
-
-/--
-info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.NormalForm.log_normal_form
-
-/--
-info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.NormalForm.incl_normal_form
-
-/--
-info: 'Effective.Pins.stuck_pinned' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Pins.stuck_pinned
-
-/--
-info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Pins.joint_not_certifiable
-
-/--
-info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.NoBestRepair.no_least_above
-
-/--
-info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.NoBestRepair.no_greatest_below
-
-/--
-info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Clocks.iInter_member_not_certifiable
-
-/--
-info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
--/
-#guard_msgs in
-#print axioms Factoring.enduringScheme_imageSound_iff
-
-/--
-info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.LiftChain.verifierOf_spec
-
-/--
-info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.LiftChain.andScheme_enduringSound
-
-/--
-info: 'Effective.PositionalHonest.term_positive_sound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.term_positive_sound
-
-/--
-info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
-
-/--
-info: 'Effective.PositionalHonest.checkedFixed_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.checkedFixed_cannot_overclaim
-
-/--
-info: 'Effective.PositionalHonest.checkedMoving_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.checkedMoving_cannot_overclaim
-
-/--
-info: 'Factoring.holdsG_and' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.holdsG_and
-
-/--
-info: 'Factoring.holdsG_or' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.holdsG_or
-
-/--
-info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.holdsG_not
-
-/--
-info: 'Factoring.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.no_exact_rule
-
-/--
-info: 'Effective.Profiles.no_exact_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.no_exact_ruleG
-
-/--
-info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.and_det_summary_injective
-
-/--
-info: 'Factoring.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.and_mono_summary_injective
-
-/--
-info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.or_det_summary_injective
-
-/--
-info: 'Factoring.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.exact_not_rule
-
-/--
-info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.TaggedG.no_overclaim
-
-/--
-info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.terms_realize_profiles
-
-/--
-info: 'Effective.Profiles.and_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.and_optimalG
-
-/--
-info: 'Effective.Profiles.or_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.or_optimalG
-
-/--
-info: 'Effective.Profiles.not_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.not_optimalG
-
-/--
-info: 'Effective.Profiles.sound_rules_belowG' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Profiles.sound_rules_belowG
-
-/--
-info: 'Log.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Positional.isLocalHom_iff_fold
-
-/--
-info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.representation
-
-/--
-info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+`Classical.choice`, `Quot.sound`), and this file fails the build otherwise.
+It is the artifact's front matter: the reading order, the names, the laws
+and what each rests on, and every flagship pinned part by part, by its
+statement and its axiom footprint. It imports every library, so it is a
+library of its own, and `lake build` runs it every time.
+
+## Reading order
+
+The development is one argument in eight parts. Each library opens with its
+part's question, says which components of the model the part forces,
+absorbs or takes as given, and maps its modules in reading order.
+
+1. When can a claim be verified for good? `Core.Verification`: the model,
+   the three conditions, and the characterization.
+2. Why is the model what it is? `Core.Parameters`, opening with the
+   component table (`Core.Parameters.Signature`): each component of the
+   model is forced, absorbed, one of the three settings, a clause of the
+   problem, or one of the three regularity hypotheses.
+3. What happens to a claim under operations? `Core.Operations`.
+4. When verification fails, whom must you trust? `Core.Owed`.
+5. What happens when a claim is carried to another record? `Core.Carrying`.
+6. The log, and the claims with small certificates. `Log`.
+7. The evidence record, and what an artifact stands on. `Evidence`.
+8. The computable stratum. `Effective`, the one library that imports
+   Mathlib.
+
+Each part of `Core` ends with its running example, the log, in a module of
+its own named `AtTheLog`. The checks below run last; each gate's module
+states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
+`Checks.ListsOnly`, `Checks.Directions`).
+
+## Names
+
+One entry per word the paper uses, with the Lean it names. Names are in
+`Factoring` unless qualified.
+
+* *the characterization*: `characterization`, with its snapshot leg
+  `snapshot`.
+* *the gate*: `Certifiable.determined`, a certifiable claim is determined.
+* *factor*: `Factor`, the three conditions as an index, `determination`,
+  `certifiability` and `monotonicity`.
+* *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
+  the party a claim owes when that condition fails.
+* *trust owed*: `Owes`.
+* *profile*: `Profile`, a point of the cube over (determined, certifiable
+  given the context, monotone).
+* *the non-crossing theorem*: `non_crossing`. Its eight lines are the
+  observer's settings: the context hidden or recorded, the stratum or the
+  oracle, the growth or equality. Its three edges are the pick-two corners
+  (`determination_face`, `stratum_face`, `growth_face`).
+* *scheme*: `Scheme`, a verifier with its certificate type, its membership in
+  the stratum and its completeness. `Verifiable` is the existence of one
+  sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
+  growth (`SnapshotSound`, `EnduringSound`).
+* *the commitment*: `Commitment`, the record up to mutual growth, for a
+  preorder (`ker_nbhd`).
+* *monimograph*: a record whose growth satisfies `ErasesNothing`.
+* *the presence claim*: `present`.
+* *co-safety*: at the log, the monotone claims are the complements of safety
+  properties; in general, they are the up-sets of growth.
+* *Recording*: the paper's grouping of two laws, Least owed and
+  Conservation.
+* *the monimic calculus*: the fold calculus, query terms over a record typed
+  over the cube (`Log.PositionalGrammar`).
+* *the evidence record*: part 7, `Evidence`.
+* *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
+* *the provenance threshold*: `Evidence.ProvenanceThreshold`.
+
+## The laws
+
+Fourteen laws, each registered by the declarations that state its necessity
+form (`Checks.Laws`):
+
+* Determination: `Verifiable.determined`, `Certifiable.determined`.
+* Certifiability: `Verifiable.certifiable`.
+* Endurance: `Verifiable.monotone`.
+* Incompressibility: `binding_forced_of_uniform_soundness`,
+  `no_uniform_soundness_over_bool`, `prefix_commitment_binds`.
+* Erasure: `presence_endures_iff_erases_nothing`.
+* Admission: `writeOnce_iff`.
+* Refutation: `asOfStar_verifiable`, `refuted_verifiable`. The pin's
+  monotonicity along the closure of growth is `asOf_joint_monotone`; the
+  as-of verdict's endurance is `asOfStar_verifiable`.
+* Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
+  `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`.
+* Grounding: `Evidence.no_seed_discharged`, `Evidence.seeds_always_residual`,
+  `Evidence.seeds_least`, `Evidence.attainable_iff`.
+* Least owed: `record_all_least_owed`.
+* Conservation: `neutral_cannot_cure`,
+  `Effective.Conservation.erasurePullback_certifiable_iff`.
+* Image: `forced_of_readsLift`, `enduringScheme_imageSound_iff`.
+* Composition: `no_exact_rule`, `and_det_summary_injective`,
+  `and_mono_summary_injective`, `or_det_summary_injective`, `exact_not_rule`,
+  `Effective.Profiles.sound_rules_belowG`.
+* Boundary: `Log.PositionalBoundary.representation`.
+
+`#rests_on` reads each law's proofs and prints the laws they rest on, and
+the block below pins its output. An edge means a proof cites the law,
+directly or through lemmas no law registers; the traversal stops at a law's
+declarations, so it reads one level deep. A law a proof takes as a
+hypothesis is no edge: Refutation assumes growth that erases nothing
+(`ErasesNothing`) and does not rest on Erasure.
 -/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.representation_flat
-
-/--
-info: 'Log.Width.width_iff' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Log.Width.width_iff
-
-/--
-info: 'Log.Width.pointScheme_enduringSound' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Log.Width.pointScheme_enduringSound
-
-/--
-info: 'Log.Width.pointScheme_cost' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Width.pointScheme_cost
-
-/--
-info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Width.twoPointEq_width
-
-
-/--
-info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.compactMonoid
-
-/--
-info: 'Log.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.compactRange_prefix_le
-
-/--
-info: 'Log.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalBoundary.peak_count_not_flat
-
-/--
-info: 'Log.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.compactPrefixClaim
-
-/--
-info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.compactPrefixScheme_certLen
-
-/--
-info: 'Log.Consistency.compactRoot' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Log.Consistency.compactRoot
-
-/--
-info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.extends_of_accepted
-
-/--
-info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.entriesComb_rootBinding
-
-
-/--
-info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.compactWindow_representation
-
-/--
-info: 'Log.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.accepted_verifies
-
-/--
-info: 'Log.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.compact_nonOverRevealing
-
-/--
-info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.coverage
-
-/--
-info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.coverage_moving
-
-/--
-info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalGrammar.adequacy_nominative
-
-
-/--
-info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.positionalWindowScheme_certCost
-
-/--
-info: 'Log.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.PositionalWindow.list_not_foldBounded
-
-/--
-info: 'Log.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.OffImage.positionalWindowScheme_not_imageSound
-
-/--
-info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.compact_foldBounded
-
-/--
-info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Log.Consistency.compactPrefixScheme_certCost
-
-/--
-info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Necessity.drop_permanence
-
-/--
-info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Necessity.drop_checkability
-
-/--
-info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Effective.Necessity.context_factor_live
-
-/--
-info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Necessity.drop_context_unsound
-
-/--
-info: 'Factoring.record_more_keeps' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.record_more_keeps
-
-/--
-info: 'Factoring.record_more_keeps_certifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.record_more_keeps_certifiable
-
-/--
-info: 'Factoring.record_more_gains' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.record_more_gains
-
-/--
-info: 'Factoring.record_all_least_owed' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.record_all_least_owed
-
-/--
-info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.non_crossing
-
-/--
-info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.owes_iff_setting
-
-/--
-info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Factoring.verdicts_iff_profile
-
-/--
-info: 'Factoring.determination_face' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.determination_face
-
-/--
-info: 'Factoring.stratum_face' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.stratum_face
-
-/--
-info: 'Factoring.growth_face' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.growth_face
-
-/--
-info: 'Factoring.repair_determination' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.repair_determination
-
-/--
-info: 'Factoring.repair_monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.repair_monotone
-
-/--
-info: 'Factoring.repair_certifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.repair_certifiable
-
-/--
-info: 'Factoring.design_S_G' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.design_S_G
-
-/--
-info: 'Factoring.design_S_Eq' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.design_S_Eq
-
-/--
-info: 'Factoring.design_oracle_G' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.design_oracle_G
-
-/--
-info: 'Factoring.design_oracle_Eq' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.design_oracle_Eq
-
-/--
-info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.owes_witness_iff
-
-/--
-info: 'Factoring.asOf_joint_monotone' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.asOf_joint_monotone
-
-/--
-info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.asOfStar_verifiable
-
-/--
-info: 'Factoring.normal_form' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.normal_form
-
-/--
-info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.certifiableUnder_iff_given
-
-/--
-info: 'Factoring.certifiable_iff_det_given_at' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.certifiable_iff_det_given_at
-
-/--
-info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Factoring.verifiable_positive_closure
-
-/--
-info: 'Factoring.writeOnce_iff' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.writeOnce_iff
-
-/--
-info: 'Factoring.oneView_agreement_undetermined' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.oneView_agreement_undetermined
-
-/--
-info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Conservation.erasurePullback_certifiable_iff
-
-/--
-info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.Endures.closed_endures
-
-/--
-info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.Endures.endures_not_closed
-
-/--
-info: 'Factoring.refuted_verifiable' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Factoring.refuted_verifiable
-
-/--
-info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.closedClaim_monotone
-
-
-
-
-/--
-info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.linRealization
-
-/--
-info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Evidence.openSurface_of_linRecord
-
-/-! ## What each law rests on
-
-`#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws
-it is built from, by content: a biconditional of the characterization is
-charged only by the half a proof uses. The block below pins that output, so
-a proof that starts or stops resting on a law fails the build. -/
 
 /--
 info: Determination: —
@@ -820,26 +137,2159 @@ Boundary: —
 #guard_msgs in
 #rests_on
 
-/-! ## The paper's own grades, identified
+/-! ## The flagships, part by part
 
-The paper graded by its own grades (`Evidence.SelfInstance`, generated from
-its claim markers) numbers its parts positionally, so its closure is
-identified: no two members share an id. -/
+`#flagship` (`Checks.AxiomScan`) prints a declaration's statement and its
+axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
+moves, or an axiom outside Lean's three, fails the build. Every flagship is
+pinned, and every declaration the law registry names. The hypotheses the
+statements carry are the components part 2's table classifies, the three
+regularity hypotheses among them: the stratum's closure (`Stratum.Closed`),
+a commitment function in the stratum, and the extension check decided in
+it. -/
 
+/-! ### Part 1: when can a claim be verified for good? -/
+
+/--
+info: @Factoring.Certifiable.determined : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {eR : S.Enc R},
+  Factoring.Certifiable S eR φ → Factoring.Determined φ
+---
+info: 'Factoring.Certifiable.determined' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Certifiable.determined
+
+/--
+info: @Factoring.Verifiable.collapse : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {Comm : Type}
+  {eC : S.Enc Comm} {C : R → Comm} {reach : R → R → Prop},
+  (∀ (w : R), reach w w) →
+    Factoring.Verifiable S eC C reach φ →
+      ∃ s, (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ c, s.V (C w) c) ∧ ∀ (w w' : R) (ξ : X), φ w ξ → reach w w' → φ w' ξ
+---
+info: 'Factoring.Verifiable.collapse' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Verifiable.collapse
+
+/--
+info: @Factoring.Verifiable.determined : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {Comm : Type}
+  {eC : S.Enc Comm} {C : R → Comm} {reach : R → R → Prop},
+  (∀ (w : R), reach w w) → Factoring.Verifiable S eC C reach φ → Factoring.Determined φ
+---
+info: 'Factoring.Verifiable.determined' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Verifiable.determined
+
+/--
+info: @Factoring.Verifiable.monotone : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {Comm : Type}
+  {eC : S.Enc Comm} {C : R → Comm} {G : Factoring.Growth R},
+  Factoring.Verifiable S eC C G.grow φ → Factoring.Monotone G φ
+---
+info: 'Factoring.Verifiable.monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Verifiable.monotone
+
+/--
+info: @Factoring.Verifiable.certifiable : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop},
+  S.Closed →
+    ∀ {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} {C : R → Comm},
+      S.Fn eR eC C →
+        ∀ {reach : R → R → Prop},
+          (∀ (w : R), reach w w) → Factoring.Verifiable S eC C reach φ → Factoring.Certifiable S eR φ
+---
+info: 'Factoring.Verifiable.certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Verifiable.certifiable
+
+/--
+info: @Factoring.writeOnce_iff : ∀ {R X : Type} {S : Factoring.Stratum} (G : Factoring.Growth R) (eR : S.Enc R)
+  (φ : R → X → Prop), Factoring.Verifiable S eR id G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.writeOnce_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.writeOnce_iff
+
+/--
+info: @Factoring.enduringVerifier_sound : ∀ {R X : Type} {φ : R → X → Prop} {Comm W : Type} {G : Factoring.Growth R}
+  (Γ : Factoring.Commitment G Comm) {Chk : R → W → Prop},
+  (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ t, Chk w t) →
+    Factoring.Monotone G φ →
+      ∀ (w : R) (c : R × W × Γ.VCProof),
+        Factoring.enduringVerifier Γ Chk (Γ.C w) c → ∀ (w' : R) (ξ : X), G.grow w w' → φ w' ξ
+---
+info: 'Factoring.enduringVerifier_sound' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.enduringVerifier_sound
+
+/--
+info: @Factoring.characterization : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
+      (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          ∀ (φ : R → X → Prop),
+            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.characterization' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.characterization
+
+/--
+info: @Factoring.characterization_of_writeOnce : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
+      (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          ∀ (φ : R → X → Prop),
+            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.characterization_of_writeOnce
+
+/--
+info: @Factoring.snapshot : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (C : R → Comm),
+      (∀ (w w' : R), C w = C w' → w = w') →
+        S.Fn eR eC C →
+          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+            ∀ (φ : R → X → Prop), Factoring.Verifiable S eC C Eq φ ↔ Factoring.Certifiable S eR φ
+---
+info: 'Factoring.snapshot' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.snapshot
+
+/--
+info: @Factoring.oracle_certifiable_iff : ∀ {R X : Type} (φ : R → X → Prop),
+  Factoring.Certifiable Factoring.oracle () φ ↔ Factoring.Determined φ
+---
+info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.oracle_certifiable_iff
+
+/--
+info: @Factoring.unique_fibred : ∀ {Claim : Type} (Det Cert Mono : Claim → Prop) (V : Bool → Bool → Claim → Prop),
+  (∀ (φ : Claim), V false false φ ↔ Det φ) →
+    (∀ (φ : Claim), V true false φ ↔ Det φ ∧ Cert φ) →
+      (∀ (φ : Claim), V false true φ ↔ Det φ ∧ Mono φ) →
+        ∀ (A : Claim → Prop) (B : Bool → (φ : Claim) → A φ → Prop) (C : Bool → Claim → Prop),
+          (∀ (s g : Bool) (φ : Claim), V s g φ ↔ ∃ (a : A φ), B s φ a ∧ C g φ) →
+            (∀ (φ : Claim) (a : A φ), B false φ a) →
+              (∀ (φ : Claim), C false φ) →
+                (∀ (φ : Claim), A φ ↔ Det φ) ∧
+                  (∀ (φ : Claim) (a : A φ), B true φ a ↔ Cert φ) ∧ ∀ (φ : Claim), Det φ → (C true φ ↔ Mono φ)
+---
+info: 'Factoring.unique_fibred' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.unique_fibred
+
+/-! ### Part 2: why is the model what it is? -/
+
+/--
+info: @Factoring.binding_iff_antisymm : ∀ {R : Type} (G : Factoring.Growth R),
+  (∀ (a b c : R), G.grow a b → G.grow b c → G.grow a c) →
+    ((∀ (Comm : Type) (Γ : Factoring.Commitment G Comm) (w w' : R), Γ.C w = Γ.C w' → w = w') ↔
+      ∀ (w w' : R), G.grow w w' → G.grow w' w → w = w')
+---
+info: 'Factoring.binding_iff_antisymm' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.binding_iff_antisymm
+
+/--
+info: @Factoring.binding_forced_of_uniform_soundness : ∀ {R Comm : Type} (Cw : R → Comm),
+  (∀ (ψ : R → Prop), ∃ Proof V, (∀ (w : R), ψ w → ∃ c, V (Cw w) c) ∧ ∀ (w : R) (c : Proof), V (Cw w) c → ψ w) →
+    ∀ (w w' : R), Cw w = Cw w' → w = w'
+---
+info: 'Factoring.binding_forced_of_uniform_soundness' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.binding_forced_of_uniform_soundness
+
+/--
+info: @Factoring.presence_endures_iff_erases_nothing : ∀ {Entry Context : Type} [Nonempty Context]
+  (G : Factoring.Growth (Factoring.Record Entry)) {Comm : Type} (Γ : Factoring.Commitment G Comm),
+  Factoring.ErasesNothing G ↔
+    ∀ (e : Entry), Factoring.Verifiable Factoring.oracle () Γ.C G.grow (Factoring.present Context e)
+---
+info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#flagship Factoring.presence_endures_iff_erases_nothing
+
+/--
+info: @Factoring.prefix_commitment_binds : ∀ {Entry Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (w w' : Factoring.Record Entry),
+  Γ.C w = Γ.C w' → w = w'
+---
+info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.prefix_commitment_binds
+
+/--
+info: @Factoring.no_uniform_soundness_over_bool : ∀ {Entry : Type} (e : Entry) (Cw : Factoring.Record Entry → Bool),
+  (∀ (ψ : Factoring.Record Entry → Prop),
+      ∃ Proof V,
+        (∀ (w : Factoring.Record Entry), ψ w → ∃ c, V (Cw w) c) ∧
+          ∀ (w : Factoring.Record Entry) (c : Proof), V (Cw w) c → ψ w) →
+    False
+---
+info: 'Factoring.no_uniform_soundness_over_bool' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.no_uniform_soundness_over_bool
+
+/-! ### Part 3: what happens to a claim under operations? -/
+
+/--
+info: @Factoring.record_more_keeps : ∀ {R X D D' : Type} {o : R → X → D} {o' : R → X → D'} (f : R × D' → D),
+  (∀ (w : R) (ξ : X), o w ξ = f (w, o' w ξ)) →
+    ∀ {φ : R → X → Prop}, Factoring.DeterminedUnder o φ → Factoring.DeterminedUnder o' φ
+---
+info: 'Factoring.record_more_keeps' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.record_more_keeps
+
+/--
+info: @Factoring.record_more_keeps_certifiable : ∀ {R X D D' : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eD : S.Enc D} {eD' : S.Enc D'} {o : R → X → D} {o' : R → X → D'} (f : R × D' → D),
+      S.Fn (S.prod eR eD') eD f →
+        (∀ (w : R) (ξ : X), o w ξ = f (w, o' w ξ)) →
+          ∀ {φ : R → X → Prop}, Factoring.CertifiableUnder S eR eD o φ → Factoring.CertifiableUnder S eR eD' o' φ
+---
+info: 'Factoring.record_more_keeps_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.record_more_keeps_certifiable
+
+/--
+info: @Factoring.record_more_gains : ∀ {R X D D' : Type} {o : R → X → D} {o' : R → X → D'} {w : R} {ξ ξ' : X},
+  o w ξ = o w ξ' → o' w ξ ≠ o' w ξ' → ∃ φ, Factoring.DeterminedUnder o' φ ∧ ¬Factoring.DeterminedUnder o φ
+---
+info: 'Factoring.record_more_gains' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.record_more_gains
+
+/--
+info: @Factoring.certifiableUnder_iff_given : ∀ {R X D : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eX : S.Enc X} {eD : S.Enc D} {o : R → X → D},
+      (S.Fn (S.prod eR eX) eD fun p ↦ o p.1 p.2) →
+        (S.Dec (S.prod eD eD) fun p ↦ p.1 = p.2) →
+          ∀ {φ : R → X → Prop},
+            Factoring.DeterminedUnder o φ →
+              (Factoring.CertifiableUnder S eR eD o φ ↔ Factoring.CertifiableGiven S eR eX φ)
+---
+info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.certifiableUnder_iff_given
+
+/--
+info: @Factoring.certifiable_iff_det_given_at : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} (eX : S.Enc X) {φ : R → X → Prop},
+      Factoring.Certifiable S eR φ ↔ Factoring.Determined φ ∧ Factoring.CertifiableGiven S eR eX φ
+---
+info: 'Factoring.certifiable_iff_det_given_at' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.certifiable_iff_det_given_at
+
+/--
+info: @Factoring.verifiable_positive_closure : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
+      (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          (∀ (φ ψ : R → X → Prop),
+              Factoring.Verifiable S eC Γ.C G.grow φ →
+                Factoring.Verifiable S eC Γ.C G.grow ψ →
+                  Factoring.Verifiable S eC Γ.C G.grow (Factoring.Claim.and φ ψ)) ∧
+            (Factoring.CertifiableOr S eR →
+                ∀ (φ ψ : R → X → Prop),
+                  Factoring.Verifiable S eC Γ.C G.grow φ →
+                    Factoring.Verifiable S eC Γ.C G.grow ψ →
+                      Factoring.Verifiable S eC Γ.C G.grow (Factoring.Claim.or φ ψ)) ∧
+              ∀ (ρ : R → R → Prop),
+                (S.Dec (S.prod eR eR) fun p ↦ ρ p.1 p.2) →
+                  (∀ (w w' w'' : R), ρ w w' → G.grow w' w'' → ρ w w'') →
+                    ∀ (φ : R → X → Prop),
+                      Factoring.Verifiable S eC Γ.C G.grow φ →
+                        Factoring.Verifiable S eC Γ.C G.grow (Factoring.image ρ φ)
+---
+info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.verifiable_positive_closure
+
+/--
+info: @Factoring.holdsG_and : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
+  S.Closed →
+    ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
+      Factoring.HoldsG eR eX G a φ →
+        Factoring.HoldsG eR eX G b ψ → Factoring.HoldsG eR eX G (a.meet b) (Factoring.Claim.and φ ψ)
+---
+info: 'Factoring.holdsG_and' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.holdsG_and
+
+/--
+info: @Factoring.holdsG_or : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R},
+  Factoring.CertifiableOr S (S.prod eR eX) →
+    ∀ {a b : Factoring.Profile} {φ ψ : R → X → Prop},
+      Factoring.HoldsG eR eX G a φ →
+        Factoring.HoldsG eR eX G b ψ → Factoring.HoldsG eR eX G (a.meet b) (Factoring.Claim.or φ ψ)
+---
+info: 'Factoring.holdsG_or' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.holdsG_or
+
+/--
+info: @Factoring.holdsG_not : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X} {G : Factoring.Growth R}
+  {a : Factoring.Profile} {φ : R → X → Prop},
+  Factoring.HoldsG eR eX G a φ → Factoring.HoldsG eR eX G a.neg (Factoring.Claim.not φ)
+---
+info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.holdsG_not
+
+/--
+info: @Factoring.exact_not_rule : ∀ {R X : Type} (S : Factoring.Stratum) (eR : S.Enc R) (G : Factoring.Growth R),
+  ∃ f,
+    ∀ (φ : R → X → Prop),
+      (Factoring.conditions S eR G (Factoring.Claim.not φ),
+          (Factoring.conditions S eR G (Factoring.Claim.not (Factoring.Claim.not φ))).2) =
+        f (Factoring.conditions S eR G φ, (Factoring.conditions S eR G (Factoring.Claim.not φ)).2)
+---
+info: 'Factoring.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.exact_not_rule
+
+/--
+info: @Factoring.and_det_summary_injective : ∀ {R X B : Type},
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∀ (β : (R → X → Prop) → B) (g : B → B → Prop),
+      (∀ (φ ψ : R → X → Prop), Factoring.Determined (Factoring.Claim.and φ ψ) ↔ g (β φ) (β ψ)) → Function.Injective β
+---
+info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.and_det_summary_injective
+
+/--
+info: @Factoring.and_mono_summary_injective : ∀ {R X B : Type} (G : Factoring.Growth R),
+  (∀ (w : R), ∃ w', G.grow w w' ∧ w' ≠ w) →
+    ∀ (β : (R → X → Prop) → B) (g : B → B → Prop),
+      (∀ (φ ψ : R → X → Prop), Factoring.Monotone G (Factoring.Claim.and φ ψ) ↔ g (β φ) (β ψ)) → Function.Injective β
+---
+info: 'Factoring.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.and_mono_summary_injective
+
+/--
+info: @Factoring.or_det_summary_injective : ∀ {R X B : Type},
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∀ (β : (R → X → Prop) → B) (g : B → B → Prop),
+      (∀ (φ ψ : R → X → Prop), Factoring.Determined (Factoring.Claim.or φ ψ) ↔ g (β φ) (β ψ)) → Function.Injective β
+---
+info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.or_det_summary_injective
+
+/--
+info: @Factoring.no_exact_rule : ∀ {Entry Context : Type} (S : Factoring.Stratum) (eR : S.Enc (Factoring.Record Entry)),
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∀ (e : Entry),
+      (¬∃ f,
+            ∀ (φ ψ : Factoring.Claim Entry Context),
+              Factoring.conditions S eR (Factoring.prefixGrowth Entry) (Factoring.Claim.and φ ψ) =
+                f (Factoring.conditions S eR (Factoring.prefixGrowth Entry) φ)
+                  (Factoring.conditions S eR (Factoring.prefixGrowth Entry) ψ)) ∧
+        (¬∃ f,
+              ∀ (φ ψ : Factoring.Claim Entry Context),
+                Factoring.conditions S eR (Factoring.prefixGrowth Entry) (Factoring.Claim.or φ ψ) =
+                  f (Factoring.conditions S eR (Factoring.prefixGrowth Entry) φ)
+                    (Factoring.conditions S eR (Factoring.prefixGrowth Entry) ψ)) ∧
+          ¬∃ f,
+              ∀ (φ : Factoring.Claim Entry Context),
+                Factoring.conditions S eR (Factoring.prefixGrowth Entry) (Factoring.Claim.not φ) =
+                  f (Factoring.conditions S eR (Factoring.prefixGrowth Entry) φ)
+---
+info: 'Factoring.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.no_exact_rule
+
+/-! ### Part 4: when verification fails, whom must you trust?
+
+The eight settings of `non_crossing` and the four lines of a design are
+pinned here, each with only its own premises; that is the claim D3 of
+`Checks.Directions` states. -/
+
+/--
+info: @Factoring.record_all_least_owed : ∀ {R X D : Type} {S : Factoring.Stratum} (G : Factoring.Growth R) {A : Type}
+  {eR : S.Enc R} {eX : S.Enc X} (rec : R → X → A) (d : R × A → D) (φ : R → X → Prop) (f : Factoring.Factor),
+  Factoring.Owes S eR eX G rec φ f → Factoring.Owes S eR eX G (fun w ξ ↦ d (w, rec w ξ)) φ f
+---
+info: 'Factoring.record_all_least_owed' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.record_all_least_owed
+
+/--
+info: @Factoring.non_crossing_hidden_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  {eR : S.Enc R} {eC : S.Enc Comm},
+  S.Closed →
+    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          ∀ (φ : R → X → Prop),
+            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.non_crossing_hidden_S_G' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_hidden_S_G
+
+/--
+info: @Factoring.non_crossing_hidden_S_eq : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eR : S.Enc R}
+  {eC : S.Enc Comm},
+  S.Closed →
+    ∀ (C : R → Comm),
+      S.Fn eR eC C →
+        (∀ (w w' : R), C w = C w' → w = w') →
+          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+            ∀ (φ : R → X → Prop), Factoring.Verifiable S eC C Eq φ ↔ Factoring.Certifiable S eR φ
+---
+info: 'Factoring.non_crossing_hidden_S_eq' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_hidden_S_eq
+
+/--
+info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
+  Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_hidden_oracle_G
+
+/--
+info: @Factoring.non_crossing_hidden_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
+  (∀ (w w' : R), C w = C w' → w = w') →
+    ∀ (φ : R → X → Prop), Factoring.Verifiable Factoring.oracle () C Eq φ ↔ Factoring.Determined φ
+---
+info: 'Factoring.non_crossing_hidden_oracle_eq' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_hidden_oracle_eq
+
+/--
+info: @Factoring.non_crossing_recorded_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
+  S.Closed →
+    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            ∀ (φ : R → X → Prop),
+              Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
+                Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.non_crossing_recorded_S_G' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_recorded_S_G
+
+/--
+info: @Factoring.non_crossing_recorded_S_eq : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eR : S.Enc R}
+  {eX : S.Enc X} {eC : S.Enc Comm},
+  S.Closed →
+    ∀ (C : R → Comm),
+      S.Fn eR eC C →
+        (∀ (w w' : R), C w = C w' → w = w') →
+          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+              ∀ (φ : R → X → Prop),
+                Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (C p.1, p.2)) Eq (Factoring.recorded φ) ↔
+                  Factoring.CertifiableGiven S eR eX φ
+---
+info: 'Factoring.non_crossing_recorded_S_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_recorded_S_eq
+
+/--
+info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
+  Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
+    Factoring.Monotone G φ
+---
+info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_recorded_oracle_G
+
+/--
+info: @Factoring.non_crossing_recorded_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
+  (∀ (w w' : R), C w = C w' → w = w') →
+    ∀ (φ : R → X → Prop),
+      Factoring.Verifiable Factoring.oracle () (fun p ↦ (C p.1, p.2)) Eq (Factoring.recorded φ) ↔ True
+---
+info: 'Factoring.non_crossing_recorded_oracle_eq' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing_recorded_oracle_eq
+
+/--
+info: @Factoring.non_crossing : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R}
+  {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop),
+  (S.Closed →
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ)) ∧
+    (S.Closed →
+        S.Fn eR eC Γ.C →
+          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+              (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Certifiable S eR φ)) ∧
+      (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ) ∧
+        ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+            (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔ Factoring.Determined φ)) ∧
+          (S.Closed →
+              S.Fn eR eC Γ.C →
+                (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+                  (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+                    (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
+                        (Factoring.recorded φ) ↔
+                      Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ)) ∧
+            (S.Closed →
+                S.Fn eR eC Γ.C →
+                  (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+                    (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+                      (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+                        (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
+                          Factoring.CertifiableGiven S eR eX φ)) ∧
+              (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
+                  Factoring.Monotone G φ) ∧
+                ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔ True))
+---
+info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.non_crossing
+
+/--
+info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
+  ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+      (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.determination ↔
+        ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq φ)) ∧
+    (S.Closed →
+        S.Fn eR eC Γ.C →
+          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+                (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.certifiability ↔
+                  ¬Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ))) ∧
+      (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.monotonicity ↔
+        ¬Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ))
+---
+info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.owes_iff_setting
+
+/--
+info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
+  S.Closed →
+    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
+      S.Fn eR eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+                ∀ (φ ψ : R → X → Prop),
+                  (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Verifiable S eC Γ.C G.grow ψ) ∧
+                      (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Verifiable S eC Γ.C Eq ψ) ∧
+                        (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔
+                            Factoring.Verifiable Factoring.oracle () Γ.C G.grow ψ) ∧
+                          (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔
+                              Factoring.Verifiable Factoring.oracle () Γ.C Eq ψ) ∧
+                            (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
+                                  (Factoring.recorded φ) ↔
+                                Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
+                                  (Factoring.recorded ψ)) ∧
+                              (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
+                                  Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded ψ)) ∧
+                                (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
+                                      (Factoring.recorded φ) ↔
+                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
+                                      (Factoring.recorded ψ)) ∧
+                                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔
+                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded ψ)) ↔
+                    (Factoring.Determined φ ↔ Factoring.Determined ψ) ∧
+                      (Factoring.CertifiableGiven S eR eX φ ↔ Factoring.CertifiableGiven S eR eX ψ) ∧
+                        (Factoring.Monotone G φ ↔ Factoring.Monotone G ψ)
+---
+info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdicts_iff_profile
+
+/--
+info: @Factoring.determination_face : ∀ {R X : Type} {φ : R → X → Prop},
+  ¬Factoring.Determined φ →
+    ∀ {T : Factoring.Stratum} {Comm' : Type} {e : T.Enc Comm'} (C : R → Comm') {reach : R → R → Prop},
+      (∀ (w : R), reach w w) → ¬Factoring.Verifiable T e C reach φ
+---
+info: 'Factoring.determination_face' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.determination_face
+
+/--
+info: @Factoring.growth_face : ∀ {R X : Type} {G : Factoring.Growth R} {φ : R → X → Prop},
+  ¬Factoring.Monotone G φ →
+    (∀ {T : Factoring.Stratum} {Comm : Type} (e : T.Enc Comm) (C : R → Comm), ¬Factoring.Verifiable T e C G.grow φ) ∧
+      ∀ {T : Factoring.Stratum} {Comm : Type} (e : T.Enc Comm) (C : R × X → Comm),
+        ¬Factoring.Verifiable T e C (Factoring.withCtx G).grow (Factoring.recorded φ)
+---
+info: 'Factoring.growth_face' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.growth_face
+
+/--
+info: @Factoring.stratum_face : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {φ : R → X → Prop},
+      (¬Factoring.Certifiable S eR φ →
+          ∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm) {reach : R → R → Prop},
+            S.Fn eR e C → (∀ (w : R), reach w w) → ¬Factoring.Verifiable S e C reach φ) ∧
+        ∀ (eX : S.Enc X),
+          ¬Factoring.CertifiableGiven S eR eX φ →
+            ∀ {Comm : Type} (e : S.Enc Comm) (C : R × X → Comm) {reach : R × X → R × X → Prop},
+              S.Fn (S.prod eR eX) e C →
+                (∀ (p : R × X), reach p p) → ¬Factoring.Verifiable S e C reach (Factoring.recorded φ)
+---
+info: 'Factoring.stratum_face' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.stratum_face
+
+/--
+info: @Factoring.design_S_G : ∀ {R X D : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm}
+      (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (eπ : S.Enc Γ.VCProof),
+      S.Fn (S.prod eR eD) eC Γ.C →
+        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+          ∀ (φ : R → X → Prop),
+            Factoring.VerifiableUnder S eC Γ.C (Factoring.designGrowth G o).grow o φ ↔
+              Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.design_S_G' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.design_S_G
+
+/--
+info: @Factoring.design_S_Eq : ∀ {R X D : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (C : R × D → Comm),
+      (∀ (p q : R × D), C p = C q → p = q) →
+        S.Fn (S.prod eR eD) eC C →
+          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+            ∀ (φ : R → X → Prop), Factoring.VerifiableUnder S eC C Eq o φ ↔ Factoring.CertifiableUnder S eR eD o φ
+---
+info: 'Factoring.design_S_Eq' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.design_S_Eq
+
+/--
+info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (φ : R → X → Prop),
+  Factoring.VerifiableUnder Factoring.oracle () Γ.C (Factoring.designGrowth G o).grow o φ ↔
+    Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.design_oracle_G' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.design_oracle_G
+
+/--
+info: @Factoring.design_oracle_Eq : ∀ {R X D : Type} {o : R → X → D} {Comm : Type} (C : R × D → Comm),
+  (∀ (p q : R × D), C p = C q → p = q) →
+    ∀ (φ : R → X → Prop), Factoring.VerifiableUnder Factoring.oracle () C Eq o φ ↔ Factoring.DeterminedUnder o φ
+---
+info: 'Factoring.design_oracle_Eq' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.design_oracle_Eq
+
+/--
+info: @Factoring.owes_witness_iff : ∀ {R X D : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {o : R → X → D}
+  {eR : S.Enc R} {eX : S.Enc X} {Comm : Type} (C : R × D → Comm),
+  (∀ (p q : R × D), C p = C q → p = q) →
+    ∀ (φ : R → X → Prop),
+      Factoring.Owes S eR eX G o φ Factoring.Factor.determination ↔
+        ¬Factoring.VerifiableUnder Factoring.oracle () C Eq o φ
+---
+info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.owes_witness_iff
+
+/--
+info: @Factoring.repair_determination : ∀ {R X : Type} {φ : R → X → Prop},
+  ¬Factoring.Determined φ →
+    ∀ {T : Factoring.Stratum} {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {reach : R → R → Prop},
+      (∀ (w : R), reach w w) →
+        ∀ (φ' : R → X → Prop), Factoring.Verifiable T e C reach φ' → Factoring.Determined φ' ∧ φ' ≠ φ
+---
+info: 'Factoring.repair_determination' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.repair_determination
+
+/--
+info: @Factoring.repair_monotone : ∀ {R X : Type} {G : Factoring.Growth R} {φ : R → X → Prop},
+  ¬Factoring.Monotone G φ →
+    ∀ {T : Factoring.Stratum} {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {Comm' : Type} (e' : T.Enc Comm')
+      (C' : R × X → Comm') (φ' : R → X → Prop),
+      (Factoring.Verifiable T e C G.grow φ' → Factoring.Monotone G φ' ∧ φ' ≠ φ) ∧
+        (Factoring.Verifiable T e' C' (Factoring.withCtx G).grow (Factoring.recorded φ') →
+          Factoring.Monotone G φ' ∧ φ' ≠ φ)
+---
+info: 'Factoring.repair_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.repair_monotone
+
+/--
+info: @Factoring.repair_certifiable : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eX : S.Enc X} {φ : R → X → Prop},
+      ¬Factoring.CertifiableGiven S eR eX φ →
+        ∀ (φ' : R → X → Prop),
+          (∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm) {reach : R → R → Prop},
+              S.Fn eR e C →
+                (∀ (w : R), reach w w) →
+                  Factoring.Verifiable S e C reach φ' → Factoring.CertifiableGiven S eR eX φ' ∧ φ' ≠ φ) ∧
+            ∀ {Comm : Type} (e : S.Enc Comm) (C : R × X → Comm) {reach : R × X → R × X → Prop},
+              S.Fn (S.prod eR eX) e C →
+                (∀ (p : R × X), reach p p) →
+                  Factoring.Verifiable S e C reach (Factoring.recorded φ') →
+                    Factoring.CertifiableGiven S eR eX φ' ∧ φ' ≠ φ
+---
+info: 'Factoring.repair_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.repair_certifiable
+
+/--
+info: @Factoring.asOf_joint_monotone : ∀ {R X : Type} (G : Factoring.Growth R) (φ : R → X → Prop),
+  Factoring.UniformPin (Factoring.Monotone (Factoring.withCtx G)) fun w_t ↦ Factoring.asOfStar G w_t φ
+---
+info: 'Factoring.asOf_joint_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.asOf_joint_monotone
+
+/--
+info: @Factoring.asOfStar_verifiable : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} (Γ : Factoring.Commitment G Comm)
+  (w_t : R) {φ : R → X → Prop},
+  Factoring.Determined φ → Factoring.Verifiable Factoring.oracle () Γ.C G.grow (Factoring.asOfStar G w_t φ)
+---
+info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.asOfStar_verifiable
+
+/--
+info: @Factoring.normal_form : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {eR : S.Enc R},
+      (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
+        ∀ (φ : R → X → Prop),
+          Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ ↔
+            ∃ A, Factoring.Certifiable S eR A ∧ ∀ (w : R) (ξ : X), φ w ξ ↔ Factoring.image G.star A w ξ
+---
+info: 'Factoring.normal_form' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.normal_form
+
+/--
+info: @Factoring.refuted_verifiable : ∀ {Entry Context : Type} {G : Factoring.Growth (Factoring.Record Entry)},
+  Factoring.ErasesNothing G →
+    ∀ {Comm : Type} (Γ : Factoring.Commitment G Comm) (v : Entry) (refutes : Entry → Prop),
+      Factoring.Verifiable Factoring.oracle () Γ.C G.grow fun w x ↦ v ∈ w ∧ ∃ e ∈ w, refutes e
+---
+info: 'Factoring.refuted_verifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.refuted_verifiable
+
+/-! ### Part 5: what happens when a claim is carried to another record? -/
+
+/--
+info: @Factoring.conservation_determined_iff : ∀ {R R' X : Type} (r : R' → R) (s : R → R'),
+  (∀ (w : R), r (s w) = w) → ∀ {φ : R → X → Prop}, Factoring.Determined (Factoring.reindex r φ) ↔ Factoring.Determined φ
+---
+info: 'Factoring.conservation_determined_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.conservation_determined_iff
+
+/--
+info: @Factoring.conservation_monotone_iff : ∀ {R R' X : Type} {G : Factoring.Growth R} {G' : Factoring.Growth R'}
+  (r : R' → R) (s : R → R'),
+  (∀ (w : R), r (s w) = w) →
+    (∀ (w w' : R'), G'.grow w w' → G.grow (r w) (r w')) →
+      (∀ (w w' : R), G.grow w w' → G'.grow (s w) (s w')) →
+        ∀ {φ : R → X → Prop}, Factoring.Monotone G' (Factoring.reindex r φ) ↔ Factoring.Monotone G φ
+---
+info: 'Factoring.conservation_monotone_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.conservation_monotone_iff
+
+/--
+info: @Factoring.conservation_certifiable_iff : ∀ {R R' X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eR' : S.Enc R'} (r : R' → R) (s : R → R'),
+      (∀ (w : R), r (s w) = w) →
+        S.Fn eR' eR r →
+          S.Fn eR eR' s →
+            ∀ {φ : R → X → Prop}, Factoring.Certifiable S eR' (Factoring.reindex r φ) ↔ Factoring.Certifiable S eR φ
+---
+info: 'Factoring.conservation_certifiable_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.conservation_certifiable_iff
+
+/--
+info: @Factoring.forced_of_readsLift : ∀ {EA EB CommA : Type} (embed : CommA → EB),
+  (∀ (h h' : CommA), embed h = embed h' → h = h') →
+    ∀ (CA : Factoring.Record EA → CommA) {ψ : Factoring.Record EA → Prop} {P : Type} (V : CommA → P → Prop),
+      Factoring.ReadsLift embed CA ψ V →
+        (∀ (wA : Factoring.Record EA), ψ wA → ∃ c, V (CA wA) c) ∧ ∀ (h : CommA) (c : P), V h c → ∃ wA, CA wA = h ∧ ψ wA
+---
+info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.forced_of_readsLift
+
+/--
+info: @Factoring.LiftChain.verifierOf_spec : ∀ {E Comm : Type} {C : Factoring.Record E → Comm} {ψ : Factoring.Record E → Prop}
+  (ch : Factoring.LiftChain E Comm C ψ), ch.verifierOf.ImageSound
+---
+info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.LiftChain.verifierOf_spec
+
+/--
+info: @Factoring.LiftChain.andScheme_enduringSound : ∀ {Context EA CommA EB CommB : Type} {CA : Factoring.Record EA → CommA}
+  {ψ : Factoring.Record EA → Prop} {G : Factoring.Growth (Factoring.Record EB)},
+  Factoring.ErasesNothing G →
+    ∀ (prev : Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB) {φ : Factoring.Claim EB Context},
+      Factoring.Monotone G φ →
+        ∀ (W : Type) (Chk : Factoring.Record EB → W → Prop)
+          (hChkφ : ∀ (w : Factoring.Record EB) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment G CommB),
+          Factoring.EnduringSound G (prev.andScheme embed W Chk hChkφ Γ)
+---
+info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.LiftChain.andScheme_enduringSound
+
+/--
+info: @Factoring.enduringScheme_imageSound_iff : ∀ {Context : Type} [inst : Nonempty Context] {R Comm : Type}
+  {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm),
+  Factoring.VCImageSound Γ ↔
+    ∀ (φ : R → Context → Prop) (hd : Factoring.Determined φ),
+      Factoring.Monotone G φ →
+        ∀ (W : Type) (Chk : R → W → Prop) (hChk : ∀ (w : R) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t) (h : Comm)
+          (c : (Factoring.enduringScheme Γ φ W Chk hChk).Proof),
+          (Factoring.enduringScheme Γ φ W Chk hChk).V h c → ∃ w, Γ.C w = h ∧ Factoring.determinedProj φ hd w
+---
+info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
+-/
+#guard_msgs in
+#flagship Factoring.enduringScheme_imageSound_iff
+
+/--
+info: @Factoring.oneView_agreement_undetermined : ∀ {R : Type} (G : Factoring.Growth R) {a b : R},
+  ¬Factoring.Consistent G a b → ¬Factoring.Determined fun w ξ ↦ Factoring.Consistent G w ξ
+---
+info: 'Factoring.oneView_agreement_undetermined' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.oneView_agreement_undetermined
+
+/--
+info: @Factoring.divergence_monotone : ∀ {R R' X : Type} {G : Factoring.Growth R} {G' : Factoring.Growth R'},
+  (∀ (a b c : R), G.grow a b → G.grow b c → G.grow a c) →
+    (∀ (a b c : R), G.grow a c → G.grow b c → Factoring.Consistent G a b) →
+      ∀ (p₁ p₂ : R' → R),
+        (∀ (w w' : R'), G'.grow w w' → G.grow (p₁ w) (p₁ w')) →
+          (∀ (w w' : R'), G'.grow w w' → G.grow (p₂ w) (p₂ w')) → Factoring.Monotone G' (Factoring.divergeClaim G p₁ p₂)
+---
+info: 'Factoring.divergence_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.divergence_monotone
+
+/--
+info: @Factoring.neutral_cannot_cure : ∀ {Context : Type} (EntryR New : Type) {φ : Factoring.Claim EntryR Context},
+  (¬Factoring.Determined φ → ¬Factoring.Determined (Factoring.erasurePullback EntryR New φ)) ∧
+    (¬Factoring.Monotone (Factoring.prefixGrowth EntryR) φ →
+      ¬Factoring.Monotone (Factoring.prefixGrowth (Factoring.EntryR' EntryR New))
+          (Factoring.erasurePullback EntryR New φ))
+---
+info: 'Factoring.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.neutral_cannot_cure
+
+/--
+info: @Factoring.no_enduring_scheme_for_view_consistency : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (tag : Entry → Bool) (e1 e2 : Entry),
+  tag e1 = true →
+    tag e2 = false →
+      e1 ≠ e2 →
+        ∀ (ξ : Context),
+          ¬Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow (Factoring.splitClaim tag)
+---
+info: 'Factoring.no_enduring_scheme_for_view_consistency' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.no_enduring_scheme_for_view_consistency
+
+/--
+info: @Factoring.oneView_agreement_no_scheme : ∀ {Entry : Type} {e1 e2 : Entry},
+  e1 ≠ e2 →
+    ∀ {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm),
+      ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq fun w ξ ↦ Factoring.viewsConsistent w ξ
+---
+info: 'Factoring.oneView_agreement_no_scheme' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.oneView_agreement_no_scheme
+
+/--
+info: @Factoring.divergence_enduring : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (tag : Entry → Bool),
+  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow (Factoring.splitDiverge tag)
+---
+info: 'Factoring.divergence_enduring' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.divergence_enduring
+
+/--
+info: @Factoring.splitClaim_snapshot : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (tag : Entry → Bool),
+  Factoring.Verifiable Factoring.oracle () Γ.C Eq (Factoring.splitClaim tag)
+---
+info: 'Factoring.splitClaim_snapshot' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.splitClaim_snapshot
+
+/-! ### Part 6: the log, and the claims with small certificates -/
+
+/--
+info: @Log.characterization_oracle : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ : Factoring.Claim Entry Context),
+  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow φ ↔
+    Factoring.Determined φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ
+---
+info: 'Log.characterization_oracle' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.characterization_oracle
+
+/--
+info: @Log.snapshot_oracle : ∀ {Entry Context Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (φ : Factoring.Claim Entry Context), Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔ Factoring.Determined φ
+---
+info: 'Log.snapshot_oracle' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.snapshot_oracle
+
+/--
+info: @Log.endurance_construction : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ : Factoring.Claim Entry Context),
+  Factoring.Determined φ →
+    Factoring.Monotone (Factoring.prefixGrowth Entry) φ →
+      Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow φ
+---
+info: 'Log.endurance_construction' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.endurance_construction
+
+/--
+info: @Log.endurance_iff_monotone : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ : Factoring.Claim Entry Context),
+  Factoring.Determined φ →
+    (Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.prefixGrowth Entry).grow φ ↔
+      Factoring.Monotone (Factoring.prefixGrowth Entry) φ)
+---
+info: 'Log.endurance_iff_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.endurance_iff_monotone
+
+/--
+info: @Log.Positional.isLocalHom_iff_fold : ∀ {Entry : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
+  (h : Log.Positional.Summary M Entry),
+  Log.Positional.IsLocalPositionalHom Γm h ↔
+    ∃ μ,
+      ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+        Log.Positional.positionalFold Γm μ w a b hab hb = h a b w hab hb
+---
+info: 'Log.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Positional.isLocalHom_iff_fold
+
+/--
+info: @Log.PositionalBoundary.representation : ∀ {Entry Comm Val : Type} {M : ℕ → ℕ → Type}
+  (Γm : Log.Positional.PositionalMonoid M) (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Comm → (blk : Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop) (finalize : {a b : ℕ} → M a b → Val)
+  (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
+  Log.PositionalBoundary.QueryLocal q →
+    Log.PositionalBoundary.Sound Γm Γ Op (fun {a b} ↦ finalize) q →
+      Log.PositionalBoundary.Complete Γm Γ Op (fun {a b} ↦ finalize) q →
+        (Log.PositionalBoundary.NonOverRevealing Γm Γ Op fun {a b} ↦ finalize) →
+          ∃ hh,
+            Log.Positional.IsLocalPositionalHom Γm hh ∧
+              ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+                q a b w hab hb = finalize (hh a b w hab hb)
+---
+info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalBoundary.representation
+
+/--
+info: @Log.PositionalBoundary.representation_flat : ∀ {Entry Comm Val M' : Type} (Γflat : Log.FoldMonoid M')
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M' → Prop)
+  (finalize : {x x : ℕ} → M' → Val) (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
+  (∀ (a b a' b' : ℕ) (w w' : Factoring.Record Entry) (hab : a ≤ b) (hb : b ≤ List.length w) (hab' : a' ≤ b')
+      (hb' : b' ≤ List.length w'),
+      Log.Positional.slice w a b = Log.Positional.slice w' a' b' → q a b w hab hb = q a' b' w' hab' hb') →
+    Log.PositionalBoundary.Sound (Log.Positional.flat Γflat) Γ Op finalize q →
+      Log.PositionalBoundary.Complete (Log.Positional.flat Γflat) Γ Op finalize q →
+        Log.PositionalBoundary.NonOverRevealing (Log.Positional.flat Γflat) Γ Op finalize →
+          Log.PositionalBoundary.UnitNonOverRevealing Γflat Γ Op finalize →
+            ∃ μ',
+              ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+                q a b w hab hb = finalize (Log.rangeFold Γflat μ' w a b)
+---
+info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalBoundary.representation_flat
+
+/--
+info: @Log.PositionalBoundary.compactMonoid : {D : Type} →
+  (D → D → D) → Log.Positional.PositionalMonoid (Log.PositionalBoundary.CompactRange D)
+---
+info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalBoundary.compactMonoid
+
+/--
+info: Log.PositionalBoundary.peak_count_not_flat : ¬∃ M Γm μ f,
+    ∀ (w : Factoring.Record Bool) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+      f (Log.foldAll Γm μ (Log.Positional.slice w a b)) =
+        (↑(Log.Positional.positionalFold (Log.PositionalBoundary.compactMonoid xor)
+              (Log.PositionalBoundary.compactMeasure id) w a b hab hb)).length
+---
+info: 'Log.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalBoundary.peak_count_not_flat
+
+/--
+info: @Log.PositionalBoundary.compactRange_prefix_le : ∀ {D : Type} {b : ℕ} (x : Log.PositionalBoundary.CompactRange D 0 b),
+  (↑x).length ≤ b.log2 + 1
+---
+info: 'Log.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalBoundary.compactRange_prefix_le
+
+/--
+info: @Log.PositionalWindow.positionalWindowScheme_certCost : ∀ {Entry : Type} {M : ℕ → ℕ → Type}
+  (Γm : Log.Positional.PositionalMonoid M) {V Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.PositionalWindow.BlockOpener Comm M)
+  (D : Log.Window.Decomposition) (Context : Type) (μ : Log.Positional.PositionalMeasure M Entry)
+  (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V) (P : Log.Window.Block → Prop)
+  (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk),
+  Log.PositionalWindow.OpeningSound Γm Γ Op μ →
+    ∀ (size : Log.PositionalWindow.Size M) (s : ℕ → ℕ),
+      (∀ {i j : ℕ}, i ≤ j → s i ≤ s j) →
+        Log.PositionalWindow.FoldBounded Γm size μ s →
+          ∀ (w : Factoring.Record Entry) (c : List ((blk : Log.Window.Block) × M blk.1 (blk.1 + blk.2))),
+            (Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP).V
+                (Γ.C w) c →
+              Log.PositionalWindow.certCost size c ≤ D.bound a b * s (b - a)
+---
+info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.positionalWindowScheme_certCost
+
+/--
+info: Log.PositionalWindow.list_not_foldBounded : ∀ (E : Type) [Inhabited E] (s : ℕ → ℕ) (k : ℕ),
+  s k < k →
+    ¬Log.PositionalWindow.FoldBounded (Log.Positional.flat (Log.listMonoid E)) (fun x x_1 l ↦ l.length)
+        (Log.Positional.measureOf (Log.Positional.ofListHom fun l ↦ l)) s
+---
+info: 'Log.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.list_not_foldBounded
+
+/--
+info: @Log.PositionalWindow.count_certCost : ∀ {Entry V Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Opc : Log.PositionalWindow.BlockOpener Comm fun x x_1 ↦ ℕ) (p : Entry → Bool) (Dc : Log.Window.Decomposition)
+  (Context : Type) (finalize : ℕ → V) (a b : ℕ) (v : V) (Pc : Log.Window.Block → Prop)
+  (hc :
+    Log.PositionalWindow.OpeningCompleteOn (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc
+      (Log.PositionalWindow.countMeasure p) Pc)
+  (hP : ∀ (a b : ℕ), ∀ blk ∈ Dc.cover a b, Pc blk),
+  Log.PositionalWindow.OpeningSound (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc
+      (Log.PositionalWindow.countMeasure p) →
+    ∀ (w : Factoring.Record Entry) (c : List ((_ : Log.Window.Block) × ℕ)),
+      (Log.PositionalWindow.positionalWindowScheme (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc Dc
+              Context (Log.PositionalWindow.countMeasure p) (fun {a b} n ↦ finalize n) a b v Pc hc hP).V
+          (Γ.C w) c →
+        Log.PositionalWindow.certCost (fun x x_1 n ↦ n.log2 + 1) c ≤ Dc.bound a b * ((b - a).log2 + 1)
+---
+info: 'Log.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.count_certCost
+
+/--
+info: @Log.PositionalWindow.accepted_verifies : ∀ {Entry : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
+  {V Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Log.PositionalWindow.BlockOpener Comm M) (D : Log.Window.Decomposition) (Context : Type)
+  (μ : Log.Positional.PositionalMeasure M Entry) (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V)
+  (P : Log.Window.Block → Prop) (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P)
+  (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm)
+  (c : List ((blk : Log.Window.Block) × M blk.1 (blk.1 + blk.2))),
+  (Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP).V h c →
+    Log.PositionalBoundary.Verify Γm Op.openBlock (fun {a b} ↦ finalize) h a b
+      (List.filter (fun p ↦ decide (0 < p.fst.2)) c) v
+---
+info: 'Log.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.accepted_verifies
+
+/--
+info: @Log.PositionalWindow.compact_nonOverRevealing : ∀ {Entry Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) {Dg : Type} (comb : Dg → Dg → Dg)
+  (Op' : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)),
+  Log.PositionalBoundary.NonOverRevealing (Log.PositionalBoundary.compactMonoid comb) Γ Op'.openBlock fun {a b} ↦
+    Log.PositionalWindow.compactFinalize
+---
+info: 'Log.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.compact_nonOverRevealing
+
+/--
+info: @Log.PositionalWindow.compactWindow_representation : ∀ {Entry Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+  (Op' : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (D : Log.Window.Decomposition)
+  (P : Log.Window.Block → Prop),
+  Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op'
+      (Log.PositionalBoundary.compactMeasure leafOf) P →
+    (∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) →
+      Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op'
+          (Log.PositionalBoundary.compactMeasure leafOf) →
+        ∃ hh,
+          Log.Positional.IsLocalPositionalHom (Log.PositionalBoundary.compactMonoid comb) hh ∧
+            ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+              Log.PositionalWindow.windowQuery (Log.PositionalBoundary.compactMonoid comb)
+                  (Log.PositionalBoundary.compactMeasure leafOf) (fun {a b} ↦ Log.PositionalWindow.compactFinalize) a b
+                  w hab hb =
+                Log.PositionalWindow.compactFinalize (hh a b w hab hb)
+---
+info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalWindow.compactWindow_representation
+
+/--
+info: @Log.Consistency.compactPrefixClaim : {Entry Dg : Type} →
+  (Context : Type) → (Dg → Dg → Dg) → (Entry → Dg) → ℕ → List (Log.Window.Block × Dg) → Factoring.Claim Entry Context
+---
+info: 'Log.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.compactPrefixClaim
+
+/--
+info: @Log.Consistency.compactPrefixScheme_certLen : ∀ {Entry Comm Dg : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
+  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
+  (hc :
+    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
+      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned)
+  (h : Comm) (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
+  (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c → c.length ≤ n.log2 + 1
+---
+info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.compactPrefixScheme_certLen
+
+/--
+info: @Log.Consistency.compact_foldBounded : ∀ {Entry Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg),
+  Log.PositionalWindow.FoldBounded (Log.PositionalBoundary.compactMonoid comb) (fun x x_1 x_2 ↦ (↑x_2).length)
+    (Log.PositionalBoundary.compactMeasure leafOf) fun k ↦ 2 * k.log2 + 1
+---
+info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.compact_foldBounded
+
+/--
+info: @Log.Consistency.compactPrefixScheme_certCost : ∀ {Entry Comm Dg : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
+  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
+  (hc :
+    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
+      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned),
+  Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op
+      (Log.PositionalBoundary.compactMeasure leafOf) →
+    ∀ (w : Factoring.Record Entry)
+      (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
+      (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V (Γ.C w) c →
+        Log.PositionalWindow.certCost (fun x x_1 x_2 ↦ (↑x_2).length) c ≤ n.log2 + 1
+---
+info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.compactPrefixScheme_certCost
+
+/--
+info: @Log.Consistency.extends_of_accepted : ∀ {Entry Comm Dg : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
+  [Nonempty Context] (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+  (hc :
+    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
+      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned),
+  Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op
+      (Log.PositionalBoundary.compactMeasure leafOf) →
+    Log.Consistency.PeakBinding comb leafOf →
+      ∀ (w₀ w : Factoring.Record Entry)
+        (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
+        (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf (List.length w₀)
+                (↑(Log.Positional.positionalFold (Log.PositionalBoundary.compactMonoid comb)
+                    (Log.PositionalBoundary.compactMeasure leafOf) w₀ 0 (List.length w₀) ⋯ ⋯))
+                hc).V
+            (Γ.C w) c →
+          Factoring.Ext w₀ w
+---
+info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.extends_of_accepted
+
+/--
+info: @Log.Consistency.compactRoot : {Dg : Type} →
+  (Dg → Dg → Dg) → Dg → {a b : ℕ} → Log.PositionalBoundary.CompactRange Dg a b → Dg
+---
+info: 'Log.Consistency.compactRoot' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.Consistency.compactRoot
+
+/--
+info: @Log.Consistency.entriesComb_rootBinding : ∀ {Entry : Type},
+  Log.Consistency.RootBinding (fun d1 d2 ↦ d1 ++ d2) [] fun e ↦ [e]
+---
+info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Consistency.entriesComb_rootBinding
+
+/--
+info: @Log.PositionalGrammar.denote_context_blind_empty : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
+  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm) (ξ ξ' : Context),
+  Log.PositionalGrammar.denote Context t [] ξ ↔ Log.PositionalGrammar.denote Context t [] ξ'
+---
+info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalGrammar.denote_context_blind_empty
+
+/--
+info: @Log.PositionalGrammar.no_term_denotes_context_claim : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
+  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (ξ₁ ξ₂ : Context),
+  ξ₁ ≠ ξ₂ → ¬∃ t, Log.PositionalGrammar.denote Context t = fun x ξ ↦ ξ = ξ₁
+---
+info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalGrammar.no_term_denotes_context_claim
+
+/--
+info: @Log.PositionalGrammar.coverage : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
+  {V : Type} {hh : Log.Positional.Summary M Entry},
+  Log.Positional.IsLocalPositionalHom Γm hh →
+    ∀ (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
+      Log.PositionalGrammar.denote Context
+          (Log.PositionalGrammar.PositionalTerm.checkedFixed (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a b v)
+          w ξ ↔
+        ∃ (hab : a ≤ b) (hb : b ≤ List.length w), finalize (hh a b w hab hb) = v
+---
+info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalGrammar.coverage
+
+/--
+info: @Log.PositionalGrammar.coverage_moving : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
+  (Γm : Log.Positional.PositionalMonoid M) {V : Type} {hh : Log.Positional.Summary M Entry},
+  Log.Positional.IsLocalPositionalHom Γm hh →
+    ∀ (finalize : {a b : ℕ} → M a b → V) (a : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
+      Log.PositionalGrammar.denote Context
+          (Log.PositionalGrammar.PositionalTerm.checkedMoving (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a v)
+          w ξ ↔
+        ∃ (ha : a ≤ List.length w), finalize (hh a (List.length w) w ha ⋯) = v
+---
+info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalGrammar.coverage_moving
+
+/--
+info: @Log.PositionalGrammar.adequacy_nominative : ∀ {Entry Context : Type},
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∀ (e : Entry) (p : Factoring.Profile),
+      ∃ M Γm V t,
+        t.profile = p ∧
+          (Factoring.Determined (Log.PositionalGrammar.denote Context t) ↔ p.det = true) ∧
+            (Factoring.Monotone (Factoring.prefixGrowth Entry) (Log.PositionalGrammar.denote Context t) ↔ p.mono = true)
+---
+info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.PositionalGrammar.adequacy_nominative
+
+/--
+info: @Log.Width.width_iff : ∀ {Entry : Type} (k : ℕ) (φ : Factoring.Record Entry → Prop),
+  Log.Width.HasOpenings k φ ↔ Log.Width.WidthDNF k φ
+---
+info: 'Log.Width.width_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Log.Width.width_iff
+
+/--
+info: @Log.Width.pointScheme_enduringSound : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.Width.PointOpener Comm Entry)
+  (hc : Log.Width.PointComplete Γ Op),
+  Log.Width.PointSound Γ Op →
+    ∀ (F : Log.Width.Atoms Entry → Prop) (φ : Factoring.Claim Entry Context)
+      (hφ : ∀ (w : Factoring.Record Entry) (ξ : Context), φ w ξ ↔ ∃ A, F A ∧ Log.Width.Sat A w),
+      Factoring.EnduringSound (Factoring.prefixGrowth Entry) (Log.Width.pointScheme Γ Op hc F φ hφ)
+---
+info: 'Log.Width.pointScheme_enduringSound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Log.Width.pointScheme_enduringSound
+
+/--
+info: @Log.Width.pointScheme_cost : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.Width.PointOpener Comm Entry)
+  (hc : Log.Width.PointComplete Γ Op) {k B : ℕ} (size : Entry → ℕ),
+  (∀ (e : Entry), size e ≤ B) →
+    ∀ (F : Log.Width.Atoms Entry → Prop),
+      (∀ (A : Log.Width.Atoms Entry), F A → List.length A ≤ k) →
+        ∀ (φ : Factoring.Claim Entry Context)
+          (hφ : ∀ (w : Factoring.Record Entry) (ξ : Context), φ w ξ ↔ ∃ A, F A ∧ Log.Width.Sat A w) (h : Comm)
+          (A : Log.Width.Atoms Entry),
+          (Log.Width.pointScheme Γ Op hc F φ hφ).V h A → (List.map (fun p ↦ size p.2) A).sum ≤ k * B
+---
+info: 'Log.Width.pointScheme_cost' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Width.pointScheme_cost
+
+/--
+info: @Log.Width.twoPointEq_width : ∀ {Entry : Type} (b : ℕ), Log.Width.WidthDNF 2 (Log.Width.twoPointEq b)
+---
+info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Width.twoPointEq_width
+
+/--
+info: @Log.OffImage.positionalWindowScheme_not_imageSound : ∀ {Entry Comm : Type} {M : ℕ → ℕ → Type}
+  (Γm : Log.Positional.PositionalMonoid M) (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  [Inhabited Entry] {V : Type} (D : Log.Window.Decomposition) (Context : Type)
+  (μ : Log.Positional.PositionalMeasure M Entry) (finalize : {a b : ℕ} → M a b → V) {a b : ℕ},
+  a ≤ b →
+    ∀ (P : Log.Window.Block → Prop) (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm),
+      (∀ (w : Factoring.Record Entry), Γ.C w ≠ h) →
+        ∃ Op,
+          ∃ (_ : Log.PositionalWindow.OpeningSound Γm Γ Op μ) (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P),
+            ∃ v,
+              have S :=
+                Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP;
+              (∃ c, S.V h c) ∧
+                (∀ (ψ : Factoring.Record Entry → Prop),
+                    ¬∀ (h' : Comm) (c : S.Proof), S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
+                  ∀ {EB : Type} (embed : Comm → EB),
+                    (∀ (x y : Comm), embed x = embed y → x = y) →
+                      ∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ReadsLift embed Γ.C ψ S.V
+---
+info: 'Log.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.OffImage.positionalWindowScheme_not_imageSound
+
+/-! ### Part 7: the evidence record, and what an artifact stands on -/
+
+/--
+info: @Evidence.vouched_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
+  Evidence.classify wellFormed labelOf closureOk P σ m = Evidence.Bucket.vouched ↔
+    Evidence.estOf wellFormed labelOf P σ m = true ∧
+      Evidence.classify wellFormed labelOf closureOk P σ m ≠ Evidence.Bucket.closed
+---
+info: 'Evidence.vouched_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.vouched_iff
+
+/--
+info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer),
+  Factoring.Monotone (Factoring.inclGrowth (Evidence.Evidence Signer Label))
+    (Evidence.closedClaim wellFormed labelOf closureOk P)
+---
+info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.closedClaim_monotone
+
+/--
+info: @Evidence.distance_eq_card_established : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.distance wellFormed labelOf closureOk P σ a =
+    Evidence.card
+      (List.filter (fun m ↦ Evidence.estOf wellFormed labelOf P σ m)
+        (Evidence.openSurface wellFormed labelOf closureOk P σ a))
+---
+info: 'Evidence.distance_eq_card_established' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.distance_eq_card_established
+
+/--
+info: @Evidence.seeds_always_residual : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (a m : Evidence.Node Payload),
+  m ∈ Evidence.depclosure a → m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a
+---
+info: 'Evidence.seeds_always_residual' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.seeds_always_residual
+
+/--
+info: @Evidence.total_subset_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.Total wellFormed labelOf closureOk P σ a → Evidence.ProvenanceThreshold wellFormed labelOf P σ a
+---
+info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.total_subset_provenance_threshold
+
+/--
+info: Evidence.distance_diamond_shared : Evidence.distance (fun x ↦ true) (fun x ↦ ()) (fun x ↦ true)
+    { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Evidence.vouch () 3 ()]
+    (Evidence.Node.derived 0 ()
+      [Evidence.Node.derived 1 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]],
+        Evidence.Node.derived 2 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]]]) =
+  1
+---
+info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.distance_diamond_shared
+
+/--
+info: @Evidence.distance_anti_evidence_of_provenance_threshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (a : Evidence.Node Payload),
+      Evidence.ProvenanceThreshold wellFormed labelOf P σ a →
+        Evidence.distance wellFormed labelOf closureOk P σ' a ≤ Evidence.distance wellFormed labelOf closureOk P σ a
+---
+info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.distance_anti_evidence_of_provenance_threshold
+
+/--
+info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  (∀ m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a,
+      m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ a ∨
+        m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ a ∨
+          m ∈ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ a) ∧
+    ((∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ a,
+          m ∉ Evidence.surfaceVouched wellFormed labelOf closureOk P σ a) ∧
+        (∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ a,
+            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ a) ∧
+          ∀ m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ a,
+            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ a) ∧
+      Evidence.card (Evidence.openSurface wellFormed labelOf closureOk P σ a) =
+        Evidence.card (Evidence.surfaceSeeds wellFormed labelOf closureOk P σ a) +
+            Evidence.card (Evidence.surfaceVouched wellFormed labelOf closureOk P σ a) +
+          Evidence.card (Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ a)
+---
+info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.openSurface_partition
+
+/--
+info: @Evidence.classify_rank_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.classify wellFormed labelOf closureOk P σ m ≤ Evidence.classify wellFormed labelOf closureOk P σ' m
+---
+info: 'Evidence.classify_rank_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.classify_rank_monotone
+
+/--
+info: @Evidence.total_necessary : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.Total wellFormed labelOf closureOk P σ a →
+    (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
+      (∀ m ∈ Evidence.depclosure a,
+          ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
+            m = Evidence.Node.derived i p xs → wellFormed p = true ∧ closureOk p = true) ∧
+        ((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
+          (∃ s, P.admittedVoucher s = true) ∧ ∃ s, P.admittedCorroborator s = true)
+---
+info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.total_necessary
+
+/--
+info: @Evidence.attainable_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
+  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) ↔
+    (∀ m ∈ Evidence.depclosure a, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
+      (∀ m ∈ Evidence.depclosure a,
+          ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
+            m = Evidence.Node.derived i p xs → wellFormed p = true ∧ closureOk p = true) ∧
+        ((∃ m ∈ Evidence.depclosure a, ∃ i p xs, m = Evidence.Node.derived i p xs) →
+          (∃ s, P.admittedVoucher s = true) ∧ ∃ s, P.admittedCorroborator s = true)
+---
+info: 'Evidence.attainable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.attainable_iff
+
+/--
+info: @Evidence.seeds_least : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (a : Evidence.Node Payload),
+  (∃ σ, Evidence.Total wellFormed labelOf closureOk P σ a) →
+    (∀ (σ : Evidence.EvidenceRecord Signer Label),
+        ∀ m ∈ Evidence.depclosure a, m.seed? = true → m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a) ∧
+      ∃ σ,
+        ∀ (m : Evidence.Node Payload),
+          m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ a ↔ m ∈ Evidence.depclosure a ∧ m.seed? = true
+---
+info: 'Evidence.seeds_least' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.seeds_least
+
+/--
+info: @Evidence.owedCount_anti : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) [inst_1 : DecidableEq Payload]
+  {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (a : Evidence.Node Payload),
+      Evidence.owedCount wellFormed labelOf closureOk P σ' a ≤ Evidence.owedCount wellFormed labelOf closureOk P σ a
+---
+info: 'Evidence.owedCount_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.owedCount_anti
+
+/--
+info: @Evidence.owedCount_eq_zero_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
+  [inst_1 : DecidableEq Payload] (σ : Evidence.EvidenceRecord Signer Label) (a : Evidence.Node Payload),
+  Evidence.owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Evidence.Total wellFormed labelOf closureOk P σ a
+---
+info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.owedCount_eq_zero_iff
+
+/--
+info: @Evidence.linRealization : {Payload : Type} →
+  [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
+---
+info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.linRealization
+
+/--
+info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ_bind : Factoring.Claim Entry Context),
+  ¬Factoring.Determined φ_bind →
+    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme Factoring.oracle () Γ.C φ_bind)
+      (m : Evidence.Node Payload), ¬Evidence.Discharges Γ φ_bind ρ S m
+---
+info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.no_seed_discharged
+
+/--
+info: @Evidence.openSurface_of_linRecord : ∀ {Payload : Type} [inst : DecidableEq Payload] {Label Signer : Type}
+  [inst_1 : DecidableEq Label] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label),
+  ∃ F,
+    ∀ (a : Evidence.Node Payload),
+      a.seed? = false →
+        Evidence.openSurface wellFormed labelOf closureOk P σ a = F ((Evidence.linRealization a).recordOf a)
+---
+info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.openSurface_of_linRecord
+
+/--
+info: Evidence.SelfInstance.grades_machineOnly : Evidence.Grades.verdicts Evidence.Grades.machineOnly
+    Evidence.SelfInstance.claims =
+  List.map (fun c ↦ Evidence.Grades.Grade.bucket false c.2) Evidence.SelfInstance.claims
+---
+info: 'Evidence.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.SelfInstance.grades_machineOnly
+
+/--
+info: Evidence.SelfInstance.grades_readerAdmitting : Evidence.Grades.verdicts Evidence.Grades.readerAdmitting
+    Evidence.SelfInstance.claims =
+  List.map (fun c ↦ Evidence.Grades.Grade.bucket true c.2) Evidence.SelfInstance.claims
+---
+info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.SelfInstance.grades_readerAdmitting
+
+/-- The paper graded by its own grades (`Evidence.SelfInstance`, generated
+    from its claim markers) numbers its parts positionally, so its closure
+    is identified: no two members share an id. -/
 example : Evidence.Identified (Evidence.Grades.paper Evidence.SelfInstance.claims) := by
   decide +kernel
 
-/-! ## The directive, closed independent of the flagships
+/--
+info: @Evidence.Endures.closed_endures : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label]
+  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} (wellFormed : Factoring.Claim Entry Context → Bool)
+  (labelOf : Factoring.Claim Entry Context → Label) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) {m : Evidence.Node (Factoring.Claim Entry Context)},
+  Evidence.classify wellFormed labelOf (Evidence.Endures.endures S eR) P σ m = Evidence.Bucket.closed →
+    ∃ i φ inputs,
+      m = Evidence.Node.derived i φ inputs ∧
+        Factoring.Certifiable S eR φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ
+---
+info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Endures.closed_endures
 
-The footprint scan above only sees axioms reachable from the
-named flagships; a foreign `axiom` sitting in a module nothing here calls
-would pass it untouched. `#print axioms` cannot answer "does an axiom exist
-anywhere in this project," only "does this one declaration depend on one."
-The command below closes that directive directly: it walks every constant
-in the current environment whose *module* has a root in this project's own
-libraries (`Checks.Roots.projectRoots`) — independent of whether any
-flagship reaches it — and fails elaboration, hence `lake build`, the moment
-one of them is an `axiom`. -/
+/--
+info: @Evidence.Endures.endures_not_closed : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label],
+  ∃ φ,
+    (Factoring.Certifiable Factoring.oracle () φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ) ∧
+      ∀ (wellFormed : Factoring.Claim Entry Context → Bool) (labelOf : Factoring.Claim Entry Context → Label)
+        (P : Evidence.Policy Signer) (i : ℕ) (inputs : List (Evidence.Node (Factoring.Claim Entry Context))),
+        Evidence.classify wellFormed labelOf (Evidence.Endures.endures Factoring.oracle ()) P []
+            (Evidence.Node.derived i φ inputs) =
+          Evidence.Bucket.anonymous
+---
+info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Endures.endures_not_closed
+
+/-! ### Part 8: the computable stratum -/
+
+/--
+info: @Effective.characterization : ∀ {R X Comm : Type} [inst : Primcodable R] [inst_1 : Primcodable Comm]
+  {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [inst_2 : Primcodable Γ.VCProof],
+  Computable Γ.C →
+    (ComputablePred fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+      ∀ (φ : R → X → Prop),
+        Factoring.Verifiable Effective.computable inferInstance Γ.C G.grow φ ↔
+          Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone G φ
+---
+info: 'Effective.characterization' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.characterization
+
+/--
+info: @Effective.NonCertifiable.stuckClaim_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry] (Context : Type)
+  [Nonempty Context],
+  ¬Factoring.Certifiable Effective.computable inferInstance (Effective.NonCertifiable.stuckClaim Context)
+---
+info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NonCertifiable.stuckClaim_not_certifiable
+
+/--
+info: @Effective.Lifting.lift_snapshot_scheme_iff : ∀ {Entry Context EA CommA : Type} [inst : Primcodable Entry]
+  [inst_1 : Primcodable EA] [inst_2 : Primcodable CommA] {CommB : Type} [inst_3 : Primcodable CommB]
+  (embed : CommA → Entry),
+  Computable embed →
+    ∀ (CA : Factoring.Record EA → CommA),
+      Computable CA →
+        ∀ (ψ : Factoring.Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB),
+          Computable ΓB.C →
+            ((Factoring.Certifiable Effective.computable inferInstance fun wA x ↦ ψ wA) →
+                Factoring.Verifiable Effective.computable inferInstance ΓB.C Eq (Factoring.liftedClaim embed CA ψ)) ∧
+              ((∀ (h h' : CommA), embed h = embed h' → h = h') →
+                (∀ (w w' : Factoring.Record EA), CA w = CA w' → w = w') →
+                  Factoring.Verifiable Effective.computable inferInstance ΓB.C Eq (Factoring.liftedClaim embed CA ψ) →
+                    Factoring.Certifiable Effective.computable inferInstance fun wA x ↦ ψ wA)
+---
+info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Lifting.lift_snapshot_scheme_iff
+
+/--
+info: Effective.Conservation.erasurePullback_certifiable_iff : ∀ (EntryR New : Type) [inst : Primcodable EntryR]
+  [inst_1 : Primcodable New] {Context : Type} {φ : Factoring.Claim EntryR Context},
+  Factoring.Certifiable Effective.computable inferInstance (Factoring.erasurePullback EntryR New φ) ↔
+    Factoring.Certifiable Effective.computable inferInstance φ
+---
+info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Conservation.erasurePullback_certifiable_iff
+
+/--
+info: @Effective.Profiles.cube_realized : ∀ {Entry : Type} [inst : Denumerable Entry] (p : Factoring.Profile),
+  ∃ φ, Effective.Profiles.Exact p φ
+---
+info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.cube_realized
+
+/--
+info: @Effective.Profiles.cells_of_cube : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
+  (∃ φ,
+      (Factoring.Determined φ ↔ d = true) ∧
+        (Factoring.Certifiable Effective.computable inferInstance φ ↔ c = true) ∧
+          (Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔ m = true)) ↔
+    c = true → d = true
+---
+info: 'Effective.Profiles.cells_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.cells_of_cube
+
+/--
+info: @Effective.Profiles.profile_minimal_sufficient : ∀ {Entry : Type} [inst : Denumerable Entry],
+  (∀ (φ ψ : Factoring.Claim Entry Bool),
+      (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow
+              φ ↔
+            Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C
+              (Factoring.prefixGrowth Entry).grow ψ) ∧
+          (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq φ ↔
+              Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq ψ) ∧
+            (Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ ↔
+                Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow ψ) ∧
+              (Factoring.Verifiable Factoring.oracle () Log.idCommitment.C Eq φ ↔
+                  Factoring.Verifiable Factoring.oracle () Log.idCommitment.C Eq ψ) ∧
+                (Factoring.Verifiable Effective.computable (Effective.computable.prod inferInstance inferInstance)
+                      Log.idCommitment.withCtx.C (Factoring.withCtx (Factoring.prefixGrowth Entry)).grow
+                      (Factoring.recorded φ) ↔
+                    Factoring.Verifiable Effective.computable (Effective.computable.prod inferInstance inferInstance)
+                      Log.idCommitment.withCtx.C (Factoring.withCtx (Factoring.prefixGrowth Entry)).grow
+                      (Factoring.recorded ψ)) ∧
+                  (Factoring.Verifiable Effective.computable (Effective.computable.prod inferInstance inferInstance)
+                        Log.idCommitment.withCtx.C Eq (Factoring.recorded φ) ↔
+                      Factoring.Verifiable Effective.computable (Effective.computable.prod inferInstance inferInstance)
+                        Log.idCommitment.withCtx.C Eq (Factoring.recorded ψ)) ∧
+                    (Factoring.Verifiable Factoring.oracle () Log.idCommitment.withCtx.C
+                          (Factoring.withCtx (Factoring.prefixGrowth Entry)).grow (Factoring.recorded φ) ↔
+                        Factoring.Verifiable Factoring.oracle () Log.idCommitment.withCtx.C
+                          (Factoring.withCtx (Factoring.prefixGrowth Entry)).grow (Factoring.recorded ψ)) ∧
+                      (Factoring.Verifiable Factoring.oracle () Log.idCommitment.withCtx.C Eq (Factoring.recorded φ) ↔
+                        Factoring.Verifiable Factoring.oracle () Log.idCommitment.withCtx.C Eq (Factoring.recorded ψ)) ↔
+        (Factoring.Determined φ ↔ Factoring.Determined ψ) ∧
+          (Factoring.CertifiableGiven Effective.computable inferInstance inferInstance φ ↔
+              Factoring.CertifiableGiven Effective.computable inferInstance inferInstance ψ) ∧
+            (Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔
+              Factoring.Monotone (Factoring.prefixGrowth Entry) ψ)) ∧
+    ∀ (p : Factoring.Profile), ∃ φ, Effective.Profiles.Exact p φ
+---
+info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.profile_minimal_sufficient
+
+/--
+info: Effective.Profiles.and_optimalG : ∀ (a b : Factoring.Profile),
+  ∃ φ ψ,
+    Effective.Profiles.Exact a φ ∧
+      Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact (a.meet b) (Factoring.Claim.and φ ψ)
+---
+info: 'Effective.Profiles.and_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.and_optimalG
+
+/--
+info: Effective.Profiles.or_optimalG : ∀ (a b : Factoring.Profile),
+  ∃ φ ψ,
+    Effective.Profiles.Exact a φ ∧
+      Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact (a.meet b) (Factoring.Claim.or φ ψ)
+---
+info: 'Effective.Profiles.or_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.or_optimalG
+
+/--
+info: Effective.Profiles.not_optimalG : ∀ (a : Factoring.Profile),
+  ∃ φ, Effective.Profiles.Exact a φ ∧ Effective.Profiles.Exact a.neg (Factoring.Claim.not φ)
+---
+info: 'Effective.Profiles.not_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.not_optimalG
+
+/--
+info: Effective.Profiles.sound_rules_belowG : (∀ (R : Factoring.Profile → Factoring.Profile → Factoring.Profile),
+    (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+        Effective.Profiles.Exact a φ →
+          Effective.Profiles.Exact b ψ → Effective.Profiles.Holds (R a b) (Factoring.Claim.and φ ψ)) →
+      ∀ (a b : Factoring.Profile), (R a b).le (a.meet b)) ∧
+  (∀ (R : Factoring.Profile → Factoring.Profile → Factoring.Profile),
+      (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+          Effective.Profiles.Exact a φ →
+            Effective.Profiles.Exact b ψ → Effective.Profiles.Holds (R a b) (Factoring.Claim.or φ ψ)) →
+        ∀ (a b : Factoring.Profile), (R a b).le (a.meet b)) ∧
+    ∀ (R : Factoring.Profile → Factoring.Profile),
+      (∀ (a : Factoring.Profile) (φ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+          Effective.Profiles.Exact a φ → Effective.Profiles.Holds (R a) (Factoring.Claim.not φ)) →
+        ∀ (a : Factoring.Profile), (R a).le a.neg
+---
+info: 'Effective.Profiles.sound_rules_belowG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.sound_rules_belowG
+
+/--
+info: Effective.Profiles.no_exact_ruleG : (¬∃ f,
+      ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim ℕ Bool),
+        Effective.Profiles.Exact a φ →
+          Effective.Profiles.Exact b ψ → Effective.Profiles.Exact (f a b) (Factoring.Claim.and φ ψ)) ∧
+  (¬∃ f,
+        ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim ℕ Bool),
+          Effective.Profiles.Exact a φ →
+            Effective.Profiles.Exact b ψ → Effective.Profiles.Exact (f a b) (Factoring.Claim.or φ ψ)) ∧
+    ¬∃ f,
+        ∀ (a : Factoring.Profile) (φ : Factoring.Claim ℕ Bool),
+          Effective.Profiles.Exact a φ → Effective.Profiles.Exact (f a) (Factoring.Claim.not φ)
+---
+info: 'Effective.Profiles.no_exact_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.no_exact_ruleG
+
+/--
+info: @Effective.PositionalHonest.term_positive_sound : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
+  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm),
+  Effective.PositionalHonest.positiveSignature t.profile (Log.PositionalGrammar.denote Context t)
+---
+info: 'Effective.PositionalHonest.term_positive_sound' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.term_positive_sound
+
+/--
+info: @Effective.PositionalHonest.HonestPositionalTerm.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
+  {M : ℕ → ℕ → Type} {Γm : Log.Positional.PositionalMonoid M} {V : Type}
+  (t : Effective.PositionalHonest.HonestPositionalTerm Γm V),
+  Effective.PositionalHonest.positiveSignature t.term.profile (Log.PositionalGrammar.denote Context t.term) ∧
+    Effective.PositionalHonest.checkSignature t.term.profile (Log.PositionalGrammar.denote Context t.term)
+---
+info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
+
+/--
+info: @Effective.PositionalHonest.TaggedG.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
+  [inst_1 : Primcodable Context] {p : Factoring.Profile} {φ : Factoring.Claim Entry Context},
+  Effective.PositionalHonest.TaggedG p φ →
+    Effective.PositionalHonest.positiveSignature p φ ∧ Effective.PositionalHonest.givenSignature p φ
+---
+info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.TaggedG.no_overclaim
+
+/--
+info: @Effective.PositionalHonest.checkedFixed_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
+  [Nonempty Context],
+  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedFixedAttempt.profile
+      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedFixedAttempt)
+---
+info: 'Effective.PositionalHonest.checkedFixed_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.checkedFixed_cannot_overclaim
+
+/--
+info: @Effective.PositionalHonest.checkedMoving_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
+  [Nonempty Context],
+  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedMovingAttempt.profile
+      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedMovingAttempt)
+---
+info: 'Effective.PositionalHonest.checkedMoving_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.checkedMoving_cannot_overclaim
+
+/--
+info: @Effective.PositionalHonest.terms_realize_profiles : ∀ {Entry : Type} [inst : Denumerable Entry]
+  (p : Factoring.Profile),
+  ∃ M Γm V t, t.term.profile = p ∧ Effective.Profiles.Exact p (Log.PositionalGrammar.denote Bool t.term)
+---
+info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.PositionalHonest.terms_realize_profiles
+
+/--
+info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry) (ξ : Context),
+  ∃ φ,
+    Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq φ ∧
+      ¬Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ
+---
+info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Necessity.drop_permanence
+
+/--
+info: @Effective.Necessity.drop_checkability : ∀ {Entry Context : Type} [inst : Denumerable Entry] [Nonempty Context],
+  ∃ φ,
+    Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ ∧
+      ¬Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ
+---
+info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Necessity.drop_checkability
+
+/--
+info: @Effective.Necessity.context_factor_live : ∀ {Entry Context Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm),
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∃ φ, Factoring.Monotone (Factoring.prefixGrowth Entry) φ ∧ ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq φ
+---
+info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Effective.Necessity.context_factor_live
+
+/--
+info: @Effective.Necessity.drop_context_unsound : ∀ {Entry Context : Type} [inst : Primcodable Entry],
+  (∃ ξ ξ', ξ ≠ ξ') →
+    ∃ φ ξ₀,
+      (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow
+          fun w x ↦ φ w ξ₀) ∧
+        ¬Factoring.Verifiable Factoring.oracle () Log.idCommitment.C Eq φ
+---
+info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Necessity.drop_context_unsound
+
+/--
+info: @Effective.NormalForm.log_normal_form : ∀ {Entry X : Type} [inst : Primcodable Entry]
+  (φ : Factoring.Record Entry → X → Prop),
+  Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔
+    ∃ A,
+      Factoring.Certifiable Effective.computable inferInstance A ∧
+        ∀ (w : Factoring.Record Entry) (ξ : X), φ w ξ ↔ ∃ u, Factoring.Ext u w ∧ A u ξ
+---
+info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NormalForm.log_normal_form
+
+/--
+info: @Effective.NormalForm.incl_normal_form : ∀ {E X : Type} [inst : Primcodable E] (φ : Factoring.Record E → X → Prop),
+  Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.inclGrowth E) φ ↔
+    ∃ A,
+      Factoring.Certifiable Effective.computable inferInstance A ∧
+        ∀ (w : Factoring.Record E) (ξ : X), φ w ξ ↔ ∃ u, (∀ e ∈ u, e ∈ w) ∧ A u ξ
+---
+info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NormalForm.incl_normal_form
+
+/--
+info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),
+  ¬Factoring.Certifiable Effective.computable inferInstance (Effective.NonCertifiable.stuckClaim Unit) ∧
+    Factoring.Certifiable Effective.computable inferInstance
+        (Factoring.asOfAlong (Factoring.prefixGrowth Entry) w_t (Effective.NonCertifiable.stuckClaim Unit)) ∧
+      Factoring.Monotone (Factoring.prefixGrowth Entry)
+          (Factoring.asOfAlong (Factoring.prefixGrowth Entry) w_t (Effective.NonCertifiable.stuckClaim Unit)) ∧
+        Factoring.Determined
+          (Factoring.asOfAlong (Factoring.prefixGrowth Entry) w_t (Effective.NonCertifiable.stuckClaim Unit))
+---
+info: 'Effective.Pins.stuck_pinned' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Pins.stuck_pinned
+
+/--
+info: @Effective.Pins.joint_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry] {φ : Factoring.Claim Entry Unit},
+  ¬Factoring.Certifiable Effective.computable inferInstance φ →
+    ¬Factoring.Certifiable Effective.computable inferInstance fun p x ↦
+        Factoring.asOfAlong (Factoring.prefixGrowth Entry) p.1 φ p.2 ()
+---
+info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Pins.joint_not_certifiable
+
+/--
+info: @Effective.NoBestRepair.no_least_above : ∀ {Entry : Type} [inst : Primcodable Entry] {φ : Factoring.Claim Entry Unit},
+  ¬Factoring.Certifiable Effective.computable inferInstance φ →
+    ¬∃ ψ,
+        Factoring.Certifiable Effective.computable inferInstance ψ ∧
+          (∀ (w : Factoring.Record Entry), φ w () → ψ w ()) ∧
+            ∀ (χ : Factoring.Claim Entry Unit),
+              Factoring.Certifiable Effective.computable inferInstance χ →
+                (∀ (w : Factoring.Record Entry), φ w () → χ w ()) → ∀ (w : Factoring.Record Entry), ψ w () → χ w ()
+---
+info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NoBestRepair.no_least_above
+
+/--
+info: @Effective.NoBestRepair.no_greatest_below : ∀ {Entry : Type} [inst : Primcodable Entry]
+  {φ : Factoring.Claim Entry Unit},
+  ¬Factoring.Certifiable Effective.computable inferInstance φ →
+    ¬∃ ψ,
+        Factoring.Certifiable Effective.computable inferInstance ψ ∧
+          (∀ (w : Factoring.Record Entry), ψ w () → φ w ()) ∧
+            ∀ (χ : Factoring.Claim Entry Unit),
+              Factoring.Certifiable Effective.computable inferInstance χ →
+                (∀ (w : Factoring.Record Entry), χ w () → φ w ()) → ∀ (w : Factoring.Record Entry), χ w () → ψ w ()
+---
+info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NoBestRepair.no_greatest_below
+
+/--
+info: @Effective.Clocks.iInter_member_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry],
+  ¬Factoring.Certifiable Effective.computable inferInstance fun w ξ ↦
+      ∀ (c : Nat.Partrec.Code), Effective.Clocks.member c w ξ
+---
+info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Clocks.iInter_member_not_certifiable
+
+/-! ## No axiom declared
+
+The pins above see only what a flagship reaches. The command below walks
+every constant whose module has a root in this project's libraries
+(`Checks.Roots.projectRoots`), reached by a flagship or not, and fails the
+build if one of them is an `axiom`. -/
 
 open Lean Elab Meta in
 run_cmd do
@@ -855,15 +2305,12 @@ run_cmd do
   else
     throwError "axiom declarations remain in project modules: {axioms}"
 
-/-! ## The full axiom footprint, independent of any flagship
+/-! ## The full axiom footprint
 
-The `run_cmd` above only catches a project module that itself *declares* an
-`axiom`; a `sorry` anywhere leaves no such declaration; it is `sorryAx`,
-reached only by *tracing* what a proof depends on. `#axiom_scan`
-(`Checks.AxiomScan`) runs that trace over every `def`, `theorem` and
-`opaque` this project declares, not only the flagships pinned above, so a
-stray axiom fails the build whether or not any flagship's proof happens to
-reach it. -/
+A `sorry` leaves no declaration behind: it is `sorryAx`, found only by
+tracing what a proof depends on. `#axiom_scan` (`Checks.AxiomScan`) runs that
+trace over every `def`, `theorem` and `opaque` the project declares, so a
+stray axiom fails the build whether or not a flagship reaches it. -/
 
 /--
 info: every project declaration uses at most propext, Classical.choice, Quot.sound

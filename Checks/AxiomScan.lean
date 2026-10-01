@@ -53,6 +53,13 @@ discarded once elaboration finishes, warnings and all diagnostics aside. A
 this module can trace; it is caught only by the build's zero-warnings
 acceptance bar, via the "declaration uses `sorry`" warning that elaboration
 still emits before discarding the declaration itself.
+
+## The flagship pin
+
+`#flagship n` prints `n`'s statement, as `#check @n` does, and its axiom
+footprint, as `#print axioms n` does. Under `#guard_msgs` it pins both, so a
+hypothesis that moves onto or off a flagship fails the build as surely as a
+foreign axiom in its proof. `Checks.lean` pins every flagship this way.
 -/
 
 namespace Checks.AxiomScan
@@ -115,5 +122,10 @@ elab "#axiom_scan" : command => do
     let lines := offenders.toList.map fun (n, a) => m!"{n} depends on axiom {a}"
     throwError m!"axiom_scan: {offenders.size} project declaration(s) depend on a foreign axiom:\n\
       {MessageData.joinSep lines "\n"}"
+
+/-- `#flagship n`: `n`'s statement and its axiom footprint, as the module
+    documentation states. -/
+macro "#flagship " n:ident : command => `(#check @$n
+#print axioms $n)
 
 end Checks.AxiomScan
