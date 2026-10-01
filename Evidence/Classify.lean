@@ -115,7 +115,7 @@ def estOf (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Pol
     splits on `isSeed`: a DECLARED seed is clause 1 (`given`: declared, named
     and permanent). An UNDECLARED leaf carries no payload at all —
     nothing in the cascade can gate or vouch for it — so it lands
-    `anonymous` (clause 2), permanently: its cure is the domain's (declare
+    `anonymous` (clause 2), permanently: its repair is the domain's (declare
     it given, or record it), not a later evidence event this file can
     express. `.derived` always has a payload, so clause 1 never fires there:
     not established ⟹ `anonymous` (clause 2); established but any of

@@ -131,15 +131,23 @@ One entry per word the paper uses, with the Lean it names. Names are in
   `Log.PositionalBoundary.representation`.
 * *the evidence record*: part 7, `Evidence`.
 * *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
-* *the open surface*: the parts beneath an artifact not yet closed
+* *everything the set stands on*: for a finite set of artifacts presented
+  by its roots, the union of the roots' dependency closures
+  (`Evidence.parts`); one artifact is the one-root case.
+* *the open surface*: the parts a set of roots stands on not yet closed
   (`Evidence.openSurface`).
-* *the basis*: the admitted evidence the verdicts beneath an artifact rest
-  on, a corroboration for each closed part and a vouch for each established
+* *the basis*: the admitted evidence the verdicts beneath a set of roots
+  rest on, a corroboration for each closed part and a vouch for each established
   one (`Evidence.basis`).
-* *stands on its seeds*: an artifact whose open surface holds nothing but
-  seeds (`Evidence.StandsOnSeeds`). Read off the artifact's own grade, it is
-  its being `closed` or a seed (`Evidence.standsOnSeeds_iff_closed_or_seed`).
-* *the provenance threshold*: `Evidence.ProvenanceThreshold`.
+* *stands on its seeds*: a set of roots, one artifact being the one-root
+  case, stands on its seeds at an evidence record when its open surface
+  there holds nothing but seeds (`Evidence.StandsOnSeeds`). Read off the
+  roots' own grades, it is every root's being `closed` or a seed
+  (`Evidence.standsOnSeeds_iff_closed_or_seed`).
+* *the provenance threshold*: a set of roots meets it at an evidence record
+  when every non-seed part it stands on is established there
+  (`Evidence.ProvenanceThreshold`); unlike standing, it is not read off the
+  roots (`Evidence.provenanceThreshold_not_hereditary`).
 * *the distance*: the number of the open surface's established parts
   (`Evidence.distance`).
 

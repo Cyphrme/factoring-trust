@@ -8,12 +8,12 @@ removes a seed from the open surface (`seed_mem_openSurface`, in
 `Evidence.Accounting`), and no scheme discharges a seed's binding claim
 (`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
 proves the other half: the seeds are
-also attainable. Some evidence record brings an artifact to stand on its
-seeds exactly when every leaf of its closure is a declared seed, every
+also attainable. Some evidence record brings a list of roots to stand on its
+seeds exactly when every leaf it stands on is a declared seed, every
 derived part passes the domain's admission and closure checks, and, if it
 has a derived part at all, the policy admits a voucher and a corroborator
 (`attainable_iff`). So the seeds are the least the open surface can be,
-when some evidence brings the artifact there (`seeds_least`).
+when some evidence brings the roots there (`seeds_least`).
 
 ## The weakest link
 
@@ -21,27 +21,32 @@ A part's own evidence is complete when it is derived, established, passes
 the domain's closure test and is corroborated (`localOk`); nothing about its
 inputs. A part is closed exactly when it is not a seed and every member of
 its closure is a seed or locally complete (`closed_iff_weakest_link`):
-closure fails at its weakest member. So an artifact stands on its seeds
-exactly when its own grade is closed or it is itself a seed
-(`standsOnSeeds_iff_closed_or_seed`).
+closure fails at its weakest member. So a list of roots stands on its seeds
+exactly when every root's own grade is closed or the root is itself a seed
+(`standsOnSeeds_iff_closed_or_seed`). Establishment has no weakest link: a
+root can be established over an input that is not, so the provenance
+threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 
 ## Attainability
 
 The evidence record that vouches for and corroborates every derived part
-(`fullEvidence`) brings the artifact to stand on its seeds whenever its
+(`fullEvidence`) brings the roots to stand on their seeds whenever their
 leaves are seeds and its derived parts pass their checks
 (`standsOnSeeds_attainable`). Conversely, when it stands on its seeds every
 leaf is a seed, every derived part passes
 its checks, and the policy admits whom the evidence needs
 (`standsOnSeeds_necessary`). The five conditions `attainable_iff` sets are
 independent: every pattern of them is realized, by an artifact, its checks
-and a policy (`attainable_conditions_independent`).
+and a policy (`attainable_conditions_independent`). The provenance threshold
+is attainable under the same conditions less the closure check and the
+corroborator, by one admitted vouch per derived part (`vouchAll`,
+`provenanceThreshold_attainable_iff`).
 
 ## Grounding's variant
 
 The number of distinct non-seed parts still open (`owedCount`) never rises
 as evidence arrives, at every evidence record (`owedCount_anti`), and it is
-zero exactly when the artifact stands on its seeds
+zero exactly when the roots stand on their seeds
 (`owedCount_eq_zero_iff`). Coming to stand on the seeds is driving it to
 zero, which some evidence record does exactly when `attainable_iff`'s
 conditions hold.

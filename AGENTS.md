@@ -5,7 +5,7 @@ The canonical, self-contained, machine-checked Lean artifact and paper for
 **Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims**. The result: trust is the complement of verifiability, and given the two
 grants the model stands on, that complement FACTORS — verification fails for
 exactly three reasons (determination, certifiability, monotonicity), each
-failure naming the trust owed, whom you must trust and what the cure costs,
+failure naming the trust owed, whom you must trust and what the repair costs,
 with the "exactly" carried by a machine-checked biconditional, the
 characterization.
 
@@ -90,7 +90,7 @@ maps its modules.
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
   connectives), `Core/Owed/` (trust owed, the non-crossing theorem, design
-  reduction, cures), and `Core/Carrying/` (conservation, image,
+  reduction, repairs), and `Core/Carrying/` (conservation, image,
   equivocation). Parts 1, 2, 3 and 5 close with their running example,
   the log, in a module named `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum

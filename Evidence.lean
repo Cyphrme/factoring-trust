@@ -22,6 +22,37 @@ growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
 built from parts, and each part is judged on the evidence recorded about it.
 
+**What is judged.** The landmarks are judged of a finite list of roots, on
+everything the list stands on, `parts as`, the union of the roots'
+dependency closures; one artifact is the one-root case `[a]`. A list of
+roots stands on its seeds at an evidence record when every part it stands on
+is closed there or is a declared seed (`StandsOnSeeds`), and meets the
+provenance threshold there when every such part that is not a seed is
+established (`ProvenanceThreshold`). The evidence record is where the list
+is judged, not the thing judged: it holds items naming ids, not artifacts.
+Three results are this part's claims about a list of roots:
+
+1. Standing is read off the roots: a list stands on its seeds exactly when
+   every root is closed or a declared seed, because closure is the weakest
+   link (`standsOnSeeds_iff_closed_or_seed`).
+2. The threshold is not: establishment is local to a part, so the threshold
+   ranges over every part beneath the roots, and one established root can
+   stand over an unestablished input (`provenanceThreshold_not_hereditary`).
+   With (1), this is why the threshold is a landmark of its own.
+3. The parts still owed, counted once across the list, never rise as
+   evidence grows and reach zero exactly at standing (`owedCount_anti`,
+   `owedCount_eq_zero_iff`).
+
+Both landmarks are monotone in evidence (`standsOnSeeds_mono_evidence`,
+`provenanceThreshold_mono_evidence`) and attainable exactly under explicit
+conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`).
+Standing is antitone in the roots (`standsOnSeeds_of_subset`) and not
+monotone in them: a root added later leaves its parts open until its own
+evidence arrives. Evidence names a part by id and label, so the statements
+are exact relative to that identity; they read part-wise exactly when ids
+are unique across everything the list stands on (`Identified as`), which
+per-root `Identified` does not give, since two roots may share an id.
+
 **What this part takes as given, forces and absorbs.** It takes as
 parameters what a domain supplies: the node structure, the payload checks
 `wellFormed`, `labelOf` and `closureOk`, and the admission policy. It
@@ -29,8 +60,8 @@ chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
 so nothing recorded is erased, and it also reads logs by prefix, where an
 artifact is realized as logs (`Evidence.Realization`). It forces that the
 seeds stay open under every evidence record and every policy
-(`seeds_least`), the conditions under which an artifact comes to stand on
-its seeds (`attainable_iff`), and that the open surface is not a function of the build
+(`seeds_least`), the conditions under which a list of roots comes to stand
+on its seeds (`attainable_iff`), and that the open surface is not a function of the build
 record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 5, read there.
 
@@ -50,13 +81,13 @@ by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
 the artifact determines. The vocabulary (the open surface, the basis,
 `StandsOnSeeds`, the provenance threshold, the distance) names what the per-part
-verdicts say about a whole closure. The library is Mathlib-free.
+verdicts say about everything a list of roots stands on. The library is Mathlib-free.
 
 **Grounding** is this part's law: the seeds are the least the open surface
-can be, when some evidence brings the artifact to stand on its seeds
+can be, when some evidence brings the roots to stand on their seeds
 (`Evidence.Grounding`). No evidence record removes a seed, and no scheme
-discharges one; and some evidence brings an artifact to stand on its seeds
-exactly when the leaves are seeds, the derived parts pass their checks, and
+discharges one; and some evidence brings a list of roots to stand on its
+seeds exactly when the leaves are seeds, the derived parts pass their checks, and
 the policy admits whom the evidence needs.
 
 ## The shape of closure
@@ -75,7 +106,7 @@ it is the model's own condition, which closure meets
 
 ## Module map, in reading order
 
-* `Evidence.Node` — `Node`, `depclosure`, seeds.
+* `Evidence.Node` — `Node`, `depclosure`, `parts`, seeds.
 * `Evidence.Items` — `Item`, `EvidenceRecord`, `Policy`.
 * `Evidence.Classify` — `established`, `corroborated`, `classify`, the
   cascade lemmas, and the grades as the partition the named landmarks
@@ -92,8 +123,8 @@ it is the model's own condition, which closure meets
 * `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and its two marks, `ProvenanceThreshold` and
   `StandsOnSeeds`, as biconditionals over it.
-* `Evidence.Grounding` — the weakest link, grades that only rise, when an
-  artifact can come to stand on its seeds, the seeds as the least open
+* `Evidence.Grounding` — the weakest link, grades that only rise, when a
+  list of roots can come to stand on its seeds or reach the threshold, the seeds as the least open
   surface, and
   Grounding's variant, the parts still owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;

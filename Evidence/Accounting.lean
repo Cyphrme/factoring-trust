@@ -4,10 +4,13 @@ import Evidence.Distinct
 /-!
 # Evidence — Accounting: the open surface, the assumption basis, and `StandsOnSeeds`
 
-`classify` judges one part; an artifact is its whole dependency closure. This
-module reads the per-part verdicts over a closure, stated over the abstract
+`classify` judges one part. What is judged here is a finite list of roots,
+on everything it stands on: `parts as`, the union of the roots' dependency
+closures, with one artifact as the one-root case `[a]`. This module reads the
+per-part verdicts over that list, stated over the abstract
 `Payload`/`wellFormed`/`labelOf`/`closureOk` parametrization rather than any
-domain's own field list.
+domain's own field list. Counts are over distinct parts (`card`), so a part
+two roots share counts once.
 
 * `openSurface`, the parts not closed, and `basis`, the admitted evidence the
   closed and established parts rest on;
@@ -18,13 +21,19 @@ domain's own field list.
   `provenanceThreshold_not_standsOnSeeds`);
 * `distance`, the number of distinct parts established and not yet closed.
 
-When an artifact stands on its seeds, every non-seed part carries both
+When a list of roots stands on its seeds, every non-seed part carries both
 evidence species in the basis, each naming that part
 (`standsOnSeeds_carries_both_species`; at real data,
-`standsOnSeeds_pins_to_its_member`). As the evidence record
-grows, each of these moves the one way closure's monotonicity
+`standsOnSeeds_pins_to_its_member`). Evidence names a part by id and label,
+so these statements are exact relative to that identity; they read part-wise
+exactly when ids are unique across everything the list stands on
+(`Identified as`), which per-root `Identified` does not give. As the evidence
+record grows, each of these moves the one way closure's monotonicity
 (`closedClaim_monotone`) sends it, except the distance, which can rise until
-the threshold is met.
+the threshold is met: both landmarks persist (`standsOnSeeds_mono_evidence`,
+`provenanceThreshold_mono_evidence`). Standing is antitone in the roots
+(`standsOnSeeds_of_subset`) and not monotone in them: a root added later
+leaves its parts open until its own evidence arrives.
 
 The provenance threshold is characterized in the core's own terms: given two
 distinct parties, it holds exactly when every derived part is well formed and,
