@@ -1,10 +1,11 @@
 import Log.CompactRange
 
 /-!
-# Log.PositionalBoundary — strictness and the boundary theorem
+# Log.PositionalBoundary — the boundary theorem
 
-The positional class is strictly wider than the flat one, and the boundary
-theorem says how wide it is: any sound, complete, non-over-revealing scheme
+The positional class is strictly wider than the flat one
+(`peak_count_not_flat`, `Log.CompactRange`), and the boundary theorem says
+how wide it is: any sound, complete, non-over-revealing scheme
 over arbitrary windows answers a query that is a finalized local positional
 homomorphism (`representation`). Recombination is **definitional** in the
 scheme shape below, not a hypothesis on an arbitrary verifier, and the
@@ -21,33 +22,6 @@ module's construction from its `OpeningSound` alone,
 `complete_of_openingCompleteOn` its `Complete`, and
 `compactWindow_representation` there instantiates the theorem at
 `compactMonoid` (`Log.CompactRange`).
-
-## Strictness
-
-The axis that separates the positional class from the flat one is
-**translation invariance**. `Log.Positional`'s own module doc
-(the "Conservativity" section) states it directly — "a list homomorphism's
-window summaries are translation-invariant … its measure is the same at
-every position. A local positional homomorphism may carry a different
-monoid at every position **and a measure that reads the position**." The
-witness below takes the *second* route: the carrier is the plainest one
-available (`xorMonoid`, itself exactly `flat` of the boolean-xor
-`FoldMonoid` in every field), and the positional content lives entirely in
-the measure, which reads the absolute position and nothing else
-(`parityMeasure`). That is enough: **"no monoid homomorphism induces it"**
-is made precise as "no injective relabeling into any list-homomorphic
-`h' : Record → M'` agrees with it," and `parity` fails this because two
-windows holding the *same entry* at *different positions* — `[true]`'s
-`[0, 1)` and `[true, true]`'s `[1, 2)` — get different summaries, while any
-`ofListHom h'` (translation-invariant by construction, `positionalFold_flat`
-+ `rangeFold_eq_foldAll_slice`) cannot tell them apart. Injectivity of the
-relabeling is the only thing asked of a hypothetical "monoid homomorphism
-induces `parity`" reading: without it, a comparison could paper over the
-very distinction `parity` is built to exhibit, which would prove nothing.
-It is the smallest witness that the inclusion is strict: some local
-positional homomorphism is not a monoid homomorphism in disguise. That a
-real summary lives in the gap is `peak_count_not_flat` (`Log.CompactRange`):
-no flat fold determines a compact range's peak count.
 
 ## The boundary theorem
 
@@ -101,61 +75,6 @@ namespace PositionalBoundary
 open Factoring
 open Log.Window (Block Consecutive Aligned)
 open Log.Positional
-
-/-! ## Strictness -/
-
-/-- The measure that reads only the absolute position, ignoring the entry
-    entirely: `parityMeasure i e` is the parity of `i`. -/
-def parityMeasure : PositionalMeasure (fun _ _ => Bool) Bool := fun i _ => decide (i % 2 = 1)
-
-/-- **The strictness witness.** A genuine local positional homomorphism
-    (`positionalFold_isLocalHom`, no new proof needed) over the plainest
-    positional monoid available — `xorMonoid`, itself exactly `flat` of the
-    boolean-xor `FoldMonoid` — whose measure reads the absolute position. -/
-def parity : Summary (fun _ _ => Bool) Bool := fun a b w hab hb =>
-  positionalFold xorMonoid parityMeasure w a b hab hb
-
-theorem parity_isLocalHom : IsLocalPositionalHom xorMonoid parity :=
-  positionalFold_isLocalHom xorMonoid parityMeasure
-
-theorem parity_at_0 : parity 0 1 [true] (by decide) (by decide) = false := by
-  show positionalFold xorMonoid parityMeasure [true] 0 1 _ _ = false
-  rw [positionalFold_one xorMonoid parityMeasure [true] 0 (by decide)]
-  rfl
-
-theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := by
-  show positionalFold xorMonoid parityMeasure [true, true] 1 2 _ _ = true
-  rw [positionalFold_one xorMonoid parityMeasure [true, true] 1 (by decide)]
-  rfl
-
-/-- **No monoid homomorphism induces `parity`.** There is no type `M'`, no
-    list homomorphism `h' : Record Bool → M'` (`Log.Positional.IsListHom`,
-    the position-free target class), and no *injective* relabeling
-    `f : Bool → M'` agreeing with `parity` through it: injectivity is what
-    keeps the comparison from papering over the very distinction the witness
-    exhibits; a non-injective `f` could always collapse `parity`'s two
-    values and "agree" with a translation-invariant `h'` vacuously. -/
-theorem parity_not_induced :
-    ¬ ∃ (M' : Type) (h' : Record Bool → M') (f : Bool → M'),
-        Log.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
-          ∀ (a b : Nat) (w : Record Bool) (hab : a ≤ b) (hb : b ≤ w.length),
-            f (parity a b w hab hb) = ofListHom h' a b w hab hb := by
-  rintro ⟨M', h', f, _hlh, hinj, hagree⟩
-  have h0 := hagree 0 1 [true] (by decide) (by decide)
-  have h1 := hagree 1 2 [true, true] (by decide) (by decide)
-  have hslice : slice ([true, true] : Record Bool) 1 2 = slice ([true] : Record Bool) 0 1 := by
-    show (([true, true] : Record Bool).take 2).drop 1 = (([true] : Record Bool).take 1).drop 0
-    decide
-  have hofeq : ofListHom h' 0 1 ([true] : Record Bool) (by decide) (by decide)
-      = ofListHom h' 1 2 ([true, true] : Record Bool) (by decide) (by decide) := by
-    show h' (slice ([true] : Record Bool) 0 1) = h' (slice ([true, true] : Record Bool) 1 2)
-    rw [hslice]
-  have heqf : f (parity 0 1 [true] (by decide) (by decide))
-      = f (parity 1 2 [true, true] (by decide) (by decide)) := by
-    rw [h0, h1, hofeq]
-  have hval := hinj _ _ heqf
-  rw [parity_at_0, parity_at_1] at hval
-  exact Bool.false_ne_true hval
 
 /-! ## The boundary theorem -/
 

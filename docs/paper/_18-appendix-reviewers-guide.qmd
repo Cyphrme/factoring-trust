@@ -117,7 +117,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [da](#p-da){#rg-da} | inst-class-named | instances | anonymous | — |
 | [db](#p-db){#rg-db} | inst-class-named | instances | closed (mechanized) | $\decl{Log.Consistency.compact_foldBounded}$ |
 | [dc](#p-dc){#rg-dc} | inst-class | instances | stipulated | — |
-| [dd](#p-dd){#rg-dd} | inst-class | instances | closed (mechanized) | $\decl{Log.PositionalBoundary.mergePeaks_not_positional_op}$ |
+| [dd](#p-dd){#rg-dd} | inst-class | instances | closed (mechanized) | $\decl{Log.PositionalBoundary.peak_count_not_flat}$ |
 | [de](#p-de){#rg-de} | inst-class | instances | closed (reasoning) | $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.Consistency.compactPrefixClaim}$ |
 | [df](#p-df){#rg-df} | inst-class | instances | anonymous | — |
 | [dg](#p-dg){#rg-dg} | inst-axes | instances | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_determined}$, $\decl{Log.QueryProof.queryClaim_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.present_certifiable}$ |

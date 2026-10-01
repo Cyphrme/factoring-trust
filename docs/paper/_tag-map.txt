@@ -332,7 +332,7 @@ decl	Factoring.LiftChain.andScheme_enduringSound	D146
 decl	Factoring.lift_and_imp	D147
 decl	Factoring.lift_and_not_of_and	D148
 decl	Log.Consistency.compact_foldBounded	D149
-decl	Log.PositionalBoundary.mergePeaks_not_positional_op	D150
+decl	Log.PositionalBoundary.peak_count_not_flat	D150
 decl	Log.QueryProof.queryClaim_determined	D151
 decl	Log.QueryProof.queryClaim_monotone	D152
 decl	Log.PositionalWindow.OpeningSound	D153
