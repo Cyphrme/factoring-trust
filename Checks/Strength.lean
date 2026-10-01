@@ -46,6 +46,9 @@ the map's `rename` rows. Each frozen definition carries one bridge,
 * for a type, maps both ways that preserve the predicates the statements
   use.
 
+A bridge that is a round trip by eta names, in its docstring, the bridges
+that carry the transfers.
+
 A declaration whose statement changes only because a definition it
 mentions was frozen owes a theorem `Checks.Strength.<old>` when it is
 registered, guarded, generalized by the plan, or cited by the paper. That
@@ -311,6 +314,11 @@ namespace Checks.Strength.Base.Transport
 
 variable {Context : Type} [Nonempty Context] {EA EB CommA CommB : Type}
 
+/-- `Transport.Verifier`'s successor is its two fields, a certificate type and
+    a bare predicate; the maps both ways are its projection and its
+    constructor, and this round trip is eta. The statements that used it
+    transfer through `ReadsLift.bridge` and the lifted verifiers' bridges
+    (`liftedVerifier.bridge`, `liftedAndVerifier.bridge`). -/
 theorem Verifier.bridge (S : Verifier CommA) : S = ⟨S.Proof, S.V⟩ := rfl
 
 theorem ReadsLift.bridge (embed : CommA → EB) (CA : _root_.Factoring.Record EA → CommA)
