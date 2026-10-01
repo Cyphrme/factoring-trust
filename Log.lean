@@ -93,7 +93,8 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
 * `Log.Witnesses` — witness claims for the undetermined profiles.
 * `Log.QueryProof` — the prefix-range query and its refutation and currency
   instances.
-* `Log.Window` — the bounded window scheme over block summaries.
+* `Log.Window` — the bounded window scheme's block arithmetic: blocks,
+  covers, and the binary cover.
 * `Log.Positional` — summaries typed by their window's endpoints.
 * `Log.CompactRange` — the compact range, a positional monoid whose summary
   is logarithmic in its window.

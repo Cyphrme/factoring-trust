@@ -1,15 +1,15 @@
 import Log.QueryProof
 
 /-!
-# Log.Window — blocks, covers, and the opening interface
+# Log.Window — blocks and covers
 
 A bounded scheme answers a window `[a, b)` of the log from summaries of the
 blocks that tile it. A window cannot be recovered from two prefix answers
 unless the fold monoid has inverses, which common monoids (a refutation list,
 `max`, boolean `or`) do not; so the blocks tile the window itself. This
-module is that scheme's block arithmetic and its position-free opening
-interface; the scheme is `Log.PositionalWindow.positionalWindowScheme`,
-whose position-free case is the flat monoid (`Log.Positional.flat`).
+module is that scheme's block arithmetic; the scheme and its opening
+interface are `Log.PositionalWindow`'s (`positionalWindowScheme`), whose
+position-free case is the flat monoid (`Log.Positional.flat`).
 
 * **Blocks and their layout.** A block is an offset and a length (`Block`);
   `Consecutive` says a block list tiles from a start, and a `Decomposition`
@@ -23,15 +23,12 @@ whose position-free case is the flat monoid (`Log.Positional.flat`).
   prefix at most `Nat.log2 b + 1` (`binaryCover_prefix_bound`), exactly one
   block per set bit of `b` (`binaryCover_prefix_popcount`), each a distinct
   power of two (`binaryCover_prefix_lengths_pow2`).
-* **The opening interface.** An opener relates a commitment, a block and a
-  summary (`BlockOpener`); `OpeningSound` says an accepted opening is the
-  true fold of a block present in the record, and `OpeningCompleteOn` that
-  every present block satisfying `P` opens. Completeness is scoped to `P`
-  because a hashed tree opens only aligned blocks. No concrete opener is
-  built here: a Merkle tree's openings stand on `OpeningSound` alone, which
-  the artifact assumes and does not construct. The positional opener's
-  witness is `Log.PositionalWindow.honestOpener`, and this interface's is
-  its flat reading, `Log.Window.flatHonest`.
+* **The opening interface** is `Log.PositionalWindow`'s: an opener relates
+  a commitment, a block and a summary (`BlockOpener`); `OpeningSound` says an
+  accepted opening is the true fold of a block present in the record, and
+  `OpeningCompleteOn` that every present block satisfying `P` opens.
+  Completeness is scoped to `P` because a hashed tree opens only aligned
+  blocks. Its witness is `Log.PositionalWindow.honestOpener`.
 * **Why `pinsEnd` cannot be dropped.** An empty window can sit at any
   `a = b > 0`, where a cover supplying no blocks lets a verifier of the
   window shape accept the empty certificate at any commitment, including one
@@ -54,17 +51,18 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 
 /-! ## The block infrastructure
 
-`Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
-and the abstract opening relation further down (`BlockOpener`, `OpeningSound`,
-`OpeningCompleteOn`) is stated over. They live here because this module, and
-the positional window modules built on it, are their only users. -/
+`Block` is the vocabulary `Decomposition.cover` below returns and the opening
+interface (`Log.PositionalWindow.BlockOpener`) is stated over, and
+`blockFold` is a block's fold at a position-free measure. They live here
+because this module, and the positional window modules built on it, are
+their only users. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
 
-/-- The true fold of a single block within a given record — what an honest opening
-    must equal, and what an opening-complete `BlockOpener` supplies directly
-    (`OpeningCompleteOn`). -/
+/-- The true fold of a single block within a given record, at a position-free
+    measure: the positional block fold at `flat`
+    (`Log.PositionalWindow.blockFold_flat`). -/
 def blockFold (μ : Entry → M) (w : Record Entry) (blk : Block) : M :=
   foldAll Γm μ ((w.drop blk.1).take blk.2)
 
@@ -160,65 +158,6 @@ structure Decomposition where
   count : ∀ a b, (cover a b).length ≤ bound a b
 
 variable {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-
-/-! ## The abstract opening relation
-
-`BlockOpener` carries the abstract opening relation alone — a small structure —
-and nothing else: soundness (`H`,
-`OpeningSound`) and opening-completeness (`OpeningCompleteOn`) are both external
-hypotheses on the theorems that consume them, never fields — the reverse of
-`Factoring.Commitment`, which takes `Commitment.sound` as a field, unconditionally
-required, while the collision extraction discharges it at the effective stratum
-(cited, conditional). The window scheme is built against this relation, and
-its positional opener's witness that soundness and completeness are jointly
-satisfiable is `Log.PositionalWindow.honestOpener`. They live here because this module, and the positional
-window modules built on it, are their only users.
-
-**Why completeness is scoped to a predicate.** No hashed
-tree satisfies an unconditional grant: a Merkle tree opens only *aligned*
-blocks (`Aligned` below), and a real path opener genuinely cannot supply an
-opening for an arbitrary present block that happens not to be a subtree.
-`OpeningCompleteOn μ P` narrows the quantifier to blocks satisfying a supplied
-predicate `P`, so the window scheme's completeness hypothesis asks only for
-what the decomposition's blocks actually are (`binaryCover_aligned`
-supplying `P := Aligned` at the binary cover). Unconditional completeness over
-present blocks is the case `P := fun _ => True`, where the `P blk` conjunct is
-vacuous. -/
-
-/-- The abstract block-opening relation, bundled alone. -/
-structure BlockOpener (Comm : Type) (M : Type) where
-  /-- `openBlock h blk m` reads "the certificate's claim that block `blk` folds to `m`
-      opens against commitment `h`." -/
-  openBlock : Comm → Block → M → Prop
-
-variable (Op : BlockOpener Comm M)
-
-/-- **H** — block-opening soundness, the collision-freeness grant made local: every
-    accepted opening (a) equals the true fold of that block within the record that
-    produced the commitment, and (b) is only ever accepted for a block genuinely
-    *present* in that record (`blk.1 + blk.2 ≤ w.length`) — the abstract analogue of
-    "an authentication path cannot be produced for a leaf the tree does not yet
-    have," and exactly what recovers `rangeClaim`'s own `b ≤ w.length` conjunct
-    from acceptance alone (`Log.PositionalWindow.positionalWindowScheme_snapshotSound` below). A hypothesis,
-    never a field, never an axiom. -/
-def OpeningSound (μ : Entry → M) : Prop :=
-  ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
-
-/-- Opening completeness, restricted to blocks satisfying `P`: the true fold of
-    every *present* block satisfying `P` (`blk.1 + blk.2 ≤ w.length` — an
-    out-of-range block is not something an honest prover ever holds a genuine
-    opening for, so completeness is scoped to it, exactly the blocks `H`'s
-    presence conjunct concerns) opens against the record's own commitment.
-    Scoping to presence is load-bearing, not cosmetic: an unscoped `∀ w blk`
-    here would demand acceptance for a block `H` simultaneously forbids
-    (`blk.1 + blk.2 > w.length`), making `OpeningSound ∧ OpeningCompleteOn`
-    jointly unsatisfiable by *any* `openBlock`. Scoping to `P` besides presence
-    is what lets a genuine Merkle-shaped opener, which opens only aligned
-    blocks, satisfy this hypothesis at all (`P := Aligned`, the module doc's
-    own "why" above); `P := fun _ => True` gives unconditional completeness
-    over present blocks. -/
-def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
-  ∀ w blk, P blk → blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
 
 /-! ## Aligned blocks, and the canonical binary cover
 
@@ -1220,12 +1159,14 @@ that is exactly where the counterexample bites. -/
     first conjunct of `pinsEnd` (every block ends at or before the window's
     own right endpoint) and a count bound of `2 * Nat.log2 (y - x) + 2`, for
     *every* `x y` — yet, lacking the second conjunct of `pinsEnd`, lets a
-    window-shaped verifier accept the empty certificate at the
+    window-shaped verifier, under any opening relation `openBlock`, accept
+    the empty certificate at the
     commitment of the empty record for window `[b, b)` while `rangeClaim b b
     (finalize Γm.e)` fails there, for every `b > 0`. The witness is
     `binaryCover.cover` off the diagonal and `[]` on it. -/
 theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
-    (finalize : M → V) (b : Nat) (hb : 0 < b) (ξ : Context) :
+    (openBlock : Comm → Block → M → Prop) (finalize : M → V) (b : Nat) (hb : 0 < b)
+    (ξ : Context) :
     ∃ cover : Nat → Nat → List Block,
       (∀ x y, Consecutive ((cover x y).filter (fun blk => 0 < blk.2)) x ∧
         (((cover x y).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = y - x) ∧
@@ -1233,7 +1174,7 @@ theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : En
       (∀ x y, (cover x y).length ≤ 2 * Nat.log2 (y - x) + 2) ∧
       ¬ (∃ blk ∈ cover b b, blk.1 + blk.2 = b) ∧
       (fun (h : Comm) (c : List (Block × M)) =>
-          c.map Prod.fst = cover b b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
+          c.map Prod.fst = cover b b ∧ (∀ p ∈ c, openBlock h p.1 p.2) ∧
             finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
         (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
       ¬ rangeClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by

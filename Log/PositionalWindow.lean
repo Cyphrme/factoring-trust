@@ -10,11 +10,11 @@ generic in `Log.Window`'s `Decomposition` interface; its position-free case
 is the flat monoid (the last sections). The block
 arithmetic itself — `Block`, `Consecutive`, every `Decomposition` field,
 `binaryCover`, `Aligned`, and the counting lemmas — mentions positions and
-lengths only, never the summary type, so none of it is touched here; only
-the three declarations that name the carrier (`BlockOpener`, `OpeningSound`/
-`OpeningCompleteOn`, `blockFold`) are retyped, plus the certificate's own
-recombination, which becomes dependent on a `Consecutive` proof rather than
-a plain `List.foldl`.
+lengths only, never the summary type, so none of it is touched here. The
+opening interface is stated here, over summaries typed by each block's
+endpoints (`BlockOpener`, `OpeningSound`, `OpeningCompleteOn`, `blockFold`),
+and the certificate's recombination is dependent on a `Consecutive` proof
+rather than a plain `List.foldl`.
 
 ## What is new here
 
@@ -30,7 +30,7 @@ counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
 existential witnesses rather than conjuncts, because `positionalFold`
 supplies no value without them (`Log.Positional`'s "Bounds-scoped,
 not total"). `BlockOpener`, `blockFold`, `OpeningSound`, `OpeningCompleteOn`
-are `Log.Window`'s opening interface, typed by each block's endpoints.
+are the opening interface, typed by each block's endpoints.
 The certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 + blk.2))`, and
 its recombination (`recombine`) is a dependent fold along the `Consecutive`
 proof `Decomposition.consecutive` already supplies — the one place this
@@ -79,11 +79,11 @@ consistency certificate").
 The closing section instantiates `Γm := flat Γflat` and a position-ignoring
 measure. `blockFold_flat` shows the positional `blockFold` becomes exactly
 `Log.Window.blockFold` (via `Log.Positional`'s bridge,
-`positionalFold_flat_blockFold`). `ofFlatOpener` converts an `Log.Window.BlockOpener` into this
-module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
-`openingCompleteOn_flat_iff` show the two opening hypotheses coincide
-exactly — no scoping needed, since a single block's presence is meaningful
-at every `a b`. The claim itself does not coincide unconditionally:
+`positionalFold_flat_blockFold`). The opener at `flat` is this module's,
+whose summaries are then of one type, and the certificate-length bounds of
+the flat scheme (`Log.Window.windowScheme_certLen`,
+`Log.Window.prefixScheme_certLen`, `Log.Window.refutationAbsence_certLen`)
+are stated over it. The claim itself does not coincide unconditionally:
 `Log.rangeClaim` is total over every `a b`, including `a > b`,
 where `Decomposition`'s own fields are deliberately unconditional (see
 `Decomposition`'s doc on why an `a ≤ b`-scoped `Decomposition.consecutive`
@@ -151,10 +151,22 @@ theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure 
   rw [positionalFold_local Γm μ (w ++ u) w hab hb' hb hslice]
   exact heq
 
-/-! ## The positional block-opening interface
+/-! ## The block-opening interface
 
-`Log.Window`'s opening interface, with each opened value typed by its
-block's endpoints. -/
+An opener relates a commitment, a block and a summary typed by the block's
+endpoints (`BlockOpener`), and nothing else: soundness (`OpeningSound`) and
+completeness (`OpeningCompleteOn`) are hypotheses on the theorems that
+consume them, never fields, the reverse of `Factoring.Commitment`, which
+takes its extension check's soundness as a field. No concrete opener is
+built for a hashed tree: a Merkle tree's openings stand on `OpeningSound`,
+which the artifact assumes and does not construct. The witness that the two
+hypotheses are jointly satisfiable is the honest opener (`honestOpener`).
+
+Completeness is scoped to a predicate `P` on blocks because no hashed tree
+satisfies an unconditional grant: a Merkle tree opens only aligned blocks
+(`Log.Window.Aligned`), so the window scheme asks completeness only for the
+blocks its decomposition supplies (`P := Aligned` at the binary cover);
+`P := fun _ => True` is unconditional completeness over present blocks. -/
 
 variable {Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
 
@@ -175,17 +187,22 @@ def blockFold (μ : PositionalMeasure M Entry) (w : Record Entry) (blk : Block)
     (hp : blk.1 + blk.2 ≤ w.length) : M blk.1 (blk.1 + blk.2) :=
   positionalFold Γm μ w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
 
-/-- Positional opening soundness: every accepted opening is genuinely
-    present, and equals the true positional fold of that block — presence is
-    the witness of an existential, since `blockFold`'s value has a type only
-    under it (the same shift `positionalWindowClaim` makes). -/
+/-- Opening soundness, the collision-freeness grant made local: every
+    accepted opening is of a block present in the record that produced the
+    commitment, the analogue of "an authentication path cannot be produced
+    for a leaf the tree does not yet have", and equals the true positional
+    fold of that block. Presence is the witness of an existential, since
+    `blockFold`'s value has a type only under it (the same shift
+    `positionalWindowClaim` makes). A hypothesis, never a field, never an
+    axiom. -/
 def OpeningSound (μ : PositionalMeasure M Entry) : Prop :=
   ∀ w blk m, Op.openBlock (Γ.C w) blk m →
     ∃ hp : blk.1 + blk.2 ≤ w.length, m = blockFold Γm μ w blk hp
 
-/-- Positional opening completeness, scoped to `P` exactly as `Log.
-    Window.OpeningCompleteOn` is, for the same reason (no hashed tree opens
-    an unconditional grant). -/
+/-- Opening completeness, scoped to the present blocks satisfying `P`: the
+    true fold of each such block opens against the record's own commitment.
+    Scoping to presence is needed, since `OpeningSound` forbids opening an
+    absent block; scoping to `P` is what a hashed tree can meet. -/
 def OpeningCompleteOn (μ : PositionalMeasure M Entry) (P : Block → Prop) : Prop :=
   ∀ w blk, P blk → ∀ hp : blk.1 + blk.2 ≤ w.length,
     Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk hp)
@@ -203,6 +220,11 @@ theorem honestOpener_sound (μ : PositionalMeasure M Entry) :
   rintro w blk m ⟨w', hp, hC, hm⟩
   obtain rfl := prefix_commitment_binds Γ w' w hC
   exact ⟨hp, hm⟩
+
+/-- The honest opener is complete on every predicate. -/
+theorem honestOpener_complete (μ : PositionalMeasure M Entry) (P : Block → Prop) :
+    OpeningCompleteOn Γm Γ (honestOpener Γm Γ μ) μ P :=
+  fun w _ _ hp => ⟨w, hp, rfl, rfl⟩
 
 /-! ## Building a certificate for a list of blocks, dependently
 
@@ -749,43 +771,6 @@ theorem blockFold_flat (Γflat : FoldMonoid M') (μ' : Entry → M') (w : Record
     blockFold (flat Γflat) (fun _ e => μ' e) w blk hp = Log.Window.blockFold Γflat μ' w blk :=
   positionalFold_flat_blockFold Γflat μ' w blk hp
 
-/-- An `Log.Window.BlockOpener`, read as a positional one at `flat` —
-    the two structures' field types coincide definitionally once `M` is
-    forgotten (`(fun _ _ => M') blk.1 (blk.1+blk.2)` reduces to `M'`), so this
-    is a bare relabelling of the same relation. -/
-def ofFlatOpener (Op' : Log.Window.BlockOpener Comm M') : BlockOpener Comm (fun _ _ => M') where
-  openBlock h blk m := Op'.openBlock h blk m
-
-/-- Positional opening soundness at `flat`, through `ofFlatOpener`, coincides
-    exactly with `Log.Window.OpeningSound` — no scoping needed, since a
-    single block's presence is meaningful at every `a b`. -/
-theorem openingSound_flat_iff (Γflat : FoldMonoid M') (Op' : Log.Window.BlockOpener Comm M')
-    (μ' : Entry → M') :
-    OpeningSound (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e)
-      ↔ Log.Window.OpeningSound Γflat Γ Op' μ' := by
-  constructor
-  · intro H w blk m hopen
-    obtain ⟨hp, hm⟩ := H w blk m hopen
-    exact ⟨hp, by rw [hm, blockFold_flat]⟩
-  · intro H' w blk m hopen
-    obtain ⟨hp, hm⟩ := H' w blk m hopen
-    exact ⟨hp, by rw [hm, ← blockFold_flat]⟩
-
-/-- Positional opening completeness at `flat`, through `ofFlatOpener`,
-    coincides exactly with `Log.Window.OpeningCompleteOn`, for the same
-    reason. -/
-theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Log.Window.BlockOpener Comm M')
-    (μ' : Entry → M') (P : Block → Prop) :
-    OpeningCompleteOn (flat Γflat) Γ (ofFlatOpener Op') (fun _ e => μ' e) P
-      ↔ Log.Window.OpeningCompleteOn Γflat Γ Op' μ' P := by
-  constructor
-  · intro hcomp w blk hPblk hp
-    have := hcomp w blk hPblk hp
-    rwa [blockFold_flat] at this
-  · intro hcomp w blk hPblk hp
-    have := hcomp w blk hPblk hp
-    rwa [← blockFold_flat] at this
-
 /-- **The claim recovers `rangeClaim`, at its honest scope.** At `flat` and
     a position-ignoring measure, `positionalWindowClaim` and `Log.rangeClaim` agree exactly wherever the positional side can speak
     at all — `a ≤ b`. `Log.rangeClaim` additionally answers
@@ -983,40 +968,38 @@ open Factoring Log.Positional Log.PositionalWindow
 
 variable {Entry : Type} {M' V Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 
-/-! ## The flat scheme, read positionally
+/-! ## The flat scheme
 
 The bounded scheme over a position-free fold is this module's scheme at
-`flat`, with its opener read through `ofFlatOpener` and its completeness
-through `openingCompleteOn_flat_iff`. Its certificate-length bounds are
-`positionalWindowScheme_certLen` there; the names are `Log.Window`'s, where
-the block arithmetic they count lives. Their hypotheses are met: the honest
-opener read flat (`flatHonest`) is sound and complete on every predicate. -/
+`flat`, with this module's opener, whose summaries at `flat` all have the one
+type `M'`. Its certificate-length bounds are `positionalWindowScheme_certLen`
+there; the names are `Log.Window`'s, where the block arithmetic they count
+lives. Their hypotheses are met by the honest opener at `flat`
+(`honestOpener_sound`, `honestOpener_complete`). -/
 
 /-- **The certificate-length bound, flat.** An accepted certificate of the
     scheme at `flat` opens at most `D.bound a b` blocks. -/
 theorem windowScheme_certLen (Γflat : FoldMonoid M')
-    (Op' : Log.Window.BlockOpener Comm M') (D : Decomposition) (Context : Type) (μ' : Entry → M')
+    (Op : BlockOpener Comm (fun _ _ => M')) (D : Decomposition) (Context : Type) (μ' : Entry → M')
     (finalize : M' → V) (a b : Nat) (v : V) (P : Block → Prop)
-    (hc : Log.Window.OpeningCompleteOn Γflat Γ Op' μ' P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (hc : OpeningCompleteOn (flat Γflat) Γ Op (fun _ e => μ' e) P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (h : Comm) (c : List (Σ blk : Block, (fun _ _ => M') blk.1 (blk.1 + blk.2)))
-    (hacc : (positionalWindowScheme (flat Γflat) Γ (ofFlatOpener Op') D Context
-      (fun _ e => μ' e) (fun {_ _} x => finalize x) a b v P
-      ((openingCompleteOn_flat_iff Γ Γflat Op' μ' P).mpr hc) hP).V h c) :
+    (hacc : (positionalWindowScheme (flat Γflat) Γ Op D Context
+      (fun _ e => μ' e) (fun {_ _} x => finalize x) a b v P hc hP).V h c) :
     c.length ≤ D.bound a b :=
-  positionalWindowScheme_certLen (flat Γflat) Γ (ofFlatOpener Op') D Context _ _ a b v P _ hP h c
-    hacc
+  positionalWindowScheme_certLen (flat Γflat) Γ Op D Context _ _ a b v P hc hP h c hacc
 
 /-- **The prefix bound, flat.** At the binary cover and `a = 0`, an accepted
     certificate opens at most `Nat.log2 b + 1` blocks, one per set bit of `b`
     at most (`Log.Window.binaryCover_prefix_bound`); the loose
     `binaryCover.bound 0 b` is not used. -/
 theorem prefixScheme_certLen (Γflat : FoldMonoid M')
-    (Op' : Log.Window.BlockOpener Comm M') (Context : Type) (μ' : Entry → M') (finalize : M' → V)
-    (b : Nat) (v : V) (hc : Log.Window.OpeningCompleteOn Γflat Γ Op' μ' Aligned) (h : Comm)
-    (c : List (Σ blk : Block, (fun _ _ => M') blk.1 (blk.1 + blk.2)))
-    (hacc : (positionalWindowScheme (flat Γflat) Γ (ofFlatOpener Op') binaryCover Context
-      (fun _ e => μ' e) (fun {_ _} x => finalize x) 0 b v Aligned
-      ((openingCompleteOn_flat_iff Γ Γflat Op' μ' Aligned).mpr hc) binaryCover_aligned).V h c) :
+    (Op : BlockOpener Comm (fun _ _ => M')) (Context : Type) (μ' : Entry → M') (finalize : M' → V)
+    (b : Nat) (v : V) (hc : OpeningCompleteOn (flat Γflat) Γ Op (fun _ e => μ' e) Aligned)
+    (h : Comm) (c : List (Σ blk : Block, (fun _ _ => M') blk.1 (blk.1 + blk.2)))
+    (hacc : (positionalWindowScheme (flat Γflat) Γ Op binaryCover Context
+      (fun _ e => μ' e) (fun {_ _} x => finalize x) 0 b v Aligned hc binaryCover_aligned).V h c) :
     c.length ≤ Nat.log2 b + 1 := by
   obtain ⟨hmap, _, _⟩ := hacc
   have hlen : c.length = (binaryCover.cover 0 b).length := by
@@ -1031,35 +1014,15 @@ theorem prefixScheme_certLen (Γflat : FoldMonoid M')
     number of openings, not their size, since each opening carries its
     block's refutations. -/
 theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool)
-    (b : Nat) (Op' : Log.Window.BlockOpener Comm (List Entry))
-    (hc : Log.Window.OpeningCompleteOn (listMonoid Entry) Γ Op' (Log.QueryProof.refuteMeasure refutes)
-      Aligned) (h : Comm)
+    (b : Nat) (Op : BlockOpener Comm (fun _ _ => List Entry))
+    (hc : OpeningCompleteOn (flat (listMonoid Entry)) Γ Op
+      (fun _ e => Log.QueryProof.refuteMeasure refutes e) Aligned) (h : Comm)
     (c : List (Σ blk : Block, (fun _ _ => List Entry) blk.1 (blk.1 + blk.2)))
-    (hacc : (positionalWindowScheme (flat (listMonoid Entry)) Γ (ofFlatOpener Op') binaryCover
+    (hacc : (positionalWindowScheme (flat (listMonoid Entry)) Γ Op binaryCover
       Context (fun _ e => Log.QueryProof.refuteMeasure refutes e) (fun {_ _} x => List.isEmpty x)
-      0 b true Aligned
-      ((openingCompleteOn_flat_iff Γ (listMonoid Entry) Op' (Log.QueryProof.refuteMeasure refutes)
-        Aligned).mpr hc) binaryCover_aligned).V h c) :
+      0 b true Aligned hc binaryCover_aligned).V h c) :
     c.length ≤ Nat.log2 b + 1 :=
-  prefixScheme_certLen Γ (listMonoid Entry) Op' Context
+  prefixScheme_certLen Γ (listMonoid Entry) Op Context
     (Log.QueryProof.refuteMeasure refutes) List.isEmpty b true hc h c hacc
-
-/-- **The honest opener, read flat**: `honestOpener` at `flat`. With
-    `flatHonest_sound` and `flatHonest_complete` it shows the flat bounds'
-    hypotheses satisfiable. -/
-def flatHonest (Γflat : FoldMonoid M') (μ' : Entry → M') : Log.Window.BlockOpener Comm M' where
-  openBlock h blk m := (honestOpener (flat Γflat) Γ (fun _ e => μ' e)).openBlock h blk m
-
-/-- The honest opener, read flat, is sound. -/
-theorem flatHonest_sound (Γflat : FoldMonoid M') (μ' : Entry → M') :
-    Log.Window.OpeningSound Γflat Γ (flatHonest Γ Γflat μ') μ' :=
-  (openingSound_flat_iff Γ Γflat (flatHonest Γ Γflat μ') μ').mp
-    (honestOpener_sound (flat Γflat) Γ (fun _ e => μ' e))
-
-/-- The honest opener, read flat, is complete on every predicate. -/
-theorem flatHonest_complete (Γflat : FoldMonoid M') (μ' : Entry → M') (P : Block → Prop) :
-    Log.Window.OpeningCompleteOn Γflat Γ (flatHonest Γ Γflat μ') μ' P :=
-  (openingCompleteOn_flat_iff Γ Γflat (flatHonest Γ Γflat μ') μ' P).mp
-    fun w _ _ hp => ⟨w, hp, rfl, rfl⟩
 
 end Log.Window
