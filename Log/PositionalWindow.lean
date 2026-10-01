@@ -25,7 +25,7 @@ module builds the bounded window scheme over it.
 
 ## The construction, and its cost
 
-`positionalWindowClaim` is `Log.Window.windowClaim`'s positional
+`positionalWindowClaim` is `Log.rangeClaim`'s positional
 counterpart: the presence side-conditions `a ≤ b` and `b ≤ w.length` become
 existential witnesses rather than conjuncts, because `positionalFold`
 supplies no value without them (`Log.Positional`'s "Bounds-scoped,
@@ -85,7 +85,7 @@ module's `BlockOpener` at `flat`, and `openingSound_flat_iff`/
 `openingCompleteOn_flat_iff` show the two opening hypotheses coincide
 exactly — no scoping needed, since a single block's presence is meaningful
 at every `a b`. The claim itself does not coincide unconditionally:
-`Log.Window.windowClaim` is total over every `a b`, including `a > b`,
+`Log.rangeClaim` is total over every `a b`, including `a > b`,
 where `Decomposition`'s own fields are deliberately unconditional (see
 `Decomposition`'s module doc, and `windowScheme_snapshotSound`'s doc comment
 on why an `a ≤ b`-scoped `Decomposition.consecutive` would be unsound) —
@@ -135,7 +135,7 @@ theorem positionalWindowClaim_determined (Context : Type) (μ : PositionalMeasur
   fun _ _ _ => Iff.rfl
 
 /-- `Monotone`: extending the record cannot touch entries below `b`, exactly
-    `windowClaim_monotone`'s argument with `positionalFold_local` standing in
+    `rangeClaim_monotone`'s argument with `positionalFold_local` standing in
     for the flat fold's own take/drop congruence. -/
 theorem positionalWindowClaim_monotone (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
@@ -733,7 +733,7 @@ Instantiating `Γm := flat Γflat` at a position-ignoring measure recovers
 `Log.Window`'s own vocabulary exactly, at the one place the two
 genuinely differ honestly stated: the claim only coincides where a window
 *is* a window, `a ≤ b` — `positionalWindowClaim` has no summary, and hence no
-opinion, on an inverted window, while `Log.Window.windowClaim` is total
+opinion, on an inverted window, while `Log.rangeClaim` is total
 over every `a b` (deliberately so — see `Decomposition`'s own module doc). -/
 
 variable {M' : Type}
@@ -783,10 +783,9 @@ theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Log.Window.Bl
     have := hcomp w blk hPblk hp
     rwa [← blockFold_flat] at this
 
-/-- **The claim recovers `windowClaim`, at its honest scope.** At `flat` and
-    a position-ignoring measure, `positionalWindowClaim` and `Log.
-    Window.windowClaim` agree exactly wherever the positional side can speak
-    at all — `a ≤ b`. `Log.Window.windowClaim` additionally answers
+/-- **The claim recovers `rangeClaim`, at its honest scope.** At `flat` and
+    a position-ignoring measure, `positionalWindowClaim` and `Log.rangeClaim` agree exactly wherever the positional side can speak
+    at all — `a ≤ b`. `Log.rangeClaim` additionally answers
     `a > b` (with the fold's Nat-truncating identity), which no positional
     summary exists to recover: bounds-scoping is not a gap here, it is the
     class correctly declining to have an opinion on a window that is not
@@ -794,7 +793,7 @@ theorem openingCompleteOn_flat_iff (Γflat : FoldMonoid M') (Op' : Log.Window.Bl
 theorem positionalWindowClaim_flat_iff (Γflat : FoldMonoid M') (μ' : Entry → M') (finalize : M' → V)
     {a b : Nat} (hab : a ≤ b) (v : V) (w : Record Entry) (ξ : Context) :
     positionalWindowClaim (flat Γflat) Context (fun _ e => μ' e) (fun {_ _} x => finalize x) a b v w ξ
-      ↔ Log.Window.windowClaim Γflat Context μ' finalize a b v w ξ := by
+      ↔ Log.rangeClaim Γflat Context μ' finalize a b v w ξ := by
   have hbridge : ∀ hb : b ≤ w.length,
       positionalFold (flat Γflat) (fun _ e => μ' e) w a b hab hb
         = Log.rangeFold Γflat μ' w a b := by

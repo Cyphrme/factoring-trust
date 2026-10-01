@@ -183,7 +183,7 @@ variable {Entry Comm Dg : Type}
 /-- **The first `n` entries of the record commit to the compact summary
     `v`.** The positional fold of `[0, n)` under `compactMonoid`, finalized
     to its peak list, equals `v` — `positionalWindowClaim` at `a := 0`, the
-    positional counterpart of `Log.Window.windowClaim … 0 b`, which
+    positional counterpart of `Log.rangeClaim … 0 b`, which
     is defeq to `queryClaim`. -/
 def compactPrefixClaim (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg)) : Claim Entry Context :=

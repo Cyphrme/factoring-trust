@@ -87,31 +87,6 @@ variable {Entry Context : Type}
 
 variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 
-/-! ## The claim, matching `rangeClaim`'s shape exactly -/
-
-/-- The window-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
-    `b` is actually available (`b ≤ w.length`). Same shape as `Log.
-    rangeClaim` and `Log.QueryProof.queryClaim`. -/
-def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
-    Claim Entry Context :=
-  fun w _ => b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v
-
-/-- `Monotone`, by the same argument `rangeClaim_monotone` gives: extending the
-    record cannot touch entries below `b`, for any `a`. -/
-theorem windowClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
-    (v : V) : Factoring.Monotone (prefixGrowth Entry) (windowClaim Γm Context μ finalize a b v) := by
-  intro w w' ξ hφ hext
-  obtain ⟨u, hu⟩ := hext
-  subst hu
-  obtain ⟨hble, heq⟩ := hφ
-  refine ⟨by rw [List.length_append]; omega, ?_⟩
-  have htake : (w ++ u).take b = w.take b := List.take_append_of_le_length hble
-  have hrange : rangeFold Γm μ (w ++ u) a b = rangeFold Γm μ w a b := by
-    show foldAll Γm μ (((w ++ u).take b).drop a) = foldAll Γm μ ((w.take b).drop a)
-    rw [htake]
-  rw [hrange]
-  exact heq
-
 /-! ## The block infrastructure
 
 `Block` and `blockFold` are the vocabulary `Decomposition.cover` below returns
@@ -205,7 +180,7 @@ structure Decomposition where
       OpeningCompleteOn`'s presence precondition is met for *every* block the
       certificate must open, not only the positive-length ones `consecutive`
       bounds. Some block ends exactly at `b` — the fact
-      `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
+      `windowScheme_snapshotSound` needs to recover `rangeClaim`'s own
       `b ≤ w.length` conjunct from `OpeningSound`'s presence half applied to
       *that one block* directly — a one-block route, not a summed one.
       `windowScheme_pinsEnd_needed` below mechanizes
@@ -259,7 +234,7 @@ variable (Op : BlockOpener Comm M)
     produced the commitment, and (b) is only ever accepted for a block genuinely
     *present* in that record (`blk.1 + blk.2 ≤ w.length`) — the abstract analogue of
     "an authentication path cannot be produced for a leaf the tree does not yet
-    have," and exactly what recovers `windowClaim`'s own `b ≤ w.length` conjunct
+    have," and exactly what recovers `rangeClaim`'s own `b ≤ w.length` conjunct
     from acceptance alone (`windowScheme_snapshotSound` below). A hypothesis,
     never a field, never an axiom. -/
 def OpeningSound (μ : Entry → M) : Prop :=
@@ -416,7 +391,7 @@ theorem cover_fold_eq_rangeFold (μ : Entry → M) (D : Decomposition) (w : Reco
 def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finalize : M → V)
     (a b : Nat) (v : V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
-    Scheme oracle () Γ.C (windowClaim Γm Context μ finalize a b v) where
+    Scheme oracle () Γ.C (rangeClaim Γm Context μ finalize a b v) where
   Proof := List (Block × M)
   eP := ()
   V := fun h c =>
@@ -460,7 +435,7 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
   show ∀ w (c : List (Block × M)),
       (c.map Prod.fst = D.cover a b ∧ (∀ p ∈ c, Op.openBlock (Γ.C w) p.1 p.2) ∧
         finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = v) →
-      ∀ w' ξ, w = w' → windowClaim Γm Context μ finalize a b v w' ξ
+      ∀ w' ξ, w = w' → rangeClaim Γm Context μ finalize a b v w' ξ
   intro w c hacc w' ξ hw
   subst hw
   obtain ⟨hmap, hopen, hfin⟩ := hacc
@@ -478,14 +453,14 @@ theorem windowScheme_snapshotSound (D : Decomposition) (Context : Type) (μ : En
       cover_fold_eq_rangeFold Γm μ D w a b]
   exact ⟨hble, by rw [← hcombine]; exact hfin⟩
 
-/-- Snapshot-sound plus `windowClaim_monotone` gives enduring-sound directly. -/
+/-- Snapshot-sound plus `rangeClaim_monotone` gives enduring-sound directly. -/
 theorem windowScheme_enduringSound (D : Decomposition) (Context : Type) (μ : Entry → M)
     (finalize : M → V) (a b : Nat) (v : V) (P : Block → Prop)
     (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (H : OpeningSound Γm Γ Op μ) :
     EnduringSound (prefixGrowth Entry) (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP) := by
   intro w c hacc w' ξ hext
-  exact windowClaim_monotone Γm Context μ finalize a b v w w' ξ
+  exact rangeClaim_monotone Γm Context μ finalize a b v w w' ξ
     (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc w ξ rfl) hext
 
 /-- The certificate-length bound, structural (needs neither `H` nor `hc`): an
@@ -1489,7 +1464,7 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
 `rangeFold Γm μ w 0 b` unfolds to `foldAll Γm μ ((w.take b).drop 0)`, and
 `List.drop 0` reduces away, leaving `foldAll Γm μ (w.take b)`,
 `Log.QueryProof.prefixFold`'s own body exactly — so `queryClaim` and
-`windowClaim … 0 b` are the same claim by `rfl`, and `windowScheme …
+`rangeClaim … 0 b` are the same claim by `rfl`, and `windowScheme …
 binaryCover … 0 b` is
 `queryClaim`'s own bounded scheme, needing no transport across the equality.
 `prefixScheme_certLen` states the bound directly against `binaryCover.cover
@@ -1552,7 +1527,7 @@ theorem refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b
 A `cover`-like function supplying **no** blocks for a positive, empty window
 (`cover b b = []`, `b > 0`) lets a `windowScheme`-shaped verifier accept the
 empty certificate against the commitment of the **empty** record, while
-`windowClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].length`).
+`rangeClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].length`).
 That alone leaves open whether such a `cover` could ever satisfy `consecutive`,
 the first half of `pinsEnd` and `count` genuinely, or only by also being
 malformed elsewhere. `windowScheme_pinsEnd_needed` below settles it with a
@@ -1569,7 +1544,7 @@ that is exactly where the counterexample bites. -/
     own right endpoint) and a count bound of `2 * Nat.log2 (y - x) + 2`, for
     *every* `x y` — yet, lacking the second conjunct of `pinsEnd`, lets a
     `windowScheme`-shaped verifier accept the empty certificate at the
-    commitment of the empty record for window `[b, b)` while `windowClaim b b
+    commitment of the empty record for window `[b, b)` while `rangeClaim b b
     (finalize Γm.e)` fails there, for every `b > 0`. The witness is
     `binaryCover.cover` off the diagonal and `[]` on it. -/
 theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
@@ -1584,7 +1559,7 @@ theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : En
           c.map Prod.fst = cover b b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
             finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
         (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
-      ¬ windowClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
+      ¬ rangeClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
   refine ⟨fun x y => if x = y then [] else binaryCover.cover x y, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x y
     by_cases hxy : x = y
