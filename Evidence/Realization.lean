@@ -87,12 +87,12 @@ variable {Payload Entry Context : Type}
     `Factoring.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the domain whose record it is. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
-  /-- The embedding itself — a total function; only its BEHAVIOR on
-      `depclosure a` is constrained below. -/
+  /-- The embedding itself, defined at every node; only its values on
+      `depclosure a` are constrained below. -/
   recordOf : Node Payload → Record Entry
   /-- (R1) Dependency-order faithfulness, scoped to `a`'s closure: for every
       `n` in it, everything `n` depends on (within that same closure)
-      records a genuine prefix of `n`'s own record. `m ∈ depclosure a` is
+      records a prefix of `n`'s own record. `m ∈ depclosure a` is
       not separately required — it follows from `n ∈ depclosure a` and
       `m ∈ depclosure n`, and no theorem here needs it stated twice. -/
   faithful : ∀ n ∈ depclosure a, ∀ m ∈ depclosure n, recordOf m ⊑ recordOf n
@@ -105,21 +105,21 @@ section RecordRealizationNonvacuity
 /-! ## `countRealization` — a realization that reads no artifact
 
 **A realization that reads only the part it is applied to cannot carry
-content.** For ANY `Payload`, a `recordOf` computed from each node value
-alone, whose value on a `.derived` node varies with that node's OWN payload
-(an injective — or even just non-constant — `encode : Payload → Entry` folded
-into a per-node entry), CANNOT satisfy (R1) once a closure contains a
+content.** For any `Payload`, a `recordOf` computed from each node value
+alone, whose value on a `.derived` node varies with that node's own payload
+(an injective, or merely non-constant, `encode : Payload → Entry` folded
+into a per-node entry), cannot satisfy (R1) once a closure contains a
 `.derived` node with two or more non-seed inputs — which `Node Payload`
 always admits. Proof: let `n` have non-seed siblings `c₁ ≠ c₂` among its
 inputs. (R1) forces `recordOf c₁ ⊑ recordOf n` and `recordOf c₂ ⊑ recordOf
-n`; two prefixes of the SAME list are mutually comparable, so `recordOf c₁ ⊑
+n`; two prefixes of the same list are comparable, so `recordOf c₁ ⊑
 recordOf c₂ ∨ recordOf c₂ ⊑ recordOf c₁` is forced too. A `recordOf` that
 reads only the node it is applied to cannot depend on `c₂` (its sibling) or
 on `n` (its parent), so this comparability must already hold between `c₁` and
-`c₂` as STANDALONE values, and nothing about two independently encoded
+`c₂` as standalone values, and nothing about two independently encoded
 payloads guarantees it. The only escape for such a `recordOf` is a non-seed
-range totally ordered regardless of content — exactly what a LENGTH (count)
-does. `countRealization` below is that construction.
+range totally ordered regardless of content, which is what a length (a
+count) gives. `countRealization` below is that construction.
 
 The finding binds only realizations that read no artifact. A
 `RecordRealization` is scoped to one artifact `a`, and its `recordOf` may read
@@ -209,11 +209,10 @@ theorem countRecordOf_faithful (e : Entry) :
   | zero => simp
   | succ j ih => rw [Nat.succ_add, List.replicate_succ, List.replicate_succ, ih, List.cons_append]
 
-/-- **Non-vacuity of `RecordRealization` itself**: R1 and R2 are jointly
-    satisfiable, not merely individually statable, unconditionally — no
-    hypothesis on `a` needed at all, since `countRecordOf_faithful`/
-    `countRecordOf_seedBoundary` already hold for the FULL `Node Payload`
-    type, a fortiori for any `depclosure a` restriction of it. -/
+/-- **`RecordRealization` is inhabited**: R1 and R2 hold together, with no
+    hypothesis on `a`, since `countRecordOf_faithful` and
+    `countRecordOf_seedBoundary` hold over the whole `Node Payload` type, and
+    so over any `depclosure a`. -/
 def countRealization (e : Entry) (a : Node Payload) : RecordRealization Payload Entry a where
   recordOf := countRecordOf e
   faithful := fun n _ m hmem => countRecordOf_faithful e m n hmem
@@ -372,26 +371,24 @@ end Linearization
 -- ===========================================================================
 
 /-- **`Discharges`**: `S : Scheme T e C φ_bind`, at any stratum `T` and any
-    commitment function `C`, discharges `m`'s establishment
-    without admission — `S` is snapshot-sound for the domain's binding
-    claim, AND `S`'s verifier accepts a certificate for `m`'s OWN record
-    under the realization `ρ`. Snapshot soundness never reads the growth, so
-    no commitment to a growth is needed, only its function.
-    `ρ.recordOf` is a total function, so `Discharges` itself needs no
-    membership proof — only `ρ`'s TYPE names the `a` its properties are
-    scoped to. -/
+    commitment function `C`, discharges `m`'s establishment without
+    admission: `S` is snapshot-sound for the domain's binding claim, and
+    `S`'s verifier accepts a certificate for `m`'s own record under the
+    realization `ρ`. Snapshot soundness never reads the growth, so no
+    commitment to a growth is needed, only its function. `ρ.recordOf` is
+    defined at every node, so `Discharges` needs no membership proof; `ρ`'s
+    type names the `a` its properties are scoped to. -/
 def Discharges {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
     (C : Record Entry → Comm) (φ_bind : Claim Entry Context)
     (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) : Prop :=
   SnapshotSound S ∧ ∃ c, S.V (C (ρ.recordOf m)) c
 
-/-- **The joint-consumption witness.** `hsound` (from the FIRST conjunct) is
-    a function `∀ w c, S.V (C w) c → ∀ ξ, φ_bind w ξ`; applying it to `c`
-    and `hc` (from the SECOND conjunct, at `w := ρ.recordOf m` specifically
-    — `m`'s own record under `ρ`, nothing else) is the one proof step that
-    genuinely needs both halves of `Discharges` — the first half alone is a
-    function with nothing to apply it to, the second alone is an
-    unauthenticated acceptance with no guarantee it means anything. -/
+/-- **A discharge forces the binding claim at the part's record.** The
+    first conjunct of `Discharges` is soundness,
+    `∀ w c, S.V (C w) c → ∀ ξ, φ_bind w ξ`; the second is an acceptance at
+    `w := ρ.recordOf m`, `m`'s own record under `ρ`. The proof applies the
+    first to the second, so it uses both: soundness alone has no acceptance
+    to read, and an acceptance alone says nothing about `φ_bind`. -/
 theorem discharges_forces_binding {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
     (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a)
     (S : Scheme T e C φ_bind) (m : Node Payload)
@@ -399,14 +396,12 @@ theorem discharges_forces_binding {T : Stratum.{u}} {Comm : Type} {e : T.Enc Com
   obtain ⟨hsound, c, hc⟩ := h
   exact fun ξ => hsound (ρ.recordOf m) c hc _ ξ rfl
 
-/-- **The seed-specific content R2 buys.** For a seed IN `a`'s closure,
-    `Discharges` reduces to "S certifies at the EMPTY record" — a fact
-    genuinely different from discharging any other node (which would
-    certify at that node's own, generally nonempty, record). Uses R2
-    (`ρ.seedBoundary`, needing `hm : m ∈ depclosure a` now that it is
-    scoped) to rewrite `ρ.recordOf m` to `[]` under the seed hypothesis —
-    the part's seed flag and the realization's own law combining to
-    produce a fact about the log, not decoration. -/
+/-- **At a seed, a discharge certifies at the empty record.** For a seed in
+    `a`'s closure, `Discharges` reduces to "S certifies at the empty
+    record", where discharging any other part certifies at that part's own,
+    generally nonempty, record. R2 (`ρ.seedBoundary`, at `hm : m ∈
+    depclosure a`) rewrites `ρ.recordOf m` to `[]` under the seed
+    hypothesis. -/
 theorem discharges_seed_iff_certifies_empty {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
     {a : Node Payload} (C : Record Entry → Comm)
     (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload)
@@ -420,14 +415,13 @@ theorem discharges_seed_iff_certifies_empty {T : Stratum.{u}} {Comm : Type} {e :
 -- ===========================================================================
 
 /-- **No seed is discharged**, at any stratum and any commitment function.
-    Under the domain's own `hfiber`, no scheme discharges `m` —
-    genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via the determination face (`Factoring.determination_face`,
-    along equality), rules out every
-    `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
-    it would have certified. This is exactly the half of `Discharges` that
-    does NOT need `ρ` — the half that does is
-    `discharges_forces_binding`/`discharges_seed_iff_certifies_empty`. -/
+    Under the domain's own `hfiber`, no scheme discharges `m`, whatever `m`
+    is: `Discharges` demands `SnapshotSound S`, and `hfiber`, through the
+    determination face (`Factoring.determination_face`, along equality),
+    rules out every `SnapshotSound` scheme for `φ_bind`, whichever record it
+    would have certified. This uses only the half of `Discharges` that does
+    not read `ρ`; the half that does is read by `discharges_forces_binding`
+    and `discharges_seed_iff_certifies_empty`. -/
 theorem no_seed_discharged {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
     (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)
     (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) :
@@ -440,12 +434,10 @@ theorem no_seed_discharged {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a :
 
 section DischargesNonvacuity
 
-/-- The trivial binding claim: holds everywhere, at every record AND every
-    context — genuinely context-free by inspection, not merely `Determined`
-    (a weaker, context-INDEPENDENT-VALUE fact) in the sense the general
-    machinery below would need. Used only to witness that `Discharges` is
-    genuinely SATISFIABLE in general (contrast `no_seed_discharged`, where
-    `hfiber` makes it never hold). -/
+/-- The trivial binding claim: true at every record and every context, so
+    it reads no context at all, which is more than `Determined` asks. Used
+    only to witness that `Discharges` is satisfiable (where, under `hfiber`,
+    `no_seed_discharged` says it never holds). -/
 def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
 
 /-- **Hand-built, not routed through `snapshot_oracle`.** That general
@@ -454,7 +446,7 @@ def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
     never needs to inspect `ξ` at all, so the always-accepting verifier below
     is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
     the difference between "a scheme exists because the claim is
-    `Determined`" and "THIS claim needs no certificate at all." -/
+    `Determined`" and "this claim needs no certificate at all." -/
 def trivialScheme {Comm : Type} (C : Record Entry → Comm) : Scheme oracle () C (trivialClaim Entry Context) where
   Proof := Unit
   eP := ()
@@ -470,13 +462,13 @@ theorem trivialClaim_scheme_exists {Comm : Type} (C : Record Entry → Comm) :
     ∃ S : Scheme oracle () C (trivialClaim Entry Context), SnapshotSound S :=
   ⟨trivialScheme C, trivialScheme_snapshotSound C⟩
 
-/-- `Discharges` is inhabited FOR ANY node `m` and ANY realization `ρ` — not
-    just seeds: `trivialClaim`'s scheme accepts a certificate at every
-    record (its completeness is unconditional), so applying `S.complete`
-    AT `ρ.recordOf m` specifically produces the second conjunct. This is the
-    check that `Discharges` is not vacuous — were it identically `False`
-    (or the two conjuncts unreachable together), neither
-    `no_seed_discharged` nor this witness would say anything. The
+/-- `Discharges` is inhabited at every node `m` and every realization `ρ`,
+    seeds included: `trivialClaim`'s scheme accepts a certificate at every
+    record (its completeness is unconditional), so `S.complete` at
+    `ρ.recordOf m` gives the second conjunct. This is the witness that
+    `Discharges` is not vacuous: were it identically `False`, or its two
+    conjuncts never true together, `no_seed_discharged` would say
+    nothing. The
     conclusion never mentions a context (`Discharges` has none), so a context
     is needed only for `S.complete`'s sake, and the proof takes one by
     eliminating `[Nonempty Context]`. Since the conclusion is a proposition,
@@ -521,7 +513,7 @@ theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.En
 -- The open surface is not a function of the record
 -- ===========================================================================
 
-/-! This section asks whether `openSurface` FACTORS through `recordOf` at all
+/-! This section asks whether `openSurface` factors through `recordOf` at all
 — whether the accounting could, in principle, be recomputed from the log a
 realization supplies rather than from `Node Payload` directly.
 
@@ -532,11 +524,11 @@ same function*, not merely as equal values (`countRealization`'s `recordOf`
 field is `countRecordOf e`, which never consults its scoping argument `a` at
 all). They differ only in `id`: `wNode` carries `1`, the id `wEvidence`'s evidence
 targets; `wUntargeted` carries `2`, which `wEvidence` targets nothing. Under the
-SAME `wWellFormed`/`wLabelOf`/`wClosureOk`/`wPolicy`/`wEvidence`, that one-field
+same `wWellFormed`/`wLabelOf`/`wClosureOk`/`wPolicy`/`wEvidence`, that one-field
 difference is invisible to the record (`recCount` never reads `id`) but
 decisive for `classify`: `wNode` closes (`wNode_standsOnSeeds`'s computation) and so
 is *absent* from its own open surface, while `wUntargeted` fails
-establishment outright (`established` tests for a vouch keyed to its OWN
+establishment outright (`established` tests for a vouch keyed to its own
 `id`, and none exists) and so is *present* in its own open surface — visible
 at a glance as membership in a list, not a fact requiring a decision
 procedure to see.
@@ -552,7 +544,7 @@ carries information `classify` depends on that a faithful (R1),
 seed-respecting (R2) realization is not obliged to retain, and
 `countRealization` collapses it by construction.
 
-**What this does NOT rule out.**
+**What this does not rule out.**
 - It does not question `openSurface`'s own definition: `openSurface` is,
   trivially and by construction, a function of `(Node Payload, wellFormed, labelOf,
   closureOk, P, σ)` — the five arguments it is literally applied to. The claim
@@ -564,9 +556,8 @@ seed-respecting (R2) realization is not obliged to retain, and
   surface of every non-seed artifact is a function of the record
   (`openSurface_of_linRecord`): record the parts and their edges, and the
   record determines what is open. What this section shows is that a record
-  NEED not determine it, and `countRealization` is a genuine
-  `RecordRealization` witnessing that — one witness suffices to refute a
-  universally-quantified `∃ F`.
+  need not determine it, and `countRealization` is a `RecordRealization`
+  witnessing that; one witness refutes a universally quantified `∃ F`.
 - It does not touch the trust owed at the seeds, which consumes a realization only
   for `Discharges`, never as a purported *source* for `openSurface`. This
   section is the one place the two are compared directly. -/
@@ -597,14 +588,11 @@ theorem wUntargeted_mem_own_openSurface :
   refine ⟨self_mem_depclosure wUntargeted, ?_⟩
   simp [wUntargeted_anonymous]
 
-/-- **The record is the same VALUE, by the same function, at both roots.**
+/-- **The record is the same value, by the same function, at both roots.**
     `countRealization e a`'s `recordOf` field is `countRecordOf e`, which
-    never consults `a` at all — and the two roots also happen to share the
-    same `recCount` (both are one `.derived` node over one seed input), so
-    the SAME function returns the SAME value at both. This is not "two
-    records that happen to compute equal by coincidence of content," it is
-    one function, applied to two different artifacts, landing on one
-    value. -/
+    never consults `a`, and the two roots share one `recCount` (each is one
+    `.derived` node over one seed input), so the one function returns one
+    value at both. -/
 theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     (countRealization e wNode).recordOf wNode = (countRealization e wUntargeted).recordOf wUntargeted := by
   show countRecordOf e wNode = countRecordOf e wUntargeted
@@ -616,7 +604,7 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     simp [recCount]
   simp [countRecordOf, h1, h2]
 
-/-- **The open surfaces genuinely differ**, `wWellFormed`/`wLabelOf`/`wClosureOk`/
+/-- **The open surfaces differ**, `wWellFormed`/`wLabelOf`/`wClosureOk`/
     `wPolicy`/`wEvidence` held fixed throughout: `wUntargeted`
     belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
     own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
@@ -640,12 +628,11 @@ theorem wNode_wUntargeted_openSurface_ne :
 /-- **The open surface is not a function of the record.** No `F : Record →
     List (Node Unit)` recovers `openSurface a` from `ρ.recordOf a` alone,
     uniformly over every `a` and every `ρ : RecordRealization Unit a` —
-    `wNode` and `wUntargeted`, both genuinely realized by
-    `countRealization e` (its `faithful` and `seedBoundary` fields
-    discharged by `countRecordOf_faithful`/`countRecordOf_seedBoundary`,
-    never postulated), have the IDENTICAL record
-    value at their own roots (`wNode_wUntargeted_recordOf_eq`) but DIFFERENT
-    open surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wLabelOf`/
+    `wNode` and `wUntargeted`, both realized by `countRealization e` (its
+    `faithful` and `seedBoundary` fields proved by `countRecordOf_faithful`
+    and `countRecordOf_seedBoundary`), have the same record value at their
+    own roots (`wNode_wUntargeted_recordOf_eq`) but different open
+    surfaces (`wNode_wUntargeted_openSurface_ne`), `wWellFormed`/`wLabelOf`/
     `wClosureOk`/`wPolicy`/`wEvidence` fixed throughout: `F` would have to equal
     both. A record need not determine the accounting; one that records the
     parts does (`openSurface_of_linRecord`) — see the section docstring above
