@@ -13,9 +13,9 @@ no computable-stratum evidence scheme.
 
 ## Where the non-certifiability comes from
 
-Not from a hypothesis. Certifiability at the computable stratum is the Σ₁ side of
-the computable trichotomy; `certifiable_rePred` below identifies it with
-Mathlib's `REPred` (recursive enumerability), and the two claims' projections
+Not from a hypothesis. Certifiability at the computable stratum is Σ₁:
+`certifiable_rePred` below identifies it with Mathlib's `REPred` (recursive
+enumerability), and the two claims' projections
 restrict, along a computable embedding, to the *complement* of the halting
 predicate, which `ComputablePred.halting_problem_not_re` refutes. The consequence
 is then read off the certifiability trilemma (`certifiability_trilemma_impossibility`):
@@ -227,9 +227,10 @@ theorem unsettledClaim_determined (Context : Type) :
 
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
-theorem unsettledClaim_not_monotone (ξ : Context) :
+theorem unsettledClaim_not_monotone [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth Entry) (unsettledClaim (Entry := Entry) Context) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : unsettledClaim Context ([] : Record Entry) ξ := by simp [unsettledClaim]
   have hext : ([] : Record Entry) ⊑ [codeEntry (Entry := Entry) Nat.Partrec.Code.zero] :=
     ⟨[codeEntry (Entry := Entry) Nat.Partrec.Code.zero], by simp⟩
@@ -276,3 +277,29 @@ theorem stuckClaim_no_enduring_scheme (Context : Type) [Nonempty Context] {Comm 
 end Witnesses
 
 end Effective.NonCertifiable
+
+open Factoring
+
+/-! ## Instances at `Entry := ℕ`
+
+Mathlib's `Denumerable ℕ` meets the alphabet hypothesis this module needs,
+so its claims are inhabited at the simplest alphabet. -/
+
+/-- The determined, monotone claim no computable checker certifies. -/
+example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+    (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
+  Effective.NonCertifiable.stuckClaim_not_certifiable Bool
+
+/-- The order of failure stops at certifiability for that claim: at the
+    computable stratum, over prefix growth, `failureMode`'s middle branch is
+    inhabited. -/
+example : Factoring.failureMode Effective.computable (inferInstance : Primcodable (Record ℕ))
+    (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) =
+      some .certifiability := by
+  rcases Factoring.failureMode_cases Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Factoring.prefixGrowth ℕ) (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) with
+    ⟨hnd, _⟩ | ⟨_, _, h⟩ | ⟨hc, _, _⟩ | ⟨hc, _, _⟩
+  · exact absurd (Effective.NonCertifiable.stuckClaim_determined Bool) hnd
+  · exact h
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)
+  · exact absurd hc (Effective.NonCertifiable.stuckClaim_not_certifiable Bool)

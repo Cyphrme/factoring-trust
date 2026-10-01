@@ -23,7 +23,10 @@ development cites:
   witnessed half of liveness, monotone, so it owes no watcher.
 
 The certifiability of these claims is the computable stratum's question, and
-`stuckClaim`, which fails it, is defined there (`Effective.NonCertifiable`).
+`stuckClaim` and `unsettledClaim`, which fail it, are defined there
+(`Effective.NonCertifiable`). Growth that overwrites, under which presence
+claims stop enduring, is part 2's (`overwrite_presence_not_verifiable`,
+`Core.Parameters.Erasure`).
 -/
 
 namespace Factoring
@@ -99,9 +102,10 @@ theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e
 
 /-- Absence is not monotone: `e` is absent from `[]`, and appending `e` makes
     it present. -/
-theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
+theorem absenceClaim_not_monotone (e : Entry) [Nonempty Context] :
     ¬ Monotone (prefixGrowth Entry) (absenceClaim Context e) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
   exact (hmono [] [e] ξ h0 hext) (by simp)
@@ -115,9 +119,10 @@ theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := C
 
 /-- Currency is not monotone: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀`
     and fails at `w₀ ++ [e]`. -/
-theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
+theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) [Nonempty Context] :
     ¬ Monotone (prefixGrowth Entry) (isTip (Context := Context) w₀) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : isTip w₀ w₀ ξ := rfl
   have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
   have heq : w₀ ++ [e] = w₀ := hmono w₀ (w₀ ++ [e]) ξ h0 hext
@@ -136,3 +141,13 @@ theorem happened_monotone (p : Record Entry → Prop) :
   fun _ _ _ ⟨u, hu, hp⟩ hx => ⟨u, ext_trans hu hx, hp⟩
 
 end Factoring
+
+/-! ## An instance
+
+A presence claim at a concrete entry has the two conditions of the
+verifiable profile that need no checker. -/
+
+/-- The claim that `3` is in the log is determined and monotone. -/
+example : Factoring.Determined (Factoring.present (Entry := Nat) Bool 3) ∧
+    Factoring.Monotone (Factoring.prefixGrowth Nat) (Factoring.present (Entry := Nat) Bool 3) :=
+  ⟨Factoring.present_determined 3, Factoring.present_monotone 3⟩

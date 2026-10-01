@@ -126,8 +126,33 @@ def someCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record E
     exact hab
   complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
+/-- `someCommitment` is image-sound: its extension check accepts only between
+    committed values. So image soundness is satisfiable with content, where
+    `Factoring.enduringScheme_not_imageSound` shows it is not automatic, and
+    the scheme over this commitment fails it although the commitment does
+    not (`positionalWindowScheme_not_imageSound`). -/
+example : Factoring.VCImageSound (someCommitment (Entry := Entry)) := by
+  rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
+  exact ⟨w, rfl⟩
+
 /-- `none` is outside `someCommitment`'s image. -/
 theorem someCommitment_none_off_image : ∀ w, (someCommitment (Entry := Entry)).C w ≠ none :=
   fun _ => Option.some_ne_none _
 
 end Log.OffImage
+
+open Factoring
+
+/-! ## An instance at the paper's parameters -/
+
+/-- `positionalWindowScheme_not_imageSound` at the binary cover with
+    `P := Aligned`, the prefix scheme's own decomposition and completeness
+    predicate, over the flat list monoid at `Entry := Bool`, with
+    `someCommitment`'s `none` as the digest no record produces. -/
+example :=
+  Log.OffImage.positionalWindowScheme_not_imageSound
+    (Log.Positional.flat (Log.listMonoid Bool))
+    Log.OffImage.someCommitment Log.Window.binaryCover Bool
+    (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
+    Log.Window.Aligned Log.Window.binaryCover_aligned
+    none Log.OffImage.someCommitment_none_off_image

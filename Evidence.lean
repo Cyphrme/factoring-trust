@@ -22,11 +22,17 @@ growing by prefix, is its running instance (part 6). This part is a second
 instance, for the question of what an artifact stands on: an artifact is
 built from parts, and each part is judged on the evidence recorded about it.
 
-**What this part takes as given, forces and absorbs.** It forces no
-component and absorbs none. It takes as given one value of a free setting,
-the growth: the record is a list of signed evidence and grows by inclusion
-(`Factoring.inclGrowth`), so nothing recorded is erased. Everything else is
-parts 1 to 5, read there.
+**What this part takes as given, forces and absorbs.** It takes as
+parameters what a domain supplies: the node structure, the payload checks
+`wellFormed`, `labelOf` and `closureOk`, and the admission policy. It
+chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
+so nothing recorded is erased, and it also reads logs by prefix, where an
+artifact is realized as logs (`Evidence.Realization`). It forces that the
+seeds stay open under every evidence record and every policy
+(`seeds_least`), the conditions under which the ceiling is reached
+(`attainable_iff`), and that the open surface is not a function of the build
+record (`openSurface_not_function_of_record`). Everything else is parts 1 to
+5, read there.
 
 * **The records** are evidence records (`EvidenceRecord`): signed
   corroborations and vouches.
@@ -52,38 +58,32 @@ record removes a seed, and no scheme discharges one; and the ceiling is
 reachable exactly when the leaves are seeds, the derived parts pass their
 checks, and the policy admits whom the evidence needs.
 
-## The one principled decision
+## The shape of closure
 
-The core of this instance fixes the SHAPE of establishment and closure; the
-domain supplies only payload-level predicates. Establishment is
-`wellFormed ∧ admitted-vouch`; closure additionally demands
-`admitted-corroboration ∧ domain-closure ∧ recursive closure`. This is NOT
-domain parochialism promoted to a core — it is the derived/asserted evidence
-partition made structural: every `closed`
-verdict rests on at least one **derived** item (a corroboration — a
-re-runnable record, closing what is certifiable from the record) and at
-least one **asserted** item (a vouch — keyed judgment, closing what is not
-record-determined and hence, by the gate, closable by testimony only). The
-two mandatory species are the determination split showing up in the
-accounting. Monotonicity is not a third species of evidence: it is the
-calculus's own condition, which closure meets (`closedClaim_monotone`).
-
-The rejected alternative: a fully-parametric admission rule under which the
-domain returns whatever evidence set it counts. More general, but every
-accounting theorem then carries lawfulness side-conditions for no motivating
-second domain — one fixed shape serves every domain here.
+The instance fixes the shape of establishment and closure, and the domain
+supplies only payload-level predicates. Establishment is `wellFormed` and an
+admitted vouch; closure adds an admitted corroboration, the domain's closure
+check, and the closure of every input. Every `closed` verdict therefore
+rests on at least one derived item, a corroboration, which closes what is
+certifiable from the record, and one asserted item, a vouch, which closes
+what the record does not determine and so, by the gate, only testimony
+closes (`closed_carries_corroboration_in_basis`,
+`closed_carries_vouch_in_basis`). Monotonicity is not a third species:
+it is the calculus's own condition, which closure meets
+(`closedClaim_monotone`).
 
 ## Module map, in reading order
 
 * `Evidence.Node` — `Node`, `depclosure`, seeds.
-* `Evidence.Items` — `Evidence`, `EvidenceRecord`, `Policy`.
-* `Evidence.Classify` — `established`, `corroborated`, `classify`, and the
-  cascade lemmas.
+* `Evidence.Items` — `Item`, `EvidenceRecord`, `Policy`.
+* `Evidence.Classify` — `established`, `corroborated`, `classify`, the
+  cascade lemmas, and the grades as the partition the named landmarks
+  generate.
 * `Evidence.Claim` — closure as a claim of the calculus: monotone
   (`closedClaim_monotone`), not determined while the part is the context
   (`closedClaim_not_determined`), enduring for a fixed part
-  (`closedClaim_verifiable`); and a vouch's warrant, Refutation over the
-  evidence record (`vouch_refutation_endures`).
+  (`closed_fixed_verifiable`); and a vouch's warrant, Refutation over the
+  evidence record (`vouch_refutation_verifiable`).
 * `Evidence.Distinct` — counting parts rather than paths.
 * `Evidence.Accounting` — `openSurface`, `basis`, `Total`,
   `ProvenanceThreshold`, `distance`; completeness, non-vacuity, and closure's
@@ -91,10 +91,11 @@ second domain — one fixed shape serves every domain here.
 * `Evidence.Partition` — `surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`,
   the surface partition, and the provenance-threshold/total marks as
   biconditionals over it.
-* `Evidence.Grounding` — the weakest link, attainability of the ceiling,
-  and the seeds as the least open surface.
+* `Evidence.Grounding` — the weakest link, grades that only rise,
+  attainability of the ceiling, the seeds as the least open surface, and
+  Grounding's variant, the parts still owed.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
-  the gate at the seeds, the seed residue (`seeds_undischargeable_and_residual`);
+  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_residual`);
   and what a log determines of the open surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
@@ -103,7 +104,7 @@ second domain — one fixed shape serves every domain here.
 
 Each domain supplies concrete `Payload`, `Label`, `Signer` types (with
 `[DecidableEq Label]`) and the three payload predicates `wellFormed`,
-`labelOf`, `closureOk`. A domain that states the seed residue supplies besides
+`labelOf`, `closureOk`. A domain that states the trust owed at the seeds supplies besides
 its own binding claim `φ_bind : Factoring.Claim` with its
 `hfiber : ¬ Factoring.Determined φ_bind` hypothesis (explicit, never proved,
 never a fresh axiom), a seed inventory, and the four non-vacuity witnesses (a

@@ -9,7 +9,7 @@ under `∧` at every closed stratum (`Factoring.certifiable_and`), and under
 stratum meets the latter: a checker for `φ ∨ ψ` takes a certificate of either
 part, over the sum of their certificate types (`certifiable_or`,
 `computable_certifiableOr`). So the connective rule over profiles
-(`Factoring.holdsG_and`, `holdsG_or`, `holdsG_not`) is sound there for all
+(`Factoring.Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`) is sound there for all
 three connectives.
 
 This module also holds the tools the computable stratum's statements share:

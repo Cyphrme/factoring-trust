@@ -19,13 +19,13 @@ The module proves it in the order the dependencies run.
 3. **Admission** (`writeOnce_iff`), the base case: at the identity
    commitment, a check made once, when the record is admitted, keeps the claim
    at every later record exactly when the claim is certifiable and monotone.
-   It holds at every stratum, with no closure, and nothing below feeds it.
-4. **The characterization** at any commitment, and its snapshot leg
-   (`snapshot`), which is the characterization at the discrete growth, where a
-   record grows only into itself, over an injective commitment.
+   It holds at every stratum, with no closure.
+4. **The characterization** at any commitment is Admission moved across the
+   commitment, and the three regularity hypotheses pay for that move. Its
+   snapshot leg (`snapshot`) is the characterization at the discrete growth,
+   where a record grows only into itself, over an injective commitment.
 
-Around them: certifiability as determination plus a checker for the record's
-projection (`certifiable_iff`), and at the oracle as determination alone
+Around them: certifiability at the oracle as determination
 (`oracle_certifiable_iff`); the uniqueness of the factoring
 (`unique_fibred`); and the order in which verification fails (`failureMode`).
 The construction the reverse leg builds is named at the oracle at the end
@@ -36,7 +36,8 @@ The construction the reverse leg builds is named at the oracle at the end
 
 The enduring claims are the determined claims that are open in the topology
 of growth on the space of records, and whose record part the stratum
-recognizes. In general they are the up-sets of growth. At the log they are
+recognizes. In general the monotone claims are the up-sets of growth. At the
+log the enduring claims are
 the co-safety claims, affirmed at a finite good prefix and never retracted;
 there a claim is monotone exactly when each of its context slices is
 co-safety. A claim that is not monotone owes a watcher. At the log: absence,
@@ -168,13 +169,6 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
-/-- **No exact admission check without certifiability.** Where `φ` is not
-    certifiable at `S`, no admission check at `S` is both sound and
-    permissive — the contrapositive of `enforceable_iff_certifiable`. -/
-theorem not_enforceable_of_not_certifiable (eR : S.Enc R) (φ : R → X → Prop)
-    (h : ¬ Certifiable S eR φ) : ¬ Enforceable S eR φ :=
-  fun he => h ((enforceable_iff_certifiable eR φ).mp he)
-
 /-! ## The verifier the reverse leg builds -/
 
 section Verifier
@@ -206,44 +200,18 @@ end Verifier
     function is admissible in a closed stratum `S` and whose extension check is
     a verifier predicate there, a claim has an enduring scheme in `S` iff it is
     certifiable in `S` and monotone over `G`. Determination is not a separate
-    condition: certifiability entails it (`Certifiable.determined`). -/
+    condition: certifiability entails it (`Certifiable.determined`).
+
+    At the identity commitment the characterization holds at every stratum
+    with no hypothesis: a check made once at admission keeps a claim exactly
+    when the claim is certifiable and monotone (Admission, `writeOnce_iff`).
+    At any other commitment it follows by moving the verifier across the
+    commitment, and the three regularity hypotheses are what that move uses:
+    one way, the verifier is read at the record's commitment (`hC`); the
+    other, it is the enduring verifier, which checks the extension proof
+    (`hVC`), sound by monotonicity. -/
 theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  refine ⟨fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩, ?_⟩
-  rintro ⟨⟨W, eW, Chk, hChk, hφ⟩, hm⟩
-  refine ⟨⟨R × W × Γ.VCProof, S.prod eR (S.prod eW eπ), enduringVerifier Γ Chk, ?_,
-    fun w ξ h => ?_⟩, enduringVerifier_sound Γ hφ hm⟩
-  · -- `Chk` along `p ↦ (p.2.1, p.2.2.1)`, `VC` along `p ↦ (C p.2.1, p.1, p.2.2.2)`,
-    -- joined by `∧`.
-    exact hS.dec_and
-      (hS.dec_comp (f := fun p : Comm × (R × W × Γ.VCProof) => (p.2.1, p.2.2.1))
-        hChk (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
-          (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
-      (hS.dec_comp
-        (f := fun p : Comm × (R × W × Γ.VCProof) => (Γ.C p.2.1, p.1, p.2.2.2))
-        hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-          (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
-  · obtain ⟨t, ht⟩ := (hφ w ξ).mp h
-    obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
-    exact ⟨(w, t, π), ht, hπ⟩
-
-/-- **The characterization, from Admission.** The same statement, reached by
-    changing the commitment: under the closure, the admissible commitment
-    function and the decided extension check, a scheme over the commitment is
-    one over the record itself and back, and over the record itself the
-    characterization is Admission (`writeOnce_iff`). One way, the verifier is
-    read at the record's commitment; the other, it is the enduring verifier
-    whose checker is the scheme over the record, sound by monotonicity. It is
-    kept beside the characterization rather than as its proof: the law
-    registry charges a law that uses the characterization by what the
-    characterization's own proof reaches, and this route reaches Admission
-    where the direct proof reaches Certifiability (`Checks.Laws`). -/
-theorem characterization_of_writeOnce (hS : S.Closed) {G : Growth R} {Comm : Type}
-    {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
     (φ : R → X → Prop) :
@@ -299,18 +267,6 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
 
 /-! ## Certifiability, read -/
 
-/-- **Certifiability factors** into determination and a checker for the
-    record-only projection, the claim read at any one context. This is the only
-    place a witness context is needed. -/
-theorem certifiable_iff [Nonempty X] {eR : S.Enc R} (φ : R → X → Prop) :
-    Certifiable S eR φ ↔
-      Determined φ ∧ Certifiable S eR (fun w (_ : Unit) => φ w Classical.ofNonempty) := by
-  refine ⟨fun h => ⟨h.determined, ?_⟩, ?_⟩
-  · obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
-    exact ⟨W, eW, Chk, hChk, fun w _ => hφ w _⟩
-  · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
-    exact ⟨W, eW, Chk, hChk, fun w ξ => (hd w ξ _).trans (hφ w ())⟩
-
 /-- **At the oracle, certifiability is determination.** Every predicate is a
     verifier there, so a determined claim is decided by the checker whose
     certificate is a context at which the claim holds: determination carries
@@ -326,7 +282,7 @@ theorem oracle_certifiable_iff (φ : R → X → Prop) :
 Verification has four marginals, indexed by the stratum's power (the oracle,
 where every predicate is a verifier, or a bounded stratum) and by growth (none,
 the snapshot, or the record's growth): snapshot at the oracle is determination
-(`snapshot` with `certifiable_iff`, every projection certifiable at the oracle);
+(`snapshot` with `oracle_certifiable_iff`);
 snapshot at the stratum adds certifiability; enduring at the oracle adds
 monotonicity (`characterization`). `unique_fibred` shows those marginals force the
 factors: a factoring into a condition `A` on the claim, a condition `B` on the
@@ -369,8 +325,9 @@ determination gates everything, certifiability additionally gates snapshot
 verification, monotonicity additionally gates enduring verification.
 `failureMode` checks the three conditions in that order and returns the first
 that fails, at any stratum over any growth. It stops at the first failure, so
-it merges "not certifiable" with "neither": its outcomes are four, and the
-five verification classes are `unique_fibred`'s. It reads `Factor` as a chain;
+it merges "not certifiable" with "neither": its outcomes are four. The
+verification classes are five, the verdict patterns of `non_crossing`'s four
+hidden lines (`Effective.Profiles.hidden_patterns`). It reads `Factor` as a chain;
 what a claim owes reads it as a set, and the two readings are not merged. -/
 
 section FailureMode
@@ -466,41 +423,25 @@ theorem failureMode_eq_none_iff (hS : S.Closed) {Comm : Type} {eC : S.Enc Comm}
 
 end FailureMode
 
-/-! ## The two constructions, at the oracle
+/-! ## The construction, at the oracle
 
-The schemes the reverse legs build, named at the oracle and over any growth,
-where their verifiers need no encoding: the snapshot construction, whose
-certificate is a record and a checker witness, and the enduring construction,
-whose certificate is an anchor record, a checker witness and an extension
-proof. The existence of a sound scheme is `Verifiable` by definition, so the
-two readings agree by `Iff.rfl` (`enduringSound_iff_verifiable`,
-`snapshotSound_iff_verifiable`). -/
+The scheme the reverse leg builds, named at the oracle and over any growth,
+where its verifier needs no encoding (`enduringScheme`): its certificate is
+an anchor record, a checker witness and an extension proof. At equality,
+over a binding commitment function, it is the snapshot construction
+(`eqCommitment`). The existence of a sound scheme is `Verifiable` by
+definition, so a scheme sound along the growth is an enduring verification,
+and one sound along equality a snapshot verification, with nothing to
+prove. -/
 
 section Read
 
 variable {S : Stratum.{u}} {Comm : Type} {eC : S.Enc Comm} {C : R → Comm} {φ : R → X → Prop}
 
-/-- A snapshot-sound scheme forces `φ` to be determined: the collapse at
-    equality. -/
-theorem SnapshotSound.determined {s : Scheme S eC C φ}
-    (hsound : SnapshotSound s) : Determined φ :=
-  Verifiable.determined (fun _ => rfl) ⟨s, hsound⟩
-
 /-- Enduring soundness implies snapshot soundness, by reflexivity of growth. -/
 theorem enduringSound_snapshotSound {G : Growth R}
     {s : Scheme S eC C φ} (h : EnduringSound G s) : SnapshotSound s :=
   fun w c hacc w' ξ hw => h w c hacc w' ξ (hw ▸ G.refl w)
-
-/-- A scheme sound along the growth is an enduring verification: the
-    definition of `Verifiable`, read. -/
-theorem enduringSound_iff_verifiable (G : Growth R) :
-    (∃ s : Scheme S eC C φ, EnduringSound G s) ↔ Verifiable S eC C G.grow φ :=
-  Iff.rfl
-
-/-- A scheme sound along equality is a snapshot verification. -/
-theorem snapshotSound_iff_verifiable :
-    (∃ s : Scheme S eC C φ, SnapshotSound s) ↔ Verifiable S eC C Eq φ :=
-  Iff.rfl
 
 end Read
 
@@ -535,3 +476,28 @@ theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → 
 end Constructions
 
 end Factoring
+
+/-! ## An instance of Admission
+
+At the oracle stratum, over a counter growing by `≤`, through `writeOnce_iff`
+itself: the always-true claim has a write-once check, being certifiable and
+monotone, and the claim that the counter is `0` has none, being certifiable
+but not monotone. So each side of the conjunction `writeOnce_iff` rearranges
+is a genuine restriction. -/
+
+open Factoring in
+example :
+    Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat).grow
+      (fun (_ : Nat) (_ : Unit) => True) ∧
+    ¬ Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat).grow
+      (fun (n : Nat) (_ : Unit) => n = 0) := by
+  have hcertTrue : Certifiable oracle () (fun (_ : Nat) (_ : Unit) => True) :=
+    ⟨Unit, (), fun _ _ => True, trivial, fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩⟩
+  have hmonoTrue : Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat) (fun (_ : Nat) (_ : Unit) => True) :=
+    fun _ _ _ _ _ => trivial
+  have hcertZero : Certifiable oracle () (fun (n : Nat) (_ : Unit) => n = 0) :=
+    ⟨Unit, (), fun n _ => n = 0, trivial, fun n _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hnmonoZero : ¬ Monotone (⟨(· ≤ ·), Nat.le_refl⟩ : Growth Nat) (fun (n : Nat) (_ : Unit) => n = 0) :=
+    fun h => absurd (h 0 1 () rfl (Nat.zero_le 1)) (by decide)
+  exact ⟨(writeOnce_iff (S := oracle) _ () _).mpr ⟨hcertTrue, hmonoTrue⟩,
+    fun h => hnmonoZero ((writeOnce_iff (S := oracle) _ () _).mp h).2⟩

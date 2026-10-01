@@ -5,8 +5,8 @@ import Log.Window
 # Log.Positional — summaries typed by where they sit
 
 The position-free development summarizes a window of a record by a value of
-one type `M`, the same type wherever the window sits: `Log.QueryProof.
-FoldMonoid` supplies the combine, `foldAll`/`Log.rangeFold`/
+one type `M`, the same type wherever the window sits: `Log.FoldMonoid`
+supplies the combine, `foldAll`/`Log.rangeFold`/
 `Log.Window.blockFold` fold a measure `μ : Entry → M` over the window's
 entries, and `IsListHom` (below) names the functions those folds are — the
 monoid homomorphisms out of the free monoid `Record`. This module
@@ -26,9 +26,9 @@ real scheme may well want them not to (a summary that carries its own
 bounds, say). Associativity plus identity, with the endpoints kept in the
 type, is exactly a category whose objects are positions and whose morphisms
 are windows; forgetting the position collapses it to a monoid. That is
-`PositionalMonoid`. Whether the wider class contains anything the monoid
-case does not is a separate obligation this module neither claims nor
-mechanizes.
+`PositionalMonoid`. The wider class is strictly wider: no flat fold
+determines a compact range's peak count (`Log.PositionalBoundary.peak_count_not_flat`,
+`Log.CompactRange`).
 
 ## What is cited, what is proved, and what is this module's own
 
@@ -434,8 +434,7 @@ theorem IsLocalPositionalHom.localAtOne {h : Summary M Entry} (hh : IsLocalPosit
     the summary of the width-one window `[i, i + 1)` in a record holding `e`
     there. Under locality any such record gives the same value; `replicate`
     is the one that can be built from `e` alone, with no other entry assumed
-    to exist. Without locality this would be a measure in type only — which
-    is exactly the defect the earlier, record-relative reconstruction had. -/
+    to exist. Without locality this would be a measure in type only. -/
 def measureOf (h : Summary M Entry) : PositionalMeasure M Entry :=
   fun i e => h i (i + 1) (List.replicate (i + 1) e) (Nat.le_succ i) (by simp)
 
@@ -486,7 +485,7 @@ theorem positionalFold_isLocalHom (μ : PositionalMeasure M Entry) :
   split := fun _ _ _ w hab hbc hc => positionalFold_split Γm μ w hab hbc hc
   locality := fun _ _ w w' hab hb hb' hs => positionalFold_local Γm μ w w' hab hb hb' hs
 
-/-- **The characterization.** The local positional homomorphisms are exactly
+/-- **The representation.** The local positional homomorphisms are exactly
     the positional folds. The condition can be weakened by nothing that
     admits a non-fold (the forward direction would fail) and strengthened by
     nothing that excludes a fold (the backward direction would fail). -/
@@ -611,8 +610,9 @@ it is the precise sense in which the class is wider: a list homomorphism's
 window summaries are *translation-invariant* — `ofListHom h a b w` depends on
 `slice w a b` alone, not on `a` — and its measure `fun e => h [e]` is the same
 at every position. A local positional homomorphism may carry a different
-monoid at every position and a measure that reads the position. Whether
-anything of interest lives in that gap is not this module's claim. -/
+monoid at every position and a measure that reads the position, and a real
+summary needs to: no flat fold determines a compact range's peak count
+(`Log.PositionalBoundary.peak_count_not_flat`). -/
 
 /-- A `FoldMonoid` as a positional monoid with positions forgotten. -/
 def flat {M : Type} (Γflat : FoldMonoid M) : PositionalMonoid (fun _ _ => M) where
@@ -713,111 +713,21 @@ theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entr
   have key' : foldAll Γm (fun e => h [e]) (slice w 0 w.length) = h (slice w 0 w.length) := key
   rwa [slice_full] at key'
 
-/-! ## The positional window interface — signatures only, nothing implemented
+/-! ## Where the window scheme and the boundary are
 
-What `Log.Window`'s block interface becomes over `M : Nat → Nat → Type`,
-written down here because the block arithmetic is the cost the generalization
-is measured against. The judgement: **the arithmetic is untouched.**
-`Log.Window.Block`, `Consecutive`, `Decomposition` (all five fields),
-`binaryCover`, `Aligned`, and every counting lemma mention positions and
-lengths only — no `M` appears in them — so they carry over verbatim. What
-changes is confined to the three declarations that mention `M`, and to the
-certificate's recombination:
-
-```
-structure BlockOpener (Comm : Type) (M : Nat → Nat → Type) where
-  openBlock : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop
-
-def blockFold (μ : PositionalMeasure M Entry) (w : Record Entry) (blk : Block)
-    (hp : blk.1 + blk.2 ≤ w.length) : M blk.1 (blk.1 + blk.2) :=
-  positionalFold Γm μ w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
-
-def OpeningSound (μ : PositionalMeasure M Entry) : Prop :=
-  ∀ w blk m, Op.openBlock (Γ.C w) blk m →
-    ∃ hp : blk.1 + blk.2 ≤ w.length, m = blockFold Γm μ w blk hp
-
-def OpeningCompleteOn (μ : PositionalMeasure M Entry) (P : Block → Prop) : Prop :=
-  ∀ w blk, P blk → ∀ hp : blk.1 + blk.2 ≤ w.length,
-    Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk hp)
-```
-
-Two things move. `OpeningSound`'s presence conjunct becomes the *witness of an
-existential*, because the true summary it equates the opening to has a type
-only under presence — the bounds-scoping of the module doc showing up in the
-interface. And a certificate becomes `List (Σ blk : Block, M blk.1 (blk.1 +
-blk.2))` in place of `List (Block × M)`, so the verifier's recombination of
-it is typed only along a consecutive layout:
-
-```
-def recombine : (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2))) → (a : Nat) →
-    Consecutive (c.map Sigma.fst) a → M a (a + (c.map (fun p => p.1.2)).sum)
-```
-
-`Decomposition.consecutive` already supplies that proof, so the verifier has
-what it needs; the cost is that `recombine` is dependent on it where the flat
-scheme's `foldl` is not, and that rearranging the sum of lengths meets the same
-`castEnd` friction `positionalFoldAux_add` does, at the certificate rather
-than at the fold. Zero-length pins `(b, 0)` type as `M b b` and carry `e b`.
-`Consecutive`'s filter to positive-length blocks needs the pin's summary to be
-the identity for the recombination to ignore it, which `e` is.
-
-## How the representation theorem reads against these definitions — phrasing only
-
-The obligation the calculus's boundary claim rests on: from *any* sound
-scheme over arbitrary windows extract a local positional homomorphism, so
-every such scheme is one of the calculus's. Its shape here is
-a coverage statement's (`Log.PositionalGrammar.coverage_moving`) over
-`IsLocalPositionalHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
-and a value type `Val`:
-
-- a **query** `q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length →
-  Val` that is *local* — `slice w a b = slice w' a b → q a b w = q a b w'` —
-  which is what "a window query" means, not a hypothesis added to it;
-- a **certificate** type `Cert := List (Σ a b, M a b)`, a list of opened
-  windows with their summaries over some position-indexed carrier
-  (`BlockOpener` above; the current position-free `Log.Window.
-  BlockOpener` cannot host this, since it has no position in its codomain to
-  extract into);
-- a **verifier** `V : Comm → (a b : Nat) → Cert → Val → Prop`;
-- **soundness** over every record, `∀ w a b c v, V (Γ.C w) a b c v → ∃ hab hb,
-  v = q a b w hab hb`, and **completeness** over arbitrary windows, `∀ w a b
-  hab hb, ∃ c, V (Γ.C w) a b c (q a b w hab hb)`.
-
-The conclusion:
-
-```
-∃ (M' : Nat → Nat → Type) (Γm' : PositionalMonoid M') (h : Summary M' Entry)
-  (finalize : ∀ {a b}, M' a b → Val),
-  IsLocalPositionalHom Γm' h ∧ ∀ w a b hab hb, q a b w hab hb = finalize (h a b w hab hb)
-```
-
-and by `isLocalHom_iff_fold` the scheme's query is then a finalized positional
-fold. The vocabulary can phrase it; the two places the proof will need a
-hypothesis the data above does not contain are these, and either is the
-boundary the paper names rather than hides.
-
-**Recombination.** With the verifier an arbitrary predicate, nothing relates
-its acceptance of `[(a, c) ↦ m]` to its acceptance of `[(a, b) ↦ m₁, (b, c) ↦
-m₂]`, so there is no `op` to extract. The hypothesis is that acceptance of a
-tiling certificate factors through a binary combine of adjacent summaries —
-`V h a b c v ↔ tiles c a b ∧ (∀ opening ∈ c, Op.openBlock h …) ∧ v =
-finalize (combine c)`. Under it, soundness over the three tilings of `[a, d)`
-forces associativity of the combine — but only *on realized summaries* and
-only *up to `finalize`* — which is the module doc's "arbitrary windows force
-the structure" made exact: the forced structure is the quotient of realized
-summaries by `finalize`-indistinguishability, with `op` the combine.
-
-**Congruence.** For that quotient to carry `op`, the combine must respect
-`finalize`-indistinguishability, `finalize x = finalize x' → finalize (x ⊕
-y) = finalize (x' ⊕ y)`, and soundness cannot supply it: `x` and `x'` are
-realized by different records, and no accepted certificate ever holds `x'`
-next to a `y` from another record. Either the scheme does not over-reveal
-(`finalize` injective on realized summaries, in which case `h := σ` on the
-nose) or the combine is congruent, and one of the two is the further
-hypothesis. Both `split` and `locality` of the extracted `h` then come from
-soundness alone: split from the two tilings of `[a, c)`, locality from `q`'s
-own, since `finalize (σ a b w) = q a b w = q a b w' = finalize (σ a b w')`.
--/
+The block arithmetic of `Log.Window` mentions positions and lengths only
+(`Block`, `Consecutive`, `Decomposition`, `binaryCover`, `Aligned` and the
+counting lemmas), so it carries over unchanged. The scheme over this module's
+summaries is `Log.PositionalWindow`: an opened value is typed by its block's
+endpoints (`BlockOpener`), the opening interface (`blockFold`,
+`OpeningSound`, `OpeningCompleteOn`) is stated over a positional measure, and
+a certificate is recombined along the `Consecutive` layout its decomposition
+supplies (`recombine`). The boundary theorem, `Log.PositionalBoundary`,
+extracts a local positional homomorphism from any sound, complete scheme of
+that shape, under two named hypotheses: acceptance recombines the opened
+summaries (`Verify`), and the finalizer tells apart any two summaries of one
+window that the opener can realize (`NonOverRevealing`). By
+`isLocalHom_iff_fold` its query is then a finalized positional fold. -/
 
 end Positional
 end Log

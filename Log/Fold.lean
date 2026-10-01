@@ -96,8 +96,8 @@ variable {Entry : Type}
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first
     `a` of those. Framed this way (rather than `(w.drop a).take (b - a)`) so
-    that `rangeClaim_monotone` extends `queryClaim_monotone`'s own proof by one
-    rewrite — see the module doc. -/
+    that growth past `b` leaves it unchanged by one rewrite
+    (`rangeClaim_monotone`). -/
 def rangeFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
     M :=
   foldAll Γm μ ((w.take b).drop a)
@@ -105,8 +105,8 @@ def rangeFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Ent
 variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 
 /-- The range-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
-    `b` is actually available (`b ≤ w.length`). Ignores `ξ` (`Determined`) by
-    construction, exactly as `queryClaim` does. -/
+    `b` is actually available (`b ≤ w.length`). It ignores `ξ`, so it is
+    determined by construction. -/
 def rangeClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Claim Entry Context :=
   fun w _ => b ≤ w.length ∧ finalize (rangeFold Γm μ w a b) = v
@@ -116,8 +116,7 @@ theorem rangeClaim_determined (Context : Type) (μ : Entry → M) (finalize : M 
   fun _ _ _ => Iff.rfl
 
 /-- `w ⊑ w'` leaves `w'[a, b) = w[a, b)` for `b ≤ w.length`: extending the
-    record cannot touch entries below `b`, for any `a` — the one-rewrite
-    extension of `queryClaim_monotone` the module doc promises. -/
+    record cannot touch entries below `b`, for any `a`. -/
 theorem rangeClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat)
     (v : V) : Factoring.Monotone (prefixGrowth Entry) (rangeClaim Γm Context μ finalize a b v) := by
   intro w w' ξ hφ hext
@@ -132,9 +131,8 @@ theorem rangeClaim_monotone (Context : Type) (μ : Entry → M) (finalize : M �
   rw [hrange]
   exact heq
 
-/-- The scheme, obtained the same way `queryClaim_enduring_exists` is —
-    `endurance_construction` applied to `rangeClaim`'s `Determined`/`Monotone`
-    facts, no new induction. -/
+/-- An enduring scheme for every range claim: `endurance_construction`
+    applied to its determination and monotonicity, no new induction. -/
 theorem rangeClaim_enduring_exists (Context : Type) {Comm : Type}
     (μ : Entry → M) (finalize : M → V) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (a b : Nat) (v : V) :
     Verifiable oracle () Γ.C (prefixGrowth Entry).grow (rangeClaim Γm Context μ finalize a b v) :=

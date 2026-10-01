@@ -198,7 +198,7 @@ inductive TaggedG : Profile → Claim Entry Context → Prop where
 /-- **No compound tag over-claims.** Every claim built from honest terms by
     `∧`, `∨` and `¬`, tagged by the rule, meets both signatures of its tag.
     The atoms are `HonestTermG.no_overclaim`; each connective is part 3's
-    `Factoring.holdsG_and`, `holdsG_or` or `holdsG_not` at the computable
+    `Factoring.Profile.Holds.and`, `Profile.Holds.or` or `Profile.Holds.not` at the computable
     stratum, which is closed and meets `CertifiableOr`
     (`Effective.Connectives.computable_certifiableOr`). -/
 theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : TaggedG p φ) :
@@ -206,9 +206,9 @@ theorem TaggedG.no_overclaim {p : Profile} {φ : Claim Entry Context} (h : Tagge
   refine (holds_iff_signature p φ).mp ?_
   induction h with
   | atom t => exact (holds_iff_signature _ _).mpr (HonestTermG.no_overclaim t)
-  | and _ _ ha hb => exact holdsG_and computable_closed ha hb
-  | or _ _ ha hb => exact holdsG_or Effective.Connectives.computable_certifiableOr ha hb
-  | not _ ha => exact holdsG_not ha
+  | and _ _ ha hb => exact Profile.Holds.and computable_closed ha hb
+  | or _ _ ha hb => exact Profile.Holds.or Effective.Connectives.computable_certifiableOr ha hb
+  | not _ ha => exact Profile.Holds.not ha
 
 end Tags
 
@@ -569,3 +569,34 @@ theorem terms_realize_profiles (p : Profile) :
 end Realized
 
 end Effective.PositionalHonest
+
+open Factoring
+
+/-! ## Instances at `Entry := ℕ`, `Context := Bool` -/
+
+/-- A checked term over window membership carries its checker: its
+    denotation is computably certifiable. -/
+example :
+    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
+  (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest rfl
+
+/-- A checked term over a diverging entry cannot carry one, so the checked
+    and unchecked kinds are not interchangeable. -/
+example :
+    ¬ Effective.PositionalHonest.checkSignature (Entry := ℕ) (Context := Bool)
+      (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool)).profile
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool))) :=
+  Effective.PositionalHonest.checkedFixed_cannot_overclaim
+
+/-- A compound tag: membership of `3` in the window `[0, 2)` conjoined with
+    the negation of membership of `5`, tagged by the rule (the meet of the
+    top profile and `Profile.neg` of it), meets its tag. -/
+example :=
+  Effective.PositionalHonest.TaggedG.no_overclaim
+    (Effective.PositionalHonest.TaggedG.and
+      (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).toG)
+      (.not (.atom
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2).toG)))

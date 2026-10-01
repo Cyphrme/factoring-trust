@@ -6,7 +6,7 @@ import Effective.NonCertifiable
 
 A claim's profile is three bits: determined, certifiable given the context,
 monotone (`Factoring.Profile`). Part 3 states the connective rule over it,
-sound at every stratum (`Factoring.holdsG_and`, `holdsG_or`, `holdsG_not`).
+sound at every stratum (`Factoring.Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`).
 This module takes the cube to the computable stratum and shows that it is
 the right index: every one of its eight points occurs, the rule cannot be
 improved, and no rule from the parts' profiles is exact.
@@ -19,7 +19,9 @@ stratum as the setting's value, an alphabet that can name programs
 What it adds is that the three conditions are independent: all eight
 profiles occur (`cube_realized`), so none of the three can be dropped, and
 with part 4's `Factoring.verdicts_iff_profile` the profile is a minimal
-sufficient statistic of verification (`profile_minimal_sufficient`).
+sufficient statistic of verification (`profile_minimal_sufficient`), and the
+lines of `non_crossing` are the complete theory of a claim's verdicts
+(`verdicts_complete`).
 
 ## Certifiability is derived
 
@@ -29,7 +31,7 @@ computable stratum it is determination and certifiability given the context
 `computable_closed`). So the image of the cube under
 `(d, g, m) ↦ (d, d ∧ g, m)` is exactly the six triples of determination,
 certifiability and monotonicity a claim can have, those whose certifiability
-bit implies its determination bit (`cells_of_cube`).
+bit implies its determination bit (`conditions_realized_iff`).
 
 ## Eight base claims
 
@@ -48,10 +50,10 @@ Over the alphabet `ℕ ⊕ ℕ` and the context `Bool × Bool`, two base claims 
 independent halves (`Effective.Connectives.join`) compose bit by bit, once
 each part is satisfiable for `∧` and falsifiable for `∨`. So for every pair
 of profiles there are parts with exactly those profiles whose compound has
-exactly the meet (`and_optimalG`, `or_optimalG`), and for every profile a claim
-whose negation has exactly `Profile.neg` of it (`not_optimalG`); any rule
-sound on every claim reports no bit these do not (`sound_rules_belowG`).
-No rule from the parts' profiles is exact (`no_exact_ruleG`): "the context is
+exactly the meet (`and_optimal`, `or_optimal`), and for every profile a claim
+whose negation has exactly `Profile.neg` of it (`not_optimal`); any rule
+sound on every claim reports no bit these do not (`sound_rules_below`).
+No rule from the parts' profiles is exact (`no_exact_profile_rule`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
 differ in determination. The same holds of the three conditions with
 certifiability over the record, at every stratum and context
@@ -84,11 +86,11 @@ variable {E C : Type} [Primcodable E] [Primcodable C]
 
 /-- Every bit `p` sets holds of `φ`, at the computable stratum over the log. -/
 abbrev Holds (p : Profile) (φ : Claim E C) : Prop :=
-  HoldsG (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
+  Profile.Holds (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
 
 /-- `p` is `φ`'s profile, at the computable stratum over the log. -/
 abbrev Exact (p : Profile) (φ : Claim E C) : Prop :=
-  ExactG (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
+  Profile.Exact (S := computable) inferInstance inferInstance (prefixGrowth E) p φ
 
 /-- A profile that holds of a claim sets no bit its exact profile does not. -/
 theorem Holds.le_of_exact {p q : Profile} {φ : Claim E C} (h : Holds p φ) (he : Exact q φ) :
@@ -184,7 +186,7 @@ theorem detClaim_exact (g m : Bool) : Exact ⟨true, g, m⟩ (detClaim (Entry :=
   cases g <;> cases m
   · have hd := unsettledClaim_determined (Entry := Entry) Bool
     exact ⟨iff_of_true hd rfl, (hcg hd).trans (iff_of_false (unsettledClaim_not_certifiable Bool)
-      Bool.false_ne_true), iff_of_false (unsettledClaim_not_monotone true) Bool.false_ne_true⟩
+      Bool.false_ne_true), iff_of_false (unsettledClaim_not_monotone (Context := Bool)) Bool.false_ne_true⟩
   · have hd := stuckClaim_determined (Entry := Entry) Bool
     exact ⟨iff_of_true hd rfl, (hcg hd).trans (iff_of_false (stuckClaim_not_certifiable Bool)
       Bool.false_ne_true), iff_of_true (stuckClaim_monotone Bool) rfl⟩
@@ -277,7 +279,7 @@ theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
     the cube's image.** A triple is some claim's exactly when its
     certifiability bit implies its determination bit: the image of the cube
     under `(d, g, m) ↦ (d, d ∧ g, m)` (`cert_iff_det_given`). -/
-theorem cells_of_cube (d c m : Bool) :
+theorem conditions_realized_iff (d c m : Bool) :
     (∃ φ : Claim Entry Bool, (Determined φ ↔ d = true) ∧
       (Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔ c = true) ∧
         (Monotone (prefixGrowth Entry) φ ↔ m = true)) ↔ (c = true → d = true) := by
@@ -340,6 +342,158 @@ theorem profile_minimal_sufficient :
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
     cube_realized⟩
+
+/-- A setting of the non-crossing theorem: the context hidden or recorded, the
+    verifier's stratum or the oracle, growth or equality. -/
+structure Setting where
+  hidden : Bool
+  stratum : Bool
+  growth : Bool
+
+/-- The verdict a profile gives at a setting: the conjunction of the
+    conditions live there. -/
+def Setting.live (s : Setting) (p : Profile) : Bool :=
+  (!s.hidden || p.det) && (!s.stratum || p.given) && (!s.growth || p.mono)
+
+/-- The verdict on `φ` at a setting: the corresponding line of `non_crossing`,
+    at the computable stratum over the log with the identity commitment. -/
+def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
+  match s.hidden, s.stratum, s.growth with
+  | true, true, true => Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
+      (prefixGrowth Entry).grow φ
+  | true, true, false => Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ
+  | true, false, true => Verifiable oracle () (idCommitment (Entry := Entry)).C
+      (prefixGrowth Entry).grow φ
+  | true, false, false => Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ
+  | false, true, true => Verifiable computable (computable.prod inferInstance inferInstance)
+      ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C (withCtx (prefixGrowth Entry)).grow
+      (recorded φ)
+  | false, true, false => Verifiable computable (computable.prod inferInstance inferInstance)
+      ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq (recorded φ)
+  | false, false, true => Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
+      (withCtx (prefixGrowth Entry)).grow (recorded φ)
+  | false, false, false => Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
+      Eq (recorded φ)
+
+open Classical in
+/-- **The non-crossing lines are the complete theory of a claim's verdicts.**
+    A Boolean statement about a claim's verdicts at the eight settings holds of
+    every claim exactly when it holds at the eight profiles, that is, exactly
+    when it follows from the lines of `non_crossing`. -/
+theorem verdicts_complete (f : (Setting → Bool) → Bool) :
+    (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
+      ∀ p : Profile, f (fun s => s.live p) = true := by
+  have key : ∀ (p : Profile) (φ : Claim Entry Bool), Exact p φ →
+      (fun s => decide (verdict s φ)) = (fun s => s.live p) := by
+    rintro ⟨d, g, m⟩ φ ⟨hd, hg, hm⟩
+    funext s
+    obtain ⟨h, st, gr⟩ := s
+    have hC := idCommitment_C_computable (Entry := Entry)
+    have hVC := idCommitment_VC_computablePred (Entry := Entry)
+    have hEq := PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))
+    have hEqX := PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))
+    have hb : ∀ w w' : Record Entry, (idCommitment (Entry := Entry)).C w =
+        (idCommitment (Entry := Entry)).C w' → w = w' := fun _ _ h => h
+    have l6 : Verifiable computable (computable.prod inferInstance inferInstance)
+        ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq (recorded φ) ↔
+          CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ :=
+      non_crossing_recorded_S_eq computable_closed _ hC hb hEq hEqX φ
+    have l8 : Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C Eq
+        (recorded φ) ↔ True := non_crossing_recorded_oracle_eq _ hb φ
+    have l7 : Verifiable oracle () ((idCommitment (Entry := Entry)).withCtx (X := Bool)).C
+        (withCtx (prefixGrowth Entry)).grow (recorded φ) ↔ Factoring.Monotone (prefixGrowth Entry) φ :=
+      non_crossing_recorded_oracle_G idCommitment φ
+    have l3 : Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
+        Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ :=
+      non_crossing_hidden_oracle_G idCommitment φ
+    cases h <;> cases st <;> cases gr <;>
+      simp only [verdict, Setting.live,
+        non_crossing_hidden_S_G computable_closed idCommitment inferInstance hC hVC,
+        non_crossing_hidden_S_eq computable_closed _ hC hb hEq,
+        l3, non_crossing_hidden_oracle_eq _ hb,
+        non_crossing_recorded_S_G computable_closed idCommitment inferInstance hC hVC hEqX,
+        l6,
+        l7, l8,
+        cert_iff_det_given, hd, hg, hm] <;>
+      cases d <;> cases g <;> cases m <;> simp
+  constructor
+  · intro h p
+    obtain ⟨φ, hφ⟩ := cube_realized (Entry := Entry) p
+    rw [← key p φ hφ]; exact h φ
+  · intro h φ
+    rw [key ⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable Bool) φ), decide (Monotone (prefixGrowth Entry) φ)⟩ φ
+      ⟨by simp, by simp, by simp⟩]
+    exact h _
+
+/-- The four hidden-context lines of `non_crossing` over the log, at the
+    computable stratum and the oracle, read on a claim's profile. -/
+theorem hidden_lines (φ : Claim Entry Bool) :
+    (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
+        (prefixGrowth Entry).grow φ ↔
+      Determined φ ∧ CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ ∧
+        Monotone (prefixGrowth Entry) φ) ∧
+    (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ ↔
+      Determined φ ∧ CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ) ∧
+    (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
+      Determined φ ∧ Monotone (prefixGrowth Entry) φ) ∧
+    (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ Determined φ) :=
+  ⟨(non_crossing_hidden_S_G computable_closed idCommitment inferInstance
+      idCommitment_C_computable idCommitment_VC_computablePred φ).trans
+      (by rw [cert_iff_det_given, and_assoc]),
+    (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
+      (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      φ).trans cert_iff_det_given,
+    non_crossing_hidden_oracle_G idCommitment φ,
+    non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
+
+/-- **The four hidden lines take exactly five verdict patterns.** Over the
+    log, at the computable stratum and the oracle, along the growth and along
+    equality, the verdicts `(computable, growth)`, `(computable, equality)`,
+    `(oracle, growth)`, `(oracle, equality)` of some claim are exactly one of:
+    none; the oracle at equality only; both equality lines; both oracle
+    lines; all four. These are the five verification classes: the lines read
+    the profile as determination, then certifiability given the context or
+    monotonicity, then both (`hidden_lines`), and every profile is some
+    claim's (`cube_realized`). -/
+theorem hidden_patterns (v : Bool × Bool × Bool × Bool) :
+    (∃ φ : Claim Entry Bool,
+      (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C
+          (prefixGrowth Entry).grow φ ↔ v.1 = true) ∧
+      (Verifiable computable inferInstance (idCommitment (Entry := Entry)).C Eq φ ↔
+          v.2.1 = true) ∧
+      (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
+          v.2.2.1 = true) ∧
+      (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ v.2.2.2 = true)) ↔
+    v ∈ [(false, false, false, false), (false, false, false, true), (false, true, false, true),
+      (false, false, true, true), (true, true, true, true)] := by
+  constructor
+  · rintro ⟨φ, h1, h2, h3, h4⟩
+    obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+    obtain ⟨a, b, c, d⟩ := v
+    by_cases hd : Determined φ <;>
+    by_cases hg : CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ <;>
+    by_cases hm : Monotone (prefixGrowth Entry) φ <;>
+    · cases a <;> cases b <;> cases c <;> cases d <;> simp_all
+  · intro hv
+    have real : ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ := fun p => cube_realized p
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl | rfl | rfl | rfl
+    · obtain ⟨φ, hd, -, -⟩ := real ⟨false, false, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, false⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, true⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, true⟩
+      obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
+      exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
 
 end Statistic
 
@@ -426,7 +580,7 @@ theorem exact_meet {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)} {P Q : Claim ℕ Bo
     (hM : Monotone (prefixGrowth (ℕ ⊕ ℕ)) φ ↔
       Monotone (prefixGrowth ℕ) P ∧ Monotone (prefixGrowth ℕ) Q)
     (ha : Exact a P) (hb : Exact b Q) : Exact (a.meet b) φ := by
-  simp only [Exact, ExactG, Profile.meet, Bool.and_eq_true]
+  simp only [Exact, Profile.Exact, Profile.meet, Bool.and_eq_true]
   exact ⟨hD.trans (and_congr ha.1 hb.1), hG.trans (and_congr ha.2.1 hb.2.1),
     hM.trans (and_congr ha.2.2 hb.2.2)⟩
 
@@ -470,7 +624,7 @@ theorem rightPart_exact (b : Profile) : Exact b (rightPart b) := by
 /-- **The meet is optimal for `∧` over the cube.** For every pair of
     profiles, parts with exactly those profiles whose conjunction has exactly
     their meet. -/
-theorem and_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem and_optimal (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.and φ ψ) := by
   refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
   have heq : Claim.and (leftPart a) (rightPart b) = join And (baseClaim a) (baseClaim b) := by
@@ -479,7 +633,7 @@ theorem and_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × 
   exact and_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_sat a) (baseClaim_sat b)
 
 /-- **The meet is optimal for `∨` over the cube.** -/
-theorem or_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem or_optimal (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact b ψ ∧ Exact (a.meet b) (Claim.or φ ψ) := by
   refine ⟨leftPart a, rightPart b, leftPart_exact a, rightPart_exact b, ?_⟩
   have heq : Claim.or (leftPart a) (rightPart b) = join Or (baseClaim a) (baseClaim b) := by
@@ -488,7 +642,7 @@ theorem or_optimalG (a b : Profile) : ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × B
   exact or_exact (baseClaim_exact a) (baseClaim_exact b) (baseClaim_fals a) (baseClaim_fals b)
 
 /-- **`Profile.neg` is optimal for `¬` over the cube.** -/
-theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+theorem not_optimal (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
     Exact a φ ∧ Exact a.neg (Claim.not φ) := by
   have hhalt := detClaim_exact (Entry := ℕ) true true
   refine ⟨join Or (baseClaim a) (haltClaim (Entry := ℕ) Bool), ?_, ?_⟩
@@ -503,7 +657,7 @@ theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)
     obtain ⟨u, ξ, hu⟩ := baseClaim_fals (Entry := ℕ) a
     have hj := join_and_bits (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
     have hg := join_and_given (P := Claim.not (baseClaim a)) ⟨u, ξ, hu⟩ (detClaim_sat false false)
-    simp only [Exact, ExactG, Profile.neg]
+    simp only [Exact, Profile.Exact, Profile.neg]
     refine ⟨hj.1.trans ?_, hg.trans ?_, hj.2.2.trans ?_⟩
     · rw [not_determined_iff, ← (baseClaim_exact (Entry := ℕ) a).1]
       exact and_iff_left (h6.1.mpr rfl)
@@ -511,7 +665,7 @@ theorem not_optimalG (a : Profile) : ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)
     · exact ⟨(fun h => nomatch h6.2.2.mp h.2), (fun h => nomatch h)⟩
 
 /-- **No sound rule over the cube reports more.** -/
-theorem sound_rules_belowG :
+theorem sound_rules_below :
     (∀ R : Profile → Profile → Profile, (∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       Exact a φ → Exact b ψ → Holds (R a b) (Claim.and φ ψ)) →
       ∀ a b, (R a b).le (a.meet b)) ∧
@@ -521,15 +675,15 @@ theorem sound_rules_belowG :
     (∀ R : Profile → Profile, (∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       Exact a φ → Holds (R a) (Claim.not φ)) → ∀ a, (R a).le a.neg) := by
   refine ⟨fun R hR a b => ?_, fun R hR a b => ?_, fun R hR a => ?_⟩
-  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := and_optimalG a b
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := and_optimal a b
     exact (hR a b φ ψ hφ hψ).le_of_exact h
-  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := or_optimalG a b
+  · obtain ⟨φ, ψ, hφ, hψ, h⟩ := or_optimal a b
     exact (hR a b φ ψ hφ hψ).le_of_exact h
-  · obtain ⟨φ, hφ, h⟩ := not_optimalG a
+  · obtain ⟨φ, hφ, h⟩ := not_optimal a
     exact (hR a φ hφ).le_of_exact h
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
-theorem no_exact_ruleG :
+theorem no_exact_profile_rule :
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.and φ ψ)) ∧
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
@@ -586,5 +740,151 @@ theorem no_exact_ruleG :
     exact hnm2 (h2.2.2.mpr (h1.2.2.mp hm1))
 
 end Optimality
+
+/-! ## Instances at `Entry := ℕ` -/
+
+section Instances
+
+open Factoring
+
+/-- Two presence claims, of `3` and of `5`, each determined, certifiable
+    given the context and monotone, conjoin to a claim with the same profile
+    at the computable stratum (`Profile.Holds.and`). -/
+example : Holds ⟨true, true, true⟩
+    (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
+  have h := fun e : ℕ => (show Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
+    ⟨fun _ => present_determined e,
+      fun _ => (cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
+      fun _ => present_monotone e⟩)
+  Profile.Holds.and Effective.computable_closed (h 3) (h 5)
+
+/-- The conjunction is not trivial either way: the empty record refutes
+    it, and a record carrying both entries satisfies it. -/
+example :
+    ¬ Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5) ([] : Record ℕ) true ∧
+      Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)
+        ([3, 5] : Record ℕ) true :=
+  ⟨by rintro ⟨h3, _⟩; simp [present] at h3, by constructor <;> simp [present]⟩
+
+/-- No claim over `ℕ` is certifiable, monotone and undetermined. -/
+example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
+    (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
+    (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
+  fun h => absurd ((conditions_realized_iff false true true).mp h rfl) (by decide)
+
+/-- Some claim over `ℕ` is determined, monotone, and not computably
+    certifiable. -/
+example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
+    (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
+    (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
+  (conditions_realized_iff true false true).mpr fun _ => rfl
+
+end Instances
+
+/-! ## The least design, at the computable stratum
+
+A counter record growing by `≤`, and a context of a number the domain can
+record and a bit it cannot. -/
+
+/-- Growth by `≤` on a counter. -/
+def counterGrowth : Factoring.Growth ℕ := ⟨(· ≤ ·), Nat.le_refl⟩
+
+/-- The domain can record the number, and not the bit. -/
+def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
+
+/-- Recording the number gains a claim that recording nothing does not
+    determine. -/
+example : ∃ φ : ℕ → ℕ × Bool → Prop,
+    Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
+  let ⟨φ, h, hn⟩ := Factoring.record_more_gains (o := fun _ _ => ()) (w := 0)
+    (ξ := (0, true)) (ξ' := (1, true)) rfl (by decide)
+  ⟨φ, h, fun hd => hn (Factoring.determinedUnder_const_iff.mpr hd)⟩
+
+/-- Under the design that records the number, the claim that it is `0` owes
+    nothing. -/
+example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
+  | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
+  | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  | .monotonicity => fun h => h fun _ _ _ h _ => h
+
+/-- Under the design that records nothing, the same claim owes a witness. -/
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+    (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
+  fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
+
+/-- The claim that the bit is set owes a witness under every design that
+    records a function of the record and the number: the witness for what the
+    domain cannot record is irreducible. -/
+example (D : Type) (d : ℕ × ℕ → D) :
+    Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
+      (fun _ ξ => ξ.2 = true) .determination :=
+  Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+
+/-- A claim about a fact the domain cannot record, such as who holds a key,
+    here that the bit is set: under the design that records nothing it owes a
+    witness and nothing else, since a checker given the context decides it and
+    growth cannot revoke it. Certifiability under the design fails for it, and
+    still no voucher is owed. -/
+example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
+    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
+    ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable Unit)
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) :=
+  have hw : ¬ Factoring.DeterminedUnder (fun w ξ => (fun _ => ()) (w, recNumber w ξ))
+      (fun (_ : ℕ) (ξ : ℕ × Bool) => ξ.2 = true) :=
+    fun h => absurd ((h 0 (0, true) (0, false) rfl).mp rfl) (by decide)
+  ⟨hw,
+    fun h => h ⟨Unit, inferInstance, fun p _ => p.2.2 = true,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.snd.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const true)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+    fun h => h fun _ _ _ h _ => h,
+    fun h => hw h.determinedUnder⟩
+
+/-- A claim no checker decides even given its context owes a voucher under
+    every design: that some entry of the record diverges, with a bit the
+    domain can record as context. -/
+example (D : Type) (d : Record ℕ × Bool → D) :
+    Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
+      (inferInstance : Primcodable Bool) (Factoring.prefixGrowth ℕ)
+      (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
+      (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
+  refine Factoring.record_all_least_owed (Factoring.prefixGrowth ℕ) (fun _ ξ => ξ) d _
+    .certifiability ?_
+  rintro ⟨W, eW, Chk, hChk, hφ⟩
+  letI := eW
+  exact Effective.NonCertifiable.stuckClaim_not_certifiable Bool
+    ⟨W, eW, fun w t => Chk (w, true) t,
+      Effective.ComputablePred.comp hChk
+        ((Computable.fst.pair (Computable.const true)).pair Computable.snd),
+      fun w _ => hφ (w, true) ()⟩
+
+/-- Over the computable design that records the number, the claim that it is
+    `0` is determined, so a checker given the context yields one reading the
+    designed record alone: `Owes` charges no voucher, and none is owed. -/
+example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
+    (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
+  (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
+      (Computable.fst.comp Computable.snd)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq ℕ)))
+      fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
+    ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 end Effective.Profiles

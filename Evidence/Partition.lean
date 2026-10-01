@@ -37,8 +37,7 @@ namespace Evidence
 variable {Payload Label Signer : Type} [DecidableEq Label]
 
 /-- The surface's seed part: every open-surface member `classify` puts in
-    `.given` — declared seeds only, now that a non-seed `ground` member no
-    longer classifies `.given` (`Evidence.Classify.given_iff_seed`). -/
+    `.given`, the declared seeds only (`Evidence.Classify.given_iff_seed`). -/
 def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
@@ -46,17 +45,18 @@ def surfaceSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (
 
 /-- The surface's vouched-not-yet-closed part: every open-surface member
     `classify` puts in `.vouched` — established but the closure-mode
-    conjunction still fails. This is exactly `distance`'s own filter
-    (`distance_eq_card_vouched`). -/
+    conjunction still fails. On the open surface, where nothing is closed,
+    these are exactly the established members (`vouched_iff`). This is
+    `distance`'s own filter (`distance_eq_card_vouched`). -/
 def surfaceVouched (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : List (Node Payload) :=
   (openSurface wellFormed labelOf closureOk P σ a).filter fun m =>
     decide (classify wellFormed labelOf closureOk P σ m = .vouched)
 
 /-- The surface's anonymous part: every open-surface member `classify` puts
-    in `.anonymous` — not established at all, and this now
-    includes an undeclared `ground` leaf (`Evidence.Classify.
-    nonseed_ground_anonymous`), not only an unestablished `derived` node.
+    in `.anonymous`, not established at all: an undeclared `ground` leaf
+    (`Evidence.Classify.nonseed_ground_anonymous`) or an unestablished
+    `derived` node.
     Empty exactly when the provenance threshold holds
     (`provenance_threshold_iff_no_anonymous`). -/
 def surfaceAnonymous (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
@@ -157,9 +157,11 @@ theorem openSurface_partition_card [DecidableEq Payload] (wellFormed : Payload �
 /-- **`openSurface_partition`**: the surface is partitioned by its three
     named parts — every member falls into exactly one (cover and pairwise
     disjointness) and the sizes, as distinct counts, add up (the identity
-    the figure draws), bundling `openSurface_partition_cover`, the three
-    `openSurface_partition_disjoint_*` lemmas, and
-    `openSurface_partition_card`. -/
+    the figure draws). The cuts are the declared seeds, then establishment:
+    of the members that are not seeds, the vouched part is the established
+    one and the anonymous part the rest (`vouched_iff`). Bundles
+    `openSurface_partition_cover`, the three `openSurface_partition_disjoint_*`
+    lemmas, and `openSurface_partition_card`. -/
 theorem openSurface_partition [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) :
     (∀ m ∈ openSurface wellFormed labelOf closureOk P σ a,

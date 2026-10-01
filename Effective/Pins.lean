@@ -23,8 +23,11 @@ restriction to an anchor (`Factoring.asOfAlong`), but not uniformly.
   each anchor decides the claim there, and that choice is the voucher's
   judgment.
 
-All of it is at the computable stratum: at the oracle every claim is
-certifiable and there is nothing to repair.
+So the voucher is owed for families of claims, not for any single pinned
+instance (`stuck_pinned`, `joint_not_certifiable`). All of it is at the
+computable stratum: at the oracle every determined claim is certifiable
+(`Factoring.oracle_certifiable_iff`), and every claim here is determined,
+so there is nothing to repair.
 -/
 
 namespace Effective.Pins

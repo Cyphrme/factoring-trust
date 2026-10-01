@@ -30,12 +30,13 @@ starts or stops using a law fails the build.
   general forms at the oracle with the context hidden, two of
   `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
   growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
-  charged by the half a proof uses: the necessity half (`Iff.mp`) charges
-  each condition its right side states, with Determination wherever it
-  states Certifiability, since certifiability entails determination
-  (`Factoring.Certifiable.determined`); the sufficiency half (`Iff.mpr`)
-  charges `sufficiency`. At the oracle certifiability is determination, so
-  the oracle forms state no Certifiability. The list model's snapshot form
+  charged by the half a proof uses, and each half charges the nodes its own
+  proof reaches, with Determination wherever the statement asserts
+  certifiability, since certifiability entails determination
+  (`Factoring.Certifiable.determined`). The characterization is Admission
+  moved across the commitment, so its necessity half, and that of each
+  reading proved through it, charges Admission; the sufficiency half
+  (`Iff.mpr`) charges `sufficiency`. The list model's snapshot form
   builds a verifier that needs the commitment injective, which is
   `Factoring.prefix_commitment_binds`, so its sufficiency half charges
   Incompressibility as well. One more biconditional is registered, not a
@@ -46,6 +47,16 @@ starts or stops using a law fails the build.
 
 Every name is a double-backtick literal, so a declaration that is renamed or
 removed fails this module's elaboration.
+
+## Two candidates, not registered
+
+Two results have a law's shape and are recorded here without a row: the
+repair theorem, that a failed condition is repaired in two ways or is trust
+owed (`Factoring.repair_determination`, `Factoring.repair_monotone`,
+`Factoring.repair_certifiable`); and that certifiability has no best repair
+from either side at the computable stratum
+(`Effective.NoBestRepair.no_least_above`,
+`Effective.NoBestRepair.no_greatest_below`).
 
 ## What `#rests_on` computes
 
@@ -150,7 +161,7 @@ def laws : Array Law := #[
   { name := "Composition"
     decls := #[``Factoring.no_exact_rule, ``Factoring.and_det_summary_injective,
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
-      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_belowG] },
+      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_below] },
   { name := "Boundary"
     decls := #[``Log.PositionalBoundary.representation] }
 ]
@@ -158,22 +169,19 @@ def laws : Array Law := #[
 /-- The characterization's biconditionals, at the model and at its instances,
     and certifiability at the oracle, with the laws each half charges. -/
 def halves : Array Halves :=
-  let enduring := #["Determination", "Certifiability", "Endurance"]
-  let snapshot := #["Determination", "Certifiability"]
+  let admission := #["Determination", "Admission"]
   let suff := #[sufficiency.name]
   -- The list model's snapshot verifier recomputes a commitment, so it is
   -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
-  #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
-    { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``Log.characterization_oracle, mp := #["Determination", "Endurance"],
-      mpr := suff },
+  #[{ decl := ``Factoring.characterization, mp := admission, mpr := suff },
+    { decl := ``Factoring.snapshot, mp := admission, mpr := suff },
+    { decl := ``Log.characterization_oracle, mp := admission, mpr := suff },
     { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``Log.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
-    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
-      mpr := suff },
+    { decl := ``Log.endurance_iff_monotone, mp := #["Admission"], mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := admission, mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
-    { decl := ``Effective.characterization, mp := enduring, mpr := suff },
+    { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses the gate, building a checker for a determined
     -- one uses nothing.

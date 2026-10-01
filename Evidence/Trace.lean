@@ -55,11 +55,11 @@ distance.
 `ceilingB`, whose agreement with the definitions is not assumed but
 proved for every snapshot (`thresholdB_iff`, `ceilingB_iff`) from
 `Evidence.provenance_threshold_iff_no_anonymous` and
-`Evidence.total_iff_no_vouched_no_anonymous`. The instance facts below are
-kernel-checked by `decide +kernel` — the elaborator's `decide` cannot
-unfold the well-founded recursion, the kernel can — and `#print axioms`
-shows only Lean's standard three (`propext`, `Classical.choice`,
-`Quot.sound`): no `native_decide`, nothing left unproved.
+`Evidence.total_iff_no_vouched_no_anonymous`; so the figure's threshold and
+ceiling columns, which `table_eq` decides over `Bool`, are the proved marks.
+The instance facts below are kernel-checked by `decide +kernel` (the
+elaborator's `decide` cannot unfold the well-founded recursion, the kernel
+can), with no `native_decide`.
 -/
 
 namespace Evidence.Trace
@@ -86,7 +86,7 @@ def d7 : Node Unit := .derived 7 () [d4, d5]
 def root : Node Unit := .derived 8 () [d7, d6]
 
 /-- The admissions, in order. -/
-def admissions : List (Evidence Unit Unit) :=
+def admissions : List (Item Unit Unit) :=
   [ .vouch () 4 (), .corroboration () 4, .vouch () 5 (), .vouch () 7 (),
     .corroboration () 5, .corroboration () 6, .vouch () 6 (), .vouch () 8 (),
     .corroboration () 7, .corroboration () 8 ]
@@ -145,7 +145,7 @@ structure Row where
   threshold : Bool
   ceiling : Bool
 
-def admissionKind : Evidence Unit Unit → String × Nat
+def admissionKind : Item Unit Unit → String × Nat
   | .corroboration _ t => ("c", t)
   | .vouch _ t _ => ("v", t)
 

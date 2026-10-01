@@ -11,8 +11,8 @@ Certificate-Transparency-style consistency claim is a member
 (`Log.Consistency.compactPrefixClaim`). The connectives `∧`, `∨` and
 `¬` are not constructors: they are `Prop`'s own, applied pointwise
 (`Factoring.Claim.and`, `Claim.or`, `Claim.not`), and a compound's profile is
-computed by part 3's rule (`Factoring.holdsG_and`, `holdsG_or`,
-`holdsG_not`).
+computed by part 3's rule (`Factoring.Profile.Holds.and`, `Profile.Holds.or`,
+`Profile.Holds.not`).
 
 ## What `PositionalTerm` is
 
@@ -206,27 +206,6 @@ theorem positionalMovingClaim_flat_iff {M' : Type} (Γflat : FoldMonoid M') (μ'
     intro ha
     rw [positionalFold_flat, rangeFold_eq_foldAll_slice, hslice]
   exact ⟨fun ⟨ha, heq⟩ => ⟨ha, hstep ha ▸ heq⟩, fun ⟨ha, heq⟩ => ⟨ha, (hstep ha).symm ▸ heq⟩⟩
-
-/-! ## SOUNDNESS — a checked fixed term's claim is verifiable for good -/
-
-/-- **SOUNDNESS.** A `checkedFixed` term denotes a claim that is
-    `Determined` and `Monotone` and admits an enduring-sound scheme over any
-    commitment, positionally. `denote`
-    unfolds the term to `positionalWindowClaim`, so this is
-    `Log.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `Log.endurance_construction`, the route `Log`'s
-    `rangeClaim_enduring_exists` takes for the fixed window's fold. -/
-theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
-      Verifiable oracle () Γ.C (prefixGrowth Entry).grow
-        (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) :=
-  ⟨Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
-    Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
-    endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
-      (Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
-      (Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
 
 /-! ## CONTEXT-BLINDNESS — no term reads the context at the empty record
 
@@ -484,3 +463,25 @@ theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoo
 
 end PositionalGrammar
 end Log
+
+open Factoring
+
+/-! ## Instances at `Context := Bool` -/
+
+/-- No positional term denotes "the context is `true`", at any carrier. -/
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Log.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Log.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Log.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Log.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+
+/-- Context-blindness at the empty record is not blindness to the context
+    altogether: at a nonempty record a term reads it. `adequacy_nominative`'s
+    term of an undetermined profile, at `Entry := Nat`. -/
+example :
+    ∃ (M : Nat → Nat → Type) (Γm : Log.Positional.PositionalMonoid M) (V : Type)
+      (t : @Log.PositionalGrammar.PositionalTerm Nat Bool M Γm V),
+      ¬ Factoring.Determined (Log.PositionalGrammar.denote Bool t) := by
+  obtain ⟨M, Γm, V, t, -, hd, -⟩ :=
+    Log.PositionalGrammar.adequacy_nominative (Entry := Nat) (Context := Bool)
+      ⟨true, false, by decide⟩ (0 : Nat) ⟨false, false, true⟩
+  exact ⟨M, Γm, V, t, fun h => Bool.false_ne_true (hd.mp h)⟩

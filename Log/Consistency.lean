@@ -6,9 +6,9 @@ import Log.PositionalWindow
 `Log.PositionalBoundary.compactMonoid` proved the compact range a
 positional monoid, `compactRange_prefix_le` bounded its prefix form, and
 `Log.PositionalWindow.compactWindow_representation` put the
-construction under the boundary theorem — but nothing in the tree yet
-*stated*, as a claim with a scheme, that a consistency-style assertion is
-one of the calculus's claims. This module states it twice, at two
+construction under the boundary theorem. This module states, as a claim with
+a scheme, that a consistency-style assertion is one of the calculus's
+claims, twice, at two
 finalizers: the peak list (`compactPrefixClaim`), which is what the algebra
 computes, and the single root digest (`compactRootClaim`), which is what a
 Certificate Transparency verifier holds. The second is the first with the
@@ -19,18 +19,16 @@ peaks bagged, and the last section prices the bagging exactly.
 `compactPrefixClaim … n v`: **the first `n` entries of the record commit to
 the compact summary `v`** — the positional fold of `[0, n)` under
 `compactMonoid`, finalized to its own peak list (`compactFinalize`), equals
-`v`. It is `positionalWindowClaim` at `a := 0`, exactly as `Log.Window.
-prefixScheme` is `windowScheme` at `a := 0` — the prefix specialization of
-the window claim, positionally. `compactPrefixClaim_iff` reads it back in
+`v`. It is `positionalWindowClaim` at `a := 0`, the prefix specialization of
+the window claim. `compactPrefixClaim_iff` reads it back in
 the one-witness shape `Log.QueryProof.queryClaim` takes.
 
 ## The scheme, and two bounds that are not one
 
 `compactPrefixScheme` is `positionalWindowScheme` over `binaryCover` at
-`compactMonoid`/`compactMeasure`, complete on `Aligned` blocks exactly as
-`prefixScheme` is; `compactPrefixScheme_snapshotSound` and
-`_enduringSound` discharge its soundness from `OpeningSound` alone, the
-same hypothesis `prefixScheme` carries.
+`compactMonoid`/`compactMeasure`, complete on `Aligned` blocks;
+`compactPrefixScheme_snapshotSound` and `_enduringSound` discharge its
+soundness from `OpeningSound` alone.
 
 The prefix form `Nat.log2 n + 1` appears three times, as an upper bound in
 three theorems about three different quantities, proved from different
@@ -128,7 +126,7 @@ list, `NonOverRevealing` held outright: the finalizer was `Subtype.val`,
 injective. The bagging is not injective without a hash assumption, and the
 `Realized` restriction does not rescue it: `compactRoot_not_nonOverRevealing`
 exhibits, over a *binding* commitment with an opener that is `OpeningSound`
-(`honestOpener`), two honest `[0, 3)` folds with the same root and different
+(`Log.PositionalWindow.honestOpener`), two honest `[0, 3)` folds with the same root and different
 peaks — a constant `comb`, so a collision at the bagging's single `comb`
 step. So under the root the clause is a hypothesis (`RootInjective`, which
 `compactRoot_nonOverRevealing_of_injective` turns into the clause), and
@@ -183,7 +181,7 @@ variable {Entry Comm Dg : Type}
 /-- **The first `n` entries of the record commit to the compact summary
     `v`.** The positional fold of `[0, n)` under `compactMonoid`, finalized
     to its peak list, equals `v` — `positionalWindowClaim` at `a := 0`, the
-    positional counterpart of `Log.Window.windowClaim … 0 b`, which
+    positional counterpart of `Log.rangeClaim … 0 b`, which
     is defeq to `queryClaim`. -/
 def compactPrefixClaim (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg)) : Claim Entry Context :=
@@ -211,8 +209,7 @@ variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : Log.Positio
 
 /-- The claim's bounded scheme: `positionalWindowScheme` over `binaryCover`
     at the compact-range monoid and measure, complete on `Aligned` blocks
-    exactly as `Log.Window.prefixScheme` is (`binaryCover`'s own blocks
-    are aligned, `binaryCover_aligned`, so a Merkle-tree opener need only
+    (`binaryCover`'s own blocks are aligned, `binaryCover_aligned`, so a Merkle-tree opener need only
     open those). -/
 def compactPrefixScheme (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg))
@@ -609,25 +606,9 @@ section HonestOpener
 
 variable {M : Nat → Nat → Type}
 
-/-- The opener that opens exactly the true block folds of the committed
-    record: `OpeningSound` (`honestOpener_sound`), and complete on every
-    block at every commitment. Every accepted block is an honest fold, and
-    every window's fold is `Realized` (`honestOpener_realized`) — which is
-    what makes the refutation below bite. -/
-def honestOpener (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) : Log.PositionalWindow.BlockOpener Comm M where
-  openBlock h blk m := ∃ (w : Record Entry) (hp : blk.1 + blk.2 ≤ w.length),
-    Γ.C w = h ∧ m = Log.PositionalWindow.blockFold Γm μ w blk hp
-
-theorem honestOpener_sound (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) :
-    Log.PositionalWindow.OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
-  rintro w blk m ⟨w', hp, hC, hm⟩
-  obtain rfl := prefix_commitment_binds Γ w' w hC
-  exact ⟨hp, hm⟩
-
-/-- Under the honest opener every window's fold is `Realized`: the
-    single-block certificate opens and recombines to it. -/
+/-- Under the honest opener (`Log.PositionalWindow.honestOpener`) every
+    window's fold is `Realized`: the single-block certificate opens and
+    recombines to it. This is what makes the refutation below bite. -/
 theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) :
@@ -689,10 +670,8 @@ theorem compactRoot_not_nonOverRevealing :
 
 /-! ## A non-vacuity witness for `PeakBinding`
 
-Every other hypothesis this development states has a witness somewhere in
-the tree — the opener's hypotheses have `exactOpener` (`Log.
-Window`) and `honestOpener` (above); `PeakBinding` had none. This section
-exhibits one, over the plainest carrier available: the digest of a window
+`PeakBinding` has a witness here, as the opener's hypotheses have
+`honestOpener` (`Log.PositionalWindow`). This section exhibits one, over the plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry
 as its own singleton digest; `comb := (· ++ ·)` recombines two digests by
 concatenation, so `compactMonoid`'s merge cascade — which reshuffles peaks
@@ -903,9 +882,7 @@ distinct compact ranges with the same root. This is not the
 `comb` on honestly-folded digests): it fails even granting `comb` itself
 injective, because the *dishonest* elements of `CompactRange` — digests no
 fold ever produces — are exactly what `RootInjective` is required to
-distinguish and `PeakBinding` above was never asked to. Left alone, as
-asked: no witness for `RootInjective` is exhibited here, and the
-definition is untouched.
+distinguish and `PeakBinding` above was never asked to.
 
 This refutes THIS CARRIER's bagging, never the hypothesis: the section
 below exhibits `freeDigest_rootInjective`, a carrier that does satisfy it.
@@ -1050,3 +1027,23 @@ theorem freeDigest_rootInjective (Entry : Type) :
 end RootInjectiveWitness
 
 end Log.Consistency
+
+open Factoring
+
+/-! ## An instance of the count's cost -/
+
+/-- The cost bound's hypotheses are met by the honest opener over the
+    identity commitment and the binary cover: an accepted count certificate
+    costs at most the cover's openings times `log₂ (b − a) + 1` bits. -/
+example (p : Nat → Bool) (a b : Nat) (w : Record Nat)
+    (c : List (Σ _ : Log.Window.Block, Nat))
+    (hacc : (Log.PositionalWindow.positionalWindowScheme
+      (Log.Positional.flat Log.PositionalWindow.countMonoid) Log.idCommitment
+      (Log.PositionalWindow.honestOpener _ Log.idCommitment (Log.PositionalWindow.countMeasure p))
+      Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
+      a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
+      (Log.idCommitment.C w) c) :
+    Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Log.PositionalWindow.count_certCost Log.idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Log.PositionalWindow.honestOpener_sound _ _ _) w c hacc

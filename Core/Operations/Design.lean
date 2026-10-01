@@ -3,24 +3,22 @@ import Core.Verification.Characterization
 /-!
 # Part 3: what the record carries
 
-The trichotomy takes the record as given. A domain chooses part of it: which
+The characterization takes the record as given. A domain chooses part of it: which
 facts the record carries beside what it already holds. A **design**
 `o : R → X → D` says what the record carries at record `w` in context `ξ`,
-and a verifier reads the designed record `(w, o w ξ)`. A design is
-reindexing along the map `(w, ξ) ↦ (w, o w ξ)`: the record is extended by
-what is recorded, and the growth is the record's own. A design changes what
-the record carries, not how it grows, so the monotonicity a claim needs is
-the same under every design.
+and a verifier reads the designed record `(w, o w ξ)`: the record is
+extended by what is recorded, and the growth is the record's own. A design
+changes what the record carries, not how it grows, so the monotonicity a
+claim needs is the same under every design.
 
 * `DeterminedUnder o φ`: the designed record fixes `φ`. `CertifiableUnder`:
   a checker in the stratum that reads the designed record alone decides `φ`.
-* Recording nothing is the bare record: determination itself
-  (`determinedUnder_const_iff`) and certifiability itself
-  (`certifiableUnder_const_iff`).
+* Recording nothing is the bare record: determination under it is
+  determination itself (`determinedUnder_const_iff`).
 * Recording one component of a context split in two is determination and
   certifiability of the claim read over the record extended by that
   component (`determinedUnder_fst_iff`, `certifiableUnder_fst_iff`), so the
-  trichotomy applies to it.
+  characterization applies to it.
 
 ## The results
 
@@ -67,25 +65,6 @@ def CertifiableUnder (S : Stratum.{u}) (eR : S.Enc R) (eD : S.Enc D) (o : R → 
 theorem determinedUnder_const_iff {φ : R → X → Prop} :
     DeterminedUnder (fun _ _ => ()) φ ↔ Determined φ :=
   ⟨fun h w ξ ξ' => h w ξ ξ' rfl, fun h w ξ ξ' _ => h w ξ ξ'⟩
-
-/-- **Certifiability is certifiability under the design that records
-    nothing**, at a closed stratum and any encoding of the recorded unit. Back,
-    the unit joins the checker's witness, so no constant map need be
-    admissible. -/
-theorem certifiableUnder_const_iff (hS : S.Closed) {eR : S.Enc R} (eU : S.Enc Unit)
-    {φ : R → X → Prop} :
-    CertifiableUnder S eR eU (fun _ _ => ()) φ ↔ Certifiable S eR φ := by
-  constructor
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨Unit × W, S.prod eU eW, fun w t => Chk (w, t.1) t.2, ?_,
-      fun w ξ => (hφ w ξ).trans ⟨fun ⟨t, h⟩ => ⟨((), t), h⟩, fun ⟨t, h⟩ => ⟨t.2, h⟩⟩⟩
-    exact hS.dec_comp (f := fun q : R × (Unit × W) => ((q.1, q.2.1), q.2.2)) hChk
-      (hS.fn_pair (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
-        (hS.fn_comp hS.fn_snd hS.fn_snd))
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨W, eW, fun p t => Chk p.1 t, ?_, hφ⟩
-    exact hS.dec_comp (f := fun q : (R × Unit) × W => (q.1.1, q.2)) hChk
-      (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) hS.fn_snd)
 
 /-- For a context split as `A × Y`, determination under the design that
     records `A` is determination of the claim read over the record extended
@@ -207,5 +186,19 @@ theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc 
           (hS.fn_comp hS.fn_snd hS.fn_snd))
     · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
       exact ⟨(ξ, t), ht⟩
+
+/-- **The characterization, in three conditions.** A claim has an enduring
+    scheme exactly when it is determined, certifiable given its context, and
+    monotone: `characterization` with certifiability read as determination
+    and certifiability given the context (`certifiable_iff_det_given_at`). -/
+theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
+    {eC : S.Enc Comm} (eX : S.Enc X) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Verifiable S eC Γ.C G.grow φ ↔
+      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (characterization hS Γ eπ hC hVC φ).trans
+    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
 end Factoring

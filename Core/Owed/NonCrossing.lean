@@ -38,10 +38,10 @@ them.
 ## The two faces
 
 * **The hidden face** reads `Certifiable` over the record alone. Its four
-  lines separate the five verification classes: the chain over determination,
-  certifiability and monotonicity, checked in order (`failureMode`, whose
-  factors are forced, `unique_fibred`). Determination reappears on its oracle
-  lines.
+  lines take exactly five verdict patterns, the five verification classes
+  (`Effective.Profiles.hidden_patterns`): determination, then certifiability
+  given the context or monotonicity, then both. Determination reappears on
+  its oracle lines.
 * **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
   each party owed is the failure of verification at the setting that
   trivializes the other two coordinates, so trust owed ranges over the cube
@@ -52,8 +52,8 @@ them.
 The three conditions are then a sufficient statistic of verification: two
 claims receive the same verdict at all eight settings exactly when they have
 the same profile (`verdicts_iff_profile`). That every profile occurs, so that
-none of the three can be dropped, is a fact of the computable stratum and
-lands with its profiles.
+none of the three can be dropped, is a fact of the computable stratum
+(`Effective.Profiles.cube_realized`).
 
 ## The faces of a failure
 
@@ -61,7 +61,7 @@ A failure of one condition blocks verification at every setting where that
 condition's coordinate is live, whatever the other two coordinates are, and
 at any commitment function and reflexive reach (`determination_face`,
 `stratum_face`, `growth_face`). These are the three
-pick-two corners as the cube's three directions: an undetermined claim has no
+pick-two impossibilities as the cube's three directions: an undetermined claim has no
 verifier with the context hidden, at any stratum, commitment or reflexive
 reach (the reading behind CAP); a claim not certifiable given the context has
 none at the stratum (the reading behind Rice's theorem); a claim that

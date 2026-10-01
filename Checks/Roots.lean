@@ -21,9 +21,14 @@ the build:
   imported module, so that a library the scans cannot see fails here rather
   than passing them vacuously.
 
-A node that creates or deletes a library therefore changes `projectRoots`,
-the lakefile's `[[lean_lib]]` and its `defaultTargets` in one commit, or the
-build fails.
+The same command enforces the trusted base's other boundary: `Core`, `Log`
+and `Evidence` (`mathlibFreeRoots`) do not import Mathlib or any package it
+brings, directly or through another module. Only `Effective`, the
+computable stratum, and `Checks` above it may.
+
+A change that creates or deletes a library therefore changes
+`projectRoots`, the lakefile's `[[lean_lib]]` and its `defaultTargets`
+together, or the build fails.
 -/
 
 namespace Checks.Roots
@@ -40,6 +45,41 @@ def projectRoots : Array Name :=
 def dependencyRoots : Array Name :=
   #[`Init, `Lean, `Std, `Lake, `Mathlib, `Batteries, `Aesop, `Qq, `ProofWidgets, `Plausible,
     `ImportGraph, `LeanSearchClient]
+
+/-- The libraries kept free of Mathlib: none of their modules imports, even
+    transitively, a module whose root is a dependency root other than Lean's
+    own. -/
+def mathlibFreeRoots : Array Name := #[`Core, `Log, `Evidence]
+
+/-- Lean's own roots, which every module may import. -/
+def leanRoots : Array Name := #[`Init, `Lean, `Std, `Lake]
+
+/-- The modules of `mathlibFreeRoots` that reach, through their imports, a
+    module rooted at a dependency other than Lean's own, each with one such
+    module it reaches. -/
+def mathlibReached (env : Environment) : Array (Name × Name) := Id.run do
+  let names := env.header.moduleNames
+  let data := env.header.moduleData
+  let idxOf : Std.HashMap Name Nat := names.zipIdx.foldl (fun m (n, i) => m.insert n i) {}
+  let foreign (n : Name) : Bool :=
+    dependencyRoots.contains n.getRoot && !leanRoots.contains n.getRoot
+  -- `reach[i]`: a foreign module reachable from module `i`, if any. Modules
+  -- appear after their imports in `moduleNames`, so one pass in order sees
+  -- every import already resolved.
+  let mut reach : Array (Option Name) := Array.replicate names.size none
+  for i in [0:names.size] do
+    let mut found : Option Name := none
+    for imp in data[i]!.imports do
+      if found.isNone then
+        if foreign imp.module then found := some imp.module
+        else if let some j := idxOf[imp.module]? then
+          if let some f := reach[j]! then found := some f
+    reach := reach.set! i found
+  let mut out := #[]
+  for i in [0:names.size] do
+    if mathlibFreeRoots.contains names[i]!.getRoot then
+      if let some f := reach[i]! then out := out.push (names[i]!, f)
+  return out
 
 /-- The double-quoted strings on one line, in order. -/
 def quoted (line : String) : Array String :=
@@ -78,6 +118,10 @@ elab "#roots_guard" : command => do
   unless stray.isEmpty do
     throwError "roots_guard: imported modules with a root in neither projectRoots nor \
       dependencyRoots: {stray.toList.eraseDups}"
+  let reached := mathlibReached env
+  unless reached.isEmpty do
+    throwError "roots_guard: modules of {mathlibFreeRoots.toList} that import a dependency \
+      beyond Lean's own: {reached.toList}"
   let unseen := projectRoots.filter (!roots.contains ·)
   unless unseen.isEmpty do
     throwError "roots_guard: project roots with no module imported here: {unseen.toList}"
@@ -95,7 +139,8 @@ elab "#roots_guard" : command => do
   unless same targets do
     throwError "roots_guard: lakefile.toml's defaultTargets {targets.toList} are not \
       projectRoots {expected.toList}"
-  logInfo "every imported module's root is a project or dependency root, and the \
-    lakefile's libraries and default targets are the project roots"
+  logInfo "every imported module's root is a project or dependency root, Core, Log and \
+    Evidence import no dependency beyond Lean's own, and the lakefile's libraries and \
+    default targets are the project roots"
 
 end Checks.Roots

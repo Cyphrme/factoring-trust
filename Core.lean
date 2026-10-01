@@ -22,9 +22,9 @@ import Core.Carrying.AtTheLog
 # Core — the model and its general results, Mathlib-free
 
 `Core` states the problem once, over any record type, context type, growth
-relation and stratum, and proves what holds there. Each part closes with its
-running example, the log, in a module of its own named `AtTheLog`; nothing
-else in `Core` mentions the log's growth. The development declares no axiom:
+relation and stratum, and proves what holds there. Parts 1, 2, 3 and 5 close
+with their running example, the log, in a module of their own named
+`AtTheLog`; nothing else in `Core` mentions the log's growth. The development declares no axiom:
 the record and context types are parameters, and a declaration that needs a
 witness context takes `[Nonempty Context]`, one that needs two distinct
 contexts an explicit separating pair `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`.
@@ -75,7 +75,7 @@ Part 3, what happens to a claim under operations:
   `certifiable_iff_det_given_at`).
 * `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
   (`verifiable_positive_closure`); soundness over the cube of profiles
-  (`holdsG_and`, `holdsG_or`, `holdsG_not`); atoms separate
+  (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
   (`and_det_summary_injective`).
 * `Core.Operations.AtTheLog` — the constant and empty claims, and
   contamination on overlap.

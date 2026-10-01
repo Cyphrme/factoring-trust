@@ -174,7 +174,7 @@ theorem extDec_iff [DecidableEq Entry] :
 
 /-! ## A decidable checker for `splitClaim`
 
-`viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
+Consistency at the log, `Consistent (prefixGrowth _)`, is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁`: a bare existential, undecidable in
 general over the abstract `Entry`. `Log.extDec`/`extDec_iff` already
 supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
 `splitClaimDec` below reuses that procedure rather than re-deriving prefix
@@ -185,7 +185,7 @@ variable {Context : Type}
 
 /-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
     check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
-    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+    disjunction, consistency's `∨` computed rather than merely asserted. -/
 def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) : Bool :=
   extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
     extDec (w.filter (fun e => ! tag e)) (w.filter tag)
@@ -209,10 +209,215 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     decidable `Entry` — exactly what `Bool` already does above. -/
 theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
     (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
-  unfold splitClaimDec splitClaim viewsConsistent
+  unfold splitClaimDec splitClaim Consistent
   rw [Bool.or_eq_true, extDec_iff, extDec_iff]
+  rfl
 
 
 end Decide
+
+/-! ## The general results, inhabited at the log
+
+Parts 2 and 5 state their results over any record; here their hypotheses
+are met at concrete alphabets over the identity commitment, every one
+discharged rather than named. -/
+
+section Instances
+
+open Factoring
+
+/-- A verifier read through a lift, at concrete alphabets (`EA := Bool`,
+    `EB := Record Bool`), an injective carrier (`id`) and a verifier that
+    accepts exactly the record `[true]`. -/
+example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
+    id id (fun w => w = [true]) (fun h (_ : Unit) => h = [true]) :=
+  readsLift_of id id (fun h (_ : Unit) => h = [true])
+    (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+
+/-- That verifier is not the always-accepting one: it rejects `[false]`. -/
+example : ¬ (fun (h : Record Bool) (_ : Unit) => h = [true]) [false] () := by decide
+
+/-- The lifting scheme over it is enduringly sound, over the identity
+    commitment. -/
+example :
+    EnduringSound (prefixGrowth (Record Bool))
+      (liftingScheme (Context := Unit) (EA := Bool) (EB := Record Bool)
+        id id (V := fun h (_ : Unit) => h = [true]) (ψ := fun w => w = [true])
+        (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+        (idCommitment (Entry := Record Bool))) :=
+  liftingScheme_enduringSound (Context := Unit) prefix_erases_nothing id id
+    (fun h (_ : Unit) => h = [true])
+    (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
+    (idCommitment (Entry := Record Bool))
+
+/-- The identity commitment is image-sound, but only because it commits
+    every value; `Log.OffImage.someCommitment` gives the condition
+    content where the commitment is not onto. -/
+example : VCImageSound (idCommitment (Entry := Bool)) :=
+  fun _ h _ _ => ⟨h, rfl⟩
+
+/-- A log erases nothing, so over the identity commitment every presence
+    claim endures (Erasure). -/
+example : ∀ e : Nat, Verifiable oracle () (idCommitment (Entry := Nat)).C
+    (prefixGrowth Nat).grow (present Bool e) :=
+  (presence_endures_iff_erases_nothing (prefixGrowth Nat) idCommitment).mp
+    fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
+
+/-- Equivocation, at `Entry := Bool` and `Context := Unit`: the lone view's
+    agreement is undetermined; disagreement under the identity tag is
+    determined and monotone, and it has an enduring scheme at the oracle
+    over the identity commitment. -/
+example :
+    ¬ Determined (R := Record Bool) (X := Record Bool)
+        (fun w ξ => Consistent (prefixGrowth _) w ξ) ∧
+    Determined (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
+    Verifiable oracle () (idCommitment (Entry := Bool)).C (prefixGrowth Bool).grow
+      (splitDiverge (Context := Unit) id) :=
+  ⟨oneView_agreement_undetermined (prefixGrowth Bool)
+      (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
+    splitDiverge_determined id, splitDiverge_monotone id,
+    divergence_enduring (idCommitment (Entry := Bool)) id⟩
+
+end Instances
+
+/-! ## Two records, one scheme
+
+Results settled in one record and carried to the next are verified there by
+the next record's own scheme (`Factoring.LiftChain.andScheme_enduringSound`).
+Record A settles four readings of its entries; record B's entries are
+A-commitments, and B adds three claims of its own. The scheme over B checks
+all seven, and rejects a record where only B's third claim fails. -/
+
+namespace TwoRecord
+
+open Factoring
+
+/-- A's four readings: whether the record's entries 0 through 3 are `true`
+    (`List.getD` defaults a missing entry to `false`). -/
+def p0 (w : Record Bool) : Prop := w.getD 0 false = true
+def p1 (w : Record Bool) : Prop := w.getD 1 false = true
+def p2 (w : Record Bool) : Prop := w.getD 2 false = true
+def p3 (w : Record Bool) : Prop := w.getD 3 false = true
+
+/-- A's claim: the four readings, conjoined. -/
+def ψ (w : Record Bool) : Prop := p0 w ∧ p1 w ∧ p2 w ∧ p3 w
+
+/-- A's scheme: its verifier checks all four readings. -/
+def schemeA : Scheme oracle () (id : Record Bool → Record Bool) (fun w (_ : Unit) => ψ w) where
+  Proof := Unit
+  eP := ()
+  V := fun h _ => ψ h
+  dec := trivial
+  complete := fun _ _ hψ => ⟨(), hψ⟩
+
+/-- The chain's base link: one record, `schemeA` checking A's claim,
+    image-sound since its commitment is the identity. -/
+def chainA : LiftChain Bool (Record Bool) id ψ :=
+  .base id ψ schemeA (fun h _ hv => ⟨h, rfl, fun _ => hv⟩)
+
+/-- `schemeA` rejects `[false]`: it is not the always-accepting verifier. -/
+example : ¬ schemeA.V [false] () := by
+  unfold schemeA ψ p0 p1 p2 p3
+  decide
+
+/-- The four readings are independent: each fails while the other three
+    hold. -/
+example :
+    (¬ p0 [false, true, true, true] ∧ p1 [false, true, true, true] ∧
+      p2 [false, true, true, true] ∧ p3 [false, true, true, true]) ∧
+    (p0 [true, false, true, true] ∧ ¬ p1 [true, false, true, true] ∧
+      p2 [true, false, true, true] ∧ p3 [true, false, true, true]) ∧
+    (p0 [true, true, false, true] ∧ p1 [true, true, false, true] ∧
+      ¬ p2 [true, true, false, true] ∧ p3 [true, true, false, true]) ∧
+    (p0 [true, true, true, false] ∧ p1 [true, true, true, false] ∧
+      p2 [true, true, true, false] ∧ ¬ p3 [true, true, true, false]) := by
+  unfold p0 p1 p2 p3; decide
+
+/-- B's alphabet: entries are A-commitments, `Record Bool` itself. -/
+abbrev B := Record Bool
+
+/-- The A-commitment at which all four of A's readings hold, and two
+    others. -/
+def e1 : B := [true, true, true, true]
+def e2 : B := [false]
+def e3 : B := [true, true]
+
+theorem ψ_e1 : ψ e1 := by
+  unfold ψ p0 p1 p2 p3 e1; decide
+
+/-- B's three claims of its own: membership of a fixed A-commitment. -/
+def c1 : Claim B Bool := fun w _ => e1 ∈ w
+def c2 : Claim B Bool := fun w _ => e2 ∈ w
+def c3 : Claim B Bool := fun w _ => e3 ∈ w
+
+theorem c1_det : Determined c1 := fun _ _ _ => Iff.rfl
+theorem c2_det : Determined c2 := fun _ _ _ => Iff.rfl
+theorem c3_det : Determined c3 := fun _ _ _ => Iff.rfl
+
+theorem c1_mono : Monotone (prefixGrowth B) c1 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+theorem c2_mono : Monotone (prefixGrowth B) c2 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+theorem c3_mono : Monotone (prefixGrowth B) c3 := by
+  intro w w' _ hmem hext; obtain ⟨u, hu⟩ := hext; rw [hu]; exact List.mem_append_left u hmem
+
+/-- B's three claims are independent: each fails while the other two
+    hold. -/
+example :
+    (¬ c1 [e2, e3] true ∧ c2 [e2, e3] true ∧ c3 [e2, e3] true) ∧
+    (c1 [e1, e3] true ∧ ¬ c2 [e1, e3] true ∧ c3 [e1, e3] true) ∧
+    (c1 [e1, e2] true ∧ c2 [e1, e2] true ∧ ¬ c3 [e1, e2] true) := by
+  unfold c1 c2 c3 e1 e2 e3; decide
+
+/-- B's own claim: the conjunction of the three. -/
+def φ : Claim B Bool := Claim.and (Claim.and c1 c2) c3
+
+theorem φ_det : Determined φ :=
+  and_determined (and_determined c1_det c2_det) c3_det
+theorem φ_mono : Monotone (prefixGrowth B) φ :=
+  and_monotone (and_monotone c1_mono c2_mono) c3_mono
+
+/-- The checker for `φ`'s three conjuncts. -/
+def chk (w : Record B) (_ : Unit) : Prop := (e1 ∈ w ∧ e2 ∈ w) ∧ e3 ∈ w
+
+theorem φ_checker : ∀ w ξ, φ w ξ ↔ ∃ t, chk w t :=
+  fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩
+
+/-- The chain verified at its own last record: `LiftChain.andScheme` at the
+    identity commitment over B's alphabet. -/
+noncomputable def scheme :
+    Scheme oracle () (idCommitment (Entry := B)).C
+      (Claim.and (liftedClaim (Context := Bool) (id : Record Bool → B) id ψ) φ) :=
+  chainA.andScheme (Context := Bool) id Unit chk φ_checker (idCommitment (Entry := B))
+
+/-- **Four results settled in one record and three more in the next,
+    verified by the next record's own scheme.** -/
+theorem scheme_enduringSound : EnduringSound (prefixGrowth B) scheme :=
+  chainA.andScheme_enduringSound (Context := Bool) prefix_erases_nothing id φ_mono
+    Unit chk φ_checker (idCommitment (Entry := B))
+
+/-- At the record `[e1, e2]`, A's lifted claim holds, carried by `e1`, and
+    so do B's first two claims. -/
+example :
+    lift (id : Record Bool → B) id ψ ([e1, e2] : Record B) ∧
+      c1 ([e1, e2] : Record B) true ∧ c2 ([e1, e2] : Record B) true :=
+  ⟨⟨e1, (by unfold e1 e2; decide), e1, rfl, ψ_e1⟩,
+    by unfold c1 e1 e2; decide, by unfold c2 e1 e2; decide⟩
+
+/-- The scheme rejects every certificate at `[e1, e2]`, where only B's third
+    claim fails: `e3` is absent, and so is it from every prefix the
+    certificate could carry. -/
+example : ¬ ∃ c, scheme.V ([e1, e2] : Record B) c := by
+  intro ⟨c, hacc⟩
+  obtain ⟨wB, ⟨⟨_cA, _sp⟩, _w⟩, _vc⟩ := c
+  have he3 : e3 ∈ wB := hacc.1.2.2
+  have hvc : wB ⊑ ([e1, e2] : Record B) := hacc.2
+  obtain ⟨u, hu⟩ := hvc
+  have hin : e3 ∈ wB ++ u := List.mem_append_left u he3
+  rw [← hu] at hin
+  exact absurd hin (by decide)
+
+end TwoRecord
 
 end Log

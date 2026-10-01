@@ -19,9 +19,7 @@ two colliding records cannot exist (`no_soundness_at_a_collision`).
 This is why the polynomial stratum differs in kind from the ones above it: a
 succinct commitment must give up uniform, information-theoretic soundness.
 Stating that quantitatively needs a size measure on entries, which this
-package does not have; the `Bool` endpoint fixes the shape. An expanding
-commitment, one whose function is not the identity, is the collision-free
-commitment at `Option.some` (`optionCommitment`).
+package does not have; the `Bool` endpoint fixes the shape.
 -/
 
 namespace Factoring
@@ -123,12 +121,9 @@ theorem no_uniform_soundness_finite (e : Entry) {Comm : Type} (l : List Comm)
   exact key l (fun n => Cw (List.replicate n e))
     (fun m n h => by simpa using congrArg List.length (hbind _ _ h)) (fun n => hl _)
 
-/-- Non-vacuity for `collisionCommitment`, and a commitment whose `C` is not `id`:
-    `Option.some` is injective into a codomain that is not `Record`, so distinctness
-    from `idCommitment` is by type rather than by an entry-alphabet assumption the
-    model does not license. It is an *expanding* commitment — which is as far as any
-    `Commitment` can move from `id`, incompressibility being a theorem. -/
-def optionCommitment : Commitment (prefixGrowth Entry) (Option (Record Entry)) :=
-  collisionCommitment (prefixGrowth Entry) Option.some (fun _ _ h => Option.some.inj h)
+/-- Appending erases nothing: the log's growth keeps every entry, so a log is a
+    monimograph. -/
+theorem prefix_erases_nothing {Entry : Type} : ErasesNothing (prefixGrowth Entry) :=
+  fun _ _ ⟨u, h⟩ _ he => h ▸ List.mem_append_left u he
 
 end Factoring

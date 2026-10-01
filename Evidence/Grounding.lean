@@ -3,10 +3,11 @@ import Evidence.Accounting
 /-!
 # Evidence.Grounding — the seeds are the least the open surface can be
 
-Grounding in its stronger form. Its necessity half is already proved: no
-evidence record removes a seed from the open surface
-(`seeds_always_residual`), and no scheme discharges a seed's binding claim
-(`no_seed_discharged`). This module proves the other half: the seeds are
+Grounding in its stronger form. Its necessity half: no evidence record
+removes a seed from the open surface (`seeds_always_residual`, in
+`Evidence.Accounting`), and no scheme discharges a seed's binding claim
+(`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
+proves the other half: the seeds are
 also attainable. An artifact reaches the total ceiling under some evidence
 record exactly when every leaf of its closure is a declared seed, every
 derived part passes the domain's admission and closure checks, and, if it
@@ -29,7 +30,17 @@ The evidence record that vouches for and corroborates every derived part
 seeds and its derived parts pass their checks (`total_attainable`).
 Conversely, at the ceiling every leaf is a seed, every derived part passes
 its checks, and the policy admits whom the evidence needs
-(`total_necessary`).
+(`total_necessary`). The five conditions `attainable_iff` sets are
+independent: every pattern of them is realized, by an artifact, its checks
+and a policy (`attainable_conditions_independent`).
+
+## Grounding's variant
+
+The number of distinct non-seed parts still open (`owedCount`) never rises
+as evidence arrives, at every evidence record (`owedCount_anti`), and it is
+zero exactly at the ceiling (`owedCount_eq_zero_iff`). Reaching the ceiling
+is driving it to zero, which some evidence record does exactly when the
+ceiling is attainable (`attainable_iff`).
 -/
 
 namespace Evidence
@@ -134,6 +145,43 @@ decreasing_by
   all_goals have := List.sizeOf_lt_of_mem hq
   all_goals omega
 
+/-- **Grades only rise as evidence arrives.** Along the evidence record's
+    growth by inclusion, a part's grade never falls in the order
+    `anonymous ≤ vouched ≤ closed`, and a seed's grade, `given`, never
+    changes. Each test `classify` makes only becomes true with more
+    evidence: establishment and corroboration test for an admitted entry on
+    record, and closure is monotone (`closedClaim_monotone`). -/
+theorem classify_rank_monotone {σ σ' : EvidenceRecord Signer Label} (hg : Factoring.Incl σ σ')
+    (m : Node Payload) :
+    classify wellFormed labelOf closureOk P σ m ≤ classify wellFormed labelOf closureOk P σ' m := by
+  cases m with
+  | ground i s => cases s <;> simp [classify, LE.le, Bucket.Le]
+  | derived i payload inputs =>
+      have hest : established wellFormed labelOf P σ i payload = true →
+          established wellFormed labelOf P σ' i payload = true := by
+        simp only [established, Bool.and_eq_true_iff]
+        exact fun h => ⟨h.1, any_persists hg h.2⟩
+      have hng : ∀ τ, classify wellFormed labelOf closureOk P τ (.derived i payload inputs) ≠ .given :=
+        fun τ h => by
+          have := (given_iff_seed wellFormed labelOf closureOk P τ _).mp h
+          simp [Node.seed?] at this
+      show Bucket.Le _ _
+      rcases classify_exhaustive wellFormed labelOf closureOk P σ (.derived i payload inputs)
+        with h | h | h | h
+      · exact absurd h (hng σ)
+      · rw [h]; exact hng σ'
+      · rw [h]
+        have he' := hest ((vouched_iff wellFormed labelOf closureOk P σ _).mp h).1
+        rcases classify_exhaustive wellFormed labelOf closureOk P σ' (.derived i payload inputs)
+          with h' | h' | h' | h'
+        · exact absurd h' (hng σ')
+        · have hv := (vouched_iff wellFormed labelOf closureOk P σ' (.derived i payload inputs)).mpr
+            ⟨he', by rw [h']; decide⟩
+          rw [h'] at hv; cases hv
+        · exact Or.inl h'
+        · exact Or.inr h'
+      · rw [h]; exact closedClaim_monotone wellFormed labelOf closureOk P σ σ' _ h hg
+
 /-- The evidence record that vouches for and corroborates every derived
     part of `a`'s closure, by the signers `s₀` and `s₁`. -/
 def fullEvidence (s₀ s₁ : Signer) (a : Node Payload) : EvidenceRecord Signer Label :=
@@ -163,10 +211,10 @@ theorem total_attainable (s₀ s₁ : Signer) (hv : P.admittedVoucher s₀ = tru
   | derived i p xs =>
       right
       obtain ⟨hwf, hco⟩ := hchk _ hna i p xs rfl
-      have hvmem : (Evidence.vouch s₀ i (labelOf p) : Evidence Signer Label) ∈
+      have hvmem : (Item.vouch s₀ i (labelOf p) : Item Signer Label) ∈
           fullEvidence labelOf s₀ s₁ a :=
         List.mem_flatMap.2 ⟨_, hna, by simp⟩
-      have hcmem : (Evidence.corroboration s₁ i : Evidence Signer Label) ∈
+      have hcmem : (Item.corroboration s₁ i : Item Signer Label) ∈
           fullEvidence labelOf s₀ s₁ a :=
         List.mem_flatMap.2 ⟨_, hna, by simp⟩
       simp only [localOk, established, corroborated, hwf, hco, Bool.true_and, Bool.and_true,
@@ -236,6 +284,35 @@ theorem attainable_iff (a : Node Payload) :
           · exact absurd rfl (hleaf _ hm i)
           · simp [Node.seed?] at hns
 
+private theorem dc_leaf :
+    depclosure (Node.derived 1 () [Node.ground 0 false] : Node Unit) =
+      [Node.derived 1 () [Node.ground 0 false], Node.ground 0 false] := by
+  simp [depclosure]
+
+private theorem dc_nil :
+    depclosure (Node.derived 1 () [] : Node Unit) = [Node.derived 1 () []] := by
+  simp [depclosure]
+
+/-- **The conditions of attainability are independent.** Every pattern of the
+    five conditions `attainable_iff` sets is realized, by an artifact, its
+    checks and a policy: no anonymous leaf; every derived part well formed;
+    every derived part passing its closure check; a voucher admitted, and a
+    corroborator admitted, where some part is derived. -/
+theorem attainable_conditions_independent (b₁ b₂ b₃ b₄ b₅ : Bool) :
+    ∃ (a : Node Unit) (wellFormed closureOk : Unit → Bool) (P : Policy Unit),
+      ((∀ m ∈ depclosure a, ∀ i : Nat, m ≠ Node.ground i false) ↔ b₁ = true) ∧
+      ((∀ m ∈ depclosure a, ∀ (i : Nat) (p : Unit) (xs : List (Node Unit)),
+          m = Node.derived i p xs → wellFormed p = true) ↔ b₂ = true) ∧
+      ((∀ m ∈ depclosure a, ∀ (i : Nat) (p : Unit) (xs : List (Node Unit)),
+          m = Node.derived i p xs → closureOk p = true) ↔ b₃ = true) ∧
+      (((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
+          ∃ s, P.admittedVoucher s = true) ↔ b₄ = true) ∧
+      (((∃ m ∈ depclosure a, ∃ i p xs, m = Node.derived i p xs) →
+          ∃ s, P.admittedCorroborator s = true) ↔ b₅ = true) := by
+  refine ⟨if b₁ then .derived 1 () [] else .derived 1 () [.ground 0 false],
+    fun _ => b₂, fun _ => b₃, ⟨fun _ => b₅, fun _ => b₄⟩, ?_⟩
+  cases b₁ <;> cases b₂ <;> cases b₃ <;> cases b₄ <;> cases b₅ <;> simp [dc_leaf, dc_nil]
+
 /-- **The seeds are the least the open surface can be, when the ceiling is
     reachable.** No evidence record removes a seed, and when some record
     reaches the ceiling, some record leaves exactly the seeds: the seed set
@@ -252,5 +329,29 @@ theorem seeds_least (a : Node Payload)
     seeds_always_residual wellFormed labelOf closureOk P σ a m hm hs⟩⟩
   simp only [openSurface, List.mem_filter] at h
   exact h.1
+
+/-! ## Grounding's variant -/
+
+/-- **The parts still owed**: the number of distinct non-seed parts on the
+    open surface, the open surface less its seeds. -/
+def owedCount [DecidableEq Payload] (σ : EvidenceRecord Signer Label) (a : Node Payload) : Nat :=
+  card ((openSurface wellFormed labelOf closureOk P σ a).filter fun m => !m.seed?)
+
+/-- **The parts still owed never rise as evidence arrives**, at every
+    evidence record. -/
+theorem owedCount_anti [DecidableEq Payload] {σ σ' : EvidenceRecord Signer Label}
+    (hg : Factoring.Incl σ σ') (a : Node Payload) :
+    owedCount wellFormed labelOf closureOk P σ' a ≤ owedCount wellFormed labelOf closureOk P σ a := by
+  apply card_le_of_subset
+  intro m hm
+  simp only [List.mem_filter] at hm ⊢
+  exact ⟨openSurface_anti_evidence wellFormed labelOf closureOk P hg a m hm.1, hm.2⟩
+
+/-- **No part is still owed exactly at the ceiling.** -/
+theorem owedCount_eq_zero_iff [DecidableEq Payload] (σ : EvidenceRecord Signer Label)
+    (a : Node Payload) :
+    owedCount wellFormed labelOf closureOk P σ a = 0 ↔ Total wellFormed labelOf closureOk P σ a := by
+  rw [owedCount, card_eq_zero_iff, List.filter_eq_nil_iff]
+  exact ⟨fun h m hm => by simpa using h m hm, fun h m hm => by simp [h m hm]⟩
 
 end Evidence
