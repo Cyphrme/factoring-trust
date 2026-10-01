@@ -22,10 +22,10 @@ conditions read on it as on any other claim.
   the part is left to the context (`Factoring.Verifiable.determined`); what is
   unrecorded is the artifact itself. Fix the part, and the claim reads the
   record alone.
-* **Enduring, for a fixed part.** With the part fixed, the claim reads the
-  record alone, so it is determined; it is monotone; so it has an enduring
-  scheme at the oracle stratum over any commitment to the evidence record
-  (`Factoring.non_crossing_hidden_oracle_G`). What `Evidence.Accounting` proves about
+* **Enduring, for a fixed part** (`closed_fixed_verifiable`). With the part
+  fixed, the claim reads the record alone, so it is determined; it is
+  monotone; so it has an enduring scheme at the oracle stratum over any
+  commitment to the evidence record. What `Evidence.Accounting` proves about
   growing evidence (the open surface contracts, the basis grows, `Total`
   persists) is this monotonicity read over an artifact's closure.
 
@@ -38,7 +38,8 @@ responsible party stands behind this part, in this artifact. What gives that
 assertion weight is not that it is believed but that it is accountable.
 Refutation, stated growth-generically in `Core.Owed.Cures`, holds over the
 evidence record as over the log, since growth by inclusion erases nothing
-(`Factoring.refuted_verifiable`, `Factoring.asOfStar_verifiable`): a vouch,
+(`vouch_refutation_verifiable`, and `Factoring.asOfStar_verifiable` for the
+as-of verdicts): a vouch,
 once recorded, stays recorded; a refutation of it, once recorded, stays
 recorded beside it; and every verdict read at an evidence record stays the
 verdict as of that record. A false vouch is therefore on record as false for good,
@@ -129,5 +130,34 @@ theorem closedClaim_not_determined :
   have h2 := (h [.vouch () 1 (), .corroboration () 1] (.derived 1 () []) (.derived 2 () [])).mp
     (by simp [closedClaim, classify, established, corroborated, Node.id])
   simp [closedClaim, classify, established] at h2
+
+/-- **A fixed part's closure endures.** For a fixed part, fixed checks and a
+    fixed policy, the claim that the part is closed has an enduring scheme at
+    the oracle stratum, over any commitment to the evidence record's growth:
+    with the part fixed it reads the record alone, so it is determined, and
+    it is monotone (`closedClaim_monotone`). -/
+theorem closed_fixed_verifiable {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Item Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (m : Node Payload) :
+    Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : Context) => closedClaim wellFormed labelOf closureOk P σ m) :=
+  (non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨fun _ _ _ => Iff.rfl,
+      fun σ σ' _ h hg => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m h hg⟩
+
+omit [DecidableEq Label] in
+/-- **A vouch and its refutation endure.** That a vouch `v` is recorded and
+    some recorded item refutes it has an enduring scheme at the oracle
+    stratum, over any commitment to the evidence record's growth, whatever
+    the domain counts as refuting: Refutation's fact half
+    (`Factoring.refuted_verifiable`) at inclusion growth, which erases
+    nothing by definition. -/
+theorem vouch_refutation_verifiable {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Item Signer Label)) Comm) (v : Item Signer Label)
+    (refutes : Item Signer Label → Prop) :
+    Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e) :=
+  refuted_verifiable (fun _ _ h => h) Γ v refutes
 
 end Evidence
