@@ -153,17 +153,6 @@ theorem certifiability_trilemma_impossibility {R X Comm : Type} [Primcodable R]
     ¬ Factoring.Verifiable computable (inferInstance : Primcodable Comm) C reach φ :=
   fun hv => hnc (hv.certifiable computable_closed hC hrefl)
 
-/-- Verification of a list-model claim over `Γ`, indexed by the stratum's power
-    (`false` the oracle, `true` the computable stratum) and by growth (`false`
-    the snapshot, `true` growth by prefix). -/
-def verification {Comm : Type} [Primcodable Comm] (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    Bool → Bool → Claim Entry Context → Prop
-  | false, false, φ => Factoring.Verifiable oracle () Γ.C Eq φ
-  | true, false, φ => Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C Eq φ
-  | false, true, φ => Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow φ
-  | true, true, φ =>
-    Factoring.Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ
-
 /-! ## Non-vacuity — a contentful computable-stratum witness -/
 
 /-- Equality on any `Primcodable` type is `PrimrecRel` via Mathlib's encode-then-
