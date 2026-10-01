@@ -20,8 +20,8 @@ also has a best repair from either side (`det_above`, `det_below`,
 `mono_above`, `mono_below`). At the computable stratum, the voucher is
 repaired by the same record pin only anchor by anchor: read over every anchor
 at once, the pinned claim is not certifiable, so choosing the checker at each
-anchor is the voucher's judgment. It has no best repair. **[pending: the
-voucher's half is shown at the computable stratum, `Effective`.]**
+anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
+(`Effective.NoBestRepair`).
 
 ## The closure of growth
 

@@ -40,7 +40,8 @@ both results have inhabited hypotheses.
 `lift_snapshot_scheme_iff` states the positive link these stuck results are
 the contrapositive of, as the pair of its two halves: over a B commitment
 with computable `C`, a computable snapshot-sound scheme for the lifted claim
-exists exactly when A's claim is computably certifiable.
+exists whenever A's claim is computably certifiable, and, for an injective
+carrier and commitment, only then.
 `lift_snapshot_scheme_of_certifiable` is the forward direction and
 `certifiable_of_lift_snapshot_scheme` the reverse, each built through
 `Factoring.snapshot` at the computable stratum, which turns claim-level
@@ -64,9 +65,9 @@ non-injective `embed` makes that same entry name other commitments besides
 `CA wA`'s. Either failure keeps the restriction from reading back as `ψ wA`
 itself: reflection reads A's claim back off a single carried commitment, so
 it needs both maps one-to-one, while preservation never inverts anything, so
-it needs neither. `certifiable_lift_iff` and `lift_snapshot_scheme_iff`
-therefore each carry the full hypothesis set their two directions ask for,
-even though only one direction of each uses the injectivity.
+it needs neither. `certifiable_lift_iff` carries the full hypothesis set its
+two directions ask for, though only one direction uses the injectivity;
+`lift_snapshot_scheme_iff` asks for injectivity on its reverse half only.
 
 ## The standing alphabet hypothesis
 
