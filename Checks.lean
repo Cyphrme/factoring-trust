@@ -1653,8 +1653,7 @@ info: @Log.OffImage.positionalWindowScheme_not_imageSound : ∀ {Entry Comm : Ty
               have S :=
                 Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP;
               (∃ c, S.V h c) ∧
-                (∀ (ψ : Factoring.Record Entry → Prop),
-                    ¬∀ (h' : Comm) (c : S.Proof), S.V h' c → ∃ w, Γ.C w = h' ∧ ψ w) ∧
+                (∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ImageSound Γ.C ψ S.V) ∧
                   ∀ {EB : Type} (embed : Comm → EB),
                     (∀ (x y : Comm), embed x = embed y → x = y) →
                       ∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ReadsLift embed Γ.C ψ S.V
