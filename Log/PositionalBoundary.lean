@@ -112,6 +112,13 @@ No third hypothesis is needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
 `Log/Positional.lean`, which this module mechanizes), not a fact about
 the extraction.
+
+At a monoid that forgets positions, a query that reads only its window's
+contents is a finalized flat fold (`representation_flat`), once the
+finalizer tells apart summaries realized at any two windows
+(`FlatNonOverRevealing`): the same-window `NonOverRevealing` never compares
+a one-entry window at one position with one at another, which is what makes
+the extracted measure position-blind.
 -/
 
 namespace Log

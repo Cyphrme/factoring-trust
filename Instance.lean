@@ -15,26 +15,15 @@ between two views, is part 5's (`Core.Carrying.Equivocation`). Neither inhabits 
 certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
 cited and not modelled, is its cited one. `Effective.Profiles.cube_realized`
-realizes every profile. `Log.QueryProof` sits beside
-them, over `Core` alone (no `Docimastic`): the query-proof scheme class
-(prefix-range folds) rather than a claim about authorship or
-well-formedness, plus its own currency witness.
+realizes every profile.
 
 ## Module map
 
 * `Instance.SuretyLite` — the light source-establishment instance: the
   three-field `LitePayload` guard and the surety ceiling.
-* `Log.QueryProof` — the prefix-range fold instance: the
-  list-homomorphic fold, its dyadic block-summary scheme (sound under an
-  explicit opening hypothesis `H`, certificate length `≤ Nat.log2 b + 1`),
-  and the currency witness's absence of an enduring scheme
-  (`isTip_no_enduring_scheme`).
 * `Instance.Trace` — one concrete eight-member closure of the artifact instance,
   traced admission by admission: the computed source of the paper's
   interval figure, with the floor and ceiling snapshots kernel-checked.
-* `Log.OffImage` — the bounded window scheme is not image-sound: an
-  opener meeting its soundness and completeness hypotheses accepts at a
-  digest no record produces.
 * `Instance.Grades` — the reviewer's guide's grades read as the artifact
   instance's verdicts on the paper: the paper one derived node over its claims,
   each claim's node and evidence fixed by its grade, and two admission

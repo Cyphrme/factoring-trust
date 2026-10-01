@@ -12,7 +12,7 @@ an honest term's declaration never says more than its denotation has. A
 declaration may say less: a term may ask for more trust than its claim needs,
 which is conservative, never dishonest.
 
-## Two signatures
+## Three signatures
 
 * **The positive signature** (`positiveSignature p φ`): where `p` says
   determined, `φ` is; where it says monotone at the log, `φ` is. It holds of
@@ -24,13 +24,20 @@ which is conservative, never dishonest.
   forces this, since the checker is a fact about the measure and the
   finalizer: certifiability is undecidable in general (Rice). So the check
   signature is a proof obligation, carried by the term
-  (`HonestPositionalTerm`).
+  (`HonestPositionalTerm`). A checked world read cannot meet it unless its
+  denotation is determined.
+* **The given signature** (`givenSignature p φ`): where `p` says checked, a
+  computable checker reading the record and the context decides `φ`. This
+  is what the cube's middle coordinate asks, so it needs the context
+  encoded. A term carrying it is honest given the context (`HonestTermG`):
+  every honest record term is (`HonestPositionalTerm.toG`), and so can a
+  checked world read be.
 
-`HonestPositionalTerm.no_overclaim` pairs the two for every honest term, at
-any context. Compounds are tagged by the connective rule (`TaggedG`) at an
-encoded context, where a tag's middle bit is certifiability given the
-context (`givenSignature`), and no compound tag over-claims
-(`TaggedG.no_overclaim`).
+`HonestPositionalTerm.no_overclaim` pairs the positive and check signatures
+for every honest term, at any context, and `HonestTermG.no_overclaim` the
+positive and given ones. Compounds are tagged by the connective rule
+(`TaggedG`) over the terms honest given the context, and no compound tag
+over-claims (`TaggedG.no_overclaim`).
 
 ## Exhibits
 
@@ -39,6 +46,8 @@ made honest, at a fixed window (`checkedFixed_cannot_overclaim`) or a moving
 one (`checkedMoving_cannot_overclaim`): no computable checker decides its
 denotation, at any context. The tag is refused, not forced to lie. Whether
 an entry lies in a window is an honest checked term (`windowMemberTerm`).
+Every profile is realized exactly by a term honest given the context
+(`terms_realize_profiles`), so the typing loses no point of the cube.
 -/
 
 namespace Effective.PositionalHonest

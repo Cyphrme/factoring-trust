@@ -30,12 +30,12 @@ Each kind is three choices, and each choice declares one coordinate of the
 cube (`PositionalTerm.profile`): reading the record declares determination,
 a declared checker certifiability given the context, a fixed window
 monotonicity. A world read reads the context, so it declares no
-determination; it carries no declared checker yet, so it declares no
-certifiability given the context either. The kinds are six: record reads in
-four (checked or not, fixed or moving), world reads in two (fixed or
-moving). That the declaration is honest is `Effective.PositionalHonest`'s:
-the positive coordinates hold of every term's denotation, and a declared
-checker is a proof obligation.
+determination; a checked one declares a checker that reads the record and
+the context. The kinds are eight, record or world read, checked or not,
+fixed or moving window, and they declare the eight profiles: the typing runs
+over the cube. That the declaration is honest is
+`Effective.PositionalHonest`'s: the positive coordinates hold of every
+term's denotation, and a declared checker is a proof obligation.
 
 ## The denotation, and the windows that are windows
 
@@ -66,13 +66,17 @@ complete, non-over-revealing window scheme is a term's denotation. It does
 **not** claim that every kind is reached this way — the world reads are not,
 since a `Summary` reads no context.
 
-**Nominative** (`adequacy_nominative`): each of the six kinds is realized by
-a term whose denotation is determined, and monotone, exactly where its
-kind's profile says, discharged from fold behaviour and not from which
+**Nominative** (`adequacy_nominative`): every profile is the declared
+profile of a term whose denotation is determined, and monotone, exactly
+where the profile says, discharged from fold behaviour and not from which
 constructor built the term: a constant measure sits in a kind by
-constructor alone (`degenerate_determined_and_monotone`). It does **not** claim the witnesses read their
-position: that the positional class is strictly wider than the flat one is
-a fact about summaries (`Log.PositionalBoundary.peak_count_not_flat`).
+constructor alone (`degenerate_determined_and_monotone`). The middle
+coordinate, certifiability given the context, is a fact of a stratum: at
+the computable stratum every profile is realized exactly by an honest term
+(`Effective.PositionalHonest.terms_realize_profiles`). It does **not**
+claim the witnesses read their position: that the positional class is
+strictly wider than the flat one is a fact about summaries
+(`Log.PositionalBoundary.peak_count_not_flat`).
 
 ## Context-blindness
 
@@ -94,14 +98,9 @@ scheme (`Log.Consistency.compactPrefixScheme`).
 
 ## Layering
 
-This module imports `Log.Consistency`, hence
-`Log.PositionalWindow`, from under `Monimic`. `Log.PositionalWindow`
-already imports `Log.Positional` — the one deliberate relaxation of the
-`Monimic`-over-`Instance` layering, recorded in its module doc — and the
-denotation here has to land on that module's `positionalWindowClaim` and name
-that module's member, so the import is the same relaxation read from the
-other side. No cycle: nothing under `Instance` imports this module. Every
-module reached is Mathlib-free, so `Monimic` stays Mathlib-free.
+This module imports `Log.Consistency`, hence `Log.PositionalWindow`, so that
+the denotation lands on that module's `positionalWindowClaim` and can name
+its member. Every module reached is Mathlib-free.
 -/
 
 namespace Log
