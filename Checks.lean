@@ -263,6 +263,18 @@ info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classi
 #print axioms Effective.Pins.joint_not_certifiable
 
 /--
+info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NoBestRepair.no_least_above
+
+/--
+info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NoBestRepair.no_greatest_below
+
+/--
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
