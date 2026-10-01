@@ -3992,3 +3992,37 @@ theorem Docimastic.provenanceFloorByBasis_iff {Payload Label Signer : Type} [Dec
 end Checks.Strength
 
 end
+
+/-! ## Strength, checkpoint 8
+
+The lifted snapshot scheme's biconditional asks for injectivity only on its
+reverse half; the old statement, with injectivity on both, is its
+instance. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+/-- The lifted snapshot scheme exists exactly when A's claim is
+    certifiable, for an injective carrier and commitment: both halves of the
+    restated theorem, the forward one not using the injectivity. -/
+theorem Effective.Lifting.lift_snapshot_scheme_iff {Entry Context EA CommA : Type}
+    [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ψ : Record EA → Prop) (ΓB : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth Entry) CommB)
+    (hCB : Computable ΓB.C) :
+    _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (Context := Context) embed CA ψ) ↔
+      _root_.Factoring.Certifiable _root_.Effective.computable (inferInstance : Primcodable (Record EA))
+        (fun wA (_ : Context) => ψ wA) :=
+  let h := _root_.Effective.Lifting.lift_snapshot_scheme_iff (Context := Context) embed hE CA hC ψ ΓB hCB
+  ⟨h.2 hinjE hinjC, h.1⟩
+
+end Checks.Strength
+
+end

@@ -215,8 +215,9 @@ theorem lift_snapshot_scheme_iff [Primcodable Entry] [Primcodable EA]
       Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
         (liftedClaim (Context := Context) embed CA ψ) →
       Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
-        (fun wA (_ : Context) => ψ wA)) := by
-  sorry
+        (fun wA (_ : Context) => ψ wA)) :=
+  ⟨lift_snapshot_scheme_of_certifiable embed hE CA hC ψ ΓB hCB,
+    fun hinjE hinjC => certifiable_of_lift_snapshot_scheme embed hE hinjE CA hC hinjC ψ ΓB hCB⟩
 
 variable [Nonempty Context] [Denumerable Entry]
 

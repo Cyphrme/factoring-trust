@@ -463,3 +463,4 @@ Instance.Trace.floorB_iff	Evidence.Trace.thresholdB_iff	rename	7	[LA10]: the pro
 Instance.Trace.Row.floor	Evidence.Trace.Row.threshold	rename	7	[LA10]: the provenance threshold, never a floor
 Instance.Trace.Counts.floor	Evidence.Trace.Counts.threshold	rename	7	[LA10]: the provenance threshold, never a floor
 Docimastic.seeds_undischargeable_and_residual	Evidence.seeds_undischargeable_and_residual	generalized	7	[LW21]: the realization it never used is gone; no scheme for the binding claim is snapshot-sound
+Effective.Lifting.lift_snapshot_scheme_iff	Effective.Lifting.lift_snapshot_scheme_iff	generalized	8	[RA2] #31: injectivity on the reverse half only, where reflection needs it
