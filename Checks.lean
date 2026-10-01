@@ -9,6 +9,7 @@ import Checks.Laws
 import Checks.AxiomScan
 import Checks.ListsOnly
 import Checks.Directions
+import Checks.Strength
 import Lean.Elab.Command
 
 /-!
@@ -60,7 +61,8 @@ gates: `#roots_guard` (`Checks.Roots`), which keeps every scan's notion of
 (`Checks.ListsOnly`), which keeps the list model out of `Core`'s general
 modules, and `#directions` (`Checks.Directions`), which keeps two results
 stated without the stratum's closure and Admission underived from the
-characterization.
+characterization. `Checks.Strength`, imported above, holds the old
+statements re-derived from their generalizations.
 -/
 
 /-! ## The axiom footprint, flagship by flagship -/
