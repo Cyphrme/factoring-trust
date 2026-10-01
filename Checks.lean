@@ -1,9 +1,7 @@
 import Core
 import Log
 import Effective
-import Monimic
-import Docimastic
-import Instance
+import Evidence
 import Checks.Roots
 import Checks.Laws
 import Checks.AxiomScan
@@ -22,18 +20,16 @@ those three and rejects any axiom declared in a project module. `Entry` and
 `Context` are parameters (`Core.lean`'s module doc), and the kernel-checked
 instances here show the parameters' hypotheses are jointly satisfiable.
 
-## Why this library, and not one of the six
+## Why this library, and not one of the four
 
-The flagships checked below span all six of the project's libraries
-(`Core`, `Log`, `Monimic`, `Docimastic`, `Effective`, `Instance`), and
-each of the six is layered so that none imports all the others — `Core` in
-particular stays import-free of everything downstream, by design
-(`Core.lean`'s own TCB note). A file living inside any one of them could not
-import the rest without breaking that layering. `Checks` sits above all six
-instead, and imports every one of them: `Core`, `Log`, `Monimic`, `Docimastic`,
-`Effective` and `Instance` for the flagship footprints above,
-the same `Instance` import also letting the wider axiom scan below actually
-see its declarations. It is its own default-built `lean_lib` target
+The flagships checked below span all four of the project's libraries
+(`Core`, `Log`, `Evidence`, `Effective`), and each of the four is layered so
+that none imports all the others — `Core` in particular stays import-free of
+everything downstream, by design (`Core.lean`'s own TCB note). A file living
+inside any one of them could not import the rest without breaking that
+layering. `Checks` sits above all four instead, and imports every one of
+them, for the flagship footprints above and so that the wider axiom scan
+below sees every declaration. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
 
 ## Reading the six sections
@@ -116,28 +112,34 @@ info: 'Factoring.unique_fibred' depends on axioms: [propext]
 #print axioms Factoring.unique_fibred
 
 /--
-info: 'Monimic.Grammar.Cell.bits_iff' depends on axioms: [propext]
+info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Grammar.Cell.bits_iff
+#print axioms Effective.Profiles.cube_realized
 
 /--
-info: 'Effective.Cells.cells_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.cells_of_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Cells.cells_realized
+#print axioms Effective.Profiles.cells_of_cube
 
 /--
-info: 'Instance.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
+info: 'Effective.Profiles.profile_minimal_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.SelfInstance.grades_machineOnly
+#print axioms Effective.Profiles.profile_minimal_sufficient
 
 /--
-info: 'Instance.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.SelfInstance.grades_machineOnly' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.SelfInstance.grades_readerAdmitting
+#print axioms Evidence.SelfInstance.grades_machineOnly
+
+/--
+info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Evidence.SelfInstance.grades_readerAdmitting
 
 /--
 info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
@@ -146,22 +148,22 @@ info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classi
 #print axioms Factoring.presence_endures_iff_erases_nothing
 
 /--
-info: 'Monimic.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.denote_context_blind_empty
+#print axioms Log.PositionalGrammar.denote_context_blind_empty
 
 /--
-info: 'Monimic.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.no_term_denotes_context_claim
+#print axioms Log.PositionalGrammar.no_term_denotes_context_claim
 
 /--
-info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.count_certCost
+#print axioms Log.PositionalWindow.count_certCost
 
 /--
 info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -170,46 +172,35 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #print axioms Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
-info: 'Monimic.Grammar.Term.cell_surjective' does not depend on any axioms
+info: 'Evidence.total_subset_provenance_threshold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Grammar.Term.cell_surjective
+#print axioms Evidence.total_subset_provenance_threshold
 
 /--
-info: 'Monimic.Grammar.no_term_denotes_context_claim' depends on axioms: [propext]
+info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Grammar.no_term_denotes_context_claim
+#print axioms Evidence.openSurface_partition
+
 
 /--
-info: 'Docimastic.total_subset_provenance_floor' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.distance_anti_evidence_of_provenance_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.total_subset_provenance_floor
+#print axioms Evidence.distance_anti_evidence_of_provenance_threshold
 
 /--
-info: 'Docimastic.openSurface_partition' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.total_necessary' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.openSurface_partition
+#print axioms Evidence.total_necessary
 
 /--
-info: 'Docimastic.card_openSurface_anti_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.card_openSurface_anti_evidence
-
-/--
-info: 'Docimastic.distance_anti_evidence_of_provenance_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Docimastic.distance_anti_evidence_of_provenance_floor
-
-/--
-info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Docimastic.distance_diamond_shared
+#print axioms Evidence.distance_diamond_shared
 
 /--
 info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
@@ -248,6 +239,48 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #print axioms Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
+info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NormalForm.log_normal_form
+
+/--
+info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NormalForm.incl_normal_form
+
+/--
+info: 'Effective.Pins.stuck_pinned' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Pins.stuck_pinned
+
+/--
+info: 'Effective.Pins.joint_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Pins.joint_not_certifiable
+
+/--
+info: 'Effective.NoBestRepair.no_least_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NoBestRepair.no_least_above
+
+/--
+info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.NoBestRepair.no_greatest_below
+
+/--
+info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Effective.Clocks.iInter_member_not_certifiable
+
+/--
 info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
@@ -260,40 +293,16 @@ info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
 #print axioms Factoring.LiftChain.verifierOf_spec
 
 /--
-info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
-
-/--
 info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
 #print axioms Factoring.LiftChain.andScheme_enduringSound
 
 /--
-info: 'Effective.HonestGrammar.HonestTerm.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.term_positive_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.HonestGrammar.HonestTerm.no_overclaim
-
-/--
-info: 'Effective.HonestGrammar.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.HonestGrammar.row1_cannot_overclaim
-
-/--
-info: 'Effective.HonestGrammar.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.HonestGrammar.row3_cannot_overclaim
-
-/--
-info: 'Effective.PositionalHonest.term_cell_positive_sound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.PositionalHonest.term_cell_positive_sound
+#print axioms Effective.PositionalHonest.term_positive_sound
 
 /--
 info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
@@ -304,52 +313,46 @@ info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on 
 #print axioms Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
 
 /--
-info: 'Effective.PositionalHonest.row1_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.checkedFixed_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.PositionalHonest.row1_cannot_overclaim
+#print axioms Effective.PositionalHonest.checkedFixed_cannot_overclaim
 
 /--
-info: 'Effective.PositionalHonest.row3_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.checkedMoving_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.PositionalHonest.row3_cannot_overclaim
+#print axioms Effective.PositionalHonest.checkedMoving_cannot_overclaim
 
 /--
-info: 'Effective.Composition.and_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.holdsG_and' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Effective.Composition.and_closed_row1_comp
+#print axioms Factoring.holdsG_and
 
 /--
-info: 'Effective.Composition.or_closed_row1_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.holdsG_or' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Effective.Composition.or_closed_row1_comp
+#print axioms Factoring.holdsG_or
 
 /--
-info: 'Monimic.Connectives.holds_and' depends on axioms: [propext]
+info: 'Factoring.holdsG_not' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.holds_and
+#print axioms Factoring.holdsG_not
 
 /--
-info: 'Monimic.Connectives.holds_or' depends on axioms: [propext]
+info: 'Factoring.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.holds_or
+#print axioms Factoring.no_exact_rule
 
 /--
-info: 'Monimic.Connectives.holds_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.no_exact_ruleG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.holds_not
-
-/--
-info: 'Monimic.Connectives.no_exact_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Monimic.Connectives.no_exact_rule
+#print axioms Effective.Profiles.no_exact_ruleG
 
 /--
 info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -370,190 +373,205 @@ info: 'Factoring.or_det_summary_injective' depends on axioms: [propext, Classica
 #print axioms Factoring.or_det_summary_injective
 
 /--
-info: 'Monimic.Connectives.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.exact_not_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Connectives.exact_not_rule
+#print axioms Factoring.exact_not_rule
 
 /--
-info: 'Effective.Connectives.Tagged.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Connectives.Tagged.no_overclaim
+#print axioms Effective.PositionalHonest.TaggedG.no_overclaim
 
 /--
-info: 'Effective.Connectives.and_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Connectives.and_optimal
+#print axioms Effective.PositionalHonest.terms_realize_profiles
 
 /--
-info: 'Effective.Connectives.or_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.and_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Connectives.or_optimal
+#print axioms Effective.Profiles.and_optimalG
 
 /--
-info: 'Effective.Connectives.not_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.or_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Connectives.not_optimal
+#print axioms Effective.Profiles.or_optimalG
 
 /--
-info: 'Effective.Connectives.sound_rules_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.not_optimalG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.Connectives.sound_rules_below
+#print axioms Effective.Profiles.not_optimalG
 
 /--
-info: 'Monimic.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+info: 'Effective.Profiles.sound_rules_belowG' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Positional.isLocalHom_iff_fold
+#print axioms Effective.Profiles.sound_rules_belowG
 
 /--
-info: 'Monimic.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.representation
+#print axioms Log.Positional.isLocalHom_iff_fold
 
 /--
-info: 'Monimic.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.representation_fold
+#print axioms Log.PositionalBoundary.representation
 
 /--
-info: 'Monimic.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.compactMonoid
+#print axioms Log.PositionalBoundary.representation_flat
 
 /--
-info: 'Monimic.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Width.width_iff' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.compactRange_prefix_le
+#print axioms Log.Width.width_iff
 
 /--
-info: 'Monimic.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+info: 'Log.Width.pointScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.peak_count_not_flat
+#print axioms Log.Width.pointScheme_enduringSound
 
 /--
-info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
+info: 'Log.Width.pointScheme_cost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixClaim
+#print axioms Log.Width.pointScheme_cost
 
 /--
-info: 'Instance.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixScheme_certLen
+#print axioms Log.Width.twoPointEq_width
+
 
 /--
-info: 'Instance.Consistency.compactRoot' does not depend on any axioms
+info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactRoot
+#print axioms Log.PositionalBoundary.compactMonoid
 
 /--
-info: 'Instance.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.extends_of_accepted
+#print axioms Log.PositionalBoundary.compactRange_prefix_le
 
 /--
-info: 'Instance.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.entriesComb_rootBinding
+#print axioms Log.PositionalBoundary.peak_count_not_flat
 
 /--
-info: 'Instance.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.positionalWindow_representation
+#print axioms Log.Consistency.compactPrefixClaim
 
 /--
-info: 'Instance.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.compactWindow_representation
+#print axioms Log.Consistency.compactPrefixScheme_certLen
 
 /--
-info: 'Instance.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.compactRoot' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.accepted_verifies
+#print axioms Log.Consistency.compactRoot
 
 /--
-info: 'Instance.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.compact_nonOverRevealing
+#print axioms Log.Consistency.extends_of_accepted
 
 /--
-info: 'Monimic.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.coverage
+#print axioms Log.Consistency.entriesComb_rootBinding
+
 
 /--
-info: 'Monimic.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.coverage_moving
+#print axioms Log.PositionalWindow.compactWindow_representation
 
 /--
-info: 'Monimic.PositionalGrammar.coverage_flat' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.coverage_flat
+#print axioms Log.PositionalWindow.accepted_verifies
 
 /--
-info: 'Monimic.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.adequacy_nominative
+#print axioms Log.PositionalWindow.compact_nonOverRevealing
 
 /--
-info: 'Monimic.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.checkedFixed_sound
+#print axioms Log.PositionalGrammar.coverage
 
 /--
-info: 'Instance.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.positionalWindowScheme_certCost
+#print axioms Log.PositionalGrammar.coverage_moving
 
 /--
-info: 'Instance.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.list_not_foldBounded
+#print axioms Log.PositionalGrammar.adequacy_nominative
+
 
 /--
-info: 'Instance.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.OffImage.positionalWindowScheme_not_imageSound
+#print axioms Log.PositionalWindow.positionalWindowScheme_certCost
 
 /--
-info: 'Instance.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compact_foldBounded
+#print axioms Log.PositionalWindow.list_not_foldBounded
 
 /--
-info: 'Instance.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixScheme_certCost
+#print axioms Log.OffImage.positionalWindowScheme_not_imageSound
+
+/--
+info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Log.Consistency.compact_foldBounded
+
+/--
+info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Log.Consistency.compactPrefixScheme_certCost
 
 /--
 info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -724,12 +742,6 @@ info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
 #print axioms Factoring.verifiable_positive_closure
 
 /--
-info: 'Effective.certifiableUnder_iff_given' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Effective.certifiableUnder_iff_given
-
-/--
 info: 'Factoring.writeOnce_iff' does not depend on any axioms
 -/
 #guard_msgs in
@@ -748,22 +760,16 @@ info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms
 #print axioms Effective.Conservation.erasurePullback_certifiable_iff
 
 /--
-info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Effective.presence_endures_iff_erases_nothing
+#print axioms Evidence.Endures.closed_endures
 
 /--
-info: 'Instance.MonimicGrade.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.MonimicGrade.closed_endures
-
-/--
-info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#print axioms Instance.MonimicGrade.endures_not_closed
+#print axioms Evidence.Endures.endures_not_closed
 
 /--
 info: 'Factoring.refuted_verifiable' does not depend on any axioms
@@ -772,40 +778,25 @@ info: 'Factoring.refuted_verifiable' does not depend on any axioms
 #print axioms Factoring.refuted_verifiable
 
 /--
-info: 'Docimastic.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.closedClaim_monotone
+#print axioms Evidence.closedClaim_monotone
+
+
+
 
 /--
-info: 'Docimastic.closedClaim_verifiable' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.closedClaim_verifiable
+#print axioms Evidence.linRealization
 
 /--
-info: 'Docimastic.vouch_refutation_endures' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Docimastic.vouch_refutation_endures
-
-/--
-info: 'Docimastic.provenanceFloorByBasis_iff' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Docimastic.provenanceFloorByBasis_iff
-
-/--
-info: 'Docimastic.linRealization' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Docimastic.linRealization
-
-/--
-info: 'Docimastic.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Docimastic.openSurface_of_linRecord
+#print axioms Evidence.openSurface_of_linRecord
 
 /-! ## What each law rests on
 
@@ -837,7 +828,7 @@ Boundary: —
 
 namespace Checks
 
-open Factoring
+open Factoring Log
 
 /-- (a) `exists_undetermined_claim` at `Context := Bool`: `Determined` is a
     genuine restriction over a genuinely two-valued context, not a vacuous
@@ -882,16 +873,17 @@ example :
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitment (Entry := Record Bool))
 
-/-- (d) one inclusion-claim witness at `Entry := ℕ`: row 1's verifiable
-    cell, determined and monotone, over a concrete entry and context. -/
+/-- (d) one inclusion-claim witness at `Entry := ℕ`: a presence claim,
+    determined and monotone, over a concrete entry and context, the two
+    conditions of the verifiable profile that need no checker. -/
 example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
     Factoring.Monotone (prefixGrowth ℕ) (present (Entry := ℕ) Bool 3) :=
   ⟨present_determined 3, present_monotone 3⟩
 
-/-- (e) `lift_snapshot_scheme_iff` at `Entry := ℕ`: a
+/-- (e) `lift_snapshot_scheme_iff`'s forward half at `Entry := ℕ`: a
     lifted inclusion claim (A's claim "entry 3 is in the record"), with the
-    computable injective carrier `Encodable.encode` and `idCommitment` —
-    B then has a snapshot verifier with a computable check. -/
+    computable carrier `Encodable.encode` and `idCommitment` — B then has a
+    snapshot verifier with a computable check. -/
 example :
     Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (idCommitment (Entry := ℕ)).C Eq
@@ -899,10 +891,10 @@ example :
         (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
         (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
-      (Encodable.encode : Record ℕ → ℕ) Computable.encode Encodable.encode_injective
-      (id : Record ℕ → Record ℕ) Computable.id (fun _ _ h => h)
+      (Encodable.encode : Record ℕ → ℕ) Computable.encode
+      (id : Record ℕ → Record ℕ) Computable.id
       (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))
-      (idCommitment (Entry := ℕ)) Computable.id).mpr
+      (idCommitment (Entry := ℕ)) Computable.id).1
     (Effective.present_certifiable (Entry := ℕ) Bool 3)
 
 /-- (f) `VCImageSound` holds for the identity commitment: the
@@ -1121,88 +1113,55 @@ example : ¬ ∃ c, twoRecordScheme.V ([twoRecordE1, twoRecordE2] : Record TwoRe
 
 end TwoRecord
 
-/-- (j), first half: `no_term_denotes_context_claim` at `Context := Bool` —
-    no term of the language denotes the claim `fun _ ξ => ξ = true`
-    (`Factoring.exists_undetermined_claim`'s own witness), at any `Entry`,
-    `M`, `Γm`, `V` the language admits. Non-vacuity: `true ≠ false`
-    genuinely separates `Bool`, so the hypothesis is satisfiable, and the
-    conclusion is the nontrivial "no such `t` exists," not a claim about an
-    empty type. -/
-example {Entry M V : Type} {Γm : Instance.QueryProof.FoldMonoid M} :
-    ¬ ∃ t : @Monimic.Grammar.Term Entry Bool M Γm V,
-        Monimic.Grammar.denote Bool t = fun _ ξ => ξ = true :=
-  Monimic.Grammar.no_term_denotes_context_claim true false (by decide)
-
-/-- (j), second half: the contrast — a term genuinely IS context-dependent
-    at a nonempty record, so (j)'s first half is not "terms ignore context
-    altogether" in disguise. `row2_nondegenerate` at `Entry := ℕ`,
-    `Context := Bool` already discharges `¬ Determined` from actual fold
-    behavior at the one-entry record `[0]` (its own proof, in
-    `Monimic/Grammar.lean`, exhibits the separating record concretely). -/
+/-- (j): a term is context-dependent at a nonempty record, so positional
+    context-blindness at the empty record (r) is not "terms ignore context
+    altogether" in disguise: `adequacy_nominative`'s term of an undetermined
+    profile, at `Entry := ℕ`, `Context := Bool`. -/
 example :
-    ∃ ξ₁ : Bool,
-      ¬ Factoring.Determined
-        (Monimic.Grammar.denote Bool
-          (Monimic.Grammar.Term.worldFixed (Γm := Instance.QueryProof.listMonoid Bool)
-            (fun (_ : ℕ) ξ => [ξ]) id 0 1 [ξ₁])) := by
-  obtain ⟨ξ₁, _, _, hndet⟩ :=
-    Monimic.Grammar.row2_nondegenerate (Entry := ℕ) (Context := Bool)
-      ⟨true, false, by decide⟩ (0 : ℕ)
-  exact ⟨ξ₁, hndet⟩
+    ∃ (M : Nat → Nat → Type) (Γm : Log.Positional.PositionalMonoid M) (V : Type)
+      (t : @Log.PositionalGrammar.PositionalTerm ℕ Bool M Γm V),
+      ¬ Factoring.Determined (Log.PositionalGrammar.denote Bool t) := by
+  obtain ⟨M, Γm, V, t, -, hd, -⟩ :=
+    Log.PositionalGrammar.adequacy_nominative (Entry := ℕ) (Context := Bool)
+      ⟨true, false, by decide⟩ (0 : ℕ) ⟨false, false, true⟩
+  exact ⟨M, Γm, V, t, fun h => Bool.false_ne_true (hd.mp h)⟩
 
-/-! ### (k) the checked/unchecked certifiability probe: a checked and an
-unchecked term whose certifiability genuinely differs -/
+/-! ### (k) the checked certifiability probe: a checked term that is honest,
+and one that cannot be -/
 
-/-- Row 1 (checked, `Entry := ℕ`, `Context := Bool`): its denotation genuinely
-    IS computably certifiable — the proof its tag is required to carry. -/
+/-- A checked term over window membership (`Entry := ℕ`, `Context := Bool`)
+    carries its checker: its denotation is computably certifiable. -/
 example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Monimic.Grammar.denote Bool
-        (Effective.HonestGrammar.row1Term (Entry := ℕ) (Context := Bool) 3 0 2)) :=
-  (Effective.HonestGrammar.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
+  (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest rfl
 
-/-- Row 4 (unchecked, same concrete types): its denotation is determined and
-    genuinely NOT computably certifiable — the tag is not required to prove
-    this (an "unchecked" row carries no certifiability obligation,
-    `certSignature .row4 = True`), but the fact holds of this particular
-    witness regardless, so the two tags are not trivially interchangeable. -/
+/-- A checked term over a diverging entry, at the same types, cannot carry
+    one, so the checked and unchecked kinds are not interchangeable. -/
 example :
-    Factoring.Determined (Monimic.Grammar.denote Bool
-        (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) ∧
-      ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-        (Monimic.Grammar.denote Bool
-          (Effective.HonestGrammar.row4Term (Entry := ℕ) (Context := Bool))) :=
-  Effective.HonestGrammar.row4_not_certifiable
-
-/-- Row 1 over the positional grammar (same concrete types): the flat
-    witness read through `ofFlat` still carries its computable certifiability
-    proof, so the positional `HonestPositionalTerm`'s obligation is inhabited. -/
-example :
-    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Monimic.PositionalGrammar.denote Bool
-        (Effective.PositionalHonest.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
-  (Effective.PositionalHonest.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest
+    ¬ Effective.PositionalHonest.checkSignature (Entry := ℕ) (Context := Bool)
+      (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool)).profile
+      (Log.PositionalGrammar.denote Bool
+        (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool))) :=
+  Effective.PositionalHonest.checkedFixed_cannot_overclaim
 
 /-! ### (l) the computable-∧ closure probe: two computably certifiable claims
 whose conjunction is not trivially true -/
 
-/-- Two concrete Row-1 claims (`Entry := ℕ`, membership of `3` and of `5`)
-    close under `∧` at the computable stratum. -/
-example :
-    Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-        (Claim.and (present (Entry := ℕ) Bool 3)
-          (present (Entry := ℕ) Bool 5)) ∧
-      Factoring.Monotone (prefixGrowth ℕ) (Claim.and (present (Entry := ℕ) Bool 3)
-        (present (Entry := ℕ) Bool 5)) :=
-  Effective.Composition.and_closed_row1_comp
-    (Effective.present_certifiable Bool 3)
-    (Effective.present_certifiable Bool 5)
-    (present_monotone 3)
-    (present_monotone 5)
+/-- Two concrete presence claims (`Entry := ℕ`, membership of `3` and of
+    `5`), each determined, certifiable given the context and monotone,
+    conjoin to a claim with the same profile at the computable stratum. -/
+example : Effective.Profiles.Holds ⟨true, true, true⟩
+    (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
+  have h := fun e : ℕ => (show Effective.Profiles.Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
+    ⟨fun _ => present_determined e,
+      fun _ => (Effective.Profiles.cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
+      fun _ => present_monotone e⟩)
+  holdsG_and Effective.computable_closed (h 3) (h 5)
 
-/-- The conjunction is refuted by the empty record — not the trivially-true
-    claim `and_closed_row1_comp`'s conclusion could otherwise be mistaken
-    for. -/
+/-- The conjunction is refuted by the empty record: not a trivially true
+    claim. -/
 example :
     ¬ Claim.and (present (Entry := ℕ) Bool 3)
         (present (Entry := ℕ) Bool 5) ([] : Record ℕ) true := by
@@ -1223,25 +1182,27 @@ example :
     predicate — over the flat list monoid at `Entry := Bool`, with
     `someCommitment`'s `none` as the digest no record produces. -/
 example :=
-  Instance.OffImage.positionalWindowScheme_not_imageSound
-    (Monimic.Positional.flat (Instance.QueryProof.listMonoid Bool))
-    Instance.OffImage.someCommitment Instance.Window.binaryCover Bool
+  Log.OffImage.positionalWindowScheme_not_imageSound
+    (Log.Positional.flat (Log.listMonoid Bool))
+    Log.OffImage.someCommitment Log.Window.binaryCover Bool
     (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
-    Instance.Window.Aligned Instance.Window.binaryCover_aligned
-    none Instance.OffImage.someCommitment_none_off_image
+    Log.Window.Aligned Log.Window.binaryCover_aligned
+    none Log.OffImage.someCommitment_none_off_image
 
 /-! ### (n) a compound tag: two honest atoms under the connective rule -/
 
-/-- At `Entry := ℕ`, `Context := Bool`: Row 1's window membership conjoined
-    with the negation of Row 3's absence claim, tagged by the rule (the meet
-    of Row 1 and `Cell.neg` of Row 3, which is Row 6), meets its tag. -/
+/-- At `Entry := ℕ`, `Context := Bool`: membership of `3` in the window
+    `[0, 2)` conjoined with the negation of membership of `5`, tagged by the
+    rule (the meet of the top profile and `Profile.neg` of it), meets its
+    tag. -/
 example :=
-  Effective.Connectives.Tagged.no_overclaim
-    (Effective.Connectives.Tagged.and
-      (.flat (Effective.HonestGrammar.row1HonestTerm (Entry := ℕ) (Context := Bool) 3 0 2))
-      (.not (.flat (Effective.HonestGrammar.row3HonestTerm (Entry := ℕ) (Context := Bool) 3))))
+  Effective.PositionalHonest.TaggedG.no_overclaim
+    (Effective.PositionalHonest.TaggedG.and
+      (.atom (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).toG)
+      (.not (.atom
+        (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 5 0 2).toG)))
 
-/-! ### (o) the canonical factoring and the eight cells, at `Entry := ℕ` -/
+/-! ### (o) the canonical factoring and the cube's image, at `Entry := ℕ` -/
 
 /-- The canonical factoring's existence half at the computable identity
     commitment: each of the four verification questions is its factors. -/
@@ -1249,20 +1210,21 @@ example := (Effective.factoring_canonical (Context := Bool)
   (idCommitment (Entry := ℕ)) Effective.idCommitment_C_computable
   Effective.idCommitment_VC_computablePred).1
 
-/-- An empty cell: no claim over `ℕ` is certifiable, monotone and undetermined. -/
+/-- An empty triple: no claim over `ℕ` is certifiable, monotone and
+    undetermined. -/
 example : ¬ ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ false = true) ∧
     (Factoring.Certifiable Effective.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
     (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  fun h => absurd ((Effective.Cells.cells_realized false true true).mp h rfl) (by decide)
+  fun h => absurd ((Effective.Profiles.cells_of_cube false true true).mp h rfl) (by decide)
 
-/-- An inhabited cell: some claim over `ℕ` is determined, monotone, and not
-    computably certifiable (row 4). -/
+/-- An inhabited triple: some claim over `ℕ` is determined, monotone, and not
+    computably certifiable. -/
 example : ∃ φ : Claim ℕ Bool, (Factoring.Determined φ ↔ true = true) ∧
     (Factoring.Certifiable Effective.computable
       (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
     (Factoring.Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  (Effective.Cells.cells_realized true false true).mpr fun _ => rfl
+  (Effective.Profiles.cells_of_cube true false true).mpr fun _ => rfl
 
 /-! ### (o′) the order of failure, at the computable stratum -/
 
@@ -1284,8 +1246,8 @@ example : failureMode Effective.computable (inferInstance : Primcodable (Record 
 
 /-- A vouched claim is vouched and not closed under either policy: its
     source's vouch establishes it, and nothing corroborates it. -/
-example : Instance.Grades.verdicts Instance.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
-    Instance.Grades.verdicts Instance.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
+example : Evidence.Grades.verdicts Evidence.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
+    Evidence.Grades.verdicts Evidence.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel
 
 /-! ### (q) the erasure lemma: the log's side
@@ -1313,10 +1275,10 @@ example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := �
 /-! ### (r) positional context-blindness at `Context := Bool` -/
 
 /-- No positional term denotes "the context is `true`", at any carrier. -/
-example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Monimic.Positional.PositionalMonoid M} :
-    ¬ ∃ t : @Monimic.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
-        Monimic.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
-  Monimic.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Log.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Log.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Log.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Log.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
 
 /-! ### (s) the count row at a concrete opener -/
 
@@ -1324,17 +1286,17 @@ example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Monimic.Positional.Po
     commitment and the binary cover: an accepted count certificate costs at most
     the cover's openings times `log₂ (b − a) + 1` bits. -/
 example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
-    (c : List (Σ _ : Instance.Window.Block, Nat))
-    (hacc : (Instance.PositionalWindow.positionalWindowScheme
-      (Monimic.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
-      (Instance.Consistency.honestOpener _ idCommitment (Instance.PositionalWindow.countMeasure p))
-      Instance.Window.binaryCover Bool (Instance.PositionalWindow.countMeasure p) (fun n => n)
+    (c : List (Σ _ : Log.Window.Block, Nat))
+    (hacc : (Log.PositionalWindow.positionalWindowScheme
+      (Log.Positional.flat Log.PositionalWindow.countMonoid) idCommitment
+      (Log.Consistency.honestOpener _ idCommitment (Log.PositionalWindow.countMeasure p))
+      Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
       a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
       (idCommitment.C w) c) :
-    Instance.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
-      Instance.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
-  Instance.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
-    (fun _ _ _ _ => trivial) (Instance.Consistency.honestOpener_sound _ _ _) w c hacc
+    Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Log.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Log.Consistency.honestOpener_sound _ _ _) w c hacc
 
 /-! ### (t) the least design, at the computable stratum
 
@@ -1447,7 +1409,7 @@ write-once check exists (certifiable and monotone), and "is `0`"'s does
 not (certifiable, but not monotone — a genuine restriction on both sides
 of the conjunction `writeOnce_iff` rearranges). -/
 
-open Factoring in
+open Factoring Log in
 example :
     Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ).grow
       (fun (_ : ℕ) (_ : Unit) => True) ∧
@@ -1483,18 +1445,17 @@ example :
 
 /-! ### (w) evidence names a part: `Identified` both ways. The artifact
 instance's witness closure and the paper graded by its own grades, whose parts are
-numbered positionally, are identified; the closure behind
-`provenanceFloor_basis_keyed_admits_anonymous`, two members sharing `id = 1`,
-is not, which is the hypothesis `provenanceFloorByBasis_iff` needs. -/
+numbered positionally, are identified; a closure with two members sharing
+`id = 1` is not, so `Identified` is a genuine restriction. -/
 
-example : Docimastic.Identified Docimastic.wNode := by decide +kernel
+example : Evidence.Identified Evidence.wNode := by decide +kernel
 
-example : Docimastic.Identified (Instance.Grades.paper Instance.SelfInstance.claims) := by
+example : Evidence.Identified (Evidence.Grades.paper Evidence.SelfInstance.claims) := by
   decide +kernel
 
-example : ¬ Docimastic.Identified
-    (Docimastic.Node.derived (Payload := Bool) 2 true
-      [Docimastic.Node.derived 1 true [], Docimastic.Node.derived 1 false []]) := by decide +kernel
+example : ¬ Evidence.Identified
+    (Evidence.Node.derived (Payload := Bool) 2 true
+      [Evidence.Node.derived 1 true [], Evidence.Node.derived 1 false []]) := by decide +kernel
 
 end Checks
 

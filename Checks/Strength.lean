@@ -1,9 +1,8 @@
 import Core
 import Log
 import Effective
-import Monimic
-import Docimastic
-import Instance
+import Evidence
+import Evidence
 
 /-!
 # Checks.Strength — no statement lost strength
@@ -80,7 +79,7 @@ prefix growth. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength.Base.ck4.Factoring
 
@@ -140,6 +139,507 @@ end Checks.Strength.Base.ck4.Factoring
 
 end
 
+/-! ## Frozen copies, checkpoint 6b
+
+The window scheme's local fold was a second copy of the log's window fold,
+kept apart only by an import order the log's gathering removes.
+
+The positional grammar gains two kinds, the checked world reads, so a term's
+kind ranges over all eight profiles. The six-kind term type, its
+denotation, its profile and its honest terms are frozen here; a six-kind
+term is the eight-kind term of the same kind and fields
+(`PositionalTerm.toNew`), with the same denotation and profile. The
+eight-kind terms of the two new kinds have no six-kind preimage, so the
+maps run one way: what the bridges carry is every statement about a
+six-kind term, read at its image. -/
+
+section
+
+open Factoring Effective Log.QueryProof Log Log.Positional
+open Log.PositionalWindow (positionalWindowClaim)
+open Log.PositionalGrammar (positionalMovingClaim)
+
+namespace Checks.Strength.Base.ck6b.Instance.Window
+
+variable {Entry : Type}
+
+/-- Frozen: `[a, b)` of `w`, via `μ`, local to the window scheme. -/
+def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
+    M :=
+  foldAll Γm μ ((w.take b).drop a)
+
+/-- The window scheme's fold is the log's window fold, by definition. -/
+theorem windowFold.bridge {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry)
+    (a b : Nat) : windowFold Γm μ w a b = _root_.Log.rangeFold Γm μ w a b :=
+  rfl
+
+end Checks.Strength.Base.ck6b.Instance.Window
+
+namespace Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+
+variable {Entry Context : Type}
+
+/-- Frozen: the six-kind positional term. -/
+inductive PositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) {V : Type} : Type where
+  /-- Checked record read, fixed window `[a, b)`. -/
+  | checkedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Checked record read, moving window `[a, now)`. -/
+  | checkedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- Unchecked record read, fixed window. -/
+  | uncheckedFixed (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- Unchecked record read, moving window. -/
+  | uncheckedMoving (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+      (a : Nat) (v : V) : PositionalTerm Γm
+  /-- World read, fixed window `[a, b)`. -/
+  | worldFixed (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) : PositionalTerm Γm
+  /-- World read, moving window `[a, now)`. -/
+  | worldMoving (μ : (i : Nat) → Entry → Context → M i (i + 1))
+      (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) : PositionalTerm Γm
+
+/-- Frozen: a six-kind term's denotation. -/
+def denote {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} (Context : Type) :
+    @PositionalTerm Entry Context M Γm V → Claim Entry Context
+  | .checkedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => positionalWindowClaim Γm Context μ finalize a b v
+  | .checkedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .uncheckedMoving μ finalize a v => positionalMovingClaim Γm Context μ finalize a v
+  | .worldFixed μ finalize a b v =>
+      fun w ξ => positionalWindowClaim Γm Context (fun i e => μ i e ξ) finalize a b v w ξ
+  | .worldMoving μ finalize a v =>
+      fun w ξ => positionalMovingClaim Γm Context (fun i e => μ i e ξ) finalize a v w ξ
+
+/-- Frozen: the profile a six-kind term's kind declares. -/
+def PositionalTerm.profile {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → Profile
+  | .checkedFixed .. => ⟨true, true, true⟩
+  | .uncheckedFixed .. => ⟨true, false, true⟩
+  | .checkedMoving .. => ⟨true, true, false⟩
+  | .uncheckedMoving .. => ⟨true, false, false⟩
+  | .worldFixed .. => ⟨false, false, true⟩
+  | .worldMoving .. => ⟨false, false, false⟩
+
+/-- A six-kind term as the eight-kind term of the same kind and fields. -/
+def PositionalTerm.toNew {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → @_root_.Log.PositionalGrammar.PositionalTerm Entry Context M Γm V
+  | .checkedFixed μ finalize a b v => .checkedFixed μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => .uncheckedFixed μ finalize a b v
+  | .checkedMoving μ finalize a v => .checkedMoving μ finalize a v
+  | .uncheckedMoving μ finalize a v => .uncheckedMoving μ finalize a v
+  | .worldFixed μ finalize a b v => .worldFixed μ finalize a b v
+  | .worldMoving μ finalize a v => .worldMoving μ finalize a v
+
+/-- A six-kind term and its image have one profile, and the image is
+    injective: the six kinds sit among the eight unchanged. The two checked
+    world reads are not images. -/
+theorem PositionalTerm.bridge {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    (∀ t : @PositionalTerm Entry Context M Γm V, (PositionalTerm.toNew t).profile = t.profile) ∧
+      ∀ t t' : @PositionalTerm Entry Context M Γm V,
+        PositionalTerm.toNew t = PositionalTerm.toNew t' → t = t' := by
+  refine ⟨fun t => by cases t <;> rfl, fun t t' h => ?_⟩
+  cases t <;> cases t' <;> simp_all [PositionalTerm.toNew]
+
+/-- A six-kind term denotes what its image does. -/
+theorem denote.bridge {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M}
+    (t : @PositionalTerm Entry Context M Γm V) :
+    denote Context t = _root_.Log.PositionalGrammar.denote Context (PositionalTerm.toNew t) := by
+  cases t <;> rfl
+
+end Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+
+namespace Checks.Strength.Base.ck6b.Effective.PositionalHonest
+
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar
+open _root_.Effective.PositionalHonest (checkSignature)
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+/-- Frozen: an honest six-kind term. -/
+structure HonestPositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
+  /-- The underlying positional term. -/
+  term : @PositionalTerm Entry Context M Γm V
+  /-- Its checker, where its kind declares one. -/
+  honest : checkSignature term.profile (denote Context term)
+
+/-- An honest six-kind term as an honest term: its image keeps its profile
+    and its denotation, so its checker carries over. -/
+def HonestPositionalTerm.toNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    _root_.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
+  ⟨PositionalTerm.toNew t.term, by
+    rw [PositionalTerm.bridge.1 t.term, ← denote.bridge t.term]; exact t.honest⟩
+
+/-- The map keeps the term up to `PositionalTerm.toNew`, so every statement
+    about an honest term's denotation and profile transfers through
+    `PositionalTerm.bridge` and `denote.bridge`. It runs one way: an honest
+    term of a checked world kind has no six-kind preimage. -/
+theorem HonestPositionalTerm.bridge {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    (HonestPositionalTerm.toNew t).term = PositionalTerm.toNew t.term :=
+  rfl
+
+/-- Frozen: compound tags over honest six-kind terms. -/
+inductive TaggedG : Profile → Claim Entry Context → Prop where
+  | atom {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+      (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+      TaggedG t.term.profile (denote Context t.term)
+  | and {a b : Profile} {φ ψ : Claim Entry Context} :
+      TaggedG a φ → TaggedG b ψ → TaggedG (a.meet b) (Claim.and φ ψ)
+  | or {a b : Profile} {φ ψ : Claim Entry Context} :
+      TaggedG a φ → TaggedG b ψ → TaggedG (a.meet b) (Claim.or φ ψ)
+  | not {a : Profile} {φ : Claim Entry Context} : TaggedG a φ → TaggedG a.neg (Claim.not φ)
+
+/-- A tag over six-kind terms is a tag over their images, at an encoded
+    context: an honest six-kind term is honest given the context
+    (`HonestPositionalTerm.toG`). It runs one way: the tags now also take
+    the checked world reads. -/
+theorem TaggedG.bridge [Primcodable Context] {p : Profile} {φ : Claim Entry Context}
+    (h : TaggedG p φ) : _root_.Effective.PositionalHonest.TaggedG p φ := by
+  induction h with
+  | atom t =>
+      have h := _root_.Effective.PositionalHonest.TaggedG.atom (HonestPositionalTerm.toNew t).toG
+      rwa [show (HonestPositionalTerm.toNew t).toG.term = PositionalTerm.toNew t.term from rfl,
+        PositionalTerm.bridge.1 t.term, ← denote.bridge t.term] at h
+  | and _ _ ha hb => exact .and ha hb
+  | or _ _ ha hb => exact .or ha hb
+  | not _ ha => exact .not ha
+
+end Checks.Strength.Base.ck6b.Effective.PositionalHonest
+
+end
+
+/-! ## Frozen copies, checkpoint 6a
+
+The six cells retire for the cube of profiles over determination,
+certifiability given the context and monotonicity, and the flat query
+grammar is cut. A cell is three bits whose certifiability bit, over the
+record alone, implies its determination bit; the cube's middle bit is
+certifiability given the context, and at a closed stratum certifiability is
+determination and certifiability given the context
+(`Effective.Profiles.cert_iff_det_given`), so a cell is read as a profile
+(`Cell.toProfile`) and a profile as a cell (`Cell.ofProfile`). -/
+
+section
+
+open Factoring Effective Log.QueryProof Log
+
+namespace Checks.Strength.Base.ck6a.Monimic.Grammar
+
+variable {Entry Context : Type}
+
+/-- Frozen: the six inhabited cells. -/
+inductive Cell where
+  | row1 | row2 | row3 | row4 | row5 | row6
+  deriving DecidableEq
+
+/-- Frozen: the determination bit. -/
+def Cell.det : Cell → Bool
+  | .row1 | .row3 | .row4 | .row6 => true
+  | .row2 | .row5 => false
+
+/-- Frozen: the certifiability bit, over the record alone. -/
+def Cell.cert : Cell → Bool
+  | .row1 | .row3 => true
+  | .row2 | .row4 | .row5 | .row6 => false
+
+/-- Frozen: the monotonicity bit. -/
+def Cell.mono : Cell → Bool
+  | .row1 | .row2 | .row4 => true
+  | .row3 | .row5 | .row6 => false
+
+/-- Frozen: the cell with the given bits. -/
+def Cell.ofBits : Bool → Bool → Bool → Cell
+  | true, true, true => .row1
+  | false, _, true => .row2
+  | true, true, false => .row3
+  | true, false, true => .row4
+  | false, _, false => .row5
+  | true, false, false => .row6
+
+/-- Frozen: the rule for `∧` and `∨`. -/
+def Cell.meet (a b : Cell) : Cell :=
+  Cell.ofBits (a.det && b.det) (a.cert && b.cert) (a.mono && b.mono)
+
+/-- Frozen: the rule for `¬`. -/
+def Cell.neg (a : Cell) : Cell := Cell.ofBits a.det false false
+
+/-- Frozen: the order on cells. -/
+def Cell.le (a b : Cell) : Prop :=
+  (a.det = true → b.det = true) ∧ (a.cert = true → b.cert = true) ∧
+    (a.mono = true → b.mono = true)
+
+/-- Frozen: what a cell guarantees of determination and monotonicity. -/
+def Cell.positiveSignature : Cell → Claim Entry Context → Prop
+  | .row1 => fun φ => Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ
+  | .row2 => fun φ => Factoring.Monotone (prefixGrowth Entry) φ
+  | .row3 => fun φ => Factoring.Determined φ
+  | .row4 => fun φ => Factoring.Determined φ ∧ Factoring.Monotone (prefixGrowth Entry) φ
+  | .row5 => fun _ => True
+  | .row6 => fun φ => Factoring.Determined φ
+
+/-- A cell's bits as a profile, its certifiability bit in the middle. -/
+def Cell.toProfile (x : Cell) : Profile := ⟨x.det, x.cert, x.mono⟩
+
+/-- A profile as a cell: certifiability over the record is determination and
+    certifiability given the context. -/
+def Cell.ofProfile (p : Profile) : Cell := Cell.ofBits p.det (p.det && p.given) p.mono
+
+/-- A cell is its profile read back, and its certifiability bit implies its
+    determination bit: the cells are the image of the cube under
+    `(d, g, m) ↦ (d, d ∧ g, m)`. The predicates over cells transfer through
+    `Cell.det.bridge`, `Cell.cert.bridge`, `Cell.mono.bridge`,
+    `Cell.ofBits.bridge`, `Cell.meet.bridge`, `Cell.neg.bridge`,
+    `Cell.le.bridge`, `Cell.positiveSignature.bridge` and, at the computable
+    stratum, the bridges of `Holds`, `Exact` and `ExactC`. -/
+theorem Cell.bridge :
+    (∀ x : Cell, Cell.ofProfile (Cell.toProfile x) = x) ∧
+      ∀ x : Cell, x.cert = true → x.det = true :=
+  ⟨fun x => by cases x <;> rfl, fun x => by cases x <;> decide⟩
+
+theorem Cell.det.bridge (x : Cell) : x.det = (Cell.toProfile x).det := rfl
+
+theorem Cell.cert.bridge (x : Cell) : x.cert = (Cell.toProfile x).given := rfl
+
+theorem Cell.mono.bridge (x : Cell) : x.mono = (Cell.toProfile x).mono := rfl
+
+/-- Where certifiability implies determination, the cell with the given bits
+    has exactly those bits. -/
+theorem Cell.ofBits.bridge {d c m : Bool} (h : c = true → d = true) :
+    Cell.toProfile (Cell.ofBits d c m) = ⟨d, c, m⟩ := by
+  cases d <;> cases c <;> cases m <;> simp_all [Cell.ofBits, Cell.toProfile, Cell.det, Cell.cert,
+    Cell.mono]
+
+theorem Cell.meet.bridge (a b : Cell) :
+    Cell.toProfile (a.meet b) = (Cell.toProfile a).meet (Cell.toProfile b) := by
+  cases a <;> cases b <;> rfl
+
+theorem Cell.neg.bridge (a : Cell) : Cell.toProfile a.neg = (Cell.toProfile a).neg := by
+  cases a <;> rfl
+
+theorem Cell.le.bridge (a b : Cell) : a.le b ↔ (Cell.toProfile a).le (Cell.toProfile b) :=
+  Iff.rfl
+
+theorem Cell.positiveSignature.bridge (c : Cell) (φ : Claim Entry Context) :
+    Cell.positiveSignature c φ ↔
+      _root_.Effective.PositionalHonest.positiveSignature (Cell.toProfile c) φ := by
+  cases c <;> simp [Cell.positiveSignature, Cell.toProfile, Cell.det, Cell.mono,
+    _root_.Effective.PositionalHonest.positiveSignature]
+
+/-- Frozen: a flat query term. -/
+inductive Term {M : Type} (Γm : FoldMonoid M) {V : Type} : Type where
+  | checkedFixed (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) : Term Γm
+  | checkedMoving (μ : Entry → M) (finalize : M → V) (a : Nat) (v : V) : Term Γm
+  | uncheckedFixed (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) : Term Γm
+  | uncheckedMoving (μ : Entry → M) (finalize : M → V) (a : Nat) (v : V) : Term Γm
+  | worldFixed (μ : Entry → Context → M) (finalize : M → V) (a b : Nat) (v : V) : Term Γm
+  | worldMoving (μ : Entry → Context → M) (finalize : M → V) (a : Nat) (v : V) : Term Γm
+
+/-- Frozen: a flat term's denotation. -/
+def denote {M V : Type} {Γm : FoldMonoid M} (Context : Type) : @Term Entry Context M Γm V → Claim Entry Context
+  | .checkedFixed μ finalize a b v => _root_.Log.rangeClaim Γm Context μ finalize a b v
+  | .uncheckedFixed μ finalize a b v => _root_.Log.rangeClaim Γm Context μ finalize a b v
+  | .checkedMoving μ finalize a v => fun w _ => finalize (foldAll Γm μ (w.drop a)) = v
+  | .uncheckedMoving μ finalize a v => fun w _ => finalize (foldAll Γm μ (w.drop a)) = v
+  | .worldFixed μ finalize a b v =>
+      fun w ξ => b ≤ w.length ∧ finalize (_root_.Log.rangeFold Γm (fun e => μ e ξ) w a b) = v
+  | .worldMoving μ finalize a v =>
+      fun w ξ => finalize (foldAll Γm (fun e => μ e ξ) (w.drop a)) = v
+
+/-- A flat term's successor is the positional term over the flat monoid with
+    the same fields. They agree where the flat window is a window: a moving
+    record read from `0` is the positional one. -/
+theorem Term.bridge {M V : Type} (Γm : FoldMonoid M) (μ : Entry → M) (f : M → V) (v : V)
+    (w : Record Entry) (ξ : Context) :
+    denote Context (Term.checkedMoving (Γm := Γm) μ f 0 v) w ξ ↔
+      Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedMoving
+          (Γm := _root_.Log.Positional.flat Γm) (fun _ e => μ e) (fun {_ _} x => f x) 0 v) w ξ :=
+  ((_root_.Log.PositionalGrammar.positionalMovingClaim_flat_iff Γm μ f 0 v w ξ).trans
+    ⟨fun h => h.2, fun h => ⟨Nat.zero_le _, h⟩⟩).symm
+
+/-- A flat fixed record read over a window is the positional one. -/
+theorem denote.bridge {M V : Type} (Γm : FoldMonoid M) (μ : Entry → M) (f : M → V) {a b : Nat}
+    (hab : a ≤ b) (v : V) (w : Record Entry) (ξ : Context) :
+    denote Context (Term.checkedFixed (Γm := Γm) μ f a b v) w ξ ↔
+      Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed
+          (Γm := _root_.Log.Positional.flat Γm) (fun _ e => μ e) (fun {_ _} x => f x) a b v) w ξ :=
+  (_root_.Log.PositionalWindow.positionalWindowClaim_flat_iff Γm μ f hab v w ξ).symm
+
+end Checks.Strength.Base.ck6a.Monimic.Grammar
+
+namespace Checks.Strength.Base.ck6a.Monimic.Connectives
+
+open Checks.Strength.Base.ck6a.Monimic.Grammar
+
+universe u
+
+variable {Entry Context : Type}
+
+section Semantics
+
+variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
+
+/-- Frozen: every bit `c` sets holds of `φ`. -/
+def Holds (c : Cell) (φ : Claim Entry Context) : Prop :=
+  (c.det = true → Factoring.Determined φ) ∧
+    (c.cert = true → Factoring.Certifiable S eR φ) ∧
+    (c.mono = true → Factoring.Monotone (prefixGrowth Entry) φ)
+
+/-- Frozen: `c` is `φ`'s cell. -/
+def Exact (c : Cell) (φ : Claim Entry Context) : Prop :=
+  (Factoring.Determined φ ↔ c.det = true) ∧
+    (Factoring.Certifiable S eR φ ↔ c.cert = true) ∧
+    (Factoring.Monotone (prefixGrowth Entry) φ ↔ c.mono = true)
+
+end Semantics
+
+/-- At the computable stratum, a cell holds of a claim exactly when its
+    profile does: certifiability is determination and certifiability given
+    the context, and a cell sets its certifiability bit only with its
+    determination bit. -/
+theorem Holds.bridge [Primcodable Entry] [Primcodable Context] (c : Cell)
+    (φ : Claim Entry Context) :
+    Holds computable (inferInstance : Primcodable (Record Entry)) c φ ↔
+      _root_.Effective.Profiles.Holds (Cell.toProfile c) φ := by
+  have hcd := Cell.bridge.2 c
+  constructor
+  · rintro ⟨hd, hc, hm⟩
+    exact ⟨hd, fun h => (_root_.Effective.Profiles.cert_iff_det_given.mp (hc h)).2, hm⟩
+  · rintro ⟨hd, hg, hm⟩
+    exact ⟨hd, fun h => _root_.Effective.Profiles.cert_iff_det_given.mpr ⟨hd (hcd h), hg h⟩, hm⟩
+
+/-- At the computable stratum, a claim's exact profile gives its exact cell,
+    the profile read as a cell. The converse fails: on an undetermined claim
+    the cell forgets certifiability given the context. -/
+theorem Exact.bridge [Primcodable Entry] [Primcodable Context] (p : Profile)
+    (φ : Claim Entry Context) (h : _root_.Effective.Profiles.Exact p φ) :
+    Exact computable (inferInstance : Primcodable (Record Entry)) (Cell.ofProfile p) φ := by
+  obtain ⟨hd, hg, hm⟩ := h
+  rw [show Cell.ofProfile p = Cell.ofBits p.det (p.det && p.given) p.mono from rfl]
+  have hb := Cell.ofBits.bridge (d := p.det) (c := p.det && p.given) (m := p.mono)
+    (fun h => (Bool.and_eq_true _ _ ▸ h).1)
+  have hdet : (Cell.ofBits p.det (p.det && p.given) p.mono).det = p.det := congrArg Profile.det hb
+  have hcert : (Cell.ofBits p.det (p.det && p.given) p.mono).cert = (p.det && p.given) :=
+    congrArg Profile.given hb
+  have hmono : (Cell.ofBits p.det (p.det && p.given) p.mono).mono = p.mono := congrArg Profile.mono hb
+  refine ⟨by rw [hdet]; exact hd, ?_, by rw [hmono]; exact hm⟩
+  rw [hcert, _root_.Effective.Profiles.cert_iff_det_given, hd, hg, Bool.and_eq_true]
+
+end Checks.Strength.Base.ck6a.Monimic.Connectives
+
+namespace Checks.Strength.Base.ck6a.Effective.Connectives
+
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Monimic.Connectives
+open Effective.NonCertifiable Nat.Partrec
+
+/-- Frozen: exactness at the computable stratum. -/
+abbrev ExactC {E C : Type} [Primcodable E] (c : Cell) (φ : Claim E C) : Prop :=
+  Exact computable (inferInstance : Primcodable (Record E)) c φ
+
+theorem ExactC.bridge {E C : Type} [Primcodable E] [Primcodable C] (p : Profile) (φ : Claim E C)
+    (h : _root_.Effective.Profiles.Exact p φ) : ExactC (Cell.ofProfile p) φ :=
+  Exact.bridge p φ h
+
+/-- Frozen: some entry of the record names a program that halts on input `0`. -/
+def haltClaim : Claim ℕ Bool := fun w _ => ∃ e ∈ w, (Code.eval (entryCode e) 0).Dom
+
+theorem haltClaim.bridge (w : Record ℕ) (ξ : Bool) :
+    haltClaim w ξ ↔ _root_.Effective.Profiles.haltClaim (Entry := ℕ) Bool w ξ :=
+  Iff.rfl
+
+end Checks.Strength.Base.ck6a.Effective.Connectives
+
+namespace Checks.Strength.Base.ck6a.Monimic.PositionalGrammar
+
+open Checks.Strength.Base.ck6a.Monimic.Grammar Log.Positional
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar (PositionalTerm)
+
+variable {Entry Context : Type}
+
+/-- Frozen: the row a positional term carries. -/
+def PositionalTerm.cell {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M} :
+    @PositionalTerm Entry Context M Γm V → Cell
+  | .checkedFixed .. => .row1
+  | .worldFixed .. => .row2
+  | .checkedMoving .. => .row3
+  | .uncheckedFixed .. => .row4
+  | .worldMoving .. => .row5
+  | .uncheckedMoving .. => .row6
+
+/-- A term's row, read as a profile, is the profile its kind declares. -/
+theorem PositionalTerm.cell.bridge {M : Nat → Nat → Type} {V : Type} {Γm : PositionalMonoid M}
+    (t : @PositionalTerm Entry Context M Γm V) : Cell.toProfile (PositionalTerm.cell t) = t.profile := by
+  cases t <;> rfl
+
+end Checks.Strength.Base.ck6a.Monimic.PositionalGrammar
+
+namespace Checks.Strength.Base.ck6a.Effective.HonestGrammar
+
+open Checks.Strength.Base.ck6a.Monimic.Grammar
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+/-- Frozen: the certifiability half of each row's signature. -/
+def certSignature : Cell → Claim Entry Context → Prop
+  | .row1 => Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+  | .row2 => fun _ => True
+  | .row3 => Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+  | .row4 => fun _ => True
+  | .row5 => fun _ => True
+  | .row6 => fun _ => True
+
+theorem certSignature.bridge (c : Cell) (φ : Claim Entry Context) :
+    certSignature c φ ↔ _root_.Effective.PositionalHonest.checkSignature (Cell.toProfile c) φ := by
+  cases c <;> simp [certSignature, Cell.toProfile, Cell.cert,
+    _root_.Effective.PositionalHonest.checkSignature]
+
+end Checks.Strength.Base.ck6a.Effective.HonestGrammar
+
+namespace Checks.Strength.Base.ck6a.Effective.PositionalHonest
+
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Effective.HonestGrammar
+open Checks.Strength.Base.ck6a.Monimic.PositionalGrammar Log.Positional
+open Checks.Strength.Base.ck6b.Monimic.PositionalGrammar (PositionalTerm denote)
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+/-- Frozen: a positional term whose cell meets `certSignature`. -/
+structure HonestPositionalTerm {M : Nat → Nat → Type} (Γm : PositionalMonoid M) (V : Type) : Type where
+  /-- The underlying positional term. -/
+  term : @PositionalTerm Entry Context M Γm V
+  /-- A computable certifiability proof on Rows 1 and 3, none on the others. -/
+  honest : certSignature (Checks.Strength.Base.ck6a.Monimic.PositionalGrammar.PositionalTerm.cell term)
+    (denote Context term)
+
+/-- The frozen honest term as an honest term over its profile. -/
+def HonestPositionalTerm.toNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
+  ⟨t.term, PositionalTerm.cell.bridge t.term ▸ (certSignature.bridge _ _).mp t.honest⟩
+
+/-- An honest term over its profile as a frozen honest term. -/
+def HonestPositionalTerm.ofNew {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type}
+    (t : Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V) :
+    HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V :=
+  ⟨t.term, (certSignature.bridge _ _).mpr ((PositionalTerm.cell.bridge t.term).symm ▸ t.honest)⟩
+
+/-- The two maps keep the term, so every statement about a term's denotation
+    transfers; the obligation moves through `certSignature.bridge` and
+    `PositionalTerm.cell.bridge`. -/
+theorem HonestPositionalTerm.bridge {M : Nat → Nat → Type} {Γm : PositionalMonoid M} {V : Type} :
+    (∀ t : HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V, t.toNew.term = t.term) ∧
+      ∀ t : Checks.Strength.Base.ck6b.Effective.PositionalHonest.HonestPositionalTerm (Entry := Entry) (Context := Context) Γm V,
+        (HonestPositionalTerm.ofNew t).term = t.term :=
+  ⟨fun _ => rfl, fun _ => rfl⟩
+
+end Checks.Strength.Base.ck6a.Effective.PositionalHonest
+
+end
+
 /-! ## Frozen copies, checkpoint 3
 
 The connectives, the point claim, closure under `∨` and the determined
@@ -149,7 +649,7 @@ with them. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength.Base.ck3.Monimic.Composition
 
@@ -249,7 +749,7 @@ snapshot construction is the enduring construction at equality. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength.Base.ck5.Factoring
 
@@ -510,7 +1010,7 @@ change type with it. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength.Base.ck2.Factoring
 
@@ -1050,9 +1550,9 @@ end Checks.Strength.Base.ck1_0.Transport
 
 section
 
-open Factoring
-open Instance.QueryProof
-open Instance.Window
+open Factoring Log
+open Log.QueryProof
+open Log.Window
 
 namespace Checks.Strength.Base.ck1_0.Instance.Window
 
@@ -1094,7 +1594,7 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry → M) (finali
       exact hc w blk (hP a b blk hblk) hpresent
     · rw [List.foldl_map]
       show finalize ((D.cover a b).foldl (fun acc blk => Γm.op acc (blockFold Γm μ w blk)) Γm.e) = v
-      rw [cover_fold_eq_windowFold Γm μ D w a b]
+      rw [cover_fold_eq_rangeFold Γm μ D w a b]
       exact heq
 
 /-- Frozen: the prefix scheme. -/
@@ -1109,11 +1609,11 @@ end
 
 section
 
-open Factoring
-open Instance.QueryProof
-open Instance.Window
-open Monimic.Positional
-open Instance.PositionalWindow
+open Factoring Log
+open Log.QueryProof
+open Log.Window
+open Log.Positional
+open Log.PositionalWindow
 
 namespace Checks.Strength.Base.ck1_0.Instance.PositionalWindow
 
@@ -1157,26 +1657,26 @@ end
 
 section
 
-open Factoring
-open Instance.QueryProof
-open Instance.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
+open Factoring Log
+open Log.QueryProof
+open Log.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
   binaryCover_prefix_bound)
-open Instance.PositionalWindow
-open Monimic.Positional
-open Monimic.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le)
-open Instance.Consistency
+open Log.PositionalWindow
+open Log.Positional
+open Log.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le)
+open Log.Consistency
 
 namespace Checks.Strength.Base.ck1_0.Instance.Consistency
 
 variable {Entry Comm Dg : Type}
 
 variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-  (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+  (Op : Log.PositionalWindow.BlockOpener Comm (CompactRange Dg))
 
 /-- Frozen: the compact-range prefix scheme. -/
 def compactPrefixScheme (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned) :
     Checks.Strength.Base.ck1_0.Factoring.Scheme Γ (compactPrefixClaim Context comb leafOf n v) :=
   Checks.Strength.Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
@@ -1188,8 +1688,8 @@ end
 
 section
 
-open Factoring
-open Docimastic
+open Factoring Log
+open Evidence
 
 namespace Checks.Strength.Base.ck1_0.Docimastic
 
@@ -1210,7 +1710,7 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.Window
+open Factoring Log.QueryProof Log.Window Log
 
 namespace Checks.Strength.Base.ck1_0.Instance.Window
 
@@ -1221,13 +1721,13 @@ theorem windowScheme.bridge (D : Decomposition) (Context : Type) (μ : Entry →
     (a b : Nat) (v : V) (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
     (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).toNew =
-      _root_.Instance.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP :=
+      _root_.Log.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP :=
   rfl
 
 theorem prefixScheme.bridge (Context : Type) (μ : Entry → M) (finalize : M → V) (b : Nat) (v : V)
     (hc : OpeningCompleteOn Γm Γ Op μ Aligned) :
     (prefixScheme Γm Γ Op Context μ finalize b v hc).toNew =
-      _root_.Instance.Window.prefixScheme Γm Γ Op Context μ finalize b v hc :=
+      _root_.Log.Window.prefixScheme Γm Γ Op Context μ finalize b v hc :=
   rfl
 
 end Checks.Strength.Base.ck1_0.Instance.Window
@@ -1236,7 +1736,7 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.Window Monimic.Positional Instance.PositionalWindow
+open Factoring Log.QueryProof Log.Window Log.Positional Log.PositionalWindow Log
 
 namespace Checks.Strength.Base.ck1_0.Instance.PositionalWindow
 
@@ -1248,7 +1748,7 @@ theorem positionalWindowScheme.bridge (D : Decomposition) (Context : Type)
     (P : Block → Prop) (hc : OpeningCompleteOn Γm Γ Op μ P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) :
     (positionalWindowScheme Γm Γ Op D Context μ finalize a b v P hc hP).toNew =
-      _root_.Instance.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
+      _root_.Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
         hc hP :=
   rfl
 
@@ -1258,19 +1758,19 @@ end
 
 section
 
-open Factoring Instance.Window Instance.PositionalWindow Monimic.PositionalBoundary Instance.Consistency
+open Factoring Log.Window Log.PositionalWindow Log.PositionalBoundary Log.Consistency Log
 
 namespace Checks.Strength.Base.ck1_0.Instance.Consistency
 
 variable {Entry Comm Dg : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-  (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+  (Op : Log.PositionalWindow.BlockOpener Comm (CompactRange Dg))
 
 theorem compactPrefixScheme.bridge (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (n : Nat) (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned) :
     (compactPrefixScheme Γ Op Context comb leafOf n v hc).toNew =
-      _root_.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc :=
+      _root_.Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc :=
   rfl
 
 end Checks.Strength.Base.ck1_0.Instance.Consistency
@@ -1279,7 +1779,7 @@ end
 
 section
 
-open Factoring Docimastic
+open Factoring Evidence Log
 
 namespace Checks.Strength.Base.ck1_0.Docimastic
 
@@ -1289,7 +1789,7 @@ theorem Discharges.bridge {Comm : Type} {a : Node Payload}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ_bind : Claim Entry Context)
     (ρ : RecordRealization Payload Entry a) (S : Checks.Strength.Base.ck1_0.Factoring.Scheme Γ φ_bind)
     (m : Node Payload) :
-    Discharges Γ φ_bind ρ S m ↔ _root_.Docimastic.Discharges Γ φ_bind ρ S.toNew m :=
+    Discharges Γ φ_bind ρ S m ↔ _root_.Evidence.Discharges Γ φ_bind ρ S.toNew m :=
   and_congr_left' (Checks.Strength.Base.ck1_0.Factoring.SnapshotSound.bridge S)
 
 end Checks.Strength.Base.ck1_0.Docimastic
@@ -1304,7 +1804,7 @@ through the bridges. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1314,41 +1814,41 @@ theorem Factoring.characterization_oracle {Comm : Type} (Γ : Commitment (prefix
     (φ : Claim Entry Context) :
     (∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.EnduringSound S) ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
-  Base.ck1_0.Factoring.exists_enduring.trans (_root_.Factoring.characterization_oracle Γ φ)
+  Base.ck1_0.Factoring.exists_enduring.trans (_root_.Log.characterization_oracle Γ φ)
 
 theorem Factoring.snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) :
     (∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.SnapshotSound S) ↔ Determined φ :=
-  Base.ck1_0.Factoring.exists_snapshot.trans (_root_.Factoring.snapshot_oracle Γ φ)
+  Base.ck1_0.Factoring.exists_snapshot.trans (_root_.Log.snapshot_oracle Γ φ)
 
 theorem Factoring.endurance_construction {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ)
     (hm : Monotone (prefixGrowth Entry) φ) :
     ∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.EnduringSound S :=
-  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Factoring.endurance_construction Γ φ hd hm)
+  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Log.endurance_construction Γ φ hd hm)
 
 theorem Factoring.endurance_iff_monotone {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) :
     (∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.EnduringSound S) ↔
       Monotone (prefixGrowth Entry) φ :=
-  Base.ck1_0.Factoring.exists_enduring.trans (_root_.Factoring.endurance_iff_monotone Γ φ hd)
+  Base.ck1_0.Factoring.exists_enduring.trans (_root_.Log.endurance_iff_monotone Γ φ hd)
 
 theorem Factoring.determination_gate {Comm : Type} {Γ : Commitment (prefixGrowth Entry) Comm}
     {φ : Claim Entry Context} (hnd : ¬ Determined φ) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.SnapshotSound S :=
-  fun h => _root_.Factoring.determination_gate hnd (Base.ck1_0.Factoring.exists_snapshot.mp h)
+  fun h => _root_.Log.determination_gate hnd (Base.ck1_0.Factoring.exists_snapshot.mp h)
 
 theorem Factoring.eon_trilemma_impossibility {Comm : Type}
     (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hnm : ¬ Monotone (prefixGrowth Entry) φ) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.EnduringSound S :=
-  fun h => _root_.Factoring.eon_trilemma_impossibility Γ φ hnm (Base.ck1_0.Factoring.exists_enduring.mp h)
+  fun h => _root_.Log.eon_trilemma_impossibility Γ φ hnm (Base.ck1_0.Factoring.exists_enduring.mp h)
 
 theorem Factoring.asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) (w_t : Record Entry) :
     ∃ S : Base.ck1_0.Factoring.Scheme Γ (Base.ck4.Factoring.asOf w_t φ),
       Base.ck1_0.Factoring.EnduringSound S :=
-  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Factoring.asOf_enduring Γ φ hd w_t)
+  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Log.asOf_enduring Γ φ hd w_t)
 
 theorem Factoring.enduringSound_snapshotSound {Comm : Type}
     {Γ : Commitment (prefixGrowth Entry) Comm} {φ : Claim Entry Context}
@@ -1363,7 +1863,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1373,13 +1873,14 @@ theorem Monimic.Cells.undetermined_cell_empty {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hnd : ¬ Factoring.Determined φ) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.SnapshotSound S :=
-  fun h => _root_.Monimic.Cells.undetermined_cell_empty Γ φ hnd (Base.ck1_0.Factoring.exists_snapshot.mp h)
+  fun h => _root_.Factoring.determination_face hnd Γ.C (reach := Eq) (fun _ => rfl)
+    (Base.ck1_0.Factoring.exists_snapshot.mp h)
 
 theorem Monimic.Cells.undetermined_cell_empty_nonmonotone {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
     (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ φ, Base.ck1_0.Factoring.SnapshotSound S :=
-  fun h => _root_.Monimic.Cells.undetermined_cell_empty_nonmonotone Γ φ hnd _hnm
+  fun h => _root_.Factoring.determination_face hnd Γ.C (reach := Eq) (fun _ => rfl)
     (Base.ck1_0.Factoring.exists_snapshot.mp h)
 
 end Checks.Strength
@@ -1388,7 +1889,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1428,7 +1929,7 @@ end
 
 section
 
-open Factoring Instance.QueryProof
+open Factoring Log.QueryProof Log
 
 namespace Checks.Strength
 
@@ -1440,7 +1941,7 @@ theorem Instance.QueryProof.queryClaim_enduring_exists {M : Type} (Γm : FoldMon
     ∃ S : Base.ck1_0.Factoring.Scheme Γ (queryClaim Γm μ finalize Context b v),
       Base.ck1_0.Factoring.EnduringSound S :=
   Base.ck1_0.Factoring.exists_enduring.mpr
-    (_root_.Instance.QueryProof.queryClaim_enduring_exists Γm μ finalize Γ b v)
+    (_root_.Log.QueryProof.queryClaim_enduring_exists Γm μ finalize Γ b v)
 
 theorem Instance.QueryProof.refutationAbsence_enduring_exists [Nonempty Context]
     (refutes : Entry → Bool) {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
@@ -1448,13 +1949,13 @@ theorem Instance.QueryProof.refutationAbsence_enduring_exists [Nonempty Context]
     ∃ S : Base.ck1_0.Factoring.Scheme Γ (refutationAbsenceClaim (Context := Context) refutes b),
       Base.ck1_0.Factoring.EnduringSound S :=
   Base.ck1_0.Factoring.exists_enduring.mpr
-    (_root_.Instance.QueryProof.refutationAbsence_enduring_exists refutes Γ b)
+    (_root_.Log.QueryProof.refutationAbsence_enduring_exists refutes Γ b)
 
 theorem Instance.QueryProof.isTip_no_enduring_scheme {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (w₀ : Record Entry) (e : Entry)
     (ξ : Context) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ (isTip (Context := Context) w₀), Base.ck1_0.Factoring.EnduringSound S :=
-  fun h => _root_.Instance.QueryProof.isTip_no_enduring_scheme Γ w₀ e ξ
+  fun h => _root_.Log.QueryProof.isTip_no_enduring_scheme Γ w₀ e ξ
     (Base.ck1_0.Factoring.exists_enduring.mp h)
 
 end Checks.Strength
@@ -1463,7 +1964,7 @@ end
 
 section
 
-open Factoring Effective
+open Factoring Effective Log
 
 namespace Checks.Strength
 
@@ -1511,8 +2012,8 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.Window Monimic.Positional
-  Monimic.PositionalGrammar
+open Factoring Log.QueryProof Log.Window Log.Positional Log
+  Log.PositionalGrammar
 
 namespace Checks.Strength
 
@@ -1521,13 +2022,16 @@ variable {Entry Context : Type} {M : Nat → Nat → Type} (Γm : PositionalMono
 theorem Monimic.PositionalGrammar.checkedFixed_sound {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
-    Factoring.Determined (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+    Factoring.Determined (Base.ck6b.Monimic.PositionalGrammar.denote Context
+        (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Factoring.Monotone (prefixGrowth Entry)
-        (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+        (Base.ck6b.Monimic.PositionalGrammar.denote Context
+          (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       ∃ S : Base.ck1_0.Factoring.Scheme Γ
-          (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
+          (Base.ck6b.Monimic.PositionalGrammar.denote Context
+            (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)),
         Base.ck1_0.Factoring.EnduringSound S :=
-  let ⟨h1, h2, h3⟩ := _root_.Monimic.PositionalGrammar.checkedFixed_sound (Context := Context) Γm Γ
+  let ⟨h1, h2, h3⟩ := _root_.Log.PositionalGrammar.checkedFixed_sound (Context := Context) Γm Γ
     μ finalize a b v
   ⟨h1, h2, Base.ck1_0.Factoring.exists_enduring.mpr h3⟩
 
@@ -1537,7 +2041,7 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.Window
+open Factoring Log.QueryProof Log.Window Log
 
 namespace Checks.Strength
 
@@ -1550,13 +2054,13 @@ theorem Instance.Window.windowScheme_certLen (D : Decomposition) (Context : Type
     (c : List (Block × M))
     (hacc : (Base.ck1_0.Instance.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
     c.length ≤ D.bound a b :=
-  _root_.Instance.Window.windowScheme_certLen Γm Γ Op D Context μ finalize a b v P hc hP h c hacc
+  _root_.Log.Window.windowScheme_certLen Γm Γ Op D Context μ finalize a b v P hc hP h c hacc
 
 theorem Instance.Window.prefixScheme_certLen (Context : Type) (μ : Entry → M) (finalize : M → V)
     (b : Nat) (v : V) (hc : OpeningCompleteOn Γm Γ Op μ Aligned) (h : Comm) (c : List (Block × M))
     (hacc : (Base.ck1_0.Instance.Window.prefixScheme Γm Γ Op Context μ finalize b v hc).V h c) :
     c.length ≤ Nat.log2 b + 1 :=
-  _root_.Instance.Window.prefixScheme_certLen Γm Γ Op Context μ finalize b v hc h c hacc
+  _root_.Log.Window.prefixScheme_certLen Γm Γ Op Context μ finalize b v hc h c hacc
 
 omit Γm Γ Op in
 theorem Instance.Window.refutationAbsence_certLen (Context : Type) (refutes : Entry → Bool) (b : Nat)
@@ -1567,7 +2071,7 @@ theorem Instance.Window.refutationAbsence_certLen (Context : Type) (refutes : En
     (hacc : (Base.ck1_0.Instance.Window.prefixScheme (listMonoid Entry) Γ Op Context (refuteMeasure refutes)
       List.isEmpty b true hc).V h c) :
     c.length ≤ Nat.log2 b + 1 :=
-  _root_.Instance.Window.refutationAbsence_certLen Context refutes b Γ Op hc h c hacc
+  _root_.Log.Window.refutationAbsence_certLen Context refutes b Γ Op hc h c hacc
 
 end Checks.Strength
 
@@ -1575,7 +2079,7 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.Window Monimic.Positional Instance.PositionalWindow
+open Factoring Log.QueryProof Log.Window Log.Positional Log.PositionalWindow Log
 
 namespace Checks.Strength
 
@@ -1590,7 +2094,7 @@ theorem Instance.PositionalWindow.positionalWindowScheme_enduringSound (D : Deco
       (Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
         hc hP) :=
   (Base.ck1_0.Factoring.EnduringSound.bridge _).mpr
-    (_root_.Instance.PositionalWindow.positionalWindowScheme_enduringSound Γm Γ Op D Context μ
+    (_root_.Log.PositionalWindow.positionalWindowScheme_enduringSound Γm Γ Op D Context μ
       finalize a b v P hc hP H)
 
 theorem Instance.PositionalWindow.positionalWindowScheme_certLen (D : Decomposition) (Context : Type)
@@ -1600,7 +2104,7 @@ theorem Instance.PositionalWindow.positionalWindowScheme_certLen (D : Decomposit
     (hacc : (Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
       hc hP).V h c) :
     c.length ≤ D.bound a b :=
-  _root_.Instance.PositionalWindow.positionalWindowScheme_certLen Γm Γ Op D Context μ finalize a b v
+  _root_.Log.PositionalWindow.positionalWindowScheme_certLen Γm Γ Op D Context μ finalize a b v
     P hc hP h c hacc
 
 theorem Instance.PositionalWindow.positionalWindowScheme_certCost (D : Decomposition)
@@ -1612,7 +2116,7 @@ theorem Instance.PositionalWindow.positionalWindowScheme_certCost (D : Decomposi
     (hacc : (Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
       hc hP).V (Γ.C w) c) :
     certCost size c ≤ D.bound a b * s (b - a) :=
-  _root_.Instance.PositionalWindow.positionalWindowScheme_certCost Γm Γ Op D Context μ finalize a b v
+  _root_.Log.PositionalWindow.positionalWindowScheme_certCost Γm Γ Op D Context μ finalize a b v
     P hc hP H size s hs hμ w c hacc
 
 theorem Instance.PositionalWindow.accepted_verifies (D : Decomposition) (Context : Type)
@@ -1621,9 +2125,9 @@ theorem Instance.PositionalWindow.accepted_verifies (D : Decomposition) (Context
     (h : Comm) (c : List (Σ blk : Block, M blk.1 (blk.1 + blk.2)))
     (hacc : (Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ finalize a b v P
       hc hP).V h c) :
-    Monimic.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
+    Log.PositionalBoundary.Verify Γm Op.openBlock finalize h a b
       (c.filter (fun p => 0 < p.1.2)) v :=
-  _root_.Instance.PositionalWindow.accepted_verifies Γm Γ Op D Context μ finalize a b v P hc hP h c
+  _root_.Log.PositionalWindow.accepted_verifies Γm Γ Op D Context μ finalize a b v P hc hP h c
     hacc
 
 omit Γm Op in
@@ -1636,7 +2140,7 @@ theorem Instance.PositionalWindow.count_certCost (Opc : BlockOpener Comm (fun _ 
     (hacc : (Base.ck1_0.Instance.PositionalWindow.positionalWindowScheme (flat countMonoid) Γ Opc Dc Context
       (countMeasure p) (fun n => finalize n) a b v Pc hc hP).V (Γ.C w) c) :
     certCost (fun _ _ n => Nat.log2 n + 1) c ≤ Dc.bound a b * (Nat.log2 (b - a) + 1) :=
-  _root_.Instance.PositionalWindow.count_certCost Γ Opc p Dc Context finalize a b v Pc hc hP H w c
+  _root_.Log.PositionalWindow.count_certCost Γ Opc p Dc Context finalize a b v Pc hc hP H w c
     hacc
 
 end Checks.Strength
@@ -1645,68 +2149,68 @@ end
 
 section
 
-open Factoring Instance.QueryProof Instance.PositionalWindow Monimic.Positional
-open Instance.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
+open Factoring Log.QueryProof Log.PositionalWindow Log.Positional Log
+open Log.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
   binaryCover_prefix_bound)
-open Monimic.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le)
-open Instance.Consistency
+open Log.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le)
+open Log.Consistency
 
 namespace Checks.Strength
 
 variable {Entry Comm Dg : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-  (Op : Instance.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+  (Op : Log.PositionalWindow.BlockOpener Comm (CompactRange Dg))
 
 theorem Instance.Consistency.compactPrefixScheme_enduringSound (Context : Type)
     (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
+    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
     Base.ck1_0.Factoring.EnduringSound
       (Base.ck1_0.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc) :=
   (Base.ck1_0.Factoring.EnduringSound.bridge _).mpr
-    (_root_.Instance.Consistency.compactPrefixScheme_enduringSound Γ Op Context comb leafOf n v hc H)
+    (_root_.Log.Consistency.compactPrefixScheme_enduringSound Γ Op Context comb leafOf n v hc H)
 
 theorem Instance.Consistency.compactPrefixScheme_certLen (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
     (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
     (hacc : (Base.ck1_0.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c) :
     c.length ≤ Nat.log2 n + 1 :=
-  _root_.Instance.Consistency.compactPrefixScheme_certLen Γ Op Context comb leafOf n v hc h c hacc
+  _root_.Log.Consistency.compactPrefixScheme_certLen Γ Op Context comb leafOf n v hc h c hacc
 
 theorem Instance.Consistency.compactPrefixScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
     (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
     (hacc : (Base.ck1_0.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c) :
     v.length ≤ Nat.log2 n + 1 :=
-  _root_.Instance.Consistency.compactPrefixScheme_summaryLen Γ Op Context comb leafOf n v hc h c hacc
+  _root_.Log.Consistency.compactPrefixScheme_summaryLen Γ Op Context comb leafOf n v hc h c hacc
 
 theorem Instance.Consistency.compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
     (w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
     (hacc : (Base.ck1_0.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V
       (Γ.C w) c) :
     certCost (fun _ _ x => x.1.length) c ≤ Nat.log2 n + 1 :=
-  _root_.Instance.Consistency.compactPrefixScheme_certCost Γ Op Context comb leafOf n v hc H w c hacc
+  _root_.Log.Consistency.compactPrefixScheme_certCost Γ Op Context comb leafOf n v hc H w c hacc
 
 theorem Instance.Consistency.extends_of_accepted (Context : Type) [Nonempty Context]
     (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-    (hc : Instance.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
+    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
       (compactMeasure leafOf) Aligned)
-    (H : Instance.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
     (hinj : PeakBinding comb leafOf)
     (w₀ w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
     (hacc : (Base.ck1_0.Instance.Consistency.compactPrefixScheme Γ Op Context comb leafOf w₀.length
       (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length
         (Nat.zero_le _) (Nat.le_refl _)).1 hc).V (Γ.C w) c) :
     w₀ ⊑ w :=
-  _root_.Instance.Consistency.extends_of_accepted Γ Op Context comb leafOf hc H hinj w₀ w c hacc
+  _root_.Log.Consistency.extends_of_accepted Γ Op Context comb leafOf hc H hinj w₀ w c hacc
 
 end Checks.Strength
 
@@ -1714,7 +2218,7 @@ end
 
 section
 
-open Factoring Docimastic
+open Factoring Evidence Log
 
 namespace Checks.Strength
 
@@ -1726,7 +2230,7 @@ theorem Docimastic.no_seed_discharged {Comm : Type} {a : Node Payload}
     (ρ : RecordRealization Payload Entry a)
     (S : Base.ck1_0.Factoring.Scheme Γ φ_bind) (m : Node Payload) :
     ¬ Base.ck1_0.Docimastic.Discharges Γ φ_bind ρ S m :=
-  fun h => _root_.Docimastic.no_seed_discharged Γ φ_bind hfiber ρ S.toNew m
+  fun h => _root_.Evidence.no_seed_discharged Γ φ_bind hfiber ρ S.toNew m
     ((Base.ck1_0.Docimastic.Discharges.bridge Γ φ_bind ρ S m).mp h)
 
 end Checks.Strength
@@ -1735,7 +2239,7 @@ end
 
 section
 
-open Factoring Docimastic Instance.SuretyLite
+open Factoring Evidence Evidence.SuretyLite Log
 
 namespace Checks.Strength
 
@@ -1754,7 +2258,7 @@ theorem Instance.SuretyLite.surety_ceiling {Comm : Type}
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Evidence.corroboration (Label := ClassName) s i ∈ basisI P σ a) ∧
         (∃ s, Evidence.vouch s i (labelOf payload) ∈ basisI P σ a)) :=
-  let t := _root_.Instance.SuretyLite.surety_ceiling Γ Genuine hfiber e0 a P σ
+  let t := _root_.Evidence.SuretyLite.surety_ceiling Γ Genuine hfiber e0 a P σ
   ⟨fun h => t.1 (Base.ck1_0.Factoring.exists_snapshot.mp h),
     fun S m hm hs =>
       let ⟨h1, h2⟩ := t.2.1 S.toNew m hm hs
@@ -1767,7 +2271,7 @@ end
 
 section
 
-open Factoring Instance.PositionalWindow Monimic.Positional
+open Factoring Log.PositionalWindow Log.Positional Log
 
 namespace Checks.Strength
 
@@ -1775,9 +2279,9 @@ variable {Entry Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid 
   (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 
 theorem Instance.OffImage.positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
-    (D : Instance.Window.Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
+    (D : Log.Window.Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) {a b : Nat} (hab : a ≤ b)
-    (P : Instance.Window.Block → Prop) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (P : Log.Window.Block → Prop) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (h : Comm) (hout : ∀ w, Γ.C w ≠ h) :
     ∃ (Op : BlockOpener Comm M) (_ : OpeningSound Γm Γ Op μ)
       (hc : OpeningCompleteOn Γm Γ Op μ P) (v : V),
@@ -1788,7 +2292,7 @@ theorem Instance.OffImage.positionalWindowScheme_not_imageSound [Inhabited Entry
       (∀ {EB : Type} (embed : Comm → EB), (∀ x y, embed x = embed y → x = y) →
         ∀ ψ, ¬ Base.ck1_0.Transport.ReadsLift embed Γ.C ψ ⟨S.Proof, S.V⟩) :=
   let ⟨Op, hs, hc, v, h1, h2, h3⟩ :=
-    _root_.Instance.OffImage.positionalWindowScheme_not_imageSound Γm Γ D Context μ finalize hab P
+    _root_.Log.OffImage.positionalWindowScheme_not_imageSound Γm Γ D Context μ finalize hab P
       hP h hout
   ⟨Op, hs, hc, v, h1, h2, fun embed hinj ψ hr => h3 embed hinj ψ hr⟩
 
@@ -1798,7 +2302,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1883,7 +2387,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1910,7 +2414,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -1986,7 +2490,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -2053,7 +2557,7 @@ node's strength theorem takes this node's under `Checks.Strength.ck3`. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -2123,14 +2627,23 @@ theorem Monimic.Composition.and_closed_row1 {φ ψ : Claim Entry Context}
     (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
     Certifiable oracle () (Base.ck3.Monimic.Composition.Claim.and φ ψ) ∧
       Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
-  _root_.Monimic.Composition.and_closed_row1 hφc hψc hφm hψm
+  (Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial _).mp
+    ((_root_.Factoring.verifiable_positive_closure oracle_closed (eR := ()) (eC := ()) idCommitment ()
+        trivial trivial).1
+      φ ψ ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial φ).mpr ⟨hφc, hφm⟩)
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial ψ).mpr ⟨hψc, hψm⟩))
 
 theorem Monimic.Composition.or_closed_row1 {φ ψ : Claim Entry Context}
     (hφc : Certifiable oracle () φ) (hψc : Certifiable oracle () ψ)
     (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
     Certifiable oracle () (Base.ck3.Monimic.Composition.Claim.or φ ψ) ∧
       Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
-  _root_.Monimic.Composition.or_closed_row1 hφc hψc hφm hψm
+  (Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial _).mp
+    ((_root_.Factoring.verifiable_positive_closure oracle_closed (eR := ()) (eC := ()) idCommitment ()
+        trivial trivial).2.1
+      oracle_certifiableOr φ ψ
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial φ).mpr ⟨hφc, hφm⟩)
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial ψ).mpr ⟨hψc, hψm⟩))
 
 theorem Monimic.Composition.and_contamination_not_universal [Nonempty Context] (e : Entry) :
     Monotone (prefixGrowth Entry) (_root_.Factoring.falseClaim Entry Context) ∧
@@ -2239,66 +2752,12 @@ end Checks.Strength
 
 end
 
-section
-
-open Factoring Monimic.Grammar Monimic.Connectives
-
-namespace Checks.Strength
-
-universe u
-
-section Cells
-
-variable {Entry Context : Type} {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {a b : Cell}
-  {φ ψ : Claim Entry Context}
-
-theorem Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
-    (hb : Holds S eR b ψ) :
-    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
-  _root_.Monimic.Connectives.holds_and hS ha hb
-
-theorem Monimic.Connectives.holds_or (hS : Base.ck3.Monimic.Connectives.CertifiableOr S eR)
-    (ha : Holds S eR a φ) (hb : Holds S eR b ψ) :
-    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
-  _root_.Monimic.Connectives.holds_or ((Base.ck3.Monimic.Connectives.CertifiableOr.bridge S eR).mp hS)
-    ha hb
-
-theorem Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
-    Holds S eR a.neg (Base.ck3.Monimic.Composition.Claim.not φ) :=
-  _root_.Monimic.Connectives.holds_not ha
-
-theorem Monimic.Connectives.exact_not_rule :
-    ∃ f : NegCell → NegCell, ∀ (t : NegCell) (φ : Claim Entry Context),
-      ExactNeg S eR t φ → ExactNeg S eR (f t) (Base.ck3.Monimic.Composition.Claim.not φ) :=
-  _root_.Monimic.Connectives.exact_not_rule
-
-end Cells
-
-section Inexact
-
-variable {Entry Context : Type}
-
-theorem Monimic.Connectives.no_exact_rule (S : Stratum.{u}) (eR : S.Enc (Record Entry))
-    (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry) :
-    (¬ ∃ f : Cell → Cell → Cell, ∀ (a b : Cell) (φ ψ : Claim Entry Context),
-      Exact S eR a φ → Exact S eR b ψ →
-        Exact S eR (f a b) (Base.ck3.Monimic.Composition.Claim.and φ ψ)) ∧
-    (¬ ∃ f : Cell → Cell → Cell, ∀ (a b : Cell) (φ ψ : Claim Entry Context),
-      Exact S eR a φ → Exact S eR b ψ →
-        Exact S eR (f a b) (Base.ck3.Monimic.Composition.Claim.or φ ψ)) ∧
-    (¬ ∃ f : Cell → Cell, ∀ (a : Cell) (φ : Claim Entry Context),
-      Exact S eR a φ → Exact S eR (f a) (Base.ck3.Monimic.Composition.Claim.not φ)) :=
-  _root_.Monimic.Connectives.no_exact_rule S eR hnt e
-
-end Inexact
-
-end Checks.Strength
-
-end
 
 section
 
-open Factoring Effective Monimic.Grammar Monimic.Connectives Effective.Connectives
+open Factoring Effective Log
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Monimic.Connectives
+  Checks.Strength.Base.ck6a.Effective.Connectives
 
 namespace Checks.Strength
 
@@ -2318,7 +2777,14 @@ theorem Effective.Composition.and_closed_row1_comp {φ ψ : Claim Entry Context}
     Certifiable computable (inferInstance : Primcodable (Record Entry))
         (Base.ck3.Monimic.Composition.Claim.and φ ψ) ∧
       Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
-  _root_.Effective.Composition.and_closed_row1_comp hφc hψc hφm hψm
+  (Effective.characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mp
+    ((_root_.Factoring.verifiable_positive_closure computable_closed idCommitment inferInstance
+        idCommitment_C_computable idCommitment_VC_computablePred).1 φ ψ
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred φ).mpr ⟨hφc, hφm⟩)
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred ψ).mpr ⟨hψc, hψm⟩))
 
 theorem Effective.Composition.or_closed_row1_comp {φ ψ : Claim Entry Context}
     (hφc : Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
@@ -2327,22 +2793,43 @@ theorem Effective.Composition.or_closed_row1_comp {φ ψ : Claim Entry Context}
     Certifiable computable (inferInstance : Primcodable (Record Entry))
         (Base.ck3.Monimic.Composition.Claim.or φ ψ) ∧
       Monotone (prefixGrowth Entry) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
-  _root_.Effective.Composition.or_closed_row1_comp hφc hψc hφm hψm
+  (Effective.characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mp
+    ((_root_.Factoring.verifiable_positive_closure computable_closed idCommitment inferInstance
+        idCommitment_C_computable idCommitment_VC_computablePred).2.1
+      _root_.Effective.Connectives.computable_certifiableOr φ ψ
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred φ).mpr ⟨hφc, hφm⟩)
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred ψ).mpr ⟨hψc, hψm⟩))
 
 theorem Effective.Connectives.and_optimal (a b : Cell) :
     ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) :=
-  _root_.Effective.Connectives.and_optimal a b
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) := by
+  obtain ⟨φ, ψ, hφ, hψ, h⟩ := _root_.Effective.Profiles.and_optimalG (Cell.toProfile a) (Cell.toProfile b)
+  refine ⟨φ, ψ, ?_, ?_, ?_⟩
+  · exact Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ
+  · exact Cell.bridge.1 b ▸ ExactC.bridge _ ψ hψ
+  · rw [← Cell.meet.bridge] at h
+    exact Cell.bridge.1 (a.meet b) ▸ ExactC.bridge _ _ h
 
 theorem Effective.Connectives.or_optimal (a b : Cell) :
     ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) :=
-  _root_.Effective.Connectives.or_optimal a b
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) := by
+  obtain ⟨φ, ψ, hφ, hψ, h⟩ := _root_.Effective.Profiles.or_optimalG (Cell.toProfile a) (Cell.toProfile b)
+  refine ⟨φ, ψ, ?_, ?_, ?_⟩
+  · exact Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ
+  · exact Cell.bridge.1 b ▸ ExactC.bridge _ ψ hψ
+  · rw [← Cell.meet.bridge] at h
+    exact Cell.bridge.1 (a.meet b) ▸ ExactC.bridge _ _ h
 
 theorem Effective.Connectives.not_optimal (a : Cell) :
     ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
-      ExactC a φ ∧ ExactC a.neg (Base.ck3.Monimic.Composition.Claim.not φ) :=
-  _root_.Effective.Connectives.not_optimal a
+      ExactC a φ ∧ ExactC a.neg (Base.ck3.Monimic.Composition.Claim.not φ) := by
+  obtain ⟨φ, hφ, h⟩ := _root_.Effective.Profiles.not_optimalG (Cell.toProfile a)
+  refine ⟨φ, Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ, ?_⟩
+  rw [← Cell.neg.bridge] at h
+  exact Cell.bridge.1 a.neg ▸ ExactC.bridge _ _ h
 
 theorem Effective.Connectives.sound_rules_below :
     (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
@@ -2355,8 +2842,23 @@ theorem Effective.Connectives.sound_rules_below :
       ∀ a b, (R a b).le (a.meet b)) ∧
     (∀ R : Cell → Cell, (∀ (a : Cell) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
       ExactC a φ → Holds computable inferInstance (R a) (Base.ck3.Monimic.Composition.Claim.not φ)) →
-      ∀ a, (R a).le a.neg) :=
-  _root_.Effective.Connectives.sound_rules_below
+      ∀ a, (R a).le a.neg) := by
+  have hG := _root_.Effective.Profiles.sound_rules_belowG
+  refine ⟨fun R hR a b => ?_, fun R hR a b => ?_, fun R hR a => ?_⟩
+  · have h := hG.1 (fun p q => Cell.toProfile (R (Cell.ofProfile p) (Cell.ofProfile q)))
+      (fun p q φ ψ hp hq => (Holds.bridge _ _).mp
+        (hR _ _ φ ψ (ExactC.bridge p φ hp) (ExactC.bridge q ψ hq))) (Cell.toProfile a) (Cell.toProfile b)
+    rw [Cell.bridge.1, Cell.bridge.1, ← Cell.meet.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
+  · have h := hG.2.1 (fun p q => Cell.toProfile (R (Cell.ofProfile p) (Cell.ofProfile q)))
+      (fun p q φ ψ hp hq => (Holds.bridge _ _).mp
+        (hR _ _ φ ψ (ExactC.bridge p φ hp) (ExactC.bridge q ψ hq))) (Cell.toProfile a) (Cell.toProfile b)
+    rw [Cell.bridge.1, Cell.bridge.1, ← Cell.meet.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
+  · have h := hG.2.2 (fun p => Cell.toProfile (R (Cell.ofProfile p)))
+      (fun p φ hp => (Holds.bridge _ _).mp (hR _ φ (ExactC.bridge p φ hp))) (Cell.toProfile a)
+    rw [Cell.bridge.1, ← Cell.neg.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
 
 end Effective
 
@@ -2366,7 +2868,7 @@ end
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -2428,7 +2930,7 @@ theorem holds takes `Checks.Strength.ck4`. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -2472,7 +2974,7 @@ theorem Factoring.asOf_eq_asOfAlong (w_t : Record Entry) (φ : Claim Entry Conte
 theorem ck4.Factoring.asOf_enduring {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ) (w_t : Record Entry) :
     _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow (Base.ck4.Factoring.asOf w_t φ) :=
-  _root_.Factoring.asOf_enduring Γ φ hd w_t
+  _root_.Log.asOf_enduring Γ φ hd w_t
 
 end AsOf
 
@@ -2529,7 +3031,7 @@ end
 
 section
 
-open Factoring Effective
+open Factoring Effective Log
 
 namespace Checks.Strength
 
@@ -2608,7 +3110,7 @@ successors. -/
 
 section
 
-open Factoring
+open Factoring Log
 
 namespace Checks.Strength
 
@@ -2844,6 +3346,736 @@ theorem Factoring.divergence_enduring {Entry Context Comm : Type}
       (fun _ _ ⟨u, h⟩ => ⟨u.filter (fun e => ! tag e), by subst h; exact List.filter_append _ _⟩)⟩
 
 end Cuts
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 6a
+
+The cell-indexed statements, re-derived over the frozen cells from the cube
+forms that succeed them, through the cells' bridges; the closures of the
+verifiable claims from `Factoring.verifiable_positive_closure`; the
+statements the flat grammar made, where a successor entails them; and the
+generalized computable-stratum lemmas at their old types. The statements
+restated or lost at this checkpoint owe none (`lean-renames.tsv`). -/
+
+section
+
+open Factoring Effective Log
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Monimic.Connectives
+  Checks.Strength.Base.ck6a.Effective.Connectives
+
+namespace Checks.Strength
+
+section Optimality
+
+theorem ck6a.Effective.Connectives.and_optimal (a b : Cell) :
+    ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Factoring.Claim.and φ ψ) := by
+  obtain ⟨φ, ψ, hφ, hψ, h⟩ := _root_.Effective.Profiles.and_optimalG (Cell.toProfile a) (Cell.toProfile b)
+  refine ⟨φ, ψ, Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ, Cell.bridge.1 b ▸ ExactC.bridge _ ψ hψ, ?_⟩
+  rw [← Cell.meet.bridge] at h
+  exact Cell.bridge.1 (a.meet b) ▸ ExactC.bridge _ _ h
+
+theorem ck6a.Effective.Connectives.or_optimal (a b : Cell) :
+    ∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC b ψ ∧ ExactC (a.meet b) (Factoring.Claim.or φ ψ) := by
+  obtain ⟨φ, ψ, hφ, hψ, h⟩ := _root_.Effective.Profiles.or_optimalG (Cell.toProfile a) (Cell.toProfile b)
+  refine ⟨φ, ψ, Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ, Cell.bridge.1 b ▸ ExactC.bridge _ ψ hψ, ?_⟩
+  rw [← Cell.meet.bridge] at h
+  exact Cell.bridge.1 (a.meet b) ▸ ExactC.bridge _ _ h
+
+theorem ck6a.Effective.Connectives.not_optimal (a : Cell) :
+    ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+      ExactC a φ ∧ ExactC a.neg (Factoring.Claim.not φ) := by
+  obtain ⟨φ, hφ, h⟩ := _root_.Effective.Profiles.not_optimalG (Cell.toProfile a)
+  refine ⟨φ, Cell.bridge.1 a ▸ ExactC.bridge _ φ hφ, ?_⟩
+  rw [← Cell.neg.bridge] at h
+  exact Cell.bridge.1 a.neg ▸ ExactC.bridge _ _ h
+
+theorem ck6a.Effective.Connectives.sound_rules_below :
+    (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → ExactC b ψ →
+        Holds computable inferInstance (R a b) (Factoring.Claim.and φ ψ)) →
+      ∀ a b, (R a b).le (a.meet b)) ∧
+    (∀ R : Cell → Cell → Cell, (∀ (a b : Cell) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → ExactC b ψ →
+        Holds computable inferInstance (R a b) (Factoring.Claim.or φ ψ)) →
+      ∀ a b, (R a b).le (a.meet b)) ∧
+    (∀ R : Cell → Cell, (∀ (a : Cell) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      ExactC a φ → Holds computable inferInstance (R a) (Factoring.Claim.not φ)) →
+      ∀ a, (R a).le a.neg) := by
+  have hG := _root_.Effective.Profiles.sound_rules_belowG
+  refine ⟨fun R hR a b => ?_, fun R hR a b => ?_, fun R hR a => ?_⟩
+  · have h := hG.1 (fun p q => Cell.toProfile (R (Cell.ofProfile p) (Cell.ofProfile q)))
+      (fun p q φ ψ hp hq => (Holds.bridge _ _).mp
+        (hR _ _ φ ψ (ExactC.bridge p φ hp) (ExactC.bridge q ψ hq))) (Cell.toProfile a) (Cell.toProfile b)
+    rw [Cell.bridge.1, Cell.bridge.1, ← Cell.meet.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
+  · have h := hG.2.1 (fun p q => Cell.toProfile (R (Cell.ofProfile p) (Cell.ofProfile q)))
+      (fun p q φ ψ hp hq => (Holds.bridge _ _).mp
+        (hR _ _ φ ψ (ExactC.bridge p φ hp) (ExactC.bridge q ψ hq))) (Cell.toProfile a) (Cell.toProfile b)
+    rw [Cell.bridge.1, Cell.bridge.1, ← Cell.meet.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
+  · have h := hG.2.2 (fun p => Cell.toProfile (R (Cell.ofProfile p)))
+      (fun p φ hp => (Holds.bridge _ _).mp (hR _ φ (ExactC.bridge p φ hp))) (Cell.toProfile a)
+    rw [Cell.bridge.1, ← Cell.neg.bridge] at h
+    exact (Cell.le.bridge _ _).mpr h
+
+/-- #9: the six cells are the bit triples whose certifiability bit implies
+    their determination bit, from the triples the claims realize
+    (`Effective.Profiles.cells_of_cube`): a cell is realized by the claim of
+    its profile, and a realized triple is the exact cell of its claim. -/
+theorem Monimic.Grammar.Cell.bits_iff (d c m : Bool) :
+    (∃ x : Cell, x.det = d ∧ x.cert = c ∧ x.mono = m) ↔ (c = true → d = true) := by
+  have hcube := _root_.Effective.Profiles.cells_of_cube (Entry := ℕ) d c m
+  refine ⟨fun ⟨x, hd, hc, hm⟩ => hcube.mp ?_, fun h => ?_⟩
+  · obtain ⟨φ, hφ⟩ := _root_.Effective.Profiles.cube_realized (Entry := ℕ) (Cell.toProfile x)
+    have hx := Cell.bridge.1 x ▸ ExactC.bridge _ φ hφ
+    exact ⟨φ, hd ▸ hx.1, hc ▸ hx.2.1, hm ▸ hx.2.2⟩
+  · obtain ⟨φ, hd, hc, hm⟩ := hcube.mpr h
+    refine ⟨Cell.ofProfile ⟨d, c, m⟩, ?_⟩
+    have hb := Cell.ofBits.bridge (d := d) (c := d && c) (m := m)
+      (fun h' => (Bool.and_eq_true _ _ ▸ h').1)
+    have hdc : (d && c) = c := by cases d <;> cases c <;> simp_all
+    exact ⟨congrArg Profile.det hb, (congrArg Profile.given hb).trans hdc, congrArg Profile.mono hb⟩
+
+end Optimality
+
+section Closure
+
+variable {Entry Context : Type}
+
+theorem ck6a.Monimic.Composition.and_closed_row1 {φ ψ : Claim Entry Context}
+    (hφc : Certifiable oracle () φ) (hψc : Certifiable oracle () ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable oracle () (Factoring.Claim.and φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Factoring.Claim.and φ ψ) :=
+  (Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial _).mp
+    ((_root_.Factoring.verifiable_positive_closure oracle_closed (eR := ()) (eC := ()) idCommitment ()
+        trivial trivial).1
+      φ ψ ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial φ).mpr ⟨hφc, hφm⟩)
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial ψ).mpr ⟨hψc, hψm⟩))
+
+theorem ck6a.Monimic.Composition.or_closed_row1 {φ ψ : Claim Entry Context}
+    (hφc : Certifiable oracle () φ) (hψc : Certifiable oracle () ψ)
+    (hφm : Monotone (prefixGrowth Entry) φ) (hψm : Monotone (prefixGrowth Entry) ψ) :
+    Certifiable oracle () (Factoring.Claim.or φ ψ) ∧
+      Monotone (prefixGrowth Entry) (Factoring.Claim.or φ ψ) :=
+  (Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial _).mp
+    ((_root_.Factoring.verifiable_positive_closure oracle_closed (eR := ()) (eC := ()) idCommitment ()
+        trivial trivial).2.1
+      oracle_certifiableOr φ ψ
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial φ).mpr ⟨hφc, hφm⟩)
+      ((Factoring.characterization oracle_closed (eR := ()) (eC := ()) idCommitment () trivial trivial ψ).mpr ⟨hψc, hψm⟩))
+
+theorem ck6a.Monimic.Cells.undetermined_cell_empty {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
+    (hnd : ¬ Factoring.Determined φ) : ¬ _root_.Factoring.Verifiable oracle () Γ.C Eq φ :=
+  _root_.Factoring.determination_face hnd Γ.C (fun _ => rfl)
+
+theorem ck6a.Monimic.Cells.undetermined_cell_empty_nonmonotone {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context)
+    (hnd : ¬ Factoring.Determined φ) (_hnm : ¬ Factoring.Monotone (prefixGrowth Entry) φ) :
+    ¬ _root_.Factoring.Verifiable oracle () Γ.C Eq φ :=
+  _root_.Factoring.determination_face hnd Γ.C (fun _ => rfl)
+
+variable [Primcodable Entry]
+
+theorem ck6a.Effective.Composition.and_closed_row1_comp {φ ψ : Claim Entry Context}
+    (hφc : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (hψc : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ)
+    (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) (Claim.and φ ψ) ∧
+      Factoring.Monotone (prefixGrowth Entry) (Claim.and φ ψ) :=
+  (Effective.characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mp
+    ((_root_.Factoring.verifiable_positive_closure computable_closed idCommitment inferInstance
+        idCommitment_C_computable idCommitment_VC_computablePred).1 φ ψ
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred φ).mpr ⟨hφc, hφm⟩)
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred ψ).mpr ⟨hψc, hψm⟩))
+
+theorem ck6a.Effective.Composition.or_closed_row1_comp {φ ψ : Claim Entry Context}
+    (hφc : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (hψc : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ)
+    (hφm : Factoring.Monotone (prefixGrowth Entry) φ) (hψm : Factoring.Monotone (prefixGrowth Entry) ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) (Claim.or φ ψ) ∧
+      Factoring.Monotone (prefixGrowth Entry) (Claim.or φ ψ) :=
+  (Effective.characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mp
+    ((_root_.Factoring.verifiable_positive_closure computable_closed idCommitment inferInstance
+        idCommitment_C_computable idCommitment_VC_computablePred).2.1
+      _root_.Effective.Connectives.computable_certifiableOr φ ψ
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred φ).mpr ⟨hφc, hφm⟩)
+      ((Effective.characterization idCommitment idCommitment_C_computable
+        idCommitment_VC_computablePred ψ).mpr ⟨hψc, hψm⟩))
+
+end Closure
+
+section Generalized
+
+variable {Entry Context : Type} [Primcodable Entry]
+
+theorem ck6a.Effective.Connectives.computable_certifiableOr :
+    CertifiableOr computable (inferInstance : Primcodable (Record Entry)) :=
+  _root_.Effective.Connectives.computable_certifiableOr
+
+theorem Effective.Composition.certifiable_or {X : Type} {φ ψ : Record Entry → X → Prop}
+    (h₁ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+    (h₂ : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) ψ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w ξ => φ w ξ ∨ ψ w ξ) :=
+  _root_.Effective.Connectives.certifiable_or h₁ h₂
+
+theorem Effective.Connectives.emptyRecord_certifiable :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record ℕ)) (emptyClaim ℕ Bool) :=
+  _root_.Effective.Profiles.emptyClaim_certifiable Bool
+
+theorem Effective.Connectives.exists_diverges : ∃ e : ℕ, Effective.NonCertifiable.Diverges e :=
+  _root_.Effective.Profiles.exists_diverges
+
+theorem Effective.Connectives.haltClaim_certifiable :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record ℕ)) haltClaim :=
+  certifiable_congr (fun w ξ => haltClaim.bridge w ξ)
+    (_root_.Effective.Profiles.haltClaim_certifiable (Entry := ℕ) Bool)
+
+end Generalized
+
+section Tools
+
+variable {E E' : Type} [Primcodable E] [Primcodable E']
+
+theorem Effective.Connectives.certifiable_comp {X X' : Type} {φ : Record E → X → Prop}
+    {f : Record E' → Record E} (hf : Computable f) (g : X' → X)
+    (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record E)) φ) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record E'))
+      (fun w ξ => φ (f w) (g ξ)) :=
+  _root_.Effective.Connectives.certifiable_comp hf g h
+
+end Tools
+
+section Grammar
+
+open _root_.Log.QueryProof _root_.Log.Positional
+open Checks.Strength.Base.ck6a.Monimic.PositionalGrammar
+
+variable {Entry Context : Type}
+
+/-- The positive half over cells, from the positive half over profiles: a
+    term's row, read as a profile, is the profile its kind declares. -/
+theorem Effective.PositionalHonest.term_cell_positive_sound {M : Nat → Nat → Type}
+    {Γm : PositionalMonoid M} {V : Type}
+    (t : @Base.ck6b.Monimic.PositionalGrammar.PositionalTerm Entry Context M Γm V) :
+    Cell.positiveSignature (PositionalTerm.cell t) (Base.ck6b.Monimic.PositionalGrammar.denote Context t) := by
+  have h := _root_.Effective.PositionalHonest.term_positive_sound
+    (Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.toNew t)
+  rw [(Base.ck6b.Monimic.PositionalGrammar.PositionalTerm.bridge).1 t,
+    ← Base.ck6b.Monimic.PositionalGrammar.denote.bridge t, ← PositionalTerm.cell.bridge t] at h
+  exact (Cell.positiveSignature.bridge _ _).mpr h
+
+/-- A flat world read represented by a fold without the context would be
+    determined (`Factoring.determined_iff_factors`), which a separating
+    context pair refutes. -/
+theorem Monimic.Grammar.worldFixed_no_uniform_fold {M V : Type} (Γm : FoldMonoid M)
+    (μ : Entry → Context → M) (finalize : M → V) (a b : Nat) (v : V)
+    (w : Record Entry) (ξ₁ ξ₂ : Context)
+    (hsep : ¬ (b ≤ w.length ∧ finalize (_root_.Log.rangeFold Γm (fun e => μ e ξ₁) w a b) = v ↔
+               b ≤ w.length ∧ finalize (_root_.Log.rangeFold Γm (fun e => μ e ξ₂) w a b) = v)) :
+    ¬ ∃ (μ' : Entry → M) (finalize' : M → V) (a' b' : Nat) (v' : V), ∀ w' ξ,
+        denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v) w' ξ
+          ↔ b' ≤ w'.length ∧ finalize' (_root_.Log.rangeFold Γm μ' w' a' b') = v' := by
+  rintro ⟨μ', finalize', a', b', v', hrep⟩
+  haveI : Nonempty Context := ⟨ξ₁⟩
+  have hdet := (_root_.Factoring.determined_iff_factors
+    (denote Context (Term.worldFixed (Γm := Γm) μ finalize a b v))).mpr
+    ⟨fun w' => b' ≤ w'.length ∧ finalize' (_root_.Log.rangeFold Γm μ' w' a' b') = v',
+      funext fun w' => funext fun ξ => propext (hrep w' ξ)⟩
+  exact hsep (hdet w ξ₁ ξ₂)
+
+/-- Every list homomorphism is a flat term's denotation, from positional
+    coverage at the flat monoid: the moving record read from `0` is the
+    positional one (`Term.bridge`), and the positional term `coverage_moving`
+    names reads the whole record's summary. -/
+theorem Monimic.PositionalGrammar.coverage_flat {M : Type} {h : Record Entry → M} (hh : IsListHom h)
+    (v : M) :
+    ∃ (Γm : FoldMonoid M) (t : @Term Entry Context M Γm M),
+      ∀ w (ξ : Context), denote Context t w ξ ↔ h w = v := by
+  obtain ⟨Γm, h0, happ⟩ := hh
+  refine ⟨Γm, Term.checkedMoving (Γm := Γm) (fun e => h [e]) id 0 v, fun w ξ => ?_⟩
+  have hcov := _root_.Log.PositionalGrammar.coverage_moving (flat Γm)
+    (ofListHom_isLocalHom Γm h h0 happ) (fun {_ _} (x : M) => x) 0 v w ξ
+  rw [measureOf_ofListHom] at hcov
+  refine (Term.bridge Γm (fun e => h [e]) id v w ξ).trans (hcov.trans ?_)
+  show (∃ _ : (0 : Nat) ≤ w.length, h (slice w 0 w.length) = v) ↔ h w = v
+  rw [slice_full]
+  exact ⟨fun ⟨_, heq⟩ => heq, fun heq => ⟨Nat.zero_le _, heq⟩⟩
+
+end Grammar
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 6a: the rule's soundness
+
+The cell rule's soundness, at any stratum, is a projection of
+`Factoring.rule_sound` read through the cells' bridges: a cell's bits are its
+profile's, and the meet and negation of cells are those of their profiles. The
+statements of checkpoint 3's evidence, over its frozen connectives, follow the
+same way. -/
+
+section
+
+open Factoring Log
+open Checks.Strength.Base.ck6a.Monimic.Grammar Checks.Strength.Base.ck6a.Monimic.Connectives
+
+namespace Checks.Strength
+
+universe u
+
+section RuleSound
+
+variable {Entry Context : Type} {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {a b : Cell}
+  {φ ψ : Claim Entry Context}
+
+/-- A meet's bits are the parts' bits, conjoined. -/
+private theorem meet_bits (a b : Cell) :
+    (a.meet b).det = (a.det && b.det) ∧ (a.meet b).cert = (a.cert && b.cert) ∧
+      (a.meet b).mono = (a.mono && b.mono) := by
+  have h := Cell.meet.bridge a b
+  simp only [Cell.toProfile, Profile.meet, Profile.mk.injEq] at h
+  exact h
+
+/-- A negation's bits: determination kept, the other two cleared. -/
+private theorem neg_bits (a : Cell) :
+    a.neg.det = a.det ∧ a.neg.cert = false ∧ a.neg.mono = false := by
+  have h := Cell.neg.bridge a
+  simp only [Cell.toProfile, Profile.neg, Profile.mk.injEq] at h
+  exact h
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) : Holds S eR (a.meet b) (Factoring.Claim.and φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_or (hS : Factoring.CertifiableOr S eR) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) : Holds S eR (a.meet b) (Factoring.Claim.or φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.2.2.2.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.2.2.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.2.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem ck6a.Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
+    Holds S eR a.neg (Factoring.Claim.not φ) := by
+  have hr := (_root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ φ).2.2.2.2.2.2
+  simp only [conditions] at hr
+  obtain ⟨hd, hc, hm⟩ := neg_bits a
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd] at h; exact of_decide_eq_true (hr ▸ decide_eq_true (ha.1 h))
+  · rw [hc] at h; exact absurd h Bool.false_ne_true
+  · rw [hm] at h; exact absurd h Bool.false_ne_true
+
+open Classical in
+theorem Monimic.Connectives.holds_and (hS : S.Closed) (ha : Holds S eR a φ)
+    (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.and φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.1 hS ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem Monimic.Connectives.holds_or (hS : Base.ck3.Monimic.Connectives.CertifiableOr S eR)
+    (ha : Holds S eR a φ) (hb : Holds S eR b ψ) :
+    Holds S eR (a.meet b) (Base.ck3.Monimic.Composition.Claim.or φ ψ) := by
+  have hr := _root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ ψ
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq] at hr
+  obtain ⟨hd, hc, hm⟩ := meet_bits a b
+  have hO := (Base.ck3.Monimic.Connectives.CertifiableOr.bridge S eR).mp hS
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd, Bool.and_eq_true] at h; exact hr.2.2.2.1 ⟨ha.1 h.1, hb.1 h.2⟩
+  · rw [hc, Bool.and_eq_true] at h; exact hr.2.2.2.2.1 hO ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+  · rw [hm, Bool.and_eq_true] at h; exact hr.2.2.2.2.2.1 ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+
+open Classical in
+theorem Monimic.Connectives.holds_not (ha : Holds S eR a φ) :
+    Holds S eR a.neg (Base.ck3.Monimic.Composition.Claim.not φ) := by
+  have hr := (_root_.Factoring.rule_sound S eR (prefixGrowth Entry) φ φ).2.2.2.2.2.2
+  simp only [conditions] at hr
+  obtain ⟨hd, hc, hm⟩ := neg_bits a
+  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [hd] at h; exact of_decide_eq_true (hr ▸ decide_eq_true (ha.1 h))
+  · rw [hc] at h; exact absurd h Bool.false_ne_true
+  · rw [hm] at h; exact absurd h Bool.false_ne_true
+
+end RuleSound
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 6b
+
+The window scheme's fold is the log's window fold, and the compound tags
+over six-kind terms are tags over their images. -/
+
+section
+
+open Factoring Log
+
+namespace Checks.Strength
+
+/-- A cover's blocks fold to the window's fold, read through the frozen
+    copy's bridge. -/
+theorem Instance.Window.cover_fold_eq_windowFold {Entry M : Type} (Γm : FoldMonoid M)
+    (μ : Entry → M) (D : _root_.Log.Window.Decomposition) (w : Record Entry) (a b : Nat) :
+    (D.cover a b).foldl (fun acc blk => Γm.op acc (_root_.Log.Window.blockFold Γm μ w blk)) Γm.e
+      = Base.ck6b.Instance.Window.windowFold Γm μ w a b :=
+  (_root_.Log.Window.cover_fold_eq_rangeFold Γm μ D w a b).trans
+    (Base.ck6b.Instance.Window.windowFold.bridge Γm μ w a b).symm
+
+/-- The guard cut at this checkpoint, #62: the boundary theorem as a fold is
+    the boundary theorem with the characterization of the positional
+    homomorphisms as finalized folds. -/
+theorem Log.PositionalBoundary.representation_fold {Entry Comm Val : Type}
+    {M : Nat → Nat → Type} (Γm : _root_.Log.Positional.PositionalMonoid M)
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → (blk : _root_.Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop)
+    (finalize : ∀ {a b : Nat}, M a b → Val)
+    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+    (hloc : _root_.Log.PositionalBoundary.QueryLocal q)
+    (hsound : _root_.Log.PositionalBoundary.Sound Γm Γ Op finalize q)
+    (hcomp : _root_.Log.PositionalBoundary.Complete Γm Γ Op finalize q)
+    (hfaithful : _root_.Log.PositionalBoundary.NonOverRevealing Γm Γ Op finalize) :
+    ∃ μ : _root_.Log.Positional.PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat)
+      (hab : a ≤ b) (hb : b ≤ w.length),
+        q a b w hab hb = finalize (_root_.Log.Positional.positionalFold Γm μ w a b hab hb) := by
+  obtain ⟨hh, hhh, hq⟩ :=
+    _root_.Log.PositionalBoundary.representation Γm Γ Op finalize q hloc hsound hcomp hfaithful
+  obtain ⟨μ, hμ⟩ := (_root_.Log.Positional.isLocalHom_iff_fold Γm hh).mp hhh
+  exact ⟨μ, fun w a b hab hb => by rw [hq, ← hμ w a b hab hb]⟩
+
+/-- The guard cut at this checkpoint, #71: the boundary theorem applied to the
+    positional window scheme, its locality, soundness and completeness from
+    the scheme's own opening hypotheses. -/
+theorem Log.PositionalWindow.positionalWindow_representation {Entry : Type}
+    {M : Nat → Nat → Type} (Γm : _root_.Log.Positional.PositionalMonoid M) {V : Type} {Comm : Type}
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : _root_.Log.PositionalWindow.BlockOpener Comm M) (D : _root_.Log.Window.Decomposition)
+    (μ : _root_.Log.Positional.PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (P : _root_.Log.Window.Block → Prop)
+    (hc : _root_.Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (H : _root_.Log.PositionalWindow.OpeningSound Γm Γ Op μ)
+    (hfaithful : _root_.Log.PositionalBoundary.NonOverRevealing Γm Γ Op.openBlock finalize) :
+    ∃ hh : _root_.Log.Positional.Summary M Entry, _root_.Log.Positional.IsLocalPositionalHom Γm hh ∧
+      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        _root_.Log.PositionalWindow.windowQuery Γm μ finalize a b w hab hb
+          = finalize (hh a b w hab hb) :=
+  _root_.Log.PositionalBoundary.representation Γm Γ Op.openBlock finalize
+    (_root_.Log.PositionalWindow.windowQuery Γm μ finalize)
+    (_root_.Log.PositionalWindow.windowQuery_local Γm μ finalize)
+    (_root_.Log.PositionalWindow.sound_of_openingSound Γm Γ Op μ finalize H)
+    (_root_.Log.PositionalWindow.complete_of_openingCompleteOn Γm Γ Op D μ finalize P hc hP) hfaithful
+
+/-- The guard cut at this checkpoint, #79: a checked fixed term's denotation
+    is determined and monotone by the positive half at its profile, the top
+    one, and so verifiable for good at the oracle by `non_crossing`'s line
+    for a hidden context, the oracle and the growth. -/
+theorem Log.PositionalGrammar.checkedFixed_sound {Entry Context : Type} {M : Nat → Nat → Type}
+    (Γm : _root_.Log.Positional.PositionalMonoid M) {V : Type} {Comm : Type}
+    (Γ : _root_.Factoring.Commitment (prefixGrowth Entry) Comm)
+    (μ : _root_.Log.Positional.PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V)
+    (a b : Nat) (v : V) :
+    _root_.Factoring.Determined (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Monotone (prefixGrowth Entry) (_root_.Log.PositionalGrammar.denote Context
+        (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
+      _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth Entry).grow
+        (_root_.Log.PositionalGrammar.denote Context
+          (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) := by
+  obtain ⟨hd, hm⟩ := _root_.Effective.PositionalHonest.term_positive_sound
+    (_root_.Log.PositionalGrammar.PositionalTerm.checkedFixed (Context := Context) (Γm := Γm)
+      μ finalize a b v)
+  exact ⟨hd rfl, hm rfl, (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr ⟨hd rfl, hm rfl⟩⟩
+
+/-- No tag over six-kind terms over-claims: it is a tag over their images. -/
+theorem Effective.PositionalHonest.TaggedG.no_overclaim {Entry Context : Type} [Primcodable Entry]
+    [Primcodable Context] {p : Profile} {φ : Claim Entry Context}
+    (h : Base.ck6b.Effective.PositionalHonest.TaggedG p φ) :
+    _root_.Effective.PositionalHonest.positiveSignature p φ ∧
+      _root_.Effective.PositionalHonest.givenSignature p φ :=
+  _root_.Effective.PositionalHonest.TaggedG.no_overclaim
+    (Base.ck6b.Effective.PositionalHonest.TaggedG.bridge h)
+
+end Checks.Strength
+
+end
+
+/-! ## Frozen copies, checkpoint 7
+
+The id-keyed form of the provenance threshold is retired: a vouch names an
+id, and two parts sharing an id let one part's establishment stand for the
+other's. The node-wise `Evidence.ProvenanceThreshold` is the definition. -/
+
+section
+
+open Factoring Evidence
+
+namespace Checks.Strength.Base.ck7.Docimastic
+
+variable {Payload Label Signer : Type} [DecidableEq Label]
+
+/-- Frozen: the id-keyed provenance threshold. -/
+def ProvenanceFloorByBasis (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) (a : Node Payload) : Prop :=
+  ∀ m ∈ depclosure a, m.seed? = false →
+    ∃ i payload inputs, m = Node.derived i payload inputs ∧
+      ∃ s, Evidence.vouch s i (labelOf payload) ∈ basis wellFormed labelOf closureOk P σ a
+
+/-- The node-wise threshold gives the id-keyed one, on every artifact: a
+    part's own vouch is in the basis. The converse needs ids unique in the
+    closure (`Evidence.Identified`); without it, a vouch for one part can
+    stand for another part sharing its id, so the bridge runs one way. -/
+theorem ProvenanceFloorByBasis.bridge (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    (a : Node Payload) (h : ProvenanceThreshold wellFormed labelOf P σ a) :
+    ProvenanceFloorByBasis wellFormed labelOf closureOk P σ a := by
+  intro m hm hs
+  obtain ⟨i, payload, inputs, rfl, hest⟩ := h m hm hs
+  have hv := hest
+  simp only [established, Bool.and_eq_true_iff, List.any_eq_true] at hv
+  obtain ⟨_, e, he, hmatch⟩ := hv
+  cases e with
+  | corroboration _ _ => simp at hmatch
+  | vouch s t label =>
+      simp only [Bool.and_eq_true_iff, decide_eq_true_eq] at hmatch
+      obtain ⟨⟨hs', rfl⟩, rfl⟩ := hmatch
+      refine ⟨t, payload, inputs, rfl, s, ?_⟩
+      simp only [basis, List.mem_filter, hs', Bool.true_and, List.any_eq_true]
+      exact ⟨he, _, hm, by simp [Node.id, hest]⟩
+
+end Checks.Strength.Base.ck7.Docimastic
+
+end
+
+/-! ## Strength, checkpoint 7
+
+The seed residue no longer takes a realization it never used: its first
+half is that no scheme for the binding claim is snapshot-sound, from which
+no seed is discharged under any realization. -/
+
+section
+
+open Factoring Evidence Log
+
+namespace Checks.Strength
+
+/-- Every seed is undischargeable under the realization `ρ`, and residual:
+    no scheme for the binding claim is snapshot-sound, so none discharges a
+    seed, whichever realization reads its record. -/
+theorem Docimastic.seeds_undischargeable_and_residual {Payload Entry Context Label Signer : Type}
+    [DecidableEq Label] {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind) (a : Node Payload)
+    (ρ : RecordRealization Payload Entry a)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
+    ∀ S : Scheme oracle () Γ.C φ_bind, ∀ m ∈ depclosure a, m.seed? = true →
+      ¬ Discharges Γ φ_bind ρ S m ∧ m ∈ openSurface wellFormed labelOf closureOk P σ a :=
+  fun S m hmem hseed =>
+    let h := _root_.Evidence.seeds_undischargeable_and_residual Γ φ_bind hfiber a wellFormed labelOf
+      closureOk P σ S m hmem hseed
+    ⟨fun hd => h.1 hd.1, h.2⟩
+
+/-- The guard cut at this checkpoint, #27: the open surface shrinks as
+    evidence arrives, because closure is monotone, so its distinct count
+    shrinks too. -/
+theorem Evidence.card_openSurface_anti_evidence {Payload Label Signer : Type} [DecidableEq Label]
+    [DecidableEq Payload] (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
+    {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') (a : Node Payload) :
+    card (openSurface wellFormed labelOf closureOk P σ' a) ≤
+      card (openSurface wellFormed labelOf closureOk P σ a) := by
+  refine card_le_of_subset fun m hm => ?_
+  simp only [openSurface, List.mem_filter, Bool.not_eq_true', decide_eq_false_iff_not] at hm ⊢
+  exact ⟨hm.1, fun hc => hm.2
+    (_root_.Evidence.closedClaim_monotone wellFormed labelOf closureOk P σ σ' m hc hg)⟩
+
+/-- The guard cut at this checkpoint, #107: closure of a fixed part is
+    determined, since the part is fixed, and monotone
+    (`closedClaim_monotone`), so verifiable for good at the oracle by
+    `non_crossing`'s line for a hidden context, the oracle and the growth. -/
+theorem Evidence.closedClaim_verifiable {Payload Label Signer : Type} [DecidableEq Label]
+    {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) (m : Node Payload) :
+    Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+      (fun σ (_ : Context) => closedClaim wellFormed labelOf closureOk P σ m) :=
+  (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+    ⟨fun _ _ _ => Iff.rfl, fun σ σ' _ h hg =>
+      _root_.Evidence.closedClaim_monotone wellFormed labelOf closureOk P σ σ' m h hg⟩
+
+/-- The guard cut at this checkpoint, #108: a vouch's refutation endures by
+    Refutation's fact half (`refuted_verifiable`), and a verdict pinned to an
+    anchor endures by the watcher's uniform pin (`asOf_joint_monotone`) at
+    inclusion growth, whose closure is inclusion, with `non_crossing`'s line
+    for a hidden context, the oracle and the growth. -/
+theorem Evidence.vouch_refutation_endures {Payload Label Signer : Type} [DecidableEq Label]
+    {Context Comm : Type}
+    (Γ : Commitment (inclGrowth (Evidence Signer Label)) Comm)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+    (P : Policy Signer) :
+    (∀ (v : Evidence Signer Label) (refutes : Evidence Signer Label → Prop),
+      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+        (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e)) ∧
+    (∀ (σ_t : EvidenceRecord Signer Label) (m : Node Payload) (b : Bucket),
+      Verifiable oracle () Γ.C (inclGrowth (Evidence Signer Label)).grow
+        (asOfAlong (inclGrowth (Evidence Signer Label)) σ_t
+          (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b))) := by
+  have hstar : ∀ {x y : EvidenceRecord Signer Label},
+      (inclGrowth (Evidence Signer Label)).star x y → Incl x y := by
+    intro x y h
+    induction h with
+    | refl => exact incl_refl _
+    | tail _ hg ih => exact incl_trans ih hg
+  refine ⟨fun v refutes => _root_.Factoring.refuted_verifiable (fun _ _ h => h) Γ v refutes,
+    fun σ_t m b => (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+      ⟨fun _ _ _ => Iff.rfl, fun σ σ' ξ ⟨hg, hb⟩ hg' => ?_⟩⟩
+  have h := _root_.Factoring.asOf_joint_monotone (inclGrowth (Evidence Signer Label))
+    (fun σ (_ : Context) => classify wellFormed labelOf closureOk P σ m = b) (σ, σ_t) (σ', σ_t) ξ
+    ⟨.tail (.refl σ_t) hg, hb⟩ ⟨hg', rfl⟩
+  exact ⟨hstar h.1, h.2⟩
+
+/-- The id-keyed threshold, retired at this checkpoint (#109): on an
+    artifact whose parts are identified it is the node-wise
+    `ProvenanceThreshold`, because a vouch in the basis for a part's id is a
+    vouch for that part. The node-wise direction holds on every artifact
+    (`Base.ck7.Docimastic.ProvenanceFloorByBasis.bridge`). -/
+theorem Docimastic.provenanceFloorByBasis_iff {Payload Label Signer : Type} [DecidableEq Label]
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {a : Node Payload} (hid : Identified a) :
+    Base.ck7.Docimastic.ProvenanceFloorByBasis wellFormed labelOf closureOk P σ a ↔
+      ProvenanceThreshold wellFormed labelOf P σ a := by
+  refine ⟨fun h m hm hs => ?_,
+    Base.ck7.Docimastic.ProvenanceFloorByBasis.bridge wellFormed labelOf closureOk P σ a⟩
+  obtain ⟨i, payload, inputs, rfl, s, hv⟩ := h m hm hs
+  simp only [basis, List.mem_filter, Bool.and_eq_true_iff, List.any_eq_true] at hv
+  obtain ⟨_, _, m', hm', hmatch⟩ := hv
+  cases m' with
+  | ground j t => simp at hmatch
+  | derived j p xs =>
+      simp only [Bool.and_eq_true_iff, decide_eq_true_eq, Node.id] at hmatch
+      obtain ⟨hj, _, hest⟩ := hmatch
+      have heq := hid _ hm' _ hm (by simp [Node.id, hj])
+      cases heq
+      exact ⟨_, _, _, rfl, hest⟩
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 8
+
+The lifted snapshot scheme's biconditional asks for injectivity only on its
+reverse half; the old statement, with injectivity on both, is its
+instance. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+/-- The lifted snapshot scheme exists exactly when A's claim is
+    certifiable, for an injective carrier and commitment: both halves of the
+    restated theorem, the forward one not using the injectivity. -/
+theorem Effective.Lifting.lift_snapshot_scheme_iff {Entry Context EA CommA : Type}
+    [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (hinjE : ∀ h h', embed h = embed h' → h = h')
+    (CA : Record EA → CommA) (hC : Computable CA) (hinjC : ∀ w w', CA w = CA w' → w = w')
+    (ψ : Record EA → Prop) (ΓB : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth Entry) CommB)
+    (hCB : Computable ΓB.C) :
+    _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable CommB) ΓB.C Eq
+        (liftedClaim (Context := Context) embed CA ψ) ↔
+      _root_.Factoring.Certifiable _root_.Effective.computable (inferInstance : Primcodable (Record EA))
+        (fun wA (_ : Context) => ψ wA) :=
+  let h := _root_.Effective.Lifting.lift_snapshot_scheme_iff (Context := Context) embed hE CA hC ψ ΓB hCB
+  ⟨h.2 hinjE hinjC, h.1⟩
+
+/-- The guard cut at this checkpoint, #35: the forward half of
+    `lift_snapshot_scheme_iff`, which needs no injectivity. -/
+theorem Effective.Lifting.lift_snapshot_scheme_of_certifiable {Entry Context EA CommA : Type}
+    [Primcodable Entry] [Primcodable EA]
+    [Primcodable CommA] {CommB : Type} [Primcodable CommB]
+    (embed : CommA → Entry) (hE : Computable embed)
+    (CA : Record EA → CommA) (hC : Computable CA)
+    (ψ : Record EA → Prop) (ΓB : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth Entry) CommB)
+    (hCB : Computable ΓB.C)
+    (h : _root_.Factoring.Certifiable _root_.Effective.computable (inferInstance : Primcodable (Record EA))
+      (fun wA (_ : Context) => ψ wA)) :
+    _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable CommB) ΓB.C Eq
+      (liftedClaim (Context := Context) embed CA ψ) :=
+  (_root_.Effective.Lifting.lift_snapshot_scheme_iff (Context := Context) embed hE CA hC ψ ΓB hCB).1 h
+
+/-- The guard cut at this checkpoint, #94: certifiability under a design is
+    certifiability given the context, at a closed stratum
+    (`Factoring.certifiableUnder_iff_given`), read at the computable stratum
+    with equality decided by `Primrec.eq`. -/
+theorem Effective.certifiableUnder_iff_given {R X D : Type} [Primcodable R] [Primcodable X]
+    [Primcodable D] {o : R → X → D} (ho : Computable (fun p : R × X => o p.1 p.2))
+    {φ : R → X → Prop} (hd : _root_.Factoring.DeterminedUnder o φ) :
+    _root_.Factoring.CertifiableUnder _root_.Effective.computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable D) o φ ↔
+      _root_.Factoring.CertifiableGiven _root_.Effective.computable (inferInstance : Primcodable R)
+        (inferInstance : Primcodable X) φ :=
+  _root_.Factoring.certifiableUnder_iff_given _root_.Effective.computable_closed ho
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq D))) hd
+
+/-- The guard cut at this checkpoint, #101: presence endures at the
+    computable stratum exactly when growth erases nothing. Erasure's law at
+    the oracle (`Factoring.presence_endures_iff_erases_nothing`) gives
+    monotonicity of every presence claim exactly when growth erases nothing;
+    presence is computably certifiable (`present_certifiable`); and the
+    characterization at the computable stratum (`Effective.characterization`)
+    joins the two. -/
+theorem Effective.presence_endures_iff_erases_nothing {Entry Context : Type} [Primcodable Entry]
+    [Nonempty Context] (G : _root_.Factoring.Growth (Record Entry))
+    {Comm : Type} [Primcodable Comm] (Γ : _root_.Factoring.Commitment G Comm) [Primcodable Γ.VCProof]
+    (hC : Computable Γ.C)
+    (hVC : ComputablePred (fun p : Comm × Comm × Γ.VCProof => Γ.VC p.1 p.2.1 p.2.2)) :
+    _root_.Factoring.ErasesNothing G ↔
+      ∀ e, _root_.Factoring.Verifiable _root_.Effective.computable (inferInstance : Primcodable Comm)
+        Γ.C G.grow (present Context e) := by
+  have hlaw := _root_.Factoring.presence_endures_iff_erases_nothing (Context := Context) G Γ
+  constructor
+  · intro h e
+    have hmono := ((_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mp (hlaw.mp h e)).2
+    exact (_root_.Effective.characterization Γ hC hVC _).mpr
+      ⟨_root_.Effective.present_certifiable Context e, hmono⟩
+  · intro h
+    exact hlaw.mpr fun e => (_root_.Factoring.non_crossing_hidden_oracle_G Γ _).mpr
+      ⟨fun _ _ _ => Iff.rfl, ((_root_.Effective.characterization Γ hC hVC _).mp (h e)).2⟩
 
 end Checks.Strength
 

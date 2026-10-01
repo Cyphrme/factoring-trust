@@ -44,6 +44,21 @@ context, monotone. `HoldsG p φ` says every bit `p` sets holds of `φ`;
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
 `¬` (`holdsG_not`), at every stratum.
 
+## Rules from the parts' conditions
+
+A claim's three conditions, as bits, are `conditions S eR G φ`: determined,
+certifiable at `S`, monotone along `G`. The connective rule on these bits is
+sound (`rule_sound`): for `∧` and `∨` each bit both parts set is set in the
+compound, the certifiability bit at a stratum closed under the connective,
+and `¬` keeps the determination bit exactly. A rule from the parts' bits is
+inexact for every connective (`no_exact_rule`, at the log), but for `¬` the
+reason is the summary's, not negation's: `¬` is unary, so the
+certifiability and monotonicity of `¬φ` are properties of `φ` alone. A
+summary that records them as two more bits has an exact rule for `¬`, at
+every stratum and growth, with no side condition: keep determination and
+swap the other two pairs (`exact_not_rule`). No such closure exists for `∧`
+or `∨`; that is the next section.
+
 ## Atoms separate
 
 For `∧`, no summary of the parts determines the compound's determination or
@@ -253,6 +268,65 @@ theorem holdsG_not {a : Profile} {φ : R → X → Prop} (ha : HoldsG eR eX G a 
     simp [Profile.neg] at h
 
 end Cube
+
+/-! ## The conditions as bits -/
+
+section Conditions
+
+variable (S : Stratum.{u}) (eR : S.Enc R) (G : Growth R)
+
+open Classical in
+/-- A claim's three conditions, as bits: determined, certifiable at `S`,
+    monotone along `G`. -/
+noncomputable def conditions (φ : R → X → Prop) : Bool × Bool × Bool :=
+  (decide (Determined φ), decide (Certifiable S eR φ), decide (Monotone G φ))
+
+/-- **Negation has an exact rule once the summary records the negated
+    claim's conditions**, at every stratum and growth, with no side
+    condition. Over five bits, the claim's three and its negation's
+    certifiability and monotonicity, the rule keeps determination
+    (`not_determined_iff`) and swaps the last two pairs: double negation
+    returns the claim. -/
+theorem exact_not_rule :
+    ∃ f : (Bool × Bool × Bool) × (Bool × Bool) → (Bool × Bool × Bool) × (Bool × Bool),
+      ∀ φ : R → X → Prop,
+        (conditions S eR G (Claim.not φ), (conditions S eR G (Claim.not (Claim.not φ))).2) =
+          f (conditions S eR G φ, (conditions S eR G (Claim.not φ)).2) := by
+  refine ⟨fun ⟨⟨d, c, m⟩, cn, mn⟩ => ⟨⟨d, cn, mn⟩, c, m⟩, fun φ => ?_⟩
+  have hnn : Claim.not (Claim.not φ) = φ := by funext w ξ; exact propext Classical.not_not
+  rw [hnn]
+  simp only [conditions, Prod.mk.injEq, and_true]
+  exact decide_eq_decide.mpr not_determined_iff
+
+end Conditions
+
+open Classical in
+/-- **The connective rule is sound**, at every stratum and growth: for `∧` and
+    `∨`, every bit both parts' conditions set is set in the compound's (the
+    certifiability bit at a stratum closed under the connective: `S.Closed`
+    for `∧`, `CertifiableOr` for `∨`); for `¬`, determination is kept
+    exactly. Clearing certifiability and monotonicity under `¬` asserts
+    nothing, so needs no clause. -/
+theorem rule_sound (S : Stratum.{u}) (eR : S.Enc R) (G : Growth R) (φ ψ : R → X → Prop) :
+    (((conditions S eR G φ).1 && (conditions S eR G ψ).1) = true →
+        (conditions S eR G (Claim.and φ ψ)).1 = true) ∧
+    (S.Closed → ((conditions S eR G φ).2.1 && (conditions S eR G ψ).2.1) = true →
+        (conditions S eR G (Claim.and φ ψ)).2.1 = true) ∧
+    (((conditions S eR G φ).2.2 && (conditions S eR G ψ).2.2) = true →
+        (conditions S eR G (Claim.and φ ψ)).2.2 = true) ∧
+    (((conditions S eR G φ).1 && (conditions S eR G ψ).1) = true →
+        (conditions S eR G (Claim.or φ ψ)).1 = true) ∧
+    (CertifiableOr S eR → ((conditions S eR G φ).2.1 && (conditions S eR G ψ).2.1) = true →
+        (conditions S eR G (Claim.or φ ψ)).2.1 = true) ∧
+    (((conditions S eR G φ).2.2 && (conditions S eR G ψ).2.2) = true →
+        (conditions S eR G (Claim.or φ ψ)).2.2 = true) ∧
+    (conditions S eR G (Claim.not φ)).1 = (conditions S eR G φ).1 := by
+  simp only [conditions, Bool.and_eq_true, decide_eq_true_eq]
+  refine ⟨fun h => and_determined h.1 h.2, fun hS h => certifiable_and hS h.1 h.2,
+    fun h => and_monotone h.1 h.2, fun h => or_determined h.1 h.2,
+    fun hO h => hO X φ ψ h.1 h.2, fun h => or_monotone h.1 h.2, ?_⟩
+  exact decide_eq_decide.mpr not_determined_iff
+
 
 /-! ## Atoms separate -/
 

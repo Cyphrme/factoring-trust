@@ -24,7 +24,9 @@ there, at the oracle stratum, where certifiability is determination
   one for the agreement of a record's tag-split views (`splitClaimDec`).
 -/
 
-namespace Factoring
+namespace Log
+
+open Factoring
 
 section ListModel
 
@@ -173,7 +175,7 @@ theorem extDec_iff [DecidableEq Entry] :
 /-! ## A decidable checker for `splitClaim`
 
 `viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
-general over the abstract `Entry`. `Factoring.extDec`/`extDec_iff` already
+general over the abstract `Entry`. `Log.extDec`/`extDec_iff` already
 supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
 `splitClaimDec` below reuses that procedure rather than re-deriving prefix
 comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
@@ -189,7 +191,7 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     extDec (w.filter (fun e => ! tag e)) (w.filter tag)
 
 /-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
-    mirrors `Factoring.extDec_iff`. `splitClaim` is `Determined`
+    mirrors `Log.extDec_iff`. `splitClaim` is `Determined`
     (`splitClaim_determined`), so the context argument is immaterial; the
     equivalence is stated for an arbitrary `ξ`.
 
@@ -213,4 +215,4 @@ theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record
 
 end Decide
 
-end Factoring
+end Log

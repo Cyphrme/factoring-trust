@@ -30,6 +30,16 @@ and one row per rename, move or removal of a declaration:
   - `retyped`: `old` is `new`. Its statement changed only because a
     definition it mentions was frozen, and it owes no strength theorem.
     It is never applied either.
+  - `restated`: a successor `new` carries `old`'s content without
+    entailing its statement. With `new` ≠ `old` it re-points markers as
+    `replaced` does; with `new` = `old` (the name kept, the statement
+    changed) it is printed as `retyped` is.
+  - `lost`: nothing carries `old`; `new` is `old`. Each `\decl{old}` span
+    is deleted, with the `$…$` around it, and `old` leaves every `via:`
+    list. Each deletion is printed: the sentence lost its backing.
+
+A re-point to a name that the same run of adjacent `\decl` spans, or the
+same `via:` list, already cites is a deletion too, printed as one.
 
 A `generalized` or `replaced` row moves only the name itself. Every row
 names a successor: `new` is never empty and never `none`. A name has at
@@ -78,7 +88,9 @@ MODES
                                       removed
 
 `--prose-diff` is the evidence that a node changed citations and nothing
-else: a file added or removed on either side is a difference too.
+else: a file added or removed on either side is a difference too. A `\decl`
+span is removed with the `$…$` around it, so a deleted citation leaves the
+prose as it was.
 """
 
 from __future__ import annotations
@@ -95,9 +107,9 @@ TOOLS = Path(__file__).resolve().parent
 PAPER = TOOLS.parent
 MAP = TOOLS / "lean-renames.tsv"
 HEADER = ["old", "new", "kind", "node", "reason"]
-KINDS = ("rename", "generalized", "replaced", "frozen", "retyped")
-# Rows that are never applied to a citation.
-INERT = ("frozen", "retyped")
+KINDS = ("rename", "generalized", "replaced", "frozen", "retyped", "restated", "lost")
+# Rows that move a citation off `old` when `new` differs.
+MOVING = ("rename", "generalized", "replaced", "restated")
 BASE = "Checks.Strength.Base."
 # The nodes, and the identifier each one's frozen copies sit under.
 CHECKPOINTS = ("1.0", "1", "2", "3", "4", "5", "6a", "6b", "7", "8")
@@ -111,6 +123,10 @@ def checkpoint_id(node: str) -> str:
 MARKER_RE = re.compile(r"<!--\s*obl:[A-Za-z0-9_-]+\s[^>]*?-->")
 VIA_RE = re.compile(r"(\s+via:)([^>]*?)(\s*-->)")
 DECL_RE = re.compile(r"(\\decl\{)([^}]*)(\})")
+# A cited declaration as the paper writes it, with its math delimiters, and
+# a run of such spans with nothing between them.
+DECL_SPAN_RE = re.compile(r"\$\\decl\{[^}]*\}\$|\\decl\{[^}]*\}")
+DECL_RUN_RE = re.compile(r"(?:\$\\decl\{[^}]*\}\$)+")
 NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*(?:\.[A-Za-z_][A-Za-z0-9_'!?]*)*")
 LEAN_FILE_RE = re.compile(r"[\w./-]+\.lean\b")
 
@@ -161,12 +177,12 @@ def parse_map(text: str, path) -> list[Row]:
             legacy = node == "1.0" and new == BASE + old
             if new != want and not legacy:
                 raise MapError(f"{path}:{n}: a frozen row's new must be {want}")
-        if kind == "retyped" and new != old:
-            raise MapError(f"{path}:{n}: a retyped row's new must be its old")
+        if kind in ("retyped", "lost") and new != old:
+            raise MapError(f"{path}:{n}: a {kind} row's new must be its old")
         # One frozen row and one other per name and node; a name a row moves
         # away from has no second such row at any node.
         keys = [(old, kind == "frozen", node)]
-        if kind in ("rename", "generalized", "replaced") and old != new:
+        if kind in MOVING and old != new:
             keys.append((old, "moved"))
         row = Row(old, new, kind, node, reason, n)
         for key in keys:
@@ -186,7 +202,10 @@ def step(name: str, rows: list[Row]) -> Row | None:
     place while a namespace row moves its neighbours."""
     best: Row | None = None
     for r in rows:
-        if r.kind in INERT:
+        # A row that keeps its name in place (`generalized`, `restated`) does
+        # not move it, so it does not hold it against a later rename of its
+        # namespace; only an identity `rename` row does.
+        if r.kind not in MOVING or (r.kind != "rename" and r.old == r.new):
             continue
         hit = name == r.old or (r.kind == "rename" and name.startswith(r.old + "."))
         if hit and (best is None or len(r.old) > len(best.old)):
@@ -215,59 +234,126 @@ def sources() -> list[Path]:
     return hand_written(PAPER.glob("*.qmd"))
 
 
-def rewrite(text: str, fn) -> str:
-    """`text` with every cited name replaced by `fn(name, line)`."""
+def rewrite(text: str, fn, on_delete=None) -> str:
+    r"""`text` with every cited name replaced by `fn(name, line)`. Where `fn`
+    returns `None` the citation is deleted: a `\decl` span with its `$…$`,
+    or a name with its separator in a `via:` list. A citation re-pointed to
+    a name its run of adjacent spans, or its `via:` list, already cites is
+    deleted too. Each deletion is reported as `on_delete(name, line, why)`."""
+    def dedup(names: list[str], line: int) -> list[str | None]:
+        """The names cited after `fn`, `None` where a citation goes."""
+        out = [fn(n, line) for n in names]
+        kept = {o for n, o in zip(names, out) if o is not None and o == n}
+        for i, (n, o) in enumerate(zip(names, out)):
+            if o is None:
+                if on_delete:
+                    on_delete(n, line, "lost")
+            elif o != n:
+                if o in kept:
+                    out[i] = None
+                    if on_delete:
+                        on_delete(n, line, f"re-pointed to {o}, already cited beside it")
+                else:
+                    kept.add(o)
+        return out
+
     def in_via(via: str, line: int) -> str:
         masked = LEAN_FILE_RE.sub(lambda m: "\0" * len(m.group(0)), via)
-        out, last = [], 0
-        for m in NAME_RE.finditer(masked):
-            out.append(via[last:m.start()])
-            out.append(fn(m.group(0), line))
+        matches = list(NAME_RE.finditer(masked))
+        out = dedup([m.group(0) for m in matches], line)
+        pieces, last, drop_sep = [], 0, False
+        for m, o in zip(matches, out):
+            between = via[last:m.start()]
+            if o is None:
+                # Drop the name with the separator before it, or, for the
+                # first name, the one after it.
+                if pieces or last:
+                    between = between.rstrip().removesuffix(",")
+                    pieces.append(between if between.strip() else "")
+                else:
+                    pieces.append(between)
+                    drop_sep = True
+                last = m.end()
+                continue
+            if drop_sep:
+                between = between.lstrip().removeprefix(",").lstrip()
+                drop_sep = False
+            pieces.append(between)
+            pieces.append(o)
             last = m.end()
-        out.append(via[last:])
-        return "".join(out)
+        tail = via[last:]
+        if drop_sep:
+            tail = tail.lstrip().removeprefix(",")
+        pieces.append(tail)
+        return "".join(pieces)
 
-    def decl(m: re.Match) -> str:
+    def run(m: re.Match) -> str:
         line = m.string.count("\n", 0, m.start()) + 1
-        return m.group(1) + fn(m.group(2), line) + m.group(3)
+        names = [d.group(2) for d in DECL_RE.finditer(m.group(0))]
+        return "".join("$\\decl{" + o + "}$" for o in dedup(names, line) if o is not None)
+
+    def bare(m: re.Match) -> str:
+        line = m.string.count("\n", 0, m.start()) + 1
+        o = fn(m.group(2), line)
+        if o is None and on_delete:
+            on_delete(m.group(2), line, "lost")
+        return "" if o is None else m.group(1) + o + m.group(3)
 
     def marker(m: re.Match) -> str:
         line = m.string.count("\n", 0, m.start()) + 1
         return VIA_RE.sub(lambda v: v.group(1) + in_via(v.group(2), line) + v.group(3), m.group(0))
 
-    # A rewrite never adds or removes a newline, so the second pass reads the
-    # same line numbers as the first.
-    return MARKER_RE.sub(marker, DECL_RE.sub(decl, text))
+    # Runs of delimited spans first, then any bare `\decl` left. A rewrite
+    # never adds or removes a newline, so every pass reads the same line
+    # numbers.
+    text = DECL_RUN_RE.sub(run, text)
+    text = re.sub(r"(?<!\$)(\\decl\{)([^}]*)(\})(?!\$)", bare, text)
+    return MARKER_RE.sub(marker, text)
+
+
+def lost_names(rows: list[Row]) -> set[str]:
+    return {r.old for r in rows if r.kind == "lost"}
 
 
 def apply(rows: list[Row]) -> int:
     changed = 0
     shifted: list[tuple[str, int, str]] = []
+    deleted: list[tuple[str, int, str]] = []
+    lost = lost_names(rows)
     for path in sources():
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(PAPER.parent.parent)
 
-        def fn(name: str, line: int) -> str:
+        def fn(name: str, line: int) -> str | None:
             nonlocal changed
             new, used = resolve(name, rows)
+            if new in lost:
+                return None
             for r in used:
                 if r.kind != "rename":
                     shifted.append((str(rel), line, f"{name} -> {new} (through {r.kind} row "
                                     f"{r.old} -> {r.new}, {r.node})"))
             for r in rows:
-                if r.old == r.new == name and r.kind in ("generalized", "retyped"):
+                if r.old == r.new == name and r.kind in ("generalized", "retyped", "restated"):
                     shifted.append((str(rel), line, f"{name} ({r.kind} in place, {r.node})"))
             if new != name:
                 changed += 1
             return new
 
-        out = rewrite(text, fn)
+        def on_delete(name: str, line: int, why: str) -> None:
+            deleted.append((str(rel), line, f"{name} ({why})"))
+
+        out = rewrite(text, fn, on_delete)
         if out != text:
             path.write_text(out, encoding="utf-8")
-    print(f"re-pointed {changed} citation(s)")
+    print(f"re-pointed {changed} citation(s), deleted {len(deleted)}")
     if shifted:
         print("citations whose statement may have changed meaning:")
         for rel, line, what in sorted(shifted):
+            print(f"  {rel}:{line}: {what}")
+    if deleted:
+        print("deleted: the sentence lost its backing:")
+        for rel, line, what in sorted(deleted):
             print(f"  {rel}:{line}: {what}")
     return 0
 
@@ -305,12 +391,13 @@ def check(rows: list[Row]) -> int:
     stale: list[str] = []
     frozen = {r.old: r for r in rows if r.kind == "frozen"}
     unbridged: list[str] = []
+    lost = lost_names(rows)
     declared = declared_under_checks() if frozen else set()
     for path in sources():
         rel = path.relative_to(PAPER.parent.parent)
 
         def fn(name: str, line: int) -> str:
-            if step(name, rows) is not None:
+            if step(name, rows) is not None or name in lost:
                 stale.append(f"{rel}:{line}: {name}")
             if name in frozen:
                 bridge = resolve(frozen[name].new, rows)[0] + ".bridge"
@@ -334,7 +421,7 @@ def check(rows: list[Row]) -> int:
 
 
 def strip(text: str) -> str:
-    text = DECL_RE.sub("", text)
+    text = DECL_SPAN_RE.sub("", text)
     return MARKER_RE.sub(lambda m: VIA_RE.sub(lambda v: v.group(3), m.group(0)), text)
 
 

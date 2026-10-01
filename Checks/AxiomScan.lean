@@ -1,8 +1,7 @@
 import Core
 import Effective
-import Monimic
-import Docimastic
-import Instance
+import Log
+import Evidence
 import Checks.Roots
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms

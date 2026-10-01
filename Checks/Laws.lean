@@ -1,9 +1,7 @@
 import Core
 import Log
 import Effective
-import Monimic
-import Docimastic
-import Instance
+import Evidence
 import Checks.Roots
 import Lean.Elab.Command
 
@@ -27,10 +25,11 @@ starts or stops using a law fails the build.
 * `halves` lists the biconditionals that state the characterization: the
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
-  forms at the oracle (`Factoring.characterization_oracle`,
-  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`), and the
-  general form at the oracle with the context hidden and growth, one of
-  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G`). Each is
+  forms at the oracle (`Log.characterization_oracle`,
+  `Log.snapshot_oracle`, `Log.endurance_iff_monotone`), and the
+  general forms at the oracle with the context hidden, two of
+  `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
+  growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
   charged by the half a proof uses: the necessity half (`Iff.mp`) charges
   each condition its right side states, with Determination wherever it
   states Certifiability, since certifiability entails determination
@@ -115,7 +114,7 @@ structure Halves where
     and the packaged enduring construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
@@ -138,7 +137,8 @@ def laws : Array Law := #[
     decls := #[``Factoring.oneView_agreement_no_scheme, ``Factoring.divergence_enduring,
       ``Factoring.splitClaim_snapshot, ``Factoring.no_enduring_scheme_for_view_consistency] },
   { name := "Grounding"
-    decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
+    decls := #[``Evidence.no_seed_discharged, ``Evidence.seeds_always_residual,
+      ``Evidence.seeds_least, ``Evidence.attainable_iff] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
@@ -148,12 +148,11 @@ def laws : Array Law := #[
     decls := #[``Factoring.forced_of_readsLift,
       ``Factoring.enduringScheme_imageSound_iff] },
   { name := "Composition"
-    decls := #[``Monimic.Connectives.no_exact_rule, ``Factoring.and_det_summary_injective,
+    decls := #[``Factoring.no_exact_rule, ``Factoring.and_det_summary_injective,
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
-      ``Monimic.Connectives.exact_not_rule, ``Effective.Connectives.sound_rules_below] },
+      ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_belowG] },
   { name := "Boundary"
-    decls := #[``Monimic.PositionalBoundary.representation,
-      ``Monimic.PositionalBoundary.representation_fold] }
+    decls := #[``Log.PositionalBoundary.representation] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
@@ -167,10 +166,10 @@ def halves : Array Halves :=
   let bound := #["Incompressibility", sufficiency.name]
   #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
+    { decl := ``Log.characterization_oracle, mp := #["Determination", "Endurance"],
       mpr := suff },
-    { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
+    { decl := ``Log.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
       mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },

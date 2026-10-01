@@ -345,7 +345,7 @@ it, so extending the joint record corresponds exactly to extending one view. -/
 
 /-- A joint entry: an original entry from view one (`Sum.inl`) or view two
     (`Sum.inr`). The tag is the whole interface — which view "means" is not
-    modeled, exactly as `refutes` is left abstract in `Instance.QueryProof`. -/
+    modeled, exactly as `refutes` is left abstract in `Log.QueryProof`. -/
 abbrev Joint (E : Type) := E ⊕ E
 
 /-- The joint record: the actual chronological interleaving of both views'
@@ -500,8 +500,8 @@ the joint-record encoding above is the general statement of view consistency
 as a single claim over any alphabet `E`; this construction reaches the *same* kind of
 instability directly at `Entry`, by splitting one record by a domain-supplied
 tag rather than carrying two separate records — this package's own
-established idiom (`RecordRealization` in `Docimastic.Realization`, `refutes` in
-`Instance.QueryProof`). The two-element-alphabet need
+established idiom (`RecordRealization` in `Evidence.Realization`, `refutes` in
+`Log.QueryProof`). The two-element-alphabet need
 `jointConsistent_not_monotone` sidesteps by choosing `E := Bool` is stated
 here as a HYPOTHESIS on `Entry` instead (`e1 ≠ e2`): `Entry` is a bare type
 parameter with no cardinality assumption, so nothing here manufactures such a

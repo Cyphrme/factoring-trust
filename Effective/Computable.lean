@@ -77,7 +77,7 @@ decidable-waypoint analogue.
 
 namespace Effective
 
-open Factoring
+open Factoring Log
 
 /-! ## Closure lemmas for `ComputablePred`, absent from Mathlib under this name -/
 
@@ -280,7 +280,7 @@ theorem ext_iff_take (w w' : Record Entry) : w ⊑ w' ↔ w'.take w.length = w :
     calc w' = w'.take w.length ++ w'.drop w.length := (List.take_append_drop _ _).symm
       _ = w ++ w'.drop w.length := by rw [h]
 
-/-- `Factoring.idCommitment`'s `VC`, restated at the computable stratum:
+/-- `Log.idCommitment`'s `VC`, restated at the computable stratum:
     `ComputablePred` via `ext_iff_take` and `Primrec.list_take`/`Primrec.list_length`/
     `Primrec.eq` — all `[Primcodable Entry]`-only, no `[DecidableEq Entry]`. -/
 theorem extComputable :
@@ -323,6 +323,14 @@ theorem present_certifiable (Context : Type) (e : Entry) :
     Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
       (present Context e) :=
   ⟨Unit, inferInstance, fun w _ => e ∈ w, entryMemComputable e,
+    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+
+/-- An absence claim is computably certifiable: it is the negation of a
+    presence claim's checker (`entryMemComputable`). -/
+theorem absenceClaim_certifiable (Context : Type) (e : Entry) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (Factoring.absenceClaim Context e) :=
+  ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
     fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 /-- The computable-stratum contentful non-vacuity witness: a presence claim has

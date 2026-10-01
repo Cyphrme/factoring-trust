@@ -39,7 +39,9 @@ this script's text.
 THE MAP
 
 The node's rows are the rows of `docs/paper/tools/lean-renames.tsv` at the
-tip that are not in it at the start (`apply_renames.py` documents the
+tip that are not in it at the start, except those of a node the start's map
+already holds: such a row corrects an earlier node's record, and is listed
+and checked by a run from that node's start (`apply_renames.py` documents the
 format). Only its `rename` rows rename: a name is mapped through them to a
 fixed point, the longest `old` winning, and a row moves the names beneath
 its `old` too.
@@ -90,7 +92,19 @@ M FAILS when, for a declaration at the start:
 
 A `replaced` row's `old` must be gone at the tip and its `new` present; a
 `generalized` row's `new` must be present and, when the names differ, its
-`old` gone. A `frozen` row's copy must be present with a bridge,
+`old` gone. A `restated` row's successor `new` carries `old`'s content
+without entailing it: `new` must be present, and `old` gone when the names
+differ, or, when they do not, its statement or that of a name generated
+from it changed. A `lost` row has `new` =
+`old`, gone at the tip: nothing carries it. `restated` and `lost` rows
+govern like `generalized` and `replaced` ones, and owe no strength theorem;
+for a declaration that owes one, their reason must cite the signed
+disposition, an `[RA<n>]` entry. A `lost` row for a strength theorem
+(`Checks.Strength.[<ck>.]<name>`) is admitted only when `<name>` has a
+`restated` or `lost` row at the node: the evidence then witnesses a
+statement nothing in the artifact makes. An earlier strength theorem that
+used a declaration the node removes, and does not freeze, must use that
+declaration's row's `new` at the tip. A `frozen` row's copy must be present with a bridge,
 `<copy>.bridge`, whose statement mentions the copy and, when the base name
 survives, the successor. A `retyped` row's name must be present, with a
 changed statement. Every row's `old` must name something at the start. Tip
@@ -98,11 +112,13 @@ declarations no start declaration lands on are additions, listed in the
 report, beside the frozen rows, the declarations carried by a strength
 theorem, and the retyped rows with their statements before and after.
 
-S FAILS when a `generalized` or `replaced` row's `old` was a theorem and the
-tip has no theorem `Checks.Strength.<old>` whose statement is `old`'s
-statement at the start under the [SR3] mapping and whose proof names the
-row's `new` (`Checks/Strength.lean`); or when a declaration that owes a
-strength theorem has only a `retyped` row.
+S FAILS when a `generalized` row's `old` was a theorem, or a `replaced`
+row's `old` was a theorem that owes one, and the tip has no theorem
+`Checks.Strength.<old>` whose statement is `old`'s statement at the start
+under the [SR3] mapping and whose proof names the row's `new`
+(`Checks/Strength.lean`); when a declaration that owes a strength theorem
+has only a `retyped` row; or when it has a `restated` or `lost` row whose
+reason cites no `[RA<n>]` entry.
 
 Exit 0 when both hold, 1 when either fails, 2 when a revision cannot be
 built or dumped or the map cannot be read.
@@ -396,12 +412,13 @@ class Report:
     retyped: list[tuple[str, str, str]]
     carried: list[str]
     frozen: list[str]
+    unowed: list[tuple[str, str, str, str]]
 
 
 def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renames.Row],
             owed: set[str]) -> Report:
     renames = [r for r in rows if r.kind == "rename"]
-    exact = {r.old: r for r in rows if r.kind in ("generalized", "replaced")}
+    exact = {r.old: r for r in rows if r.kind in ("generalized", "replaced", "restated", "lost")}
     frozen = {r.old: r for r in rows if r.kind == "frozen"}
     retyped = {r.old for r in rows if r.kind == "retyped"}
 
@@ -460,7 +477,7 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                      if f"Checks.Strength.{ck}.{name}" in tip),
                     f"Checks.Strength.{nodes[-1]}.{name}" if nodes else plain)
 
-    rep = Report([], [], [], [], [], [])
+    rep = Report([], [], [], [], [], [], [])
     m_fail, s_fail = rep.m_fail, rep.s_fail
     for r in rows:
         known = r.old in start or (r.kind == "rename" and any(k.startswith(r.old + ".") for k in start))
@@ -473,6 +490,22 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                 m_fail.append(f"row {r.old} -> {r.new} ({r.kind}): {r.old} is still declared")
         if r.kind == "retyped" and r.old not in tip:
             m_fail.append(f"row {r.old} (retyped): missing at the tip")
+        if r.kind == "restated":
+            if r.new not in tip:
+                m_fail.append(f"row {r.old} -> {r.new} (restated): {r.new} is missing at the tip")
+            elif r.old != r.new and r.old in tip:
+                m_fail.append(f"row {r.old} -> {r.new} (restated): {r.old} is still declared")
+            elif r.old == r.new and r.old in start and start[r.old].term == tip[r.old].term \
+                    and not any(n != r.old and r.old in chain(n) and n in tip
+                                and renamed(d.term) != tip[n].term
+                                for n, d in start.items()):
+                m_fail.append(f"row {r.old} (restated in place): neither its statement nor that "
+                              f"of a name generated from it changed")
+        if r.kind == "lost":
+            if r.old != r.new:
+                m_fail.append(f"row {r.old} -> {r.new} (lost): new must be old")
+            if r.old in tip:
+                m_fail.append(f"row {r.old} (lost): still declared at the tip")
         if r.kind == "frozen":
             bridge = r.new + ".bridge"
             if bridge not in tip:
@@ -519,7 +552,8 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
         row = governing(name)
         if row is not None:
             target = row.new + name[len(row.old):] if name.startswith(row.old) else name
-            if row.kind == "generalized" and target in tip:
+            if (row.kind == "generalized" or (row.kind == "restated" and row.old == row.new)) \
+                    and target in tip:
                 image.setdefault(target, name)
             continue
         target = rename(name)
@@ -574,9 +608,47 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
                    else f"needs {s_name} or a retyped row")
             m_fail.append(f"{name}: its statement changed; it {why}\n"
                           f"      start: {d.pp}\n      tip:   {t.pp}")
+    cites = re.compile(r"\[RA\d+\]")
+    signed = {r.old for r in rows if r.kind in ("restated", "lost")}
+
+    def subject(name: str) -> str:
+        """The declaration a strength theorem is evidence for."""
+        rest = name[len("Checks.Strength."):]
+        head, _, tail = rest.partition(".")
+        return tail if head in nodes or re.fullmatch(r"ck\w+", head) else rest
+
+    for r in rows:
+        if r.kind not in ("restated", "lost") or r.old not in start:
+            continue
+        if is_evidence(r.old):
+            if r.kind != "lost" or subject(r.old) not in signed:
+                s_fail.append(f"{r.old} ({r.kind}): evidence takes a lost row only when "
+                              f"{subject(r.old)} has a restated or lost row at this node")
+            continue
+        if (r.old in owed or r.new in owed) and not cites.search(r.reason):
+            s_fail.append(f"{r.old} ({r.kind}): owes a strength theorem, so the row must cite "
+                          f"the signed disposition ([RA<n>]); its reason is {r.reason!r}")
+        new_pp = tip[r.new].pp if r.new in tip else ""
+        rep.unowed.append((r.kind + (", owed" if r.old in owed else ""), r.old,
+                           start[r.old].pp, new_pp))
+    removed = {r.old: r for r in rows if r.kind in ("generalized", "replaced", "restated")
+               and r.old not in tip}
+    for name, d in start.items():
+        if not is_evidence(name) or rename(name) not in tip or name in exact:
+            continue
+        t = tip[rename(name)]
+        for c in sorted(d.uses):
+            # A frozen definition is carried by its copy, under the mapping.
+            if c in removed and frozen_copy(c) is None and removed[c].new not in t.uses:
+                m_fail.append(f"{name} used {c}, which this node removes: at the tip it must "
+                              f"use {removed[c].new}")
     for r in rows:
         if r.kind not in ("generalized", "replaced") or r.old not in start \
                 or start[r.old].kind != "theorem":
+            continue
+        if r.kind == "replaced" and r.old not in owed:
+            new_pp = tip[r.new].pp if r.new in tip else ""
+            rep.unowed.append(("replaced", r.old, start[r.old].pp, new_pp))
             continue
         s_name = strength(r.old)
         s = tip.get(s_name)
@@ -599,8 +671,15 @@ def main() -> int:
     try:
         start, start_map = dump(args.start)
         tip, tip_map = dump(args.tip)
-        before = {(r.old, r.new, r.kind, r.node) for r in rows_of(start_map)}
-        rows = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
+        start_rows = rows_of(start_map)
+        before = {(r.old, r.new, r.kind, r.node) for r in start_rows}
+        changed = [r for r in rows_of(tip_map) if (r.old, r.new, r.kind, r.node) not in before]
+        # A row of a node the start already closed corrects that node's
+        # record: it is checked by a run from that node's start, and only
+        # listed here.
+        closed = {r.node for r in start_rows}
+        corrections = [r for r in changed if r.node in closed]
+        rows = [r for r in changed if r.node not in closed]
         owed = owed_at(args.start) | owed_at(args.tip)
     except (ToolError, apply_renames.MapError) as e:
         print(f"moves: {e}", file=sys.stderr)
@@ -611,6 +690,10 @@ def main() -> int:
           f"node rows: {len(rows)}")
     for r in rows:
         print(f"  row {r.old} -> {r.new} ({r.kind}, {r.node})")
+    print(f"corrections to the rows of earlier nodes, checked from that node's start "
+          f"({len(corrections)}):")
+    for r in corrections:
+        print(f"  row {r.old} -> {r.new} ({r.kind}, {r.node}): {r.reason}")
     print(f"additions ({len(additions)}):")
     for a in additions:
         print(f"  {a}")
@@ -623,6 +706,12 @@ def main() -> int:
     print(f"retyped ({len(rep.retyped)}):")
     for name, before_pp, after_pp in rep.retyped:
         print(f"  {name}\n      before: {before_pp}\n      after:  {after_pp}")
+    for owed_label in ("owed", "not owed"):
+        rows_ = [u for u in rep.unowed if (", owed" in u[0]) == (owed_label == "owed")]
+        print(f"restated, lost and unowed replaced, {owed_label} ({len(rows_)}):")
+        for kind, name, before_pp, after_pp in rows_:
+            print(f"  {name} ({kind})\n      before: {before_pp}"
+                  + (f"\n      after:  {after_pp}" if after_pp else ""))
     for label, fails in (("M", m_fail), ("S", s_fail)):
         if fails:
             print(f"{label} FAILS ({len(fails)}):", file=sys.stderr)
