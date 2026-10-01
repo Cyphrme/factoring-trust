@@ -46,11 +46,15 @@ is wrong for this artifact.
 - The monimic calculus: the typing calculus of fold queries over a log
   (`Log`), sound, complete over profiles and adequate, and bounded by the
   boundary theorem (`Log.PositionalBoundary.representation`).
-- The evidence record (`Evidence`): the general results read for what an
-  artifact stands on, the claim that a part is closed over an evidence record
-  growing by inclusion. Its law is Grounding: the seeds are the least the
-  open surface can be (`Evidence.seeds_least`), and an artifact can come to
-  stand on its seeds (`Evidence.StandsOnSeeds`) exactly under
+- The evidence record (`Evidence`): the general results read for what a
+  finite set of artifacts stands on, the claim that a part is closed over an
+  evidence record growing by inclusion. Its law is Grounding: the seeds are
+  the least the open surface can be (`Evidence.seeds_least`), and a finite
+  set of artifacts, given by its roots, stands on its seeds
+  (`Evidence.StandsOnSeeds`) at an evidence record when every part it stands
+  on is closed there or a declared seed, and meets the provenance threshold
+  when every such non-seed part is established; an artifact is the one-root
+  case. Some evidence brings a set of roots there exactly under
   `Evidence.attainable_iff`'s conditions. The provenance
   threshold and the distance stand first among the named thresholds; the
   threshold is not forced, and it is characterized by the party relied on
@@ -142,9 +146,12 @@ of growth, credited to the home literature. The *monimic calculus* is the
 typing calculus of fold queries over a log (`Log`): its atoms, its
 profile-typing rules, and their soundness, completeness and adequacy
 theorems. The evidence record (`Evidence`) is an instance of the general
-results, not a calculus. An artifact *stands on its seeds*
-(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds;
-the *surety ceiling* is the trust owed at the seeds at the build domain (the
-follow-up paper). The full list, one entry
+results, not a calculus. A finite set of artifacts, given by its roots,
+*stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
+nothing but seeds, and meets *the provenance threshold*
+(`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is
+established; an artifact is the one-root case, and *everything the set
+stands on* names `Evidence.parts`. The *surety ceiling* is the trust owed at
+the seeds at the build domain (the follow-up paper). The full list, one entry
 per word the paper uses with the Lean it names, is the Names section of
 `Checks.lean`.
