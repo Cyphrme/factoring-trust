@@ -77,7 +77,7 @@ decidable-waypoint analogue.
 
 namespace Effective
 
-open Factoring
+open Factoring Log
 
 /-! ## Closure lemmas for `ComputablePred`, absent from Mathlib under this name -/
 
@@ -280,7 +280,7 @@ theorem ext_iff_take (w w' : Record Entry) : w ⊑ w' ↔ w'.take w.length = w :
     calc w' = w'.take w.length ++ w'.drop w.length := (List.take_append_drop _ _).symm
       _ = w ++ w'.drop w.length := by rw [h]
 
-/-- `Factoring.idCommitment`'s `VC`, restated at the computable stratum:
+/-- `Log.idCommitment`'s `VC`, restated at the computable stratum:
     `ComputablePred` via `ext_iff_take` and `Primrec.list_take`/`Primrec.list_length`/
     `Primrec.eq` — all `[Primcodable Entry]`-only, no `[DecidableEq Entry]`. -/
 theorem extComputable :

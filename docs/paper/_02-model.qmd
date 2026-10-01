@@ -41,10 +41,10 @@ Monotonicity is the fastening from the *Meno*, the *tether* (*binding* and *comm
 
 A scheme's verifier reads a committed value and a certificate, never the record, the context, or a clock: that type is the offline condition.
 
-**Enduring construction**$\decl{Factoring.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
+**Enduring construction**$\decl{Log.endurance_construction}$. *For a determined, monotone claim whose $\phihat$ has a checker, some scheme is enduring-sound.*
 
 Its certificate is anchored where it was made; the monimic verdict is that a claim *endures* when its certificate survives extension. We write $w \vdash^{+} \Claim \triangleleft \pi$: $\Claim$ holds over every extension of $w$ by the certificate $\pi$$\decl{Factoring.EnduringSound}$. Over any reflexive growth relation such a claim admits an enduring scheme exactly when it is monotone over that relation$\decl{Factoring.characterization}$, so a log or a fact base under inclusion fits.$\claim{model-commitment-scheme}$
-<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, Factoring.Scheme, Factoring.EnduringSound, Factoring.endurance_construction, Factoring.characterization -->
+<!-- obl:model-commitment-scheme final:proved/machine via:Factoring.Commitment, Factoring.Scheme, Factoring.EnduringSound, Log.endurance_construction, Factoring.characterization -->
 
 ## Where cryptography enters
 

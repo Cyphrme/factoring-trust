@@ -1,6 +1,6 @@
 import Core
 import Effective
-import Monimic
+import Log
 import Docimastic
 import Instance
 import Checks.Roots

@@ -27,7 +27,7 @@ part's identity, and `linRealization` records the parts themselves.
 A domain's binding claim `φ_bind`, a claim over logs, is what discharging a
 part would certify. A scheme **discharges** a part when it is snapshot-sound
 for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
-When `φ_bind` is not determined, the gate (`Factoring.determination_gate`)
+When `φ_bind` is not determined, the gate (`Log.determination_gate`)
 leaves it no snapshot-sound scheme, so no scheme discharges any part
 (`no_seed_discharged`); and every seed stays on the open surface whatever the
 evidence (`seeds_always_residual`). Together these are the **seed residue**
@@ -58,7 +58,7 @@ realization as a hypothesis.
 
 namespace Docimastic
 
-open Factoring
+open Factoring Log
 
 variable {Payload Entry Context : Type}
 
@@ -414,7 +414,7 @@ theorem discharges_seed_iff_certifies_empty {Comm : Type} {a : Node Payload} (Γ
 /-- **No seed is discharged.** Under the domain's own `hfiber`, no scheme
     discharges `m` —
     genuinely `m`-independent: `Discharges` demands `SnapshotSound S`, and
-    `hfiber`, via `Factoring.determination_gate`, rules out every
+    `hfiber`, via `Log.determination_gate`, rules out every
     `SnapshotSound` scheme for `φ_bind` outright, regardless of which record
     it would have certified. This is exactly the half of `Discharges` that
     does NOT need `ρ` — the half that does is

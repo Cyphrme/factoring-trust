@@ -396,3 +396,38 @@ Monimic.PositionalGrammar.ofFlat	Monimic.PositionalGrammar.ofFlat	lost	6a	the re
 Monimic.PositionalGrammar.PositionalTerm.cell	Monimic.PositionalGrammar.PositionalTerm.profile	replaced	6a	a term kind declares a profile
 Checks.Strength.Monimic.Connectives.exact_not_rule	Checks.Strength.Monimic.Connectives.exact_not_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
 Checks.Strength.Monimic.Connectives.no_exact_rule	Checks.Strength.Monimic.Connectives.no_exact_rule	lost	6a	evidence for a statement restated at 6a, which nothing in the artifact now makes
+Instance.QueryProof	Log.QueryProof	rename	6b	part 6 gathers the log; the module moves with its namespace
+Instance.Window	Log.Window	rename	6b	part 6 gathers the log; the module moves with its namespace
+Instance.PositionalWindow	Log.PositionalWindow	rename	6b	part 6 gathers the log; the module moves with its namespace
+Instance.Consistency	Log.Consistency	rename	6b	part 6 gathers the log; the module moves with its namespace
+Instance.OffImage	Log.OffImage	rename	6b	part 6 gathers the log; the module moves with its namespace
+Monimic.Positional	Log.Positional	rename	6b	part 6 gathers the log; the module moves with its namespace
+Monimic.PositionalBoundary	Log.PositionalBoundary	rename	6b	part 6 gathers the log; the module moves with its namespace
+Monimic.PositionalGrammar	Log.PositionalGrammar	rename	6b	part 6 gathers the log; the module moves with its namespace
+Monimic.Cells	Log.Witnesses	rename	6b	the witness claims for the undetermined profiles, in part 6
+Instance.QueryProof.FoldMonoid	Log.FoldMonoid	rename	6b	the fold base heads the log, in Log/Fold.lean
+Instance.QueryProof.foldAll	Log.foldAll	rename	6b	the fold base heads the log, in Log/Fold.lean
+Instance.QueryProof.foldAll_nil	Log.foldAll_nil	rename	6b	the fold base heads the log, in Log/Fold.lean
+Instance.QueryProof.foldAll_acc_eq	Log.foldAll_acc_eq	rename	6b	the fold base heads the log, in Log/Fold.lean
+Instance.QueryProof.foldAll_append	Log.foldAll_append	rename	6b	the fold base heads the log, in Log/Fold.lean
+Instance.QueryProof.listMonoid	Log.listMonoid	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeFold	Log.rangeFold	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeClaim	Log.rangeClaim	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeClaim_determined	Log.rangeClaim_determined	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeClaim_monotone	Log.rangeClaim_monotone	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeClaim_enduring_exists	Log.rangeClaim_enduring_exists	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.foldAll_singleton	Log.foldAll_singleton	rename	6b	the fold base heads the log, in Log/Fold.lean
+Monimic.Grammar.rangeFold_singleton	Log.rangeFold_singleton	rename	6b	the fold base heads the log, in Log/Fold.lean
+Factoring.idCommitment	Log.idCommitment	rename	6b	a declaration of the list model takes the log namespace
+Factoring.characterization_oracle	Log.characterization_oracle	rename	6b	a declaration of the list model takes the log namespace
+Factoring.snapshot_oracle	Log.snapshot_oracle	rename	6b	a declaration of the list model takes the log namespace
+Factoring.endurance_construction	Log.endurance_construction	rename	6b	a declaration of the list model takes the log namespace
+Factoring.endurance_iff_monotone	Log.endurance_iff_monotone	rename	6b	a declaration of the list model takes the log namespace
+Factoring.determination_gate	Log.determination_gate	rename	6b	a declaration of the list model takes the log namespace
+Factoring.eon_trilemma_impossibility	Log.eon_trilemma_impossibility	rename	6b	a declaration of the list model takes the log namespace
+Factoring.existsEntry_monotone	Log.existsEntry_monotone	rename	6b	a declaration of the list model takes the log namespace
+Factoring.asOf_enduring	Log.asOf_enduring	rename	6b	a declaration of the list model takes the log namespace
+Factoring.extDec	Log.extDec	rename	6b	a declaration of the list model takes the log namespace
+Factoring.extDec_iff	Log.extDec_iff	rename	6b	a declaration of the list model takes the log namespace
+Factoring.splitClaimDec	Log.splitClaimDec	rename	6b	a declaration of the list model takes the log namespace
+Factoring.splitClaimDec_iff	Log.splitClaimDec_iff	rename	6b	a declaration of the list model takes the log namespace

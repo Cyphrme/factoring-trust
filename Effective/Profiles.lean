@@ -61,7 +61,7 @@ its negation's two bits (`Factoring.exact_not_rule`).
 
 namespace Effective.Profiles
 
-open Factoring Effective Effective.NonCertifiable Nat.Partrec
+open Factoring Effective Effective.NonCertifiable Nat.Partrec Log
 open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_computablePred join left right place
   left_append left_inl left_inr right_append right_inl right_inr left_computable right_computable
   place_left_computable place_right_computable join_and_bits join_or_bits)

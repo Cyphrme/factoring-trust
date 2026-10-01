@@ -1,7 +1,7 @@
-import Instance.QueryProof
+import Log.QueryProof
 
 /-!
-# Instance.Window — a bounded scheme over any window `[a, b)`, including the prefix
+# Log.Window — a bounded scheme over any window `[a, b)`, including the prefix
 
 **Every theorem and every proof-carrying structure field below is proved** — no
 `sorry` anywhere in this module. `Decomposition.consecutive` is stated
@@ -17,13 +17,13 @@ reviewer can read.
 ## Why this module exists
 
 The calculus's own fixed-window claims range over `[a, b)`:
-`Monimic.Grammar.rangeClaim` over `Monimic.Grammar.rangeFold
+`Log.rangeClaim` over `Log.rangeFold
 … a b := foldAll Γm μ ((w.take b).drop a)`.
-`Instance.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
+`Log.QueryProof.queryClaim` only ever answers the fixed prefix `[0, b)`. A
 window cannot be recovered from two prefix answers unless the fold monoid has
 inverses, which common monoids (a refutation list, `max`, boolean `or`)
 do not. So `endurance_construction` supplies an
-*unbounded* enduring-sound scheme for every window (`Monimic.Grammar.
+*unbounded* enduring-sound scheme for every window (`Log.
 rangeClaim_enduring_exists`, oracle-stratum, whole-witnessing-prefix
 certificate), and this module supplies the *bounded*
 (certificate-length-`O(log)`) one — for every `[a, b)` (`windowScheme`) and,
@@ -58,19 +58,19 @@ isolating reach-to-`b` as the condition that forecloses it.
 
 ## Module layout and the import-order constraint
 
-`rangeFold` lives in `Monimic.Grammar`, which imports `Instance.QueryProof` — so
-this module (which `Instance.QueryProof` itself must remain importable from, per
-`Instance.lean`'s aggregation) cannot import `Monimic.Grammar` without inverting
+`rangeFold` lives in `Log`, which imports `Log.QueryProof` — so
+this module (which `Log.QueryProof` itself must remain importable from, per
+`Instance.lean`'s aggregation) cannot import `Log` without inverting
 that layering. **`windowFold` is defined locally here**, with the identical body
 `rangeFold` has.
 
 ## What is reused, what is new
 
-`FoldMonoid`, `foldAll`, `foldAll_append` are `Instance.QueryProof`'s, reused
-verbatim (`open Instance.QueryProof` below) — nothing about the fold algebra
+`FoldMonoid`, `foldAll`, `foldAll_append` are `Log.QueryProof`'s, reused
+verbatim (`open Log.QueryProof` below) — nothing about the fold algebra
 changes for windows. `Block`, `blockFold`, the abstract opening relation
 `BlockOpener`, and its two external hypotheses `OpeningSound`/`OpeningCompleteOn`
-are defined **here**, not in `Instance.QueryProof`: this module, and the
+are defined **here**, not in `Log.QueryProof`: this module, and the
 positional window modules built on it, are their only users. `OpeningCompleteOn` is scoped to a predicate `P` on
 blocks, rather than unconditional over every present block: no hashed tree
 satisfies an unconditional grant, since a Merkle tree opens only aligned
@@ -83,23 +83,23 @@ binaryCover_aligned`), and `binaryCover` is the one instance this module
 supplies, built to be genuinely *aligned* — every block a dyadic interval
 `[k·2ʲ, (k+1)·2ʲ)` — justified against `Aligned` below. `prefixScheme`, at the
 end of the module, specializes `windowScheme … binaryCover … 0 b` to
-`Instance.QueryProof.queryClaim`, defeq to it.
+`Log.QueryProof.queryClaim`, defeq to it.
 -/
 
-namespace Instance.Window
+namespace Log.Window
 
 open Factoring
-open Instance.QueryProof
+open Log.QueryProof
 
 variable {Entry Context : Type}
 
 /-! ## The window fold `[a, b)`, local to this module
 
-Identical in body to `Monimic.Grammar.rangeFold` — see the module doc for why it
+Identical in body to `Log.rangeFold` — see the module doc for why it
 cannot simply be imported. -/
 
 /-- `[a, b)` of `w`, via `μ`: take the first `b` entries, then drop the first `a`
-    of those — the same take-then-drop framing `Monimic.Grammar.rangeFold` uses,
+    of those — the same take-then-drop framing `Log.rangeFold` uses,
     for the same reason (monotonicity needs only `(w ++ u).take b = w.take b`,
     identically for any `a`). -/
 def windowFold {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (w : Record Entry) (a b : Nat) :
@@ -111,8 +111,8 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 /-! ## The claim, matching `rangeClaim`'s shape exactly -/
 
 /-- The window-query claim: the fold over `w[a, b)`, finalized, equals `v` — and
-    `b` is actually available (`b ≤ w.length`). Same shape as `Monimic.Grammar.
-    rangeClaim` and `Instance.QueryProof.queryClaim`; stated independently here
+    `b` is actually available (`b ≤ w.length`). Same shape as `Log.
+    rangeClaim` and `Log.QueryProof.queryClaim`; stated independently here
     (over `windowFold`, not `rangeFold`) per the import-order constraint above. -/
 def windowClaim (Context : Type) (μ : Entry → M) (finalize : M → V) (a b : Nat) (v : V) :
     Claim Entry Context :=
@@ -311,7 +311,7 @@ def OpeningCompleteOn (μ : Entry → M) (P : Block → Prop) : Prop :=
     by the injectivity `prefix_commitment_binds Γ` gives, which is also exactly what
     makes it sound. Confirms
     `OpeningSound` and `OpeningCompleteOn` are jointly satisfiable, not merely
-    individually — the non-vacuity witness `Factoring.idCommitment` supplies
+    individually — the non-vacuity witness `Log.idCommitment` supplies
     for `Commitment` itself. -/
 def exactOpener (μ : Entry → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w, Γ.C w = h ∧ blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
@@ -768,7 +768,7 @@ theorem trailingZeros_advance_gt (a j : Nat) (ha : a ≠ 0) (hj : trailingZeros 
     (`log2_self_le`, `lt_log2_self`) but not monotonicity directly; needed
     throughout the count bound to compare the remaining room before and after
     a greedy step (`b - a'` against `b - a`, for `a' ≥ a`). Mathlib already has
-    this lemma, but this module imports only `Instance.QueryProof`, which
+    this lemma, but this module imports only `Log.QueryProof`, which
     imports `Core` alone — Mathlib-free — so it is restated here rather than
     pulled in through a Mathlib import. -/
 theorem log2_mono {n n' : Nat} (h : n ≤ n') : Nat.log2 n ≤ Nat.log2 n' := by
@@ -1507,10 +1507,10 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
 
 /-! ## The prefix specialization, `windowScheme … binaryCover … 0 b`
 
-`Instance.QueryProof.queryClaim` only ever answers a fixed prefix, `[0, b)` —
+`Log.QueryProof.queryClaim` only ever answers a fixed prefix, `[0, b)` —
 `windowFold Γm μ w 0 b` unfolds to `foldAll Γm μ ((w.take b).drop 0)`, and
 `List.drop 0` reduces away, leaving `foldAll Γm μ (w.take b)`,
-`Instance.QueryProof.prefixFold`'s own body exactly — so `queryClaim` and
+`Log.QueryProof.prefixFold`'s own body exactly — so `queryClaim` and
 `windowClaim … 0 b` are the same claim by `rfl`, and `windowScheme …
 binaryCover … 0 b` is
 `queryClaim`'s own bounded scheme, needing no transport across the equality.
@@ -1665,33 +1665,33 @@ above it, so a foreign axiom entering either proof term is a build failure,
 not a silent regression. -/
 
 /--
-info: 'Instance.Window.windowScheme_snapshotSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Window.windowScheme_snapshotSound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms windowScheme_snapshotSound
 
 /--
-info: 'Instance.Window.binaryCover_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Window.binaryCover_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms binaryCover_aligned
 
 /--
-info: 'Instance.Window.binaryCover_prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Window.binaryCover_prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms binaryCover_prefix_bound
 
 /--
-info: 'Instance.Window.binaryCover_prefix_popcount' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Window.binaryCover_prefix_popcount' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms binaryCover_prefix_popcount
 
 /--
-info: 'Instance.Window.binaryCover_prefix_lengths_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Window.binaryCover_prefix_lengths_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms binaryCover_prefix_lengths_nodup
 
-end Instance.Window
+end Log.Window

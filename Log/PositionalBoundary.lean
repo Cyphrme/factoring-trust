@@ -1,7 +1,7 @@
-import Monimic.Positional
+import Log.Positional
 
 /-!
-# Monimic.PositionalBoundary — strictness, the compact range, and the boundary theorem
+# Log.PositionalBoundary — strictness, the compact range, and the boundary theorem
 
 Four obligations drive this module: the "and no more" formulation of the
 boundary theorem, extracting a local positional homomorphism from any
@@ -21,7 +21,7 @@ existential alternative, is why — that shape holds for no scheme at all, the
 empty certificate accepting window `[a, a)` for every `a` regardless of
 `w.length`. `representation`/`representation_fold` are stated over this
 `Sound`, so they are applicable, not merely valid in isolation — and
-applied: `Instance.PositionalWindow.sound_of_openingSound` discharges
+applied: `Log.PositionalWindow.sound_of_openingSound` discharges
 `Sound` for that module's construction from its `OpeningSound`
 alone, `complete_of_openingCompleteOn` its `Complete`, and
 `compactWindow_representation` there instantiates the theorem at
@@ -43,15 +43,15 @@ the sense proper to a carrier whose own *type* varies with the window (as
 opposed to `parity`'s carrier, whose type is flat and whose *value* varies).
 Its summary is small: `compactRange_length_le` bounds a compact range of
 `[a, b)` at `2 * Nat.log2 (b - a) + 1` peaks — the bound
-`Instance.Window.greedyAux_length_bound` proves for the greedy cover — and
+`Log.Window.greedyAux_length_bound` proves for the greedy cover — and
 `compactRange_prefix_le` recovers the prefix form `Nat.log2 b + 1` at
-`a = 0`, matching `Instance.Window.binaryCover_prefix_bound`
+`a = 0`, matching `Log.Window.binaryCover_prefix_bound`
 ("The compact range's size bound", below).
 
 ## Strictness
 
 The axis that separates the positional class from the flat one is
-**translation invariance**. `Monimic.Positional`'s own module doc
+**translation invariance**. `Log.Positional`'s own module doc
 (the "Conservativity" section) states it directly — "a list homomorphism's
 window summaries are translation-invariant … its measure is the same at
 every position. A local positional homomorphism may carry a different
@@ -80,14 +80,14 @@ gap.
 The scheme shape: a certificate is a `Cert M` — a list
 of *opened ranges*, each an offset/length block paired with its own
 position-typed summary (`Σ blk : Block, M blk.1 (blk.1 + blk.2)`, the same
-shape `Instance.PositionalWindow`'s own certificate entry uses) — and
+shape `Log.PositionalWindow`'s own certificate entry uses) — and
 acceptance (`Verify`) is defined, not hypothesized, to factor through `Γm`'s
 own `op`/`e` recombining the tiling: a scheme not of this shape is the kind
 `Factoring.no_uniform_soundness_over_bool` already covers (it buys its bound
 from a hardness assumption, not from recombining summaries). `recombine`
 threads the tiling's target endpoint as an explicit parameter, discharged by
 `omega` at each step, rather than computing it as `a + sumLen c` and casting
-into place afterward (`Instance.PositionalWindow.recombine`'s own shape) —
+into place afterward (`Log.PositionalWindow.recombine`'s own shape) —
 the same content, reshaped so `recombine_append` composes by plain `op`
 with no `Nat.add_assoc` transport visible in any statement.
 
@@ -101,25 +101,25 @@ and that list; soundness holds over every record," and the scheme's own
 definition of "a window query") — `representation` extracts a genuine
 `Summary M Entry` from `q` alone (via `Classical.choose` over completeness)
 and shows it is a local positional homomorphism whose finalization *is* `q`.
-`Monimic.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
+`Log.Positional`'s `IsLocalPositionalHom.of_localAtOne` is used exactly
 as this formulation calls for: only width-one locality is established from
 `NonOverRevealing`, and the general law comes for free. Combined with
-`Monimic.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
+`Log.Positional.isLocalHom_iff_fold`, `representation_fold` restates the
 conclusion in that formulation's own phrasing: the query is a finalized
 positional fold.
 
 No third hypothesis is needed: `QueryLocal` is not an addition either — it
 is what "a window query" already means (the closing section of
-`Monimic/Positional.lean`, which this module mechanizes), not a fact about
+`Log/Positional.lean`, which this module mechanizes), not a fact about
 the extraction.
 -/
 
-namespace Monimic
+namespace Log
 namespace PositionalBoundary
 
 open Factoring
-open Instance.Window (Block Consecutive Aligned)
-open Monimic.Positional
+open Log.Window (Block Consecutive Aligned)
+open Log.Positional
 
 /-! ## Strictness -/
 
@@ -148,7 +148,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
   rfl
 
 /-- **No monoid homomorphism induces `parity`.** There is no type `M'`, no
-    list homomorphism `h' : Record Bool → M'` (`Monimic.Positional.IsListHom`,
+    list homomorphism `h' : Record Bool → M'` (`Log.Positional.IsListHom`,
     the position-free target class), and no *injective* relabeling
     `f : Bool → M'` agreeing with `parity` through it: injectivity is what
     keeps the comparison from papering over the very distinction the witness
@@ -156,7 +156,7 @@ theorem parity_at_1 : parity 1 2 [true, true] (by decide) (by decide) = true := 
     values and "agree" with a translation-invariant `h'` vacuously. -/
 theorem parity_not_induced :
     ¬ ∃ (M' : Type) (h' : Record Bool → M') (f : Bool → M'),
-        Monimic.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
+        Log.Positional.IsListHom h' ∧ (∀ x y : Bool, f x = f y → x = y) ∧
           ∀ (a b : Nat) (w : Record Bool) (hab : a ≤ b) (hb : b ≤ w.length),
             f (parity a b w hab hb) = ofListHom h' a b w hab hb := by
   rintro ⟨M', h', f, _hlh, hinj, hagree⟩
@@ -490,7 +490,7 @@ def NonOverRevealing (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (pref
 /-- A finalizer injective at every window is non-over-revealing outright —
     the `Realized` restriction is slack it never needs. This is the case of
     a verifier that compares the summaries themselves (the compact range's
-    peak list, `Instance.PositionalWindow.compactFinalize`). -/
+    peak list, `Log.PositionalWindow.compactFinalize`). -/
 theorem nonOverRevealing_of_injective (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
     (finalize : ∀ {a b : Nat}, M a b → Val)
@@ -638,7 +638,7 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
 
 /-- **`h` is a local positional homomorphism.** Only width-one locality is
     established (`h_localAtOne`); `IsLocalPositionalHom.of_localAtOne`
-    (`Monimic.Positional`) derives the rest, exactly as the boundary theorem's shape
+    (`Log.Positional`) derives the rest, exactly as the boundary theorem's shape
     calls for. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
@@ -663,7 +663,7 @@ theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize 
 
 /-- **The boundary theorem, as a fold**: the query is a
     *finalized positional fold* — `representation` plus
-    `Monimic.Positional.isLocalHom_iff_fold`. -/
+    `Log.Positional.isLocalHom_iff_fold`. -/
 theorem representation_fold (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     ∃ μ : PositionalMeasure M Entry, ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b)
@@ -1540,9 +1540,9 @@ theorem compact_peaks_1_3 :
     window's compact range: `[0, 2)` and `[1, 3)` of `[false, false, false]`
     hold the same entries and have one peak and two. -/
 theorem peak_count_not_flat :
-    ¬ ∃ (M : Type) (Γm : Instance.QueryProof.FoldMonoid M) (μ : Bool → M) (f : M → Nat),
+    ¬ ∃ (M : Type) (Γm : Log.FoldMonoid M) (μ : Bool → M) (f : M → Nat),
         ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
-          f (Instance.QueryProof.foldAll Γm μ (slice w a b)) =
+          f (Log.foldAll Γm μ (slice w a b)) =
             (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w a b hab hb).1.length := by
   rintro ⟨M, Γm, μ, f, h⟩
   have h1 := h [false, false, false] 0 2 (by decide) (by decide)
@@ -1578,7 +1578,7 @@ credit — `length + i ≤ 2 · log₂(width) + 1` — which is exactly what mak
 the ascending step close under `log2_mono` alone.
 
 **The bound is `2 · Nat.log2 (b - a) + 1`, the `+1`-form
-`Instance.Window.greedyAux_length_bound` proves for the greedy cover**
+`Log.Window.greedyAux_length_bound` proves for the greedy cover**
 (`binaryCover.count` pads it to `+ 2`). It is NOT the prefix form
 `Nat.log2 (b - a) + 1`: `compact_count_not_prefix_form` exhibits `[1, 15)`
 with six peaks against `Nat.log2 14 + 1 = 4`. The prefix form does hold at
@@ -1769,13 +1769,13 @@ theorem compact_count_aux :
           (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).mp
             (show 2 ^ i < 2 ^ i' by rw [← hx, ← hi']; exact hgt)
         have ih := compact_count_aux l' y (a + x.2) i' hcons.2 hpos' halign' hns.2 hi'
-        have hmono := Instance.Window.log2_mono (n := ((y :: l').map Prod.snd).sum)
+        have hmono := Log.Window.log2_mono (n := ((y :: l').map Prod.snd).sum)
           (n' := ((x :: y :: l').map Prod.snd).sum) (by rw [hsum]; omega)
         simp only [List.length_cons] at ih ⊢
         omega
 
 /-- **The compact range's peak count, `2 · log₂(b - a) + 1`** — the bound
-    `Instance.Window.greedyAux_length_bound` proves for the greedy cover,
+    `Log.Window.greedyAux_length_bound` proves for the greedy cover,
     read side by side. -/
 theorem ValidCompact.length_le {l : List (Block × D)} {a b : Nat} (h : ValidCompact l a b) :
     l.length ≤ 2 * Nat.log2 (b - a) + 1 := by
@@ -1795,7 +1795,7 @@ theorem compactRange_length_le {a b : Nat} (x : CompactRange D a b) :
   x.2.length_le
 
 /-- **The prefix form, at `a = 0`: `log₂ b + 1`**, matching
-    `Instance.Window.binaryCover_prefix_bound`. A block at offset `0` is
+    `Log.Window.binaryCover_prefix_bound`. A block at offset `0` is
     even-aligned, so the whole range descends from its head. -/
 theorem compactRange_prefix_le {b : Nat} (x : CompactRange D 0 b) :
     x.1.length ≤ Nat.log2 b + 1 := by
@@ -1917,7 +1917,7 @@ theorem ValidCompact.head_lt_false {blk1 blk2 : Block} {d1 d2 : D} {tl1 tl2 : Li
 /-- **`ValidCompact` determines its own block list.** Two compact ranges of
     the same `[a, b)` share the same blocks (offsets and lengths; digests
     may still differ) — the canonical-decomposition property
-    `RootInjective`'s satisfiability rests on (`Instance.Consistency`):
+    `RootInjective`'s satisfiability rests on (`Log.Consistency`):
     without it, no combiner's `bagPeaks` could ever recover a compact range
     from its bagged root, since two *different* block lists could always be
     built to bag to the same value regardless of `comb`. Strong induction on
@@ -1977,4 +1977,4 @@ theorem ValidCompact.blocks_unique {l₁ l₂ : List (Block × D)} {a b : Nat}
   exact H (b - a) a b l₁ l₂ rfl h₁ h₂
 
 end PositionalBoundary
-end Monimic
+end Log

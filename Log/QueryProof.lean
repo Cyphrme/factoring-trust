@@ -1,8 +1,8 @@
 import Core
-import Log.ListModel
+import Log.Fold
 
 /-!
-# Instance.QueryProof — the prefix-range fold, a third member of the query class
+# Log.QueryProof — the prefix-range fold, a third member of the query class
 
 `Instance.Identity` and `Instance.SuretyLite` exercise the seed residue and the
 D/C/M trichotomy over two record domains; this third instance stays inside `Core`
@@ -18,15 +18,15 @@ demonstration. Its certificate is the whole witnessing prefix, not succinct.
 
 The bounded, succinct scheme for this same claim — a certificate of at most
 `Nat.log2 b + 1` block summaries, each opened against the commitment through an
-**abstract** opening relation `openBlock` — lives in `Instance.Window`
-(`Instance.Window.prefixScheme`, the `a = 0` specialization of `Instance.Window.
-windowScheme` at `Instance.Window.binaryCover`, which reaches every window `[a, b)`,
+**abstract** opening relation `openBlock` — lives in `Log.Window`
+(`Log.Window.prefixScheme`, the `a = 0` specialization of `Log.Window.
+windowScheme` at `Log.Window.binaryCover`, which reaches every window `[a, b)`,
 not only `[0, b)`). The block infrastructure that scheme is built from — `Block`,
 `blockFold`, the abstract relation `BlockOpener`, its external hypotheses
 `OpeningSound`/`OpeningCompleteOn`, and their non-vacuity witness `exactOpener`
-— lives in `Instance.Window` too, not here: `Instance.Window` and the positional
-window modules built on it are its only users (`Instance.Window`'s own module doc
-explains the opening relation's rationale). This module supplies what `Instance.Window` is built
+— lives in `Log.Window` too, not here: `Log.Window` and the positional
+window modules built on it are its only users (`Log.Window`'s own module doc
+explains the opening relation's rationale). This module supplies what `Log.Window` is built
 from instead: the fold monoid `FoldMonoid`, the list-homomorphic fold `foldAll`,
 `queryClaim` itself, and the refutation and tip instances.
 
@@ -40,60 +40,13 @@ one (the query scheme above) does not silently generalize past where monotonicit
 holds.
 -/
 
-namespace Instance.QueryProof
+namespace Log.QueryProof
 
 open Factoring
 
 variable {Entry Context : Type}
 
-/-! ## The fold monoid
-
-No Mathlib: a bare structure standing in for Mathlib's `Monoid`, carrying exactly the
-three laws the split lemma (`foldAll_append`) needs and nothing else — `Instance/`
-stays Mathlib-free unless `Instance.Identity` already imports it, and it does not. -/
-
-/-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Verification.AtTheLog`'s `⊑` is: the three
-    laws as explicit fields rather than a borrowed typeclass. -/
-structure FoldMonoid (M : Type) where
-  /-- The combine `⊕`. -/
-  op : M → M → M
-  /-- The identity `ε`. -/
-  e : M
-  assoc : ∀ a b c, op (op a b) c = op a (op b c)
-  id_left : ∀ a, op e a = a
-  id_right : ∀ a, op a e = a
-
 variable {M : Type} (Γm : FoldMonoid M) (μ : Entry → M)
-
-/-- The list-homomorphic fold over a whole record: `foldAll μ w = μ(w₀) ⊕ … ⊕ μ(w_{n-1})`,
-    left-to-right, seeded at `ε`. -/
-def foldAll (w : Record Entry) : M := w.foldl (fun acc e => Γm.op acc (μ e)) Γm.e
-
-theorem foldAll_nil : foldAll Γm μ [] = Γm.e := rfl
-
-/-- Folding from an arbitrary accumulator `acc` is `acc` combined with folding from
-    `ε` — the single induction every other fold-splitting fact in this file reduces
-    to (associativity absorbing the accumulator one step at a time). -/
-theorem foldAll_acc_eq (l : Record Entry) (acc : M) :
-    l.foldl (fun a e => Γm.op a (μ e)) acc = Γm.op acc (foldAll Γm μ l) := by
-  induction l generalizing acc with
-  | nil => simp [foldAll, Γm.id_right]
-  | cons e es ih =>
-      show es.foldl (fun a e => Γm.op a (μ e)) (Γm.op acc (μ e))
-        = Γm.op acc (foldAll Γm μ (e :: es))
-      have hcons : foldAll Γm μ (e :: es) = Γm.op (μ e) (foldAll Γm μ es) := by
-        show es.foldl (fun a e => Γm.op a (μ e)) (Γm.op Γm.e (μ e))
-          = Γm.op (μ e) (foldAll Γm μ es)
-        rw [ih (Γm.op Γm.e (μ e)), Γm.id_left]
-      rw [ih (Γm.op acc (μ e)), hcons, Γm.assoc]
-
-/-- The list-homomorphism property itself (the `Σ_μ` split, at the whole-list
-    case): folding a concatenation is the combine of the two folds. -/
-theorem foldAll_append (xs ys : Record Entry) :
-    foldAll Γm μ (xs ++ ys) = Γm.op (foldAll Γm μ xs) (foldAll Γm μ ys) := by
-  show (xs ++ ys).foldl (fun a e => Γm.op a (μ e)) Γm.e = _
-  rw [List.foldl_append]
-  exact foldAll_acc_eq Γm μ ys (foldAll Γm μ xs)
 
 /-- The prefix-range query `Σ_μ [0, b)` — the object this instance exhibits a
     verification scheme for. -/
@@ -136,7 +89,7 @@ further work — the constructed verifier IS the demonstration. Its certificate 
 generic one (`Record × Unit × Γ.VCProof`, over the checker
 `Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete, bounded scheme is exhibited separately
-(`Instance.Window.prefixScheme`). -/
+(`Log.Window.prefixScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     Verifiable oracle () Γ.C (prefixGrowth _).grow (queryClaim Γm μ finalize Context b v) :=
@@ -152,18 +105,8 @@ on `c` up to that point is already in hand. The measure is parametric in an abst
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
 only that whether a given entry constitutes one is decidable per-entry — the semantics
 of `refutes` is the domain's business, kept out of this generality witness exactly as
-`openBlock`'s soundness is kept external (`Instance.Window.OpeningSound`) rather than
-baked into `Instance.Window.BlockOpener`. -/
-
-/-- The list-valued monoid `(List E, ++, [])` — a Mathlib-free stand-in for "the set
-    of entries collected so far": union is `++` (duplicates never affect the `= []`
-    check every claim below performs), `[]` is the identity. -/
-def listMonoid (E : Type) : FoldMonoid (List E) where
-  op := (· ++ ·)
-  e := []
-  assoc := fun a b c => List.append_assoc a b c
-  id_left := fun a => List.nil_append a
-  id_right := fun a => List.append_nil a
+`openBlock`'s soundness is kept external (`Log.Window.OpeningSound`) rather than
+baked into `Log.Window.BlockOpener`. -/
 
 /-- The refutation measure: an entry contributes itself when it refutes the claim under
     audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the
@@ -186,7 +129,7 @@ theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry �
   queryClaim_enduring_exists (listMonoid Entry) (refuteMeasure refutes) List.isEmpty Γ b true
 
 /-! The bound on the number of block **openings** this instance's certificates carry
-(`Instance.Window.refutationAbsence_certLen`) lives in `Instance.Window`, over
+(`Log.Window.refutationAbsence_certLen`) lives in `Log.Window`, over
 `prefixScheme` rather than a scheme local to this module — see that module's own doc
 for why the bounded, succinct scheme for `queryClaim` lives there.
 
@@ -240,4 +183,4 @@ theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefi
     ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (isTip (Context := Context) w₀) :=
   eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
 
-end Instance.QueryProof
+end Log.QueryProof

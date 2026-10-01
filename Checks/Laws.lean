@@ -1,7 +1,7 @@
 import Core
 import Log
 import Effective
-import Monimic
+import Log
 import Docimastic
 import Instance
 import Checks.Roots
@@ -27,8 +27,8 @@ starts or stops using a law fails the build.
 * `halves` lists the biconditionals that state the characterization: the
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
-  forms at the oracle (`Factoring.characterization_oracle`,
-  `Factoring.snapshot_oracle`, `Factoring.endurance_iff_monotone`), and the
+  forms at the oracle (`Log.characterization_oracle`,
+  `Log.snapshot_oracle`, `Log.endurance_iff_monotone`), and the
   general forms at the oracle with the context hidden, two of
   `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
   growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
@@ -116,7 +116,7 @@ structure Halves where
     and the packaged enduring construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Factoring.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
 
 /-- The laws, in print order, with the declarations that state each. -/
 def laws : Array Law := #[
@@ -153,8 +153,8 @@ def laws : Array Law := #[
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,
       ``Factoring.exact_not_rule, ``Effective.Profiles.sound_rules_belowG] },
   { name := "Boundary"
-    decls := #[``Monimic.PositionalBoundary.representation,
-      ``Monimic.PositionalBoundary.representation_fold] }
+    decls := #[``Log.PositionalBoundary.representation,
+      ``Log.PositionalBoundary.representation_fold] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
@@ -168,10 +168,10 @@ def halves : Array Halves :=
   let bound := #["Incompressibility", sufficiency.name]
   #[{ decl := ``Factoring.characterization, mp := enduring, mpr := suff },
     { decl := ``Factoring.snapshot, mp := snapshot, mpr := suff },
-    { decl := ``Factoring.characterization_oracle, mp := #["Determination", "Endurance"],
+    { decl := ``Log.characterization_oracle, mp := #["Determination", "Endurance"],
       mpr := suff },
-    { decl := ``Factoring.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``Factoring.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
+    { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
+    { decl := ``Log.endurance_iff_monotone, mp := #["Endurance"], mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
       mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },

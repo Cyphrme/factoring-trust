@@ -1,8 +1,8 @@
-import Instance.PositionalWindow
+import Log.PositionalWindow
 import Core
 
 /-!
-# Instance.OffImage — the bounded window scheme is not image-sound
+# Log.OffImage — the bounded window scheme is not image-sound
 
 A verifier over one record's commitments reads a claim carried into another
 record when it is complete and *image-sound*, and, when the other record's
@@ -11,7 +11,7 @@ value of the commitment codomain, exhibits a record committing to that value
 and satisfying the claim (`Factoring.readsLift_of`,
 `Factoring.forced_of_readsLift`).
 
-The bounded window scheme `Instance.PositionalWindow.positionalWindowScheme`
+The bounded window scheme `Log.PositionalWindow.positionalWindowScheme`
 is enduring-sound under `OpeningSound`, and complete under `OpeningCompleteOn`
 for the blocks its decomposition names. `OpeningSound` constrains an opener
 only at commitments some record produces (`Γ.C w`); it says nothing about a
@@ -32,16 +32,16 @@ anything stated here.
 `positionalWindowScheme_not_imageSound` is stated for every positional
 monoid, measure, decomposition and completeness predicate, so it covers the
 paper's instantiations as they stand: `binaryCover` with `P := Aligned`, and
-through it `Instance.Consistency.compactPrefixScheme`, which is
+through it `Log.Consistency.compactPrefixScheme`, which is
 `positionalWindowScheme` at `compactMonoid`. `someCommitment` supplies the
 digest outside the image the theorem assumes.
 -/
 
-namespace Instance.OffImage
+namespace Log.OffImage
 
 open Factoring
-open Instance.PositionalWindow
-open Monimic.Positional
+open Log.PositionalWindow
+open Log.Positional
 
 variable {Entry Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid M)
   (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
@@ -66,7 +66,7 @@ theorem offImageOpener_sound (μ : PositionalMeasure M Entry) :
 /-- Complete for every predicate `P`, so the counterexample does not rely on
     a narrow completeness grant. -/
 theorem offImageOpener_complete (μ : PositionalMeasure M Entry)
-    (P : Instance.Window.Block → Prop) :
+    (P : Log.Window.Block → Prop) :
     OpeningCompleteOn Γm Γ (offImageOpener Γm Γ μ) μ P :=
   fun w _ _ hp => Or.inr ⟨w, rfl, hp, rfl⟩
 
@@ -80,9 +80,9 @@ theorem offImageOpener_complete (μ : PositionalMeasure M Entry)
     lifted through it. The answer `v` is one some record realizes, so the
     acceptance is not an artifact of an unreachable answer. -/
 theorem positionalWindowScheme_not_imageSound [Inhabited Entry] {V : Type}
-    (D : Instance.Window.Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
+    (D : Log.Window.Decomposition) (Context : Type) (μ : PositionalMeasure M Entry)
     (finalize : ∀ {a b : Nat}, M a b → V) {a b : Nat} (hab : a ≤ b)
-    (P : Instance.Window.Block → Prop) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (P : Log.Window.Block → Prop) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
     (h : Comm) (hout : ∀ w, Γ.C w ≠ h) :
     ∃ (Op : BlockOpener Comm M) (_ : OpeningSound Γm Γ Op μ)
       (hc : OpeningCompleteOn Γm Γ Op μ P) (v : V),
@@ -130,4 +130,4 @@ def someCommitment : Factoring.Commitment (prefixGrowth Entry) (Option (Record E
 theorem someCommitment_none_off_image : ∀ w, (someCommitment (Entry := Entry)).C w ≠ none :=
   fun _ => Option.some_ne_none _
 
-end Instance.OffImage
+end Log.OffImage

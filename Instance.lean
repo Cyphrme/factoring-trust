@@ -1,10 +1,5 @@
 import Instance.SuretyLite
-import Instance.QueryProof
 import Instance.Trace
-import Instance.Window
-import Instance.PositionalWindow
-import Instance.Consistency
-import Instance.OffImage
 import Instance.Grades
 import Instance.SelfInstance
 import Instance.MonimicGrade
@@ -20,7 +15,7 @@ between two views, is part 5's (`Core.Carrying.Equivocation`). Neither inhabits 
 certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
 cited and not modelled, is its cited one. `Effective.Profiles.cube_realized`
-realizes every profile. `Instance.QueryProof` sits beside
+realizes every profile. `Log.QueryProof` sits beside
 them, over `Core` alone (no `Docimastic`): the query-proof scheme class
 (prefix-range folds) rather than a claim about authorship or
 well-formedness, plus its own currency witness.
@@ -29,7 +24,7 @@ well-formedness, plus its own currency witness.
 
 * `Instance.SuretyLite` — the light source-establishment instance: the
   three-field `LitePayload` guard and the surety ceiling.
-* `Instance.QueryProof` — the prefix-range fold instance: the
+* `Log.QueryProof` — the prefix-range fold instance: the
   list-homomorphic fold, its dyadic block-summary scheme (sound under an
   explicit opening hypothesis `H`, certificate length `≤ Nat.log2 b + 1`),
   and the currency witness's absence of an enduring scheme
@@ -37,7 +32,7 @@ well-formedness, plus its own currency witness.
 * `Instance.Trace` — one concrete eight-member closure of the artifact instance,
   traced admission by admission: the computed source of the paper's
   interval figure, with the floor and ceiling snapshots kernel-checked.
-* `Instance.OffImage` — the bounded window scheme is not image-sound: an
+* `Log.OffImage` — the bounded window scheme is not image-sound: an
   opener meeting its soundness and completeness hypotheses accepts at a
   digest no record produces.
 * `Instance.Grades` — the reviewer's guide's grades read as the artifact

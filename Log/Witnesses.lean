@@ -2,7 +2,7 @@ import Core
 import Log.ListModel
 
 /-!
-# Monimic.Cells — witness claims at the log
+# Log.Witnesses — witness claims at the log
 
 Claims at the log whose failures are exhibited rather than assumed, for the
 undetermined corners of the cube of profiles:
@@ -25,7 +25,7 @@ than extracted from `Factoring.exists_undetermined_claim`'s existential,
 whose bound witness is opaque and cannot be shown monotone.
 -/
 
-namespace Monimic.Cells
+namespace Log.Witnesses
 
 open Factoring
 
@@ -63,4 +63,4 @@ theorem authoredAbsentClaim_not_monotone (ξ₁ : Context) (e : Entry) :
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
   exact (hmono [] [e] ξ₁ h0 hext).2 (by simp)
 
-end Monimic.Cells
+end Log.Witnesses

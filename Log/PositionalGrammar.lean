@@ -1,14 +1,14 @@
-import Monimic.Positional
-import Instance.Consistency
+import Log.Positional
+import Log.Consistency
 
 /-!
-# Monimic.PositionalGrammar — the query term language
+# Log.PositionalGrammar — the query term language
 
 A query term is the atomic query `⟨μ ; M ; f⟩ ρ` over a positional monoid
-(`Monimic.Positional`): a carrier `M : Nat → Nat → Type` indexed by the
+(`Log.Positional`): a carrier `M : Nat → Nat → Type` indexed by the
 window's endpoints, composed only along adjacent windows, so that a
 Certificate-Transparency-style consistency claim is a member
-(`Instance.Consistency.compactPrefixClaim`). The connectives `∧`, `∨` and
+(`Log.Consistency.compactPrefixClaim`). The connectives `∧`, `∨` and
 `¬` are not constructors: they are `Prop`'s own, applied pointwise
 (`Factoring.Claim.and`, `Claim.or`, `Claim.not`), and a compound's profile is
 computed by part 3's rule (`Factoring.holdsG_and`, `holdsG_or`,
@@ -46,22 +46,22 @@ existential witnesses in the claim. The moving-window kinds denote
 `[a, w.length)` exists only under `a ≤ w.length`. A positional monoid
 supplies no value for a window that is not one. Over a monoid that forgets
 positions, a window claim is the fold of the window's slice
-(`Instance.PositionalWindow.positionalWindowClaim_flat_iff`,
+(`Log.PositionalWindow.positionalWindowClaim_flat_iff`,
 `positionalMovingClaim_flat_iff`).
 
 ## Adequacy, and what each leg does and does not claim
 
 **Coverage** (`coverage`, `coverage_moving`): every claim that is a local
 positional homomorphism's window claim — `finalize (hh a b w) = v`, for `hh`
-satisfying `Monimic.Positional.IsLocalPositionalHom` and any finalizer — is
+satisfying `Log.Positional.IsLocalPositionalHom` and any finalizer — is
 the denotation of the named term `checkedFixed`/`checkedMoving` at
 `measureOf hh`, at a fixed window and at a moving one. The target class is
-stated in `Monimic.Positional` with no reference to any term language; the
-content is `Monimic.Positional.isLocalHom_iff_fold`, which supplies the term's
+stated in `Log.Positional` with no reference to any term language; the
+content is `Log.Positional.isLocalHom_iff_fold`, which supplies the term's
 measure. Both theorems name the term the proof constructs rather than
 concluding an existential, so that a caller can compute with it; a caller
 who wants only "some term denotes this" recovers it in one line. Composed
-with `Monimic.PositionalBoundary.representation`, the query of any sound,
+with `Log.PositionalBoundary.representation`, the query of any sound,
 complete, non-over-revealing window scheme is a term's denotation. It does
 **not** claim that every kind is reached this way — the world reads are not,
 since a `Summary` reads no context.
@@ -72,7 +72,7 @@ kind's profile says, discharged from fold behaviour and not from which
 constructor built the term: a constant measure sits in a kind by
 constructor alone (`degenerate_determined_and_monotone`). It does **not** claim the witnesses read their
 position: that the positional class is strictly wider than the flat one is
-a fact about summaries (`Monimic.PositionalBoundary.peak_count_not_flat`).
+a fact about summaries (`Log.PositionalBoundary.peak_count_not_flat`).
 
 ## Context-blindness
 
@@ -84,19 +84,19 @@ representable without the context is determined is
 
 ## The member
 
-`Instance.Consistency.compactPrefixClaim` — the first `n` entries commit to
+`Log.Consistency.compactPrefixClaim` — the first `n` entries commit to
 the compact summary `v` — is the denotation of a checked fixed term over
-`Monimic.PositionalBoundary.compactMonoid` with `compactMeasure` and the
+`Log.PositionalBoundary.compactMonoid` with `compactMeasure` and the
 peak-list finalizer (`compactPrefixClaim_denoted`), and so is the root claim
 a Certificate Transparency verifier holds (`compactRootClaim_denoted`). Both
 are definitional. The claim is determined, monotone, and carries a bounded
-scheme (`Instance.Consistency.compactPrefixScheme`).
+scheme (`Log.Consistency.compactPrefixScheme`).
 
 ## Layering
 
-This module imports `Instance.Consistency`, hence
-`Instance.PositionalWindow`, from under `Monimic`. `Instance.PositionalWindow`
-already imports `Monimic.Positional` — the one deliberate relaxation of the
+This module imports `Log.Consistency`, hence
+`Log.PositionalWindow`, from under `Monimic`. `Log.PositionalWindow`
+already imports `Log.Positional` — the one deliberate relaxation of the
 `Monimic`-over-`Instance` layering, recorded in its module doc — and the
 denotation here has to land on that module's `positionalWindowClaim` and name
 that module's member, so the import is the same relaxation read from the
@@ -104,16 +104,16 @@ other side. No cycle: nothing under `Instance` imports this module. Every
 module reached is Mathlib-free, so `Monimic` stays Mathlib-free.
 -/
 
-namespace Monimic
+namespace Log
 namespace PositionalGrammar
 
 open Factoring
-open Instance.QueryProof
-open Instance.Window (Block)
-open Instance.PositionalWindow (positionalWindowClaim compactFinalize)
-open Monimic.Positional
-open Monimic.Grammar (foldAll_singleton)
-open Monimic.PositionalBoundary (compactMonoid compactMeasure)
+open Log.QueryProof
+open Log.Window (Block)
+open Log.PositionalWindow (positionalWindowClaim compactFinalize)
+open Log.Positional
+open Log (foldAll_singleton)
+open Log.PositionalBoundary (compactMonoid compactMeasure)
 
 variable {Entry Context : Type}
 
@@ -201,8 +201,8 @@ theorem positionalMovingClaim_flat_iff {M' : Type} (Γflat : FoldMonoid M') (μ'
     `Determined` and `Monotone` and admits an enduring-sound scheme over any
     commitment, positionally. `denote`
     unfolds the term to `positionalWindowClaim`, so this is
-    `Instance.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
-    and `Factoring.endurance_construction`, the route `Monimic.Grammar`'s
+    `Log.PositionalWindow.positionalWindowClaim_determined`/`_monotone`
+    and `Log.endurance_construction`, the route `Log`'s
     `rangeClaim_enduring_exists` takes for the fixed window's fold. -/
 theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (μ : PositionalMeasure M Entry) (finalize : ∀ {a b : Nat}, M a b → V) (a b : Nat) (v : V) :
@@ -210,17 +210,17 @@ theorem checkedFixed_sound {Comm : Type} (Γ : Factoring.Commitment (prefixGrowt
       Factoring.Monotone (prefixGrowth Entry) (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) ∧
       Verifiable oracle () Γ.C (prefixGrowth Entry).grow
         (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v)) :=
-  ⟨Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
-    Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
+  ⟨Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
+    Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v,
     endurance_construction Γ (denote Context (PositionalTerm.checkedFixed (Γm := Γm) μ finalize a b v))
-      (Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
-      (Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
+      (Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v)
+      (Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v)⟩
 
 /-! ## CONTEXT-BLINDNESS — no term reads the context at the empty record
 
 A world read folds a measure that reads the context, but over the empty
 record every window is empty and its fold is the unit whatever the measure
-(`Monimic.Positional.positionalFold_nil`). So every term's denotation is
+(`Log.Positional.positionalFold_nil`). So every term's denotation is
 determined at the empty record, and no term denotes a claim that reads the
 context there, such as "the context is this one". -/
 
@@ -273,7 +273,7 @@ theorem no_term_denotes_context_claim {M : Nat → Nat → Type} {Γm : Position
     `measureOf hh`: not merely of *some* term, but of this one, so that a
     caller can go on to compute with it rather than eliminate an opaque
     bound variable. The content is
-    `Monimic.Positional.positionalFold_measureOf` (the forward half of
+    `Log.Positional.positionalFold_measureOf` (the forward half of
     `isLocalHom_iff_fold`), which is what identifies the term's fold with `hh`
     at every record and window. -/
 theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
@@ -292,7 +292,7 @@ theorem coverage {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     way: the claim "`a ≤ w.length` and `finalize (hh a w.length w) = v`" is
     the denotation of the specific `checkedMoving` term at `measureOf hh`,
     not an existential witness. Over `flat` and `ofListHom h`, for a list
-    homomorphism `h` (`Monimic.Positional.IsListHom`), it reads the whole
+    homomorphism `h` (`Log.Positional.IsListHom`), it reads the whole
     record's summary `[0, now)`. -/
 theorem coverage_moving {hh : Summary M Entry} (hhh : IsLocalPositionalHom Γm hh)
     (finalize : ∀ {a b : Nat}, M a b → V) (a : Nat) (v : V) :
@@ -385,7 +385,7 @@ theorem adequacy_nominative (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry)
         positionalFold (flat (listMonoid Context)) (fun _ (_ : Entry) => [ξ]) [e] 0 1 hab hb = [ξ] :=
       fun hab hb => by
         rw [positionalFold_flat (listMonoid Context) (fun _ => [ξ]) [e] hab hb,
-          Monimic.Grammar.rangeFold_singleton]
+          Log.rangeFold_singleton]
     show (∃ (hab : 0 ≤ 1) (hb : 1 ≤ [e].length),
       positionalFold (flat (listMonoid Context)) (fun _ (_ : Entry) => [ξ]) [e] 0 1 hab hb = [ξ₁])
         ↔ ξ = ξ₁
@@ -403,12 +403,12 @@ theorem adequacy_nominative (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') (e : Entry)
     rw [positionalMovingClaim_flat_iff (listMonoid Context) (fun _ => [ξ]) (fun l => l) 0 [ξ₁],
       List.drop_zero]
     exact ⟨fun h => h.2, fun h => ⟨Nat.zero_le _, h⟩⟩
-  have hfm := Instance.PositionalWindow.positionalWindowClaim_monotone (flat (listMonoid Entry))
+  have hfm := Log.PositionalWindow.positionalWindowClaim_monotone (flat (listMonoid Entry))
     Context (fun _ e' => [e']) (fun {_ _} l => List.isEmpty l) 0 1 false
   refine ⟨⟨rfl, fun _ _ _ => Iff.rfl, hfm⟩, ⟨rfl, fun _ _ _ => Iff.rfl, hfm⟩,
     ⟨rfl, fun _ _ _ => Iff.rfl, hmov ξ₁⟩, ⟨rfl, fun _ _ _ => Iff.rfl, hmov ξ₁⟩,
     ⟨ξ₁, rfl, fun hd => hne ((hfix ξ₂).mp ((hd [e] ξ₁ ξ₂).mp ((hfix ξ₁).mpr rfl))).symm,
-      fun w w' ξ hφ hext => Instance.PositionalWindow.positionalWindowClaim_monotone
+      fun w w' ξ hφ hext => Log.PositionalWindow.positionalWindowClaim_monotone
         (flat (listMonoid Context)) Context (fun _ (_ : Entry) => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁]
         w w' ξ hφ hext⟩,
     ⟨ξ₁, rfl, fun hd => ?_, fun hm => ?_⟩⟩
@@ -445,20 +445,20 @@ theorem degenerate_determined_and_monotone {M' V : Type} (Γflat : FoldMonoid M'
     sends a `checkedFixed` term to `positionalWindowClaim` by its own. -/
 theorem compactPrefixClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (n : Nat) (v : List (Block × Dg)) :
-    Instance.Consistency.compactPrefixClaim Context comb leafOf n v
+    Log.Consistency.compactPrefixClaim Context comb leafOf n v
       = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
           (compactMeasure leafOf) compactFinalize 0 n v) :=
   rfl
 
 /-- **The root claim is denoted.** The same term at the root finalizer
-    `Instance.Consistency.compactRoot` — the single digest a Certificate
+    `Log.Consistency.compactRoot` — the single digest a Certificate
     Transparency verifier holds — denotes `compactRootClaim`. -/
 theorem compactRootClaim_denoted {Dg : Type} (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (n : Nat) (r : Dg) :
-    Instance.Consistency.compactRootClaim Context comb emptyRoot leafOf n r
+    Log.Consistency.compactRootClaim Context comb emptyRoot leafOf n r
       = denote Context (PositionalTerm.checkedFixed (Γm := compactMonoid comb)
-          (compactMeasure leafOf) (Instance.Consistency.compactRoot comb emptyRoot) 0 n r) :=
+          (compactMeasure leafOf) (Log.Consistency.compactRoot comb emptyRoot) 0 n r) :=
   rfl
 
 end PositionalGrammar
-end Monimic
+end Log

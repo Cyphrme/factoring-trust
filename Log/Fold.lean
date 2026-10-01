@@ -24,13 +24,14 @@ namespace Log
 
 open Factoring
 
+section Fold
+
 variable {Entry Context : Type}
 
 /-! ## The fold monoid
 
 No Mathlib: a bare structure standing in for Mathlib's `Monoid`, carrying exactly the
-three laws the split lemma (`foldAll_append`) needs and nothing else — `Instance/`
-stays Mathlib-free unless `Instance.Identity` already imports it, and it does not. -/
+three laws the split lemma (`foldAll_append`) needs and nothing else. -/
 
 /-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Verification.AtTheLog`'s `⊑` is: the three
     laws as explicit fields rather than a borrowed typeclass. -/
@@ -84,6 +85,12 @@ def listMonoid (E : Type) : FoldMonoid (List E) where
   assoc := fun a b c => List.append_assoc a b c
   id_left := fun a => List.nil_append a
   id_right := fun a => List.append_nil a
+
+end Fold
+
+/-! ## The fold over a window -/
+
+section Range
 
 variable {Entry : Type}
 
@@ -146,5 +153,7 @@ theorem rangeFold_singleton {M : Type} (Γm : FoldMonoid M) (μ : Entry → M) (
     rangeFold Γm μ [e] 0 1 = μ e := by
   show foldAll Γm μ ((([e] : Record Entry).take 1).drop 0) = μ e
   simp [foldAll_singleton]
+
+end Range
 
 end Log

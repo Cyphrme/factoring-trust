@@ -1,10 +1,10 @@
 import Effective.Profiles
-import Monimic.PositionalGrammar
+import Log.PositionalGrammar
 
 /-!
 # Effective.PositionalHonest — a term's profile never over-claims
 
-A positional term's kind declares a profile (`Monimic.PositionalGrammar.
+A positional term's kind declares a profile (`Log.PositionalGrammar.
 PositionalTerm.profile`): a record read declares determination, a fixed
 window monotonicity, a checked term certifiability given the context. This
 module states what it means for that declaration to be honest and proves that
@@ -43,9 +43,9 @@ an entry lies in a window is an honest checked term (`windowMemberTerm`).
 
 namespace Effective.PositionalHonest
 
-open Factoring Effective Instance.QueryProof
-open Monimic.Positional
-open Monimic.PositionalGrammar (PositionalTerm denote positionalMovingClaim
+open Factoring Effective Log Log.QueryProof
+open Log.Positional
+open Log.PositionalGrammar (PositionalTerm denote positionalMovingClaim
   positionalMovingClaim_flat_iff foldAll_list_id)
 
 variable {Entry Context : Type}
@@ -68,16 +68,16 @@ theorem term_positive_sound {M : Nat → Nat → Type} {Γm : PositionalMonoid M
     positiveSignature t.profile (denote Context t) := by
   cases t with
   | checkedFixed μ finalize a b v =>
-      exact ⟨fun _ => Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
-        fun _ => Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v⟩
+      exact ⟨fun _ => Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
+        fun _ => Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v⟩
   | uncheckedFixed μ finalize a b v =>
-      exact ⟨fun _ => Instance.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
-        fun _ => Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v⟩
+      exact ⟨fun _ => Log.PositionalWindow.positionalWindowClaim_determined Γm Context μ finalize a b v,
+        fun _ => Log.PositionalWindow.positionalWindowClaim_monotone Γm Context μ finalize a b v⟩
   | checkedMoving μ finalize a v => exact ⟨fun _ _ _ _ => Iff.rfl, (fun h => nomatch h)⟩
   | uncheckedMoving μ finalize a v => exact ⟨fun _ _ _ _ => Iff.rfl, (fun h => nomatch h)⟩
   | worldFixed μ finalize a b v =>
       exact ⟨(fun h => nomatch h), fun _ w w' ξ hφ hext =>
-        Instance.PositionalWindow.positionalWindowClaim_monotone Γm Context
+        Log.PositionalWindow.positionalWindowClaim_monotone Γm Context
           (fun i e => μ i e ξ) finalize a b v w w' ξ hφ hext⟩
   | worldMoving _ _ _ _ => exact ⟨(fun h => nomatch h), (fun h => nomatch h)⟩
 

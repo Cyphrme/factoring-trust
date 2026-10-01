@@ -33,7 +33,7 @@ open Lean Elab Command
 /-- This project's libraries: the module roots every scan treats as the
     project's own. -/
 def projectRoots : Array Name :=
-  #[`Core, `Log, `Effective, `Monimic, `Docimastic, `Instance, `Checks]
+  #[`Core, `Log, `Effective, `Docimastic, `Instance, `Checks]
 
 /-- The roots of the dependencies an imported module may come from: Lean's
     own, and Mathlib with the packages it brings. -/

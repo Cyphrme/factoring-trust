@@ -267,6 +267,6 @@ theorem stuck_lift_hypotheses_inhabited :
   obtain ⟨embed, hE, hinj⟩ :=
     exists_computable_injective_embed (Entry := Entry) (Factoring.Record Entry)
   exact ⟨embed, id, hE, hinj, Computable.id, fun _ _ h => h,
-    Factoring.idCommitment, Computable.id⟩
+    Log.idCommitment, Computable.id⟩
 
 end Effective.Lifting

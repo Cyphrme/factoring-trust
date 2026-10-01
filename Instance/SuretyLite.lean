@@ -26,7 +26,7 @@ not to this witness.
 
 namespace Instance.SuretyLite
 
-open Factoring
+open Factoring Log
 open Docimastic
 
 variable {Entry Context : Type}

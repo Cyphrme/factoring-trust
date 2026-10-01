@@ -1,7 +1,7 @@
 import Core
 import Log
 import Effective
-import Monimic
+import Log
 import Docimastic
 import Instance
 import Checks.Roots
@@ -152,22 +152,22 @@ info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classi
 #print axioms Factoring.presence_endures_iff_erases_nothing
 
 /--
-info: 'Monimic.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.denote_context_blind_empty
+#print axioms Log.PositionalGrammar.denote_context_blind_empty
 
 /--
-info: 'Monimic.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.no_term_denotes_context_claim
+#print axioms Log.PositionalGrammar.no_term_denotes_context_claim
 
 /--
-info: 'Instance.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.count_certCost
+#print axioms Log.PositionalWindow.count_certCost
 
 /--
 info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -376,148 +376,148 @@ info: 'Effective.Profiles.sound_rules_belowG' depends on axioms: [propext, Class
 #print axioms Effective.Profiles.sound_rules_belowG
 
 /--
-info: 'Monimic.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+info: 'Log.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.Positional.isLocalHom_iff_fold
+#print axioms Log.Positional.isLocalHom_iff_fold
 
 /--
-info: 'Monimic.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.representation
+#print axioms Log.PositionalBoundary.representation
 
 /--
-info: 'Monimic.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalBoundary.representation_fold' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.representation_fold
+#print axioms Log.PositionalBoundary.representation_fold
 
 /--
-info: 'Monimic.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.compactMonoid
+#print axioms Log.PositionalBoundary.compactMonoid
 
 /--
-info: 'Monimic.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.compactRange_prefix_le
+#print axioms Log.PositionalBoundary.compactRange_prefix_le
 
 /--
-info: 'Monimic.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalBoundary.peak_count_not_flat
+#print axioms Log.PositionalBoundary.peak_count_not_flat
 
 /--
-info: 'Instance.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixClaim
+#print axioms Log.Consistency.compactPrefixClaim
 
 /--
-info: 'Instance.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixScheme_certLen
+#print axioms Log.Consistency.compactPrefixScheme_certLen
 
 /--
-info: 'Instance.Consistency.compactRoot' does not depend on any axioms
+info: 'Log.Consistency.compactRoot' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactRoot
+#print axioms Log.Consistency.compactRoot
 
 /--
-info: 'Instance.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.extends_of_accepted
+#print axioms Log.Consistency.extends_of_accepted
 
 /--
-info: 'Instance.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.entriesComb_rootBinding
+#print axioms Log.Consistency.entriesComb_rootBinding
 
 /--
-info: 'Instance.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalWindow.positionalWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.positionalWindow_representation
+#print axioms Log.PositionalWindow.positionalWindow_representation
 
 /--
-info: 'Instance.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.compactWindow_representation
+#print axioms Log.PositionalWindow.compactWindow_representation
 
 /--
-info: 'Instance.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.accepted_verifies
+#print axioms Log.PositionalWindow.accepted_verifies
 
 /--
-info: 'Instance.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.compact_nonOverRevealing
+#print axioms Log.PositionalWindow.compact_nonOverRevealing
 
 /--
-info: 'Monimic.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.coverage
+#print axioms Log.PositionalGrammar.coverage
 
 /--
-info: 'Monimic.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.coverage_moving
+#print axioms Log.PositionalGrammar.coverage_moving
 
 /--
-info: 'Monimic.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.adequacy_nominative
+#print axioms Log.PositionalGrammar.adequacy_nominative
 
 /--
-info: 'Monimic.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalGrammar.checkedFixed_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Monimic.PositionalGrammar.checkedFixed_sound
+#print axioms Log.PositionalGrammar.checkedFixed_sound
 
 /--
-info: 'Instance.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.positionalWindowScheme_certCost
+#print axioms Log.PositionalWindow.positionalWindowScheme_certCost
 
 /--
-info: 'Instance.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
+info: 'Log.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.PositionalWindow.list_not_foldBounded
+#print axioms Log.PositionalWindow.list_not_foldBounded
 
 /--
-info: 'Instance.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
+info: 'Log.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.OffImage.positionalWindowScheme_not_imageSound
+#print axioms Log.OffImage.positionalWindowScheme_not_imageSound
 
 /--
-info: 'Instance.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compact_foldBounded
+#print axioms Log.Consistency.compact_foldBounded
 
 /--
-info: 'Instance.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms Instance.Consistency.compactPrefixScheme_certCost
+#print axioms Log.Consistency.compactPrefixScheme_certCost
 
 /--
 info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -801,7 +801,7 @@ Boundary: —
 
 namespace Checks
 
-open Factoring
+open Factoring Log
 
 /-- (a) `exists_undetermined_claim` at `Context := Bool`: `Determined` is a
     genuine restriction over a genuinely two-valued context, not a vacuous
@@ -1093,12 +1093,12 @@ end TwoRecord
 example :
     ∃ ξ₁ : Bool,
       ¬ Factoring.Determined
-        (Monimic.PositionalGrammar.denote Bool
-          (Monimic.PositionalGrammar.PositionalTerm.worldFixed
-            (Γm := Monimic.Positional.flat (Instance.QueryProof.listMonoid Bool))
+        (Log.PositionalGrammar.denote Bool
+          (Log.PositionalGrammar.PositionalTerm.worldFixed
+            (Γm := Log.Positional.flat (Log.listMonoid Bool))
             (fun _ (_ : ℕ) ξ => [ξ]) (fun {_ _} l => l) 0 1 [ξ₁])) := by
   obtain ⟨-, -, -, -, ⟨ξ₁, -, hnd, -⟩, -⟩ :=
-    Monimic.PositionalGrammar.adequacy_nominative (Entry := ℕ) (Context := Bool)
+    Log.PositionalGrammar.adequacy_nominative (Entry := ℕ) (Context := Bool)
       ⟨true, false, by decide⟩ (0 : ℕ)
   exact ⟨ξ₁, hnd⟩
 
@@ -1109,7 +1109,7 @@ and one that cannot be -/
     carries its checker: its denotation is computably certifiable. -/
 example :
     Factoring.Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
-      (Monimic.PositionalGrammar.denote Bool
+      (Log.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).term) :=
   (Effective.PositionalHonest.windowMemberTerm (Entry := ℕ) (Context := Bool) 3 0 2).honest rfl
 
@@ -1118,7 +1118,7 @@ example :
 example :
     ¬ Effective.PositionalHonest.checkSignature (Entry := ℕ) (Context := Bool)
       (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool)).profile
-      (Monimic.PositionalGrammar.denote Bool
+      (Log.PositionalGrammar.denote Bool
         (Effective.PositionalHonest.checkedFixedAttempt (Entry := ℕ) (Context := Bool))) :=
   Effective.PositionalHonest.checkedFixed_cannot_overclaim
 
@@ -1158,12 +1158,12 @@ example :
     predicate — over the flat list monoid at `Entry := Bool`, with
     `someCommitment`'s `none` as the digest no record produces. -/
 example :=
-  Instance.OffImage.positionalWindowScheme_not_imageSound
-    (Monimic.Positional.flat (Instance.QueryProof.listMonoid Bool))
-    Instance.OffImage.someCommitment Instance.Window.binaryCover Bool
+  Log.OffImage.positionalWindowScheme_not_imageSound
+    (Log.Positional.flat (Log.listMonoid Bool))
+    Log.OffImage.someCommitment Log.Window.binaryCover Bool
     (fun _ e => [e]) (fun x => x) (Nat.zero_le 4)
-    Instance.Window.Aligned Instance.Window.binaryCover_aligned
-    none Instance.OffImage.someCommitment_none_off_image
+    Log.Window.Aligned Log.Window.binaryCover_aligned
+    none Log.OffImage.someCommitment_none_off_image
 
 /-! ### (n) a compound tag: two honest atoms under the connective rule -/
 
@@ -1250,10 +1250,10 @@ example : ∀ e : ℕ, Factoring.Verifiable oracle () (idCommitment (Entry := �
 /-! ### (r) positional context-blindness at `Context := Bool` -/
 
 /-- No positional term denotes "the context is `true`", at any carrier. -/
-example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Monimic.Positional.PositionalMonoid M} :
-    ¬ ∃ t : @Monimic.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
-        Monimic.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
-  Monimic.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
+example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Log.Positional.PositionalMonoid M} :
+    ¬ ∃ t : @Log.PositionalGrammar.PositionalTerm Entry Bool M Γm V,
+        Log.PositionalGrammar.denote Bool t = fun _ ξ => ξ = true :=
+  Log.PositionalGrammar.no_term_denotes_context_claim true false (by decide)
 
 /-! ### (s) the count row at a concrete opener -/
 
@@ -1261,17 +1261,17 @@ example {Entry V : Type} {M : Nat → Nat → Type} {Γm : Monimic.Positional.Po
     commitment and the binary cover: an accepted count certificate costs at most
     the cover's openings times `log₂ (b − a) + 1` bits. -/
 example (p : ℕ → Bool) (a b : Nat) (w : Record ℕ)
-    (c : List (Σ _ : Instance.Window.Block, Nat))
-    (hacc : (Instance.PositionalWindow.positionalWindowScheme
-      (Monimic.Positional.flat Instance.PositionalWindow.countMonoid) idCommitment
-      (Instance.Consistency.honestOpener _ idCommitment (Instance.PositionalWindow.countMeasure p))
-      Instance.Window.binaryCover Bool (Instance.PositionalWindow.countMeasure p) (fun n => n)
+    (c : List (Σ _ : Log.Window.Block, Nat))
+    (hacc : (Log.PositionalWindow.positionalWindowScheme
+      (Log.Positional.flat Log.PositionalWindow.countMonoid) idCommitment
+      (Log.Consistency.honestOpener _ idCommitment (Log.PositionalWindow.countMeasure p))
+      Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
       a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
       (idCommitment.C w) c) :
-    Instance.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
-      Instance.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
-  Instance.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
-    (fun _ _ _ _ => trivial) (Instance.Consistency.honestOpener_sound _ _ _) w c hacc
+    Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+      Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
+  Log.PositionalWindow.count_certCost idCommitment _ p _ Bool (fun n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Log.Consistency.honestOpener_sound _ _ _) w c hacc
 
 /-! ### (t) the least design, at the computable stratum
 
@@ -1384,7 +1384,7 @@ write-once check exists (certifiable and monotone), and "is `0`"'s does
 not (certifiable, but not monotone — a genuine restriction on both sides
 of the conjunction `writeOnce_iff` rearranges). -/
 
-open Factoring in
+open Factoring Log in
 example :
     Verifiable oracle () id (⟨(· ≤ ·), Nat.le_refl⟩ : Growth ℕ).grow
       (fun (_ : ℕ) (_ : Unit) => True) ∧

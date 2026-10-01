@@ -1,13 +1,13 @@
-import Monimic.Grammar
-import Instance.Window
+import Log.Fold
+import Log.Window
 
 /-!
-# Monimic.Positional — summaries typed by where they sit
+# Log.Positional — summaries typed by where they sit
 
 The position-free development summarizes a window of a record by a value of
-one type `M`, the same type wherever the window sits: `Instance.QueryProof.
-FoldMonoid` supplies the combine, `foldAll`/`Monimic.Grammar.rangeFold`/
-`Instance.Window.blockFold` fold a measure `μ : Entry → M` over the window's
+one type `M`, the same type wherever the window sits: `Log.QueryProof.
+FoldMonoid` supplies the combine, `foldAll`/`Log.rangeFold`/
+`Log.Window.blockFold` fold a measure `μ : Entry → M` over the window's
 entries, and `IsListHom` (below) names the functions those folds are — the
 monoid homomorphisms out of the free monoid `Record`. This module
 types the summary by its endpoints instead: `M : Nat → Nat → Type`, with
@@ -100,12 +100,12 @@ definitionally equal reduces away by Lean's K-like reduction for `Eq`, which
 is what lets `positionalFold_split` close with `rfl` after the rewrites.
 -/
 
-namespace Monimic
+namespace Log
 namespace Positional
 
 open Factoring
-open Instance.QueryProof
-open Monimic.Grammar
+open Log.QueryProof
+open Log
 
 variable {Entry : Type}
 
@@ -121,7 +121,7 @@ window is `[]`, the whole record is one slice, adjacent slices concatenate,
 and a window grows on the right by one entry. -/
 
 /-- The entries of `w` in the window `[a, b)`, framed take-then-drop exactly as
-    `Monimic.Grammar.rangeFold` frames the entries it folds, so `rangeFold` is
+    `Log.rangeFold` frames the entries it folds, so `rangeFold` is
     `foldAll` over a slice by `rfl` (`rangeFold_eq_foldAll_slice`). -/
 def slice (w : Record Entry) (a b : Nat) : Record Entry := (w.take b).drop a
 
@@ -182,8 +182,8 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
     "Bounds-scoped, not total"). Every existing use in this development
     composes only along windows that are already ordered by construction —
     `positionalFoldAux_add`'s three points are `a ≤ a + n ≤ a + (n + m)`, and
-    every certificate concatenation in `Monimic.PositionalBoundary` and
-    `Instance.PositionalWindow` chains through `Consecutive`-laid-out
+    every certificate concatenation in `Log.PositionalBoundary` and
+    `Log.PositionalWindow` chains through `Consecutive`-laid-out
     ranges — so the hypotheses are supplied by `omega` from context at every
     call site and nothing proved over these laws is lost. A `FoldMonoid`
     is the instance whose carrier ignores both positions (`flat`, whose laws
@@ -283,7 +283,7 @@ theorem positionalFold_eq_aux (μ : PositionalMeasure M Entry) (w : Record Entry
 
 /-- The positional fold of a width-one window is exactly the measure's own
     value there — the base case any extraction reduces to (used by
-    `Monimic.PositionalBoundary`'s strictness witness). -/
+    `Log.PositionalBoundary`'s strictness witness). -/
 theorem positionalFold_one (μ : PositionalMeasure M Entry) (w : Record Entry) (i : Nat)
     (hw : i < w.length) :
     positionalFold Γm μ w i (i + 1) (Nat.le_succ i) hw = μ i (w[i]'hw) := by
@@ -636,7 +636,7 @@ theorem positionalFoldAux_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry �
       rw [ih (by omega), slice_succ w (Nat.le_add_right a n) (by omega), foldAll_append,
         foldAll_singleton]
 
-/-- Under `flat`, the positional fold is `Monimic.Grammar.rangeFold`. -/
+/-- Under `flat`, the positional fold is `Log.rangeFold`. -/
 theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
     (w : Record Entry) {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
     positionalFold (flat Γflat) (fun _ e => μ e) w a b hab hb = rangeFold Γflat μ w a b := by
@@ -645,12 +645,12 @@ theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M
   rfl
 
 /-- Under `flat`, the positional fold of a present block is
-    `Instance.Window.blockFold` — the bridge a positional window construction
-    uses to recover the flat `Instance.Window` scheme as its position-forgotten case. -/
+    `Log.Window.blockFold` — the bridge a positional window construction
+    uses to recover the flat `Log.Window` scheme as its position-forgotten case. -/
 theorem positionalFold_flat_blockFold {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M)
-    (w : Record Entry) (blk : Instance.Window.Block) (hp : blk.1 + blk.2 ≤ w.length) :
+    (w : Record Entry) (blk : Log.Window.Block) (hp : blk.1 + blk.2 ≤ w.length) :
     positionalFold (flat Γflat) (fun _ e => μ e) w blk.1 (blk.1 + blk.2) (Nat.le_add_right _ _) hp
-      = Instance.Window.blockFold Γflat μ w blk := by
+      = Log.Window.blockFold Γflat μ w blk := by
   rw [positionalFold_flat]
   show foldAll Γflat μ ((w.take (blk.1 + blk.2)).drop blk.1)
     = foldAll Γflat μ ((w.drop blk.1).take blk.2)
@@ -715,10 +715,10 @@ theorem foldAll_eq_of_isListHom {M : Type} (Γm : FoldMonoid M) (h : Record Entr
 
 /-! ## The positional window interface — signatures only, nothing implemented
 
-What `Instance.Window`'s block interface becomes over `M : Nat → Nat → Type`,
+What `Log.Window`'s block interface becomes over `M : Nat → Nat → Type`,
 written down here because the block arithmetic is the cost the generalization
 is measured against. The judgement: **the arithmetic is untouched.**
-`Instance.Window.Block`, `Consecutive`, `Decomposition` (all five fields),
+`Log.Window.Block`, `Consecutive`, `Decomposition` (all five fields),
 `binaryCover`, `Aligned`, and every counting lemma mention positions and
 lengths only — no `M` appears in them — so they carry over verbatim. What
 changes is confined to the three declarations that mention `M`, and to the
@@ -766,7 +766,7 @@ the identity for the recombination to ignore it, which `e` is.
 The obligation the calculus's boundary claim rests on: from *any* sound
 scheme over arbitrary windows extract a local positional homomorphism, so
 every such scheme is one of the calculus's. Its shape here is
-a coverage statement's (`Monimic.PositionalGrammar.coverage_moving`) over
+a coverage statement's (`Log.PositionalGrammar.coverage_moving`) over
 `IsLocalPositionalHom`. The scheme's data, over a commitment `Γ : Commitment Entry Comm`
 and a value type `Val`:
 
@@ -775,7 +775,7 @@ and a value type `Val`:
   which is what "a window query" means, not a hypothesis added to it;
 - a **certificate** type `Cert := List (Σ a b, M a b)`, a list of opened
   windows with their summaries over some position-indexed carrier
-  (`BlockOpener` above; the current position-free `Instance.Window.
+  (`BlockOpener` above; the current position-free `Log.Window.
   BlockOpener` cannot host this, since it has no position in its codomain to
   extract into);
 - a **verifier** `V : Comm → (a b : Nat) → Cert → Val → Prop`;
@@ -820,4 +820,4 @@ own, since `finalize (σ a b w) = q a b w = q a b w' = finalize (σ a b w')`.
 -/
 
 end Positional
-end Monimic
+end Log
