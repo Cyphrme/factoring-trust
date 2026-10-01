@@ -125,7 +125,7 @@ Incompressibility: —
 Erasure: Endurance, the characterization's sufficiency
 Admission: Endurance
 Refutation: the characterization's sufficiency
-Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
+Equivocation: Determination, Incompressibility, Admission, the characterization's sufficiency
 Grounding: Determination
 Least owed: —
 Conservation: —
@@ -239,21 +239,6 @@ info: 'Factoring.characterization' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.characterization
-
-/--
-info: @Factoring.characterization_of_writeOnce : ∀ {R X : Type} {S : Factoring.Stratum},
-  S.Closed →
-    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
-      (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          ∀ (φ : R → X → Prop),
-            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
----
-info: 'Factoring.characterization_of_writeOnce' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.characterization_of_writeOnce
 
 /--
 info: @Factoring.snapshot : ∀ {R X : Type} {S : Factoring.Stratum},

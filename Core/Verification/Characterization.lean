@@ -19,10 +19,11 @@ The module proves it in the order the dependencies run.
 3. **Admission** (`writeOnce_iff`), the base case: at the identity
    commitment, a check made once, when the record is admitted, keeps the claim
    at every later record exactly when the claim is certifiable and monotone.
-   It holds at every stratum, with no closure, and nothing below feeds it.
-4. **The characterization** at any commitment, and its snapshot leg
-   (`snapshot`), which is the characterization at the discrete growth, where a
-   record grows only into itself, over an injective commitment.
+   It holds at every stratum, with no closure.
+4. **The characterization** at any commitment is Admission moved across the
+   commitment, and the three regularity hypotheses pay for that move. Its
+   snapshot leg (`snapshot`) is the characterization at the discrete growth,
+   where a record grows only into itself, over an injective commitment.
 
 Around them: certifiability as determination plus a checker for the record's
 projection (`certifiable_iff`), and at the oracle as determination alone
@@ -206,44 +207,18 @@ end Verifier
     function is admissible in a closed stratum `S` and whose extension check is
     a verifier predicate there, a claim has an enduring scheme in `S` iff it is
     certifiable in `S` and monotone over `G`. Determination is not a separate
-    condition: certifiability entails it (`Certifiable.determined`). -/
+    condition: certifiability entails it (`Certifiable.determined`).
+
+    At the identity commitment the characterization holds at every stratum
+    with no hypothesis: a check made once at admission keeps a claim exactly
+    when the claim is certifiable and monotone (Admission, `writeOnce_iff`).
+    At any other commitment it follows by moving the verifier across the
+    commitment, and the three regularity hypotheses are what that move uses:
+    one way, the verifier is read at the record's commitment (`hC`); the
+    other, it is the enduring verifier, which checks the extension proof
+    (`hVC`), sound by monotonicity. -/
 theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  refine ⟨fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩, ?_⟩
-  rintro ⟨⟨W, eW, Chk, hChk, hφ⟩, hm⟩
-  refine ⟨⟨R × W × Γ.VCProof, S.prod eR (S.prod eW eπ), enduringVerifier Γ Chk, ?_,
-    fun w ξ h => ?_⟩, enduringVerifier_sound Γ hφ hm⟩
-  · -- `Chk` along `p ↦ (p.2.1, p.2.2.1)`, `VC` along `p ↦ (C p.2.1, p.1, p.2.2.2)`,
-    -- joined by `∧`.
-    exact hS.dec_and
-      (hS.dec_comp (f := fun p : Comm × (R × W × Γ.VCProof) => (p.2.1, p.2.2.1))
-        hChk (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
-          (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
-      (hS.dec_comp
-        (f := fun p : Comm × (R × W × Γ.VCProof) => (Γ.C p.2.1, p.1, p.2.2.2))
-        hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-          (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
-  · obtain ⟨t, ht⟩ := (hφ w ξ).mp h
-    obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
-    exact ⟨(w, t, π), ht, hπ⟩
-
-/-- **The characterization, from Admission.** The same statement, reached by
-    changing the commitment: under the closure, the admissible commitment
-    function and the decided extension check, a scheme over the commitment is
-    one over the record itself and back, and over the record itself the
-    characterization is Admission (`writeOnce_iff`). One way, the verifier is
-    read at the record's commitment; the other, it is the enduring verifier
-    whose checker is the scheme over the record, sound by monotonicity. It is
-    kept beside the characterization rather than as its proof: the law
-    registry charges a law that uses the characterization by what the
-    characterization's own proof reaches, and this route reaches Admission
-    where the direct proof reaches Certifiability (`Checks.Laws`). -/
-theorem characterization_of_writeOnce (hS : S.Closed) {G : Growth R} {Comm : Type}
-    {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
     (φ : R → X → Prop) :
