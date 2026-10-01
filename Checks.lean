@@ -1,7 +1,6 @@
 import Core
 import Log
 import Effective
-import Transport
 import Monimic
 import Docimastic
 import Instance
@@ -26,13 +25,13 @@ instances here show the parameters' hypotheses are jointly satisfiable.
 ## Why this library, and not one of the six
 
 The flagships checked below span all six of the project's libraries
-(`Core`, `Monimic`, `Docimastic`, `Effective`, `Transport`, `Instance`), and
+(`Core`, `Log`, `Monimic`, `Docimastic`, `Effective`, `Instance`), and
 each of the six is layered so that none imports all the others — `Core` in
 particular stays import-free of everything downstream, by design
 (`Core.lean`'s own TCB note). A file living inside any one of them could not
 import the rest without breaking that layering. `Checks` sits above all six
-instead, and imports every one of them: `Core`, `Monimic`, `Docimastic`,
-`Effective`, `Transport` and `Instance` for the flagship footprints above,
+instead, and imports every one of them: `Core`, `Log`, `Monimic`, `Docimastic`,
+`Effective` and `Instance` for the flagship footprints above,
 the same `Instance` import also letting the wider axiom scan below actually
 see its declarations. It is its own default-built `lean_lib` target
 (`lakefile.toml`) so `lake build` always re-runs it.
@@ -213,10 +212,34 @@ info: 'Docimastic.distance_diamond_shared' depends on axioms: [propext, Quot.sou
 #print axioms Docimastic.distance_diamond_shared
 
 /--
-info: 'Transport.forced_of_readsLift' depends on axioms: [propext]
+info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Transport.forced_of_readsLift
+#print axioms Factoring.forced_of_readsLift
+
+/--
+info: 'Factoring.conservation_determined_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_determined_iff
+
+/--
+info: 'Factoring.conservation_monotone_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_monotone_iff
+
+/--
+info: 'Factoring.conservation_certifiable_iff' depends on axioms: [Quot.sound]
+-/
+#guard_msgs in
+#print axioms Factoring.conservation_certifiable_iff
+
+/--
+info: 'Factoring.divergence_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#print axioms Factoring.divergence_monotone
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -225,22 +248,16 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #print axioms Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
-info: 'Transport.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
+info: 'Factoring.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
 -/
 #guard_msgs in
-#print axioms Transport.neutral_cannot_cure
+#print axioms Factoring.enduringScheme_imageSound_iff
 
 /--
-info: 'Transport.enduringScheme_imageSound_iff' depends on axioms: [Classical.choice]
+info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Transport.enduringScheme_imageSound_iff
-
-/--
-info: 'Transport.LiftChain.verifierOf_spec' does not depend on any axioms
--/
-#guard_msgs in
-#print axioms Transport.LiftChain.verifierOf_spec
+#print axioms Factoring.LiftChain.verifierOf_spec
 
 /--
 info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -249,16 +266,10 @@ info: 'Effective.Lifting.lift_snapshot_scheme_of_certifiable' depends on axioms:
 #print axioms Effective.Lifting.lift_snapshot_scheme_of_certifiable
 
 /--
-info: 'Transport.liftedAndVerifier_imageSound' does not depend on any axioms
+info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
 -/
 #guard_msgs in
-#print axioms Transport.liftedAndVerifier_imageSound
-
-/--
-info: 'Transport.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
--/
-#guard_msgs in
-#print axioms Transport.LiftChain.andScheme_enduringSound
+#print axioms Factoring.LiftChain.andScheme_enduringSound
 
 /--
 info: 'Effective.HonestGrammar.HonestTerm.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -725,16 +736,10 @@ info: 'Factoring.writeOnce_iff' does not depend on any axioms
 #print axioms Factoring.writeOnce_iff
 
 /--
-info: 'Instance.Identity.oneView_agreement_undetermined' depends on axioms: [propext]
+info: 'Factoring.oneView_agreement_undetermined' does not depend on any axioms
 -/
 #guard_msgs in
-#print axioms Instance.Identity.oneView_agreement_undetermined
-
-/--
-info: 'Instance.Identity.divergence_enduring' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#print axioms Instance.Identity.divergence_enduring
+#print axioms Factoring.oneView_agreement_undetermined
 
 /--
 info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -817,7 +822,7 @@ Incompressibility: —
 Erasure: Endurance, the characterization's sufficiency
 Admission: Endurance
 Refutation: the characterization's sufficiency
-Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
+Equivocation: —
 Grounding: Determination
 Least owed: —
 Conservation: —
@@ -848,7 +853,6 @@ example : ¬ Factoring.Certifiable Effective.computable (inferInstance : Primcod
     (Effective.NonCertifiable.stuckClaim (Entry := ℕ) Bool) :=
   Effective.NonCertifiable.stuckClaim_not_certifiable Bool
 
-open Transport in
 /-- (c), first half: `readsLift_of` at concrete alphabets (`EA := Bool`,
     `EB := Record Bool`) with a concrete injective carrier (`id`) and a
     non-constant verifier that accepts exactly the record `[true]` — every
@@ -864,7 +868,6 @@ example : ReadsLift (EA := Bool) (EB := Record Bool) (CommA := Record Bool)
     rejects `[false]`. -/
 example : ¬ (fun (h : Record Bool) (_ : Unit) => h = [true]) [false] () := by decide
 
-open Transport in
 /-- (c), second half: `liftingScheme_enduringSound` at the same concrete
     alphabets and non-constant verifier, over the computable identity
     commitment as the concrete `Γ`. -/
@@ -874,7 +877,8 @@ example :
         id id (V := fun h (_ : Unit) => h = [true]) (ψ := fun w => w = [true])
         (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
         (idCommitment (Entry := Record Bool))) :=
-  liftingScheme_enduringSound (Context := Unit) id id (fun h (_ : Unit) => h = [true])
+  liftingScheme_enduringSound (Context := Unit) prefix_erases_nothing id id
+    (fun h (_ : Unit) => h = [true])
     (fun _ hψ => ⟨(), hψ⟩) (fun h _ hv => ⟨h, rfl, hv⟩)
     (idCommitment (Entry := Record Bool))
 
@@ -891,7 +895,7 @@ example : Factoring.Determined (present (Entry := ℕ) Bool 3) ∧
 example :
     Verifiable Effective.computable (inferInstance : Primcodable (Record ℕ))
       (idCommitment (Entry := ℕ)).C Eq
-      (Transport.liftedClaim (Context := Bool)
+      (Factoring.liftedClaim (Context := Bool)
         (Encodable.encode : Record ℕ → ℕ) (id : Record ℕ → Record ℕ)
         (determinedProj (present (Entry := ℕ) Bool 3) (present_determined 3))) :=
   (Effective.Lifting.lift_snapshot_scheme_iff (Context := Bool)
@@ -908,7 +912,7 @@ example :
     every value, so `VCImageSound` holds here whatever `VC` does. Instance
     (f′) below gives the condition's genuine content, where `C` is not
     surjective. -/
-example : Transport.VCImageSound (idCommitment (Entry := Bool)) :=
+example : Factoring.VCImageSound (idCommitment (Entry := Bool)) :=
   fun _ h _ _ => ⟨h, rfl⟩
 
 /-- (f′) A lawful commitment with `C := some`, image-sound because `VC` is
@@ -928,7 +932,6 @@ def someImageSoundCommitment : Factoring.Commitment (prefixGrowth Bool) (Option 
     exact hab
   complete w₀ w hext := ⟨(), w₀, w, rfl, rfl, hext⟩
 
-open Transport in
 /-- (f′), the condition itself: `someImageSoundCommitment` is `VCImageSound`. -/
 example : VCImageSound someImageSoundCommitment := by
   rintro w₀ h π ⟨w₀', w, hw₀, rfl, _⟩
@@ -939,7 +942,6 @@ verified by the next record's own scheme -/
 
 section TwoRecord
 
-open Transport
 
 /-- A's four readings: whether the record's entries 0 through 3 are `true`
     (`List.getD` defaults a missing entry to `false`, so a record shorter
@@ -1082,7 +1084,7 @@ noncomputable def twoRecordScheme :
     above — the head's example, four results settled in one record and three
     more in the next, verified by the next record's own scheme. -/
 theorem twoRecordScheme_enduringSound : EnduringSound (prefixGrowth TwoRecordB) twoRecordScheme :=
-  twoRecordPrev.andScheme_enduringSound (Context := Bool) id twoRecordφ_mono
+  twoRecordPrev.andScheme_enduringSound (Context := Bool) prefix_erases_nothing id twoRecordφ_mono
     Unit twoRecordChk twoRecordφ_checker (idCommitment (Entry := TwoRecordB))
 
 /-- (i), at the rejected record: A's lifted claim holds there, carried by
@@ -1467,7 +1469,6 @@ example :
 identity tag is determined and monotone, and it has an enduring scheme at
 the oracle stratum over the identity commitment. -/
 
-open Instance.Identity in
 example :
     ¬ Factoring.Determined (R := Record Bool) (X := Record Bool)
         (fun w ξ => viewsConsistent w ξ) ∧
@@ -1475,8 +1476,9 @@ example :
     Factoring.Monotone (prefixGrowth Bool) (splitDiverge (Entry := Bool) (Context := Unit) id) ∧
     Verifiable oracle () (idCommitment (Entry := Bool)).C (prefixGrowth Bool).grow
       (splitDiverge (Context := Unit) id) :=
-  ⟨oneView_agreement_undetermined (by decide : (true : Bool) ≠ false),
-    splitDiverge_determined id, divergence_monotone id,
+  ⟨oneView_agreement_undetermined (prefixGrowth Bool)
+      (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
+    splitDiverge_determined id, splitDiverge_monotone id,
     divergence_enduring (idCommitment (Entry := Bool)) id⟩
 
 /-! ### (w) evidence names a part: `Identified` both ways. The artifact

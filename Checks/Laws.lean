@@ -1,7 +1,6 @@
 import Core
 import Log
 import Effective
-import Transport
 import Monimic
 import Docimastic
 import Instance
@@ -136,23 +135,19 @@ def laws : Array Law := #[
   { name := "Refutation"
     decls := #[``Factoring.asOf_joint_monotone, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
-    decls := #[``Instance.Identity.oneView_agreement_undetermined,
-      ``Instance.Identity.oneView_agreement_no_scheme,
-      ``Instance.Identity.no_enduring_scheme_for_view_consistency,
-      ``Instance.Identity.divergence_monotone, ``Instance.Identity.divergence_enduring,
-      ``Instance.Identity.splitClaim_snapshot] },
+    decls := #[``Factoring.oneView_agreement_undetermined, ``Factoring.divergence_monotone,
+      ``Factoring.splitClaim_not_monotone] },
   { name := "Grounding"
     decls := #[``Docimastic.no_seed_discharged, ``Docimastic.seeds_always_residual] },
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Transport.neutral_cannot_cure,
-      ``Transport.erasurePullback_determined_iff,
-      ``Transport.erasurePullback_monotone_iff,
+    decls := #[``Factoring.erasurePullback_determined_iff,
+      ``Factoring.erasurePullback_monotone_iff,
       ``Effective.Conservation.erasurePullback_certifiable_iff] },
   { name := "Image"
-    decls := #[``Transport.forced_of_readsLift,
-      ``Transport.enduringScheme_imageSound_iff] },
+    decls := #[``Factoring.forced_of_readsLift,
+      ``Factoring.enduringScheme_imageSound_iff] },
   { name := "Composition"
     decls := #[``Monimic.Connectives.no_exact_rule, ``Factoring.and_det_summary_injective,
       ``Factoring.and_mono_summary_injective, ``Factoring.or_det_summary_injective,

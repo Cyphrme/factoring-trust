@@ -28,8 +28,9 @@ Around them: certifiability as determination plus a checker for the record's
 projection (`certifiable_iff`), and at the oracle as determination alone
 (`oracle_certifiable_iff`); the uniqueness of the factoring
 (`unique_fibred`); and the order in which verification fails (`failureMode`).
-The two constructions the reverse legs build are named at the oracle at the
-end (`snapshotScheme`, `enduringScheme`).
+The construction the reverse leg builds is named at the oracle at the end
+(`enduringScheme`); at equality, over a binding commitment function
+(`eqCommitment`), it is the snapshot construction.
 
 ## What the characterization means
 
@@ -506,21 +507,6 @@ end Read
 section Constructions
 
 variable {G : Growth R} {Comm : Type}
-
-/-- The snapshot construction: the certificate is a record and a checker
-    witness `t` for `φ` there; the verifier recomputes the record's commitment
-    and checks `t`. It is complete for every claim the checker decides,
-    monotone or not (sparse-Merkle non-membership, for instance). -/
-def snapshotScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type)
-    (Chk : R → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    Scheme oracle () Γ.C φ where
-  Proof := R × Cert
-  eP := ()
-  V := fun h c => Γ.C c.1 = h ∧ Chk c.1 c.2
-  dec := trivial
-  complete := fun w ξ hφ =>
-    let ⟨t, ht⟩ := (hChk w ξ).mp hφ
-    ⟨(w, t), rfl, ht⟩
 
 /-- The enduring construction: the certificate is an anchor record, a checker
     witness for it, and an extension proof from the anchor's commitment to the

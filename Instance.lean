@@ -1,4 +1,3 @@
-import Instance.Identity
 import Instance.SuretyLite
 import Instance.QueryProof
 import Instance.Trace
@@ -13,12 +12,11 @@ import Instance.MonimicGrade
 /-!
 # Instance — the generality witnesses over Core, and the artifact instance's domains
 
-Mathlib-free (imports `Core`/`Docimastic`/`Transport` only, transitively — a
+Mathlib-free (imports `Core`/`Docimastic` only, transitively — a
 TCB line the paper states): `Instance.SuretyLite` is a domain of the artifact
 instance (`Docimastic`) and states its seed residue there, over the
-determination failure (genuineness). `Instance.Identity` mechanizes the monotonicity failure
-directly, without a domain instance: two record views, agreement between
-them monotone in neither form it is stated. Neither inhabits the
+determination failure (genuineness). Equivocation, the monotonicity failure
+between two views, is part 5's (`Core.Carrying.Equivocation`). Neither inhabits the
 certifiability failure: its mechanized witnesses are
 `Effective.NonCertifiable`'s divergence claims, and generator degeneracy,
 cited and not modelled, is its cited one. `Monimic.Cells`' cell table is the
@@ -29,9 +27,6 @@ well-formedness, plus its own Row-3 (currency) witness.
 
 ## Module map
 
-* `Instance.Identity` — the split-view (equivocation) exhibit: two record
-  views agree only if one extends the other; agreement is monotone in
-  neither form, so disagreement, once real, is permanent.
 * `Instance.SuretyLite` — the light source-establishment instance: the
   three-field `LitePayload` guard and the surety ceiling.
 * `Instance.QueryProof` — the prefix-range fold instance: the

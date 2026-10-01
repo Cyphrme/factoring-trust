@@ -13,6 +13,10 @@ import Core.Owed.Owes
 import Core.Owed.NonCrossing
 import Core.Owed.DesignReduction
 import Core.Owed.Cures
+import Core.Carrying.Conservation
+import Core.Carrying.Image
+import Core.Carrying.Equivocation
+import Core.Carrying.AtTheLog
 
 /-!
 # Core — the model and its general results, Mathlib-free
@@ -93,6 +97,22 @@ Part 4, when verification fails, whom must you trust:
   (`Growth.star`) and the best repairs; the as-of restriction and uniform pins
   (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
   fact half (`refuted_verifiable`).
+
+Part 5, what happens when a claim is carried to another record:
+* `Core.Carrying.Conservation` — reindexing along a map with a section
+  preserves and reflects each condition (`conservation_determined_iff`,
+  `conservation_monotone_iff`, `conservation_certifiable_iff`).
+* `Core.Carrying.Image` — the lift as an existential image, read by a
+  verifier exactly when it is complete and image-sound
+  (`forced_of_readsLift`), monotone over growth that erases nothing, with its
+  schemes and chains (`LiftChain.verifierOf_spec`,
+  `LiftChain.andScheme_enduringSound`, `enduringScheme_imageSound_iff`).
+* `Core.Carrying.Equivocation` — two views along a pair of growth maps:
+  agreement from one view is undetermined
+  (`oneView_agreement_undetermined`), and disagreement is monotone
+  (`divergence_monotone`).
+* `Core.Carrying.AtTheLog` — the coproduct alphabet and its erasure, the
+  negated lift, and the split and joint views of one log.
 
 The log's results at the oracle stratum are in the `Log` library
 (`Log.ListModel`).

@@ -20,7 +20,8 @@ there, at the oracle stratum, where certifiability is determination
   growth erases nothing (`existsEntry_monotone`), and every determined claim
   pinned to an anchor record endures (`asOf_enduring`);
 * the identity commitment, the non-vacuity witness of `Commitment` at the log
-  (`idCommitment`), and a decision procedure for the prefix order (`extDec`).
+  (`idCommitment`), a decision procedure for the prefix order (`extDec`), and
+  one for the agreement of a record's tag-split views (`splitClaimDec`).
 -/
 
 namespace Factoring
@@ -168,6 +169,47 @@ theorem extDec_iff [DecidableEq Entry] :
         rintro ⟨u, hu⟩
         simp at hu
         exact hab hu.1.symm
+
+/-! ## A decidable checker for `splitClaim`
+
+`viewsConsistent` is `w₁ ⊑ w₂ ∨ w₂ ⊑ w₁` — a bare existential, undecidable in
+general over the abstract `Entry`. `Factoring.extDec`/`extDec_iff` already
+supply a decision procedure for exactly this shape under `[DecidableEq Entry]`;
+`splitClaimDec` below reuses that procedure rather than re-deriving prefix
+comparison, mirroring `extDec`'s own `Bool`-valued-checker-plus-`iff`-theorem
+pattern (the section above). -/
+
+variable {Context : Type}
+
+/-- Decision procedure for `splitClaim tag`, given decidable equality on `Entry`:
+    check `extDec` both ways over the tag-split halves of `w` and take the `Bool`
+    disjunction — `viewsConsistent`'s `∨` computed rather than merely asserted. -/
+def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) : Bool :=
+  extDec (w.filter tag) (w.filter (fun e => ! tag e)) ||
+    extDec (w.filter (fun e => ! tag e)) (w.filter tag)
+
+/-- **`splitClaimDec` agrees with `splitClaim`**, given `[DecidableEq Entry]` —
+    mirrors `Factoring.extDec_iff`. `splitClaim` is `Determined`
+    (`splitClaim_determined`), so the context argument is immaterial; the
+    equivalence is stated for an arbitrary `ξ`.
+
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Verification.AtTheLog`'s
+    own type parameter) is bare and uninterpreted — no constructors, no
+    case-splitting principle, and no equality decision procedure derivable from
+    its own declaration alone. So `[DecidableEq Entry]` is never manufactured
+    *for the abstract parameter itself*; the joint-record witnesses
+    (`Core.Carrying.AtTheLog`) discharge it only by committing to a concrete
+    representation (`Bool`), not by deriving it from `Entry` in general.
+    Taking decidability as an explicit hypothesis, as here, is what keeps the
+    lemma general over whichever `Entry` a caller supplies: the hypothesis is
+    *assumed* on every caller who needs this checker to run at that
+    generality, and discharged only when a caller commits to a concrete,
+    decidable `Entry` — exactly what `Bool` already does above. -/
+theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
+    (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by
+  unfold splitClaimDec splitClaim viewsConsistent
+  rw [Bool.or_eq_true, extDec_iff, extDec_iff]
+
 
 end Decide
 

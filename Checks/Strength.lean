@@ -1,7 +1,6 @@
 import Core
 import Log
 import Effective
-import Transport
 import Monimic
 import Docimastic
 import Instance
@@ -241,6 +240,203 @@ theorem UpClosed.bridge (ψ : Record Entry → Prop) :
 
 end Checks.Strength.Base.ck3.Factoring
 
+/-! ## Frozen copies, checkpoint 5
+
+The lift's schemes are stated over a commitment to any growth of the record
+that carries it, and image-soundness of the extension proof over any growth;
+the scheme verifier was the projection `Scheme.V` under another name, and the
+snapshot construction is the enduring construction at equality. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength.Base.ck5.Factoring
+
+universe u
+
+variable {R X : Type} {S : Stratum.{u}} {φ : R → X → Prop}
+
+section Constructions
+
+variable {G : Growth R} {Comm : Type}
+
+/-- Frozen: the snapshot construction with its own verifier. -/
+def snapshotScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type)
+    (Chk : R → Cert → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    Scheme oracle () Γ.C φ where
+  Proof := R × Cert
+  eP := ()
+  V := fun h c => Γ.C c.1 = h ∧ Chk c.1 c.2
+  dec := trivial
+  complete := fun w ξ hφ =>
+    let ⟨t, ht⟩ := (hChk w ξ).mp hφ
+    ⟨(w, t), rfl, ht⟩
+
+/-- The frozen snapshot construction accepts at a committed value exactly when
+    the enduring construction at equality does, over a binding commitment
+    function. -/
+theorem snapshotScheme.bridge (Γ : Commitment G Comm) (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (φ : R → X → Prop) (Cert : Type) (Chk : R → Cert → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (h : Comm) :
+    (∃ c, (snapshotScheme Γ φ Cert Chk hChk).V h c) ↔
+      ∃ c, (enduringScheme (eqCommitment Γ.C hbind) φ Cert Chk hChk).V h c :=
+  ⟨fun ⟨(w, t), hC, ht⟩ => ⟨(w, t, h), ht, hC⟩, fun ⟨(w, t, _), ht, hC⟩ => ⟨(w, t), hC, ht⟩⟩
+
+end Constructions
+
+end Checks.Strength.Base.ck5.Factoring
+
+namespace Checks.Strength.Base.ck5.Transport
+
+variable {Context : Type} [Nonempty Context]
+
+section CorePart
+
+variable {EA EB CommA CommB : Type}
+
+/-- Frozen: the lift as an enduring scheme over a commitment to the log. -/
+def liftingScheme (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.Scheme oracle () Γ.C (_root_.Factoring.liftedClaim (Context := Context) embed CA ψ) :=
+  Factoring.enduringScheme Γ (_root_.Factoring.liftedClaim embed CA ψ)
+    (CommA × P) (fun w t => embed t.1 ∈ w ∧ V t.1 t.2)
+    (_root_.Factoring.liftedClaim_checker embed CA V hcomplete himageSound)
+
+/-- Frozen: the lift conjoined with a native claim, over a commitment to the
+    log. -/
+def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    Factoring.Scheme oracle () Γ.C
+      (_root_.Factoring.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
+  Factoring.enduringScheme Γ
+    (_root_.Factoring.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ)
+    ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
+    (_root_.Factoring.liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
+
+/-- Frozen: a chain's claim at its last record, conjoined there, over a
+    commitment to the log. -/
+def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
+    Scheme oracle () Γ.C
+      (_root_.Factoring.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
+  liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+    W Chk hChkφ Γ
+
+variable {Comm : Type}
+
+/-- Frozen: a scheme's verifier, as a bare predicate. -/
+def schemeVerifier {Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm}
+    {φ : Factoring.Claim EB Context} (s : Factoring.Scheme oracle () Γ.C φ) :
+    Comm → s.Proof → Prop :=
+  s.V
+
+/-- Frozen: the snapshot construction is complete for a determined claim. -/
+theorem snapshotScheme_complete (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm)
+    (φ : Factoring.Claim EB Context) (hd : Factoring.Determined φ) (W : Type)
+    (Chk : Factoring.Record EB → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ w, _root_.Factoring.determinedProj φ hd w →
+      ∃ c, (schemeVerifier (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk)) (Γ.C w) c := by
+  intro w hw
+  obtain ⟨t, ht⟩ := (hChk w _).mp hw
+  exact ⟨(w, t), rfl, ht⟩
+
+/-- Frozen: the snapshot construction is image-sound for a determined claim. -/
+theorem snapshotScheme_imageSound (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm)
+    (φ : Factoring.Claim EB Context) (hd : Factoring.Determined φ) (W : Type)
+    (Chk : Factoring.Record EB → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ h c, (schemeVerifier (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk)) h c →
+      ∃ w, Γ.C w = h ∧ _root_.Factoring.determinedProj φ hd w := by
+  rintro h ⟨w, t⟩ ⟨hC, ht⟩
+  exact ⟨w, hC, (hChk w _).mpr ⟨t, ht⟩⟩
+
+/-- The frozen completeness is the successor's, at the enduring construction
+    at equality over the binding prefix growth forces, through the snapshot
+    construction's bridge. -/
+theorem snapshotScheme_complete.bridge (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm)
+    (φ : Factoring.Claim EB Context) (hd : Factoring.Determined φ) (W : Type)
+    (Chk : Factoring.Record EB → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    snapshotScheme_complete Γ φ hd W Chk hChk = fun w hw =>
+      (Base.ck5.Factoring.snapshotScheme.bridge Γ (prefix_commitment_binds Γ) φ W Chk hChk
+        (Γ.C w)).mpr
+        (_root_.Factoring.snapshotScheme_complete Γ.C (prefix_commitment_binds Γ) φ hd W Chk hChk w hw) :=
+  rfl
+
+/-- The frozen image-soundness is the successor's, the same way. -/
+theorem snapshotScheme_imageSound.bridge
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm)
+    (φ : Factoring.Claim EB Context) (hd : Factoring.Determined φ) (W : Type)
+    (Chk : Factoring.Record EB → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    snapshotScheme_imageSound Γ φ hd W Chk hChk = fun h c hv =>
+      let ⟨c', hc'⟩ := (Base.ck5.Factoring.snapshotScheme.bridge Γ (prefix_commitment_binds Γ) φ W
+        Chk hChk h).mp ⟨c, hv⟩
+      _root_.Factoring.snapshotScheme_imageSound Γ.C (prefix_commitment_binds Γ) φ hd W Chk hChk
+        h c' hc' :=
+  rfl
+
+/-- Frozen: the extension proof is image-sound in its target, at the log. -/
+def VCImageSound {E Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm) : Prop :=
+  ∀ w₀ h π, Γ.VC (Γ.C w₀) h π → ∃ w, Γ.C w = h
+
+omit [Nonempty Context] in
+theorem liftingScheme.bridge (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    liftingScheme (Context := Context) embed CA V hcomplete himageSound Γ =
+      _root_.Factoring.liftingScheme embed CA V hcomplete himageSound Γ :=
+  rfl
+
+omit [Nonempty Context] in
+theorem liftingChainScheme.bridge (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Factoring.Claim EB Context} (W : Type) (Chk : Factoring.Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
+    liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ =
+      _root_.Factoring.liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ :=
+  rfl
+
+omit [Nonempty Context] in
+theorem LiftChain.andScheme.bridge {CA : Record EA → CommA} {ψ : Record EA → Prop}
+    (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
+    LiftChain.andScheme prev embed W Chk hChkφ Γ =
+      _root_.Factoring.LiftChain.andScheme prev embed W Chk hChkφ Γ :=
+  rfl
+
+omit [Nonempty Context] in
+/-- The frozen bare predicate is the scheme's projection. -/
+theorem schemeVerifier.bridge {Γ : Factoring.Commitment (Factoring.prefixGrowth EB) Comm}
+    {φ : Factoring.Claim EB Context} (s : Factoring.Scheme oracle () Γ.C φ) :
+    schemeVerifier s = s.V :=
+  rfl
+
+theorem VCImageSound.bridge {E Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm) :
+    VCImageSound Γ ↔ _root_.Factoring.VCImageSound Γ :=
+  Iff.rfl
+
+end CorePart
+
+end Checks.Strength.Base.ck5.Transport
+
+end
+
 /-! The lift conjoined with a native claim is a scheme for a conjunction, so
 its two scheme definitions change type with `Claim.and`; the earlier node's
 bridges reach the tip through these copies. -/
@@ -262,19 +458,19 @@ def liftingChainScheme (embed : CommA → EB) (CA : Record EA → CommA)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
     Factoring.Scheme oracle () Γ.C
-      (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
   Factoring.enduringScheme Γ
-    (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ)
+    (Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ)
     ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
-    (_root_.Transport.liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
+    (_root_.Factoring.liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
 
 /-- Frozen: a chain's claim at its last record, conjoined there. -/
 def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
-    {ψ : Record EA → Prop} (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {ψ : Record EA → Prop} (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
     Scheme oracle () Γ.C
-      (Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
   liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
     (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
     W Chk hChkφ Γ
@@ -288,16 +484,16 @@ theorem liftingChainScheme.bridge (embed : CommA → EB) (CA : Record EA → Com
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) CommB) :
     liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ =
-      _root_.Transport.liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ :=
+      _root_.Checks.Strength.Base.ck5.Transport.liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ :=
   rfl
 
 omit [Nonempty Context] in
 theorem LiftChain.andScheme.bridge {CA : Record EA → CommA} {ψ : Record EA → Prop}
-    (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
     LiftChain.andScheme prev embed W Chk hChkφ Γ =
-      _root_.Transport.LiftChain.andScheme prev embed W Chk hChkφ Γ :=
+      _root_.Checks.Strength.Base.ck5.Transport.LiftChain.andScheme prev embed W Chk hChkφ Γ :=
   rfl
 
 end CorePart
@@ -449,7 +645,7 @@ structure Verifier (CommA : Type) where
 /-- Frozen: B reads the lift through A's verifier. -/
 def ReadsLift (embed : CommA → EB) (CA : _root_.Factoring.Record EA → CommA)
     (ψ : _root_.Factoring.Record EA → Prop) (S : Verifier CommA) : Prop :=
-  ∀ wB, _root_.Transport.lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c
+  ∀ wB, _root_.Factoring.lift embed CA ψ wB ↔ ∃ h c, embed h ∈ wB ∧ S.V h c
 
 variable {CommB : Type}
 
@@ -477,7 +673,7 @@ inductive LiftChain : (E : Type) → (Comm : Type) → (_root_.Factoring.Record 
       {ψ : _root_.Factoring.Record EA → Prop}
       (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
       (CB : _root_.Factoring.Record EB → CommB) :
-      LiftChain EB CommB CB (_root_.Transport.lift embed CA ψ)
+      LiftChain EB CommB CB (_root_.Factoring.lift embed CA ψ)
   | stepAnd {EA CommA EB CommB : Type} {CA : _root_.Factoring.Record EA → CommA}
       {ψ : _root_.Factoring.Record EA → Prop}
       (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
@@ -485,7 +681,7 @@ inductive LiftChain : (E : Type) → (Comm : Type) → (_root_.Factoring.Record 
       (φ : _root_.Factoring.Record EB → Prop) (W : Type)
       (Chk : _root_.Factoring.Record EB → W → Prop)
       (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
-      LiftChain EB CommB CB (fun w => _root_.Transport.lift embed CA ψ w ∧ φ w)
+      LiftChain EB CommB CB (fun w => _root_.Factoring.lift embed CA ψ w ∧ φ w)
 
 /-- Frozen: the verifier at any depth. -/
 def LiftChain.verifierOf : ∀ {E Comm : Type} {C : _root_.Factoring.Record E → Comm}
@@ -507,9 +703,9 @@ theorem liftedClaim_checker (embed : CommA → EB) (CA : _root_.Factoring.Record
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : _root_.Factoring.Record EB)
     (ξ : Context) :
-    _root_.Transport.liftedClaim (Context := Context) embed CA ψ w ξ ↔
+    _root_.Factoring.liftedClaim (Context := Context) embed CA ψ w ξ ↔
       ∃ t : CommA × S.Proof, embed t.1 ∈ w ∧ S.V t.1 t.2 :=
-  _root_.Transport.liftedClaim_checker embed CA S.V hcomplete himageSound w ξ
+  _root_.Factoring.liftedClaim_checker embed CA S.V hcomplete himageSound w ξ
 
 omit [Nonempty Context] in
 /-- Frozen: the lift as an enduring scheme. -/
@@ -518,8 +714,8 @@ def liftingScheme (embed : CommA → EB) (CA : _root_.Factoring.Record EA → Co
     (hcomplete : ∀ wA, ψ wA → ∃ c, S.V (CA wA) c)
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
-    Base.ck1_0.Factoring.Scheme Γ (_root_.Transport.liftedClaim (Context := Context) embed CA ψ) :=
-  Base.ck1_0.Factoring.enduringScheme Γ (_root_.Transport.liftedClaim embed CA ψ)
+    Base.ck1_0.Factoring.Scheme Γ (_root_.Factoring.liftedClaim (Context := Context) embed CA ψ) :=
+  Base.ck1_0.Factoring.enduringScheme Γ (_root_.Factoring.liftedClaim embed CA ψ)
     (CommA × S.Proof) (fun w t => embed t.1 ∈ w ∧ S.V t.1 t.2)
     (liftedClaim_checker embed CA S hcomplete himageSound)
 
@@ -532,9 +728,9 @@ theorem liftingChain_checker (embed : CommA → EB) (CA : _root_.Factoring.Recor
     {φ : _root_.Factoring.Claim EB Context} (W : Type)
     (Chk : _root_.Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : _root_.Factoring.Record EB) (ξ : Context) :
-    _root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ w ξ ↔
+    _root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ w ξ ↔
       ∃ t : (CommA × S.Proof) × W, (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2 :=
-  _root_.Transport.liftingChain_checker embed CA S.V hcomplete himageSound W Chk hChkφ w ξ
+  _root_.Factoring.liftingChain_checker embed CA S.V hcomplete himageSound W Chk hChkφ w ξ
 
 /-- Frozen: the lift conjoined with a native claim, at scheme level. -/
 def liftingChainScheme (embed : CommA → EB) (CA : _root_.Factoring.Record EA → CommA)
@@ -546,9 +742,9 @@ def liftingChainScheme (embed : CommA → EB) (CA : _root_.Factoring.Record EA �
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     Base.ck1_0.Factoring.Scheme Γ
-      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
   Base.ck1_0.Factoring.enduringScheme Γ
-    (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ)
+    (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ)
     ((CommA × S.Proof) × W) (fun w t => (embed t.1.1 ∈ w ∧ S.V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ)
 
@@ -593,7 +789,7 @@ theorem EnduringSound.bridge (S : Scheme Γ φ) :
 
 theorem snapshotScheme.bridge (Cert : Type) (Chk : _root_.Factoring.Record Entry → Cert → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
-    (snapshotScheme Γ φ Cert Chk hChk).toNew = _root_.Factoring.snapshotScheme Γ φ Cert Chk hChk :=
+    (snapshotScheme Γ φ Cert Chk hChk).toNew = _root_.Checks.Strength.Base.ck5.Factoring.snapshotScheme Γ φ Cert Chk hChk :=
   rfl
 
 theorem enduringScheme.bridge (Cert : Type) (Chk : _root_.Factoring.Record Entry → Cert → Prop)
@@ -630,22 +826,22 @@ theorem Verifier.bridge (S : Verifier CommA) : S = ⟨S.Proof, S.V⟩ := rfl
 
 theorem ReadsLift.bridge (embed : CommA → EB) (CA : _root_.Factoring.Record EA → CommA)
     (ψ : _root_.Factoring.Record EA → Prop) (S : Verifier CommA) :
-    ReadsLift embed CA ψ S ↔ _root_.Transport.ReadsLift embed CA ψ S.V :=
+    ReadsLift embed CA ψ S ↔ _root_.Factoring.ReadsLift embed CA ψ S.V :=
   Iff.rfl
 
 theorem liftedVerifier.bridge (embed : CommA → EB) (CB : _root_.Factoring.Record EB → CommB)
     (S : Verifier CommA) :
-    (liftedVerifier embed CB S).V = _root_.Transport.liftedVerifier embed CB S.V :=
+    (liftedVerifier embed CB S).V = _root_.Factoring.liftedVerifier embed CB S.V :=
   rfl
 
 theorem liftedAndVerifier.bridge (embed : CommA → EB) (CB : _root_.Factoring.Record EB → CommB)
     (S : Verifier CommA) (W : Type) (Chk : _root_.Factoring.Record EB → W → Prop) :
-    (liftedAndVerifier embed CB S W Chk).V = _root_.Transport.liftedAndVerifier embed CB S.V W Chk :=
+    (liftedAndVerifier embed CB S W Chk).V = _root_.Factoring.liftedAndVerifier embed CB S.V W Chk :=
   rfl
 
 /-- A frozen chain read as a chain of schemes. -/
 def LiftChain.toNew : ∀ {E Comm : Type} {C : _root_.Factoring.Record E → Comm}
-    {ψ : _root_.Factoring.Record E → Prop}, LiftChain E Comm C ψ → _root_.Transport.LiftChain E Comm C ψ
+    {ψ : _root_.Factoring.Record E → Prop}, LiftChain E Comm C ψ → _root_.Factoring.LiftChain E Comm C ψ
   | _, _, _, _, .base C ψ S hc hi =>
     .base C ψ ⟨S.Proof, (), S.V, trivial, fun w _ h => hc w h⟩
       (fun h c hv => let ⟨w, hw, hψ⟩ := hi h c hv; ⟨w, hw, fun _ => hψ⟩)
@@ -654,7 +850,7 @@ def LiftChain.toNew : ∀ {E Comm : Type} {C : _root_.Factoring.Record E → Com
 
 /-- A chain of schemes read as a frozen chain. -/
 def LiftChain.ofNew : ∀ {E Comm : Type} {C : _root_.Factoring.Record E → Comm}
-    {ψ : _root_.Factoring.Record E → Prop}, _root_.Transport.LiftChain E Comm C ψ → LiftChain E Comm C ψ
+    {ψ : _root_.Factoring.Record E → Prop}, _root_.Factoring.LiftChain E Comm C ψ → LiftChain E Comm C ψ
   | _, _, _, _, .base C ψ s hs =>
     .base C ψ ⟨s.Proof, s.V⟩ (fun w h => s.complete w () h)
       (fun h c hv => let ⟨w, hw, hψ⟩ := hs h c hv; ⟨w, hw, hψ ()⟩)
@@ -668,7 +864,7 @@ theorem LiftChain.bridge :
       (ch : LiftChain E Comm C ψ) (h : Comm),
         (∃ c, ch.verifierOf.V h c) ↔ ∃ c, ch.toNew.verifierOf.V h c) ∧
     (∀ {E Comm : Type} {C : _root_.Factoring.Record E → Comm} {ψ : _root_.Factoring.Record E → Prop}
-      (ch : _root_.Transport.LiftChain E Comm C ψ) (h : Comm),
+      (ch : _root_.Factoring.LiftChain E Comm C ψ) (h : Comm),
         (∃ c, ch.verifierOf.V h c) ↔ ∃ c, (LiftChain.ofNew ch).verifierOf.V h c) := by
   constructor
   · intro E Comm C ψ ch
@@ -718,7 +914,7 @@ theorem LiftChain.bridge :
 theorem LiftChain.verifierOf.bridge {E Comm : Type} {C : _root_.Factoring.Record E → Comm}
     {ψ : _root_.Factoring.Record E → Prop} (ch : LiftChain E Comm C ψ) (h : Comm) :
     (∃ c, (LiftChain.verifierOf ch).V h c) ↔
-      ∃ c, (_root_.Transport.LiftChain.verifierOf (LiftChain.toNew ch)).V h c :=
+      ∃ c, (_root_.Factoring.LiftChain.verifierOf (LiftChain.toNew ch)).V h c :=
   LiftChain.bridge.1 ch h
 
 end Checks.Strength.Base.ck1_0.Transport
@@ -736,7 +932,7 @@ theorem LiftChain.verifierOf_spec :
   have hb := Checks.Strength.Base.ck1_0.Transport.LiftChain.verifierOf.bridge ch
   refine ⟨fun w hψ => (hb _).mpr (ch.toNew.verifierOf.complete w () hψ), fun h c hv => ?_⟩
   obtain ⟨c', hv'⟩ := (hb h).mp ⟨c, hv⟩
-  obtain ⟨w, hw, hψ⟩ := _root_.Transport.LiftChain.verifierOf_spec ch.toNew h c' hv'
+  obtain ⟨w, hw, hψ⟩ := _root_.Factoring.LiftChain.verifierOf_spec ch.toNew h c' hv'
   exact ⟨w, hw, hψ ()⟩
 
 end Checks.Strength.Transport
@@ -756,7 +952,7 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : _root_.Factoring.Record
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     Base.ck1_0.Factoring.Scheme Γ
-      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Transport.liftedClaim embed CA ψ) φ) :=
+      (_root_.Checks.Strength.Base.ck3.Monimic.Composition.Claim.and (_root_.Factoring.liftedClaim embed CA ψ) φ) :=
   liftingChainScheme embed CA prev.verifierOf
     (Checks.Strength.Transport.LiftChain.verifierOf_spec prev).1
     (Checks.Strength.Transport.LiftChain.verifierOf_spec prev).2 W Chk hChkφ Γ
@@ -783,7 +979,7 @@ theorem liftedClaim_checker.bridge (embed : CommA → EB) (CA : _root_.Factoring
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) (w : _root_.Factoring.Record EB)
     (ξ : Context) :
     liftedClaim_checker embed CA S hcomplete himageSound w ξ =
-      _root_.Transport.liftedClaim_checker embed CA S.V hcomplete himageSound w ξ :=
+      _root_.Factoring.liftedClaim_checker embed CA S.V hcomplete himageSound w ξ :=
   rfl
 
 omit [Nonempty Context] in
@@ -793,7 +989,7 @@ theorem liftingScheme.bridge (embed : CommA → EB) (CA : _root_.Factoring.Recor
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA)
     (Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) CommB) :
     (liftingScheme (Context := Context) embed CA S hcomplete himageSound Γ).toNew =
-      _root_.Transport.liftingScheme (Context := Context) embed CA S.V hcomplete himageSound Γ :=
+      _root_.Checks.Strength.Base.ck5.Transport.liftingScheme (Context := Context) embed CA S.V hcomplete himageSound Γ :=
   rfl
 
 omit [Nonempty Context] in
@@ -805,7 +1001,7 @@ theorem liftingChain_checker.bridge (embed : CommA → EB) (CA : _root_.Factorin
     (Chk : _root_.Factoring.Record EB → W → Prop)
     (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : _root_.Factoring.Record EB) (ξ : Context) :
     liftingChain_checker embed CA S hcomplete himageSound W Chk hChkφ w ξ =
-      _root_.Transport.liftingChain_checker embed CA S.V hcomplete himageSound W Chk hChkφ w ξ :=
+      _root_.Factoring.liftingChain_checker embed CA S.V hcomplete himageSound W Chk hChkφ w ξ :=
   rfl
 
 omit [Nonempty Context] in
@@ -845,7 +1041,7 @@ variable {Comm : Type}
 omit [Nonempty Context] in
 theorem schemeVerifier.bridge {Γ : _root_.Factoring.Commitment (_root_.Factoring.prefixGrowth EB) Comm}
     {φ : _root_.Factoring.Claim EB Context} (S : Base.ck1_0.Factoring.Scheme Γ φ) :
-    (schemeVerifier S).V = _root_.Transport.schemeVerifier S.toNew :=
+    (schemeVerifier S).V = _root_.Checks.Strength.Base.ck5.Transport.schemeVerifier S.toNew :=
   rfl
 
 end Bridges
@@ -1192,7 +1388,7 @@ end
 
 section
 
-open Factoring Instance.Identity
+open Factoring
 
 namespace Checks.Strength
 
@@ -1204,27 +1400,27 @@ theorem Instance.Identity.no_enduring_scheme_for_view_consistency {Comm : Type}
     (hne : e1 ≠ e2) (ξ : Context) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ (splitClaim (Context := Context) tag),
       Base.ck1_0.Factoring.EnduringSound S :=
-  fun h => _root_.Instance.Identity.no_enduring_scheme_for_view_consistency Γ tag e1 e2 h1 h2 hne ξ
+  fun h => _root_.Factoring.no_enduring_scheme_for_view_consistency Γ tag e1 e2 h1 h2 hne ξ
     (Base.ck1_0.Factoring.exists_enduring.mp h)
 
 theorem Instance.Identity.oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     ¬ ∃ S : Base.ck1_0.Factoring.Scheme Γ (Context := Record Entry) (fun w ξ => viewsConsistent w ξ),
       Base.ck1_0.Factoring.SnapshotSound S :=
-  fun h => _root_.Instance.Identity.oneView_agreement_no_scheme hne Γ
+  fun h => _root_.Factoring.oneView_agreement_no_scheme hne Γ
     (Base.ck1_0.Factoring.exists_snapshot.mp h)
 
 theorem Instance.Identity.divergence_enduring {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (tag : Entry → Bool) :
     ∃ S : Base.ck1_0.Factoring.Scheme Γ (splitDiverge (Context := Context) tag),
       Base.ck1_0.Factoring.EnduringSound S :=
-  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Instance.Identity.divergence_enduring Γ tag)
+  Base.ck1_0.Factoring.exists_enduring.mpr (_root_.Factoring.divergence_enduring Γ tag)
 
 theorem Instance.Identity.splitClaim_snapshot {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (tag : Entry → Bool) :
     ∃ S : Base.ck1_0.Factoring.Scheme Γ (splitClaim (Context := Context) tag),
       Base.ck1_0.Factoring.SnapshotSound S :=
-  Base.ck1_0.Factoring.exists_snapshot.mpr (_root_.Instance.Identity.splitClaim_snapshot Γ tag)
+  Base.ck1_0.Factoring.exists_snapshot.mpr (_root_.Factoring.splitClaim_snapshot Γ tag)
 
 end Checks.Strength
 
@@ -1612,14 +1808,14 @@ theorem Transport.readsLift_of {EA EB CommA : Type} (embed : CommA → EB)
     (imageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :
     Base.ck1_0.Transport.ReadsLift embed CA ψ S :=
   (Base.ck1_0.Transport.ReadsLift.bridge embed CA ψ S).mpr
-    (_root_.Transport.readsLift_of embed CA S.V complete imageSound)
+    (_root_.Factoring.readsLift_of embed CA S.V complete imageSound)
 
 theorem Transport.forced_of_readsLift {EA EB CommA : Type} (embed : CommA → EB)
     (hinj : ∀ h h', embed h = embed h' → h = h')
     (CA : Record EA → CommA) {ψ : Record EA → Prop} (S : Base.ck1_0.Transport.Verifier CommA)
     (hr : Base.ck1_0.Transport.ReadsLift embed CA ψ S) :
     (∀ wA, ψ wA → ∃ c, S.V (CA wA) c) ∧ (∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) :=
-  _root_.Transport.forced_of_readsLift embed hinj CA S.V
+  _root_.Factoring.forced_of_readsLift embed hinj CA S.V
     ((Base.ck1_0.Transport.ReadsLift.bridge embed CA ψ S).mp hr)
 
 theorem Transport.liftedAndVerifier_imageSound {EA EB CommA CommB : Type} (embed : CommA → EB)
@@ -1628,8 +1824,8 @@ theorem Transport.liftedAndVerifier_imageSound {EA EB CommA CommB : Type} (embed
     (himageSound : ∀ h c, S.V h c → ∃ wA, CA wA = h ∧ ψ wA) {φ : Record EB → Prop} (W : Type)
     (Chk : Record EB → W → Prop) (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
     ∀ hB c, (Base.ck1_0.Transport.liftedAndVerifier embed CB S W Chk).V hB c →
-      ∃ wB, CB wB = hB ∧ (_root_.Transport.lift embed CA ψ wB ∧ φ wB) :=
-  _root_.Transport.liftedAndVerifier_imageSound embed CA CB S.V himageSound W Chk hφ
+      ∃ wB, CB wB = hB ∧ (_root_.Factoring.lift embed CA ψ wB ∧ φ wB) :=
+  _root_.Factoring.liftedAndVerifier_imageSound embed CA CB S.V himageSound W Chk hφ
 
 theorem Transport.LiftChain.andScheme_enduringSound {Context EA CommA EB CommB : Type}
     {CA : Record EA → CommA} {ψ : Record EA → Prop}
@@ -1642,26 +1838,26 @@ theorem Transport.LiftChain.andScheme_enduringSound {Context EA CommA EB CommB :
   fun w c hc w' ξ hg =>
     let ⟨c', hc'⟩ :=
       (Base.ck1_0.Transport.LiftChain.andScheme.bridge prev embed W Chk hChkφ Γ (Γ.C w)).mp ⟨c, hc⟩
-    _root_.Transport.LiftChain.andScheme_enduringSound (Base.ck1_0.Transport.LiftChain.toNew prev) embed
-      hmφ W Chk hChkφ Γ w c' hc' w' ξ hg
+    _root_.Factoring.LiftChain.andScheme_enduringSound prefix_erases_nothing
+      (Base.ck1_0.Transport.LiftChain.toNew prev) embed hmφ W Chk hChkφ Γ w c' hc' w' ξ hg
 
 theorem Transport.enduringScheme_imageSound_iff {Context : Type} [Nonempty Context] {E Comm : Type}
     (Γ : Factoring.Commitment (Factoring.prefixGrowth E) Comm) :
-    _root_.Transport.VCImageSound Γ ↔
+    _root_.Checks.Strength.Base.ck5.Transport.VCImageSound Γ ↔
       ∀ (φ : Factoring.Claim E Context) (hd : Factoring.Determined φ),
         Factoring.Monotone (Factoring.prefixGrowth E) φ →
         ∀ (W : Type) (Chk : Factoring.Record E → W → Prop)
           (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
         ∀ h c, (Base.ck1_0.Transport.schemeVerifier (Base.ck1_0.Factoring.enduringScheme Γ φ W Chk hChk)).V h c →
           ∃ w, Γ.C w = h ∧ Base.ck3.Factoring.determinedProj φ hd w :=
-  _root_.Transport.enduringScheme_imageSound_iff Γ
+  _root_.Factoring.enduringScheme_imageSound_iff Γ
 
 theorem Transport.enduringScheme_not_imageSound {Context EB : Type} :
     ∃ (Γ : Factoring.Commitment (Factoring.prefixGrowth EB) (Option (Factoring.Record EB)))
       (hChk : ∀ (_ : Factoring.Record EB) (_ : Context), True ↔ ∃ _t : Unit, True),
       ∃ c, (Base.ck1_0.Transport.schemeVerifier (Base.ck1_0.Factoring.enduringScheme Γ (fun _ _ => True)
           Unit (fun _ _ => True) hChk)).V none c ∧ ¬ ∃ w, Γ.C w = none :=
-  _root_.Transport.enduringScheme_not_imageSound
+  _root_.Factoring.enduringScheme_not_imageSound (prefixGrowth EB) []
 
 theorem Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB CommB Comm : Type}
     (embed : Comm → EB) (Γ : Factoring.Commitment (Factoring.prefixGrowth EA) Comm)
@@ -1673,10 +1869,13 @@ theorem Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB Comm
       (Base.ck1_0.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
         (ψ := Base.ck3.Factoring.determinedProj φ hd)
         (Base.ck1_0.Transport.schemeVerifier (Base.ck1_0.Factoring.snapshotScheme Γ φ W Chk hChk))
-        (_root_.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
-        (_root_.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
+        (Base.ck5.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+        (Base.ck5.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
   (Base.ck1_0.Factoring.EnduringSound.bridge _).mpr
-    (_root_.Transport.verified_lifts embed Γ φ hd W Chk hChk ΓB)
+    (_root_.Factoring.liftingScheme_enduringSound prefix_erases_nothing embed Γ.C
+      (Base.ck1_0.Factoring.snapshotScheme Γ φ W Chk hChk).V
+      (Base.ck5.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+      (Base.ck5.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB)
 
 end Checks.Strength
 
@@ -2180,34 +2379,38 @@ section Transport
 
 theorem ck3.Transport.LiftChain.andScheme_enduringSound {Context EA CommA EB CommB : Type}
     {CA : Record EA → CommA} {ψ : Record EA → Prop}
-    (prev : _root_.Transport.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
     {φ : Claim EB Context} (hmφ : Monotone (prefixGrowth EB) φ) (W : Type)
     (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
     (Γ : Factoring.Commitment (prefixGrowth EB) CommB) :
     EnduringSound (prefixGrowth EB)
       (Base.ck3.Transport.LiftChain.andScheme (Context := Context) prev embed W Chk hChkφ Γ) :=
-  _root_.Transport.LiftChain.andScheme_enduringSound prev embed hmφ W Chk hChkφ Γ
+  _root_.Factoring.LiftChain.andScheme_enduringSound prefix_erases_nothing prev embed hmφ W Chk hChkφ Γ
 
 theorem ck3.Transport.enduringScheme_imageSound_iff {Context : Type} [Nonempty Context]
     {E Comm : Type} (Γ : Factoring.Commitment (prefixGrowth E) Comm) :
-    _root_.Transport.VCImageSound Γ ↔
+    _root_.Checks.Strength.Base.ck5.Transport.VCImageSound Γ ↔
       ∀ (φ : Claim E Context) (hd : Determined φ), Monotone (prefixGrowth E) φ →
         ∀ (W : Type) (Chk : Record E → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
-        ∀ h c, (_root_.Transport.schemeVerifier (enduringScheme Γ φ W Chk hChk)) h c →
+        ∀ h c, (_root_.Checks.Strength.Base.ck5.Transport.schemeVerifier (enduringScheme Γ φ W Chk hChk)) h c →
           ∃ w, Γ.C w = h ∧ Base.ck3.Factoring.determinedProj φ hd w :=
-  _root_.Transport.enduringScheme_imageSound_iff Γ
+  _root_.Factoring.enduringScheme_imageSound_iff Γ
 
 theorem ck3.Transport.verified_lifts {Context : Type} [Nonempty Context] {EA EB CommB Comm : Type}
     (embed : Comm → EB) (Γ : Factoring.Commitment (prefixGrowth EA) Comm)
     (φ : Claim EA Context) (hd : Determined φ) (W : Type) (Chk : Record EA → W → Prop)
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (ΓB : Factoring.Commitment (prefixGrowth EB) CommB) :
     EnduringSound (prefixGrowth EB)
-      (_root_.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
+      (_root_.Checks.Strength.Base.ck5.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
         (ψ := Base.ck3.Factoring.determinedProj φ hd)
-        (_root_.Transport.schemeVerifier (snapshotScheme Γ φ W Chk hChk))
-        (_root_.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
-        (_root_.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
-  _root_.Transport.verified_lifts embed Γ φ hd W Chk hChk ΓB
+        (_root_.Checks.Strength.Base.ck5.Transport.schemeVerifier
+          (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk))
+        (Base.ck5.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+        (Base.ck5.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) :=
+  _root_.Factoring.liftingScheme_enduringSound prefix_erases_nothing embed Γ.C
+    (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk).V
+    (Base.ck5.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+    (Base.ck5.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB
 
 end Transport
 
@@ -2387,6 +2590,260 @@ theorem Effective.factoring_canonical {Comm : Type} [Primcodable Comm]
       fun ⟨hd, hc, _⟩ => ⟨hd, hc rfl⟩⟩
   · exact (m_ce φ).trans ⟨fun ⟨⟨hd, hc⟩, hm⟩ => ⟨hd, fun _ => hc, fun _ => hm⟩,
       fun ⟨hd, hc, hm⟩ => ⟨⟨hd, hc rfl⟩, hm rfl⟩⟩
+
+end Checks.Strength
+
+end
+
+/-! ## Strength, checkpoint 5
+
+The lift's monotonicity and schemes hold over any growth that erases
+nothing, and image-soundness of the extension proof over any growth; each
+old statement at the log is the new one at prefix growth, which erases
+nothing (`prefix_erases_nothing`). The snapshot construction is the enduring
+construction at equality: the old statements over its own verifier follow
+from the new ones by moving the certificate. Equivocation is stated over a
+pair of growth maps. The three guards cut here are proved from their
+successors. -/
+
+section
+
+open Factoring
+
+namespace Checks.Strength
+
+section Lift
+
+variable {Context EA EB CommA CommB : Type}
+
+theorem Transport.lift_monotone (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) :
+    Monotone (prefixGrowth EB) (fun wB (_ : Context) => _root_.Factoring.lift embed CA ψ wB) :=
+  _root_.Factoring.lift_monotone prefix_erases_nothing embed CA ψ
+
+theorem Transport.liftC_monotone (embed : CommA → EB) (CA : Record EA → CommA)
+    (φ : Claim EA Context) : Monotone (prefixGrowth EB) (_root_.Factoring.liftC embed CA φ) :=
+  _root_.Factoring.liftC_monotone prefix_erases_nothing embed CA φ
+
+theorem Transport.liftedClaim_monotone (embed : CommA → EB) (CA : Record EA → CommA)
+    (ψ : Record EA → Prop) :
+    Monotone (prefixGrowth EB) (_root_.Factoring.liftedClaim (Context := Context) embed CA ψ) :=
+  _root_.Factoring.liftedClaim_monotone prefix_erases_nothing embed CA ψ
+
+theorem Transport.liftingScheme_enduringSound (embed : CommA → EB) (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    (Γ : Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (Base.ck5.Transport.liftingScheme (Context := Context) embed CA V hcomplete himageSound Γ) :=
+  _root_.Factoring.liftingScheme_enduringSound prefix_erases_nothing embed CA V hcomplete
+    himageSound Γ
+
+theorem Transport.liftingChainScheme_enduringSound (embed : CommA → EB)
+    (CA : Record EA → CommA) {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (hcomplete : ∀ wA, ψ wA → ∃ c, V (CA wA) c)
+    (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Claim EB Context} (hmφ : Monotone (prefixGrowth EB) φ)
+    (W : Type) (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (Base.ck5.Transport.liftingChainScheme embed CA V hcomplete himageSound W Chk hChkφ Γ) :=
+  _root_.Factoring.liftingChainScheme_enduringSound prefix_erases_nothing embed CA V hcomplete
+    himageSound hmφ W Chk hChkφ Γ
+
+theorem ck5.Transport.LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type}
+    {CA : Record EA → CommA} {ψ : Record EA → Prop}
+    (prev : _root_.Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (hmφ : Monotone (prefixGrowth EB) φ) (W : Type)
+    (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (Base.ck5.Transport.LiftChain.andScheme (Context := Context) prev embed W Chk hChkφ Γ) :=
+  _root_.Factoring.LiftChain.andScheme_enduringSound prefix_erases_nothing prev embed hmφ W Chk
+    hChkφ Γ
+
+theorem Transport.forced_at_enduring_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (Γ : Commitment (prefixGrowth EB) CommB)
+    (hcomplete : ∀ w, _root_.Factoring.lift embed CA ψ w →
+      ∃ c : Record EB × (CommA × P) × Γ.VCProof,
+        (embed c.2.1.1 ∈ c.1 ∧ V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2)
+    (hsound : ∀ (w : Record EB) (c : Record EB × (CommA × P) × Γ.VCProof),
+        (embed c.2.1.1 ∈ c.1 ∧ V c.2.1.1 c.2.1.2) ∧ Γ.VC (Γ.C c.1) (Γ.C w) c.2.2 →
+        _root_.Factoring.lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :=
+  _root_.Factoring.forced_at_enduring_scheme_level prefix_erases_nothing embed hinj CA V Γ
+    hcomplete hsound
+
+theorem Transport.forced_at_snapshot_scheme_level (embed : CommA → EB)
+    (hinj : ∀ h h', embed h = embed h' → h = h') (CA : Record EA → CommA)
+    {ψ : Record EA → Prop} {P : Type} (V : CommA → P → Prop)
+    (Γ : Commitment (prefixGrowth EB) CommB)
+    (hcomplete : ∀ w, _root_.Factoring.lift embed CA ψ w →
+      ∃ c : Record EB × CommA × P, Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2)
+    (hsound : ∀ (w : Record EB) (c : Record EB × CommA × P),
+        Γ.C c.1 = Γ.C w ∧ embed c.2.1 ∈ c.1 ∧ V c.2.1 c.2.2 → _root_.Factoring.lift embed CA ψ w) :
+    (∀ wA, ψ wA → ∃ c, V (CA wA) c) ∧ (∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA) :=
+  _root_.Factoring.forced_at_snapshot_scheme_level embed hinj CA V Γ.C (prefix_commitment_binds Γ)
+    hcomplete hsound
+
+end Lift
+
+section Snapshot
+
+variable {Context : Type} [Nonempty Context] {EA EB CommB Comm : Type}
+
+theorem Transport.snapshotScheme_complete (Γ : Commitment (prefixGrowth EB) Comm)
+    (φ : Claim EB Context) (hd : Determined φ) (W : Type) (Chk : Record EB → W → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ w, determinedProj φ hd w →
+      ∃ c, (Base.ck5.Transport.schemeVerifier (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk))
+        (Γ.C w) c := fun w hw =>
+  (Base.ck5.Factoring.snapshotScheme.bridge Γ (prefix_commitment_binds Γ) φ W Chk hChk (Γ.C w)).mpr
+    (_root_.Factoring.snapshotScheme_complete Γ.C (prefix_commitment_binds Γ) φ hd W Chk hChk w hw)
+
+theorem Transport.snapshotScheme_imageSound (Γ : Commitment (prefixGrowth EB) Comm)
+    (φ : Claim EB Context) (hd : Determined φ) (W : Type) (Chk : Record EB → W → Prop)
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ h c, (Base.ck5.Transport.schemeVerifier (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk))
+        h c → ∃ w, Γ.C w = h ∧ determinedProj φ hd w := fun h c hv =>
+  let ⟨c', hc'⟩ := (Base.ck5.Factoring.snapshotScheme.bridge Γ (prefix_commitment_binds Γ) φ W Chk
+    hChk h).mp ⟨c, hv⟩
+  _root_.Factoring.snapshotScheme_imageSound Γ.C (prefix_commitment_binds Γ) φ hd W Chk hChk h c' hc'
+
+/-- The old verified lift, over the snapshot construction's own verifier,
+    from the new one over the enduring construction at equality: a
+    certificate of the first is one of the second with the committed value
+    added as its extension proof. -/
+theorem ck5.Transport.verified_lifts (embed : Comm → EB)
+    (Γ : Commitment (prefixGrowth EA) Comm) (φ : Claim EA Context) (hd : Determined φ) (W : Type)
+    (Chk : Record EA → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (ΓB : Commitment (prefixGrowth EB) CommB) :
+    EnduringSound (prefixGrowth EB)
+      (Base.ck5.Transport.liftingScheme (EA := EA) (Context := Context) embed Γ.C
+        (Base.ck5.Transport.schemeVerifier (Base.ck5.Factoring.snapshotScheme Γ φ W Chk hChk))
+        (Base.ck5.Transport.snapshotScheme_complete Γ φ hd W Chk hChk)
+        (Base.ck5.Transport.snapshotScheme_imageSound Γ φ hd W Chk hChk) ΓB) := by
+  rintro w ⟨w₀, ⟨h, wA, t⟩, π⟩ ⟨⟨hm, hC, ht⟩, hvc⟩ w' ξ hg
+  exact _root_.Factoring.verified_lifts prefix_erases_nothing embed Γ.C (prefix_commitment_binds Γ)
+    φ hd W Chk hChk ΓB w (w₀, (h, (wA, t, h)), π) ⟨⟨hm, ht, hC⟩, hvc⟩ w' ξ hg
+
+end Snapshot
+
+section ImageSound
+
+variable {Context : Type} [Nonempty Context]
+
+theorem Transport.enduringScheme_imageSound_of {E Comm : Type}
+    (Γ : Commitment (prefixGrowth E) Comm) (hΓ : Base.ck5.Transport.VCImageSound Γ)
+    (φ : Claim E Context) (hd : Determined φ) (hm : Monotone (prefixGrowth E) φ) (W : Type)
+    (Chk : Record E → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) :
+    ∀ h c, (Base.ck5.Transport.schemeVerifier (enduringScheme Γ φ W Chk hChk)) h c →
+      ∃ w, Γ.C w = h ∧ determinedProj φ hd w :=
+  _root_.Factoring.enduringScheme_imageSound_of Γ hΓ φ hd hm W Chk hChk
+
+theorem Transport.vcImageSound_of_enduringScheme_imageSound {E Comm : Type}
+    (Γ : Commitment (prefixGrowth E) Comm)
+    (h : ∀ h c, (Base.ck5.Transport.schemeVerifier (enduringScheme Γ (fun _ (_ : Context) => True)
+        Unit (fun _ _ => True)
+        (fun _ _ => ⟨fun _ => ⟨(), trivial⟩, fun _ => trivial⟩))) h c →
+      ∃ w, Γ.C w = h ∧ determinedProj (X := Context) (fun _ _ => True)
+        (fun _ _ _ => Iff.rfl) w) :
+    Base.ck5.Transport.VCImageSound Γ :=
+  _root_.Factoring.vcImageSound_of_enduringScheme_imageSound Γ h
+
+theorem ck5.Transport.enduringScheme_imageSound_iff {E Comm : Type}
+    (Γ : Commitment (prefixGrowth E) Comm) :
+    Base.ck5.Transport.VCImageSound Γ ↔
+      ∀ (φ : Claim E Context) (hd : Determined φ), Monotone (prefixGrowth E) φ →
+        ∀ (W : Type) (Chk : Record E → W → Prop) (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t),
+        ∀ h c, (Base.ck5.Transport.schemeVerifier (enduringScheme Γ φ W Chk hChk)) h c →
+          ∃ w, Γ.C w = h ∧ determinedProj φ hd w :=
+  _root_.Factoring.enduringScheme_imageSound_iff Γ
+
+omit [Nonempty Context] in
+theorem ck5.Transport.enduringScheme_not_imageSound {EB : Type} :
+    ∃ (Γ : Commitment (prefixGrowth EB) (Option (Record EB)))
+      (hChk : ∀ (_ : Record EB) (_ : Context), True ↔ ∃ _t : Unit, True),
+      ∃ c, (Base.ck5.Transport.schemeVerifier (enduringScheme Γ (fun _ _ => True)
+          Unit (fun _ _ => True) hChk)) none c ∧ ¬ ∃ w, Γ.C w = none :=
+  _root_.Factoring.enduringScheme_not_imageSound (prefixGrowth EB) []
+
+end ImageSound
+
+section Equivocation
+
+variable {Entry Context : Type}
+
+theorem Instance.Identity.oneView_agreement_undetermined {e1 e2 : Entry} (hne : e1 ≠ e2) :
+    ¬ Determined (X := Record Entry) (fun w ξ => viewsConsistent w ξ) :=
+  _root_.Factoring.oneView_agreement_undetermined (prefixGrowth Entry)
+    (singleton_not_consistent hne)
+
+theorem Instance.Identity.divergence_monotone (tag : Entry → Bool) :
+    Monotone (prefixGrowth Entry) (splitDiverge (Context := Context) tag) :=
+  _root_.Factoring.divergence_monotone (G := prefixGrowth Entry) (fun _ _ _ => ext_trans)
+    (fun _ _ _ ha hb => prefix_consistent_below ha hb)
+    (fun w : Record Entry => w.filter tag) (fun w : Record Entry => w.filter (fun e => ! tag e))
+    (fun _ _ ⟨u, h⟩ => ⟨u.filter tag, by subst h; exact List.filter_append _ _⟩)
+    (fun _ _ ⟨u, h⟩ => ⟨u.filter (fun e => ! tag e), by subst h; exact List.filter_append _ _⟩)
+
+end Equivocation
+
+/-! ### The guards cut at this checkpoint, from their successors -/
+
+section Cuts
+
+/-- Cut #32: a neutral extension cannot cure, from the two Conservation iffs
+    at the log. -/
+theorem Factoring.neutral_cannot_cure {Context : Type} (EntryR New : Type)
+    {φ : Claim EntryR Context} :
+    (¬ Determined φ → ¬ Determined (erasurePullback EntryR New φ)) ∧
+    (¬ Monotone (prefixGrowth EntryR) φ →
+      ¬ Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) :=
+  ⟨fun h hc => h ((erasurePullback_determined_iff EntryR New).mp hc),
+   fun h hc => h ((erasurePullback_monotone_iff EntryR New).mp hc)⟩
+
+/-- Cut #36: image-soundness survives a further lift conjoined with a native
+    claim, from `LiftChain.verifierOf_spec` at a `stepAnd` hop over a base
+    scheme whose claim records that `V` accepts. -/
+theorem Factoring.liftedAndVerifier_imageSound {EA EB CommA CommB : Type} (embed : CommA → EB)
+    (CA : Record EA → CommA) (CB : Record EB → CommB) {ψ : Record EA → Prop} {P : Type}
+    (V : CommA → P → Prop) (himageSound : ∀ h c, V h c → ∃ wA, CA wA = h ∧ ψ wA)
+    {φ : Record EB → Prop} (W : Type) (Chk : Record EB → W → Prop)
+    (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+    ∀ hB c, liftedAndVerifier embed CB V W Chk hB c →
+      ∃ wB, CB wB = hB ∧ (lift embed CA ψ wB ∧ φ wB) := by
+  let ψ' : Record EA → Prop := fun wA => ψ wA ∧ ∃ c, V (CA wA) c
+  let s : Scheme oracle () CA (fun w (_ : Unit) => ψ' w) :=
+    { Proof := P, eP := (), V := V, dec := trivial,
+      complete := fun _ _ ⟨_, c, hc⟩ => ⟨c, hc⟩ }
+  have hs : s.ImageSound := fun h c hv =>
+    let ⟨wA, hCA, hψ⟩ := himageSound h c hv
+    ⟨wA, hCA, fun _ => ⟨hψ, c, hCA ▸ hv⟩⟩
+  intro hB c hv
+  obtain ⟨wB, hw, hl⟩ :=
+    LiftChain.verifierOf_spec (LiftChain.stepAnd (LiftChain.base CA ψ' s hs) embed CB φ W Chk hφ)
+      hB c hv
+  obtain ⟨⟨h, hm, wA, hc, hψ', -⟩, hφw⟩ := hl ()
+  exact ⟨wB, hw, ⟨h, hm, wA, hc, hψ'⟩, hφw⟩
+
+/-- Cut #98: disagreement has an enduring scheme, from `divergence_monotone`
+    at the log, `splitDiverge_determined` and the oracle line with the context
+    hidden and growth. -/
+theorem Factoring.divergence_enduring {Entry Context Comm : Type}
+    (Γ : Commitment (prefixGrowth Entry) Comm) (tag : Entry → Bool) :
+    _root_.Factoring.Verifiable oracle () Γ.C (prefixGrowth _).grow (splitDiverge (Context := Context) tag) :=
+  (non_crossing_hidden_oracle_G Γ _).mpr ⟨splitDiverge_determined tag,
+    _root_.Factoring.divergence_monotone (G := prefixGrowth Entry) (fun _ _ _ => ext_trans)
+      (fun _ _ _ ha hb => prefix_consistent_below ha hb)
+      (fun w : Record Entry => w.filter tag) (fun w : Record Entry => w.filter (fun e => ! tag e))
+      (fun _ _ ⟨u, h⟩ => ⟨u.filter tag, by subst h; exact List.filter_append _ _⟩)
+      (fun _ _ ⟨u, h⟩ => ⟨u.filter (fun e => ! tag e), by subst h; exact List.filter_append _ _⟩)⟩
+
+end Cuts
 
 end Checks.Strength
 

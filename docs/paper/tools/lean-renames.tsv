@@ -188,3 +188,36 @@ Factoring.asOf_monotone	Factoring.asOfAlong_monotone	replaced	4	monotone over an
 Factoring.asOf_at_anchor	Factoring.asOfAlong_at_anchor	replaced	4	the claim itself at the anchor, along any growth
 Factoring.asOf_determined	Factoring.asOfAlong_determined	replaced	4	determined along any growth
 Factoring.asOf_eq_asOfAlong	Factoring.asOfAlong	replaced	4	the log restriction is asOfAlong itself
+Transport	Factoring	rename	5	carrying a claim is part 5 of the model, Core/Carrying
+Instance.Identity	Factoring	rename	5	Equivocation is part 5 of the model, Core/Carrying
+Transport.lift_monotone	Factoring.lift_monotone	generalized	5	over any growth that erases nothing, not only the log
+Transport.liftC_monotone	Factoring.liftC_monotone	generalized	5	over any growth that erases nothing, not only the log
+Transport.liftedClaim_monotone	Factoring.liftedClaim_monotone	generalized	5	over any growth that erases nothing, not only the log
+Transport.liftingScheme_enduringSound	Factoring.liftingScheme_enduringSound	generalized	5	over any growth that erases nothing, not only the log
+Transport.liftingChainScheme_enduringSound	Factoring.liftingChainScheme_enduringSound	generalized	5	over any growth that erases nothing, not only the log
+Transport.LiftChain.andScheme_enduringSound	Factoring.LiftChain.andScheme_enduringSound	generalized	5	over any growth that erases nothing, not only the log
+Transport.forced_at_enduring_scheme_level	Factoring.forced_at_enduring_scheme_level	generalized	5	over any growth that erases nothing, not only the log
+Transport.verified_lifts	Factoring.verified_lifts	generalized	5	over any growth that erases nothing, not only the log
+Transport.liftingScheme	Checks.Strength.Base.ck5.Transport.liftingScheme	frozen	5	a scheme over a commitment to any growth, not only the log
+Transport.liftingScheme	Factoring.liftingScheme	generalized	5	a scheme over a commitment to any growth, not only the log
+Transport.liftingChainScheme	Checks.Strength.Base.ck5.Transport.liftingChainScheme	frozen	5	a scheme over a commitment to any growth, not only the log
+Transport.liftingChainScheme	Factoring.liftingChainScheme	generalized	5	a scheme over a commitment to any growth, not only the log
+Transport.LiftChain.andScheme	Checks.Strength.Base.ck5.Transport.LiftChain.andScheme	frozen	5	a scheme over a commitment to any growth, not only the log
+Transport.LiftChain.andScheme	Factoring.LiftChain.andScheme	generalized	5	a scheme over a commitment to any growth, not only the log
+Transport.forced_at_snapshot_scheme_level	Factoring.forced_at_snapshot_scheme_level	generalized	5	over any binding commitment function, not only the log
+Transport.VCImageSound	Checks.Strength.Base.ck5.Transport.VCImageSound	frozen	5	image-soundness of the extension proof for a commitment to any growth
+Transport.VCImageSound	Factoring.VCImageSound	generalized	5	for a commitment to any growth, not only the log
+Transport.enduringScheme_imageSound_of	Factoring.enduringScheme_imageSound_of	generalized	5	over any record type and growth, not only the log
+Transport.vcImageSound_of_enduringScheme_imageSound	Factoring.vcImageSound_of_enduringScheme_imageSound	generalized	5	over any record type and growth, not only the log
+Transport.enduringScheme_imageSound_iff	Factoring.enduringScheme_imageSound_iff	generalized	5	over any record type and growth, not only the log
+Transport.enduringScheme_not_imageSound	Factoring.enduringScheme_not_imageSound	generalized	5	over any record type and growth, not only the log
+Transport.snapshotScheme_complete	Factoring.snapshotScheme_complete	generalized	5	the snapshot construction is the enduring one at equality, over any binding commitment function
+Transport.snapshotScheme_imageSound	Factoring.snapshotScheme_imageSound	generalized	5	the snapshot construction is the enduring one at equality, over any binding commitment function
+Transport.schemeVerifier	Checks.Strength.Base.ck5.Transport.schemeVerifier	frozen	5	a scheme verifier is its projection V
+Transport.schemeVerifier	Factoring.Scheme.V	replaced	5	the projection under another name; uses read s.V
+Factoring.snapshotScheme	Checks.Strength.Base.ck5.Factoring.snapshotScheme	frozen	5	the snapshot construction is the enduring one at equality
+Factoring.snapshotScheme	Factoring.enduringScheme	replaced	5	the snapshot construction is enduringScheme at eqCommitment, no second verifier body
+Instance.Identity.oneView_agreement_undetermined	Factoring.oneView_agreement_undetermined	generalized	5	over any growth with two inconsistent records
+Instance.Identity.divergence_monotone	Factoring.divergence_monotone	generalized	5	over a pair of growth maps into a transitive, down-linear growth
+Transport.snapshotScheme_complete	Checks.Strength.Base.ck5.Transport.snapshotScheme_complete	frozen	5	stated over the snapshot construction's own verifier, which earlier evidence names
+Transport.snapshotScheme_imageSound	Checks.Strength.Base.ck5.Transport.snapshotScheme_imageSound	frozen	5	stated over the snapshot construction's own verifier, which earlier evidence names
