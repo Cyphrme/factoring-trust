@@ -8,6 +8,7 @@ import Instance.Consistency
 import Instance.OffImage
 import Instance.Grades
 import Instance.SelfInstance
+import Instance.MonimicGrade
 
 /-!
 # Instance — the three generality witnesses over Core (one, over the neutral ceiling)
@@ -51,4 +52,8 @@ well-formedness, plus its own Row-3 (currency) witness.
   `docs/paper/tools/make_appendices.py`: every claim's grade is
   `Docimastic.classify`'s verdict on it, under both policies, by kernel
   evaluation.
+* `Instance.MonimicGrade` — the standing calculus over monimic claims, its
+  closure test asking that a part's claim endure: a closed part's claim is
+  determined, certifiable and monotone, and an enduring claim with no
+  evidence is not closed. A classical instance, `noncomputable` by design.
 -/

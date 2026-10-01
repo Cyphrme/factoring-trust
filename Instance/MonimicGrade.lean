@@ -1,0 +1,96 @@
+import Core
+import Docimastic
+
+/-!
+# Instance.MonimicGrade — the standing calculus over monimic claims
+
+`Instance.Grades` grades the paper's sentences. This module grades claims of
+the monimic calculus instead: each part of an artifact carries a claim
+(`Factoring.Claim`) as its payload, and the domain's closure test asks that the
+claim endure, determined, certifiable at a stratum `S` and monotone
+(`endures`). Under that instantiation the two calculi meet in one direction
+only.
+
+* **Closed forces endurance** (`closed_endures`, and `total_endures` for a
+  whole artifact at the ceiling): a part `classify` closes carries a claim
+  that is determined, certifiable and monotone, because `classify`'s `closed`
+  branch is guarded by the closure test
+  (`Docimastic.closed_passes_closureOk`).
+* **Endurance does not force closure** (`endures_not_closed`): an enduring
+  claim on a part with no evidence is `anonymous`. Endurance says a checker
+  exists; `closed` says an admitted vouch and an admitted corroboration are on
+  record. The first is a fact about the claim and the stratum, the second a
+  fact about what has been submitted, and no strengthening of the three
+  conditions supplies the second.
+
+## A classical instance
+
+`Docimastic`'s closure test is meant to be mechanical, a computable `Bool`
+over the payload, so that `classify` evaluates. The three conditions are
+propositions about arbitrary claims, with no decision procedure in general,
+so `endures` decides them classically (`Classical.propDecidable`) and is
+`noncomputable`. The theorems here are statements about `classify`'s verdicts;
+none of them is checked by evaluation.
+-/
+
+namespace Instance.MonimicGrade
+
+open Factoring Docimastic
+
+universe u
+
+variable {Entry Context Label Signer : Type} [DecidableEq Label]
+variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
+
+/-- The closure test: the part's claim endures, determined, certifiable at
+    `S` and monotone over prefix growth, decided classically. -/
+noncomputable def endures (φ : Claim Entry Context) : Bool :=
+  @decide (Determined φ ∧ Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ)
+    (Classical.propDecidable _)
+
+variable {S eR}
+
+/-- **Closed forces endurance.** A part that `classify` closes, under the
+    closure test `endures`, carries a claim that is determined, certifiable
+    at `S` and monotone. -/
+theorem closed_endures (wellFormed : Claim Entry Context → Bool)
+    (labelOf : Claim Entry Context → Label) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) {m : Node (Claim Entry Context)}
+    (h : classify wellFormed labelOf (endures S eR) P σ m = .closed) :
+    ∃ i φ inputs, m = .derived i φ inputs ∧
+      Determined φ ∧ Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ := by
+  cases m with
+  | ground i s => exact absurd h (ground_never_closed _ _ _ P σ i s)
+  | derived i φ inputs =>
+      have hc := closed_passes_closureOk _ _ _ P σ i φ inputs h
+      exact ⟨i, φ, inputs, rfl, by simpa [endures] using hc⟩
+
+/-- **At the ceiling, every part endures.** Under `Total a`, every non-seed
+    part of `a`'s closure carries an enduring claim
+    (`Docimastic.total_iff_every_nonseed_closed`, then `closed_endures`). -/
+theorem total_endures (wellFormed : Claim Entry Context → Bool)
+    (labelOf : Claim Entry Context → Label) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) {a : Node (Claim Entry Context)}
+    (hT : Total wellFormed labelOf (endures S eR) P σ a) :
+    ∀ m ∈ depclosure a, m.seed? = false → ∃ i φ inputs, m = .derived i φ inputs ∧
+      Determined φ ∧ Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ :=
+  fun m hm hs => closed_endures wellFormed labelOf P σ
+    ((total_iff_every_nonseed_closed _ _ _ P σ a).mp hT m hm hs)
+
+/-- **Endurance does not force closure.** The claim true everywhere endures at
+    the oracle stratum, yet a part carrying it with no evidence is
+    `anonymous`, under every gate, label, policy and set of inputs: `established`
+    asks for an admitted vouch on record, and an empty record holds none. -/
+theorem endures_not_closed :
+    ∃ φ : Claim Entry Context,
+      (Determined φ ∧ Certifiable oracle () φ ∧ Monotone (prefixGrowth Entry) φ) ∧
+      ∀ (wellFormed : Claim Entry Context → Bool) (labelOf : Claim Entry Context → Label)
+        (P : Policy Signer) (i : Nat) (inputs : List (Node (Claim Entry Context))),
+        classify wellFormed labelOf (endures oracle ()) P [] (.derived i φ inputs) = .anonymous := by
+  refine ⟨fun _ _ => True, ⟨fun _ _ _ => Iff.rfl, (oracle_certifiable_iff _).mpr fun _ _ _ => Iff.rfl,
+    fun _ _ _ h _ => h⟩, fun wellFormed labelOf P i inputs => ?_⟩
+  have hest : established wellFormed labelOf P ([] : EvidenceRecord Signer Label) i
+      (fun _ _ => True) = false := by simp [established]
+  simp [classify, hest]
+
+end Instance.MonimicGrade

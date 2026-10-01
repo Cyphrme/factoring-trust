@@ -658,6 +658,18 @@ info: 'Effective.presence_endures_iff_erases_nothing' depends on axioms: [propex
 #guard_msgs in
 #print axioms Effective.presence_endures_iff_erases_nothing
 
+/--
+info: 'Instance.MonimicGrade.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.MonimicGrade.closed_endures
+
+/--
+info: 'Instance.MonimicGrade.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms Instance.MonimicGrade.endures_not_closed
+
 /-! ## What each law rests on
 
 `#rests_on` (`Checks.Laws`) reads each law's proof terms and prints the laws
