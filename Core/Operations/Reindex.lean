@@ -27,9 +27,9 @@ monotone exactly when its image along the growth implies it
 monotonicity along a map that carries growth to growth (`Monotone.pull`),
 determination along any map, since a map of records leaves the context
 alone (`Determined.pull`), and certifiability along a map the stratum
-admits, at a closed stratum (`Certifiable.pull`). Stability reflects along a retraction (`reflect`): where `r ∘ s` is
-the identity, a class stable under reindexing along `s` holds of `φ`
-whenever it holds of `reindex r φ`.
+admits, at a closed stratum (`Certifiable.pull`). Stability reflects along a
+retraction (`reflect`): where `r ∘ s` is the identity, a class stable under
+reindexing along `s` holds of `φ` whenever it holds of `reindex r φ`.
 
 Determination is the special case of a claim that factors through the
 projection onto the record: a determined claim is its record-only

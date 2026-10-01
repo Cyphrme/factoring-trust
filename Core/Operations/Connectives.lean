@@ -47,6 +47,12 @@ context, monotone. `Profile.Holds p φ` says every bit `p` sets holds of
 `CertifiableOr` at the record and the context); `Profile.neg` is sound for
 `¬` (`Profile.Holds.not`), at every stratum.
 
+Both summaries are kept. The Composition law is stated over the conditions
+themselves (next section), with certifiability over the record, `(D, C, M)`;
+the typing calculus is stated over profiles, `(D, G, M)`. The two are
+related by `C = D ∧ G` at a closed stratum (`certifiable_iff_det_given_at`,
+`Core.Operations.Design`).
+
 ## Rules from the parts' conditions
 
 A claim's three conditions, as bits, are `conditions S eR G φ`: determined,
