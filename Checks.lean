@@ -2550,14 +2550,14 @@ info: 'Effective.NoBestRepair.no_greatest_below' depends on axioms: [propext, Cl
 #flagship Effective.NoBestRepair.no_greatest_below
 
 /--
-info: @Effective.Clocks.iInter_member_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry],
+info: @Effective.NoBestRepair.iInter_member_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry],
   ¬Factoring.Certifiable Effective.computable inferInstance fun w ξ ↦
-      ∀ (c : Nat.Partrec.Code), Effective.Clocks.member c w ξ
+      ∀ (c : Nat.Partrec.Code), Effective.NoBestRepair.member c w ξ
 ---
-info: 'Effective.Clocks.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NoBestRepair.iInter_member_not_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Clocks.iInter_member_not_certifiable
+#flagship Effective.NoBestRepair.iInter_member_not_certifiable
 
 /-! ## No axiom declared
 
