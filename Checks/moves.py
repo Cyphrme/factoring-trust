@@ -49,7 +49,8 @@ Two kinds of row mark a definition the node re-types or removes
     name through the `rename` rows;
   - a `retyped` row names a declaration whose statement changed only
     because a definition it mentions was frozen, and which owes no strength
-    theorem.
+    theorem. It covers the names generated from that declaration too (an
+    inductive's constructors and recursors).
 
 A declaration OWES a strength theorem when it is registered (a name in
 `Checks/Laws.lean`), guarded (a `#print axioms` line of `Checks.lean`),
@@ -63,7 +64,8 @@ M FAILS when, for a declaration at the start:
   - it is not the `old` of a `generalized` or `replaced` row, nor generated
     from one, and its renamed name is missing at the tip or has another
     kind; or its statement differs from its own with the renames applied,
-    and neither a `retyped` row names it nor a theorem
+    and neither a `retyped` row names it or the declaration it was
+    generated from, nor a theorem
     `Checks.Strength.<name>` states its start statement under the [SR3]
     mapping with a proof that names its tip declaration;
   - it is evidence (a name beneath `Checks.Strength`) and its statement or
@@ -388,11 +390,13 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
         """The name `name` has among the frozen copies: a frozen name, a
         name generated from one, or a name beneath one that is no
         declaration of its own at the start (an auxiliary such as a
-        matcher)."""
+        matcher) or whose copy the tip declares (an auxiliary the dump
+        cannot tell from a declaration, such as `brecOn.go`)."""
         for old, r in frozen.items():
+            copy = r.new + name[len(old):]
             if name == old or (name.startswith(old + ".")
-                               and (name not in start or old in chain(name))):
-                return r.new + name[len(old):]
+                               and (name not in start or old in chain(name) or copy in tip)):
+                return copy
         return None
 
     def mapped(term: str) -> str:
@@ -483,9 +487,11 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             for c in stale:
                 m_fail.append(f"{name} mentions {c}, whose statement changed: freeze {c}")
             continue
+        typed = next((n for n in chain(name) if n in retyped), None)
         if renamed(d.term) == t.term:
-            if name in retyped:
-                m_fail.append(f"{name}: a retyped row, but its statement did not change")
+            if name in retyped and not any(name in chain(c) for c in changed):
+                m_fail.append(f"{name}: a retyped row, but neither its statement nor that of "
+                              f"a name generated from it changed")
             continue
         s_name = f"Checks.Strength.{name}"
         s = tip.get(s_name)
@@ -493,8 +499,9 @@ def compare(start: dict[str, Decl], tip: dict[str, Decl], rows: list[apply_renam
             rep.carried.append(f"{name} (by {s_name})")
             if name in retyped:
                 m_fail.append(f"{name}: both a retyped row and {s_name}; drop the row")
-        elif name in retyped:
-            rep.retyped.append((name, d.pp, t.pp))
+        elif typed is not None:
+            if typed == name:
+                rep.retyped.append((name, d.pp, t.pp))
             if name in owed or target in owed:
                 s_fail.append(f"{name} is registered, guarded or cited, so it owes {s_name}; "
                               f"a retyped row does not carry it")
