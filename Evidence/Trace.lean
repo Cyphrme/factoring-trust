@@ -55,11 +55,11 @@ distance.
 `ceilingB`, whose agreement with the definitions is not assumed but
 proved for every snapshot (`thresholdB_iff`, `ceilingB_iff`) from
 `Evidence.provenance_threshold_iff_no_anonymous` and
-`Evidence.total_iff_no_vouched_no_anonymous`. The instance facts below are
-kernel-checked by `decide +kernel` — the elaborator's `decide` cannot
-unfold the well-founded recursion, the kernel can — and `#print axioms`
-shows only Lean's standard three (`propext`, `Classical.choice`,
-`Quot.sound`): no `native_decide`, nothing left unproved.
+`Evidence.total_iff_no_vouched_no_anonymous`; so the figure's threshold and
+ceiling columns, which `table_eq` decides over `Bool`, are the proved marks.
+The instance facts below are kernel-checked by `decide +kernel` (the
+elaborator's `decide` cannot unfold the well-founded recursion, the kernel
+can), with no `native_decide`.
 -/
 
 namespace Evidence.Trace

@@ -13,8 +13,7 @@ Acyclicity is by construction, not by axiom: `inputs : List (Node Payload)`
 inside `.derived` makes every build input a strictly smaller subterm, so no
 node can (transitively) name itself as its own input. This file therefore
 cannot express — let alone need to exclude — a circular-justification fixed
-point; that is a stronger property than a bounded model-checked absence, but
-a different claim, not a re-derivation of one.
+point.
 
 A seed is a leaf by type: only `ground`, which has no inputs, carries the
 seed flag (`Node.seed?`), so a derived part is never a seed and nothing
@@ -35,8 +34,7 @@ inductive Node where
 variable {Payload}
 
 /-- The bare identity tag every `Node` carries — an `Item` targets an `id`,
-    not a full `Node` value, mirroring the reference's identity-not-structure
-    comparison. An `id` names one part of an artifact exactly when the
+    not a full `Node` value. An `id` names one part of an artifact exactly when the
     artifact is `Identified`. -/
 def Node.id : Node Payload → Nat
   | .ground i _ => i

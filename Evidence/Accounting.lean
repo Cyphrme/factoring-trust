@@ -288,8 +288,7 @@ theorem total_iff_every_nonseed_closed (wellFormed : Payload → Bool) (labelOf 
     · exact absurd (h m hmem (by simpa using hnotseed)) (by simpa using hnc)
 
 /-- One unclosed non-seed member anywhere in the closure defeats `Total` —
-    the safety display (the reference's `laundered_never_total`,
-    neutralized): a node whose verification did not close cannot be hidden
+    the safety display: a node whose verification did not close cannot be hidden
     by any policy or evidence record; it sits in the open surface and `Total`
     fails. The contrapositive of `total_iff_every_nonseed_closed`'s forward
     direction, named because it is the sentence instances quote against
@@ -304,8 +303,7 @@ theorem unclosed_member_defeats_total (wellFormed : Payload → Bool) (labelOf :
 
 /-- Every `closed` member of `a`'s closure carries a policy-admitted
     corroboration **targeting that member** enumerated in `basis a` — the
-    derived-species half of the two-species story (surety's reference proved
-    only the vouch half). The conclusion is pinned to `m` through `m.id`,
+    derived-species half of the two-species story. The conclusion is pinned to `m` through `m.id`,
     which is what an `Item` targets (`Evidence.Node.id`): an unrelated
     corroboration sitting elsewhere in the basis does not discharge it. -/
 theorem closed_carries_corroboration_in_basis (wellFormed : Payload → Bool) (labelOf : Payload → Label)

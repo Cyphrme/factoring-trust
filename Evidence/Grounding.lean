@@ -3,10 +3,11 @@ import Evidence.Accounting
 /-!
 # Evidence.Grounding — the seeds are the least the open surface can be
 
-Grounding in its stronger form. Its necessity half is already proved: no
-evidence record removes a seed from the open surface
-(`seeds_always_residual`), and no scheme discharges a seed's binding claim
-(`no_seed_discharged`). This module proves the other half: the seeds are
+Grounding in its stronger form. Its necessity half: no evidence record
+removes a seed from the open surface (`seeds_always_residual`, in
+`Evidence.Accounting`), and no scheme discharges a seed's binding claim
+(`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
+proves the other half: the seeds are
 also attainable. An artifact reaches the total ceiling under some evidence
 record exactly when every leaf of its closure is a declared seed, every
 derived part passes the domain's admission and closure checks, and, if it

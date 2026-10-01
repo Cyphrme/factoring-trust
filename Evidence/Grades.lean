@@ -127,8 +127,7 @@ end Evidence.Grades
 /-! ## The vouched branch -/
 
 /-- A vouched claim is vouched and not closed under either policy: its
-    source's vouch establishes it, and nothing corroborates it. The paper
-    does not yet use this branch. -/
+    source's vouch establishes it, and nothing corroborates it. -/
 example : Evidence.Grades.verdicts Evidence.Grades.machineOnly [("c", .vouched)] = [.vouched] ∧
     Evidence.Grades.verdicts Evidence.Grades.readerAdmitting [("c", .vouched)] = [.vouched] := by
   decide +kernel

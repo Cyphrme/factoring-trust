@@ -79,7 +79,7 @@ def Bucket.Le : Bucket → Bucket → Prop
 
 instance : LE Bucket := ⟨Bucket.Le⟩
 
-/-- Condition (ii)'s empirical half: at least one policy-admitted
+/-- Corroboration: at least one policy-admitted
     corroboration targets `m`. -/
 def corroborated (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (m : Node Payload) : Bool :=
@@ -142,8 +142,7 @@ decreasing_by
 -- ===========================================================================
 
 /-- `classify_exhaustive` — every closure member lands in exactly one of the
-    four buckets (match totality; a cheap lemma, useful for the paper
-    display). -/
+    four grades, by the totality of the match. -/
 theorem classify_exhaustive (wellFormed : Payload → Bool) (labelOf : Payload → Label)
     (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     (m : Node Payload) :

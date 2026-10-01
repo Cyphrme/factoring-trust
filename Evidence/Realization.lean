@@ -27,8 +27,9 @@ part's identity, and `linRealization` records the parts themselves.
 A domain's binding claim `φ_bind`, a claim over logs, is what discharging a
 part would certify. A scheme **discharges** a part when it is snapshot-sound
 for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
-When `φ_bind` is not determined, the gate (`Log.determination_gate`)
-leaves it no snapshot-sound scheme, so no scheme discharges any part
+When `φ_bind` is not determined, the gate's face
+(`Factoring.determination_face`, at the log `Log.determination_gate`) leaves
+it no snapshot-sound scheme, so no scheme discharges any part
 (`no_seed_discharged`); and every seed stays on the open surface whatever the
 evidence (`seeds_always_residual`). Together these are the **trust owed at the seeds**
 (`seeds_undischargeable_and_residual`), a corollary of the gate: an
@@ -73,18 +74,13 @@ variable {Payload Entry Context : Type}
 
 /-- **A record realization for `a`**: the domain-supplied map from `a`'s
     parts into logs, subject to (R1) dependency-order faithfulness and (R2)
-    the seed boundary — both scoped to `a`'s own closure, not the whole
-    `Node Payload` type. **Why scoped:** every statement over a realization
-    is about one artifact `a` (`Discharges`, the trust owed at the seeds); `recordOf` is
-    never consulted outside `depclosure a`. The unscoped version demanded a
-    property no statement uses — `∀ m : Node Payload, m.seed? = true ↔
-    m.id = 0` is REFUTABLE by `Node.ground 5 true`, a value no domain's
-    builder ever constructs but the open `Node` type still contains, and no
-    refinement of a builder's own signature changes what `Node.ground`/
-    `Node.derived` — the type's OWN constructors — allow. Scoping to
-    `depclosure a` weakens nothing those statements use and makes the
-    obligation exactly the theorem a real builder's structure can prove
-    (`countRecordOf_faithful` below, discharged unconditionally). Bundled as a structure —
+    the seed boundary, both scoped to `a`'s own closure, not the whole
+    `Node Payload` type. Every statement over a realization is about one
+    artifact `a` (`Discharges`, the trust owed at the seeds), and `recordOf`
+    is never consulted outside `depclosure a`. Over the whole type the seed
+    boundary would fail at values no builder constructs, such as
+    `Node.ground 5 true`; scoped, it is what a builder's structure proves
+    (`countRecordOf_faithful` below, unconditionally). Bundled as a structure,
     function plus the properties it must satisfy — mirroring
     `Factoring.Commitment`'s own shape; never constructed in the neutral core,
     always supplied by the domain whose record it is. -/
@@ -106,8 +102,8 @@ section RecordRealizationNonvacuity
 
 /-! ## `countRealization` — a realization that reads no artifact
 
-**Finding: a realization that reads only the part it is applied to cannot
-carry content.** For ANY `Payload`, a `recordOf` computed from each node value
+**A realization that reads only the part it is applied to cannot carry
+content.** For ANY `Payload`, a `recordOf` computed from each node value
 alone, whose value on a `.derived` node varies with that node's OWN payload
 (an injective — or even just non-constant — `encode : Payload → Entry` folded
 into a per-node entry), CANNOT satisfy (R1) once a closure contains a
@@ -595,9 +591,8 @@ theorem wUntargeted_mem_own_openSurface :
     same `recCount` (both are one `.derived` node over one seed input), so
     the SAME function returns the SAME value at both. This is not "two
     records that happen to compute equal by coincidence of content," it is
-    one function, applied to two different artifacts,
-    landing on one value — discharging vacuity guard 3 in its strongest
-    form. -/
+    one function, applied to two different artifacts, landing on one
+    value. -/
 theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
     (countRealization e wNode).recordOf wNode = (countRealization e wUntargeted).recordOf wUntargeted := by
   show countRecordOf e wNode = countRecordOf e wUntargeted
@@ -610,7 +605,7 @@ theorem wNode_wUntargeted_recordOf_eq (e : Entry) :
   simp [countRecordOf, h1, h2]
 
 /-- **The open surfaces genuinely differ**, `wWellFormed`/`wLabelOf`/`wClosureOk`/
-    `wPolicy`/`wEvidence` held fixed throughout (vacuity guard 2): `wUntargeted`
+    `wPolicy`/`wEvidence` held fixed throughout: `wUntargeted`
     belongs to its own surface, but `wNode`'s surface is confined to `wNode`'s
     own two-element closure (`{wNode, Node.ground 0 true}`, computed exactly
     as `wNode_total` computes it) and `wUntargeted` (id `2`) is neither — so
