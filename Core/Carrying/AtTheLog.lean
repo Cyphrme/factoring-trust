@@ -296,9 +296,10 @@ theorem splitClaim_determined (tag : Entry → Bool) :
     splits it into `[e1]`/`[e2]`, which are inconsistent — `e1 ≠ e2` forces
     neither singleton to prefix the other. -/
 theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
-    (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) (ξ : Context) :
+    (h1 : tag e1 = true) (h2 : tag e2 = false) (hne : e1 ≠ e2) [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : splitClaim tag [] ξ := by
     show Consistent (prefixGrowth _) (([] : Record Entry).filter tag) (([] : Record Entry).filter (fun e => ! tag e))
     exact Or.inl ⟨[], rfl⟩
@@ -328,10 +329,9 @@ theorem no_enduring_scheme_for_view_consistency [Nonempty Context] {Comm : Type}
     (hne : e1 ≠ e2) :
     ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (splitClaim (Context := Context) tag) := by
   intro hex
-  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
     ((non_crossing_hidden_oracle_G Γ _).mp hex).2
-  exact splitClaim_not_monotone tag e1 e2 h1 h2 hne ξ hm
+  exact splitClaim_not_monotone tag e1 e2 h1 h2 hne hm
 
 /-! ## The lone view, and disagreement
 

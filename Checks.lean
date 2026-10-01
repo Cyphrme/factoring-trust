@@ -2381,7 +2381,8 @@ info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [pr
 #flagship Effective.PositionalHonest.terms_realize_profiles
 
 /--
-info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry) (ξ : Context),
+info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry)
+  [Nonempty Context],
   ∃ φ,
     Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq φ ∧
       ¬Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ

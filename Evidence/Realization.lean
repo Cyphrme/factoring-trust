@@ -468,15 +468,17 @@ theorem trivialClaim_scheme_exists {Comm : Type} (Γ : Factoring.Commitment (pre
     AT `ρ.recordOf m` specifically produces the second conjunct. This is the
     check that `Discharges` is not vacuous — were it identically `False`
     (or the two conjuncts unreachable together), neither
-    `no_seed_discharged` nor this witness would say anything. **`ξ` is an explicit parameter, not `default`**: the
-    conclusion never mentions `ξ` (`Discharges` has none), so manufacturing
-    one internally would only be for `S.complete`'s sake — and manufacturing
-    a `Context` value from a bare `[Nonempty Context]` instance needs
-    `Classical.choice`. Taking `ξ` from the caller keeps this theorem, and
-    everything in `Evidence/` that depends on it, in that choice's absence. -/
+    `no_seed_discharged` nor this witness would say anything. The
+    conclusion never mentions a context (`Discharges` has none), so a context
+    is needed only for `S.complete`'s sake, and the proof takes one by
+    eliminating `[Nonempty Context]`. Since the conclusion is a proposition,
+    that elimination needs no `Classical.choice`, as manufacturing a
+    `Context` value as data would; this theorem, and everything in
+    `Evidence/` that depends on it, stays free of that choice. -/
 theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (ρ : RecordRealization Payload Entry a) (m : Node Payload) (ξ : Context) :
+    (ρ : RecordRealization Payload Entry a) (m : Node Payload) [Nonempty Context] :
     ∃ S : Scheme oracle () Γ.C (trivialClaim Entry Context), Discharges Γ (trivialClaim Entry Context) ρ S m := by
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   obtain ⟨S, hS⟩ := trivialClaim_scheme_exists Γ
   obtain ⟨c, hc⟩ := S.complete (ρ.recordOf m) ξ trivial
   exact ⟨S, hS, c, hc⟩

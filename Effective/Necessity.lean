@@ -53,7 +53,7 @@ open Factoring Effective Log
     holds the currency the absence claim is about: the party who must
     re-attest that the entry is still absent as the record grows. -/
 theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
-    (e : Entry) (ξ : Context) :
+    (e : Entry) [Nonempty Context] :
     ∃ φ : Claim Entry Context,
       Factoring.Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C Eq φ ∧
@@ -65,7 +65,7 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
   · intro h
-    exact Factoring.absenceClaim_not_monotone e ξ
+    exact Factoring.absenceClaim_not_monotone e
       ((characterization_oracle idCommitment _).mp h).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence

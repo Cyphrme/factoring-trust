@@ -148,9 +148,10 @@ def movingAbsenceClaim (refutes : Entry → Bool) : Claim Entry Context :=
     witnessing entry `e`, in the idiom `isTip_not_monotone` uses: no `Entry`
     inhabitant may be assumed. -/
 theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
-    (he : refutes e = true) (ξ : Context) :
+    (he : refutes e = true) [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth Entry) (movingAbsenceClaim (Context := Context) refutes) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : movingAbsenceClaim refutes [] ξ := by
     show foldAll (listMonoid Entry) (refuteMeasure refutes) [] = []
     rfl
@@ -176,8 +177,8 @@ type. -/
     applied, the query scheme's positive result mirrored by its negative complement. -/
 theorem isTip_no_enduring_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (w₀ : Record Entry)
-    (e : Entry) (ξ : Context) :
+    (e : Entry) [Nonempty Context] :
     ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (isTip (Context := Context) w₀) :=
-  eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e ξ)
+  eon_trilemma_impossibility Γ (isTip w₀) (isTip_not_monotone w₀ e)
 
 end Log.QueryProof

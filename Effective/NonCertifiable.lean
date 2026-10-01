@@ -227,9 +227,10 @@ theorem unsettledClaim_determined (Context : Type) :
 
 /-- Non-monotone via the `[] → [codeEntry Code.zero]` flip: the empty record satisfies
     the claim vacuously, and appending the entry naming a halting program refutes it. -/
-theorem unsettledClaim_not_monotone (ξ : Context) :
+theorem unsettledClaim_not_monotone [Nonempty Context] :
     ¬ Factoring.Monotone (prefixGrowth Entry) (unsettledClaim (Entry := Entry) Context) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : unsettledClaim Context ([] : Record Entry) ξ := by simp [unsettledClaim]
   have hext : ([] : Record Entry) ⊑ [codeEntry (Entry := Entry) Nat.Partrec.Code.zero] :=
     ⟨[codeEntry (Entry := Entry) Nat.Partrec.Code.zero], by simp⟩

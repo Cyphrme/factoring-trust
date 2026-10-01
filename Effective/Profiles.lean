@@ -186,7 +186,7 @@ theorem detClaim_exact (g m : Bool) : Exact ⟨true, g, m⟩ (detClaim (Entry :=
   cases g <;> cases m
   · have hd := unsettledClaim_determined (Entry := Entry) Bool
     exact ⟨iff_of_true hd rfl, (hcg hd).trans (iff_of_false (unsettledClaim_not_certifiable Bool)
-      Bool.false_ne_true), iff_of_false (unsettledClaim_not_monotone true) Bool.false_ne_true⟩
+      Bool.false_ne_true), iff_of_false (unsettledClaim_not_monotone (Context := Bool)) Bool.false_ne_true⟩
   · have hd := stuckClaim_determined (Entry := Entry) Bool
     exact ⟨iff_of_true hd rfl, (hcg hd).trans (iff_of_false (stuckClaim_not_certifiable Bool)
       Bool.false_ne_true), iff_of_true (stuckClaim_monotone Bool) rfl⟩

@@ -102,9 +102,10 @@ theorem absenceClaim_determined (e : Entry) : Determined (absenceClaim Context e
 
 /-- Absence is not monotone: `e` is absent from `[]`, and appending `e` makes
     it present. -/
-theorem absenceClaim_not_monotone (e : Entry) (ξ : Context) :
+theorem absenceClaim_not_monotone (e : Entry) [Nonempty Context] :
     ¬ Monotone (prefixGrowth Entry) (absenceClaim Context e) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : absenceClaim Context e [] ξ := by simp [absenceClaim]
   have hext : ([] : Record Entry) ⊑ [e] := ⟨[e], by simp⟩
   exact (hmono [] [e] ξ h0 hext) (by simp)
@@ -118,9 +119,10 @@ theorem isTip_determined (w₀ : Record Entry) : Determined (isTip (Context := C
 
 /-- Currency is not monotone: `w₀ ⊑ w₀ ++ [e]`, but `isTip w₀` holds at `w₀`
     and fails at `w₀ ++ [e]`. -/
-theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) (ξ : Context) :
+theorem isTip_not_monotone (w₀ : Record Entry) (e : Entry) [Nonempty Context] :
     ¬ Monotone (prefixGrowth Entry) (isTip (Context := Context) w₀) := by
   intro hmono
+  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   have h0 : isTip w₀ w₀ ξ := rfl
   have hext : w₀ ⊑ w₀ ++ [e] := ⟨[e], rfl⟩
   have heq : w₀ ++ [e] = w₀ := hmono w₀ (w₀ ++ [e]) ξ h0 hext
