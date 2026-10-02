@@ -428,6 +428,24 @@ theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => 
   simp [Setting.live] at h1 h2 h3
   simp [h1, h2, h3]
 
+open Classical in
+/-- A claim's trust owed, as bits on `Factor`: classically, whether it fails
+    determination, certifiability given the context, or monotonicity. -/
+noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
+  | .determination => decide (¬ Determined φ)
+  | .certifiability => decide (¬ CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable Bool) φ)
+  | .monotonicity => decide (¬ Factoring.Monotone (prefixGrowth Entry) φ)
+
+/-- **The single-failure profiles occur.** For each condition, some claim
+    owes exactly that one party: `cube_realized` supplies a claim exact to
+    the profile that fails only `k`, and `owedBits` reads that claim's
+    trust owed off its exact profile. This is `Core.Owed.NonCrossing`'s
+    `no_two_cover` and `three_cover_unique` hypothesis, met at the
+    computable stratum. -/
+theorem owedBits_single : ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = single k := by
+  sorry
+
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
 theorem hidden_lines (φ : Claim Entry Bool) :

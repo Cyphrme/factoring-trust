@@ -502,6 +502,72 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
   refine forall_congr' fun k => ?_
   rw [← settingOf_spec S' k, only_eq_settingOf k]
 
+/-! ## Boolean rank three: the failure relation's cover
+
+Read a claim as a row and a setting as a column of a table, with `φ`
+failing at `S` when some condition `k` it owes (`τ φ k`, a claim's
+trust-owed bits on `Factor`) is live at `S` (as a boolean pattern on
+`Factor`, dual to `Setting.liveAt`). The table is covered by the three
+condition rectangles, one per party (`three_cover`); no two rectangles
+cover it, once every single-condition failure occurs among the claims
+(`no_two_cover`); and that three-cover is the only one, up to relabelling
+(`three_cover_unique`). -/
+
+/-- The boolean pattern live at `k` alone, dual to `(Setting.only k).liveAt`
+    but over plain booleans rather than settings. -/
+def single (k : Factor) : Factor → Bool := fun j => decide (j = k)
+
+/-- `single k` is live at `k`. -/
+theorem single_self (k : Factor) : single k k = true := by simp [single]
+
+/-- `single k` is silent away from `k`. -/
+theorem single_ne {k j : Factor} (h : j ≠ k) : single k j = false := by simp [single, h]
+
+section BooleanRank
+
+variable {Φ : Type} (τ : Φ → Factor → Bool)
+
+/-- `φ` fails at `S`: some condition it owes is live at `S`. -/
+def Fails (φ : Φ) (S : Factor → Bool) : Prop := ∃ k, τ φ k = true ∧ S k = true
+
+/-- A cover of the failure relation by rectangles indexed by `ι`: pairs of a
+    predicate on claims and a predicate on settings whose disjunction
+    reconstructs `Fails`. -/
+def Cover (ι : Type) (A : ι → Φ → Prop) (B : ι → (Factor → Bool) → Prop) : Prop :=
+  ∀ φ S, Fails τ φ S ↔ ∃ i, A i φ ∧ B i S
+
+/-- **The three condition rectangles cover it: rank at most three.** -/
+theorem three_cover : Cover τ Factor (fun k φ => τ φ k = true) (fun k S => S k = true) := by
+  sorry
+
+/-- The fooling pairs: a claim owing only `k` fails at the single setting of
+    the same condition only. -/
+theorem fails_single {k j : Factor} {φ : Φ} (hφ : τ φ = single k) :
+    Fails τ φ (single j) ↔ k = j := by
+  sorry
+
+/-- **No cover by two rectangles.** Once each condition has a claim owing it
+    alone, two rectangles cannot separate the three fooling pairs: two of
+    the three must share a rectangle, and then a non-failure is covered. -/
+theorem no_two_cover (hs : ∀ k, ∃ φ, τ φ = single k)
+    (A : Bool → Φ → Prop) (B : Bool → (Factor → Bool) → Prop) : ¬ Cover τ Bool A B := by
+  sorry
+
+/-- An injective map of the three conditions to themselves is onto. -/
+theorem onto_of_inj (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) :
+    ∀ r, ∃ k, f k = r := by
+  sorry
+
+/-- **The cover by three is unique.** Index any three rectangles by the
+    conditions, in any order. If they cover the failure relation, each is
+    exactly one condition's rectangle, a different one for each. -/
+theorem three_cover_unique (hs : ∀ k, ∃ φ, τ φ = single k)
+    (A : Factor → Φ → Prop) (B : Factor → (Factor → Bool) → Prop) (hcov : Cover τ Factor A B) :
+    ∀ k, ∃ i, (∀ φ, A i φ ↔ τ φ k = true) ∧ (∀ S, B i S ↔ S k = true) := by
+  sorry
+
+end BooleanRank
+
 /-! ## Trust owed, read off the settings -/
 
 /-- **Each party owed is the failure of verification at the setting that
