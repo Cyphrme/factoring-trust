@@ -537,26 +537,51 @@ def Cover (ι : Type) (A : ι → Φ → Prop) (B : ι → (Factor → Bool) →
   ∀ φ S, Fails τ φ S ↔ ∃ i, A i φ ∧ B i S
 
 /-- **The three condition rectangles cover it: rank at most three.** -/
-theorem three_cover : Cover τ Factor (fun k φ => τ φ k = true) (fun k S => S k = true) := by
-  sorry
+theorem three_cover : Cover τ Factor (fun k φ => τ φ k = true) (fun k S => S k = true) :=
+  fun _ _ => Iff.rfl
 
 /-- The fooling pairs: a claim owing only `k` fails at the single setting of
     the same condition only. -/
 theorem fails_single {k j : Factor} {φ : Φ} (hφ : τ φ = single k) :
     Fails τ φ (single j) ↔ k = j := by
-  sorry
+  constructor
+  · rintro ⟨i, h1, h2⟩
+    rw [hφ] at h1
+    simp [single] at h1 h2
+    exact h1.symm.trans h2
+  · rintro rfl; exact ⟨k, by rw [hφ]; exact single_self k, single_self k⟩
 
 /-- **No cover by two rectangles.** Once each condition has a claim owing it
     alone, two rectangles cannot separate the three fooling pairs: two of
     the three must share a rectangle, and then a non-failure is covered. -/
 theorem no_two_cover (hs : ∀ k, ∃ φ, τ φ = single k)
     (A : Bool → Φ → Prop) (B : Bool → (Factor → Bool) → Prop) : ¬ Cover τ Bool A B := by
-  sorry
+  intro hcov
+  obtain ⟨φd, hd⟩ := hs .determination
+  obtain ⟨φc, hc⟩ := hs .certifiability
+  obtain ⟨φm, hm⟩ := hs .monotonicity
+  obtain ⟨i, hAd, hBd⟩ := (hcov φd (single .determination)).mp ((fails_single τ hd).mpr rfl)
+  obtain ⟨j, hAc, hBc⟩ := (hcov φc (single .certifiability)).mp ((fails_single τ hc).mpr rfl)
+  obtain ⟨l, hAm, hBm⟩ := (hcov φm (single .monotonicity)).mp ((fails_single τ hm).mpr rfl)
+  have cross : ∀ {k k' : Factor} {φ φ' : Φ} (r : Bool), τ φ = single k → τ φ' = single k' →
+      k ≠ k' → A r φ → B r (single k') → False :=
+    fun r h _ hne hA hB => hne ((fails_single τ h).mp ((hcov _ _).mpr ⟨r, hA, hB⟩))
+  cases i <;> cases j <;> cases l <;> first
+    | exact cross _ hd hc (by decide) hAd hBc
+    | exact cross _ hd hm (by decide) hAd hBm
+    | exact cross _ hc hm (by decide) hAc hBm
 
 /-- An injective map of the three conditions to themselves is onto. -/
 theorem onto_of_inj (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) :
     ∀ r, ∃ k, f k = r := by
-  sorry
+  intro r
+  refine Classical.byContradiction fun hn => ?_
+  have hr : ∀ k, f k ≠ r := fun k h => hn ⟨k, h⟩
+  have hd := hf .determination .certifiability
+  have hc := hf .certifiability .monotonicity
+  have hm := hf .determination .monotonicity
+  cases e1 : f .determination <;> cases e2 : f .certifiability <;> cases e3 : f .monotonicity <;>
+    cases r <;> simp_all
 
 /-- **The cover by three is unique.** Index any three rectangles by the
     conditions, in any order. If they cover the failure relation, each is
@@ -564,7 +589,53 @@ theorem onto_of_inj (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) 
 theorem three_cover_unique (hs : ∀ k, ∃ φ, τ φ = single k)
     (A : Factor → Φ → Prop) (B : Factor → (Factor → Bool) → Prop) (hcov : Cover τ Factor A B) :
     ∀ k, ∃ i, (∀ φ, A i φ ↔ τ φ k = true) ∧ (∀ S, B i S ↔ S k = true) := by
-  sorry
+  have pick : ∀ k, ∃ i, ∃ φ, τ φ = single k ∧ A i φ ∧ B i (single k) := fun k => by
+    obtain ⟨φ, h⟩ := hs k
+    obtain ⟨i, hA, hB⟩ := (hcov φ (single k)).mp ((fails_single τ h).mpr rfl)
+    exact ⟨i, φ, h, hA, hB⟩
+  let ix : Factor → Factor := fun k => Classical.choose (pick k)
+  have ixs : ∀ k, ∃ φ, τ φ = single k ∧ A (ix k) φ ∧ B (ix k) (single k) :=
+    fun k => Classical.choose_spec (pick k)
+  have inside : ∀ k, (∀ ψ, A (ix k) ψ → τ ψ k = true) ∧ (∀ S, B (ix k) S → S k = true) := by
+    intro k
+    obtain ⟨φ, h, hA, hB⟩ := ixs k
+    refine ⟨fun ψ hψ => ?_, fun S hS => ?_⟩
+    · obtain ⟨j, h1, h2⟩ := (hcov ψ (single k)).mpr ⟨ix k, hψ, hB⟩
+      by_cases hj : j = k
+      · exact hj ▸ h1
+      · rw [single_ne hj] at h2; exact absurd h2 (by decide)
+    · obtain ⟨j, h1, h2⟩ := (hcov φ S).mpr ⟨ix k, hA, hS⟩
+      by_cases hj : j = k
+      · exact hj ▸ h2
+      · rw [h, single_ne hj] at h1; exact absurd h1 (by decide)
+  have inj : ∀ a b, ix a = ix b → a = b := by
+    intro a b he
+    obtain ⟨_, _, _, hB⟩ := ixs b
+    have := (inside a).2 _ (he ▸ hB)
+    by_cases e : a = b
+    · exact e
+    · rw [single_ne e] at this; exact absurd this (by decide)
+  have onto := onto_of_inj ix inj
+  intro k
+  refine ⟨ix k, fun ψ => ⟨(inside k).1 ψ, fun hk => ?_⟩, fun S => ⟨(inside k).2 S, fun hk => ?_⟩⟩
+  · obtain ⟨j, hA, hB⟩ := (hcov ψ (single k)).mp ⟨k, hk, single_self k⟩
+    obtain ⟨k', rfl⟩ := onto j
+    have := (inside k').2 _ hB
+    have e : k' = k := by
+      by_cases e : k' = k
+      · exact e
+      · rw [single_ne e] at this; exact absurd this (by decide)
+    exact e ▸ hA
+  · obtain ⟨φ, h, -, -⟩ := ixs k
+    obtain ⟨j, hA, hB⟩ := (hcov φ S).mp ⟨k, by rw [h]; exact single_self k, hk⟩
+    obtain ⟨k', rfl⟩ := onto j
+    have := (inside k').1 _ hA
+    have e : k' = k := by
+      rw [h] at this
+      by_cases e : k' = k
+      · exact e
+      · rw [single_ne e] at this; exact absurd this (by decide)
+    exact e ▸ hB
 
 end BooleanRank
 

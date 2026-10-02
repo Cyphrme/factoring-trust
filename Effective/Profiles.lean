@@ -443,8 +443,17 @@ noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
     trust owed off its exact profile. This is `Core.Owed.NonCrossing`'s
     `no_two_cover` and `three_cover_unique` hypothesis, met at the
     computable stratum. -/
-theorem owedBits_single : ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = single k := by
-  sorry
+theorem owedBits_single :
+    ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = single k
+  | .determination => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨false, true, true⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
+  | .certifiability => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, false, true⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
+  | .monotonicity => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, true, false⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
