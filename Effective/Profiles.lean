@@ -390,6 +390,25 @@ theorem verdicts_complete (f : (Setting → Bool) → Bool) :
       ⟨by simp, by simp, by simp⟩]
     exact h _
 
+open Classical in
+/-- **The verdict patterns are exactly the live patterns of the eight
+    profiles.** A Boolean function of the eight settings is some claim's
+    verdict pattern exactly when it is some profile's live pattern
+    (`Setting.live`): forward, the claim's own three bits are a profile
+    whose live pattern is its verdict pattern (`verdict_iff_live`); back,
+    every profile is realized (`cube_realized`). -/
+theorem verdict_patterns (v : Setting → Bool) :
+    (∃ φ : Claim Entry Bool, (fun s => decide (verdict s φ)) = v) ↔
+      ∃ p : Profile, (fun s => s.live p) = v := by
+  sorry
+
+/-- **Distinct profiles give distinct live patterns.** Dual to
+    `verdict_patterns`: the eight settings tell every pair of profiles
+    apart, witnessed at the three settings with exactly one coordinate
+    live. -/
+theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
+  sorry
+
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
 theorem hidden_lines (φ : Claim Entry Bool) :

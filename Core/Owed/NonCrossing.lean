@@ -323,6 +323,149 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
     exact ((non_crossing_hidden_S_G hS Γ eπ hC (p2 rfl rfl) φ).trans
       (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans (by simp [and_assoc])
 
+/-! ## Duality: verification as the absence of owed trust
+
+The law of the cube reads a setting's live conditions off its three
+booleans; read through `Factor` instead, the same three booleans say which
+party's trust is live. `Setting.liveAt` is that reading, `Setting.only` the
+setting at which a single party's trust is the only one live, and `OwedAt`
+the trust owed whose condition is live at a setting and fails. Verification
+is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
+each party owed exactly where its own single-condition setting fails
+(`owes_iff_only_fails`), and verifying at a setting is verifying at each of
+its live single-condition settings (`verdictAt_iff_each_only`) — the
+non-crossing theorem read the other way round. -/
+
+/-- Whether a condition is live at a setting, `Factor` read off `Setting`'s
+    three booleans. -/
+def Setting.liveAt (s : Setting) : Factor → Bool
+  | .determination => s.hidden
+  | .certifiability => s.stratum
+  | .monotonicity => s.growth
+
+/-- The setting at which only `k` is live. -/
+def Setting.only : Factor → Setting
+  | .determination => ⟨true, false, false⟩
+  | .certifiability => ⟨false, true, false⟩
+  | .monotonicity => ⟨false, false, true⟩
+
+/-- **Trust owed at a setting**: the parties whose condition is live there
+    and fails, at the bare record. -/
+def OwedAt (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (s : Setting) (φ : R → X → Prop)
+    (k : Factor) : Prop :=
+  s.liveAt k = true ∧ Owes S eR eX G (fun _ _ => ()) φ k
+
+/-- **Verification is the absence of owed trust.** At every setting whose
+    line's premises hold, a claim verifies exactly when it owes no party
+    whose condition is live there. -/
+theorem verdictAt_iff_nothing_owed (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Setting.Premises Γ eR eC eX eπ s)
+    (φ : R → X → Prop) :
+    verdictAt Γ eC eX s φ ↔ ∀ k, ¬ OwedAt eR eX G s φ k := by
+  sorry
+
+/-- **A party is owed exactly where its own setting fails.** At the setting
+    where only `k` is live, failure is owing `k`. -/
+theorem owes_iff_only_fails (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (k : Factor)
+    (hp : Setting.Premises Γ eR eC eX eπ (Setting.only k)) (φ : R → X → Prop) :
+    Owes S eR eX G (fun _ _ => ()) φ k ↔ ¬ verdictAt Γ eC eX (Setting.only k) φ := by
+  sorry
+
+/-- **Verifying at a setting is verifying at each of its live single-condition
+    settings**, in verification's own terms. -/
+theorem verdictAt_iff_each_only (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Setting.Premises Γ eR eC eX eπ s)
+    (hk : ∀ k, s.liveAt k = true → Setting.Premises Γ eR eC eX eπ (Setting.only k))
+    (φ : R → X → Prop) :
+    verdictAt Γ eC eX s φ ↔ ∀ k, s.liveAt k = true → verdictAt Γ eC eX (Setting.only k) φ := by
+  sorry
+
+/-! ## Locality: a verdict relation as the meet of single-limitation verdicts
+
+`verdictAt_iff_each_only` is an instance of a fact with nothing to do with
+verification: a relation between a set of limitations in force and a claim
+is **local** when it holds at a set exactly when it holds at each member
+alone; a local relation is exactly the one representable by disjointness
+from a fixed assignment of trust owed (`represents`), and that
+representation is unique (`represents_unique`). The model's own `verdictAt`
+is local (`verdictAt_local`), read through the setting a predicate on
+`Factor` classically collapses to (`settingOf`). -/
+
+section Locality
+
+variable {Φ K : Type} (V : (K → Prop) → Φ → Prop)
+
+/-- **Locality.** A verdict relation is local when it holds at a set of
+    limitations in force exactly when it holds at each one alone. -/
+def Local : Prop := ∀ S φ, V S φ ↔ ∀ k, S k → V (· = k) φ
+
+/-- Trust owed, read off the single-limitation verdicts. -/
+def owedTo (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
+
+/-- **Representation.** A local verdict relation holds at a set of
+    limitations exactly when it owes nothing live there. -/
+theorem represents (h : Local V) (S : K → Prop) (φ : Φ) :
+    V S φ ↔ ∀ k, S k → ¬ owedTo V φ k := by
+  sorry
+
+/-- **Uniqueness.** Any representation by some `τ` is trust owed. -/
+theorem represents_unique (τ : Φ → K → Prop)
+    (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) (φ : Φ) (k : K) :
+    τ φ k ↔ owedTo V φ k := by
+  sorry
+
+/-- **Converse.** Every such representation is local. -/
+theorem local_of_represents (τ : Φ → K → Prop)
+    (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) : Local V := by
+  sorry
+
+/-- Persistence: a local verdict relation only holds more easily as fewer
+    limitations are in force. -/
+theorem local_antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
+    (hv : V S' φ) : V S φ := by
+  sorry
+
+/-- A local verdict relation holds of every claim with no limitation in
+    force. -/
+theorem local_top (h : Local V) (φ : Φ) : V (fun _ => False) φ := by
+  sorry
+
+end Locality
+
+/-- Classically, the setting whose live conditions are exactly a predicate
+    `S` on `Factor`: excluded middle collapses `S` to the boolean pattern of
+    some setting. -/
+noncomputable def settingOf (S : Factor → Prop) : Setting :=
+  ⟨@Decidable.decide _ (Classical.propDecidable (S .determination)),
+   @Decidable.decide _ (Classical.propDecidable (S .certifiability)),
+   @Decidable.decide _ (Classical.propDecidable (S .monotonicity))⟩
+
+/-- `settingOf S` is live exactly where `S` holds. -/
+theorem settingOf_spec (S : Factor → Prop) (k : Factor) :
+    S k ↔ (settingOf S).liveAt k = true := by
+  sorry
+
+/-- The setting at which only `k` is live is `settingOf` of equality with
+    `k`. -/
+theorem only_eq_settingOf (k : Factor) : Setting.only k = settingOf (· = k) := by
+  sorry
+
+/-- **The model's verdict relation is local.** Read as a function of an
+    arbitrary set of limitations in force, classically collapsed to its
+    setting (`settingOf`), `verdictAt` holds at a set exactly when it holds
+    at each one alone (`verdictAt_iff_each_only`) — once every line's
+    premises hold unconditionally, since locality quantifies over every
+    setting at once and not only the one in play. -/
+theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
+    (eπ : S.Enc Γ.VCProof) (hS : S.Closed) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
+    Local (fun (S' : Factor → Prop) (φ : R → X → Prop) => verdictAt Γ eC eX (settingOf S') φ) := by
+  sorry
+
 /-! ## Trust owed, read off the settings -/
 
 /-- **Each party owed is the failure of verification at the setting that
