@@ -646,7 +646,13 @@ end BooleanRank
     design reduces to (`Core.Owed.DesignReduction`): the witness at the
     oracle with the context hidden and equality; the voucher at the stratum
     with the context recorded and equality; the watcher at the oracle with the
-    context recorded and growth. Each line carries only its own premises. -/
+    context recorded and growth. Each line carries only its own premises.
+
+    Each line is `owes_iff_only_fails` at its one condition, `verdictAt`
+    unfolded at `Setting.only`'s value; it is not stated as that corollary
+    here because doing so would thread an `eπ : S.Enc Γ.VCProof` through a
+    signature that carries none, which `owes_iff_only_fails` needs even on
+    the lines where no certificate ever enters. -/
 theorem owes_iff_setting (Γ : Commitment G Comm) (φ : R → X → Prop) :
     ((∀ w w', Γ.C w = Γ.C w' → w = w') →
       (Owes S eR eX G (fun _ _ => ()) φ .determination ↔ ¬ Verifiable oracle () Γ.C Eq φ)) ∧
