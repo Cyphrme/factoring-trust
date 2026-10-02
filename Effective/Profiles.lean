@@ -390,6 +390,71 @@ theorem verdicts_complete (f : (Setting → Bool) → Bool) :
       ⟨by simp, by simp, by simp⟩]
     exact h _
 
+open Classical in
+/-- **The verdict patterns are exactly the live patterns of the eight
+    profiles.** A Boolean function of the eight settings is some claim's
+    verdict pattern exactly when it is some profile's live pattern
+    (`Setting.live`): forward, the claim's own three bits are a profile
+    whose live pattern is its verdict pattern (`verdict_iff_live`); back,
+    every profile is realized (`cube_realized`). -/
+theorem verdict_patterns (v : Setting → Bool) :
+    (∃ φ : Claim Entry Bool, (fun s => decide (verdict s φ)) = v) ↔
+      ∃ p : Profile, (fun s => s.live p) = v := by
+  constructor
+  · rintro ⟨φ, rfl⟩
+    refine ⟨⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable Bool) φ), decide (Factoring.Monotone (prefixGrowth Entry) φ)⟩, ?_⟩
+    funext s
+    have := verdict_iff_live (Entry := Entry) s φ
+    obtain ⟨h, st, gr⟩ := s
+    cases h <;> cases st <;> cases gr <;> simp_all [Setting.live, Bool.and_assoc]
+  · rintro ⟨p, rfl⟩
+    obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
+    refine ⟨φ, funext fun s => ?_⟩
+    have := verdict_iff_live (Entry := Entry) s φ
+    obtain ⟨d, g, m⟩ := p
+    obtain ⟨h, st, gr⟩ := s
+    cases h <;> cases st <;> cases gr <;> cases d <;> cases g <;> cases m <;> simp_all [Setting.live]
+
+/-- **Distinct profiles give distinct live patterns.** Dual to
+    `verdict_patterns`: the eight settings tell every pair of profiles
+    apart, witnessed at the three settings with exactly one coordinate
+    live. -/
+theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
+  rintro ⟨d, g, m⟩ ⟨d', g', m'⟩ h
+  have h1 := congrFun h (Setting.only .determination)
+  have h2 := congrFun h (Setting.only .certifiability)
+  have h3 := congrFun h (Setting.only .monotonicity)
+  simp [Setting.live, Setting.only] at h1 h2 h3
+  simp [h1, h2, h3]
+
+open Classical in
+/-- A claim's trust owed, as bits on `Factor`: classically, whether it fails
+    determination, certifiability given the context, or monotonicity. -/
+noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
+  | .determination => decide (¬ Determined φ)
+  | .certifiability => decide (¬ CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable Bool) φ)
+  | .monotonicity => decide (¬ Factoring.Monotone (prefixGrowth Entry) φ)
+
+/-- **The single-failure profiles occur.** For each condition, some claim
+    owes exactly that one party: `cube_realized` supplies a claim exact to
+    the profile that fails only `k`, and `owedBits` reads that claim's
+    trust owed off its exact profile, matching `(Setting.only k).liveAt`.
+    This is `Core.Owed.NonCrossing`'s `no_two_cover` and
+    `three_cover_unique` hypothesis, met at the computable stratum. -/
+theorem owedBits_only :
+    ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = (Setting.only k).liveAt
+  | .determination => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨false, true, true⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+  | .certifiability => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, false, true⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+  | .monotonicity => by
+      obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, true, false⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
 theorem hidden_lines (φ : Claim Entry Bool) :

@@ -83,6 +83,14 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`.
+* *liveAt*: `Setting.liveAt`, whether a condition is live at a setting, read
+  off the setting's three booleans through `Factor`.
+* *only*: `Setting.only`, the setting at which a single condition is the
+  only one live.
+* *trust owed at a setting*: `OwedAt`, the parties whose condition is live
+  at a setting and fails; verification is its absence
+  (`verdictAt_iff_nothing_owed`), and verifying at a setting is verifying at
+  each of its live single-condition settings (`verdictAt_iff_each_only`).
 * *repair*: the two ways a failure is undone, changing the failing
   condition's coordinate or changing the claim into that condition's class
   (`repair_determination`, `repair_certifiable`, `repair_monotone`); short
@@ -96,6 +104,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
   (`determination_face`, `stratum_face`, `growth_face`).
+* *locality*: `Local`, a verdict relation holds at a set of limitations in
+  force exactly when it holds at each one alone; such a relation is exactly
+  the one representable by disjointness from a fixed assignment of trust
+  owed, uniquely (`Local.represents`, `Local.represents_unique`,
+  `Local.of_represents`). The model's own `verdictAt` is local
+  (`verdictAt_local`), read through the setting a predicate on `Factor`
+  classically collapses to (`Setting.ofPred`).
 * *the five verification classes*: the five verdict patterns the four lines
   with the context hidden take, at the log
   (`Effective.Profiles.hidden_patterns`).
@@ -819,6 +834,122 @@ info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.verdictAt_iff_live
+
+/--
+info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (s : Factoring.Setting),
+  Factoring.Setting.Premises Γ eR eC eX eπ s →
+    ∀ (φ : R → X → Prop), Factoring.verdictAt Γ eC eX s φ ↔ ∀ (k : Factoring.Factor), ¬Factoring.OwedAt eR eX G s φ k
+---
+info: 'Factoring.verdictAt_iff_nothing_owed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_iff_nothing_owed
+
+/--
+info: @Factoring.owes_iff_only_fails : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (k : Factoring.Factor),
+  Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k) →
+    ∀ (φ : R → X → Prop),
+      Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ k ↔ ¬Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+---
+info: 'Factoring.owes_iff_only_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.owes_iff_only_fails
+
+/--
+info: @Factoring.verdictAt_iff_each_only : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (s : Factoring.Setting),
+  Factoring.Setting.Premises Γ eR eC eX eπ s →
+    (∀ (k : Factoring.Factor),
+        s.liveAt k = true → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k)) →
+      ∀ (φ : R → X → Prop),
+        Factoring.verdictAt Γ eC eX s φ ↔
+          ∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+---
+info: 'Factoring.verdictAt_iff_each_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_iff_each_only
+
+/--
+info: @Factoring.Local.represents : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop),
+  Factoring.Local V → ∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬Factoring.Local.owed V φ k
+---
+info: 'Factoring.Local.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.Local.represents
+
+/--
+info: @Factoring.Local.represents_unique : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop) (τ : Φ → K → Prop),
+  (∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬τ φ k) → ∀ (φ : Φ) (k : K), τ φ k ↔ Factoring.Local.owed V φ k
+---
+info: 'Factoring.Local.represents_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.Local.represents_unique
+
+/--
+info: @Factoring.Local.of_represents : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop) (τ : Φ → K → Prop),
+  (∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬τ φ k) → Factoring.Local V
+---
+info: 'Factoring.Local.of_represents' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.Local.of_represents
+
+/--
+info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+  S.Closed →
+    S.Fn eR eC Γ.C →
+      (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+        (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+              Factoring.Local fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+---
+info: 'Factoring.verdictAt_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_local
+
+/--
+info: @Factoring.three_cover : ∀ {Φ : Type} (τ : Φ → Factoring.Factor → Bool),
+  Factoring.Cover τ Factoring.Factor (fun k φ ↦ τ φ k = true) fun k s ↦ s.liveAt k = true
+---
+info: 'Factoring.three_cover' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.three_cover
+
+/--
+info: @Factoring.no_two_cover : ∀ {Φ : Type} (τ : Φ → Factoring.Factor → Bool),
+  (∀ (k : Factoring.Factor), ∃ φ, τ φ = (Factoring.Setting.only k).liveAt) →
+    ∀ (A : Bool → Φ → Prop) (B : Bool → Factoring.Setting → Prop), ¬Factoring.Cover τ Bool A B
+---
+info: 'Factoring.no_two_cover' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.no_two_cover
+
+/--
+info: @Factoring.three_cover_unique : ∀ {Φ : Type} (τ : Φ → Factoring.Factor → Bool),
+  (∀ (k : Factoring.Factor), ∃ φ, τ φ = (Factoring.Setting.only k).liveAt) →
+    ∀ (A : Factoring.Factor → Φ → Prop) (B : Factoring.Factor → Factoring.Setting → Prop),
+      Factoring.Cover τ Factoring.Factor A B →
+        ∀ (k : Factoring.Factor),
+          ∃ i, (∀ (φ : Φ), A i φ ↔ τ φ k = true) ∧ ∀ (s : Factoring.Setting), B i s ↔ s.liveAt k = true
+---
+info: 'Factoring.three_cover_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.three_cover_unique
 
 /--
 info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
@@ -2358,6 +2489,23 @@ info: 'Effective.Profiles.verdicts_complete' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #flagship Effective.Profiles.verdicts_complete
+
+/--
+info: @Effective.Profiles.verdict_patterns : ∀ {Entry : Type} [inst : Denumerable Entry] (v : Factoring.Setting → Bool),
+  (∃ φ, (fun s ↦ decide (Effective.Profiles.verdict s φ)) = v) ↔ ∃ p, (fun s ↦ s.live p) = v
+---
+info: 'Effective.Profiles.verdict_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.verdict_patterns
+
+/--
+info: Effective.Profiles.live_injective : Function.Injective fun p s ↦ s.live p
+---
+info: 'Effective.Profiles.live_injective' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.live_injective
 
 /--
 info: @Effective.Profiles.hidden_patterns : ∀ {Entry : Type} [inst : Denumerable Entry] (v : Bool × Bool × Bool × Bool),
