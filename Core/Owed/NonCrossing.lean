@@ -362,7 +362,20 @@ theorem verdictAt_iff_nothing_owed (Γ : Commitment G Comm) (eR : S.Enc R) (eC :
     (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Setting.Premises Γ eR eC eX eπ s)
     (φ : R → X → Prop) :
     verdictAt Γ eC eX s φ ↔ ∀ k, ¬ OwedAt eR eX G s φ k := by
-  sorry
+  rw [verdictAt_iff_live Γ eR eC eX eπ s hp φ]
+  obtain ⟨h, st, gr⟩ := s
+  constructor
+  · rintro ⟨hd, hg, hm⟩ k ⟨hl, ho⟩
+    cases k
+    · exact ho (determinedUnder_const_iff.mpr (hd hl))
+    · exact ho (hg hl)
+    · exact ho (hm hl)
+  · intro h
+    refine ⟨fun hl => ?_, fun hl => ?_, fun hl => ?_⟩
+    · exact determinedUnder_const_iff.mp
+        (Classical.byContradiction fun hn => h .determination ⟨hl, hn⟩)
+    · exact Classical.byContradiction fun hn => h .certifiability ⟨hl, hn⟩
+    · exact Classical.byContradiction fun hn => h .monotonicity ⟨hl, hn⟩
 
 /-- **A party is owed exactly where its own setting fails.** At the setting
     where only `k` is live, failure is owing `k`. -/
@@ -370,7 +383,11 @@ theorem owes_iff_only_fails (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc 
     (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (k : Factor)
     (hp : Setting.Premises Γ eR eC eX eπ (Setting.only k)) (φ : R → X → Prop) :
     Owes S eR eX G (fun _ _ => ()) φ k ↔ ¬ verdictAt Γ eC eX (Setting.only k) φ := by
-  sorry
+  rw [verdictAt_iff_nothing_owed Γ eR eC eX eπ _ hp φ]
+  constructor
+  · intro ho h; exact h k ⟨by cases k <;> rfl, ho⟩
+  · intro h; refine Classical.byContradiction fun hn => h fun j ⟨hl, hj⟩ => ?_
+    cases k <;> cases j <;> simp [Setting.only, Setting.liveAt] at hl <;> exact hn hj
 
 /-- **Verifying at a setting is verifying at each of its live single-condition
     settings**, in verification's own terms. -/
@@ -379,7 +396,13 @@ theorem verdictAt_iff_each_only (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.
     (hk : ∀ k, s.liveAt k = true → Setting.Premises Γ eR eC eX eπ (Setting.only k))
     (φ : R → X → Prop) :
     verdictAt Γ eC eX s φ ↔ ∀ k, s.liveAt k = true → verdictAt Γ eC eX (Setting.only k) φ := by
-  sorry
+  rw [verdictAt_iff_nothing_owed Γ eR eC eX eπ s hp φ]
+  constructor
+  · intro h k hl
+    exact Classical.byContradiction fun hn =>
+      h k ⟨hl, (owes_iff_only_fails Γ eR eC eX eπ k (hk k hl) φ).mpr hn⟩
+  · rintro h k ⟨hl, ho⟩
+    exact (owes_iff_only_fails Γ eR eC eX eπ k (hk k hl) φ).mp ho (h k hl)
 
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 
@@ -407,29 +430,36 @@ def owedTo (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
     limitations exactly when it owes nothing live there. -/
 theorem represents (h : Local V) (S : K → Prop) (φ : Φ) :
     V S φ ↔ ∀ k, S k → ¬ owedTo V φ k := by
-  sorry
+  rw [h S φ]; exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
 
 /-- **Uniqueness.** Any representation by some `τ` is trust owed. -/
 theorem represents_unique (τ : Φ → K → Prop)
     (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) (φ : Φ) (k : K) :
     τ φ k ↔ owedTo V φ k := by
-  sorry
+  unfold owedTo
+  rw [hτ (· = k) φ]
+  constructor
+  · intro ht h; exact h k rfl ht
+  · intro h; exact Classical.byContradiction fun ht => h fun k' hk' => hk' ▸ ht
 
 /-- **Converse.** Every such representation is local. -/
 theorem local_of_represents (τ : Φ → K → Prop)
     (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) : Local V := by
-  sorry
+  intro S φ
+  rw [hτ S φ]
+  refine ⟨fun h k hk => (hτ _ φ).mpr fun k' hk' => hk' ▸ h k hk, fun h k hk => ?_⟩
+  exact (hτ _ φ).mp (h k hk) k rfl
 
 /-- Persistence: a local verdict relation only holds more easily as fewer
     limitations are in force. -/
 theorem local_antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
-    (hv : V S' φ) : V S φ := by
-  sorry
+    (hv : V S' φ) : V S φ :=
+  (h S φ).mpr fun k hk => (h S' φ).mp hv k (hs k hk)
 
 /-- A local verdict relation holds of every claim with no limitation in
     force. -/
-theorem local_top (h : Local V) (φ : Φ) : V (fun _ => False) φ := by
-  sorry
+theorem local_top (h : Local V) (φ : Φ) : V (fun _ => False) φ :=
+  (h _ φ).mpr fun _ hk => hk.elim
 
 end Locality
 
@@ -444,12 +474,12 @@ noncomputable def settingOf (S : Factor → Prop) : Setting :=
 /-- `settingOf S` is live exactly where `S` holds. -/
 theorem settingOf_spec (S : Factor → Prop) (k : Factor) :
     S k ↔ (settingOf S).liveAt k = true := by
-  sorry
+  cases k <;> simp [settingOf, Setting.liveAt]
 
 /-- The setting at which only `k` is live is `settingOf` of equality with
     `k`. -/
 theorem only_eq_settingOf (k : Factor) : Setting.only k = settingOf (· = k) := by
-  sorry
+  cases k <;> simp [settingOf, Setting.only]
 
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
@@ -464,7 +494,13 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
     Local (fun (S' : Factor → Prop) (φ : R → X → Prop) => verdictAt Γ eC eX (settingOf S') φ) := by
-  sorry
+  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
+    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  intro S' φ
+  show verdictAt Γ eC eX (settingOf S') φ ↔ ∀ k, S' k → verdictAt Γ eC eX (settingOf (· = k)) φ
+  rw [verdictAt_iff_each_only Γ eR eC eX eπ (settingOf S') (hfull _) (fun k _ => hfull _) φ]
+  refine forall_congr' fun k => ?_
+  rw [← settingOf_spec S' k, only_eq_settingOf k]
 
 /-! ## Trust owed, read off the settings -/
 

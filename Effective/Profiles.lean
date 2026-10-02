@@ -400,14 +400,33 @@ open Classical in
 theorem verdict_patterns (v : Setting → Bool) :
     (∃ φ : Claim Entry Bool, (fun s => decide (verdict s φ)) = v) ↔
       ∃ p : Profile, (fun s => s.live p) = v := by
-  sorry
+  constructor
+  · rintro ⟨φ, rfl⟩
+    refine ⟨⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable Bool) φ), decide (Factoring.Monotone (prefixGrowth Entry) φ)⟩, ?_⟩
+    funext s
+    have := verdict_iff_live (Entry := Entry) s φ
+    obtain ⟨h, st, gr⟩ := s
+    cases h <;> cases st <;> cases gr <;> simp_all [Setting.live, Bool.and_assoc]
+  · rintro ⟨p, rfl⟩
+    obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
+    refine ⟨φ, funext fun s => ?_⟩
+    have := verdict_iff_live (Entry := Entry) s φ
+    obtain ⟨d, g, m⟩ := p
+    obtain ⟨h, st, gr⟩ := s
+    cases h <;> cases st <;> cases gr <;> cases d <;> cases g <;> cases m <;> simp_all [Setting.live]
 
 /-- **Distinct profiles give distinct live patterns.** Dual to
     `verdict_patterns`: the eight settings tell every pair of profiles
     apart, witnessed at the three settings with exactly one coordinate
     live. -/
 theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
-  sorry
+  rintro ⟨d, g, m⟩ ⟨d', g', m'⟩ h
+  have h1 := congrFun h ⟨true, false, false⟩
+  have h2 := congrFun h ⟨false, true, false⟩
+  have h3 := congrFun h ⟨false, false, true⟩
+  simp [Setting.live] at h1 h2 h3
+  simp [h1, h2, h3]
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
