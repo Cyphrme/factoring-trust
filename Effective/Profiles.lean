@@ -422,10 +422,10 @@ theorem verdict_patterns (v : Setting → Bool) :
     live. -/
 theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
   rintro ⟨d, g, m⟩ ⟨d', g', m'⟩ h
-  have h1 := congrFun h ⟨true, false, false⟩
-  have h2 := congrFun h ⟨false, true, false⟩
-  have h3 := congrFun h ⟨false, false, true⟩
-  simp [Setting.live] at h1 h2 h3
+  have h1 := congrFun h (Setting.only .determination)
+  have h2 := congrFun h (Setting.only .certifiability)
+  have h3 := congrFun h (Setting.only .monotonicity)
+  simp [Setting.live, Setting.only] at h1 h2 h3
   simp [h1, h2, h3]
 
 open Classical in
@@ -440,20 +440,20 @@ noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
 /-- **The single-failure profiles occur.** For each condition, some claim
     owes exactly that one party: `cube_realized` supplies a claim exact to
     the profile that fails only `k`, and `owedBits` reads that claim's
-    trust owed off its exact profile. This is `Core.Owed.NonCrossing`'s
-    `no_two_cover` and `three_cover_unique` hypothesis, met at the
-    computable stratum. -/
-theorem owedBits_single :
-    ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = single k
+    trust owed off its exact profile, matching `(Setting.only k).liveAt`.
+    This is `Core.Owed.NonCrossing`'s `no_two_cover` and
+    `three_cover_unique` hypothesis, met at the computable stratum. -/
+theorem owedBits_only :
+    ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = (Setting.only k).liveAt
   | .determination => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨false, true, true⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
   | .certifiability => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, false, true⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
   | .monotonicity => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, true, false⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, single]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/

@@ -410,10 +410,10 @@ theorem verdictAt_iff_each_only (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.
 verification: a relation between a set of limitations in force and a claim
 is **local** when it holds at a set exactly when it holds at each member
 alone; a local relation is exactly the one representable by disjointness
-from a fixed assignment of trust owed (`represents`), and that
-representation is unique (`represents_unique`). The model's own `verdictAt`
-is local (`verdictAt_local`), read through the setting a predicate on
-`Factor` classically collapses to (`settingOf`). -/
+from a fixed assignment of trust owed (`Local.represents`), and that
+representation is unique (`Local.represents_unique`). The model's own
+`verdictAt` is local (`verdictAt_local`), read through the setting a
+predicate on `Factor` classically collapses to (`Setting.ofPred`). -/
 
 section Locality
 
@@ -424,26 +424,27 @@ variable {Φ K : Type} (V : (K → Prop) → Φ → Prop)
 def Local : Prop := ∀ S φ, V S φ ↔ ∀ k, S k → V (· = k) φ
 
 /-- Trust owed, read off the single-limitation verdicts. -/
-def owedTo (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
+def Local.owed (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
 
 /-- **Representation.** A local verdict relation holds at a set of
-    limitations exactly when it owes nothing live there. -/
-theorem represents (h : Local V) (S : K → Prop) (φ : Φ) :
-    V S φ ↔ ∀ k, S k → ¬ owedTo V φ k := by
+    limitations exactly when it owes nothing live there. Used as
+    `h.represents S φ`. -/
+theorem Local.represents (h : Local V) (S : K → Prop) (φ : Φ) :
+    V S φ ↔ ∀ k, S k → ¬ Local.owed V φ k := by
   rw [h S φ]; exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
 
 /-- **Uniqueness.** Any representation by some `τ` is trust owed. -/
-theorem represents_unique (τ : Φ → K → Prop)
+theorem Local.represents_unique (τ : Φ → K → Prop)
     (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) (φ : Φ) (k : K) :
-    τ φ k ↔ owedTo V φ k := by
-  unfold owedTo
+    τ φ k ↔ Local.owed V φ k := by
+  unfold Local.owed
   rw [hτ (· = k) φ]
   constructor
   · intro ht h; exact h k rfl ht
   · intro h; exact Classical.byContradiction fun ht => h fun k' hk' => hk' ▸ ht
 
 /-- **Converse.** Every such representation is local. -/
-theorem local_of_represents (τ : Φ → K → Prop)
+theorem Local.of_represents (τ : Φ → K → Prop)
     (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) : Local V := by
   intro S φ
   rw [hτ S φ]
@@ -451,14 +452,14 @@ theorem local_of_represents (τ : Φ → K → Prop)
   exact (hτ _ φ).mp (h k hk) k rfl
 
 /-- Persistence: a local verdict relation only holds more easily as fewer
-    limitations are in force. -/
-theorem local_antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
+    limitations are in force. Used as `h.antitone hs hv`. -/
+theorem Local.antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
     (hv : V S' φ) : V S φ :=
   (h S φ).mpr fun k hk => (h S' φ).mp hv k (hs k hk)
 
 /-- A local verdict relation holds of every claim with no limitation in
     force. -/
-theorem local_top (h : Local V) (φ : Φ) : V (fun _ => False) φ :=
+theorem Local.top (h : Local V) (φ : Φ) : V (fun _ => False) φ :=
   (h _ φ).mpr fun _ hk => hk.elim
 
 end Locality
@@ -466,25 +467,25 @@ end Locality
 /-- Classically, the setting whose live conditions are exactly a predicate
     `S` on `Factor`: excluded middle collapses `S` to the boolean pattern of
     some setting. -/
-noncomputable def settingOf (S : Factor → Prop) : Setting :=
+noncomputable def Setting.ofPred (S : Factor → Prop) : Setting :=
   ⟨@Decidable.decide _ (Classical.propDecidable (S .determination)),
    @Decidable.decide _ (Classical.propDecidable (S .certifiability)),
    @Decidable.decide _ (Classical.propDecidable (S .monotonicity))⟩
 
-/-- `settingOf S` is live exactly where `S` holds. -/
-theorem settingOf_spec (S : Factor → Prop) (k : Factor) :
-    S k ↔ (settingOf S).liveAt k = true := by
-  cases k <;> simp [settingOf, Setting.liveAt]
+/-- `Setting.ofPred S` is live exactly where `S` holds. -/
+theorem Setting.liveAt_ofPred (S : Factor → Prop) (k : Factor) :
+    S k ↔ (Setting.ofPred S).liveAt k = true := by
+  cases k <;> simp [Setting.ofPred, Setting.liveAt]
 
-/-- The setting at which only `k` is live is `settingOf` of equality with
-    `k`. -/
-theorem only_eq_settingOf (k : Factor) : Setting.only k = settingOf (· = k) := by
-  cases k <;> simp [settingOf, Setting.only]
+/-- The setting at which only `k` is live is `Setting.ofPred` of equality
+    with `k`. -/
+theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (· = k) := by
+  cases k <;> simp [Setting.ofPred, Setting.only]
 
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
-    setting (`settingOf`), `verdictAt` holds at a set exactly when it holds
-    at each one alone (`verdictAt_iff_each_only`) — once every line's
+    setting (`Setting.ofPred`), `verdictAt` holds at a set exactly when it
+    holds at each one alone (`verdictAt_iff_each_only`) — once every line's
     premises hold unconditionally, since locality quantifies over every
     setting at once and not only the one in play. -/
 theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
@@ -493,86 +494,86 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
     (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
-    Local (fun (S' : Factor → Prop) (φ : R → X → Prop) => verdictAt Γ eC eX (settingOf S') φ) := by
+    Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
+      verdictAt Γ eC eX (Setting.ofPred S') φ) := by
   have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
     fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
   intro S' φ
-  show verdictAt Γ eC eX (settingOf S') φ ↔ ∀ k, S' k → verdictAt Γ eC eX (settingOf (· = k)) φ
-  rw [verdictAt_iff_each_only Γ eR eC eX eπ (settingOf S') (hfull _) (fun k _ => hfull _) φ]
+  show verdictAt Γ eC eX (Setting.ofPred S') φ ↔
+    ∀ k, S' k → verdictAt Γ eC eX (Setting.ofPred (· = k)) φ
+  rw [verdictAt_iff_each_only Γ eR eC eX eπ (Setting.ofPred S') (hfull _) (fun k _ => hfull _) φ]
   refine forall_congr' fun k => ?_
-  rw [← settingOf_spec S' k, only_eq_settingOf k]
+  rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
 
 /-! ## Boolean rank three: the failure relation's cover
 
 Read a claim as a row and a setting as a column of a table, with `φ`
-failing at `S` when some condition `k` it owes (`τ φ k`, a claim's
-trust-owed bits on `Factor`) is live at `S` (as a boolean pattern on
-`Factor`, dual to `Setting.liveAt`). The table is covered by the three
-condition rectangles, one per party (`three_cover`); no two rectangles
-cover it, once every single-condition failure occurs among the claims
-(`no_two_cover`); and that three-cover is the only one, up to relabelling
-(`three_cover_unique`). -/
+failing at `s` when some condition `k` it owes (`τ φ k`, a claim's
+trust-owed bits on `Factor`) is live at `s` (`Setting.liveAt`). The table
+is covered by the three condition rectangles, one per party
+(`three_cover`); no two rectangles cover it, once every single-condition
+failure occurs among the claims (`no_two_cover`); and that three-cover is
+the only one, up to relabelling (`three_cover_unique`). -/
 
-/-- The boolean pattern live at `k` alone, dual to `(Setting.only k).liveAt`
-    but over plain booleans rather than settings. -/
-def single (k : Factor) : Factor → Bool := fun j => decide (j = k)
-
-/-- `single k` is live at `k`. -/
-theorem single_self (k : Factor) : single k k = true := by simp [single]
-
-/-- `single k` is silent away from `k`. -/
-theorem single_ne {k j : Factor} (h : j ≠ k) : single k j = false := by simp [single, h]
+/-- `Setting.only k` is live at `j` exactly when `j = k`: the one fact this
+    section needs from `Setting.only`, standing in for a `Factor → Bool`
+    "single" pattern that would duplicate it. -/
+theorem Setting.liveAt_only (k j : Factor) : (Setting.only k).liveAt j = decide (j = k) := by
+  cases k <;> cases j <;> rfl
 
 section BooleanRank
 
 variable {Φ : Type} (τ : Φ → Factor → Bool)
 
-/-- `φ` fails at `S`: some condition it owes is live at `S`. -/
-def Fails (φ : Φ) (S : Factor → Bool) : Prop := ∃ k, τ φ k = true ∧ S k = true
+/-- `φ` fails at `s`: some condition it owes is live at `s`. -/
+def Fails (φ : Φ) (s : Setting) : Prop := ∃ k, τ φ k = true ∧ s.liveAt k = true
 
 /-- A cover of the failure relation by rectangles indexed by `ι`: pairs of a
     predicate on claims and a predicate on settings whose disjunction
     reconstructs `Fails`. -/
-def Cover (ι : Type) (A : ι → Φ → Prop) (B : ι → (Factor → Bool) → Prop) : Prop :=
-  ∀ φ S, Fails τ φ S ↔ ∃ i, A i φ ∧ B i S
+def Cover (ι : Type) (A : ι → Φ → Prop) (B : ι → Setting → Prop) : Prop :=
+  ∀ φ s, Fails τ φ s ↔ ∃ i, A i φ ∧ B i s
 
 /-- **The three condition rectangles cover it: rank at most three.** -/
-theorem three_cover : Cover τ Factor (fun k φ => τ φ k = true) (fun k S => S k = true) :=
+theorem three_cover : Cover τ Factor (fun k φ => τ φ k = true) (fun k s => s.liveAt k = true) :=
   fun _ _ => Iff.rfl
 
 /-- The fooling pairs: a claim owing only `k` fails at the single setting of
     the same condition only. -/
-theorem fails_single {k j : Factor} {φ : Φ} (hφ : τ φ = single k) :
-    Fails τ φ (single j) ↔ k = j := by
+theorem fails_only {k j : Factor} {φ : Φ} (hφ : τ φ = (Setting.only k).liveAt) :
+    Fails τ φ (Setting.only j) ↔ k = j := by
   constructor
   · rintro ⟨i, h1, h2⟩
-    rw [hφ] at h1
-    simp [single] at h1 h2
-    exact h1.symm.trans h2
-  · rintro rfl; exact ⟨k, by rw [hφ]; exact single_self k, single_self k⟩
+    rw [hφ, Setting.liveAt_only] at h1
+    rw [Setting.liveAt_only] at h2
+    exact (of_decide_eq_true h1).symm.trans (of_decide_eq_true h2)
+  · rintro rfl
+    refine ⟨k, ?_, ?_⟩
+    · rw [hφ, Setting.liveAt_only]; simp
+    · rw [Setting.liveAt_only]; simp
 
 /-- **No cover by two rectangles.** Once each condition has a claim owing it
     alone, two rectangles cannot separate the three fooling pairs: two of
     the three must share a rectangle, and then a non-failure is covered. -/
-theorem no_two_cover (hs : ∀ k, ∃ φ, τ φ = single k)
-    (A : Bool → Φ → Prop) (B : Bool → (Factor → Bool) → Prop) : ¬ Cover τ Bool A B := by
+theorem no_two_cover (hs : ∀ k, ∃ φ, τ φ = (Setting.only k).liveAt)
+    (A : Bool → Φ → Prop) (B : Bool → Setting → Prop) : ¬ Cover τ Bool A B := by
   intro hcov
   obtain ⟨φd, hd⟩ := hs .determination
   obtain ⟨φc, hc⟩ := hs .certifiability
   obtain ⟨φm, hm⟩ := hs .monotonicity
-  obtain ⟨i, hAd, hBd⟩ := (hcov φd (single .determination)).mp ((fails_single τ hd).mpr rfl)
-  obtain ⟨j, hAc, hBc⟩ := (hcov φc (single .certifiability)).mp ((fails_single τ hc).mpr rfl)
-  obtain ⟨l, hAm, hBm⟩ := (hcov φm (single .monotonicity)).mp ((fails_single τ hm).mpr rfl)
-  have cross : ∀ {k k' : Factor} {φ φ' : Φ} (r : Bool), τ φ = single k → τ φ' = single k' →
-      k ≠ k' → A r φ → B r (single k') → False :=
-    fun r h _ hne hA hB => hne ((fails_single τ h).mp ((hcov _ _).mpr ⟨r, hA, hB⟩))
+  obtain ⟨i, hAd, hBd⟩ := (hcov φd (Setting.only .determination)).mp ((fails_only τ hd).mpr rfl)
+  obtain ⟨j, hAc, hBc⟩ := (hcov φc (Setting.only .certifiability)).mp ((fails_only τ hc).mpr rfl)
+  obtain ⟨l, hAm, hBm⟩ := (hcov φm (Setting.only .monotonicity)).mp ((fails_only τ hm).mpr rfl)
+  have cross : ∀ {k k' : Factor} {φ φ' : Φ} (r : Bool), τ φ = (Setting.only k).liveAt →
+      τ φ' = (Setting.only k').liveAt → k ≠ k' → A r φ → B r (Setting.only k') → False :=
+    fun r h _ hne hA hB => hne ((fails_only τ h).mp ((hcov _ _).mpr ⟨r, hA, hB⟩))
   cases i <;> cases j <;> cases l <;> first
     | exact cross _ hd hc (by decide) hAd hBc
     | exact cross _ hd hm (by decide) hAd hBm
     | exact cross _ hc hm (by decide) hAc hBm
 
-/-- An injective map of the three conditions to themselves is onto. -/
-theorem onto_of_inj (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) :
+/-- An injective self-map of the three conditions is onto. -/
+theorem Factor.surjective_of_injective (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) :
     ∀ r, ∃ k, f k = r := by
   intro r
   refine Classical.byContradiction fun hn => ?_
@@ -586,55 +587,58 @@ theorem onto_of_inj (f : Factor → Factor) (hf : ∀ a b, f a = f b → a = b) 
 /-- **The cover by three is unique.** Index any three rectangles by the
     conditions, in any order. If they cover the failure relation, each is
     exactly one condition's rectangle, a different one for each. -/
-theorem three_cover_unique (hs : ∀ k, ∃ φ, τ φ = single k)
-    (A : Factor → Φ → Prop) (B : Factor → (Factor → Bool) → Prop) (hcov : Cover τ Factor A B) :
-    ∀ k, ∃ i, (∀ φ, A i φ ↔ τ φ k = true) ∧ (∀ S, B i S ↔ S k = true) := by
-  have pick : ∀ k, ∃ i, ∃ φ, τ φ = single k ∧ A i φ ∧ B i (single k) := fun k => by
-    obtain ⟨φ, h⟩ := hs k
-    obtain ⟨i, hA, hB⟩ := (hcov φ (single k)).mp ((fails_single τ h).mpr rfl)
-    exact ⟨i, φ, h, hA, hB⟩
+theorem three_cover_unique (hs : ∀ k, ∃ φ, τ φ = (Setting.only k).liveAt)
+    (A : Factor → Φ → Prop) (B : Factor → Setting → Prop) (hcov : Cover τ Factor A B) :
+    ∀ k, ∃ i, (∀ φ, A i φ ↔ τ φ k = true) ∧ (∀ s : Setting, B i s ↔ s.liveAt k = true) := by
+  have pick : ∀ k, ∃ i, ∃ φ, τ φ = (Setting.only k).liveAt ∧ A i φ ∧ B i (Setting.only k) :=
+    fun k => by
+      obtain ⟨φ, h⟩ := hs k
+      obtain ⟨i, hA, hB⟩ := (hcov φ (Setting.only k)).mp ((fails_only τ h).mpr rfl)
+      exact ⟨i, φ, h, hA, hB⟩
   let ix : Factor → Factor := fun k => Classical.choose (pick k)
-  have ixs : ∀ k, ∃ φ, τ φ = single k ∧ A (ix k) φ ∧ B (ix k) (single k) :=
+  have ixs : ∀ k, ∃ φ, τ φ = (Setting.only k).liveAt ∧ A (ix k) φ ∧ B (ix k) (Setting.only k) :=
     fun k => Classical.choose_spec (pick k)
-  have inside : ∀ k, (∀ ψ, A (ix k) ψ → τ ψ k = true) ∧ (∀ S, B (ix k) S → S k = true) := by
+  have inside : ∀ k, (∀ ψ, A (ix k) ψ → τ ψ k = true) ∧
+      (∀ s : Setting, B (ix k) s → s.liveAt k = true) := by
     intro k
     obtain ⟨φ, h, hA, hB⟩ := ixs k
-    refine ⟨fun ψ hψ => ?_, fun S hS => ?_⟩
-    · obtain ⟨j, h1, h2⟩ := (hcov ψ (single k)).mpr ⟨ix k, hψ, hB⟩
+    refine ⟨fun ψ hψ => ?_, fun s hs' => ?_⟩
+    · obtain ⟨j, h1, h2⟩ := (hcov ψ (Setting.only k)).mpr ⟨ix k, hψ, hB⟩
       by_cases hj : j = k
       · exact hj ▸ h1
-      · rw [single_ne hj] at h2; exact absurd h2 (by decide)
-    · obtain ⟨j, h1, h2⟩ := (hcov φ S).mpr ⟨ix k, hA, hS⟩
+      · rw [Setting.liveAt_only] at h2; exact absurd (of_decide_eq_true h2) hj
+    · obtain ⟨j, h1, h2⟩ := (hcov φ s).mpr ⟨ix k, hA, hs'⟩
       by_cases hj : j = k
       · exact hj ▸ h2
-      · rw [h, single_ne hj] at h1; exact absurd h1 (by decide)
+      · rw [h, Setting.liveAt_only] at h1; exact absurd (of_decide_eq_true h1) hj
   have inj : ∀ a b, ix a = ix b → a = b := by
     intro a b he
     obtain ⟨_, _, _, hB⟩ := ixs b
     have := (inside a).2 _ (he ▸ hB)
     by_cases e : a = b
     · exact e
-    · rw [single_ne e] at this; exact absurd this (by decide)
-  have onto := onto_of_inj ix inj
+    · rw [Setting.liveAt_only] at this; exact absurd (of_decide_eq_true this) e
+  have onto := Factor.surjective_of_injective ix inj
   intro k
-  refine ⟨ix k, fun ψ => ⟨(inside k).1 ψ, fun hk => ?_⟩, fun S => ⟨(inside k).2 S, fun hk => ?_⟩⟩
-  · obtain ⟨j, hA, hB⟩ := (hcov ψ (single k)).mp ⟨k, hk, single_self k⟩
+  refine ⟨ix k, fun ψ => ⟨(inside k).1 ψ, fun hk => ?_⟩, fun s => ⟨(inside k).2 s, fun hk => ?_⟩⟩
+  · obtain ⟨j, hA, hB⟩ :=
+      (hcov ψ (Setting.only k)).mp ⟨k, hk, by rw [Setting.liveAt_only]; simp⟩
     obtain ⟨k', rfl⟩ := onto j
     have := (inside k').2 _ hB
     have e : k' = k := by
       by_cases e : k' = k
       · exact e
-      · rw [single_ne e] at this; exact absurd this (by decide)
+      · rw [Setting.liveAt_only] at this; exact absurd (of_decide_eq_true this) e
     exact e ▸ hA
   · obtain ⟨φ, h, -, -⟩ := ixs k
-    obtain ⟨j, hA, hB⟩ := (hcov φ S).mp ⟨k, by rw [h]; exact single_self k, hk⟩
+    obtain ⟨j, hA, hB⟩ := (hcov φ s).mp ⟨k, by rw [h, Setting.liveAt_only]; simp, hk⟩
     obtain ⟨k', rfl⟩ := onto j
     have := (inside k').1 _ hA
     have e : k' = k := by
       rw [h] at this
       by_cases e : k' = k
       · exact e
-      · rw [single_ne e] at this; exact absurd this (by decide)
+      · rw [Setting.liveAt_only] at this; exact absurd (of_decide_eq_true this) e
     exact e ▸ hB
 
 end BooleanRank
