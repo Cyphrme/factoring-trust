@@ -52,14 +52,17 @@ is wrong for this artifact.
 - The laws: fourteen, each registered by the declarations that state it
   (`Checks/Laws.lean`), with what each rests on pinned in the build.
 - The monimic calculus: the calculated typing over a host
-  (`Core/Owed/Calculus.lean`), sound, best at ◆ and incomplete
-  (`Factoring.no_exact_rule`), at the log's fold host
+  (`Core/Owed/Calculus.lean`), sound and best at ◆, at the log's fold host
   (`Log/Calculus.lean`), whose atoms earn certifiability by being written
   in the stratum's language — at the computable stratum a deep-embedded
   one, and a complete one at which every claim is typed exactly
-  (`Effective/Language.lean`) — and characterized by the boundary theorem
-  (`Log.BoundaryIff.boundary_iff`): a non-over-revealing recombining scheme
-  exists exactly when the answers compose.
+  (`Effective/Language.lean`). Its own incompleteness is
+  `Log.Calculus.no_exact_profile_rule`, at any stratum (`Factoring.no_exact_rule`
+  is the Composition law's general form, over certifiability from the
+  record alone); and the boundary theorem characterizes the window queries
+  checkable by recombination (`Log.BoundaryIff.boundary_iff`), which are
+  exactly the summaries of its fold atoms (`Log.BoundaryIff.foldQuery_scheme`
+  with `Log.BoundaryIff.necessity`).
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
   evidence record growing by inclusion. Its law is Grounding: the seeds are

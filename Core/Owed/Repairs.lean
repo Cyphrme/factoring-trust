@@ -310,6 +310,67 @@ theorem det_below (φ : R → X → Prop) :
   ⟨fun _ _ _ => Iff.rfl, fun _ ξ h => h ξ,
    fun _ hd hle w ξ h ξ' => hle w ξ' ((hd w ξ ξ').1 h)⟩
 
+/-! ## Leaf exhaustion: the undominated one-error admission rules
+
+A record shows the steps an artifact's closure took, never the rule that
+admitted them, so whether admission reads as entailed (every ξ) or as
+unrefuted (some ξ) is a declared flag (`Unentailed`'s check reads the
+"entailed" half). What forces the flag to exactly these two values: among
+the rules correct wherever the record already determines the claim, these
+are the only two that make the single error they are allowed the same way
+everywhere. -/
+
+/-- An admission rule is sound for `φ`: it never admits a record where some
+    context makes `φ` false. -/
+def AdmitSound (φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, A w → φ w ξ
+
+/-- An admission rule is complete for `φ`: it never rejects a record where
+    some context makes `φ` true. -/
+def AdmitComplete (φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, φ w ξ → A w
+
+/-- **Sound is "at most what the record entails."** -/
+theorem sound_iff_le_all (φ : R → X → Prop) (A : R → Prop) :
+    AdmitSound φ A ↔ ∀ w, A w → ∀ ξ, φ w ξ :=
+  ⟨fun h w ha ξ => h w ξ ha, fun h w ξ ha => h w ha ξ⟩
+
+/-- **Complete is "at least what the record has not refuted."** -/
+theorem complete_iff_ex_le (φ : R → X → Prop) (A : R → Prop) :
+    AdmitComplete φ A ↔ ∀ w, (∃ ξ, φ w ξ) → A w :=
+  ⟨fun h w ⟨ξ, hξ⟩ => h w ξ hξ, fun h w ξ hξ => h w ⟨ξ, hξ⟩⟩
+
+/-- An admission rule is undominated: it admits wherever every context
+    entails the claim, and admits only where some context has not refuted
+    it. On a record where contexts disagree about `φ`, this says nothing —
+    the one error the rule is allowed — but it is never wrong where the
+    record itself has already decided the matter. -/
+def Undominated (φ : R → X → Prop) (A : R → Prop) : Prop :=
+  (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ)
+
+theorem undominated_iff (φ : R → X → Prop) (A : R → Prop) :
+    Undominated φ A ↔ (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ) := Iff.rfl
+
+/-- **Leaf exhaustion, the entailed rule.** Sound and undominated forces
+    agreement with "every context entails it" exactly: soundness gives the
+    "only if", undominance the "if". -/
+theorem sound_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
+    AdmitSound φ A ∧ Undominated φ A ↔ A = fun w => ∀ ξ, φ w ξ := by
+  constructor
+  · rintro ⟨hs, hle, _⟩
+    funext w; exact propext ⟨fun ha ξ => hs w ξ ha, hle w⟩
+  · rintro rfl
+    exact ⟨fun w ξ h => h ξ, fun _ h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩⟩
+
+/-- **Leaf exhaustion, the unrefuted rule.** Complete and undominated
+    forces agreement with "some context has not refuted it" exactly: the
+    dual of `sound_undominated_iff`. -/
+theorem complete_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
+    AdmitComplete φ A ∧ Undominated φ A ↔ A = fun w => ∃ ξ, φ w ξ := by
+  constructor
+  · rintro ⟨hc, _, hub⟩
+    funext w; exact propext ⟨hub w, fun ⟨ξ, hξ⟩ => hc w ξ hξ⟩
+  · rintro rfl
+    exact ⟨fun w ξ hξ => ⟨ξ, hξ⟩, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩, fun _ h => h⟩
+
 /-- **Monotonicity's best repair from above**: "has held", ◆ (`once`). -/
 theorem mono_above {G : Growth R} (φ : R → X → Prop) :
     Monotone G (image G.star φ) ∧ (∀ w ξ, φ w ξ → image G.star φ w ξ) ∧

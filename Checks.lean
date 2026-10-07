@@ -162,13 +162,18 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the monimic calculus*: the calculated typing over a host
   (`Factoring.Term`) at the log's fold host (`Log.Calculus.foldHost`):
   sound (`Term.sound`), best at ◆ (`once_rule_best`) and incomplete
-  (`no_exact_rule`); every claim has an exactly typed presentation over a
-  complete language (`Log.Calculus.exact_presentation`; at the computable
-  stratum, `Effective.Language.exact_presentation_computable`), a blind
-  one is typed as owing everything (`Log.Calculus.blind_kind`), a full type
-  verifies for good (`Log.Calculus.full_endures`), and the calculus is
-  characterized by `Log.BoundaryIff.boundary_iff`: a non-over-revealing
-  recombining scheme exists exactly when the answers compose.
+  (`Log.Calculus.no_exact_profile_rule`, the calculus's own limit, at any
+  stratum; `no_exact_rule` is the Composition law's general form, over
+  certifiability from the record alone); every claim has an exactly typed
+  presentation over a complete language (`Log.Calculus.exact_presentation`;
+  at the computable stratum,
+  `Effective.Language.exact_presentation_computable`), a blind one is
+  typed as owing everything (`Log.Calculus.blind_kind`), a full type
+  verifies for good (`Log.Calculus.full_endures`). The boundary theorem
+  characterizes the window queries checkable by recombination
+  (`Log.BoundaryIff.boundary_iff`), and these are exactly the summaries of
+  the calculus's fold atoms (`Log.BoundaryIff.foldQuery_scheme` with
+  `Log.BoundaryIff.necessity`).
 * *atom*: `Log.Calculus.FAtom`, a fold of a window of the record through a
   monoid with a test of its summary, written in the language of the
   stratum (`program`) or raw (`raw`); its calculated type is read off its
@@ -239,12 +244,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
   per-part conditions only — the collision faults sit outside it, since they
   are checked over the whole closure of the roots, not part by part.
 * *circular*: `Evidence.circularPart`, a part resting on a different part
-  bearing its own id; ruled out within an `Identified` closure
-  (`Evidence.identified_not_circular`).
+  bearing its own id.
 * *shadowed*: `Evidence.shadowed`, a declared seed sharing its id with
   another part of the closure.
 * *equivocal*: `Evidence.equivocal`, two derived parts sharing an id with
-  different payloads.
+  different payloads. Content addressing excludes all three: within an
+  `Identified` closure, none of the naming faults fire
+  (`Evidence.identified_no_naming_fault`).
 * *unentailed*: `Evidence.unentailedPart`, a step offered as entailed that
   the domain's own step check refuses.
 * *inflated*: `Evidence.inflatedPart`, a presentation asserting a grade
@@ -390,6 +396,42 @@ info: 'Factoring.writeOnce_iff' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.writeOnce_iff
+
+/--
+info: @Factoring.sound_iff_le_all : ∀ {R X : Type} (φ : R → X → Prop) (A : R → Prop),
+  Factoring.AdmitSound φ A ↔ ∀ (w : R), A w → ∀ (ξ : X), φ w ξ
+---
+info: 'Factoring.sound_iff_le_all' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.sound_iff_le_all
+
+/--
+info: @Factoring.complete_iff_ex_le : ∀ {R X : Type} (φ : R → X → Prop) (A : R → Prop),
+  Factoring.AdmitComplete φ A ↔ ∀ (w : R), (∃ ξ, φ w ξ) → A w
+---
+info: 'Factoring.complete_iff_ex_le' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.complete_iff_ex_le
+
+/--
+info: @Factoring.sound_undominated_iff : ∀ {R X : Type} [Nonempty X] (φ : R → X → Prop) (A : R → Prop),
+  Factoring.AdmitSound φ A ∧ Factoring.Undominated φ A ↔ A = fun w ↦ ∀ (ξ : X), φ w ξ
+---
+info: 'Factoring.sound_undominated_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.sound_undominated_iff
+
+/--
+info: @Factoring.complete_undominated_iff : ∀ {R X : Type} [Nonempty X] (φ : R → X → Prop) (A : R → Prop),
+  Factoring.AdmitComplete φ A ∧ Factoring.Undominated φ A ↔ A = fun w ↦ ∃ ξ, φ w ξ
+---
+info: 'Factoring.complete_undominated_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.complete_undominated_iff
 
 /--
 info: @Factoring.enduringVerifier_sound : ∀ {R X : Type} {φ : R → X → Prop} {Comm W : Type} {G : Factoring.Growth R}
@@ -1868,6 +1910,28 @@ info: 'Log.BoundaryIff.boundary_iff' depends on axioms: [propext, Classical.choi
 #flagship Log.BoundaryIff.boundary_iff
 
 /--
+info: @Log.BoundaryIff.foldQuery_answersCompose : ∀ {Entry N : Type} (M : Log.FoldMonoid N) (μ : Entry × ℕ → N),
+  Log.BoundaryIff.AnswersCompose (Log.BoundaryIff.foldQuery M μ)
+---
+info: 'Log.BoundaryIff.foldQuery_answersCompose' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.foldQuery_answersCompose
+
+/--
+info: @Log.BoundaryIff.foldQuery_scheme : ∀ {Entry N : Type} [Inhabited Entry] {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (M : Log.FoldMonoid N) (μ : Entry × ℕ → N),
+  ∃ N' CM Op finalize,
+    Log.Boundary.Sound CM Γ Op finalize (Log.BoundaryIff.foldQuery M μ) ∧
+      Log.Boundary.Complete CM Γ Op finalize (Log.BoundaryIff.foldQuery M μ) ∧
+        Log.Boundary.NonOverRevealing CM Γ Op finalize
+---
+info: 'Log.BoundaryIff.foldQuery_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.foldQuery_scheme
+
+/--
 info: @Log.BoundaryIff.answersCompose_iff_syntactic : ∀ {Entry Val : Type} [inst : Inhabited Entry]
   (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.QueryLocal q →
@@ -2073,6 +2137,38 @@ info: 'Log.Calculus.full_endures' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #flagship Log.Calculus.full_endures
+
+/--
+info: @Log.Calculus.no_exact_profile_rule : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {ξ₁ ξ₂ : X},
+  ξ₁ ≠ ξ₂ →
+    ∀ (e : Entry),
+      S.Closed →
+        Factoring.CertifiableOr S (S.prod eR eX) →
+          (S.Dec eX fun x ↦ x = ξ₁) →
+            (S.Dec eX fun x ↦ x ≠ ξ₁) →
+              (S.Dec eR fun w ↦ w ≠ []) →
+                (¬∃ f,
+                      ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim Entry X),
+                        Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) a φ →
+                          Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) b ψ →
+                            Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) (f a b)
+                              (Factoring.Claim.and φ ψ)) ∧
+                  (¬∃ f,
+                        ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim Entry X),
+                          Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) a φ →
+                            Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) b ψ →
+                              Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) (f a b)
+                                (Factoring.Claim.or φ ψ)) ∧
+                    ¬∃ f,
+                        ∀ (a : Factoring.Profile) (φ : Factoring.Claim Entry X),
+                          Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) a φ →
+                            Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) (f a) (Factoring.Claim.not φ)
+---
+info: 'Log.Calculus.no_exact_profile_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Calculus.no_exact_profile_rule
 
 /--
 info: @Log.Width.width_iff : ∀ {Entry : Type} (k : ℕ) (φ : Factoring.Record Entry → Prop),
@@ -2750,13 +2846,16 @@ info: 'Evidence.strikeable_iff_of_provenanceThreshold' depends on axioms: [prope
 #flagship Evidence.strikeable_iff_of_provenanceThreshold
 
 /--
-info: @Evidence.identified_not_circular : ∀ {Payload : Type} [inst : DecidableEq Payload] {as : List (Evidence.Node Payload)},
-  Evidence.Identified as → ¬Evidence.SomePart (fun m ↦ Evidence.circularPart m = true) as
+info: @Evidence.identified_no_naming_fault : ∀ {Payload : Type} [inst : DecidableEq Payload]
+  {as : List (Evidence.Node Payload)},
+  Evidence.Identified as →
+    Evidence.shadowed as = false ∧
+      Evidence.equivocal as = false ∧ ¬Evidence.SomePart (fun m ↦ Evidence.circularPart m = true) as
 ---
-info: 'Evidence.identified_not_circular' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.identified_no_naming_fault' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.identified_not_circular
+#flagship Evidence.identified_no_naming_fault
 
 /--
 info: @Evidence.inflated_anti : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label) (P : Evidence.Policy Signer)
@@ -3213,6 +3312,19 @@ info: 'Effective.Language.exact_presentation_computable' depends on axioms: [pro
 -/
 #guard_msgs in
 #flagship Effective.Language.exact_presentation_computable
+
+/--
+info: Effective.Language.owesNothing_forced : ∀ (c : Factoring.Profile → Bool),
+  (∀ (t : Factoring.Term (Log.Calculus.foldHost Effective.Language.codeLang Effective.computable_closed)),
+      c t.ty = true →
+        Factoring.Certifiable Effective.computable inferInstance t.den ∧
+          Factoring.Monotone (Factoring.prefixGrowth ℕ) t.den) →
+    ∀ {p : Factoring.Profile}, c p = true → p = Factoring.Profile.full
+---
+info: 'Effective.Language.owesNothing_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.owesNothing_forced
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),
