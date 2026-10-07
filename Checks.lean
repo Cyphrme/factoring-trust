@@ -485,6 +485,14 @@ info: 'Factoring.oracle_certifiable_iff' does not depend on any axioms
 #flagship Factoring.oracle_certifiable_iff
 
 /--
+info: Factoring.oracle_closed : Factoring.oracle.Closed
+---
+info: 'Factoring.oracle_closed' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.oracle_closed
+
+/--
 info: @Factoring.unique_fibred : ∀ {Claim : Type} (Det Cert Mono : Claim → Prop) (V : Bool → Bool → Claim → Prop),
   (∀ (φ : Claim), V false false φ ↔ Det φ) →
     (∀ (φ : Claim), V true false φ ↔ Det φ ∧ Cert φ) →
@@ -1415,6 +1423,14 @@ info: 'Factoring.once_graph_necessary' does not depend on any axioms
 #flagship Factoring.once_graph_necessary
 
 /--
+info: Factoring.prefix_strict_wf : ∀ (Entry : Type), WellFounded (Factoring.StrictStar (Factoring.prefixGrowth Entry))
+---
+info: 'Factoring.prefix_strict_wf' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.prefix_strict_wf
+
+/--
 info: @Factoring.or_needed : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X},
   (∀ (t : Factoring.Term (Factoring.certHost G S eR eX)), Factoring.Profile.Holds eR eX G t.ty t.den) →
     ∀ {φ ψ : R → X → Prop},
@@ -1863,6 +1879,26 @@ info: 'Log.Window.accepted_verifies' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Log.Window.accepted_verifies
+
+/--
+info: @Log.Window.honestOpener_sound : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (μ : Entry × ℕ → M),
+  Log.Window.OpeningSound Γm Γ (Log.Window.honestOpener Γm Γ μ) μ
+---
+info: 'Log.Window.honestOpener_sound' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.Window.honestOpener_sound
+
+/--
+info: @Log.Window.honestOpener_complete : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (μ : Entry × ℕ → M) (P : Log.Window.Block → Prop),
+  Log.Window.OpeningCompleteOn Γm Γ (Log.Window.honestOpener Γm Γ μ) μ P
+---
+info: 'Log.Window.honestOpener_complete' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.Window.honestOpener_complete
 
 /--
 info: @Log.Consistency.compact_nonOverRevealing : ∀ {Entry Comm Dg : Type}
@@ -2958,6 +2994,14 @@ info: 'Effective.characterization' depends on axioms: [propext, Classical.choice
 -/
 #guard_msgs in
 #flagship Effective.characterization
+
+/--
+info: Effective.computable_closed : Effective.computable.Closed
+---
+info: 'Effective.computable_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.computable_closed
 
 /--
 info: @Effective.NonCertifiable.stuckClaim_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry] (Context : Type)
