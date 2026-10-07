@@ -41,9 +41,12 @@ because concatenation is (`segOp_assoc`). The fold of a window in the
 consolidated monoid is then the window's own class (`fold_eq`, by
 induction along the window, `fold_shape`).
 
-Succinct arguments — a scheme whose acceptance is checked against a root
-rather than by recombining opened summaries through a monoid — and
-streaming interactive proofs lie outside what this module characterizes:
+Succinct arguments (J. Kilian, STOC 1992; S. Micali, *Computationally sound
+proofs*, SIAM J. Comput. 30(4), 2000) — a scheme whose acceptance is
+checked against a root rather than by recombining opened summaries through
+a monoid — and streaming interactive proofs (G. Cormode, J. Thaler and K.
+Yi, *Verifying computations with streaming interactive proofs*, PVLDB 5(1),
+2011) lie outside what this module characterizes:
 `boundary_iff`'s scheme shape is `Log.Boundary`'s `Sound`, which
 factors acceptance through a monoid's own `op`/`e`, definitionally,
 not as a hypothesis on an arbitrary verifier; a scheme whose acceptance has
@@ -246,7 +249,9 @@ theorem segOp_assoc (x y z : Nat × List Entry) :
 /-- **The consolidated answer monoid**: the answers' syntactic quotient,
     with a unit for the empty segment and a zero for non-adjacent pairs.
     `clOp` is well defined because the answers compose (`segOp_resp`) and
-    associative because concatenation is (`segOp_assoc`). -/
+    associative because concatenation is (`segOp_assoc`): the "if" half of
+    Gibbons's Lemma 4.3, the answers' quotient in place of his right
+    inverse. -/
 def clMonoid : FoldMonoid (Cl (Quotient (segSetoid q))) where
   op := clOp hloc hac
   e := .one

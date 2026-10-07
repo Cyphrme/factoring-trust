@@ -11,7 +11,18 @@ and finalized. The claim (`windowClaim`) is the fold of `[a, b)` over
 indexed entries (`Log.Indexed.indexedFold`), finalized, for a window the
 record has; a measure blind to the index gives `Log.rangeClaim` back
 (`windowClaim_raw_iff`). The declarations live in the namespace
-`Log.Window`, beside the block arithmetic they count. The verifier
+`Log.Window`, beside the block arithmetic they count.
+
+The construction is not new in form. Opening the blocks of a tree over a
+log and combining their summaries through a monoid, each entry lifted into
+it, is Merkle aggregation (S. A. Crosby and D. S. Wallach, *Efficient data
+structures for tamper-evident logging*, USENIX Security 2009, §4);
+answering a window aggregate from authenticated blocks is F. Li, K. Yi, M.
+Hadjieleftheriou and G. Kollios's (*Proof-infused streams*, VLDB 2007); and
+the generic form of an authenticated data structure is A. Miller, M. Hicks,
+J. Katz and E. Shi's (*Authenticated data structures, generically*, POPL
+2014). What is this development's is the reading under the boundary
+theorem, below. The verifier
 (`windowAccepts`) leans on the decomposition's reach: without a block
 ending at `b`, it accepts an empty window at a record too short for it
 (`windowScheme_pinsEnd_needed`).

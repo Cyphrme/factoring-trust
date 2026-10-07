@@ -47,6 +47,23 @@ the term's own type is full and every cited part's is too (`all_full`,
 through `meet_full`). This is the computed closure test the evidence record
 reads (`Evidence.Endures`); at the log's host, a full type is verification
 for good (`Log.Calculus.full_endures`).
+
+## What is cited, and what is ours
+
+Reading a program for the trust it owes by abstract interpretation is
+P. Ørbæk's trust analysis (1995, as reported in P. Ørbæk and J. Palsberg,
+*Trust in the λ-calculus*, J. Funct. Program. 7(6), 1997, §1), and typing
+trust, with a construct that checks it, is Ørbæk and Palsberg's. A grade
+joined over a term's parts is a flat coeffect (T. Petricek, D. Orchard and
+A. Mycroft, *Coeffects: a calculus of context-dependent computation*, ICFP
+2014, §2.4). That the ◆ rule is the best sound rule is the best correct
+approximation of abstract interpretation (P. Cousot and R. Cousot, POPL
+1977), and the typing's incompleteness (`Factoring.no_exact_rule`) is
+incompleteness in R. Giacobazzi, F. Ranzato and F. Scozzari's sense
+(*Making abstract interpretations complete*, J. ACM 47(2), 2000). What is
+ours is the grade's meaning, the three conditions the profile records;
+soundness against it; the ◆ row; and the exact presentation at the log
+(`Log.Calculus.exact_presentation`).
 -/
 
 namespace Factoring

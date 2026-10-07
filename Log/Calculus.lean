@@ -48,10 +48,21 @@ Given a language complete for the stratum, every claim has a presentation
 whose calculated type is exactly its profile (`exact_presentation`), so the
 typing loses no claim; choosing that presentation is not effective. At the
 computable stratum such a language exists, its tests programs run for a
-witnessed number of steps (`Effective.Language.exact_presentation_computable`). A term
-whose calculated type is full denotes a claim that is certifiable and
-monotone (`full_endures`), the characterization's two conditions for
-verifying for good.
+witnessed number of steps
+(`Effective.Language.exact_presentation_computable`). A term whose
+calculated type is full denotes a claim that is certifiable and monotone
+(`full_endures`), the characterization's two conditions for verifying for
+good.
+
+**What is cited.** The nearest existing logic combining window aggregates
+with ◆ is first-order temporal logic with aggregations (D. Basin, F.
+Klaedtke, S. Marinovic and E. Zălinescu, *Monitoring of temporal
+first-order properties with aggregations*, Form. Methods Syst. Des. 46,
+2015, §2). Its aggregates are functions of multisets, so the
+order-sensitive folds over indexed entries here are not among them. The
+names lift and combine for a fold's two parts are K. Tangwongsan, M.
+Hirzel, S. Schneider and K.-L. Wu's (*General incremental sliding-window
+aggregation*, PVLDB 8(7), 2015).
 -/
 
 namespace Log.Calculus

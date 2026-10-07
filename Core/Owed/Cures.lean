@@ -34,7 +34,10 @@ monotone over every growth, with no transitivity assumed.
   above and for every context below; monotonicity's are "has held" above
   (the image along the closure) and "holds from here on" below.
 * **◆, the reflector onto the monotone claims** (`once`), is "has held"
-  under the name the calculus (`Core.Owed.Calculus`) builds terms from: left
+  under the name the calculus (`Core.Owed.Calculus`) builds terms from. It
+  is past-time LTL's "once" (K. Havelund and G. Roşu, *Synthesizing
+  monitors for safety properties*, TACAS 2002, §2), read over any growth
+  rather than along a trace: left
   adjoint to the inclusion of the monotone claims (`once_least`), it never
   loses determination (`once_determined`) or, at a closed stratum whose
   growth closure has a certifiable graph, certifiability given the context

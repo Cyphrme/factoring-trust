@@ -23,8 +23,8 @@ tiling of the window whose blocks all open, recombined through the monoid
 reads the window it answers as well as the summary: the empty window's
 summary is the monoid's unit wherever the window sits, and its answer need
 not be. A scheme whose acceptance has another shape, such as a succinct
-argument checked against the root, is outside the theorem, and nothing here
-constrains it.
+argument checked against the root (J. Kilian, STOC 1992; S. Micali, SIAM
+J. Comput. 2000), is outside the theorem, and nothing here constrains it.
 
 `Sound` takes `a ≤ b` and `b ≤ w.length` as hypotheses rather than asking
 its conclusion to manufacture them; `sound_unsatisfiable` is why: that shape
