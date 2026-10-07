@@ -30,7 +30,7 @@ answer, which is the syntactic congruence of a language, read for window
 queries (credit: J. Myhill's syntactic congruence; Nerode's congruence is
 its one-sided form). Second, sufficiency is the "if" half of Gibbons's
 characterization of homomorphisms (credit: J. Gibbons, *The Third
-Homomorphism Theorem*, J. Funct. Program. 5(4), 1995, Lemma 4.3: a list
+Homomorphism Theorem*, J. Funct. Program. 6(4), 1996, Lemma 4.3: a list
 function is a homomorphism exactly when equal values on two pairs of lists
 give equal values on their concatenations). `AnswersCompose` is that
 lemma's condition, and where Gibbons combines two values through a right
@@ -450,13 +450,13 @@ theorem boundary_iff [Inhabited Entry] {Comm : Type}
 /-! ## Composing answers is the answers being their own syntactic quotient -/
 
 /-- The syntactic congruence of `q` at start `a`: same length, and no
-    surrounding context tells the two segments apart — the residual
-    equivalence Myhill–Nerode reads at this domain. -/
+    surrounding context tells the two segments apart: Myhill's syntactic
+    congruence, read at this domain. -/
 def Synt [Inhabited Entry] (q : Summary Val Entry) (a : Nat) (s s' : List Entry) : Prop :=
   s.length = s'.length ∧ ∀ u v : List Entry, u.length ≤ a →
     ans q (a - u.length) (u ++ s ++ v) = ans q (a - u.length) (u ++ s' ++ v)
 
-/-- **Myhill–Nerode for window queries.** Composing answers is exactly the
+/-- **Myhill's syntactic congruence, for window queries.** Composing answers is exactly the
     answers' own syntactic congruence: two equal-length segments give the
     same answer exactly when no context distinguishes them. -/
 theorem answersCompose_iff_syntactic [Inhabited Entry] (q : Summary Val Entry) (hloc : QueryLocal q) :
