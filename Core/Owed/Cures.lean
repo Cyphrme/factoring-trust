@@ -466,9 +466,9 @@ theorem image_certifiable (hS : S.Closed) {eR : S.Enc R} {ρ : R → R → Prop}
 
 /-- **A claim is certifiable and monotone exactly when it is ◆ of a
     certifiable claim.** At a closed stratum where the closure of growth has
-    a certifiable graph, no transitivity of the growth assumed: the same fact
-    `normal_form` stated, `image` read as ◆ and the pointwise iff packaged as
-    the equation `φ = once G A` (`funext`, `propext`). -/
+    a certifiable graph, no transitivity of the growth assumed. Forward, a
+    monotone claim is ◆ of itself (`mono_closure`); back, ◆ of a
+    certifiable claim is certifiable (`image_certifiable`) and monotone. -/
 theorem cert_mono_eq_once (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
     (φ : R → X → Prop) :

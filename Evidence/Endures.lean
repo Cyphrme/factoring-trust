@@ -45,10 +45,9 @@ closure test, a closed part says nothing about the endurance of anything.
 
 ## A computable domain
 
-Unlike the classical domain this module once graded (a `Bool` deciding two
-propositions with `Classical.propDecidable`, `noncomputable`), the calculated
-bill is mechanical: `Term.ty` is a structural recursion over the term's own
-shape, so `classify` evaluates. The bridge to the semantic conditions
+The calculated bill is mechanical: `Term.ty` is a structural recursion over
+the term's own shape, so `classify` evaluates, with no classical decision
+of the semantic conditions. The bridge to the semantic conditions
 (`Certifiable`, `Monotone`) is the calculus's own soundness theorem, proved
 once per host (`Factoring.Term.sound`) and specialized at the log
 (`Log.Calculus.full_endures`); it is not re-derived here.
