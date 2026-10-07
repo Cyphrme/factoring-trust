@@ -1604,6 +1604,16 @@ info: 'Log.Indexed.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 #flagship Log.Indexed.isLocalHom_iff_fold
 
 /--
+info: Log.Indexed.leak_not_fold : ¬∃ μ,
+    ∀ (w : Factoring.Record Bool) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+      Log.Indexed.indexedFold Log.Indexed.xorMonoid μ w a b = Log.Indexed.leak a b w hab hb
+---
+info: 'Log.Indexed.leak_not_fold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Indexed.leak_not_fold
+
+/--
 info: @Log.Boundary.representation : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
   (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
@@ -1947,6 +1957,15 @@ info: 'Log.Calculus.blind_kind' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Log.Calculus.blind_kind
+
+/--
+info: @Log.Calculus.blind_den : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (φ : Factoring.Claim Entry X), (Log.Calculus.blind φ).den = φ
+---
+info: 'Log.Calculus.blind_den' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Calculus.blind_den
 
 /--
 info: @Log.Calculus.exact_presentation : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
