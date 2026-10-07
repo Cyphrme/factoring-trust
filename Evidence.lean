@@ -148,8 +148,11 @@ it is the model's own condition, which closure meets
   `StandsOnSeeds`, as biconditionals over it.
 * `Evidence.Grounding` — the weakest link, grades that only rise, when a
   list of roots can come to stand on its seeds or reach the threshold, the
-  seeds as the least open surface, and Grounding's variant, the parts still
-  owed.
+  seeds as the least open surface, Grounding's variant, the parts still
+  owed, and the grade link: for a domain whose closure test reads a
+  calculated bill off the payload's own form, `classify` closes a part
+  exactly when every non-seed part beneath it has an empty calculated bill
+  and a paid record bill (`Evidence.closed_iff_bills`).
 * `Evidence.Premises` — a step's admission mode, `Bounded` and `Defeasible`
   as the two exclusive classes it reads, the strike/contradiction sorting
   theorem past the provenance threshold (`strikes_or_contradicts`), and the
@@ -184,7 +187,8 @@ concrete types rather than a separate bundling structure. The domains:
 grades, with `Evidence.SelfInstance` generated from its claim markers;
 `Evidence.Trace`, one closure traced admission by admission, the source of
 the paper's interval figure; and `Evidence.Endures`, parts whose payloads are
-claims of the log, whose closed parts' claims endure.
+terms of the log's calculus, whose closed parts' terms denote enduring
+claims.
 
 The light surety witness's scope is enforced structurally: this workspace's
 `lakefile.toml` requires only `mathlib`, so no fuller build-domain model is

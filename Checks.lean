@@ -1964,7 +1964,7 @@ info: @Log.Calculus.blind_kind : ∀ {Entry X : Type} {S : Factoring.Stratum} {e
   {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (φ : Factoring.Claim Entry X),
   (Log.Calculus.blind φ).kind = { det := false, given := false, mono := false }
 ---
-info: 'Log.Calculus.blind_kind' depends on axioms: [propext]
+info: 'Log.Calculus.blind_kind' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Log.Calculus.blind_kind
@@ -2472,6 +2472,24 @@ info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.ch
 #flagship Evidence.owedCount_eq_zero_iff
 
 /--
+info: @Evidence.closed_iff_bills : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (bill : Payload → Factoring.Profile) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
+  Evidence.classify wellFormed labelOf (Evidence.billPaid bill) P σ m = Evidence.Bucket.closed ↔
+    m.seed? = false ∧
+      ∀ n ∈ Evidence.depclosure m,
+        n.seed? = true ∨
+          ∃ i p xs,
+            n = Evidence.Node.derived i p xs ∧
+              bill p = Evidence.full ∧
+                Evidence.established wellFormed labelOf P σ i p = true ∧ Evidence.corroborated P σ n = true
+---
+info: 'Evidence.closed_iff_bills' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.closed_iff_bills
+
+/--
 info: @Evidence.linRealization : {Payload : Type} →
   [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
 ---
@@ -2544,13 +2562,18 @@ example : Evidence.Identified [Evidence.Grades.paper Evidence.SelfInstance.claim
 
 /--
 info: @Evidence.Endures.closed_endures : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label]
-  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} (wellFormed : Factoring.Claim Entry Context → Bool)
-  (labelOf : Factoring.Claim Entry Context → Label) (P : Evidence.Policy Signer)
-  (σ : Evidence.EvidenceRecord Signer Label) {m : Evidence.Node (Factoring.Claim Entry Context)},
-  Evidence.classify wellFormed labelOf (Evidence.Endures.endures S eR) P σ m = Evidence.Bucket.closed →
-    ∃ i φ inputs,
-      m = Evidence.Node.derived i φ inputs ∧
-        Factoring.Certifiable S eR φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ
+  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} {eX : S.Enc Context}
+  {L : Log.Calculus.Lang Entry Context eR eX} (hS : S.Closed)
+  (wellFormed : Factoring.Term (Log.Calculus.foldHost L hS) → Bool)
+  (labelOf : Factoring.Term (Log.Calculus.foldHost L hS) → Label),
+  S.DecOr →
+    (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
+      ∀ (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label)
+        {m : Evidence.Node (Factoring.Term (Log.Calculus.foldHost L hS))},
+        Evidence.classify wellFormed labelOf (Evidence.billPaid Factoring.Term.ty) P σ m = Evidence.Bucket.closed →
+          ∃ i t inputs,
+            m = Evidence.Node.derived i t inputs ∧
+              Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
 ---
 info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -2559,15 +2582,16 @@ info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.c
 
 /--
 info: @Evidence.Endures.endures_not_closed : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label],
-  ∃ φ,
-    (Factoring.Certifiable Factoring.oracle () φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ) ∧
-      ∀ (wellFormed : Factoring.Claim Entry Context → Bool) (labelOf : Factoring.Claim Entry Context → Label)
-        (P : Evidence.Policy Signer) (i : ℕ) (inputs : List (Evidence.Node (Factoring.Claim Entry Context))),
-        Evidence.classify wellFormed labelOf (Evidence.Endures.endures Factoring.oracle ()) P []
-            (Evidence.Node.derived i φ inputs) =
+  ∃ t,
+    Evidence.billPaid Factoring.Term.ty t = true ∧
+      ∀ (wellFormed : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Bool)
+        (labelOf : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Label) (P : Evidence.Policy Signer)
+        (i : ℕ) (inputs : List (Evidence.Node (Factoring.Term (Evidence.Endures.oracleHost Entry Context)))),
+        Evidence.classify wellFormed labelOf (Evidence.billPaid Factoring.Term.ty) P []
+            (Evidence.Node.derived i (Evidence.Endures.oracleTerm Entry Context) inputs) =
           Evidence.Bucket.anonymous
 ---
-info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.Endures.endures_not_closed

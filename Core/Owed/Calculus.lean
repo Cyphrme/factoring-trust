@@ -63,7 +63,7 @@ variable {R X : Type}
     and `mono_sound` are the host's one obligation, proved once. -/
 structure Host (R X : Type) (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) where
   /-- The type of atoms. -/
-  A : Type 1
+  A : Type
   /-- Each atom's denotation. -/
   den : A → R → X → Prop
   /-- Each atom's profile, read off its form. -/
