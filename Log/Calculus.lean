@@ -19,20 +19,20 @@ and each of the three bits is read off one part of the atom's form.
   earned by writing it under ◆, `exists_is_once_last` being the example:
   "some entry is `e₀`" is ◆ of "the last entry is `e₀`".
 * **C by form.** The stratum's language (`Lang`) is the domain's: codes for
-  folds and for tests, each test reading the summary and a witness, with
+  folds and for tests, each test reading the summary and a certificate, with
   two theorems proved once for the language — its folds are maps of the
   stratum (`Lang.fold_fn`), its tests are verifier predicates
   (`Lang.test_dec`) — and two facts of the stratum's encoding of records,
   that taking a prefix is a map (`Lang.take_fn`) and that a length bound is
   a verifier predicate (`Lang.len_dec`). An atom is either written in the
-  language (`FAtom.program`), saying that some witness passes its test, or
-  given as raw functions (`FAtom.raw`); the first earns C and the second
-  does not. The checker is the atom's own computation, the witness its
-  certificate (`foldClaim_certifiableGiven`): nothing is attached to the
-  atom, and two atoms of the same form have the same type. The witness is
-  what lets a language reach every certifiable claim: those are the
-  existential completion of the stratum's verifier predicates, not the
-  verifier predicates themselves.
+  language (`FAtom.program`), saying that some certificate passes its test,
+  or given as raw functions (`FAtom.raw`); the first earns C and the second
+  does not. The checker is the atom's own computation
+  (`foldClaim_certifiableGiven`): nothing is attached to the atom, and two
+  atoms of the same form have the same type. The certificate is what lets
+  a language reach every certifiable claim: those are the existential
+  closure of the stratum's verifier predicates, not the verifier predicates
+  themselves.
 
 The language is a parameter because certifiability at the leaves is the
 domain's: Rice forbids reading it off arbitrary code, so the obligation is
@@ -47,8 +47,8 @@ whole record — it is typed as owing everything (`blind_den`, `blind_kind`).
 Given a language complete for the stratum, every claim has a presentation
 whose calculated type is exactly its profile (`exact_presentation`), so the
 typing loses no claim; choosing that presentation is not effective. At the
-computable stratum such a language exists, its tests programs run for a
-witnessed number of steps
+computable stratum such a language exists, its tests programs run for as
+many steps as the certificate gives
 (`Effective.Language.exact_presentation_computable`). A term whose
 calculated type is full denotes a claim that is certifiable and monotone
 (`full_endures`), the characterization's two conditions for verifying for
@@ -97,8 +97,8 @@ def Test.isLog {N : Type} : Test N X → Bool
   | .log _ => true
   | .world _ => false
 
-/-- A test of a summary and a witness, with the witness fixed: a test of the
-    summary, of the same signature. -/
+/-- A test of a summary and a certificate, with the certificate fixed: a
+    test of the summary, of the same signature. -/
 def Test.at {N W : Type} : Test (N × W) X → W → Test N X
   | .log p, k => .log (fun n => p (n, k))
   | .world p, k => .world (fun n ξ => p (n, k) ξ)
@@ -171,14 +171,14 @@ variable (Entry X) {S : Stratum.{u}} (eR : S.Enc (Record Entry)) (eX : S.Enc X)
 
 /-- **The language of the stratum**, the domain's: codes for folds, each
     with its carrier, encoding, monoid and measure, and codes for tests of
-    each carrier, each test reading the summary and a **witness** of its
-    own encoded type. A program atom asserts that some witness passes its
-    test (`FAtom.den`): the stratum's certifiable claims are the existential
-    completion of its verifier predicates, and the witness is what lets a
-    language present every one of them (`Lang.Complete`). Its theorems are
+    each carrier, each test reading the summary and a **certificate** of
+    its own encoded type. A program atom asserts that some certificate
+    passes its test (`FAtom.den`): the stratum's certifiable claims are the
+    existential closure of its verifier predicates, and the certificate is
+    what lets a language present every one of them (`Lang.Complete`). Its theorems are
     proved once for the language: every coded fold is a map of the stratum
     (`fold_fn`), every coded test a verifier predicate of the summary, the
-    witness and the context (`test_dec`); and the stratum's encoding of
+    certificate and the context (`test_dec`); and the stratum's encoding of
     records takes prefixes (`take_fn`) and decides length bounds
     (`len_dec`). -/
 structure Lang where
@@ -194,11 +194,11 @@ structure Lang where
   measure : (c : Code) → Entry × Nat → N c
   /-- The codes for tests of each carrier. -/
   TCode : Code → Type
-  /-- Each test code's witness type. -/
+  /-- Each test code's certificate type. -/
   W : (c : Code) → TCode c → Type
-  /-- Each witness type's encoding in the stratum. -/
+  /-- Each certificate type's encoding in the stratum. -/
   eW : (c : Code) → (t : TCode c) → S.Enc (W c t)
-  /-- Each test code's test, of the summary and a witness. -/
+  /-- Each test code's test, of the summary and a certificate. -/
   test : (c : Code) → (t : TCode c) → Test (N c × W c t) X
   /-- Every coded fold is a map of the stratum. -/
   fold_fn : ∀ c, S.Fn eR (eN c) (fun w => indexedFold (M c) (measure c) w 0 w.length)
@@ -212,12 +212,11 @@ structure Lang where
 variable {Entry X eR eX}
 
 /-- **The checker is the fold's own computation.** A fold whose map and
-    witnessed test are the stratum's has a claim — some witness passes the
-    test of the window's fold — certifiable given the context, over either
-    window, at any closed stratum: the witness is the certificate, and the
-    checker reruns the fold on the record (its prefix, for a fixed window,
-    with the length bound) and tests the summary and the witness against
-    the context. -/
+    test are the stratum's has a claim — some certificate passes the test
+    of the window's fold — certifiable given the context, over either
+    window, at any closed stratum: the checker reruns the fold on the
+    record (its prefix, for a fixed window, with the length bound) and
+    tests the summary and the certificate against the context. -/
 theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N W : Type}
     {eN : S.Enc N} {eW : S.Enc W} {M : FoldMonoid N} {μ : Entry × Nat → N} {t : Test (N × W) X}
     (hfold : S.Fn eR eN (fun w => indexedFold M μ w 0 w.length))
@@ -247,7 +246,7 @@ theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N W
 /-! ## Atoms, and the host -/
 
 /-- A fold atom: written in the language — a fold code, a test code and a
-    window, asserting that some witness passes the test of the window's
+    window, asserting that some certificate passes the test of the window's
     fold — or given raw, as a test of the listed entries and a window.
     **The carrier is free** (`raw_free_same`): any arbitrary-carrier fold a
     raw atom could present, folding first and testing the fold (`pull`)
@@ -260,7 +259,7 @@ inductive FAtom (L : Lang Entry X eR eX) : Type where
 
 variable {L : Lang Entry X eR eX}
 
-/-- An atom's claim: its fold claim, under some witness for a program. -/
+/-- An atom's claim: its fold claim, under some certificate for a program. -/
 def FAtom.den : FAtom L → Claim Entry X
   | .program c t win => fun w ξ => ∃ k, foldClaim (L.M c) (L.measure c) ((L.test c t).at k) win w ξ
   | .raw test win => foldClaim (listMonoid Entry) (fun p => [p.1]) test win

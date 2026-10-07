@@ -181,8 +181,8 @@ theorem subsingleton_context_trivializes (hsub : ∀ ξ ξ' : X, ξ = ξ') :
 def Monotone (G : Growth R) (φ : R → X → Prop) : Prop :=
   ∀ w w' ξ, φ w ξ → G.grow w w' → φ w' ξ
 
-/-- `φ` is certifiable at `S`: a checker in `S`, over an encoded witness type,
-    reads the record alone and decides `φ` at every context. -/
+/-- `φ` is certifiable at `S`: a checker in `S`, over an encoded certificate
+    type, reads the record alone and decides `φ` at every context. -/
 def Certifiable (S : Stratum.{u}) (eR : S.Enc R) (φ : R → X → Prop) : Prop :=
   ∃ (W : Type) (eW : S.Enc W) (Chk : R → W → Prop),
     S.Dec (S.prod eR eW) (fun p => Chk p.1 p.2) ∧ ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t

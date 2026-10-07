@@ -17,7 +17,7 @@ and carry no proofs.
   `Option Entry`), and `count e`, how many entries are `e` (addition on
   `Nat`, `Log.countMonoid`). Each fold reads its entries without their index.
 * **Tests**: equality of the summary with a value of its carrier, a test
-  of the summary alone, with no witness (`Unit`).
+  of the summary alone, with no certificate (`Unit`).
 
 Its two theorems are proved once, by cases on the codes: every fold is
 primitive recursive, a left fold of a primitive recursive combine over
@@ -25,8 +25,8 @@ the record (`fold_primrec`), so `Computable` (`lang`'s `fold_fn`); and
 equality on a `Primcodable` carrier is primitive recursive (`test_dec`).
 
 It presents few claims. A complete language (`codeLang`) takes the
-identity fold and, for tests, partial recursive programs run for a
-witnessed number of steps, so that every claim certifiable given the
+identity fold and, for tests, partial recursive programs run for as many
+steps as the certificate gives, so that every claim certifiable given the
 context is a program atom (`codeLang_complete`), and the calculus's
 `exact_presentation` holds at this stratum non-vacuously
 (`exact_presentation_computable`).
@@ -104,7 +104,7 @@ theorem fold_primrec {N : Type} [Primcodable N] (M : FoldMonoid N) {f : Entry �
     fun w => (indexedFold_whole M f w).symm
 
 /-- **Every coded test is primitive recursive**: equality of the summary
-    with a value of a `Primcodable` carrier, the witness and the context
+    with a value of a `Primcodable` carrier, the certificate and the context
     unread. -/
 theorem Fold.test_primrec [Primcodable X] (c : Fold Entry) (v : c.N) :
     @PrimrecPred _ (@Primcodable.prod _ _ (@Primcodable.prod _ _ c.enc _) _)
@@ -184,7 +184,7 @@ context, and at this stratum one does (`codeLang`). Its one fold is the
 identity, folding the record to itself; its tests are partial recursive
 programs (`Nat.Partrec.Code`), run on the encoding of the record alone (a
 log test) or of the record and the context (a world test) for as many steps
-as the witness allows (`Code.evaln`, primitive recursive). A program atom
+as the certificate gives (`Code.evaln`, primitive recursive). A program atom
 then says the program halts on the record, and every Σ⁰₁ claim is the
 halting set of some program (`rePred_code`, through Mathlib's
 `Code.exists_code`), so every certifiable claim is presented, with a log
@@ -228,8 +228,8 @@ variable [Primcodable X]
 
 /-- **A complete language of the computable stratum.** One fold, the
     identity; a test is a program, run on the record (`Sum.inl`, a log
-    test) or on the record and the context (`Sum.inr`), and its witness is
-    a step count within which the program halts. -/
+    test) or on the record and the context (`Sum.inr`), and its certificate
+    is a step count within which the program halts. -/
 def codeLang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record Entry))
     (inferInstance : Primcodable X) where
   Code := Unit

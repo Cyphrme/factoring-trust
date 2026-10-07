@@ -42,8 +42,8 @@ the voucher's:
 * **A language of the stratum** (`Effective.Language`): a deep-embedded
   language of folds and tests, whose atoms earn certifiability by form, and
   the running examples written in it with their calculated types; and a
-  complete language, whose tests are programs run for a witnessed number of
-  steps, at which every claim has an exactly typed presentation.
+  complete language, whose tests are programs run for as many steps as a
+  certificate gives, at which every claim has an exactly typed presentation.
 * **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
   and the context are jointly necessary parts of the model.
 * **The normal form** (`Effective.NormalForm`): a claim is certifiable and
