@@ -25,9 +25,9 @@ provenance threshold every list of roots is bounded or defeasible
 holding an undeclared leaf and no presumption is neither (`neither_iff`).
 
 **Strikes and contradictions.** An admitted refutation of a part's label
-indicts that part by transposition when the part is a presumption
-(`Struck`), and reads as a contradiction — the record cannot choose
-between the refuter and the given — when the part is bounded
+indicts that part by transposition when the part's closure holds a
+presumption (`Struck`), and reads as a contradiction — the record cannot
+choose between the refuter and the given — when the part is bounded
 (`Contradicted`). Past the provenance threshold, no admitted refutation
 vanishes: it strikes or it contradicts (`strikes_or_contradicts`).
 `Contradicted` is identified here, by the same sorting theorem, but it is
@@ -36,9 +36,11 @@ given, some step's declared mode or the refuter is wrong without saying
 which, so it charges no defect to the presentation.
 
 **The seal.** A presumption whose label nothing refutes is sealed
-(`Sealed`); nothing ever strikes it (`sealedPart_never_refuted`), and past
-the provenance threshold a sealed part cannot be made strikeable by any
-further evidence (`strikeable_iff_of_provenanceThreshold`).
+(`Sealed`); it is never refuted, at any record, and so cannot be made
+strikeable by any further evidence (`sealedPart_never_refuted`). Past
+the provenance threshold, a part is strikeable by some larger record
+exactly when some label refutes it: the policy cannot seal
+(`strikeable_iff_of_provenanceThreshold`).
 
 A part cannot contain itself — acyclicity is `Node`'s own shape
 (`Evidence.Node`) — so "rests on itself" can only mean sharing a *name*
@@ -323,8 +325,7 @@ end Evidence
 A spine of four parts: a declared seed (`axiom0`); `proof`, a step offered
 as entailed from it; `obs`, an observation admitted as a presumption, with
 no inputs; and `concl`, a step offered as entailed from both. Four evidence
-records, `σ₀` through `σ₃`, grow it from below the gate to struck. The
-admission figure will read this spine. -/
+records, `σ₀` through `σ₃`, grow it from below the gate to struck. -/
 
 namespace Evidence.Worked
 
