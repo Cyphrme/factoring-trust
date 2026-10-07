@@ -91,7 +91,7 @@ def Verify (Γm : FoldMonoid M) (Op : Comm → Block → M → Prop) (finalize :
 
 /-- **A window query.** Local in its window, by definition of what a window
     query *is*, not a hypothesis the extraction adds. -/
-def QueryLocal (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
+def QueryLocal (q : Summary Val Entry) : Prop :=
   ∀ (a b : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length) (hb' : b ≤ w'.length),
     slice w a b = slice w' a b → q a b w hab hb = q a b w' hab hb'
 
@@ -100,7 +100,7 @@ def QueryLocal (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.l
     must produce (`sound_unsatisfiable`). -/
 def Sound (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
+    (q : Summary Val Entry) : Prop :=
   ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) (c : Cert M) (v : Val),
     Verify Γm Op finalize (Γ.C w) a b c v → v = q a b w hab hb
 
@@ -111,7 +111,7 @@ def Sound (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) C
     to produce. The refutation never inspects `Op`, `finalize` or `q`. -/
 theorem sound_unsatisfiable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) :
+    (q : Summary Val Entry) :
     ¬ (∀ (w : Record Entry) (a b : Nat) (c : Cert M) (v : Val),
         Verify Γm Op finalize (Γ.C w) a b c v →
           ∃ (hab : a ≤ b) (hb : b ≤ w.length), v = q a b w hab hb) := by
@@ -125,7 +125,7 @@ theorem sound_unsatisfiable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (pre
     has an accepting certificate for the query's own value. -/
 def Complete (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val) : Prop :=
+    (q : Summary Val Entry) : Prop :=
   ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
     ∃ c : Cert M, Verify Γm Op finalize (Γ.C w) a b c (q a b w hab hb)
 
@@ -164,7 +164,7 @@ section Extraction
 
 variable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 variable (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-variable (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+variable (q : Summary Val Entry)
 
 /-- **The extracted summary.** `h a b w` is *some* accepted certificate's
     recombined value for `[a, b)` of `w`: completeness supplies one, and
@@ -320,7 +320,7 @@ def UnitNonOverRevealing (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefix
     one-entry record. -/
 theorem representation_flat (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-    (q : (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val)
+    (q : Summary Val Entry)
     (hblind : ∀ (a b a' b' : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length)
       (hab' : a' ≤ b') (hb' : b' ≤ w'.length), slice w a b = slice w' a' b' →
         q a b w hab hb = q a' b' w' hab' hb')

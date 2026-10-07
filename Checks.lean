@@ -1606,7 +1606,7 @@ info: 'Log.Indexed.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 /--
 info: @Log.Boundary.representation : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
-  (finalize : ℕ → ℕ → M → Val) (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.QueryLocal q →
     Log.Boundary.Sound Γm Γ Op finalize q →
       Log.Boundary.Complete Γm Γ Op finalize q →
@@ -1624,7 +1624,7 @@ info: 'Log.Boundary.representation' depends on axioms: [propext, Classical.choic
 /--
 info: @Log.Boundary.representation_flat : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
-  (finalize : ℕ → ℕ → M → Val) (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
   (∀ (a b a' b' : ℕ) (w w' : Factoring.Record Entry) (hab : a ≤ b) (hb : b ≤ List.length w) (hab' : a' ≤ b')
       (hb' : b' ≤ List.length w'),
       Log.Indexed.slice w a b = Log.Indexed.slice w' a' b' → q a b w hab hb = q a' b' w' hab' hb') →
@@ -1764,7 +1764,7 @@ info: 'Log.Consistency.compactWindow_representation' depends on axioms: [propext
 
 /--
 info: @Log.BoundaryIff.boundary_iff : ∀ {Entry Val : Type} [Inhabited Entry] {Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.BoundaryIff.WQ Entry Val),
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.QueryLocal q →
     (Log.BoundaryIff.AnswersCompose q ↔
       ∃ N CM Op finalize,
@@ -1778,7 +1778,7 @@ info: 'Log.BoundaryIff.boundary_iff' depends on axioms: [propext, Classical.choi
 
 /--
 info: @Log.BoundaryIff.answersCompose_iff_syntactic : ∀ {Entry Val : Type} [inst : Inhabited Entry]
-  (q : Log.BoundaryIff.WQ Entry Val),
+  (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.QueryLocal q →
     (Log.BoundaryIff.AnswersCompose q ↔
       ∀ (a : ℕ) (s s' : List Entry),
@@ -1792,7 +1792,7 @@ info: 'Log.BoundaryIff.answersCompose_iff_syntactic' depends on axioms: [propext
 /--
 info: @Log.BoundaryIff.carrier_is_answers : ∀ {Entry Val Comm M : Type} (Γm : Log.FoldMonoid M)
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
-  (finalize : ℕ → ℕ → M → Val) (q : Log.BoundaryIff.WQ Entry Val),
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.Sound Γm Γ Op finalize q →
     Log.Boundary.Complete Γm Γ Op finalize q →
       Log.Boundary.NonOverRevealing Γm Γ Op finalize →
@@ -1813,7 +1813,7 @@ info: 'Log.BoundaryIff.carrier_is_answers' does not depend on any axioms
 
 /--
 info: @Log.BoundaryIff.free_scheme : ∀ {Entry Val : Type} [inst : Inhabited Entry] {Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.BoundaryIff.WQ Entry Val),
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.Indexed.Summary Val Entry),
   Log.Boundary.QueryLocal q →
     have Γm := Log.listMonoid Entry;
     have μ := fun p ↦ [p.1];

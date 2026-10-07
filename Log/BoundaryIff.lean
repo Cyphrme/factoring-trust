@@ -53,13 +53,9 @@ open Factoring Log Log.Indexed Log.Boundary Log.Window
 
 variable {Entry Val : Type}
 
-/-- A window query. -/
-abbrev WQ (Entry Val : Type) :=
-  (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → Val
-
 /-- **The answers compose**: equal answers on `[a, b)` and on `[b, c)` give
     equal answers on `[a, c)`. -/
-def AnswersCompose (q : WQ Entry Val) : Prop :=
+def AnswersCompose (q : Summary Val Entry) : Prop :=
   ∀ (a b c : Nat) (w w' : Record Entry) (hab : a ≤ b) (hbc : b ≤ c)
     (hc : c ≤ w.length) (hc' : c ≤ w'.length),
     q a b w hab (Nat.le_trans hbc hc) = q a b w' hab (Nat.le_trans hbc hc') →
@@ -75,7 +71,7 @@ def AnswersCompose (q : WQ Entry Val) : Prop :=
 theorem necessity {Comm M : Type} (Γm : FoldMonoid M)
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop)
-    (finalize : Nat → Nat → M → Val) (q : WQ Entry Val)
+    (finalize : Nat → Nat → M → Val) (q : Summary Val Entry)
     (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hnor : NonOverRevealing Γm Γ Op finalize) :
     AnswersCompose q := by
@@ -101,7 +97,7 @@ theorem necessity {Comm M : Type} (Γm : FoldMonoid M)
 
 section Segments
 
-variable [Inhabited Entry] (q : WQ Entry Val)
+variable [Inhabited Entry] (q : Summary Val Entry)
 
 /-- The answer on a segment `s` starting at index `a`, read as the query's
     answer against a record padded on the left so `s` lands at `[a, a +
@@ -131,12 +127,12 @@ theorem q_eq_ans (hloc : QueryLocal q) (w : Record Entry) (a b : Nat) (hab : a �
   rw [slice_pad, hb2]
 
 /-- Segments of one answer at one start and length. -/
-def segRel (q : WQ Entry Val) (x y : Nat × List Entry) : Prop :=
+def segRel (q : Summary Val Entry) (x y : Nat × List Entry) : Prop :=
   x.1 = y.1 ∧ x.2.length = y.2.length ∧ ans q x.1 x.2 = ans q y.1 y.2
 
 /-- The syntactic quotient of segments: same start, same length, same
     answer. -/
-def segSetoid (q : WQ Entry Val) : Setoid (Nat × List Entry) where
+def segSetoid (q : Summary Val Entry) : Setoid (Nat × List Entry) where
   r := segRel q
   iseqv := ⟨fun _ => ⟨rfl, rfl, rfl⟩, fun ⟨h1, h2, h3⟩ => ⟨h1.symm, h2.symm, h3.symm⟩,
     fun ⟨h1, h2, h3⟩ ⟨h1', h2', h3'⟩ => ⟨h1.trans h1', h2.trans h2', h3.trans h3'⟩⟩
@@ -432,7 +428,7 @@ end Segments
     non-over-revealing recombining scheme — the limit of recombining
     certificates is answer-composition, and nothing beyond it. -/
 theorem boundary_iff [Inhabited Entry] {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (q : WQ Entry Val) (hloc : QueryLocal q) :
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (q : Summary Val Entry) (hloc : QueryLocal q) :
     AnswersCompose q ↔
       ∃ (N : Type) (CM : FoldMonoid N) (Op : Comm → Block → N → Prop)
         (finalize : Nat → Nat → N → Val),
@@ -448,14 +444,14 @@ theorem boundary_iff [Inhabited Entry] {Comm : Type}
 /-- The syntactic congruence of `q` at start `a`: same length, and no
     surrounding context tells the two segments apart — the residual
     equivalence Myhill–Nerode reads at this domain. -/
-def Synt [Inhabited Entry] (q : WQ Entry Val) (a : Nat) (s s' : List Entry) : Prop :=
+def Synt [Inhabited Entry] (q : Summary Val Entry) (a : Nat) (s s' : List Entry) : Prop :=
   s.length = s'.length ∧ ∀ u v : List Entry, u.length ≤ a →
     ans q (a - u.length) (u ++ s ++ v) = ans q (a - u.length) (u ++ s' ++ v)
 
 /-- **Myhill–Nerode for window queries.** Composing answers is exactly the
     answers' own syntactic congruence: two equal-length segments give the
     same answer exactly when no context distinguishes them. -/
-theorem answersCompose_iff_syntactic [Inhabited Entry] (q : WQ Entry Val) (hloc : QueryLocal q) :
+theorem answersCompose_iff_syntactic [Inhabited Entry] (q : Summary Val Entry) (hloc : QueryLocal q) :
     AnswersCompose q ↔ ∀ a (s s' : List Entry), s.length = s'.length →
       (ans q a s = ans q a s' ↔ Synt q a s s') := by
   constructor
@@ -491,7 +487,7 @@ section Carrier
 variable {Comm M : Type}
 variable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
 variable (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
-variable (q : WQ Entry Val)
+variable (q : Summary Val Entry)
 
 /-- A summary accepted for `[a, b)` against a record that has the window. -/
 def AcceptedIn (a b : Nat) (m : M) : Prop :=
@@ -531,7 +527,7 @@ section Free
 variable [Inhabited Entry]
 
 /-- The free scheme's finalizer: the answer of the opened window itself. -/
-def finA (q : WQ Entry Val) (a _b : Nat) (l : List Entry) : Val := ans q a l
+def finA (q : Summary Val Entry) (a _b : Nat) (l : List Entry) : Val := ans q a l
 
 /-- **The free scheme.** Without `NonOverRevealing`, the boundary bounds
     nothing: every locally-readable window query has a sound and complete
@@ -542,7 +538,7 @@ def finA (q : WQ Entry Val) (a _b : Nat) (l : List Entry) : Val := ans q a l
     excludes this scheme and forces the answers' own syntactic quotient
     instead. -/
 theorem free_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (q : WQ Entry Val) (hloc : QueryLocal q) :
+    (q : Summary Val Entry) (hloc : QueryLocal q) :
     let Γm := listMonoid Entry
     let μ : Entry × Nat → List Entry := fun p => [p.1]
     let Op := (honestOpener Γm Γ μ).openBlock
