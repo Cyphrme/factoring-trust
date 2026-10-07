@@ -638,7 +638,7 @@ theorem positionalFold_flat {M : Type} (Γflat : FoldMonoid M) (μ : Entry → M
     definition (Bird & de Moor's *Algebra of Programming*; the notion
     Gibbons' third homomorphism theorem is stated about), and it mentions
     nothing of a term language or any packaging choice of this development,
-    so a coverage statement against it is one against an independent class.
+    so a statement against it is one against an independent class.
     Reusing `FoldMonoid`
     for the codomain's `⊕`/`e` is safe: it is a bare associative operation
     with a two-sided identity, the role Mathlib's `Monoid` would play in a

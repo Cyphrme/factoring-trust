@@ -8,7 +8,7 @@ import Log.CompactRange
 import Log.PositionalBoundary
 import Log.PositionalWindow
 import Log.Consistency
-import Log.PositionalGrammar
+import Log.Calculus
 import Log.Width
 import Log.OffImage
 
@@ -37,36 +37,27 @@ unit, both scope. Everything else is parts 1 to 5, read there.
 
 ## The monimic calculus
 
-The monimic calculus is a typing calculus for queries over a log: its atoms
-are positional fold queries of eight kinds, each declaring a trust profile;
-its rules type a compound by the meet of its parts' profiles under ∧ and ∨
-and by the negation rule under ¬; its typing is sound (no derivable profile
-over-claims), complete over profiles (every profile is the exact type of an
-honest term), and adequate for its atoms (they denote the finalized local
-positional homomorphisms, and by Boundary no sound window scheme reaches
-beyond them). A term folds a window of the record through a monoid,
-finalizes the summary and compares it with a value
-(`Log.PositionalGrammar`). A term's kind is three choices, a record or
-a world read, checked or not, a fixed or a moving window, and each choice
-declares one coordinate of the cube of profiles, so the eight kinds declare
-the eight profiles; every profile is realized by a term
-(`Log.PositionalGrammar.adequacy_nominative`), and at the computable stratum
-exactly, by an honest one (`Effective.PositionalHonest.terms_realize_profiles`).
-Its theorems are soundness (`Effective.PositionalHonest.TaggedG.no_overclaim`),
-completeness over profiles, adequacy, and the boundary theorem: any sound,
-complete, non-over-revealing window scheme's query is a finalized positional
-fold (`Log.PositionalBoundary.representation`).
-
-The terms typed to hold for good, the fixed windows, lie inside the geometric
-fragment and do not generate it: presence anywhere in the record is a union
-no finite combination of fixed windows writes (an observation, not
-mechanized). The fragment is the geometric
-normal form, ◆ of certifiable sets of anchors
-(`Factoring.cert_mono_eq_once`), whose unions are recursively enumerable and so
-infinitary; the terms are a finitary language. So nothing here equates the
-claims that hold for good with a finitary negation-free query language. The
-calculus is a sublanguage chosen for small certificates, with a typing
-discipline the fragment does not have.
+The monimic calculus is the calculated typing of `Core.Owed.Calculus` at
+the log's fold host (`Log.Calculus`). An atom folds a window of the record
+through a monoid and tests the summary, and its profile is read off its
+form: determination from the test's signature, certifiability given the
+context from being written in the stratum's language, monotonicity from a
+fixed window. A term is built from atoms by ∧, ∨ and ◆, and typed by the
+meet and by ◆'s rule. The typing is sound with no premise on the term
+(`Factoring.Term.sound`), ◆'s rule is the best sound rule
+(`Factoring.once_rule_best`), and it is incomplete, since no rule over
+profiles is exact (`Factoring.no_exact_rule`): a compound may be typed below
+its claim's profile. No claim is lost: given a language complete for the
+stratum, every claim has a presentation typed exactly
+(`Log.Calculus.exact_presentation`), and a full type is verification for
+good (`Log.Calculus.full_endures`). At a closed stratum whose growth
+closure is certifiable, a claim that holds for good is ◆ of a certifiable
+claim (`Factoring.cert_mono_eq_once`), so presence anywhere in
+the record is typed to hold for good by being written as ◆ of the last
+entry (`Log.Calculus.exists_is_once_last`). The calculus is bounded by the
+boundary theorem: any sound, complete, non-over-revealing window scheme's
+query is a finalized positional fold
+(`Log.PositionalBoundary.representation`).
 
 ## Small certificates: a genus
 
@@ -101,7 +92,8 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
 * `Log.PositionalBoundary` — the boundary theorem.
 * `Log.PositionalWindow` — the bounded positional window scheme.
 * `Log.Consistency` — the Certificate-Transparency-style consistency claim.
-* `Log.PositionalGrammar` — the query terms.
+* `Log.Calculus` — the log's fold host: atoms, the language of the stratum,
+  and what the form earns.
 * `Log.Width` — opening certificates, and the width of a claim.
 * `Log.OffImage` — the bounded window scheme is not image-sound.
 -/
