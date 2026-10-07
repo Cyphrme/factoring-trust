@@ -287,14 +287,9 @@ theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
 theorem once_rule_best_computable (r : Profile → Profile)
     (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
       Holds (r p) (Factoring.once (prefixGrowth Entry) φ))
-    (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ := by
-  obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨p.det, p.given, true⟩
-  have hmono : Monotone (prefixGrowth Entry) φ := hm.mpr rfl
-  have honce : Factoring.once (prefixGrowth Entry) φ = φ := Factoring.once_of_monotone _ hmono
-  have hp : Holds p φ := ⟨fun h => hd.mpr h, fun h => hg.mpr h, fun _ => hmono⟩
-  obtain ⟨rd, rg, _⟩ := hr p φ hp
-  rw [honce] at rd rg
-  exact ⟨fun h => hd.mp (rd h), fun h => hg.mp (rg h), fun _ => rfl⟩
+    (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ :=
+  let ⟨φ, hex⟩ := cube_realized (Entry := Entry) ⟨p.det, p.given, true⟩
+  Factoring.once_rule_best r hr p φ (hex.2.2.mpr rfl) hex
 
 /-- **The six triples of determination, certifiability and monotonicity are
     the cube's image.** A triple is some claim's exactly when its
