@@ -303,7 +303,7 @@ theorem compactPrefixScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c) :
     v.length ≤ Nat.log2 n + 1 := by
   obtain ⟨hmap, _, hopen, hfin⟩ := hacc
-  obtain ⟨hcons, hsum⟩ := cover_filter binaryCover 0 n c hmap
+  obtain ⟨hcons, hsum⟩ := cover_filter binaryCover (Nat.zero_le n) c hmap
   have hv := recombine_valid comb _ 0 hcons
     (fun p hp => hty h p.1 p.2 (hopen p (List.mem_filter.mp hp).1))
   rw [hsum, Nat.sub_zero, Nat.zero_add] at hv

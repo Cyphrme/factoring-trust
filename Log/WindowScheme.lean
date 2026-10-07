@@ -11,7 +11,10 @@ and finalized. The claim (`windowClaim`) is the fold of `[a, b)` over
 indexed entries (`Log.Indexed.indexedFold`), finalized, for a window the
 record has; a measure blind to the index gives `Log.rangeClaim` back
 (`windowClaim_raw_iff`). The declarations live in the namespace
-`Log.Window`, beside the block arithmetic they count.
+`Log.Window`, beside the block arithmetic they count. The verifier
+(`windowAccepts`) leans on the decomposition's reach: without a block
+ending at `b`, it accepts an empty window at a record too short for it
+(`windowScheme_pinsEnd_needed`).
 
 ## The opening interface
 
@@ -219,7 +222,7 @@ theorem filter_map_congr {α β : Type} (f : α → β) (Q : β → Bool) (c : L
 
 /-- The positive-length blocks of a certificate matching `D.cover a b` lie
     consecutively from `a` and sum to `b - a`. -/
-theorem cover_filter (D : Decomposition) (a b : Nat) (c : Cert M)
+theorem cover_filter (D : Decomposition) {a b : Nat} (hab : a ≤ b) (c : Cert M)
     (hmap : c.map Prod.fst = D.cover a b) :
     Consecutive ((c.filter (fun p => 0 < p.1.2)).map Prod.fst) a ∧
       sumLen (c.filter (fun p => 0 < p.1.2)) = b - a := by
@@ -227,8 +230,8 @@ theorem cover_filter (D : Decomposition) (a b : Nat) (c : Cert M)
       = (D.cover a b).filter (fun blk => 0 < blk.2) :=
     filter_map_congr Prod.fst (fun blk => decide (0 < blk.2)) c (D.cover a b) hmap
   refine ⟨?_, ?_⟩
-  · rw [hfiltmap]; exact (D.consecutive a b).1
-  · rw [sumLen_eq, hfiltmap]; exact (D.consecutive a b).2
+  · rw [hfiltmap]; exact (D.consecutive a b hab).1
+  · rw [sumLen_eq, hfiltmap]; exact (D.consecutive a b hab).2
 
 /-- The positive-length blocks of an honest certificate matching
     `D.cover a b` recombine to the fold of `[a, b)`. -/
@@ -236,7 +239,7 @@ theorem recombine_cover_eq (D : Decomposition) (μ : Entry × Nat → M) (w : Re
     (a b : Nat) (hab : a ≤ b) (hble : b ≤ w.length) (c : Cert M)
     (hmap : c.map Prod.fst = D.cover a b) (hhonest : ∀ p ∈ c, p.2 = blockFold Γm μ w p.1) :
     recombine Γm (c.filter (fun p => 0 < p.1.2)) = indexedFold Γm μ w a b := by
-  obtain ⟨hcons, hsum⟩ := cover_filter D a b c hmap
+  obtain ⟨hcons, hsum⟩ := cover_filter D hab c hmap
   rw [recombine_honest Γm μ w _ a hcons (fun p hp => hhonest p (List.mem_filter.mp hp).1)
     (by omega), hsum, show a + (b - a) = b by omega]
 
@@ -248,6 +251,15 @@ value. -/
 
 variable {D : Decomposition} {P : Block → Prop}
 
+/-- **The window scheme's verifier**, at a given cover of `[a, b)`: the
+    certificate's blocks are the cover, the window is a window, every block
+    opens against the commitment, and the positive-length blocks'
+    recombination, finalized, is `v`. -/
+def windowAccepts (cover : List Block) (finalize : Nat → Nat → M → V) (a b : Nat) (v : V)
+    (h : Comm) (c : Cert M) : Prop :=
+  c.map Prod.fst = cover ∧ a ≤ b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
+    finalize a b (recombine Γm (c.filter (fun p => 0 < p.1.2))) = v
+
 /-- The bounded window scheme. -/
 def windowScheme (D : Decomposition) (Context : Type) (μ : Entry × Nat → M)
     (finalize : Nat → Nat → M → V) (a b : Nat) (v : V) (P : Block → Prop)
@@ -255,9 +267,7 @@ def windowScheme (D : Decomposition) (Context : Type) (μ : Entry × Nat → M)
     Scheme oracle () Γ.C (windowClaim Γm Context μ finalize a b v) where
   Proof := Cert M
   eP := ()
-  V := fun h c =>
-    c.map Prod.fst = D.cover a b ∧ a ≤ b ∧ (∀ p ∈ c, Op.openBlock h p.1 p.2) ∧
-      finalize a b (recombine Γm (c.filter (fun p => 0 < p.1.2))) = v
+  V := windowAccepts Γm Op (D.cover a b) finalize a b v
   dec := trivial
   complete := by
     intro w ξ hφ
@@ -300,6 +310,56 @@ theorem windowScheme_enduringSound (D : Decomposition) (Context : Type) (μ : En
   intro w c hacc w' ξ hext
   exact windowClaim_monotone Γm Context μ finalize a b v w w' ξ
     (windowScheme_snapshotSound Γm Γ Op D Context μ finalize a b v P hc hP H w c hacc w ξ rfl) hext
+
+/-! ## Why `pinsEnd` cannot be dropped
+
+A cover supplying **no** blocks for a positive, empty window
+(`cover b b = []`, `b > 0`) lets the scheme's verifier (`windowAccepts`)
+accept the empty certificate against the commitment of the **empty**
+record, while `windowClaim`'s `b ≤ w.length` conjunct fails there. The
+witness is `binaryCover.cover` with its diagonal entries replaced by `[]`:
+away from the diagonal it is `binaryCover.cover` outright, so it meets
+`consecutive`, `pinsEnd`'s first conjunct and `binaryCover`'s count bound
+there, and on the diagonal the empty list meets all three. Only `pinsEnd`'s
+second conjunct, that some block reaches exactly `b`, fails, at every
+`b > 0`. -/
+
+/-- **The counterexample, with a witness proving the other fields
+    satisfiable.** A cover function exists that meets `consecutive`, the
+    first conjunct of `pinsEnd` and `binaryCover`'s count bound
+    `2 * Nat.log2 (y - x) + 2` at every window, yet, lacking `pinsEnd`'s
+    second conjunct at `[b, b)`, lets the window scheme's verifier, under any
+    opener, accept the empty certificate for that window at the commitment
+    of the empty record, where the window claim fails, for every `b > 0`. -/
+theorem windowScheme_pinsEnd_needed (Context : Type) (μ : Entry × Nat → M)
+    (finalize : Nat → Nat → M → V) (b : Nat) (hb : 0 < b) (ξ : Context) :
+    ∃ cover : Nat → Nat → List Block,
+      (∀ x y, x ≤ y → Consecutive ((cover x y).filter (fun blk => 0 < blk.2)) x ∧
+        (((cover x y).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = y - x) ∧
+      (∀ x y, ∀ blk ∈ cover x y, blk.1 + blk.2 ≤ y) ∧
+      (∀ x y, (cover x y).length ≤ 2 * Nat.log2 (y - x) + 2) ∧
+      ¬ (∃ blk ∈ cover b b, blk.1 + blk.2 = b) ∧
+      windowAccepts Γm Op (cover b b) finalize b b (finalize b b Γm.e) (Γ.C []) [] ∧
+      ¬ windowClaim Γm Context μ finalize b b (finalize b b Γm.e) [] ξ := by
+  refine ⟨fun x y => if x = y then [] else binaryCover.cover x y, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x y hxy'
+    by_cases hxy : x = y
+    · subst hxy; simp [Consecutive]
+    · simpa [hxy] using binaryCover.consecutive x y hxy'
+  · intro x y blk hblk
+    by_cases hxy : x = y
+    · simp [hxy] at hblk
+    · simp only [if_neg hxy] at hblk
+      exact (binaryCover.pinsEnd x y).1 blk hblk
+  · intro x y
+    by_cases hxy : x = y
+    · simp [hxy]
+    · simpa [hxy] using binaryCover.count x y
+  · simp
+  · exact ⟨by simp, Nat.le_refl b, by simp, rfl⟩
+  · rintro ⟨-, hble, -⟩
+    simp only [List.length_nil] at hble
+    omega
 
 /-- **The certificate-length bound**, structural: an accepted certificate's
     blocks are `D.cover a b` by `V`'s own definition, so its length is
@@ -398,7 +458,7 @@ theorem windowScheme_certCost (D : Decomposition) (Context : Type) (μ : Entry �
     (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V (Γ.C w) c) :
     certCost size c ≤ D.bound a b * s (b - a) := by
   have hlen := windowScheme_certLen Γm Γ Op D Context μ finalize a b v P hc hP (Γ.C w) c hacc
-  obtain ⟨hmap, _, hopen, _⟩ := hacc
+  obtain ⟨hmap, hab, hopen, _⟩ := hacc
   have hterm : ∀ p ∈ c, size p.2 ≤ s (b - a) := by
     intro p hp
     obtain ⟨hp', hmeq⟩ := H w p.1 p.2 (hopen p hp)
@@ -407,7 +467,7 @@ theorem windowScheme_certCost (D : Decomposition) (Context : Type) (μ : Entry �
       · omega
       · have hmemfilt : p ∈ c.filter (fun p => 0 < p.1.2) :=
           List.mem_filter.mpr ⟨hp, by simpa using hpz⟩
-        have hsum := (cover_filter D a b c hmap).2
+        have hsum := (cover_filter D hab c hmap).2
         have hle := le_sum_of_mem (List.mem_map_of_mem (f := fun p : Block × M => p.1.2) hmemfilt)
         unfold sumLen at hsum
         dsimp only at hle
@@ -557,9 +617,9 @@ theorem complete_of_openingCompleteOn (D : Decomposition) (μ : Entry × Nat →
     fun blk hblk => Nat.le_trans ((D.pinsEnd a b).1 blk (List.mem_filter.mp hblk).1) hb
   have hmap := buildCert_map_fst Γm μ w l
   have hcons : Consecutive ((buildCert Γm μ w l).map Prod.fst) a := by
-    rw [hmap]; exact (D.consecutive a b).1
+    rw [hmap]; exact (D.consecutive a b hab).1
   have hsum : sumLen (buildCert Γm μ w l) = b - a := by
-    rw [sumLen_eq, hmap]; exact (D.consecutive a b).2
+    rw [sumLen_eq, hmap]; exact (D.consecutive a b hab).2
   refine ⟨buildCert Γm μ w l, hcons, by omega,
     buildCert_open Γm Γ Op μ w P hc l hpresent (fun blk hblk => hP a b blk (List.mem_filter.mp hblk).1),
     ?_⟩
@@ -577,7 +637,7 @@ theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : Entry × Na
     (h : Comm) (c : Cert M) (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
     Verify Γm Op.openBlock finalize h a b (c.filter (fun p => 0 < p.1.2)) v := by
   obtain ⟨hmap, hab, hopen, hfin⟩ := hacc
-  obtain ⟨hcons, hsum⟩ := cover_filter D a b c hmap
+  obtain ⟨hcons, hsum⟩ := cover_filter D hab c hmap
   exact ⟨hcons, by omega, fun p hp => hopen p (List.mem_filter.mp hp).1, hfin⟩
 
 /-- **The boundary theorem, applied to this construction.** Locality,
