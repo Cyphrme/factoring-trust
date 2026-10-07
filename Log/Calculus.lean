@@ -1,5 +1,5 @@
 import Core.Owed.Calculus
-import Log.Fold
+import Log.Indexed
 
 /-!
 # Log.Calculus — the log's fold host
@@ -56,19 +56,18 @@ verifying for good.
 
 namespace Log.Calculus
 
-open Factoring
+open Factoring Log.Indexed
 
 universe u
 
 variable {Entry X : Type}
 
-/-! ## Folds, tests, windows -/
+/-! ## Folds, tests, windows
 
-/-- The fold of a list whose first entry sits at index `i`: each entry is
-    lifted with its index and the lifts are combined left to right. -/
-def foldIdx {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) : Nat → List Entry → N
-  | _, [] => M.e
-  | i, x :: xs => M.op (ℓ i x) (foldIdx M ℓ (i + 1) xs)
+An atom's fold is `Log.Indexed.indexedFold` over the window `[0, n)`: each
+entry lifted with its index by a measure `μ : Entry × Nat → N`, the lifts
+combined left to right. It is the one fold the boundary theorem and the
+window schemes are stated over. -/
 
 /-- A test of a summary: one that reads the summary alone, or the summary
     and the context. Its signature is the D bit. -/
@@ -110,36 +109,35 @@ def Window.isFixed : Window → Bool
   | .fixed _ => true
   | .whole => false
 
-/-- The entries a window reads from a record, if it exists there. -/
-def Window.read : Window → List Entry → Option (List Entry)
-  | .fixed n, w => if n ≤ w.length then some (w.take n) else none
-  | .whole, w => some w
+/-- Where a window ends in a record: `[0, n)` for a fixed window, the whole
+    record otherwise. -/
+def Window.bound : Window → Record Entry → Nat
+  | .fixed n, _ => n
+  | .whole, w => w.length
 
 /-- The claim of a fold: the window exists, and the test holds of its fold. -/
-def foldClaim {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+def foldClaim {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : Test N X)
     (win : Window) : Claim Entry X :=
-  fun w ξ => ∃ s, win.read w = some s ∧ t.eval (foldIdx M ℓ 0 s) ξ
+  fun w ξ => win.bound w ≤ w.length ∧ t.eval (indexedFold M μ w 0 (win.bound w)) ξ
 
 section Claims
 
-variable {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+variable {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : Test N X)
 
 /-- Over the whole record, a fold claim is its test of the record's fold. -/
 theorem foldClaim_whole_iff (w : Record Entry) (ξ : X) :
-    foldClaim M ℓ t .whole w ξ ↔ t.eval (foldIdx M ℓ 0 w) ξ :=
-  ⟨fun ⟨_, hs, h⟩ => by cases hs; exact h, fun h => ⟨w, rfl, h⟩⟩
+    foldClaim M μ t .whole w ξ ↔ t.eval (indexedFold M μ w 0 w.length) ξ :=
+  and_iff_right (Nat.le_refl _)
 
 /-- Over a fixed window, a fold claim is the window's existence and its
     test of the prefix's fold. -/
 theorem foldClaim_fixed_iff (n : Nat) (w : Record Entry) (ξ : X) :
-    foldClaim M ℓ t (.fixed n) w ξ ↔ n ≤ w.length ∧ t.eval (foldIdx M ℓ 0 (w.take n)) ξ := by
-  by_cases hn : n ≤ w.length
-  · simp [foldClaim, Window.read, hn]
-  · simp [foldClaim, Window.read, hn]
+    foldClaim M μ t (.fixed n) w ξ ↔ n ≤ w.length ∧ t.eval (indexedFold M μ w 0 n) ξ :=
+  Iff.rfl
 
 /-- A log test makes its fold claim determined, whatever the window. -/
 theorem foldClaim_determined (win : Window) (h : t.isLog = true) :
-    Determined (foldClaim M ℓ t win) := by
+    Determined (foldClaim M μ t win) := by
   cases t with
   | log _ => exact fun _ _ _ => Iff.rfl
   | world _ => exact absurd h (by simp [Test.isLog])
@@ -147,11 +145,11 @@ theorem foldClaim_determined (win : Window) (h : t.isLog = true) :
 /-- A fixed window makes its fold claim monotone, whatever the test:
     appending cannot touch the first `n` entries once they exist. -/
 theorem foldClaim_fixed_monotone (n : Nat) :
-    Monotone (prefixGrowth Entry) (foldClaim M ℓ t (.fixed n)) := by
+    Monotone (prefixGrowth Entry) (foldClaim M μ t (.fixed n)) := by
   rintro w w' ξ h ⟨u, rfl⟩
-  obtain ⟨hn, ht⟩ := (foldClaim_fixed_iff M ℓ t n w ξ).mp h
-  refine (foldClaim_fixed_iff M ℓ t n _ ξ).mpr ⟨by simp; omega, ?_⟩
-  rwa [List.take_append_of_le_length hn]
+  obtain ⟨hn, ht⟩ := (foldClaim_fixed_iff M μ t n w ξ).mp h
+  refine (foldClaim_fixed_iff M μ t n _ ξ).mpr ⟨by simp; omega, ?_⟩
+  rwa [indexedFold_local M μ (w ++ u) w (by simp only [slice, List.take_append_of_le_length hn])]
 
 end Claims
 
@@ -181,7 +179,7 @@ structure Lang where
   /-- Each fold's monoid. -/
   M : (c : Code) → FoldMonoid (N c)
   /-- Each fold's lift of an indexed entry. -/
-  lift : (c : Code) → Nat → Entry → N c
+  lift : (c : Code) → Entry × Nat → N c
   /-- The codes for tests of each carrier. -/
   TCode : Code → Type
   /-- Each test code's witness type. -/
@@ -191,7 +189,7 @@ structure Lang where
   /-- Each test code's test, of the summary and a witness. -/
   test : (c : Code) → (t : TCode c) → Test (N c × W c t) X
   /-- Every coded fold is a map of the stratum. -/
-  fold_fn : ∀ c, S.Fn eR (eN c) (foldIdx (M c) (lift c) 0)
+  fold_fn : ∀ c, S.Fn eR (eN c) (fun w => indexedFold (M c) (lift c) w 0 w.length)
   /-- Every coded test is a verifier predicate of the stratum. -/
   test_dec : ∀ c t, S.Dec (S.prod (S.prod (eN c) (eW c t)) eX) (fun p => (test c t).eval p.1 p.2)
   /-- Taking a prefix is a map of the stratum. -/
@@ -209,10 +207,10 @@ variable {Entry X eR eX}
     with the length bound) and tests the summary and the witness against
     the context. -/
 theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N W : Type}
-    {eN : S.Enc N} {eW : S.Enc W} {M : FoldMonoid N} {ℓ : Nat → Entry → N} {t : Test (N × W) X}
-    (hfold : S.Fn eR eN (foldIdx M ℓ 0))
+    {eN : S.Enc N} {eW : S.Enc W} {M : FoldMonoid N} {μ : Entry × Nat → N} {t : Test (N × W) X}
+    (hfold : S.Fn eR eN (fun w => indexedFold M μ w 0 w.length))
     (htest : S.Dec (S.prod (S.prod eN eW) eX) (fun p => t.eval p.1 p.2)) (win : Window) :
-    CertifiableGiven S eR eX (fun w ξ => ∃ k, foldClaim M ℓ (t.at k) win w ξ) := by
+    CertifiableGiven S eR eX (fun w ξ => ∃ k, foldClaim M μ (t.at k) win w ξ) := by
   have hw : S.Fn (S.prod (S.prod eR eX) eW) eR (fun q : (Record Entry × X) × W => q.1.1) :=
     hS.fn_comp hS.fn_fst hS.fn_fst
   have hx : S.Fn (S.prod (S.prod eR eX) eW) eX (fun q : (Record Entry × X) × W => q.1.2) :=
@@ -220,19 +218,19 @@ theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N W
   have hk : S.Fn (S.prod (S.prod eR eX) eW) eW (fun q : (Record Entry × X) × W => q.2) := hS.fn_snd
   cases win with
   | whole =>
-    refine ⟨W, eW, fun p k => t.eval (foldIdx M ℓ 0 p.1, k) p.2,
+    refine ⟨W, eW, fun p k => t.eval (indexedFold M μ p.1 0 p.1.length, k) p.2,
       hS.dec_comp htest (hS.fn_pair (hS.fn_pair (hS.fn_comp hfold hw) hk) hx), fun p _ => ?_⟩
-    exact exists_congr fun k => (foldClaim_whole_iff M ℓ (t.at k) p.1 p.2).trans
+    exact exists_congr fun k => (foldClaim_whole_iff M μ (t.at k) p.1 p.2).trans
       (by rw [Test.at_eval])
   | fixed n =>
     refine ⟨W, eW,
-      fun p k => n ≤ p.1.length ∧ t.eval (foldIdx M ℓ 0 (p.1.take n), k) p.2,
+      fun p k => n ≤ p.1.length ∧ t.eval (indexedFold M μ (p.1.take n) 0 (p.1.take n).length, k) p.2,
       hS.dec_and (hS.dec_comp (p := fun w : Record Entry => n ≤ w.length) (L.len_dec n) hw)
         (hS.dec_comp htest
           (hS.fn_pair (hS.fn_pair (hS.fn_comp hfold (hS.fn_comp (L.take_fn n) hw)) hk) hx)),
       fun p _ => ?_⟩
-    exact exists_congr fun k => (foldClaim_fixed_iff M ℓ (t.at k) n p.1 p.2).trans
-      (by rw [Test.at_eval])
+    exact exists_congr fun k => (foldClaim_fixed_iff M μ (t.at k) n p.1 p.2).trans
+      (by simp only [Test.at_eval, indexedFold_take])
 
 /-! ## Atoms, and the host -/
 
@@ -253,7 +251,7 @@ variable {L : Lang Entry X eR eX}
 /-- An atom's claim: its fold claim, under some witness for a program. -/
 def FAtom.den : FAtom L → Claim Entry X
   | .program c t win => fun w ξ => ∃ k, foldClaim (L.M c) (L.lift c) ((L.test c t).at k) win w ξ
-  | .raw test win => foldClaim (listMonoid Entry) (fun _ e => [e]) test win
+  | .raw test win => foldClaim (listMonoid Entry) (fun p => [p.1]) test win
 
 /-- **The profile, read off the form**: D from the test's signature, C from
     being written in the language, M from the window. -/
@@ -267,7 +265,7 @@ theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.
   | program c t win =>
     exact fun w ξ ξ' => exists_congr fun k =>
       foldClaim_determined _ _ _ win (by rw [Test.at_isLog]; exact h) w ξ ξ'
-  | raw test win => exact foldClaim_determined (listMonoid Entry) (fun _ e => [e]) test win h
+  | raw test win => exact foldClaim_determined (listMonoid Entry) (fun p => [p.1]) test win h
 
 /-- **The C bit is sound by form**, at every closed stratum: derived from
     the language's theorems, never unpacked from the atom. -/
@@ -289,7 +287,7 @@ theorem FAtom.mono_sound (α : FAtom L) (h : α.kind.mono = true) :
     | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
   | raw test win =>
     cases win with
-    | fixed n => exact foldClaim_fixed_monotone (listMonoid Entry) (fun _ e => [e]) test n
+    | fixed n => exact foldClaim_fixed_monotone (listMonoid Entry) (fun p => [p.1]) test n
     | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
 
 variable (L) in
@@ -304,19 +302,18 @@ def foldHost (hS : S.Closed) : Host (Record Entry) X (prefixGrowth Entry) S eR e
 
 /-! ## What the form earns -/
 
-/-- The list monoid's fold of the entries themselves is the record. -/
-theorem foldIdx_list : ∀ (w : List Entry) (i : Nat),
-    foldIdx (listMonoid Entry) (fun _ e => [e]) i w = w
-  | [], _ => rfl
-  | x :: xs, i => by
-      show [x] ++ foldIdx (listMonoid Entry) (fun _ e => [e]) (i + 1) xs = x :: xs
-      rw [foldIdx_list xs (i + 1)]; rfl
+/-- The list monoid's fold of the entries themselves over `[0, n)` is the
+    record's first `n` entries. -/
+theorem indexedFold_list (w : Record Entry) (n : Nat) :
+    indexedFold (listMonoid Entry) (fun p => [p.1]) w 0 n = w.take n := by
+  rw [indexedFold_raw (listMonoid Entry) (fun e => [e]), rangeFold_eq_foldAll_slice, foldAll_list]
+  simp [slice]
 
 /-- The claim of a test over the whole record, its summary the record
     itself. -/
 theorem foldClaim_list (test : Test (List Entry) X) (w : Record Entry) (ξ : X) :
-    foldClaim (listMonoid Entry) (fun _ e => [e]) test .whole w ξ ↔ test.eval w ξ := by
-  rw [foldClaim_whole_iff, foldIdx_list]
+    foldClaim (listMonoid Entry) (fun p => [p.1]) test .whole w ξ ↔ test.eval w ξ := by
+  rw [foldClaim_whole_iff, indexedFold_list, List.take_length]
 
 /-- The structure-blind presentation of a claim: the record itself as the
     summary, the claim as a context-reading test, the whole record, raw. -/
@@ -332,40 +329,37 @@ theorem blind_kind (φ : Claim Entry X) :
     (blind (L := L) φ).kind = ⟨false, false, false⟩ := rfl
 
 /-- Pulls a test of an arbitrary fold summary back to a test of the listed
-    entries, by folding first: `pull M ℓ t` reads the summary `t` would
+    entries, by folding first: `pull M μ t` reads the summary `t` would
     read, computed from the raw entries rather than from the folded
     carrier. -/
-def pull {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) : Test N X → Test (List Entry) X
-  | .log p => .log (fun l => p (foldIdx M ℓ 0 l))
-  | .world p => .world (fun l ξ => p (foldIdx M ℓ 0 l) ξ)
+def pull {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) : Test N X → Test (List Entry) X
+  | .log p => .log (fun l => p (indexedFold M μ l 0 l.length))
+  | .world p => .world (fun l ξ => p (indexedFold M μ l 0 l.length) ξ)
 
-theorem pull_eval {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
-    (l : List Entry) (ξ : X) : (pull M ℓ t).eval l ξ = t.eval (foldIdx M ℓ 0 l) ξ := by
+theorem pull_eval {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : Test N X)
+    (l : List Entry) (ξ : X) : (pull M μ t).eval l ξ = t.eval (indexedFold M μ l 0 l.length) ξ := by
   cases t <;> rfl
 
-theorem pull_isLog {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X) :
-    (pull M ℓ t).isLog = t.isLog := by
+theorem pull_isLog {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : Test N X) :
+    (pull M μ t).isLog = t.isLog := by
   cases t <;> rfl
 
 /-- **The carrier is free.** Whatever a raw atom over an arbitrary carrier
-    `N` could present — folding by `M`, `ℓ` and testing the fold by `t` —
-    the free-carrier atom `raw (pull M ℓ t) win` presents again: same
+    `N` could present — folding by `M`, `μ` and testing the fold by `t` —
+    the free-carrier atom `raw (pull M μ t) win` presents again: same
     claim, same calculated type. A carrier, monoid and lift bought `raw`
     nothing it could not already say by folding first; dropping them
     (`FAtom.raw`'s one argument, `Test (List Entry) X`) loses no claim and
     keeps every atom in `Type`. -/
-theorem raw_free_same {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+theorem raw_free_same {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : Test N X)
     (win : Window) :
-    (FAtom.raw (L := L) (pull M ℓ t) win).den = foldClaim M ℓ t win ∧
-    (FAtom.raw (L := L) (pull M ℓ t) win).kind = ⟨t.isLog, false, win.isFixed⟩ := by
+    (FAtom.raw (L := L) (pull M μ t) win).den = foldClaim M μ t win ∧
+    (FAtom.raw (L := L) (pull M μ t) win).kind = ⟨t.isLog, false, win.isFixed⟩ := by
   refine ⟨?_, by simp [FAtom.kind, pull_isLog]⟩
   funext w ξ
-  show foldClaim (listMonoid Entry) (fun _ e => [e]) (pull M ℓ t) win w ξ = foldClaim M ℓ t win w ξ
+  show foldClaim (listMonoid Entry) (fun p => [p.1]) (pull M μ t) win w ξ = foldClaim M μ t win w ξ
   unfold foldClaim
-  apply propext
-  constructor <;> rintro ⟨s, hs, h⟩ <;> refine ⟨s, hs, ?_⟩
-  · rw [pull_eval, foldIdx_list] at h; exact h
-  · rw [pull_eval, foldIdx_list]; exact h
+  rw [pull_eval, indexedFold_list, indexedFold_take]
 
 /-- "Some entry is `e₀`" is "once, the last entry was `e₀`": the
     whole-record existential is ◆ of a point test, and so is typed enduring
@@ -413,7 +407,7 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
         if Determined φ then .log (fun l => φ l ξ₀) else .world φ
       have hden : (FAtom.raw (L := L) test .whole).den = φ := by
         funext w ξ; apply propext
-        show foldClaim (listMonoid Entry) (fun _ e => [e]) test .whole w ξ ↔ φ w ξ
+        show foldClaim (listMonoid Entry) (fun p => [p.1]) test .whole w ξ ↔ φ w ξ
         rw [foldClaim_list]
         by_cases hd : Determined φ
         · simp only [test, if_pos hd, Test.eval]; exact hd w ξ₀ ξ

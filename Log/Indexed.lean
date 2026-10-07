@@ -147,6 +147,12 @@ theorem indexedFold_local (μ : Entry × Nat → M) (w w' : Record Entry) {a b :
   unfold indexedFold indexed
   rw [hs]
 
+/-- The fold of a record's first `n` entries, read as a record of their
+    own, is the record's fold over `[0, n)`. -/
+theorem indexedFold_take (μ : Entry × Nat → M) (w : Record Entry) (n : Nat) :
+    indexedFold Γm μ (w.take n) 0 (w.take n).length = indexedFold Γm μ w 0 n := by
+  simp only [indexedFold, indexed, slice, List.take_length, List.drop_zero]
+
 theorem foldAll_zipIdx_fst (μ : Entry → M) :
     ∀ (l : List Entry) (n : Nat), foldAll Γm (fun p => μ p.1) (l.zipIdx n) = foldAll Γm μ l
   | [], _ => rfl
@@ -162,6 +168,12 @@ theorem foldAll_zipIdx_fst (μ : Entry → M) :
 theorem indexedFold_raw (μ : Entry → M) (w : Record Entry) (a b : Nat) :
     indexedFold Γm (fun p => μ p.1) w a b = rangeFold Γm μ w a b :=
   foldAll_zipIdx_fst Γm μ (slice w a b) a
+
+/-- Over the whole record, a measure blind to the index folds the record's
+    entries. -/
+theorem indexedFold_whole (μ : Entry → M) (w : Record Entry) :
+    indexedFold Γm (fun p => μ p.1) w 0 w.length = foldAll Γm μ w := by
+  rw [indexedFold_raw, rangeFold_eq_foldAll_slice, slice_full]
 
 /-! ## Local homomorphisms, and the reconstruction
 

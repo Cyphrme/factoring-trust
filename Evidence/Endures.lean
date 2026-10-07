@@ -120,7 +120,7 @@ def oracleLang (Entry Context : Type) :
   N _ := Unit
   eN _ := ()
   M _ := unitMonoid
-  lift _ _ _ := ()
+  lift _ _ := ()
   TCode _ := Unit
   W _ _ := Unit
   eW _ _ := ()

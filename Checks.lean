@@ -1924,7 +1924,7 @@ info: @Log.Calculus.FAtom.given_sound : ∀ {Entry X : Type} {S : Factoring.Stra
   {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX},
   S.Closed → ∀ (α : Log.Calculus.FAtom L), α.kind.given = true → Factoring.CertifiableGiven S eR eX α.den
 ---
-info: 'Log.Calculus.FAtom.given_sound' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.FAtom.given_sound' depends on axioms: [propext]
 -/
 #guard_msgs in
 #flagship Log.Calculus.FAtom.given_sound
@@ -3072,7 +3072,7 @@ info: 'Effective.NormalForm.incl_cert_mono_eq_once' depends on axioms: [propext,
 
 /--
 info: @Effective.Language.Fold.primrec : ∀ {Entry : Type} [inst : Primcodable Entry] [inst_1 : DecidableEq Entry]
-  (c : Effective.Language.Fold Entry), Primrec (Log.Calculus.foldIdx c.M c.lift 0)
+  (c : Effective.Language.Fold Entry), Primrec fun w ↦ Log.Indexed.indexedFold c.M c.lift w 0 (List.length w)
 ---
 info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/

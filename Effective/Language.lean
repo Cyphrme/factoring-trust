@@ -20,7 +20,7 @@ and carry no proofs.
   of the summary alone, with no witness (`Unit`).
 
 Its two theorems are proved once, by cases on the codes: every fold is
-primitive recursive, a right fold of a primitive recursive combine over
+primitive recursive, a left fold of a primitive recursive combine over
 the record (`fold_primrec`), so `Computable` (`lang`'s `fold_fn`); and
 equality on a `Primcodable` carrier is primitive recursive (`test_dec`).
 
@@ -40,7 +40,7 @@ being `k` is a fixed window, typed full (`windowCount_ty`).
 
 namespace Effective.Language
 
-open Factoring Log Log.Calculus
+open Factoring Log Log.Indexed Log.Calculus
 
 variable {Entry X : Type}
 
@@ -78,25 +78,20 @@ def Fold.M : (c : Fold Entry) → FoldMonoid c.N
   | .last => lastMonoid Entry
   | .count _ => addMonoid
 
-/-- Each fold's lift of an entry. -/
-def Fold.lift [DecidableEq Entry] : (c : Fold Entry) → Nat → Entry → c.N
-  | .last => fun _ x => some x
-  | .count e => fun _ x => (if x = e then 1 else 0 : Nat)
-
-/-- A fold that ignores the index is the right fold of its combine. -/
-theorem foldIdx_eq_foldr {N : Type} (M : FoldMonoid N) (f : Entry → N) :
-    ∀ (w : List Entry) (i : Nat), foldIdx M (fun _ x => f x) i w = w.foldr (fun x s => M.op (f x) s) M.e
-  | [], _ => rfl
-  | x :: xs, i => congrArg (M.op (f x)) (foldIdx_eq_foldr M f xs (i + 1))
+/-- Each fold's lift of an indexed entry; neither reads the index. -/
+def Fold.lift [DecidableEq Entry] : (c : Fold Entry) → Entry × Nat → c.N
+  | .last => fun p => some p.1
+  | .count e => fun p => (if p.1 = e then 1 else 0 : Nat)
 
 /-- The last-entry fold reads the last entry. -/
-theorem foldIdx_last (w : List Entry) (i : Nat) :
-    foldIdx (lastMonoid Entry) (fun _ x => some x) i w = w.getLast? := by
-  induction w generalizing i with
+theorem indexedFold_last (w : List Entry) :
+    indexedFold (lastMonoid Entry) (fun p => some p.1) w 0 w.length = w.getLast? := by
+  rw [indexedFold_whole (lastMonoid Entry) some]
+  induction w using List.reverseRecOn with
   | nil => rfl
-  | cons x xs ih =>
-    show (foldIdx (lastMonoid Entry) (fun _ x => some x) (i + 1) xs).or (some x) = _
-    rw [ih]; cases xs <;> simp [List.getLast?_cons]
+  | append_singleton l x _ =>
+    rw [foldAll_append, foldAll_singleton]
+    simp [lastMonoid]
 
 variable [Primcodable Entry]
 
@@ -110,10 +105,11 @@ variable [Primcodable Entry]
 /-- A fold whose combine and lift are primitive recursive is primitive
     recursive. -/
 theorem fold_primrec {N : Type} [Primcodable N] (M : FoldMonoid N) {f : Entry → N}
-    (hop : Primrec₂ M.op) (hf : Primrec f) : Primrec (foldIdx M (fun _ x => f x) 0) :=
-  (Primrec.list_foldr (σ := N) Primrec.id (Primrec.const M.e)
-      (hop.comp (hf.comp (Primrec.fst.comp Primrec.snd)) (Primrec.snd.comp Primrec.snd)).to₂).of_eq
-    fun w => (foldIdx_eq_foldr M f w 0).symm
+    (hop : Primrec₂ M.op) (hf : Primrec f) :
+    Primrec (fun w : List Entry => indexedFold M (fun p => f p.1) w 0 w.length) :=
+  (Primrec.list_foldl (σ := N) Primrec.id (Primrec.const M.e)
+      (hop.comp (Primrec.fst.comp Primrec.snd) (hf.comp (Primrec.snd.comp Primrec.snd))).to₂).of_eq
+    fun w => (indexedFold_whole M f w).symm
 
 /-- **Every coded test is primitive recursive**: equality of the summary
     with a value of a `Primcodable` carrier, the witness and the context
@@ -130,7 +126,7 @@ variable [DecidableEq Entry]
 
 /-- **Every coded fold is primitive recursive**, by cases on the code. -/
 theorem Fold.primrec : (c : Fold Entry) →
-    @Primrec _ _ _ c.enc (foldIdx c.M c.lift 0)
+    @Primrec _ _ _ c.enc (fun w => indexedFold c.M c.lift w 0 w.length)
   | .last => fold_primrec (lastMonoid Entry)
       ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
         cases p.2 <;> rfl)
@@ -170,11 +166,11 @@ def someEntry (e₀ : Entry) : Term (foldHost (lang (Entry := Entry) (X := X)) c
 theorem someEntry_den (e₀ : Entry) : (someEntry (X := X) e₀).den = fun w _ => e₀ ∈ w := by
   rw [← exists_is_once_last e₀]
   show once _ (fun w ξ => ∃ k : Unit,
-    foldClaim (lastMonoid Entry) (fun _ x => some x) ((Test.log (·.1 = some e₀)).at k) .whole w ξ) = _
+    foldClaim (lastMonoid Entry) (fun p => some p.1) ((Test.log (·.1 = some e₀)).at k) .whole w ξ) = _
   congr 1
   funext w ξ
   refine propext ⟨fun ⟨_, h⟩ => ?_, fun h => ⟨(), ?_⟩⟩ <;>
-    simp only [foldClaim_whole_iff, Test.eval, foldIdx_last] at h ⊢ <;> exact h
+    simp only [foldClaim_whole_iff, Test.eval, indexedFold_last] at h ⊢ <;> exact h
 
 /-- Its calculated type is full: it is verifiable for good, by form. -/
 theorem someEntry_ty (e₀ : Entry) : (someEntry (X := X) e₀).ty = ⟨true, true, true⟩ := rfl
@@ -248,14 +244,14 @@ def codeLang : Lang Entry X (S := computable) (inferInstance : Primcodable (Reco
   N _ := Record Entry
   eN _ := inferInstance
   M _ := listMonoid Entry
-  lift _ _ e := [e]
+  lift _ p := [p.1]
   TCode _ := Code ⊕ Code
   W _ _ := ℕ
   eW _ _ := inferInstance
   test _
     | .inl e => .log (fun q => (Code.evaln q.2 e (Encodable.encode q.1)).isSome = true)
     | .inr e => .world (fun q ξ => (Code.evaln q.2 e (Encodable.encode (q.1, ξ))).isSome = true)
-  fold_fn _ := Computable.id.of_eq fun w => (foldIdx_list w 0).symm
+  fold_fn _ := Computable.id.of_eq fun w => by rw [indexedFold_list, List.take_length]; rfl
   test_dec _
     | .inl e => (evaln_primrecPred e (Primrec.snd.comp Primrec.fst)
         (Primrec.encode.comp (Primrec.fst.comp Primrec.fst))).computablePred
@@ -275,12 +271,12 @@ theorem codeLang_complete [Nonempty X] : (codeLang (Entry := Entry) (X := X)).Co
       (certifiable_iff_det_given_at computable_closed _).mpr ⟨hd, hφ⟩
     obtain ⟨e, he⟩ := rePred_code (NonCertifiable.certifiable_rePred hc ξ₀)
     refine ⟨(), .inl e, fun _ => rfl, funext fun w => funext fun ξ => propext ?_⟩
-    show (∃ k, foldClaim (listMonoid Entry) (fun _ e => [e]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
+    show (∃ k, foldClaim (listMonoid Entry) (fun p => [p.1]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
     simp only [foldClaim_list, Test.eval]
     exact (he w).symm.trans (hd w ξ₀ ξ)
   · obtain ⟨e, he⟩ := rePred_code (NonCertifiable.certifiable_rePred hφ ())
     refine ⟨(), .inr e, fun h => absurd h hd, funext fun w => funext fun ξ => propext ?_⟩
-    show (∃ k, foldClaim (listMonoid Entry) (fun _ e => [e]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
+    show (∃ k, foldClaim (listMonoid Entry) (fun p => [p.1]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
     simp only [foldClaim_list, Test.eval]
     exact (he (w, ξ)).symm
 

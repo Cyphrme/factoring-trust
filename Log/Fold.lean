@@ -86,6 +86,13 @@ def listMonoid (E : Type) : FoldMonoid (List E) where
   id_left := fun a => List.nil_append a
   id_right := fun a => List.append_nil a
 
+/-- The list monoid's fold of the entries themselves is the record. -/
+theorem foldAll_list : ∀ w : Record Entry, foldAll (listMonoid Entry) (fun e => [e]) w = w
+  | [] => rfl
+  | e :: es => by
+      rw [show e :: es = [e] ++ es from rfl, foldAll_append, foldAll_list es]
+      rfl
+
 end Fold
 
 /-! ## The fold over a window -/
