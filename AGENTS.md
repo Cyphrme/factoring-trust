@@ -51,8 +51,9 @@ is wrong for this artifact.
   fact is least in trust owed (`Factoring.record_all_least_owed`).
 - The laws: fourteen, each registered by the declarations that state it
   (`Checks/Laws.lean`), with what each rests on pinned in the build.
-- The monimic calculus: the calculated typing over a host, sound, best
-  and incomplete (`Core/Owed/Calculus.lean`), at the log's fold host
+- The monimic calculus: the calculated typing over a host
+  (`Core/Owed/Calculus.lean`), sound, best at ◆ and incomplete
+  (`Factoring.no_exact_rule`), at the log's fold host
   (`Log/Calculus.lean`), whose atoms earn certifiability by being written
   in the stratum's language — at the computable stratum a deep-embedded
   one, and a complete one at which every claim is typed exactly
@@ -118,9 +119,10 @@ maps its modules.
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
   connectives), `Core/Owed/` (trust owed, the non-crossing theorem and its
-  duality and locality, design reduction, repairs), and `Core/Carrying/` (conservation, image,
-  equivocation). Parts 1, 2, 3 and 5 close with their running example,
-  the log, in a module named `AtTheLog`.
+  duality and locality, design reduction, repairs, and the calculus), and
+  `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
+  5 close with their running example, the log, in a module named
+  `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
   (`Log/ListModel.lean`), the log's fold host (`Log/Calculus.lean`),
   folds over indexed entries (`Log/Indexed.lean`), the window schemes
@@ -170,8 +172,9 @@ the claims verifiable for good are the geometric fragment over the topology
 of growth, credited to the home literature. The *monimic calculus* is the
 calculated typing over a host (`Factoring.Term`) at the log's fold host
 (`Log.Calculus.foldHost`): its atoms, the type each reads off its form,
-and the typing's soundness, optimality at ◆ and incompleteness. The evidence record (`Evidence`) is an instance of the general
-results, not a calculus. A finite set of artifacts, given by its roots,
+and the typing's soundness, optimality at ◆ and incompleteness. The
+evidence record (`Evidence`) is an instance of the general results, not a
+calculus. A finite set of artifacts, given by its roots,
 *stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
 nothing but seeds, and meets *the provenance threshold*
 (`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is
