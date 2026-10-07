@@ -25,7 +25,7 @@ def claims : List (String × Grade) := [
   ("abs-grants", .given),  -- c
   ("abs-jointly-necessary", .mechanized),  -- d
   ("abs-arity", .reasoned),  -- e
-  ("abs-grammar", .mechanized),  -- f
+  ("abs-grammar", .anonymous),  -- f
   ("gram-composition", .mechanized),  -- g
   ("gram-interval", .mechanized),  -- h
   ("gram-two-calculi", .mechanized),  -- i
@@ -48,10 +48,10 @@ def claims : List (String × Grade) := [
   ("intro-industry", .anonymous),  -- z
   ("intro-discipline-stated", .given),  -- aa
   ("intro-lifting", .anonymous),  -- ab
-  ("intro-contributions", .mechanized),  -- ac
+  ("intro-contributions", .anonymous),  -- ac
   ("intro-lifting", .mechanized),  -- ad
   ("intro-engine-status", .anonymous),  -- ae
-  ("intro-contributions", .mechanized),  -- af
+  ("intro-contributions", .anonymous),  -- af
   ("intro-contributions", .anonymous),  -- ag
   ("model-engage", .given),  -- ah
   ("model-record", .mechanized),  -- ai
@@ -75,7 +75,7 @@ def claims : List (String × Grade) := [
   ("gram-strata", .mechanized),  -- ba
   ("gram-fstar", .anonymous),  -- bb
   ("gram-two-calculi", .mechanized),  -- bc
-  ("gram-terms", .mechanized),  -- bd
+  ("gram-terms", .anonymous),  -- bd
   ("gram-sentences", .mechanized),  -- be
   ("gram-law-persistence", .mechanized),  -- bf
   ("gram-law-surface", .mechanized),  -- bg
@@ -85,13 +85,13 @@ def claims : List (String × Grade) := [
   ("gram-healing", .mechanized),  -- bk
   ("gram-design-dial", .reasoned),  -- bl
   ("gram-eligibility", .reasoned),  -- bm
-  ("gram-eligibility", .mechanized),  -- bn
+  ("gram-eligibility", .anonymous),  -- bn
   ("gram-eligibility", .anonymous),  -- bo
   ("gram-key-expiry", .mechanized),  -- bp
-  ("gram-composition", .mechanized),  -- bq
+  ("gram-composition", .anonymous),  -- bq
   ("gram-composition", .mechanized),  -- br
-  ("gram-adequacy-claim", .mechanized),  -- bs
-  ("gram-adequacy-claim", .reasoned),  -- bt
+  ("gram-adequacy-claim", .anonymous),  -- bs
+  ("gram-adequacy-claim", .anonymous),  -- bt
   ("gram-adequacy-claim", .anonymous),  -- bu
   ("gram-interval", .reasoned),  -- bv
   ("gram-interval", .mechanized),  -- bw
@@ -103,11 +103,11 @@ def claims : List (String × Grade) := [
   ("tri-strata", .mechanized),  -- cc
   ("tri-gates", .mechanized),  -- cd
   ("tri-closure", .mechanized),  -- ce
-  ("tri-arity", .reasoned),  -- cf
+  ("tri-arity", .anonymous),  -- cf
   ("tri-adequacy", .anonymous),  -- cg
-  ("tri-adequacy", .mechanized),  -- ch
-  ("tri-adequacy", .reasoned),  -- ci
-  ("tri-adequacy", .mechanized),  -- cj
+  ("tri-adequacy", .anonymous),  -- ch
+  ("tri-adequacy", .anonymous),  -- ci
+  ("tri-adequacy", .anonymous),  -- cj
   ("corollaries-engage", .given),  -- ck
   ("cor-eon", .mechanized),  -- cl
   ("cor-eon", .mechanized),  -- cm
@@ -128,14 +128,14 @@ def claims : List (String × Grade) := [
   ("inst-class-named", .mechanized),  -- db
   ("inst-class", .given),  -- dc
   ("inst-class", .mechanized),  -- dd
-  ("inst-class", .reasoned),  -- de
+  ("inst-class", .anonymous),  -- de
   ("inst-class", .anonymous),  -- df
   ("inst-axes", .mechanized),  -- dg
   ("inst-constructed", .mechanized),  -- dh
   ("inst-bound", .reasoned),  -- di
   ("inst-bound", .mechanized),  -- dj
   ("inst-bound", .anonymous),  -- dk
-  ("inst-consistency", .mechanized),  -- dl
+  ("inst-consistency", .anonymous),  -- dl
   ("inst-scale", .anonymous),  -- dm
   ("inst-currency", .reasoned),  -- dn
   ("inst-currency", .mechanized),  -- do
