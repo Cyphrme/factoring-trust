@@ -317,9 +317,7 @@ theorem mono_above {G : Growth R} (φ : R → X → Prop) :
     Monotone G (image G.star φ) ∧ (∀ w ξ, φ w ξ → image G.star φ w ξ) ∧
     ∀ ψ : R → X → Prop, Monotone G ψ → (∀ w ξ, φ w ξ → ψ w ξ) →
       ∀ w ξ, image G.star φ w ξ → ψ w ξ :=
-  ⟨fun _ _ _ ⟨w₀, hr, h⟩ hg => ⟨w₀, hr.tail hg, h⟩,
-   fun w _ h => ⟨w, .refl w, h⟩,
-   fun _ hψ hle w ξ ⟨w₀, hr, h⟩ => mono_closure hψ w₀ w ξ (hle w₀ ξ h) hr⟩
+  ⟨once_monotone G φ, fun _ _ => le_once G, fun _ hψ hle => once_least G hψ hle⟩
 
 /-- A step of growth followed by the closure is in the closure. -/
 private theorem Growth.star.head {G : Growth R} {w w' w'' : R} (hg : G.grow w w')
@@ -470,7 +468,7 @@ theorem image_certifiable (hS : S.Closed) {eR : S.Enc R} {ρ : R → R → Prop}
 /-- **A claim is certifiable and monotone exactly when it is ◆ of a
     certifiable claim.** At a closed stratum where the closure of growth has
     a certifiable graph, no transitivity of the growth assumed. Forward, a
-    monotone claim is ◆ of itself (`mono_closure`); back, ◆ of a
+    monotone claim is ◆ of itself (`once_of_monotone`); back, ◆ of a
     certifiable claim is certifiable (`image_certifiable`) and monotone. -/
 theorem cert_mono_eq_once (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
@@ -479,15 +477,9 @@ theorem cert_mono_eq_once (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
       ∃ A : R → X → Prop, Certifiable S eR A ∧ φ = once G A := by
   constructor
   · rintro ⟨hc, hm⟩
-    refine ⟨φ, hc, funext fun w => funext fun ξ => propext ⟨fun h => ⟨w, .refl w, h⟩,
-      fun ⟨w₀, hr, h⟩ => mono_closure hm w₀ w ξ h hr⟩⟩
-  · rintro ⟨A, hA, hφ⟩
-    subst hφ
-    obtain ⟨W, eW, Chk, hChk, hiff⟩ := image_certifiable hS hG hA
-    exact ⟨⟨W, eW, Chk, hChk, hiff⟩,
-      fun w w' ξ h hg => by
-        obtain ⟨w₀, hr, ha⟩ := h
-        exact ⟨w₀, hr.tail hg, ha⟩⟩
+    exact ⟨φ, hc, (once_of_monotone G hm).symm⟩
+  · rintro ⟨A, hA, rfl⟩
+    exact ⟨image_certifiable hS hG hA, once_monotone G A⟩
 
 /-! ## Refutation's fact half -/
 
