@@ -2565,7 +2565,7 @@ info: @Evidence.Endures.endures_not_closed : ∀ {Entry Context Label Signer : T
         (labelOf : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Label) (P : Evidence.Policy Signer)
         (i : ℕ) (inputs : List (Evidence.Node (Factoring.Term (Evidence.Endures.oracleHost Entry Context)))),
         Evidence.classify wellFormed labelOf (Evidence.billPaid Factoring.Term.ty) P []
-            (Evidence.Node.derived i (Evidence.Endures.oracleTerm Entry Context) inputs) =
+            (Evidence.Node.derived i t inputs) =
           Evidence.Bucket.anonymous
 ---
 info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Quot.sound]

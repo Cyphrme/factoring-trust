@@ -154,8 +154,7 @@ theorem endures_not_closed :
       ∀ (wellFormed : Term (oracleHost Entry Context) → Bool)
         (labelOf : Term (oracleHost Entry Context) → Label) (P : Policy Signer) (i : Nat)
         (inputs : List (Node (Term (oracleHost Entry Context)))),
-        classify wellFormed labelOf (billPaid Term.ty) P []
-          (.derived i (oracleTerm Entry Context) inputs) = .anonymous := by
+        classify wellFormed labelOf (billPaid Term.ty) P [] (.derived i t inputs) = .anonymous := by
   refine ⟨oracleTerm Entry Context, rfl, fun wellFormed labelOf P i inputs => ?_⟩
   have hest : established wellFormed labelOf P ([] : EvidenceRecord Signer Label) i
       (oracleTerm Entry Context) = false := by simp [established]
