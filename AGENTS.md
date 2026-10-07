@@ -56,7 +56,7 @@ is wrong for this artifact.
   (`Log/Calculus.lean`), whose atoms earn certifiability by being written
   in the stratum's language — at the computable stratum a deep-embedded
   one (`Effective/Language.lean`) — and bounded by the boundary theorem
-  (`Log.PositionalBoundary.representation`).
+  (`Log.Boundary.representation`).
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
   evidence record growing by inclusion. Its law is Grounding: the seeds are
@@ -122,9 +122,10 @@ maps its modules.
   the log, in a module named `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
   (`Log/ListModel.lean`), the log's fold host (`Log/Calculus.lean`),
-  the window schemes (`Log/Window.lean`, `Log/PositionalWindow.lean`), the
-  boundary theorem (`Log/PositionalBoundary.lean`), the compact range, the
-  consistency claim, and bounded width.
+  folds over indexed entries (`Log/Indexed.lean`), the window schemes
+  (`Log/Window.lean`, `Log/WindowScheme.lean`), the boundary theorem
+  (`Log/Boundary.lean`, as a characterization in `Log/BoundaryIff.lean`),
+  the compact range, the consistency claim, and bounded width.
 - `Evidence.lean`, `Evidence/` — part 7, no Mathlib: the evidence record,
   what an artifact stands on, admission, and its domains.
 - `Effective.lean`, `Effective/` — part 8, the one library that imports

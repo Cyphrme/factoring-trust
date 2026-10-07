@@ -1,22 +1,23 @@
-import Log.PositionalWindow
+import Log.WindowScheme
 
 set_option autoImplicit false
 
 /-!
 # Log.BoundaryIff — the boundary, as a characterization
 
-`Log.PositionalBoundary.representation` reads a sound, complete,
-non-over-revealing window scheme into a finalized local positional
-homomorphism: the boundary stated as a bound. This module states it the
+`Log.Boundary.representation` reads a sound, complete,
+non-over-revealing window scheme into a finalized local homomorphism: the
+boundary stated as a bound. This module states it the
 other way too, so that it reads as the characterization the rest of the
 development is shaped around: a window query has such a scheme **exactly
 when** its answers compose — equal answers on `[a, b)` and on `[b, c)` give
 equal answers on `[a, c)` (`AnswersCompose`, `boundary_iff`). Necessity holds
-for *any* positional scheme (`necessity`), so no scheme a wider positional
-language could offer reaches past it; sufficiency builds one scheme that
-does, over a flat monoid — the answers' own syntactic quotient, consolidated
-with a unit and a zero and lifted at each entry's index, opened by the
-honest opener and covered by the binary cover (`sufficiency`). The boundary
+for *any* recombining scheme (`necessity`), over any monoid and any measure
+of indexed entries, so no recombining scheme reaches past it; sufficiency
+builds one scheme that does — the answers' own syntactic quotient,
+consolidated with a unit and a zero, each entry lifted to its one-entry
+segment at its index, opened by the honest opener and covered by the binary
+cover (`sufficiency`). The boundary
 is **the limit of recombining certificates**: nothing a scheme built this
 way could check that composing answers does not already settle, and nothing
 composing answers settles that such a scheme could not be built to check.
@@ -39,17 +40,16 @@ associativity this construction needs.
 Succinct arguments — a scheme whose acceptance is checked against a root
 rather than by recombining opened summaries through a monoid — and
 streaming interactive proofs lie outside what this module characterizes:
-`boundary_iff`'s scheme shape is `Log.PositionalBoundary`'s `Sound`, which
-factors acceptance through a positional monoid's own `op`/`e`, definitionally,
+`boundary_iff`'s scheme shape is `Log.Boundary`'s `Sound`, which
+factors acceptance through a monoid's own `op`/`e`, definitionally,
 not as a hypothesis on an arbitrary verifier; a scheme whose acceptance has
 another shape is simply not a value of the existential the iff quantifies
 over.
 -/
 
-namespace Log
-namespace BoundaryIff
+namespace Log.BoundaryIff
 
-open Factoring Log.Positional Log.PositionalBoundary Log.PositionalWindow Log.Window
+open Factoring Log Log.Indexed Log.Boundary Log.Window
 
 variable {Entry Val : Type}
 
@@ -66,16 +66,16 @@ def AnswersCompose (q : WQ Entry Val) : Prop :=
     q b c w hbc hc = q b c w' hbc hc' →
     q a c w (Nat.le_trans hab hbc) hc = q a c w' (Nat.le_trans hab hbc) hc'
 
-/-! ## Necessity, at any positional scheme -/
+/-! ## Necessity, at any recombining scheme -/
 
-/-- **Necessity.** Any positional scheme — any positional monoid, any
-    opener — whose query is local, sound, complete and non-over-revealing
-    has composing answers: positions buy nothing the composition law does
+/-- **Necessity.** Any recombining scheme — any monoid, any opener — whose
+    query is local, sound, complete and non-over-revealing has composing
+    answers: what its summaries read buys nothing the composition law does
     not already grant. -/
-theorem necessity {Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMonoid M)
+theorem necessity {Comm M : Type} (Γm : FoldMonoid M)
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
-    (finalize : ∀ {a b : Nat}, M a b → Val) (q : WQ Entry Val)
+    (Op : Comm → Block → M → Prop)
+    (finalize : Nat → Nat → M → Val) (q : WQ Entry Val)
     (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hnor : NonOverRevealing Γm Γ Op finalize) :
     AnswersCompose q := by
@@ -95,7 +95,7 @@ theorem necessity {Comm : Type} {M : Nat → Nat → Type} (Γm : PositionalMono
       = h Γm Γ Op finalize q hcomp a c w' (Nat.le_trans hab hbc) hc' := by
     rw [hH.split a b c w hab hbc hc, hH.split a b c w' hab hbc hc', e1, e2]
   exact (h_finalize Γm Γ Op finalize q hcomp a c w _ hc).symm.trans
-    ((congrArg (@finalize a c) hm).trans (h_finalize Γm Γ Op finalize q hcomp a c w' _ hc'))
+    ((congrArg (finalize a c) hm).trans (h_finalize Γm Γ Op finalize q hcomp a c w' _ hc'))
 
 /-! ## Answers on segments -/
 
@@ -117,11 +117,6 @@ theorem q_congr_b {a b b' : Nat} (h : b = b') (w : Record Entry) (hab : a ≤ b)
 theorem slice_pad (a : Nat) (s : List Entry) :
     slice (List.replicate a default ++ s) a (a + s.length) = s := by
   simp [slice, List.take_append]
-
-omit [Inhabited Entry] in
-theorem length_slice (w : Record Entry) {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
-    (slice w a b).length = b - a := by
-  simp [slice, List.length_drop, List.length_take]; omega
 
 variable {q}
 
@@ -282,30 +277,26 @@ def clMonoid : FoldMonoid (Cl (Quotient (segSetoid q))) where
   id_right x := by cases x <;> rfl
 
 /-- Each entry lifted to its own one-entry segment, at its index. -/
-def μ : PositionalMeasure (fun _ _ => Cl (Quotient (segSetoid q))) Entry :=
-  fun i e => .cls (Quotient.mk _ (i, [e]))
+def μ : Entry × Nat → Cl (Quotient (segSetoid q)) :=
+  fun p => .cls (Quotient.mk _ (p.2, [p.1]))
 
 /-- The finalizer: the answer of the class; the empty window's answer at the
     unit. -/
-def fin {a _b : Nat} : Cl (Quotient (segSetoid q)) → Val
+def fin (a _b : Nat) : Cl (Quotient (segSetoid q)) → Val
   | .one => ans q a []
   | .zero => ans q a []
   | .cls x => Quotient.lift (fun p : Nat × List Entry => ans q p.1 p.2)
       (fun x y (h : segRel q x y) => h.2.2) x
 
-theorem castEnd_flat {N : Type} {a b b' : Nat} (h : b = b') (x : N) :
-    castEnd (M := fun _ _ => N) (a := a) h x = x := by
-  subst h; rfl
-
 theorem fold_shape (w : Record Entry) (a : Nat) :
-    ∀ (n : Nat) (hb : a + n ≤ w.length),
-      positionalFoldAux (flat (clMonoid hloc hac)) (μ (q := q)) w a n hb
+    ∀ (n : Nat), a + n ≤ w.length →
+      indexedFold (clMonoid hloc hac) (μ (q := q)) w a (a + n)
         = if n = 0 then .one else .cls (Quotient.mk _ (a, slice w a (a + n)))
-  | 0, _ => rfl
+  | 0, _ => indexedFold_self _ _ w a
   | n + 1, hb => by
-      show clOp hloc hac (positionalFoldAux (flat (clMonoid hloc hac)) (μ (q := q)) w a n _)
-        (.cls (Quotient.mk _ (a + n, [w[a + n]'(by omega)]))) = _
-      rw [fold_shape w a n (by omega)]
+      show indexedFold (clMonoid hloc hac) (μ (q := q)) w a (a + n + 1) = _
+      rw [indexedFold_succ _ _ w (Nat.le_add_right a n) (by omega), fold_shape w a n (by omega)]
+      show clOp hloc hac _ (.cls (Quotient.mk _ (a + n, [w[a + n]'(by omega)]))) = _
       simp only [Nat.add_one_ne_zero, if_false]
       by_cases hn : n = 0
       · subst hn
@@ -322,23 +313,19 @@ theorem fold_shape (w : Record Entry) (a : Nat) :
         rfl
 
 theorem fold_eq (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
-    positionalFold (flat (clMonoid hloc hac)) (μ (q := q)) w a b hab hb
+    indexedFold (clMonoid hloc hac) (μ (q := q)) w a b
       = if a = b then .one else .cls (Quotient.mk _ (a, slice w a b)) := by
-  unfold positionalFold
-  rw [castEnd_flat, fold_shape hloc hac w a (b - a) (by omega)]
-  by_cases h : a = b
+  obtain ⟨n, rfl⟩ := Nat.le.dest hab
+  rw [fold_shape hloc hac w a n hb]
+  by_cases h : n = 0
   · subst h; simp
-  · have : b - a ≠ 0 := by omega
-    rw [if_neg this, if_neg h]
-    have : a + (b - a) = b := by omega
-    rw [this]
+  · rw [if_neg h, if_neg (by omega)]
 
 /-- **The query IS the window query of this construction.** -/
 theorem q_is_windowQuery (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
-    q a b w hab hb = windowQuery (flat (clMonoid hloc hac)) (μ (q := q))
-      (fun {a b} => @fin Entry Val _ q a b) a b w hab hb := by
+    q a b w hab hb = windowQuery (clMonoid hloc hac) (μ (q := q)) (fin (q := q)) a b w hab hb := by
   unfold windowQuery
-  rw [fold_eq hloc hac, q_eq_ans hloc]
+  rw [fold_eq hloc hac w a b hab hb, q_eq_ans hloc]
   by_cases h : a = b
   · subst h; rw [if_pos rfl, slice_self]; rfl
   · rw [if_neg h]; rfl
@@ -351,8 +338,8 @@ def Shape (a b : Nat) (m : Cl (Quotient (segSetoid q))) : Prop :=
   (a = b ∧ m = .one) ∨ (∃ s : List Entry, s ≠ [] ∧ a + s.length = b ∧ m = .cls (Quotient.mk _ (a, s)))
 
 theorem fold_shape' (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
-    Shape (q := q) a b (positionalFold (flat (clMonoid hloc hac)) (μ (q := q)) w a b hab hb) := by
-  rw [fold_eq hloc hac]
+    Shape (q := q) a b (indexedFold (clMonoid hloc hac) (μ (q := q)) w a b) := by
+  rw [fold_eq hloc hac w a b hab hb]
   by_cases h : a = b
   · left; exact ⟨h, by rw [if_pos h]⟩
   · right
@@ -360,30 +347,29 @@ theorem fold_shape' (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w
     refine ⟨slice w a b, fun he => by rw [he] at hl; simp at hl; omega, by omega, by rw [if_neg h]⟩
 
 omit [Inhabited Entry] in
+/-- A nonempty tiling of `[a, b)` whose blocks are present in `w` ends inside
+    `w`: its last block ends at `b`. -/
 theorem last_present {N : Type} (w : Record Entry) :
-    ∀ (c : List (Σ blk : Block, (fun _ _ => N) blk.1 (blk.1 + blk.2))) (a b : Nat),
-      c ≠ [] → Consecutive (c.map Sigma.fst) a → a + sumLen (M := fun _ _ => N) c = b →
+    ∀ (c : Cert N) (a b : Nat), c ≠ [] → Consecutive (c.map Prod.fst) a → a + sumLen c = b →
       (∀ p ∈ c, p.1.1 + p.1.2 ≤ w.length) → b ≤ w.length
   | [], _, _, hne, _, _, _ => absurd rfl hne
-  | [⟨⟨off, len⟩, m⟩], a, b, _, hcons, heq, hp => by
+  | [((off, len), m)], a, b, _, hcons, heq, hp => by
       have h1 : off = a := hcons.1
-      have := hp ⟨⟨off, len⟩, m⟩ (List.mem_singleton.mpr rfl)
-      have hs : sumLen (M := fun _ _ => N)
-          [(⟨⟨off, len⟩, m⟩ : Σ blk : Block, (fun _ _ => N) blk.1 (blk.1 + blk.2))] = len := rfl
+      have := hp ((off, len), m) (List.mem_singleton.mpr rfl)
+      have hs : sumLen [(((off, len), m) : Block × N)] = len := rfl
       simp only at this; omega
-  | ⟨⟨off, len⟩, m⟩ :: p :: rest, a, b, _, hcons, heq, hp => by
-      have hc2 : Consecutive ((p :: rest).map Sigma.fst) (a + len) := by
+  | ((off, len), m) :: p :: rest, a, b, _, hcons, heq, hp => by
+      have hc2 : Consecutive ((p :: rest).map Prod.fst) (a + len) := by
         obtain ⟨h1, h2⟩ := hcons
         subst h1; exact h2
-      have hs : sumLen (M := fun _ _ => N) (⟨⟨off, len⟩, m⟩ :: p :: rest :
-          List (Σ blk : Block, (fun _ _ => N) blk.1 (blk.1 + blk.2))) = len + sumLen (M := fun _ _ => N) (p :: rest) := rfl
+      have hs : sumLen (((off, len), m) :: p :: rest : Cert N) = len + sumLen (p :: rest) := rfl
       exact last_present w (p :: rest) (a + len) b (List.cons_ne_nil _ _) hc2 (by omega)
         (fun p' hp' => hp p' (List.mem_cons_of_mem _ hp'))
 
 /-- `fin` is injective on summaries with the same shape. -/
 theorem shape_inj (a b : Nat) (m m' : Cl (Quotient (segSetoid q)))
     (hm : Shape (q := q) a b m) (hm' : Shape (q := q) a b m')
-    (hf : fin (q := q) (a := a) (_b := b) m = fin (q := q) (a := a) (_b := b) m') : m = m' := by
+    (hf : fin (q := q) a b m = fin (q := q) a b m') : m = m' := by
   rcases hm with ⟨hab, rfl⟩ | ⟨s, hs, hl, rfl⟩ <;> rcases hm' with ⟨hab', rfl⟩ | ⟨s', hs', hl', rfl⟩
   · rfl
   · exfalso; cases s' with
@@ -399,21 +385,20 @@ theorem shape_inj (a b : Nat) (m m' : Cl (Quotient (segSetoid q)))
 
 /-- **Sufficiency.** At every commitment, a locally-readable query whose
     answers compose has a sound, complete, non-over-revealing recombining
-    scheme: the consolidated monoid, lifted and opened honestly, covered by
-    the binary cover. -/
+    scheme: the consolidated monoid, each entry lifted at its index, opened
+    honestly and covered by the binary cover. -/
 theorem sufficiency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    let Γm := flat (clMonoid hloc hac)
+    let Γm := clMonoid hloc hac
     let Op := (honestOpener Γm Γ (μ (q := q))).openBlock
-    Sound Γm Γ Op (fun {a b} => @fin Entry Val _ q a b) q ∧
-      Complete Γm Γ Op (fun {a b} => @fin Entry Val _ q a b) q ∧
-      NonOverRevealing Γm Γ Op (fun {a b} => @fin Entry Val _ q a b) := by
+    Sound Γm Γ Op (fin (q := q)) q ∧ Complete Γm Γ Op (fin (q := q)) q ∧
+      NonOverRevealing Γm Γ Op (fin (q := q)) := by
   intro Γm Op
   have hq := q_is_windowQuery hloc hac
-  have hS := sound_of_openingSound Γm Γ (honestOpener Γm Γ (μ (q := q))) (μ (q := q))
-    (fun {a b} => @fin Entry Val _ q a b) (honestOpener_sound Γm Γ (μ (q := q)))
+  have hS := sound_of_openingSound Γm Γ (honestOpener Γm Γ (μ (q := q))) (μ (q := q)) (fin (q := q))
+    (honestOpener_sound Γm Γ (μ (q := q)))
   have hC := complete_of_openingCompleteOn Γm Γ (honestOpener Γm Γ (μ (q := q))) binaryCover
-    (μ (q := q)) (fun {a b} => @fin Entry Val _ q a b) (fun _ => True)
-    (honestOpener_complete Γm Γ (μ (q := q)) _) (fun _ _ _ _ => trivial)
+    (μ (q := q)) (fin (q := q)) (fun _ => True) (honestOpener_complete Γm Γ (μ (q := q)) _)
+    (fun _ _ _ _ => trivial)
   refine ⟨?_, ?_, ?_⟩
   · intro w a b hab hb c v hv
     rw [hq w a b hab hb]; exact hS w a b hab hb c v hv
@@ -421,20 +406,20 @@ theorem sufficiency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry
     rw [hq w a b hab hb]; exact hC w a b hab hb
   · -- every realized summary has a shape, and `fin` is injective on shapes
     have realized_shape : ∀ (a b : Nat) (m : Cl (Quotient (segSetoid q))),
-        Realized Γm Γ Op (a := a) (b := b) m → Shape (q := q) a b m := by
+        Realized Γm Γ Op a b m → Shape (q := q) a b m := by
       rintro a b m ⟨w, c, hcons, heq, hopen, rfl⟩
-      have hhonest : ∀ p ∈ c, ∃ hp : p.1.1 + p.1.2 ≤ w.length, p.2 = blockFold Γm (μ (q := q)) w p.1 hp :=
-        fun p hp => honestOpener_sound Γm Γ (μ (q := q)) w p.1 p.2 (hopen p hp)
+      have hhonest := fun p hp => honestOpener_sound Γm Γ (μ (q := q)) w p.1 p.2 (hopen p hp)
       cases c with
       | nil =>
-        have hab : a = b := by simpa [sumLen_nil] using heq
+        have hab : a = b := by simpa [sumLen] using heq
         subst hab
-        left; exact ⟨rfl, castEnd_flat _ _⟩
+        left; exact ⟨rfl, rfl⟩
       | cons p rest =>
         have hb := last_present w (p :: rest) a b (List.cons_ne_nil _ _) hcons heq
           (fun p' hp' => (hhonest p' hp').1)
-        rw [boundaryRecombine_honest Γm (μ (q := q)) w (p :: rest) a b hcons heq hhonest hb]
-        exact fold_shape' hloc hac w a b _ hb
+        rw [recombine_honest Γm (μ (q := q)) w (p :: rest) a hcons (fun p' hp' => (hhonest p' hp').2)
+          (by omega), heq]
+        exact fold_shape' hloc hac w a b (by omega) hb
     exact fun a b m m' hm hm' hf =>
       shape_inj a b m m' (realized_shape a b m hm) (realized_shape a b m' hm') hf
 
@@ -444,22 +429,19 @@ end Segments
 
 /-- **The boundary, as a characterization.** At every commitment to the log,
     a window query's answers compose exactly when it has a sound, complete,
-    non-over-revealing recombining scheme; and then it has one over a flat
-    monoid — the limit of recombining certificates is answer-composition,
-    and nothing beyond it. -/
+    non-over-revealing recombining scheme — the limit of recombining
+    certificates is answer-composition, and nothing beyond it. -/
 theorem boundary_iff [Inhabited Entry] {Comm : Type}
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (q : WQ Entry Val) (hloc : QueryLocal q) :
     AnswersCompose q ↔
-      ∃ (N : Type) (CM : FoldMonoid N) (Op : Comm → (blk : Block) → N → Prop)
-        (finalize : ∀ {_a _b : Nat}, N → Val),
-        Sound (flat CM) Γ Op (fun {a b} => @finalize a b) q ∧
-          Complete (flat CM) Γ Op (fun {a b} => @finalize a b) q ∧
-          NonOverRevealing (flat CM) Γ Op (fun {a b} => @finalize a b) := by
+      ∃ (N : Type) (CM : FoldMonoid N) (Op : Comm → Block → N → Prop)
+        (finalize : Nat → Nat → N → Val),
+        Sound CM Γ Op finalize q ∧ Complete CM Γ Op finalize q ∧ NonOverRevealing CM Γ Op finalize := by
   constructor
   · intro hac
-    exact ⟨_, clMonoid hloc hac, _, fun {a b} => @fin Entry Val _ q a b, sufficiency hloc hac Γ⟩
+    exact ⟨_, clMonoid hloc hac, _, fin (q := q), sufficiency hloc hac Γ⟩
   · rintro ⟨N, CM, Op, finalize, hs, hc, hn⟩
-    exact necessity (flat CM) Γ Op finalize q hloc hs hc hn
+    exact necessity CM Γ Op finalize q hloc hs hc hn
 
 /-! ## Composing answers is the answers being their own syntactic quotient -/
 
@@ -506,32 +488,31 @@ theorem answersCompose_iff_syntactic [Inhabited Entry] (q : WQ Entry Val) (hloc 
 
 section Carrier
 
-variable {Comm : Type} {M : Nat → Nat → Type}
-variable (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-variable (Op : Comm → (blk : Block) → M blk.1 (blk.1 + blk.2) → Prop)
-variable (finalize : ∀ {a b : Nat}, M a b → Val)
+variable {Comm M : Type}
+variable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+variable (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
 variable (q : WQ Entry Val)
 
 /-- A summary accepted for `[a, b)` against a record that has the window. -/
-def AcceptedIn (a b : Nat) (m : M a b) : Prop :=
-  ∃ (w : Record Entry) (_ : a ≤ b) (_ : b ≤ w.length) (c : Cert M)
-    (hcons : Consecutive (c.map Sigma.fst) a) (heq : a + sumLen c = b),
-    (∀ p ∈ c, Op (Γ.C w) p.1 p.2) ∧ recombine Γm c a b hcons heq = m
+def AcceptedIn (a b : Nat) (m : M) : Prop :=
+  ∃ (w : Record Entry) (_ : a ≤ b) (_ : b ≤ w.length) (c : Cert M),
+    Consecutive (c.map Prod.fst) a ∧ a + sumLen c = b ∧ (∀ p ∈ c, Op (Γ.C w) p.1 p.2) ∧
+      recombine Γm c = m
 
 /-- **The carrier is the answers.** For any sound, complete,
     non-over-revealing recombining scheme, at every window `[a, b)`,
-    `finalize` is a bijection from the summaries accepted inside some record
-    onto the query's answers: nothing is chosen, the answers themselves are
-    what a non-over-revealing finalizer's carrier must be. -/
+    `finalize a b` is a bijection from the summaries accepted inside some
+    record onto the query's answers: nothing is chosen, the answers
+    themselves are what a non-over-revealing finalizer's carrier must be. -/
 theorem carrier_is_answers (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hnor : NonOverRevealing Γm Γ Op finalize)
     (a b : Nat) :
     (∀ m, AcceptedIn Γm Γ Op a b m →
-        ∃ (w : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length), finalize m = q a b w hab hb) ∧
+        ∃ (w : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length), finalize a b m = q a b w hab hb) ∧
     (∀ m m', AcceptedIn Γm Γ Op a b m → AcceptedIn Γm Γ Op a b m' →
-        finalize m = finalize m' → m = m') ∧
+        finalize a b m = finalize a b m' → m = m') ∧
     (∀ (w : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length),
-        ∃ m, AcceptedIn Γm Γ Op a b m ∧ finalize m = q a b w hab hb) := by
+        ∃ m, AcceptedIn Γm Γ Op a b m ∧ finalize a b m = q a b w hab hb) := by
   refine ⟨?_, ?_, ?_⟩
   · rintro m ⟨w, hab, hb, c, hcons, heq, hopen, rfl⟩
     exact ⟨w, hab, hb, hsound w a b hab hb c _ ⟨hcons, heq, hopen, rfl⟩⟩
@@ -549,53 +530,39 @@ section Free
 
 variable [Inhabited Entry]
 
-omit [Inhabited Entry] in
-/-- The record read into the list monoid and folded back onto a list is the
-    list: `foldAll` at `listMonoid` is the identity, which is what lets the
-    free scheme answer straight from the opened window's own entries. -/
-theorem foldAll_list_id (s : List Entry) :
-    foldAll (listMonoid Entry) (fun e' => [e']) s = s := by
-  induction s with
-  | nil => rfl
-  | cons e es ih =>
-      show foldAll (listMonoid Entry) (fun e' => [e']) ([e] ++ es) = e :: es
-      rw [foldAll_append, ih]
-      rfl
-
 /-- The free scheme's finalizer: the answer of the opened window itself. -/
-def finA (q : WQ Entry Val) {a _b : Nat} (l : List Entry) : Val := ans q a l
+def finA (q : WQ Entry Val) (a _b : Nat) (l : List Entry) : Val := ans q a l
 
 /-- **The free scheme.** Without `NonOverRevealing`, the boundary bounds
     nothing: every locally-readable window query has a sound and complete
     recombining scheme at every commitment, over the free (list) monoid —
     open each block's entries, recombine by concatenation, and answer from
-    the opened window itself. Only `NonOverRevealing` is what excludes this
-    scheme and forces the answers' own syntactic quotient instead. -/
+    the opened window itself (Bird's lemma at the identity,
+    `Log.Indexed.foldAll_eq_of_isListHom`). Only `NonOverRevealing` is what
+    excludes this scheme and forces the answers' own syntactic quotient
+    instead. -/
 theorem free_scheme {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (q : WQ Entry Val) (hloc : QueryLocal q) :
-    let Γm := flat (listMonoid Entry)
-    let μ : PositionalMeasure (fun _ _ => List Entry) Entry := fun _ e => [e]
+    let Γm := listMonoid Entry
+    let μ : Entry × Nat → List Entry := fun p => [p.1]
     let Op := (honestOpener Γm Γ μ).openBlock
-    Sound Γm Γ Op (fun {a b} => @finA _ _ _ q a b) q ∧
-      Complete Γm Γ Op (fun {a b} => @finA _ _ _ q a b) q := by
+    Sound Γm Γ Op (finA q) q ∧ Complete Γm Γ Op (finA q) q := by
   intro Γm μ Op
   have hq : ∀ w a b (hab : a ≤ b) (hb : b ≤ w.length),
-      q a b w hab hb = windowQuery Γm μ (fun {a b} => @finA _ _ _ q a b) a b w hab hb := by
+      q a b w hab hb = windowQuery Γm μ (finA q) a b w hab hb := by
     intro w a b hab hb
     unfold windowQuery
-    rw [positionalFold_flat (listMonoid Entry) (fun e => [e]) w hab hb,
-      rangeFold_eq_foldAll_slice, foldAll_list_id, q_eq_ans hloc]
+    rw [indexedFold_raw (listMonoid Entry) (fun e => [e]), rangeFold_eq_foldAll_slice,
+      foldAll_eq_of_isListHom (listMonoid Entry) (fun l : List Entry => l) rfl (fun _ _ => rfl),
+      q_eq_ans hloc]
     rfl
-  have hS := sound_of_openingSound Γm Γ (honestOpener Γm Γ μ) μ (fun {a b} => @finA _ _ _ q a b)
-    (honestOpener_sound Γm Γ μ)
-  have hC := complete_of_openingCompleteOn Γm Γ (honestOpener Γm Γ μ) binaryCover μ
-    (fun {a b} => @finA _ _ _ q a b) (fun _ => True) (honestOpener_complete Γm Γ μ _)
-    (fun _ _ _ _ => trivial)
+  have hS := sound_of_openingSound Γm Γ (honestOpener Γm Γ μ) μ (finA q) (honestOpener_sound Γm Γ μ)
+  have hC := complete_of_openingCompleteOn Γm Γ (honestOpener Γm Γ μ) binaryCover μ (finA q)
+    (fun _ => True) (honestOpener_complete Γm Γ μ _) (fun _ _ _ _ => trivial)
   refine ⟨fun w a b hab hb c v hv => ?_, fun w a b hab hb => ?_⟩
   · rw [hq w a b hab hb]; exact hS w a b hab hb c v hv
   · rw [hq w a b hab hb]; exact hC w a b hab hb
 
 end Free
 
-end BoundaryIff
-end Log
+end Log.BoundaryIff
