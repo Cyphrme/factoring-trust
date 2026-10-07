@@ -31,8 +31,8 @@ context is a program atom (`codeLang_complete`), and the calculus's
 `exact_presentation` holds at this stratum non-vacuously
 (`exact_presentation_computable`).
 
-The paper's running examples are written in it, and their types are
-calculated, not proved: "some entry is `e₀`" is ◆ of the last entry's
+Two examples are written in it, and their types are calculated, not
+proved: "some entry is `e₀`" is ◆ of the last entry's
 being `e₀` over the whole record (`someEntry`, `someEntry_den`), typed
 full (`someEntry_ty`); and the count of `e` over the first `n` entries
 being `k` is a fixed window, typed full (`windowCount_ty`).

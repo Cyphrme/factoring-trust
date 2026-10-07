@@ -45,8 +45,8 @@ support relies on all of them at once (`Term.all`, their conjunction); the
 cited bundle's calculated type is full — nothing owed at all — exactly when
 the term's own type is full and every cited part's is too (`all_full`,
 through `meet_full`). This is the computed closure test the evidence record
-reads (`Evidence.Endures`, `Core.Owed.Calculus`'s `full_endures` counterpart
-at the log's host, `Log.Calculus`).
+reads (`Evidence.Endures`); at the log's host, a full type is verification
+for good (`Log.Calculus.full_endures`).
 -/
 
 namespace Factoring
@@ -94,9 +94,9 @@ def Term.den : Term H → R → X → Prop
   | .or t u => Claim.or t.den u.den
   | .once t => Factoring.once G t.den
 
-/-- The term's **calculated type**: the atom's declared profile, the meet at
-    `∧` and `∨`, and ◆ keeps D and C while making M — nothing beyond the
-    term's own shape is read. -/
+/-- The term's **calculated type**: the atom's profile, read off its form,
+    the meet at `∧` and `∨`, and ◆ keeps D and C while making M — nothing
+    beyond the term's own shape is read. -/
 def Term.ty : Term H → Profile
   | .atom a => H.kind a
   | .and t u => t.ty.meet u.ty

@@ -115,10 +115,10 @@ peaks to one digest with the domain's own `comb`, right-nested, and
 already took `finalize` as a parameter, so the root claim
 (`compactRootClaim`), its scheme, both soundness theorems and the opening
 bound are the peak versions at the other finalizer, unchanged in proof; the
-summary bound collapses to "one digest, bagged from at most `log₂ n + 1`
-peaks" (`compactRootClaim_summaryLen`). The extension question restates
-verbatim (`extends_of_accepted_root`) under `RootBinding`, the root's own
-prefix-injectivity, which `rootBinding_of_peakBinding` factors as
+summary is one digest, bagged from the peak list (`compactRootClaim_iff_bag`)
+that `compactPrefixScheme_summaryLen` bounds by `log₂ n + 1`. The extension
+question restates verbatim (`extends_of_accepted_root`) under
+`RootBinding`, the root's own prefix-injectivity, which `rootBinding_of_peakBinding` factors as
 `PeakBinding` plus injectivity of the bagging — collision resistance of
 `comb` read through the fold. The theorems above take `RootBinding` as a
 hypothesis; a carrier discharges it by instantiation, as

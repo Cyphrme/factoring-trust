@@ -62,7 +62,7 @@ instance Sibling.decidable (blk blk' : Block) : Decidable (Sibling blk blk') := 
     `2 * s ∣ blk'.1 - blk.1 = s` would follow from `blk'` also being
     aligned to `2 * s`, forcing `2 * s ≤ s` against `s > 0`. This is why two
     *distinct* available merges in a list are always at disjoint positions —
-    the fact `mergeStep_disjoint` below builds on. -/
+    the fact `mergeStep_diamond_le` below builds on. -/
 theorem sibling_not_both (blk blk' blk'' : Block) (hpos : blk.2 > 0) (h : Sibling blk blk') :
     ¬ Sibling blk' blk'' := by
   obtain ⟨hsize, hoff, halign⟩ := h

@@ -26,16 +26,20 @@ Two further facts sharpen what the iff says. First, composing answers is
 exactly the answers being their own syntactic congruence
 (`answersCompose_iff_syntactic`): two segments of the same length are
 interchangeable in every surrounding context exactly when they give the same
-answer, which is Myhill–Nerode for window queries, read at this domain
-(credit: Myhill–Nerode, the classical theorem relating a language's residual
-classes to its minimal recognizer). The consolidated monoid built for
-sufficiency computes the fold of a list by splitting it anywhere and
-combining the two halves' folds (`fold_eq`, via `segOp`/`clOp`), which is
-Gibbons's third homomorphism lemma for this domain (credit: Gibbons, *The
-Third Homomorphism Theorem*): a function is a list homomorphism, computable
-by splitting the input anywhere, exactly when it is both a left fold and a
-right fold, and `AnswersCompose` is what supplies the splitting-anywhere
-associativity this construction needs.
+answer, which is the syntactic congruence of a language, read for window
+queries (credit: J. Myhill's syntactic congruence; Nerode's congruence is
+its one-sided form). Second, sufficiency is the "if" half of Gibbons's
+characterization of homomorphisms (credit: J. Gibbons, *The Third
+Homomorphism Theorem*, J. Funct. Program. 5(4), 1995, Lemma 4.3: a list
+function is a homomorphism exactly when equal values on two pairs of lists
+give equal values on their concatenations). `AnswersCompose` is that
+lemma's condition, and where Gibbons combines two values through a right
+inverse of the function, the construction here combines two answer
+classes through the answers' quotient (`clOp`): well defined because the
+answers compose (`segOp_resp`, through `seg_compose`), and associative
+because concatenation is (`segOp_assoc`). The fold of a window in the
+consolidated monoid is then the window's own class (`fold_eq`, by
+induction along the window, `fold_shape`).
 
 Succinct arguments — a scheme whose acceptance is checked against a root
 rather than by recombining opened summaries through a monoid — and
@@ -150,8 +154,7 @@ theorem slice_three (u s t : List Entry) :
 
 /-- **Segment form of `AnswersCompose`.** Two equal-length pairs of segments
     agreeing on their first and on their second half agree concatenated —
-    the splitting-anywhere associativity Gibbons's third homomorphism lemma
-    asks for. -/
+    the condition of Gibbons's Lemma 4.3, at segments. -/
 theorem seg_compose (hloc : QueryLocal q) (hac : AnswersCompose q) (a : Nat)
     (s s' t t' : List Entry) (hs : s.length = s'.length) (ht : t.length = t'.length)
     (h1 : ans q a s = ans q a s') (h2 : ans q (a + s.length) t = ans q (a + s.length) t') :
@@ -241,9 +244,9 @@ theorem segOp_assoc (x y z : Nat × List Entry) :
   · rw [if_neg h1, if_neg h2]; rfl
 
 /-- **The consolidated answer monoid**: the answers' syntactic quotient,
-    with a unit for the empty segment and a zero for non-adjacent pairs —
-    `clOp`'s associativity is exactly `AnswersCompose`'s splitting-anywhere
-    law, Gibbons's third homomorphism theorem at this domain. -/
+    with a unit for the empty segment and a zero for non-adjacent pairs.
+    `clOp` is well defined because the answers compose (`segOp_resp`) and
+    associative because concatenation is (`segOp_assoc`). -/
 def clMonoid : FoldMonoid (Cl (Quotient (segSetoid q))) where
   op := clOp hloc hac
   e := .one
