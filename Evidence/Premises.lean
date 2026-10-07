@@ -68,17 +68,24 @@ def AllParts (p : Node Payload → Prop) (as : List (Node Payload)) : Prop := �
     witnessed in any closure standing on that member — heredity for
     faults. -/
 theorem SomePart.of_mem {p : Node Payload → Prop} {as : List (Node Payload)} {m : Node Payload}
-    (hm : m ∈ parts as) (h : SomePart p [m]) : SomePart p as := sorry
+    (hm : m ∈ parts as) (h : SomePart p [m]) : SomePart p as := by
+  obtain ⟨n, hn, hp⟩ := h
+  rw [parts_singleton] at hn
+  exact ⟨n, depclosure_subset_parts hm hn, hp⟩
 
 /-- **A ∀ travels down**: holding over a closure, it holds restricted to
     any member's own closure — heredity for admissibility conditions. -/
 theorem AllParts.of_mem {p : Node Payload → Prop} {as : List (Node Payload)} {m : Node Payload}
-    (h : AllParts p as) (hm : m ∈ parts as) : AllParts p [m] := sorry
+    (h : AllParts p as) (hm : m ∈ parts as) : AllParts p [m] := by
+  intro n hn
+  rw [parts_singleton] at hn
+  exact h n (depclosure_subset_parts hm hn)
 
 /-- A Boolean per-part test holds somewhere in the closure exactly when a
     scan finds it: decided from the record, with the part as witness. -/
 theorem somePart_iff_any (f : Node Payload → Bool) (as : List (Node Payload)) :
-    SomePart (fun m => f m = true) as ↔ (parts as).any f = true := sorry
+    SomePart (fun m => f m = true) as ↔ (parts as).any f = true := by
+  simp [SomePart, List.any_eq_true]
 
 instance (f : Node Payload → Bool) (as : List (Node Payload)) :
     Decidable (SomePart (fun m => f m = true) as) :=
@@ -113,28 +120,56 @@ variable (defeasibleStep : Payload → Bool)
 /-- **Exclusive**: no closure is both bounded and defeasible — a part
     cannot be both a declared-or-entailed step and a kept presumption. -/
 theorem not_bounded_and_defeasible (as : List (Node Payload)) :
-    ¬ (Bounded defeasibleStep as ∧ Defeasible defeasibleStep as) := sorry
+    ¬ (Bounded defeasibleStep as ∧ Defeasible defeasibleStep as) := by
+  rintro ⟨hb, m, hm, hp⟩
+  have hb' := hb m hm
+  cases m with
+  | ground => simp [defeasiblePart] at hp
+  | derived i p xs => simp [defeasiblePart] at hp; simp [boundedPart, hp] at hb'
 
 /-- **The concealed leaf**: short of being bounded or defeasible, the
     closure holds an undeclared leaf — no payload to admit any mode at all
     — and no presumption. -/
 theorem neither_iff (as : List (Node Payload)) :
     (¬ Bounded defeasibleStep as ∧ ¬ Defeasible defeasibleStep as) ↔
-      (∃ m ∈ parts as, ∃ i, m = Node.ground i false) ∧ ¬ Defeasible defeasibleStep as := sorry
+      (∃ m ∈ parts as, ∃ i, m = Node.ground i false) ∧ ¬ Defeasible defeasibleStep as := by
+  constructor
+  · rintro ⟨hnb, hnd⟩
+    refine ⟨Classical.byContradiction fun hno => hnb fun m hm => ?_, hnd⟩
+    cases m with
+    | ground i s =>
+        cases s
+        · exact absurd ⟨_, hm, i, rfl⟩ hno
+        · rfl
+    | derived i p xs =>
+        cases h : defeasibleStep p
+        · simp [boundedPart, h]
+        · exact absurd ⟨_, hm, by simp [defeasiblePart, h]⟩ hnd
+  · rintro ⟨⟨m, hm, i, rfl⟩, hnd⟩
+    exact ⟨fun hb => by have := hb _ hm; simp [boundedPart] at this, hnd⟩
 
 /-- **Back to the givens**: past the provenance threshold, every leaf the
     closure stands on is a declared seed. -/
 theorem leaves_are_givens [DecidableEq Label] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {as : List (Node Payload)} (hp : ProvenanceThreshold wellFormed labelOf P σ as) :
-    ∀ m ∈ parts as, ∀ i s, m = Node.ground i s → s = true := sorry
+    ∀ m ∈ parts as, ∀ i s, m = Node.ground i s → s = true := by
+  intro m hm i s he
+  cases s
+  · subst he
+    obtain ⟨_, _, _, h, _⟩ := hp _ hm rfl
+    cases h
+  · rfl
 
 /-- **The gate restricts**: the provenance threshold on a closure gives the
     threshold on every one of its parts' own closures. -/
 theorem provenanceThreshold_of_mem [DecidableEq Label] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {as : List (Node Payload)} (hp : ProvenanceThreshold wellFormed labelOf P σ as)
-    {m : Node Payload} (hm : m ∈ parts as) : ProvenanceThreshold wellFormed labelOf P σ [m] := sorry
+    {m : Node Payload} (hm : m ∈ parts as) : ProvenanceThreshold wellFormed labelOf P σ [m] := by
+  intro n hn hs
+  rw [parts_singleton] at hn
+  exact hp n (depclosure_subset_parts hm hn) hs
 
 /-- **Past the gate, classified**: meeting the provenance threshold, every
     closure is bounded or defeasible — the concealed leaf `neither_iff`
@@ -144,7 +179,12 @@ theorem bounded_or_defeasible_of_provenanceThreshold [DecidableEq Label]
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
     (σ : EvidenceRecord Signer Label) {as : List (Node Payload)}
     (hp : ProvenanceThreshold wellFormed labelOf P σ as) :
-    Bounded defeasibleStep as ∨ Defeasible defeasibleStep as := sorry
+    Bounded defeasibleStep as ∨ Defeasible defeasibleStep as := by
+  by_cases hd : Defeasible defeasibleStep as
+  · exact Or.inr hd
+  · refine Or.inl (Classical.byContradiction fun hb => ?_)
+    obtain ⟨⟨m, hm, i, rfl⟩, -⟩ := (neither_iff defeasibleStep as).mp ⟨hb, hd⟩
+    exact Bool.false_ne_true (leaves_are_givens wellFormed labelOf P σ hp _ hm i false rfl)
 
 /-! ## Strikes and contradictions -/
 
@@ -161,7 +201,10 @@ def refuted (σ : EvidenceRecord Signer Label) : Node Payload → Bool
 /-- **Refutation endures**: an admitted refutation on record stays on
     record as the evidence record grows. -/
 theorem refuted_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') {m : Node Payload}
-    (h : refuted labelOf P refutes σ m = true) : refuted labelOf P refutes σ' m = true := sorry
+    (h : refuted labelOf P refutes σ m = true) : refuted labelOf P refutes σ' m = true := by
+  cases m with
+  | ground => simp [refuted] at h
+  | derived i p xs => exact any_persists hg h
 
 /-- **Struck**: an admitted refutation of a part whose closure is
     defeasible. A refutation of an entailed step indicts the presumptions
@@ -181,18 +224,21 @@ def Contradicted (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
     record grows. -/
 theorem struck_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ')
     {as : List (Node Payload)} (h : Struck defeasibleStep labelOf P refutes σ as) :
-    Struck defeasibleStep labelOf P refutes σ' as := sorry
+    Struck defeasibleStep labelOf P refutes σ' as :=
+  let ⟨m, hm, hr, hd⟩ := h; ⟨m, hm, refuted_mono labelOf P refutes hg hr, hd⟩
 
 /-- **Contradiction endures**: a contradiction on record stays on record as
     the evidence record grows. -/
 theorem contradicted_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ')
     {as : List (Node Payload)} (h : Contradicted defeasibleStep labelOf P refutes σ as) :
-    Contradicted defeasibleStep labelOf P refutes σ' as := sorry
+    Contradicted defeasibleStep labelOf P refutes σ' as :=
+  let ⟨m, hm, hr, hb⟩ := h; ⟨m, hm, refuted_mono labelOf P refutes hg hr, hb⟩
 
 /-- **Nothing outside undoes a bounded part**: a bounded closure is never
     struck — `not_bounded_and_defeasible` forbids both at once. -/
 theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasibleStep as)
-    (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as := sorry
+    (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as :=
+  fun ⟨_, hm, _, hd⟩ => not_bounded_and_defeasible defeasibleStep as ⟨hb, SomePart.of_mem hm hd⟩
 
 /-- **No refutation vanishes past the gate**: past the provenance
     threshold, an admitted refutation of any part of a closure strikes it
@@ -202,7 +248,11 @@ theorem strikes_or_contradicts [DecidableEq Label] (wellFormed : Payload → Boo
     (hp : ProvenanceThreshold wellFormed labelOf P σ₀ as)
     (σ : EvidenceRecord Signer Label) {m : Node Payload} (hm : m ∈ parts as)
     (hr : refuted labelOf P refutes σ m = true) :
-    Struck defeasibleStep labelOf P refutes σ as ∨ Contradicted defeasibleStep labelOf P refutes σ as := sorry
+    Struck defeasibleStep labelOf P refutes σ as ∨ Contradicted defeasibleStep labelOf P refutes σ as := by
+  rcases bounded_or_defeasible_of_provenanceThreshold defeasibleStep wellFormed labelOf P σ₀
+      (provenanceThreshold_of_mem wellFormed labelOf P σ₀ hp hm) with hb | hd
+  · exact Or.inr ⟨m, hm, hr, hb⟩
+  · exact Or.inl ⟨m, hm, hr, hd⟩
 
 /-! ## The seal -/
 
@@ -217,7 +267,19 @@ def Sealed (as : List (Node Payload)) : Prop := SomePart (sealedPart defeasibleS
 /-- A sealed part is never refuted, at any evidence record. -/
 theorem sealedPart_never_refuted {m : Node Payload}
     (hs : sealedPart defeasibleStep labelOf refutes m) (σ : EvidenceRecord Signer Label) :
-    refuted labelOf P refutes σ m = false := sorry
+    refuted labelOf P refutes σ m = false := by
+  cases m with
+  | ground => exact hs.elim
+  | derived i p xs =>
+    cases hr : refuted labelOf P refutes σ (.derived i p xs)
+    · rfl
+    · obtain ⟨e, -, he⟩ := List.any_eq_true.mp hr
+      cases e with
+      | vouch s t l =>
+        simp only [Bool.and_eq_true] at he
+        rw [hs.2 l] at he
+        exact absurd he.2 Bool.false_ne_true
+      | corroboration => exact absurd he Bool.false_ne_true
 
 /-- **The policy cannot seal**: past the provenance threshold, a part is
     strikeable by some larger evidence record exactly when some label
@@ -228,7 +290,26 @@ theorem strikeable_iff_of_provenanceThreshold [DecidableEq Label] (wellFormed : 
     (hp : ProvenanceThreshold wellFormed labelOf P σ as)
     {i : Nat} {p : Payload} {xs : List (Node Payload)} (hm : Node.derived i p xs ∈ parts as) :
     (∃ σ', Incl σ σ' ∧ refuted labelOf P refutes σ' (Node.derived i p xs) = true) ↔
-      ∃ l, refutes l (labelOf p) = true := sorry
+      ∃ l, refutes l (labelOf p) = true := by
+  constructor
+  · rintro ⟨σ', -, hr⟩
+    obtain ⟨e, -, he⟩ := List.any_eq_true.mp hr
+    cases e with
+    | vouch s t l =>
+      simp only [Bool.and_eq_true] at he
+      exact ⟨l, he.2⟩
+    | corroboration => simp at he
+  · rintro ⟨l, hl⟩
+    obtain ⟨i', p', xs', he, hest⟩ := hp _ hm rfl
+    cases he
+    simp only [established, Bool.and_eq_true, List.any_eq_true] at hest
+    obtain ⟨-, e, -, he⟩ := hest
+    cases e with
+    | vouch s t l' =>
+      simp only [Bool.and_eq_true, decide_eq_true_eq] at he
+      refine ⟨σ ++ [Item.vouch s i l], fun x hx => List.mem_append_left _ hx, ?_⟩
+      simp [refuted, he.1.1, hl]
+    | corroboration => simp at he
 
 end Evidence
 
@@ -260,36 +341,59 @@ def σ₂ : EvidenceRecord Unit Bool :=
 def σ₃ : EvidenceRecord Unit Bool := σ₂ ++ [.vouch () 1 false]
 
 theorem classes_of_examples :
-    Bounded id [proof] ∧ Defeasible id [obs] ∧ Defeasible id [concl] := sorry
+    Bounded id [proof] ∧ Defeasible id [obs] ∧ Defeasible id [concl] := by
+  refine ⟨?_, ⟨obs, by decide +kernel, rfl⟩, ⟨obs, by decide +kernel, rfl⟩⟩
+  intro m hm
+  simp [proof, axiom0, depclosure] at hm
+  rcases hm with rfl | rfl <;> rfl
 
 /-- Below the gate: `concl` is still anonymous at `σ₀`, `proof` unvouched. -/
-theorem strip_σ₀ : ¬ ProvenanceThreshold wf id P σ₀ [concl] := sorry
+theorem strip_σ₀ : ¬ ProvenanceThreshold wf id P σ₀ [concl] := by
+  rw [provenanceThreshold_iff_no_anonymous wf id ok P σ₀ [concl]]; decide +kernel
 
 /-- At the gate: `σ₁` meets the provenance threshold but does not yet stand
     on its seeds. -/
-theorem strip_σ₁ : ProvenanceThreshold wf id P σ₁ [concl] ∧ ¬ StandsOnSeeds wf id ok P σ₁ [concl] := sorry
+theorem strip_σ₁ : ProvenanceThreshold wf id P σ₁ [concl] ∧ ¬ StandsOnSeeds wf id ok P σ₁ [concl] := by
+  refine ⟨(provenanceThreshold_iff_no_anonymous wf id ok P σ₁ [concl]).mpr (by decide +kernel), ?_⟩
+  intro h; have := h concl (by decide +kernel); simp [concl, Node.seed?] at this
 
 /-- Standing, not struck: `σ₂` closes the whole closure and refutes
     nothing. -/
-theorem strip_σ₂ : StandsOnSeeds wf id ok P σ₂ [concl] ∧ ¬ Struck id id P differs σ₂ [concl] := sorry
+theorem strip_σ₂ : StandsOnSeeds wf id ok P σ₂ [concl] ∧ ¬ Struck id id P differs σ₂ [concl] := by
+  refine ⟨fun m hm => ?_, fun ⟨m, hm, hr, _⟩ => ?_⟩
+  · have : openSurface wf id ok P σ₂ [concl] = [axiom0] := by decide +kernel
+    rw [this] at hm; simp at hm; subst hm; rfl
+  · have hparts : parts [concl] = [concl, proof, axiom0, obs] := by decide +kernel
+    rw [hparts] at hm; simp at hm
+    rcases hm with rfl | rfl | rfl | rfl <;> revert hr <;> decide +kernel
 
 /-- Standing and struck: `σ₃` adds a refutation of `obs`, a presumption. -/
-theorem strip_σ₃ : StandsOnSeeds wf id ok P σ₃ [concl] ∧ Struck id id P differs σ₃ [concl] := sorry
+theorem strip_σ₃ : StandsOnSeeds wf id ok P σ₃ [concl] ∧ Struck id id P differs σ₃ [concl] := by
+  refine ⟨fun m hm => ?_, ⟨obs, by decide +kernel, by decide +kernel, ⟨obs, by decide +kernel, rfl⟩⟩⟩
+  have : openSurface wf id ok P σ₃ [concl] = [axiom0] := by decide +kernel
+  rw [this] at hm; simp at hm; subst hm; rfl
 
-theorem strip_grows : Factoring.Incl σ₀ σ₁ ∧ Factoring.Incl σ₁ σ₂ ∧ Factoring.Incl σ₂ σ₃ := sorry
+theorem strip_grows : Factoring.Incl σ₀ σ₁ ∧ Factoring.Incl σ₁ σ₂ ∧ Factoring.Incl σ₂ σ₃ :=
+  ⟨fun _ h => List.mem_append_left _ h, fun _ h => List.mem_append_left _ h,
+   fun _ h => List.mem_append_left _ h⟩
 
 /-- A refutation of the entailed `concl` strikes, by transposition. -/
 theorem transposed_strike : Struck id id P differs [.vouch () 3 true] [concl] ∧
-    defeasiblePart id concl = false := sorry
+    defeasiblePart id concl = false :=
+  ⟨⟨concl, by decide +kernel, by decide +kernel, ⟨obs, by decide +kernel, rfl⟩⟩, rfl⟩
 
 /-- A refutation of the bounded `proof` contradicts, and does not strike. -/
 theorem contradiction : Contradicted id id P differs [.vouch () 2 true] [concl] ∧
-    ¬ Struck id id P differs [.vouch () 2 true] [proof] := sorry
+    ¬ Struck id id P differs [.vouch () 2 true] [proof] :=
+  ⟨⟨proof, by decide +kernel, by decide +kernel, classes_of_examples.1⟩,
+   bounded_never_struck id id P differs classes_of_examples.1 _⟩
 
 /-- The mode is not the content: a conjecture on a formal given, admitted
     as a presumption, is defeasible. -/
 def conj : Node Bool := .derived 5 true [axiom0]
-theorem conjecture_defeasible : Defeasible id [conj] ∧ ¬ Bounded id [conj] := sorry
+theorem conjecture_defeasible : Defeasible id [conj] ∧ ¬ Bounded id [conj] :=
+  ⟨⟨conj, by decide +kernel, rfl⟩,
+   fun h => by have := h conj (by decide +kernel); simp [boundedPart, conj] at this⟩
 
 /-- The grades do not split by admission mode: a presumption and an
     entailed step can classify identically. -/
@@ -301,6 +405,7 @@ theorem defeasible_not_graded :
         (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
         [Item.vouch () 1 (), Item.corroboration () 1] (Node.derived 1 false []) ∧
     defeasiblePart id (Node.derived 1 true [] : Node Bool) = true ∧
-    defeasiblePart id (Node.derived 1 false [] : Node Bool) = false := sorry
+    defeasiblePart id (Node.derived 1 false [] : Node Bool) = false :=
+  ⟨by decide +kernel, rfl, rfl⟩
 
 end Evidence.Spine
