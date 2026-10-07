@@ -201,29 +201,34 @@ theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N :
 /-! ## Atoms, and the host -/
 
 /-- A fold atom: written in the language — a fold code, a test code and a
-    window — or given raw, as a carrier, monoid, lift, test and window. -/
-inductive FAtom (L : Lang Entry X eR eX) : Type 1 where
+    window — or given raw, as a test of the listed entries and a window.
+    **The carrier is free** (`raw_free_same`): any arbitrary-carrier fold a
+    raw atom could present, folding first and testing the fold (`pull`)
+    presents again, with the same claim and the same calculated type, so
+    `raw` carries no carrier, monoid or lift of its own — nothing is lost,
+    and every atom stays in `Type`, never a universe up. -/
+inductive FAtom (L : Lang Entry X eR eX) : Type where
   | program (c : L.Code) (t : L.TCode c) (win : Window)
-  | raw (N : Type) (M : FoldMonoid N) (lift : Nat → Entry → N) (test : Test N X) (win : Window)
+  | raw (test : Test (List Entry) X) (win : Window)
 
 variable {L : Lang Entry X eR eX}
 
 /-- An atom's claim: its fold claim. -/
 def FAtom.den : FAtom L → Claim Entry X
   | .program c t win => foldClaim (L.M c) (L.lift c) (L.test c t) win
-  | .raw _ M ℓ test win => foldClaim M ℓ test win
+  | .raw test win => foldClaim (listMonoid Entry) (fun _ e => [e]) test win
 
 /-- **The profile, read off the form**: D from the test's signature, C from
     being written in the language, M from the window. -/
 def FAtom.kind : FAtom L → Profile
   | .program c t win => ⟨(L.test c t).isLog, true, win.isFixed⟩
-  | .raw _ _ _ test win => ⟨test.isLog, false, win.isFixed⟩
+  | .raw test win => ⟨test.isLog, false, win.isFixed⟩
 
 /-- The D bit is sound: a log test cannot read the context. -/
 theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.den := by
   cases α with
   | program c t win => exact foldClaim_determined _ _ _ win h
-  | raw _ M ℓ test win => exact foldClaim_determined M ℓ test win h
+  | raw test win => exact foldClaim_determined (listMonoid Entry) (fun _ e => [e]) test win h
 
 /-- **The C bit is sound by form**, at every closed stratum: derived from
     the language's theorems, never unpacked from the atom. -/
@@ -242,9 +247,9 @@ theorem FAtom.mono_sound (α : FAtom L) (h : α.kind.mono = true) :
     cases win with
     | fixed n => exact foldClaim_fixed_monotone _ _ _ n
     | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
-  | raw _ M ℓ test win =>
+  | raw test win =>
     cases win with
-    | fixed n => exact foldClaim_fixed_monotone M ℓ test n
+    | fixed n => exact foldClaim_fixed_monotone (listMonoid Entry) (fun _ e => [e]) test n
     | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
 
 variable (L) in
@@ -275,8 +280,7 @@ theorem foldClaim_list (test : Test (List Entry) X) (w : Record Entry) (ξ : X) 
 
 /-- The structure-blind presentation of a claim: the record itself as the
     summary, the claim as a context-reading test, the whole record, raw. -/
-def blind (φ : Claim Entry X) : FAtom L :=
-  .raw (List Entry) (listMonoid Entry) (fun _ e => [e]) (.world φ) .whole
+def blind (φ : Claim Entry X) : FAtom L := .raw (.world φ) .whole
 
 /-- A blind presentation denotes its claim. -/
 theorem blind_den (φ : Claim Entry X) : (blind (L := L) φ).den = φ :=
@@ -286,6 +290,42 @@ theorem blind_den (φ : Claim Entry X) : (blind (L := L) φ).den = φ :=
     written, and written without structure it is typed as owing everything. -/
 theorem blind_kind (φ : Claim Entry X) :
     (blind (L := L) φ).kind = ⟨false, false, false⟩ := rfl
+
+/-- Pulls a test of an arbitrary fold summary back to a test of the listed
+    entries, by folding first: `pull M ℓ t` reads the summary `t` would
+    read, computed from the raw entries rather than from the folded
+    carrier. -/
+def pull {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) : Test N X → Test (List Entry) X
+  | .log p => .log (fun l => p (foldIdx M ℓ 0 l))
+  | .world p => .world (fun l ξ => p (foldIdx M ℓ 0 l) ξ)
+
+theorem pull_eval {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+    (l : List Entry) (ξ : X) : (pull M ℓ t).eval l ξ = t.eval (foldIdx M ℓ 0 l) ξ := by
+  cases t <;> rfl
+
+theorem pull_isLog {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X) :
+    (pull M ℓ t).isLog = t.isLog := by
+  cases t <;> rfl
+
+/-- **The carrier is free.** Whatever a raw atom over an arbitrary carrier
+    `N` could present — folding by `M`, `ℓ` and testing the fold by `t` —
+    the free-carrier atom `raw (pull M ℓ t) win` presents again: same
+    claim, same calculated type. A carrier, monoid and lift bought `raw`
+    nothing it could not already say by folding first; dropping them
+    (`FAtom.raw`'s one argument, `Test (List Entry) X`) loses no claim and
+    keeps every atom in `Type`. -/
+theorem raw_free_same {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+    (win : Window) :
+    (FAtom.raw (L := L) (pull M ℓ t) win).den = foldClaim M ℓ t win ∧
+    (FAtom.raw (L := L) (pull M ℓ t) win).kind = ⟨t.isLog, false, win.isFixed⟩ := by
+  refine ⟨?_, by simp [FAtom.kind, pull_isLog]⟩
+  funext w ξ
+  show foldClaim (listMonoid Entry) (fun _ e => [e]) (pull M ℓ t) win w ξ = foldClaim M ℓ t win w ξ
+  unfold foldClaim
+  apply propext
+  constructor <;> rintro ⟨s, hs, h⟩ <;> refine ⟨s, hs, ?_⟩
+  · rw [pull_eval, foldIdx_list] at h; exact h
+  · rw [pull_eval, foldIdx_list]; exact h
 
 /-- "Some entry is `e₀`" is "once, the last entry was `e₀`": the
     whole-record existential is ◆ of a point test, and so is typed enduring
@@ -330,9 +370,9 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
     · obtain ⟨ξ₀⟩ := ‹Nonempty X›
       let test : Test (List Entry) X :=
         if Determined φ then .log (fun l => φ l ξ₀) else .world φ
-      have hden : (FAtom.raw (L := L) _ (listMonoid Entry) (fun _ e => [e]) test .whole).den = φ := by
+      have hden : (FAtom.raw (L := L) test .whole).den = φ := by
         funext w ξ; apply propext
-        show foldClaim _ _ test .whole w ξ ↔ φ w ξ
+        show foldClaim (listMonoid Entry) (fun _ e => [e]) test .whole w ξ ↔ φ w ξ
         rw [foldClaim_list]
         by_cases hd : Determined φ
         · simp only [test, if_pos hd, Test.eval]; exact hd w ξ₀ ξ
