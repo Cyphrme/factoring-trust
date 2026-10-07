@@ -79,22 +79,6 @@ def unentailedPart (entails : Payload → List (Node Payload) → Bool) : Node P
   | .ground .. => false
   | .derived _ p xs => !defeasibleStep p && !entails p xs
 
-/-- The grade order as a Boolean: `anonymous ≤ vouched ≤ closed`. -/
-def Bucket.leB : Bucket → Bucket → Bool
-  | .anonymous, b => b != .given
-  | .vouched, b => b == .vouched || b == .closed
-  | .closed, b => b == .closed
-  | .given, b => b == .given
-
-/-- `Bucket.leB` decides `Bucket.Le`. -/
-theorem Bucket.leB_iff (a b : Bucket) : Bucket.leB a b = true ↔ a ≤ b := by
-  cases a <;> cases b <;> simp [Bucket.leB, LE.le, Bucket.Le]
-
-/-- The grade order transits. -/
-theorem Bucket.le_trans' {a b c : Bucket} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c := by
-  rw [← Bucket.leB_iff] at *
-  cases a <;> cases b <;> cases c <;> simp_all [Bucket.leB]
-
 /-- **Inflated**: a presentation at `σa` asserts a grade above the one the
     record computes there. Authority is closed asserted over vouched.
     Identified at the presentation's own record `σa`: later evidence can
@@ -120,7 +104,7 @@ theorem inflated_anti [DecidableEq Label] (wellFormed : Payload → Bool) (closu
     intro hb
     apply h
     rw [Bucket.leB_iff] at hb ⊢
-    exact Bucket.le_trans' hb (classify_rank_monotone wellFormed labelOf closureOk P hg m)
+    exact Bucket.le_trans hb (classify_rank_monotone wellFormed labelOf closureOk P hg m)
 
 /-- **Accommodated**: an admitted corroboration of a presumption read a
     presumption beneath it, a confirmation built from what it confirms.
@@ -183,19 +167,20 @@ theorem falsifiers_open_iff [DecidableEq Label] (falsifiers : Label → List Lab
   | nil => simp
   | cons a t => simp
 
+/-- Collisions are not local: two clean root sets whose union is
+    shadowed. -/
+theorem collision_not_union_closed :
+    shadowed [Node.ground (Payload := Bool) 1 true] = false ∧
+    shadowed [Node.derived 1 false []] = false ∧
+    shadowed [Node.ground 1 true, Node.derived 1 false []] = true := by decide +kernel
+
 end Evidence
 
 /-! ## The core: for local tests
 
-[AR853]'s "every record has a greatest admissible core" holds only for the
-local conditions — those read off one part's own closure. The collision
-faults, `shadowed` and `equivocal`, are record-wide, not local
-(`Evidence.collision_not_union_closed`, in the gallery below), so no
-greatest collision-free sub-family exists in general: two root sets, each
-free of a naming collision on its own, can collide once joined. The core
-below is stated for local tests only. Within a record whose names are
-unique (`Identified`), every remaining condition is local and the core
-exists. -/
+A greatest fault-free sub-list of roots exists for the local conditions
+only; the collision faults are not local (`collision_not_union_closed`,
+above). -/
 
 namespace Evidence
 
@@ -256,13 +241,6 @@ theorem alternative_not_fault :
     ¬ Identified as ∧ equivocal as = false ∧ shadowed as = false ∧
       (parts as).any circularPart = false := by
   decide +kernel
-
-/-- Collisions are not local: two clean root sets whose union is
-    shadowed. -/
-theorem collision_not_union_closed :
-    shadowed [Node.ground (Payload := Bool) 1 true] = false ∧
-    shadowed [Node.derived 1 false []] = false ∧
-    shadowed [Node.ground 1 true, Node.derived 1 false []] = true := by decide +kernel
 
 /-- Unentailed, with a toy step check: a strict step needs some input. -/
 def toyEntails : Bool → List (Node Bool) → Bool := fun _ xs => !xs.isEmpty

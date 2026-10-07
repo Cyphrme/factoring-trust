@@ -82,6 +82,23 @@ def Bucket.Le : Bucket → Bucket → Prop
 
 instance : LE Bucket := ⟨Bucket.Le⟩
 
+/-- The grade order as a Boolean: `anonymous ≤ vouched ≤ closed`, with
+    `given` comparable only to itself. -/
+def Bucket.leB : Bucket → Bucket → Bool
+  | .anonymous, b => b != .given
+  | .vouched, b => b == .vouched || b == .closed
+  | .closed, b => b == .closed
+  | .given, b => b == .given
+
+/-- `Bucket.leB` decides `Bucket.Le`. -/
+theorem Bucket.leB_iff (a b : Bucket) : Bucket.leB a b = true ↔ a ≤ b := by
+  cases a <;> cases b <;> simp [Bucket.leB, LE.le, Bucket.Le]
+
+/-- The grade order transits. -/
+theorem Bucket.le_trans {a b c : Bucket} (h1 : a ≤ b) (h2 : b ≤ c) : a ≤ c := by
+  rw [← Bucket.leB_iff] at *
+  cases a <;> cases b <;> cases c <;> simp_all [Bucket.leB]
+
 /-- Corroboration: at least one policy-admitted
     corroboration targets `m`. -/
 def corroborated (P : Policy Signer) (σ : EvidenceRecord Signer Label)
