@@ -97,18 +97,18 @@ One entry per word the paper uses, with the Lean it names. Names are in
   of a repair, the trust is owed.
 * *the bare record*: the record read with no design, to which every design
   reduces (`Core.Owed.DesignReduction`).
-* *◆ (once)*: `Factoring.once`, the reflector onto the monotone claims —
-  true now exactly when the claim held at some record the current one grew
-  from, left adjoint to the inclusion of the monotone claims
-  (`once_least`). At a closed stratum whose growth closure has a certifiable
-  graph it keeps certifiability given the context (`once_certifiableGiven`),
-  a hypothesis that cannot be dropped (`once_graph_necessary`); a claim is
-  certifiable and monotone exactly when it is ◆ of a certifiable claim
-  (`cert_mono_eq_once`).
-* *the anchor interval*: over well-founded strict growth, a monotone claim's
-  anchor sets — those `A` with `◆A = φ` — are exactly the interval
+* *once*, written ◆: `Factoring.once`, "has held": true now exactly when
+  the claim held at some record the current one grew from. It is the
+  reflector onto the monotone claims, left adjoint to their inclusion
+  (`once_least`). At a closed stratum whose closure of growth has a
+  certifiable graph it keeps certifiability given the context
+  (`once_certifiableGiven`), a hypothesis that cannot be dropped
+  (`once_graph_necessary`); a claim is certifiable and monotone exactly
+  when it is ◆ of a certifiable claim (`cert_mono_eq_once`).
+* *generating set*: a claim `A` with `◆A = φ`; over well-founded strict
+  growth, a monotone claim's generating sets are exactly the interval
   `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).
-* *the calculated type*: a term's profile read off its form, never declared
+* *the calculated type*: a term's type read off its form, never declared
   (`Factoring.Host`, `Factoring.Term.ty`), sound with no premise on the term
   (`Term.sound`); ◆'s rule is the best sound rule wherever the monotone face
   is full (`once_rule_best`, at the computable stratum
@@ -171,8 +171,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   recombining scheme exists exactly when the answers compose.
 * *atom*: `Log.Calculus.FAtom`, a fold of a window of the record through a
   monoid with a test of its summary, written in the language of the
-  stratum (`program`) or raw (`raw`); its profile is read off its form
-  (`FAtom.kind`).
+  stratum (`program`) or raw (`raw`); its calculated type is read off its
+  form (`FAtom.kind`).
 * *test*: `Log.Calculus.Test`, reading the summary alone (`log`, which
   earns determination, `FAtom.det_sound`) or the summary and the context
   (`world`).

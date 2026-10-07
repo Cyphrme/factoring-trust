@@ -101,18 +101,20 @@ Part 4, when verification fails, whom must you trust:
   `owes_witness_iff`).
 * `Core.Owed.Repairs` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the closure of growth
-  (`Growth.star`) and the best repairs; ◆, the reflector onto the monotone
-  claims (`once`), left adjoint to their inclusion (`once_least`) and sound
-  for determination and, at a closed stratum with a certifiable growth
-  graph, certifiability given the context (`once_certifiableGiven`); the
+  (`Growth.star`) and the best repairs; once, written ◆ (`once`), the
+  reflector onto the monotone claims, left adjoint to their inclusion
+  (`once_least`) and sound for determination and, at a closed stratum
+  whose closure of growth has a certifiable graph, certifiability given
+  the context (`once_certifiableGiven`); the generating sets of a monotone
+  claim, an interval (`anchors_interval`); the
   as-of restriction along the closure, least at its anchor
   (`asOfStar_least`), and uniform pins (`asOf_joint_monotone`); a claim is
   certifiable and monotone exactly when it is ◆ of a certifiable claim
   (`cert_mono_eq_once`); and Refutation's fact half (`refuted_verifiable`).
 * `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
-  (`prefix_strict_wf`), so the anchor interval reads `[min φ, φ]` at the log
+  (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
   (`log_anchors_interval`).
-* `Core.Owed.Calculus` — terms over a host's atoms, typed by a profile
+* `Core.Owed.Calculus` — terms over a host's atoms, their types
   calculated from each atom's form, never declared (`Host`, `Term`), sound
   with no premise on the term (`Term.sound`); the ◆ rule is the best sound
   rule wherever the monotone face is full (`once_rule_best`); a citation

@@ -5,7 +5,7 @@ import Log.Indexed
 # Log.Calculus — the log's fold host
 
 `Core.Owed.Calculus` types a term over any host by reading each atom's
-profile off its form. This module gives the log its host (`foldHost`): an
+type off its form. This module gives the log its host (`foldHost`): an
 atom folds a window of the record through a monoid and tests the summary,
 and each of the three bits is read off one part of the atom's form.
 
@@ -78,8 +78,8 @@ variable {Entry X : Type}
 
 An atom's fold is `Log.Indexed.indexedFold` over the window `[0, n)`: each
 entry, paired with its index, measured by `μ : Entry × Nat → N`, the
-measures combined left to right. It is the one fold the boundary theorem and the
-window schemes are stated over. -/
+measures combined left to right. It is the one fold the boundary theorem
+and the window schemes are stated over. -/
 
 /-- A test of a summary: one that reads the summary alone, or the summary
     and the context. Its signature is the D bit. -/
@@ -264,8 +264,8 @@ def FAtom.den : FAtom L → Claim Entry X
   | .program c t win => fun w ξ => ∃ k, foldClaim (L.M c) (L.measure c) ((L.test c t).at k) win w ξ
   | .raw test win => foldClaim (listMonoid Entry) (fun p => [p.1]) test win
 
-/-- **The profile, read off the form**: D from the test's signature, C from
-    being written in the language, M from the window. -/
+/-- **The calculated type, read off the form**: D from the test's
+    signature, C from being written in the language, M from the window. -/
 def FAtom.kind : FAtom L → Profile
   | .program c t win => ⟨(L.test c t).isLog, true, win.isFixed⟩
   | .raw test win => ⟨test.isLog, false, win.isFixed⟩
@@ -373,7 +373,7 @@ theorem raw_free_same {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t
   rw [pull_eval, indexedFold_list, indexedFold_take]
 
 /-- "Some entry is `e₀`" is "once, the last entry was `e₀`": the
-    whole-record existential is ◆ of a point test, and so is typed enduring
+    whole-record existential is ◆ of a point test, and so is typed monotone
     by being written as what it says. -/
 theorem exists_is_once_last (e₀ : Entry) :
     once (prefixGrowth Entry) (fun (w : Record Entry) (_ : X) => w.getLast? = some e₀)

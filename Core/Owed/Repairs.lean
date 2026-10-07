@@ -27,25 +27,24 @@ anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
 
 Growth is reflexive and need not be transitive. Its reflexive-transitive
 closure (`Growth.star`, transitive by `star_trans`) has the same monotone
-claims (`mono_closure`), so images and as-of claims taken along it are
+claims (`mono_closure`), so ◆ and the as-of claims taken along it are
 monotone over every growth, with no transitivity assumed.
 
 * **The best repairs.** Determination's are the claim read for some context
-  above and for every context below; monotonicity's are "has held" above
-  (the image along the closure) and "holds from here on" below.
-* **◆, the reflector onto the monotone claims** (`once`), is "has held"
-  under the name the calculus (`Core.Owed.Calculus`) builds terms from. It
-  is past-time LTL's "once" (K. Havelund and G. Roşu, *Synthesizing
-  monitors for safety properties*, TACAS 2002, §2), read over any growth
-  rather than along a trace: left
-  adjoint to the inclusion of the monotone claims (`once_least`), it never
-  loses determination (`once_determined`) or, at a closed stratum whose
-  growth closure has a certifiable graph, certifiability given the context
-  (`once_certifiableGiven`) — a hypothesis that cannot be dropped
-  (`once_graph_necessary`). Over well-founded strict growth, a monotone
-  claim's anchor sets — those `A` with `◆A = φ` — form the interval
-  `[min φ, φ]` (`anchors_interval`), prefix growth's strict closure being
-  well founded (`Core.Owed.AtTheLog`).
+  above and for every context below; monotonicity's are ◆, "has held",
+  above and "holds from here on" below.
+* **Once, written ◆** (`once`), is "has held" under the name the calculus
+  (`Core.Owed.Calculus`) builds terms from. It is past-time LTL's "once"
+  (K. Havelund and G. Roşu, *Synthesizing monitors for safety properties*,
+  TACAS 2002, §2), read over any growth rather than along a trace. It is
+  the reflector onto the monotone claims, left adjoint to their inclusion
+  (`once_least`); it never loses determination (`once_determined`) or, at a
+  closed stratum whose closure of growth has a certifiable graph,
+  certifiability given the context (`once_certifiableGiven`), a hypothesis
+  that cannot be dropped (`once_graph_necessary`). Over well-founded strict
+  growth, a monotone claim's generating sets, those `A` with `◆A = φ`, form
+  the interval `[min φ, φ]` (`anchors_interval`), prefix growth's strict
+  closure being well founded (`Core.Owed.AtTheLog`).
 * **The as-of restriction.** Pinning a claim to an anchor record along the
   closure (`asOfStar`) makes it monotone over every growth; it is the least
   monotone claim agreeing with the claim at the anchor (`asOfStar_least`,
@@ -64,8 +63,8 @@ monotone over every growth, with no transitivity assumed.
 
 Once the record has grown from the anchor, no entry moves an as-of verdict,
 over every growth (`asOfStar_verifiable`, through `asOf_joint_monotone`).
-Over growth that erases nothing, an entry together with a recorded
-refutation of it endures (`refuted_verifiable`).
+Over growth that erases nothing, that an entry and a refutation of it are
+both recorded is verifiable for good (`refuted_verifiable`).
 -/
 
 namespace Factoring
@@ -138,16 +137,15 @@ theorem star_trans {G : Growth R} {a b c : R} (h₁ : G.star a b) (h₂ : G.star
   | refl => exact h₁
   | tail _ hg ih => exact ih.tail hg
 
-/-! ## ◆, the reflector onto the monotone claims
+/-! ## Once, written ◆
 
-`once G φ`, read ◆, is `φ` read along the closure: true now exactly when `φ`
-held at some record the current one grew from. It is `mono_above`'s claim
-again, under the name the calculus (`Core.Owed.Calculus`) builds terms from,
-and left adjoint to the inclusion of the monotone claims into every claim
-(`once_least`): the least monotone claim `φ` implies. A monotone claim is its
+`once G φ`, written ◆φ, is true now exactly when `φ` held at some record the
+current one grew from along the closure of growth. It is the left adjoint
+to the inclusion of the monotone claims into every claim (`once_least`):
+the least monotone claim `φ` implies. A monotone claim is its
 own ◆ (`once_of_monotone`), so ◆ is idempotent, and ◆ never loses
 determination (`once_determined`) or certifiability given the context, at a
-closed stratum whose growth closure has a certifiable graph
+closed stratum whose closure of growth has a certifiable graph
 (`once_certifiableGiven`) — a hypothesis that cannot be dropped
 (`once_graph_necessary`): without it, ◆ of the equality claim would certify
 the graph itself. -/
@@ -179,8 +177,9 @@ theorem once_determined (G : Growth R) {φ : R → X → Prop} (hφ : Determined
 variable (eR : S.Enc R) (eX : S.Enc X)
 
 /-- ◆ keeps certifiability given the context, at a closed stratum whose
-    growth closure has a certifiable graph (`image_certifiable`, read given
-    the context). -/
+    closure of growth has a certifiable graph: the certificate is the
+    earlier record, its certificate, and the closure's (the construction of
+    `image_certifiable`, read given the context). -/
 theorem once_certifiableGiven (hS : S.Closed) {G : Growth R}
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
     {φ : R → X → Prop} (hφ : CertifiableGiven S eR eX φ) :
@@ -216,7 +215,7 @@ theorem once_certifiableGiven (hS : S.Closed) {G : Growth R}
       exact ⟨w₀, (hiffR (w₀, w) ()).2 ⟨t', ht'⟩, (hiff (w₀, ξ) ()).2 ⟨t, ht⟩⟩
 
 /-- **◆'s hypothesis cannot be dropped.** If ◆ keeps the equality claim's
-    certifiability given the context, the growth closure's graph is
+    certifiability given the context, the closure of growth's graph is
     certifiable: `once_certifiableGiven`'s hypothesis is not a proof artifact
     but the fact itself, read backwards at the equality claim. -/
 theorem once_graph_necessary (hS : S.Closed) (G : Growth R)
@@ -237,12 +236,12 @@ theorem once_graph_necessary (hS : S.Closed) (G : Growth R)
   · intro h; exact ⟨p.1, h, rfl⟩
   · rintro ⟨w₀, hs, rfl⟩; exact hs
 
-/-! ## The anchor interval
+/-! ## The generating sets
 
-An **anchor set** of a monotone claim `φ` is one whose ◆ is `φ`. Over
+A **generating set** of a monotone claim `φ` is one whose ◆ is `φ`. Over
 well-founded strict growth, every record of `φ` sits above a *minimal* one —
 no strictly earlier record also satisfies `φ` there (`minimal_below`) — and
-the anchor sets form the interval `[min φ, φ]` (`anchors_interval`): `φ`
+the generating sets form the interval `[min φ, φ]` (`anchors_interval`): `φ`
 itself is the greatest (◆ of a claim can never exceed it), and the minimal
 records the least (dropping any of them loses a record ◆ must still cover).
 Prefix growth's strict closure is well founded, by the record's length
@@ -272,9 +271,9 @@ theorem minimal_below {G : Growth R} (hwf : WellFounded (StrictStar G)) (φ : R 
       obtain ⟨w₀, hs₀, hm₀⟩ := ih w' ⟨hs, hne⟩ ξ hφ'
       exact ⟨w₀, star_trans hs₀ hs, hm₀⟩
 
-/-- **The anchor interval.** Over well-founded strict growth, for monotone
-    `φ`: `◆A = φ` exactly when `min φ ≤ A ≤ φ`. So `φ` is the greatest anchor
-    set and `min φ` the least. -/
+/-- **The generating sets form an interval.** Over well-founded strict
+    growth, for monotone `φ`: `◆A = φ` exactly when `min φ ≤ A ≤ φ`. So `φ`
+    is the greatest generating set and `min φ` the least. -/
 theorem anchors_interval {G : Growth R} (hwf : WellFounded (StrictStar G)) {φ : R → X → Prop}
     (hm : Monotone G φ) (A : R → X → Prop) :
     (∀ w ξ, once G A w ξ ↔ φ w ξ) ↔
@@ -311,8 +310,7 @@ theorem det_below (φ : R → X → Prop) :
   ⟨fun _ _ _ => Iff.rfl, fun _ ξ h => h ξ,
    fun _ hd hle w ξ h ξ' => hle w ξ' ((hd w ξ ξ').1 h)⟩
 
-/-- **Monotonicity's best repair from above**: "has held", the image along the
-    closure of growth. -/
+/-- **Monotonicity's best repair from above**: "has held", ◆ (`once`). -/
 theorem mono_above {G : Growth R} (φ : R → X → Prop) :
     Monotone G (image G.star φ) ∧ (∀ w ξ, φ w ξ → image G.star φ w ξ) ∧
     ∀ ψ : R → X → Prop, Monotone G ψ → (∀ w ξ, φ w ξ → ψ w ξ) →
@@ -497,8 +495,9 @@ theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v :
 
 /-- **Refutation's fact half, over any growth that erases nothing.** That an
     entry is recorded and refuted has an enduring scheme at the oracle stratum,
-    over any commitment to the growth: the testimony and its refutation both
-    endure. `refutes` is whatever the domain counts as refuting `v`. -/
+    over any commitment to the growth: once recorded, the testimony and its
+    refutation stay recorded. `refutes` is whatever the domain counts as
+    refuting `v`. -/
 theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
     (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
     Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=

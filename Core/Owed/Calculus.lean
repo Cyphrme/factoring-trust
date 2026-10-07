@@ -5,48 +5,47 @@ import Core.Operations.Connectives
 # Part 4, the calculus: terms typed from their atoms' form
 
 A **host** (`Host`) fixes a type of atoms, each atom's meaning (`den`) and
-each atom's **profile, read off its form** (`kind`) — never a declared flag
-with an attached proof, and never an honesty predicate on the term. What
-makes the reading sound is the host's own obligation, proved once per host:
-its three soundness theorems, `det_sound`, `given_sound`, `mono_sound`, say
-that whenever an atom's profile sets a bit, the condition that bit names
-holds of the atom's denotation.
+each atom's **calculated type, read off its form** (`kind`), never a
+declared flag with an attached proof. What makes the reading sound is the
+host's own obligation, proved once per host: its three soundness theorems,
+`det_sound`, `given_sound`, `mono_sound`, say that whenever an atom's type
+sets a bit, the condition that bit names holds of the atom's denotation.
 
 A **term** (`Term`) over a host is built from its atoms by `∧`, `∨` and ◆
-(`once`, `Core.Owed.Repairs`); negation is not a term-former here — it lives in
-an atom's own test, where the host that builds the atom chooses whether to
-carry it. A term's denotation (`Term.den`) is the connectives read
-pointwise; its calculated type (`Term.ty`) is the atom's profile at a leaf,
+(`once`, `Core.Owed.Repairs`); negation is not a term-former here — it lives
+in an atom's own test, where the host that builds the atom chooses whether
+to carry it. A term's denotation (`Term.den`) is the connectives read
+pointwise; its calculated type (`Term.ty`) is the atom's type at a leaf,
 the meet at `∧` and `∨` (certifiability needs both parts checked, so a
 conjunction or disjunction is no more certifiable than its weaker part — the
 meet is sound for `∨` only where the stratum's checkers combine,
-`CertifiableOr`), and ◆'s profile at `once`: ◆ keeps determination and
+`CertifiableOr`), and ◆'s rule at `once`: ◆ keeps determination and
 certifiability given the context, and always makes monotonicity hold,
 whatever the term inside was.
 
 **Soundness has no premise on the term.** `Term.sound` says every term's
 calculated type holds of its denotation outright, at a closed stratum whose
 checkers combine under `∨` — `S.DecOr` supplies `CertifiableOr` through
-`certifiableOr_of_decOr`, `Core.Operations.Connectives` — and whose growth
-closure has a certifiable graph. Nothing about the term is assumed: the
+`certifiableOr_of_decOr`, `Core.Operations.Connectives` — and whose closure
+of growth has a certifiable graph. Nothing about the term is assumed: the
 typing is calculated from the term's shape, and the shape alone is what
 soundness reads.
 
 **The ◆ rule is the best sound rule.** Any rule for ◆ sound on every claim
-reports at most `⟨d, g, true⟩` on an input profile `⟨d, g, m⟩`, wherever some
-monotone claim has exactly that profile (`once_rule_best`): ◆ cannot be
-typed any more generously without over-claiming on some claim the cube
-realizes. `Effective.Profiles.once_rule_best_computable` reads this at the
+reports at most `⟨d, g, true⟩` on an input type `⟨d, g, m⟩`, wherever some
+monotone claim has exactly the profile `⟨d, g, true⟩` (`once_rule_best`): ◆
+cannot be typed any more generously without over-claiming on some claim the
+cube realizes. `Effective.Profiles.once_rule_best_computable` reads this at the
 computable stratum over the log, where the monotone face is full at every
 input.
 
 **A citation owes what its parts owe.** A term that cites earlier terms as
 support relies on all of them at once (`Term.all`, their conjunction); the
-cited bundle's calculated type is full — nothing owed at all — exactly when
+cited bundle's calculated type is full, so it owes nothing, exactly when
 the term's own type is full and every cited part's is too (`all_full`,
-through `meet_full`). This is the computed closure test the evidence record
-reads (`Evidence.Endures`); at the log's host, a full type is verification
-for good (`Log.Calculus.full_endures`).
+through `meet_full`). This is the closing check the evidence record
+computes (`Evidence.Endures`); at the log's host, a full type is
+verification for good (`Log.Calculus.full_endures`).
 
 ## What is cited, and what is ours
 
@@ -61,7 +60,7 @@ approximation of abstract interpretation (P. Cousot and R. Cousot, POPL
 1977), and the typing's incompleteness (`Factoring.no_exact_rule`) is
 incompleteness in R. Giacobazzi, F. Ranzato and F. Scozzari's sense
 (*Making abstract interpretations complete*, J. ACM 47(2), 2000). What is
-ours is the grade's meaning, the three conditions the profile records;
+ours is the grade's meaning, the three conditions the type records;
 soundness against it; the ◆ row; and the exact presentation at the log
 (`Log.Calculus.exact_presentation`).
 -/
@@ -74,8 +73,8 @@ variable {R X : Type}
 
 /-! ## A host, and its terms -/
 
-/-- A host: a type of atoms, their meaning, a profile **read off each
-    atom's form**, and the host's three soundness theorems for that
+/-- A host: a type of atoms, their meaning, a calculated type **read off
+    each atom's form**, and the host's three soundness theorems for that
     reading. Nothing beyond the atom is declared: `det_sound`, `given_sound`
     and `mono_sound` are the host's one obligation, proved once. -/
 structure Host (R X : Type) (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) where
@@ -83,7 +82,7 @@ structure Host (R X : Type) (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX 
   A : Type
   /-- Each atom's denotation. -/
   den : A → R → X → Prop
-  /-- Each atom's profile, read off its form. -/
+  /-- Each atom's calculated type, read off its form. -/
   kind : A → Profile
   /-- The D bit, where set, is sound. -/
   det_sound : ∀ a, (kind a).det = true → Determined (den a)
@@ -111,9 +110,9 @@ def Term.den : Term H → R → X → Prop
   | .or t u => Claim.or t.den u.den
   | .once t => Factoring.once G t.den
 
-/-- The term's **calculated type**: the atom's profile, read off its form,
-    the meet at `∧` and `∨`, and ◆ keeps D and C while making M — nothing
-    beyond the term's own shape is read. -/
+/-- The term's **calculated type**: the atom's own at a leaf, the meet at
+    `∧` and `∨`, and at ◆ the inner D and C with M set — nothing beyond
+    the term's own shape is read. -/
 def Term.ty : Term H → Profile
   | .atom a => H.kind a
   | .and t u => t.ty.meet u.ty
@@ -122,7 +121,7 @@ def Term.ty : Term H → Profile
 
 /-- **Soundness, with no premise on the term.** Every term's calculated type
     holds of its denotation, at a closed stratum whose checkers combine
-    under `∨` and whose growth closure has a certifiable graph. -/
+    under `∨` and whose closure of growth has a certifiable graph. -/
 theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2)) :
     ∀ t : Term H, Profile.Holds eR eX G t.ty t.den

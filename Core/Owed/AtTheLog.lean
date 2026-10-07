@@ -6,9 +6,9 @@ import Core.Verification.AtTheLog
 
 Prefix growth's strict closure (`StrictStar (prefixGrowth Entry)`) is well
 founded: strict growth strictly lengthens the record (`prefix_strict_wf`),
-so no infinite strictly-descending chain of prefixes exists. The anchor
-interval (`Core.Owed.Repairs.anchors_interval`) therefore applies to every
-monotone claim of the log, reading its anchor sets as exactly
+so no infinite strictly-descending chain of prefixes exists. The interval
+of generating sets (`Core.Owed.Repairs.anchors_interval`) therefore applies
+to every monotone claim of the log: its generating sets are exactly
 `[min φ, φ]` (`log_anchors_interval`).
 -/
 
@@ -34,7 +34,8 @@ theorem prefix_strict_wf (Entry : Type) : WellFounded (StrictStar (prefixGrowth 
   | nil => exact absurd (List.append_nil w').symm hne
   | cons _ _ => simp
 
-/-- **At the log: the anchors of a monotone claim are exactly `[min φ, φ]`.** -/
+/-- **At the log, the generating sets of a monotone claim are exactly
+    `[min φ, φ]`.** -/
 theorem log_anchors_interval {Context : Type} {φ : Claim Entry Context}
     (hm : Monotone (prefixGrowth Entry) φ) (A : Claim Entry Context) :
     (∀ w ξ, once (prefixGrowth Entry) A w ξ ↔ φ w ξ) ↔
