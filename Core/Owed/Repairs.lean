@@ -338,38 +338,92 @@ theorem complete_iff_ex_le (φ : R → X → Prop) (A : R → Prop) :
     AdmitComplete φ A ↔ ∀ w, (∃ ξ, φ w ξ) → A w :=
   ⟨fun h w ⟨ξ, hξ⟩ => h w ξ hξ, fun h w ξ hξ => h w ⟨ξ, hξ⟩⟩
 
-/-- An admission rule is undominated: it admits wherever every context
-    entails the claim, and admits only where some context has not refuted
-    it. On a record where contexts disagree about `φ`, this says nothing —
-    the one error the rule is allowed — but it is never wrong where the
-    record itself has already decided the matter. -/
-def Undominated (φ : R → X → Prop) (A : R → Prop) : Prop :=
-  (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ)
+/-- A false admission: `A` admits `w`, but some context makes `φ` false
+    at it. -/
+def FalseAdmit (φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
+  A w ∧ ¬ φ w ξ
 
-theorem undominated_iff (φ : R → X → Prop) (A : R → Prop) :
-    Undominated φ A ↔ (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ) := Iff.rfl
+/-- A false rejection: `A` rejects `w`, but some context makes `φ` true
+    at it. -/
+def FalseReject (φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
+  ¬ A w ∧ φ w ξ
+
+/-- **An admission rule is undominated: Pareto non-dominance of its two
+    error sets.** Any other rule whose false admissions and false
+    rejections both fall within `A`'s has exactly `A`'s — admitting or
+    rejecting anywhere else only trades one error set for the other, never
+    shrinks both. Undominance names nothing about the two canonical rules
+    themselves; `undominated_iff` is what ties it to them. -/
+def Undominated (φ : R → X → Prop) (A : R → Prop) : Prop :=
+  ∀ B : R → Prop,
+    (∀ w ξ, FalseAdmit φ B w ξ → FalseAdmit φ A w ξ) →
+    (∀ w ξ, FalseReject φ B w ξ → FalseReject φ A w ξ) →
+    (∀ w ξ, FalseAdmit φ A w ξ → FalseAdmit φ B w ξ) ∧
+    (∀ w ξ, FalseReject φ A w ξ → FalseReject φ B w ξ)
+
+/-- **The undominated rules are exactly the interval between the two
+    canonical approximations**, "the record entails" and "the record has
+    not refuted" — a notion independent of either rule forces both as its
+    only one-sided cases (`sound_undominated_iff`, `complete_undominated_iff`). -/
+theorem undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
+    Undominated φ A ↔ (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ) := by
+  constructor
+  · intro hU
+    refine ⟨fun w hall => ?_, fun w hA => ?_⟩
+    · -- admit the entailed records too: no new false admission, only
+      -- fewer false rejections.
+      refine Classical.byContradiction fun hnA => ?_
+      have hsub := hU (fun y => A y ∨ ∀ ξ, φ y ξ)
+        (fun y ξ ⟨hB, hn⟩ => ⟨hB.elim id (fun h => absurd (h ξ) hn), hn⟩)
+        (fun y ξ ⟨hB, hp⟩ => ⟨fun hA' => hB (Or.inl hA'), hp⟩)
+      exact (hsub.2 w Classical.ofNonempty ⟨hnA, hall Classical.ofNonempty⟩).1 (Or.inr hall)
+    · -- drop the refuted records: no new false rejection, only fewer
+      -- false admissions.
+      refine Classical.byContradiction fun hnex => ?_
+      have hsub := hU (fun y => A y ∧ ∃ ξ, φ y ξ)
+        (fun y ξ ⟨hB, hn⟩ => ⟨hB.1, hn⟩)
+        (fun y ξ ⟨hB, hp⟩ => ⟨fun hA' => hB ⟨hA', ξ, hp⟩, hp⟩)
+      have hnφ : ¬ φ w Classical.ofNonempty := fun hp => hnex ⟨Classical.ofNonempty, hp⟩
+      exact hnex (hsub.1 w Classical.ofNonempty ⟨hA, hnφ⟩).1.2
+  · rintro ⟨hall, hex⟩ B hFA hFR
+    constructor
+    · intro w ξ ⟨hA, hn⟩
+      refine ⟨?_, hn⟩
+      refine Classical.byContradiction fun hnB => ?_
+      obtain ⟨ξ', hp'⟩ := hex w hA
+      exact (hFR w ξ' ⟨hnB, hp'⟩).1 hA
+    · intro w ξ ⟨hnA, hp⟩
+      refine ⟨fun hB => ?_, hp⟩
+      have hnall : ¬ ∀ ξ, φ w ξ := fun h => hnA (hall w h)
+      have : ∃ ξ', ¬ φ w ξ' :=
+        Classical.byContradiction fun hno =>
+          hnall fun ξ' => Classical.byContradiction fun hn => hno ⟨ξ', hn⟩
+      obtain ⟨ξ', hn'⟩ := this
+      exact hnA (hFA w ξ' ⟨hB, hn'⟩).1
 
 /-- **Leaf exhaustion, the entailed rule.** Sound and undominated forces
     agreement with "every context entails it" exactly: soundness gives the
     "only if", undominance the "if". -/
 theorem sound_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
     AdmitSound φ A ∧ Undominated φ A ↔ A = fun w => ∀ ξ, φ w ξ := by
+  rw [sound_iff_le_all, undominated_iff]
   constructor
   · rintro ⟨hs, hle, _⟩
-    funext w; exact propext ⟨fun ha ξ => hs w ξ ha, hle w⟩
+    funext w; exact propext ⟨hs w, hle w⟩
   · rintro rfl
-    exact ⟨fun w ξ h => h ξ, fun _ h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩⟩
+    exact ⟨fun w h => h, fun w h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩⟩
 
 /-- **Leaf exhaustion, the unrefuted rule.** Complete and undominated
     forces agreement with "some context has not refuted it" exactly: the
     dual of `sound_undominated_iff`. -/
 theorem complete_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
     AdmitComplete φ A ∧ Undominated φ A ↔ A = fun w => ∃ ξ, φ w ξ := by
+  rw [complete_iff_ex_le, undominated_iff]
   constructor
   · rintro ⟨hc, _, hub⟩
-    funext w; exact propext ⟨hub w, fun ⟨ξ, hξ⟩ => hc w ξ hξ⟩
+    funext w; exact propext ⟨hub w, hc w⟩
   · rintro rfl
-    exact ⟨fun w ξ hξ => ⟨ξ, hξ⟩, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩, fun _ h => h⟩
+    exact ⟨fun w h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩, fun w h => h⟩
 
 /-- **Monotonicity's best repair from above**: "has held", ◆ (`once`). -/
 theorem mono_above {G : Growth R} (φ : R → X → Prop) :
