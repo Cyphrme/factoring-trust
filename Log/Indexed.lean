@@ -37,10 +37,10 @@ summary that sends the empty window to the unit, splits at any interior
 position the way the monoid combines, and depends on a record only through
 the entries its window covers, is the fold over indexed entries of the
 measure it induces. What is the module's own is the observation that the
-third condition, **locality**, is not a consequence of the first two once a
-summary is evaluated against one record at a time (`leak_not_fold`), and the
-resulting characterization: the local homomorphisms are exactly the folds
-over indexed entries (`isLocalHom_iff_fold`).
+third condition, **window-locality**, is not a consequence of the first two
+once a summary is evaluated against one record at a time (`leak_not_fold`),
+and the resulting characterization: the window-local homomorphisms are
+exactly the folds over indexed entries (`isLocalHom_iff_fold`).
 
 ## Bounds-scoped summaries
 
@@ -140,8 +140,8 @@ theorem indexedFold_succ (μ : Entry × Nat → M) (w : Record Entry) {a b : Nat
     indexedFold Γm μ w a (b + 1) = Γm.op (indexedFold Γm μ w a b) (μ (w[b], b)) := by
   rw [indexedFold_split Γm μ w hab (Nat.le_succ b) hb, indexedFold_one Γm μ w hb]
 
-/-- **The fold is local:** two records agreeing on `[a, b)` fold to the same
-    summary there. -/
+/-- **The fold is window-local:** two records agreeing on `[a, b)` fold to
+    the same summary there. -/
 theorem indexedFold_local (μ : Entry × Nat → M) (w w' : Record Entry) {a b : Nat}
     (hs : slice w a b = slice w' a b) : indexedFold Γm μ w a b = indexedFold Γm μ w' a b := by
   unfold indexedFold indexed
@@ -175,17 +175,19 @@ theorem indexedFold_whole (μ : Entry → M) (w : Record Entry) :
     indexedFold Γm (fun p => μ p.1) w 0 w.length = foldAll Γm μ w := by
   rw [indexedFold_raw, rangeFold_eq_foldAll_slice, slice_full]
 
-/-! ## Local homomorphisms, and the reconstruction
+/-! ## Window-local homomorphisms, and the reconstruction
 
 `IsLocalHom` is the target class. Its first two laws relate windows within
 one record: the empty window is the unit, and a window splits at any
-interior position the way the monoid combines. The third, **locality**,
+interior position the way the monoid combines. The third,
+**window-locality**,
 relates records: a window's summary depends on a record only through the
 entries the window covers. Without it, the values on one-entry windows need
 not factor through the entry there (`leak_not_fold`). With it, `measureOf h`
 is a genuine indexed measure, `measureOf h (e, i)` being the summary of
 `[i, i + 1)` in any record holding `e` at `i`, and `indexedFold_measureOf`
-reconstructs `h` from it at every record and window. Locality need only be
+reconstructs `h` from it at every record and window. Window-locality need
+only be
 assumed at width one (`IsLocalHom.of_localAtOne`), the form the boundary
 theorem establishes. -/
 
@@ -193,9 +195,10 @@ theorem establishes. -/
     where the window exists, `a ≤ b ≤ w.length`. -/
 abbrev Summary (M Entry : Type) := (a b : Nat) → (w : Record Entry) → a ≤ b → b ≤ w.length → M
 
-/-- A *local homomorphism*: a window summary that sends the empty window to
-    the unit, splits at any interior position the way `op` combines, and
-    depends on a record only through the entries the window covers. -/
+/-- A *window-local homomorphism*: a window summary that sends the empty
+    window to the unit, splits at any interior position the way `op`
+    combines, and depends on a record only through the entries the window
+    covers. -/
 structure IsLocalHom (h : Summary M Entry) : Prop where
   /-- The empty window is the unit. -/
   empty : ∀ (a : Nat) (w : Record Entry) (ha : a ≤ w.length), h a a w (Nat.le_refl a) ha = Γm.e
@@ -203,13 +206,14 @@ structure IsLocalHom (h : Summary M Entry) : Prop where
   split : ∀ (a b c : Nat) (w : Record Entry) (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ w.length),
     h a c w (Nat.le_trans hab hbc) hc
       = Γm.op (h a b w hab (Nat.le_trans hbc hc)) (h b c w hbc hc)
-  /-- **Locality.** A window's summary depends only on the entries it covers. -/
+  /-- **Window-locality.** A window's summary depends only on the entries it
+      covers. -/
   locality : ∀ (a b : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length)
     (hb' : b ≤ w'.length), slice w a b = slice w' a b → h a b w hab hb = h a b w' hab hb'
 
-/-- Locality at width one only: the summary of `[i, i + 1)` depends on the
-    record only through `w[i]`. Equivalent to `IsLocalHom.locality` given the
-    other two laws (`IsLocalHom.of_localAtOne`). -/
+/-- Window-locality at width one only: the summary of `[i, i + 1)` depends
+    on the record only through `w[i]`. Equivalent to `IsLocalHom.locality`
+    given the other two laws (`IsLocalHom.of_localAtOne`). -/
 def LocalAtOne (h : Summary M Entry) : Prop :=
   ∀ (i : Nat) (w w' : Record Entry) (hw : i < w.length) (hw' : i < w'.length),
     w[i] = w'[i] → h i (i + 1) w (Nat.le_succ i) hw = h i (i + 1) w' (Nat.le_succ i) hw'
@@ -219,17 +223,17 @@ theorem IsLocalHom.localAtOne {h : Summary M Entry} (hh : IsLocalHom Γm h) : Lo
     hh.locality i (i + 1) w w' (Nat.le_succ i) hw hw' (by rw [slice_one w hw, slice_one w' hw', he])
 
 /-- The indexed measure a summary induces: `e`'s summary at index `i` is the
-    summary of `[i, i + 1)` in a record holding `e` there. Under locality any
-    such record gives the same value; `replicate` is the one that can be
-    built from `e` alone. -/
+    summary of `[i, i + 1)` in a record holding `e` there. Under
+    window-locality any such record gives the same value; `replicate` is the
+    one that can be built from `e` alone. -/
 def measureOf (h : Summary M Entry) : Entry × Nat → M :=
   fun p => h p.2 (p.2 + 1) (List.replicate (p.2 + 1) p.1) (Nat.le_succ _) (by simp)
 
 /-- The reconstruction in width form, from the three laws separately, with
-    locality assumed only at width one: Bird's induction on list length,
-    the start `a` fixed and the width `n` growing. The `succ` step is the one
-    place locality is used, to replace `measureOf h`'s `replicate` record by
-    `w` itself at the window `[a + n, a + n + 1)`. -/
+    window-locality assumed only at width one: Bird's induction on list
+    length, the start `a` fixed and the width `n` growing. The `succ` step is
+    the one place window-locality is used, to replace `measureOf h`'s
+    `replicate` record by `w` itself at the window `[a + n, a + n + 1)`. -/
 theorem indexedFold_measureOf_aux (h : Summary M Entry)
     (h0 : ∀ (a : Nat) (w : Record Entry) (ha : a ≤ w.length), h a a w (Nat.le_refl a) ha = Γm.e)
     (happ : ∀ (a b c : Nat) (w : Record Entry) (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ w.length),
@@ -248,7 +252,7 @@ theorem indexedFold_measureOf_aux (h : Summary M Entry)
       rw [hone]
       exact (happ a (a + n) (a + n + 1) w (Nat.le_add_right a n) (Nat.le_succ _) hb).symm
 
-/-- **The reconstruction.** A local homomorphism is the fold over indexed
+/-- **The reconstruction.** A window-local homomorphism is the fold over indexed
     entries of the measure it induces, at every record and every window. -/
 theorem indexedFold_measureOf {h : Summary M Entry} (hh : IsLocalHom Γm h)
     (w : Record Entry) {a b : Nat} (hab : a ≤ b) (hb : b ≤ w.length) :
@@ -256,16 +260,16 @@ theorem indexedFold_measureOf {h : Summary M Entry} (hh : IsLocalHom Γm h)
   obtain ⟨n, rfl⟩ := Nat.le.dest hab
   exact indexedFold_measureOf_aux Γm h hh.empty hh.split hh.localAtOne w a n hb
 
-/-- Every fold over indexed entries is a local homomorphism: the converse,
-    and the reason locality is the right condition rather than merely a
-    sufficient one. -/
+/-- Every fold over indexed entries is a window-local homomorphism: the
+    converse, and the reason window-locality is the right condition rather
+    than merely a sufficient one. -/
 theorem indexedFold_isLocalHom (μ : Entry × Nat → M) :
     IsLocalHom Γm (fun a b w _ _ => indexedFold Γm μ w a b) where
   empty := fun a w _ => indexedFold_self Γm μ w a
   split := fun _ _ _ w hab hbc hc => indexedFold_split Γm μ w hab hbc hc
   locality := fun _ _ w w' _ _ _ hs => indexedFold_local Γm μ w w' hs
 
-/-- **The representation.** The local homomorphisms are exactly the folds
+/-- **The representation.** The window-local homomorphisms are exactly the folds
     over indexed entries. -/
 theorem isLocalHom_iff_fold (h : Summary M Entry) :
     IsLocalHom Γm h
@@ -279,9 +283,9 @@ theorem isLocalHom_iff_fold (h : Summary M Entry) :
     rw [this]
     exact indexedFold_isLocalHom Γm μ
 
-/-- Locality propagates from width one to every window, given the other two
-    laws: both `h a b w` and `h a b w'` are the fold of `measureOf h`, and the
-    fold is local. -/
+/-- Window-locality propagates from width one to every window, given the
+    other two laws: both `h a b w` and `h a b w'` are the fold of
+    `measureOf h`, and the fold is window-local. -/
 theorem IsLocalHom.of_localAtOne (h : Summary M Entry)
     (h0 : ∀ (a : Nat) (w : Record Entry) (ha : a ≤ w.length), h a a w (Nat.le_refl a) ha = Γm.e)
     (happ : ∀ (a b c : Nat) (w : Record Entry) (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ w.length),
@@ -296,7 +300,7 @@ theorem IsLocalHom.of_localAtOne (h : Summary M Entry)
       ← indexedFold_measureOf_aux Γm h h0 happ hloc w' a n hb']
     exact indexedFold_local Γm (measureOf h) w w' hs
 
-/-! ## Locality is a condition, not a consequence
+/-! ## Window-locality is a condition, not a consequence
 
 An example over the two-element group `(Bool, xor, false)`. **The leak**
 `leak a b w` reads `w[0]` from every window whose start or end is odd. It
@@ -305,7 +309,7 @@ satisfies the empty and split laws for every record (`leak_empty`,
 the window `[1, 2)` of `[false, true]` and of `[true, true]` holds the same
 entry at the same index, so any fold gives both the same summary, while
 `leak` gives `false` and `true`. By the reconstruction it therefore cannot be
-local (`leak_not_local`). -/
+window-local (`leak_not_local`). -/
 
 /-- The two-element group `(Bool, xor, false)`. -/
 def xorMonoid : FoldMonoid Bool where
@@ -352,9 +356,9 @@ theorem leak_not_fold :
   change μ (true, 1) = true at h2
   exact Bool.false_ne_true (h1.symm.trans h2)
 
-/-- Hence `leak` is not local: a local `leak` would be a fold. The two other
-    laws hold (`leak_empty`, `leak_split`), so this is locality failing on
-    its own. -/
+/-- Hence `leak` is not window-local: a window-local `leak` would be a
+    fold. The two other laws hold (`leak_empty`, `leak_split`), so this is
+    window-locality failing on its own. -/
 theorem leak_not_local : ¬ IsLocalHom xorMonoid leak :=
   fun hh => leak_not_fold
     ⟨measureOf leak, fun w _ _ hab hb => indexedFold_measureOf xorMonoid hh w hab hb⟩
@@ -363,19 +367,19 @@ theorem leak_not_local : ¬ IsLocalHom xorMonoid leak :=
 
 A function `h : Record Entry → M` respecting `[]` and `++` (a list
 homomorphism, in Bird and de Moor's *Algebra of Programming*) read through
-the slice is a local homomorphism (`ofListHom_isLocalHom`) whose measure
+the slice is a window-local homomorphism (`ofListHom_isLocalHom`) whose measure
 ignores the index (`measureOf_ofListHom`). Bird's lemma then follows from the
 reconstruction at the whole-record window, with no induction on the record
 of its own. A list homomorphism's summaries are translation-invariant; a
-local homomorphism's need not be, and the compact range's are not. -/
+window-local homomorphism's need not be, and the compact range's are not. -/
 
 /-- A function on records, read as a window summary through the slice. -/
 def ofListHom (h : Record Entry → M) : Summary M Entry :=
   fun a b w _ _ => h (slice w a b)
 
-/-- A list homomorphism, read through slices, is a local homomorphism: the
-    empty slice is `[]`, adjacent slices concatenate, and a slice is by
-    definition all the summary reads. -/
+/-- A list homomorphism, read through slices, is a window-local
+    homomorphism: the empty slice is `[]`, adjacent slices concatenate, and
+    a slice is by definition all the summary reads. -/
 theorem ofListHom_isLocalHom (h : Record Entry → M) (h0 : h [] = Γm.e)
     (happ : ∀ xs ys : Record Entry, h (xs ++ ys) = Γm.op (h xs) (h ys)) :
     IsLocalHom Γm (ofListHom h) where

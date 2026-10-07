@@ -70,10 +70,10 @@ certificate").
 ## Under the boundary theorem
 
 The closing section puts this construction under
-`Log.Boundary.representation`: `Sound` from `OpeningSound` alone, `Complete`
-from `OpeningCompleteOn` on the decomposition's blocks, and locality of the
-query from `Log.Indexed.indexedFold_local`; `NonOverRevealing` is a property
-of the finalizer, taken as given (`windowScheme_representation`).
+`Log.Boundary.representation`: `Sound` from `OpeningSound` alone,
+`Complete` from `OpeningCompleteOn` on the decomposition's blocks, and
+window-locality of the query from `Log.Indexed.indexedFold_local`;
+`NonOverRevealing` is a property of the finalizer, taken as given (`windowScheme_representation`).
 `accepted_verifies` bridges the two verifiers: a concretely accepted
 certificate, its zero-length blocks dropped, is a `Verify`-accepted one.
 -/
@@ -145,11 +145,11 @@ variable (Op : BlockOpener Comm M)
 def blockFold (μ : Entry × Nat → M) (w : Record Entry) (blk : Block) : M :=
   indexedFold Γm μ w blk.1 (blk.1 + blk.2)
 
-/-- Opening soundness, the collision-freeness grant made local: every
-    accepted opening is of a block present in the record that produced the
-    commitment ("an authentication path cannot be produced for a leaf the
-    tree does not yet have") and equals the true fold of that block. A
-    hypothesis, never a field, never an axiom. -/
+/-- Opening soundness, the collision-freeness grant read block by block:
+    every accepted opening is of a block present in the record that
+    produced the commitment ("an authentication path cannot be produced for
+    a leaf the tree does not yet have") and equals the true fold of that
+    block. A hypothesis, never a field, never an axiom. -/
 def OpeningSound (μ : Entry × Nat → M) : Prop :=
   ∀ w blk m, Op.openBlock (Γ.C w) blk m → blk.1 + blk.2 ≤ w.length ∧ m = blockFold Γm μ w blk
 
@@ -575,7 +575,7 @@ finalized — and four hypotheses. The construction above discharges three of
 them from its own two opening hypotheses; the fourth is a property of the
 finalizer alone.
 - `windowQuery_local`: the query the construction answers, the finalized
-  fold, is local in its window (`Log.Indexed.indexedFold_local`).
+  fold, is window-local (`Log.Indexed.indexedFold_local`).
 - `sound_of_openingSound`: `Sound` follows from `OpeningSound` alone. Every
   block of an accepted `Verify` tiling opens honestly, so the tiling's
   recombination *is* the fold (`recombine_honest`); no cover shape is
@@ -651,7 +651,7 @@ theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : Entry × Na
   obtain ⟨hcons, hsum⟩ := cover_filter D hab c hmap
   exact ⟨hcons, by omega, fun p hp => hopen p (List.mem_filter.mp hp).1, hfin⟩
 
-/-- **The boundary theorem, applied to this construction.** Locality,
+/-- **The boundary theorem, applied to this construction.** Window-locality,
     soundness and completeness come from the construction's own opening
     hypotheses; `NonOverRevealing` is the theorem's named property of the
     finalizer, taken as given. -/

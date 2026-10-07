@@ -7,9 +7,9 @@ import Log.Window
 A bounded verifier answers an arbitrary window `[a, c)` from summaries of
 blocks that tile it, recombined through a monoid. The boundary theorem says
 what such a scheme can answer: any sound, complete, non-over-revealing
-scheme of that shape answers a query that is a finalized local homomorphism
-(`representation`), hence, by `Log.Indexed.isLocalHom_iff_fold`, a finalized
-fold over indexed entries. Recombination is **definitional** in the scheme
+scheme of that shape answers a query that is a finalized window-local
+homomorphism (`representation`), hence, by
+`Log.Indexed.isLocalHom_iff_fold`, a finalized fold over indexed entries. Recombination is **definitional** in the scheme
 shape below, not a hypothesis on an arbitrary verifier, and the
 over-revealing condition (`NonOverRevealing`) is a **named property** of
 schemes, used exactly where the proof needs it.
@@ -34,13 +34,13 @@ every `a` regardless of `w.length`.
 ## The extraction
 
 Under `Sound` and `Complete`, against an externally given query `q` that is
-local in its window (`QueryLocal`, what "a window query" means), and
+window-local (`QueryLocal`, what "a window query" means), and
 `NonOverRevealing` — two realized summaries of the same window the finalizer
 cannot tell apart are the same summary — `representation` extracts a
 summary from `q` alone (via `Classical.choose` over completeness) and shows
-it is a local homomorphism whose finalization is `q`. Only width-one
-locality is established from `NonOverRevealing`; `IsLocalHom.of_localAtOne`
-supplies the rest.
+it is a window-local homomorphism whose finalization is `q`. Only
+width-one window-locality is established from `NonOverRevealing`;
+`IsLocalHom.of_localAtOne` supplies the rest.
 
 When the query reads only its window's contents, wherever the window sits,
 it is a finalized fold over raw entries (`representation_flat`), once the
@@ -89,8 +89,8 @@ def Verify (Γm : FoldMonoid M) (Op : Comm → Block → M → Prop) (finalize :
   Consecutive (c.map Prod.fst) a ∧ a + sumLen c = b ∧ (∀ p ∈ c, Op h p.1 p.2) ∧
     finalize a b (recombine Γm c) = v
 
-/-- **A window query.** Local in its window, by definition of what a window
-    query *is*, not a hypothesis the extraction adds. -/
+/-- **A window query.** Window-local, by definition of what a window query
+    *is*, not a hypothesis the extraction adds. -/
 def QueryLocal (q : Summary Val Entry) : Prop :=
   ∀ (a b : Nat) (w w' : Record Entry) (hab : a ≤ b) (hb : b ≤ w.length) (hb' : b ≤ w'.length),
     slice w a b = slice w' a b → q a b w hab hb = q a b w' hab hb'
@@ -251,9 +251,9 @@ theorem h_split (hsound : Sound Γm Γ Op finalize q) (hcomp : Complete Γm Γ O
   exact hfaithful a c _ _ (h_realized Γm Γ Op finalize q hcomp a c w (Nat.le_trans hab hbc) hc)
     ⟨w, c1 ++ c2, hconsApp, heqApp, hopenApp, hrec⟩ (hhq.trans hqeq.symm)
 
-/-- **Width-one locality.** Two records agreeing on `w[i]` both finalize
-    `h`'s value at `[i, i+1)` to `q`'s own, the same value by `q`'s
-    locality, so `NonOverRevealing` identifies the two summaries, across two
+/-- **Width-one window-locality.** Two records agreeing on `w[i]` both
+    finalize `h`'s value at `[i, i+1)` to `q`'s own, the same value by `q`'s
+    window-locality, so `NonOverRevealing` identifies the two summaries, across two
     different records. Needs no `Sound`. -/
 theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
     (hfaithful : NonOverRevealing Γm Γ Op finalize) (hloc : QueryLocal q) :
@@ -267,8 +267,8 @@ theorem h_localAtOne (hcomp : Complete Γm Γ Op finalize q)
     (h_realized Γm Γ Op finalize q hcomp i (i + 1) w' (Nat.le_succ i) hw')
     (h1.trans (hqeq.trans h2.symm))
 
-/-- **`h` is a local homomorphism.** Only width-one locality is established
-    (`h_localAtOne`); `IsLocalHom.of_localAtOne` derives the rest. -/
+/-- **`h` is a window-local homomorphism.** Only width-one window-locality
+    is established (`h_localAtOne`); `IsLocalHom.of_localAtOne` derives the rest. -/
 theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :
     IsLocalHom Γm (h Γm Γ Op finalize q hcomp) :=
@@ -280,7 +280,7 @@ theorem h_isLocalHom (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
 /-- **The boundary theorem.** From any scheme of this shape — a query,
     sound and complete over arbitrary windows against certificates whose
     acceptance is definitionally a recombination, and not over-revealing —
-    the summaries (`h`) form a local homomorphism, and the query is its
+    the summaries (`h`) form a window-local homomorphism, and the query is its
     finalization. -/
 theorem representation (hloc : QueryLocal q) (hsound : Sound Γm Γ Op finalize q)
     (hcomp : Complete Γm Γ Op finalize q) (hfaithful : NonOverRevealing Γm Γ Op finalize) :

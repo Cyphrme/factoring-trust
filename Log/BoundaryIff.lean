@@ -6,7 +6,7 @@ set_option autoImplicit false
 # Log.BoundaryIff — the boundary, as a characterization
 
 `Log.Boundary.representation` reads a sound, complete,
-non-over-revealing window scheme into a finalized local homomorphism: the
+non-over-revealing window scheme into a finalized window-local homomorphism: the
 boundary stated as a bound. This module states it the
 other way too, so that it reads as the characterization the rest of the
 development is shaped around: a window query has such a scheme **exactly
@@ -72,9 +72,9 @@ def AnswersCompose (q : Summary Val Entry) : Prop :=
 /-! ## Necessity, at any recombining scheme -/
 
 /-- **Necessity.** Any recombining scheme — any monoid, any opener — whose
-    query is local, sound, complete and non-over-revealing has composing
-    answers: what its summaries read buys nothing the composition law does
-    not already grant. -/
+    query is window-local, sound, complete and non-over-revealing has
+    composing answers: what its summaries read buys nothing the composition
+    law does not already grant. -/
 theorem necessity {Comm M : Type} (Γm : FoldMonoid M)
     (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop)
@@ -123,7 +123,8 @@ theorem slice_pad (a : Nat) (s : List Entry) :
 
 variable {q}
 
-/-- A local query's answer on `[a, b)` is `ans` of the slice it reads. -/
+/-- A window-local query's answer on `[a, b)` is `ans` of the slice it
+    reads. -/
 theorem q_eq_ans (hloc : QueryLocal q) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) : q a b w hab hb = ans q a (slice w a b) := by
   have hl := length_slice w hab hb
@@ -387,7 +388,7 @@ theorem shape_inj (a b : Nat) (m m' : Cl (Quotient (segSetoid q)))
 
 /-! ### Sufficiency, at every commitment -/
 
-/-- **Sufficiency.** At every commitment, a locally-readable query whose
+/-- **Sufficiency.** At every commitment, a window-local query whose
     answers compose has a sound, complete, non-over-revealing recombining
     scheme: the consolidated monoid, each entry measured at its index, opened
     honestly and covered by the binary cover. -/
@@ -456,9 +457,10 @@ def Synt [Inhabited Entry] (q : Summary Val Entry) (a : Nat) (s s' : List Entry)
   s.length = s'.length ∧ ∀ u v : List Entry, u.length ≤ a →
     ans q (a - u.length) (u ++ s ++ v) = ans q (a - u.length) (u ++ s' ++ v)
 
-/-- **Myhill's syntactic congruence, for window queries.** Composing answers is exactly the
-    answers' own syntactic congruence: two equal-length segments give the
-    same answer exactly when no context distinguishes them. -/
+/-- **Myhill's syntactic congruence, for window queries.** Composing
+    answers is exactly the answers' own syntactic congruence: two
+    equal-length segments give the same answer exactly when no context
+    distinguishes them. -/
 theorem answersCompose_iff_syntactic [Inhabited Entry] (q : Summary Val Entry) (hloc : QueryLocal q) :
     AnswersCompose q ↔ ∀ a (s s' : List Entry), s.length = s'.length →
       (ans q a s = ans q a s' ↔ Synt q a s s') := by
@@ -538,7 +540,7 @@ variable [Inhabited Entry]
 def finA (q : Summary Val Entry) (a _b : Nat) (l : List Entry) : Val := ans q a l
 
 /-- **The free scheme.** Without `NonOverRevealing`, the boundary bounds
-    nothing: every locally-readable window query has a sound and complete
+    nothing: every window-local query has a sound and complete
     recombining scheme at every commitment, over the free (list) monoid —
     open each block's entries, recombine by concatenation, and answer from
     the opened window itself (Bird's lemma at the identity,

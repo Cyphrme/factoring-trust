@@ -31,7 +31,7 @@ sound, complete, non-over-revealing window scheme's summaries
 their own: the opener's soundness (`OpeningSound`) and the finalizer's
 non-over-revealing conditions (`NonOverRevealing`, `UnitNonOverRevealing`,
 `RootInjective`), with `PeakBinding` and `RootBinding`, are binding read
-locally, at the root or at the summary, which the artifact assumes and does
+at one point, the root or the summary, which the artifact assumes and does
 not construct; the opener's completeness on aligned blocks
 (`OpeningCompleteOn`) and its opening compact ranges of the blocks it names
 (`OpensRanges`) are what a hashed tree opens, and a size (`FoldBounded`) a
@@ -89,8 +89,8 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   instances.
 * `Log.Window` — the bounded window scheme's block arithmetic: blocks,
   covers, and the binary cover.
-* `Log.Indexed` — folds over indexed entries, and the local homomorphisms
-  they are exactly.
+* `Log.Indexed` — folds over indexed entries, and the window-local
+  homomorphisms they are exactly.
 * `Log.CompactRange` — the compact range, a monoid over indexed entries
   whose summary is logarithmic in its window.
 * `Log.Boundary` — the boundary theorem.
