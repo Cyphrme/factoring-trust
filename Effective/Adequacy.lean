@@ -1,0 +1,39 @@
+import Core.Owed.NonCrossing
+import Mathlib.Topology.Order.UpperLowerSetTopology
+
+/-!
+# Effective.Adequacy — the operational notion agrees with the topological one
+
+`non_crossing_hidden_oracle_G` reads verification for good, at the oracle
+with the context hidden, as determination and monotonicity over the
+growth. Where growth is read off a preorder (`preGrowth`), monotonicity is
+exactly upward closure, and an up-closed set is open in the preorder's own
+upper-set (Alexandrov) topology — a notion Mathlib defines independently of
+this development, after Smyth, Abramsky and Vickers's topology of
+observations. `verifiable_iff_isOpen` is that agreement: a determined claim
+is verifiable for good exactly when each of its context slices is open.
+-/
+
+namespace Effective
+
+open Factoring
+
+variable {R X Comm : Type} [Preorder R]
+
+/-- Growth read off a preorder. -/
+def preGrowth (R : Type) [Preorder R] : Growth R := ⟨(· ≤ ·), le_refl⟩
+
+/-- **Adequacy.** For any topology on records that is the upper-set topology
+    of the preorder, and any commitment to that growth: a determined claim is
+    verifiable for good at the oracle exactly when, at each context, the set
+    of records where it holds is open. -/
+theorem verifiable_iff_isOpen [TopologicalSpace R] [Topology.IsUpperSet R]
+    (Γ : Commitment (preGrowth R) Comm) (φ : R → X → Prop) (hd : Determined φ) :
+    Verifiable oracle ⟨⟩ Γ.C (preGrowth R).grow φ ↔
+      ∀ ξ, IsOpen {w | φ w ξ} := by
+  rw [non_crossing_hidden_oracle_G Γ φ]
+  simp only [Topology.IsUpperSet.isOpen_iff_isUpperSet]
+  refine ⟨fun ⟨_, hm⟩ ξ a b hab ha => hm a b ξ ha hab,
+    fun h => ⟨hd, fun a b ξ ha hab => h ξ hab ha⟩⟩
+
+end Effective

@@ -3004,6 +3004,18 @@ info: 'Effective.computable_closed' depends on axioms: [propext, Classical.choic
 #flagship Effective.computable_closed
 
 /--
+info: @Effective.verifiable_iff_isOpen : ∀ {R X Comm : Type} [inst : Preorder R] [inst_1 : TopologicalSpace R]
+  [Topology.IsUpperSet R] (Γ : Factoring.Commitment (Effective.preGrowth R) Comm) (φ : R → X → Prop),
+  Factoring.Determined φ →
+    (Factoring.Verifiable Factoring.oracle PUnit.unit Γ.C (Effective.preGrowth R).grow φ ↔
+      ∀ (ξ : X), IsOpen {w | φ w ξ})
+---
+info: 'Effective.verifiable_iff_isOpen' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.verifiable_iff_isOpen
+
+/--
 info: @Effective.NonCertifiable.stuckClaim_not_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry] (Context : Type)
   [Nonempty Context],
   ¬Factoring.Certifiable Effective.computable inferInstance (Effective.NonCertifiable.stuckClaim Context)
