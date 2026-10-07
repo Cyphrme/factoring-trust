@@ -38,9 +38,17 @@ is wrong for this artifact.
   `Factoring.growth_face`), where CAP and EON are read at determination and
   at growth.
 - Trust owed: a claim that fails a condition owes one party for it, a
-  witness, a voucher or a watcher (`Factoring.Owes`), and the design that
-  records every recordable fact is least in trust owed
-  (`Factoring.record_all_least_owed`).
+  witness, a voucher or a watcher (`Factoring.Owes`); the duality is exact —
+  verifying at a setting is the absence of such owed trust
+  (`Factoring.verdictAt_iff_nothing_owed`), each party owed exactly where its
+  own single-condition setting fails (`Factoring.owes_iff_only_fails`), and
+  verifying at a setting is verifying at each of its live single-condition
+  settings (`Factoring.verdictAt_iff_each_only`), a case of locality, general
+  over any relation between limitations and claims (`Factoring.Local`,
+  `Factoring.verdictAt_local`), at Boolean rank three
+  (`Factoring.three_cover`, `Factoring.no_two_cover`,
+  `Factoring.three_cover_unique`). The design that records every recordable
+  fact is least in trust owed (`Factoring.record_all_least_owed`).
 - The laws: fourteen, each registered by the declarations that state it
   (`Checks/Laws.lean`), with what each rests on pinned in the build.
 - The monimic calculus: the typing calculus of fold queries over a log
@@ -58,7 +66,19 @@ is wrong for this artifact.
   `Evidence.attainable_iff`'s conditions. The provenance
   threshold and the distance stand first among the named thresholds; the
   threshold is not forced, and it is characterized by the party relied on
-  (`Evidence.provenanceThreshold_iff_reliedOn_determined`).
+  (`Evidence.provenanceThreshold_iff_reliedOn_determined`). Admission reads
+  the same closure by how each step was admitted: a list of roots is
+  bounded when every part is a declared seed or a step offered as entailed,
+  and defeasible when some part is a presumption kept only while unrefuted —
+  exclusive classes (`Evidence.not_bounded_and_defeasible`) that cover every
+  list past the provenance threshold
+  (`Evidence.bounded_or_defeasible_of_provenanceThreshold`), where an
+  admitted refutation of any part strikes the presumptions beneath it or
+  contradicts a bounded part (`Evidence.strikes_or_contradicts`). The
+  identifiable faults — circular, shadowed, equivocal, unentailed, inflated
+  and accommodated — are ∃-tests over the same closure, each with its
+  failing part as witness, with a fault-free core for the local ones among
+  them (`Evidence.core`, `Evidence.core_faultFree`).
 - The domains: equivocation over the log, which the paper's identity
   instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
   at the log in `Core/Carrying/AtTheLog.lean`); the
@@ -93,8 +113,8 @@ maps its modules.
   conditions, the characterization), `Core/Parameters/` (why the model is
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
-  connectives), `Core/Owed/` (trust owed, the non-crossing theorem, design
-  reduction, repairs), and `Core/Carrying/` (conservation, image,
+  connectives), `Core/Owed/` (trust owed, the non-crossing theorem and its
+  duality and locality, design reduction, repairs), and `Core/Carrying/` (conservation, image,
   equivocation). Parts 1, 2, 3 and 5 close with their running example,
   the log, in a module named `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
@@ -103,7 +123,7 @@ maps its modules.
   boundary theorem (`Log/PositionalBoundary.lean`), the compact range, the
   consistency claim, and bounded width.
 - `Evidence.lean`, `Evidence/` — part 7, no Mathlib: the evidence record,
-  what an artifact stands on, and its domains.
+  what an artifact stands on, admission, and its domains.
 - `Effective.lean`, `Effective/` — part 8, the one library that imports
   Mathlib: the computable stratum.
 - `Checks.lean`, `Checks/` — the front matter (reading order, names, laws)
