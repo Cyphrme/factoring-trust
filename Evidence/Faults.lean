@@ -6,24 +6,26 @@ import Evidence.Premises
 Each fault is a check on the record, one condition per datum: a name is
 unique; a step offered as entailed is accepted by the domain's step check;
 an asserted grade does not exceed the one the record computes; a
-confirmation of a presumption does not read a presumption beneath it. Each
-is identified from the record: its data are parameters, its test is a
-Boolean scan with the failing part as witness, and it either endures as
-the evidence record grows (`accommodated_mono`) or is read at the
-presentation's own record (`inflated_anti`). The list is complete only
-relative to this vocabulary.
+confirmation of a presumption does not read a presumption beneath it. The
+list is complete only relative to this vocabulary, and each fault's data
+are parameters of its own test; nothing in `Evidence.Premises` depends on
+them (`entails`, `asserted`, `builtFrom`, `open_`). That every fault is a
+Boolean scan exhibiting its failing part is a remark about how each is
+decided, not what any of the four results below rest on.
 
-The data this module adds (`entails`, `asserted`, `builtFrom`, `open_`)
-are parameters of fault tests only; nothing in `Evidence.Premises`
-depends on them.
-
-**Collisions are not local.** Two root lists, each free of a naming
-collision, can collide when joined: a seed in one can share an id with a
-built part in the other (`collision_not_union_closed`). So `shadowed` and
-`equivocal` are checked over the whole closure of the roots, never part by
-part. Every other condition here is local, a test over one part's own
-closure, and for those the core, the greatest fault-free sub-list of
-roots, exists (`core`, `core_faultFree`, `core_greatest`).
+**What carries content, in four theorems.** Content addressing excludes
+all three naming faults at once (`identified_no_naming_fault`): a
+collision-resistant digest identifies the closure, and `Identified` alone
+already rules out shadowing, equivocation and circularity. **Collisions
+are not local**: two root lists, each free of a naming collision, can
+collide when joined, a seed in one sharing an id with a built part in the
+other (`collision_not_union_closed`) — so `shadowed` and `equivocal` are
+checked over the whole closure of the roots, never part by part. Every
+other condition here is local, a test over one part's own closure, and for
+those the core, the greatest fault-free sub-list of roots, exists
+(`core`, `core_faultFree`, `core_greatest`). And each fault is either
+durable as the evidence record grows (`accommodated_mono`) or read only at
+the presentation's own record, curable as it grows (`inflated_anti`).
 -/
 
 namespace Evidence
@@ -67,6 +69,36 @@ def equivocal [DecidableEq Payload] (as : List (Node Payload)) : Bool :=
   (parts as).any fun m => (parts as).any fun n => match m, n with
     | .derived i p _, .derived j q _ => i == j && !(decide (p = q))
     | _, _ => false
+
+/-- **Content addressing excludes all three naming faults.** An id that
+    collision-resistantly digests a payload and its inputs' ids identifies
+    the closure (`Identified`), and `Identified` alone already rules out
+    shadowing, equivocation and circularity: deriving `id` from content
+    rather than declaring or numbering it is not one more check to run,
+    it is a reason the other three never fire. -/
+theorem identified_no_naming_fault [DecidableEq Payload] {as : List (Node Payload)}
+    (h : Identified as) :
+    shadowed as = false ∧ equivocal as = false ∧
+      ¬ SomePart (fun m => circularPart m = true) as := by
+  refine ⟨?_, ?_, identified_not_circular h⟩
+  · apply Bool.eq_false_iff.mpr; intro hc
+    obtain ⟨m, hm, hmb⟩ := List.any_eq_true.mp hc
+    simp only [Bool.and_eq_true] at hmb
+    obtain ⟨n, hn, hb⟩ := List.any_eq_true.mp hmb.2
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, beq_iff_eq] at hb
+    exact hb.1 (h n hn m hm hb.2)
+  · apply Bool.eq_false_iff.mpr; intro hc
+    obtain ⟨m, hm, hmb⟩ := List.any_eq_true.mp hc
+    obtain ⟨n, hn, hb⟩ := List.any_eq_true.mp hmb
+    cases m with
+    | ground => cases n <;> simp at hb
+    | derived i p xs =>
+      cases n with
+      | ground => simp at hb
+      | derived j q ys =>
+        simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', decide_eq_false_iff_not] at hb
+        have := h _ hm _ hn (by simp [Node.id, hb.1])
+        cases this; exact hb.2 rfl
 
 /-! ## Steps, presentations, confirmations, channels -/
 
