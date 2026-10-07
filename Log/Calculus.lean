@@ -52,7 +52,11 @@ many steps as the certificate gives
 (`Effective.Language.exact_presentation_computable`). A term whose
 calculated type is full denotes a claim that is certifiable and monotone
 (`full_endures`), the characterization's two conditions for verifying for
-good.
+good. No rule over profiles is exact, at any stratum
+(`no_exact_profile_rule`): a compound may be typed below its claim's
+profile, which is why no choice of presentation is forced.
+`Effective.Profiles.no_exact_profile_rule` is this theorem's instance at
+the computable stratum.
 
 **What is cited.** The nearest existing logic combining window aggregates
 with ◆ is first-order temporal logic with aggregations (D. Basin, F.
@@ -446,5 +450,94 @@ theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
   obtain ⟨hd, hg, hm⟩ := Term.sound hS (certifiableOr_of_decOr S (S.prod eR eX) hS hOr) hG t
   rw [h] at hd hg hm
   exact ⟨(certifiable_iff_det_given_at hS eX).mpr ⟨hd rfl, hg rfl⟩, hm rfl⟩
+
+/-! ## The calculus's own limit: no rule from profiles is exact -/
+
+section NoExactProfileRule
+
+/-- **No rule from the parts' profiles is exact, at any stratum** —
+    the calculus's own incompleteness (`Term.ty` computes exactly the
+    `Profile.Exact` triple). The witnesses are `Factoring.no_exact_rule`'s:
+    the context is `ξ₁`, and the context is `ξ₁` or the record is
+    non-empty. They turn on determination and monotonicity alone, so the
+    one further thing a stratum must supply is certifiability given the
+    context for the two base claims and their combination under `∨` —
+    deciding the context against `ξ₁` and its negation, deciding the
+    record against emptiness, and `CertifiableOr`.
+    `Effective.Profiles.no_exact_profile_rule` is this theorem's instance
+    at the computable stratum. -/
+theorem no_exact_profile_rule {ξ₁ ξ₂ : X} (hne : ξ₁ ≠ ξ₂) (e : Entry) (hS : S.Closed)
+    (hOr : CertifiableOr S (S.prod eR eX)) (hdecEq : S.Dec eX (· = ξ₁))
+    (hdecNeq : S.Dec eX (· ≠ ξ₁)) (hdecNE : S.Dec eR (fun w : Record Entry => w ≠ [])) :
+    (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim Entry X),
+      Profile.Exact eR eX (prefixGrowth Entry) a φ → Profile.Exact eR eX (prefixGrowth Entry) b ψ →
+        Profile.Exact eR eX (prefixGrowth Entry) (f a b) (Claim.and φ ψ)) ∧
+    (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim Entry X),
+      Profile.Exact eR eX (prefixGrowth Entry) a φ → Profile.Exact eR eX (prefixGrowth Entry) b ψ →
+        Profile.Exact eR eX (prefixGrowth Entry) (f a b) (Claim.or φ ψ)) ∧
+    (¬ ∃ f : Profile → Profile, ∀ (a : Profile) (φ : Claim Entry X),
+      Profile.Exact eR eX (prefixGrowth Entry) a φ →
+        Profile.Exact eR eX (prefixGrowth Entry) (f a) (Claim.not φ)) := by
+  let κ : Claim Entry X := fun _ ξ => ξ = ξ₁
+  let ν : Claim Entry X := fun w ξ => ξ = ξ₁ ∨ w ≠ []
+  have hfR : S.Fn (S.prod (S.prod eR eX) eR) eX (fun p : (Record Entry × X) × Record Entry => p.1.2) :=
+    hS.fn_comp hS.fn_snd hS.fn_fst
+  have hfX : S.Fn (S.prod (S.prod eR eX) eX) eR (fun p : (Record Entry × X) × X => p.1.1) :=
+    hS.fn_comp hS.fn_fst hS.fn_fst
+  have hdecκ := hS.dec_comp hdecEq hfR
+  have hdecnκ := hS.dec_comp hdecNeq hfR
+  have hdecNE' := hS.dec_comp hdecNE hfX
+  have hGiven_κ : CertifiableGiven S eR eX κ :=
+    ⟨Record Entry, eR, fun p _ => p.2 = ξ₁, hdecκ, fun p _ => ⟨fun h => ⟨p.1, h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hGiven_nκ : CertifiableGiven S eR eX (Claim.not κ) :=
+    ⟨Record Entry, eR, fun p _ => p.2 ≠ ξ₁, hdecnκ, fun p _ => ⟨fun h => ⟨p.1, h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hGiven_NE : CertifiableGiven S eR eX (fun w (_ : X) => w ≠ ([] : Record Entry)) :=
+    ⟨X, eX, fun p _ => p.1 ≠ ([] : Record Entry), hdecNE', fun p _ => ⟨fun h => ⟨p.2, h⟩, fun ⟨_, h⟩ => h⟩⟩
+  have hGiven_ν : CertifiableGiven S eR eX ν :=
+    hOr Unit (fun p _ => κ p.1 p.2) (fun p _ => p.1 ≠ ([] : Record Entry)) hGiven_κ hGiven_NE
+  have hMono_κ : Monotone (prefixGrowth Entry) κ := fun _ _ _ h _ => h
+  have hMono_nκ : Monotone (prefixGrowth Entry) (Claim.not κ) := fun _ _ _ h _ => h
+  have hMono_ν : Monotone (prefixGrowth Entry) ν := by
+    rintro w _ ξ (h | h) ⟨u, rfl⟩
+    · exact Or.inl h
+    · exact Or.inr fun h' => h (List.append_eq_nil_iff.mp h').1
+  have hκ : Profile.Exact eR eX (prefixGrowth Entry) ⟨false, true, true⟩ κ :=
+    ⟨⟨fun h => absurd ((h [] ξ₁ ξ₂).mp rfl) hne.symm, fun h => nomatch h⟩,
+      iff_of_true hGiven_κ rfl, iff_of_true hMono_κ rfl⟩
+  have hnκ : Profile.Exact eR eX (prefixGrowth Entry) ⟨false, true, true⟩ (Claim.not κ) :=
+    ⟨⟨fun h => absurd ((not_determined_iff.mp h) [] ξ₁ ξ₂ |>.mp rfl) hne.symm, fun h => nomatch h⟩,
+      iff_of_true hGiven_nκ rfl, iff_of_true hMono_nκ rfl⟩
+  have hν : Profile.Exact eR eX (prefixGrowth Entry) ⟨false, true, true⟩ ν :=
+    ⟨⟨fun h => absurd ((h [] ξ₁ ξ₂).mp (Or.inl rfl))
+        (fun h' => h'.elim hne.symm (fun hne' => hne' rfl)), fun h => nomatch h⟩,
+      iff_of_true hGiven_ν rfl, iff_of_true hMono_ν rfl⟩
+  refine ⟨fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_⟩
+  · have h1 := hf _ _ κ κ hκ hκ
+    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
+    have hd2 : Determined (Claim.and (Claim.not κ) κ) := fun w ξ ξ' => by
+      simp [Claim.and, Claim.not, κ]
+    have hnd1 : ¬ Determined (Claim.and κ κ) := fun h => by
+      have := (h [] ξ₁ ξ₂).mp ⟨rfl, rfl⟩
+      exact hne.symm this.1
+    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
+  · have h1 := hf _ _ κ κ hκ hκ
+    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
+    have hd2 : Determined (Claim.or (Claim.not κ) κ) := fun w ξ ξ' => by
+      simp only [Claim.or, Claim.not, κ]
+      exact ⟨fun _ => Classical.em _ |>.symm, fun _ => Classical.em _ |>.symm⟩
+    have hnd1 : ¬ Determined (Claim.or κ κ) := fun h => by
+      have := (h [] ξ₁ ξ₂).mp (Or.inl rfl)
+      exact this.elim hne.symm hne.symm
+    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
+  · have h1 := hf _ κ hκ
+    have h2 := hf _ ν hν
+    have hm1 : Monotone (prefixGrowth Entry) (Claim.not κ) := fun _ _ _ h _ => h
+    have hnm2 : ¬ Monotone (prefixGrowth Entry) (Claim.not ν) := fun h => by
+      have hbase : Claim.not ν [] ξ₂ := fun hor => hor.elim hne.symm (fun hne' => hne' rfl)
+      have := h [] [e] ξ₂ hbase ⟨[e], rfl⟩
+      exact this (Or.inr (List.cons_ne_nil e []))
+    exact hnm2 (h2.2.2.mpr (h1.2.2.mp hm1))
+
+end NoExactProfileRule
 
 end Log.Calculus

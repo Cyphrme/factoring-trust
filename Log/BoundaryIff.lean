@@ -448,6 +448,44 @@ theorem boundary_iff [Inhabited Entry] {Comm : Type}
   · rintro ⟨N, CM, Op, finalize, hs, hc, hn⟩
     exact necessity CM Γ Op finalize q hloc hs hc hn
 
+/-! ## The join: a fold's summaries are what the boundary admits -/
+
+section Join
+
+variable {N : Type}
+
+/-- A fold's window summary, read as a window query: the window's fold
+    over indexed entries, through the fold monoid — the calculus's atoms,
+    at `a = 0`. -/
+def foldQuery (M : FoldMonoid N) (μ : Entry × Nat → N) : Summary N Entry :=
+  fun a b w _ _ => indexedFold M μ w a b
+
+theorem foldQuery_local (M : FoldMonoid N) (μ : Entry × Nat → N) : QueryLocal (foldQuery M μ) :=
+  fun _ _ w w' _ _ _ hs => indexedFold_local M μ w w' hs
+
+/-- **A fold's summaries compose**, by the split law: the window `[a, c)`
+    reads the same whether folded directly or through `[a, b)` and
+    `[b, c)`. -/
+theorem foldQuery_answersCompose (M : FoldMonoid N) (μ : Entry × Nat → N) :
+    AnswersCompose (foldQuery M μ) := by
+  intro a b c w w' hab hbc hc hc' h1 h2
+  simp only [foldQuery] at h1 h2 ⊢
+  rw [indexedFold_split M μ w hab hbc hc, indexedFold_split M μ w' hab hbc hc', h1, h2]
+
+/-- **The join.** Every fold's window summary — every fold atom's — has a
+    sound, complete, non-over-revealing recombining scheme at every
+    commitment to the log: the calculus's fold atoms are exactly the
+    window queries `boundary_iff` admits, up to the finalizer. -/
+theorem foldQuery_scheme [Inhabited Entry] {Comm : Type}
+    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (M : FoldMonoid N) (μ : Entry × Nat → N) :
+    ∃ (N' : Type) (CM : FoldMonoid N') (Op : Comm → Block → N' → Prop)
+      (finalize : Nat → Nat → N' → N),
+      Sound CM Γ Op finalize (foldQuery M μ) ∧ Complete CM Γ Op finalize (foldQuery M μ) ∧
+        NonOverRevealing CM Γ Op finalize :=
+  (boundary_iff Γ (foldQuery M μ) (foldQuery_local M μ)).mp (foldQuery_answersCompose M μ)
+
+end Join
+
 /-! ## Composing answers is the answers being their own syntactic quotient -/
 
 /-- The syntactic congruence of `q` at start `a`: same length, and no
