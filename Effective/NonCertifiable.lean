@@ -60,8 +60,8 @@ variable {Entry Context : Type}
     type's `Primcodable` coding: `Nat.rfind` scans ℕ, decodes each index as a candidate
     witness, and halts on the first one the checker accepts. Without this, no
     computable-stratum claim can be *refuted*, only established. -/
-theorem certifiable_rePred [Primcodable Entry] {X : Type} {φ : Record Entry → X → Prop}
-    (h : Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry)) φ)
+theorem certifiable_rePred {R X : Type} [Primcodable R] {φ : R → X → Prop}
+    (h : Factoring.Certifiable computable (inferInstance : Primcodable R) φ)
     (ξ : X) : REPred fun w => φ w ξ := by
   obtain ⟨W, hWPC, Chk, hChk, hiff⟩ := h
   letI := hWPC
@@ -70,10 +70,10 @@ theorem certifiable_rePred [Primcodable Entry] {X : Type} {φ : Record Entry →
   -- be threaded through the search below (where it would be needed at a *different*
   -- argument shape than the one the bundle carries).
   obtain ⟨g, hg, hgeq⟩ := ComputablePred.computable_iff.1 hChk
-  have hgiff : ∀ (w : Record Entry) (t : W), Chk w t ↔ g (w, t) = true := fun w t =>
+  have hgiff : ∀ (w : R) (t : W), Chk w t ↔ g (w, t) = true := fun w t =>
     (congrFun hgeq (w, t)).to_iff
   -- The search predicate: index `n` succeeds iff it codes a witness the checker accepts.
-  have hqc : Computable₂ fun (w : Record Entry) (n : ℕ) =>
+  have hqc : Computable₂ fun (w : R) (n : ℕ) =>
       ((Encodable.decode (α := W) n).map fun t => g (w, t)).getD false :=
     Computable.option_getD
       (Computable.option_map (Computable.decode.comp Computable.snd)

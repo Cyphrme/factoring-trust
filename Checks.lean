@@ -163,7 +163,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Factoring.Term`) at the log's fold host (`Log.Calculus.foldHost`):
   sound (`Term.sound`), best at ◆ (`once_rule_best`) and incomplete
   (`no_exact_rule`); every claim has an exactly typed presentation over a
-  complete language (`Log.Calculus.exact_presentation`), a blind one is
+  complete language (`Log.Calculus.exact_presentation`; at the computable
+  stratum, `Effective.Language.exact_presentation_computable`), a blind one is
   typed as owing everything (`Log.Calculus.blind_kind`), a full type
   verifies for good (`Log.Calculus.full_endures`), and the calculus is
   bounded by `Log.Boundary.representation`.
@@ -177,11 +178,14 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *window*: `Log.Calculus.Window`, the first `n` entries (`fixed`, which
   earns monotonicity, `FAtom.mono_sound`) or the whole record (`whole`).
 * *language of the stratum*: `Log.Calculus.Lang`, the domain's codes for
-  folds and tests with its two theorems, folds are maps and tests verifier
-  predicates of the stratum; an atom written in it earns certifiability
-  given the context (`FAtom.given_sound`). At the computable stratum,
-  `Effective.Language.lang`, a deep-embedded language whose two theorems
-  are `Effective.Language.Fold.primrec` and `Fold.test_primrec`.
+  folds and for tests of the summary and a witness, with its two theorems,
+  folds are maps and tests verifier predicates of the stratum; an atom
+  written in it says some witness passes its test, and earns
+  certifiability given the context (`FAtom.given_sound`). At the
+  computable stratum, `Effective.Language.lang`, a deep-embedded language
+  whose two theorems are `Effective.Language.Fold.primrec` and
+  `Fold.test_primrec`, and `Effective.Language.codeLang`, a complete one
+  (`Effective.Language.codeLang_complete`).
 * *the evidence record*: part 7, `Evidence`.
 * *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
 * *everything the set stands on*: for a finite set of artifacts presented
@@ -3077,12 +3081,31 @@ info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.c
 
 /--
 info: @Effective.Language.Fold.test_primrec : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
-  (c : Effective.Language.Fold Entry) (v : c.N), PrimrecPred fun p ↦ p.1 = v
+  (c : Effective.Language.Fold Entry) (v : c.N), PrimrecPred fun p ↦ p.1.1 = v
 ---
 info: 'Effective.Language.Fold.test_primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #flagship Effective.Language.Fold.test_primrec
+
+/--
+info: @Effective.Language.codeLang_complete : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
+  [Nonempty X], Effective.Language.codeLang.Complete
+---
+info: 'Effective.Language.codeLang_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.codeLang_complete
+
+/--
+info: @Effective.Language.exact_presentation_computable : ∀ {Entry X : Type} [inst : Primcodable Entry]
+  [inst_1 : Primcodable X] [Nonempty X] (φ : Factoring.Claim Entry X),
+  ∃ t, t.den = φ ∧ Factoring.Profile.Exact inferInstance inferInstance (Factoring.prefixGrowth Entry) t.ty φ
+---
+info: 'Effective.Language.exact_presentation_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.exact_presentation_computable
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),

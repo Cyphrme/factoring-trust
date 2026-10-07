@@ -55,7 +55,8 @@ is wrong for this artifact.
   and incomplete (`Core/Owed/Calculus.lean`), at the log's fold host
   (`Log/Calculus.lean`), whose atoms earn certifiability by being written
   in the stratum's language — at the computable stratum a deep-embedded
-  one (`Effective/Language.lean`) — and bounded by the boundary theorem
+  one, and a complete one at which every claim is typed exactly
+  (`Effective/Language.lean`) — and bounded by the boundary theorem
   (`Log.Boundary.representation`).
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an

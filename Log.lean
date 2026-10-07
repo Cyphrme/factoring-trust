@@ -51,11 +51,12 @@ meet and by ◆'s rule. The typing is sound with no premise on the term
 profiles is exact (`Factoring.no_exact_rule`): a compound may be typed below
 its claim's profile. No claim is lost: given a language complete for the
 stratum, every claim has a presentation typed exactly
-(`Log.Calculus.exact_presentation`), and a full type is verification for
-good (`Log.Calculus.full_endures`). At a closed stratum whose growth
-closure is certifiable, a claim that holds for good is ◆ of a certifiable
-claim (`Factoring.cert_mono_eq_once`), so presence anywhere in
-the record is typed to hold for good by being written as ◆ of the last
+(`Log.Calculus.exact_presentation`; at the computable stratum such a
+language exists, `Effective.Language.codeLang_complete`), and a full type
+is verification for good (`Log.Calculus.full_endures`). At a closed
+stratum whose growth closure is certifiable, a claim that holds for good is
+◆ of a certifiable claim (`Factoring.cert_mono_eq_once`), so presence
+anywhere in the record is typed to hold for good by being written as ◆ of the last
 entry (`Log.Calculus.exists_is_once_last`). The calculus is bounded by the
 boundary theorem: any sound, complete, non-over-revealing window scheme's
 query is a finalized fold over indexed entries

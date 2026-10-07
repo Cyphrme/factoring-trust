@@ -122,6 +122,8 @@ def oracleLang (Entry Context : Type) :
   M _ := unitMonoid
   lift _ _ _ := ()
   TCode _ := Unit
+  W _ _ := Unit
+  eW _ _ := ()
   test _ _ := .log (fun _ => True)
   fold_fn _ := trivial
   test_dec _ _ := trivial
