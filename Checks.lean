@@ -2472,6 +2472,24 @@ info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.ch
 #flagship Evidence.owedCount_eq_zero_iff
 
 /--
+info: @Evidence.closed_iff_bills : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  (labelOf : Payload → Label) (bill : Payload → Factoring.Profile) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
+  Evidence.classify wellFormed labelOf (Evidence.billPaid bill) P σ m = Evidence.Bucket.closed ↔
+    m.seed? = false ∧
+      ∀ n ∈ Evidence.depclosure m,
+        n.seed? = true ∨
+          ∃ i p xs,
+            n = Evidence.Node.derived i p xs ∧
+              bill p = Evidence.full ∧
+                Evidence.established wellFormed labelOf P σ i p = true ∧ Evidence.corroborated P σ n = true
+---
+info: 'Evidence.closed_iff_bills' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.closed_iff_bills
+
+/--
 info: @Evidence.linRealization : {Payload : Type} →
   [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
 ---
