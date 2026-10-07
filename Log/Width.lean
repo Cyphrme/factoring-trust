@@ -13,7 +13,7 @@ every record satisfying them (`HasOpenings`).
 
 `width_iff`: a claim has `k`-opening certificates exactly when it is a union
 of cylinders, each pinned at at most `k` positions (`WidthDNF`). This is the
-claim's 1-certificate complexity over positional atoms, and the normal form is
+claim's 1-certificate complexity over these atoms, and the normal form is
 the geometric normal form at the log with its width bounded. Pinned positions
 stay pinned as the record grows, so a claim of finite width is monotone
 (`widthDNF_monotone`).
@@ -28,7 +28,7 @@ and an accepted certificate opens at most `k` positions
 (`pointScheme_count`) and, for entries of size at most `B`, at most `k * B`
 worth of entries (`pointScheme_cost`): both bounds are constant in the
 window. What one opening costs is the opener's, abstract here as in
-`Log.PositionalWindow`.
+`Log.WindowScheme`.
 
 ## Folds and widths overlap; neither contains the other
 
@@ -39,8 +39,9 @@ Nisan, *Communication Complexity*, 1997, ch. 1). In the other direction, the
 count over `[0, b)` is a fold of width `b`: any proper set of pinned positions
 leaves the count free. Neither of these two facts is mechanized. So the claims
 with small certificates form a genus with two known constructions that
-overlap: positional folds (`Log.Positional`), with flat folds as their
-position-blind case, and bounded-width certificates (this module).
+overlap: folds over indexed entries (`Log.Indexed`), with folds over raw
+entries as their index-blind case, and bounded-width certificates (this
+module).
 -/
 
 namespace Log.Width
@@ -49,9 +50,9 @@ open Factoring
 
 variable {Entry Context : Type}
 
-/-! ## Positional atoms and width -/
+/-! ## Atoms and width -/
 
-/-- A set of positional atoms: positions with the entries they must hold. -/
+/-- A set of atoms: positions with the entries they must hold. -/
 abbrev Atoms (Entry : Type) := List (Nat × Entry)
 
 /-- The record holds every atom of `A`. -/

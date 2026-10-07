@@ -1,31 +1,32 @@
-import Log.PositionalWindow
+import Log.WindowScheme
+import Log.CompactRange
 
 /-!
 # Log.Consistency — the consistency-style claim, exhibited as a member
 
-`Log.PositionalBoundary.compactMonoid` proved the compact range a
-positional monoid, `compactRange_prefix_le` bounded its prefix form, and
-`Log.PositionalWindow.compactWindow_representation` put the
-construction under the boundary theorem. This module states, as a claim with
-a scheme, that a consistency-style assertion is a claim of the model, twice,
-at two finalizers: the peak list (`compactPrefixClaim`), which is what the
+`Log.CompactRange.compactMonoid` folds every window of the record to its
+compact range (`compactFold_valid`), and `ValidCompact.prefix_length_le`
+bounds its prefix form. This module states, as a claim with a scheme, that a
+consistency-style assertion is a claim of the model, twice, at two
+finalizers: the peak list (`compactPrefixClaim`), which is what the
 algebra computes, and the single root digest (`compactRootClaim`), which is
 what a Certificate Transparency verifier holds. The second is the first with
 the peaks bagged (`compactRootClaim_iff_bag`), and the last section prices the
-bagging exactly.
+bagging exactly. Both are put under the boundary theorem
+(`compactWindow_representation`, `compactRootWindow_representation`).
 
 ## The claim
 
 `compactPrefixClaim … n v`: **the first `n` entries of the record commit to
-the compact summary `v`** — the positional fold of `[0, n)` under
+the compact summary `v`** — the fold of `[0, n)` over indexed entries under
 `compactMonoid`, finalized to its own peak list (`compactFinalize`), equals
-`v`. It is `positionalWindowClaim` at `a := 0`, the prefix specialization of
-the window claim. `compactPrefixClaim_iff` reads it back in
-the one-witness shape `Log.QueryProof.queryClaim` takes.
+`v`. It is `Log.Window.windowClaim` at `a := 0`, the prefix specialization
+of the window claim. `compactPrefixClaim_iff` reads it back in the shape
+`Log.QueryProof.queryClaim` takes.
 
 ## The scheme, and two bounds that are not one
 
-`compactPrefixScheme` is `positionalWindowScheme` over `binaryCover` at
+`compactPrefixScheme` is `Log.Window.windowScheme` over `binaryCover` at
 `compactMonoid`/`compactMeasure`, complete on `Aligned` blocks;
 `compactPrefixScheme_snapshotSound` and `_enduringSound` discharge its
 soundness from `OpeningSound` alone.
@@ -36,28 +37,29 @@ facts:
 
 * `compactPrefixScheme_certLen` — the certificate holds at most
   `Nat.log2 n + 1` **block openings**. This is a fact about the
-  decomposition, `binaryCover_prefix_bound`, and mentions no monoid: the
-  same count `prefixScheme_certLen` publishes for the flat scheme.
+  decomposition, `binaryCover_prefix_bound`, and mentions no monoid: it is
+  `Log.Window.prefixScheme_certLen` at this monoid.
 * `compactPrefixScheme_summaryLen` — the **summary** an accepted
   certificate recombines to holds at most `Nat.log2 n + 1` peaks. This is a
-  fact about the carrier, `compactRange_prefix_le`, read off the
-  recombined value's own type `CompactRange Dg 0 n`. It needs neither
-  opening hypothesis: whatever the certificate opened, its recombination
-  *is* a compact range of `[0, n)`, so the peak list it finalizes to is
-  bounded before soundness is consulted.
+  fact about the carrier, `ValidCompact.prefix_length_le`. It needs neither
+  opening hypothesis, only that the opener opens, at each block, a compact
+  range of that block (`OpensRanges`): then whatever the certificate
+  opened, its recombination *is* a compact range of `[0, n)`
+  (`recombine_valid`), so the peak list it finalizes to is bounded before
+  soundness is consulted.
 * `compactPrefixScheme_certCost` — the **openings' total size**: every
   opened value is one peak at most, so the certificate carries at most
   `Nat.log2 n + 1` peaks. This one does consult soundness: under
   `OpeningSound` each opened value is the true compact fold of an aligned
   block, and an aligned block folds to a single peak
   (`compactFold_aligned_length_le_one`). The general form is
-  `Log.PositionalWindow.positionalWindowScheme_certCost` at
-  `compact_foldBounded`, which gives only `O(log² n)`.
+  `Log.Window.windowScheme_certCost` at `compact_foldBounded`, which gives
+  only `O(log² n)`.
 
-The flat scheme has only the first bound, because its summary is a single
-`M` whose size the model does not see. The positional scheme's summary is
-a list, and the second bound is what makes "the summary is short" a theorem
-rather than a description.
+A scheme over an arbitrary monoid has only the first bound, because its
+summary is a value whose size the model does not see. The compact range's
+summary is a list, and the second bound is what makes "the summary is short"
+a theorem rather than a description.
 
 ## The size of a consistency certificate
 
@@ -109,7 +111,7 @@ is an optimisation of the certificate, not of the claim.
 
 A CT verifier retains one root hash, not a peak list. `bagPeaks` folds the
 peaks to one digest with the domain's own `comb`, right-nested, and
-`compactRoot` is that fold as a finalizer over `CompactRange`. The scheme
+`compactRoot` is that fold as a finalizer over the peaks. The scheme
 already took `finalize` as a parameter, so the root claim
 (`compactRootClaim`), its scheme, both soundness theorems and the opening
 bound are the peak versions at the other finalizer, unchanged in proof; the
@@ -127,10 +129,11 @@ list, `NonOverRevealing` held outright: the finalizer was `Subtype.val`,
 injective. The bagging is not injective without a hash assumption, and the
 `Realized` restriction does not rescue it: `compactRoot_not_nonOverRevealing`
 exhibits, over a *binding* commitment with an opener that is `OpeningSound`
-(`Log.PositionalWindow.honestOpener`), two honest `[0, 3)` folds with the same root and different
-peaks — a constant `comb`, so a collision at the bagging's single `comb`
-step. So under the root the clause is a hypothesis (`RootInjective`, which
-`compactRoot_nonOverRevealing_of_injective` turns into the clause), and
+(`Log.Window.honestOpener`), two honest `[0, 3)` folds with the same root
+and different peaks — a constant `comb`, so a collision at the bagging's
+single `comb` step. So under the root the clause is a hypothesis
+(`RootInjective`, which `compactRoot_nonOverRevealing_of_injective` turns
+into the clause for an opener that opens compact ranges), and
 `compactRootWindow_representation` carries it. The claim's *membership* —
 scheme, soundness, bounds — never needed the clause; only its place under
 the representation theorem does.
@@ -152,7 +155,7 @@ satisfy `RootInjective`, yet it satisfies `RootBinding` anyway, because
 `RootInjective` quantifies over every compact range, honest or not.
 Separately, `freeDigest_rootInjective` satisfies `RootInjective` itself,
 over a free binary tree of digests, which works because
-`Log.PositionalBoundary.ValidCompact.blocks_unique` shows two compact
+`Log.CompactRange.ValidCompact.blocks_unique` shows two compact
 ranges of the same window always share a block list, so bagging only ever
 has to tell digests apart at matching positions.
 
@@ -165,120 +168,147 @@ would otherwise leave hanging over every theorem above.
 
 namespace Log.Consistency
 
-open Factoring
+open Factoring Log
 open Log.QueryProof
+open Log.Indexed
 open Log.Window (Block Aligned Consecutive Decomposition binaryCover binaryCover_aligned
-  binaryCover_prefix_bound)
-open Log.PositionalWindow
-open Log.Positional
-open Log.PositionalBoundary (CompactRange compactMonoid compactMeasure compactRange_prefix_le
-  Cert sumLen Realized NonOverRevealing nonOverRevealing_of_injective ValidCompact Sibling compactOp
-  compactE insertMerge insertMerge_nil insertMerge_sibling insertMerge_not_sibling)
+  binaryCover_prefix_bound BlockOpener blockFold OpeningSound OpeningCompleteOn honestOpener
+  windowClaim windowScheme windowScheme_snapshotSound windowScheme_enduringSound
+  prefixScheme_certLen cover_filter certCost certCost_le FoldBounded windowQuery
+  windowScheme_representation)
+open Log.Boundary (Cert sumLen recombine recombine_cons Realized NonOverRevealing
+  nonOverRevealing_of_injective)
+open Log.CompactRange (Peaks ValidCompact compactMonoid compactMeasure compactFold_valid
+  Sibling insertMerge insertMerge_nil insertMerge_sibling insertMerge_not_sibling merge)
 
 variable {Entry Comm Dg : Type}
 
 /-! ## The claim -/
 
+/-- The compact range's own finalizer: the peak list itself. The summary is
+    what the verifier compares, so nothing is hidden. -/
+def compactFinalize (_a _b : Nat) (m : Peaks Dg) : List (Block × Dg) := m.1
+
 /-- **The first `n` entries of the record commit to the compact summary
-    `v`.** The positional fold of `[0, n)` under `compactMonoid`, finalized
-    to its peak list, equals `v` — `positionalWindowClaim` at `a := 0`, the
-    positional counterpart of `Log.rangeClaim … 0 b`, which
-    is defeq to `queryClaim`. -/
+    `v`.** The fold of `[0, n)` over indexed entries under `compactMonoid`,
+    finalized to its peak list, equals `v` — `windowClaim` at `a := 0`. -/
 def compactPrefixClaim (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg)) : Claim Entry Context :=
-  positionalWindowClaim (compactMonoid comb) Context (compactMeasure leafOf) compactFinalize 0 n v
+  windowClaim (compactMonoid comb) Context (compactMeasure leafOf) compactFinalize 0 n v
 
-/-- The claim in `queryClaim`'s one-witness shape: `n` is available, and the
-    prefix fold's peak list is `v`. The window claim's `0 ≤ n` witness is
-    a proof of a `Prop`, so the fold does not depend on which one is
-    supplied. -/
+/-- The claim in `queryClaim`'s shape: `n` is available, and the prefix
+    fold's peak list is `v`. -/
 theorem compactPrefixClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (n : Nat) (v : List (Block × Dg)) (w : Record Entry) (ξ : Context) :
     compactPrefixClaim Context comb leafOf n v w ξ ↔
-      ∃ hn : n ≤ w.length,
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n (Nat.zero_le n) hn).1
-          = v := by
-  constructor
-  · rintro ⟨_, hn, h⟩
-    exact ⟨hn, h⟩
-  · rintro ⟨hn, h⟩
-    exact ⟨Nat.zero_le n, hn, h⟩
+      n ≤ w.length ∧ (indexedFold (compactMonoid comb) (compactMeasure leafOf) w 0 n).1 = v :=
+  ⟨fun ⟨_, hn, h⟩ => ⟨hn, h⟩, fun ⟨hn, h⟩ => ⟨Nat.zero_le n, hn, h⟩⟩
 
 /-! ## The scheme -/
 
-variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : Log.PositionalWindow.BlockOpener Comm (CompactRange Dg))
+variable (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (Op : BlockOpener Comm (Peaks Dg))
 
-/-- The claim's bounded scheme: `positionalWindowScheme` over `binaryCover`
-    at the compact-range monoid and measure, complete on `Aligned` blocks
-    (`binaryCover`'s own blocks are aligned, `binaryCover_aligned`, so a Merkle-tree opener need only
-    open those). -/
+/-- The claim's bounded scheme: `windowScheme` over `binaryCover` at the
+    compact-range monoid and measure, complete on `Aligned` blocks
+    (`binaryCover`'s own blocks are aligned, `binaryCover_aligned`, so a
+    Merkle-tree opener need only open those). -/
 def compactPrefixScheme (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : Nat)
     (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned) :
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned) :
     Scheme oracle () Γ.C (compactPrefixClaim Context comb leafOf n v) :=
-  positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
+  windowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
     compactFinalize 0 n v Aligned hc binaryCover_aligned
 
 theorem compactPrefixScheme_snapshotSound (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
     SnapshotSound (compactPrefixScheme Γ Op Context comb leafOf n v hc) :=
-  positionalWindowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
+  windowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
     (compactMeasure leafOf) compactFinalize 0 n v Aligned hc binaryCover_aligned H
 
 theorem compactPrefixScheme_enduringSound (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
     EnduringSound (prefixGrowth Entry) (compactPrefixScheme Γ Op Context comb leafOf n v hc) :=
-  positionalWindowScheme_enduringSound (compactMonoid comb) Γ Op binaryCover Context
+  windowScheme_enduringSound (compactMonoid comb) Γ Op binaryCover Context
     (compactMeasure leafOf) compactFinalize 0 n v Aligned hc binaryCover_aligned H
 
 /-! ## The two bounds -/
 
 /-- **`Nat.log2 n + 1` block openings.** An accepted certificate's blocks are
-    `binaryCover.cover 0 n` by `V`'s own first conjunct, and
-    `binaryCover_prefix_bound` counts them — structural, needing neither
-    `H` nor `hc`, and the same count `prefixScheme_certLen` publishes: the
-    number of openings is a fact about the decomposition, not the monoid.
-    Not routed through `positionalWindowScheme_certLen`, whose
-    `binaryCover.bound 0 n` is the loose `2 · log₂ n + 2`; the tight prefix
-    form needs the sharper route, exactly as `prefixScheme_certLen` does. -/
+    `binaryCover.cover 0 n`, and `binaryCover_prefix_bound` counts them:
+    structural, needing neither `H` nor `hc`, and the same count
+    `prefixScheme_certLen` publishes at every monoid. The number of openings
+    is a fact about the decomposition, not the monoid. -/
 theorem compactPrefixScheme_certLen (Context : Type) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (n : Nat) (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (h : Comm) (c : Cert (Peaks Dg))
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c) :
-    c.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨hmap, _, _⟩ := hacc
-  have hlen : c.length = (binaryCover.cover 0 n).length := by
-    have := congrArg List.length hmap
-    simpa using this
-  rw [hlen]
-  exact binaryCover_prefix_bound n
+    c.length ≤ Nat.log2 n + 1 :=
+  prefixScheme_certLen (compactMonoid comb) Γ Op Context _ _ n v hc h c hacc
+
+/-- The opener opens, at each block, a compact range of that block: what a
+    summary typed by its block's endpoints carries by its type. The honest
+    opener does (`honestOpener_opensRanges`). -/
+def OpensRanges (Op : BlockOpener Comm (Peaks Dg)) : Prop :=
+  ∀ h blk m, Op.openBlock h blk m → ValidCompact m.1 blk.1 (blk.1 + blk.2)
+
+/-- The honest opener opens compact ranges: a present block folds to its
+    compact range (`compactFold_valid`). -/
+theorem honestOpener_opensRanges (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) :
+    OpensRanges (honestOpener (compactMonoid comb) Γ (compactMeasure leafOf)) := by
+  rintro h blk m ⟨w, hp, _, rfl⟩
+  exact compactFold_valid comb leafOf w (Nat.le_add_right _ _) hp
+
+/-- A tiling laid out consecutively from `a`, each of whose summaries is a
+    compact range of its block, recombines to a compact range of the span. -/
+theorem recombine_valid (comb : Dg → Dg → Dg) :
+    ∀ (c : Cert (Peaks Dg)) (a : Nat), Consecutive (c.map Prod.fst) a →
+      (∀ p ∈ c, ValidCompact p.2.1 p.1.1 (p.1.1 + p.1.2)) →
+      ValidCompact (recombine (compactMonoid comb) c).1 a (a + sumLen c)
+  | [], a, _, _ => ValidCompact.nil a
+  | (blk, m) :: rest, a, hcons, hv => by
+      have hoff : blk.1 = a := hcons.1
+      have hm : ValidCompact m.1 a (a + blk.2) := by
+        have := hv (blk, m) List.mem_cons_self
+        rwa [hoff] at this
+      have ih := recombine_valid comb rest (a + blk.2) hcons.2
+        (fun p hp => hv p (List.mem_cons_of_mem _ hp))
+      rw [recombine_cons, show a + sumLen ((blk, m) :: rest) = a + blk.2 + sumLen rest by
+        show a + (blk.2 + sumLen rest) = _; omega]
+      exact ValidCompact.merge comb hm ih
+
+/-- A summary an opener of compact ranges realizes at `[a, b)` is a compact
+    range of `[a, b)`. -/
+theorem realized_valid (comb : Dg → Dg → Dg) (hty : OpensRanges Op) {a b : Nat} {m : Peaks Dg}
+    (hm : Realized (compactMonoid comb) Γ Op.openBlock a b m) : ValidCompact m.1 a b := by
+  obtain ⟨w, c, hcons, heq, hopen, rfl⟩ := hm
+  have := recombine_valid comb c a hcons (fun p hp => hty _ p.1 p.2 (hopen p hp))
+  rwa [heq] at this
 
 /-- **`Nat.log2 n + 1` peaks in the summary.** The value an accepted
-    certificate recombines to has type `CompactRange Dg 0 n`, and
-    `compactRange_prefix_le` bounds every inhabitant of that type; the
-    claimed `v` is its peak list. Structural in the same sense as the
-    openings bound — no soundness consulted — but about the carrier rather
-    than the decomposition, which is why the flat scheme has no
-    counterpart. -/
+    certificate recombines to is a compact range of `[0, n)` when the opener
+    opens compact ranges (`recombine_valid`), and
+    `ValidCompact.prefix_length_le` bounds every such range; the claimed `v`
+    is its peak list. No soundness consulted, and about the carrier rather
+    than the decomposition, which is why a scheme over an arbitrary monoid
+    has no counterpart. -/
 theorem compactPrefixScheme_summaryLen (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (h : Comm) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (hty : OpensRanges Op) (h : Comm) (c : Cert (Peaks Dg))
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c) :
     v.length ≤ Nat.log2 n + 1 := by
-  obtain ⟨_, _, _, _, hfin⟩ := hacc
+  obtain ⟨hmap, _, hopen, hfin⟩ := hacc
+  obtain ⟨hcons, hsum⟩ := cover_filter binaryCover 0 n c hmap
+  have hv := recombine_valid comb _ 0 hcons
+    (fun p hp => hty h p.1 p.2 (hopen p (List.mem_filter.mp hp).1))
+  rw [hsum, Nat.sub_zero, Nat.zero_add] at hv
   rw [← hfin]
-  exact compactRange_prefix_le _
+  exact hv.prefix_length_le
 
 /-! ## The size of the openings
 
@@ -287,51 +317,46 @@ these are the statements. -/
 
 /-- **`compact_foldBounded`**: the compact range is a bounded member, at
     peak count: every window's fold holds at most `2 · log₂ (b − a) + 1`
-    peaks. Immediate from `compactRange_length_le`, which bounds every
-    inhabitant of `CompactRange Dg a b`, not only folds. -/
+    peaks, since every window folds to its compact range
+    (`compactFold_valid`) and `ValidCompact.length_le` bounds those. -/
 theorem compact_foldBounded (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) :
-    FoldBounded (compactMonoid comb) (fun _ _ x => x.1.length) (compactMeasure leafOf)
+    FoldBounded (compactMonoid comb) (fun x => x.1.length) (compactMeasure leafOf)
       (fun k => 2 * Nat.log2 k + 1) :=
-  fun _ _ _ _ _ => Log.PositionalBoundary.compactRange_length_le _
+  fun w _ _ hab hb => (compactFold_valid comb leafOf w hab hb).length_le
 
 /-- **`compactFold_aligned_length_le_one`**: an aligned block folds to at
     most one peak: exactly one when the block is nonempty (the whole block
-    merges into a single perfect subtree), none when it is empty. Proof
-    route: for a nonempty aligned `blk`, `[(blk, d)]` is a `ValidCompact` of
+    merges into a single perfect subtree), none when it is empty. For a
+    nonempty aligned `blk`, `[(blk, d)]` is a compact range of
     `[blk.1, blk.1 + blk.2)` for any `d`, and `ValidCompact.blocks_unique`
     forces the fold's peak blocks to be `[blk]`. -/
 theorem compactFold_aligned_length_le_one (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
     (w : Record Entry) (blk : Block) (halign : Aligned blk) (hp : blk.1 + blk.2 ≤ w.length) :
-    (Log.PositionalWindow.blockFold (compactMonoid comb) (compactMeasure leafOf) w blk hp).1.length
-      ≤ 1 := by
-  generalize Log.PositionalWindow.blockFold (compactMonoid comb) (compactMeasure leafOf) w blk hp
-    = m
+    (blockFold (compactMonoid comb) (compactMeasure leafOf) w blk).1.length ≤ 1 := by
+  have hv : ValidCompact (blockFold (compactMonoid comb) (compactMeasure leafOf) w blk).1
+      blk.1 (blk.1 + blk.2) :=
+    compactFold_valid comb leafOf w (Nat.le_add_right _ _) hp
+  generalize (blockFold (compactMonoid comb) (compactMeasure leafOf) w blk).1 = l at hv ⊢
   rcases halign with h0 | ⟨j, k, heq⟩
-  · have hend : blk.1 + blk.2 = blk.1 := by omega
-    have hnil : ValidCompact ([] : List (Block × Dg)) blk.1 (blk.1 + blk.2) := by
-      rw [hend]; exact ValidCompact.nil blk.1
-    have hmap := ValidCompact.blocks_unique m.2 hnil
-    have hlen : m.1.length = 0 := by
-      have := congrArg List.length hmap
-      simpa using this
+  · have hnil : ValidCompact ([] : List (Block × Dg)) blk.1 (blk.1 + blk.2) := by
+      rw [show blk.1 + blk.2 = blk.1 by omega]; exact ValidCompact.nil blk.1
+    have hlen := congrArg List.length (ValidCompact.blocks_unique hv hnil)
+    simp only [List.length_map, List.length_nil] at hlen
     omega
   · have hpos : blk.2 > 0 := by
-      have hsnd : blk.2 = 2 ^ j := congrArg Prod.snd heq
-      rw [hsnd]; exact Nat.two_pow_pos j
-    have hne : m.1 ≠ [] := by
+      rw [congrArg Prod.snd heq]; exact Nat.two_pow_pos j
+    have hne : l ≠ [] := by
       intro hnil
-      obtain ⟨_, _, hsum, _, _, _⟩ := m.2
+      obtain ⟨_, _, hsum, _, _, _⟩ := hv
       rw [hnil] at hsum
       simp only [List.map_nil, List.sum_nil] at hsum
       omega
     obtain ⟨p, _rest, _hml⟩ := List.exists_cons_of_ne_nil hne
     have hone : ValidCompact [(blk, p.2)] blk.1 (blk.1 + blk.2) :=
-      Log.PositionalBoundary.ValidCompact_extend (ValidCompact.nil blk.1) hpos
+      Log.CompactRange.ValidCompact_extend (ValidCompact.nil blk.1) hpos
         (Or.inr ⟨j, k, heq⟩) rfl (by simp)
-    have hmap := ValidCompact.blocks_unique m.2 hone
-    have hlen : m.1.length = 1 := by
-      have := congrArg List.length hmap
-      simpa using this
+    have hlen := congrArg List.length (ValidCompact.blocks_unique hv hone)
+    simp only [List.length_map, List.length_singleton] at hlen
     omega
 
 /-- **`compactPrefixScheme_certCost`**: an accepted prefix certificate at
@@ -345,26 +370,22 @@ theorem compactFold_aligned_length_le_one (comb : Dg → Dg → Dg) (leafOf : En
     says what that means in bits. -/
 theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg) (n : Nat) (v : List (Block × Dg))
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
-    (w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (w : Record Entry) (c : Cert (Peaks Dg))
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf n v hc).V (Γ.C w) c) :
-    certCost (fun _ _ x => x.1.length) c ≤ Nat.log2 n + 1 := by
-  have hclen : c.length ≤ Nat.log2 n + 1 :=
-    compactPrefixScheme_certLen Γ Op Context comb leafOf n v hc (Γ.C w) c hacc
-  obtain ⟨hmap, hopen, _, _, _⟩ := hacc
+    certCost (fun x => x.1.length) c ≤ Nat.log2 n + 1 := by
+  have hclen := compactPrefixScheme_certLen Γ Op Context comb leafOf n v hc (Γ.C w) c hacc
+  obtain ⟨hmap, _, hopen, _⟩ := hacc
   have hterm : ∀ p ∈ c, p.2.1.length ≤ 1 := by
     intro p hp
     obtain ⟨hp', hmeq⟩ := H w p.1 p.2 (hopen p hp)
-    have hmem : p.1 ∈ c.map Sigma.fst := List.mem_map_of_mem hp
+    have hmem : p.1 ∈ c.map Prod.fst := List.mem_map_of_mem hp
     rw [hmap] at hmem
-    have halign : Aligned p.1 := binaryCover_aligned 0 n p.1 hmem
     rw [hmeq]
-    exact compactFold_aligned_length_le_one comb leafOf w p.1 halign hp'
-  have hsum : certCost (fun _ _ x => x.1.length) c ≤ c.length := by
-    have hle := certCost_le (fun _ _ x => x.1.length) c 1 hterm
-    rwa [Nat.mul_one] at hle
+    exact compactFold_aligned_length_le_one comb leafOf w p.1 (binaryCover_aligned 0 n p.1 hmem) hp'
+  have hle := certCost_le (fun x : Peaks Dg => x.1.length) c 1 hterm
+  rw [Nat.mul_one] at hle
   omega
 
 /-! ## The extension question, reduced -/
@@ -378,9 +399,9 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     discharges it here, since it is the first grant, that the extension check
     is sound, read at this combinator: collision resistance, not a theorem. -/
 def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
-  ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
-    (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n (Nat.zero_le n) h₀).1
-      = (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n (Nat.zero_le n) h₁).1
+  ∀ (w₀ w₁ : Record Entry) (n : Nat), n ≤ w₀.length → n ≤ w₁.length →
+    (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n).1
+      = (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n).1
       → w₀.take n = w₁.take n
 
 /-- **An accepted prefix certificate at `w₀`'s own summary gives `w₀ ⊑ w`.**
@@ -390,14 +411,12 @@ def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
     `Determined` claim once. -/
 theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
     (leafOf : Entry → Dg)
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
     (hinj : PeakBinding comb leafOf)
-    (w₀ w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (w₀ w : Record Entry) (c : Cert (Peaks Dg))
     (hacc : (compactPrefixScheme Γ Op Context comb leafOf w₀.length
-      (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length
-        (Nat.zero_le _) (Nat.le_refl _)).1 hc).V (Γ.C w) c) :
+      (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length).1 hc).V (Γ.C w) c) :
     w₀ ⊑ w := by
   obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   obtain ⟨hn, heq⟩ := (compactPrefixClaim_iff Context comb leafOf _ _ w ξ).mp
@@ -409,6 +428,31 @@ theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → D
   rw [htake] at hsplit
   exact hsplit.symm
 
+/-! ## The construction under the boundary theorem, at the peak list -/
+
+/-- The peak-list finalizer is non-over-revealing for every opener: it is
+    injective. -/
+theorem compact_nonOverRevealing (comb : Dg → Dg → Dg) (Op' : BlockOpener Comm (Peaks Dg)) :
+    NonOverRevealing (compactMonoid comb) Γ Op'.openBlock compactFinalize :=
+  nonOverRevealing_of_injective _ _ _ _ (fun _ _ _ _ h => Subtype.ext h)
+
+/-- **An exhibited construction under the boundary theorem.** The window
+    scheme over `compactMonoid`, with any opener sound and complete for a
+    decomposition's blocks, meets all four of `representation`'s
+    hypotheses; its summary is the compact range, bounded by
+    `ValidCompact.length_le`. -/
+theorem compactWindow_representation (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+    (Op' : BlockOpener Comm (Peaks Dg)) (D : Decomposition) (P : Block → Prop)
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op' (compactMeasure leafOf) P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
+    (H : OpeningSound (compactMonoid comb) Γ Op' (compactMeasure leafOf)) :
+    ∃ hh : Summary (Peaks Dg) Entry, IsLocalHom (compactMonoid comb) hh ∧
+      ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        windowQuery (compactMonoid comb) (compactMeasure leafOf) compactFinalize a b w hab hb
+          = compactFinalize a b (hh a b w hab hb) :=
+  windowScheme_representation _ Γ Op' D _ compactFinalize P hc hP H
+    (compact_nonOverRevealing Γ comb Op')
+
 /-! ## The root: one digest -/
 
 /-- **Bag a peak list into one digest, right-nested**: `comb p₁ (comb p₂ (…
@@ -418,7 +462,7 @@ theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → D
     definition splits `D[0:n]` at `k`, the largest power of two below `n`,
     into `MTH(D[0:k])` and `MTH(D[k:n])`. When `n` is not a power of two,
     `[0, k)` is the prefix range's first peak (a prefix's peaks descend from
-    its head — the argument inside `compactRange_prefix_le`), so the
+    its head — the argument inside `ValidCompact.prefix_length_le`), so the
     recursion peels one peak from the left per step and nests to the right;
     when it is, the range is a single peak, whose digest the carry already
     built by that same split (`insertMerge` combs the left sibling first).
@@ -433,33 +477,25 @@ def bagPeaks (comb : Dg → Dg → Dg) (emptyRoot : Dg) : List (Block × Dg) →
   | (_, d) :: p :: rest => comb d (bagPeaks comb emptyRoot (p :: rest))
 
 /-- The compact range's root finalizer: its peaks, bagged. The socket
-    `positionalWindowClaim`'s `finalize` parameter left open, filled with
-    what a Certificate Transparency verifier holds. -/
-def compactRoot (comb : Dg → Dg → Dg) (emptyRoot : Dg) {a b : Nat} (m : CompactRange Dg a b) :
-    Dg :=
+    `windowClaim`'s `finalize` parameter left open, filled with what a
+    Certificate Transparency verifier holds. -/
+def compactRoot (comb : Dg → Dg → Dg) (emptyRoot : Dg) (_a _b : Nat) (m : Peaks Dg) : Dg :=
   bagPeaks comb emptyRoot m.1
 
 /-- **The first `n` entries of the record commit to the root `r`.**
-    `positionalWindowClaim` at `a := 0` under `compactMonoid`, finalized by
+    `windowClaim` at `a := 0` under `compactMonoid`, finalized by
     `compactRoot` — `compactPrefixClaim` at the other finalizer. -/
 def compactRootClaim (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
     (n : Nat) (r : Dg) : Claim Entry Context :=
-  positionalWindowClaim (compactMonoid comb) Context (compactMeasure leafOf)
-    (compactRoot comb emptyRoot) 0 n r
+  windowClaim (compactMonoid comb) Context (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r
 
-/-- The root claim in `queryClaim`'s one-witness shape. -/
+/-- The root claim in `queryClaim`'s shape. -/
 theorem compactRootClaim_iff (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (n : Nat) (r : Dg) (w : Record Entry) (ξ : Context) :
     compactRootClaim Context comb emptyRoot leafOf n r w ξ ↔
-      ∃ hn : n ≤ w.length,
-        compactRoot comb emptyRoot
-          (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n (Nat.zero_le n) hn)
-          = r := by
-  constructor
-  · rintro ⟨_, hn, h⟩
-    exact ⟨hn, h⟩
-  · rintro ⟨hn, h⟩
-    exact ⟨Nat.zero_le n, hn, h⟩
+      n ≤ w.length ∧ compactRoot comb emptyRoot 0 n
+        (indexedFold (compactMonoid comb) (compactMeasure leafOf) w 0 n) = r :=
+  ⟨fun ⟨_, hn, h⟩ => ⟨hn, h⟩, fun ⟨hn, h⟩ => ⟨Nat.zero_le n, hn, h⟩⟩
 
 /-- **The root claim is the peak claim, bagged.** The one equation relating
     the two claims: the root holds exactly when some peak list both is the
@@ -471,14 +507,11 @@ theorem compactRootClaim_iff_bag (Context : Type) (comb : Dg → Dg → Dg) (emp
         bagPeaks comb emptyRoot v = r := by
   constructor
   · rintro ⟨hab, hn, h⟩
-    exact ⟨(positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1,
-      ⟨hab, hn, rfl⟩, h⟩
+    exact ⟨(indexedFold (compactMonoid comb) (compactMeasure leafOf) w 0 n).1, ⟨hab, hn, rfl⟩, h⟩
   · rintro ⟨v, ⟨hab, hn, hv⟩, hr⟩
     refine ⟨hab, hn, ?_⟩
-    show bagPeaks comb emptyRoot
-      (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1 = r
-    rw [show (positionalFold (compactMonoid comb) (compactMeasure leafOf) w 0 n hab hn).1 = v
-      from hv]
+    show bagPeaks comb emptyRoot (indexedFold (compactMonoid comb) (compactMeasure leafOf) w 0 n).1 = r
+    rw [show (indexedFold (compactMonoid comb) (compactMeasure leafOf) w 0 n).1 = v from hv]
     exact hr
 
 /-! ## The root scheme -/
@@ -488,19 +521,17 @@ theorem compactRootClaim_iff_bag (Context : Type) (comb : Dg → Dg → Dg) (emp
     finalizer. Only the answer changes shape; the openings do not. -/
 def compactRootScheme (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
     (n : Nat) (r : Dg)
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned) :
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned) :
     Scheme oracle () Γ.C (compactRootClaim Context comb emptyRoot leafOf n r) :=
-  positionalWindowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
+  windowScheme (compactMonoid comb) Γ Op binaryCover Context (compactMeasure leafOf)
     (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned
 
 theorem compactRootScheme_snapshotSound (Context : Type) (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (n : Nat) (r : Dg)
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf)) :
     SnapshotSound (compactRootScheme Γ Op Context comb emptyRoot leafOf n r hc) :=
-  positionalWindowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
+  windowScheme_snapshotSound (compactMonoid comb) Γ Op binaryCover Context
     (compactMeasure leafOf) (compactRoot comb emptyRoot) 0 n r Aligned hc binaryCover_aligned H
 
 /-! ## The extension question, at the root -/
@@ -517,11 +548,10 @@ theorem compactRootScheme_snapshotSound (Context : Type) (comb : Dg → Dg → D
     over honest folds of records where `RootInjective` quantifies over every
     compact range, honest or not. -/
 def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg) : Prop :=
-  ∀ (w₀ w₁ : Record Entry) (n : Nat) (h₀ : n ≤ w₀.length) (h₁ : n ≤ w₁.length),
-    compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n (Nat.zero_le n) h₀)
-      = compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n (Nat.zero_le n) h₁)
+  ∀ (w₀ w₁ : Record Entry) (n : Nat), n ≤ w₀.length → n ≤ w₁.length →
+    compactRoot comb emptyRoot 0 n (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n)
+      = compactRoot comb emptyRoot 0 n
+        (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n)
       → w₀.take n = w₁.take n
 
 /-- **The root determines the peaks**: two compact ranges of the same
@@ -534,30 +564,30 @@ def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → D
     grant, that the extension check is sound, read at this combinator:
     root-collision resistance, not a theorem. -/
 def RootInjective (comb : Dg → Dg → Dg) (emptyRoot : Dg) : Prop :=
-  ∀ {a b : Nat} (x y : CompactRange Dg a b),
-    compactRoot comb emptyRoot x = compactRoot comb emptyRoot y → x = y
+  ∀ (a b : Nat) (l l' : List (Block × Dg)), ValidCompact l a b → ValidCompact l' a b →
+    bagPeaks comb emptyRoot l = bagPeaks comb emptyRoot l' → l = l'
 
 /-- `RootBinding` factors: the peaks bind the prefix, and the root
-    determines the peaks. -/
+    determines the peaks of every window's fold (`compactFold_valid`). -/
 theorem rootBinding_of_peakBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → Dg)
     (hpeak : PeakBinding comb leafOf) (hroot : RootInjective comb emptyRoot) :
     RootBinding comb emptyRoot leafOf :=
-  fun w₀ w₁ n h₀ h₁ hr => hpeak w₀ w₁ n h₀ h₁ (congrArg Subtype.val (hroot _ _ hr))
+  fun w₀ w₁ n h₀ h₁ hr => hpeak w₀ w₁ n h₀ h₁ (hroot 0 n _ _
+    (compactFold_valid comb leafOf w₀ (Nat.zero_le n) h₀)
+    (compactFold_valid comb leafOf w₁ (Nat.zero_le n) h₁) hr)
 
 /-- **An accepted root certificate at `w₀`'s own root gives `w₀ ⊑ w`** —
     `extends_of_accepted` at the root finalizer, under `RootBinding` in
     place of `PeakBinding`; the proof is the same two steps. -/
 theorem extends_of_accepted_root (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
     (emptyRoot : Dg) (leafOf : Entry → Dg)
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) Aligned)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
     (hinj : RootBinding comb emptyRoot leafOf)
-    (w₀ w : Record Entry) (c : List (Σ blk : Block, CompactRange Dg blk.1 (blk.1 + blk.2)))
+    (w₀ w : Record Entry) (c : Cert (Peaks Dg))
     (hacc : (compactRootScheme Γ Op Context comb emptyRoot leafOf w₀.length
-      (compactRoot comb emptyRoot
-        (positionalFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length
-          (Nat.zero_le _) (Nat.le_refl _))) hc).V (Γ.C w) c) :
+      (compactRoot comb emptyRoot 0 w₀.length
+        (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length)) hc).V (Γ.C w) c) :
     w₀ ⊑ w := by
   obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
   obtain ⟨hn, heq⟩ := (compactRootClaim_iff Context comb emptyRoot leafOf _ _ w ξ).mp
@@ -571,63 +601,61 @@ theorem extends_of_accepted_root (Context : Type) [Nonempty Context] (comb : Dg 
 
 /-! ## What the root costs: non-over-revealing becomes a hypothesis
 
-`Log.PositionalWindow.compact_nonOverRevealing` proved the clause
-outright at the peak list, from injectivity of `Subtype.val`. At the root
-the same route needs `RootInjective`, and nothing weaker is available: the
-counterexample below keeps everything else honest — a binding commitment,
-an `OpeningSound` opener, summaries that are genuine folds — and still
-refutes the clause for a `comb` with a collision. So the `Realized`
-restriction, which confines the clause to summaries some accepted
-certificate recombines to, does not cover it: under a sound opener those
-are exactly the folds, and two folds collide. -/
+`compact_nonOverRevealing` proved the clause outright at the peak list, from
+injectivity of `Subtype.val`. At the root the same route needs
+`RootInjective`, for an opener that opens compact ranges (`OpensRanges`), so
+that every realized summary is a compact range of its window
+(`realized_valid`). Nothing weaker is available: the counterexample below
+keeps everything else honest — a binding commitment, an `OpeningSound`
+opener, summaries that are genuine folds — and still refutes the clause for
+a `comb` with a collision. So the `Realized` restriction, which confines the
+clause to summaries some accepted certificate recombines to, does not cover
+it: under a sound opener those are exactly the folds, and two folds
+collide. -/
 
 theorem compactRoot_nonOverRevealing_of_injective (comb : Dg → Dg → Dg) (emptyRoot : Dg)
-    (hroot : RootInjective comb emptyRoot) :
+    (hty : OpensRanges Op) (hroot : RootInjective comb emptyRoot) :
     NonOverRevealing (compactMonoid comb) Γ Op.openBlock (compactRoot comb emptyRoot) :=
-  nonOverRevealing_of_injective _ _ _ _ (fun x y h => hroot x y h)
+  fun a b _ _ hm hm' h => Subtype.ext (hroot a b _ _ (realized_valid Γ Op comb hty hm)
+    (realized_valid Γ Op comb hty hm') h)
 
 /-- **The construction under the boundary theorem, at the root.**
-    `Log.PositionalWindow.compactWindow_representation` with the
-    finalizer swapped and the one clause that does not come for free at
-    the root stated as its hypothesis. -/
+    `compactWindow_representation` with the finalizer swapped and the one
+    clause that does not come for free at the root stated as its
+    hypothesis. -/
 theorem compactRootWindow_representation (comb : Dg → Dg → Dg) (emptyRoot : Dg)
     (leafOf : Entry → Dg) (D : Decomposition) (P : Block → Prop)
-    (hc : Log.PositionalWindow.OpeningCompleteOn (compactMonoid comb) Γ Op
-      (compactMeasure leafOf) P)
+    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) P)
     (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (H : Log.PositionalWindow.OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
+    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
     (hfaithful : NonOverRevealing (compactMonoid comb) Γ Op.openBlock (compactRoot comb emptyRoot)) :
-    ∃ hh : Summary (CompactRange Dg) Entry, IsLocalPositionalHom (compactMonoid comb) hh ∧
+    ∃ hh : Summary (Peaks Dg) Entry, IsLocalHom (compactMonoid comb) hh ∧
       ∀ (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
         windowQuery (compactMonoid comb) (compactMeasure leafOf) (compactRoot comb emptyRoot)
-          a b w hab hb = compactRoot comb emptyRoot (hh a b w hab hb) :=
-  positionalWindow_representation _ Γ Op D _ (compactRoot comb emptyRoot) P hc hP H hfaithful
+          a b w hab hb = compactRoot comb emptyRoot a b (hh a b w hab hb) :=
+  windowScheme_representation _ Γ Op D _ (compactRoot comb emptyRoot) P hc hP H hfaithful
 
 section HonestOpener
 
-variable {M : Nat → Nat → Type}
+variable {M : Type}
 
-/-- Under the honest opener (`Log.PositionalWindow.honestOpener`) every
-    window's fold is `Realized`: the single-block certificate opens and
-    recombines to it. This is what makes the refutation below bite. -/
-theorem honestOpener_realized (Γm : PositionalMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (μ : PositionalMeasure M Entry) (w : Record Entry) (a b : Nat) (hab : a ≤ b)
-    (hb : b ≤ w.length) :
-    Realized Γm Γ (honestOpener Γm Γ μ).openBlock (positionalFold Γm μ w a b hab hb) := by
+/-- Under the honest opener (`Log.Window.honestOpener`) every window's fold
+    is `Realized`: the single-block certificate opens and recombines to it.
+    This is what makes the refutation below bite. -/
+theorem honestOpener_realized (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (μ : Entry × Nat → M) (w : Record Entry) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length) :
+    Realized Γm Γ (honestOpener Γm Γ μ).openBlock a b (indexedFold Γm μ w a b) := by
   have hp : (a, b - a).1 + (a, b - a).2 ≤ w.length := by
     show a + (b - a) ≤ w.length; omega
-  let c : Cert M := [⟨(a, b - a), Log.PositionalWindow.blockFold Γm μ w (a, b - a) hp⟩]
-  have hcons : Consecutive (c.map Sigma.fst) a := ⟨rfl, trivial⟩
-  have heq : a + sumLen c = b := by
-    show a + ((b - a) + 0) = b; omega
-  have hmem : ∀ p ∈ c, p = ⟨(a, b - a), Log.PositionalWindow.blockFold Γm μ w (a, b - a) hp⟩ :=
-    fun p hp' => List.mem_singleton.mp hp'
-  refine ⟨w, c, hcons, heq, ?_, ?_⟩
+  refine ⟨w, [((a, b - a), blockFold Γm μ w (a, b - a))], ⟨rfl, trivial⟩,
+    by show a + ((b - a) + 0) = b; omega, ?_, ?_⟩
   · intro p hp'
-    rw [hmem p hp']
+    rw [List.mem_singleton.mp hp']
     exact ⟨w, hp, rfl, rfl⟩
-  · exact boundaryRecombine_honest Γm μ w c a b hcons heq
-      (fun p hp' => by rw [hmem p hp']; exact ⟨hp, rfl⟩) hb
+  · show foldAll Γm Prod.snd [((a, b - a), blockFold Γm μ w (a, b - a))] = _
+    rw [foldAll_singleton]
+    show indexedFold Γm μ w a (a + (b - a)) = _
+    rw [show a + (b - a) = b by omega]
 
 end HonestOpener
 
@@ -644,24 +672,18 @@ theorem compactRoot_not_nonOverRevealing :
           (compactMeasure id)).openBlock
         (compactRoot (fun _ _ => true) true) := by
   intro H
-  have hw1 : 3 ≤ ([true, true, true] : Record Bool).length := by decide
-  have hw2 : 3 ≤ ([true, true, false] : Record Bool).length := by decide
-  have hv1 : (positionalFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
-      [true, true, true] 0 3 (Nat.zero_le 3) hw1).1 = [((0, 2), true), ((2, 1), true)] := by
-    rw [positionalFold_eq_aux (n := 3)]; decide +revert
-  have hv2 : (positionalFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
-      [true, true, false] 0 3 (Nat.zero_le 3) hw2).1 = [((0, 2), true), ((2, 1), false)] := by
-    rw [positionalFold_eq_aux (n := 3)]; decide +revert
+  have hv1 : (indexedFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
+      [true, true, true] 0 3).1 = [((0, 2), true), ((2, 1), true)] := by decide +kernel
+  have hv2 : (indexedFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
+      [true, true, false] 0 3).1 = [((0, 2), true), ((2, 1), false)] := by decide +kernel
   have h1 := honestOpener_realized (compactMonoid (fun _ _ : Bool => true)) idCommitment
-    (compactMeasure id) [true, true, true] 0 3 (Nat.zero_le 3) hw1
+    (compactMeasure id) [true, true, true] 0 3 (Nat.zero_le 3) (by decide)
   have h2 := honestOpener_realized (compactMonoid (fun _ _ : Bool => true)) idCommitment
-    (compactMeasure id) [true, true, false] 0 3 (Nat.zero_le 3) hw2
-  have hroot : compactRoot (fun _ _ => true) true
-      (positionalFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
-        [true, true, true] 0 3 (Nat.zero_le 3) hw1)
-      = compactRoot (fun _ _ => true) true
-      (positionalFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id)
-        [true, true, false] 0 3 (Nat.zero_le 3) hw2) := by
+    (compactMeasure id) [true, true, false] 0 3 (Nat.zero_le 3) (by decide)
+  have hroot : compactRoot (fun _ _ => true) true 0 3
+      (indexedFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id) [true, true, true] 0 3)
+      = compactRoot (fun _ _ => true) true 0 3
+      (indexedFold (compactMonoid (fun _ _ : Bool => true)) (compactMeasure id) [true, true, false] 0 3) := by
     unfold compactRoot
     rw [hv1, hv2]
     rfl
@@ -672,7 +694,8 @@ theorem compactRoot_not_nonOverRevealing :
 /-! ## A non-vacuity witness for `PeakBinding`
 
 `PeakBinding` has a witness here, as the opener's hypotheses have
-`honestOpener` (`Log.PositionalWindow`). This section exhibits one, over the plainest carrier available: the digest of a window
+`honestOpener` (`Log.Window`). This section exhibits one, over the
+plainest carrier available: the digest of a window
 simply **is** the window's own entries. `leafOf e := [e]` places one entry
 as its own singleton digest; `comb := (· ++ ·)` recombines two digests by
 concatenation, so `compactMonoid`'s merge cascade — which reshuffles peaks
@@ -760,53 +783,47 @@ theorem foldlInsertMerge_reverse_append :
         = peakEntries s.reverse ++ peakEntries (item :: tl)
       rw [peakEntries_cons, List.append_assoc]
 
-/-- **`compactOp` is concatenation, read through `peakEntries`.** The merge
-    cascade `compactOp` runs never drops or reorders a digest — it only
-    ever recombines two adjacent ones by `comb` — so at this `comb` the
-    whole operation is exactly `List.append` of the two ranges' own
-    concatenated entries. -/
-theorem compactOp_peakEntries {a b c : Nat}
-    (x : CompactRange (List Entry) a b) (y : CompactRange (List Entry) b c) :
-    peakEntries (compactOp (fun d1 d2 : List Entry => d1 ++ d2) x y).1
-      = peakEntries x.1 ++ peakEntries y.1 := by
-  show peakEntries (y.1.foldl (insertMerge (fun d1 d2 : List Entry => d1 ++ d2)) x.1.reverse).reverse
-    = peakEntries x.1 ++ peakEntries y.1
-  rw [foldlInsertMerge_reverse_append y.1 x.1.reverse, List.reverse_reverse]
+/-- **`merge` is concatenation, read through `peakEntries`.** The carry
+    cascade `merge` runs never drops or reorders a digest — it only ever
+    recombines two adjacent ones by `comb` — so at this `comb` the whole
+    operation is exactly `List.append` of the two lists' own concatenated
+    entries. -/
+theorem merge_peakEntries (l l' : List (Block × List Entry)) :
+    peakEntries (merge (fun d1 d2 : List Entry => d1 ++ d2) l l')
+      = peakEntries l ++ peakEntries l' := by
+  show peakEntries (l'.foldl (insertMerge (fun d1 d2 : List Entry => d1 ++ d2)) l.reverse).reverse
+    = peakEntries l ++ peakEntries l'
+  rw [foldlInsertMerge_reverse_append l' l.reverse, List.reverse_reverse]
 
 /-- **The fold reconstructs the slice, in width form.** Induction on the
-    width, mirroring `positionalFoldAux`'s own recursion: the empty window
-    concatenates to nothing, and one more entry concatenates one more
-    entry — `slice_succ` read backwards. -/
-theorem compactFoldAux_peakEntries (w : Record Entry) (a n : Nat) (hb : a + n ≤ w.length) :
-    peakEntries (positionalFoldAux (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
-        (compactMeasure (fun e : Entry => [e])) w a n hb).1
-      = slice w a (a + n) := by
-  induction n with
-  | zero =>
-      show peakEntries (compactE (List Entry) a).1 = slice w a a
-      rw [slice_self]
+    width: the empty window concatenates to nothing, and one more entry
+    concatenates one more entry — `slice_succ` read backwards. -/
+theorem compactFold_peakEntries_aux (w : Record Entry) (a : Nat) :
+    ∀ n, a + n ≤ w.length →
+      peakEntries (indexedFold (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
+        (compactMeasure (fun e : Entry => [e])) w a (a + n)).1 = slice w a (a + n)
+  | 0, _ => by
+      show peakEntries (indexedFold (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
+        (compactMeasure (fun e : Entry => [e])) w a a).1 = slice w a a
+      rw [indexedFold_self, slice_self]
       rfl
-  | succ n ih =>
-      have hY : peakEntries (compactMeasure (fun e : Entry => [e]) (a + n)
-          (w[a + n]'(by omega))).1 = [w[a + n]'(by omega)] :=
-        peakEntries_singleton _
-      show peakEntries (compactOp (fun d1 d2 : List Entry => d1 ++ d2)
-          (positionalFoldAux (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
-            (compactMeasure (fun e : Entry => [e])) w a n (by omega))
-          (compactMeasure (fun e : Entry => [e]) (a + n) (w[a + n]'(by omega)))).1
-        = slice w a (a + n + 1)
-      rw [compactOp_peakEntries, ih (by omega), hY, slice_succ w (Nat.le_add_right a n) (by omega)]
+  | n + 1, hb => by
+      show peakEntries (indexedFold (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
+        (compactMeasure (fun e : Entry => [e])) w a (a + n + 1)).1 = slice w a (a + n + 1)
+      rw [indexedFold_succ _ _ w (Nat.le_add_right a n) (by omega)]
+      show peakEntries (merge _ _ [((a + n, 1), [w[a + n]'(by omega)])]) = _
+      rw [merge_peakEntries, compactFold_peakEntries_aux w a n (by omega), peakEntries_singleton,
+        slice_succ w (Nat.le_add_right a n) (by omega)]
 
 /-- **The prefix's compact summary determines the prefix.** Over this
     carrier, a window's peak list concatenates back to exactly the entries
-    it covers — `compactFoldAux_peakEntries` at the `[a, b)` shape. -/
+    it covers. -/
 theorem compactPrefix_peakEntries_eq_slice (w : Record Entry) (a b : Nat) (hab : a ≤ b)
     (hb : b ≤ w.length) :
-    peakEntries (positionalFold (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
-        (compactMeasure (fun e : Entry => [e])) w a b hab hb).1 = slice w a b := by
+    peakEntries (indexedFold (compactMonoid (fun d1 d2 : List Entry => d1 ++ d2))
+        (compactMeasure (fun e : Entry => [e])) w a b).1 = slice w a b := by
   obtain ⟨n, rfl⟩ := Nat.le.dest hab
-  rw [positionalFold_eq_aux]
-  exact compactFoldAux_peakEntries w a n hb
+  exact compactFold_peakEntries_aux w a n hb
 
 /-- **`PeakBinding` is satisfiable.** Two records whose `[0, n)` compact
     summaries agree, over the digest type `List Entry` with `leafOf e :=
@@ -869,7 +886,7 @@ end PeakBindingWitness
 /-! ## `RootInjective` does not transfer to this carrier
 
 Bagging this carrier's peaks by `comb := (· ++ ·)` is *not* injective on
-`CompactRange (List Entry) a b`, for a structural reason that has nothing
+the compact ranges of a window, for a structural reason that has nothing
 to do with any hash collision: `ValidCompact` constrains a compact range's
 **block list** — offsets, lengths, alignment — but places no constraint
 whatever on a peak's **digest**. The two peaks of a `[0, 3)` range (sizes
@@ -881,7 +898,7 @@ list — `[e], [e, e]` and `[e, e], [e]` both bag to `[e, e, e]` — giving two
 distinct compact ranges with the same root. This is not the
 `compactRoot_not_nonOverRevealing` failure mode (a genuine collision of
 `comb` on honestly-folded digests): it fails even granting `comb` itself
-injective, because the *dishonest* elements of `CompactRange` — digests no
+injective, because the *dishonest* compact ranges — digests no
 fold ever produces — are exactly what `RootInjective` is required to
 distinguish and `PeakBinding` above was never asked to.
 
@@ -912,17 +929,14 @@ theorem entriesComb_not_rootInjective :
       ((2, 1), ([()] : List Unit))] : List (Block × List Unit)) 0 3 :=
     ⟨by decide, ⟨rfl, rfl, trivial⟩, by decide, by decide, halignBlocks, ⟨by decide, trivial⟩⟩
   intro H
-  have heq := H (⟨_, hx⟩ : CompactRange (List Unit) 0 3) ⟨_, hy⟩ rfl
-  have hval : ([((0, 2), ([()] : List Unit)), ((2, 1), [(), ()])] : List (Block × List Unit))
-      = [((0, 2), [(), ()]), ((2, 1), [()])] := congrArg Subtype.val heq
-  exact absurd hval (by decide)
+  exact absurd (H 0 3 _ _ hx hy rfl) (by decide)
 
 end RootInjectiveNonWitness
 
 /-! ## `RootInjective` is satisfiable
 
 `entriesComb_not_rootInjective` refuted one carrier; it left the hypothesis
-itself unexamined. `Log.PositionalBoundary.ValidCompact.blocks_unique`
+itself unexamined. `Log.CompactRange.ValidCompact.blocks_unique`
 closes that question at the source: two compact ranges of the same
 `[a, b)` always share a block list, so *any* combiner whose bagging can
 recover the digests at that shared shape makes `RootInjective` hold. A
@@ -1021,9 +1035,8 @@ theorem bagPeaks_freeDigest_inj {Entry : Type} :
     *nothing*; `entriesComb_not_rootInjective` above only ruled out one
     particular (non-injective) combiner. -/
 theorem freeDigest_rootInjective (Entry : Type) :
-    RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty := by
-  intro a b x y hroot
-  exact Subtype.ext (bagPeaks_freeDigest_inj (ValidCompact.blocks_unique x.2 y.2) hroot)
+    RootInjective (Dg := FreeDigest Entry) FreeDigest.node FreeDigest.empty :=
+  fun _ _ _ _ hl hl' hroot => bagPeaks_freeDigest_inj (ValidCompact.blocks_unique hl hl') hroot
 
 end RootInjectiveWitness
 
@@ -1036,15 +1049,13 @@ open Factoring
 /-- The cost bound's hypotheses are met by the honest opener over the
     identity commitment and the binary cover: an accepted count certificate
     costs at most the cover's openings times `log₂ (b − a) + 1` bits. -/
-example (p : Nat → Bool) (a b : Nat) (w : Record Nat)
-    (c : List (Σ _ : Log.Window.Block, Nat))
-    (hacc : (Log.PositionalWindow.positionalWindowScheme
-      (Log.Positional.flat Log.PositionalWindow.countMonoid) Log.idCommitment
-      (Log.PositionalWindow.honestOpener _ Log.idCommitment (Log.PositionalWindow.countMeasure p))
-      Log.Window.binaryCover Bool (Log.PositionalWindow.countMeasure p) (fun n => n)
-      a b 3 (fun _ => True) (fun _ _ _ hp => ⟨_, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
+example (p : Nat → Bool) (a b : Nat) (w : Record Nat) (c : Log.Boundary.Cert Nat)
+    (hacc : (Log.Window.windowScheme Log.Window.countMonoid Log.idCommitment
+      (Log.Window.honestOpener _ Log.idCommitment (Log.Window.countMeasure p))
+      Log.Window.binaryCover Bool (Log.Window.countMeasure p) (fun _ _ n => n)
+      a b 3 (fun _ => True) (fun w _ _ hp => ⟨w, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V
       (Log.idCommitment.C w) c) :
-    Log.PositionalWindow.certCost (fun _ _ n => Nat.log2 n + 1) c ≤
+    Log.Window.certCost (fun n => Nat.log2 n + 1) c ≤
       Log.Window.binaryCover.bound a b * (Nat.log2 (b - a) + 1) :=
-  Log.PositionalWindow.count_certCost Log.idCommitment _ p _ Bool (fun n => n) a b 3 _ _
-    (fun _ _ _ _ => trivial) (Log.PositionalWindow.honestOpener_sound _ _ _) w c hacc
+  Log.Window.count_certCost Log.idCommitment _ p _ Bool (fun _ _ n => n) a b 3 _ _
+    (fun _ _ _ _ => trivial) (Log.Window.honestOpener_sound _ _ _) w c hacc

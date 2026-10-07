@@ -1,62 +1,51 @@
-import Log.Positional
+import Log.Indexed
+import Log.Window
 
 /-!
-# Log.CompactRange — the compact range, a positional monoid
+# Log.CompactRange — the compact range, a monoid over indexed entries
 
 A compact range summarizes `[a, b)` by the peaks of the perfect subtrees
 that tile it, the shape of a Merkle Mountain Range and of Certificate
-Transparency's tree. Its carrier's type varies with the window.
+Transparency's tree: aligned dyadic blocks, each carrying a digest
+(`ValidCompact`).
 
-A summary that ignores positions cannot be the compact range, for one
-reason, translation invariance: no fold over raw entries, over any monoid,
-measure or finalizer, determines even a window's peak count
-(`peak_count_not_flat`). The merge that reads positions, combining two
-peaks only when they are dyadic siblings (`Sibling`, `insertMerge`), is a
-positional monoid (`compactMonoid`): associativity is confluence of the
-rewrite system "merge an adjacent sibling pair", proved here by Newman's
-lemma since `Core` and `Log` carry no rewriting library
-(`compactOp_assoc`). Its summary is small: at most `2 * Nat.log2 (b - a) + 1`
-peaks (`compactRange_length_le`), and `Nat.log2 b + 1` for a prefix
-(`compactRange_prefix_le`), the bounds `Log.Window` proves for its greedy
-and binary covers. Its block list is unique (the last section).
+A summary of raw entries cannot be the compact range, for one reason,
+translation invariance: no fold over raw entries, over any monoid, measure or
+finalizer, determines even a window's peak count (`peak_count_not_flat`).
+Over indexed entries it is a fold (`compactMonoid`, `compactMeasure`): an
+entry `e` at index `i` is the one-peak list `[((i, 1), leafOf e)]`, and two
+peak lists combine by `merge`, which carries two peaks into one exactly when
+they are dyadic siblings (`Sibling`), a test that reads the peaks' own
+offsets. Every window then folds to its compact range (`compactFold_valid`).
 
-The declarations keep the namespace `Log.PositionalBoundary`, where the
-boundary theorem that uses them is stated.
+The carrier is the peak lists in normal form (`Normal`: positive blocks, no
+merge left to fire), and `merge` is defined on every pair of them, adjacent
+or not; a fold only ever merges adjacent windows. The genuine content is
+associativity: a carry can cascade, and two association orders run the
+cascade against differently shaped intermediate lists. They agree because
+the rewrite system "merge an adjacent sibling pair" is confluent, proved here
+by Newman's lemma since `Core` and `Log` carry no rewriting library
+(`merge_assoc`). The summary is small: at most `2 * Nat.log2 (b - a) + 1`
+peaks (`ValidCompact.length_le`), and `Nat.log2 b + 1` for a prefix
+(`ValidCompact.prefix_length_le`), the bounds `Log.Window` proves for its
+greedy and binary covers. Its block list is unique (the last section).
 -/
 
-namespace Log
-namespace PositionalBoundary
+namespace Log.CompactRange
 
 open Factoring
-open Log.Window (Block Consecutive Aligned)
-open Log.Positional
+open Log.Window (Block Consecutive Aligned consecutive_append consecutive_append_inv)
+open Log.Indexed
 
 variable {Entry : Type}
 
-/-! ## The position-aware compact range
+/-! ## Siblings, and the carry
 
 The merge reads positions: `Sibling` checks dyadic alignment, using a peak's
-own recorded offset, before combining two peaks, not size alone. The
-resulting structure is a `PositionalMonoid`: `compactMonoid` below
-constructs it, generic in a digest type and a combine function.
-`NoAdjacentSiblings` rules out the *obvious* way to blow up the
-summary (no run of same-size adjacent peaks survives uncombined); the count
-itself is bounded in the section after this one, "The compact range's size
-bound", at `2 * Nat.log2 (b - a) + 1` peaks.
-
-Associativity is the genuine content: `op x y`'s "carry" from adjacent
-same-size aligned peaks can cascade — combining `x`'s tail with `y`'s head
-may create a new peak that is itself a sibling of `x`'s *next* peak, and so
-on — and two different association orders run this cascade against
-differently-shaped intermediate lists. The two orders provably reach the
-same final answer, but *why* is a genuine fact about the rewrite system
-"merge an adjacent sibling pair," not a bookkeeping identity: at most one
-merge is ever available at a given adjacent position (parity rules out two
-overlapping redexes, `sibling_not_both`), so any two ways of applying
-available merges to the same starting list commute and converge to the same
-irreducible result — confluence, proved below from scratch (`confluence`)
-since this Mathlib-free codebase carries no general rewriting library, then
-specialized to the merge step (`MergeStep`) and used to close `assoc`. -/
+own recorded offset, before combining two peaks, not size alone.
+`NoAdjacentSiblings` says no merge is left to fire, and `ValidCompact` says a
+peak list is the compact range of a window: the canonical decomposition into
+maximal aligned perfect subtrees. -/
 
 /-- Two blocks are **siblings**: adjacent, equal size, and the pair's own
     combined start is aligned to twice that size — exactly the two children
@@ -213,34 +202,6 @@ theorem List.getLast?_append_singleton (l : List Block) (blk : Block) :
     cases tl with
     | nil => rfl
     | cons hd2 tl2 => simpa using ih
-
-/-- Two `Consecutive`-laid-out block lists concatenate to a
-    `Consecutive`-laid-out one — the block-level (position/length only, no
-    `M`) fact `recombine_append`'s own `Consecutive` side condition reduces
-    to. -/
-theorem consecutive_append :
-    ∀ (l1 l2 : List Block) (a : Nat), Consecutive l1 a →
-      Consecutive l2 (a + (l1.map Prod.snd).sum) → Consecutive (l1 ++ l2) a
-  | [], l2, a, _, h2 => by simpa using h2
-  | blk :: rest, l2, a, h1, h2 => by
-      obtain ⟨hoff, hrest⟩ := h1
-      subst hoff
-      refine ⟨rfl, ?_⟩
-      have hsum : ((blk :: rest).map Prod.snd).sum = blk.2 + (rest.map Prod.snd).sum := rfl
-      rw [hsum, ← Nat.add_assoc] at h2
-      exact consecutive_append rest l2 (blk.1 + blk.2) hrest h2
-
-/-- `Consecutive` un-appends: the inverse of `consecutive_append`. -/
-theorem consecutive_append_inv : ∀ (l1 l2 : List Block) (a : Nat), Consecutive (l1 ++ l2) a →
-    Consecutive l1 a ∧ Consecutive l2 (a + (l1.map Prod.snd).sum)
-  | [], l2, a, h => ⟨trivial, by simpa using h⟩
-  | blk :: rest, l2, a, h => by
-      obtain ⟨hoff, hrest⟩ := h
-      obtain ⟨ih1, ih2⟩ := consecutive_append_inv rest l2 (a + blk.2) hrest
-      refine ⟨⟨hoff, ih1⟩, ?_⟩
-      have hsum : a + ((blk :: rest).map Prod.snd).sum = (a + blk.2) + (rest.map Prod.snd).sum := by
-        simp only [List.map_cons, List.sum_cons]; omega
-      rwa [hsum]
 
 /-- **Extending a compact range by one more block.** Given `l` valid for
     `[a, b)` and a new block starting exactly at `b`, appending it stays
@@ -442,40 +403,93 @@ theorem foldl_insertMerge_self (comb : D → D → D) (l : List (Block × D))
   have := foldl_insertMerge_no_merge comb l [] (by simpa using h)
   simpa using this
 
-/-- A compact range of `[a, b)`, carrying a digest of type `D` at each
-    peak: `ValidCompact`'s own witness type. -/
-abbrev CompactRange (D : Type) (a b : Nat) := {l : List (Block × D) // ValidCompact l a b}
+/-! ## The merge, and the normal form
 
-/-- The empty compact range, of the empty window `[a, a)`. -/
-def compactE (D : Type) (a : Nat) : CompactRange D a a := ⟨[], ValidCompact.nil a⟩
+`merge l l'` reverses `l` into a stack and inserts `l'`'s peaks one at a
+time, `insertMerge` carrying wherever the stack's top and the next peak are
+siblings. On two adjacent compact ranges it is the compact range of their
+union (`ValidCompact.merge`). Siblings are adjacent, so peaks that do not
+meet are kept side by side, and `merge` is defined on every pair of lists. A
+list is in normal form (`Normal`) when every block has positive length and
+no merge is left to fire; merging normal lists keeps them normal
+(`merge_normal`). -/
 
-/-- **The compact range's own composition.** Reverse `x` into a stack ending
-    at `b`, insert `y`'s blocks one at a time — `insertMerge` carries where
-    alignment permits, `foldInsertMerge_preserves` is why the result is a
-    genuine compact range of `[a, c)`. -/
-def compactOp (comb : D → D → D) {a b c : Nat} (x : CompactRange D a b) (y : CompactRange D b c) :
-    CompactRange D a c :=
-  ⟨(y.1.foldl (insertMerge comb) x.1.reverse).reverse,
-    foldInsertMerge_preserves comb y.1 (s := x.1.reverse) (a := a) (y := b) (c := c)
-      (by rw [List.reverse_reverse]; exact x.2) y.2⟩
+/-- Merge the peaks of `l'` into `l`, carrying sibling pairs. -/
+def merge (l l' : List (Block × D)) : List (Block × D) :=
+  (l'.foldl (insertMerge comb) l.reverse).reverse
 
-theorem compactOp_id_left (comb : D → D → D) {a b : Nat} (y : CompactRange D a b) :
-    compactOp comb (compactE D a) y = y := by
-  apply Subtype.ext
-  show (y.1.foldl (insertMerge comb) ([] : List (Block × D)).reverse).reverse = y.1
-  rw [List.reverse_nil]
-  obtain ⟨_, _, _, _, _, hns⟩ := y.2
-  rw [foldl_insertMerge_self comb y.1 hns, List.reverse_reverse]
+/-- **Adjacent compact ranges merge to the compact range of their union.** -/
+theorem ValidCompact.merge {l l' : List (Block × D)} {a b c : Nat} (h : ValidCompact l a b)
+    (h' : ValidCompact l' b c) : ValidCompact (merge comb l l') a c :=
+  foldInsertMerge_preserves comb l' (s := l.reverse) (by rw [List.reverse_reverse]; exact h) h'
 
-theorem compactOp_id_right (comb : D → D → D) {a b : Nat} (x : CompactRange D a b) :
-    compactOp comb x (compactE D b) = x := by
-  apply Subtype.ext
-  show (([] : List (Block × D)).foldl (insertMerge comb) x.1.reverse).reverse = x.1
-  rw [List.foldl_nil, List.reverse_reverse]
+/-- A peak list in normal form: every block of positive length, and no two
+    adjacent blocks siblings, so no merge is left to fire. -/
+def Normal (l : List (Block × D)) : Prop :=
+  (∀ blk ∈ l.map Prod.fst, blk.2 > 0) ∧ NoAdjacentSiblings (l.map Prod.fst)
+
+theorem ValidCompact.normal {l : List (Block × D)} {a b : Nat} (h : ValidCompact l a b) :
+    Normal l :=
+  ⟨h.2.2.2.1, h.2.2.2.2.2⟩
+
+/-- `insertMerge` keeps a normal stack normal: a push checks the seam, and a
+    carry recurses on the rest of the stack with a positive merged block. -/
+theorem insertMerge_normal :
+    ∀ (s : List (Block × D)) (item : Block × D), Normal s.reverse → item.1.2 > 0 →
+      Normal (insertMerge comb s item).reverse
+  | [], item, _, hpos => by
+      rw [insertMerge_nil]
+      refine ⟨?_, trivial⟩
+      intro blk hblk
+      simp only [List.reverse_singleton, List.map_cons, List.map_nil, List.mem_singleton] at hblk
+      subst hblk; exact hpos
+  | (blk0, d0) :: rest, item, hs, hpos => by
+      have hmap : (((blk0, d0) :: rest : List (Block × D)).reverse).map Prod.fst
+          = rest.reverse.map Prod.fst ++ [blk0] := by simp
+      obtain ⟨hspos, hsns⟩ := hs
+      rw [hmap] at hspos hsns
+      have hpos0 : blk0.2 > 0 := hspos blk0 (by simp)
+      by_cases hsib : Sibling blk0 item.1
+      · rw [insertMerge_sibling comb blk0 d0 rest item hsib]
+        refine insertMerge_normal rest _ ⟨fun blk hblk => hspos blk (List.mem_append_left _ (by
+          simpa using hblk)), by simpa using NoAdjacentSiblings_dropLast hsns⟩ ?_
+        show 2 * blk0.2 > 0
+        omega
+      · rw [insertMerge_not_sibling comb blk0 d0 rest item hsib]
+        have hmap2 : ((item :: (blk0, d0) :: rest : List (Block × D)).reverse).map Prod.fst
+            = (rest.reverse.map Prod.fst ++ [blk0]) ++ [item.1] := by simp
+        refine ⟨?_, ?_⟩
+        · rw [hmap2]
+          intro blk hblk
+          rcases List.mem_append.mp hblk with h | h
+          · exact hspos blk h
+          · simp only [List.mem_singleton] at h; subst h; exact hpos
+        · rw [hmap2]
+          refine hsns.append trivial ?_
+          intro x hx y hy
+          rw [List.getLast?_append_singleton] at hx
+          have hx' : blk0 = x := by simpa using hx
+          have hy' : item.1 = y := by simpa using hy
+          subst hx'; subst hy'
+          exact hsib
+
+theorem foldl_insertMerge_normal :
+    ∀ (l s : List (Block × D)), Normal s.reverse → (∀ blk ∈ l.map Prod.fst, blk.2 > 0) →
+      Normal (l.foldl (insertMerge comb) s).reverse
+  | [], _, hs, _ => hs
+  | item :: tl, s, hs, hpos => by
+      rw [List.foldl_cons]
+      exact foldl_insertMerge_normal tl _
+        (insertMerge_normal comb s item hs (hpos item.1 (List.mem_map_of_mem List.mem_cons_self)))
+        (fun blk hblk => hpos blk (by simp only [List.map_cons]; exact List.mem_cons_of_mem _ hblk))
+
+theorem merge_normal {l l' : List (Block × D)} (h : Normal l) (h' : Normal l') :
+    Normal (merge comb l l') :=
+  foldl_insertMerge_normal comb l' l.reverse (by rw [List.reverse_reverse]; exact h) h'.1
 
 /-! ### Associativity, via confluence
 
-`compactOp`'s two association orders run the merge cascade against
+`merge`'s two association orders run the carry cascade against
 differently-shaped intermediate lists; they provably reach the same answer,
 but *why* is confluence of the rewrite system "merge an adjacent sibling
 pair," not a bookkeeping identity. `MergeStep` is one such rewrite; two
@@ -659,15 +673,15 @@ theorem mergeStep_confluent : ∀ {l l1 l2 : List (Block × D)},
   confluence (MergeStep comb) List.length (fun _ _ => MergeStep.length_lt comb)
     (fun h1 h2 => mergeStep_diamond comb h1 h2)
 
-/-! ### `compactOp` reaches the confluent normal form
+/-! ### `merge` reaches the confluent normal form
 
-`insertMerge_reaches`/`foldInsertMerge_reaches` show `compactOp`'s own
+`insertMerge_reaches`/`foldInsertMerge_reaches` show `merge`'s own
 computation *is* a genuine `RTC (MergeStep comb)` reduction from the raw
-concatenation; `mergeStep_irreducible` shows a `ValidCompact` list admits no
+concatenation; `mergeStep_irreducible` shows a normal list admits no
 further step; together with `mergeStep_confluent` and context-closure
 (`RTC.append_left`/`RTC.append_right`, list `++` unaffected) they give
-`compactOp`'s associativity: both association orders reach the same
-irreducible normal form from `x.1 ++ y.1 ++ z.1`. -/
+`merge`'s associativity: both association orders reach the same
+irreducible normal form from `x ++ y ++ z`. -/
 
 theorem MergeStep.append_right {l l' : List (Block × D)} (h : MergeStep comb l l')
     (suf : List (Block × D)) : MergeStep comb (l ++ suf) (l' ++ suf) := by
@@ -735,36 +749,33 @@ theorem insertMerge_reaches (s : List (Block × D)) (hspos : ∀ blk ∈ s.map P
       rw [hrev]
       exact RTC.refl _
 
-/-- **The fold-level reduction.** `compactOp`'s own computation — the
-    `insertMerge` cascade folded over the second range's blocks — is a
-    genuine `RTC (MergeStep comb)` reduction from the raw concatenation of
-    the two ranges' block lists. -/
+/-- **The fold-level reduction.** Inserting a list of positive peaks into a
+    normal stack is a genuine `RTC (MergeStep comb)` reduction from the raw
+    concatenation. -/
 theorem foldInsertMerge_reaches :
-    ∀ (l2 s : List (Block × D)) {a y c : Nat}, ValidCompact s.reverse a y → ValidCompact l2 y c →
+    ∀ (l2 s : List (Block × D)), Normal s.reverse → (∀ blk ∈ l2.map Prod.fst, blk.2 > 0) →
       RTC (MergeStep comb) (s.reverse ++ l2) (l2.foldl (insertMerge comb) s).reverse
-  | [], s, a, y, c, _, _ => by simpa using RTC.refl (s.reverse)
-  | (blk, d) :: tl, s, a, y, c, hs, hl2 => by
-      obtain ⟨hoff, hpos, halign, htl⟩ := ValidCompact_cons_inv hl2
+  | [], s, _, _ => by simpa using RTC.refl (s.reverse)
+  | (blk, d) :: tl, s, hs, hpos => by
       have hsposb : ∀ blk ∈ s.map Prod.fst, blk.2 > 0 := by
         intro blk' hblk'
-        exact hs.2.2.2.1 blk' (by rw [List.map_reverse, List.mem_reverse]; exact hblk')
+        exact hs.1 blk' (by rw [List.map_reverse, List.mem_reverse]; exact hblk')
       have hstep1 := insertMerge_reaches comb s hsposb (blk, d)
       have hstep1' : RTC (MergeStep comb) (s.reverse ++ [(blk, d)] ++ tl)
           ((insertMerge comb s (blk, d)).reverse ++ tl) := by
         simpa using RTC.append_right comb hstep1 tl
-      have hs2 := insertMerge_preserves comb s (d := d) hs hpos halign hoff
-      have hstep2 := foldInsertMerge_reaches tl (insertMerge comb s (blk, d)) hs2 htl
+      have hs2 := insertMerge_normal comb s (blk, d) hs (hpos blk (by simp))
+      have hstep2 := foldInsertMerge_reaches tl (insertMerge comb s (blk, d)) hs2
+        (fun blk' h => hpos blk' (by simp only [List.map_cons]; exact List.mem_cons_of_mem _ h))
       have hchain := RTC.trans hstep1' hstep2
       have hlisteq : s.reverse ++ [(blk, d)] ++ tl = s.reverse ++ ((blk, d) :: tl) := by simp
       rw [hlisteq] at hchain
       simpa [List.foldl_cons] using hchain
 
-/-- **`compactOp` reaches from the raw concatenation.** `x.1 ++ y.1` reduces
-    to `(compactOp comb x y).1` by a genuine `RTC (MergeStep comb)` chain. -/
-theorem compactOp_reaches {a b c : Nat} (x : CompactRange D a b) (y : CompactRange D b c) :
-    RTC (MergeStep comb) (x.1 ++ y.1) (compactOp comb x y).1 := by
-  have := foldInsertMerge_reaches comb y.1 x.1.reverse (a := a) (y := b) (c := c)
-    (by rw [List.reverse_reverse]; exact x.2) y.2
+/-- **`merge` reaches from the raw concatenation.** -/
+theorem merge_reaches {l l' : List (Block × D)} (h : Normal l) (h' : Normal l') :
+    RTC (MergeStep comb) (l ++ l') (merge comb l l') := by
+  have := foldInsertMerge_reaches comb l' l.reverse (by rw [List.reverse_reverse]; exact h) h'.1
   simpa using this
 
 /-- **A `MergeStep` never applies to a sibling-free list.** `NoAdjacentSiblings`
@@ -784,62 +795,86 @@ theorem RTC_irreducible_eq {l w : List (Block × D)}
   | refl => rfl
   | head hstep _ => exact absurd hstep (hirr _)
 
-/-- **`compactOp` is associative.** Both association orders reach an
-    irreducible list from the same starting concatenation `x.1 ++ y.1 ++
-    z.1` — `compactOp_reaches` chained with context-closure on one side,
-    `foldInsertMerge_preserves`'s own `NoAdjacentSiblings` making both ends
-    irreducible — so `mergeStep_confluent` forces them equal. -/
-theorem compactOp_assoc {a b c d : Nat} (x : CompactRange D a b) (y : CompactRange D b c)
-    (z : CompactRange D c d) :
-    compactOp comb (compactOp comb x y) z = compactOp comb x (compactOp comb y z) := by
-  apply Subtype.ext
-  have hleft : RTC (MergeStep comb) (x.1 ++ y.1 ++ z.1) (compactOp comb (compactOp comb x y) z).1 := by
-    have h1 : RTC (MergeStep comb) (x.1 ++ y.1) (compactOp comb x y).1 := compactOp_reaches comb x y
-    have h2 : RTC (MergeStep comb) ((x.1 ++ y.1) ++ z.1) ((compactOp comb x y).1 ++ z.1) :=
-      RTC.append_right comb h1 z.1
-    have h3 : RTC (MergeStep comb) ((compactOp comb x y).1 ++ z.1) (compactOp comb (compactOp comb x y) z).1 :=
-      compactOp_reaches comb (compactOp comb x y) z
-    have := RTC.trans h2 h3
+/-- **`merge` is associative on normal lists.** Both association orders
+    reach a normal, hence irreducible, list from the same concatenation
+    `x ++ y ++ z` (`merge_reaches`, with context closure on one side), so
+    `mergeStep_confluent` forces them equal. -/
+theorem merge_assoc {x y z : List (Block × D)} (hx : Normal x) (hy : Normal y) (hz : Normal z) :
+    merge comb (merge comb x y) z = merge comb x (merge comb y z) := by
+  have hxy := merge_normal comb hx hy
+  have hyz := merge_normal comb hy hz
+  have hleft : RTC (MergeStep comb) (x ++ y ++ z) (merge comb (merge comb x y) z) :=
+    RTC.trans (RTC.append_right comb (merge_reaches comb hx hy) z) (merge_reaches comb hxy hz)
+  have hright : RTC (MergeStep comb) (x ++ y ++ z) (merge comb x (merge comb y z)) := by
+    have := RTC.trans (RTC.append_left comb (merge_reaches comb hy hz) x)
+      (merge_reaches comb hx hyz)
     simpa [List.append_assoc] using this
-  have hright : RTC (MergeStep comb) (x.1 ++ y.1 ++ z.1) (compactOp comb x (compactOp comb y z)).1 := by
-    have h1 : RTC (MergeStep comb) (y.1 ++ z.1) (compactOp comb y z).1 := compactOp_reaches comb y z
-    have h2 : RTC (MergeStep comb) (x.1 ++ (y.1 ++ z.1)) (x.1 ++ (compactOp comb y z).1) :=
-      RTC.append_left comb h1 x.1
-    have h3 : RTC (MergeStep comb) (x.1 ++ (compactOp comb y z).1) (compactOp comb x (compactOp comb y z)).1 :=
-      compactOp_reaches comb x (compactOp comb y z)
-    have := RTC.trans h2 h3
-    simpa [List.append_assoc] using this
-  obtain ⟨_, _, _, _, _, hnsLeft⟩ := (compactOp comb (compactOp comb x y) z).2
-  obtain ⟨_, _, _, _, _, hnsRight⟩ := (compactOp comb x (compactOp comb y z)).2
   obtain ⟨w, hw1, hw2⟩ := mergeStep_confluent comb hleft hright
-  have he1 := RTC_irreducible_eq comb (mergeStep_irreducible comb hnsLeft) hw1
-  have he2 := RTC_irreducible_eq comb (mergeStep_irreducible comb hnsRight) hw2
+  have he1 := RTC_irreducible_eq comb (mergeStep_irreducible comb (merge_normal comb hxy hz).2) hw1
+  have he2 := RTC_irreducible_eq comb (mergeStep_irreducible comb (merge_normal comb hx hyz).2) hw2
   rw [← he1, he2]
 
-/-- **The compact range is a `PositionalMonoid`.** `compactOp`'s
-    associativity and `compactE`'s identity laws, assembled, over the
-    ordered positions `PositionalMonoid`'s laws are scoped to. -/
-def compactMonoid (comb : D → D → D) : PositionalMonoid (CompactRange D) where
-  op := compactOp comb
-  e := compactE D
-  assoc := fun _ _ _ x y z => compactOp_assoc comb x y z
-  id_left := fun _ x => compactOp_id_left comb x
-  id_right := fun _ x => compactOp_id_right comb x
+/-! ## The monoid, and the fold
 
-/-- The measure placing one entry's own digest at its own position, as a
-    singleton compact range — the generating arrows `compactMonoid`'s own
-    fold recombines. -/
-def compactMeasure (leafOf : Entry → D) : PositionalMeasure (CompactRange D) Entry :=
-  fun i e => ⟨[((i, 1), leafOf e)], by
-    have hcons : Consecutive (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst) i :=
-      ⟨rfl, trivial⟩
-    have hsum : ((([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst).map Prod.snd).sum
-        = (i + 1) - i := by simp
-    have hpos : ∀ blk ∈ (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst), blk.2 > 0 := by
-      intro blk hblk; simp at hblk; subst hblk; omega
-    have halign : ∀ blk ∈ (([((i, 1), leafOf e)] : List (Block × D)).map Prod.fst), Aligned blk := by
-      intro blk hblk; simp at hblk; subst hblk; exact Or.inr ⟨0, i, by simp⟩
-    exact ⟨Nat.le_succ i, hcons, hsum, hpos, halign, trivial⟩⟩
+The carrier is the normal peak lists (`Peaks`), the unit the empty list. An
+entry `e` at index `i` is the one-peak list `[((i, 1), leafOf e)]`
+(`compactMeasure`), and every window folds to its compact range
+(`compactFold_valid`). -/
+
+/-- Peak lists in normal form, digests of type `D`. -/
+abbrev Peaks (D : Type) := {l : List (Block × D) // Normal l}
+
+/-- **The compact range's monoid.** Normal peak lists under `merge`, with the
+    empty list its unit; the identity laws are `foldl_insertMerge_self` and
+    the empty fold, associativity is `merge_assoc`. -/
+def compactMonoid (comb : D → D → D) : FoldMonoid (Peaks D) where
+  op x y := ⟨merge comb x.1 y.1, merge_normal comb x.2 y.2⟩
+  e := ⟨[], fun _ h => by simp at h, trivial⟩
+  assoc x y z := Subtype.ext (merge_assoc comb x.2 y.2 z.2)
+  id_left y := Subtype.ext (by
+    show (y.1.foldl (insertMerge comb) ([] : List (Block × D)).reverse).reverse = y.1
+    rw [List.reverse_nil, foldl_insertMerge_self comb y.1 y.2.2, List.reverse_reverse])
+  id_right x := Subtype.ext (by
+    show (([] : List (Block × D)).foldl (insertMerge comb) x.1.reverse).reverse = x.1
+    rw [List.foldl_nil, List.reverse_reverse])
+
+/-- One peak of size one at `i` is the compact range of `[i, i + 1)`. -/
+theorem ValidCompact.single (i : Nat) (d : D) : ValidCompact [((i, 1), d)] i (i + 1) := by
+  have hcons : Consecutive (([((i, 1), d)] : List (Block × D)).map Prod.fst) i := ⟨rfl, trivial⟩
+  have hsum : ((([((i, 1), d)] : List (Block × D)).map Prod.fst).map Prod.snd).sum
+      = (i + 1) - i := by simp
+  have hpos : ∀ blk ∈ (([((i, 1), d)] : List (Block × D)).map Prod.fst), blk.2 > 0 := by
+    intro blk hblk; simp at hblk; subst hblk; omega
+  have halign : ∀ blk ∈ (([((i, 1), d)] : List (Block × D)).map Prod.fst), Aligned blk := by
+    intro blk hblk; simp at hblk; subst hblk; exact Or.inr ⟨0, i, by simp⟩
+  exact ⟨Nat.le_succ i, hcons, hsum, hpos, halign, trivial⟩
+
+/-- The measure placing an entry's digest at its own index, as one peak of
+    size one. It reads the index: that is what the compact range needs and a
+    fold over raw entries cannot supply (`peak_count_not_flat`). -/
+def compactMeasure (leafOf : Entry → D) : Entry × Nat → Peaks D :=
+  fun p => ⟨[((p.2, 1), leafOf p.1)], (ValidCompact.single p.2 (leafOf p.1)).normal⟩
+
+theorem compactFold_valid_aux (leafOf : Entry → D) (w : Record Entry) (a : Nat) :
+    ∀ n, a + n ≤ w.length →
+      ValidCompact (indexedFold (compactMonoid comb) (compactMeasure leafOf) w a (a + n)).1 a (a + n)
+  | 0, _ => by
+      show ValidCompact (indexedFold (compactMonoid comb) (compactMeasure leafOf) w a a).1 a a
+      rw [indexedFold_self]
+      exact ValidCompact.nil a
+  | n + 1, hb => by
+      show ValidCompact (indexedFold (compactMonoid comb) (compactMeasure leafOf) w a (a + n + 1)).1
+        a (a + n + 1)
+      rw [indexedFold_succ _ _ w (Nat.le_add_right a n) (by omega)]
+      exact ValidCompact.merge comb (compactFold_valid_aux leafOf w a n (by omega))
+        (ValidCompact.single (a + n) _)
+
+/-- **Every window folds to its compact range.** -/
+theorem compactFold_valid (leafOf : Entry → D) (w : Record Entry) {a b : Nat} (hab : a ≤ b)
+    (hb : b ≤ w.length) :
+    ValidCompact (indexedFold (compactMonoid comb) (compactMeasure leafOf) w a b).1 a b := by
+  obtain ⟨n, rfl⟩ := Nat.le.dest hab
+  exact compactFold_valid_aux comb leafOf w a n hb
 
 /-! ### Why a compact summary reads positions: translation invariance
 
@@ -851,32 +886,30 @@ the same two entries, but the first is one aligned block of size two, one
 peak, and the second starts at an odd position, two peaks of size one. So no
 monoid, measure and finalizer over raw entries yields even the number of
 peaks of a window's compact range (`peak_count_not_flat`), whatever operation
-merges them. -/
+merges them. That is why entries carry their index. -/
 
 /-- `[0, 2)` of `[false, false, false]` is one aligned block: one peak. -/
 theorem compact_peaks_0_2 :
-    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
-      0 2 (by decide) (by decide)).1.length = 1 := by
-  rw [positionalFold_eq_aux (n := 2)]
+    (indexedFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
+      0 2).1.length = 1 := by
   decide +kernel
 
 /-- `[1, 3)` of `[false, false, false]` starts at an odd position: two peaks. -/
 theorem compact_peaks_1_3 :
-    (positionalFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
-      1 3 (by decide) (by decide)).1.length = 2 := by
-  rw [positionalFold_eq_aux (a := 1) (n := 2)]
+    (indexedFold (compactMonoid Bool.xor) (compactMeasure id) ([false, false, false] : Record Bool)
+      1 3).1.length = 2 := by
   decide +kernel
 
-/-- **No position-blind fold determines the compact range's peak count.**
+/-- **No fold over raw entries determines the compact range's peak count.**
     There is no monoid `Γm`, measure `μ` on raw entries, and finalizer `f`
     whose fold over a window's entries gives the number of peaks of that
     window's compact range: `[0, 2)` and `[1, 3)` of `[false, false, false]`
     hold the same entries and have one peak and two. -/
 theorem peak_count_not_flat :
     ¬ ∃ (M : Type) (Γm : Log.FoldMonoid M) (μ : Bool → M) (f : M → Nat),
-        ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
+        ∀ (w : Record Bool) (a b : Nat) (_hab : a ≤ b) (_hb : b ≤ w.length),
           f (Log.foldAll Γm μ (slice w a b)) =
-            (positionalFold (compactMonoid Bool.xor) (compactMeasure id) w a b hab hb).1.length := by
+            (indexedFold (compactMonoid Bool.xor) (compactMeasure id) w a b).1.length := by
   rintro ⟨M, Γm, μ, f, h⟩
   have h1 := h [false, false, false] 0 2 (by decide) (by decide)
   have h2 := h [false, false, false] 1 3 (by decide) (by decide)
@@ -915,7 +948,7 @@ the ascending step close under `log2_mono` alone.
 (`binaryCover.count` pads it to `+ 2`). It is NOT the prefix form
 `Nat.log2 (b - a) + 1`: `compact_count_not_prefix_form` exhibits `[1, 15)`
 with six peaks against `Nat.log2 14 + 1 = 4`. The prefix form does hold at
-`a = 0` (`compactRange_prefix_le`, matching `binaryCover_prefix_bound`),
+`a = 0` (`ValidCompact.prefix_length_le`, matching `binaryCover_prefix_bound`),
 because a block at offset `0` is even-aligned and the whole range descends.
 The true maximum for `b - a ≥ 2` is `2 · Nat.log2 (b - a)` (attained by
 `[1, 2^k - 1)`), one below what is proved here; closing that unit needs a
@@ -1123,18 +1156,14 @@ theorem ValidCompact.length_le {l : List (Block × D)} {a b : Nat} (h : ValidCom
     rw [hsum] at this
     omega
 
-theorem compactRange_length_le {a b : Nat} (x : CompactRange D a b) :
-    x.1.length ≤ 2 * Nat.log2 (b - a) + 1 :=
-  x.2.length_le
-
 /-- **The prefix form, at `a = 0`: `log₂ b + 1`**, matching
     `Log.Window.binaryCover_prefix_bound`. A block at offset `0` is
     even-aligned, so the whole range descends from its head. -/
-theorem compactRange_prefix_le {b : Nat} (x : CompactRange D 0 b) :
-    x.1.length ≤ Nat.log2 b + 1 := by
-  obtain ⟨_, hcons, hsum, hpos, halign, hns⟩ := x.2
-  have hlen : x.1.length = (x.1.map Prod.fst).length := by simp
-  cases hl : x.1.map Prod.fst with
+theorem ValidCompact.prefix_length_le {l : List (Block × D)} {b : Nat} (h : ValidCompact l 0 b) :
+    l.length ≤ Nat.log2 b + 1 := by
+  obtain ⟨_, hcons, hsum, hpos, halign, hns⟩ := h
+  have hlen : l.length = (l.map Prod.fst).length := by simp
+  cases hl : l.map Prod.fst with
   | nil => rw [hl] at hlen; simp only [List.length_nil] at hlen; omega
   | cons y rest =>
     rw [hl] at hcons hsum hpos halign hns hlen
@@ -1309,5 +1338,4 @@ theorem ValidCompact.blocks_unique {l₁ l₂ : List (Block × D)} {a b : Nat}
           simp only [List.map_cons, hblk1eq, hrec]
   exact H (b - a) a b l₁ l₂ rfl h₁ h₂
 
-end PositionalBoundary
-end Log
+end Log.CompactRange

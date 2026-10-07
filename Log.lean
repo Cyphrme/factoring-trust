@@ -3,10 +3,10 @@ import Log.Fold
 import Log.Witnesses
 import Log.QueryProof
 import Log.Window
-import Log.Positional
+import Log.Indexed
 import Log.CompactRange
-import Log.PositionalBoundary
-import Log.PositionalWindow
+import Log.Boundary
+import Log.WindowScheme
 import Log.BoundaryIff
 import Log.Consistency
 import Log.Calculus
@@ -27,14 +27,15 @@ by appending (`Factoring.prefixGrowth`). At that value it forces binding
 (`Factoring.prefix_commitment_binds`), erasing nothing
 (`Factoring.prefix_erases_nothing`), and, by Boundary, the shape of any
 sound, complete, non-over-revealing window scheme's summaries
-(`Log.PositionalBoundary.representation`). Its schemes take hypotheses of
+(`Log.Boundary.representation`). Its schemes take hypotheses of
 their own: the opener's soundness (`OpeningSound`) and the finalizer's
 non-over-revealing conditions (`NonOverRevealing`, `UnitNonOverRevealing`,
 `RootInjective`), with `PeakBinding` and `RootBinding`, are binding read
 locally, at the root or at the summary, which the artifact assumes and does
 not construct; the opener's completeness on aligned blocks
-(`OpeningCompleteOn`) is what a hashed tree opens, and `Size` a choice of
-unit, both scope. Everything else is parts 1 to 5, read there.
+(`OpeningCompleteOn`) and its opening compact ranges of the blocks it names
+(`OpensRanges`) are what a hashed tree opens, and a size (`FoldBounded`) a
+choice of unit, all scope. Everything else is parts 1 to 5, read there.
 
 ## The monimic calculus
 
@@ -57,18 +58,18 @@ claim (`Factoring.cert_mono_eq_once`), so presence anywhere in
 the record is typed to hold for good by being written as ◆ of the last
 entry (`Log.Calculus.exists_is_once_last`). The calculus is bounded by the
 boundary theorem: any sound, complete, non-over-revealing window scheme's
-query is a finalized positional fold
-(`Log.PositionalBoundary.representation`).
+query is a finalized fold over indexed entries
+(`Log.Boundary.representation`).
 
 ## Small certificates: a genus
 
 The claims with small certificates are a genus with two known
 constructions, which overlap:
 
-* positional folds (`Log.Positional`), whose summaries are typed by their
-  window's endpoints, with flat folds as their position-blind case
-  (`Log.PositionalBoundary.representation_flat`); peak count separates the
-  two (`Log.PositionalBoundary.peak_count_not_flat`);
+* folds over indexed entries (`Log.Indexed`), each entry lifted with its
+  index, with folds over raw entries as their index-blind case
+  (`Log.Boundary.representation_flat`); peak count separates the two
+  (`Log.CompactRange.peak_count_not_flat`);
 * bounded-width certificates (`Log.Width`), which open at most `k`
   positions.
 
@@ -87,11 +88,12 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   instances.
 * `Log.Window` — the bounded window scheme's block arithmetic: blocks,
   covers, and the binary cover.
-* `Log.Positional` — summaries typed by their window's endpoints.
-* `Log.CompactRange` — the compact range, a positional monoid whose summary
-  is logarithmic in its window.
-* `Log.PositionalBoundary` — the boundary theorem.
-* `Log.PositionalWindow` — the bounded positional window scheme.
+* `Log.Indexed` — folds over indexed entries, and the local homomorphisms
+  they are exactly.
+* `Log.CompactRange` — the compact range, a monoid over indexed entries
+  whose summary is logarithmic in its window.
+* `Log.Boundary` — the boundary theorem.
+* `Log.WindowScheme` — the bounded window scheme.
 * `Log.BoundaryIff` — the boundary, as a characterization: a window query's
   answers compose exactly when it has a sound, complete, non-over-revealing
   recombining scheme.
