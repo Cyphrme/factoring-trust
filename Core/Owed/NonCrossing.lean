@@ -281,6 +281,97 @@ def verdictAt (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Set
       Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
   | false, false, false => Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ)
 
+/-! ## ⊩ is a composite of three coordinate operations
+
+`verdictAt`'s eight-line table is not a primitive case split: each line is
+one value of a composite of three independent operations on the
+verification problem, one per coordinate — record the context (`RecAt`,
+`CtxAt`, `CommAt`, `claimAt`, `growAt`, `commitAt`), take the oracle
+(`stratAt`, `encAt`), freeze the record (`reachAt`) — applied in whichever
+order the setting's three booleans choose. `verdictC` is that composite,
+and `verdictC_iff` shows it is `verdictAt`'s table, by `Iff.rfl` in every
+one of the eight cases, at the universe `verdictAt` is actually used at
+(the oracle and the computable stratum): `Stratum.{0}`, which is also why
+the oracle is kept universe-polymorphic — so `stratAt`'s two branches live
+in the one universe its caller's stratum does. -/
+
+section Compose
+
+variable {R X Comm : Type} {G : Growth R} {T : Stratum.{0}}
+
+/-- The record a setting's line reads: the bare record hidden, or the record
+    paired with the context once it is recorded. -/
+def RecAt (R X : Type) : Bool → Type
+  | true => R
+  | false => R × X
+
+/-- The verifier's own context at a setting's line: `X` hidden, none once
+    the context is recorded into the record. -/
+def CtxAt (X : Type) : Bool → Type
+  | true => X
+  | false => Unit
+
+/-- The commitment's type at a setting's line: `Comm`, or paired with the
+    context once it travels with the record. -/
+def CommAt (Comm X : Type) : Bool → Type
+  | true => Comm
+  | false => Comm × X
+
+/-- The claim read at a setting's line: `φ` itself, or `φ` with no context
+    of its own left (`recorded`). -/
+def claimAt (φ : R → X → Prop) : (h : Bool) → RecAt R X h → CtxAt X h → Prop
+  | true => φ
+  | false => recorded φ
+
+/-- The growth at a setting's line: `G`, or `G` carried to the recorded
+    record (`withCtx`). -/
+def growAt (G : Growth R) : (h : Bool) → Growth (RecAt R X h)
+  | true => G
+  | false => withCtx G
+
+/-- The commitment at a setting's line: `Γ`, or `Γ` carried to the recorded
+    record (`Commitment.withCtx`). -/
+def commitAt (Γ : Commitment G Comm) : (h : Bool) → Commitment (growAt (X := X) G h) (CommAt Comm X h)
+  | true => Γ
+  | false => Γ.withCtx
+
+/-- The power a setting's line runs at: the verifier's own stratum, or the
+    oracle. -/
+def stratAt (T : Stratum.{0}) : Bool → Stratum.{0}
+  | true => T
+  | false => oracle
+
+/-- The encoding of the commitment type at a setting's line, read at that
+    line's power. -/
+def encAt (eC : T.Enc Comm) (eX : T.Enc X) : (h st : Bool) → (stratAt T st).Enc (CommAt Comm X h)
+  | true, true => eC
+  | false, true => T.prod eC eX
+  | true, false => PUnit.unit
+  | false, false => PUnit.unit
+
+/-- The reach at a setting's line: the growth, or equality once it is
+    frozen. -/
+def reachAt {U : Type} (G' : Growth U) : Bool → U → U → Prop
+  | true => G'.grow
+  | false => Eq
+
+/-- **⊩, composed.** Each coordinate is one independent operation on the
+    verification problem, applied in the order the setting's three booleans
+    choose: record the context, take the oracle, freeze the record. -/
+def verdictC (Γ : Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Setting)
+    (φ : R → X → Prop) : Prop :=
+  Verifiable (stratAt T s.stratum) (encAt eC eX s.hidden s.stratum) (commitAt Γ s.hidden).C
+    (reachAt (growAt (X := X) G s.hidden) s.growth) (claimAt φ s.hidden)
+
+/-- **The composite is the eight-line table, definitionally**, at
+    `Stratum.{0}`. -/
+theorem verdictC_iff (Γ : Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Setting)
+    (φ : R → X → Prop) : verdictC Γ eC eX s φ ↔ verdictAt (S := T) Γ eC eX s φ := by
+  obtain ⟨h, st, g⟩ := s
+  cases h <;> cases st <;> cases g <;> exact Iff.rfl
+
+end Compose
+
 /-- The premises of a setting's line, and no others, each guarded by the
     coordinates that need it: the stratum needs closure and an admissible
     commitment function; the stratum along the growth, the extension check
@@ -326,6 +417,49 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
   · obtain ⟨hS, hC⟩ := p1 rfl
     exact ((non_crossing_hidden_S_G hS Γ eπ hC (p2 rfl rfl) φ).trans
       (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans (by simp [and_assoc])
+
+/-! ## Admissibility: the verifier runs, and every trivialization it applies
+    is available
+
+`Setting.Premises` is the conjunction of three named conditions, each
+naming what it supplies: the verifier can run at the stratum
+(`Setting.Runs`), the freezing trivialization is available once growth is
+frozen (`Setting.Freezes`), and the recording trivialization is available
+once the context is recorded (`Setting.Records`). This is the gloss
+`premises_iff` makes a theorem: a setting is admissible exactly when its
+verifier can run and every trivialization its line applies is available —
+why `∅` and `{D}` both still ask for an encoding of extension proofs: both
+freeze. -/
+
+/-- At the stratum, the verifier runs: closed, computes the commitment, and
+    decides the extension check along growth. -/
+def Setting.Runs (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eπ : S.Enc Γ.VCProof)
+    (s : Setting) : Prop :=
+  (s.stratum = true → S.Closed ∧ S.Fn eR eC Γ.C) ∧
+  (s.stratum = true → s.growth = true →
+    S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+
+/-- Freezing the record is available: the commitment binds, and at the
+    stratum its equality is decided. -/
+def Setting.Freezes (Γ : Commitment G Comm) (eC : S.Enc Comm) (s : Setting) : Prop :=
+  (s.growth = false → ∀ w w', Γ.C w = Γ.C w' → w = w') ∧
+  (s.stratum = true → s.growth = false → S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+
+/-- Recording the context is available: at the stratum, its equality is
+    decided. -/
+def Setting.Records (eX : S.Enc X) (s : Setting) : Prop :=
+  s.stratum = true → s.hidden = false → S.Dec (S.prod eX eX) (fun p => p.1 = p.2)
+
+/-- **Admissibility, glossed truly: a setting is admissible exactly when its
+    verifier can run and every trivialization it applies is available.** -/
+theorem premises_iff (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
+    (eπ : S.Enc Γ.VCProof) (s : Setting) :
+    Setting.Premises Γ eR eC eX eπ s ↔
+      Setting.Runs Γ eR eC eπ s ∧ Setting.Freezes Γ eC s ∧ Setting.Records eX s := by
+  unfold Setting.Premises Setting.Runs Setting.Freezes Setting.Records
+  constructor
+  · rintro ⟨a, b, c, d, e⟩; exact ⟨⟨a, b⟩, ⟨c, d⟩, e⟩
+  · rintro ⟨⟨a, b⟩, ⟨c, d⟩, e⟩; exact ⟨a, b, c, d, e⟩
 
 /-! ## Trust owed, read off the settings -/
 
@@ -553,6 +687,39 @@ theorem Local.antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S'
 theorem Local.top (h : Local V) (φ : Φ) : V (fun _ => False) φ :=
   (h _ φ).mpr fun _ hk => hk.elim
 
+/-! ### Locality on a family
+
+`Local` asks representation of every set of limitations at once. `LocalOn`
+asks it only on an admissible family `A`: no premise is placed on any set
+outside it, which is what `verdictAt_localOn` needs — the model's verdicts
+are not local at every set (admissibility fails off the family), only on
+one closed under singletons. -/
+
+/-- **Locality on a family.** A verdict relation is local on `A` when it
+    holds at every admissible set of limitations exactly when it holds at
+    each one alone. -/
+def LocalOn (A : (K → Prop) → Prop) (V : (K → Prop) → Φ → Prop) : Prop :=
+  ∀ S', A S' → ∀ φ, V S' φ ↔ ∀ k, S' k → V (· = k) φ
+
+/-- **Representation, on the family.** -/
+theorem LocalOn.represents {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
+    (h : LocalOn A V) {S' : K → Prop} (hA : A S') (φ : Φ) :
+    V S' φ ↔ ∀ k, S' k → ¬ ¬ V (· = k) φ := by
+  rw [h S' hA φ]
+  exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
+
+/-- **Uniqueness, on the family.** Any representation by some `τ`, admissible
+    at every singleton, is trust owed — `Local.represents_unique`'s proof,
+    asked only of the family. -/
+theorem LocalOn.represents_unique {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
+    (τ : Φ → K → Prop) (hA : ∀ k, A (· = k))
+    (hτ : ∀ S', A S' → ∀ φ, V S' φ ↔ ∀ k, S' k → ¬ τ φ k) (φ : Φ) (k : K) :
+    τ φ k ↔ ¬ V (· = k) φ := by
+  rw [hτ (· = k) (hA k) φ]
+  constructor
+  · intro ht h; exact h k rfl ht
+  · intro h; exact Classical.byContradiction fun ht => h fun k' hk' => hk' ▸ ht
+
 end Locality
 
 /-- Classically, the setting whose live conditions are exactly a predicate
@@ -593,6 +760,23 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
   show verdictAt Γ eC eX (Setting.ofPred S') φ ↔
     ∀ k, S' k → verdictAt Γ eC eX (Setting.ofPred (· = k)) φ
   rw [verdictAt_iff_each_only Γ eR eC eX eπ (Setting.ofPred S') (hfull _) (fun k _ => hfull _) φ]
+  refine forall_congr' fun k => ?_
+  rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
+
+/-- **The model is local on the admissible sets whose single-condition
+    settings are admissible too** — no premise asked of any other set of
+    limitations: unlike `verdictAt_local`, every setting's premises need not
+    hold unconditionally. -/
+theorem verdictAt_localOn (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
+    (eπ : S.Enc Γ.VCProof) :
+    LocalOn (fun S' : Factor → Prop => Setting.Premises Γ eR eC eX eπ (Setting.ofPred S') ∧
+        ∀ k, S' k → Setting.Premises Γ eR eC eX eπ (Setting.only k))
+      (fun (S' : Factor → Prop) (φ : R → X → Prop) => verdictAt Γ eC eX (Setting.ofPred S') φ) := by
+  intro S' ⟨hp, hk⟩ φ
+  show verdictAt Γ eC eX (Setting.ofPred S') φ ↔
+    ∀ k, S' k → verdictAt Γ eC eX (Setting.ofPred (· = k)) φ
+  rw [verdictAt_iff_each_only Γ eR eC eX eπ (Setting.ofPred S') hp
+    (fun k hl => hk k ((Setting.liveAt_ofPred S' k).mpr hl)) φ]
   refine forall_congr' fun k => ?_
   rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
 

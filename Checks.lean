@@ -908,6 +908,16 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
+info: @Factoring.verdictC_iff : ∀ {R X Comm : Type} {G : Factoring.Growth R} {T : Factoring.Stratum}
+  (Γ : Factoring.Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
+  Factoring.verdictC Γ eC eX s φ ↔ Factoring.verdictAt Γ eC eX s φ
+---
+info: 'Factoring.verdictC_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.verdictC_iff
+
+/--
 info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
   (s : Factoring.Setting),
@@ -921,6 +931,18 @@ info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.verdictAt_iff_live
+
+/--
+info: @Factoring.premises_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
+  (s : Factoring.Setting),
+  Factoring.Setting.Premises Γ eR eC eX eπ s ↔
+    Factoring.Setting.Runs Γ eR eC eπ s ∧ Factoring.Setting.Freezes Γ eC s ∧ Factoring.Setting.Records eX s
+---
+info: 'Factoring.premises_iff' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.premises_iff
 
 /--
 info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
@@ -1005,6 +1027,41 @@ info: 'Factoring.verdictAt_local' depends on axioms: [propext, Classical.choice,
 -/
 #guard_msgs in
 #flagship Factoring.verdictAt_local
+
+/--
+info: @Factoring.LocalOn.represents : ∀ {Φ K : Type} {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop},
+  Factoring.LocalOn A V → ∀ {S' : K → Prop}, A S' → ∀ (φ : Φ), V S' φ ↔ ∀ (k : K), S' k → ¬¬V (fun x ↦ x = k) φ
+---
+info: 'Factoring.LocalOn.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.LocalOn.represents
+
+/--
+info: @Factoring.LocalOn.represents_unique : ∀ {Φ K : Type} {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
+  (τ : Φ → K → Prop),
+  (∀ (k : K), A fun x ↦ x = k) →
+    (∀ (S' : K → Prop), A S' → ∀ (φ : Φ), V S' φ ↔ ∀ (k : K), S' k → ¬τ φ k) →
+      ∀ (φ : Φ) (k : K), τ φ k ↔ ¬V (fun x ↦ x = k) φ
+---
+info: 'Factoring.LocalOn.represents_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.LocalOn.represents_unique
+
+/--
+info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+  Factoring.LocalOn
+    (fun S' ↦
+      Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.ofPred S') ∧
+        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k))
+    fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+---
+info: 'Factoring.verdictAt_localOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictAt_localOn
 
 /--
 info: @Factoring.three_cover : ∀ {Φ : Type} (τ : Φ → Factoring.Factor → Bool),
