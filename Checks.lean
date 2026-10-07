@@ -945,6 +945,17 @@ info: 'Factoring.premises_iff' does not depend on any axioms
 #flagship Factoring.premises_iff
 
 /--
+info: Factoring.binding_needed : Factoring.Determined Factoring.isTrue ∧
+  ¬Factoring.Setting.Freezes Factoring.constCommit PUnit.unit { hidden := true, stratum := false, growth := false } ∧
+    ¬Factoring.verdictAt Factoring.constCommit PUnit.unit PUnit.unit
+        { hidden := true, stratum := false, growth := false } Factoring.isTrue
+---
+info: 'Factoring.binding_needed' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.binding_needed
+
+/--
 info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
   (s : Factoring.Setting),

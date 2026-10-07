@@ -468,6 +468,42 @@ theorem premises_iff (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (
   · rintro ⟨a, b, c, d, e⟩; exact ⟨⟨a, b⟩, ⟨c, d⟩, e⟩
   · rintro ⟨⟨a, b⟩, ⟨c, d⟩, e⟩; exact ⟨a, b, c, d, e⟩
 
+/-! ### Binding is necessary at the frozen settings
+
+`Setting.Freezes`' binding conjunct is not free: at (context hidden, the
+oracle, equality) it is the one live premise, and dropping it breaks the
+law — a witness whose record is constant forgets everything, so even a
+determined claim, the only condition live there, has no verifier. -/
+
+/-- Records `Bool`, every pair related by growth. -/
+def allGrowth : Growth Bool := ⟨fun _ _ => True, fun _ => trivial⟩
+
+/-- A commitment that forgets the record: constant. -/
+def constCommit : Commitment allGrowth Unit where
+  C := fun _ => ()
+  VCProof := Unit
+  VC := fun _ _ _ => True
+  sound := fun _ _ _ _ => trivial
+  complete := fun _ _ _ => ⟨(), trivial⟩
+
+/-- The claim "the record is `true`": determined. -/
+def isTrue : Bool → Unit → Prop := fun w _ => w = true
+
+/-- **Binding cannot be dropped.** At (hidden, oracle, equality) every
+    premise but binding holds vacuously, binding fails, and the law fails:
+    the claim is determined (the only live condition), yet it does not
+    verify. -/
+theorem binding_needed :
+    Determined isTrue ∧
+      ¬ Setting.Freezes (S := oracle.{0}) constCommit (PUnit.unit) ⟨true, false, false⟩ ∧
+      ¬ verdictAt (S := oracle.{0}) constCommit PUnit.unit PUnit.unit ⟨true, false, false⟩
+        isTrue := by
+  refine ⟨fun _ _ _ => Iff.rfl, fun ⟨hb, _⟩ => ?_, ?_⟩
+  · exact Bool.noConfusion (hb rfl true false rfl)
+  · rintro ⟨s, hs⟩
+    obtain ⟨c, hc⟩ := s.complete true () rfl
+    exact Bool.noConfusion (hs false c hc false () rfl)
+
 /-! ## Trust owed, read off the settings -/
 
 /-- **Each party owed is the failure of verification at the setting that
