@@ -1,5 +1,5 @@
 ---
-title: 'Factoring Trust: An Exact, Mechanized Characterization of Enduring Claims'
+title: 'Factoring Trust: An Exact Representation of Verification'
 author:
   - name: Timothy DeHerrera
     affiliations:

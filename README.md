@@ -1,6 +1,6 @@
 # Factoring Trust
 
-**An Exact, Mechanized Characterization of Enduring Claims**
+**An Exact Representation of Verification**
 
 Trust is the complement of verifiability, and given the two grants the model
 stands on, a commitment whose extension check is sound and a verifier that is
