@@ -159,13 +159,29 @@ One entry per word the paper uses, with the Lean it names. Names are in
   properties; in general, they are the up-sets of growth.
 * *Recording*: the paper's grouping of two laws, Least owed and
   Conservation.
-* *the monimic calculus*: the typing calculus of fold queries over a log.
-  Atoms `Log.PositionalGrammar.PositionalTerm`, typed by
-  `PositionalTerm.profile`; compounds typed by the rules of
-  `Effective.PositionalHonest.TaggedG`; sound (`TaggedG.no_overclaim`),
-  complete over profiles (`terms_realize_profiles`), adequate
-  (`Log.PositionalGrammar.coverage`, `adequacy_nominative`), and bounded by
-  `Log.PositionalBoundary.representation`.
+* *the monimic calculus*: the calculated typing over a host
+  (`Factoring.Term`) at the log's fold host (`Log.Calculus.foldHost`):
+  sound (`Term.sound`), best at ◆ (`once_rule_best`) and incomplete
+  (`no_exact_rule`); every claim has an exactly typed presentation over a
+  complete language (`Log.Calculus.exact_presentation`), a blind one is
+  typed as owing everything (`Log.Calculus.blind_kind`), a full type
+  verifies for good (`Log.Calculus.full_endures`), and the calculus is
+  bounded by `Log.PositionalBoundary.representation`.
+* *atom*: `Log.Calculus.FAtom`, a fold of a window of the record through a
+  monoid with a test of its summary, written in the language of the
+  stratum (`program`) or raw (`raw`); its profile is read off its form
+  (`FAtom.kind`).
+* *test*: `Log.Calculus.Test`, reading the summary alone (`log`, which
+  earns determination, `FAtom.det_sound`) or the summary and the context
+  (`world`).
+* *window*: `Log.Calculus.Window`, the first `n` entries (`fixed`, which
+  earns monotonicity, `FAtom.mono_sound`) or the whole record (`whole`).
+* *language of the stratum*: `Log.Calculus.Lang`, the domain's codes for
+  folds and tests with its two theorems, folds are maps and tests verifier
+  predicates of the stratum; an atom written in it earns certifiability
+  given the context (`FAtom.given_sound`). At the computable stratum,
+  `Effective.Language.lang`, a deep-embedded language whose two theorems
+  are `Effective.Language.Fold.primrec` and `Fold.test_primrec`.
 * *the evidence record*: part 7, `Evidence`.
 * *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
 * *everything the set stands on*: for a finite set of artifacts presented
@@ -1857,68 +1873,60 @@ info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quo
 #flagship Log.Consistency.entriesComb_rootBinding
 
 /--
-info: @Log.PositionalGrammar.denote_context_blind_empty : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm) (ξ ξ' : Context),
-  Log.PositionalGrammar.denote Context t [] ξ ↔ Log.PositionalGrammar.denote Context t [] ξ'
+info: @Log.Calculus.FAtom.given_sound : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX},
+  S.Closed → ∀ (α : Log.Calculus.FAtom L), α.kind.given = true → Factoring.CertifiableGiven S eR eX α.den
 ---
-info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.FAtom.given_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.denote_context_blind_empty
+#flagship Log.Calculus.FAtom.given_sound
 
 /--
-info: @Log.PositionalGrammar.no_term_denotes_context_claim : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (ξ₁ ξ₂ : Context),
-  ξ₁ ≠ ξ₂ → ¬∃ t, Log.PositionalGrammar.denote Context t = fun x ξ ↦ ξ = ξ₁
+info: @Log.Calculus.FAtom.mono_sound : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (α : Log.Calculus.FAtom L),
+  α.kind.mono = true → Factoring.Monotone (Factoring.prefixGrowth Entry) α.den
 ---
-info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.FAtom.mono_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.no_term_denotes_context_claim
+#flagship Log.Calculus.FAtom.mono_sound
 
 /--
-info: @Log.PositionalGrammar.coverage : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
-  {V : Type} {hh : Log.Positional.Summary M Entry},
-  Log.Positional.IsLocalPositionalHom Γm hh →
-    ∀ (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
-      Log.PositionalGrammar.denote Context
-          (Log.PositionalGrammar.PositionalTerm.checkedFixed (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a b v)
-          w ξ ↔
-        ∃ (hab : a ≤ b) (hb : b ≤ List.length w), finalize (hh a b w hab hb) = v
+info: @Log.Calculus.blind_kind : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (φ : Factoring.Claim Entry X),
+  (Log.Calculus.blind φ).kind = { det := false, given := false, mono := false }
 ---
-info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.blind_kind' depends on axioms: [propext]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.coverage
+#flagship Log.Calculus.blind_kind
 
 /--
-info: @Log.PositionalGrammar.coverage_moving : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  (Γm : Log.Positional.PositionalMonoid M) {V : Type} {hh : Log.Positional.Summary M Entry},
-  Log.Positional.IsLocalPositionalHom Γm hh →
-    ∀ (finalize : {a b : ℕ} → M a b → V) (a : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
-      Log.PositionalGrammar.denote Context
-          (Log.PositionalGrammar.PositionalTerm.checkedMoving (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a v)
-          w ξ ↔
-        ∃ (ha : a ≤ List.length w), finalize (hh a (List.length w) w ha ⋯) = v
+info: @Log.Calculus.exact_presentation : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} [Nonempty X] (hS : S.Closed),
+  L.Complete →
+    ∀ (φ : Factoring.Claim Entry X),
+      ∃ t, t.den = φ ∧ Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) t.ty φ
 ---
-info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.exact_presentation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.coverage_moving
+#flagship Log.Calculus.exact_presentation
 
 /--
-info: @Log.PositionalGrammar.adequacy_nominative : ∀ {Entry Context : Type},
-  (∃ ξ ξ', ξ ≠ ξ') →
-    ∀ (e : Entry) (p : Factoring.Profile),
-      ∃ M Γm V t,
-        t.profile = p ∧
-          (Factoring.Determined (Log.PositionalGrammar.denote Context t) ↔ p.det = true) ∧
-            (Factoring.Monotone (Factoring.prefixGrowth Entry) (Log.PositionalGrammar.denote Context t) ↔ p.mono = true)
+info: @Log.Calculus.full_endures : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (hS : S.Closed),
+  S.DecOr →
+    (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
+      ∀ (t : Factoring.Term (Log.Calculus.foldHost L hS)),
+        t.ty = { det := true, given := true, mono := true } →
+          Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
 ---
-info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.full_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.adequacy_nominative
+#flagship Log.Calculus.full_endures
 
 /--
 info: @Log.Width.width_iff : ∀ {Entry : Type} (k : ℕ) (φ : Factoring.Record Entry → Prop),
@@ -2924,73 +2932,6 @@ info: 'Effective.Profiles.no_exact_profile_rule' depends on axioms: [propext, Cl
 #flagship Effective.Profiles.no_exact_profile_rule
 
 /--
-info: @Effective.PositionalHonest.term_positive_sound : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm),
-  Effective.PositionalHonest.positiveSignature t.profile (Log.PositionalGrammar.denote Context t)
----
-info: 'Effective.PositionalHonest.term_positive_sound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.term_positive_sound
-
-/--
-info: @Effective.PositionalHonest.HonestPositionalTerm.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
-  {M : ℕ → ℕ → Type} {Γm : Log.Positional.PositionalMonoid M} {V : Type}
-  (t : Effective.PositionalHonest.HonestPositionalTerm Γm V),
-  Effective.PositionalHonest.positiveSignature t.term.profile (Log.PositionalGrammar.denote Context t.term) ∧
-    Effective.PositionalHonest.checkSignature t.term.profile (Log.PositionalGrammar.denote Context t.term)
----
-info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
-
-/--
-info: @Effective.PositionalHonest.TaggedG.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
-  [inst_1 : Primcodable Context] {p : Factoring.Profile} {φ : Factoring.Claim Entry Context},
-  Effective.PositionalHonest.TaggedG p φ →
-    Effective.PositionalHonest.positiveSignature p φ ∧ Effective.PositionalHonest.givenSignature p φ
----
-info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.TaggedG.no_overclaim
-
-/--
-info: @Effective.PositionalHonest.checkedFixed_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
-  [Nonempty Context],
-  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedFixedAttempt.profile
-      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedFixedAttempt)
----
-info: 'Effective.PositionalHonest.checkedFixed_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.checkedFixed_cannot_overclaim
-
-/--
-info: @Effective.PositionalHonest.checkedMoving_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
-  [Nonempty Context],
-  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedMovingAttempt.profile
-      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedMovingAttempt)
----
-info: 'Effective.PositionalHonest.checkedMoving_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.checkedMoving_cannot_overclaim
-
-/--
-info: @Effective.PositionalHonest.terms_realize_profiles : ∀ {Entry : Type} [inst : Denumerable Entry]
-  (p : Factoring.Profile),
-  ∃ M Γm V t, t.term.profile = p ∧ Effective.Profiles.Exact p (Log.PositionalGrammar.denote Bool t.term)
----
-info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.terms_realize_profiles
-
-/--
 info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry)
   [Nonempty Context],
   ∃ φ,
@@ -3059,6 +3000,24 @@ info: 'Effective.NormalForm.incl_cert_mono_eq_once' depends on axioms: [propext,
 -/
 #guard_msgs in
 #flagship Effective.NormalForm.incl_cert_mono_eq_once
+
+/--
+info: @Effective.Language.Fold.primrec : ∀ {Entry : Type} [inst : Primcodable Entry] [inst_1 : DecidableEq Entry]
+  (c : Effective.Language.Fold Entry), Primrec (Log.Calculus.foldIdx c.M c.lift 0)
+---
+info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.Fold.primrec
+
+/--
+info: @Effective.Language.Fold.test_primrec : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
+  (c : Effective.Language.Fold Entry) (v : c.N), PrimrecPred fun p ↦ p.1 = v
+---
+info: 'Effective.Language.Fold.test_primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.Fold.test_primrec
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),

@@ -23,7 +23,7 @@ abstract: |
   <!-- obl:abs-grants final:directive -->
   <!-- obl:abs-jointly-necessary final:proved/machine via:Log.snapshot_oracle, Log.endurance_iff_monotone, Factoring.characterization -->
   <!-- obl:abs-arity final:proved/reader -->
-  <!-- obl:abs-grammar final:proved/machine via:Log.Positional.isLocalHom_iff_fold, Log.PositionalGrammar.coverage, Log.PositionalGrammar.coverage_moving, Log.PositionalGrammar.adequacy_nominative -->
+  <!-- obl:abs-grammar status:dispatchable target:proved/machine via:Log.Positional.isLocalHom_iff_fold -->
   <!-- obl:gram-composition final:proved/machine via:Factoring.verifiable_positive_closure, Factoring.and_contamination, Factoring.and_contamination_not_universal -->
   <!-- obl:gram-interval final:proved/machine via:Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.provenanceThreshold_interior_climbing, Evidence.provenanceThreshold_not_standsOnSeeds, Evidence.ProvenanceThreshold, Evidence.distance_eq_nonseed_surface_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold -->
   <!-- obl:gram-two-calculi final:proved/machine via:Evidence.openSurface_not_function_of_record -->

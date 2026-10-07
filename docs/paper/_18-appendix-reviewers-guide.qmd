@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 46 rows below are still anonymous, so the paper has not yet reached its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 60 rows below are still anonymous, so the paper has not yet reached its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -15,7 +15,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [c]{#rg-c} | abs-grants | abstract | stipulated | — |
 | [d]{#rg-d} | abs-jointly-necessary | abstract | closed (mechanized) | $\decl{Log.snapshot_oracle}$, $\decl{Log.endurance_iff_monotone}$, $\decl{Factoring.characterization}$ |
 | [e]{#rg-e} | abs-arity | abstract | closed (reasoning) | — |
-| [f]{#rg-f} | abs-grammar | abstract | closed (mechanized) | $\decl{Log.Positional.isLocalHom_iff_fold}$, $\decl{Log.PositionalGrammar.coverage}$, $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.PositionalGrammar.adequacy_nominative}$ |
+| [f]{#rg-f} | abs-grammar | abstract | anonymous | — |
 | [g]{#rg-g} | gram-composition | abstract | closed (mechanized) | $\decl{Factoring.verifiable_positive_closure}$, $\decl{Factoring.and_contamination}$, $\decl{Factoring.and_contamination_not_universal}$ |
 | [h]{#rg-h} | gram-interval | abstract | closed (mechanized) | $\decl{Evidence.standsOnSeeds_subset_provenanceThreshold}$, $\decl{Evidence.provenanceThreshold_interior_climbing}$, $\decl{Evidence.provenanceThreshold_not_standsOnSeeds}$, $\decl{Evidence.ProvenanceThreshold}$, $\decl{Evidence.distance_eq_nonseed_surface_of_provenanceThreshold}$, $\decl{Evidence.distance_anti_evidence_of_provenanceThreshold}$ |
 | [i]{#rg-i} | gram-two-calculi | abstract | closed (mechanized) | $\decl{Evidence.openSurface_not_function_of_record}$ |
@@ -38,10 +38,10 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [z](#p-z){#rg-z} | intro-industry | introduction | anonymous | — |
 | [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stipulated | — |
 | [ab](#p-ab){#rg-ab} | intro-lifting | introduction | anonymous | — |
-| [ac](#p-ac){#rg-ac} | intro-contributions | introduction | closed (mechanized) | $\decl{Log.Positional.isLocalHom_iff_fold}$, $\decl{Log.PositionalGrammar.coverage}$, $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.PositionalGrammar.adequacy_nominative}$, $\decl{Factoring.verifiable_positive_closure}$ |
+| [ac](#p-ac){#rg-ac} | intro-contributions | introduction | anonymous | — |
 | [ad](#p-ad){#rg-ad} | intro-lifting | introduction | closed (mechanized) | $\decl{Factoring.liftC_determined_iff}$, $\decl{Factoring.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$ |
 | [ae](#p-ae){#rg-ae} | intro-engine-status | introduction | anonymous | — |
-| [af](#p-af){#rg-af} | intro-contributions | introduction | closed (mechanized) | $\decl{Log.snapshot_oracle}$, $\decl{Log.endurance_iff_monotone}$, $\decl{Log.Positional.isLocalHom_iff_fold}$, $\decl{Log.PositionalGrammar.coverage}$, $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.PositionalGrammar.adequacy_nominative}$, $\decl{Factoring.verifiable_positive_closure}$, $\decl{Log.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certCost}$, $\decl{Log.Consistency.compact_foldBounded}$, $\decl{Evidence.openSurface_anti_evidence}$, $\decl{Evidence.basis_mono_evidence}$, $\decl{Evidence.openSurface_not_function_of_record}$, $\decl{Evidence.ProvenanceThreshold}$, $\decl{Evidence.StandsOnSeeds}$, $\decl{Evidence.distance_eq_card_vouched}$ |
+| [af](#p-af){#rg-af} | intro-contributions | introduction | anonymous | — |
 | [ag](#p-ag){#rg-ag} | intro-contributions | introduction | anonymous | — |
 | [ah](#p-ah){#rg-ah} | model-engage | model | stipulated | — |
 | [ai](#p-ai){#rg-ai} | model-record | model | closed (mechanized) | $\decl{Factoring.Record}$, $\decl{Factoring.ext_refl}$, $\decl{Factoring.exists_undetermined_claim}$, $\decl{Checks.lean}$ |
@@ -65,7 +65,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ba](#p-ba){#rg-ba} | gram-strata | grammar | closed (mechanized) | $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_certifiable}$ |
 | [bb](#p-bb){#rg-bb} | gram-fstar | grammar | anonymous | — |
 | [bc](#p-bc){#rg-bc} | gram-two-calculi | grammar | closed (mechanized) | $\decl{Evidence.openSurface_not_function_of_record}$ |
-| [bd](#p-bd){#rg-bd} | gram-terms | grammar | closed (mechanized) | $\decl{Log.PositionalGrammar.PositionalTerm}$, $\decl{Log.PositionalGrammar.PositionalTerm.profile}$ |
+| [bd](#p-bd){#rg-bd} | gram-terms | grammar | anonymous | — |
 | [be](#p-be){#rg-be} | gram-sentences | grammar | closed (mechanized) | $\decl{Factoring.isTip_not_monotone}$, $\decl{Evidence.seed_mem_openSurface}$, $\decl{Evidence.no_seed_discharged}$ |
 | [bf](#p-bf){#rg-bf} | gram-law-persistence | grammar | closed (mechanized) | $\decl{Factoring.EnduringSound}$ |
 | [bg](#p-bg){#rg-bg} | gram-law-surface | grammar | closed (mechanized) | $\decl{Evidence.openSurface_anti_evidence}$ |
@@ -75,13 +75,13 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bk](#p-bk){#rg-bk} | gram-healing | grammar | closed (mechanized) | $\decl{Factoring.asOfAlong_monotone}$, $\decl{Factoring.asOfAlong_at_anchor}$, $\decl{Log.asOf_enduring}$, $\decl{Log.rangeClaim_monotone}$, $\decl{Evidence.standsOnSeeds_mono_evidence}$ |
 | [bl](#p-bl){#rg-bl} | gram-design-dial | grammar | closed (reasoning) | $\decl{Evidence.RecordRealization}$, $\decl{Evidence.openSurface_not_function_of_record}$, $\decl{Log.determination_gate}$ |
 | [bm](#p-bm){#rg-bm} | gram-eligibility | grammar | closed (reasoning) | $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$ |
-| [bn](#p-bn){#rg-bn} | gram-eligibility | grammar | closed (mechanized) | $\decl{Effective.PositionalHonest.term_positive_sound}$, $\decl{Log.Positional.positionalFold_isLocalHom}$, $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Log.PositionalWindow.FoldBounded}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certCost}$, $\decl{Log.PositionalWindow.certCost_le}$, $\decl{Log.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Log.PositionalWindow.list_not_foldBounded}$, $\decl{Factoring.Scheme}$ |
+| [bn](#p-bn){#rg-bn} | gram-eligibility | grammar | anonymous | — |
 | [bo](#p-bo){#rg-bo} | gram-eligibility | grammar | anonymous | — |
 | [bp](#p-bp){#rg-bp} | gram-key-expiry | grammar | closed (mechanized) | $\decl{Log.QueryProof.refutationAbsenceClaim}$, $\decl{Log.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Log.Window.refutationAbsence_certLen}$, $\decl{Log.QueryProof.queryClaim_enduring_exists}$, $\decl{Log.Window.prefixScheme_certLen}$, $\decl{Log.QueryProof.movingAbsence_not_monotone}$, $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.binaryCover}$ |
-| [bq](#p-bq){#rg-bq} | gram-composition | grammar | closed (mechanized) | $\decl{Factoring.conditions}$, $\decl{Factoring.rule_sound}$, $\decl{Factoring.oracle_certifiableOr}$, $\decl{Effective.Connectives.computable_certifiableOr}$, $\decl{Effective.PositionalHonest.TaggedG.no_overclaim}$, $\decl{Effective.Profiles.and_optimal}$, $\decl{Effective.Profiles.or_optimal}$, $\decl{Effective.Profiles.not_optimal}$, $\decl{Effective.Profiles.sound_rules_below}$, $\decl{Factoring.no_exact_rule}$, $\decl{Log.characterization_oracle}$ |
+| [bq](#p-bq){#rg-bq} | gram-composition | grammar | anonymous | — |
 | [br](#p-br){#rg-br} | gram-composition | grammar | closed (mechanized) | $\decl{Factoring.verifiable_positive_closure}$, $\decl{Factoring.Claim.and}$, $\decl{Factoring.Claim.or}$, $\decl{Factoring.and_contamination}$, $\decl{Factoring.and_contamination_not_universal}$ |
-| [bs](#p-bs){#rg-bs} | gram-adequacy-claim | grammar | closed (mechanized) | $\decl{Log.Positional.IsLocalPositionalHom}$, $\decl{Log.PositionalGrammar.coverage}$, $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.Positional.isLocalHom_iff_fold}$, $\decl{Log.PositionalGrammar.adequacy_nominative}$, $\decl{Log.PositionalGrammar.degenerate_determined_and_monotone}$ |
-| [bt](#p-bt){#rg-bt} | gram-adequacy-claim | grammar | closed (reasoning) | $\decl{Log.PositionalGrammar.denote}$, $\decl{Log.Positional.positionalFold_isLocalHom}$, $\decl{Factoring.determined_iff_factors}$ |
+| [bs](#p-bs){#rg-bs} | gram-adequacy-claim | grammar | anonymous | — |
+| [bt](#p-bt){#rg-bt} | gram-adequacy-claim | grammar | anonymous | — |
 | [bu](#p-bu){#rg-bu} | gram-adequacy-claim | grammar | anonymous | — |
 | [bv](#p-bv){#rg-bv} | gram-interval | grammar | closed (reasoning) | $\decl{Evidence.openSurface_anti_evidence}$, $\decl{Evidence.given_iff_seed}$, $\decl{Evidence.openSurface_partition}$, $\decl{Evidence.distance_not_anti_evidence}$ |
 | [bw](#p-bw){#rg-bw} | gram-interval | grammar | closed (mechanized) | $\decl{Evidence.ProvenanceThreshold}$, $\decl{Evidence.StandsOnSeeds}$, $\decl{Evidence.standsOnSeeds_subset_provenanceThreshold}$, $\decl{Evidence.provenanceThreshold_interior_climbing}$, $\decl{Evidence.distance}$, $\decl{Evidence.distance_eq_zero_of_standsOnSeeds}$, $\decl{Evidence.distance_interior_climbing}$, $\decl{Evidence.distance_not_anti_evidence}$, $\decl{Evidence.distance_eq_nonseed_surface_of_provenanceThreshold}$, $\decl{Evidence.distance_anti_evidence_of_provenanceThreshold}$, $\decl{Evidence.openSurface_anti_evidence}$, $\decl{Evidence.card_openSurface_anti_evidence}$, $\decl{Evidence.openSurface_partition}$, $\decl{Evidence.provenanceThreshold_iff_no_anonymous}$, $\decl{Evidence.standsOnSeeds_iff_surface_eq_seeds}$, $\decl{Evidence.standsOnSeeds_iff_no_vouched_no_anonymous}$, $\decl{Evidence.distance_eq_card_vouched}$, $\decl{Evidence.nonseed_ground_anonymous}$, $\decl{Evidence.Trace.table_eq}$ |
@@ -93,11 +93,11 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cc](#p-cc){#rg-cc} | tri-strata | trichotomy | closed (mechanized) | $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Log.snapshot_oracle}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_certifiable}$, $\decl{Factoring.isTip_not_monotone}$, $\decl{Evidence.openSurface_not_function_of_record}$ |
 | [cd](#p-cd){#rg-cd} | tri-gates | trichotomy | closed (mechanized) | $\decl{Log.determination_gate}$, $\decl{Factoring.enduringSound_snapshotSound}$, $\decl{Factoring.snapshot}$ |
 | [ce](#p-ce){#rg-ce} | tri-closure | trichotomy | closed (mechanized) | $\decl{Log.determination_gate}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.present_determined}$, $\decl{Factoring.present_monotone}$, $\decl{Effective.present_certifiable}$, $\decl{Log.Witnesses.exists_undetermined_monotone}$, $\decl{Factoring.absenceClaim_determined}$, $\decl{Factoring.absenceClaim_not_monotone}$, $\decl{Effective.absenceClaim_certifiable}$, $\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, $\decl{Log.Witnesses.authoredAbsentClaim_not_determined}$, $\decl{Log.Witnesses.authoredAbsentClaim_not_monotone}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_certifiable}$, $\decl{Effective.NonCertifiable.unsettledClaim_not_monotone}$ |
-| [cf](#p-cf){#rg-cf} | tri-arity | trichotomy | closed (reasoning) | $\decl{Factoring.Determined}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.Monotone}$, $\decl{Log.PositionalGrammar.denote}$, $\decl{Log.PositionalGrammar.denote_context_blind_empty}$, $\decl{Log.PositionalGrammar.no_term_denotes_context_claim}$, $\decl{Log.Witnesses.exists_undetermined_monotone}$, $\decl{Factoring.exists_undetermined_claim}$ |
+| [cf](#p-cf){#rg-cf} | tri-arity | trichotomy | anonymous | — |
 | [cg](#p-cg){#rg-cg} | tri-adequacy | trichotomy | anonymous | — |
-| [ch](#p-ch){#rg-ch} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Log.PositionalGrammar.coverage}$, $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.Positional.isLocalHom_iff_fold}$ |
-| [ci](#p-ci){#rg-ci} | tri-adequacy | trichotomy | closed (reasoning) | $\decl{Log.PositionalGrammar.denote}$, $\decl{Factoring.determined_iff_factors}$ |
-| [cj](#p-cj){#rg-cj} | tri-adequacy | trichotomy | closed (mechanized) | $\decl{Log.PositionalGrammar.adequacy_nominative}$, $\decl{Effective.PositionalHonest.positiveSignature}$, $\decl{Effective.PositionalHonest.term_positive_sound}$, $\decl{Effective.PositionalHonest.HonestPositionalTerm}$, $\decl{Effective.PositionalHonest.HonestPositionalTerm.no_overclaim}$, $\decl{Effective.PositionalHonest.checkedFixed_cannot_overclaim}$, $\decl{Effective.PositionalHonest.checkedMoving_cannot_overclaim}$ |
+| [ch](#p-ch){#rg-ch} | tri-adequacy | trichotomy | anonymous | — |
+| [ci](#p-ci){#rg-ci} | tri-adequacy | trichotomy | anonymous | — |
+| [cj](#p-cj){#rg-cj} | tri-adequacy | trichotomy | anonymous | — |
 | [ck](#p-ck){#rg-ck} | corollaries-engage | corollaries | stipulated | — |
 | [cl](#p-cl){#rg-cl} | cor-eon | corollaries | closed (mechanized) | $\decl{Log.eon_trilemma_impossibility}$ |
 | [cm](#p-cm){#rg-cm} | cor-eon | corollaries | closed (mechanized) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Effective.characterization}$ |
@@ -118,14 +118,14 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [db](#p-db){#rg-db} | inst-class-named | instances | closed (mechanized) | $\decl{Log.Consistency.compact_foldBounded}$ |
 | [dc](#p-dc){#rg-dc} | inst-class | instances | stipulated | — |
 | [dd](#p-dd){#rg-dd} | inst-class | instances | closed (mechanized) | $\decl{Log.PositionalBoundary.peak_count_not_flat}$ |
-| [de](#p-de){#rg-de} | inst-class | instances | closed (reasoning) | $\decl{Log.PositionalGrammar.coverage_moving}$, $\decl{Log.Consistency.compactPrefixClaim}$ |
+| [de](#p-de){#rg-de} | inst-class | instances | anonymous | — |
 | [df](#p-df){#rg-df} | inst-class | instances | anonymous | — |
 | [dg](#p-dg){#rg-dg} | inst-axes | instances | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_determined}$, $\decl{Log.QueryProof.queryClaim_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.present_certifiable}$ |
 | [dh](#p-dh){#rg-dh} | inst-constructed | instances | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_enduring_exists}$, $\decl{Log.endurance_construction}$ |
 | [di](#p-di){#rg-di} | inst-bound | instances | closed (reasoning) | $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$ |
 | [dj](#p-dj){#rg-dj} | inst-bound | instances | closed (mechanized) | $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Log.PositionalWindow.OpeningSound}$, $\decl{Log.PositionalWindow.OpeningCompleteOn}$, $\decl{Log.Window.Aligned}$ |
 | [dk](#p-dk){#rg-dk} | inst-bound | instances | anonymous | — |
-| [dl](#p-dl){#rg-dl} | inst-consistency | instances | closed (mechanized) | $\decl{Log.Consistency.compactPrefixClaim}$, $\decl{Log.PositionalGrammar.compactPrefixClaim_denoted}$, $\decl{Log.Consistency.compactPrefixScheme_enduringSound}$, $\decl{Log.Consistency.compactFold_aligned_length_le_one}$, $\decl{Log.Consistency.compactPrefixScheme_certCost}$, $\decl{Log.Consistency.compactPrefixScheme_summaryLen}$, $\decl{Log.Consistency.PeakBinding}$, $\decl{Log.Consistency.entriesComb_peakBinding}$, $\decl{Log.Consistency.extends_of_accepted}$ |
+| [dl](#p-dl){#rg-dl} | inst-consistency | instances | anonymous | — |
 | [dm](#p-dm){#rg-dm} | inst-scale | instances | anonymous | — |
 | [dn](#p-dn){#rg-dn} | inst-currency | instances | closed (reasoning) | $\decl{Log.QueryProof.isTip_no_enduring_scheme}$, $\decl{Log.eon_trilemma_impossibility}$ |
 | [do](#p-do){#rg-do} | inst-currency | instances | closed (mechanized) | $\decl{Factoring.isTip_not_monotone}$, $\decl{Log.QueryProof.isTip_no_enduring_scheme}$ |

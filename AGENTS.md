@@ -51,9 +51,12 @@ is wrong for this artifact.
   fact is least in trust owed (`Factoring.record_all_least_owed`).
 - The laws: fourteen, each registered by the declarations that state it
   (`Checks/Laws.lean`), with what each rests on pinned in the build.
-- The monimic calculus: the typing calculus of fold queries over a log
-  (`Log`), sound, complete over profiles and adequate, and bounded by the
-  boundary theorem (`Log.PositionalBoundary.representation`).
+- The monimic calculus: the calculated typing over a host, sound, best
+  and incomplete (`Core/Owed/Calculus.lean`), at the log's fold host
+  (`Log/Calculus.lean`), whose atoms earn certifiability by being written
+  in the stratum's language — at the computable stratum a deep-embedded
+  one (`Effective/Language.lean`) — and bounded by the boundary theorem
+  (`Log.PositionalBoundary.representation`).
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
   evidence record growing by inclusion. Its law is Grounding: the seeds are
@@ -118,7 +121,7 @@ maps its modules.
   equivocation). Parts 1, 2, 3 and 5 close with their running example,
   the log, in a module named `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
-  (`Log/ListModel.lean`), the monimic calculus (`Log/PositionalGrammar.lean`),
+  (`Log/ListModel.lean`), the log's fold host (`Log/Calculus.lean`),
   the window schemes (`Log/Window.lean`, `Log/PositionalWindow.lean`), the
   boundary theorem (`Log/PositionalBoundary.lean`), the compact range, the
   consistency claim, and bounded width.
@@ -163,9 +166,9 @@ current.
 "Factoring Trust" is the work. Claims over a record carry no coined name;
 the claims verifiable for good are the geometric fragment over the topology
 of growth, credited to the home literature. The *monimic calculus* is the
-typing calculus of fold queries over a log (`Log`): its atoms, its
-profile-typing rules, and their soundness, completeness and adequacy
-theorems. The evidence record (`Evidence`) is an instance of the general
+calculated typing over a host (`Factoring.Term`) at the log's fold host
+(`Log.Calculus.foldHost`): its atoms, the type each reads off its form,
+and the typing's soundness, optimality at ◆ and incompleteness. The evidence record (`Evidence`) is an instance of the general
 results, not a calculus. A finite set of artifacts, given by its roots,
 *stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
 nothing but seeds, and meets *the provenance threshold*

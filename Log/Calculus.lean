@@ -1,0 +1,364 @@
+import Core.Owed.Calculus
+import Log.Fold
+
+/-!
+# Log.Calculus — the log's fold host
+
+`Core.Owed.Calculus` types a term over any host by reading each atom's
+profile off its form. This module gives the log its host (`foldHost`): an
+atom folds a window of the record through a monoid and tests the summary,
+and each of the three bits is read off one part of the atom's form.
+
+* **D by signature.** A test either reads the summary alone (`Test.log`) or
+  the summary and the context (`Test.world`); a log test cannot mention the
+  context, so its atom is determined (`foldClaim_determined`).
+* **M by form.** The window is the first `n` entries, which must exist
+  (`Window.fixed`), or the whole record (`Window.whole`); appending cannot
+  touch the first `n` entries, so a fixed window is monotone
+  (`foldClaim_fixed_monotone`). Monotonicity of a whole-record claim is
+  earned by writing it under ◆, `exists_is_once_last` being the example:
+  "some entry is `e₀`" is ◆ of "the last entry is `e₀`".
+* **C by form.** The stratum's language (`Lang`) is the domain's: codes for
+  folds and for tests, with two theorems proved once for the language — its
+  folds are maps of the stratum (`Lang.fold_fn`), its tests are verifier
+  predicates (`Lang.test_dec`) — and two facts of the stratum's encoding of
+  records, that taking a prefix is a map (`Lang.take_fn`) and that a length
+  bound is a verifier predicate (`Lang.len_dec`). An atom is either written
+  in the language (`FAtom.program`) or given as raw functions
+  (`FAtom.raw`); the first earns C and the second does not. The checker is
+  the atom's own computation (`foldClaim_certifiableGiven`): nothing is
+  attached to the atom, and two atoms of the same form have the same type.
+
+The language is a parameter because certifiability at the leaves is the
+domain's: Rice forbids reading it off arbitrary code, so the obligation is
+discharged once per language rather than once per atom. At the oracle
+stratum it is empty; at the computable stratum `Effective.Language` gives a
+deep-embedded language and proves its two theorems by cases on its codes.
+
+**What the form earns.** Any claim can be written: written blind — the
+record itself as the summary, the claim as a context-reading test over the
+whole record — it is typed as owing everything (`blind_den`, `blind_kind`).
+Given a language complete for the stratum, every claim has a presentation
+whose calculated type is exactly its profile (`exact_presentation`), so the
+typing loses no claim; choosing that presentation is not effective. A term
+whose calculated type is full denotes a claim that is certifiable and
+monotone (`full_endures`), the characterization's two conditions for
+verifying for good.
+-/
+
+namespace Log.Calculus
+
+open Factoring
+
+universe u
+
+variable {Entry X : Type}
+
+/-! ## Folds, tests, windows -/
+
+/-- The fold of a list whose first entry sits at index `i`: each entry is
+    lifted with its index and the lifts are combined left to right. -/
+def foldIdx {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) : Nat → List Entry → N
+  | _, [] => M.e
+  | i, x :: xs => M.op (ℓ i x) (foldIdx M ℓ (i + 1) xs)
+
+/-- A test of a summary: one that reads the summary alone, or the summary
+    and the context. Its signature is the D bit. -/
+inductive Test (N X : Type) where
+  | log (p : N → Prop)
+  | world (p : N → X → Prop)
+
+/-- What a test says of a summary in a context. -/
+def Test.eval {N : Type} : Test N X → N → X → Prop
+  | .log p, n, _ => p n
+  | .world p, n, ξ => p n ξ
+
+/-- Whether a test reads the summary alone. -/
+def Test.isLog {N : Type} : Test N X → Bool
+  | .log _ => true
+  | .world _ => false
+
+/-- The window a fold reads: the first `n` entries, which must exist, or
+    the whole record. Its form is the M bit. -/
+inductive Window where
+  | fixed (n : Nat)
+  | whole
+
+/-- Whether the window is fixed. -/
+def Window.isFixed : Window → Bool
+  | .fixed _ => true
+  | .whole => false
+
+/-- The entries a window reads from a record, if it exists there. -/
+def Window.read : Window → List Entry → Option (List Entry)
+  | .fixed n, w => if n ≤ w.length then some (w.take n) else none
+  | .whole, w => some w
+
+/-- The claim of a fold: the window exists, and the test holds of its fold. -/
+def foldClaim {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+    (win : Window) : Claim Entry X :=
+  fun w ξ => ∃ s, win.read w = some s ∧ t.eval (foldIdx M ℓ 0 s) ξ
+
+section Claims
+
+variable {N : Type} (M : FoldMonoid N) (ℓ : Nat → Entry → N) (t : Test N X)
+
+/-- Over the whole record, a fold claim is its test of the record's fold. -/
+theorem foldClaim_whole_iff (w : Record Entry) (ξ : X) :
+    foldClaim M ℓ t .whole w ξ ↔ t.eval (foldIdx M ℓ 0 w) ξ :=
+  ⟨fun ⟨_, hs, h⟩ => by cases hs; exact h, fun h => ⟨w, rfl, h⟩⟩
+
+/-- Over a fixed window, a fold claim is the window's existence and its
+    test of the prefix's fold. -/
+theorem foldClaim_fixed_iff (n : Nat) (w : Record Entry) (ξ : X) :
+    foldClaim M ℓ t (.fixed n) w ξ ↔ n ≤ w.length ∧ t.eval (foldIdx M ℓ 0 (w.take n)) ξ := by
+  by_cases hn : n ≤ w.length
+  · simp [foldClaim, Window.read, hn]
+  · simp [foldClaim, Window.read, hn]
+
+/-- A log test makes its fold claim determined, whatever the window. -/
+theorem foldClaim_determined (win : Window) (h : t.isLog = true) :
+    Determined (foldClaim M ℓ t win) := by
+  cases t with
+  | log _ => exact fun _ _ _ => Iff.rfl
+  | world _ => exact absurd h (by simp [Test.isLog])
+
+/-- A fixed window makes its fold claim monotone, whatever the test:
+    appending cannot touch the first `n` entries once they exist. -/
+theorem foldClaim_fixed_monotone (n : Nat) :
+    Monotone (prefixGrowth Entry) (foldClaim M ℓ t (.fixed n)) := by
+  rintro w w' ξ h ⟨u, rfl⟩
+  obtain ⟨hn, ht⟩ := (foldClaim_fixed_iff M ℓ t n w ξ).mp h
+  refine (foldClaim_fixed_iff M ℓ t n _ ξ).mpr ⟨by simp; omega, ?_⟩
+  rwa [List.take_append_of_le_length hn]
+
+end Claims
+
+/-! ## The language of the stratum -/
+
+variable (Entry X) {S : Stratum.{u}} (eR : S.Enc (Record Entry)) (eX : S.Enc X)
+
+/-- **The language of the stratum**, the domain's: codes for folds, each
+    with its carrier, encoding, monoid and lift, and codes for tests of
+    each carrier. Its theorems are proved once for the language: every
+    coded fold is a map of the stratum (`fold_fn`), every coded test a
+    verifier predicate (`test_dec`); and the stratum's encoding of records
+    takes prefixes (`take_fn`) and decides length bounds (`len_dec`). -/
+structure Lang where
+  /-- The codes for folds. -/
+  Code : Type
+  /-- Each fold's carrier. -/
+  N : Code → Type
+  /-- Each carrier's encoding in the stratum. -/
+  eN : (c : Code) → S.Enc (N c)
+  /-- Each fold's monoid. -/
+  M : (c : Code) → FoldMonoid (N c)
+  /-- Each fold's lift of an indexed entry. -/
+  lift : (c : Code) → Nat → Entry → N c
+  /-- The codes for tests of each carrier. -/
+  TCode : Code → Type
+  /-- Each test code's test. -/
+  test : (c : Code) → TCode c → Test (N c) X
+  /-- Every coded fold is a map of the stratum. -/
+  fold_fn : ∀ c, S.Fn eR (eN c) (foldIdx (M c) (lift c) 0)
+  /-- Every coded test is a verifier predicate of the stratum. -/
+  test_dec : ∀ c t, S.Dec (S.prod (eN c) eX) (fun p => (test c t).eval p.1 p.2)
+  /-- Taking a prefix is a map of the stratum. -/
+  take_fn : ∀ n, S.Fn eR eR (List.take n)
+  /-- A length bound is a verifier predicate of the stratum. -/
+  len_dec : ∀ n, S.Dec eR (fun w : Record Entry => n ≤ w.length)
+
+variable {Entry X eR eX}
+
+/-- **The checker is the fold's own computation.** A fold whose map and test
+    are the stratum's has a claim certifiable given the context, over
+    either window, at any closed stratum: the checker reruns the fold on
+    the record (its prefix, for a fixed window, with the length bound) and
+    tests the summary against the context. -/
+theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N : Type}
+    {eN : S.Enc N} {M : FoldMonoid N} {ℓ : Nat → Entry → N} {t : Test N X}
+    (hfold : S.Fn eR eN (foldIdx M ℓ 0))
+    (htest : S.Dec (S.prod eN eX) (fun p => t.eval p.1 p.2)) (win : Window) :
+    CertifiableGiven S eR eX (foldClaim M ℓ t win) := by
+  have hw : S.Fn (S.prod (S.prod eR eX) eR) eR (fun q : (Record Entry × X) × Record Entry => q.1.1) :=
+    hS.fn_comp hS.fn_fst hS.fn_fst
+  have hx : S.Fn (S.prod (S.prod eR eX) eR) eX (fun q : (Record Entry × X) × Record Entry => q.1.2) :=
+    hS.fn_comp hS.fn_snd hS.fn_fst
+  cases win with
+  | whole =>
+    refine ⟨Record Entry, eR, fun p _ => t.eval (foldIdx M ℓ 0 p.1) p.2,
+      hS.dec_comp htest (hS.fn_pair (hS.fn_comp hfold hw) hx), fun p _ => ?_⟩
+    exact (foldClaim_whole_iff M ℓ t p.1 p.2).trans ⟨fun h => ⟨p.1, h⟩, fun ⟨_, h⟩ => h⟩
+  | fixed n =>
+    refine ⟨Record Entry, eR,
+      fun p _ => n ≤ p.1.length ∧ t.eval (foldIdx M ℓ 0 (p.1.take n)) p.2,
+      hS.dec_and (hS.dec_comp (p := fun w : Record Entry => n ≤ w.length) (L.len_dec n) hw)
+        (hS.dec_comp htest
+          (hS.fn_pair (hS.fn_comp hfold (hS.fn_comp (L.take_fn n) hw)) hx)),
+      fun p _ => ?_⟩
+    exact (foldClaim_fixed_iff M ℓ t n p.1 p.2).trans ⟨fun h => ⟨p.1, h⟩, fun ⟨_, h⟩ => h⟩
+
+/-! ## Atoms, and the host -/
+
+/-- A fold atom: written in the language — a fold code, a test code and a
+    window — or given raw, as a carrier, monoid, lift, test and window. -/
+inductive FAtom (L : Lang Entry X eR eX) : Type 1 where
+  | program (c : L.Code) (t : L.TCode c) (win : Window)
+  | raw (N : Type) (M : FoldMonoid N) (lift : Nat → Entry → N) (test : Test N X) (win : Window)
+
+variable {L : Lang Entry X eR eX}
+
+/-- An atom's claim: its fold claim. -/
+def FAtom.den : FAtom L → Claim Entry X
+  | .program c t win => foldClaim (L.M c) (L.lift c) (L.test c t) win
+  | .raw _ M ℓ test win => foldClaim M ℓ test win
+
+/-- **The profile, read off the form**: D from the test's signature, C from
+    being written in the language, M from the window. -/
+def FAtom.kind : FAtom L → Profile
+  | .program c t win => ⟨(L.test c t).isLog, true, win.isFixed⟩
+  | .raw _ _ _ test win => ⟨test.isLog, false, win.isFixed⟩
+
+/-- The D bit is sound: a log test cannot read the context. -/
+theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.den := by
+  cases α with
+  | program c t win => exact foldClaim_determined _ _ _ win h
+  | raw _ M ℓ test win => exact foldClaim_determined M ℓ test win h
+
+/-- **The C bit is sound by form**, at every closed stratum: derived from
+    the language's theorems, never unpacked from the atom. -/
+theorem FAtom.given_sound (hS : S.Closed) (α : FAtom L) (h : α.kind.given = true) :
+    CertifiableGiven S eR eX α.den := by
+  cases α with
+  | program c t win =>
+    exact foldClaim_certifiableGiven hS L (L.fold_fn c) (L.test_dec c t) win
+  | raw => exact absurd h (by simp [FAtom.kind])
+
+/-- **The M bit is sound**: a fixed window is monotone. -/
+theorem FAtom.mono_sound (α : FAtom L) (h : α.kind.mono = true) :
+    Monotone (prefixGrowth Entry) α.den := by
+  cases α with
+  | program c t win =>
+    cases win with
+    | fixed n => exact foldClaim_fixed_monotone _ _ _ n
+    | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
+  | raw _ M ℓ test win =>
+    cases win with
+    | fixed n => exact foldClaim_fixed_monotone M ℓ test n
+    | whole => exact absurd h (by simp [FAtom.kind, Window.isFixed])
+
+variable (L) in
+/-- The log's host over a language of a closed stratum. -/
+def foldHost (hS : S.Closed) : Host (Record Entry) X (prefixGrowth Entry) S eR eX where
+  A := FAtom L
+  den := FAtom.den
+  kind := FAtom.kind
+  det_sound := FAtom.det_sound
+  given_sound := FAtom.given_sound hS
+  mono_sound := FAtom.mono_sound
+
+/-! ## What the form earns -/
+
+/-- The list monoid's fold of the entries themselves is the record. -/
+theorem foldIdx_list : ∀ (w : List Entry) (i : Nat),
+    foldIdx (listMonoid Entry) (fun _ e => [e]) i w = w
+  | [], _ => rfl
+  | x :: xs, i => by
+      show [x] ++ foldIdx (listMonoid Entry) (fun _ e => [e]) (i + 1) xs = x :: xs
+      rw [foldIdx_list xs (i + 1)]; rfl
+
+/-- The claim of a test over the whole record, its summary the record
+    itself. -/
+theorem foldClaim_list (test : Test (List Entry) X) (w : Record Entry) (ξ : X) :
+    foldClaim (listMonoid Entry) (fun _ e => [e]) test .whole w ξ ↔ test.eval w ξ := by
+  rw [foldClaim_whole_iff, foldIdx_list]
+
+/-- The structure-blind presentation of a claim: the record itself as the
+    summary, the claim as a context-reading test, the whole record, raw. -/
+def blind (φ : Claim Entry X) : FAtom L :=
+  .raw (List Entry) (listMonoid Entry) (fun _ e => [e]) (.world φ) .whole
+
+/-- A blind presentation denotes its claim. -/
+theorem blind_den (φ : Claim Entry X) : (blind (L := L) φ).den = φ :=
+  funext fun w => funext fun ξ => propext (foldClaim_list (.world φ) w ξ)
+
+/-- **A blind presentation earns the weakest type**: any claim can be
+    written, and written without structure it is typed as owing everything. -/
+theorem blind_kind (φ : Claim Entry X) :
+    (blind (L := L) φ).kind = ⟨false, false, false⟩ := rfl
+
+/-- "Some entry is `e₀`" is "once, the last entry was `e₀`": the
+    whole-record existential is ◆ of a point test, and so is typed enduring
+    by being written as what it says. -/
+theorem exists_is_once_last (e₀ : Entry) :
+    once (prefixGrowth Entry) (fun (w : Record Entry) (_ : X) => w.getLast? = some e₀)
+      = fun w _ => e₀ ∈ w := by
+  funext w ξ; apply propext
+  constructor
+  · rintro ⟨w₀, hs, h⟩
+    obtain ⟨u, rfl⟩ := prefix_star_ext hs
+    exact List.mem_append_left u (List.mem_of_getLast? h)
+  · intro h
+    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem h
+    exact ⟨l₁ ++ [e₀], Growth.star.tail (.refl _) ⟨l₂, by simp⟩, by simp⟩
+
+variable (L) in
+/-- A language is **complete for the stratum** when every claim of the log
+    certifiable given the context is written in it over the whole record,
+    with a log test wherever the claim is determined. -/
+def Lang.Complete : Prop :=
+  ∀ φ : Claim Entry X, CertifiableGiven S eR eX φ →
+    ∃ c t, (Determined φ → (L.test c t).isLog = true) ∧
+      (FAtom.program c t .whole : FAtom L).den = φ
+
+open Classical in
+/-- **No claim is lost.** Given a language complete for the stratum, every
+    claim has a presentation whose calculated type is exactly its profile:
+    a certifiable one is written in the language, any other raw with a log
+    test where it is determined, and a monotone one under ◆. -/
+theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : Claim Entry X) :
+    ∃ t : Term (foldHost L hS), t.den = φ ∧
+      Profile.Exact eR eX (prefixGrowth Entry) t.ty φ := by
+  -- an atom presenting `φ` over the whole record, exact on D and C
+  have atom : ∃ α : FAtom L, α.den = φ ∧ (Determined φ ↔ α.kind.det = true) ∧
+      (CertifiableGiven S eR eX φ ↔ α.kind.given = true) ∧ α.kind.mono = false := by
+    by_cases hc : CertifiableGiven S eR eX φ
+    · obtain ⟨c, t, hdet, hden⟩ := hL φ hc
+      exact ⟨.program c t .whole, hden,
+        ⟨hdet, fun h => hden ▸ FAtom.det_sound (.program c t .whole) h⟩,
+        iff_of_true hc rfl, rfl⟩
+    · obtain ⟨ξ₀⟩ := ‹Nonempty X›
+      let test : Test (List Entry) X :=
+        if Determined φ then .log (fun l => φ l ξ₀) else .world φ
+      have hden : (FAtom.raw (L := L) _ (listMonoid Entry) (fun _ e => [e]) test .whole).den = φ := by
+        funext w ξ; apply propext
+        show foldClaim _ _ test .whole w ξ ↔ φ w ξ
+        rw [foldClaim_list]
+        by_cases hd : Determined φ
+        · simp only [test, if_pos hd, Test.eval]; exact hd w ξ₀ ξ
+        · simp only [test, if_neg hd, Test.eval]
+      refine ⟨_, hden, ?_, iff_of_false hc (by simp [FAtom.kind]), rfl⟩
+      by_cases hd : Determined φ
+      · simp [FAtom.kind, test, hd, Test.isLog]
+      · simp [FAtom.kind, test, hd, Test.isLog]
+  obtain ⟨α, hden, hd, hg, hm0⟩ := atom
+  by_cases hm : Monotone (prefixGrowth Entry) φ
+  · refine ⟨.once (.atom α), ?_, hd, hg, iff_of_true hm rfl⟩
+    show once _ α.den = φ
+    rw [hden]; exact once_of_monotone _ hm
+  · exact ⟨.atom α, hden, hd, hg, iff_of_false hm (by simpa [Term.ty, foldHost] using hm0)⟩
+
+/-- **A full type is verification for good.** A term whose calculated type
+    is full denotes a claim certifiable from the record alone and monotone
+    — the characterization's two conditions — at a closed stratum whose
+    verifier predicates combine under `∨` and whose prefix order is
+    certifiable. -/
+theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
+    (t : Term (foldHost L hS)) (h : t.ty = ⟨true, true, true⟩) :
+    Certifiable S eR t.den ∧ Monotone (prefixGrowth Entry) t.den := by
+  obtain ⟨hd, hg, hm⟩ := Term.sound hS (certifiableOr_of_decOr S (S.prod eR eX) hS hOr) hG t
+  rw [h] at hd hg hm
+  exact ⟨(certifiable_iff_det_given_at hS eX).mpr ⟨hd rfl, hg rfl⟩, hm rfl⟩
+
+end Log.Calculus

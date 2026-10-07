@@ -46,9 +46,10 @@ blocks.
 `positionalWindowScheme_certLen` bounds how many blocks a certificate
 opens. It says nothing about how large each opening is, and on its own it
 does not make a verifier bounded: over the flat free list monoid every
-fixed-window predicate, however holistic, is a term of the class
-(`Log.PositionalGrammar.coverage` at `ofListHom id`), and each of that
-term's openings is its block's whole list of entries. The representation
+fixed-window predicate, however holistic, is a fold of the class (the
+summary is the window's whole list of entries, and the finalizer reads the
+predicate off it), and each of its openings is its block's whole list of
+entries. The representation
 `Log.Positional.isLocalHom_iff_fold` is exact and carries no bound; the
 bound is a property of the carrier, stated separately here.
 
