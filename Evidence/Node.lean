@@ -11,9 +11,10 @@ domain's field list.
 
 Acyclicity is by construction, not by axiom: `inputs : List (Node Payload)`
 inside `.derived` makes every build input a strictly smaller subterm, so no
-node can (transitively) name itself as its own input. This file therefore
-cannot express — let alone need to exclude — a circular-justification fixed
-point.
+node can (transitively) name itself as its own input. A part therefore
+cannot contain itself. A circular justification can still be presented by
+*name*, a part resting on a different part that bears its own id, and
+`Evidence.Faults` identifies it (`circularPart`).
 
 A seed is a leaf by type: only `ground`, which has no inputs, carries the
 seed flag (`Node.seed?`), so a derived part is never a seed and nothing

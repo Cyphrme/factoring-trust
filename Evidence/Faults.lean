@@ -3,13 +3,15 @@ import Evidence.Premises
 /-!
 # Evidence — Faults: the six named defects of a support claim
 
-Every support claim the record makes is checked, one condition per datum:
-a name is unique, a derived payload's inputs actually entail it, an
-authority's assertion does not outrun what the record computes, and a
-confirmation does not read the very presumption it confirms. Completeness
-is relative to this vocabulary — a fault is identified for good when its
-claim is determined, certifiable and monotone: its data exhibited, its
-test decidable, and the fault enduring or read at its presentation.
+Each fault is a check on the record, one condition per datum: a name is
+unique; a step offered as entailed is accepted by the domain's step check;
+an asserted grade does not exceed the one the record computes; a
+confirmation of a presumption does not read a presumption beneath it. Each
+is identified from the record: its data are parameters, its test is a
+Boolean scan with the failing part as witness, and it either endures as
+the evidence record grows (`accommodated_mono`) or is read at the
+presentation's own record (`inflated_anti`). The list is complete only
+relative to this vocabulary.
 
 Every new datum this module adds is a parameter of a fault test only, so
 it is conservative by construction: no declaration of `Evidence.Premises`

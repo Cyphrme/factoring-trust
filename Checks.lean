@@ -176,7 +176,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   whose closure is bounded — the record cannot choose between the refuter
   and the given. Identified by the sorting theorem
   (`Evidence.strikes_or_contradicts`) but not counted among the six faults
-  below: contradiction is nrd's separate ruin.
+  below: a contradiction says some given, declared mode or refuter is
+  wrong without saying which.
 * *struck (transposed)*: `Evidence.Struck`, an admitted refutation of a
   part whose closure is defeasible — by transposition, a refutation of an
   entailed step indicts the presumptions beneath it.
@@ -185,11 +186,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   strikeable (`Evidence.strikeable_iff_of_provenanceThreshold`), and
   `Evidence.sealedB_iff` decides it relative to a domain's own channel
   decider, whose coherence the domain proves.
-* *the admissible core*: `Evidence.core`, the greatest sub-list of roots
+* *the fault-free core*: `Evidence.core`, the greatest sub-list of roots
   every part of whose closure passes a local test
   (`Evidence.core_faultFree`, `Evidence.core_greatest`); stated for the
   local conditions only — the collision faults sit outside it, since they
-  are checked over the whole record, not part by part.
+  are checked over the whole closure of the roots, not part by part.
 * *circular*: `Evidence.circularPart`, a part resting on a different part
   bearing its own id; ruled out within an `Identified` closure
   (`Evidence.identified_not_circular`).
@@ -2383,7 +2384,7 @@ info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classic
 #guard_msgs in
 #flagship Evidence.Endures.endures_not_closed
 
-/-! #### The admission residue: `Evidence.Premises`, `Evidence.Faults` -/
+/-! #### Admission: `Evidence.Premises`, `Evidence.Faults` -/
 
 /--
 info: @Evidence.not_bounded_and_defeasible : ∀ {Payload : Type} (defeasibleStep : Payload → Bool)

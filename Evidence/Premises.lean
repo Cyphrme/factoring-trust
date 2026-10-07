@@ -15,14 +15,14 @@ while nothing refutes it (`defeasibleStep`). The class a part falls into
 reads that admission mode, never the payload's content: `Bounded` is every
 part a declared seed or a step offered as entailed, `Defeasible` is some
 part admitted as a presumption, and the two are exclusive
-(`not_bounded_and_defeasible`). The binary mode is justified by the two
-repairs of determination in `Core.Owed.Cures` (cited, not imported): a
-claim that fails determination is repaired by fixing the context, which a
-declared given or an entailed step does, or by changing the claim into a
-class decided independently of it, which a presumption does, kept only
-until refuted. Past the provenance threshold every part is classified one
-way or the other (`bounded_or_defeasible_of_provenanceThreshold`); short of
-it, a concealed undeclared leaf can be neither (`neither_iff`).
+(`not_bounded_and_defeasible`). The binary mode is the pair of best
+repairs of determination (`Factoring.det_below`, `Factoring.det_above` in
+`Core.Owed.Cures`): from below, what the record entails, which a declared
+given or a step offered as entailed provides; from above, what the record
+has not refuted, which a presumption is, kept only until refuted. Past the
+provenance threshold every list of roots is bounded or defeasible
+(`bounded_or_defeasible_of_provenanceThreshold`); short of it, a closure
+holding an undeclared leaf and no presumption is neither (`neither_iff`).
 
 **Strikes and contradictions.** An admitted refutation of a part's label
 indicts that part by transposition when the part is a presumption
@@ -31,8 +31,9 @@ between the refuter and the given — when the part is bounded
 (`Contradicted`). Past the provenance threshold, no admitted refutation
 vanishes: it strikes or it contradicts (`strikes_or_contradicts`).
 `Contradicted` is identified here, by the same sorting theorem, but it is
-not counted among the five faults below: contradiction is nrd's separate
-ruin, not a defect this vocabulary charges to the record.
+not among the faults of `Evidence.Faults`: a contradiction says that some
+given, some step's declared mode or the refuter is wrong without saying
+which, so it charges no defect to the presentation.
 
 **The seal.** A presumption whose label nothing refutes is sealed
 (`Sealed`); nothing ever strikes it (`sealedPart_never_refuted`), and past
@@ -190,8 +191,10 @@ theorem bounded_or_defeasible_of_provenanceThreshold [DecidableEq Label]
 
 variable (labelOf : Payload → Label) (P : Policy Signer) (refutes : Label → Label → Bool)
 
-/-- An admitted refutation of `m`'s own id at `m`'s own label is on
-    record. A `ground` part has no label, so nothing ever refutes it. -/
+/-- An admitted refutation of `m` is on record: a vouch by an admitted
+    voucher for `m`'s id, carrying a label that refutes `m`'s label
+    (`refutes l (labelOf p)`). A `ground` part has no label, so nothing
+    ever refutes it. -/
 def refuted (σ : EvidenceRecord Signer Label) : Node Payload → Bool
   | .ground .. => false
   | .derived i p _ => σ.any fun e => match e with
@@ -315,11 +318,11 @@ end Evidence
 
 /-! ## Examples: the worked closure
 
-A spine of four parts the figure reads throughout: a declared seed
-(`axiom0`); `proof`, a presumption built over it; `obs`, an undeclared leaf
-admitted as a presumption with no inputs; and `concl`, a presumption over
-both. Four evidence records, `σ₀` through `σ₃`, grow it from below the gate
-to struck. -/
+A spine of four parts: a declared seed (`axiom0`); `proof`, a step offered
+as entailed from it; `obs`, an observation admitted as a presumption, with
+no inputs; and `concl`, a step offered as entailed from both. Four evidence
+records, `σ₀` through `σ₃`, grow it from below the gate to struck. The
+admission figure will read this spine. -/
 
 namespace Evidence.Spine
 
@@ -347,7 +350,8 @@ theorem classes_of_examples :
   simp [proof, axiom0, depclosure] at hm
   rcases hm with rfl | rfl <;> rfl
 
-/-- Below the gate: `concl` is still anonymous at `σ₀`, `proof` unvouched. -/
+/-- Below the gate: at `σ₀`, `proof` is unvouched, so the closure of
+    `concl` holds an anonymous part. -/
 theorem strip_σ₀ : ¬ ProvenanceThreshold wf id P σ₀ [concl] := by
   rw [provenanceThreshold_iff_no_anonymous wf id ok P σ₀ [concl]]; decide +kernel
 
