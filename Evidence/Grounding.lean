@@ -227,7 +227,7 @@ theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label)
     (`standsOnSeeds_iff_closed_or_seed`), because closure is the weakest
     link; establishment is local to a part, so a root can be established
     while a part it stands on is not, and the provenance threshold must
-    range over everything the roots stand on. The witness is one
+    range over everything the roots stand on. The example is one
     established root over one unestablished input. -/
 theorem provenanceThreshold_not_hereditary :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (i : Nat) (xs : List (Node Unit)),
@@ -391,7 +391,7 @@ def vouchAll (s₀ : Signer) (as : List (Node Payload)) : EvidenceRecord Signer 
     `as` to the provenance threshold exactly when no leaf it stands on is
     anonymous, every derived part is well formed, and, where a part is
     derived, the policy admits a voucher: `attainable_iff` without the
-    closure check and the corroborator. The witness is `vouchAll`, one
+    closure check and the corroborator. The example is `vouchAll`, one
     admitted vouch per derived part. -/
 theorem provenanceThreshold_attainable_iff (as : List (Node Payload)) :
     (∃ σ : EvidenceRecord Signer Label, ProvenanceThreshold wellFormed labelOf P σ as) ↔

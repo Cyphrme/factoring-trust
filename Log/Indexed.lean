@@ -298,7 +298,7 @@ theorem IsLocalHom.of_localAtOne (h : Summary M Entry)
 
 /-! ## Locality is a condition, not a consequence
 
-A witness over the two-element group `(Bool, xor, false)`. **The leak**
+An example over the two-element group `(Bool, xor, false)`. **The leak**
 `leak a b w` reads `w[0]` from every window whose start or end is odd. It
 satisfies the empty and split laws for every record (`leak_empty`,
 `leak_split`), and it is the fold of no indexed measure (`leak_not_fold`):
@@ -318,7 +318,7 @@ def xorMonoid : FoldMonoid Bool where
 /-- The entry at position `0`, or `false` when there is none. -/
 def peek (w : Record Bool) : Bool := w[0]?.getD false
 
-/-- The separating witness: `f a w xor f b w` with `f i w := peek w` at odd
+/-- The separating example: `f a w xor f b w` with `f i w := peek w` at odd
     `i` and `false` at even `i`. -/
 def leak : Summary Bool Bool :=
   fun a b w _ _ =>

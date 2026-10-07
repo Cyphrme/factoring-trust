@@ -138,7 +138,7 @@ def oracleHost (Entry Context : Type) :
     `.log`, so determined, under ◆, so monotone — `Profile.full`,
     whatever the test. Not `blind`: a blind presentation earns the weakest
     type, ⟨false, false, false⟩ (`Log.Calculus.blind_kind`), the opposite of
-    what this witness needs. -/
+    what this example needs. -/
 def oracleTerm (Entry Context : Type) : Term (oracleHost Entry Context) :=
   .once (.atom (.program () () .whole))
 

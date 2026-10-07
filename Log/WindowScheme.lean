@@ -34,8 +34,8 @@ nothing else: soundness (`OpeningSound`) and completeness
 (`OpeningCompleteOn`) are hypotheses on the theorems that consume them,
 never fields. No concrete opener is built for a hashed tree: a Merkle
 tree's openings stand on `OpeningSound`, which the artifact assumes and does
-not construct. The honest opener (`honestOpener`) witnesses that the two
-hypotheses are jointly satisfiable. Completeness is scoped to a predicate
+not construct. The honest opener (`honestOpener`) shows the two hypotheses
+jointly satisfiable. Completeness is scoped to a predicate
 `P` on blocks because a Merkle tree opens only aligned blocks
 (`Log.Window.Aligned`); the binary cover asks completeness only for the
 blocks it supplies.
@@ -160,7 +160,7 @@ def OpeningSound (μ : Entry × Nat → M) : Prop :=
 def OpeningCompleteOn (μ : Entry × Nat → M) (P : Block → Prop) : Prop :=
   ∀ w blk, P blk → blk.1 + blk.2 ≤ w.length → Op.openBlock (Γ.C w) blk (blockFold Γm μ w blk)
 
-/-- **The honest opener**, the interface's witness: it opens exactly the
+/-- **The honest opener**, the interface's example: it opens exactly the
     true block folds of the committed record. -/
 def honestOpener (μ : Entry × Nat → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w : Record Entry, blk.1 + blk.2 ≤ w.length ∧ Γ.C w = h ∧
@@ -328,14 +328,14 @@ A cover supplying **no** blocks for a positive, empty window
 (`cover b b = []`, `b > 0`) lets the scheme's verifier (`windowAccepts`)
 accept the empty certificate against the commitment of the **empty**
 record, while `windowClaim`'s `b ≤ w.length` conjunct fails there. The
-witness is `binaryCover.cover` with its diagonal entries replaced by `[]`:
+example is `binaryCover.cover` with its diagonal entries replaced by `[]`:
 away from the diagonal it is `binaryCover.cover` outright, so it meets
 `consecutive`, `pinsEnd`'s first conjunct and `binaryCover`'s count bound
 there, and on the diagonal the empty list meets all three. Only `pinsEnd`'s
 second conjunct, that some block reaches exactly `b`, fails, at every
 `b > 0`. -/
 
-/-- **The counterexample, with a witness proving the other fields
+/-- **The counterexample, with an example proving the other fields
     satisfiable.** A cover function exists that meets `consecutive`, the
     first conjunct of `pinsEnd` and `binaryCover`'s count bound
     `2 * Nat.log2 (y - x) + 2` at every window, yet, lacking `pinsEnd`'s
