@@ -7,6 +7,7 @@ import Log.Positional
 import Log.CompactRange
 import Log.PositionalBoundary
 import Log.PositionalWindow
+import Log.BoundaryIff
 import Log.Consistency
 import Log.Calculus
 import Log.Width
@@ -91,6 +92,9 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   is logarithmic in its window.
 * `Log.PositionalBoundary` — the boundary theorem.
 * `Log.PositionalWindow` — the bounded positional window scheme.
+* `Log.BoundaryIff` — the boundary, as a characterization: a window query's
+  answers compose exactly when it has a sound, complete, non-over-revealing
+  recombining scheme.
 * `Log.Consistency` — the Certificate-Transparency-style consistency claim.
 * `Log.Calculus` — the log's fold host: atoms, the language of the stratum,
   and what the form earns.
