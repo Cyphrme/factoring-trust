@@ -32,14 +32,19 @@ threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 A domain whose closing check reads a **calculated type**, computed from
 the payload rather than declared, gives the weakest link a second reading:
 the closing check `owesNothing ty` asks that the payload owe nothing,
-`ty p = Factoring.Profile.full`. Then `closed_iff_owes_nothing` restates
-`closed_iff_weakest_link` for that check alone: `classify` closes a part
-exactly when every non-seed part beneath it **owes nothing** by its
-calculated type and has its **evidence on record**, an admitted vouch
-(`established`) and an admitted corroboration (`corroborated`). Evidence
-cannot stand in for the type: a part whose calculated type still owes a
-watcher is never closed, whatever evidence is recorded on it, because no
-evidence changes the type the closing check reads.
+`ty p = Factoring.Profile.full`. `closed_iff_owes_nothing` is a corollary of
+`closed_iff_weakest_link` for that check alone, not a proposition of its
+own: `classify` closes a part exactly when every non-seed part beneath it
+**owes nothing** by its calculated type and has its **evidence on record**,
+an admitted vouch (`established`) and an admitted corroboration
+(`corroborated`). Evidence cannot stand in for the type: a part whose
+calculated type still owes a watcher is never closed, whatever evidence is
+recorded on it, because no evidence changes the type the closing check
+reads. The real content is that owing nothing is not merely this domain's
+choice of check: among closing checks read off the calculated type alone,
+it is the only one sound for verification for good
+(`Effective.Language.owesNothing_forced`) — any other would close a part
+whose claim can still fail a condition the type already shows failing.
 
 ## Attainability
 
