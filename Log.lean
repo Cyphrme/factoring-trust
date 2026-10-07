@@ -7,6 +7,7 @@ import Log.Positional
 import Log.CompactRange
 import Log.PositionalBoundary
 import Log.PositionalWindow
+import Log.BoundaryIff
 import Log.Consistency
 import Log.PositionalGrammar
 import Log.Width
@@ -100,6 +101,9 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   is logarithmic in its window.
 * `Log.PositionalBoundary` — the boundary theorem.
 * `Log.PositionalWindow` — the bounded positional window scheme.
+* `Log.BoundaryIff` — the boundary, as a characterization: a window query's
+  answers compose exactly when it has a sound, complete, non-over-revealing
+  recombining scheme.
 * `Log.Consistency` — the Certificate-Transparency-style consistency claim.
 * `Log.PositionalGrammar` — the query terms.
 * `Log.Width` — opening certificates, and the width of a claim.

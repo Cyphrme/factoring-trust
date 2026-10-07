@@ -258,7 +258,8 @@ Fourteen laws, each registered by the declarations that state it
 * Composition: `no_exact_rule`, `and_det_summary_injective`,
   `and_mono_summary_injective`, `or_det_summary_injective`, `exact_not_rule`,
   `Effective.Profiles.sound_rules_below`.
-* Boundary: `Log.PositionalBoundary.representation`.
+* Boundary: `Log.PositionalBoundary.representation`,
+  `Log.BoundaryIff.boundary_iff`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
@@ -282,7 +283,7 @@ Least owed: —
 Conservation: —
 Image: —
 Composition: Determination
-Boundary: —
+Boundary: Incompressibility
 -/
 #guard_msgs in
 #rests_on
@@ -1757,6 +1758,72 @@ info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [pr
 -/
 #guard_msgs in
 #flagship Log.PositionalWindow.compactWindow_representation
+
+/--
+info: @Log.BoundaryIff.boundary_iff : ∀ {Entry Val : Type} [Inhabited Entry] {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.BoundaryIff.WQ Entry Val),
+  Log.PositionalBoundary.QueryLocal q →
+    (Log.BoundaryIff.AnswersCompose q ↔
+      ∃ N CM Op finalize,
+        Log.PositionalBoundary.Sound (Log.Positional.flat CM) Γ Op (fun {a b} ↦ finalize) q ∧
+          Log.PositionalBoundary.Complete (Log.Positional.flat CM) Γ Op (fun {a b} ↦ finalize) q ∧
+            Log.PositionalBoundary.NonOverRevealing (Log.Positional.flat CM) Γ Op fun {a b} ↦ finalize)
+---
+info: 'Log.BoundaryIff.boundary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.boundary_iff
+
+/--
+info: @Log.BoundaryIff.answersCompose_iff_syntactic : ∀ {Entry Val : Type} [inst : Inhabited Entry]
+  (q : Log.BoundaryIff.WQ Entry Val),
+  Log.PositionalBoundary.QueryLocal q →
+    (Log.BoundaryIff.AnswersCompose q ↔
+      ∀ (a : ℕ) (s s' : List Entry),
+        s.length = s'.length → (Log.BoundaryIff.ans q a s = Log.BoundaryIff.ans q a s' ↔ Log.BoundaryIff.Synt q a s s'))
+---
+info: 'Log.BoundaryIff.answersCompose_iff_syntactic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.answersCompose_iff_syntactic
+
+/--
+info: @Log.BoundaryIff.carrier_is_answers : ∀ {Entry Val Comm : Type} {M : ℕ → ℕ → Type}
+  (Γm : Log.Positional.PositionalMonoid M) (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Op : Comm → (blk : Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop) (finalize : {a b : ℕ} → M a b → Val)
+  (q : Log.BoundaryIff.WQ Entry Val),
+  Log.PositionalBoundary.Sound Γm Γ Op (fun {a b} ↦ finalize) q →
+    Log.PositionalBoundary.Complete Γm Γ Op (fun {a b} ↦ finalize) q →
+      (Log.PositionalBoundary.NonOverRevealing Γm Γ Op fun {a b} ↦ finalize) →
+        ∀ (a b : ℕ),
+          (∀ (m : M a b),
+              Log.BoundaryIff.AcceptedIn Γm Γ Op a b m →
+                ∃ w, ∃ (hab : a ≤ b) (hb : b ≤ List.length w), finalize m = q a b w hab hb) ∧
+            (∀ (m m' : M a b),
+                Log.BoundaryIff.AcceptedIn Γm Γ Op a b m →
+                  Log.BoundaryIff.AcceptedIn Γm Γ Op a b m' → finalize m = finalize m' → m = m') ∧
+              ∀ (w : Factoring.Record Entry) (hab : a ≤ b) (hb : b ≤ List.length w),
+                ∃ m, Log.BoundaryIff.AcceptedIn Γm Γ Op a b m ∧ finalize m = q a b w hab hb
+---
+info: 'Log.BoundaryIff.carrier_is_answers' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.carrier_is_answers
+
+/--
+info: @Log.BoundaryIff.free_scheme : ∀ {Entry Val : Type} [inst : Inhabited Entry] {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.BoundaryIff.WQ Entry Val),
+  Log.PositionalBoundary.QueryLocal q →
+    have Γm := Log.Positional.flat (Log.listMonoid Entry);
+    have μ := fun x e ↦ [e];
+    have Op := (Log.PositionalWindow.honestOpener Γm Γ μ).openBlock;
+    Log.PositionalBoundary.Sound Γm Γ Op (fun {a b} ↦ Log.BoundaryIff.finA q) q ∧
+      Log.PositionalBoundary.Complete Γm Γ Op (fun {a b} ↦ Log.BoundaryIff.finA q) q
+---
+info: 'Log.BoundaryIff.free_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.free_scheme
 
 /--
 info: @Log.Consistency.compactPrefixClaim : {Entry Dg : Type} →
