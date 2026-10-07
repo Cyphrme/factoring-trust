@@ -289,8 +289,9 @@ theorem exact_presentation_computable [Nonempty X] (φ : Claim Entry X) :
     and monotone, the characterization's two conditions. Since every
     profile is the exact calculated type of some presentation
     (`exact_presentation_computable` with `Effective.Profiles.cube_realized`,
-    over an alphabet that can name programs and the two-valued context
-    `Bool`), a `c` passing any profile short of full would pass a term
+    which fixes the context to `Bool` and asks only a countably infinite
+    alphabet — `cube_realized`'s `[Denumerable Entry]`, every such type
+    equivalent to `ℕ`), a `c` passing any profile short of full would pass a term
     whose claim fails a condition `c` cannot see: the only sound such check
     is owing nothing. -/
 theorem owesNothing_forced (c : Profile → Bool)

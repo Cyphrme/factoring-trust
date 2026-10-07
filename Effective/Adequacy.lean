@@ -12,6 +12,13 @@ upper-set (Alexandrov) topology — a notion Mathlib defines independently of
 this development, after Smyth, Abramsky and Vickers's topology of
 observations. `verifiable_iff_isOpen` is that agreement: a determined claim
 is verifiable for good exactly when each of its context slices is open.
+
+Stated at a preorder, not an arbitrary growth: monotonicity along any
+growth is monotonicity along its reflexive-transitive closure (`G.star`),
+and that closure is already a preorder, so every growth reaches this
+theorem through it. Mathlib's `Topology.IsUpperSet` itself asks a
+`Preorder`; dropping transitivity would need a hand-built Alexandrov
+topology for a cost this development has no use for.
 -/
 
 namespace Effective
