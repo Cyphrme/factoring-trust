@@ -794,7 +794,7 @@ info: 'Factoring.non_crossing_hidden_S_eq' does not depend on any axioms
 /--
 info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
+  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
 -/
@@ -804,7 +804,7 @@ info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
 /--
 info: @Factoring.non_crossing_hidden_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
   (∀ (w w' : R), C w = C w' → w = w') →
-    ∀ (φ : R → X → Prop), Factoring.Verifiable Factoring.oracle () C Eq φ ↔ Factoring.Determined φ
+    ∀ (φ : R → X → Prop), Factoring.Verifiable Factoring.oracle PUnit.unit C Eq φ ↔ Factoring.Determined φ
 ---
 info: 'Factoring.non_crossing_hidden_oracle_eq' does not depend on any axioms
 -/
@@ -849,7 +849,7 @@ info: 'Factoring.non_crossing_recorded_S_eq' depends on axioms: [propext, Quot.s
 /--
 info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
   (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
+  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
     Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
@@ -861,7 +861,7 @@ info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
 info: @Factoring.non_crossing_recorded_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
   (∀ (w w' : R), C w = C w' → w = w') →
     ∀ (φ : R → X → Prop),
-      Factoring.Verifiable Factoring.oracle () (fun p ↦ (C p.1, p.2)) Eq (Factoring.recorded φ) ↔ True
+      Factoring.Verifiable Factoring.oracle PUnit.unit (fun p ↦ (C p.1, p.2)) Eq (Factoring.recorded φ) ↔ True
 ---
 info: 'Factoring.non_crossing_recorded_oracle_eq' does not depend on any axioms
 -/
@@ -908,8 +908,8 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
-info: @Factoring.verdictC_iff : ∀ {R X Comm : Type} {G : Factoring.Growth R} {T : Factoring.Stratum}
-  (Γ : Factoring.Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
+info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
+  (Γ : Factoring.Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
   Factoring.verdictC Γ eC eX s φ ↔ Factoring.verdictAt Γ eC eX s φ
 ---
 info: 'Factoring.verdictC_iff' does not depend on any axioms

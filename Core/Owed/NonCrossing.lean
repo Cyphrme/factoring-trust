@@ -144,17 +144,27 @@ theorem non_crossing_hidden_S_eq (hS : S.Closed) (C : R → Comm)
     Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
   snapshot hS C hbind hC hEq φ
 
+/-- `oracle_certifiable_iff`, at the oracle's own universe `Stratum.{u}`
+    rather than the pinned flagship's `Stratum.{0}`: the same proof, since
+    nothing in it reads the oracle's universe. Kept private and local, so
+    the shared flagship (and the libraries that cite it) need no change. -/
+private theorem oracle_certifiable_iff' (φ : R → X → Prop) :
+    Certifiable (oracle : Stratum.{u}) ⟨⟩ φ ↔ Determined φ :=
+  ⟨Certifiable.determined, fun hd => ⟨X, ⟨⟩, φ, trivial,
+    fun w ξ => ⟨fun h => ⟨ξ, h⟩, fun ⟨ξ', h⟩ => (hd w ξ' ξ).mp h⟩⟩⟩
+
 /-- Context hidden, the oracle, growth `G`: determined and monotone. -/
 theorem non_crossing_hidden_oracle_G (Γ : Commitment G Comm) (φ : R → X → Prop) :
-    Verifiable oracle () Γ.C G.grow φ ↔ Determined φ ∧ Monotone G φ :=
-  (characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
-    (and_congr_left' (oracle_certifiable_iff φ))
+    Verifiable (oracle : Stratum.{u}) ⟨⟩ Γ.C G.grow φ ↔ Determined φ ∧ Monotone G φ :=
+  (characterization (eR := ⟨⟩) oracle_closed Γ ⟨⟩ trivial trivial φ).trans
+    (and_congr_left' (oracle_certifiable_iff' φ))
 
 /-- Context hidden, the oracle, equality: determined. -/
 theorem non_crossing_hidden_oracle_eq (C : R → Comm)
     (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
-    Verifiable oracle () C Eq φ ↔ Determined φ :=
-  (snapshot (eR := ()) oracle_closed C hbind trivial trivial φ).trans (oracle_certifiable_iff φ)
+    Verifiable (oracle : Stratum.{u}) ⟨⟩ C Eq φ ↔ Determined φ :=
+  (snapshot (eR := ⟨⟩) oracle_closed C hbind trivial trivial φ).trans
+    (oracle_certifiable_iff' φ)
 
 /-- Context recorded, stratum `S`, growth `G`: certifiable given the context,
     and monotone. -/
@@ -201,20 +211,20 @@ theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
 
 /-- Context recorded, the oracle, growth `G`: monotone. -/
 theorem non_crossing_recorded_oracle_G (Γ : Commitment G Comm) (φ : R → X → Prop) :
-    Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+    Verifiable (oracle : Stratum.{u}) ⟨⟩ (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
       Monotone G φ :=
-  (characterization (eR := ()) oracle_closed (Γ.withCtx (X := X)) () trivial trivial
+  (characterization (eR := ⟨⟩) oracle_closed (Γ.withCtx (X := X)) ⟨⟩ trivial trivial
     (recorded φ)).trans
     ⟨fun h => monotone_recorded_iff.mp h.2,
-      fun h => ⟨(oracle_certifiable_iff _).mpr (recorded_determined φ),
+      fun h => ⟨(oracle_certifiable_iff' _).mpr (recorded_determined φ),
         monotone_recorded_iff.mpr h⟩⟩
 
 /-- Context recorded, the oracle, equality: every claim. -/
 theorem non_crossing_recorded_oracle_eq (C : R → Comm)
     (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
-    Verifiable oracle () (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔ True :=
-  ((snapshot (eR := ()) oracle_closed _ (withCtx_injective hbind) trivial trivial
-    (recorded φ)).trans (oracle_certifiable_iff _)).trans
+    Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔ True :=
+  ((snapshot (eR := ⟨⟩) oracle_closed _ (withCtx_injective hbind) trivial trivial
+    (recorded φ)).trans (oracle_certifiable_iff' _)).trans
     ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
 
 /-- **Non-crossing.** At each of the eight settings, verification is exactly
@@ -272,14 +282,15 @@ def verdictAt (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Set
   match s.hidden, s.stratum, s.growth with
   | true, true, true => Verifiable S eC Γ.C G.grow φ
   | true, true, false => Verifiable S eC Γ.C Eq φ
-  | true, false, true => Verifiable oracle () Γ.C G.grow φ
-  | true, false, false => Verifiable oracle () Γ.C Eq φ
+  | true, false, true => Verifiable (oracle : Stratum.{u}) ⟨⟩ Γ.C G.grow φ
+  | true, false, false => Verifiable (oracle : Stratum.{u}) ⟨⟩ Γ.C Eq φ
   | false, true, true =>
       Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
   | false, true, false => Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ)
   | false, false, true =>
-      Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
-  | false, false, false => Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ)
+      Verifiable (oracle : Stratum.{u}) ⟨⟩ (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)
+  | false, false, false =>
+      Verifiable (oracle : Stratum.{u}) ⟨⟩ (Γ.withCtx (X := X)).C Eq (recorded φ)
 
 /-! ## ⊩ is a composite of three coordinate operations
 
@@ -290,14 +301,11 @@ verification problem, one per coordinate — record the context (`RecAt`,
 (`stratAt`, `encAt`), freeze the record (`reachAt`) — applied in whichever
 order the setting's three booleans choose. `verdictC` is that composite,
 and `verdictC_iff` shows it is `verdictAt`'s table, by `Iff.rfl` in every
-one of the eight cases, at the universe `verdictAt` is actually used at
-(the oracle and the computable stratum): `Stratum.{0}`, which is also why
-the oracle is kept universe-polymorphic — so `stratAt`'s two branches live
-in the one universe its caller's stratum does. -/
+one of the eight cases, at the verifier's own stratum's universe: the
+oracle is kept universe-polymorphic so `stratAt`'s two branches live in
+that one universe. -/
 
 section Compose
-
-variable {R X Comm : Type} {G : Growth R} {T : Stratum.{0}}
 
 /-- The record a setting's line reads: the bare record hidden, or the record
     paired with the context once it is recorded. -/
@@ -337,15 +345,15 @@ def commitAt (Γ : Commitment G Comm) : (h : Bool) → Commitment (growAt (X := 
 
 /-- The power a setting's line runs at: the verifier's own stratum, or the
     oracle. -/
-def stratAt (T : Stratum.{0}) : Bool → Stratum.{0}
-  | true => T
+def stratAt (S : Stratum.{u}) : Bool → Stratum.{u}
+  | true => S
   | false => oracle
 
 /-- The encoding of the commitment type at a setting's line, read at that
     line's power. -/
-def encAt (eC : T.Enc Comm) (eX : T.Enc X) : (h st : Bool) → (stratAt T st).Enc (CommAt Comm X h)
+def encAt (eC : S.Enc Comm) (eX : S.Enc X) : (h st : Bool) → (stratAt S st).Enc (CommAt Comm X h)
   | true, true => eC
-  | false, true => T.prod eC eX
+  | false, true => S.prod eC eX
   | true, false => PUnit.unit
   | false, false => PUnit.unit
 
@@ -358,15 +366,14 @@ def reachAt {U : Type} (G' : Growth U) : Bool → U → U → Prop
 /-- **⊩, composed.** Each coordinate is one independent operation on the
     verification problem, applied in the order the setting's three booleans
     choose: record the context, take the oracle, freeze the record. -/
-def verdictC (Γ : Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Setting)
+def verdictC (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Setting)
     (φ : R → X → Prop) : Prop :=
-  Verifiable (stratAt T s.stratum) (encAt eC eX s.hidden s.stratum) (commitAt Γ s.hidden).C
+  Verifiable (stratAt S s.stratum) (encAt eC eX s.hidden s.stratum) (commitAt Γ s.hidden).C
     (reachAt (growAt (X := X) G s.hidden) s.growth) (claimAt φ s.hidden)
 
-/-- **The composite is the eight-line table, definitionally**, at
-    `Stratum.{0}`. -/
-theorem verdictC_iff (Γ : Commitment G Comm) (eC : T.Enc Comm) (eX : T.Enc X) (s : Setting)
-    (φ : R → X → Prop) : verdictC Γ eC eX s φ ↔ verdictAt (S := T) Γ eC eX s φ := by
+/-- **The composite is the eight-line table, definitionally.** -/
+theorem verdictC_iff (Γ : Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Setting)
+    (φ : R → X → Prop) : verdictC Γ eC eX s φ ↔ verdictAt Γ eC eX s φ := by
   obtain ⟨h, st, g⟩ := s
   cases h <;> cases st <;> cases g <;> exact Iff.rfl
 
