@@ -44,6 +44,10 @@ entry names a program that diverges (not certifiable); every entry does
 ones conjoined with "the context is `true`" (`onTrue`), which keeps the other
 two bits.
 
+## The verdict patterns
+
+The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and distinct profiles have distinct live patterns (`live_injective`), so a claim's eight verdicts and its profile determine each other. `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here.
+
 ## The rule is optimal, and no rule is exact
 
 Over the alphabet `ℕ ⊕ ℕ` and the context `Bool × Bool`, two base claims on
@@ -367,30 +371,6 @@ theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
       fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))⟩ φ
 
 open Classical in
-/-- **The non-crossing lines are the complete theory of a claim's verdicts.**
-    A Boolean statement about a claim's verdicts at the eight settings holds of
-    every claim exactly when it holds at the eight profiles, that is, exactly
-    when it follows from the lines of `non_crossing`. -/
-theorem verdicts_complete (f : (Setting → Bool) → Bool) :
-    (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
-      ∀ p : Profile, f (fun s => s.live p) = true := by
-  have key : ∀ (p : Profile) (φ : Claim Entry Bool), Exact p φ →
-      (fun s => decide (verdict s φ)) = (fun s => s.live p) := by
-    rintro ⟨d, g, m⟩ φ ⟨hd, hg, hm⟩
-    funext ⟨h, st, gr⟩
-    simp only [verdict_iff_live, Setting.live, hd, hg, hm]
-    cases h <;> cases st <;> cases gr <;> cases d <;> cases g <;> cases m <;> simp
-  constructor
-  · intro h p
-    obtain ⟨φ, hφ⟩ := cube_realized (Entry := Entry) p
-    rw [← key p φ hφ]; exact h φ
-  · intro h φ
-    rw [key ⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
-      (inferInstance : Primcodable Bool) φ), decide (Monotone (prefixGrowth Entry) φ)⟩ φ
-      ⟨by simp, by simp, by simp⟩]
-    exact h _
-
-open Classical in
 /-- **The verdict patterns are exactly the live patterns of the eight
     profiles.** A Boolean function of the eight settings is some claim's
     verdict pattern exactly when it is some profile's live pattern
@@ -416,10 +396,29 @@ theorem verdict_patterns (v : Setting → Bool) :
     obtain ⟨h, st, gr⟩ := s
     cases h <;> cases st <;> cases gr <;> cases d <;> cases g <;> cases m <;> simp_all [Setting.live]
 
-/-- **Distinct profiles give distinct live patterns.** Dual to
-    `verdict_patterns`: the eight settings tell every pair of profiles
-    apart, witnessed at the three settings with exactly one coordinate
-    live. -/
+open Classical in
+/-- **The non-crossing lines are the complete theory of a claim's verdicts.**
+    A Boolean statement about a claim's verdicts at the eight settings holds of
+    every claim exactly when it holds at the eight profiles, that is, exactly
+    when it follows from the lines of `non_crossing`. `verdict_patterns` read
+    for Boolean statements about the patterns: a claim's pattern is some
+    profile's exactly when it is, so `f` holding of every claim's pattern is
+    `f` holding of every profile's. -/
+theorem verdicts_complete (f : (Setting → Bool) → Bool) :
+    (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
+      ∀ p : Profile, f (fun s => s.live p) = true := by
+  constructor
+  · intro h p
+    obtain ⟨φ, hφ⟩ := (verdict_patterns (Entry := Entry) (fun s => s.live p)).mpr ⟨p, rfl⟩
+    rw [← hφ]; exact h φ
+  · intro h φ
+    obtain ⟨p, hp⟩ := (verdict_patterns (Entry := Entry) (fun s => decide (verdict s φ))).mp ⟨φ, rfl⟩
+    rw [← hp]; exact h p
+
+/-- **Distinct profiles give distinct live patterns.** With
+    `verdict_patterns`, a profile's live pattern is a bijection onto the
+    verdict patterns claims realize. The three settings with exactly one
+    coordinate live tell any two profiles apart. -/
 theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
   rintro ⟨d, g, m⟩ ⟨d', g', m'⟩ h
   have h1 := congrFun h (Setting.only .determination)
@@ -429,8 +428,9 @@ theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => 
   simp [h1, h2, h3]
 
 open Classical in
-/-- A claim's trust owed, as bits on `Factor`: classically, whether it fails
-    determination, certifiability given the context, or monotonicity. -/
+/-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
+    at the bare record, read as whether the claim fails determination,
+    certifiability given the context, or monotonicity. -/
 noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
   | .determination => decide (¬ Determined φ)
   | .certifiability => decide (¬ CertifiableGiven computable inferInstance

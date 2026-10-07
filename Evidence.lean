@@ -6,6 +6,8 @@ import Evidence.Distinct
 import Evidence.Accounting
 import Evidence.Partition
 import Evidence.Grounding
+import Evidence.Premises
+import Evidence.Faults
 import Evidence.Realization
 import Evidence.SuretyLite
 import Evidence.Grades
@@ -56,7 +58,11 @@ per-root `Identified` does not give, since two roots may share an id.
 
 **What this part takes as given, forces and absorbs.** It takes as
 parameters what a domain supplies: the node structure, the payload checks
-`wellFormed`, `labelOf` and `closureOk`, and the admission policy. It
+`wellFormed`, `labelOf` and `closureOk`, and the admission policy, and,
+for admission, each step's mode (`defeasibleStep`) and the refutation
+channel between labels (`refutes`), with, for the faults, the domain's
+step check (`entails`), the grades a presentation asserts (`asserted`)
+and what each corroboration read (`builtFrom`). It
 chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
 so nothing recorded is erased, and it also reads logs by prefix, where an
 artifact is realized as logs (`Evidence.Realization`). It forces that the
@@ -90,6 +96,22 @@ can be, when some evidence brings the roots to stand on their seeds
 discharges one; and some evidence brings a list of roots to stand on its
 seeds exactly when the leaves are seeds, the derived parts pass their checks, and
 the policy admits whom the evidence needs.
+
+**Admission** reads the same closure with a different per-part test
+(`Evidence.Premises`, `Evidence.Faults`). A domain admits each derived step
+one of two ways: offered as entailed, or admitted as a presumption, kept
+only while unrefuted. A list of roots is *bounded* when every part is a
+declared seed or a step offered as entailed, and *defeasible* when some
+part is a presumption. The two are exclusive
+(`not_bounded_and_defeasible`), and past the provenance threshold every
+list is one or the other (`bounded_or_defeasible_of_provenanceThreshold`);
+there, an admitted refutation of any part strikes the presumptions beneath
+it or contradicts a bounded part (`strikes_or_contradicts`). The class is
+read off how each step was admitted, not off what its content is about
+(`Evidence.Worked.conjecture_defeasible`). The faults of a presentation are
+∃-tests over the same closure, each identified from the record with the
+failing part as witness: circular, shadowed, equivocal, unentailed,
+inflated and accommodated; a presumption nothing can refute is sealed.
 
 ## The shape of closure
 
@@ -128,6 +150,13 @@ it is the model's own condition, which closure meets
   list of roots can come to stand on its seeds or reach the threshold, the
   seeds as the least open surface, and Grounding's variant, the parts still
   owed.
+* `Evidence.Premises` — a step's admission mode, `Bounded` and `Defeasible`
+  as the two exclusive classes it reads, the strike/contradiction sorting
+  theorem past the provenance threshold (`strikes_or_contradicts`), and the
+  seal a presumption nothing refutes.
+* `Evidence.Faults` — the six named defects of a presentation: circular,
+  shadowed, equivocal, unentailed, inflated and accommodated, and the core,
+  the greatest fault-free sub-list of roots for the local ones among them.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.

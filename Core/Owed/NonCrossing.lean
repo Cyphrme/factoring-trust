@@ -58,6 +58,10 @@ exactly when they have the same profile (`verdicts_iff_profile`). That every pro
 none of the three can be dropped, is a fact of the computable stratum
 (`Effective.Profiles.cube_realized`).
 
+## Duality, locality, and rank three
+
+Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
+
 ## The faces of a failure
 
 A failure of one condition blocks verification at every setting where that
@@ -323,11 +327,94 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
     exact ((non_crossing_hidden_S_G hS Γ eπ hC (p2 rfl rfl) φ).trans
       (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans (by simp [and_assoc])
 
+/-! ## Trust owed, read off the settings -/
+
+/-- **Each party owed is the failure of verification at the setting that
+    trivializes the other two coordinates**, at the bare record, which every
+    design reduces to (`Core.Owed.DesignReduction`): the witness at the
+    oracle with the context hidden and equality; the voucher at the stratum
+    with the context recorded and equality; the watcher at the oracle with the
+    context recorded and growth. Each line carries only its own premises.
+
+    Each line is the single-condition case of `owes_iff_only_fails` below,
+    stated here with fewer hypotheses: `owes_iff_only_fails` takes
+    `Setting.Premises`, and so an encoding of extension proofs, even at
+    the two lines where no certificate enters. -/
+theorem owes_iff_setting (Γ : Commitment G Comm) (φ : R → X → Prop) :
+    ((∀ w w', Γ.C w = Γ.C w' → w = w') →
+      (Owes S eR eX G (fun _ _ => ()) φ .determination ↔ ¬ Verifiable oracle () Γ.C Eq φ)) ∧
+    (S.Closed → S.Fn eR eC Γ.C → (∀ w w', Γ.C w = Γ.C w' → w = w') →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      (Owes S eR eX G (fun _ _ => ()) φ .certifiability ↔
+        ¬ Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ))) ∧
+    (Owes S eR eX G (fun _ _ => ()) φ .monotonicity ↔
+      ¬ Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)) :=
+  ⟨fun hbind => (not_congr determinedUnder_const_iff).trans
+      (not_congr (non_crossing_hidden_oracle_eq Γ.C hbind φ)).symm,
+    fun hS hC hbind hEq hEqX =>
+      (not_congr (non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX φ)).symm,
+    (not_congr (non_crossing_recorded_oracle_G Γ φ)).symm⟩
+
+/-- **The three conditions are a sufficient statistic of verification.** Two
+    claims receive the same verdict at all eight settings exactly when they
+    agree on determination, certifiability given the context and
+    monotonicity. Forward, the three are read off three lines (the oracle with
+    the context hidden and equality; the stratum with the context recorded and
+    equality; the oracle with the context recorded and growth). Back, every
+    line is a function of the three, the hidden lines at the stratum through
+    certifiability as determination with certifiability given the context
+    (`certifiable_iff_det_given_at`). -/
+theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
+    ((Verifiable S eC Γ.C G.grow φ ↔ Verifiable S eC Γ.C G.grow ψ) ∧
+      (Verifiable S eC Γ.C Eq φ ↔ Verifiable S eC Γ.C Eq ψ) ∧
+      (Verifiable oracle () Γ.C G.grow φ ↔ Verifiable oracle () Γ.C G.grow ψ) ∧
+      (Verifiable oracle () Γ.C Eq φ ↔ Verifiable oracle () Γ.C Eq ψ) ∧
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
+      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
+        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded ψ)) ∧
+      (Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
+        Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
+      (Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
+        Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded ψ))) ↔
+    ((Determined φ ↔ Determined ψ) ∧
+      (CertifiableGiven S eR eX φ ↔ CertifiableGiven S eR eX ψ) ∧
+      (Monotone G φ ↔ Monotone G ψ)) := by
+  have l1 := fun χ => (non_crossing_hidden_S_G hS Γ eπ hC hVC χ).trans
+    (and_congr_left' (certifiable_iff_det_given_at (eR := eR) hS eX))
+  have l2 := fun χ => (non_crossing_hidden_S_eq hS Γ.C hC hbind hEq χ).trans
+    (certifiable_iff_det_given_at (eR := eR) hS eX)
+  have l3 := non_crossing_hidden_oracle_G (X := X) Γ
+  have l4 := non_crossing_hidden_oracle_eq (X := X) Γ.C hbind
+  have l5 := non_crossing_recorded_S_G hS Γ eπ hC hVC hEqX
+  have l6 := non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX
+  have l7 := non_crossing_recorded_oracle_G (X := X) Γ
+  have l8 := non_crossing_recorded_oracle_eq (X := X) Γ.C hbind
+  constructor
+  · rintro ⟨-, -, -, h4, -, h6, h7, -⟩
+    exact ⟨(l4 φ).symm.trans (h4.trans (l4 ψ)), (l6 φ).symm.trans (h6.trans (l6 ψ)),
+      (l7 φ).symm.trans (h7.trans (l7 ψ))⟩
+  · rintro ⟨hd, hg, hm⟩
+    exact ⟨(l1 φ).trans ((and_congr (and_congr hd hg) hm).trans (l1 ψ).symm),
+      (l2 φ).trans ((and_congr hd hg).trans (l2 ψ).symm),
+      (l3 φ).trans ((and_congr hd hm).trans (l3 ψ).symm),
+      (l4 φ).trans (hd.trans (l4 ψ).symm),
+      (l5 φ).trans ((and_congr hg hm).trans (l5 ψ).symm),
+      (l6 φ).trans (hg.trans (l6 ψ).symm),
+      (l7 φ).trans (hm.trans (l7 ψ).symm),
+      (l8 φ).trans (l8 ψ).symm⟩
+
 /-! ## Duality: verification as the absence of owed trust
 
 The law of the cube reads a setting's live conditions off its three
 booleans; read through `Factor` instead, the same three booleans say which
-party's trust is live. `Setting.liveAt` is that reading, `Setting.only` the
+conditions are live, and so which parties can be owed there.
+`Setting.liveAt` is that reading, `Setting.only` the
 setting at which a single party's trust is the only one live, and `OwedAt`
 the trust owed whose condition is live at a setting and fails. Verification
 is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
@@ -407,13 +494,16 @@ theorem verdictAt_iff_each_only (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 
 `verdictAt_iff_each_only` is an instance of a fact with nothing to do with
-verification: a relation between a set of limitations in force and a claim
-is **local** when it holds at a set exactly when it holds at each member
-alone; a local relation is exactly the one representable by disjointness
-from a fixed assignment of trust owed (`Local.represents`), and that
-representation is unique (`Local.represents_unique`). The model's own
-`verdictAt` is local (`verdictAt_local`), read through the setting a
-predicate on `Factor` classically collapses to (`Setting.ofPred`). -/
+verification. A relation between a set of limitations in force and a
+claim is **local** when it holds at a set exactly when it holds at each
+member alone. A local relation is exactly one representable by
+disjointness from an assignment of owed limitations (`Local.represents`,
+`Local.of_represents`); that assignment is unique
+(`Local.represents_unique`); and persistence and the empty setting follow
+(`Local.antitone`, `Local.top`). The model's `verdictAt` is local once
+every setting's premises hold (`verdictAt_local`), read through the
+setting to which a predicate on `Factor` classically collapses
+(`Setting.ofPred`). -/
 
 section Locality
 
@@ -423,12 +513,13 @@ variable {Φ K : Type} (V : (K → Prop) → Φ → Prop)
     limitations in force exactly when it holds at each one alone. -/
 def Local : Prop := ∀ S φ, V S φ ↔ ∀ k, S k → V (· = k) φ
 
-/-- Trust owed, read off the single-limitation verdicts. -/
+/-- Trust owed, read off the single-limitation verdicts: `k` is owed when
+    the relation fails with `k` alone in force. For the model's verdicts
+    this is `Owes` at the bare record (`owes_iff_only_fails`). -/
 def Local.owed (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
 
 /-- **Representation.** A local verdict relation holds at a set of
-    limitations exactly when it owes nothing live there. Used as
-    `h.represents S φ`. -/
+    limitations exactly when it owes nothing live there. -/
 theorem Local.represents (h : Local V) (S : K → Prop) (φ : Φ) :
     V S φ ↔ ∀ k, S k → ¬ Local.owed V φ k := by
   rw [h S φ]; exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
@@ -451,8 +542,8 @@ theorem Local.of_represents (τ : Φ → K → Prop)
   refine ⟨fun h k hk => (hτ _ φ).mpr fun k' hk' => hk' ▸ h k hk, fun h k hk => ?_⟩
   exact (hτ _ φ).mp (h k hk) k rfl
 
-/-- Persistence: a local verdict relation only holds more easily as fewer
-    limitations are in force. Used as `h.antitone hs hv`. -/
+/-- **Persistence**: a local verdict relation that holds with some
+    limitations in force holds with any fewer. -/
 theorem Local.antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
     (hv : V S' φ) : V S φ :=
   (h S φ).mpr fun k hk => (h S' φ).mp hv k (hs k hk)
@@ -508,16 +599,19 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
 /-! ## Boolean rank three: the failure relation's cover
 
 Read a claim as a row and a setting as a column of a table, with `φ`
-failing at `s` when some condition `k` it owes (`τ φ k`, a claim's
-trust-owed bits on `Factor`) is live at `s` (`Setting.liveAt`). The table
-is covered by the three condition rectangles, one per party
-(`three_cover`); no two rectangles cover it, once every single-condition
-failure occurs among the claims (`no_two_cover`); and that three-cover is
-the only one, up to relabelling (`three_cover_unique`). -/
+failing at `s` when some condition it owes (`τ φ k`, an assignment of
+owed conditions) is live at `s` (`Setting.liveAt`). For the model's own
+trust owed this is verification's failure: at a setting whose premises
+hold, `φ` fails there exactly when it does not verify
+(`verdictAt_iff_nothing_owed`). The table is covered by the three
+condition rectangles, one per party (`three_cover`). It is covered by no
+two once every single-condition failure occurs among the claims
+(`no_two_cover`), and so by no fewer, since a cover by fewer pads with
+empty rectangles. That three-cover is the only one, up to relabelling
+(`three_cover_unique`). The single-condition failures occur at the
+computable stratum (`Effective.Profiles.owedBits_only`). -/
 
-/-- `Setting.only k` is live at `j` exactly when `j = k`: the one fact this
-    section needs from `Setting.only`, standing in for a `Factor → Bool`
-    "single" pattern that would duplicate it. -/
+/-- `Setting.only k` is live at `j` exactly when `j = k`. -/
 theorem Setting.liveAt_only (k j : Factor) : (Setting.only k).liveAt j = decide (j = k) := by
   cases k <;> cases j <;> rfl
 
@@ -642,89 +736,6 @@ theorem three_cover_unique (hs : ∀ k, ∃ φ, τ φ = (Setting.only k).liveAt)
     exact e ▸ hB
 
 end BooleanRank
-
-/-! ## Trust owed, read off the settings -/
-
-/-- **Each party owed is the failure of verification at the setting that
-    trivializes the other two coordinates**, at the bare record, which every
-    design reduces to (`Core.Owed.DesignReduction`): the witness at the
-    oracle with the context hidden and equality; the voucher at the stratum
-    with the context recorded and equality; the watcher at the oracle with the
-    context recorded and growth. Each line carries only its own premises.
-
-    Each line is `owes_iff_only_fails` at its one condition, `verdictAt`
-    unfolded at `Setting.only`'s value; it is not stated as that corollary
-    here because doing so would thread an `eπ : S.Enc Γ.VCProof` through a
-    signature that carries none, which `owes_iff_only_fails` needs even on
-    the lines where no certificate ever enters. -/
-theorem owes_iff_setting (Γ : Commitment G Comm) (φ : R → X → Prop) :
-    ((∀ w w', Γ.C w = Γ.C w' → w = w') →
-      (Owes S eR eX G (fun _ _ => ()) φ .determination ↔ ¬ Verifiable oracle () Γ.C Eq φ)) ∧
-    (S.Closed → S.Fn eR eC Γ.C → (∀ w w', Γ.C w = Γ.C w' → w = w') →
-      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
-      (Owes S eR eX G (fun _ _ => ()) φ .certifiability ↔
-        ¬ Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ))) ∧
-    (Owes S eR eX G (fun _ _ => ()) φ .monotonicity ↔
-      ¬ Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ)) :=
-  ⟨fun hbind => (not_congr determinedUnder_const_iff).trans
-      (not_congr (non_crossing_hidden_oracle_eq Γ.C hbind φ)).symm,
-    fun hS hC hbind hEq hEqX =>
-      (not_congr (non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX φ)).symm,
-    (not_congr (non_crossing_recorded_oracle_G Γ φ)).symm⟩
-
-/-- **The three conditions are a sufficient statistic of verification.** Two
-    claims receive the same verdict at all eight settings exactly when they
-    agree on determination, certifiability given the context and
-    monotonicity. Forward, the three are read off three lines (the oracle with
-    the context hidden and equality; the stratum with the context recorded and
-    equality; the oracle with the context recorded and growth). Back, every
-    line is a function of the three, the hidden lines at the stratum through
-    certifiability as determination with certifiability given the context
-    (`certifiable_iff_det_given_at`). -/
-theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
-    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
-    ((Verifiable S eC Γ.C G.grow φ ↔ Verifiable S eC Γ.C G.grow ψ) ∧
-      (Verifiable S eC Γ.C Eq φ ↔ Verifiable S eC Γ.C Eq ψ) ∧
-      (Verifiable oracle () Γ.C G.grow φ ↔ Verifiable oracle () Γ.C G.grow ψ) ∧
-      (Verifiable oracle () Γ.C Eq φ ↔ Verifiable oracle () Γ.C Eq ψ) ∧
-      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
-        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
-      (Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
-        Verifiable S (S.prod eC eX) (Γ.withCtx (X := X)).C Eq (recorded ψ)) ∧
-      (Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded φ) ↔
-        Verifiable oracle () (Γ.withCtx (X := X)).C (withCtx G).grow (recorded ψ)) ∧
-      (Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded φ) ↔
-        Verifiable oracle () (Γ.withCtx (X := X)).C Eq (recorded ψ))) ↔
-    ((Determined φ ↔ Determined ψ) ∧
-      (CertifiableGiven S eR eX φ ↔ CertifiableGiven S eR eX ψ) ∧
-      (Monotone G φ ↔ Monotone G ψ)) := by
-  have l1 := fun χ => (non_crossing_hidden_S_G hS Γ eπ hC hVC χ).trans
-    (and_congr_left' (certifiable_iff_det_given_at (eR := eR) hS eX))
-  have l2 := fun χ => (non_crossing_hidden_S_eq hS Γ.C hC hbind hEq χ).trans
-    (certifiable_iff_det_given_at (eR := eR) hS eX)
-  have l3 := non_crossing_hidden_oracle_G (X := X) Γ
-  have l4 := non_crossing_hidden_oracle_eq (X := X) Γ.C hbind
-  have l5 := non_crossing_recorded_S_G hS Γ eπ hC hVC hEqX
-  have l6 := non_crossing_recorded_S_eq hS Γ.C hC hbind hEq hEqX
-  have l7 := non_crossing_recorded_oracle_G (X := X) Γ
-  have l8 := non_crossing_recorded_oracle_eq (X := X) Γ.C hbind
-  constructor
-  · rintro ⟨-, -, -, h4, -, h6, h7, -⟩
-    exact ⟨(l4 φ).symm.trans (h4.trans (l4 ψ)), (l6 φ).symm.trans (h6.trans (l6 ψ)),
-      (l7 φ).symm.trans (h7.trans (l7 ψ))⟩
-  · rintro ⟨hd, hg, hm⟩
-    exact ⟨(l1 φ).trans ((and_congr (and_congr hd hg) hm).trans (l1 ψ).symm),
-      (l2 φ).trans ((and_congr hd hg).trans (l2 ψ).symm),
-      (l3 φ).trans ((and_congr hd hm).trans (l3 ψ).symm),
-      (l4 φ).trans (hd.trans (l4 ψ).symm),
-      (l5 φ).trans ((and_congr hg hm).trans (l5 ψ).symm),
-      (l6 φ).trans (hg.trans (l6 ψ).symm),
-      (l7 φ).trans (hm.trans (l7 ψ).symm),
-      (l8 φ).trans (l8 ψ).symm⟩
 
 /-! ## The faces of a failure -/
 

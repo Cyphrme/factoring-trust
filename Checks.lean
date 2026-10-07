@@ -83,10 +83,10 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`.
-* *liveAt*: `Setting.liveAt`, whether a condition is live at a setting, read
-  off the setting's three booleans through `Factor`.
-* *only*: `Setting.only`, the setting at which a single condition is the
-  only one live.
+* *live*, *the single-condition setting*: a condition is live at a
+  setting when the setting's coordinate for it is not trivial
+  (`Setting.liveAt`); the setting at which only `K` is live, written
+  {K}, is `Setting.only K`.
 * *trust owed at a setting*: `OwedAt`, the parties whose condition is live
   at a setting and fails; verification is its absence
   (`verdictAt_iff_nothing_owed`), and verifying at a setting is verifying at
@@ -108,9 +108,14 @@ One entry per word the paper uses, with the Lean it names. Names are in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
   owed, uniquely (`Local.represents`, `Local.represents_unique`,
-  `Local.of_represents`). The model's own `verdictAt` is local
-  (`verdictAt_local`), read through the setting a predicate on `Factor`
-  classically collapses to (`Setting.ofPred`).
+  `Local.of_represents`). The model's own `verdictAt` is local once every
+  setting's premises hold (`verdictAt_local`), read through the setting a
+  predicate on `Factor` classically collapses to (`Setting.ofPred`).
+* *Boolean rank three*: the failure relation is covered by the three
+  condition rectangles (`three_cover`), by no two once every
+  single-condition failure occurs (`no_two_cover`), and by no other
+  three (`three_cover_unique`); the hypothesis is met at the computable
+  stratum (`Effective.Profiles.owedBits_only`).
 * *the five verification classes*: the five verdict patterns the four lines
   with the context hidden take, at the log
   (`Effective.Profiles.hidden_patterns`).
@@ -167,6 +172,49 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Evidence.distance`); past the provenance threshold, where it only falls
   (`Evidence.distance_anti_evidence_of_provenanceThreshold`), it is called a
   distance — below it, just that count.
+* *bounded*: `Evidence.Bounded`, relative to the declared givens — every
+  part a declared seed or a step offered as entailed — exclusive with
+  defeasible (`Evidence.not_bounded_and_defeasible`).
+* *defeasible*: `Evidence.Defeasible`, some part admitted as a presumption,
+  kept on record only while unrefuted.
+* *contradicted*: `Evidence.Contradicted`, an admitted refutation of a part
+  whose closure is bounded — the record cannot choose between the refuter
+  and the given. Identified by the sorting theorem
+  (`Evidence.strikes_or_contradicts`) but not counted among the six faults
+  below: a contradiction says some given, declared mode or refuter is
+  wrong without saying which.
+* *struck*: `Evidence.Struck`, an admitted refutation of a
+  part whose closure is defeasible — by transposition, a refutation of an
+  entailed step indicts the presumptions beneath it.
+* *sealed*: `Evidence.Sealed`, some part of the closure is such a
+  presumption — one whose label nothing refutes (`Evidence.sealedPart`).
+  It is never refuted, at any record, so it cannot be made strikeable by
+  any further evidence (`Evidence.sealedPart_never_refuted`). Past the
+  provenance threshold, a part is strikeable by further evidence exactly
+  when some label refutes it: the policy cannot seal
+  (`Evidence.strikeable_iff_of_provenanceThreshold`). `Evidence.sealedB_iff`
+  decides it relative to a domain's own channel decider, whose coherence
+  the domain proves.
+* *the fault-free core*: `Evidence.core`, the greatest sub-list of roots
+  every part of whose closure passes a local test
+  (`Evidence.core_faultFree`, `Evidence.core_greatest`); stated for the
+  local conditions only — the collision faults sit outside it, since they
+  are checked over the whole closure of the roots, not part by part.
+* *circular*: `Evidence.circularPart`, a part resting on a different part
+  bearing its own id; ruled out within an `Identified` closure
+  (`Evidence.identified_not_circular`).
+* *shadowed*: `Evidence.shadowed`, a declared seed sharing its id with
+  another part of the closure.
+* *equivocal*: `Evidence.equivocal`, two derived parts sharing an id with
+  different payloads.
+* *unentailed*: `Evidence.unentailedPart`, a step offered as entailed that
+  the domain's own step check refuses.
+* *inflated*: `Evidence.inflatedPart`, a presentation asserting a grade
+  above the one the record computes there, identified at the
+  presentation's own record — later evidence can only cure it
+  (`Evidence.inflated_anti`).
+* *accommodated*: `Evidence.accommodatedPart`, an admitted corroboration
+  of a presumption that read a presumption beneath it.
 
 ## The laws
 
@@ -2344,6 +2392,169 @@ info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classic
 -/
 #guard_msgs in
 #flagship Evidence.Endures.endures_not_closed
+
+/-! #### Admission: `Evidence.Premises`, `Evidence.Faults` -/
+
+/--
+info: @Evidence.not_bounded_and_defeasible : ∀ {Payload : Type} (defeasibleStep : Payload → Bool)
+  (as : List (Evidence.Node Payload)), ¬(Evidence.Bounded defeasibleStep as ∧ Evidence.Defeasible defeasibleStep as)
+---
+info: 'Evidence.not_bounded_and_defeasible' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.not_bounded_and_defeasible
+
+/--
+info: @Evidence.neither_iff : ∀ {Payload : Type} (defeasibleStep : Payload → Bool) (as : List (Evidence.Node Payload)),
+  ¬Evidence.Bounded defeasibleStep as ∧ ¬Evidence.Defeasible defeasibleStep as ↔
+    (∃ m ∈ Evidence.parts as, ∃ i, m = Evidence.Node.ground i false) ∧ ¬Evidence.Defeasible defeasibleStep as
+---
+info: 'Evidence.neither_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.neither_iff
+
+/--
+info: @Evidence.bounded_or_defeasible_of_provenanceThreshold : ∀ {Payload Label Signer : Type}
+  (defeasibleStep : Payload → Bool) [inst : DecidableEq Label] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) {as : List (Evidence.Node Payload)},
+  Evidence.ProvenanceThreshold wellFormed labelOf P σ as →
+    Evidence.Bounded defeasibleStep as ∨ Evidence.Defeasible defeasibleStep as
+---
+info: 'Evidence.bounded_or_defeasible_of_provenanceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.bounded_or_defeasible_of_provenanceThreshold
+
+/--
+info: @Evidence.bounded_never_struck : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (labelOf : Payload → Label) (P : Evidence.Policy Signer) (refutes : Label → Label → Bool)
+  {as : List (Evidence.Node Payload)},
+  Evidence.Bounded defeasibleStep as →
+    ∀ (σ : Evidence.EvidenceRecord Signer Label), ¬Evidence.Struck defeasibleStep labelOf P refutes σ as
+---
+info: 'Evidence.bounded_never_struck' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.bounded_never_struck
+
+/--
+info: @Evidence.strikes_or_contradicts : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (labelOf : Payload → Label) (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) {σ₀ : Evidence.EvidenceRecord Signer Label} {as : List (Evidence.Node Payload)},
+  Evidence.ProvenanceThreshold wellFormed labelOf P σ₀ as →
+    ∀ (σ : Evidence.EvidenceRecord Signer Label) {m : Evidence.Node Payload},
+      m ∈ Evidence.parts as →
+        Evidence.refuted labelOf P refutes σ m = true →
+          Evidence.Struck defeasibleStep labelOf P refutes σ as ∨
+            Evidence.Contradicted defeasibleStep labelOf P refutes σ as
+---
+info: 'Evidence.strikes_or_contradicts' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.strikes_or_contradicts
+
+/--
+info: @Evidence.strikeable_iff_of_provenanceThreshold : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
+  (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) [inst : DecidableEq Label] (wellFormed : Payload → Bool)
+  {σ : Evidence.EvidenceRecord Signer Label} {as : List (Evidence.Node Payload)},
+  Evidence.ProvenanceThreshold wellFormed labelOf P σ as →
+    ∀ {i : ℕ} {p : Payload} {xs : List (Evidence.Node Payload)},
+      Evidence.Node.derived i p xs ∈ Evidence.parts as →
+        ((∃ σ', Factoring.Incl σ σ' ∧ Evidence.refuted labelOf P refutes σ' (Evidence.Node.derived i p xs) = true) ↔
+          ∃ l, refutes l (labelOf p) = true)
+---
+info: 'Evidence.strikeable_iff_of_provenanceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.strikeable_iff_of_provenanceThreshold
+
+/--
+info: @Evidence.identified_not_circular : ∀ {Payload : Type} [inst : DecidableEq Payload] {as : List (Evidence.Node Payload)},
+  Evidence.Identified as → ¬Evidence.SomePart (fun m ↦ Evidence.circularPart m = true) as
+---
+info: 'Evidence.identified_not_circular' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.identified_not_circular
+
+/--
+info: @Evidence.inflated_anti : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label) (P : Evidence.Policy Signer)
+  [inst : DecidableEq Label] (wellFormed closureOk : Payload → Bool) (asserted : ℕ → Option Evidence.Bucket)
+  {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.inflatedPart labelOf P wellFormed closureOk asserted σ' m = true →
+        Evidence.inflatedPart labelOf P wellFormed closureOk asserted σ m = true
+---
+info: 'Evidence.inflated_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.inflated_anti
+
+/--
+info: @Evidence.sealedB_iff : ∀ {Payload Label : Type} (defeasibleStep : Payload → Bool) (labelOf : Payload → Label)
+  (refutes : Label → Label → Bool) (open_ : Label → Bool),
+  (∀ (x : Label), open_ x = true ↔ ∃ l, refutes l x = true) →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.sealedB defeasibleStep labelOf open_ m = true ↔ Evidence.sealedPart defeasibleStep labelOf refutes m
+---
+info: 'Evidence.sealedB_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Evidence.sealedB_iff
+
+/--
+info: @Evidence.core_greatest : ∀ {Payload : Type} (ok : Evidence.Node Payload → Bool) {as bs : List (Evidence.Node Payload)},
+  bs ⊆ as → Evidence.AllParts (fun m ↦ ok m = true) bs → bs ⊆ Evidence.core ok as
+---
+info: 'Evidence.core_greatest' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.core_greatest
+
+/--
+info: @Evidence.sealedPart_never_refuted : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (labelOf : Payload → Label) (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) {m : Evidence.Node Payload},
+  Evidence.sealedPart defeasibleStep labelOf refutes m →
+    ∀ (σ : Evidence.EvidenceRecord Signer Label), Evidence.refuted labelOf P refutes σ m = false
+---
+info: 'Evidence.sealedPart_never_refuted' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.sealedPart_never_refuted
+
+/--
+info: @Evidence.core_faultFree : ∀ {Payload : Type} (ok : Evidence.Node Payload → Bool) (as : List (Evidence.Node Payload)),
+  Evidence.AllParts (fun m ↦ ok m = true) (Evidence.core ok as)
+---
+info: 'Evidence.core_faultFree' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.core_faultFree
+
+/--
+info: @Evidence.accommodated_mono : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (P : Evidence.Policy Signer) (builtFrom : Signer → ℕ → List ℕ) {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.accommodatedPart defeasibleStep P builtFrom σ m = true →
+        Evidence.accommodatedPart defeasibleStep P builtFrom σ' m = true
+---
+info: 'Evidence.accommodated_mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.accommodated_mono
+
+/--
+info: Evidence.collision_not_union_closed : Evidence.shadowed [Evidence.Node.ground 1 true] = false ∧
+  Evidence.shadowed [Evidence.Node.derived 1 false []] = false ∧
+    Evidence.shadowed [Evidence.Node.ground 1 true, Evidence.Node.derived 1 false []] = true
+---
+info: 'Evidence.collision_not_union_closed' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.collision_not_union_closed
 
 /-! ### Part 8: the computable stratum -/
 
