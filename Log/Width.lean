@@ -12,9 +12,8 @@ every record satisfying them (`HasOpenings`).
 ## Width is the normal form's
 
 `width_iff`: a claim has `k`-opening certificates exactly when it is a union
-of cylinders, each pinned at at most `k` positions (`WidthDNF`). This is the
-claim's 1-certificate complexity over these atoms, and the normal form is
-the geometric normal form at the log with its width bounded. Pinned positions
+of cylinders, each pinned at at most `k` positions (`WidthDNF`) — the
+claim's 1-certificate complexity over these atoms. Pinned positions
 stay pinned as the record grows, so a claim of finite width is monotone
 (`widthDNF_monotone`).
 
