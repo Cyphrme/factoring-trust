@@ -26,13 +26,23 @@ anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
 ## The closure of growth
 
 Growth is reflexive and need not be transitive. Its reflexive-transitive
-closure (`Growth.star`) has the same monotone claims (`mono_closure`), so
-images and as-of claims taken along it are monotone over every growth, with
-no transitivity assumed.
+closure (`Growth.star`, transitive by `star_trans`) has the same monotone
+claims (`mono_closure`), so images and as-of claims taken along it are
+monotone over every growth, with no transitivity assumed.
 
 * **The best repairs.** Determination's are the claim read for some context
   above and for every context below; monotonicity's are "has held" above
   (the image along the closure) and "holds from here on" below.
+* **◆, the reflector onto the monotone claims** (`once`), is "has held"
+  under the name the calculus (`Core.Owed.Calculus`) builds terms from: left
+  adjoint to the inclusion of the monotone claims (`once_least`), it never
+  loses determination (`once_determined`) or, at a closed stratum whose
+  growth closure has a certifiable graph, certifiability given the context
+  (`once_certifiableGiven`) — a hypothesis that cannot be dropped
+  (`once_graph_necessary`). Over well-founded strict growth, a monotone
+  claim's anchor sets — those `A` with `◆A = φ` — form the interval
+  `[min φ, φ]` (`anchors_interval`), prefix growth's strict closure being
+  well founded (`Core.Owed.AtTheLog`).
 * **The as-of restriction.** Pinning a claim to an anchor record along the
   closure (`asOfStar`) makes it monotone over every growth; it is the least
   monotone claim agreeing with the claim at the anchor (`asOfStar_least`,
@@ -42,10 +52,10 @@ no transitivity assumed.
   growth itself (`asOfAlong`) the restriction is monotone over a transitive
   growth (`asOfAlong_monotone`), where it has the same least property
   (`asOfAlong_least`).
-* **The normal form.** At a closed stratum where the closure's graph is
-  certifiable, a claim is certifiable and monotone, so verifiable, exactly
-  when it is the image along the closure of a certifiable set of anchors
-  (`normal_form`, through `image_certifiable`).
+* **A claim is certifiable and monotone, so verifiable, exactly when it is
+  ◆ of a certifiable claim** (`cert_mono_eq_once`, through
+  `image_certifiable`), at a closed stratum where the closure's graph is
+  certifiable.
 
 ## Refutation
 
@@ -116,6 +126,166 @@ theorem mono_closure {G : Growth R} {ψ : R → X → Prop} (h : Monotone G ψ) 
   induction hr with
   | refl => exact hψ
   | tail _ hg ih => exact h _ _ ξ ih hg
+
+/-- The closure is transitive, with no transitivity assumed of `G` itself:
+    reflexive-transitive closure is its own closure. -/
+theorem star_trans {G : Growth R} {a b c : R} (h₁ : G.star a b) (h₂ : G.star b c) :
+    G.star a c := by
+  induction h₂ with
+  | refl => exact h₁
+  | tail _ hg ih => exact ih.tail hg
+
+/-! ## ◆, the reflector onto the monotone claims
+
+`once G φ`, read ◆, is `φ` read along the closure: true now exactly when `φ`
+held at some record the current one grew from. It is `mono_above`'s claim
+again, under the name the calculus (`Core.Owed.Calculus`) builds terms from,
+and left adjoint to the inclusion of the monotone claims into every claim
+(`once_least`): the least monotone claim `φ` implies. A monotone claim is its
+own ◆ (`once_of_monotone`), so ◆ is idempotent, and ◆ never loses
+determination (`once_determined`) or certifiability given the context, at a
+closed stratum whose growth closure has a certifiable graph
+(`once_certifiableGiven`) — a hypothesis that cannot be dropped
+(`once_graph_necessary`): without it, ◆ of the equality claim would certify
+the graph itself. -/
+
+/-- ◆: true now when `φ` held at some record the current one grew from. -/
+def once (G : Growth R) (φ : R → X → Prop) : R → X → Prop := image G.star φ
+
+theorem once_monotone (G : Growth R) (φ : R → X → Prop) : Monotone G (once G φ) :=
+  fun _ _ _ ⟨w₀, hr, h⟩ hg => ⟨w₀, hr.tail hg, h⟩
+
+theorem le_once (G : Growth R) {φ : R → X → Prop} {w : R} {ξ : X} (h : φ w ξ) :
+    once G φ w ξ := ⟨w, .refl w, h⟩
+
+/-- ◆ is left adjoint to the inclusion of the monotone claims. -/
+theorem once_least (G : Growth R) {φ ψ : R → X → Prop} (hψ : Monotone G ψ)
+    (hle : ∀ w ξ, φ w ξ → ψ w ξ) : ∀ w ξ, once G φ w ξ → ψ w ξ :=
+  fun _ ξ ⟨w₀, hr, h⟩ => mono_closure hψ w₀ _ ξ (hle w₀ ξ h) hr
+
+theorem once_of_monotone (G : Growth R) {φ : R → X → Prop} (hm : Monotone G φ) :
+    once G φ = φ :=
+  funext fun w => funext fun ξ => propext
+    ⟨once_least G hm (fun _ _ h => h) w ξ, le_once G⟩
+
+theorem once_determined (G : Growth R) {φ : R → X → Prop} (hφ : Determined φ) :
+    Determined (once G φ) :=
+  fun _ ξ ξ' => ⟨fun ⟨w₀, hr, h⟩ => ⟨w₀, hr, (hφ w₀ ξ ξ').mp h⟩,
+    fun ⟨w₀, hr, h⟩ => ⟨w₀, hr, (hφ w₀ ξ ξ').mpr h⟩⟩
+
+variable (eR : S.Enc R) (eX : S.Enc X)
+
+/-- ◆ keeps certifiability given the context, at a closed stratum whose
+    growth closure has a certifiable graph (`image_certifiable`, read given
+    the context). -/
+theorem once_certifiableGiven (hS : S.Closed) {G : Growth R}
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
+    {φ : R → X → Prop} (hφ : CertifiableGiven S eR eX φ) :
+    CertifiableGiven S eR eX (once G φ) := by
+  obtain ⟨W, eW, Chk, hChk, hiff⟩ := hφ
+  obtain ⟨V, eV, ChkR, hChkR, hiffR⟩ := hG
+  refine ⟨R × W × V, S.prod eR (S.prod eW eV),
+    fun p c => Chk (c.1, p.2) c.2.1 ∧ ChkR (c.1, p.1) c.2.2, ?_, fun p _ => ?_⟩
+  · have p21 : S.Fn (S.prod (S.prod eR eX) (S.prod eR (S.prod eW eV))) eR
+        (fun p : (R × X) × (R × W × V) => p.2.1) := hS.fn_comp hS.fn_fst hS.fn_snd
+    have p12 : S.Fn (S.prod (S.prod eR eX) (S.prod eR (S.prod eW eV))) eX
+        (fun p : (R × X) × (R × W × V) => p.1.2) := hS.fn_comp hS.fn_snd hS.fn_fst
+    have p11 : S.Fn (S.prod (S.prod eR eX) (S.prod eR (S.prod eW eV))) eR
+        (fun p : (R × X) × (R × W × V) => p.1.1) := hS.fn_comp hS.fn_fst hS.fn_fst
+    have p221 : S.Fn (S.prod (S.prod eR eX) (S.prod eR (S.prod eW eV))) eW
+        (fun p : (R × X) × (R × W × V) => p.2.2.1) :=
+      hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd)
+    have p222 : S.Fn (S.prod (S.prod eR eX) (S.prod eR (S.prod eW eV))) eV
+        (fun p : (R × X) × (R × W × V) => p.2.2.2) :=
+      hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)
+    exact hS.dec_and
+      (hS.dec_comp (f := fun p : (R × X) × (R × W × V) => ((p.2.1, p.1.2), p.2.2.1)) hChk
+        (hS.fn_pair (hS.fn_pair p21 p12) p221))
+      (hS.dec_comp (f := fun p : (R × X) × (R × W × V) => ((p.2.1, p.1.1), p.2.2.2)) hChkR
+        (hS.fn_pair (hS.fn_pair p21 p11) p222))
+  · obtain ⟨w, ξ⟩ := p
+    constructor
+    · rintro ⟨w₀, hr, h⟩
+      obtain ⟨t, ht⟩ := (hiff (w₀, ξ) ()).1 h
+      obtain ⟨t', ht'⟩ := (hiffR (w₀, w) ()).1 hr
+      exact ⟨(w₀, t, t'), ht, ht'⟩
+    · rintro ⟨⟨w₀, t, t'⟩, ht, ht'⟩
+      exact ⟨w₀, (hiffR (w₀, w) ()).2 ⟨t', ht'⟩, (hiff (w₀, ξ) ()).2 ⟨t, ht⟩⟩
+
+/-- **◆'s hypothesis cannot be dropped.** If ◆ keeps the equality claim's
+    certifiability given the context, the growth closure's graph is
+    certifiable: `once_certifiableGiven`'s hypothesis is not a proof artifact
+    but the fact itself, read backwards at the equality claim. -/
+theorem once_graph_necessary (hS : S.Closed) (G : Growth R)
+    (hEq : CertifiableGiven S eR eR (fun (w ξ : R) => w = ξ))
+    (hpres : CertifiableGiven S eR eR (fun (w ξ : R) => w = ξ) →
+      CertifiableGiven S eR eR (once G (fun (w ξ : R) => w = ξ))) :
+    Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) := by
+  obtain ⟨W, eW, Chk, hChk, hiff⟩ := hpres hEq
+  -- read the certificate at the swapped pair
+  have fswap : S.Fn (S.prod (S.prod eR eR) eW) (S.prod (S.prod eR eR) eW)
+      (fun p : (R × R) × W => ((p.1.2, p.1.1), p.2)) :=
+    hS.fn_pair (hS.fn_pair (hS.fn_comp hS.fn_snd hS.fn_fst) (hS.fn_comp hS.fn_fst hS.fn_fst))
+      hS.fn_snd
+  refine ⟨W, eW, fun p t => Chk (p.2, p.1) t, hS.dec_comp hChk fswap, fun p _ => ?_⟩
+  have := hiff (p.2, p.1) ()
+  refine Iff.trans ?_ this
+  constructor
+  · intro h; exact ⟨p.1, h, rfl⟩
+  · rintro ⟨w₀, hs, rfl⟩; exact hs
+
+/-! ## The anchor interval
+
+An **anchor set** of a monotone claim `φ` is one whose ◆ is `φ`. Over
+well-founded strict growth, every record of `φ` sits above a *minimal* one —
+no strictly earlier record also satisfies `φ` there (`minimal_below`) — and
+the anchor sets form the interval `[min φ, φ]` (`anchors_interval`): `φ`
+itself is the greatest (◆ of a claim can never exceed it), and the minimal
+records the least (dropping any of them loses a record ◆ must still cover).
+Prefix growth's strict closure is well founded, by the record's length
+(`prefix_strict_wf`, `Core.Owed.AtTheLog`). -/
+
+/-- The minimal records of `φ`: those no strictly earlier record satisfies
+    `φ` below (in the same context). -/
+def minimal (G : Growth R) (φ : R → X → Prop) : R → X → Prop :=
+  fun w ξ => φ w ξ ∧ ∀ w', G.star w' w → φ w' ξ → w' = w
+
+/-- Strict growth: grown to, by the closure, and different. -/
+def StrictStar (G : Growth R) (w' w : R) : Prop := G.star w' w ∧ w' ≠ w
+
+/-- Over well-founded strict growth, every record of `φ` sits above a minimal one. -/
+theorem minimal_below {G : Growth R} (hwf : WellFounded (StrictStar G)) (φ : R → X → Prop) :
+    ∀ w ξ, φ w ξ → ∃ w₀, G.star w₀ w ∧ minimal G φ w₀ ξ := by
+  intro w
+  induction w using hwf.induction with
+  | _ w ih =>
+    intro ξ hφ
+    by_cases hmin : ∀ w', G.star w' w → φ w' ξ → w' = w
+    · exact ⟨w, .refl w, hφ, hmin⟩
+    · have : ∃ w', G.star w' w ∧ φ w' ξ ∧ w' ≠ w := by
+        refine Classical.byContradiction fun hno => hmin fun w' hs hφ' => ?_
+        exact Classical.byContradiction fun hne => hno ⟨w', hs, hφ', hne⟩
+      obtain ⟨w', hs, hφ', hne⟩ := this
+      obtain ⟨w₀, hs₀, hm₀⟩ := ih w' ⟨hs, hne⟩ ξ hφ'
+      exact ⟨w₀, star_trans hs₀ hs, hm₀⟩
+
+/-- **The anchor interval.** Over well-founded strict growth, for monotone
+    `φ`: `◆A = φ` exactly when `min φ ≤ A ≤ φ`. So `φ` is the greatest anchor
+    set and `min φ` the least. -/
+theorem anchors_interval {G : Growth R} (hwf : WellFounded (StrictStar G)) {φ : R → X → Prop}
+    (hm : Monotone G φ) (A : R → X → Prop) :
+    (∀ w ξ, once G A w ξ ↔ φ w ξ) ↔
+      ((∀ w ξ, minimal G φ w ξ → A w ξ) ∧ (∀ w ξ, A w ξ → φ w ξ)) := by
+  constructor
+  · intro hA
+    refine ⟨fun w ξ ⟨hφ, hmin⟩ => ?_, fun w ξ ha => (hA w ξ).mp (le_once G ha)⟩
+    obtain ⟨w₀, hs, ha⟩ := (hA w ξ).mpr hφ
+    have hφ₀ : φ w₀ ξ := (hA w₀ ξ).mp (le_once G ha)
+    rw [← hmin w₀ hs hφ₀]; exact ha
+  · rintro ⟨hlo, hhi⟩ w ξ
+    refine ⟨once_least G hm hhi w ξ, fun hφ => ?_⟩
+    obtain ⟨w₀, hs, hmin⟩ := minimal_below hwf φ w ξ hφ
+    exact ⟨w₀, hs, hlo w₀ ξ hmin⟩
 
 /-! ## The best repairs, from either side -/
 
@@ -294,25 +464,27 @@ theorem image_certifiable (hS : S.Closed) {eR : S.Enc R} {ρ : R → R → Prop}
     · rintro ⟨⟨w₀, t, t'⟩, ht, ht'⟩
       exact ⟨w₀, (hiffR (w₀, w) ()).2 ⟨t', ht'⟩, (hiff w₀ ξ).2 ⟨t, ht⟩⟩
 
-/-- **The geometric normal form.** At a closed stratum where the closure of
-    growth has a certifiable graph, a claim is certifiable and monotone
-    exactly when it is the image along the closure of a certifiable set of
-    anchors. No transitivity of the growth is assumed. -/
-theorem normal_form (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
+/-- **A claim is certifiable and monotone exactly when it is ◆ of a
+    certifiable claim.** At a closed stratum where the closure of growth has
+    a certifiable graph, no transitivity of the growth assumed: the same fact
+    `normal_form` stated, `image` read as ◆ and the pointwise iff packaged as
+    the equation `φ = once G A` (`funext`, `propext`). -/
+theorem cert_mono_eq_once (hS : S.Closed) {G : Growth R} {eR : S.Enc R}
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2))
     (φ : R → X → Prop) :
     (Certifiable S eR φ ∧ Monotone G φ) ↔
-      ∃ A : R → X → Prop, Certifiable S eR A ∧ ∀ w ξ, φ w ξ ↔ image G.star A w ξ := by
+      ∃ A : R → X → Prop, Certifiable S eR A ∧ φ = once G A := by
   constructor
   · rintro ⟨hc, hm⟩
-    exact ⟨φ, hc, fun w ξ => ⟨fun h => ⟨w, .refl w, h⟩,
+    refine ⟨φ, hc, funext fun w => funext fun ξ => propext ⟨fun h => ⟨w, .refl w, h⟩,
       fun ⟨w₀, hr, h⟩ => mono_closure hm w₀ w ξ h hr⟩⟩
   · rintro ⟨A, hA, hφ⟩
+    subst hφ
     obtain ⟨W, eW, Chk, hChk, hiff⟩ := image_certifiable hS hG hA
-    exact ⟨⟨W, eW, Chk, hChk, fun w ξ => (hφ w ξ).trans (hiff w ξ)⟩,
-      fun w w' ξ h hg => (hφ w' ξ).2 (by
-        obtain ⟨w₀, hr, ha⟩ := (hφ w ξ).1 h
-        exact ⟨w₀, hr.tail hg, ha⟩)⟩
+    exact ⟨⟨W, eW, Chk, hChk, hiff⟩,
+      fun w w' ξ h hg => by
+        obtain ⟨w₀, hr, ha⟩ := h
+        exact ⟨w₀, hr.tail hg, ha⟩⟩
 
 /-! ## Refutation's fact half -/
 

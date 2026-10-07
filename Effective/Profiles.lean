@@ -279,6 +279,23 @@ theorem baseClaim_fals (p : Profile) : ∃ w ξ, ¬ baseClaim (Entry := Entry) p
 theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
   ⟨_, baseClaim_exact p⟩
 
+/-- **The ◆ rule is best at every input, at the computable stratum.** Any
+    rule sound for ◆ there reports at most `⟨d, g, true⟩` on input
+    `⟨d, g, m⟩`, for every input: the monotone face is full there
+    (`cube_realized`), so `Factoring.once_rule_best`'s side condition always
+    holds over the log. -/
+theorem once_rule_best_computable (r : Profile → Profile)
+    (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
+      Holds (r p) (Factoring.once (prefixGrowth Entry) φ))
+    (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ := by
+  obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨p.det, p.given, true⟩
+  have hmono : Monotone (prefixGrowth Entry) φ := hm.mpr rfl
+  have honce : Factoring.once (prefixGrowth Entry) φ = φ := Factoring.once_of_monotone _ hmono
+  have hp : Holds p φ := ⟨fun h => hd.mpr h, fun h => hg.mpr h, fun _ => hmono⟩
+  obtain ⟨rd, rg, _⟩ := hr p φ hp
+  rw [honce] at rd rg
+  exact ⟨fun h => hd.mp (rd h), fun h => hg.mp (rg h), fun _ => rfl⟩
+
 /-- **The six triples of determination, certifiability and monotonicity are
     the cube's image.** A triple is some claim's exactly when its
     certifiability bit implies its determination bit: the image of the cube

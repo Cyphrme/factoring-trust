@@ -61,8 +61,8 @@ The terms typed to hold for good, the fixed windows, lie inside the geometric
 fragment and do not generate it: presence anywhere in the record is a union
 no finite combination of fixed windows writes (an observation, not
 mechanized). The fragment is the geometric
-normal form, the images of certifiable sets of anchors
-(`Factoring.normal_form`), whose unions are recursively enumerable and so
+normal form, ◆ of certifiable sets of anchors
+(`Factoring.cert_mono_eq_once`), whose unions are recursively enumerable and so
 infinitary; the terms are a finitary language. So nothing here equates the
 claims that hold for good with a finitary negation-free query language. The
 calculus is a sublanguage chosen for small certificates, with a typing

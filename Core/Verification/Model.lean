@@ -110,6 +110,17 @@ structure Stratum.Closed (S : Stratum.{u}) : Prop where
     {f : α → β} {g : α → γ},
     S.Fn ea eb f → S.Fn ea ec g → S.Fn ea (S.prod eb ec) (fun a => (f a, g a))
 
+/-- The stratum's verifier predicates are closed under `∨`. Kept apart from
+    `Stratum.Closed`: `Stratum` encodes pairs but not sums, so no general
+    stratum meets this from `Closed` alone (`CertifiableOr`,
+    `Core.Operations.Connectives`, is the record-level question this
+    answers at the verifier-predicate level), and the characterization never
+    needs it — only the calculus's `∨` rule does
+    (`certifiableOr_of_decOr`). -/
+def Stratum.DecOr (S : Stratum.{u}) : Prop :=
+  ∀ {α : Type} {ea : S.Enc α} {p q : α → Prop},
+    S.Dec ea p → S.Dec ea q → S.Dec ea (fun a => p a ∨ q a)
+
 /-- The oracle stratum: every predicate is a verifier and every map admissible. -/
 def oracle : Stratum.{0} where
   Enc _ := Unit

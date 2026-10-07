@@ -175,6 +175,42 @@ theorem oracle_certifiableOr : CertifiableOr (R := R) oracle () :=
   fun _ _ _ h₁ h₂ => (oracle_certifiable_iff _).mpr fun w ξ ξ' =>
     or_congr (h₁.determined w ξ ξ') (h₂.determined w ξ ξ')
 
+variable (S eR) in
+/-- **`CertifiableOr` from verifier predicates closed under `∨`.** No sum
+    type is needed: a witness type is inhabited or not, and in each case one
+    side's certificate, or the other's absence, builds the compound's
+    checker. The route `Stratum.Closed` cannot give (`Stratum` encodes pairs,
+    not sums) is supplied here by `S.DecOr` instead. -/
+theorem certifiableOr_of_decOr (hS : S.Closed) (hOr : S.DecOr) : CertifiableOr S eR := by
+  intro X φ ψ ⟨W₁, e₁, C₁, hC₁, h₁⟩ ⟨W₂, e₂, C₂, hC₂, h₂⟩
+  by_cases n₁ : Nonempty W₁
+  · by_cases n₂ : Nonempty W₂
+    · -- both witness types inhabited: a pair, either half checked
+      refine ⟨W₁ × W₂, S.prod e₁ e₂, fun w t => C₁ w t.1 ∨ C₂ w t.2, ?_, fun w ξ => ?_⟩
+      · have f1 : S.Fn (S.prod eR (S.prod e₁ e₂)) (S.prod eR e₁)
+            (fun p : R × W₁ × W₂ => (p.1, p.2.1)) :=
+          hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd)
+        have f2 : S.Fn (S.prod eR (S.prod e₁ e₂)) (S.prod eR e₂)
+            (fun p : R × W₁ × W₂ => (p.1, p.2.2)) :=
+          hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd)
+        exact hOr (hS.dec_comp hC₁ f1) (hS.dec_comp hC₂ f2)
+      · obtain ⟨d₁⟩ := n₁; obtain ⟨d₂⟩ := n₂
+        constructor
+        · rintro (h | h)
+          · obtain ⟨t, ht⟩ := (h₁ w ξ).mp h; exact ⟨(t, d₂), Or.inl ht⟩
+          · obtain ⟨t, ht⟩ := (h₂ w ξ).mp h; exact ⟨(d₁, t), Or.inr ht⟩
+        · rintro ⟨t, ht | ht⟩
+          · exact Or.inl ((h₁ w ξ).mpr ⟨_, ht⟩)
+          · exact Or.inr ((h₂ w ξ).mpr ⟨_, ht⟩)
+    · -- ψ is false everywhere: φ ∨ ψ is φ
+      refine ⟨W₁, e₁, C₁, hC₁, fun w ξ => ?_⟩
+      have hψ : ¬ ψ w ξ := fun h => by obtain ⟨t, _⟩ := (h₂ w ξ).mp h; exact n₂ ⟨t⟩
+      exact ⟨fun h => (h₁ w ξ).mp (h.resolve_right hψ), fun h => Or.inl ((h₁ w ξ).mpr h)⟩
+  · -- φ is false everywhere: φ ∨ ψ is ψ
+    refine ⟨W₂, e₂, C₂, hC₂, fun w ξ => ?_⟩
+    have hφ : ¬ φ w ξ := fun h => by obtain ⟨t, _⟩ := (h₁ w ξ).mp h; exact n₁ ⟨t⟩
+    exact ⟨fun h => (h₂ w ξ).mp (h.resolve_left hφ), fun h => Or.inr ((h₂ w ξ).mpr h)⟩
+
 end Certifiability
 
 /-! ## Positive closure -/

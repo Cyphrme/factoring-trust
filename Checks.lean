@@ -97,6 +97,23 @@ One entry per word the paper uses, with the Lean it names. Names are in
   of a repair, the trust is owed.
 * *the bare record*: the record read with no design, to which every design
   reduces (`Core.Owed.DesignReduction`).
+* *◆ (once)*: `Factoring.once`, the reflector onto the monotone claims —
+  true now exactly when the claim held at some record the current one grew
+  from, left adjoint to the inclusion of the monotone claims
+  (`once_least`). At a closed stratum whose growth closure has a certifiable
+  graph it keeps certifiability given the context (`once_certifiableGiven`),
+  a hypothesis that cannot be dropped (`once_graph_necessary`); a claim is
+  certifiable and monotone exactly when it is ◆ of a certifiable claim
+  (`cert_mono_eq_once`).
+* *the anchor interval*: over well-founded strict growth, a monotone claim's
+  anchor sets — those `A` with `◆A = φ` — are exactly the interval
+  `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).
+* *the calculated type*: a term's profile read off its form, never declared
+  (`Factoring.Host`, `Factoring.Term.ty`), sound with no premise on the term
+  (`Term.sound`); ◆'s rule is the best sound rule wherever the monotone face
+  is full (`once_rule_best`, at the computable stratum
+  `Effective.Profiles.once_rule_best_computable`); a citation owes exactly
+  what its parts owe (`all_full`).
 * *profile*: `Profile`, a point of the cube over (determined, certifiable
   given the context, monotone).
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
@@ -1230,18 +1247,105 @@ info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
 #flagship Factoring.asOfStar_verifiable
 
 /--
-info: @Factoring.normal_form : ∀ {R X : Type} {S : Factoring.Stratum},
+info: @Factoring.once_least : ∀ {R X : Type} (G : Factoring.Growth R) {φ ψ : R → X → Prop},
+  Factoring.Monotone G ψ → (∀ (w : R) (ξ : X), φ w ξ → ψ w ξ) → ∀ (w : R) (ξ : X), Factoring.once G φ w ξ → ψ w ξ
+---
+info: 'Factoring.once_least' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_least
+
+/--
+info: @Factoring.once_certifiableGiven : ∀ {R X : Type} {S : Factoring.Stratum} (eR : S.Enc R) (eX : S.Enc X),
+  S.Closed →
+    ∀ {G : Factoring.Growth R},
+      (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
+        ∀ {φ : R → X → Prop},
+          Factoring.CertifiableGiven S eR eX φ → Factoring.CertifiableGiven S eR eX (Factoring.once G φ)
+---
+info: 'Factoring.once_certifiableGiven' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_certifiableGiven
+
+/--
+info: @Factoring.once_graph_necessary : ∀ {R : Type} {S : Factoring.Stratum} (eR : S.Enc R),
+  S.Closed →
+    ∀ (G : Factoring.Growth R),
+      (Factoring.CertifiableGiven S eR eR fun w ξ ↦ w = ξ) →
+        ((Factoring.CertifiableGiven S eR eR fun w ξ ↦ w = ξ) →
+            Factoring.CertifiableGiven S eR eR (Factoring.once G fun w ξ ↦ w = ξ)) →
+          Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2
+---
+info: 'Factoring.once_graph_necessary' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_graph_necessary
+
+/--
+info: @Factoring.anchors_interval : ∀ {R X : Type} {G : Factoring.Growth R},
+  WellFounded (Factoring.StrictStar G) →
+    ∀ {φ : R → X → Prop},
+      Factoring.Monotone G φ →
+        ∀ (A : R → X → Prop),
+          (∀ (w : R) (ξ : X), Factoring.once G A w ξ ↔ φ w ξ) ↔
+            (∀ (w : R) (ξ : X), Factoring.minimal G φ w ξ → A w ξ) ∧ ∀ (w : R) (ξ : X), A w ξ → φ w ξ
+---
+info: 'Factoring.anchors_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.anchors_interval
+
+/--
+info: @Factoring.log_anchors_interval : ∀ {Entry Context : Type} {φ : Factoring.Claim Entry Context},
+  Factoring.Monotone (Factoring.prefixGrowth Entry) φ →
+    ∀ (A : Factoring.Claim Entry Context),
+      (∀ (w : Factoring.Record Entry) (ξ : Context), Factoring.once (Factoring.prefixGrowth Entry) A w ξ ↔ φ w ξ) ↔
+        (∀ (w : Factoring.Record Entry) (ξ : Context), Factoring.minimal (Factoring.prefixGrowth Entry) φ w ξ → A w ξ) ∧
+          ∀ (w : Factoring.Record Entry) (ξ : Context), A w ξ → φ w ξ
+---
+info: 'Factoring.log_anchors_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.log_anchors_interval
+
+/--
+info: @Factoring.cert_mono_eq_once : ∀ {R X : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {G : Factoring.Growth R} {eR : S.Enc R},
       (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
         ∀ (φ : R → X → Prop),
           Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ ↔
-            ∃ A, Factoring.Certifiable S eR A ∧ ∀ (w : R) (ξ : X), φ w ξ ↔ Factoring.image G.star A w ξ
+            ∃ A, Factoring.Certifiable S eR A ∧ φ = Factoring.once G A
 ---
-info: 'Factoring.normal_form' does not depend on any axioms
+info: 'Factoring.cert_mono_eq_once' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Factoring.normal_form
+#flagship Factoring.cert_mono_eq_once
+
+/--
+info: @Factoring.Term.sound : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {H : Factoring.Host R X G S eR eX},
+  S.Closed →
+    Factoring.CertifiableOr S (S.prod eR eX) →
+      (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
+        ∀ (t : Factoring.Term H), Factoring.Profile.Holds eR eX G t.ty t.den
+---
+info: 'Factoring.Term.sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.Term.sound
+
+/--
+info: @Factoring.all_full : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {H : Factoring.Host R X G S eR eX} (t : Factoring.Term H) (us : List (Factoring.Term H)),
+  (Factoring.Term.all us t).ty = { det := true, given := true, mono := true } ↔
+    t.ty = { det := true, given := true, mono := true } ∧ ∀ u ∈ us, u.ty = { det := true, given := true, mono := true }
+---
+info: 'Factoring.all_full' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.all_full
 
 /--
 info: @Factoring.refuted_verifiable : ∀ {Entry Context : Type} {G : Factoring.Growth (Factoring.Record Entry)},
@@ -2624,6 +2728,18 @@ info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.
 #flagship Effective.Profiles.cube_realized
 
 /--
+info: @Effective.Profiles.once_rule_best_computable : ∀ {Entry : Type} [inst : Denumerable Entry]
+  (r : Factoring.Profile → Factoring.Profile),
+  (∀ (p : Factoring.Profile) (φ : Factoring.Claim Entry Bool),
+      Effective.Profiles.Holds p φ → Effective.Profiles.Holds (r p) (Factoring.once (Factoring.prefixGrowth Entry) φ)) →
+    ∀ (p : Factoring.Profile), (r p).le { det := p.det, given := p.given, mono := true }
+---
+info: 'Effective.Profiles.once_rule_best_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.once_rule_best_computable
+
+/--
 info: @Effective.Profiles.conditions_realized_iff : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
   (∃ φ,
       (Factoring.Determined φ ↔ d = true) ∧
@@ -2922,29 +3038,27 @@ info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Cl
 #flagship Effective.Necessity.drop_context_unsound
 
 /--
-info: @Effective.NormalForm.log_normal_form : ∀ {Entry X : Type} [inst : Primcodable Entry]
+info: @Effective.NormalForm.log_cert_mono_eq_once : ∀ {Entry X : Type} [inst : Primcodable Entry]
   (φ : Factoring.Record Entry → X → Prop),
   Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔
     ∃ A,
-      Factoring.Certifiable Effective.computable inferInstance A ∧
-        ∀ (w : Factoring.Record Entry) (ξ : X), φ w ξ ↔ ∃ u, Factoring.Ext u w ∧ A u ξ
+      Factoring.Certifiable Effective.computable inferInstance A ∧ φ = Factoring.once (Factoring.prefixGrowth Entry) A
 ---
-info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NormalForm.log_cert_mono_eq_once' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.NormalForm.log_normal_form
+#flagship Effective.NormalForm.log_cert_mono_eq_once
 
 /--
-info: @Effective.NormalForm.incl_normal_form : ∀ {E X : Type} [inst : Primcodable E] (φ : Factoring.Record E → X → Prop),
+info: @Effective.NormalForm.incl_cert_mono_eq_once : ∀ {E X : Type} [inst : Primcodable E]
+  (φ : Factoring.Record E → X → Prop),
   Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.inclGrowth E) φ ↔
-    ∃ A,
-      Factoring.Certifiable Effective.computable inferInstance A ∧
-        ∀ (w : Factoring.Record E) (ξ : X), φ w ξ ↔ ∃ u, (∀ e ∈ u, e ∈ w) ∧ A u ξ
+    ∃ A, Factoring.Certifiable Effective.computable inferInstance A ∧ φ = Factoring.once (Factoring.inclGrowth E) A
 ---
-info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NormalForm.incl_cert_mono_eq_once' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.NormalForm.incl_normal_form
+#flagship Effective.NormalForm.incl_cert_mono_eq_once
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),

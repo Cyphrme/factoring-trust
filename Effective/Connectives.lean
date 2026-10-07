@@ -84,6 +84,26 @@ theorem computable_certifiableOr {R : Type} [Primcodable R] :
     CertifiableOr computable (inferInstance : Primcodable R) :=
   fun _ _ _ h₁ h₂ => certifiable_or h₁ h₂
 
+/-- **`∨`, computably**, at the level of `ComputablePred` itself: the
+    indicator of `p a ∨ q a` is built from `p` and `q`'s own indicators by
+    De Morgan, `¬(¬p ∧ ¬q)`, each half closed (`ComputablePred.not`,
+    `ComputablePred.and`). -/
+theorem computable_dec_or {α : Type} [Primcodable α] {p q : α → Prop}
+    (hp : ComputablePred p) (hq : ComputablePred q) :
+    ComputablePred (fun a => p a ∨ q a) :=
+  ComputablePred.of_eq (ComputablePred.not (ComputablePred.and hp.not hq.not))
+    (fun a => by
+      constructor
+      · intro h; by_contra hc; exact h ⟨fun hpa => hc (Or.inl hpa), fun hqa => hc (Or.inr hqa)⟩
+      · rintro (h | h) ⟨h1, h2⟩
+        · exact h1 h
+        · exact h2 h)
+
+/-- **The computable stratum meets `Stratum.DecOr`**, elaborated rather than
+    asserted: `computable_dec_or` read at `computable`'s own `Dec`. -/
+theorem computable_decOr : Effective.computable.DecOr :=
+  fun {_} {ea} {_ _} hp hq => @computable_dec_or _ ea _ _ hp hq
+
 /-! ## Certifiability tools over an arbitrary alphabet -/
 
 section Tools
