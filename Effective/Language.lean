@@ -70,8 +70,8 @@ def Fold.M : (c : Fold Entry) → FoldMonoid c.N
   | .last => lastMonoid Entry
   | .count _ => countMonoid
 
-/-- Each fold's lift of an indexed entry; neither reads the index. -/
-def Fold.lift [DecidableEq Entry] : (c : Fold Entry) → Entry × Nat → c.N
+/-- Each fold's measure of an indexed entry; neither reads the index. -/
+def Fold.measure [DecidableEq Entry] : (c : Fold Entry) → Entry × Nat → c.N
   | .last => fun p => some p.1
   | .count e => fun p => (if p.1 = e then 1 else 0 : Nat)
 
@@ -94,7 +94,7 @@ variable [Primcodable Entry]
 
 /-! ## The language's two theorems -/
 
-/-- A fold whose combine and lift are primitive recursive is primitive
+/-- A fold whose combine and measure are primitive recursive is primitive
     recursive. -/
 theorem fold_primrec {N : Type} [Primcodable N] (M : FoldMonoid N) {f : Entry → N}
     (hop : Primrec₂ M.op) (hf : Primrec f) :
@@ -118,7 +118,7 @@ variable [DecidableEq Entry]
 
 /-- **Every coded fold is primitive recursive**, by cases on the code. -/
 theorem Fold.primrec : (c : Fold Entry) →
-    @Primrec _ _ _ c.enc (fun w => indexedFold c.M c.lift w 0 w.length)
+    @Primrec _ _ _ c.enc (fun w => indexedFold c.M c.measure w 0 w.length)
   | .last => fold_primrec (lastMonoid Entry)
       ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
         cases p.2 <;> rfl)
@@ -137,7 +137,7 @@ def lang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record E
   N := Fold.N
   eN := Fold.enc
   M := Fold.M
-  lift := Fold.lift
+  measure := Fold.measure
   TCode := Fold.N
   W _ _ := Unit
   eW _ _ := inferInstance
@@ -236,7 +236,7 @@ def codeLang : Lang Entry X (S := computable) (inferInstance : Primcodable (Reco
   N _ := Record Entry
   eN _ := inferInstance
   M _ := listMonoid Entry
-  lift _ p := [p.1]
+  measure _ p := [p.1]
   TCode _ := Code ⊕ Code
   W _ _ := ℕ
   eW _ _ := inferInstance

@@ -3091,7 +3091,7 @@ info: 'Effective.NormalForm.incl_cert_mono_eq_once' depends on axioms: [propext,
 
 /--
 info: @Effective.Language.Fold.primrec : ∀ {Entry : Type} [inst : Primcodable Entry] [inst_1 : DecidableEq Entry]
-  (c : Effective.Language.Fold Entry), Primrec fun w ↦ Log.Indexed.indexedFold c.M c.lift w 0 (List.length w)
+  (c : Effective.Language.Fold Entry), Primrec fun w ↦ Log.Indexed.indexedFold c.M c.measure w 0 (List.length w)
 ---
 info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/

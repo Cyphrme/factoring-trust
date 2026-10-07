@@ -14,7 +14,7 @@ record has; a measure blind to the index gives `Log.rangeClaim` back
 `Log.Window`, beside the block arithmetic they count.
 
 The construction is not new in form. Opening the blocks of a tree over a
-log and combining their summaries through a monoid, each entry lifted into
+log and combining their summaries through a monoid, each entry measured into
 it, is Merkle aggregation (S. A. Crosby and D. S. Wallach, *Efficient data
 structures for tamper-evident logging*, USENIX Security 2009, §4);
 answering a window aggregate from authenticated blocks is F. Li, K. Yi, M.

@@ -59,10 +59,11 @@ with ◆ is first-order temporal logic with aggregations (D. Basin, F.
 Klaedtke, S. Marinovic and E. Zălinescu, *Monitoring of temporal
 first-order properties with aggregations*, Form. Methods Syst. Des. 46,
 2015, §2). Its aggregates are functions of multisets, so the
-order-sensitive folds over indexed entries here are not among them. The
-names lift and combine for a fold's two parts are K. Tangwongsan, M.
-Hirzel, S. Schneider and K.-L. Wu's (*General incremental sliding-window
-aggregation*, PVLDB 8(7), 2015).
+order-sensitive folds over indexed entries here are not among them. A
+fold's two parts, the measure of each indexed entry and the monoid that
+combines them, are K. Tangwongsan, M. Hirzel, S. Schneider and K.-L. Wu's
+lift and combine (*General incremental sliding-window aggregation*,
+PVLDB 8(7), 2015).
 -/
 
 namespace Log.Calculus
@@ -76,8 +77,8 @@ variable {Entry X : Type}
 /-! ## Folds, tests, windows
 
 An atom's fold is `Log.Indexed.indexedFold` over the window `[0, n)`: each
-entry lifted with its index by a measure `μ : Entry × Nat → N`, the lifts
-combined left to right. It is the one fold the boundary theorem and the
+entry, paired with its index, measured by `μ : Entry × Nat → N`, the
+measures combined left to right. It is the one fold the boundary theorem and the
 window schemes are stated over. -/
 
 /-- A test of a summary: one that reads the summary alone, or the summary
@@ -169,7 +170,7 @@ end Claims
 variable (Entry X) {S : Stratum.{u}} (eR : S.Enc (Record Entry)) (eX : S.Enc X)
 
 /-- **The language of the stratum**, the domain's: codes for folds, each
-    with its carrier, encoding, monoid and lift, and codes for tests of
+    with its carrier, encoding, monoid and measure, and codes for tests of
     each carrier, each test reading the summary and a **witness** of its
     own encoded type. A program atom asserts that some witness passes its
     test (`FAtom.den`): the stratum's certifiable claims are the existential
@@ -189,8 +190,8 @@ structure Lang where
   eN : (c : Code) → S.Enc (N c)
   /-- Each fold's monoid. -/
   M : (c : Code) → FoldMonoid (N c)
-  /-- Each fold's lift of an indexed entry. -/
-  lift : (c : Code) → Entry × Nat → N c
+  /-- Each fold's measure of an indexed entry. -/
+  measure : (c : Code) → Entry × Nat → N c
   /-- The codes for tests of each carrier. -/
   TCode : Code → Type
   /-- Each test code's witness type. -/
@@ -200,7 +201,7 @@ structure Lang where
   /-- Each test code's test, of the summary and a witness. -/
   test : (c : Code) → (t : TCode c) → Test (N c × W c t) X
   /-- Every coded fold is a map of the stratum. -/
-  fold_fn : ∀ c, S.Fn eR (eN c) (fun w => indexedFold (M c) (lift c) w 0 w.length)
+  fold_fn : ∀ c, S.Fn eR (eN c) (fun w => indexedFold (M c) (measure c) w 0 w.length)
   /-- Every coded test is a verifier predicate of the stratum. -/
   test_dec : ∀ c t, S.Dec (S.prod (S.prod (eN c) (eW c t)) eX) (fun p => (test c t).eval p.1 p.2)
   /-- Taking a prefix is a map of the stratum. -/
@@ -251,7 +252,7 @@ theorem foldClaim_certifiableGiven (hS : S.Closed) (L : Lang Entry X eR eX) {N W
     **The carrier is free** (`raw_free_same`): any arbitrary-carrier fold a
     raw atom could present, folding first and testing the fold (`pull`)
     presents again, with the same claim and the same calculated type, so
-    `raw` carries no carrier, monoid or lift of its own — nothing is lost,
+    `raw` carries no carrier, monoid or measure of its own — nothing is lost,
     and every atom stays in `Type`, never a universe up. -/
 inductive FAtom (L : Lang Entry X eR eX) : Type where
   | program (c : L.Code) (t : L.TCode c) (win : Window)
@@ -261,7 +262,7 @@ variable {L : Lang Entry X eR eX}
 
 /-- An atom's claim: its fold claim, under some witness for a program. -/
 def FAtom.den : FAtom L → Claim Entry X
-  | .program c t win => fun w ξ => ∃ k, foldClaim (L.M c) (L.lift c) ((L.test c t).at k) win w ξ
+  | .program c t win => fun w ξ => ∃ k, foldClaim (L.M c) (L.measure c) ((L.test c t).at k) win w ξ
   | .raw test win => foldClaim (listMonoid Entry) (fun p => [p.1]) test win
 
 /-- **The profile, read off the form**: D from the test's signature, C from
@@ -358,7 +359,7 @@ theorem pull_isLog {N : Type} (M : FoldMonoid N) (μ : Entry × Nat → N) (t : 
 /-- **The carrier is free.** Whatever a raw atom over an arbitrary carrier
     `N` could present — folding by `M`, `μ` and testing the fold by `t` —
     the free-carrier atom `raw (pull M μ t) win` presents again: same
-    claim, same calculated type. A carrier, monoid and lift bought `raw`
+    claim, same calculated type. A carrier, monoid and measure bought `raw`
     nothing it could not already say by folding first; dropping them
     (`FAtom.raw`'s one argument, `Test (List Entry) X`) loses no claim and
     keeps every atom in `Type`. -/

@@ -9,8 +9,8 @@ two windows holding the same entries the same summary wherever they are.
 Some summaries must read positions: a compact range's peaks are the aligned
 dyadic blocks tiling the window's absolute positions, and no fold over raw
 entries determines even their number (`Log.CompactRange.peak_count_not_flat`).
-This module lifts each entry with its index (`indexed`) and folds a measure
-`μ : Entry × Nat → M` over the lifted window (`indexedFold`). The monoid is
+This module pairs each entry with its index (`indexed`) and folds a measure
+`μ : Entry × Nat → M` over the indexed window (`indexedFold`). The monoid is
 the same `FoldMonoid`; only the entries change. A measure blind to the index
 gives back the raw fold (`indexedFold_raw`), so nothing the raw fold proves
 is lost.
@@ -107,7 +107,7 @@ theorem slice_replicate_one (i : Nat) (e : Entry) :
 
 /-! ## The fold over indexed entries -/
 
-/-- The window `[a, b)` of `w`, each entry lifted with its index. -/
+/-- The window `[a, b)` of `w`, each entry paired with its index. -/
 def indexed (w : Record Entry) (a b : Nat) : List (Entry × Nat) := (slice w a b).zipIdx a
 
 variable {M : Type} (Γm : FoldMonoid M)

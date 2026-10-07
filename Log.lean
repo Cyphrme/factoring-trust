@@ -67,7 +67,7 @@ compose.
 The claims with small certificates are a genus with two known
 constructions, which overlap:
 
-* folds over indexed entries (`Log.Indexed`), each entry lifted with its
+* folds over indexed entries (`Log.Indexed`), each entry paired with its
   index, with folds over raw entries as their index-blind case
   (`Log.Boundary.representation_flat`); peak count separates the two
   (`Log.CompactRange.peak_count_not_flat`);

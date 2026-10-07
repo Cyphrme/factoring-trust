@@ -15,7 +15,7 @@ equal answers on `[a, c)` (`AnswersCompose`, `boundary_iff`). Necessity holds
 for *any* recombining scheme (`necessity`), over any monoid and any measure
 of indexed entries, so no recombining scheme reaches past it; sufficiency
 builds one scheme that does — the answers' own syntactic quotient,
-consolidated with a unit and a zero, each entry lifted to its one-entry
+consolidated with a unit and a zero, each entry measured as its one-entry
 segment at its index, opened by the honest opener and covered by the binary
 cover (`sufficiency`). The boundary
 is **the limit of recombining certificates**: nothing a scheme built this
@@ -280,7 +280,7 @@ def clMonoid : FoldMonoid (Cl (Quotient (segSetoid q))) where
   id_left _ := rfl
   id_right x := by cases x <;> rfl
 
-/-- Each entry lifted to its own one-entry segment, at its index. -/
+/-- The measure: each entry as its own one-entry segment, at its index. -/
 def μ : Entry × Nat → Cl (Quotient (segSetoid q)) :=
   fun p => .cls (Quotient.mk _ (p.2, [p.1]))
 
@@ -389,7 +389,7 @@ theorem shape_inj (a b : Nat) (m m' : Cl (Quotient (segSetoid q)))
 
 /-- **Sufficiency.** At every commitment, a locally-readable query whose
     answers compose has a sound, complete, non-over-revealing recombining
-    scheme: the consolidated monoid, each entry lifted at its index, opened
+    scheme: the consolidated monoid, each entry measured at its index, opened
     honestly and covered by the binary cover. -/
 theorem sufficiency {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
     let Γm := clMonoid hloc hac
