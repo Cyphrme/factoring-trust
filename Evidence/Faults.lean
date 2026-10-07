@@ -13,9 +13,9 @@ the evidence record grows (`accommodated_mono`) or is read at the
 presentation's own record (`inflated_anti`). The list is complete only
 relative to this vocabulary.
 
-Every new datum this module adds is a parameter of a fault test only, so
-it is conservative by construction: no declaration of `Evidence.Premises`
-changes.
+The data this module adds (`entails`, `asserted`, `builtFrom`, `open_`)
+are parameters of fault tests only; nothing in `Evidence.Premises`
+depends on them.
 
 **Collisions are not local.** Two root lists, each free of a naming
 collision, can collide when joined: a seed in one can share an id with a
@@ -72,9 +72,10 @@ def equivocal [DecidableEq Payload] (as : List (Node Payload)) : Bool :=
 
 /-- **Unentailed**: a step offered as entailed that the domain's step
     check refuses. The check reads the step's inputs, which `wellFormed`
-    and `closureOk` cannot: a smuggled representation — a strict step over
-    formal inputs whose content faces the world, claiming an entailment
-    its inputs cannot carry — is an instance of what this check catches. -/
+    and `closureOk` cannot: a smuggled representation — a step offered as
+    entailed over formal inputs whose content faces the world, claiming
+    an entailment its inputs cannot carry — is an instance of what this
+    check catches. -/
 def unentailedPart (entails : Payload → List (Node Payload) → Bool) : Node Payload → Bool
   | .ground .. => false
   | .derived _ p xs => !defeasibleStep p && !entails p xs
@@ -215,7 +216,7 @@ end Evidence
 
 namespace Evidence.Gallery
 
-open Evidence Evidence.Spine
+open Evidence Evidence.Worked
 
 /-- Circular: stands on its seeds, and circular. -/
 def loop : Node Bool := .derived 3 false [.derived 3 false []]
@@ -227,15 +228,17 @@ theorem circular_example :
     decide +kernel
   rw [this] at hm; simp at hm
 
+/-- Shadowed: the seed `1` shares its id with a built part. -/
 theorem shadowed_example :
     shadowed [Node.derived 5 false [.ground 1 true, .derived 1 false []]] = true := by decide +kernel
 
+/-- Equivocal: one id, two payloads. -/
 theorem equivocal_example :
     equivocal [Node.derived 5 false [.derived 2 false [], .derived 2 true []]] = true := by
   decide +kernel
 
-/-- Same id, same payload, different inputs: alternative support, not a
-    fault — deferred, not identified here. -/
+/-- Same id, same payload, different inputs: alternative support. No
+    fault flags it, though the list is not `Identified`. -/
 theorem alternative_not_fault :
     let as := [Node.derived 5 false [.derived 2 false [], .derived 2 false [axiom0]]]
     ¬ Identified as ∧ equivocal as = false ∧ shadowed as = false ∧

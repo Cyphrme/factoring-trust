@@ -83,10 +83,10 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`.
-* *liveAt*: `Setting.liveAt`, whether a condition is live at a setting, read
-  off the setting's three booleans through `Factor`.
-* *only*: `Setting.only`, the setting at which a single condition is the
-  only one live.
+* *live*, *the single-condition setting*: a condition is live at a
+  setting when the setting's coordinate for it is not trivial
+  (`Setting.liveAt`); the setting at which only `K` is live, written
+  {K}, is `Setting.only K`.
 * *trust owed at a setting*: `OwedAt`, the parties whose condition is live
   at a setting and fails; verification is its absence
   (`verdictAt_iff_nothing_owed`), and verifying at a setting is verifying at
@@ -111,6 +111,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   `Local.of_represents`). The model's own `verdictAt` is local once every
   setting's premises hold (`verdictAt_local`), read through the setting a
   predicate on `Factor` classically collapses to (`Setting.ofPred`).
+* *Boolean rank three*: the failure relation is covered by the three
+  condition rectangles (`three_cover`), by no two once every
+  single-condition failure occurs (`no_two_cover`), and by no other
+  three (`three_cover_unique`); the hypothesis is met at the computable
+  stratum (`Effective.Profiles.owedBits_only`).
 * *the five verification classes*: the five verdict patterns the four lines
   with the context hidden take, at the log
   (`Effective.Profiles.hidden_patterns`).
@@ -178,7 +183,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Evidence.strikes_or_contradicts`) but not counted among the six faults
   below: a contradiction says some given, declared mode or refuter is
   wrong without saying which.
-* *struck (transposed)*: `Evidence.Struck`, an admitted refutation of a
+* *struck*: `Evidence.Struck`, an admitted refutation of a
   part whose closure is defeasible — by transposition, a refutation of an
   entailed step indicts the presumptions beneath it.
 * *sealed*: `Evidence.Sealed`, a presumption whose label nothing refutes;

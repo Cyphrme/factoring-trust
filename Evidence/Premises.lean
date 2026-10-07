@@ -4,10 +4,10 @@ import Evidence.Partition
 /-!
 # Evidence — Premises: the step's mode, the two classes, strikes and the seal
 
-`parts as` is the spine: every admissibility condition below is a ∀-test
-over it, and every fault is an ∃-test over it, with the failing part itself
-as witness (`SomePart`, `AllParts`). The two closure quantifiers are the
-only shape either kind of condition takes.
+`parts as` is the spine: every condition a whole closure must meet below
+is a ∀-test over it (`AllParts`), and every fault is an ∃-test over it,
+with the failing part itself as witness (`SomePart`). The two closure
+quantifiers are the only shape either kind of condition takes.
 
 **The step's mode.** A domain admits a `derived` step one of two ways:
 offered as entailed, or admitted as a presumption, kept on record only
@@ -56,13 +56,13 @@ variable {Payload Label Signer : Type}
 
 /-! ## Two closure quantifiers -/
 
-/-- The closure's ∃-test: some part the roots stand on, read from `[m]`,
-    satisfies `p`. Every fault below is one of these, with the failing
-    part as its own witness. -/
+/-- The closure's ∃-test: some part the roots stand on satisfies `p`.
+    Every fault below is one of these, with the failing part as its own
+    witness. -/
 def SomePart (p : Node Payload → Prop) (as : List (Node Payload)) : Prop := ∃ m ∈ parts as, p m
 
-/-- The closure's ∀-test: every part the roots stand on, read from `[m]`,
-    satisfies `p`. Every admissibility condition below is one of these. -/
+/-- The closure's ∀-test: every part the roots stand on satisfies `p`.
+    Every condition a whole closure must meet is one of these. -/
 def AllParts (p : Node Payload → Prop) (as : List (Node Payload)) : Prop := ∀ m ∈ parts as, p m
 
 /-- **An ∃ travels up**: witnessed in one member's own closure, it is
@@ -75,7 +75,8 @@ theorem SomePart.of_mem {p : Node Payload → Prop} {as : List (Node Payload)} {
   exact ⟨n, depclosure_subset_parts hm hn, hp⟩
 
 /-- **A ∀ travels down**: holding over a closure, it holds restricted to
-    any member's own closure — heredity for admissibility conditions. -/
+    any member's own closure — heredity for conditions on a whole
+    closure. -/
 theorem AllParts.of_mem {p : Node Payload → Prop} {as : List (Node Payload)} {m : Node Payload}
     (h : AllParts p as) (hm : m ∈ parts as) : AllParts p [m] := by
   intro n hn
@@ -217,10 +218,10 @@ theorem refuted_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ') {
 def Struck (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
   SomePart (fun m => refuted labelOf P refutes σ m = true ∧ Defeasible defeasibleStep [m]) as
 
-/-- **Contradicted**: the bounded twin — an admitted refutation of a part
-    whose closure is bounded: some given, some step's declared mode, or the
-    refuter is wrong, and the record cannot choose which. The art's alarm,
-    not a diagnosis. -/
+/-- **Contradicted**: an admitted refutation of a part whose closure is
+    bounded: some given, some step's declared mode, or the refuter is
+    wrong, and the record cannot choose which. It raises an alarm without
+    a diagnosis. -/
 def Contradicted (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
   SomePart (fun m => refuted labelOf P refutes σ m = true ∧ Bounded defeasibleStep [m]) as
 
@@ -325,7 +326,7 @@ no inputs; and `concl`, a step offered as entailed from both. Four evidence
 records, `σ₀` through `σ₃`, grow it from below the gate to struck. The
 admission figure will read this spine. -/
 
-namespace Evidence.Spine
+namespace Evidence.Worked
 
 open Evidence
 
@@ -378,6 +379,7 @@ theorem strip_σ₃ : StandsOnSeeds wf id ok P σ₃ [concl] ∧ Struck id id P 
   have : openSurface wf id ok P σ₃ [concl] = [axiom0] := by decide +kernel
   rw [this] at hm; simp at hm; subst hm; rfl
 
+/-- The four evidence records grow by inclusion. -/
 theorem strip_grows : Factoring.Incl σ₀ σ₁ ∧ Factoring.Incl σ₁ σ₂ ∧ Factoring.Incl σ₂ σ₃ :=
   ⟨fun _ h => List.mem_append_left _ h, fun _ h => List.mem_append_left _ h,
    fun _ h => List.mem_append_left _ h⟩
@@ -413,4 +415,4 @@ theorem defeasible_not_graded :
     defeasiblePart id (Node.derived 1 false [] : Node Bool) = false :=
   ⟨by decide +kernel, rfl, rfl⟩
 
-end Evidence.Spine
+end Evidence.Worked

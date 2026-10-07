@@ -413,7 +413,8 @@ theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.E
 
 The law of the cube reads a setting's live conditions off its three
 booleans; read through `Factor` instead, the same three booleans say which
-party's trust is live. `Setting.liveAt` is that reading, `Setting.only` the
+conditions are live, and so which parties can be owed there.
+`Setting.liveAt` is that reading, `Setting.only` the
 setting at which a single party's trust is the only one live, and `OwedAt`
 the trust owed whose condition is live at a setting and fails. Verification
 is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
@@ -512,12 +513,13 @@ variable {Φ K : Type} (V : (K → Prop) → Φ → Prop)
     limitations in force exactly when it holds at each one alone. -/
 def Local : Prop := ∀ S φ, V S φ ↔ ∀ k, S k → V (· = k) φ
 
-/-- Trust owed, read off the single-limitation verdicts. -/
+/-- Trust owed, read off the single-limitation verdicts: `k` is owed when
+    the relation fails with `k` alone in force. For the model's verdicts
+    this is `Owes` at the bare record (`owes_iff_only_fails`). -/
 def Local.owed (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
 
 /-- **Representation.** A local verdict relation holds at a set of
-    limitations exactly when it owes nothing live there. Used as
-    `h.represents S φ`. -/
+    limitations exactly when it owes nothing live there. -/
 theorem Local.represents (h : Local V) (S : K → Prop) (φ : Φ) :
     V S φ ↔ ∀ k, S k → ¬ Local.owed V φ k := by
   rw [h S φ]; exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
@@ -540,8 +542,8 @@ theorem Local.of_represents (τ : Φ → K → Prop)
   refine ⟨fun h k hk => (hτ _ φ).mpr fun k' hk' => hk' ▸ h k hk, fun h k hk => ?_⟩
   exact (hτ _ φ).mp (h k hk) k rfl
 
-/-- Persistence: a local verdict relation only holds more easily as fewer
-    limitations are in force. Used as `h.antitone hs hv`. -/
+/-- **Persistence**: a local verdict relation that holds with some
+    limitations in force holds with any fewer. -/
 theorem Local.antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
     (hv : V S' φ) : V S φ :=
   (h S φ).mpr fun k hk => (h S' φ).mp hv k (hs k hk)
@@ -609,9 +611,7 @@ empty rectangles. That three-cover is the only one, up to relabelling
 (`three_cover_unique`). The single-condition failures occur at the
 computable stratum (`Effective.Profiles.owedBits_only`). -/
 
-/-- `Setting.only k` is live at `j` exactly when `j = k`: the one fact this
-    section needs from `Setting.only`, standing in for a `Factor → Bool`
-    "single" pattern that would duplicate it. -/
+/-- `Setting.only k` is live at `j` exactly when `j = k`. -/
 theorem Setting.liveAt_only (k j : Factor) : (Setting.only k).liveAt j = decide (j = k) := by
   cases k <;> cases j <;> rfl
 

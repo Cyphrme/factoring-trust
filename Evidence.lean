@@ -108,7 +108,7 @@ list is one or the other (`bounded_or_defeasible_of_provenanceThreshold`);
 there, an admitted refutation of any part strikes the presumptions beneath
 it or contradicts a bounded part (`strikes_or_contradicts`). The class is
 read off how each step was admitted, not off what its content is about
-(`Evidence.Spine.conjecture_defeasible`). The faults of a presentation are
+(`Evidence.Worked.conjecture_defeasible`). The faults of a presentation are
 ∃-tests over the same closure, each identified from the record with the
 failing part as witness: circular, shadowed, equivocal, unentailed,
 inflated and accommodated; a presumption nothing can refute is sealed.
