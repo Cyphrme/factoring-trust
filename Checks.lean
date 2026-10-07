@@ -1305,6 +1305,18 @@ info: 'Factoring.once_graph_necessary' does not depend on any axioms
 #flagship Factoring.once_graph_necessary
 
 /--
+info: @Factoring.or_needed : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X},
+  (∀ (t : Factoring.Term (Factoring.certHost G S eR eX)), Factoring.Profile.Holds eR eX G t.ty t.den) →
+    ∀ {φ ψ : R → X → Prop},
+      Factoring.CertifiableGiven S eR eX φ →
+        Factoring.CertifiableGiven S eR eX ψ → Factoring.CertifiableGiven S eR eX (Factoring.Claim.or φ ψ)
+---
+info: 'Factoring.or_needed' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.or_needed
+
+/--
 info: @Factoring.anchors_interval : ∀ {R X : Type} {G : Factoring.Growth R},
   WellFounded (Factoring.StrictStar G) →
     ∀ {φ : R → X → Prop},

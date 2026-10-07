@@ -133,6 +133,30 @@ theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
       ⟨fun h => once_determined G (hd h), fun h => once_certifiableGiven eR eX hS hG (hg h),
         fun _ => once_monotone G t.den⟩
 
+/-! ## The ∨ hypothesis is necessary -/
+
+/-- The host whose atoms are exactly the claims certifiable given the
+    context, each typed with C alone. -/
+def certHost (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) :
+    Host R X G S eR eX where
+  A := { φ : R → X → Prop // CertifiableGiven S eR eX φ }
+  den := fun a => a.1
+  kind := fun _ => ⟨false, true, false⟩
+  det_sound := fun _ h => nomatch h
+  given_sound := fun a _ => a.2
+  mono_sound := fun _ h => nomatch h
+
+/-- **The ∨ hypothesis is necessary.** If the typing is sound at the host
+    whose atoms are exactly the claims certifiable given the context, then
+    certifiability given the context is closed under `∨` — the row
+    `CertifiableOr` supplies to `Term.sound`'s `∨` case, and so the one
+    hypothesis `Term.sound` adds beyond closure and a certifiable graph. -/
+theorem or_needed
+    (hsound : ∀ t : Term (certHost G S eR eX), Profile.Holds eR eX G t.ty t.den)
+    {φ ψ : R → X → Prop} (hφ : CertifiableGiven S eR eX φ) (hψ : CertifiableGiven S eR eX ψ) :
+    CertifiableGiven S eR eX (Claim.or φ ψ) :=
+  (hsound (.or (.atom ⟨φ, hφ⟩) (.atom ⟨ψ, hψ⟩))).2.1 rfl
+
 /-! ## The ◆ rule is the best sound rule -/
 
 /-- **The ◆ rule is best.** Any rule sound for ◆ on every claim satisfies
