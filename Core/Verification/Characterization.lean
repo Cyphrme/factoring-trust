@@ -73,7 +73,7 @@ theorem Certifiable.determined {eR : S.Enc R} (h : Certifiable S eR φ) : Determ
     at the same record the other, so `reach` need only be reflexive. No
     closure is used. -/
 theorem Verifiable.collapse {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
-    {reach : R → R → Prop} (hrefl : ∀ w, reach w w) (h : Verifiable S eC C reach φ) :
+    {reach : R → R → Prop} (hrefl : Reflexive reach) (h : Verifiable S eC C reach φ) :
     ∃ s : Scheme S eC C φ, (∀ w ξ, φ w ξ ↔ ∃ c, s.V (C w) c) ∧
       ∀ w w' ξ, φ w ξ → reach w w' → φ w' ξ := by
   obtain ⟨s, hs⟩ := h
@@ -84,7 +84,7 @@ theorem Verifiable.collapse {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
     whenever `reach` is reflexive: it is its verifier's acceptance at the
     record's commitment, which no context enters (`Verifiable.collapse`). -/
 theorem Verifiable.determined {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
-    {reach : R → R → Prop} (hrefl : ∀ w, reach w w) (h : Verifiable S eC C reach φ) :
+    {reach : R → R → Prop} (hrefl : Reflexive reach) (h : Verifiable S eC C reach φ) :
     Determined φ := by
   obtain ⟨_, hA, -⟩ := h.collapse hrefl
   exact fun w ξ ξ' => (hA w ξ).trans (hA w ξ').symm
@@ -102,7 +102,7 @@ theorem Verifiable.monotone {Comm : Type} {eC : S.Enc Comm} {C : R → Comm}
     collapse. -/
 theorem Verifiable.certifiable (hS : S.Closed) {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} {C : R → Comm} (hC : S.Fn eR eC C) {reach : R → R → Prop}
-    (hrefl : ∀ w, reach w w) (h : Verifiable S eC C reach φ) : Certifiable S eR φ := by
+    (hrefl : Reflexive reach) (h : Verifiable S eC C reach φ) : Certifiable S eR φ := by
   obtain ⟨s, hA, -⟩ := h.collapse hrefl
   exact ⟨s.Proof, s.eP, fun w t => s.V (C w) t,
     hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd), hA⟩
@@ -229,7 +229,7 @@ def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' �
     characterization at the discrete growth (`eqCommitment`), where every
     claim is monotone. -/
 theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
-    (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') (hC : S.Fn eR eC C)
+    (C : R → Comm) (hbind : Binding C) (hC : S.Fn eR eC C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
   (characterization hS (eqCommitment C hbind) eC hC

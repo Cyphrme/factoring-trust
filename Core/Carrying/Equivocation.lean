@@ -53,7 +53,7 @@ theorem oneView_agreement_undetermined (G : Growth R) {a b : R} (hab : ¬ Consis
     record, a disagreement between the views survives every growth of the
     record: agreement after the growth would give agreement before it. -/
 theorem divergence_monotone {G : Growth R} {G' : Growth R'}
-    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c)
+    (htrans : Transitive G.grow)
     (hlin : ∀ a b c, G.grow a c → G.grow b c → Consistent G a b) (p₁ p₂ : R' → R)
     (hp₁ : ∀ w w', G'.grow w w' → G.grow (p₁ w) (p₁ w'))
     (hp₂ : ∀ w w', G'.grow w w' → G.grow (p₂ w) (p₂ w')) :

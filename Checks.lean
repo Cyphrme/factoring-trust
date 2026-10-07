@@ -346,7 +346,7 @@ info: 'Factoring.Certifiable.determined' does not depend on any axioms
 /--
 info: @Factoring.Verifiable.collapse : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {Comm : Type}
   {eC : S.Enc Comm} {C : R → Comm} {reach : R → R → Prop},
-  (∀ (w : R), reach w w) →
+  Factoring.Reflexive reach →
     Factoring.Verifiable S eC C reach φ →
       ∃ s, (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ c, s.V (C w) c) ∧ ∀ (w w' : R) (ξ : X), φ w ξ → reach w w' → φ w' ξ
 ---
@@ -358,7 +358,7 @@ info: 'Factoring.Verifiable.collapse' does not depend on any axioms
 /--
 info: @Factoring.Verifiable.determined : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {Comm : Type}
   {eC : S.Enc Comm} {C : R → Comm} {reach : R → R → Prop},
-  (∀ (w : R), reach w w) → Factoring.Verifiable S eC C reach φ → Factoring.Determined φ
+  Factoring.Reflexive reach → Factoring.Verifiable S eC C reach φ → Factoring.Determined φ
 ---
 info: 'Factoring.Verifiable.determined' does not depend on any axioms
 -/
@@ -381,7 +381,7 @@ info: @Factoring.Verifiable.certifiable : ∀ {R X : Type} {S : Factoring.Stratu
     ∀ {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} {C : R → Comm},
       S.Fn eR eC C →
         ∀ {reach : R → R → Prop},
-          (∀ (w : R), reach w w) → Factoring.Verifiable S eC C reach φ → Factoring.Certifiable S eR φ
+          Factoring.Reflexive reach → Factoring.Verifiable S eC C reach φ → Factoring.Certifiable S eR φ
 ---
 info: 'Factoring.Verifiable.certifiable' does not depend on any axioms
 -/
@@ -465,7 +465,7 @@ info: 'Factoring.characterization' does not depend on any axioms
 info: @Factoring.snapshot : ∀ {R X : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (C : R → Comm),
-      (∀ (w w' : R), C w = C w' → w = w') →
+      Factoring.Binding C →
         S.Fn eR eC C →
           (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
             ∀ (φ : R → X → Prop), Factoring.Verifiable S eC C Eq φ ↔ Factoring.Certifiable S eR φ
@@ -515,7 +515,7 @@ info: 'Factoring.binding_iff_nbhd_separates' depends on axioms: [propext, Quot.s
 
 /--
 info: @Factoring.binding_iff_antisymm : ∀ {R : Type} (G : Factoring.Growth R),
-  (∀ (a b c : R), G.grow a b → G.grow b c → G.grow a c) →
+  Factoring.Transitive G.grow →
     ((∀ (Comm : Type) (Γ : Factoring.Commitment G Comm) (w w' : R), Γ.C w = Γ.C w' → w = w') ↔
       ∀ (w w' : R), G.grow w w' → G.grow w' w → w = w')
 ---
@@ -824,7 +824,7 @@ info: @Factoring.non_crossing_hidden_S_eq : ∀ {R X : Type} {S : Factoring.Stra
   S.Closed →
     ∀ (C : R → Comm),
       S.Fn eR eC C →
-        (∀ (w w' : R), C w = C w' → w = w') →
+        Factoring.Binding C →
           (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
             ∀ (φ : R → X → Prop), Factoring.Verifiable S eC C Eq φ ↔ Factoring.Certifiable S eR φ
 ---
@@ -845,7 +845,7 @@ info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
 
 /--
 info: @Factoring.non_crossing_hidden_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
-  (∀ (w w' : R), C w = C w' → w = w') →
+  Factoring.Binding C →
     ∀ (φ : R → X → Prop), Factoring.Verifiable Factoring.oracle PUnit.unit C Eq φ ↔ Factoring.Determined φ
 ---
 info: 'Factoring.non_crossing_hidden_oracle_eq' does not depend on any axioms
@@ -876,7 +876,7 @@ info: @Factoring.non_crossing_recorded_S_eq : ∀ {R X : Type} {S : Factoring.St
   S.Closed →
     ∀ (C : R → Comm),
       S.Fn eR eC C →
-        (∀ (w w' : R), C w = C w' → w = w') →
+        Factoring.Binding C →
           (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
             (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
               ∀ (φ : R → X → Prop),
@@ -901,7 +901,7 @@ info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
 
 /--
 info: @Factoring.non_crossing_recorded_oracle_eq : ∀ {R X Comm : Type} (C : R → Comm),
-  (∀ (w w' : R), C w = C w' → w = w') →
+  Factoring.Binding C →
     ∀ (φ : R → X → Prop),
       Factoring.Verifiable Factoring.oracle PUnit.unit (fun p ↦ (C p.1, p.2)) Eq (Factoring.recorded φ) ↔ True
 ---
@@ -1071,7 +1071,7 @@ info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {G :
   S.Closed →
     S.Fn eR eC Γ.C →
       (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-        (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+        Factoring.Binding Γ.C →
           (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
             (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
               Factoring.Local fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
@@ -1176,7 +1176,7 @@ info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum}
     ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
       S.Fn eR eC Γ.C →
         (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+          Factoring.Binding Γ.C →
             (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
               (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
                 ∀ (φ ψ : R → X → Prop),
@@ -1211,7 +1211,7 @@ info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
 info: @Factoring.determination_face : ∀ {R X : Type} {φ : R → X → Prop},
   ¬Factoring.Determined φ →
     ∀ {T : Factoring.Stratum} {Comm' : Type} {e : T.Enc Comm'} (C : R → Comm') {reach : R → R → Prop},
-      (∀ (w : R), reach w w) → ¬Factoring.Verifiable T e C reach φ
+      Factoring.Reflexive reach → ¬Factoring.Verifiable T e C reach φ
 ---
 info: 'Factoring.determination_face' does not depend on any axioms
 -/
@@ -1316,7 +1316,7 @@ info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
 info: @Factoring.repair_determination : ∀ {R X : Type} {φ : R → X → Prop},
   ¬Factoring.Determined φ →
     ∀ {T : Factoring.Stratum} {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {reach : R → R → Prop},
-      (∀ (w : R), reach w w) →
+      Factoring.Reflexive reach →
         ∀ (φ' : R → X → Prop), Factoring.Verifiable T e C reach φ' → Factoring.Determined φ' ∧ φ' ≠ φ
 ---
 info: 'Factoring.repair_determination' does not depend on any axioms
@@ -1601,7 +1601,7 @@ info: 'Factoring.oneView_agreement_undetermined' does not depend on any axioms
 
 /--
 info: @Factoring.divergence_monotone : ∀ {R R' X : Type} {G : Factoring.Growth R} {G' : Factoring.Growth R'},
-  (∀ (a b c : R), G.grow a b → G.grow b c → G.grow a c) →
+  Factoring.Transitive G.grow →
     (∀ (a b c : R), G.grow a c → G.grow b c → Factoring.Consistent G a b) →
       ∀ (p₁ p₂ : R' → R),
         (∀ (w w' : R'), G'.grow w w' → G.grow (p₁ w) (p₁ w')) →

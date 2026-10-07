@@ -139,7 +139,7 @@ theorem non_crossing_hidden_S_G (hS : S.Closed) (Γ : Commitment G Comm)
 /-- Context hidden, stratum `S`, equality: certifiable. Along equality no
     growth enters, so the line asks only for the commitment function. -/
 theorem non_crossing_hidden_S_eq (hS : S.Closed) (C : R → Comm)
-    (hC : S.Fn eR eC C) (hbind : ∀ w w', C w = C w' → w = w')
+    (hC : S.Fn eR eC C) (hbind : Binding C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
   snapshot hS C hbind hC hEq φ
@@ -161,7 +161,7 @@ theorem non_crossing_hidden_oracle_G (Γ : Commitment G Comm) (φ : R → X → 
 
 /-- Context hidden, the oracle, equality: determined. -/
 theorem non_crossing_hidden_oracle_eq (C : R → Comm)
-    (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
+    (hbind : Binding C) (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ C Eq φ ↔ Determined φ :=
   (snapshot (eR := ⟨⟩) oracle_closed C hbind trivial trivial φ).trans
     (oracle_certifiable_iff' φ)
@@ -193,7 +193,7 @@ theorem non_crossing_recorded_S_G (hS : S.Closed) (Γ : Commitment G Comm)
 
 /-- Context recorded, stratum `S`, equality: certifiable given the context. -/
 theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
-    (hC : S.Fn eR eC C) (hbind : ∀ w w', C w = C w' → w = w')
+    (hC : S.Fn eR eC C) (hbind : Binding C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S (S.prod eC eX) (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔
@@ -221,7 +221,7 @@ theorem non_crossing_recorded_oracle_G (Γ : Commitment G Comm) (φ : R → X �
 
 /-- Context recorded, the oracle, equality: every claim. -/
 theorem non_crossing_recorded_oracle_eq (C : R → Comm)
-    (hbind : ∀ w w', C w = C w' → w = w') (φ : R → X → Prop) :
+    (hbind : Binding C) (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔ True :=
   ((snapshot (eR := ⟨⟩) oracle_closed _ (withCtx_injective hbind) trivial trivial
     (recorded φ)).trans (oracle_certifiable_iff' _)).trans
@@ -544,7 +544,7 @@ theorem owes_iff_setting (Γ : Commitment G Comm) (φ : R → X → Prop) :
 theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (hbind : Binding Γ.C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
     ((Verifiable S eC Γ.C G.grow φ ↔ Verifiable S eC Γ.C G.grow ψ) ∧
@@ -792,7 +792,7 @@ theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (�
 theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X)
     (eπ : S.Enc Γ.VCProof) (hS : S.Closed) (hC : S.Fn eR eC Γ.C)
     (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (hbind : ∀ w w', Γ.C w = Γ.C w' → w = w')
+    (hbind : Binding Γ.C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
     Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
@@ -971,7 +971,7 @@ end BooleanRank
     reach. No other hypothesis. -/
 theorem determination_face {φ : R → X → Prop} (hnd : ¬ Determined φ) {T : Stratum.{u}}
     {Comm' : Type} {e : T.Enc Comm'} (C : R → Comm') {reach : R → R → Prop}
-    (hrefl : ∀ w, reach w w) : ¬ Verifiable T e C reach φ :=
+    (hrefl : Reflexive reach) : ¬ Verifiable T e C reach φ :=
   fun h => hnd (h.determined hrefl)
 
 end Lines

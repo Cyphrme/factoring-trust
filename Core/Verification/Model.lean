@@ -134,6 +134,14 @@ theorem oracle_closed : oracle.Closed :=
   ⟨fun _ _ => trivial, fun _ _ => trivial, fun _ _ => trivial, trivial, trivial,
     fun _ _ => trivial⟩
 
+/-- `r` is reflexive: every record reaches itself. Named so that a theorem's
+    reflexivity hypothesis has a head to register, instead of standing as a
+    bare `∀ w, r w w`. -/
+def Reflexive {R : Type} (r : R → R → Prop) : Prop := ∀ w, r w w
+
+/-- `r` is transitive. Named for the same reason as `Reflexive`. -/
+def Transitive {R : Type} (r : R → R → Prop) : Prop := ∀ a b c, r a b → r b c → r a c
+
 /-- Records of type `R` with a reflexive growth relation: `grow w w'` says `w'`
     is a later state of `w`. -/
 structure Growth (R : Type) where
@@ -156,6 +164,11 @@ structure Commitment {R : Type} (G : Growth R) (Comm : Type) where
   sound : ∀ w₀ w π, VC (C w₀) (C w) π → G.grow w₀ w
   /-- Every growth has an extension proof. -/
   complete : ∀ w₀ w, G.grow w₀ w → ∃ π, VC (C w₀) (C w) π
+
+/-- `C` is binding: equal commitments force equal records. Named so a
+    binding hypothesis has a head to register, instead of standing as a
+    bare `∀ w w', C w = C w' → w = w'`. -/
+def Binding {R Comm : Type} (C : R → Comm) : Prop := ∀ w w', C w = C w' → w = w'
 
 variable {R X : Type}
 

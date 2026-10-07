@@ -81,7 +81,7 @@ variable {R X : Type} {S : Stratum.{u}}
     determined replacement claim. -/
 theorem repair_determination {φ : R → X → Prop} (hnd : ¬ Determined φ) {T : Stratum.{u}}
     {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {reach : R → R → Prop}
-    (hrefl : ∀ w, reach w w) (φ' : R → X → Prop) (h : Verifiable T e C reach φ') :
+    (hrefl : Reflexive reach) (φ' : R → X → Prop) (h : Verifiable T e C reach φ') :
     Determined φ' ∧ φ' ≠ φ :=
   ⟨h.determined hrefl, fun he => hnd (he ▸ h.determined hrefl)⟩
 
