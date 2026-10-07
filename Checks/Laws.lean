@@ -33,9 +33,9 @@ starts or stops using a law fails the build.
   charged by the half a proof uses, and each half charges the nodes its own
   proof reaches, with Determination wherever the statement asserts
   certifiability, since certifiability entails determination
-  (`Factoring.Certifiable.determined`). The characterization is Admission
+  (`Factoring.Certifiable.determined`). The characterization is Write-once
   moved across the commitment, so its necessity half, and that of each
-  reading proved through it, charges Admission; the sufficiency half
+  reading proved through it, charges Write-once; the sufficiency half
   (`Iff.mpr`) charges `sufficiency`. The list model's snapshot form
   builds a verifier that needs the commitment injective, which is
   `Factoring.prefix_commitment_binds`, so its sufficiency half charges
@@ -140,8 +140,8 @@ def laws : Array Law := #[
       ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
   { name := "Erasure"
     decls := #[``Factoring.presence_endures_iff_erases_nothing] },
-  { name := "Admission"
-    decls := #[``Factoring.writeOnce_iff] },
+  { name := "Write-once"
+    decls := #[``Factoring.writeOnce_iff, ``Factoring.writeOnce_sorts_admission] },
   { name := "Refutation"
     decls := #[``Factoring.asOfStar_verifiable, ``Factoring.refuted_verifiable] },
   { name := "Equivocation"
@@ -153,8 +153,8 @@ def laws : Array Law := #[
   { name := "Least owed"
     decls := #[``Factoring.record_all_least_owed] },
   { name := "Conservation"
-    decls := #[``Factoring.neutral_cannot_cure,
-      ``Effective.Conservation.erasurePullback_certifiable_iff] },
+    decls := #[``Factoring.conservation_determined_iff, ``Factoring.conservation_monotone_iff,
+      ``Factoring.conservation_certifiable_iff] },
   { name := "Image"
     decls := #[``Factoring.forced_of_readsLift,
       ``Factoring.enduringScheme_imageSound_iff] },
@@ -170,7 +170,7 @@ def laws : Array Law := #[
 /-- The characterization's biconditionals, at the model and at its instances,
     and certifiability at the oracle, with the laws each half charges. -/
 def halves : Array Halves :=
-  let admission := #["Determination", "Admission"]
+  let admission := #["Determination", "Write-once"]
   let suff := #[sufficiency.name]
   -- The list model's snapshot verifier recomputes a commitment, so it is
   -- sound only because the commitment binds (`prefix_commitment_binds`).
@@ -179,7 +179,7 @@ def halves : Array Halves :=
     { decl := ``Factoring.snapshot, mp := admission, mpr := suff },
     { decl := ``Log.characterization_oracle, mp := admission, mpr := suff },
     { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
-    { decl := ``Log.endurance_iff_monotone, mp := #["Admission"], mpr := suff },
+    { decl := ``Log.endurance_iff_monotone, mp := #["Write-once"], mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := admission, mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },

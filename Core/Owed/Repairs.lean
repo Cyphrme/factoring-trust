@@ -425,6 +425,70 @@ theorem complete_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R →
   · rintro rfl
     exact ⟨fun w h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩, fun w h => h⟩
 
+/-! ## Write-once, at the two modes of admission
+
+The two leaf-exhaustion rules above are each admitted once, with no further
+check. Write-once's unchecked clause (`writeOnce_iff`, at the oracle) says
+such an admission is kept for good exactly when it is monotone. -/
+
+section WriteOnceAdmission
+
+variable {Z : Type} (G : Growth R) (E : R → Z → Prop) (ψ : Z → Prop)
+
+/-- Entailed: every world the record allows satisfies `ψ`. -/
+def entailed : R → Unit → Prop := fun w _ => ∀ z, E w z → ψ z
+
+/-- Unrefuted: some world the record allows satisfies `ψ`. -/
+def unrefuted : R → Unit → Prop := fun w _ => ∃ z, E w z ∧ ψ z
+
+/-- **Write-once, read at the two modes.** An admission made once, with no
+    further check, is kept at every later record exactly when it is monotone
+    (Write-once at the oracle). -/
+theorem kept_iff (A : R → Unit → Prop) :
+    Verifiable oracle () id G.grow A ↔ Monotone G A := by
+  refine (writeOnce_iff (S := oracle) G () A).trans ?_
+  rw [oracle_certifiable_iff]
+  exact ⟨fun h => h.2, fun h => ⟨fun _ u u' => by cases u; cases u'; rfl, h⟩⟩
+
+/-- **The entailed admission is kept for good**, for every content, whenever
+    evidence only rules worlds out. -/
+theorem entailed_kept (hE : ∀ w w' z, G.grow w w' → E w' z → E w z) :
+    Verifiable oracle () id G.grow (entailed E ψ) :=
+  (kept_iff G _).mpr fun w w' _ h hg z hz => h z (hE w w' z hg hz)
+
+/-- **The unrefuted admission is kept for good exactly when no growth refutes
+    it.** -/
+theorem unrefuted_kept_iff :
+    Verifiable oracle () id G.grow (unrefuted E ψ) ↔
+      ∀ w w', G.grow w w' → (∃ z, E w z ∧ ψ z) → ∃ z, E w' z ∧ ψ z := by
+  rw [kept_iff]
+  exact ⟨fun h w w' hg hu => h w w' () hu hg, fun h w w' _ hu hg => h w w' hg hu⟩
+
+/-- **And evidence can refute it**: two records, the second a growth of the
+    first; the first allows a world satisfying `ψ`, the second allows none.
+    The non-vacuity witness for `unrefuted_kept_iff`'s hypothesis. -/
+theorem unrefuted_not_kept :
+    ¬ Verifiable oracle () id (⟨fun a b => a = b ∨ (a = false ∧ b = true), fun _ => Or.inl rfl⟩ :
+        Growth Bool).grow (unrefuted (fun w z => w = true → z = true) (fun z : Bool => z = false)) := by
+  rw [unrefuted_kept_iff]
+  intro h
+  obtain ⟨z, hz, hψ⟩ := h false true (Or.inr ⟨rfl, rfl⟩) ⟨false, fun h => absurd h (by decide), rfl⟩
+  have := hz rfl
+  rw [hψ] at this
+  exact absurd this (by decide)
+
+/-- **Of the two best ways to admit what the record does not fix, admitting
+    what it entails is kept for good, and admitting what it has not refuted
+    is kept only until something refutes it: Write-once, read at the two
+    modes of admission.** -/
+theorem writeOnce_sorts_admission (hE : ∀ w w' z, G.grow w w' → E w' z → E w z) :
+    Verifiable oracle () id G.grow (entailed E ψ) ∧
+      (Verifiable oracle () id G.grow (unrefuted E ψ) ↔
+        ∀ w w', G.grow w w' → (∃ z, E w z ∧ ψ z) → ∃ z, E w' z ∧ ψ z) :=
+  ⟨entailed_kept G E ψ hE, unrefuted_kept_iff G E ψ⟩
+
+end WriteOnceAdmission
+
 /-- **Monotonicity's best repair from above**: "has held", ◆ (`once`). -/
 theorem mono_above {G : Growth R} (φ : R → X → Prop) :
     Monotone G (image G.star φ) ∧ (∀ w ξ, φ w ξ → image G.star φ w ξ) ∧
