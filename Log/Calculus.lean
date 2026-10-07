@@ -430,7 +430,7 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
     certifiable. -/
 theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
-    (t : Term (foldHost L hS)) (h : t.ty = ⟨true, true, true⟩) :
+    (t : Term (foldHost L hS)) (h : t.ty = Profile.full) :
     Certifiable S eR t.den ∧ Monotone (prefixGrowth Entry) t.den := by
   obtain ⟨hd, hg, hm⟩ := Term.sound hS (certifiableOr_of_decOr S (S.prod eR eX) hS hOr) hG t
   rw [h] at hd hg hm

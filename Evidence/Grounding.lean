@@ -32,12 +32,13 @@ threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 A domain whose closure test reads a **calculated bill** — a payload's
 profile, computed by `classify` rather than declared — gives the weakest
 link a second reading: the closure test `billPaid bill` asks that the bill
-be empty, `bill p = full`, nothing owed. Then `closed_iff_bills` restates
-`closed_iff_weakest_link` for that test alone: `classify` closes a part
-exactly when, throughout its closure, every non-seed part has an **empty
-calculated bill** (its profile is `full`) and its **record bill is paid**
-(an admitted vouch, `established`, and an admitted corroboration,
-`corroborated`). Two bills, one verdict — and only the first is free: a part
+be empty, `bill p = Factoring.Profile.full`, nothing owed. Then
+`closed_iff_bills` restates `closed_iff_weakest_link` for that test alone:
+`classify` closes a part exactly when, throughout its closure, every
+non-seed part has an **empty calculated bill** (its profile is
+`Factoring.Profile.full`) and its **record bill is paid** (an admitted
+vouch, `established`, and an admitted corroboration, `corroborated`). Two
+bills, one verdict — and only the first is free: a part
 whose calculated bill still owes a watcher is never closed, whatever
 evidence is recorded on it, because no evidence item pays a bill `classify`
 never asks about. The calculated bill must be exactly zero; the record bill
@@ -170,16 +171,13 @@ decreasing_by
   all_goals have := List.sizeOf_lt_of_mem hq
   all_goals omega
 
-/-- The full profile: nothing owed. -/
-def full : Factoring.Profile := ⟨true, true, true⟩
-
 /-- The closure test read off a calculated bill: the bill is empty. -/
-def billPaid (bill : Payload → Factoring.Profile) (p : Payload) : Bool := decide (bill p = full)
+def billPaid (bill : Payload → Factoring.Profile) (p : Payload) : Bool := decide (bill p = Factoring.Profile.full)
 
 /-- **The grade link.** `classify` closes a part exactly when, throughout
     its closure, every non-seed part has an empty calculated bill (`bill`
-    reads `full`) and its record bill is paid: an admitted vouch
-    (`established`) and an admitted corroboration (`corroborated`). Two
+    reads `Factoring.Profile.full`) and its record bill is paid: an admitted
+    vouch (`established`) and an admitted corroboration (`corroborated`). Two
     bills, one verdict — restates `closed_iff_weakest_link` for the
     closure test `billPaid bill`, reading `localOk`'s own conjunction apart
     into the two bills. -/
@@ -187,7 +185,7 @@ theorem closed_iff_bills (bill : Payload → Factoring.Profile) (P : Policy Sign
     (σ : EvidenceRecord Signer Label) (m : Node Payload) :
     classify wellFormed labelOf (billPaid bill) P σ m = .closed ↔
       m.seed? = false ∧ ∀ n ∈ depclosure m, n.seed? = true ∨
-        ∃ i p xs, n = .derived i p xs ∧ bill p = full ∧
+        ∃ i p xs, n = .derived i p xs ∧ bill p = Factoring.Profile.full ∧
           established wellFormed labelOf P σ i p = true ∧ corroborated P σ n = true := by
   rw [closed_iff_weakest_link]
   apply and_congr Iff.rfl

@@ -23,7 +23,7 @@ meet in one direction only.
 * **Closed forces endurance** (`closed_endures`, and `standsOnSeeds_endures`
   for a list of roots standing on its seeds): the grade link
   (`Evidence.closed_iff_bills`) says a `closed` part's own term has an empty
-  calculated bill, `t.ty = full`; the calculus's own soundness theorem
+  calculated bill, `t.ty = Profile.full`; the calculus's own soundness theorem
   (`Log.Calculus.full_endures`) says a full type denotes a claim certifiable
   at `S`, hence determined, and monotone. Two lines, not a new argument.
 * **Endurance does not force closure** (`endures_not_closed`): a term can
@@ -135,7 +135,7 @@ def oracleHost (Entry Context : Type) :
 
 /-- The structure-bearing presentation earning the full calculated type:
     a program atom (given = true, by being written in the language), tested
-    `.log`, so determined, under ◆, so monotone — ⟨true, true, true⟩,
+    `.log`, so determined, under ◆, so monotone — `Profile.full`,
     whatever the test. Not `blind`: a blind presentation earns the weakest
     type, ⟨false, false, false⟩ (`Log.Calculus.blind_kind`), the opposite of
     what this witness needs. -/

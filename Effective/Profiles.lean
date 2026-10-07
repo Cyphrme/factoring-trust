@@ -532,7 +532,7 @@ theorem hidden_patterns (v : Bool × Bool × Bool × Bool) :
     · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, true⟩
       obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
       exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
-    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, true⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real Profile.full
       obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
       exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
 
@@ -636,16 +636,16 @@ theorem or_exact {P Q : Claim ℕ Bool} {a b : Profile} (ha : Exact a P) (hb : E
   exact_meet hj.1 (join_or_given hP hQ) hj.2.2 ha hb
 
 /-- The top profile: every condition holds. -/
-theorem trueClaim_exact : Exact ⟨true, true, true⟩ (trueClaim ℕ Bool) :=
+theorem trueClaim_exact : Exact Profile.full (trueClaim ℕ Bool) :=
   ⟨iff_of_true trueClaim_determined rfl,
     iff_of_true (given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun _ => True)
       (ComputablePred.computable_iff.mpr ⟨fun _ => true, Computable.const true, by funext; simp⟩)) rfl,
     iff_of_true trueClaim_monotone rfl⟩
 
-theorem meet_top (a : Profile) : a.meet ⟨true, true, true⟩ = a := by
+theorem meet_top (a : Profile) : a.meet Profile.full = a := by
   obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
 
-theorem top_meet (a : Profile) : Profile.meet ⟨true, true, true⟩ a = a := by
+theorem top_meet (a : Profile) : Profile.meet Profile.full a = a := by
   obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
 
 /-- The part with profile `a`, on the left half. -/
@@ -791,9 +791,9 @@ open Factoring
 /-- Two presence claims, of `3` and of `5`, each determined, certifiable
     given the context and monotone, conjoin to a claim with the same profile
     at the computable stratum (`Profile.Holds.and`). -/
-example : Holds ⟨true, true, true⟩
+example : Holds Profile.full
     (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
-  have h := fun e : ℕ => (show Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
+  have h := fun e : ℕ => (show Holds Profile.full (present (Entry := ℕ) Bool e) from
     ⟨fun _ => present_determined e,
       fun _ => (cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
       fun _ => present_monotone e⟩)

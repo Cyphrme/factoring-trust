@@ -1360,8 +1360,8 @@ info: 'Factoring.Term.sound' depends on axioms: [propext]
 /--
 info: @Factoring.all_full : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
   {H : Factoring.Host R X G S eR eX} (t : Factoring.Term H) (us : List (Factoring.Term H)),
-  (Factoring.Term.all us t).ty = { det := true, given := true, mono := true } ↔
-    t.ty = { det := true, given := true, mono := true } ∧ ∀ u ∈ us, u.ty = { det := true, given := true, mono := true }
+  (Factoring.Term.all us t).ty = Factoring.Profile.full ↔
+    t.ty = Factoring.Profile.full ∧ ∀ u ∈ us, u.ty = Factoring.Profile.full
 ---
 info: 'Factoring.all_full' depends on axioms: [propext, Quot.sound]
 -/
@@ -1966,7 +1966,7 @@ info: @Log.Calculus.full_endures : ∀ {Entry X : Type} {S : Factoring.Stratum} 
   S.DecOr →
     (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
       ∀ (t : Factoring.Term (Log.Calculus.foldHost L hS)),
-        t.ty = { det := true, given := true, mono := true } →
+        t.ty = Factoring.Profile.full →
           Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
 ---
 info: 'Log.Calculus.full_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -2458,7 +2458,7 @@ info: @Evidence.closed_iff_bills : ∀ {Payload Label Signer : Type} [inst : Dec
         n.seed? = true ∨
           ∃ i p xs,
             n = Evidence.Node.derived i p xs ∧
-              bill p = Evidence.full ∧
+              bill p = Factoring.Profile.full ∧
                 Evidence.established wellFormed labelOf P σ i p = true ∧ Evidence.corroborated P σ n = true
 ---
 info: 'Evidence.closed_iff_bills' depends on axioms: [propext, Quot.sound]

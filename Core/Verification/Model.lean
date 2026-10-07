@@ -296,6 +296,9 @@ structure Profile where
   mono : Bool
   deriving DecidableEq
 
+/-- The full profile: every condition holds, nothing owed. -/
+abbrev Profile.full : Profile := ⟨true, true, true⟩
+
 /-- The profile of a conjunction or a disjunction: the coordinatewise meet. -/
 def Profile.meet (a b : Profile) : Profile := ⟨a.det && b.det, a.given && b.given, a.mono && b.mono⟩
 

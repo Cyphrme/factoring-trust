@@ -143,15 +143,15 @@ def Term.all : List (Term H) → Term H → Term H
   | u :: us, t => .and t (Term.all us u)
 
 theorem meet_full (p q : Profile) :
-    p.meet q = ⟨true, true, true⟩ ↔ p = ⟨true, true, true⟩ ∧ q = ⟨true, true, true⟩ := by
+    p.meet q = Profile.full ↔ p = Profile.full ∧ q = Profile.full := by
   obtain ⟨a, b, c⟩ := p; obtain ⟨d, e, f⟩ := q
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide
 
 /-- **A citation owes what its parts owe**: the type of `t` together with its
     cited parts is full exactly when every one of their types is full. -/
 theorem all_full (t : Term H) : ∀ us : List (Term H),
-    (Term.all us t).ty = ⟨true, true, true⟩ ↔
-      t.ty = ⟨true, true, true⟩ ∧ ∀ u ∈ us, u.ty = ⟨true, true, true⟩
+    (Term.all us t).ty = Profile.full ↔
+      t.ty = Profile.full ∧ ∀ u ∈ us, u.ty = Profile.full
   | [] => by simp [Term.all]
   | u :: us => by
       show (t.ty.meet (Term.all us u).ty) = _ ↔ _

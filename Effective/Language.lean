@@ -165,13 +165,13 @@ theorem someEntry_den (e₀ : Entry) : (someEntry (X := X) e₀).den = fun w _ =
     simp only [foldClaim_whole_iff, Test.eval, indexedFold_last] at h ⊢ <;> exact h
 
 /-- Its calculated type is full: it is verifiable for good, by form. -/
-theorem someEntry_ty (e₀ : Entry) : (someEntry (X := X) e₀).ty = ⟨true, true, true⟩ := rfl
+theorem someEntry_ty (e₀ : Entry) : (someEntry (X := X) e₀).ty = Profile.full := rfl
 
 /-- The count of `e` over the first `n` entries is `k`, written in the
     language over a fixed window; its calculated type is full. -/
 theorem windowCount_ty (e : Entry) (n k : Nat) :
     (Term.atom (H := foldHost (lang (Entry := Entry) (X := X)) computable_closed)
-      (.program (Fold.count e) (k : Nat) (.fixed n))).ty = ⟨true, true, true⟩ := rfl
+      (.program (Fold.count e) (k : Nat) (.fixed n))).ty = Profile.full := rfl
 
 end Small
 
