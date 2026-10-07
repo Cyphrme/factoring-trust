@@ -1,4 +1,5 @@
 import Effective.NonCertifiable
+import Effective.Profiles
 import Log.Calculus
 
 /-!
@@ -281,5 +282,34 @@ theorem exact_presentation_computable [Nonempty X] (φ : Claim Entry X) :
         (inferInstance : Primcodable X)
         (prefixGrowth Entry) t.ty φ :=
   exact_presentation computable_closed codeLang_complete φ
+
+/-- **A sound closing check read off the calculated type owes nothing.**
+    Let `c` be a closing check reading only the calculated type — sound
+    whenever it passes a term, in that the term's claim is then certifiable
+    and monotone, the characterization's two conditions. Since every
+    profile is the exact calculated type of some presentation
+    (`exact_presentation_computable` with `Effective.Profiles.cube_realized`,
+    which fixes the context to `Bool` and asks only a countably infinite
+    alphabet — `cube_realized`'s `[Denumerable Entry]`, every such type
+    equivalent to `ℕ`), a `c` passing any profile short of full would pass a term
+    whose claim fails a condition `c` cannot see: the only sound such check
+    is owing nothing. -/
+theorem owesNothing_forced (c : Profile → Bool)
+    (hc : ∀ t : Term (foldHost (codeLang (Entry := ℕ) (X := Bool)) computable_closed),
+      c t.ty = true → Certifiable computable (inferInstance : Primcodable (Record ℕ)) t.den ∧
+        Monotone (prefixGrowth ℕ) t.den)
+    {p : Profile} (hp : c p = true) : p = Profile.full := by
+  obtain ⟨φ, hφ⟩ := Effective.Profiles.cube_realized (Entry := ℕ) p
+  obtain ⟨t, hden, hty⟩ := exact_presentation_computable (Entry := ℕ) (X := Bool) φ
+  have hpty : t.ty = p := Effective.Profiles.Exact.unique hty hφ
+  obtain ⟨hcert, hmono⟩ := hc t (hpty ▸ hp)
+  rw [hden] at hcert hmono
+  obtain ⟨hdet, hgiven⟩ := Effective.Profiles.cert_iff_det_given.mp hcert
+  obtain ⟨hd, hg, hm⟩ := hφ
+  obtain ⟨d, g, m⟩ := p
+  obtain rfl := hd.mp hdet
+  obtain rfl := hg.mp hgiven
+  obtain rfl := hm.mp hmono
+  rfl
 
 end Effective.Language

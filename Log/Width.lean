@@ -1,4 +1,5 @@
 import Core.Verification.AtTheLog
+import Core.Parameters.AtTheLog
 
 /-!
 # Log.Width — opening certificates, and the width of a claim
@@ -12,9 +13,8 @@ every record satisfying them (`HasOpenings`).
 ## Width is the normal form's
 
 `width_iff`: a claim has `k`-opening certificates exactly when it is a union
-of cylinders, each pinned at at most `k` positions (`WidthDNF`). This is the
-claim's 1-certificate complexity over these atoms, and the normal form is
-the geometric normal form at the log with its width bounded. Pinned positions
+of cylinders, each pinned at at most `k` positions (`WidthDNF`) — the
+claim's 1-certificate complexity over these atoms. Pinned positions
 stay pinned as the record grows, so a claim of finite width is monotone
 (`widthDNF_monotone`).
 
@@ -112,6 +112,21 @@ def PointSound : Prop := ∀ w i e, Op.openAt (Γ.C w) i e → w[i]? = some e
 
 /-- Every position the committed record holds has an accepted opening. -/
 def PointComplete : Prop := ∀ w i e, w[i]? = some e → Op.openAt (Γ.C w) i e
+
+/-- **The honest point opener**, the interface's example: it accepts opening
+    position `i` to `e` exactly when some record committing to the given
+    value holds `e` there. -/
+def honestPointOpener : PointOpener Comm Entry where
+  openAt h i e := ∃ w : Record Entry, Γ.C w = h ∧ w[i]? = some e
+
+theorem honestPointOpener_sound : PointSound Γ (honestPointOpener Γ) := by
+  rintro w i e ⟨w', hC, he⟩
+  obtain rfl := prefix_commitment_binds Γ w' w hC
+  exact he
+
+/-- The honest point opener is complete on every position. -/
+theorem honestPointOpener_complete : PointComplete Γ (honestPointOpener Γ) :=
+  fun w _ _ he => ⟨w, rfl, he⟩
 
 /-- The point-opening scheme for a claim in normal form `F`: the certificate
     is an atom set of `F`, each atom opened. -/

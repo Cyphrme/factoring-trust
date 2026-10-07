@@ -134,7 +134,7 @@ theorem nbhdEq_iff_mutual (G : Growth R)
     preorder: there neighbourhood equivalence is mutual growth
     (`nbhdEq_iff_mutual`), so this is `binding_iff_nbhd_separates`. -/
 theorem binding_iff_antisymm (G : Growth R)
-    (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c) :
+    (htrans : Transitive G.grow) :
     (∀ (Comm : Type) (Γ : Commitment G Comm), ∀ w w', Γ.C w = Γ.C w' → w = w') ↔
       ∀ w w', G.grow w w' → G.grow w' w → w = w' :=
   (binding_iff_nbhd_separates G).trans

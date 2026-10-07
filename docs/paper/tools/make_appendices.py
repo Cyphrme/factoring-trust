@@ -718,6 +718,14 @@ GENERATED_AT = frozenset({"instance", "example", "deriving", "notation", "infix"
                           "infixr", "prefix", "postfix", "macro", "macro_rules", "syntax",
                           "elab", "elab_rules"})
 
+# `initialize x : T ← v` compiles to a hidden `initFn` that runs `v` at
+# import time, named `<module>.initFn._@.<module>.<hash>._hygCtx._hyg.<n>`.
+# Its `.ilean` entry's own name span is not a spelled identifier at all —
+# empirically, the first three columns of whatever token opens the
+# `initialize` line — so, like `GENERATED_AT`'s keywords, it carries
+# nothing to compare against the source and is skipped the same way.
+_INIT_FN_RE = re.compile(r"\.initFn\._@\.")
+
 
 def index_problems(lean_dir: Path, index: DeclIndex,
                    cache: dict[Path, list[str]]) -> list[str]:
@@ -726,10 +734,11 @@ def index_problems(lean_dir: Path, index: DeclIndex,
     declarations this paper never cites. Lean's own generated names carry
     nothing to compare and are skipped: they point at a keyword, or, for an
     elaborator or a notation, are spelled with guillemets no source
-    declaration of this project uses."""
+    declaration of this project uses, or, for an `initialize`d environment
+    extension's hidden initializer, are not a spelled identifier at all."""
     problems: list[str] = []
     for name, hit in sorted(index.decls.items()):
-        if "«" in name:
+        if "«" in name or _INIT_FN_RE.search(name):
             continue
         found = name_at(source_lines(lean_dir, hit.path, cache), hit)
         if found in GENERATED_AT:

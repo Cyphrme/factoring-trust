@@ -312,6 +312,13 @@ def UnitNonOverRevealing (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefix
   ∀ (i j : Nat) (m m' : M), Realized Γm Γ Op i (i + 1) m → Realized Γm Γ Op j (j + 1) m' →
     finalize i (i + 1) m = finalize j (j + 1) m' → m = m'
 
+/-- **Satisfiable at any monoid and opener**: the identity finalizer
+    discards nothing, so it tells apart one-entry summaries wherever they
+    differ, regardless of `Γm`, `Γ` or `Op`. -/
+theorem id_unitNonOverRevealing (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+    (Op : Comm → Block → M → Prop) : UnitNonOverRevealing Γm Γ Op (Val := M) (fun _ _ m => m) :=
+  fun _ _ _ _ _ _ h => h
+
 /-- **The boundary theorem at raw entries.** A scheme of the boundary
     theorem's shape whose query reads only its window's contents (`hblind`),
     not over-revealing, and whose finalizer tells apart the summaries of
