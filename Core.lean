@@ -12,7 +12,9 @@ import Core.Operations.AtTheLog
 import Core.Owed.Owes
 import Core.Owed.NonCrossing
 import Core.Owed.DesignReduction
-import Core.Owed.Cures
+import Core.Owed.Repairs
+import Core.Owed.AtTheLog
+import Core.Owed.Calculus
 import Core.Carrying.Conservation
 import Core.Carrying.Image
 import Core.Carrying.Equivocation
@@ -37,7 +39,8 @@ Part 1, when a claim can be verified for good:
   (`Determined`, `Certifiable`, `Monotone`) and certifiability given the
   context; the scheme (`Scheme`), its soundness along a relation, and
   `Verifiable`; the index of the three conditions (`Factor`) and the cube of
-  profiles (`Profile`).
+  profiles (`Profile`); verifier predicates closed under `∨` (`Stratum.DecOr`),
+  kept apart from `Stratum.Closed` since `Stratum` encodes pairs, not sums.
 * `Core.Verification.Characterization` — the gate (`Certifiable.determined`),
   the collapse (`Verifiable.collapse`) and its three readings, Admission
   (`writeOnce_iff`), the characterization (`characterization`) and its
@@ -77,7 +80,8 @@ Part 3, what happens to a claim under operations:
 * `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
   (`verifiable_positive_closure`); soundness over the cube of profiles
   (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
-  (`and_det_summary_injective`).
+  (`and_det_summary_injective`); `CertifiableOr` from verifier predicates
+  closed under `∨` (`certifiableOr_of_decOr`).
 * `Core.Operations.AtTheLog` — the constant and empty claims, and
   contamination on overlap.
 
@@ -95,12 +99,26 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).
-* `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
+* `Core.Owed.Repairs` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the closure of growth
-  (`Growth.star`) and the best repairs; the as-of restriction along the
-  closure, least at its anchor (`asOfStar_least`), and uniform pins
-  (`asOf_joint_monotone`); the normal form (`normal_form`); and Refutation's
-  fact half (`refuted_verifiable`).
+  (`Growth.star`) and the best repairs; once, written ◆ (`once`), the
+  reflector onto the monotone claims, left adjoint to their inclusion
+  (`once_least`) and sound for determination and, at a closed stratum
+  whose closure of growth has a certifiable graph, certifiability given
+  the context (`once_certifiableGiven`); the generating sets of a monotone
+  claim, over well-founded strict growth an interval (`anchors_interval`); the
+  as-of restriction along the closure, least at its anchor
+  (`asOfStar_least`), and uniform pins (`asOf_joint_monotone`); a claim is
+  certifiable and monotone exactly when it is ◆ of a certifiable claim
+  (`cert_mono_eq_once`); and Refutation's fact half (`refuted_verifiable`).
+* `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
+  (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
+  (`log_anchors_interval`).
+* `Core.Owed.Calculus` — terms over a host's atoms, their types
+  calculated from each atom's form, never declared (`Host`, `Term`), sound
+  with no premise on the term (`Term.sound`); the ◆ rule is the best sound
+  rule wherever the monotone face is full (`once_rule_best`); a citation
+  owes exactly what its parts owe (`all_full`).
 
 Part 5, what happens when a claim is carried to another record:
 * `Core.Carrying.Conservation` — reindexing along a map with a section

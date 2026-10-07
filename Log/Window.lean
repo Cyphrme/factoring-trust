@@ -8,36 +8,33 @@ blocks that tile it. A window cannot be recovered from two prefix answers
 unless the fold monoid has inverses, which common monoids (a refutation list,
 `max`, boolean `or`) do not; so the blocks tile the window itself. This
 module is that scheme's block arithmetic; the scheme and its opening
-interface are `Log.PositionalWindow`'s (`positionalWindowScheme`), whose
-position-free case is the flat monoid (`Log.Positional.flat`).
+interface are `Log.WindowScheme`'s (`windowScheme`), in this namespace.
 
 * **Blocks and their layout.** A block is an offset and a length (`Block`);
   `Consecutive` says a block list tiles from a start, and a `Decomposition`
   supplies, for every window, a cover that tiles it, reaches its end
   (`pinsEnd`), and opens at most a bounded number of blocks (`count`).
-  `consecutive` is stated over all `a b`, not only `a ≤ b`: the scoped form
-  would admit an inverted-window cover with stray positive-length blocks.
 * **The binary cover.** `binaryCover` lays out aligned power-of-two blocks,
   the shape a binary Merkle subtree covers (`Aligned`, `binaryCover_aligned`),
   high bit first. Its count is at most `2 * Nat.log2 (b - a) + 2`, and for a
   prefix at most `Nat.log2 b + 1` (`binaryCover_prefix_bound`), exactly one
   block per set bit of `b` (`binaryCover_prefix_popcount`), each a distinct
   power of two (`binaryCover_prefix_lengths_pow2`).
-* **The opening interface** is `Log.PositionalWindow`'s: an opener relates
+* **The opening interface** is `Log.WindowScheme`'s: an opener relates
   a commitment, a block and a summary (`BlockOpener`); `OpeningSound` says an
   accepted opening is the true fold of a block present in the record, and
   `OpeningCompleteOn` that every present block satisfying `P` opens.
   Completeness is scoped to `P` because a hashed tree opens only aligned
-  blocks. Its witness is `Log.PositionalWindow.honestOpener`.
+  blocks. Its witness is `honestOpener`.
 * **Why `pinsEnd` cannot be dropped.** An empty window can sit at any
-  `a = b > 0`, where a cover supplying no blocks lets a verifier of the
-  window shape accept the empty certificate at any commitment, including one
-  for a record shorter than `b` (`windowScheme_pinsEnd_needed`).
+  `a = b > 0`, where a cover supplying no blocks lets the window scheme's
+  verifier accept the empty certificate at any commitment, including one
+  for a record shorter than `b` (`windowScheme_pinsEnd_needed`, in
+  `Log.WindowScheme`, where the verifier is).
 
-The certificate-length bounds of the scheme at the flat monoid keep their
-names here (`windowScheme_certLen`, `prefixScheme_certLen`,
-`refutationAbsence_certLen`) and are stated in `Log.PositionalWindow`,
-where the scheme is.
+The certificate-length bounds of the scheme (`windowScheme_certLen`,
+`prefixScheme_certLen`, `refutationAbsence_certLen`) are stated in
+`Log.WindowScheme`, where the scheme is.
 -/
 
 namespace Log.Window
@@ -52,16 +49,15 @@ variable {M : Type} (Γm : FoldMonoid M) {V : Type}
 /-! ## The block infrastructure
 
 `Block` is the vocabulary `Decomposition.cover` below returns and the opening
-interface (`Log.PositionalWindow.BlockOpener`) is stated over. It lives here
-because this module, and the positional window modules built on it, are its
-only users. -/
+interface (`BlockOpener`) is stated over. It lives here because this
+module, and the window modules built on it, are its only users. -/
 
 /-- A block: an offset and a length, identifying the sub-range `[off, off + len)`. -/
 abbrev Block := Nat × Nat
 
 /-! ## `Decomposition` — the block-supply interface the window scheme is generic over
 
-The window scheme (`Log.PositionalWindow.positionalWindowScheme`) is stated
+The window scheme (`windowScheme`) is stated
 over an arbitrary block supplier meeting three obligations, coverage, reach
 and a count bound, named as `Decomposition`'s own fields, so the scheme need
 not be re-proved per layout. `binaryCover` (below) is the one instance this
@@ -75,27 +71,42 @@ def Consecutive : List Block → Nat → Prop
   | [], _ => True
   | (off, len) :: rest, start => off = start ∧ Consecutive rest (start + len)
 
+/-- Two `Consecutive`-laid-out block lists concatenate to a
+    `Consecutive`-laid-out one. -/
+theorem consecutive_append :
+    ∀ (l1 l2 : List Block) (a : Nat), Consecutive l1 a →
+      Consecutive l2 (a + (l1.map Prod.snd).sum) → Consecutive (l1 ++ l2) a
+  | [], l2, a, _, h2 => by simpa using h2
+  | blk :: rest, l2, a, h1, h2 => by
+      obtain ⟨hoff, hrest⟩ := h1
+      subst hoff
+      refine ⟨rfl, ?_⟩
+      have hsum : ((blk :: rest).map Prod.snd).sum = blk.2 + (rest.map Prod.snd).sum := rfl
+      rw [hsum, ← Nat.add_assoc] at h2
+      exact consecutive_append rest l2 (blk.1 + blk.2) hrest h2
+
+/-- `Consecutive` un-appends: the inverse of `consecutive_append`. -/
+theorem consecutive_append_inv : ∀ (l1 l2 : List Block) (a : Nat), Consecutive (l1 ++ l2) a →
+    Consecutive l1 a ∧ Consecutive l2 (a + (l1.map Prod.snd).sum)
+  | [], l2, a, h => ⟨trivial, by simpa using h⟩
+  | blk :: rest, l2, a, h => by
+      obtain ⟨hoff, hrest⟩ := h
+      obtain ⟨ih1, ih2⟩ := consecutive_append_inv rest l2 (a + blk.2) hrest
+      refine ⟨⟨hoff, ih1⟩, ?_⟩
+      have hsum : a + ((blk :: rest).map Prod.snd).sum = (a + blk.2) + (rest.map Prod.snd).sum := by
+        simp only [List.map_cons, List.sum_cons]; omega
+      rwa [hsum]
+
 /-- A supplier of window decompositions. Every field is the precise obligation a
     specific theorem below needs — see each field's own doc comment for which
     one.
 
-    Reach (`pinsEnd`) is stated **unconditionally over all `a b`**, not only
-    `a ≤ b`: the empty-window counterexample (`windowScheme_pinsEnd_needed`)
-    needs it to constrain `cover b b` specifically, and `a > b` needs no
-    separate carve-out since a decomposition is free to supply the same
-    zero-length pin there too. `consecutive` is likewise stated **over all
-    `a b`**, not scoped to `a ≤ b`: `b - a` is Nat's *truncating* subtraction,
-    so for `a > b` the field's sum equation reads `… = 0`, forcing the
-    positive-length blocks to be empty — exactly the constraint an inverted
-    window needs (a `cover a b` with `a > b` that still supplies a positive-
-    length block, e.g. `cover a b := [(0, b)]` whenever `a > b`, is otherwise
-    unconstrained by every other field, and is exactly the counterexample that
-    makes an `a ≤ b`-scoped version of `Log.PositionalWindow.positionalWindowScheme_snapshotSound` false —
-    see that theorem's own doc comment). The truncation is not a gap this
-    field must dodge; it is what forbids stray positive blocks in an inverted
-    window, so the unconditional form is both the stronger statement and the
-    one `binaryCover` (whose `cover` is the degenerate pin `(b, 0)` for every
-    `a ≥ b`) satisfies for free.
+    Coverage (`consecutive`) is asked only of a window, `a ≤ b`: the
+    scheme's verifier checks `a ≤ b` itself, so no theorem reads a cover of
+    an inverted window. Reach (`pinsEnd`) is stated over all `a b`; the
+    empty-window counterexample (`windowScheme_pinsEnd_needed`) needs it at
+    `cover b b`, and a decomposition may supply the same zero-length pin
+    wherever `a ≥ b`, as `binaryCover` does.
 
     `pinsEnd` carries **two** conjuncts, not merely "some block of `cover a b`
     ends exactly at `b`": `consecutive` alone bounds only the *positive*-length
@@ -116,18 +127,16 @@ structure Decomposition where
   /-- The certificate-length bound this decomposition promises, consumed by
       `windowScheme_certLen`. -/
   bound : Nat → Nat → Nat
-  /-- **Coverage.** For every `a b` — not only `a ≤ b`, see the structure's own
-      doc comment for why the unconditional form is both required and free —
-      the positive-length blocks of `cover a b` are laid out consecutively
-      from `a` and their lengths sum to exactly `b - a` (Nat-truncating, `0`
-      when `a > b`) — the fact the window scheme's `complete` field needs to
-      exhibit a certificate whose recombination equals `rangeFold w a b`,
-      and the fact `Log.PositionalWindow.positionalWindowScheme_snapshotSound` needs to rule out a
-      `cover` that supplies stray positive-length blocks for an inverted
-      window `a > b`. Restricted to positive-length blocks so a decomposition
-      may still supply a zero-length pin (for `pinsEnd`) without it disturbing
-      the sum. -/
-  consecutive : ∀ a b,
+  /-- **Coverage.** For every window `a ≤ b`, the positive-length blocks of
+      `cover a b` are laid out consecutively from `a` and their lengths sum
+      to exactly `b - a` — the fact the window scheme's `complete` field
+      needs to exhibit a certificate whose recombination equals
+      `indexedFold w a b`, and the fact `windowScheme_snapshotSound` needs
+      to read an accepted certificate's recombination as the window's fold.
+      Restricted to positive-length blocks so a decomposition may still
+      supply a zero-length pin (for `pinsEnd`) without it disturbing the
+      sum. -/
+  consecutive : ∀ a b, a ≤ b →
     Consecutive ((cover a b).filter (fun blk => 0 < blk.2)) a ∧
       (((cover a b).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = b - a
   /-- **Reach**, two halves (see the structure's own doc comment for why the
@@ -136,10 +145,10 @@ structure Decomposition where
       OpeningCompleteOn`'s presence precondition is met for *every* block the
       certificate must open, not only the positive-length ones `consecutive`
       bounds. Some block ends exactly at `b` — the fact
-      `Log.PositionalWindow.positionalWindowScheme_snapshotSound` needs to recover `rangeClaim`'s own
+      `windowScheme_snapshotSound` needs to recover `windowClaim`'s own
       `b ≤ w.length` conjunct from `OpeningSound`'s presence half applied to
       *that one block* directly — a one-block route, not a summed one.
-      `windowScheme_pinsEnd_needed` below mechanizes
+      `windowScheme_pinsEnd_needed` (`Log.WindowScheme`) mechanizes
       this second half's necessity as a counterexample; the first half's own
       necessity is argued in this structure's own doc comment above rather
       than by a second mechanized counterexample. -/
@@ -738,7 +747,7 @@ def binaryCover : Decomposition where
   cover := fun a b => if a < b then greedyCover a b else [(b, 0)]
   bound := fun a b => 2 * Nat.log2 (b - a) + 2
   consecutive := by
-    intro a b
+    intro a b _
     by_cases hab : a < b
     · simp only [hab, if_true]
       have hpos : ∀ blk ∈ greedyCover a b, 0 < blk.2 := fun blk hmem =>
@@ -1130,67 +1139,6 @@ theorem binaryCover_prefix_lengths_pow2 (b : Nat) (hb : 0 < b) :
   rcases binaryCover_aligned 0 b blk hblk with h0 | ⟨j, k, rfl⟩
   · omega
   · exact ⟨j, rfl⟩
-
-/-! ## Why `pinsEnd` cannot be dropped
-
-A `cover`-like function supplying **no** blocks for a positive, empty window
-(`cover b b = []`, `b > 0`) lets a window-shaped verifier accept the
-empty certificate against the commitment of the **empty** record, while
-`rangeClaim`'s own `b ≤ w.length` conjunct fails there (`b > 0 = [].length`).
-That alone leaves open whether such a `cover` could ever satisfy `consecutive`,
-the first half of `pinsEnd` and `count` genuinely, or only by also being
-malformed elsewhere. `windowScheme_pinsEnd_needed` below settles it with a
-witness: `binaryCover.cover`, with its diagonal entries replaced by `[]`. Away
-from the diagonal it is `binaryCover.cover` outright, so it inherits
-`consecutive`, `pinsEnd`'s first conjunct and `count` there directly; on the
-diagonal the empty list satisfies all three of those vacuously. Only `pinsEnd`'s
-second conjunct — some block reaches exactly `b` — fails, at every `b > 0`, and
-that is exactly where the counterexample bites. -/
-
-/-- **The counterexample, with a witness proving the other fields
-    satisfiable.** A cover function exists that satisfies `consecutive`, the
-    first conjunct of `pinsEnd` (every block ends at or before the window's
-    own right endpoint) and a count bound of `2 * Nat.log2 (y - x) + 2`, for
-    *every* `x y` — yet, lacking the second conjunct of `pinsEnd`, lets a
-    window-shaped verifier, under any opening relation `openBlock`, accept
-    the empty certificate at the
-    commitment of the empty record for window `[b, b)` while `rangeClaim b b
-    (finalize Γm.e)` fails there, for every `b > 0`. The witness is
-    `binaryCover.cover` off the diagonal and `[]` on it. -/
-theorem windowScheme_pinsEnd_needed (Context : Type) [Nonempty Context] (μ : Entry → M)
-    (openBlock : Comm → Block → M → Prop) (finalize : M → V) (b : Nat) (hb : 0 < b)
-    (ξ : Context) :
-    ∃ cover : Nat → Nat → List Block,
-      (∀ x y, Consecutive ((cover x y).filter (fun blk => 0 < blk.2)) x ∧
-        (((cover x y).filter (fun blk => 0 < blk.2)).map Prod.snd).sum = y - x) ∧
-      (∀ x y, ∀ blk ∈ cover x y, blk.1 + blk.2 ≤ y) ∧
-      (∀ x y, (cover x y).length ≤ 2 * Nat.log2 (y - x) + 2) ∧
-      ¬ (∃ blk ∈ cover b b, blk.1 + blk.2 = b) ∧
-      (fun (h : Comm) (c : List (Block × M)) =>
-          c.map Prod.fst = cover b b ∧ (∀ p ∈ c, openBlock h p.1 p.2) ∧
-            finalize (c.foldl (fun acc p => Γm.op acc p.2) Γm.e) = finalize Γm.e)
-        (Γ.C ([] : Record Entry)) ([] : List (Block × M)) ∧
-      ¬ rangeClaim Γm Context μ finalize b b (finalize Γm.e) [] ξ := by
-  refine ⟨fun x y => if x = y then [] else binaryCover.cover x y, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro x y
-    by_cases hxy : x = y
-    · subst hxy; simp [Consecutive]
-    · simpa [hxy] using binaryCover.consecutive x y
-  · intro x y blk hblk
-    by_cases hxy : x = y
-    · simp [hxy] at hblk
-    · simp only [if_neg hxy] at hblk
-      exact (binaryCover.pinsEnd x y).1 blk hblk
-  · intro x y
-    by_cases hxy : x = y
-    · simp [hxy]
-    · simpa [hxy] using binaryCover.count x y
-  · simp
-  · refine ⟨by simp, ?_, rfl⟩
-    intro p hp; simp at hp
-  · rintro ⟨hble, -⟩
-    simp only [List.length_nil] at hble
-    omega
 
 /-! ## Concrete covers, for the reviewer
 

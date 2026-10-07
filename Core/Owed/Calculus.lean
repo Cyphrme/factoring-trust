@@ -1,0 +1,177 @@
+import Core.Owed.Repairs
+import Core.Operations.Connectives
+
+/-!
+# Part 4, the calculus: terms typed from their atoms' form
+
+A **host** (`Host`) fixes a type of atoms, each atom's meaning (`den`) and
+each atom's **calculated type, read off its form** (`kind`), never a
+declared flag with an attached proof. What makes the reading sound is the
+host's own obligation, proved once per host: its three soundness theorems,
+`det_sound`, `given_sound`, `mono_sound`, say that whenever an atom's type
+sets a bit, the condition that bit names holds of the atom's denotation.
+
+A **term** (`Term`) over a host is built from its atoms by `∧`, `∨` and ◆
+(`once`, `Core.Owed.Repairs`); negation is not a term-former here — it lives
+in an atom's own test, where the host that builds the atom chooses whether
+to carry it. A term's denotation (`Term.den`) is the connectives read
+pointwise; its calculated type (`Term.ty`) is the atom's type at a leaf,
+the meet at `∧` and `∨` (certifiability needs both parts checked, so a
+conjunction or disjunction is no more certifiable than its weaker part — the
+meet is sound for `∨` only where the stratum's checkers combine,
+`CertifiableOr`), and ◆'s rule at `once`: ◆ keeps determination and
+certifiability given the context, and always makes monotonicity hold,
+whatever the term inside was.
+
+**Soundness has no premise on the term.** `Term.sound` says every term's
+calculated type holds of its denotation outright, at a closed stratum whose
+checkers combine under `∨` — `S.DecOr` supplies `CertifiableOr` through
+`certifiableOr_of_decOr`, `Core.Operations.Connectives` — and whose closure
+of growth has a certifiable graph. Nothing about the term is assumed: the
+typing is calculated from the term's shape, and the shape alone is what
+soundness reads.
+
+**The ◆ rule is the best sound rule.** Any rule for ◆ sound on every claim
+reports at most `⟨d, g, true⟩` on an input type `⟨d, g, m⟩`, wherever some
+monotone claim has exactly the profile `⟨d, g, true⟩` (`once_rule_best`): ◆
+cannot be typed any more generously without over-claiming on some claim the
+cube realizes. `Effective.Profiles.once_rule_best_computable` reads this at the
+computable stratum over the log, where the monotone face is full at every
+input.
+
+**A citation owes what its parts owe.** A term that cites earlier terms as
+support relies on all of them at once (`Term.all`, their conjunction); the
+cited bundle's calculated type is full, so it owes nothing, exactly when
+the term's own type is full and every cited part's is too (`all_full`,
+through `meet_full`). This is the closing check the domain of
+`Evidence.Endures` chooses; at the log's host, a full type is
+verification for good (`Log.Calculus.full_endures`).
+
+## What is cited, and what is ours
+
+Reading a program for the trust it owes by abstract interpretation is
+P. Ørbæk's trust analysis (1995, as reported in P. Ørbæk and J. Palsberg,
+*Trust in the λ-calculus*, J. Funct. Program. 7(6), 1997, §1), and typing
+trust, with a construct that checks it, is Ørbæk and Palsberg's. A grade
+joined over a term's parts is a flat coeffect (T. Petricek, D. Orchard and
+A. Mycroft, *Coeffects: a calculus of context-dependent computation*, ICFP
+2014, §2.4). That the ◆ rule is the best sound rule is the best correct
+approximation of abstract interpretation (P. Cousot and R. Cousot, POPL
+1977), and the typing's incompleteness (`Factoring.no_exact_rule`) is
+incompleteness in R. Giacobazzi, F. Ranzato and F. Scozzari's sense
+(*Making abstract interpretations complete*, J. ACM 47(2), 2000). What is
+ours is the grade's meaning, the three conditions the type records;
+soundness against it; the ◆ row; and the exact presentation at the log
+(`Log.Calculus.exact_presentation`).
+-/
+
+namespace Factoring
+
+universe u
+
+variable {R X : Type}
+
+/-! ## A host, and its terms -/
+
+/-- A host: a type of atoms, their meaning, a calculated type **read off
+    each atom's form**, and the host's three soundness theorems for that
+    reading. Nothing beyond the atom is declared: `det_sound`, `given_sound`
+    and `mono_sound` are the host's one obligation, proved once. -/
+structure Host (R X : Type) (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) where
+  /-- The type of atoms. -/
+  A : Type
+  /-- Each atom's denotation. -/
+  den : A → R → X → Prop
+  /-- Each atom's calculated type, read off its form. -/
+  kind : A → Profile
+  /-- The D bit, where set, is sound. -/
+  det_sound : ∀ a, (kind a).det = true → Determined (den a)
+  /-- The C bit, where set, is sound. -/
+  given_sound : ∀ a, (kind a).given = true → CertifiableGiven S eR eX (den a)
+  /-- The M bit, where set, is sound. -/
+  mono_sound : ∀ a, (kind a).mono = true → Monotone G (den a)
+
+variable {G : Growth R} {S : Stratum.{u}} {eR : S.Enc R} {eX : S.Enc X}
+
+/-- A term over a host's atoms: the atoms themselves, under `∧`, `∨` and ◆.
+    No `¬`: negation lives in an atom's own test, never at this layer. -/
+inductive Term (H : Host R X G S eR eX) where
+  | atom (a : H.A)
+  | and (t u : Term H)
+  | or (t u : Term H)
+  | once (t : Term H)
+
+variable {H : Host R X G S eR eX}
+
+/-- The term's denotation: pointwise at `∧` and `∨`, ◆ at `once`. -/
+def Term.den : Term H → R → X → Prop
+  | .atom a => H.den a
+  | .and t u => Claim.and t.den u.den
+  | .or t u => Claim.or t.den u.den
+  | .once t => Factoring.once G t.den
+
+/-- The term's **calculated type**: the atom's own at a leaf, the meet at
+    `∧` and `∨`, and at ◆ the inner D and C with M set — nothing beyond
+    the term's own shape is read. -/
+def Term.ty : Term H → Profile
+  | .atom a => H.kind a
+  | .and t u => t.ty.meet u.ty
+  | .or t u => t.ty.meet u.ty
+  | .once t => ⟨t.ty.det, t.ty.given, true⟩
+
+/-- **Soundness, with no premise on the term.** Every term's calculated type
+    holds of its denotation, at a closed stratum whose checkers combine
+    under `∨` and whose closure of growth has a certifiable graph. -/
+theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2)) :
+    ∀ t : Term H, Profile.Holds eR eX G t.ty t.den
+  | .atom a => ⟨H.det_sound a, H.given_sound a, H.mono_sound a⟩
+  | .and t u => Profile.Holds.and hS (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
+  | .or t u => Profile.Holds.or hOr (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
+  | .once t =>
+      let ⟨hd, hg, _⟩ := Term.sound hS hOr hG t
+      ⟨fun h => once_determined G (hd h), fun h => once_certifiableGiven eR eX hS hG (hg h),
+        fun _ => once_monotone G t.den⟩
+
+/-! ## The ◆ rule is the best sound rule -/
+
+/-- **The ◆ rule is best.** Any rule sound for ◆ on every claim satisfies
+    `r p ≤ ⟨p.det, p.given, true⟩` wherever some monotone claim has exactly
+    that profile (the monotone face is full there): ◆'s own calculated type
+    cannot be improved on. The M bit is exact always (`once_monotone`). -/
+theorem once_rule_best (r : Profile → Profile)
+    (hr : ∀ (p : Profile) (φ : R → X → Prop), Profile.Holds eR eX G p φ →
+      Profile.Holds eR eX G (r p) (once G φ))
+    (p : Profile) (φ : R → X → Prop) (hm : Monotone G φ)
+    (hex : Profile.Exact eR eX G ⟨p.det, p.given, true⟩ φ) :
+    Profile.le (r p) ⟨p.det, p.given, true⟩ := by
+  obtain ⟨hd, hg, _⟩ := hex
+  have hp : Profile.Holds eR eX G p φ := ⟨fun h => hd.mpr h, fun h => hg.mpr h, fun _ => hm⟩
+  obtain ⟨rd, rg, _⟩ := hr p φ hp
+  rw [once_of_monotone G hm] at rd rg
+  exact ⟨fun h => hd.mp (rd h), fun h => hg.mp (rg h), fun _ => rfl⟩
+
+/-! ## A citation owes what its parts owe -/
+
+/-- A part citing earlier parts relies on all of them: their conjunction. -/
+def Term.all : List (Term H) → Term H → Term H
+  | [], t => t
+  | u :: us, t => .and t (Term.all us u)
+
+theorem meet_full (p q : Profile) :
+    p.meet q = Profile.full ↔ p = Profile.full ∧ q = Profile.full := by
+  obtain ⟨a, b, c⟩ := p; obtain ⟨d, e, f⟩ := q
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide
+
+/-- **A citation owes what its parts owe**: the type of `t` together with its
+    cited parts is full exactly when every one of their types is full. -/
+theorem all_full (t : Term H) : ∀ us : List (Term H),
+    (Term.all us t).ty = Profile.full ↔
+      t.ty = Profile.full ∧ ∀ u ∈ us, u.ty = Profile.full
+  | [] => by simp [Term.all]
+  | u :: us => by
+      show (t.ty.meet (Term.all us u).ty) = _ ↔ _
+      rw [meet_full, all_full u us]
+      simp only [List.mem_cons, forall_eq_or_imp]
+
+end Factoring

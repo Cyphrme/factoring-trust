@@ -279,6 +279,18 @@ theorem baseClaim_fals (p : Profile) : ∃ w ξ, ¬ baseClaim (Entry := Entry) p
 theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
   ⟨_, baseClaim_exact p⟩
 
+/-- **The ◆ rule is best at every input, at the computable stratum.** Any
+    rule sound for ◆ there reports at most `⟨d, g, true⟩` on input
+    `⟨d, g, m⟩`, for every input: the monotone face is full there
+    (`cube_realized`), so `Factoring.once_rule_best`'s side condition always
+    holds over the log. -/
+theorem once_rule_best_computable (r : Profile → Profile)
+    (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
+      Holds (r p) (Factoring.once (prefixGrowth Entry) φ))
+    (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ :=
+  let ⟨φ, hex⟩ := cube_realized (Entry := Entry) ⟨p.det, p.given, true⟩
+  Factoring.once_rule_best r hr p φ (hex.2.2.mpr rfl) hex
+
 /-- **The six triples of determination, certifiability and monotonicity are
     the cube's image.** A triple is some claim's exactly when its
     certifiability bit implies its determination bit: the image of the cube
@@ -520,7 +532,7 @@ theorem hidden_patterns (v : Bool × Bool × Bool × Bool) :
     · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, false, true⟩
       obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
       exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
-    · obtain ⟨φ, hd, hg, hm⟩ := real ⟨true, true, true⟩
+    · obtain ⟨φ, hd, hg, hm⟩ := real Profile.full
       obtain ⟨l1, l2, l3, l4⟩ := hidden_lines φ
       exact ⟨φ, by simp_all, by simp_all, by simp_all, by simp_all⟩
 
@@ -624,16 +636,16 @@ theorem or_exact {P Q : Claim ℕ Bool} {a b : Profile} (ha : Exact a P) (hb : E
   exact_meet hj.1 (join_or_given hP hQ) hj.2.2 ha hb
 
 /-- The top profile: every condition holds. -/
-theorem trueClaim_exact : Exact ⟨true, true, true⟩ (trueClaim ℕ Bool) :=
+theorem trueClaim_exact : Exact Profile.full (trueClaim ℕ Bool) :=
   ⟨iff_of_true trueClaim_determined rfl,
     iff_of_true (given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun _ => True)
       (ComputablePred.computable_iff.mpr ⟨fun _ => true, Computable.const true, by funext; simp⟩)) rfl,
     iff_of_true trueClaim_monotone rfl⟩
 
-theorem meet_top (a : Profile) : a.meet ⟨true, true, true⟩ = a := by
+theorem meet_top (a : Profile) : a.meet Profile.full = a := by
   obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
 
-theorem top_meet (a : Profile) : Profile.meet ⟨true, true, true⟩ a = a := by
+theorem top_meet (a : Profile) : Profile.meet Profile.full a = a := by
   obtain ⟨d, g, m⟩ := a; simp [Profile.meet]
 
 /-- The part with profile `a`, on the left half. -/
@@ -779,9 +791,9 @@ open Factoring
 /-- Two presence claims, of `3` and of `5`, each determined, certifiable
     given the context and monotone, conjoin to a claim with the same profile
     at the computable stratum (`Profile.Holds.and`). -/
-example : Holds ⟨true, true, true⟩
+example : Holds Profile.full
     (Claim.and (present (Entry := ℕ) Bool 3) (present (Entry := ℕ) Bool 5)) :=
-  have h := fun e : ℕ => (show Holds ⟨true, true, true⟩ (present (Entry := ℕ) Bool e) from
+  have h := fun e : ℕ => (show Holds Profile.full (present (Entry := ℕ) Bool e) from
     ⟨fun _ => present_determined e,
       fun _ => (cert_iff_det_given.mp (Effective.present_certifiable Bool e)).2,
       fun _ => present_monotone e⟩)

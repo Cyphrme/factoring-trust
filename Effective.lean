@@ -4,7 +4,7 @@ import Effective.Lifting
 import Effective.Conservation
 import Effective.Connectives
 import Effective.Profiles
-import Effective.PositionalHonest
+import Effective.Language
 import Effective.Necessity
 import Effective.NormalForm
 import Effective.Pins
@@ -38,8 +38,12 @@ the voucher's:
 * **The cube** (`Effective.Connectives`, `Effective.Profiles`): all eight
   profiles occur, the profile is a minimal sufficient statistic of
   verification, and the connective rule over profiles is optimal with no
-  rule exact; honest positional terms never over-claim and realize every
-  profile (`Effective.PositionalHonest`).
+  rule exact.
+* **A language of the stratum** (`Effective.Language`): a deep-embedded
+  language of folds and tests, whose atoms earn certifiability by form, and
+  the running examples written in it with their calculated types; and a
+  complete language, whose tests are programs run for as many steps as a
+  certificate gives, at which every claim has an exactly typed presentation.
 * **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
   and the context are jointly necessary parts of the model.
 * **The normal form** (`Effective.NormalForm`): a claim is certifiable and

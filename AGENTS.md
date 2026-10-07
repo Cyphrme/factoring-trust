@@ -51,9 +51,15 @@ is wrong for this artifact.
   fact is least in trust owed (`Factoring.record_all_least_owed`).
 - The laws: fourteen, each registered by the declarations that state it
   (`Checks/Laws.lean`), with what each rests on pinned in the build.
-- The monimic calculus: the typing calculus of fold queries over a log
-  (`Log`), sound, complete over profiles and adequate, and bounded by the
-  boundary theorem (`Log.PositionalBoundary.representation`).
+- The monimic calculus: the calculated typing over a host
+  (`Core/Owed/Calculus.lean`), sound, best at ◆ and incomplete
+  (`Factoring.no_exact_rule`), at the log's fold host
+  (`Log/Calculus.lean`), whose atoms earn certifiability by being written
+  in the stratum's language — at the computable stratum a deep-embedded
+  one, and a complete one at which every claim is typed exactly
+  (`Effective/Language.lean`) — and characterized by the boundary theorem
+  (`Log.BoundaryIff.boundary_iff`): a non-over-revealing recombining scheme
+  exists exactly when the answers compose.
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
   evidence record growing by inclusion. Its law is Grounding: the seeds are
@@ -76,9 +82,9 @@ is wrong for this artifact.
   admitted refutation of any part strikes the presumptions beneath it or
   contradicts a bounded part (`Evidence.strikes_or_contradicts`). The
   identifiable faults — circular, shadowed, equivocal, unentailed, inflated
-  and accommodated — are ∃-tests over the same closure, each with its
-  failing part as witness, with a fault-free core for the local ones among
-  them (`Evidence.core`, `Evidence.core_faultFree`).
+  and accommodated — are fault checks, each an ∃ over the same closure
+  exhibiting its failing part, with a fault-free core for the per-part ones
+  among them (`Evidence.core`, `Evidence.core_faultFree`).
 - The domains: equivocation over the log, which the paper's identity
   instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
   at the log in `Core/Carrying/AtTheLog.lean`); the
@@ -90,7 +96,7 @@ is wrong for this artifact.
   (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` generated from
   the paper's claim markers by `docs/paper/tools/make_appendices.py`), one
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
-  whose payloads are claims of the log (`Evidence/Endures.lean`).
+  whose payloads are terms of the log's calculus (`Evidence/Endures.lean`).
 - The two grants: the commitment's extension check is sound
   (`Factoring.Commitment.sound`), which a deployed commitment supplies by binding and
   which collision extraction relates to computational binding
@@ -114,14 +120,16 @@ maps its modules.
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
   connectives), `Core/Owed/` (trust owed, the non-crossing theorem and its
-  duality and locality, design reduction, repairs), and `Core/Carrying/` (conservation, image,
-  equivocation). Parts 1, 2, 3 and 5 close with their running example,
-  the log, in a module named `AtTheLog`.
+  duality and locality, design reduction, repairs, and the calculus), and
+  `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
+  5 close with their running example, the log, in a module named
+  `AtTheLog`.
 - `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
-  (`Log/ListModel.lean`), the monimic calculus (`Log/PositionalGrammar.lean`),
-  the window schemes (`Log/Window.lean`, `Log/PositionalWindow.lean`), the
-  boundary theorem (`Log/PositionalBoundary.lean`), the compact range, the
-  consistency claim, and bounded width.
+  (`Log/ListModel.lean`), the log's fold host (`Log/Calculus.lean`),
+  folds over indexed entries (`Log/Indexed.lean`), the window schemes
+  (`Log/Window.lean`, `Log/WindowScheme.lean`), the boundary theorem
+  (`Log/Boundary.lean`, as a characterization in `Log/BoundaryIff.lean`),
+  the compact range, the consistency claim, and bounded width.
 - `Evidence.lean`, `Evidence/` — part 7, no Mathlib: the evidence record,
   what an artifact stands on, admission, and its domains.
 - `Effective.lean`, `Effective/` — part 8, the one library that imports
@@ -163,10 +171,11 @@ current.
 "Factoring Trust" is the work. Claims over a record carry no coined name;
 the claims verifiable for good are the geometric fragment over the topology
 of growth, credited to the home literature. The *monimic calculus* is the
-typing calculus of fold queries over a log (`Log`): its atoms, its
-profile-typing rules, and their soundness, completeness and adequacy
-theorems. The evidence record (`Evidence`) is an instance of the general
-results, not a calculus. A finite set of artifacts, given by its roots,
+calculated typing over a host (`Factoring.Term`) at the log's fold host
+(`Log.Calculus.foldHost`): its atoms, the type each reads off its form,
+and the typing's soundness, optimality at ◆ and incompleteness. The
+evidence record (`Evidence`) is an instance of the general results, not a
+calculus. A finite set of artifacts, given by its roots,
 *stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
 nothing but seeds, and meets *the provenance threshold*
 (`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is

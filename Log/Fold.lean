@@ -9,7 +9,8 @@ monoid (`FoldMonoid`, three laws and nothing else, since the log stays
 Mathlib-free), the entries are combined left to right (`foldAll`), and a
 finalizer reads the result. The fold is a list homomorphism
 (`foldAll_append`), the list monoid collects the entries themselves
-(`listMonoid`), and over a fixed window `[a, b)` it is `rangeFold`.
+(`listMonoid`), natural-number addition counts them (`countMonoid`), and
+over a fixed window `[a, b)` the fold is `rangeFold`.
 
 The claim that a window's fold takes a value (`rangeClaim`) ignores the
 context (`rangeClaim_determined`), and extending the record cannot touch
@@ -85,6 +86,21 @@ def listMonoid (E : Type) : FoldMonoid (List E) where
   assoc := fun a b c => List.append_assoc a b c
   id_left := fun a => List.nil_append a
   id_right := fun a => List.append_nil a
+
+/-- Natural-number addition as a fold monoid: the carrier of a count. -/
+def countMonoid : FoldMonoid Nat where
+  op := (· + ·)
+  e := 0
+  assoc := Nat.add_assoc
+  id_left := Nat.zero_add
+  id_right := Nat.add_zero
+
+/-- The list monoid's fold of the entries themselves is the record. -/
+theorem foldAll_list : ∀ w : Record Entry, foldAll (listMonoid Entry) (fun e => [e]) w = w
+  | [] => rfl
+  | e :: es => by
+      rw [show e :: es = [e] ++ es from rfl, foldAll_append, foldAll_list es]
+      rfl
 
 end Fold
 

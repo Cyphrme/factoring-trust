@@ -97,6 +97,23 @@ One entry per word the paper uses, with the Lean it names. Names are in
   of a repair, the trust is owed.
 * *the bare record*: the record read with no design, to which every design
   reduces (`Core.Owed.DesignReduction`).
+* *once*, written ◆: `Factoring.once`, "has held": true now exactly when
+  the claim held at some record the current one grew from. It is the
+  reflector onto the monotone claims, left adjoint to their inclusion
+  (`once_least`). At a closed stratum whose closure of growth has a
+  certifiable graph it keeps certifiability given the context
+  (`once_certifiableGiven`), a hypothesis that cannot be dropped
+  (`once_graph_necessary`); a claim is certifiable and monotone exactly
+  when it is ◆ of a certifiable claim (`cert_mono_eq_once`).
+* *generating set*: a claim `A` with `◆A = φ`; over well-founded strict
+  growth, a monotone claim's generating sets are exactly the interval
+  `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).
+* *the calculated type*: a term's type read off its form, never declared
+  (`Factoring.Host`, `Factoring.Term.ty`), sound with no premise on the term
+  (`Term.sound`); ◆'s rule is the best sound rule wherever the monotone face
+  is full (`once_rule_best`, at the computable stratum
+  `Effective.Profiles.once_rule_best_computable`); a citation owes exactly
+  what its parts owe (`all_full`).
 * *profile*: `Profile`, a point of the cube over (determined, certifiable
   given the context, monotone).
 * *the non-crossing theorem*: `non_crossing`. Its eight lines are the
@@ -142,13 +159,34 @@ One entry per word the paper uses, with the Lean it names. Names are in
   properties; in general, they are the up-sets of growth.
 * *Recording*: the paper's grouping of two laws, Least owed and
   Conservation.
-* *the monimic calculus*: the typing calculus of fold queries over a log.
-  Atoms `Log.PositionalGrammar.PositionalTerm`, typed by
-  `PositionalTerm.profile`; compounds typed by the rules of
-  `Effective.PositionalHonest.TaggedG`; sound (`TaggedG.no_overclaim`),
-  complete over profiles (`terms_realize_profiles`), adequate
-  (`Log.PositionalGrammar.coverage`, `adequacy_nominative`), and bounded by
-  `Log.PositionalBoundary.representation`.
+* *the monimic calculus*: the calculated typing over a host
+  (`Factoring.Term`) at the log's fold host (`Log.Calculus.foldHost`):
+  sound (`Term.sound`), best at ◆ (`once_rule_best`) and incomplete
+  (`no_exact_rule`); every claim has an exactly typed presentation over a
+  complete language (`Log.Calculus.exact_presentation`; at the computable
+  stratum, `Effective.Language.exact_presentation_computable`), a blind
+  one is typed as owing everything (`Log.Calculus.blind_kind`), a full type
+  verifies for good (`Log.Calculus.full_endures`), and the calculus is
+  characterized by `Log.BoundaryIff.boundary_iff`: a non-over-revealing
+  recombining scheme exists exactly when the answers compose.
+* *atom*: `Log.Calculus.FAtom`, a fold of a window of the record through a
+  monoid with a test of its summary, written in the language of the
+  stratum (`program`) or raw (`raw`); its calculated type is read off its
+  form (`FAtom.kind`).
+* *test*: `Log.Calculus.Test`, reading the summary alone (`log`, which
+  earns determination, `FAtom.det_sound`) or the summary and the context
+  (`world`).
+* *window*: `Log.Calculus.Window`, the first `n` entries (`fixed`, which
+  earns monotonicity, `FAtom.mono_sound`) or the whole record (`whole`).
+* *language of the stratum*: `Log.Calculus.Lang`, the domain's codes for
+  folds and for tests of the summary and a certificate, with its two theorems,
+  folds are maps and tests verifier predicates of the stratum; an atom
+  written in it says some certificate passes its test, and earns
+  certifiability given the context (`FAtom.given_sound`). At the
+  computable stratum, `Effective.Language.lang`, a deep-embedded language
+  whose two theorems are `Effective.Language.Fold.primrec` and
+  `Fold.test_primrec`, and `Effective.Language.codeLang`, a complete one
+  (`Effective.Language.codeLang_complete`).
 * *the evidence record*: part 7, `Evidence`.
 * *the seeds*: the parts a domain declares given (`Evidence.Node.seed?`).
 * *everything the set stands on*: for a finite set of artifacts presented
@@ -196,9 +234,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   decides it relative to a domain's own channel decider, whose coherence
   the domain proves.
 * *the fault-free core*: `Evidence.core`, the greatest sub-list of roots
-  every part of whose closure passes a local test
+  with everything beneath it passing a per-part check
   (`Evidence.core_faultFree`, `Evidence.core_greatest`); stated for the
-  local conditions only — the collision faults sit outside it, since they
+  per-part conditions only — the collision faults sit outside it, since they
   are checked over the whole closure of the roots, not part by part.
 * *circular*: `Evidence.circularPart`, a part resting on a different part
   bearing its own id; ruled out within an `Identified` closure
@@ -241,7 +279,8 @@ Fourteen laws, each registered by the declarations that state it
 * Composition: `no_exact_rule`, `and_det_summary_injective`,
   `and_mono_summary_injective`, `or_det_summary_injective`, `exact_not_rule`,
   `Effective.Profiles.sound_rules_below`.
-* Boundary: `Log.PositionalBoundary.representation`.
+* Boundary: `Log.Boundary.representation`,
+  `Log.BoundaryIff.boundary_iff`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
@@ -265,7 +304,7 @@ Least owed: —
 Conservation: —
 Image: —
 Composition: Determination
-Boundary: —
+Boundary: Incompressibility
 -/
 #guard_msgs in
 #rests_on
@@ -1230,18 +1269,105 @@ info: 'Factoring.asOfStar_verifiable' does not depend on any axioms
 #flagship Factoring.asOfStar_verifiable
 
 /--
-info: @Factoring.normal_form : ∀ {R X : Type} {S : Factoring.Stratum},
+info: @Factoring.once_least : ∀ {R X : Type} (G : Factoring.Growth R) {φ ψ : R → X → Prop},
+  Factoring.Monotone G ψ → (∀ (w : R) (ξ : X), φ w ξ → ψ w ξ) → ∀ (w : R) (ξ : X), Factoring.once G φ w ξ → ψ w ξ
+---
+info: 'Factoring.once_least' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_least
+
+/--
+info: @Factoring.once_certifiableGiven : ∀ {R X : Type} {S : Factoring.Stratum} (eR : S.Enc R) (eX : S.Enc X),
+  S.Closed →
+    ∀ {G : Factoring.Growth R},
+      (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
+        ∀ {φ : R → X → Prop},
+          Factoring.CertifiableGiven S eR eX φ → Factoring.CertifiableGiven S eR eX (Factoring.once G φ)
+---
+info: 'Factoring.once_certifiableGiven' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_certifiableGiven
+
+/--
+info: @Factoring.once_graph_necessary : ∀ {R : Type} {S : Factoring.Stratum} (eR : S.Enc R),
+  S.Closed →
+    ∀ (G : Factoring.Growth R),
+      (Factoring.CertifiableGiven S eR eR fun w ξ ↦ w = ξ) →
+        ((Factoring.CertifiableGiven S eR eR fun w ξ ↦ w = ξ) →
+            Factoring.CertifiableGiven S eR eR (Factoring.once G fun w ξ ↦ w = ξ)) →
+          Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2
+---
+info: 'Factoring.once_graph_necessary' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.once_graph_necessary
+
+/--
+info: @Factoring.anchors_interval : ∀ {R X : Type} {G : Factoring.Growth R},
+  WellFounded (Factoring.StrictStar G) →
+    ∀ {φ : R → X → Prop},
+      Factoring.Monotone G φ →
+        ∀ (A : R → X → Prop),
+          (∀ (w : R) (ξ : X), Factoring.once G A w ξ ↔ φ w ξ) ↔
+            (∀ (w : R) (ξ : X), Factoring.minimal G φ w ξ → A w ξ) ∧ ∀ (w : R) (ξ : X), A w ξ → φ w ξ
+---
+info: 'Factoring.anchors_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.anchors_interval
+
+/--
+info: @Factoring.log_anchors_interval : ∀ {Entry Context : Type} {φ : Factoring.Claim Entry Context},
+  Factoring.Monotone (Factoring.prefixGrowth Entry) φ →
+    ∀ (A : Factoring.Claim Entry Context),
+      (∀ (w : Factoring.Record Entry) (ξ : Context), Factoring.once (Factoring.prefixGrowth Entry) A w ξ ↔ φ w ξ) ↔
+        (∀ (w : Factoring.Record Entry) (ξ : Context), Factoring.minimal (Factoring.prefixGrowth Entry) φ w ξ → A w ξ) ∧
+          ∀ (w : Factoring.Record Entry) (ξ : Context), A w ξ → φ w ξ
+---
+info: 'Factoring.log_anchors_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.log_anchors_interval
+
+/--
+info: @Factoring.cert_mono_eq_once : ∀ {R X : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {G : Factoring.Growth R} {eR : S.Enc R},
       (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
         ∀ (φ : R → X → Prop),
           Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ ↔
-            ∃ A, Factoring.Certifiable S eR A ∧ ∀ (w : R) (ξ : X), φ w ξ ↔ Factoring.image G.star A w ξ
+            ∃ A, Factoring.Certifiable S eR A ∧ φ = Factoring.once G A
 ---
-info: 'Factoring.normal_form' does not depend on any axioms
+info: 'Factoring.cert_mono_eq_once' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Factoring.normal_form
+#flagship Factoring.cert_mono_eq_once
+
+/--
+info: @Factoring.Term.sound : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {H : Factoring.Host R X G S eR eX},
+  S.Closed →
+    Factoring.CertifiableOr S (S.prod eR eX) →
+      (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
+        ∀ (t : Factoring.Term H), Factoring.Profile.Holds eR eX G t.ty t.den
+---
+info: 'Factoring.Term.sound' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.Term.sound
+
+/--
+info: @Factoring.all_full : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
+  {H : Factoring.Host R X G S eR eX} (t : Factoring.Term H) (us : List (Factoring.Term H)),
+  (Factoring.Term.all us t).ty = Factoring.Profile.full ↔
+    t.ty = Factoring.Profile.full ∧ ∀ u ∈ us, u.ty = Factoring.Profile.full
+---
+info: 'Factoring.all_full' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.all_full
 
 /--
 info: @Factoring.refuted_verifiable : ∀ {Entry Context : Type} {G : Factoring.Growth (Factoring.Record Entry)},
@@ -1467,192 +1593,248 @@ info: 'Log.endurance_iff_monotone' does not depend on any axioms
 #flagship Log.endurance_iff_monotone
 
 /--
-info: @Log.Positional.isLocalHom_iff_fold : ∀ {Entry : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
-  (h : Log.Positional.Summary M Entry),
-  Log.Positional.IsLocalPositionalHom Γm h ↔
+info: @Log.Indexed.isLocalHom_iff_fold : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) (h : Log.Indexed.Summary M Entry),
+  Log.Indexed.IsLocalHom Γm h ↔
     ∃ μ,
       ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-        Log.Positional.positionalFold Γm μ w a b hab hb = h a b w hab hb
+        Log.Indexed.indexedFold Γm μ w a b = h a b w hab hb
 ---
-info: 'Log.Positional.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
+info: 'Log.Indexed.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.Positional.isLocalHom_iff_fold
+#flagship Log.Indexed.isLocalHom_iff_fold
 
 /--
-info: @Log.PositionalBoundary.representation : ∀ {Entry Comm Val : Type} {M : ℕ → ℕ → Type}
-  (Γm : Log.Positional.PositionalMonoid M) (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Comm → (blk : Log.Window.Block) → M blk.1 (blk.1 + blk.2) → Prop) (finalize : {a b : ℕ} → M a b → Val)
-  (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
-  Log.PositionalBoundary.QueryLocal q →
-    Log.PositionalBoundary.Sound Γm Γ Op (fun {a b} ↦ finalize) q →
-      Log.PositionalBoundary.Complete Γm Γ Op (fun {a b} ↦ finalize) q →
-        (Log.PositionalBoundary.NonOverRevealing Γm Γ Op fun {a b} ↦ finalize) →
+info: Log.Indexed.leak_not_fold : ¬∃ μ,
+    ∀ (w : Factoring.Record Bool) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
+      Log.Indexed.indexedFold Log.Indexed.xorMonoid μ w a b = Log.Indexed.leak a b w hab hb
+---
+info: 'Log.Indexed.leak_not_fold' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Indexed.leak_not_fold
+
+/--
+info: @Log.Boundary.representation : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
+  Log.Boundary.QueryLocal q →
+    Log.Boundary.Sound Γm Γ Op finalize q →
+      Log.Boundary.Complete Γm Γ Op finalize q →
+        Log.Boundary.NonOverRevealing Γm Γ Op finalize →
           ∃ hh,
-            Log.Positional.IsLocalPositionalHom Γm hh ∧
+            Log.Indexed.IsLocalHom Γm hh ∧
               ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-                q a b w hab hb = finalize (hh a b w hab hb)
+                q a b w hab hb = finalize a b (hh a b w hab hb)
 ---
-info: 'Log.PositionalBoundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Boundary.representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalBoundary.representation
+#flagship Log.Boundary.representation
 
 /--
-info: @Log.PositionalBoundary.representation_flat : ∀ {Entry Comm Val M' : Type} (Γflat : Log.FoldMonoid M')
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M' → Prop)
-  (finalize : {x x : ℕ} → M' → Val) (q : (a b : ℕ) → (w : Factoring.Record Entry) → a ≤ b → b ≤ List.length w → Val),
+info: @Log.Boundary.representation_flat : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
   (∀ (a b a' b' : ℕ) (w w' : Factoring.Record Entry) (hab : a ≤ b) (hb : b ≤ List.length w) (hab' : a' ≤ b')
       (hb' : b' ≤ List.length w'),
-      Log.Positional.slice w a b = Log.Positional.slice w' a' b' → q a b w hab hb = q a' b' w' hab' hb') →
-    Log.PositionalBoundary.Sound (Log.Positional.flat Γflat) Γ Op finalize q →
-      Log.PositionalBoundary.Complete (Log.Positional.flat Γflat) Γ Op finalize q →
-        Log.PositionalBoundary.NonOverRevealing (Log.Positional.flat Γflat) Γ Op finalize →
-          Log.PositionalBoundary.UnitNonOverRevealing Γflat Γ Op finalize →
+      Log.Indexed.slice w a b = Log.Indexed.slice w' a' b' → q a b w hab hb = q a' b' w' hab' hb') →
+    Log.Boundary.Sound Γm Γ Op finalize q →
+      Log.Boundary.Complete Γm Γ Op finalize q →
+        Log.Boundary.NonOverRevealing Γm Γ Op finalize →
+          Log.Boundary.UnitNonOverRevealing Γm Γ Op finalize →
             ∃ μ',
               ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-                q a b w hab hb = finalize (Log.rangeFold Γflat μ' w a b)
+                q a b w hab hb = finalize a b (Log.rangeFold Γm μ' w a b)
 ---
-info: 'Log.PositionalBoundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Boundary.representation_flat' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalBoundary.representation_flat
+#flagship Log.Boundary.representation_flat
 
 /--
-info: @Log.PositionalBoundary.compactMonoid : {D : Type} →
-  (D → D → D) → Log.Positional.PositionalMonoid (Log.PositionalBoundary.CompactRange D)
+info: @Log.CompactRange.compactMonoid : {D : Type} → (D → D → D) → Log.FoldMonoid (Log.CompactRange.Peaks D)
 ---
-info: 'Log.PositionalBoundary.compactMonoid' depends on axioms: [propext, Quot.sound]
+info: 'Log.CompactRange.compactMonoid' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalBoundary.compactMonoid
+#flagship Log.CompactRange.compactMonoid
 
 /--
-info: Log.PositionalBoundary.peak_count_not_flat : ¬∃ M Γm μ f,
-    ∀ (w : Factoring.Record Bool) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-      f (Log.foldAll Γm μ (Log.Positional.slice w a b)) =
-        (↑(Log.Positional.positionalFold (Log.PositionalBoundary.compactMonoid xor)
-              (Log.PositionalBoundary.compactMeasure id) w a b hab hb)).length
+info: Log.CompactRange.peak_count_not_flat : ¬∃ M Γm μ f,
+    ∀ (w : Factoring.Record Bool) (a b : ℕ),
+      a ≤ b →
+        b ≤ List.length w →
+          f (Log.foldAll Γm μ (Log.Indexed.slice w a b)) =
+            (↑(Log.Indexed.indexedFold (Log.CompactRange.compactMonoid xor) (Log.CompactRange.compactMeasure id) w a
+                  b)).length
 ---
-info: 'Log.PositionalBoundary.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
+info: 'Log.CompactRange.peak_count_not_flat' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalBoundary.peak_count_not_flat
+#flagship Log.CompactRange.peak_count_not_flat
 
 /--
-info: @Log.PositionalBoundary.compactRange_prefix_le : ∀ {D : Type} {b : ℕ} (x : Log.PositionalBoundary.CompactRange D 0 b),
-  (↑x).length ≤ b.log2 + 1
+info: @Log.CompactRange.ValidCompact.prefix_length_le : ∀ {D : Type} {l : List (Log.Window.Block × D)} {b : ℕ},
+  Log.CompactRange.ValidCompact l 0 b → l.length ≤ b.log2 + 1
 ---
-info: 'Log.PositionalBoundary.compactRange_prefix_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.CompactRange.ValidCompact.prefix_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalBoundary.compactRange_prefix_le
+#flagship Log.CompactRange.ValidCompact.prefix_length_le
 
 /--
-info: @Log.PositionalWindow.positionalWindowScheme_certCost : ∀ {Entry : Type} {M : ℕ → ℕ → Type}
-  (Γm : Log.Positional.PositionalMonoid M) {V Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.PositionalWindow.BlockOpener Comm M)
-  (D : Log.Window.Decomposition) (Context : Type) (μ : Log.Positional.PositionalMeasure M Entry)
-  (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V) (P : Log.Window.Block → Prop)
-  (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk),
-  Log.PositionalWindow.OpeningSound Γm Γ Op μ →
-    ∀ (size : Log.PositionalWindow.Size M) (s : ℕ → ℕ),
+info: @Log.Window.windowScheme_certCost : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {V Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.Window.BlockOpener Comm M)
+  (D : Log.Window.Decomposition) (Context : Type) (μ : Entry × ℕ → M) (finalize : ℕ → ℕ → M → V) (a b : ℕ) (v : V)
+  (P : Log.Window.Block → Prop) (hc : Log.Window.OpeningCompleteOn Γm Γ Op μ P)
+  (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk),
+  Log.Window.OpeningSound Γm Γ Op μ →
+    ∀ (size : M → ℕ) (s : ℕ → ℕ),
       (∀ {i j : ℕ}, i ≤ j → s i ≤ s j) →
-        Log.PositionalWindow.FoldBounded Γm size μ s →
-          ∀ (w : Factoring.Record Entry) (c : List ((blk : Log.Window.Block) × M blk.1 (blk.1 + blk.2))),
-            (Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP).V
-                (Γ.C w) c →
-              Log.PositionalWindow.certCost size c ≤ D.bound a b * s (b - a)
+        Log.Window.FoldBounded Γm size μ s →
+          ∀ (w : Factoring.Record Entry) (c : Log.Boundary.Cert M),
+            (Log.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V (Γ.C w) c →
+              Log.Window.certCost size c ≤ D.bound a b * s (b - a)
 ---
-info: 'Log.PositionalWindow.positionalWindowScheme_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.Window.windowScheme_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.positionalWindowScheme_certCost
+#flagship Log.Window.windowScheme_certCost
 
 /--
-info: Log.PositionalWindow.list_not_foldBounded : ∀ (E : Type) [Inhabited E] (s : ℕ → ℕ) (k : ℕ),
-  s k < k →
-    ¬Log.PositionalWindow.FoldBounded (Log.Positional.flat (Log.listMonoid E)) (fun x x_1 l ↦ l.length)
-        (Log.Positional.measureOf (Log.Positional.ofListHom fun l ↦ l)) s
+info: Log.Window.list_not_foldBounded : ∀ (E : Type) [Inhabited E] (s : ℕ → ℕ) (k : ℕ),
+  s k < k → ¬Log.Window.FoldBounded (Log.listMonoid E) (fun l ↦ l.length) (fun p ↦ [p.1]) s
 ---
-info: 'Log.PositionalWindow.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
+info: 'Log.Window.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.list_not_foldBounded
+#flagship Log.Window.list_not_foldBounded
 
 /--
-info: @Log.PositionalWindow.count_certCost : ∀ {Entry V Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Opc : Log.PositionalWindow.BlockOpener Comm fun x x_1 ↦ ℕ) (p : Entry → Bool) (Dc : Log.Window.Decomposition)
-  (Context : Type) (finalize : ℕ → V) (a b : ℕ) (v : V) (Pc : Log.Window.Block → Prop)
-  (hc :
-    Log.PositionalWindow.OpeningCompleteOn (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc
-      (Log.PositionalWindow.countMeasure p) Pc)
+info: @Log.Window.count_certCost : ∀ {Entry V Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
+  (Opc : Log.Window.BlockOpener Comm ℕ) (p : Entry → Bool) (Dc : Log.Window.Decomposition) (Context : Type)
+  (finalize : ℕ → ℕ → ℕ → V) (a b : ℕ) (v : V) (Pc : Log.Window.Block → Prop)
+  (hc : Log.Window.OpeningCompleteOn Log.countMonoid Γ Opc (Log.Window.countMeasure p) Pc)
   (hP : ∀ (a b : ℕ), ∀ blk ∈ Dc.cover a b, Pc blk),
-  Log.PositionalWindow.OpeningSound (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc
-      (Log.PositionalWindow.countMeasure p) →
-    ∀ (w : Factoring.Record Entry) (c : List ((_ : Log.Window.Block) × ℕ)),
-      (Log.PositionalWindow.positionalWindowScheme (Log.Positional.flat Log.PositionalWindow.countMonoid) Γ Opc Dc
-              Context (Log.PositionalWindow.countMeasure p) (fun {a b} n ↦ finalize n) a b v Pc hc hP).V
+  Log.Window.OpeningSound Log.countMonoid Γ Opc (Log.Window.countMeasure p) →
+    ∀ (w : Factoring.Record Entry) (c : Log.Boundary.Cert ℕ),
+      (Log.Window.windowScheme Log.countMonoid Γ Opc Dc Context (Log.Window.countMeasure p) finalize a b v Pc hc hP).V
           (Γ.C w) c →
-        Log.PositionalWindow.certCost (fun x x_1 n ↦ n.log2 + 1) c ≤ Dc.bound a b * ((b - a).log2 + 1)
+        Log.Window.certCost (fun n ↦ n.log2 + 1) c ≤ Dc.bound a b * ((b - a).log2 + 1)
 ---
-info: 'Log.PositionalWindow.count_certCost' depends on axioms: [propext, Quot.sound]
+info: 'Log.Window.count_certCost' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.count_certCost
+#flagship Log.Window.count_certCost
 
 /--
-info: @Log.PositionalWindow.accepted_verifies : ∀ {Entry : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
-  {V Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Log.PositionalWindow.BlockOpener Comm M) (D : Log.Window.Decomposition) (Context : Type)
-  (μ : Log.Positional.PositionalMeasure M Entry) (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V)
-  (P : Log.Window.Block → Prop) (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P)
-  (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm)
-  (c : List ((blk : Log.Window.Block) × M blk.1 (blk.1 + blk.2))),
-  (Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP).V h c →
-    Log.PositionalBoundary.Verify Γm Op.openBlock (fun {a b} ↦ finalize) h a b
-      (List.filter (fun p ↦ decide (0 < p.fst.2)) c) v
+info: @Log.Window.accepted_verifies : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {V Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.Window.BlockOpener Comm M)
+  (D : Log.Window.Decomposition) (Context : Type) (μ : Entry × ℕ → M) (finalize : ℕ → ℕ → M → V) (a b : ℕ) (v : V)
+  (P : Log.Window.Block → Prop) (hc : Log.Window.OpeningCompleteOn Γm Γ Op μ P)
+  (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm) (c : Log.Boundary.Cert M),
+  (Log.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c →
+    Log.Boundary.Verify Γm Op.openBlock finalize h a b (List.filter (fun p ↦ decide (0 < p.1.2)) c) v
 ---
-info: 'Log.PositionalWindow.accepted_verifies' depends on axioms: [propext, Quot.sound]
+info: 'Log.Window.accepted_verifies' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.accepted_verifies
+#flagship Log.Window.accepted_verifies
 
 /--
-info: @Log.PositionalWindow.compact_nonOverRevealing : ∀ {Entry Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) {Dg : Type} (comb : Dg → Dg → Dg)
-  (Op' : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)),
-  Log.PositionalBoundary.NonOverRevealing (Log.PositionalBoundary.compactMonoid comb) Γ Op'.openBlock fun {a b} ↦
-    Log.PositionalWindow.compactFinalize
+info: @Log.Consistency.compact_nonOverRevealing : ∀ {Entry Comm Dg : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (comb : Dg → Dg → Dg)
+  (Op' : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)),
+  Log.Boundary.NonOverRevealing (Log.CompactRange.compactMonoid comb) Γ Op'.openBlock Log.Consistency.compactFinalize
 ---
-info: 'Log.PositionalWindow.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
+info: 'Log.Consistency.compact_nonOverRevealing' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.compact_nonOverRevealing
+#flagship Log.Consistency.compact_nonOverRevealing
 
 /--
-info: @Log.PositionalWindow.compactWindow_representation : ∀ {Entry Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) {Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-  (Op' : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (D : Log.Window.Decomposition)
+info: @Log.Consistency.compactWindow_representation : ∀ {Entry Comm Dg : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+  (Op' : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)) (D : Log.Window.Decomposition)
   (P : Log.Window.Block → Prop),
-  Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op'
-      (Log.PositionalBoundary.compactMeasure leafOf) P →
+  Log.Window.OpeningCompleteOn (Log.CompactRange.compactMonoid comb) Γ Op' (Log.CompactRange.compactMeasure leafOf) P →
     (∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) →
-      Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op'
-          (Log.PositionalBoundary.compactMeasure leafOf) →
+      Log.Window.OpeningSound (Log.CompactRange.compactMonoid comb) Γ Op' (Log.CompactRange.compactMeasure leafOf) →
         ∃ hh,
-          Log.Positional.IsLocalPositionalHom (Log.PositionalBoundary.compactMonoid comb) hh ∧
+          Log.Indexed.IsLocalHom (Log.CompactRange.compactMonoid comb) hh ∧
             ∀ (w : Factoring.Record Entry) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-              Log.PositionalWindow.windowQuery (Log.PositionalBoundary.compactMonoid comb)
-                  (Log.PositionalBoundary.compactMeasure leafOf) (fun {a b} ↦ Log.PositionalWindow.compactFinalize) a b
-                  w hab hb =
-                Log.PositionalWindow.compactFinalize (hh a b w hab hb)
+              Log.Window.windowQuery (Log.CompactRange.compactMonoid comb) (Log.CompactRange.compactMeasure leafOf)
+                  Log.Consistency.compactFinalize a b w hab hb =
+                Log.Consistency.compactFinalize a b (hh a b w hab hb)
 ---
-info: 'Log.PositionalWindow.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Log.Consistency.compactWindow_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalWindow.compactWindow_representation
+#flagship Log.Consistency.compactWindow_representation
+
+/--
+info: @Log.BoundaryIff.boundary_iff : ∀ {Entry Val : Type} [Inhabited Entry] {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.Indexed.Summary Val Entry),
+  Log.Boundary.QueryLocal q →
+    (Log.BoundaryIff.AnswersCompose q ↔
+      ∃ N CM Op finalize,
+        Log.Boundary.Sound CM Γ Op finalize q ∧
+          Log.Boundary.Complete CM Γ Op finalize q ∧ Log.Boundary.NonOverRevealing CM Γ Op finalize)
+---
+info: 'Log.BoundaryIff.boundary_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.boundary_iff
+
+/--
+info: @Log.BoundaryIff.answersCompose_iff_syntactic : ∀ {Entry Val : Type} [inst : Inhabited Entry]
+  (q : Log.Indexed.Summary Val Entry),
+  Log.Boundary.QueryLocal q →
+    (Log.BoundaryIff.AnswersCompose q ↔
+      ∀ (a : ℕ) (s s' : List Entry),
+        s.length = s'.length → (Log.BoundaryIff.ans q a s = Log.BoundaryIff.ans q a s' ↔ Log.BoundaryIff.Synt q a s s'))
+---
+info: 'Log.BoundaryIff.answersCompose_iff_syntactic' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.answersCompose_iff_syntactic
+
+/--
+info: @Log.BoundaryIff.carrier_is_answers : ∀ {Entry Val Comm M : Type} (Γm : Log.FoldMonoid M)
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
+  (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
+  Log.Boundary.Sound Γm Γ Op finalize q →
+    Log.Boundary.Complete Γm Γ Op finalize q →
+      Log.Boundary.NonOverRevealing Γm Γ Op finalize →
+        ∀ (a b : ℕ),
+          (∀ (m : M),
+              Log.BoundaryIff.AcceptedIn Γm Γ Op a b m →
+                ∃ w, ∃ (hab : a ≤ b) (hb : b ≤ List.length w), finalize a b m = q a b w hab hb) ∧
+            (∀ (m m' : M),
+                Log.BoundaryIff.AcceptedIn Γm Γ Op a b m →
+                  Log.BoundaryIff.AcceptedIn Γm Γ Op a b m' → finalize a b m = finalize a b m' → m = m') ∧
+              ∀ (w : Factoring.Record Entry) (hab : a ≤ b) (hb : b ≤ List.length w),
+                ∃ m, Log.BoundaryIff.AcceptedIn Γm Γ Op a b m ∧ finalize a b m = q a b w hab hb
+---
+info: 'Log.BoundaryIff.carrier_is_answers' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.carrier_is_answers
+
+/--
+info: @Log.BoundaryIff.free_scheme : ∀ {Entry Val : Type} [inst : Inhabited Entry] {Comm : Type}
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (q : Log.Indexed.Summary Val Entry),
+  Log.Boundary.QueryLocal q →
+    have Γm := Log.listMonoid Entry;
+    have μ := fun p ↦ [p.1];
+    have Op := (Log.Window.honestOpener Γm Γ μ).openBlock;
+    Log.Boundary.Sound Γm Γ Op (Log.BoundaryIff.finA q) q ∧ Log.Boundary.Complete Γm Γ Op (Log.BoundaryIff.finA q) q
+---
+info: 'Log.BoundaryIff.free_scheme' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.BoundaryIff.free_scheme
 
 /--
 info: @Log.Consistency.compactPrefixClaim : {Entry Dg : Type} →
@@ -1666,13 +1848,13 @@ info: 'Log.Consistency.compactPrefixClaim' depends on axioms: [propext, Quot.sou
 /--
 info: @Log.Consistency.compactPrefixScheme_certLen : ∀ {Entry Comm Dg : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
-  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
+  (Op : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)) (Context : Type) (comb : Dg → Dg → Dg)
+  (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
   (hc :
-    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
-      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned)
-  (h : Comm) (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
-  (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c → c.length ≤ n.log2 + 1
+    Log.Window.OpeningCompleteOn (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf)
+      Log.Window.Aligned)
+  (h : Comm) (c : Log.Boundary.Cert (Log.CompactRange.Peaks Dg)),
+  (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V h c → List.length c ≤ n.log2 + 1
 ---
 info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1681,8 +1863,8 @@ info: 'Log.Consistency.compactPrefixScheme_certLen' depends on axioms: [propext,
 
 /--
 info: @Log.Consistency.compact_foldBounded : ∀ {Entry Dg : Type} (comb : Dg → Dg → Dg) (leafOf : Entry → Dg),
-  Log.PositionalWindow.FoldBounded (Log.PositionalBoundary.compactMonoid comb) (fun x x_1 x_2 ↦ (↑x_2).length)
-    (Log.PositionalBoundary.compactMeasure leafOf) fun k ↦ 2 * k.log2 + 1
+  Log.Window.FoldBounded (Log.CompactRange.compactMonoid comb) (fun x ↦ (↑x).length)
+    (Log.CompactRange.compactMeasure leafOf) fun k ↦ 2 * k.log2 + 1
 ---
 info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1692,17 +1874,15 @@ info: 'Log.Consistency.compact_foldBounded' depends on axioms: [propext, Classic
 /--
 info: @Log.Consistency.compactPrefixScheme_certCost : ∀ {Entry Comm Dg : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
-  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
+  (Op : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)) (Context : Type) (comb : Dg → Dg → Dg)
+  (leafOf : Entry → Dg) (n : ℕ) (v : List (Log.Window.Block × Dg))
   (hc :
-    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
-      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned),
-  Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op
-      (Log.PositionalBoundary.compactMeasure leafOf) →
-    ∀ (w : Factoring.Record Entry)
-      (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
+    Log.Window.OpeningCompleteOn (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf)
+      Log.Window.Aligned),
+  Log.Window.OpeningSound (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf) →
+    ∀ (w : Factoring.Record Entry) (c : Log.Boundary.Cert (Log.CompactRange.Peaks Dg)),
       (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf n v hc).V (Γ.C w) c →
-        Log.PositionalWindow.certCost (fun x x_1 x_2 ↦ (↑x_2).length) c ≤ n.log2 + 1
+        Log.Window.certCost (fun x ↦ (↑x).length) c ≤ n.log2 + 1
 ---
 info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1712,19 +1892,17 @@ info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext
 /--
 info: @Log.Consistency.extends_of_accepted : ∀ {Entry Comm Dg : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Log.PositionalWindow.BlockOpener Comm (Log.PositionalBoundary.CompactRange Dg)) (Context : Type)
-  [Nonempty Context] (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
+  (Op : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)) (Context : Type) [Nonempty Context]
+  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
   (hc :
-    Log.PositionalWindow.OpeningCompleteOn (Log.PositionalBoundary.compactMonoid comb) Γ Op
-      (Log.PositionalBoundary.compactMeasure leafOf) Log.Window.Aligned),
-  Log.PositionalWindow.OpeningSound (Log.PositionalBoundary.compactMonoid comb) Γ Op
-      (Log.PositionalBoundary.compactMeasure leafOf) →
+    Log.Window.OpeningCompleteOn (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf)
+      Log.Window.Aligned),
+  Log.Window.OpeningSound (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf) →
     Log.Consistency.PeakBinding comb leafOf →
-      ∀ (w₀ w : Factoring.Record Entry)
-        (c : List ((blk : Log.Window.Block) × Log.PositionalBoundary.CompactRange Dg blk.1 (blk.1 + blk.2))),
+      ∀ (w₀ w : Factoring.Record Entry) (c : Log.Boundary.Cert (Log.CompactRange.Peaks Dg)),
         (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf (List.length w₀)
-                (↑(Log.Positional.positionalFold (Log.PositionalBoundary.compactMonoid comb)
-                    (Log.PositionalBoundary.compactMeasure leafOf) w₀ 0 (List.length w₀) ⋯ ⋯))
+                (↑(Log.Indexed.indexedFold (Log.CompactRange.compactMonoid comb)
+                    (Log.CompactRange.compactMeasure leafOf) w₀ 0 (List.length w₀)))
                 hc).V
             (Γ.C w) c →
           Factoring.Ext w₀ w
@@ -1735,8 +1913,7 @@ info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classic
 #flagship Log.Consistency.extends_of_accepted
 
 /--
-info: @Log.Consistency.compactRoot : {Dg : Type} →
-  (Dg → Dg → Dg) → Dg → {a b : ℕ} → Log.PositionalBoundary.CompactRange Dg a b → Dg
+info: @Log.Consistency.compactRoot : {Dg : Type} → (Dg → Dg → Dg) → Dg → ℕ → ℕ → Log.CompactRange.Peaks Dg → Dg
 ---
 info: 'Log.Consistency.compactRoot' does not depend on any axioms
 -/
@@ -1753,68 +1930,69 @@ info: 'Log.Consistency.entriesComb_rootBinding' depends on axioms: [propext, Quo
 #flagship Log.Consistency.entriesComb_rootBinding
 
 /--
-info: @Log.PositionalGrammar.denote_context_blind_empty : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm) (ξ ξ' : Context),
-  Log.PositionalGrammar.denote Context t [] ξ ↔ Log.PositionalGrammar.denote Context t [] ξ'
+info: @Log.Calculus.FAtom.given_sound : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX},
+  S.Closed → ∀ (α : Log.Calculus.FAtom L), α.kind.given = true → Factoring.CertifiableGiven S eR eX α.den
 ---
-info: 'Log.PositionalGrammar.denote_context_blind_empty' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.FAtom.given_sound' depends on axioms: [propext]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.denote_context_blind_empty
+#flagship Log.Calculus.FAtom.given_sound
 
 /--
-info: @Log.PositionalGrammar.no_term_denotes_context_claim : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (ξ₁ ξ₂ : Context),
-  ξ₁ ≠ ξ₂ → ¬∃ t, Log.PositionalGrammar.denote Context t = fun x ξ ↦ ξ = ξ₁
+info: @Log.Calculus.FAtom.mono_sound : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (α : Log.Calculus.FAtom L),
+  α.kind.mono = true → Factoring.Monotone (Factoring.prefixGrowth Entry) α.den
 ---
-info: 'Log.PositionalGrammar.no_term_denotes_context_claim' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.FAtom.mono_sound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.no_term_denotes_context_claim
+#flagship Log.Calculus.FAtom.mono_sound
 
 /--
-info: @Log.PositionalGrammar.coverage : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type} (Γm : Log.Positional.PositionalMonoid M)
-  {V : Type} {hh : Log.Positional.Summary M Entry},
-  Log.Positional.IsLocalPositionalHom Γm hh →
-    ∀ (finalize : {a b : ℕ} → M a b → V) (a b : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
-      Log.PositionalGrammar.denote Context
-          (Log.PositionalGrammar.PositionalTerm.checkedFixed (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a b v)
-          w ξ ↔
-        ∃ (hab : a ≤ b) (hb : b ≤ List.length w), finalize (hh a b w hab hb) = v
+info: @Log.Calculus.blind_kind : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (φ : Factoring.Claim Entry X),
+  (Log.Calculus.blind φ).kind = { det := false, given := false, mono := false }
 ---
-info: 'Log.PositionalGrammar.coverage' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.blind_kind' does not depend on any axioms
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.coverage
+#flagship Log.Calculus.blind_kind
 
 /--
-info: @Log.PositionalGrammar.coverage_moving : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  (Γm : Log.Positional.PositionalMonoid M) {V : Type} {hh : Log.Positional.Summary M Entry},
-  Log.Positional.IsLocalPositionalHom Γm hh →
-    ∀ (finalize : {a b : ℕ} → M a b → V) (a : ℕ) (v : V) (w : Factoring.Record Entry) (ξ : Context),
-      Log.PositionalGrammar.denote Context
-          (Log.PositionalGrammar.PositionalTerm.checkedMoving (Log.Positional.measureOf hh) (fun {a b} ↦ finalize) a v)
-          w ξ ↔
-        ∃ (ha : a ≤ List.length w), finalize (hh a (List.length w) w ha ⋯) = v
+info: @Log.Calculus.blind_den : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (φ : Factoring.Claim Entry X), (Log.Calculus.blind φ).den = φ
 ---
-info: 'Log.PositionalGrammar.coverage_moving' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.blind_den' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.coverage_moving
+#flagship Log.Calculus.blind_den
 
 /--
-info: @Log.PositionalGrammar.adequacy_nominative : ∀ {Entry Context : Type},
-  (∃ ξ ξ', ξ ≠ ξ') →
-    ∀ (e : Entry) (p : Factoring.Profile),
-      ∃ M Γm V t,
-        t.profile = p ∧
-          (Factoring.Determined (Log.PositionalGrammar.denote Context t) ↔ p.det = true) ∧
-            (Factoring.Monotone (Factoring.prefixGrowth Entry) (Log.PositionalGrammar.denote Context t) ↔ p.mono = true)
+info: @Log.Calculus.exact_presentation : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} [Nonempty X] (hS : S.Closed),
+  L.Complete →
+    ∀ (φ : Factoring.Claim Entry X),
+      ∃ t, t.den = φ ∧ Factoring.Profile.Exact eR eX (Factoring.prefixGrowth Entry) t.ty φ
 ---
-info: 'Log.PositionalGrammar.adequacy_nominative' depends on axioms: [propext, Quot.sound]
+info: 'Log.Calculus.exact_presentation' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.PositionalGrammar.adequacy_nominative
+#flagship Log.Calculus.exact_presentation
+
+/--
+info: @Log.Calculus.full_endures : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (hS : S.Closed),
+  S.DecOr →
+    (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
+      ∀ (t : Factoring.Term (Log.Calculus.foldHost L hS)),
+        t.ty = Factoring.Profile.full →
+          Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
+---
+info: 'Log.Calculus.full_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Calculus.full_endures
 
 /--
 info: @Log.Width.width_iff : ∀ {Entry : Type} (k : ℕ) (φ : Factoring.Record Entry → Prop),
@@ -1865,28 +2043,26 @@ info: 'Log.Width.twoPointEq_width' depends on axioms: [propext, Quot.sound]
 #flagship Log.Width.twoPointEq_width
 
 /--
-info: @Log.OffImage.positionalWindowScheme_not_imageSound : ∀ {Entry Comm : Type} {M : ℕ → ℕ → Type}
-  (Γm : Log.Positional.PositionalMonoid M) (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  [Inhabited Entry] {V : Type} (D : Log.Window.Decomposition) (Context : Type)
-  (μ : Log.Positional.PositionalMeasure M Entry) (finalize : {a b : ℕ} → M a b → V) {a b : ℕ},
+info: @Log.OffImage.windowScheme_not_imageSound : ∀ {Entry Comm M : Type} (Γm : Log.FoldMonoid M)
+  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) [Inhabited Entry] {V : Type}
+  (D : Log.Window.Decomposition) (Context : Type) (μ : Entry × ℕ → M) (finalize : ℕ → ℕ → M → V) {a b : ℕ},
   a ≤ b →
     ∀ (P : Log.Window.Block → Prop) (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm),
       (∀ (w : Factoring.Record Entry), Γ.C w ≠ h) →
         ∃ Op,
-          ∃ (_ : Log.PositionalWindow.OpeningSound Γm Γ Op μ) (hc : Log.PositionalWindow.OpeningCompleteOn Γm Γ Op μ P),
+          ∃ (_ : Log.Window.OpeningSound Γm Γ Op μ) (hc : Log.Window.OpeningCompleteOn Γm Γ Op μ P),
             ∃ v,
-              have S :=
-                Log.PositionalWindow.positionalWindowScheme Γm Γ Op D Context μ (fun {a b} ↦ finalize) a b v P hc hP;
+              have S := Log.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP;
               (∃ c, S.V h c) ∧
                 (∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ImageSound Γ.C ψ S.V) ∧
                   ∀ {EB : Type} (embed : Comm → EB),
                     (∀ (x y : Comm), embed x = embed y → x = y) →
                       ∀ (ψ : Factoring.Record Entry → Prop), ¬Factoring.ReadsLift embed Γ.C ψ S.V
 ---
-info: 'Log.OffImage.positionalWindowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
+info: 'Log.OffImage.windowScheme_not_imageSound' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Log.OffImage.positionalWindowScheme_not_imageSound
+#flagship Log.OffImage.windowScheme_not_imageSound
 
 /-! ### Part 7: the evidence record, and what an artifact stands on -/
 
@@ -2293,6 +2469,24 @@ info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.ch
 #flagship Evidence.owedCount_eq_zero_iff
 
 /--
+info: @Evidence.closed_iff_owes_nothing : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (ty : Payload → Factoring.Profile)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
+  Evidence.classify wellFormed labelOf (Evidence.owesNothing ty) P σ m = Evidence.Bucket.closed ↔
+    m.seed? = false ∧
+      ∀ n ∈ Evidence.depclosure m,
+        n.seed? = true ∨
+          ∃ i p xs,
+            n = Evidence.Node.derived i p xs ∧
+              ty p = Factoring.Profile.full ∧
+                Evidence.established wellFormed labelOf P σ i p = true ∧ Evidence.corroborated P σ n = true
+---
+info: 'Evidence.closed_iff_owes_nothing' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.closed_iff_owes_nothing
+
+/--
 info: @Evidence.linRealization : {Payload : Type} →
   [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
 ---
@@ -2365,13 +2559,18 @@ example : Evidence.Identified [Evidence.Grades.paper Evidence.SelfInstance.claim
 
 /--
 info: @Evidence.Endures.closed_endures : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label]
-  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} (wellFormed : Factoring.Claim Entry Context → Bool)
-  (labelOf : Factoring.Claim Entry Context → Label) (P : Evidence.Policy Signer)
-  (σ : Evidence.EvidenceRecord Signer Label) {m : Evidence.Node (Factoring.Claim Entry Context)},
-  Evidence.classify wellFormed labelOf (Evidence.Endures.endures S eR) P σ m = Evidence.Bucket.closed →
-    ∃ i φ inputs,
-      m = Evidence.Node.derived i φ inputs ∧
-        Factoring.Certifiable S eR φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ
+  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} {eX : S.Enc Context}
+  {L : Log.Calculus.Lang Entry Context eR eX} (hS : S.Closed)
+  (wellFormed : Factoring.Term (Log.Calculus.foldHost L hS) → Bool)
+  (labelOf : Factoring.Term (Log.Calculus.foldHost L hS) → Label),
+  S.DecOr →
+    (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
+      ∀ (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label)
+        {m : Evidence.Node (Factoring.Term (Log.Calculus.foldHost L hS))},
+        Evidence.classify wellFormed labelOf (Evidence.owesNothing Factoring.Term.ty) P σ m = Evidence.Bucket.closed →
+          ∃ i t inputs,
+            m = Evidence.Node.derived i t inputs ∧
+              Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
 ---
 info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -2380,15 +2579,16 @@ info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.c
 
 /--
 info: @Evidence.Endures.endures_not_closed : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label],
-  ∃ φ,
-    (Factoring.Certifiable Factoring.oracle () φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ) ∧
-      ∀ (wellFormed : Factoring.Claim Entry Context → Bool) (labelOf : Factoring.Claim Entry Context → Label)
-        (P : Evidence.Policy Signer) (i : ℕ) (inputs : List (Evidence.Node (Factoring.Claim Entry Context))),
-        Evidence.classify wellFormed labelOf (Evidence.Endures.endures Factoring.oracle ()) P []
-            (Evidence.Node.derived i φ inputs) =
+  ∃ t,
+    Evidence.owesNothing Factoring.Term.ty t = true ∧
+      ∀ (wellFormed : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Bool)
+        (labelOf : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Label) (P : Evidence.Policy Signer)
+        (i : ℕ) (inputs : List (Evidence.Node (Factoring.Term (Evidence.Endures.oracleHost Entry Context)))),
+        Evidence.classify wellFormed labelOf (Evidence.owesNothing Factoring.Term.ty) P []
+            (Evidence.Node.derived i t inputs) =
           Evidence.Bucket.anonymous
 ---
-info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.Endures.endures_not_closed' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.Endures.endures_not_closed
@@ -2624,6 +2824,18 @@ info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.
 #flagship Effective.Profiles.cube_realized
 
 /--
+info: @Effective.Profiles.once_rule_best_computable : ∀ {Entry : Type} [inst : Denumerable Entry]
+  (r : Factoring.Profile → Factoring.Profile),
+  (∀ (p : Factoring.Profile) (φ : Factoring.Claim Entry Bool),
+      Effective.Profiles.Holds p φ → Effective.Profiles.Holds (r p) (Factoring.once (Factoring.prefixGrowth Entry) φ)) →
+    ∀ (p : Factoring.Profile), (r p).le { det := p.det, given := p.given, mono := true }
+---
+info: 'Effective.Profiles.once_rule_best_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.once_rule_best_computable
+
+/--
 info: @Effective.Profiles.conditions_realized_iff : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
   (∃ φ,
       (Factoring.Determined φ ↔ d = true) ∧
@@ -2808,73 +3020,6 @@ info: 'Effective.Profiles.no_exact_profile_rule' depends on axioms: [propext, Cl
 #flagship Effective.Profiles.no_exact_profile_rule
 
 /--
-info: @Effective.PositionalHonest.term_positive_sound : ∀ {Entry Context : Type} {M : ℕ → ℕ → Type}
-  {Γm : Log.Positional.PositionalMonoid M} {V : Type} (t : Log.PositionalGrammar.PositionalTerm Γm),
-  Effective.PositionalHonest.positiveSignature t.profile (Log.PositionalGrammar.denote Context t)
----
-info: 'Effective.PositionalHonest.term_positive_sound' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.term_positive_sound
-
-/--
-info: @Effective.PositionalHonest.HonestPositionalTerm.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
-  {M : ℕ → ℕ → Type} {Γm : Log.Positional.PositionalMonoid M} {V : Type}
-  (t : Effective.PositionalHonest.HonestPositionalTerm Γm V),
-  Effective.PositionalHonest.positiveSignature t.term.profile (Log.PositionalGrammar.denote Context t.term) ∧
-    Effective.PositionalHonest.checkSignature t.term.profile (Log.PositionalGrammar.denote Context t.term)
----
-info: 'Effective.PositionalHonest.HonestPositionalTerm.no_overclaim' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.HonestPositionalTerm.no_overclaim
-
-/--
-info: @Effective.PositionalHonest.TaggedG.no_overclaim : ∀ {Entry Context : Type} [inst : Primcodable Entry]
-  [inst_1 : Primcodable Context] {p : Factoring.Profile} {φ : Factoring.Claim Entry Context},
-  Effective.PositionalHonest.TaggedG p φ →
-    Effective.PositionalHonest.positiveSignature p φ ∧ Effective.PositionalHonest.givenSignature p φ
----
-info: 'Effective.PositionalHonest.TaggedG.no_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.TaggedG.no_overclaim
-
-/--
-info: @Effective.PositionalHonest.checkedFixed_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
-  [Nonempty Context],
-  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedFixedAttempt.profile
-      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedFixedAttempt)
----
-info: 'Effective.PositionalHonest.checkedFixed_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.checkedFixed_cannot_overclaim
-
-/--
-info: @Effective.PositionalHonest.checkedMoving_cannot_overclaim : ∀ {Entry Context : Type} [inst : Denumerable Entry]
-  [Nonempty Context],
-  ¬Effective.PositionalHonest.checkSignature Effective.PositionalHonest.checkedMovingAttempt.profile
-      (Log.PositionalGrammar.denote Context Effective.PositionalHonest.checkedMovingAttempt)
----
-info: 'Effective.PositionalHonest.checkedMoving_cannot_overclaim' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.checkedMoving_cannot_overclaim
-
-/--
-info: @Effective.PositionalHonest.terms_realize_profiles : ∀ {Entry : Type} [inst : Denumerable Entry]
-  (p : Factoring.Profile),
-  ∃ M Γm V t, t.term.profile = p ∧ Effective.Profiles.Exact p (Log.PositionalGrammar.denote Bool t.term)
----
-info: 'Effective.PositionalHonest.terms_realize_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.PositionalHonest.terms_realize_profiles
-
-/--
 info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry)
   [Nonempty Context],
   ∃ φ,
@@ -2922,29 +3067,64 @@ info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Cl
 #flagship Effective.Necessity.drop_context_unsound
 
 /--
-info: @Effective.NormalForm.log_normal_form : ∀ {Entry X : Type} [inst : Primcodable Entry]
+info: @Effective.NormalForm.log_cert_mono_eq_once : ∀ {Entry X : Type} [inst : Primcodable Entry]
   (φ : Factoring.Record Entry → X → Prop),
   Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔
     ∃ A,
-      Factoring.Certifiable Effective.computable inferInstance A ∧
-        ∀ (w : Factoring.Record Entry) (ξ : X), φ w ξ ↔ ∃ u, Factoring.Ext u w ∧ A u ξ
+      Factoring.Certifiable Effective.computable inferInstance A ∧ φ = Factoring.once (Factoring.prefixGrowth Entry) A
 ---
-info: 'Effective.NormalForm.log_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NormalForm.log_cert_mono_eq_once' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.NormalForm.log_normal_form
+#flagship Effective.NormalForm.log_cert_mono_eq_once
 
 /--
-info: @Effective.NormalForm.incl_normal_form : ∀ {E X : Type} [inst : Primcodable E] (φ : Factoring.Record E → X → Prop),
+info: @Effective.NormalForm.incl_cert_mono_eq_once : ∀ {E X : Type} [inst : Primcodable E]
+  (φ : Factoring.Record E → X → Prop),
   Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.inclGrowth E) φ ↔
-    ∃ A,
-      Factoring.Certifiable Effective.computable inferInstance A ∧
-        ∀ (w : Factoring.Record E) (ξ : X), φ w ξ ↔ ∃ u, (∀ e ∈ u, e ∈ w) ∧ A u ξ
+    ∃ A, Factoring.Certifiable Effective.computable inferInstance A ∧ φ = Factoring.once (Factoring.inclGrowth E) A
 ---
-info: 'Effective.NormalForm.incl_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.NormalForm.incl_cert_mono_eq_once' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.NormalForm.incl_normal_form
+#flagship Effective.NormalForm.incl_cert_mono_eq_once
+
+/--
+info: @Effective.Language.Fold.primrec : ∀ {Entry : Type} [inst : Primcodable Entry] [inst_1 : DecidableEq Entry]
+  (c : Effective.Language.Fold Entry), Primrec fun w ↦ Log.Indexed.indexedFold c.M c.measure w 0 (List.length w)
+---
+info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.Fold.primrec
+
+/--
+info: @Effective.Language.Fold.test_primrec : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
+  (c : Effective.Language.Fold Entry) (v : c.N), PrimrecPred fun p ↦ p.1.1 = v
+---
+info: 'Effective.Language.Fold.test_primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.Fold.test_primrec
+
+/--
+info: @Effective.Language.codeLang_complete : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
+  [Nonempty X], Effective.Language.codeLang.Complete
+---
+info: 'Effective.Language.codeLang_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.codeLang_complete
+
+/--
+info: @Effective.Language.exact_presentation_computable : ∀ {Entry X : Type} [inst : Primcodable Entry]
+  [inst_1 : Primcodable X] [Nonempty X] (φ : Factoring.Claim Entry X),
+  ∃ t, t.den = φ ∧ Factoring.Profile.Exact inferInstance inferInstance (Factoring.prefixGrowth Entry) t.ty φ
+---
+info: 'Effective.Language.exact_presentation_computable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.exact_presentation_computable
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),

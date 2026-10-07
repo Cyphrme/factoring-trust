@@ -62,7 +62,7 @@ one that accepts everything.
 
 A polynomial instance needs two things beyond the fields here. First,
 certificates polynomially bounded in the record: `Certifiable` would bound the
-checker's witnesses, `Verifiable` the certificates completeness supplies, and
+checker's certificates, `Verifiable` the certificates completeness supplies, and
 the commitment the reflexive extension proof. Without the bound the ∃-closure
 of polynomial-time checkers is exactly the recursively enumerable sets, which
 is the computable stratum again: by Kleene's normal form every such set is the
@@ -109,6 +109,17 @@ structure Stratum.Closed (S : Stratum.{u}) : Prop where
   fn_pair : ∀ {α β γ : Type} {ea : S.Enc α} {eb : S.Enc β} {ec : S.Enc γ}
     {f : α → β} {g : α → γ},
     S.Fn ea eb f → S.Fn ea ec g → S.Fn ea (S.prod eb ec) (fun a => (f a, g a))
+
+/-- The stratum's verifier predicates are closed under `∨`. Kept apart from
+    `Stratum.Closed`: `Stratum` encodes pairs but not sums, so no general
+    stratum meets this from `Closed` alone (`CertifiableOr`,
+    `Core.Operations.Connectives`, is the record-level question this
+    answers at the verifier-predicate level), and the characterization never
+    needs it — only the calculus's `∨` rule does
+    (`certifiableOr_of_decOr`). -/
+def Stratum.DecOr (S : Stratum.{u}) : Prop :=
+  ∀ {α : Type} {ea : S.Enc α} {p q : α → Prop},
+    S.Dec ea p → S.Dec ea q → S.Dec ea (fun a => p a ∨ q a)
 
 /-- The oracle stratum: every predicate is a verifier and every map admissible. -/
 def oracle : Stratum.{0} where
@@ -170,8 +181,8 @@ theorem subsingleton_context_trivializes (hsub : ∀ ξ ξ' : X, ξ = ξ') :
 def Monotone (G : Growth R) (φ : R → X → Prop) : Prop :=
   ∀ w w' ξ, φ w ξ → G.grow w w' → φ w' ξ
 
-/-- `φ` is certifiable at `S`: a checker in `S`, over an encoded witness type,
-    reads the record alone and decides `φ` at every context. -/
+/-- `φ` is certifiable at `S`: a checker in `S`, over an encoded certificate
+    type, reads the record alone and decides `φ` at every context. -/
 def Certifiable (S : Stratum.{u}) (eR : S.Enc R) (φ : R → X → Prop) : Prop :=
   ∃ (W : Type) (eW : S.Enc W) (Chk : R → W → Prop),
     S.Dec (S.prod eR eW) (fun p => Chk p.1 p.2) ∧ ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t
@@ -188,7 +199,7 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
 A record whose contents are entries is a list of them (`Record`). The general
 results never ask that a record be a list. Those that quantify over entries
 do: that an entry is present in the record (`present`), what growth may erase
-(`Core.Parameters.Erasure`), Refutation's fact half (`Core.Owed.Cures`), and
+(`Core.Parameters.Erasure`), Refutation's fact half (`Core.Owed.Repairs`), and
 the lift, which reads a carried commitment's presence in a record
 (`Core.Carrying.Image`). They read the record's entries and nothing else of
 the list, and each holds over any growth of such records. -/
@@ -284,6 +295,9 @@ structure Profile where
   /-- Monotone. -/
   mono : Bool
   deriving DecidableEq
+
+/-- The full profile: every condition holds, nothing owed. -/
+abbrev Profile.full : Profile := ⟨true, true, true⟩
 
 /-- The profile of a conjunction or a disjunction: the coordinatewise meet. -/
 def Profile.meet (a b : Profile) : Profile := ⟨a.det && b.det, a.given && b.given, a.mono && b.mono⟩

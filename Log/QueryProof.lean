@@ -17,12 +17,12 @@ demonstration. Its certificate is the whole witnessing prefix, not succinct.
 The bounded, succinct scheme for this same claim — a certificate of at most
 `Nat.log2 b + 1` block summaries, each opened against the commitment through an
 **abstract** opening relation `openBlock`, is the window scheme
-(`Log.PositionalWindow.positionalWindowScheme`) at the binary cover and
+(`Log.Window.windowScheme`) at the binary cover and
 `a = 0`; it reaches every window `[a, b)`, not only `[0, b)`, and its prefix
 bound is `Log.Window.prefixScheme_certLen`. The block arithmetic it is built
 from (`Block`, `Decomposition`) lives in `Log.Window`, and the abstract
 relation `BlockOpener`, with its external hypotheses
-`OpeningSound`/`OpeningCompleteOn`, in `Log.PositionalWindow`, whose
+`OpeningSound`/`OpeningCompleteOn`, in `Log.WindowScheme`, whose
 interface section explains the opening relation's rationale; those modules
 are their only users. The fold monoid `FoldMonoid` and the
 list-homomorphic fold `foldAll` are `Log.Fold`'s; this module supplies `queryClaim`
@@ -87,7 +87,7 @@ further work — the constructed verifier IS the demonstration. Its certificate 
 generic one (`Record × Unit × Γ.VCProof`, over the checker
 `Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
 which is exactly why the concrete, bounded scheme is exhibited separately
-(`Log.PositionalWindow.positionalWindowScheme`). -/
+(`Log.Window.windowScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
     Verifiable oracle () Γ.C (prefixGrowth _).grow (queryClaim Γm μ finalize Context b v) :=
@@ -103,8 +103,8 @@ on `c` up to that point is already in hand. The measure is parametric in an abst
 `refutes : Entry → Bool`; this file does not model what refutation of a claim means,
 only that whether a given entry constitutes one is decidable per-entry — the semantics
 of `refutes` is the domain's business, kept out of this module exactly as
-`openBlock`'s soundness is kept external (`Log.PositionalWindow.OpeningSound`)
-rather than baked into `Log.PositionalWindow.BlockOpener`. -/
+`openBlock`'s soundness is kept external (`Log.Window.OpeningSound`)
+rather than baked into `Log.Window.BlockOpener`. -/
 
 /-- The refutation measure: an entry contributes itself when it refutes the claim under
     audit, nothing otherwise. Parametric in `refutes` — the abstract predicate is the
@@ -128,7 +128,7 @@ theorem refutationAbsence_enduring_exists [Nonempty Context] (refutes : Entry �
 
 /-! The bound on the number of block **openings** this instance's certificates carry
 (`Log.Window.refutationAbsence_certLen`) is the window scheme's prefix bound
-at this instance, stated with the scheme in `Log.PositionalWindow`.
+at this instance, stated with the scheme in `Log.WindowScheme`.
 
 ## The contrast — the same measure over the moving window
 

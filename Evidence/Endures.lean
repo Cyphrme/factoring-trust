@@ -1,106 +1,164 @@
 import Core
+import Log.Calculus
 import Evidence.Partition
 import Evidence.Realization
+import Evidence.Grounding
 
 /-!
-# Evidence.Endures — the artifact instance over the list model's claims
+# Evidence.Endures — the artifact instance over the calculus's terms
 
-`Evidence.Grades` grades the paper's sentences. This module grades claims of
-the list model instead: each part of an artifact carries a claim
-(`Factoring.Claim`) as its payload, and the domain's closure test asks that the
-claim endure: certifiable at a stratum `S`, hence determined
-(`Factoring.Certifiable.determined`), and monotone over prefix growth
-(`endures`). Two claims of the one model then meet, read at its two
-instances: that a part is closed, over the evidence record, and that the
-part's own claim endures, over the log. They meet in one direction only.
+`Evidence.Grades` grades the paper's sentences. This module grades parts of
+an artifact whose payload is a term of the log's calculus
+(`Factoring.Term`, built over the log's fold host, `Log.Calculus.foldHost`):
+each term carries its **calculated type** `Term.ty`, computed from its own
+form rather than declared. The domain's closing check is
+`Evidence.owesNothing Term.ty` (`Evidence.Grounding`): a part passes it
+exactly when its term's calculated type is full, so the term owes nothing.
+Two claims of the one model then meet, read at its two instances: that a
+part is closed, over the evidence record, and that the term it carries
+denotes a claim verifiable for good — certifiable at a stratum `S`, hence
+determined (`Factoring.Certifiable.determined`), and monotone over prefix
+growth. They meet in one direction only.
 
-* **Closed forces endurance** (`closed_endures`, and `standsOnSeeds_endures`
-  for a list of roots standing on its seeds): a part `classify` closes carries a claim
-  that is certifiable, hence determined, and monotone, because `classify`'s `closed`
-  branch is guarded by the closure test
-  (`Evidence.closed_passes_closureOk`).
-* **Endurance does not force closure** (`endures_not_closed`): an enduring
-  claim on a part with no evidence is `anonymous`. Endurance says a checker
-  exists; `closed` says, besides, that the part passes the domain's admission
-  check (`wellFormed`), that an admitted vouch and an admitted corroboration
-  are on record, and that every input beneath it is closed or a seed. The
-  first is a fact about the claim and the stratum, the rest facts about the
-  artifact and what has been submitted, and no strengthening of the
-  conditions supplies them.
+* **Closed forces verification for good** (`closed_endures`, and
+  `standsOnSeeds_endures` for a list of roots standing on its seeds): the
+  grade link (`Evidence.closed_iff_owes_nothing`) says a `closed` part's own
+  term owes nothing, `t.ty = Profile.full`; the calculus's own soundness
+  theorem (`Log.Calculus.full_endures`) says a full type denotes a claim
+  certifiable at `S`, hence determined, and monotone. Two lines, not a new
+  argument.
+* **The converse fails** (`endures_not_closed`): a term can owe nothing,
+  and so denote a claim verifiable for good, on a part with no evidence,
+  and that part is `anonymous`. Besides the full type, `closed` says that
+  the part passes the domain's admission check (`wellFormed`), that an
+  admitted vouch and an admitted corroboration are on record, and that
+  every input beneath it is closed or a seed. The type is computed from the
+  term's own form; the rest are facts about the artifact and what has been submitted, and no
+  strengthening of the calculated type supplies them. **By design, a part
+  whose term still owes a watcher is never closed**, whatever evidence is
+  recorded on it: no evidence changes the type the closing check reads.
 
-The bridge is this domain's, not the evidence record's: it holds because
-the domain chose endurance as its closure test. Under another domain's
-closure test, a closed part says nothing about the endurance of anything.
+That closed forces verification for good is this domain's, not the
+evidence record's: it holds because the domain chose `owesNothing Term.ty`
+as its closing check. Under another domain's closing check, a closed part
+says nothing about verification for good.
 
-## A classical domain
+## A computable domain
 
-`Evidence`'s closure test is meant to be mechanical, a computable `Bool`
-over the payload, so that `classify` evaluates. The three conditions are
-propositions about arbitrary claims, with no decision procedure in general,
-so `endures` decides its two classically (`Classical.propDecidable`) and is
-`noncomputable`. The theorems here are statements about `classify`'s verdicts;
-none of them is checked by evaluation.
+The calculated type is mechanical: `Term.ty` is a structural recursion over
+the term's own shape, so `classify` evaluates, with no classical decision
+of the semantic conditions. What links it to the semantic conditions
+(`Certifiable`, `Monotone`) is the calculus's own soundness theorem, proved
+once per host (`Factoring.Term.sound`) and specialized at the log
+(`Log.Calculus.full_endures`); it is not re-derived here.
 -/
 
 namespace Evidence.Endures
 
-open Factoring Evidence
+open Factoring Evidence Log.Calculus
 
 universe u
 
 variable {Entry Context Label Signer : Type} [DecidableEq Label]
-variable (S : Stratum.{u}) (eR : S.Enc (Record Entry))
+variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {eX : S.Enc Context}
+variable {L : Lang Entry Context eR eX} (hS : S.Closed)
 
-/-- The closure test: the part's claim endures, certifiable at `S` (hence
-    determined) and monotone over prefix growth, decided classically. -/
-noncomputable def endures (φ : Claim Entry Context) : Bool :=
-  @decide (Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ)
-    (Classical.propDecidable _)
+/-- **Closed forces verification for good.** A part that `classify`
+    closes, under the closing check `owesNothing Term.ty`, carries a term
+    whose calculated type the grade link (`Evidence.closed_iff_owes_nothing`)
+    reads, applied at the part itself (`Evidence.self_mem_depclosure`): the
+    term's type is full, so the calculus's soundness theorem
+    (`Log.Calculus.full_endures`) says it denotes a claim certifiable at `S`
+    and monotone; determination follows
+    (`Factoring.Certifiable.determined`). -/
+theorem closed_endures (wellFormed : Term (foldHost L hS) → Bool)
+    (labelOf : Term (foldHost L hS) → Label) (hOr : S.DecOr)
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {m : Node (Term (foldHost L hS))}
+    (h : classify wellFormed labelOf (owesNothing Term.ty) P σ m = .closed) :
+    ∃ i t inputs, m = .derived i t inputs ∧
+      Certifiable S eR t.den ∧ Monotone (prefixGrowth Entry) t.den := by
+  obtain ⟨hns, hall⟩ := (closed_iff_owes_nothing wellFormed labelOf Term.ty P σ m).mp h
+  obtain ⟨i, t, inputs, hm, hfull, _, _⟩ :=
+    (hall m (self_mem_depclosure m)).resolve_left (by simp [hns])
+  exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hfull⟩
 
-variable {S eR}
-
-/-- **Closed forces endurance.** A part that `classify` closes, under the
-    closure test `endures`, carries a claim that is certifiable at `S` and
-    monotone; determination follows (`Factoring.Certifiable.determined`). -/
-theorem closed_endures (wellFormed : Claim Entry Context → Bool)
-    (labelOf : Claim Entry Context → Label) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) {m : Node (Claim Entry Context)}
-    (h : classify wellFormed labelOf (endures S eR) P σ m = .closed) :
-    ∃ i φ inputs, m = .derived i φ inputs ∧
-      Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ := by
-  cases m with
-  | ground i s => exact absurd h (ground_never_closed _ _ _ P σ i s)
-  | derived i φ inputs =>
-      have hc := closed_passes_closureOk _ _ _ P σ i φ inputs h
-      exact ⟨i, φ, inputs, rfl, by simpa [endures] using hc⟩
-
-/-- **Standing on its seeds, every part endures.** Under `StandsOnSeeds as`,
-    every non-seed part `as` stands on carries an enduring claim
-    (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then `closed_endures`). -/
-theorem standsOnSeeds_endures (wellFormed : Claim Entry Context → Bool)
-    (labelOf : Claim Entry Context → Label) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) {as : List (Node (Claim Entry Context))}
-    (hT : StandsOnSeeds wellFormed labelOf (endures S eR) P σ as) :
-    ∀ m ∈ parts as, m.seed? = false → ∃ i φ inputs, m = .derived i φ inputs ∧
-      Certifiable S eR φ ∧ Monotone (prefixGrowth Entry) φ :=
-  fun m hm hs => closed_endures wellFormed labelOf P σ
+/-- **Standing on its seeds, every non-seed part carries a claim
+    verifiable for good.** Under `StandsOnSeeds as`, every non-seed part
+    `as` stands on carries a term whose claim is certifiable and monotone
+    (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then
+    `closed_endures`). -/
+theorem standsOnSeeds_endures (wellFormed : Term (foldHost L hS) → Bool)
+    (labelOf : Term (foldHost L hS) → Label) (hOr : S.DecOr)
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {as : List (Node (Term (foldHost L hS)))}
+    (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as) :
+    ∀ m ∈ parts as, m.seed? = false → ∃ i t inputs, m = .derived i t inputs ∧
+      Certifiable S eR t.den ∧ Monotone (prefixGrowth Entry) t.den :=
+  fun m hm hs => closed_endures hS wellFormed labelOf hOr hG P σ
     ((standsOnSeeds_iff_every_nonseed_closed _ _ _ P σ as).mp hT m hm hs)
 
-/-- **Endurance does not force closure.** The claim true everywhere endures at
-    the oracle stratum, yet a part carrying it with no evidence is
-    `anonymous`, under every well-formedness check, label, policy and set of
-    inputs: `established`
-    asks for an admitted vouch on record, and an empty record holds none. -/
+/-! ## The converse fails
+
+A trivial language at the oracle stratum: the oracle stratum makes every
+verifier predicate and every admissible map hold (`Factoring.oracle`), so a
+single fold code, tested by `True`, discharges `Lang`'s four theorems by
+`trivial`, no structure on the fold needed at all. -/
+
+def unitMonoid : Log.FoldMonoid Unit where
+  op _ _ := ()
+  e := ()
+  assoc _ _ _ := rfl
+  id_left _ := rfl
+  id_right _ := rfl
+
+def oracleLang (Entry Context : Type) :
+    @Log.Calculus.Lang Entry Context Factoring.oracle () () where
+  Code := Unit
+  N _ := Unit
+  eN _ := ()
+  M _ := unitMonoid
+  measure _ _ := ()
+  TCode _ := Unit
+  W _ _ := Unit
+  eW _ _ := ()
+  test _ _ := .log (fun _ => True)
+  fold_fn _ := trivial
+  test_dec _ _ := trivial
+  take_fn _ := trivial
+  len_dec _ := trivial
+
+def oracleHost (Entry Context : Type) :
+    Factoring.Host (Record Entry) Context (prefixGrowth Entry) Factoring.oracle () () :=
+  Log.Calculus.foldHost (oracleLang Entry Context) Factoring.oracle_closed
+
+/-- The structure-bearing presentation earning the full calculated type:
+    a program atom (given = true, by being written in the language), tested
+    `.log`, so determined, under ◆, so monotone — `Profile.full`,
+    whatever the test. Not `blind`: a blind presentation earns the weakest
+    type, ⟨false, false, false⟩ (`Log.Calculus.blind_kind`), the opposite of
+    what this example needs. -/
+def oracleTerm (Entry Context : Type) : Term (oracleHost Entry Context) :=
+  .once (.atom (.program () () .whole))
+
+/-- **Verification for good does not force a part closed.** The term above owes
+    nothing — it is written in a (trivial) language, so certifiable, and
+    wrapped under ◆, so monotone — yet a part carrying it with no evidence,
+    at the empty evidence record, is `anonymous` under every well-formedness
+    check, label, policy and set of inputs: `established` asks for an
+    admitted vouch on record, and an empty record holds none. -/
 theorem endures_not_closed :
-    ∃ φ : Claim Entry Context,
-      (Certifiable oracle () φ ∧ Monotone (prefixGrowth Entry) φ) ∧
-      ∀ (wellFormed : Claim Entry Context → Bool) (labelOf : Claim Entry Context → Label)
-        (P : Policy Signer) (i : Nat) (inputs : List (Node (Claim Entry Context))),
-        classify wellFormed labelOf (endures oracle ()) P [] (.derived i φ inputs) = .anonymous := by
-  refine ⟨fun _ _ => True, ⟨(oracle_certifiable_iff _).mpr fun _ _ _ => Iff.rfl,
-    fun _ _ _ h _ => h⟩, fun wellFormed labelOf P i inputs => ?_⟩
+    ∃ t : Term (oracleHost Entry Context),
+      owesNothing Term.ty t = true ∧
+      ∀ (wellFormed : Term (oracleHost Entry Context) → Bool)
+        (labelOf : Term (oracleHost Entry Context) → Label) (P : Policy Signer) (i : Nat)
+        (inputs : List (Node (Term (oracleHost Entry Context)))),
+        classify wellFormed labelOf (owesNothing Term.ty) P [] (.derived i t inputs) = .anonymous := by
+  refine ⟨oracleTerm Entry Context, rfl, fun wellFormed labelOf P i inputs => ?_⟩
   have hest : established wellFormed labelOf P ([] : EvidenceRecord Signer Label) i
-      (fun _ _ => True) = false := by simp [established]
+      (oracleTerm Entry Context) = false := by simp [established]
   simp [classify, hest]
 
 end Evidence.Endures

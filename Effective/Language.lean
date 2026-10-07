@@ -1,0 +1,285 @@
+import Effective.NonCertifiable
+import Log.Calculus
+
+/-!
+# Language — a language of the computable stratum
+
+`Log.Calculus` reads the C bit off an atom's form: an atom written in the
+stratum's language (`Log.Calculus.Lang`) earns it, and the language proves
+once that its folds are maps of the stratum and its tests verifier
+predicates. The interface alone does not make "written in the language" a
+matter of form, since a language's codes could carry proofs; a
+deep-embedded language does. This module gives one at the computable
+stratum (`lang`): its codes are an inductive syntax with an interpreter,
+and carry no proofs.
+
+* **Folds** (`Fold`): `last`, the last entry, if any (a last-wins monoid on
+  `Option Entry`), and `count e`, how many entries are `e` (addition on
+  `Nat`, `Log.countMonoid`). Each fold reads its entries without their index.
+* **Tests**: equality of the summary with a value of its carrier, a test
+  of the summary alone, with no certificate (`Unit`).
+
+Its two theorems are proved once, by cases on the codes: every fold is
+primitive recursive, a left fold of a primitive recursive combine over
+the record (`fold_primrec`), so `Computable` (`lang`'s `fold_fn`); and
+equality on a `Primcodable` carrier is primitive recursive (`test_dec`).
+
+It presents few claims. A complete language (`codeLang`) takes the
+identity fold and, for tests, partial recursive programs run for as many
+steps as the certificate gives, so that every claim certifiable given the
+context is a program atom (`codeLang_complete`), and the calculus's
+`exact_presentation` holds at this stratum non-vacuously
+(`exact_presentation_computable`).
+
+Two examples are written in it, and their types are calculated, not
+proved: "some entry is `e₀`" is ◆ of the last entry's
+being `e₀` over the whole record (`someEntry`, `someEntry_den`), typed
+full (`someEntry_ty`); and the count of `e` over the first `n` entries
+being `k` is a fixed window, typed full (`windowCount_ty`).
+-/
+
+namespace Effective.Language
+
+open Factoring Log Log.Indexed Log.Calculus
+
+variable {Entry X : Type}
+
+/-! ## The syntax and its interpreter -/
+
+/-- The fold codes: the last entry, or the count of one entry. -/
+inductive Fold (Entry : Type) where
+  | last
+  | count (e : Entry)
+
+/-- Each fold's carrier. -/
+def Fold.N : Fold Entry → Type
+  | .last => Option Entry
+  | .count _ => Nat
+
+/-- The last-wins monoid on `Option Entry`: the right summary wins when it
+    has an entry. -/
+def lastMonoid (Entry : Type) : FoldMonoid (Option Entry) where
+  op a b := b.or a
+  e := none
+  assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
+  id_left a := by cases a <;> rfl
+  id_right _ := rfl
+
+/-- Each fold's monoid. -/
+def Fold.M : (c : Fold Entry) → FoldMonoid c.N
+  | .last => lastMonoid Entry
+  | .count _ => countMonoid
+
+/-- Each fold's measure of an indexed entry; neither reads the index. -/
+def Fold.measure [DecidableEq Entry] : (c : Fold Entry) → Entry × Nat → c.N
+  | .last => fun p => some p.1
+  | .count e => fun p => (if p.1 = e then 1 else 0 : Nat)
+
+/-- The last-entry fold reads the last entry. -/
+theorem indexedFold_last (w : List Entry) :
+    indexedFold (lastMonoid Entry) (fun p => some p.1) w 0 w.length = w.getLast? := by
+  rw [indexedFold_whole (lastMonoid Entry) some]
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton l x _ =>
+    rw [foldAll_append, foldAll_singleton]
+    simp [lastMonoid]
+
+variable [Primcodable Entry]
+
+/-- Each carrier's encoding. -/
+@[reducible] def Fold.enc : (c : Fold Entry) → Primcodable c.N
+  | .last => inferInstanceAs (Primcodable (Option Entry))
+  | .count _ => inferInstanceAs (Primcodable Nat)
+
+/-! ## The language's two theorems -/
+
+/-- A fold whose combine and measure are primitive recursive is primitive
+    recursive. -/
+theorem fold_primrec {N : Type} [Primcodable N] (M : FoldMonoid N) {f : Entry → N}
+    (hop : Primrec₂ M.op) (hf : Primrec f) :
+    Primrec (fun w : List Entry => indexedFold M (fun p => f p.1) w 0 w.length) :=
+  (Primrec.list_foldl (σ := N) Primrec.id (Primrec.const M.e)
+      (hop.comp (Primrec.fst.comp Primrec.snd) (hf.comp (Primrec.snd.comp Primrec.snd))).to₂).of_eq
+    fun w => (indexedFold_whole M f w).symm
+
+/-- **Every coded test is primitive recursive**: equality of the summary
+    with a value of a `Primcodable` carrier, the certificate and the context
+    unread. -/
+theorem Fold.test_primrec [Primcodable X] (c : Fold Entry) (v : c.N) :
+    @PrimrecPred _ (@Primcodable.prod _ _ (@Primcodable.prod _ _ c.enc _) _)
+      (fun p : (c.N × Unit) × X => p.1.1 = v) :=
+  letI := c.enc
+  Primrec.eq.comp (Primrec.fst.comp Primrec.fst) (Primrec.const v)
+
+section Small
+
+variable [DecidableEq Entry]
+
+/-- **Every coded fold is primitive recursive**, by cases on the code. -/
+theorem Fold.primrec : (c : Fold Entry) →
+    @Primrec _ _ _ c.enc (fun w => indexedFold c.M c.measure w 0 w.length)
+  | .last => fold_primrec (lastMonoid Entry)
+      ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
+        cases p.2 <;> rfl)
+      Primrec.option_some
+  | .count e => fold_primrec countMonoid Primrec.nat_add
+      (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e)) (Primrec.const 1)
+        (Primrec.const 0))
+
+variable [Primcodable X]
+
+/-- **The language of the computable stratum**: the fold codes, equality
+    tests, and the two theorems proved once over the codes. -/
+def lang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record Entry))
+    (inferInstance : Primcodable X) where
+  Code := Fold Entry
+  N := Fold.N
+  eN := Fold.enc
+  M := Fold.M
+  measure := Fold.measure
+  TCode := Fold.N
+  W _ _ := Unit
+  eW _ _ := inferInstance
+  test _ v := .log (·.1 = v)
+  fold_fn c := letI := c.enc; (Fold.primrec c).to_comp
+  test_dec c v := letI := c.enc; (Fold.test_primrec (X := X) c v).computablePred
+  take_fn n := (Primrec.list_take.comp (Primrec.const n) Primrec.id).to_comp
+  len_dec n := (Primrec.nat_le.comp (Primrec.const n) Primrec.list_length).computablePred
+
+/-! ## The running examples -/
+
+/-- "Some entry is `e₀`", written in the language: ◆ of the last entry's
+    being `e₀`, over the whole record. -/
+def someEntry (e₀ : Entry) : Term (foldHost (lang (Entry := Entry) (X := X)) computable_closed) :=
+  .once (.atom (.program (Fold.last : Fold Entry) (some e₀ : Option Entry) .whole))
+
+/-- It denotes presence: `e₀` is an entry of the record. -/
+theorem someEntry_den (e₀ : Entry) : (someEntry (X := X) e₀).den = fun w _ => e₀ ∈ w := by
+  rw [← exists_is_once_last e₀]
+  show once _ (fun w ξ => ∃ k : Unit,
+    foldClaim (lastMonoid Entry) (fun p => some p.1) ((Test.log (·.1 = some e₀)).at k) .whole w ξ) = _
+  congr 1
+  funext w ξ
+  refine propext ⟨fun ⟨_, h⟩ => ?_, fun h => ⟨(), ?_⟩⟩ <;>
+    simp only [foldClaim_whole_iff, Test.eval, indexedFold_last] at h ⊢ <;> exact h
+
+/-- Its calculated type is full: it is verifiable for good, by form. -/
+theorem someEntry_ty (e₀ : Entry) : (someEntry (X := X) e₀).ty = Profile.full := rfl
+
+/-- The count of `e` over the first `n` entries is `k`, written in the
+    language over a fixed window; its calculated type is full. -/
+theorem windowCount_ty (e : Entry) (n k : Nat) :
+    (Term.atom (H := foldHost (lang (Entry := Entry) (X := X)) computable_closed)
+      (.program (Fold.count e) (k : Nat) (.fixed n))).ty = Profile.full := rfl
+
+end Small
+
+/-! ## A complete language
+
+`lang` presents few claims: its tests are equalities. A language complete
+for the stratum (`Log.Calculus.Lang.Complete`) must present every claim
+certifiable given the context, every Σ⁰₁ claim of the record and the
+context, and at this stratum one does (`codeLang`). Its one fold is the
+identity, folding the record to itself; its tests are partial recursive
+programs (`Nat.Partrec.Code`), run on the encoding of the record alone (a
+log test) or of the record and the context (a world test) for as many steps
+as the certificate gives (`Code.evaln`, primitive recursive). A program atom
+then says the program halts on the record, and every Σ⁰₁ claim is the
+halting set of some program (`rePred_code`, through Mathlib's
+`Code.exists_code`), so every certifiable claim is presented, with a log
+test wherever it is determined (`codeLang_complete`). The calculus loses no
+claim at this stratum (`exact_presentation_computable`). -/
+
+open Nat.Partrec (Code)
+
+/-- A program halts on an input exactly when some step count suffices. -/
+theorem exists_evaln_iff (e : Code) (n : ℕ) :
+    (∃ k, (Code.evaln k e n).isSome = true) ↔ (Code.eval e n).Dom := by
+  constructor
+  · rintro ⟨k, hk⟩
+    obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp hk
+    exact Part.dom_iff_mem.mpr ⟨x, Code.evaln_sound hx⟩
+  · intro h
+    obtain ⟨x, hx⟩ := Part.dom_iff_mem.mp h
+    obtain ⟨k, hk⟩ := Code.evaln_complete.mp hx
+    exact ⟨k, Option.isSome_iff_exists.mpr ⟨x, hk⟩⟩
+
+/-- **A recursively enumerable predicate is a program's halting set**, read
+    on its argument's encoding. -/
+theorem rePred_code {α : Type} [Primcodable α] {p : α → Prop} (hp : REPred p) :
+    ∃ e : Code, ∀ a, p a ↔ ∃ k, (Code.evaln k e (Encodable.encode a)).isSome = true := by
+  obtain ⟨e, he⟩ := Code.exists_code.1 hp
+  refine ⟨e, fun a => ?_⟩
+  rw [exists_evaln_iff, he]
+  simp only [Encodable.encodek, Part.coe_some, Part.bind_some, Part.map_Dom]
+  exact ⟨fun h => ⟨h, trivial⟩, fun ⟨h, _⟩ => h⟩
+
+/-- A step-bounded run of a program on a primitive recursive input is a
+    primitive recursive predicate of its argument. -/
+theorem evaln_primrecPred {α : Type} [Primcodable α] (e : Code) {k : α → ℕ} {n : α → ℕ}
+    (hk : Primrec k) (hn : Primrec n) :
+    PrimrecPred (fun a => (Code.evaln (k a) e (n a)).isSome = true) :=
+  Primrec.eq.comp (Primrec.option_isSome.comp
+    (Code.primrec_evaln.comp (Primrec.pair (Primrec.pair hk (Primrec.const e)) hn)))
+    (Primrec.const true)
+
+variable [Primcodable X]
+
+/-- **A complete language of the computable stratum.** One fold, the
+    identity; a test is a program, run on the record (`Sum.inl`, a log
+    test) or on the record and the context (`Sum.inr`), and its certificate
+    is a step count within which the program halts. -/
+def codeLang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record Entry))
+    (inferInstance : Primcodable X) where
+  Code := Unit
+  N _ := Record Entry
+  eN _ := inferInstance
+  M _ := listMonoid Entry
+  measure _ p := [p.1]
+  TCode _ := Code ⊕ Code
+  W _ _ := ℕ
+  eW _ _ := inferInstance
+  test _
+    | .inl e => .log (fun q => (Code.evaln q.2 e (Encodable.encode q.1)).isSome = true)
+    | .inr e => .world (fun q ξ => (Code.evaln q.2 e (Encodable.encode (q.1, ξ))).isSome = true)
+  fold_fn _ := Computable.id.of_eq fun w => by rw [indexedFold_list, List.take_length]; rfl
+  test_dec _
+    | .inl e => (evaln_primrecPred e (Primrec.snd.comp Primrec.fst)
+        (Primrec.encode.comp (Primrec.fst.comp Primrec.fst))).computablePred
+    | .inr e => (evaln_primrecPred e (Primrec.snd.comp Primrec.fst)
+        (Primrec.encode.comp (Primrec.pair (Primrec.fst.comp Primrec.fst) Primrec.snd))).computablePred
+  take_fn n := (Primrec.list_take.comp (Primrec.const n) Primrec.id).to_comp
+  len_dec n := (Primrec.nat_le.comp (Primrec.const n) Primrec.list_length).computablePred
+
+/-- **`codeLang` is complete**: every claim certifiable given the context is
+    a program atom over the whole record, its program halting exactly on
+    the claim's instances, with a log test where the claim is determined. -/
+theorem codeLang_complete [Nonempty X] : (codeLang (Entry := Entry) (X := X)).Complete := by
+  intro φ hφ
+  by_cases hd : Determined φ
+  · obtain ⟨ξ₀⟩ := ‹Nonempty X›
+    have hc : Certifiable computable (inferInstance : Primcodable (Record Entry)) φ :=
+      (certifiable_iff_det_given_at computable_closed _).mpr ⟨hd, hφ⟩
+    obtain ⟨e, he⟩ := rePred_code (NonCertifiable.certifiable_rePred hc ξ₀)
+    refine ⟨(), .inl e, fun _ => rfl, funext fun w => funext fun ξ => propext ?_⟩
+    show (∃ k, foldClaim (listMonoid Entry) (fun p => [p.1]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
+    simp only [foldClaim_list, Test.eval]
+    exact (he w).symm.trans (hd w ξ₀ ξ)
+  · obtain ⟨e, he⟩ := rePred_code (NonCertifiable.certifiable_rePred hφ ())
+    refine ⟨(), .inr e, fun h => absurd h hd, funext fun w => funext fun ξ => propext ?_⟩
+    show (∃ k, foldClaim (listMonoid Entry) (fun p => [p.1]) (Test.at _ k) .whole w ξ) ↔ φ w ξ
+    simp only [foldClaim_list, Test.eval]
+    exact (he (w, ξ)).symm
+
+/-- **No claim is lost at the computable stratum**: `exact_presentation` at
+    the complete language `codeLang`. Every claim of the log has a
+    presentation whose calculated type is exactly its profile. -/
+theorem exact_presentation_computable [Nonempty X] (φ : Claim Entry X) :
+    ∃ t : Term (foldHost (codeLang (Entry := Entry) (X := X)) computable_closed), t.den = φ ∧
+      Profile.Exact (S := computable) (inferInstance : Primcodable (Record Entry))
+        (inferInstance : Primcodable X)
+        (prefixGrowth Entry) t.ty φ :=
+  exact_presentation computable_closed codeLang_complete φ
+
+end Effective.Language
