@@ -12,7 +12,7 @@ import Core.Operations.AtTheLog
 import Core.Owed.Owes
 import Core.Owed.NonCrossing
 import Core.Owed.DesignReduction
-import Core.Owed.Cures
+import Core.Owed.Repairs
 import Core.Owed.AtTheLog
 import Core.Owed.Calculus
 import Core.Carrying.Conservation
@@ -99,7 +99,7 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).
-* `Core.Owed.Cures` — two repairs or trust owed (`repair_determination`,
+* `Core.Owed.Repairs` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the closure of growth
   (`Growth.star`) and the best repairs; ◆, the reflector onto the monotone
   claims (`once`), left adjoint to their inclusion (`once_least`) and sound

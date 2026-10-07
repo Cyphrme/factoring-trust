@@ -1,4 +1,4 @@
-import Core.Owed.Cures
+import Core.Owed.Repairs
 
 /-!
 # Evidence — Items: the evidence record and its two species

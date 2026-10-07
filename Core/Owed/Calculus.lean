@@ -1,4 +1,4 @@
-import Core.Owed.Cures
+import Core.Owed.Repairs
 import Core.Operations.Connectives
 
 /-!
@@ -13,7 +13,7 @@ that whenever an atom's profile sets a bit, the condition that bit names
 holds of the atom's denotation.
 
 A **term** (`Term`) over a host is built from its atoms by `∧`, `∨` and ◆
-(`once`, `Core.Owed.Cures`); negation is not a term-former here — it lives in
+(`once`, `Core.Owed.Repairs`); negation is not a term-former here — it lives in
 an atom's own test, where the host that builds the atom chooses whether to
 carry it. A term's denotation (`Term.den`) is the connectives read
 pointwise; its calculated type (`Term.ty`) is the atom's profile at a leaf,

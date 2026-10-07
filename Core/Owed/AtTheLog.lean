@@ -1,4 +1,4 @@
-import Core.Owed.Cures
+import Core.Owed.Repairs
 import Core.Verification.AtTheLog
 
 /-!
@@ -7,7 +7,7 @@ import Core.Verification.AtTheLog
 Prefix growth's strict closure (`StrictStar (prefixGrowth Entry)`) is well
 founded: strict growth strictly lengthens the record (`prefix_strict_wf`),
 so no infinite strictly-descending chain of prefixes exists. The anchor
-interval (`Core.Owed.Cures.anchors_interval`) therefore applies to every
+interval (`Core.Owed.Repairs.anchors_interval`) therefore applies to every
 monotone claim of the log, reading its anchor sets as exactly
 `[min φ, φ]` (`log_anchors_interval`).
 -/
