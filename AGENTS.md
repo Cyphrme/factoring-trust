@@ -57,8 +57,9 @@ is wrong for this artifact.
   (`Log/Calculus.lean`), whose atoms earn certifiability by being written
   in the stratum's language — at the computable stratum a deep-embedded
   one, and a complete one at which every claim is typed exactly
-  (`Effective/Language.lean`) — and bounded by the boundary theorem
-  (`Log.Boundary.representation`).
+  (`Effective/Language.lean`) — and characterized by the boundary theorem
+  (`Log.BoundaryIff.boundary_iff`): a non-over-revealing recombining scheme
+  exists exactly when the answers compose.
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
   evidence record growing by inclusion. Its law is Grounding: the seeds are

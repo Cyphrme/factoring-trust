@@ -56,11 +56,11 @@ language exists, `Effective.Language.codeLang_complete`), and a full type
 is verification for good (`Log.Calculus.full_endures`). At a closed
 stratum whose growth closure is certifiable, a claim that holds for good is
 ◆ of a certifiable claim (`Factoring.cert_mono_eq_once`), so presence
-anywhere in the record is typed to hold for good by being written as ◆ of the last
-entry (`Log.Calculus.exists_is_once_last`). The calculus is bounded by the
-boundary theorem: any sound, complete, non-over-revealing window scheme's
-query is a finalized fold over indexed entries
-(`Log.Boundary.representation`).
+anywhere in the record is typed to hold for good by being written as ◆ of
+the last entry (`Log.Calculus.exists_is_once_last`). The calculus is
+characterized by the boundary theorem (`Log.BoundaryIff.boundary_iff`): a
+non-over-revealing recombining scheme exists exactly when the answers
+compose.
 
 ## Small certificates: a genus
 

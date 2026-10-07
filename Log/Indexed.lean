@@ -16,15 +16,15 @@ gives back the raw fold (`indexedFold_raw`), so nothing the raw fold proves
 is lost.
 
 A summary typed by its window's endpoints, with composition only along
-adjacent windows, loses nothing by being stated this way. Its windows are
-the arrows of a category whose objects are positions; adjoining a unit and
-an absorbing zero, and composing two arrows where their windows are
-adjacent and to zero elsewhere, makes the category a monoid (its
-consolidation: B. Tilson, *Categories as algebra*, J. Pure Appl. Algebra
-48, 1987), and the fold over a nonempty window's indexed entries in that
-monoid is the window's typed summary, read as its arrow. The window schemes
-and the boundary theorem are therefore stated over a fold monoid and
-indexed entries.
+adjacent windows, is a category whose objects are positions and whose
+arrows are windows. Consolidation makes such a category a monoid, by
+adjoining a unit and an absorbing zero and composing two arrows where their
+windows are adjacent and to zero elsewhere (credit: B. Tilson, *Categories
+as algebra*, J. Pure Appl. Algebra 48, 1987), and `Log.BoundaryIff`'s
+consolidated answer monoid is the instance this development builds. The
+window schemes and the boundary theorem are stated over a fold monoid and
+indexed entries; how the endpoint-typed form corresponds to them is cited
+here, not mechanized.
 
 ## What is cited, and what is this module's own
 

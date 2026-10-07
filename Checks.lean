@@ -164,10 +164,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   sound (`Term.sound`), best at ◆ (`once_rule_best`) and incomplete
   (`no_exact_rule`); every claim has an exactly typed presentation over a
   complete language (`Log.Calculus.exact_presentation`; at the computable
-  stratum, `Effective.Language.exact_presentation_computable`), a blind one is
-  typed as owing everything (`Log.Calculus.blind_kind`), a full type
+  stratum, `Effective.Language.exact_presentation_computable`), a blind
+  one is typed as owing everything (`Log.Calculus.blind_kind`), a full type
   verifies for good (`Log.Calculus.full_endures`), and the calculus is
-  bounded by `Log.Boundary.representation`.
+  characterized by `Log.BoundaryIff.boundary_iff`: a non-over-revealing
+  recombining scheme exists exactly when the answers compose.
 * *atom*: `Log.Calculus.FAtom`, a fold of a window of the record through a
   monoid with a test of its summary, written in the language of the
   stratum (`program`) or raw (`raw`); its profile is read off its form

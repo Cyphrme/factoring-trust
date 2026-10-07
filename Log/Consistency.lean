@@ -252,7 +252,10 @@ theorem compactPrefixScheme_certLen (Context : Type) (comb : Dg → Dg → Dg) (
 
 /-- The opener opens, at each block, a compact range of that block: what a
     summary typed by its block's endpoints carries by its type. The honest
-    opener does (`honestOpener_opensRanges`). -/
+    opener does (`honestOpener_opensRanges`). It is not implied by
+    `OpeningSound`, which speaks only at commitments of the form `Γ.C w`;
+    at those it holds, every opened summary being a true fold
+    (`compactFold_valid`). -/
 def OpensRanges (Op : BlockOpener Comm (Peaks Dg)) : Prop :=
   ∀ h blk m, Op.openBlock h blk m → ValidCompact m.1 blk.1 (blk.1 + blk.2)
 
