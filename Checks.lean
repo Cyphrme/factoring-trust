@@ -5,6 +5,7 @@ import Evidence
 import Checks.Roots
 import Checks.Laws
 import Checks.AxiomScan
+import Checks.Hypotheses
 import Checks.ListsOnly
 import Checks.Directions
 import Checks.CorePath
@@ -3481,6 +3482,171 @@ info: every project declaration uses at most propext, Classical.choice, Quot.sou
 -/
 #guard_msgs in
 #axiom_scan
+
+/-! ## The trust-escape scan
+
+`opaque`, `unsafe`, `@[extern]` and `@[implemented_by]` each swap a
+declaration's checked content for something the kernel takes on faith, the
+same way a foreign axiom would; `#trust_escape_scan` (`Checks.AxiomScan`)
+fails the build on any of the four in a project module. -/
+
+/--
+info: no opaque, unsafe, @[extern] or @[implemented_by] declarations anywhere in this project
+-/
+#guard_msgs in
+#trust_escape_scan
+
+/-! ## The hypothesis registry
+
+A strict accounting of every flagship's own hypotheses (`Checks.Hypotheses`):
+each head registered once, by class, against the extraction `[OM12]`
+records and `[OM13]`, `[OM15]` rule on. The scan below (`#hypothesis_scan`)
+fails the build the moment a flagship carries a head this list does not
+name. -/
+
+-- Class (a): former grants, now parameters.
+register_hypothesis Factoring.Commitment grant
+register_hypothesis Factoring.Commitment.sound grant
+register_hypothesis Factoring.Commitment.complete grant
+register_hypothesis Factoring.Binding necessary Factoring.binding_needed
+register_hypothesis Factoring.Growth grant
+register_hypothesis Factoring.Growth.refl standard
+  "A snapshot is a growth of itself; Growth.refl."
+register_hypothesis Log.Window.OpeningSound grant
+register_hypothesis Log.Window.OpeningCompleteOn grant
+register_hypothesis Log.Consistency.PeakBinding grant
+register_hypothesis Log.Width.PointSound grant
+register_hypothesis Log.Width.PointComplete grant
+register_hypothesis Log.Boundary.UnitNonOverRevealing grant
+register_hypothesis Log.CompactRange.ValidCompact grant
+register_hypothesis Log.Calculus.Lang discharged Effective.Language.codeLang_complete
+register_hypothesis Log.Calculus.Lang.fold_fn discharged Effective.Language.codeLang_complete
+register_hypothesis Log.Calculus.Lang.test_dec discharged Effective.Language.codeLang_complete
+register_hypothesis Log.Calculus.Lang.take_fn discharged Effective.Language.codeLang_complete
+register_hypothesis Log.Calculus.Lang.len_dec discharged Effective.Language.codeLang_complete
+register_hypothesis Log.Calculus.Lang.Complete discharged Effective.Language.codeLang_complete
+register_hypothesis Log.FoldMonoid standard
+  "A hand-rolled monoid (op, e, assoc, id_left, id_right); standard algebra."
+register_hypothesis Log.FoldMonoid.assoc standard "A monoid law."
+register_hypothesis Log.FoldMonoid.id_left standard "A monoid law."
+register_hypothesis Log.FoldMonoid.id_right standard "A monoid law."
+register_hypothesis Factoring.Host definitional
+register_hypothesis Factoring.Host.det_sound definitional
+register_hypothesis Factoring.Host.given_sound definitional
+register_hypothesis Factoring.Host.mono_sound definitional
+
+-- Class (b): other hypotheses.
+register_hypothesis Factoring.Stratum.Closed standard
+  "closure of a verifier class under reindexing, ∧, composition and \
+   pairing; a primary doctrine, every Kleene class meets it."
+register_hypothesis Factoring.Stratum.Fn standard
+  "a hash family and a commitment scheme are efficiently computable by \
+   definition (J. Katz, Y. Lindell, Introduction to Modern Cryptography, \
+   the definitions of hash functions and commitment schemes); sufficient, \
+   not necessary (a commitment carrying a computable copy of the record \
+   admits the verifier without itself being computable)."
+register_hypothesis Factoring.Stratum.Dec standard
+  "verification is an efficient algorithm by definition (Katz–Lindell, \
+   as above) for the extension check; sufficient, not necessary. The \
+   decided-equality use of the same field is additionally discharged at \
+   every stratum the development instantiates: trivially at the oracle, \
+   and at the computable stratum by computable_dec_eq."
+register_hypothesis Factoring.Stratum.DecOr standard
+  "a primitive sufficient condition for CertifiableOr (certifiableOr_of_decOr); \
+   met at both strata."
+register_hypothesis Factoring.CertifiableOr necessary Factoring.or_needed
+register_hypothesis WellFounded discharged Factoring.prefix_strict_wf
+register_hypothesis Factoring.Reflexive standard
+  "a snapshot is a growth of itself; Growth.refl."
+register_hypothesis Factoring.Transitive argued
+  "prefix and inclusion growth are transitive; used only by the lifting chain."
+register_hypothesis Factoring.Setting.Premises definitional
+register_hypothesis Log.Boundary.QueryLocal definitional
+register_hypothesis Factoring.ErasesNothing definitional
+register_hypothesis Factoring.Cover definitional
+register_hypothesis Factoring.ReadsLift definitional
+register_hypothesis Factoring.Incl definitional
+register_hypothesis Nonempty standard
+  "with one context, determination is trivial and the impossibility \
+   witnesses cannot exist; necessary in kind."
+register_hypothesis DecidableEq standard "data are decidable at the computable stratum."
+register_hypothesis Primcodable standard "data are encodable at the computable stratum."
+register_hypothesis Denumerable standard "data are encodable at the computable stratum."
+register_hypothesis Inhabited argued
+  "Lean-only, not a mathematical hypothesis; [OM13] item 4 argues it is \
+   removable by a case split on Nonempty Entry — not carried out this round."
+register_hypothesis Preorder standard
+  "the growth read off a preorder (adequacy); any preorder is one instance."
+register_hypothesis TopologicalSpace standard
+  "the ambient space adequacy reads openness in."
+register_hypothesis Topology.IsUpperSet standard
+  "Mathlib's own Alexandrov topology of a preorder; independent of this \
+   development, after Smyth, Abramsky and Vickers."
+
+-- Non-vacuity: a pinned flagship witnessing each bundle, where one exists.
+register_witness Log.Window.OpeningSound Log.Window.honestOpener_sound
+register_witness Log.Window.OpeningCompleteOn Log.Window.honestOpener_complete
+register_witness Factoring.Stratum.Closed Factoring.oracle_closed
+register_witness Factoring.Stratum.Closed Effective.computable_closed
+register_witness Log.Calculus.Lang Effective.Language.codeLang_complete
+register_witness Log.Calculus.Lang.Complete Effective.Language.codeLang_complete
+register_witness WellFounded Factoring.prefix_strict_wf
+register_witness Factoring.Binding Factoring.prefix_commitment_binds
+
+/--
+info: Factoring.Commitment: 60 — Factoring.enduringVerifier_sound, Factoring.characterization, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live
+Factoring.Commitment.sound: 60 — Factoring.enduringVerifier_sound, Factoring.characterization, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live
+Factoring.Commitment.complete: 60 — Factoring.enduringVerifier_sound, Factoring.characterization, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live
+Factoring.Binding: 7 — Factoring.snapshot, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_hidden_oracle_eq, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_oracle_eq, Factoring.verdictAt_local, Factoring.verdicts_iff_profile; witness Factoring.prefix_commitment_binds
+Factoring.Growth: 54 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.enduringVerifier_sound, Factoring.characterization, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
+Factoring.Growth.refl: 54 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.enduringVerifier_sound, Factoring.characterization, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
+Log.Window.OpeningSound: 5 — Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Consistency.compactWindow_representation, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted; witness Log.Window.honestOpener_sound
+Log.Window.OpeningCompleteOn: 7 — Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.accepted_verifies, Log.Consistency.compactWindow_representation, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted; witness Log.Window.honestOpener_complete
+Log.Consistency.PeakBinding: 1 — Log.Consistency.extends_of_accepted
+Log.Width.PointSound: 1 — Log.Width.pointScheme_enduringSound
+Log.Width.PointComplete: 2 — Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost
+Log.Boundary.UnitNonOverRevealing: 1 — Log.Boundary.representation_flat
+Log.CompactRange.ValidCompact: 1 — Log.CompactRange.ValidCompact.prefix_length_le
+Log.Calculus.Lang: 7 — Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind, Log.Calculus.blind_den, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Evidence.Endures.closed_endures; witness Effective.Language.codeLang_complete
+Log.Calculus.Lang.fold_fn: 7 — Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind, Log.Calculus.blind_den, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Evidence.Endures.closed_endures
+Log.Calculus.Lang.test_dec: 7 — Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind, Log.Calculus.blind_den, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Evidence.Endures.closed_endures
+Log.Calculus.Lang.take_fn: 7 — Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind, Log.Calculus.blind_den, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Evidence.Endures.closed_endures
+Log.Calculus.Lang.len_dec: 7 — Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind, Log.Calculus.blind_den, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Evidence.Endures.closed_endures
+Log.Calculus.Lang.Complete: 1 — Log.Calculus.exact_presentation; witness Effective.Language.codeLang_complete
+Log.FoldMonoid: 11 — Log.Indexed.isLocalHom_iff_fold, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.BoundaryIff.foldQuery_answersCompose, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.OffImage.windowScheme_not_imageSound
+Log.FoldMonoid.assoc: 11 — Log.Indexed.isLocalHom_iff_fold, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.BoundaryIff.foldQuery_answersCompose, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.OffImage.windowScheme_not_imageSound
+Log.FoldMonoid.id_left: 11 — Log.Indexed.isLocalHom_iff_fold, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.BoundaryIff.foldQuery_answersCompose, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.OffImage.windowScheme_not_imageSound
+Log.FoldMonoid.id_right: 11 — Log.Indexed.isLocalHom_iff_fold, Log.Boundary.representation, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.BoundaryIff.foldQuery_answersCompose, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.OffImage.windowScheme_not_imageSound
+Factoring.Host: 2 — Factoring.Term.sound, Factoring.all_full
+Factoring.Host.det_sound: 2 — Factoring.Term.sound, Factoring.all_full
+Factoring.Host.given_sound: 2 — Factoring.Term.sound, Factoring.all_full
+Factoring.Host.mono_sound: 2 — Factoring.Term.sound, Factoring.all_full
+Factoring.Stratum.Closed: 29 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.certifiable_iff_det_given_at, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdicts_iff_profile, Factoring.stratum_face, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.repair_certifiable, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.conservation_certifiable_iff, Log.Calculus.FAtom.given_sound, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Log.Calculus.no_exact_profile_rule, Evidence.Endures.closed_endures; witness Factoring.oracle_closed
+Factoring.Stratum.Fn: 17 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.conservation_certifiable_iff, Factoring.conservation_certifiable_iff
+Factoring.Stratum.Dec: 22 — Factoring.characterization, Factoring.snapshot, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdictAt_local, Factoring.verdictAt_local, Factoring.verdicts_iff_profile, Factoring.verdicts_iff_profile, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule
+Factoring.Stratum.DecOr: 2 — Log.Calculus.full_endures, Evidence.Endures.closed_endures
+Factoring.CertifiableOr: 3 — Factoring.Profile.Holds.or, Factoring.Term.sound, Log.Calculus.no_exact_profile_rule
+WellFounded: 1 — Factoring.anchors_interval; witness Factoring.prefix_strict_wf
+Factoring.Reflexive: 5 — Factoring.Verifiable.collapse, Factoring.Verifiable.determined, Factoring.Verifiable.certifiable, Factoring.determination_face, Factoring.repair_determination
+Factoring.Transitive: 2 — Factoring.binding_iff_antisymm, Factoring.divergence_monotone
+Factoring.Setting.Premises: 4 — Factoring.verdictAt_iff_live, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only
+Log.Boundary.QueryLocal: 4 — Log.Boundary.representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme
+Factoring.ErasesNothing: 2 — Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound
+Factoring.Cover: 1 — Factoring.three_cover_unique
+Factoring.ReadsLift: 1 — Factoring.forced_of_readsLift
+Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.classify_rank_monotone, Evidence.owedCount_anti, Evidence.inflated_anti, Evidence.accommodated_mono
+Nonempty: 13 — Factoring.sound_undominated_iff, Factoring.complete_undominated_iff, Factoring.presence_endures_iff_erases_nothing, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Log.Consistency.extends_of_accepted, Log.Calculus.exact_presentation, Evidence.discharges_nonvacuous, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable
+DecidableEq: 35 — Evidence.vouched_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.seed_mem_openSurface, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.linRealization, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.endures_not_closed, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Effective.Language.Fold.primrec
+Primcodable: 23 — Effective.computable_dec_eq, Effective.characterization, Effective.characterization, Effective.characterization, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Necessity.drop_permanence, Effective.Necessity.drop_context_unsound, Effective.NormalForm.log_cert_mono_eq_once, Effective.NormalForm.incl_cert_mono_eq_once, Effective.Language.Fold.primrec, Effective.Language.Fold.test_primrec, Effective.Language.Fold.test_primrec, Effective.Language.codeLang_complete, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.exact_presentation_computable, Effective.NoBestRepair.no_least_above, Effective.NoBestRepair.no_greatest_below
+Denumerable: 13 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verdict_patterns, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
+Inhabited: 6 — Log.Window.list_not_foldBounded, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme, Log.OffImage.windowScheme_not_imageSound
+Preorder: 1 — Effective.verifiable_iff_isOpen
+TopologicalSpace: 1 — Effective.verifiable_iff_isOpen
+Topology.IsUpperSet: 1 — Effective.verifiable_iff_isOpen
+-/
+#guard_msgs in
+#hypothesis_scan
+
 
 /-! ## The structural gates
 

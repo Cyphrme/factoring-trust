@@ -164,7 +164,10 @@ build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
 general `Core` module uses the list model, when a law's pinned dependencies
 move, when a direction the development claims is reversed, or when the
 headline's import closure is no longer the core path the front matter
-names. A change that adds a flagship
+names, when a flagship carries a hypothesis the registry has not classified
+(`Checks/Hypotheses.lean`'s `#hypothesis_scan`), or when a project
+declaration is `opaque`, `unsafe`, `@[extern]` or `@[implemented_by]`
+(`#trust_escape_scan`). A change that adds a flagship
 adds its pin there. The paper's declaration appendix is generated:
 `python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
 current.

@@ -5,6 +5,8 @@ import Evidence
 import Checks.Roots
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
+import Lean.Compiler.ExternAttr
+import Lean.Compiler.ImplementedByAttr
 
 /-!
 # Checks.AxiomScan — the project-wide axiom footprint
@@ -123,9 +125,67 @@ elab "#axiom_scan" : command => do
     throwError m!"axiom_scan: {offenders.size} project declaration(s) depend on a foreign axiom:\n\
       {MessageData.joinSep lines "\n"}"
 
+/-- The flagship registry: every name `#flagship` has pinned, in the order
+    pinned. `Checks.Hypotheses`' `#hypothesis_scan` reads it, so it does not
+    need its own duplicated list of what to scan. -/
+initialize flagshipExt : SimplePersistentEnvExtension Name (Array Name) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := Array.push
+    addImportedFn := fun ass => ass.foldl (· ++ ·) #[]
+  }
+
+/-- Every name `#flagship` has pinned so far. -/
+def flagships (env : Environment) : Array Name := flagshipExt.getState env
+
+/-- Records `n` in the flagship registry; `#flagship`'s third step. -/
+elab "#register_flagship " n:ident : command => do
+  let name ← resolveGlobalConstNoOverload n
+  modifyEnv fun env => flagshipExt.addEntry env name
+
 /-- `#flagship n`: `n`'s statement and its axiom footprint, as the module
-    documentation states. -/
+    documentation states, and its name recorded for `#hypothesis_scan`. -/
 macro "#flagship " n:ident : command => `(#check @$n
-#print axioms $n)
+#print axioms $n
+#register_flagship $n)
+
+/-! ## The trust-escape scan
+
+A hypothesis the registry cites, or an axiom the scan above forbids, is a
+*declared* trust boundary — visible, and so arguable. `opaque`, `@[extern]`
+and `@[implemented_by]` instead swap a declaration's own proof term, or its
+compiled behavior, for something the kernel never checks against its
+stated type; an `unsafe` declaration bypasses the kernel's termination and
+positivity checks entirely. Each is a trust escape of a different, unnamed
+kind, so the build forbids all four in the mathematical development, the
+same way it already forbids a project `axiom`.
+
+The scan excludes `Checks` itself: the build's own metaprograms
+(`#rests_on`'s traversal, `#flagship`'s registry) are Lean tooling, not
+mathematics, and legitimately use a `partial def` or an `initialize`d
+environment extension — both compiled as `opaque` by Lean itself, with no
+claim about `Core`, `Log`, `Evidence` or `Effective` riding on either. -/
+
+/-- `#trust_escape_scan`: fails if any declaration of the mathematical
+    development (`#axiom_scan`'s `projectDecls`, less `Checks` itself) is
+    `opaque`, `unsafe`, or carries `@[extern]` or `@[implemented_by]`. -/
+elab "#trust_escape_scan" : command => do
+  let env ← getEnv
+  let decls := (projectDecls env).filter (·.getRoot != `Checks)
+  let mut offenders : Array (Name × String) := #[]
+  for n in decls do
+    match env.find? n with
+    | some (.opaqueInfo _) => offenders := offenders.push (n, "opaque")
+    | some (.defnInfo d) =>
+      if d.safety matches .unsafe then offenders := offenders.push (n, "unsafe")
+    | _ => pure ()
+    if (Lean.Compiler.getImplementedBy? env n).isSome then
+      offenders := offenders.push (n, "@[implemented_by]")
+    if Lean.isExtern env n then
+      offenders := offenders.push (n, "@[extern]")
+  unless offenders.isEmpty do
+    let lines := offenders.toList.map fun (n, k) => m!"{n} is {k}"
+    throwError m!"trust_escape_scan: {offenders.size} project declaration(s) escape the kernel's check:\n\
+      {MessageData.joinSep lines "\n"}"
+  logInfo "no opaque, unsafe, @[extern] or @[implemented_by] declarations anywhere in this project"
 
 end Checks.AxiomScan
