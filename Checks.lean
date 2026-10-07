@@ -2839,6 +2839,14 @@ info: 'Evidence.collision_not_union_closed' depends on axioms: [propext, Quot.so
 /-! ### Part 8: the computable stratum -/
 
 /--
+info: @Effective.computable_dec_eq : ∀ {α : Type} [inst : Primcodable α], ComputablePred fun p ↦ p.1 = p.2
+---
+info: 'Effective.computable_dec_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.computable_dec_eq
+
+/--
 info: @Effective.characterization : ∀ {R X Comm : Type} [inst : Primcodable R] [inst_1 : Primcodable Comm]
   {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm) [inst_2 : Primcodable Γ.VCProof],
   Computable Γ.C →

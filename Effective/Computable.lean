@@ -96,6 +96,16 @@ theorem ComputablePred.and {α} [Primcodable α] {p q : α → Prop}
   exact (@Bool.decide_and (p a) (q a)
     (@instDecidableAnd (p a) (q a) (hpd a) (hqd a)) (hpd a) (hqd a)).symm
 
+/-- **Decided equality is free at the computable stratum.** Equality on any
+    `Primcodable` type is `ComputablePred`, by Mathlib's encode-then-compare
+    construction (`Primrec.eq`): `Setting.Freezes` and `Setting.Records`'
+    decided-equality clauses cost nothing here. -/
+theorem computable_dec_eq {α : Type} [Primcodable α] :
+    ComputablePred (fun p : α × α => p.1 = p.2) := by
+  haveI : DecidableEq α := Encodable.decidableEqOfEncodable α
+  obtain ⟨d, hp⟩ := (Primrec.eq (α := α)).comp Primrec.fst Primrec.snd
+  exact ⟨d, hp.to_comp⟩
+
 variable {Entry Context : Type} [Primcodable Entry]
 
 /-! ## The computable stratum as a `Stratum` instance -/
