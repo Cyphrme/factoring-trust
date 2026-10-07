@@ -1,7 +1,7 @@
 import Evidence.Premises
 
 /-!
-# Evidence — Faults: the six named defects of a support claim
+# Evidence — Faults: the six named defects of a presentation
 
 Each fault is a check on the record, one condition per datum: a name is
 unique; a step offered as entailed is accepted by the domain's step check;
@@ -17,16 +17,13 @@ Every new datum this module adds is a parameter of a fault test only, so
 it is conservative by construction: no declaration of `Evidence.Premises`
 changes.
 
-**Collisions are not local.** Two root sets, each free of a naming
-collision on its own, can collide when joined (`collision_not_union_closed`):
-a seed in one set can share an id with a built part in the other. So
-`shadowed` and `equivocal` are checked over the whole record, as a
-precondition on its naming, never part by part. Every other condition
-below is local — a ∀-test or an ∃-test over one part's own closure — and
-for those, `core`/`core_faultFree`/`core_greatest` draw the fault-free
-core's edge. Within a record whose names are unique (`Identified`), every
-remaining condition is local and the core exists; the collision faults sit
-outside that picture because they are record-wide checks, not local ones.
+**Collisions are not local.** Two root lists, each free of a naming
+collision, can collide when joined: a seed in one can share an id with a
+built part in the other (`collision_not_union_closed`). So `shadowed` and
+`equivocal` are checked over the whole closure of the roots, never part by
+part. Every other condition here is local, a test over one part's own
+closure, and for those the core, the greatest fault-free sub-list of
+roots, exists (`core`, `core_faultFree`, `core_greatest`).
 -/
 
 namespace Evidence
@@ -57,15 +54,15 @@ theorem identified_not_circular [DecidableEq Payload] {as : List (Node Payload)}
 /-- **Shadowed**: a declared seed shares its id with another part of the
     closure, so the seed's standing as a given covers a part the record
     builds or leaves undeclared. Collisions are checked over the whole
-    record: they are not local, and a union of collision-free roots can
-    collide. -/
+    closure of the roots: they are not local, and a union of
+    collision-free roots can collide. -/
 def shadowed [DecidableEq Payload] (as : List (Node Payload)) : Bool :=
   (parts as).any fun m => m.seed? && (parts as).any fun n => !(decide (n = m)) && n.id == m.id
 
 /-- **Equivocal**: two derived parts share an id with different payloads:
     one name, two contents. Same payload with different inputs is
     alternative support, which is not a fault. Collisions are checked over
-    the whole record, like `shadowed`: they are not local. -/
+    the whole closure of the roots, like `shadowed`: they are not local. -/
 def equivocal [DecidableEq Payload] (as : List (Node Payload)) : Bool :=
   (parts as).any fun m => (parts as).any fun n => match m, n with
     | .derived i p _, .derived j q _ => i == j && !(decide (p = q))
@@ -108,7 +105,9 @@ def inflatedPart [DecidableEq Label] (wellFormed : Payload → Bool) (closureOk 
   | none => false
   | some b => !Bucket.leB b (classify wellFormed labelOf closureOk P σa m)
 
-/-- Read at a later record, an inflation can only have been cured. -/
+/-- **Inflation only cures**: an inflation present at a later record was
+    present at every earlier one, so as evidence grows an inflation can
+    disappear but never appear. -/
 theorem inflated_anti [DecidableEq Label] (wellFormed : Payload → Bool) (closureOk : Payload → Bool)
     (asserted : Nat → Option Bucket) {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ')
     (m : Node Payload) (h : inflatedPart labelOf P wellFormed closureOk asserted σ' m = true) :
@@ -123,11 +122,11 @@ theorem inflated_anti [DecidableEq Label] (wellFormed : Payload → Bool) (closu
     rw [Bucket.leB_iff] at hb ⊢
     exact Bucket.le_trans' hb (classify_rank_monotone wellFormed labelOf closureOk P hg m)
 
-/-- **Accommodated**: an admitted corroboration of a defeasible part read a
-    defeasible part beneath it — a confirmation built from the facts it
-    confirms. Only presumptions count: a shared formal given is not
-    accommodation, and a re-run of an entailed step must read its inputs,
-    not merely share one. -/
+/-- **Accommodated**: an admitted corroboration of a presumption read a
+    presumption beneath it, a confirmation built from what it confirms.
+    `builtFrom s i` lists the ids that signer `s`'s corroboration of part
+    `i` read. Only presumptions count: a formal given read by the
+    confirmation is not accommodation. -/
 def accommodatedPart (builtFrom : Signer → Nat → List Nat) (σ : EvidenceRecord Signer Label) :
     Node Payload → Bool
   | .ground .. => false
@@ -149,8 +148,9 @@ theorem accommodated_mono (builtFrom : Signer → Nat → List Nat) {σ σ' : Ev
     simp only [accommodatedPart, Bool.and_eq_true] at h ⊢
     exact ⟨h.1, any_persists hg h.2⟩
 
-/-- **Sealed, decided**: with the domain's channel decider `open_`, whose
-    coherence the domain proves (`hopen`). -/
+/-- **Sealed, decided**: a presumption whose label the domain's channel
+    decider `open_` reports closed to refutation. It decides `sealedPart`
+    once `open_` agrees with `refutes` (`sealedB_iff`). -/
 def sealedB (open_ : Label → Bool) : Node Payload → Bool
   | .ground .. => false
   | .derived _ p _ => defeasibleStep p && !open_ (labelOf p)

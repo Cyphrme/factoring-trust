@@ -108,9 +108,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
   owed, uniquely (`Local.represents`, `Local.represents_unique`,
-  `Local.of_represents`). The model's own `verdictAt` is local
-  (`verdictAt_local`), read through the setting a predicate on `Factor`
-  classically collapses to (`Setting.ofPred`).
+  `Local.of_represents`). The model's own `verdictAt` is local once every
+  setting's premises hold (`verdictAt_local`), read through the setting a
+  predicate on `Factor` classically collapses to (`Setting.ofPred`).
 * *the five verification classes*: the five verdict patterns the four lines
   with the context hidden take, at the log
   (`Effective.Profiles.hidden_patterns`).

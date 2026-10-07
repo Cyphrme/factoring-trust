@@ -44,6 +44,10 @@ entry names a program that diverges (not certifiable); every entry does
 ones conjoined with "the context is `true`" (`onTrue`), which keeps the other
 two bits.
 
+## The verdict patterns
+
+The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and distinct profiles have distinct live patterns (`live_injective`), so a claim's eight verdicts and its profile determine each other. `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here.
+
 ## The rule is optimal, and no rule is exact
 
 Over the alphabet `ℕ ⊕ ℕ` and the context `Bool × Bool`, two base claims on

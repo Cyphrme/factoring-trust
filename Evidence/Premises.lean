@@ -94,9 +94,10 @@ instance (f : Node Payload → Bool) (as : List (Node Payload)) :
 
 /-! ## The step's mode and the classes -/
 
-/-- The step is admitted as a presumption, kept while unrefuted. With no
-    inputs it is an ordinary premise. The mode is how the step was
-    admitted, not what its content is about. -/
+/-- **Admitted as a presumption**: a derived step the domain marks so
+    (`defeasibleStep`), kept while unrefuted. A ground part is never one.
+    The mode is how the step was admitted, not what its content is
+    about. -/
 def defeasiblePart (defeasibleStep : Payload → Bool) : Node Payload → Bool
   | .ground .. => false
   | .derived _ p _ => defeasibleStep p

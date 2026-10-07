@@ -58,6 +58,10 @@ exactly when they have the same profile (`verdicts_iff_profile`). That every pro
 none of the three can be dropped, is a fact of the computable stratum
 (`Effective.Profiles.cube_realized`).
 
+## Duality, locality, and rank three
+
+Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
+
 ## The faces of a failure
 
 A failure of one condition blocks verification at every setting where that
@@ -407,13 +411,16 @@ theorem verdictAt_iff_each_only (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 
 `verdictAt_iff_each_only` is an instance of a fact with nothing to do with
-verification: a relation between a set of limitations in force and a claim
-is **local** when it holds at a set exactly when it holds at each member
-alone; a local relation is exactly the one representable by disjointness
-from a fixed assignment of trust owed (`Local.represents`), and that
-representation is unique (`Local.represents_unique`). The model's own
-`verdictAt` is local (`verdictAt_local`), read through the setting a
-predicate on `Factor` classically collapses to (`Setting.ofPred`). -/
+verification. A relation between a set of limitations in force and a
+claim is **local** when it holds at a set exactly when it holds at each
+member alone. A local relation is exactly one representable by
+disjointness from an assignment of owed limitations (`Local.represents`,
+`Local.of_represents`); that assignment is unique
+(`Local.represents_unique`); and persistence and the empty setting follow
+(`Local.antitone`, `Local.top`). The model's `verdictAt` is local once
+every setting's premises hold (`verdictAt_local`), read through the
+setting to which a predicate on `Factor` classically collapses
+(`Setting.ofPred`). -/
 
 section Locality
 
@@ -508,12 +515,17 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
 /-! ## Boolean rank three: the failure relation's cover
 
 Read a claim as a row and a setting as a column of a table, with `φ`
-failing at `s` when some condition `k` it owes (`τ φ k`, a claim's
-trust-owed bits on `Factor`) is live at `s` (`Setting.liveAt`). The table
-is covered by the three condition rectangles, one per party
-(`three_cover`); no two rectangles cover it, once every single-condition
-failure occurs among the claims (`no_two_cover`); and that three-cover is
-the only one, up to relabelling (`three_cover_unique`). -/
+failing at `s` when some condition it owes (`τ φ k`, an assignment of
+owed conditions) is live at `s` (`Setting.liveAt`). For the model's own
+trust owed this is verification's failure: at a setting whose premises
+hold, `φ` fails there exactly when it does not verify
+(`verdictAt_iff_nothing_owed`). The table is covered by the three
+condition rectangles, one per party (`three_cover`). It is covered by no
+two once every single-condition failure occurs among the claims
+(`no_two_cover`), and so by no fewer, since a cover by fewer pads with
+empty rectangles. That three-cover is the only one, up to relabelling
+(`three_cover_unique`). The single-condition failures occur at the
+computable stratum (`Effective.Profiles.owedBits_only`). -/
 
 /-- `Setting.only k` is live at `j` exactly when `j = k`: the one fact this
     section needs from `Setting.only`, standing in for a `Factor → Bool`
