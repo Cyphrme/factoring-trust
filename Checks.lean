@@ -2469,22 +2469,22 @@ info: 'Evidence.owedCount_eq_zero_iff' depends on axioms: [propext, Classical.ch
 #flagship Evidence.owedCount_eq_zero_iff
 
 /--
-info: @Evidence.closed_iff_bills : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
-  (labelOf : Payload → Label) (bill : Payload → Factoring.Profile) (P : Evidence.Policy Signer)
-  (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
-  Evidence.classify wellFormed labelOf (Evidence.billPaid bill) P σ m = Evidence.Bucket.closed ↔
+info: @Evidence.closed_iff_owes_nothing : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (ty : Payload → Factoring.Profile)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (m : Evidence.Node Payload),
+  Evidence.classify wellFormed labelOf (Evidence.owesNothing ty) P σ m = Evidence.Bucket.closed ↔
     m.seed? = false ∧
       ∀ n ∈ Evidence.depclosure m,
         n.seed? = true ∨
           ∃ i p xs,
             n = Evidence.Node.derived i p xs ∧
-              bill p = Factoring.Profile.full ∧
+              ty p = Factoring.Profile.full ∧
                 Evidence.established wellFormed labelOf P σ i p = true ∧ Evidence.corroborated P σ n = true
 ---
-info: 'Evidence.closed_iff_bills' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.closed_iff_owes_nothing' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
-#flagship Evidence.closed_iff_bills
+#flagship Evidence.closed_iff_owes_nothing
 
 /--
 info: @Evidence.linRealization : {Payload : Type} →
@@ -2567,7 +2567,7 @@ info: @Evidence.Endures.closed_endures : ∀ {Entry Context Label Signer : Type}
     (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
       ∀ (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label)
         {m : Evidence.Node (Factoring.Term (Log.Calculus.foldHost L hS))},
-        Evidence.classify wellFormed labelOf (Evidence.billPaid Factoring.Term.ty) P σ m = Evidence.Bucket.closed →
+        Evidence.classify wellFormed labelOf (Evidence.owesNothing Factoring.Term.ty) P σ m = Evidence.Bucket.closed →
           ∃ i t inputs,
             m = Evidence.Node.derived i t inputs ∧
               Factoring.Certifiable S eR t.den ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) t.den
@@ -2580,11 +2580,11 @@ info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.c
 /--
 info: @Evidence.Endures.endures_not_closed : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label],
   ∃ t,
-    Evidence.billPaid Factoring.Term.ty t = true ∧
+    Evidence.owesNothing Factoring.Term.ty t = true ∧
       ∀ (wellFormed : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Bool)
         (labelOf : Factoring.Term (Evidence.Endures.oracleHost Entry Context) → Label) (P : Evidence.Policy Signer)
         (i : ℕ) (inputs : List (Evidence.Node (Factoring.Term (Evidence.Endures.oracleHost Entry Context)))),
-        Evidence.classify wellFormed labelOf (Evidence.billPaid Factoring.Term.ty) P []
+        Evidence.classify wellFormed labelOf (Evidence.owesNothing Factoring.Term.ty) P []
             (Evidence.Node.derived i t inputs) =
           Evidence.Bucket.anonymous
 ---

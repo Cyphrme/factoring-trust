@@ -10,18 +10,18 @@ removes a seed from the open surface (`seed_mem_openSurface`, in
 proves the other half: the seeds are
 also attainable. Some evidence record brings a list of roots to stand on its
 seeds exactly when every leaf it stands on is a declared seed, every
-derived part passes the domain's admission and closure checks, and, if it
+derived part passes the domain's admission and closing checks, and, if it
 has a derived part at all, the policy admits a voucher and a corroborator
 (`attainable_iff`). So the seeds are the least the open surface can be,
 when some evidence brings the roots there (`seeds_least`).
 
 ## The weakest link
 
-A part's own evidence is complete when it is derived, established, passes
-the domain's closure test and is corroborated (`localOk`); nothing about its
-inputs. A part is closed exactly when it is not a seed and every member of
-its closure is a seed or locally complete (`closed_iff_weakest_link`):
-closure fails at its weakest member. So a list of roots stands on its seeds
+A part's own evidence is present when it is derived, established, passes
+the domain's closing check and is corroborated (`localOk`); nothing about
+its inputs. A part is closed exactly when it is not a seed and everything
+beneath it is a seed or has its own evidence present
+(`closed_iff_weakest_link`): being closed fails at the weakest member. So a list of roots stands on its seeds
 exactly when every root's own grade is closed or the root is itself a seed
 (`standsOnSeeds_iff_closed_or_seed`). Establishment has no weakest link: a
 root can be established over an input that is not, so the provenance
@@ -29,20 +29,17 @@ threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 
 ## The grade link
 
-A domain whose closure test reads a **calculated bill** — a payload's
-profile, computed by `classify` rather than declared — gives the weakest
-link a second reading: the closure test `billPaid bill` asks that the bill
-be empty, `bill p = Factoring.Profile.full`, nothing owed. Then
-`closed_iff_bills` restates `closed_iff_weakest_link` for that test alone:
-`classify` closes a part exactly when, throughout its closure, every
-non-seed part has an **empty calculated bill** (its profile is
-`Factoring.Profile.full`) and its **record bill is paid** (an admitted
-vouch, `established`, and an admitted corroboration, `corroborated`). Two
-bills, one verdict — and only the first is free: a part
-whose calculated bill still owes a watcher is never closed, whatever
-evidence is recorded on it, because no evidence item pays a bill `classify`
-never asks about. The calculated bill must be exactly zero; the record bill
-must be exactly paid.
+A domain whose closing check reads a **calculated type**, computed from
+the payload rather than declared, gives the weakest link a second reading:
+the closing check `owesNothing ty` asks that the payload owe nothing,
+`ty p = Factoring.Profile.full`. Then `closed_iff_owes_nothing` restates
+`closed_iff_weakest_link` for that check alone: `classify` closes a part
+exactly when every non-seed part beneath it **owes nothing** by its
+calculated type and has its **evidence on record**, an admitted vouch
+(`established`) and an admitted corroboration (`corroborated`). Evidence
+cannot stand in for the type: a part whose calculated type still owes a
+watcher is never closed, whatever evidence is recorded on it, because no
+evidence changes the type the closing check reads.
 
 ## Attainability
 
@@ -55,7 +52,7 @@ its checks, and the policy admits whom the evidence needs
 (`standsOnSeeds_necessary`). The five conditions `attainable_iff` sets are
 independent: every pattern of them is realized, by an artifact, its checks
 and a policy (`attainable_conditions_independent`). The provenance threshold
-is attainable under the same conditions less the closure check and the
+is attainable under the same conditions less the closing check and the
 corroborator, by one admitted vouch per derived part (`vouchAll`,
 `provenanceThreshold_attainable_iff`).
 
@@ -75,23 +72,22 @@ variable {Payload Label Signer : Type} [DecidableEq Label]
 variable (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Policy Signer)
 
-/-- A part's own evidence is complete: it is derived, established, passes
-    the domain's closure test, and is corroborated. Nothing about its
+/-- A part's own evidence is present: it is derived, established, passes
+    the domain's closing check, and is corroborated. Nothing about its
     inputs. -/
 def localOk (σ : EvidenceRecord Signer Label) : Node Payload → Bool
   | .ground _ _ => false
   | m@(.derived i p _) =>
       established wellFormed labelOf P σ i p && closureOk p && corroborated P σ m
 
-/-- A seed's closure is itself. -/
+/-- Beneath a seed is the seed alone. -/
 theorem seed_depclosure {m : Node Payload} (h : m.seed? = true) : depclosure m = [m] := by
   cases m with
   | ground i s => simp [depclosure]
   | derived i p xs => simp [Node.seed?] at h
 
-/-- **Closure is the weakest link.** A part is closed exactly when it is
-    not a seed and every member of its closure is a seed or locally
-    complete. -/
+/-- **The weakest link.** A part is closed exactly when it is not a seed
+    and everything beneath it is a seed or has its own evidence present. -/
 theorem closed_iff_weakest_link (σ : EvidenceRecord Signer Label) :
     ∀ m : Node Payload, classify wellFormed labelOf closureOk P σ m = .closed ↔
       m.seed? = false ∧
@@ -171,21 +167,23 @@ decreasing_by
   all_goals have := List.sizeOf_lt_of_mem hq
   all_goals omega
 
-/-- The closure test read off a calculated bill: the bill is empty. -/
-def billPaid (bill : Payload → Factoring.Profile) (p : Payload) : Bool := decide (bill p = Factoring.Profile.full)
+/-- The closing check read off a calculated type: the payload owes
+    nothing. -/
+def owesNothing (ty : Payload → Factoring.Profile) (p : Payload) : Bool :=
+  decide (ty p = Factoring.Profile.full)
 
-/-- **The grade link.** `classify` closes a part exactly when, throughout
-    its closure, every non-seed part has an empty calculated bill (`bill`
-    reads `Factoring.Profile.full`) and its record bill is paid: an admitted
-    vouch (`established`) and an admitted corroboration (`corroborated`). Two
-    bills, one verdict — restates `closed_iff_weakest_link` for the
-    closure test `billPaid bill`, reading `localOk`'s own conjunction apart
-    into the two bills. -/
-theorem closed_iff_bills (bill : Payload → Factoring.Profile) (P : Policy Signer)
+/-- **The grade link.** `classify` closes a part exactly when every
+    non-seed part beneath it owes nothing by its calculated type (`ty`
+    reads `Factoring.Profile.full`) and has its evidence on record: an
+    admitted vouch (`established`) and an admitted corroboration
+    (`corroborated`). It restates `closed_iff_weakest_link` for the closing
+    check `owesNothing ty`, reading `localOk`'s conjunction apart into the
+    type and the evidence. -/
+theorem closed_iff_owes_nothing (ty : Payload → Factoring.Profile) (P : Policy Signer)
     (σ : EvidenceRecord Signer Label) (m : Node Payload) :
-    classify wellFormed labelOf (billPaid bill) P σ m = .closed ↔
+    classify wellFormed labelOf (owesNothing ty) P σ m = .closed ↔
       m.seed? = false ∧ ∀ n ∈ depclosure m, n.seed? = true ∨
-        ∃ i p xs, n = .derived i p xs ∧ bill p = Factoring.Profile.full ∧
+        ∃ i p xs, n = .derived i p xs ∧ ty p = Factoring.Profile.full ∧
           established wellFormed labelOf P σ i p = true ∧ corroborated P σ n = true := by
   rw [closed_iff_weakest_link]
   apply and_congr Iff.rfl
@@ -194,7 +192,7 @@ theorem closed_iff_bills (bill : Payload → Factoring.Profile) (P : Policy Sign
   cases n with
   | ground i s => simp [localOk]
   | derived i p xs =>
-      simp only [localOk, billPaid, Bool.and_eq_true, decide_eq_true_eq]
+      simp only [localOk, owesNothing, Bool.and_eq_true, decide_eq_true_eq]
       constructor
       · rintro ⟨⟨he, hb⟩, hc⟩; exact ⟨i, p, xs, rfl, hb, he, hc⟩
       · rintro ⟨i', p', xs', h, hb, he, hc⟩
@@ -202,8 +200,8 @@ theorem closed_iff_bills (bill : Payload → Factoring.Profile) (P : Policy Sign
 
 /-- **Standing on the seeds is read off the roots' own grades.** A list of
     roots stands on its seeds exactly when every root is itself closed or a
-    declared seed: closure is the weakest link along the closure, so a root's
-    own verdict already reads every part beneath it. -/
+    declared seed: being closed is a weakest-link grade, so a root's own
+    verdict already reads every part beneath it. -/
 theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label)
     (as : List (Node Payload)) :
     StandsOnSeeds wellFormed labelOf closureOk P σ as ↔
@@ -224,10 +222,10 @@ theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label)
       simp at hma; subst hma; simp [hs] at hns
 
 /-- **The threshold is not read off the roots.** Standing on the seeds is
-    (`standsOnSeeds_iff_closed_or_seed`), because closure is the weakest
-    link; establishment is local to a part, so a root can be established
-    while a part it stands on is not, and the provenance threshold must
-    range over everything the roots stand on. The example is one
+    (`standsOnSeeds_iff_closed_or_seed`), because being closed is a
+    weakest-link grade; establishment is a part's own, so a root can be
+    established while a part it stands on is not, and the provenance
+    threshold must range over everything the roots stand on. The example is one
     established root over one unestablished input. -/
 theorem provenanceThreshold_not_hereditary :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (i : Nat) (xs : List (Node Unit)),
@@ -391,7 +389,7 @@ def vouchAll (s₀ : Signer) (as : List (Node Payload)) : EvidenceRecord Signer 
     `as` to the provenance threshold exactly when no leaf it stands on is
     anonymous, every derived part is well formed, and, where a part is
     derived, the policy admits a voucher: `attainable_iff` without the
-    closure check and the corroborator. The example is `vouchAll`, one
+    closing check and the corroborator. The example is `vouchAll`, one
     admitted vouch per derived part. -/
 theorem provenanceThreshold_attainable_iff (as : List (Node Payload)) :
     (∃ σ : EvidenceRecord Signer Label, ProvenanceThreshold wellFormed labelOf P σ as) ↔
@@ -447,7 +445,7 @@ private theorem dc_nil :
 /-- **The conditions of attainability are independent.** Every pattern of the
     five conditions `attainable_iff` sets is realized, by an artifact, its
     checks and a policy: no anonymous leaf; every derived part well formed;
-    every derived part passing its closure check; a voucher admitted, and a
+    every derived part passing its closing check; a voucher admitted, and a
     corroborator admitted, where some part is derived. -/
 theorem attainable_conditions_independent (b₁ b₂ b₃ b₄ b₅ : Bool) :
     ∃ (a : Node Unit) (wellFormed closureOk : Unit → Bool) (P : Policy Unit),
