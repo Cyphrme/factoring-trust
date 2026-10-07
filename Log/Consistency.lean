@@ -1050,7 +1050,7 @@ open Factoring
     identity commitment and the binary cover: an accepted count certificate
     costs at most the cover's openings times `log₂ (b − a) + 1` bits. -/
 example (p : Nat → Bool) (a b : Nat) (w : Record Nat) (c : Log.Boundary.Cert Nat)
-    (hacc : (Log.Window.windowScheme Log.Window.countMonoid Log.idCommitment
+    (hacc : (Log.Window.windowScheme Log.countMonoid Log.idCommitment
       (Log.Window.honestOpener _ Log.idCommitment (Log.Window.countMeasure p))
       Log.Window.binaryCover Bool (Log.Window.countMeasure p) (fun _ _ n => n)
       a b 3 (fun _ => True) (fun w _ _ hp => ⟨w, hp, rfl, rfl⟩) (fun _ _ _ _ => trivial)).V

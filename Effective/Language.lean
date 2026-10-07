@@ -15,7 +15,7 @@ and carry no proofs.
 
 * **Folds** (`Fold`): `last`, the last entry, if any (a last-wins monoid on
   `Option Entry`), and `count e`, how many entries are `e` (addition on
-  `Nat`). Each fold reads its entries without their index.
+  `Nat`, `Log.countMonoid`). Each fold reads its entries without their index.
 * **Tests**: equality of the summary with a value of its carrier, a test
   of the summary alone, with no witness (`Unit`).
 
@@ -65,18 +65,10 @@ def lastMonoid (Entry : Type) : FoldMonoid (Option Entry) where
   id_left a := by cases a <;> rfl
   id_right _ := rfl
 
-/-- Addition on `Nat`. -/
-def addMonoid : FoldMonoid Nat where
-  op := (· + ·)
-  e := 0
-  assoc := Nat.add_assoc
-  id_left := Nat.zero_add
-  id_right := Nat.add_zero
-
 /-- Each fold's monoid. -/
 def Fold.M : (c : Fold Entry) → FoldMonoid c.N
   | .last => lastMonoid Entry
-  | .count _ => addMonoid
+  | .count _ => countMonoid
 
 /-- Each fold's lift of an indexed entry; neither reads the index. -/
 def Fold.lift [DecidableEq Entry] : (c : Fold Entry) → Entry × Nat → c.N
@@ -131,7 +123,7 @@ theorem Fold.primrec : (c : Fold Entry) →
       ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
         cases p.2 <;> rfl)
       Primrec.option_some
-  | .count e => fold_primrec addMonoid Primrec.nat_add
+  | .count e => fold_primrec countMonoid Primrec.nat_add
       (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e)) (Primrec.const 1)
         (Primrec.const 0))
 

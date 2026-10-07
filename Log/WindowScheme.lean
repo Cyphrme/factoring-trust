@@ -445,17 +445,10 @@ theorem list_not_foldBounded (E : Type) [Inhabited E] (s : Nat → Nat) (k : Nat
 /-! ### The count summary
 
 Counting the entries of a window that satisfy a predicate is a fold into
-natural-number addition, blind to the index. At the size that charges a
-count its bits, every window's count fits in `log₂ (b − a) + 1` bits, a
-monotone bound, so the count's certificates are polylogarithmic in bits. -/
-
-/-- Natural-number addition as a fold monoid: the carrier of a count. -/
-def countMonoid : FoldMonoid Nat where
-  op := (· + ·)
-  e := 0
-  assoc := Nat.add_assoc
-  id_left := Nat.zero_add
-  id_right := Nat.add_zero
+natural-number addition (`Log.countMonoid`), blind to the index. At the
+size that charges a count its bits, every window's count fits in
+`log₂ (b − a) + 1` bits, a monotone bound, so the count's certificates are
+polylogarithmic in bits. -/
 
 /-- The count measure: one for an entry satisfying `p`, zero otherwise. -/
 def countMeasure (p : Entry → Bool) : Entry × Nat → Nat :=

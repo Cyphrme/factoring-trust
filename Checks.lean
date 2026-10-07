@@ -1704,12 +1704,11 @@ info: 'Log.Window.list_not_foldBounded' depends on axioms: [propext, Quot.sound]
 info: @Log.Window.count_certCost : ∀ {Entry V Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
   (Opc : Log.Window.BlockOpener Comm ℕ) (p : Entry → Bool) (Dc : Log.Window.Decomposition) (Context : Type)
   (finalize : ℕ → ℕ → ℕ → V) (a b : ℕ) (v : V) (Pc : Log.Window.Block → Prop)
-  (hc : Log.Window.OpeningCompleteOn Log.Window.countMonoid Γ Opc (Log.Window.countMeasure p) Pc)
+  (hc : Log.Window.OpeningCompleteOn Log.countMonoid Γ Opc (Log.Window.countMeasure p) Pc)
   (hP : ∀ (a b : ℕ), ∀ blk ∈ Dc.cover a b, Pc blk),
-  Log.Window.OpeningSound Log.Window.countMonoid Γ Opc (Log.Window.countMeasure p) →
+  Log.Window.OpeningSound Log.countMonoid Γ Opc (Log.Window.countMeasure p) →
     ∀ (w : Factoring.Record Entry) (c : Log.Boundary.Cert ℕ),
-      (Log.Window.windowScheme Log.Window.countMonoid Γ Opc Dc Context (Log.Window.countMeasure p) finalize a b v Pc hc
-              hP).V
+      (Log.Window.windowScheme Log.countMonoid Γ Opc Dc Context (Log.Window.countMeasure p) finalize a b v Pc hc hP).V
           (Γ.C w) c →
         Log.Window.certCost (fun n ↦ n.log2 + 1) c ≤ Dc.bound a b * ((b - a).log2 + 1)
 ---
