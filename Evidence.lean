@@ -36,9 +36,9 @@ is judged, not the thing judged: it holds items naming ids, not artifacts.
 Three results are this part's claims about a list of roots:
 
 1. Standing on the seeds is read off the roots: a list stands on its seeds
-   exactly when every root is closed or a declared seed, because closure is
-   the weakest link (`standsOnSeeds_iff_closed_or_seed`).
-2. The threshold is not: establishment is local to a part, so the threshold
+   exactly when every root is closed or a declared seed, because being
+   closed is a weakest-link grade (`standsOnSeeds_iff_closed_or_seed`).
+2. The threshold is not: establishment is a part's own, so the threshold
    ranges over every part beneath the roots, and one established root can
    stand over an unestablished input (`provenanceThreshold_not_hereditary`).
    With (1), this is why the threshold is a landmark of its own.
@@ -81,8 +81,8 @@ record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 
 The model's conditions read on that claim as on any other
 (`Evidence.Claim`): it is monotone, it is not determined while the part is
-the context, and it endures once the part is fixed; Refutation holds over the
-evidence record. Nothing here is a second theory. Each result is a condition
+the context, and it is verifiable for good once the part is fixed;
+Refutation holds over the evidence record. Nothing here is a second theory. Each result is a condition
 of the model read at this instance (closure's monotonicity is proved here,
 by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
@@ -97,7 +97,7 @@ discharges one; and some evidence brings a list of roots to stand on its
 seeds exactly when the leaves are seeds, the derived parts pass their checks, and
 the policy admits whom the evidence needs.
 
-**Admission** reads the same closure with a different per-part test
+**Admission** reads the same closure with a different per-part check
 (`Evidence.Premises`, `Evidence.Faults`). A domain admits each derived step
 one of two ways: offered as entailed, or admitted as a presumption, kept
 only while unrefuted. A list of roots is *bounded* when every part is a
@@ -108,9 +108,9 @@ list is one or the other (`bounded_or_defeasible_of_provenanceThreshold`);
 there, an admitted refutation of any part strikes the presumptions beneath
 it or contradicts a bounded part (`strikes_or_contradicts`). The class is
 read off how each step was admitted, not off what its content is about
-(`Evidence.Worked.conjecture_defeasible`). The faults of a presentation are
-∃-tests over the same closure, each identified from the record with the
-failing part as witness: circular, shadowed, equivocal, unentailed,
+(`Evidence.Worked.conjecture_defeasible`). The faults of a submission are
+fault checks, each an ∃ over the same closure, identified from the record
+by exhibiting the failing part: circular, shadowed, equivocal, unentailed,
 inflated and accommodated; a presumption nothing can refute is sealed.
 
 ## The shape of closure
@@ -157,9 +157,10 @@ it is the model's own condition, which closure meets
   as the two exclusive classes it reads, the strike/contradiction sorting
   theorem past the provenance threshold (`strikes_or_contradicts`), and the
   seal a presumption nothing refutes.
-* `Evidence.Faults` — the six named defects of a presentation: circular,
+* `Evidence.Faults` — the six named defects of a submission: circular,
   shadowed, equivocal, unentailed, inflated and accommodated, and the core,
-  the greatest fault-free sub-list of roots for the local ones among them.
+  the greatest fault-free sub-list of roots for the per-part ones among
+  them.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.

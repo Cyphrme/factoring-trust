@@ -234,9 +234,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   decides it relative to a domain's own channel decider, whose coherence
   the domain proves.
 * *the fault-free core*: `Evidence.core`, the greatest sub-list of roots
-  every part of whose closure passes a local test
+  with everything beneath it passing a per-part check
   (`Evidence.core_faultFree`, `Evidence.core_greatest`); stated for the
-  local conditions only — the collision faults sit outside it, since they
+  per-part conditions only — the collision faults sit outside it, since they
   are checked over the whole closure of the roots, not part by part.
 * *circular*: `Evidence.circularPart`, a part resting on a different part
   bearing its own id; ruled out within an `Identified` closure

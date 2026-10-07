@@ -82,9 +82,9 @@ is wrong for this artifact.
   admitted refutation of any part strikes the presumptions beneath it or
   contradicts a bounded part (`Evidence.strikes_or_contradicts`). The
   identifiable faults — circular, shadowed, equivocal, unentailed, inflated
-  and accommodated — are ∃-tests over the same closure, each with its
-  failing part as witness, with a fault-free core for the local ones among
-  them (`Evidence.core`, `Evidence.core_faultFree`).
+  and accommodated — are fault checks, each an ∃ over the same closure
+  exhibiting its failing part, with a fault-free core for the per-part ones
+  among them (`Evidence.core`, `Evidence.core_faultFree`).
 - The domains: equivocation over the log, which the paper's identity
   instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
   at the log in `Core/Carrying/AtTheLog.lean`); the

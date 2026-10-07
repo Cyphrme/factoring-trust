@@ -81,9 +81,9 @@ theorem closed_endures (wellFormed : Term (foldHost L hS) → Bool)
     ∃ i t inputs, m = .derived i t inputs ∧
       Certifiable S eR t.den ∧ Monotone (prefixGrowth Entry) t.den := by
   obtain ⟨hns, hall⟩ := (closed_iff_owes_nothing wellFormed labelOf Term.ty P σ m).mp h
-  obtain ⟨i, t, inputs, hm, hbill, _, _⟩ :=
+  obtain ⟨i, t, inputs, hm, hfull, _, _⟩ :=
     (hall m (self_mem_depclosure m)).resolve_left (by simp [hns])
-  exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hbill⟩
+  exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hfull⟩
 
 /-- **Standing on its seeds, every part verifies for good.** Under
     `StandsOnSeeds as`, every non-seed part `as` stands on carries a term
