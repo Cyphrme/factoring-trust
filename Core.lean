@@ -106,7 +106,7 @@ Part 4, when verification fails, whom must you trust:
   (`once_least`) and sound for determination and, at a closed stratum
   whose closure of growth has a certifiable graph, certifiability given
   the context (`once_certifiableGiven`); the generating sets of a monotone
-  claim, an interval (`anchors_interval`); the
+  claim, over well-founded strict growth an interval (`anchors_interval`); the
   as-of restriction along the closure, least at its anchor
   (`asOfStar_least`), and uniform pins (`asOf_joint_monotone`); a claim is
   certifiable and monotone exactly when it is ◆ of a certifiable claim

@@ -62,7 +62,7 @@ one that accepts everything.
 
 A polynomial instance needs two things beyond the fields here. First,
 certificates polynomially bounded in the record: `Certifiable` would bound the
-checker's witnesses, `Verifiable` the certificates completeness supplies, and
+checker's certificates, `Verifiable` the certificates completeness supplies, and
 the commitment the reflexive extension proof. Without the bound the ∃-closure
 of polynomial-time checkers is exactly the recursively enumerable sets, which
 is the computable stratum again: by Kleene's normal form every such set is the

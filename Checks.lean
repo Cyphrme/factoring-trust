@@ -179,9 +179,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *window*: `Log.Calculus.Window`, the first `n` entries (`fixed`, which
   earns monotonicity, `FAtom.mono_sound`) or the whole record (`whole`).
 * *language of the stratum*: `Log.Calculus.Lang`, the domain's codes for
-  folds and for tests of the summary and a witness, with its two theorems,
+  folds and for tests of the summary and a certificate, with its two theorems,
   folds are maps and tests verifier predicates of the stratum; an atom
-  written in it says some witness passes its test, and earns
+  written in it says some certificate passes its test, and earns
   certifiability given the context (`FAtom.given_sound`). At the
   computable stratum, `Effective.Language.lang`, a deep-embedded language
   whose two theorems are `Effective.Language.Fold.primrec` and

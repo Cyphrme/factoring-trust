@@ -29,12 +29,11 @@ growth. They meet in one direction only.
   argument.
 * **The converse fails** (`endures_not_closed`): a term can owe nothing,
   and so denote a claim verifiable for good, on a part with no evidence,
-  and that part is `anonymous`. The calculated type says a term exists
-  whose type is full; `closed` says, besides, that the part passes the
-  domain's admission check (`wellFormed`), that an admitted vouch and an
-  admitted corroboration are on record, and that every input beneath it is
-  closed or a seed. The first is computed from the term's own form; the
-  rest are facts about the artifact and what has been submitted, and no
+  and that part is `anonymous`. Besides the full type, `closed` says that
+  the part passes the domain's admission check (`wellFormed`), that an
+  admitted vouch and an admitted corroboration are on record, and that
+  every input beneath it is closed or a seed. The type is computed from the
+  term's own form; the rest are facts about the artifact and what has been submitted, and no
   strengthening of the calculated type supplies them. **By design, a part
   whose term still owes a watcher is never closed**, whatever evidence is
   recorded on it: no evidence changes the type the closing check reads.
@@ -85,9 +84,9 @@ theorem closed_endures (wellFormed : Term (foldHost L hS) → Bool)
     (hall m (self_mem_depclosure m)).resolve_left (by simp [hns])
   exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hfull⟩
 
-/-- **Standing on its seeds, every part verifies for good.** Under
-    `StandsOnSeeds as`, every non-seed part `as` stands on carries a term
-    whose claim is certifiable and monotone
+/-- **Standing on its seeds, every non-seed part carries a claim
+    verifiable for good.** Under `StandsOnSeeds as`, every non-seed part
+    `as` stands on carries a term whose claim is certifiable and monotone
     (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then
     `closed_endures`). -/
 theorem standsOnSeeds_endures (wellFormed : Term (foldHost L hS) → Bool)
@@ -144,7 +143,7 @@ def oracleHost (Entry Context : Type) :
 def oracleTerm (Entry Context : Type) : Term (oracleHost Entry Context) :=
   .once (.atom (.program () () .whole))
 
-/-- **Verification for good does not force closed.** The term above owes
+/-- **Verification for good does not force a part closed.** The term above owes
     nothing — it is written in a (trivial) language, so certifiable, and
     wrapped under ◆, so monotone — yet a part carrying it with no evidence,
     at the empty evidence record, is `anonymous` under every well-formedness

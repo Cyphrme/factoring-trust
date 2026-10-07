@@ -17,10 +17,10 @@ when some evidence brings the roots there (`seeds_least`).
 
 ## The weakest link
 
-A part's own evidence is present when it is derived, established, passes
-the domain's closing check and is corroborated (`localOk`); nothing about
-its inputs. A part is closed exactly when it is not a seed and everything
-beneath it is a seed or has its own evidence present
+A part passes its own checks when it is derived, established, passes the
+domain's closing check and is corroborated (`localOk`); nothing about its
+inputs. A part is closed exactly when it is not a seed and everything
+beneath it is a seed or passes its own checks
 (`closed_iff_weakest_link`): being closed fails at the weakest member. So a list of roots stands on its seeds
 exactly when every root's own grade is closed or the root is itself a seed
 (`standsOnSeeds_iff_closed_or_seed`). Establishment has no weakest link: a
@@ -72,8 +72,8 @@ variable {Payload Label Signer : Type} [DecidableEq Label]
 variable (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Policy Signer)
 
-/-- A part's own evidence is present: it is derived, established, passes
-    the domain's closing check, and is corroborated. Nothing about its
+/-- A part passes its own checks: it is derived, established, passes the
+    domain's closing check, and is corroborated. Nothing about its
     inputs. -/
 def localOk (σ : EvidenceRecord Signer Label) : Node Payload → Bool
   | .ground _ _ => false
@@ -87,7 +87,7 @@ theorem seed_depclosure {m : Node Payload} (h : m.seed? = true) : depclosure m =
   | derived i p xs => simp [Node.seed?] at h
 
 /-- **The weakest link.** A part is closed exactly when it is not a seed
-    and everything beneath it is a seed or has its own evidence present. -/
+    and everything beneath it is a seed or passes its own checks. -/
 theorem closed_iff_weakest_link (σ : EvidenceRecord Signer Label) :
     ∀ m : Node Payload, classify wellFormed labelOf closureOk P σ m = .closed ↔
       m.seed? = false ∧

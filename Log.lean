@@ -41,8 +41,8 @@ choice of unit, all scope. Everything else is parts 1 to 5, read there.
 
 The monimic calculus is the calculated typing of `Core.Owed.Calculus` at
 the log's fold host (`Log.Calculus`). An atom folds a window of the record
-through a monoid and tests the summary, and its profile is read off its
-form: determination from the test's signature, certifiability given the
+through a monoid and tests the summary, and its calculated type is read
+off its form: determination from the test's signature, certifiability given the
 context from being written in the stratum's language, monotonicity from a
 fixed window. A term is built from atoms by ∧, ∨ and ◆, and typed by the
 meet and by ◆'s rule. The typing is sound with no premise on the term
