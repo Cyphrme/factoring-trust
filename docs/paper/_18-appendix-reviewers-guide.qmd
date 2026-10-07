@@ -33,7 +33,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [u](#p-u){#rg-u} | intro-cells | introduction | closed (mechanized) | $\decl{Factoring.determination_face}$ |
 | [v](#p-v){#rg-v} | intro-purpose | introduction | stipulated | — |
 | [w](#p-w){#rg-w} | intro-theorem-named | introduction | closed (mechanized) | $\decl{Log.snapshot_oracle}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$, $\decl{Factoring.characterization}$ |
-| [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_enduring_exists}$, $\decl{Log.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Evidence.distance_interior_climbing}$, $\decl{Evidence.provenanceThreshold_interior_climbing}$ |
+| [x](#p-x){#rg-x} | intro-instances-named | introduction | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_enduring_exists}$, $\decl{Log.Window.windowScheme_enduringSound}$, $\decl{Log.Window.windowScheme_certLen}$, $\decl{Evidence.distance_interior_climbing}$, $\decl{Evidence.provenanceThreshold_interior_climbing}$ |
 | [y](#p-y){#rg-y} | intro-the-line | introduction | anonymous | — |
 | [z](#p-z){#rg-z} | intro-industry | introduction | anonymous | — |
 | [aa](#p-aa){#rg-aa} | intro-discipline-stated | introduction | stipulated | — |
@@ -108,8 +108,8 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cr](#p-cr){#rg-cr} | cor-calm-cap | corollaries | anonymous | — |
 | [cs](#p-cs){#rg-cs} | cor-restriction | corollaries | closed (mechanized) | $\decl{Factoring.asOfAlong}$, $\decl{Factoring.asOfAlong_monotone}$, $\decl{Factoring.asOfAlong_at_anchor}$, $\decl{Log.asOf_enduring}$, $\decl{Log.rangeClaim_monotone}$ |
 | [ct](#p-ct){#rg-ct} | cor-break | corollaries | closed (mechanized) | $\decl{Factoring.commitment_codomain_embeds_record}$, $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Log.endurance_iff_monotone}$ |
-| [cu](#p-cu){#rg-cu} | cor-eusynopsis-not-axis | corollaries | closed (mechanized) | $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certCost}$ |
-| [cv](#p-cv){#rg-cv} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.Window.binaryCover}$ |
+| [cu](#p-cu){#rg-cu} | cor-eusynopsis-not-axis | corollaries | closed (mechanized) | $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.Window.windowScheme_certCost}$ |
+| [cv](#p-cv){#rg-cv} | cor-eusynopsis-not-axis | corollaries | closed (reasoning) | $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.binaryCover}$ |
 | [cw](#p-cw){#rg-cw} | cor-forced-minimal | corollaries | closed (reasoning) | $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.characterization}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.subsingleton_context_trivializes}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$ |
 | [cx](#p-cx){#rg-cx} | cor-laws-proved | corollaries | closed (mechanized) | $\decl{Factoring.EnduringSound}$, $\decl{Evidence.openSurface_anti_evidence}$, $\decl{Evidence.basis_mono_evidence}$, $\decl{Evidence.standsOnSeeds_mono_evidence}$, $\decl{Evidence.standsOnSeeds_carries_both_species}$ |
 | [cy](#p-cy){#rg-cy} | cor-lifting | corollaries | closed (mechanized) | $\decl{Factoring.lift}$, $\decl{Factoring.liftC}$, $\decl{Factoring.lift_iff_exists_carries}$, $\decl{Factoring.liftC_determined_iff}$, $\decl{Factoring.liftC_monotone}$, $\decl{Effective.Lifting.certifiable_lift_iff}$, $\decl{Effective.Lifting.lift_snapshot_scheme_iff}$, $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$, $\decl{Factoring.verified_lifts}$, $\decl{Factoring.enduringScheme_not_imageSound}$, $\decl{Factoring.enduringScheme_imageSound_iff}$, $\decl{Factoring.LiftChain.andScheme_enduringSound}$, $\decl{Factoring.lift_and_imp}$, $\decl{Factoring.lift_and_not_of_and}$ |
@@ -117,13 +117,13 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [da](#p-da){#rg-da} | inst-class-named | instances | anonymous | — |
 | [db](#p-db){#rg-db} | inst-class-named | instances | closed (mechanized) | $\decl{Log.Consistency.compact_foldBounded}$ |
 | [dc](#p-dc){#rg-dc} | inst-class | instances | stipulated | — |
-| [dd](#p-dd){#rg-dd} | inst-class | instances | closed (mechanized) | $\decl{Log.PositionalBoundary.peak_count_not_flat}$ |
+| [dd](#p-dd){#rg-dd} | inst-class | instances | closed (mechanized) | $\decl{Log.CompactRange.peak_count_not_flat}$ |
 | [de](#p-de){#rg-de} | inst-class | instances | anonymous | — |
 | [df](#p-df){#rg-df} | inst-class | instances | anonymous | — |
 | [dg](#p-dg){#rg-dg} | inst-axes | instances | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_determined}$, $\decl{Log.QueryProof.queryClaim_monotone}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Effective.present_certifiable}$ |
 | [dh](#p-dh){#rg-dh} | inst-constructed | instances | closed (mechanized) | $\decl{Log.QueryProof.queryClaim_enduring_exists}$, $\decl{Log.endurance_construction}$ |
 | [di](#p-di){#rg-di} | inst-bound | instances | closed (reasoning) | $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$ |
-| [dj](#p-dj){#rg-dj} | inst-bound | instances | closed (mechanized) | $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.PositionalWindow.positionalWindowScheme_certLen}$, $\decl{Log.PositionalWindow.positionalWindowScheme_enduringSound}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Log.PositionalWindow.OpeningSound}$, $\decl{Log.PositionalWindow.OpeningCompleteOn}$, $\decl{Log.Window.Aligned}$ |
+| [dj](#p-dj){#rg-dj} | inst-bound | instances | closed (mechanized) | $\decl{Log.Window.binaryCover_prefix_bound}$, $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.windowScheme_enduringSound}$, $\decl{Log.Window.binaryCover}$, $\decl{Log.Window.binaryCover_prefix_popcount}$, $\decl{Log.Window.binaryCover_prefix_lengths_pow2}$, $\decl{Log.Window.OpeningSound}$, $\decl{Log.Window.OpeningCompleteOn}$, $\decl{Log.Window.Aligned}$ |
 | [dk](#p-dk){#rg-dk} | inst-bound | instances | anonymous | — |
 | [dl](#p-dl){#rg-dl} | inst-consistency | instances | anonymous | — |
 | [dm](#p-dm){#rg-dm} | inst-scale | instances | anonymous | — |
@@ -173,11 +173,11 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [fe](#p-fe){#rg-fe} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
 | [ff](#p-ff){#rg-ff} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
 | [fg](#p-fg){#rg-fg} | scope-binding | scope objections | closed (mechanized) | $\decl{Factoring.collision_extraction_reduction}$ |
-| [fh](#p-fh){#rg-fh} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Log.PositionalBoundary.QueryLocal}$, $\decl{Log.PositionalBoundary.representation}$, $\decl{Log.PositionalWindow.compactWindow_representation}$, $\decl{Log.PositionalBoundary.Verify}$, $\decl{Log.PositionalBoundary.NonOverRevealing}$, $\decl{Log.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Log.Consistency.compactRoot_not_nonOverRevealing}$ |
+| [fh](#p-fh){#rg-fh} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Log.Boundary.QueryLocal}$, $\decl{Log.Boundary.representation}$, $\decl{Log.Consistency.compactWindow_representation}$, $\decl{Log.Boundary.Verify}$, $\decl{Log.Boundary.NonOverRevealing}$, $\decl{Log.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Log.Consistency.compactRoot_not_nonOverRevealing}$ |
 | [fi](#p-fi){#rg-fi} | scope-classifies-nothing | scope objections | anonymous | — |
 | [fj](#p-fj){#rg-fj} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Factoring.SnapshotSound}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
-| [fk](#p-fk){#rg-fk} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Log.OffImage.positionalWindowScheme_not_imageSound}$, $\decl{Factoring.forced_of_readsLift}$ |
-| [fl](#p-fl){#rg-fl} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Log.OffImage.positionalWindowScheme_not_imageSound}$ |
+| [fk](#p-fk){#rg-fk} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Log.OffImage.windowScheme_not_imageSound}$, $\decl{Factoring.forced_of_readsLift}$ |
+| [fl](#p-fl){#rg-fl} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Log.OffImage.windowScheme_not_imageSound}$ |
 | [fm](#p-fm){#rg-fm} | scope-commitment-source | scope objections | anonymous | — |
 | [fn](#p-fn){#rg-fn} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Evidence.established}$ |
 | [fo](#p-fo){#rg-fo} | scope-out | scope objections | stipulated | — |
