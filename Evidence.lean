@@ -6,6 +6,8 @@ import Evidence.Distinct
 import Evidence.Accounting
 import Evidence.Partition
 import Evidence.Grounding
+import Evidence.Premises
+import Evidence.Faults
 import Evidence.Realization
 import Evidence.SuretyLite
 import Evidence.Grades
@@ -128,6 +130,13 @@ it is the model's own condition, which closure meets
   list of roots can come to stand on its seeds or reach the threshold, the
   seeds as the least open surface, and Grounding's variant, the parts still
   owed.
+* `Evidence.Premises` — a step's admission mode, `Bounded` and `Defeasible`
+  as the two exclusive classes it reads, the strike/contradiction sorting
+  theorem past the provenance threshold (`strikes_or_contradicts`), and the
+  seal a presumption nothing refutes.
+* `Evidence.Faults` — the six named defects of a support claim: circular,
+  shadowed, equivocal, unentailed, inflated and accommodated, and the core,
+  the greatest fault-free sub-list of roots for the local ones among them.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
   the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
   and what a log determines of the open surface.
