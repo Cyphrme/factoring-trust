@@ -206,8 +206,8 @@ theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → C
     one. This is Genin and Kelly's information-state reading of verification
     (TARK 2017, Thm 1.1): a verifier accepts when some earlier information
     state entails the claim. The pointer binds the anchor to the present
-    record; the anchor and the alternative (the checker's witness at the
-    anchor) choose which earlier state the claim rests on. -/
+    record; the anchor and the alternative (the checker's certificate at
+    the anchor) choose which earlier state the claim rests on. -/
 theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
     {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : R) (ξ : X) :
     (∃ c, enduringVerifier Γ Chk (Γ.C w) c) ↔ ∃ w₀, G.grow w₀ w ∧ φ w₀ ξ := by

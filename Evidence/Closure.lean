@@ -99,23 +99,6 @@ variable {Entry Context Label Signer : Type} [DecidableEq Label]
 variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {eX : S.Enc Context}
 variable {L : Lang Entry Context eR eX} (hS : S.Closed)
 
-/-- **Standing on the seeds, the closure owes nothing.** Every derived part
-    the roots stand on carries a term of the full type: each is closed
-    (`standsOnSeeds_iff_every_nonseed_closed`), and the grade link
-    (`closed_iff_owes_nothing`) reads a closed part's own type as full. -/
-theorem standsOnSeeds_parts_full (wellFormed : Term (foldHost L hS) → Bool)
-    (labelOf : Term (foldHost L hS) → Label) (P : Policy Signer)
-    (σ : EvidenceRecord Signer Label) {as : List (Node (Term (foldHost L hS)))}
-    (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as) :
-    ∀ m ∈ parts as, ∀ i u inputs, m = .derived i u inputs → u.ty = Profile.full := by
-  rintro m hm i u inputs rfl
-  have hc := (standsOnSeeds_iff_every_nonseed_closed _ _ _ P σ as).mp hT _ hm rfl
-  obtain ⟨_, hall⟩ := (closed_iff_owes_nothing wellFormed labelOf Term.ty P σ _).mp hc
-  obtain ⟨_, _, _, hm', hf, _, _⟩ :=
-    (hall _ (self_mem_depclosure _)).resolve_left (by simp [Node.seed?])
-  cases hm'
-  exact hf
-
 /-- A finite conjunction of certifiable, monotone claims, joined to one such
     claim, is certifiable and monotone. The trivial own content of a leaf
     changes nothing. -/
