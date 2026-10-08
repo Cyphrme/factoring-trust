@@ -449,8 +449,8 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
 /-- **Completeness over the question.** At the computable stratum over the
     log, (i) a claim's verdict at each of the eight settings is its profile
     read through `Setting.live`; (ii) two claims are verified alike at every
-    setting exactly when they owe the same trust, that is, have the same
-    profile; (iii) every profile is some claim's. So the claims, modulo
+    setting exactly when they owe the same trust (`owedBits` is `prof`
+    negated bit by bit), that is, have the same profile; (iii) every profile is some claim's. So the claims, modulo
     "verified alike everywhere", are exactly the cube: nothing a verdict can
     distinguish escapes the profile, and the profile distinguishes nothing a
     verdict cannot. It assembles `verdict_iff_live`, `live_injective` and
@@ -486,15 +486,15 @@ theorem verification_complete :
     simp only [prof] at *
     cases d <;> cases g <;> cases m <;> simp_all
 
-open Classical in
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
-    certifiability given the context, or monotonicity. -/
+    certifiability given the context, or monotonicity. Each bit is the
+    negation of the matching bit of `prof`, so a claim owes the same trust
+    as another exactly when it has the same profile. -/
 noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
-  | .determination => decide (¬ Determined φ)
-  | .certifiability => decide (¬ CertifiableGiven computable inferInstance
-      (inferInstance : Primcodable Bool) φ)
-  | .monotonicity => decide (¬ Factoring.Monotone (prefixGrowth Entry) φ)
+  | .determination => !(prof φ).det
+  | .certifiability => !(prof φ).given
+  | .monotonicity => !(prof φ).mono
 
 /-- **The single-failure profiles occur.** For each condition, some claim
     owes exactly that one party: `cube_realized` supplies a claim exact to
@@ -506,13 +506,13 @@ theorem owedBits_only :
     ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = (Setting.only k).liveAt
   | .determination => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨false, true, true⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt, prof]⟩
   | .certifiability => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, false, true⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt, prof]⟩
   | .monotonicity => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, true, false⟩
-      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt]⟩
+      exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt, prof]⟩
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
