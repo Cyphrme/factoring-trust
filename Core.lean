@@ -42,7 +42,7 @@ Part 1, when a claim can be verified for good:
   profiles (`Profile`); verifier predicates closed under `∨` (`Stratum.DecOr`),
   kept apart from `Stratum.Closed` since `Stratum` encodes pairs, not sums.
 * `Core.Verification.Characterization` — the gate (`Certifiable.determined`),
-  the collapse (`Verifiable.collapse`) and its three readings, Admission
+  the collapse (`Verifiable.collapse`) and its three readings, Write-once
   (`writeOnce_iff`), the characterization (`characterization`) and its
   snapshot leg (`snapshot`), certifiability at the oracle
   (`oracle_certifiable_iff`), and the uniqueness of the factoring

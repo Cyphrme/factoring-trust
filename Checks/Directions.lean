@@ -18,7 +18,7 @@ are.
   own term names; `Verifiable` mentions the stratum's maps in its
   definition, and what D1 forbids is a hypothesis on the statement, not the
   stratum the statement is about.
-* **D2. Admission is its own law, not a corollary of the
+* **D2. Write-once is its own law, not a corollary of the
   characterization.** The statements of its declarations use neither closure
   constant, and no proof reached from theirs names
   `Factoring.characterization`. The proofs reached are the ones `#rests_on`
@@ -36,7 +36,7 @@ are.
 
 `#directions` fails the build when D1 or D2 is reversed. It names no
 declaration itself: it reads `table`, whose rows are the collapse, the
-Admission declarations, the closure constants and the characterization. A
+Write-once declarations, the closure constants and the characterization. A
 row with nothing in it fails the build, so the gate cannot pass by governing
 nothing.
 -/
@@ -49,7 +49,7 @@ open Lean Elab Command
 structure Table where
   /-- D1: readings stated without the closure. -/
   readings : Array Name
-  /-- D2: the Admission declarations. -/
+  /-- D2: the Write-once declarations. -/
   admission : Array Name
   /-- The constants of the closure the characterization needs. -/
   closure : Array Name

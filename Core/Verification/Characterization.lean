@@ -123,7 +123,7 @@ theorem Verifiable.certifiable (hS : S.Closed) {Comm : Type} {eR : S.Enc R}
   exact ⟨s.Proof, s.eP, fun w t => s.V (C w) t,
     hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd), hA⟩
 
-/-! ## Admission, the base case
+/-! ## Write-once, the base case
 
 Read an admission check as a verifier that holds the record itself: a
 checker at a stratum that reads the record being written and a certificate
@@ -139,7 +139,7 @@ and any stratum, with no closure:
   admissibility hypothesis.
 -/
 
-/-- **Admission, checked once.** A single admission check — one that admits
+/-- **Write-once, checked once.** A single admission check — one that admits
     every `φ`-record, and whose admission keeps `φ` at every later record
     with no further check — exists in `S` iff `φ` is certifiable at `S` and
     monotone over `G`: `Verifiable` at the identity commitment, over `G`
@@ -211,7 +211,7 @@ end Verifier
 
     At the identity commitment the characterization holds at every stratum
     with no hypothesis: a check made once at admission keeps a claim exactly
-    when the claim is certifiable and monotone (Admission, `writeOnce_iff`).
+    when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
     At any other commitment it follows by moving the verifier across the
     commitment, and the three regularity hypotheses are what that move uses:
     one way, the verifier is read at the record's commitment (`hC`); the
@@ -423,7 +423,7 @@ end Constructions
 
 end Factoring
 
-/-! ## An instance of Admission
+/-! ## An instance of Write-once
 
 At the oracle stratum, over a counter growing by `≤`, through `writeOnce_iff`
 itself: the always-true claim has a write-once check, being certifiable and

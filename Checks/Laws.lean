@@ -17,7 +17,7 @@ starts or stops using a law fails the build.
 
 ## The registry
 
-* `laws` lists the laws in print order, each with the declarations that state
+* `laws` lists the laws in registry order, each with the declarations that state
   it.
 * `sufficiency` is the characterization's sufficiency: the constructions that
   build a scheme for a claim meeting the conditions. A law can rest on it, but
@@ -127,7 +127,7 @@ def sufficiency : Law where
   name := "the characterization's sufficiency"
   decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
 
-/-- The laws, in print order, with the declarations that state each. -/
+/-- The laws, in registry order, with the declarations that state each. -/
 def laws : Array Law := #[
   { name := "Determination"
     decls := #[``Factoring.Verifiable.determined, ``Factoring.Certifiable.determined] },
