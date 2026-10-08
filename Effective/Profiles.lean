@@ -450,8 +450,9 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     log, (i) a claim's verdict at each of the eight settings is its profile
     read through `Setting.live`; (ii) two claims are verified alike at every
     setting exactly when they owe the same trust (`owedBits` is `prof`
-    negated bit by bit), that is, have the same profile; (iii) every profile is some claim's. So the claims, modulo
-    "verified alike everywhere", are exactly the cube: nothing a verdict can
+    negated bit by bit), that is, have the same profile; (iii) every profile
+    is some claim's. So the claims, modulo "verified alike everywhere", are
+    exactly the cube: nothing a verdict can
     distinguish escapes the profile, and the profile distinguishes nothing a
     verdict cannot. It assembles `verdict_iff_live`, `live_injective` and
     `cube_realized`; the general-stratum half is part 4's

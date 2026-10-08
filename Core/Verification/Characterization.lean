@@ -203,11 +203,12 @@ theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → C
     commitment exactly when some record the present one grew from satisfies
     the claim: the certificate's anchor is the pointer back to that record,
     and the extension proof is the new information joining it to the present
-    one. This is Genin and Kelly's information-state reading of verification
-    (TARK 2017, Thm 1.1): a verifier accepts when some earlier information
-    state entails the claim. The pointer binds the anchor to the present
-    record; the anchor and the alternative (the checker's certificate at
-    the anchor) choose which earlier state the claim rests on. -/
+    one. Genin and Kelly's verifier for the open claims (TARK 2017, Thm 1.1)
+    accepts once the whole information state entails the claim; this is that
+    construction read through a commitment, which the split needs, since the
+    verifier holds only the commitment. Among the calculus's formers, the
+    pointer binds while the anchor (◆) and the alternative (∨) choose; here
+    the anchor chooses which earlier record the claim rests on. -/
 theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
     {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : R) (ξ : X) :
     (∃ c, enduringVerifier Γ Chk (Γ.C w) c) ↔ ∃ w₀, G.grow w₀ w ∧ φ w₀ ξ := by
