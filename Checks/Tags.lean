@@ -18,9 +18,9 @@ layer it instantiates. Role is one of `law` (registered in
 `Checks.Laws`), `limit` (necessity, impossibility, best-possible),
 `example` (a satisfying instance or a realizing counterexample) or
 `domain` (a result about a particular domain). "Witness" is reserved for
-the trusted party (`Checks.Hypotheses`'s non-vacuity witnesses), so this
-axis says "example" instead. Component is derived from the module path,
-never declared.
+the trusted party (`Factoring.Owes`'s witness); a satisfying instance or a
+realizing counterexample, non-vacuity included, is an example instead.
+Component is derived from the module path, never declared.
 
 `#tag_scan` fails the build unless every pinned flagship has exactly one
 tag, every tagged name is a pinned flagship, and role `law` and
