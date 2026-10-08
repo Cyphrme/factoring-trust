@@ -15,7 +15,7 @@ counts once, because the right side quantifies over membership.
 
 Over the calculus's terms this is the closure's one claim, and standing on
 the seeds is its owing nothing: every derived part's own term has the full
-type (`standsOnSeeds_parts_full`), so each denotes a claim certifiable from
+type (`Endures.standsOnSeeds_parts_full`), so each denotes a claim certifiable from
 the record alone and monotone (`Log.Calculus.full_endures`), the conjunction
 of finitely many such claims is again both (`Factoring.certifiable_and`,
 `Factoring.and_monotone`), and the characterization makes it verifiable for

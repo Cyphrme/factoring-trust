@@ -171,7 +171,7 @@ it is the model's own condition, which closure meets
   by pointer, its inputs' claims, flattened to the conjunction over
   everything it stands on (`claim_iff_closure`, `roots_iff_parts`); standing
   on the seeds makes every derived part's term full, and the roots' claim
-  verifiable for good (`standsOnSeeds_parts_full`, `standsOnSeeds_verifiable`).
+  verifiable for good (`Endures.standsOnSeeds_parts_full`, `standsOnSeeds_verifiable`).
 
 ## Domains
 
