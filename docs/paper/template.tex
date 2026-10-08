@@ -85,11 +85,9 @@ $endfor$
 % \and between authors. Unlike usenix.sty's tabular \author, these are
 % ordinary macros, so multi-line source (but no blank line) is safe.
 %
-% CSF is double-blind: the `anon` Quarto profile (see _quarto-anon.yml)
-% sets the `anonymous` metadata flag, which this block reads to swap the
-% real author/affiliation block for a placeholder. Render with
-% `--profile anon` to produce the submission PDF; omit it for the
-% normal (attributed) build.
+% CSF is double-blind: _quarto.yml sets the `anonymous` metadata flag,
+% which this block reads to print a placeholder instead of the author
+% block. The author block returns at camera-ready.
 \author{%
 $if(anonymous)$\IEEEauthorblockN{Anonymous Submission}
 \IEEEauthorblockA{Submitted for double-blind review}
