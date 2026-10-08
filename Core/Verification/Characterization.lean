@@ -16,11 +16,11 @@ The module proves it in the order the dependencies run.
    determined and monotone at every stratum (`Verifiable.determined`,
    `Verifiable.monotone`), certifiable where the stratum is closed and admits
    the commitment (`Verifiable.certifiable`).
-3. **Admission** (`writeOnce_iff`), the base case: at the identity
+3. **Write-once** (`writeOnce_iff`), the base case: at the identity
    commitment, a check made once, when the record is admitted, keeps the claim
    at every later record exactly when the claim is certifiable and monotone.
    It holds at every stratum, with no closure.
-4. **The characterization** at any commitment is Admission moved across the
+4. **The characterization** at any commitment is Write-once moved across the
    commitment, and the three regularity hypotheses pay for that move. Its
    snapshot leg (`snapshot`) is the characterization at the discrete growth,
    where a record grows only into itself, over an injective commitment.
@@ -34,8 +34,8 @@ The construction the reverse leg builds is named at the oracle at the end
 
 ## The limits
 
-Where each of the three regularity hypotheses the characterization's
-sufficiency pays for is dropped, what survives:
+Where each face of the first grant, binding and extension soundness, is
+dropped, what survives:
 
 * **Without binding** (`verifiable_eq_iff_pullback`, `pullback_of_binding`):
   the snapshot leg still holds, read at the pullback along `C` of a claim
@@ -182,7 +182,7 @@ theorem enduringVerifier_sound {G : Growth R} (Γ : Commitment G Comm) {Chk : R 
 
 /-- **The same soundness, without assuming the extension check is sound.**
     `enduringVerifier_sound` read contrapositively, with `Γ.sound` replaced by
-    an explicit disjunct: given a checker's witness at an anchor and *any*
+    an explicit disjunct: given a checker's certificate at an anchor and *any*
     accepted extension proof from the anchor's commitment to a presented
     record `w` — `VC` here is not assumed sound for `G` — either the claim
     holds along every growth from `w`, or that accepted proof is exactly
@@ -307,7 +307,7 @@ theorem verifiable_eq_iff_pullback {eC : S.Enc Comm} (C : R → Comm) (φ : R �
     it hold everywhere": binding collapses the pullback onto the record it
     was pulled back from. -/
 theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → Prop)
-    (hd : Determined φ) [Nonempty X] :
+    (hd : Determined φ) :
     ∀ w ξ, φ w ξ ↔ (fun (h : Comm) (_ : Unit) => ∃ w', C w' = h ∧ ∀ ξ', φ w' ξ') (C w) () := by
   intro w ξ
   constructor
