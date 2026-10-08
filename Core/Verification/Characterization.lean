@@ -32,6 +32,22 @@ The construction the reverse leg builds is named at the oracle at the end
 (`enduringScheme`); at equality, over a binding commitment function
 (`eqCommitment`), it is the snapshot construction.
 
+## The limits
+
+Where each of the three regularity hypotheses the characterization's
+sufficiency pays for is dropped, what survives:
+
+* **Without binding** (`verifiable_eq_iff_pullback`, `pullback_of_binding`):
+  the snapshot leg still holds, read at the pullback along `C` of a claim
+  over bare commitments. Binding only makes that pullback the record itself.
+* **Without the extension check's own soundness**
+  (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
+  `certifiedGrowth` and `certifiedCommitment`): the characterization still
+  applies, verbatim, over the relation the check actually certifies, which
+  contains the true growth (`grow_le_certifiedGrowth`); a forged extension
+  costs only monotonicity read over that larger relation
+  (`monotone_of_certifiedGrowth`).
+
 ## What the characterization means
 
 The enduring claims are the determined claims that are open in the topology
@@ -164,6 +180,25 @@ theorem enduringVerifier_sound {G : Growth R} (Γ : Commitment G Comm) {Chk : R 
   fun w c ⟨ht, hπ⟩ w' ξ hg =>
     hm w w' ξ (hm c.1 w ξ ((hChk c.1 ξ).mpr ⟨c.2.1, ht⟩) (Γ.sound c.1 w c.2.2 hπ)) hg
 
+/-- **The same soundness, without assuming the extension check is sound.**
+    `enduringVerifier_sound` read contrapositively, with `Γ.sound` replaced by
+    an explicit disjunct: given a checker's witness at an anchor and *any*
+    accepted extension proof from the anchor's commitment to a presented
+    record `w` — `VC` here is not assumed sound for `G` — either the claim
+    holds along every growth from `w`, or that accepted proof is exactly
+    where the check failed, certifying a pair that did not grow. A forged
+    extension costs nothing but this disjunct's second branch: monotonicity,
+    priced at the watcher who must re-check it. -/
+theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → Comm)
+    (VC : Comm → Comm → P → Prop) {Chk : R → W → Prop}
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
+    (anchor w : R) (t : W) (π : P) (hChkA : Chk anchor t) (hVC : VC (C anchor) (C w) π) :
+    ∀ w' ξ, G.grow w w' → φ w' ξ ∨ (¬ G.grow anchor w ∧ VC (C anchor) (C w) π) := by
+  intro w' ξ hg
+  by_cases h : G.grow anchor w
+  · exact Or.inl (hm w w' ξ (hm anchor w ξ ((hChk anchor ξ).mpr ⟨t, hChkA⟩) h) hg)
+  · exact Or.inr ⟨h, hVC⟩
+
 end Verifier
 
 /-! ## The characterization -/
@@ -236,6 +271,50 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
       (hS.dec_comp (f := fun p : Comm × (Comm × Comm) => (p.1, p.2.1)) hEq
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
     ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
+
+/-! ## The snapshot leg, without binding
+
+What the snapshot leg becomes when its commitment function is not assumed
+injective: the record a snapshot verifier reads is not `R` itself but its
+image under `C`, so the leg is the ordinary one, read at that image. -/
+
+section Pullback
+
+variable {Comm : Type}
+
+/-- **Without binding, verification is at the pullback.** A claim verifies at
+    the snapshot over any commitment function `C` exactly when it is the
+    pullback along `C` of a claim over bare commitments that is certifiable
+    from the commitment alone: the record is replaced by what `C`
+    identifies, and binding (`snapshot`) only makes that replacement the
+    whole record. No closure, no admissibility and no hypothesis on `C` is
+    used. -/
+theorem verifiable_eq_iff_pullback {eC : S.Enc Comm} (C : R → Comm) (φ : R → X → Prop) :
+    Verifiable S eC C Eq φ ↔
+      ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ ∀ w ξ, φ w ξ ↔ ψ (C w) () := by
+  constructor
+  · rintro ⟨s, hs⟩
+    refine ⟨fun h _ => ∃ c, s.V h c, ⟨s.Proof, s.eP, s.V, s.dec, fun _ _ => Iff.rfl⟩,
+      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ rfl⟩⟩
+  · rintro ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ⟩
+    refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
+    rintro w c hc w' ξ rfl
+    exact (hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)
+
+/-- **With binding, the pullback is the record.** At a binding commitment
+    function, a determined claim's pullback form (`verifiable_eq_iff_pullback`)
+    is the claim itself, read as "some record `C` identifies with `w` makes
+    it hold everywhere": binding collapses the pullback onto the record it
+    was pulled back from. -/
+theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → Prop)
+    (hd : Determined φ) [Nonempty X] :
+    ∀ w ξ, φ w ξ ↔ (fun (h : Comm) (_ : Unit) => ∃ w', C w' = h ∧ ∀ ξ', φ w' ξ') (C w) () := by
+  intro w ξ
+  constructor
+  · intro h; exact ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp h⟩
+  · rintro ⟨w', hw, h⟩; rw [hb w' w hw] at h; exact h ξ
+
+end Pullback
 
 /-! ## Certifiability, read -/
 
