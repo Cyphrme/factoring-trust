@@ -14,6 +14,7 @@ import Evidence.Grades
 import Evidence.SelfInstance
 import Evidence.Trace
 import Evidence.Endures
+import Evidence.Closure
 
 /-!
 # Part 7: the evidence record, and what an artifact stands on
@@ -166,6 +167,11 @@ it is the model's own condition, which closure meets
   and what a log determines of the open surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
+* `Evidence.Closure` — a closure is one claim: each part's own content and,
+  by pointer, its inputs' claims, flattened to the conjunction over
+  everything it stands on (`claim_iff_closure`, `roots_iff_parts`); standing
+  on the seeds makes every derived part's term full, and the roots' claim
+  verifiable for good (`standsOnSeeds_parts_full`, `standsOnSeeds_verifiable`).
 
 ## Domains
 

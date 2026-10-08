@@ -199,6 +199,37 @@ theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → C
   · exact Or.inl (hm w w' ξ (hm anchor w ξ ((hChk anchor ξ).mpr ⟨t, hChkA⟩) h) hg)
   · exact Or.inr ⟨h, hVC⟩
 
+/-- **The anchor split.** The enduring verifier accepts at the present
+    commitment exactly when some record the present one grew from satisfies
+    the claim: the certificate's anchor is the pointer back to that record,
+    and the extension proof is the new information joining it to the present
+    one. This is Genin and Kelly's information-state reading of verification
+    (TARK 2017, Thm 1.1): a verifier accepts when some earlier information
+    state entails the claim. The pointer binds the anchor to the present
+    record; the anchor and the alternative (the checker's witness at the
+    anchor) choose which earlier state the claim rests on. -/
+theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
+    {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (w : R) (ξ : X) :
+    (∃ c, enduringVerifier Γ Chk (Γ.C w) c) ↔ ∃ w₀, G.grow w₀ w ∧ φ w₀ ξ := by
+  constructor
+  · rintro ⟨⟨w₀, t, π⟩, ht, hπ⟩
+    exact ⟨w₀, Γ.sound w₀ w π hπ, (hChk w₀ ξ).mpr ⟨t, ht⟩⟩
+  · rintro ⟨w₀, hg, hφ⟩
+    obtain ⟨t, ht⟩ := (hChk w₀ ξ).mp hφ
+    obtain ⟨π, hπ⟩ := Γ.complete w₀ w hg
+    exact ⟨(w₀, t, π), ht, hπ⟩
+
+/-- **For a monotone claim the anchor split decides the claim itself.**
+    Pointing back loses nothing, since the anchor may be the present record;
+    this is what monotonicity buys, kept apart from the split so that it does
+    not hide inside a hypothesis. -/
+theorem enduringVerifier_accepts_iff_monotone {G : Growth R} (Γ : Commitment G Comm)
+    {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
+    (w : R) (ξ : X) :
+    (∃ c, enduringVerifier Γ Chk (Γ.C w) c) ↔ φ w ξ := by
+  rw [enduringVerifier_accepts_iff Γ hChk]
+  exact ⟨fun ⟨w₀, hg, h⟩ => hm w₀ w ξ h hg, fun h => ⟨w, G.refl w, h⟩⟩
+
 end Verifier
 
 /-! ## The characterization -/
