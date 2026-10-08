@@ -1,83 +1,142 @@
 % Caption (draft; placed in the paper at the redraft).
 %
-% The proof spine. Each node is a part of the argument, with its section and
-% the appendix that holds its detail in the corner; a badge on a node is a law
-% that node states. Solid arrow: the target's proof uses a lemma of the
-% source. Dashed arrow: a law the proof rests on (#rests_on, pinned in the
-% build). Four classes are labelled where they arise: the monimograph at the
-% log, the calculated type as an upper bound on the representation's tau, the
-% four grades at the seeds, and the two admission classes on the edge that
-% sorts them. The cube figure carries tau's eight values.
+% The proof spine, read top to bottom. A solid arrow: the target's proof uses
+% a lemma of the source. A dashed arrow: a law the target rests on
+% (#rests_on, pinned in the build); the dashed bus leaves the characterization
+% and ends in arrowheads at Carrying claims and at Standing on the seeds, and
+% the dashed arrow from Carrying claims runs to the boundary. Letters are
+% coloured as in Fig. [cube]: a coloured word at a node's corner names the
+% conditions its result bears on (Open, the log). A framed label is a class
+% the result produces. The figure is drawn at column width and is not scaled.
 %
-% Source: state/2026-10-10-spine-figure.md. Symbols per
-% state/2026-10-10-notation.md (tau, S, C; the retired ones do not appear).
-% Edges not drawn, as not proof dependencies: 5 with 1, 6 with 1, 4 with 5;
-% 12 to 12 is a self-loop inside its node. To regenerate the SVG:
+% The lemma each solid edge uses, in order:
+%   grants -> characterization: Commitment.sound (the sufficiency,
+%     enduringVerifier_sound); Binding (the snapshot leg).
+%   characterization -> representation: characterization, snapshot,
+%     certifiable_iff_det_given_at; verdictAt_iff_live's stratum lines are
+%     these, and its oracle lines the oracle instances.
+%   characterization -> repair: Verifiable.monotone,
+%     certifiable_iff_det_given_at (repair_monotone, repair_certifiable).
+%   characterization -> open: non_crossing_hidden_oracle_G, the
+%     characterization at the oracle (verifiable_iff_isOpen).
+%   normal form -> monimic calculus: once_certifiableGiven (Term.sound's
+%     once case); once_of_monotone (once_rule_best, exact_presentation).
+%   monimic calculus -> characterization: full_endures, a full calculated type
+%     lands in C_X meet M, the characterization's right-hand side.
+%   monimic calculus -> representation: Term.sound, tau([[t]]) is within T,
+%     the calculated type bounds the representation's tau.
+%   boundary -> monimic calculus: boundary_iff (foldQuery_scheme: the fold
+%     atoms' summaries are exactly the recombinable window queries).
+%   width -> characterization: widthDNF_monotone, width-k claims supply M at
+%     the log.
+%   monimic calculus -> seeds: full_endures (Evidence.Endures.closed_endures,
+%     with closed_iff_owes_nothing).
+%   characterization -> admission classes: writeOnce_iff (kept_iff, in
+%     writeOnce_sorts_admission): Write-once sorts the two admission rules,
+%     entailed, kept for good; unrefuted, kept until refuted.
+%   normal form -> admission classes: once_least, mono_above
+%     (writeOnce_sorts_admission).
+% Dashed (#rests_on): characterization -> carrying claims (Equivocation to
+% Determination, Write-once and sufficiency; Erasure to Endurance and
+% sufficiency; Refutation to sufficiency); characterization -> seeds
+% (Grounding to Determination); carrying claims -> boundary (Boundary to
+% Incompressibility). Not drawn, not proof dependencies: normal form with the
+% characterization, the log with the characterization, open with normal form.
+%
+% The laws, by node. Characterization: Determination, Certifiability,
+% Endurance, Write-once. The log: Erasure. The boundary: Boundary. Monimic
+% calculus: Composition. Standing on the seeds: Grounding. Carrying claims:
+% Incompressibility, Refutation, Least owed, Conservation, Image, Equivocation.
+%
+% The appendices, by node. Grants A.1; characterization A.2, B;
+% representation A.3, C.1; repair, open, normal form A.4; the log B; width D.1;
+% the boundary C.4, D.2, D.3; monimic calculus C.2, C.3; seeds E.1, E.2;
+% admission classes E.3, A.6; carrying claims A.5, B.
+%
+% Moved out of the nodes. The two grants: a sound extension check; the
+% specified verifier. Repair: two repairs, or trust owed. The representation:
+% tau : Phi -> 2^DCM, onto (see the cube). Open: at the oracle, a determined
+% claim verifies for good iff it is open in the topology of growth. Normal
+% form: once and the normal form.
+%
+% To regenerate the SVG:
 %   latex -output-format=dvi fig-spine-standalone.tex && \
 %   dvisvgm --no-fonts --exact fig-spine-standalone.dvi -o fig-spine.svg
+%
+% Layout: a 8.85 cm frame; columns L 0.25-2.75, C 3.20-5.70, R 6.05-8.55;
+% lanes at x = 0.08 (mL), 2.97 (g1), 5.88 (g2), 8.75 (mR). Node text 7 pt, tags
+% and band titles 6 pt, nothing lighter than black!60.
 
-\begin{tikzpicture}[x=1cm, y=0.8cm, font=\fontsize{4.4}{5}\selectfont]
+\begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
+  \definecolor{ftD}{HTML}{0072B2}% determination
+  \definecolor{ftG}{HTML}{D55E00}% certifiability (the cube's name for it)
+  \definecolor{ftM}{HTML}{009E73}% monotonicity
+  \newcommand{\lD}{\textcolor{ftD}{\ensuremath{\mathsf D}}}
+  \newcommand{\lG}{\textcolor{ftG}{\ensuremath{\mathsf C}}}
+  \newcommand{\lM}{\textcolor{ftM}{\ensuremath{\mathsf M}}}
+  \newcommand{\stg}[1]{\hfill{\fontsize{6}{7}\selectfont\textcolor{black!60}{#1}}}
   \tikzset{
-    nd/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=1.5pt, inner ysep=1pt,
-      align=left, anchor=center},
-    big/.style={nd, line width=0.9pt, draw=black!70},
-    ar/.style={->, >=stealth, line width=0.5pt, black!75},
+    nd/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=2pt, inner ysep=2pt,
+      align=left, anchor=center, text width=2.36cm},
+    hd/.style={nd, draw=black!85, line width=1pt},
+    pill/.style={draw=black!70, line width=0.6pt, rounded corners=3pt, fill=white, inner sep=2pt,
+      align=center, font=\scriptsize\itshape},
+    ar/.style={->, >=stealth, line width=0.5pt, black!75, rounded corners=1pt},
     rest/.style={ar, dashed, dash pattern=on 2pt off 1.5pt},
-    cls/.style={font=\fontsize{3.8}{4.4}\selectfont\itshape, text=black!65, inner sep=1pt, fill=white},
-    band/.style={font=\fontsize{4.5}{5}\selectfont\bfseries, text=black!45, anchor=north east},
+    jn/.style={circle, fill=black!75, inner sep=0pt, minimum size=1.2pt},
+    bt/.style={font=\fontsize{6.5}{7}\selectfont\bfseries, text=black!60, anchor=north west, inner sep=2pt},
   }
-  \newcommand{\stg}[1]{\hfill{\fontsize{3.5}{4}\selectfont\textcolor{black!55}{#1}}}
-  \newcommand{\law}[1]{\tikz[baseline=-0.5ex]\node[draw=black!35, rounded corners=1pt, fill=black!7, inner sep=0.8pt,
-    font=\fontsize{3.5}{4}\selectfont]{#1};}
-  \newcommand{\tg}[1]{\textbf{#1}}
 
   % bands, by tag layer
-  \fill[black!4] (-0.3,0.55) rectangle (9.0,-5.05);
-  \fill[black!8] (-0.3,-5.1) rectangle (9.0,-8.45);
-  \fill[black!4] (-0.3,-8.5) rectangle (9.0,-10.3);
-  \node[band, anchor=north west, align=left] at (0.35,0.55) {foundation\\(A, B)};
-  \node[band, anchor=south east, align=left] at (8.85,-8.4) {the log and the\\calculus (C, D)};
-  \node[band, anchor=south east] at (8.85,-10.3) {the evidence record (E)};
+  \fill[black!4] (0,0) rectangle (8.85,-4.65);
+  \fill[white]   (0,-4.65) rectangle (8.85,-7.3);
+  \fill[black!4] (0,-7.3) rectangle (8.85,-9.0);
+  \node[bt] at (0.05,0) {foundation};
+  \node[bt] at (0.05,-4.65) {the log and the calculus};
+  \node[bt] at (0.05,-7.3) {the evidence record};
 
   % nodes
-  \node[nd, text width=4.1cm] (G) at (4.45,0) {\tg{The two grants}: a sound extension check; the specified verifier\stg{\S2 \ A.1}};
-  \node[nd, text width=4.4cm] (n1) at (4.45,-1.4) {\tg{The characterization}\\
-    $\mathsf{DCM}\Vdash\varphi\iff\varphi\in\mathsf D\cap\mathsf C\cap\mathsf M$\\
-    \law{Determination}\law{Certifiability}\\\law{Endurance}\law{Write-once}\stg{\S4 \ A.2, B}};
-  \node[nd, text width=1.8cm] (n12) at (8.05,-1.35) {\tg{Carrying claims}\\
-    \law{Incompressibility}\\\law{Refutation}\law{Image}\\\law{Least owed}\\\law{Conservation}\\\law{Equivocation}\stg{\S9 \ A.5, B}};
-  \node[nd, text width=1.55cm] (n3) at (1.7,-2.95) {\tg{Repair}: two repairs, or trust owed\stg{\S5 \ A.4}};
-  \node[big, text width=2.75cm] (n2) at (4.3,-2.95) {\tg{The representation}\\
-    $S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing$\\
-    {\fontsize{3.8}{4.4}\selectfont$\tau:\Phi\to2^{\mathsf{DCM}}$, onto}\stg{\S4 \ A.3, C.1}};
-  \node[nd, text width=1.4cm] (n4) at (6.95,-3.5) {\tg{Open}: verifiable for good $\iff$ open in growth's topology\stg{\S5 \ A.4}};
-  \node[nd, text width=3.1cm] (n5) at (2.9,-4.4) {\tg{Once and the normal form}\\
-    $\mathsf C_{\mathcal X}\cap\mathsf M=\{\blacklozenge\alpha:\alpha\in\mathsf C_{\mathcal X}\}$\stg{\S6 \ A.4}};
-  \node[nd, text width=0.75cm] (n7) at (0.85,-6.0) {\tg{Width}\stg{\S6 \ D.1}};
-  \node[nd, text width=2.05cm] (n6) at (3.05,-6.0) {\tg{The log}: erasing nothing\\
-    \law{Erasure}\\{\fontsize{3.8}{4.4}\selectfont\itshape\textcolor{black!65}{monimograph: growth erasing nothing $\iff$ every presence claim is in $\mathsf M$}}\stg{\S6 \ B}};
-  \node[nd, text width=2.2cm] (n8) at (7.5,-6.0) {\tg{The boundary}\ \law{Boundary}\stg{\S6 \ C.4, D.2, D.3}};
-  \node[nd, text width=2.6cm] (n9) at (5.3,-7.7) {\tg{The monimic calculus} $\vdash t:T$\ \law{Composition}\stg{\S7 \ C.2, C.3}};
-  \node[nd, text width=3.7cm] (n10) at (6.8,-9.25) {\tg{Standing on the seeds}\ \law{Grounding}\\
-    grades: given, anonymous, vouched, closed\stg{\S8 \ E.1, E.2}};
-  \node[nd, text width=3.1cm] (n11) at (2.2,-9.25) {\tg{Admission classes}: Bounded $\mid$ Defeasible\stg{\S8 \ E.3, A.6}};
+  \node[nd, text width=2.6cm] (G) at (4.45,-0.72) {\textbf{The two grants}\stg{\S2}};
+  \node[nd, text width=8.26cm] (n1) at (4.4,-1.5) {\textbf{The characterization}\ \ $\lD\lG\lM\Vdash\varphi\iff\varphi\in\lD\cap\lG\cap\lM$\stg{\S4}};
+  \node[nd] (n3) at (1.5,-2.75) {\textbf{Repair}\stg{\S5}};
+  \node[hd, text width=2.76cm] (n2) at (4.3,-2.75) {\textbf{Representation}\stg{\S4}\\ \footnotesize$S\!\Vdash\!\varphi\!\Longleftrightarrow\!\tau(\varphi)\!\cap\! S\!=\!\varnothing$};
+  \node[nd] (n4) at (7.3,-2.75) {\lD\lM\ \textbf{Open}\stg{\S5}\\ at the oracle,\\ for $\varphi\in\lD$: verifies\\ for good $\!\Longleftrightarrow\!$ open};
+  \node[nd] (n5) at (1.5,-4.05) {\textbf{Normal form}\stg{\S6}\\ $\lG_{\mathcal X}\cap\lM=\{\blacklozenge\alpha:\alpha\in\lG_{\mathcal X}\}$};
+  \node[nd] (n12) at (7.3,-3.95) {\textbf{Carrying claims}\stg{\S9}};
 
-  % edges (solid: a lemma the proof uses; dashed: #rests_on)
-  \draw[ar] (G) -- (n1);
-  \draw[ar] (n1.south -| 2.4,0) -- (n3.north -| 2.4,0);
-  \draw[ar] (n1.south -| 4.0,0) -- (n2.north -| 4.0,0);
-  \draw[ar] (n1.south -| 6.5,0) -- (n4.north -| 6.5,0);
-  \draw[ar] (n7.north -| 0.6,0) -- (0.6,-1.6) -- (n1.west |- 0,-1.6);
-  \draw[ar] (n5.east) -- (4.5,-4.4) -- (4.5,0|-n9.north) ;
-  \draw[ar] (n5.south -| 1.7,0) -- (n11.north -| 1.7,0);
-  \draw[ar] (4.95,0|-n9.north) -- (n2.south -| 4.95,0) node[cls, pos=0.45, anchor=west] {$\tau[\![t]\!]\subseteq T$};
-  \draw[ar] (5.85,0|-n9.north) -- (n1.south -| 5.85,0);
-  \draw[ar] (n8.south -| 7.0,0) -- (7.0,-7.7) -- (n9.east);
-  \draw[ar] (n9.south -| 5.5,0) -- (n10.north -| 5.5,0);
-  \draw[ar] (n1.west |- 0,-1.2) -- (0.15,-1.2) -- (0.15,-9.25) -- (n11.west)
-    node[cls, pos=0.5, sloped, above=-1pt] {};
-  \node[cls, rotate=90] at (0.15,-5.2) {entailed: kept for good \ $\cdot$ \ unrefuted: kept until refuted};
-  \draw[rest] (n1.east |- 0,-1.2) -- (n12.west |- 0,-1.2);
-  \draw[rest] (n1.east |- 0,-0.95) -- (6.9,-0.95) -- (6.9,0.2) -- (8.95,0.2) -- (8.95,-9.25) -- (n10.east);
-  \draw[rest] (n12.south -| 8.4,0) -- (n8.north -| 8.4,0);
+  \node[nd] (n6) at (1.5,-5.55) {\lM\ \textbf{The log}\stg{\S6}};
+  \node[pill, text width=2.45cm, anchor=north] (p6) at (1.5,-5.85) {monimograph: growth erases nothing $\iff$ every presence claim $\in\lM$};
+  \node[nd, text width=2.5cm] (n9) at (4.45,-5.55) {\textbf{Monimic calculus}\\ $\vdash t:T$\stg{\S7}};
+  \node[nd] (n8) at (7.3,-5.55) {\textbf{The boundary}\stg{\S6}};
+  \node[nd] (n7) at (7.3,-6.5) {\textbf{Width}\stg{\S6}};
+
+  \node[nd, text width=4.46cm] (n11) at (2.55,-8.3) {\textbf{Admission classes}\stg{\S8}\\[1pt]
+    \centering\tikz[baseline=(c.base)]\node[pill, inner xsep=3pt] (c) {\begin{tabular}{@{}c@{\ $\mid$\ }c@{}}$\mathrm{Bounded}(R)$ & $\mathrm{Defeasible}(R)$\\ (all entailed) & (some presumption)\end{tabular}};};
+  \node[nd, text width=3.4cm] (n10) at (6.8,-8.3) {\textbf{Standing on the seeds}\stg{\S8}\\[1pt]
+    \centering\tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{}}\textsc{given} $\cdot$ \textsc{anonymous}\\ \textsc{vouched} $\cdot$ \textsc{closed}\end{tabular}};};
+
+  % edges: solid
+  \draw[ar] (G.south) -- (n1.north -| G.south);
+  \draw[ar] (n1.south -| n3) -- (n3.north);
+  \draw[ar] (n1.south -| n2) -- (n2.north);
+  \draw[ar] (n1.south -| n4) -- (n4.north);
+  \draw[ar] (4.3,0|-n9.north) -- (n2.south);
+  \node[pill] at (4.3,-4.05) {$\tau(\llbracket t\rrbracket)\subseteq T$};
+  \draw[ar] (n1.west) -- (0.08,-1.5) -- (0.08,-8.3) -- (n11.west);
+  \draw[ar] (n5.east) -- (2.97,-4.05) -- (2.97,0|-n11.north);
+  \draw[ar] (2.97,-5.55) -- (n9.west);
+  \node[jn] at (2.97,-5.55) {};
+  \draw[ar] (5.3,0|-n9.south) -- (5.3,0|-n10.north);
+  % 9 -> 1 and 7 -> 1, merged into one arrowhead
+  \draw[-, line width=0.5pt, black!75, rounded corners=1pt] (5.4,0|-n9.north) -- (5.4,-4.95) -- (5.88,-4.95);
+  \draw[ar] (5.88,-4.95) -- (5.88,0|-n1.south);
+  \draw[-, line width=0.5pt, black!75, rounded corners=1pt] (n7.west) -- (5.88,-6.5) -- (5.88,-4.95);
+  \draw[white, line width=2.5pt] (5.88,-5.45) -- (5.88,-5.65);
+  \draw[ar] (n8.west) -- (n9.east);
+  \node[jn] at (5.88,-4.95) {};
+  % dashed bus
+  \draw[rest] (n1.east) -- (8.75,-1.5) -- (8.75,-8.3) -- (n10.east);
+  \draw[rest] (8.75,-3.95) -- (n12.east);
+  \node[jn] at (8.75,-3.95) {};
+  \draw[rest] (n12.south) -- (n8.north);
 \end{tikzpicture}
