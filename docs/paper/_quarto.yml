@@ -1,6 +1,4 @@
-# Default (attributed) build: quarto render docs/paper
-# CSF double-blind submission build: quarto render docs/paper --profile anon
-# (see _quarto-anon.yml — swaps the author block for "Anonymous Submission")
+# Anonymous for double-blind review; the author block returns at camera-ready.
 project:
   type: manuscript
   output-dir: _output
@@ -12,6 +10,8 @@ project:
 
 manuscript:
   article: index.qmd
+
+anonymous: true
 
 format:
   pdf:
@@ -40,5 +40,7 @@ format:
     self-contained-math: true
     filters:
       - _claim-filter.lua
+      - quarto
+      - _theorem-counter.lua
 
 bibliography: references.bib

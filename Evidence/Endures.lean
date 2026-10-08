@@ -100,6 +100,51 @@ theorem standsOnSeeds_endures (wellFormed : Term (foldHost L hS) → Bool)
   fun m hm hs => closed_endures hS wellFormed labelOf hOr hG P σ
     ((standsOnSeeds_iff_every_nonseed_closed _ _ _ P σ as).mp hT m hm hs)
 
+/-- **Standing on the seeds, the closure owes nothing.** Every derived part
+    the roots stand on carries a term of the full type: each is closed
+    (`standsOnSeeds_iff_every_nonseed_closed`), and the grade link
+    (`closed_iff_owes_nothing`) reads a closed part's own type as full. -/
+theorem standsOnSeeds_parts_full (wellFormed : Term (foldHost L hS) → Bool)
+    (labelOf : Term (foldHost L hS) → Label) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) {as : List (Node (Term (foldHost L hS)))}
+    (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as) :
+    ∀ m ∈ parts as, ∀ i u inputs, m = .derived i u inputs → u.ty = Profile.full := by
+  rintro m hm i u inputs rfl
+  have hc := (standsOnSeeds_iff_every_nonseed_closed _ _ _ P σ as).mp hT _ hm rfl
+  obtain ⟨_, hall⟩ := (closed_iff_owes_nothing wellFormed labelOf Term.ty P σ _).mp hc
+  obtain ⟨_, _, _, hm', hf, _, _⟩ :=
+    (hall _ (self_mem_depclosure _)).resolve_left (by simp [Node.seed?])
+  cases hm'
+  exact hf
+
+/-- **Standing on its seeds, the closure owes nothing, and its one claim
+    verifies for good.** Each claim carries its own new term and points to
+    the claims it rests on; its type is its own met with theirs
+    (`Term.ty`), so the closure owes nothing exactly when every claim in it
+    does (`Factoring.all_full`). Let `t` and `us` be terms carried by
+    non-seed parts of `as`, and `Term.all us t` the citation of `us` by `t`.
+    If `as` stands on its seeds, each such part is closed
+    (`standsOnSeeds_iff_every_nonseed_closed`), so each term is full
+    (`Evidence.closed_iff_owes_nothing`) and the citation is full
+    (`all_full`); the single claim it denotes is certifiable and monotone
+    (`Log.Calculus.full_endures`). -/
+theorem standsOnSeeds_all_full (wellFormed : Term (foldHost L hS) → Bool)
+    (labelOf : Term (foldHost L hS) → Label) (hOr : S.DecOr)
+    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
+    (P : Policy Signer) (σ : EvidenceRecord Signer Label)
+    {as : List (Node (Term (foldHost L hS)))}
+    (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as)
+    (t : Term (foldHost L hS)) (us : List (Term (foldHost L hS)))
+    (hp : ∀ u ∈ t :: us, ∃ i inputs, Node.derived i u inputs ∈ parts as) :
+    (Term.all us t).ty = Profile.full ∧
+      Certifiable S eR (Term.all us t).den ∧ Monotone (prefixGrowth Entry) (Term.all us t).den := by
+  have hfull : ∀ u ∈ t :: us, u.ty = Profile.full := fun u hu => by
+    obtain ⟨i, inputs, hm⟩ := hp u hu
+    exact standsOnSeeds_parts_full hS wellFormed labelOf P σ hT _ hm i u inputs rfl
+  have h := (all_full t us).mpr
+    ⟨hfull t (List.mem_cons_self ..), fun u hu => hfull u (List.mem_cons_of_mem _ hu)⟩
+  exact ⟨h, full_endures hS hOr hG _ h⟩
+
 /-! ## The converse fails
 
 A trivial language at the oracle stratum: the oracle stratum makes every
