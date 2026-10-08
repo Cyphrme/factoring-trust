@@ -19,3 +19,21 @@
 % unfloated, in a one-column island (see that filter) — the only LaTeX
 % construct that paginates a table across pages.
 \usepackage{longtable}
+
+% Definition, Proposition and Corollary count in the Theorem sequence, one
+% counter for all four, running through the paper (not restarting at each
+% section), as the HTML does (_theorem-counter.lua). Quarto declares the
+% four environments itself, each with its own counter reset by \section, so
+% the sharing is done after its preamble: drop each counter from the
+% section reset list, then make it the theorem counter.
+\makeatletter
+\AtBeginDocument{%
+  \@ifundefined{c@theorem}{\newcounter{theorem}}{}%
+  \providecommand{\thetheorem}{}\renewcommand{\thetheorem}{\arabic{theorem}}%
+  \@for\@tmp:=theorem,definition,proposition,corollary\do{%
+    \@ifundefined{c@\@tmp}{}{%
+      \@removefromreset{\@tmp}{section}%
+      \expandafter\let\csname c@\@tmp\expandafter\endcsname\csname c@theorem\endcsname
+      \expandafter\def\csname the\@tmp\expandafter\endcsname\expandafter{\thetheorem}}}%
+}
+\makeatother
