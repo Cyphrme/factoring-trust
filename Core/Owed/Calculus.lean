@@ -57,7 +57,7 @@ joined over a term's parts is a flat coeffect (T. Petricek, D. Orchard and
 A. Mycroft, *Coeffects: a calculus of context-dependent computation*, ICFP
 2014, §2.4). That the ◆ rule is the best sound rule is the best correct
 approximation of abstract interpretation (P. Cousot and R. Cousot, POPL
-1977), and the typing's incompleteness (`Factoring.no_exact_rule`) is
+1979, pp. 269–282), and the typing's incompleteness (`Factoring.no_exact_rule`) is
 incompleteness in R. Giacobazzi, F. Ranzato and F. Scozzari's sense
 (*Making abstract interpretations complete*, J. ACM 47(2), 2000). What is
 ours is the grade's meaning, the three conditions the type records;

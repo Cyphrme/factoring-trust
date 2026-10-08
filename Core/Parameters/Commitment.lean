@@ -289,9 +289,12 @@ discharges this pattern instead of assuming extension soundness outright.
 An extension certificate that carries the records it claims as preimages is
 checkable the same way, one order up. A Merkle extension path is claimed,
 not mechanized here, to be this certificate with its preimages compressed
-away: the compressing extractor is the standard Merkle–Damgård descent (R.
-C. Merkle, CRYPTO 1989; I. Damgård, CRYPTO 1989), machine-checked elsewhere
-(Barbosa et al., ASIACRYPT 2024). -/
+away. For a (root, size) commitment, append-only and binding follow from
+collision resistance, proved in sketch by M. Chase and S. Meiklejohn
+(*Transparency overlays and applications*, CCS 2016, App. B.2, Thm. B.2)
+at their own append-proof format (maximal completed subtrees), not RFC
+9162's consistency proof; Barbosa et al. (ASIACRYPT 2024) machine-check
+the inclusion-path analogue on balanced trees. -/
 
 section Collision
 
