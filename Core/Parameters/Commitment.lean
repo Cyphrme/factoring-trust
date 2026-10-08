@@ -33,6 +33,12 @@ commitment-function rows).
   exists for a claim that tells two records apart, at any stratum
   (`snapshot_needs_binding`). The snapshot repair then costs a binding
   commitment.
+* **The certified relation, without extension soundness.** An extension check
+  not assumed sound for `G` still makes `C` a commitment, to the relation it
+  certifies rather than to `G` itself (`certifiedGrowth`,
+  `certifiedCommitment`); that relation only contains more than the true
+  growth (`grow_le_certifiedGrowth`), so a forged extension costs
+  monotonicity alone, read over it (`monotone_of_certifiedGrowth`).
 * **Collision extraction.** Replaying a verifier against a commitment
   function not assumed injective, acceptance yields the claim or a collision
   (`collision_extraction_reduction`), and an extension certificate that carries
@@ -218,6 +224,62 @@ theorem snapshot_needs_binding {R : Type} {S : Stratum.{u}} (eC : S.Enc Unit) {w
   obtain ⟨c, hv⟩ := s.complete w₀ () rfl
   exact hne (hs w₁ c hv w₁ () rfl)
 
+/-! ## The certified relation, where the extension check's own soundness is dropped
+
+What a commitment function is still a commitment *to*, once its extension
+check `VC` is not assumed sound for the growth `G` it was meant to certify:
+the relation `VC` actually certifies (`certifiedGrowth`), to which `C` is a
+sound and complete commitment with no further hypothesis
+(`certifiedCommitment`). That relation can only be larger than the true
+growth (`grow_le_certifiedGrowth`), so a forged extension buys more growth,
+never less, and the characterization's monotonicity over the certified
+relation is strictly the stronger demand: it implies monotonicity over the
+true growth (`monotone_of_certifiedGrowth`). A failed extension check is
+therefore priced at monotonicity alone, the watcher's coordinate, and
+nothing else of the characterization moves. -/
+
+section Certified
+
+variable {R Comm P : Type}
+
+/-- The relation an extension check `VC` certifies between records, given
+    that it certifies at least the growth it was built to check
+    (`hcomp`). -/
+def certifiedGrowth (C : R → Comm) (VC : Comm → Comm → P → Prop) (G : Growth R)
+    (hcomp : ∀ w w', G.grow w w' → ∃ π, VC (C w) (C w') π) : Growth R :=
+  ⟨fun w w' => ∃ π, VC (C w) (C w') π, fun w => hcomp w w (G.refl w)⟩
+
+/-- **Without extension soundness, `C` still commits** — to `certifiedGrowth`,
+    not to `G`: its own extension check is sound and complete for the
+    relation it certifies by construction. -/
+def certifiedCommitment (C : R → Comm) (VC : Comm → Comm → P → Prop) (G : Growth R)
+    (hcomp : ∀ w w', G.grow w w' → ∃ π, VC (C w) (C w') π) :
+    Commitment (certifiedGrowth C VC G hcomp) Comm where
+  C := C
+  VCProof := P
+  VC := VC
+  sound := fun _ _ π h => ⟨π, h⟩
+  complete := fun _ _ h => h
+
+/-- **The certified relation only grows larger.** Every true growth is
+    certified: a forged extension can add pairs `VC` wrongly accepts, never
+    remove a pair `G` already related. -/
+theorem grow_le_certifiedGrowth (C : R → Comm) (VC : Comm → Comm → P → Prop) (G : Growth R)
+    (hcomp : ∀ w w', G.grow w w' → ∃ π, VC (C w) (C w') π) (w w' : R) (h : G.grow w w') :
+    (certifiedGrowth C VC G hcomp).grow w w' :=
+  hcomp w w' h
+
+/-- **A forgery costs only monotonicity.** Monotone over the (possibly
+    larger) certified relation, a claim is monotone over the true growth:
+    the extension check's unsoundness can only ask monotonicity to cover
+    more ground, never less. -/
+theorem monotone_of_certifiedGrowth {X : Type} (C : R → Comm) (VC : Comm → Comm → P → Prop)
+    (G : Growth R) (hcomp : ∀ w w', G.grow w w' → ∃ π, VC (C w) (C w') π) (φ : R → X → Prop)
+    (h : Monotone (certifiedGrowth C VC G hcomp) φ) : Monotone G φ :=
+  fun w w' ξ hφ hg => h w w' ξ hφ (hcomp w w' hg)
+
+end Certified
+
 /-! ## Collision extraction
 
 The snapshot verifier replayed against an **arbitrary** commitment function
@@ -225,8 +287,11 @@ The snapshot verifier replayed against an **arbitrary** commitment function
 exactly the claimed record, or a collision. A concrete effective instance
 discharges this pattern instead of assuming extension soundness outright.
 An extension certificate that carries the records it claims as preimages is
-checkable the same way, one order up; a Merkle extension path is this
-certificate with the preimages compressed away. -/
+checkable the same way, one order up. A Merkle extension path is claimed,
+not mechanized here, to be this certificate with its preimages compressed
+away: the compressing extractor is the standard Merkle–Damgård descent (R.
+C. Merkle, CRYPTO 1989; I. Damgård, CRYPTO 1989), machine-checked elsewhere
+(Barbosa et al., ASIACRYPT 2024). -/
 
 section Collision
 
