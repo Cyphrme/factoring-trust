@@ -48,7 +48,7 @@ Without binding, the record is replaced by what the pullback along $\kappa$ dist
 
 ::: {#def-admissible}
 ## Admissible setting
-A setting $S$ is *admissible* when the premises of its live conditions hold. Where $\mathsf C$ is live, $\Gamma$ is closed and computes $\kappa$. Where $\mathsf C$ and $\mathsf M$ are both live, $E$ is decided in $\Gamma$. Where $\mathsf M$ is not live, $\kappa$ is injective. Where $\mathsf C$ is live and $\mathsf M$ or $\mathsf D$ is not, equality on $\mathcal K$ or on $\mathcal Z$ is decided in $\Gamma$.$\decl{Factoring.Setting.Premises}$
+Recording the context reads $\varphi$ on $\hat{\mathcal X}=\mathcal X\times\mathcal Z$, committed by $\hat\kappa=\kappa\times\mathrm{id}$ and growing by $\hat\rightsquigarrow={\rightsquigarrow}\times{=}$. A setting $S$ is *admissible* when the premises of its live conditions hold. Where $\mathsf C$ is live, $\Gamma$ is closed and computes $\kappa$. Where $\mathsf C$ and $\mathsf M$ are both live, $E$ is decided in $\Gamma$. Where $\mathsf M$ is not live, $\kappa$ is injective. Where $\mathsf C$ is live and $\mathsf M$ or $\mathsf D$ is not, equality on $\mathcal K$ or on $\mathcal Z$ is decided in $\Gamma$.$\decl{Factoring.Setting.Premises}$
 :::
 
 ::: {#thm-representation}
