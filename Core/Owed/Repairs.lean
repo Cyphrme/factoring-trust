@@ -313,117 +313,224 @@ theorem det_below (φ : R → X → Prop) :
 /-! ## Leaf exhaustion: the undominated one-error admission rules
 
 A record shows the steps an artifact's closure took, never the rule that
-admitted them, so whether admission reads as entailed (every ξ) or as
-unrefuted (some ξ) is a declared flag (`Unentailed`'s check reads the
-"entailed" half). What forces the flag to exactly these two values: among
-the rules correct wherever the record already determines the claim, these
-are the only two that make the single error they are allowed the same way
-everywhere. -/
+admitted them, so whether admission reads as entailed (every compatible ξ)
+or as unrefuted (some compatible ξ) is a declared flag (`Unentailed`'s
+check reads the "entailed" half). What forces the flag to exactly these two
+values: among the rules correct wherever the record already determines the
+claim, these are the only two that make the single error they are allowed
+the same way everywhere, at any compatibility relation `E` saying which
+contexts a record admits at all (total `E`, every context compatible with
+every record, is the reading of the sections before this one). -/
 
-/-- An admission rule is sound for `φ`: it never admits a record where some
-    context makes `φ` false. -/
-def AdmitSound (φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, A w → φ w ξ
+/-- An admission rule is sound for `φ` at a compatibility relation `E`: it
+    never admits a record where some compatible context makes `φ`
+    false. -/
+def AdmitSound (E φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, E w ξ → A w → φ w ξ
 
-/-- An admission rule is complete for `φ`: it never rejects a record where
-    some context makes `φ` true. -/
-def AdmitComplete (φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, φ w ξ → A w
+/-- An admission rule is complete for `φ` at a compatibility relation `E`:
+    it never rejects a record where some compatible context makes `φ`
+    true. -/
+def AdmitComplete (E φ : R → X → Prop) (A : R → Prop) : Prop := ∀ w ξ, E w ξ → φ w ξ → A w
 
-/-- **Sound is "at most what the record entails."** -/
-theorem sound_iff_le_all (φ : R → X → Prop) (A : R → Prop) :
-    AdmitSound φ A ↔ ∀ w, A w → ∀ ξ, φ w ξ :=
-  ⟨fun h w ha ξ => h w ξ ha, fun h w ξ ha => h w ha ξ⟩
+/-- **Sound is "at most what the record entails" among compatible
+    contexts.** -/
+theorem sound_iff_le_all (E φ : R → X → Prop) (A : R → Prop) :
+    AdmitSound E φ A ↔ ∀ w, A w → ∀ ξ, E w ξ → φ w ξ :=
+  ⟨fun h w ha ξ he => h w ξ he ha, fun h w ξ he ha => h w ha ξ he⟩
 
-/-- **Complete is "at least what the record has not refuted."** -/
-theorem complete_iff_ex_le (φ : R → X → Prop) (A : R → Prop) :
-    AdmitComplete φ A ↔ ∀ w, (∃ ξ, φ w ξ) → A w :=
-  ⟨fun h w ⟨ξ, hξ⟩ => h w ξ hξ, fun h w ξ hξ => h w ⟨ξ, hξ⟩⟩
+/-- **Complete is "at least what the record has not refuted" among
+    compatible contexts.** -/
+theorem complete_iff_ex_le (E φ : R → X → Prop) (A : R → Prop) :
+    AdmitComplete E φ A ↔ ∀ w, (∃ ξ, E w ξ ∧ φ w ξ) → A w :=
+  ⟨fun h w ⟨ξ, he, hξ⟩ => h w ξ he hξ, fun h w ξ he hξ => h w ⟨ξ, he, hξ⟩⟩
 
-/-- A false admission: `A` admits `w`, but some context makes `φ` false
-    at it. -/
-def FalseAdmit (φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
-  A w ∧ ¬ φ w ξ
+/-- A false admission at a compatible context: `A` admits `w`, but some
+    compatible context makes `φ` false at it. -/
+def FalseAdmit (E φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
+  E w ξ ∧ A w ∧ ¬ φ w ξ
 
-/-- A false rejection: `A` rejects `w`, but some context makes `φ` true
-    at it. -/
-def FalseReject (φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
-  ¬ A w ∧ φ w ξ
+/-- A false rejection at a compatible context: `A` rejects `w`, but some
+    compatible context makes `φ` true at it. -/
+def FalseReject (E φ : R → X → Prop) (A : R → Prop) (w : R) (ξ : X) : Prop :=
+  E w ξ ∧ ¬ A w ∧ φ w ξ
 
-/-- **An admission rule is undominated: Pareto non-dominance of its two
-    error sets.** Any other rule whose false admissions and false
-    rejections both fall within `A`'s has exactly `A`'s — admitting or
-    rejecting anywhere else only trades one error set for the other, never
-    shrinks both. Undominance names nothing about the two canonical rules
+/-- **An admission rule is undominated at a compatibility relation: Pareto
+    non-dominance of its two error sets, read only at compatible
+    contexts.** Any other rule whose false admissions and false rejections
+    both fall within `A`'s has exactly `A`'s — admitting or rejecting
+    anywhere else only trades one error set for the other, never shrinks
+    both. Undominance names nothing about the two canonical rules
     themselves; `undominated_iff` is what ties it to them. -/
-def Undominated (φ : R → X → Prop) (A : R → Prop) : Prop :=
+def Undominated (E φ : R → X → Prop) (A : R → Prop) : Prop :=
   ∀ B : R → Prop,
-    (∀ w ξ, FalseAdmit φ B w ξ → FalseAdmit φ A w ξ) →
-    (∀ w ξ, FalseReject φ B w ξ → FalseReject φ A w ξ) →
-    (∀ w ξ, FalseAdmit φ A w ξ → FalseAdmit φ B w ξ) ∧
-    (∀ w ξ, FalseReject φ A w ξ → FalseReject φ B w ξ)
+    (∀ w ξ, FalseAdmit E φ B w ξ → FalseAdmit E φ A w ξ) →
+    (∀ w ξ, FalseReject E φ B w ξ → FalseReject E φ A w ξ) →
+    (∀ w ξ, FalseAdmit E φ A w ξ → FalseAdmit E φ B w ξ) ∧
+    (∀ w ξ, FalseReject E φ A w ξ → FalseReject E φ B w ξ)
 
-/-- **The undominated rules are exactly the interval between the two
-    canonical approximations**, "the record entails" and "the record has
-    not refuted" — a notion independent of either rule forces both as its
-    only one-sided cases (`sound_undominated_iff`, `complete_undominated_iff`). -/
-theorem undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
-    Undominated φ A ↔ (∀ w, (∀ ξ, φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, φ w ξ) := by
+/-- **The undominated rules at a compatibility relation are exactly the
+    interval between the two canonical approximations, read over
+    compatible contexts only** — "the record entails" and "the record has
+    not refuted" — whenever every record is compatible with some context:
+    a notion independent of either rule forces both as its only one-sided
+    cases (`sound_undominated_iff`, `complete_undominated_iff`). -/
+theorem undominated_iff (E φ : R → X → Prop) (hE : ∀ w, ∃ ξ, E w ξ) (A : R → Prop) :
+    Undominated E φ A ↔
+      (∀ w, (∀ ξ, E w ξ → φ w ξ) → A w) ∧ (∀ w, A w → ∃ ξ, E w ξ ∧ φ w ξ) := by
   constructor
   · intro hU
     refine ⟨fun w hall => ?_, fun w hA => ?_⟩
     · -- admit the entailed records too: no new false admission, only
       -- fewer false rejections.
       refine Classical.byContradiction fun hnA => ?_
-      have hsub := hU (fun y => A y ∨ ∀ ξ, φ y ξ)
-        (fun y ξ ⟨hB, hn⟩ => ⟨hB.elim id (fun h => absurd (h ξ) hn), hn⟩)
-        (fun y ξ ⟨hB, hp⟩ => ⟨fun hA' => hB (Or.inl hA'), hp⟩)
-      exact (hsub.2 w Classical.ofNonempty ⟨hnA, hall Classical.ofNonempty⟩).1 (Or.inr hall)
+      have hsub := hU (fun y => A y ∨ ∀ ξ, E y ξ → φ y ξ)
+        (fun y ξ ⟨he, hB, hn⟩ => ⟨he, hB.elim id (fun h => absurd (h ξ he) hn), hn⟩)
+        (fun y ξ ⟨he, hB, hp⟩ => ⟨he, fun hA' => hB (Or.inl hA'), hp⟩)
+      obtain ⟨ξ, hξ⟩ := hE w
+      exact (hsub.2 w ξ ⟨hξ, hnA, hall ξ hξ⟩).2.1 (Or.inr hall)
     · -- drop the refuted records: no new false rejection, only fewer
       -- false admissions.
       refine Classical.byContradiction fun hnex => ?_
-      have hsub := hU (fun y => A y ∧ ∃ ξ, φ y ξ)
-        (fun y ξ ⟨hB, hn⟩ => ⟨hB.1, hn⟩)
-        (fun y ξ ⟨hB, hp⟩ => ⟨fun hA' => hB ⟨hA', ξ, hp⟩, hp⟩)
-      have hnφ : ¬ φ w Classical.ofNonempty := fun hp => hnex ⟨Classical.ofNonempty, hp⟩
-      exact hnex (hsub.1 w Classical.ofNonempty ⟨hA, hnφ⟩).1.2
+      have hsub := hU (fun y => A y ∧ ∃ ξ, E y ξ ∧ φ y ξ)
+        (fun y ξ ⟨he, hB, hn⟩ => ⟨he, hB.1, hn⟩)
+        (fun y ξ ⟨he, hB, hp⟩ => ⟨he, fun hA' => hB ⟨hA', ξ, he, hp⟩, hp⟩)
+      obtain ⟨ξ, hξ⟩ := hE w
+      have hnφ : ¬ φ w ξ := fun hp => hnex ⟨ξ, hξ, hp⟩
+      exact hnex (hsub.1 w ξ ⟨hξ, hA, hnφ⟩).2.1.2
   · rintro ⟨hall, hex⟩ B hFA hFR
     constructor
-    · intro w ξ ⟨hA, hn⟩
-      refine ⟨?_, hn⟩
+    · intro w ξ ⟨he, hA, hn⟩
+      refine ⟨he, ?_, hn⟩
       refine Classical.byContradiction fun hnB => ?_
-      obtain ⟨ξ', hp'⟩ := hex w hA
-      exact (hFR w ξ' ⟨hnB, hp'⟩).1 hA
-    · intro w ξ ⟨hnA, hp⟩
-      refine ⟨fun hB => ?_, hp⟩
-      have hnall : ¬ ∀ ξ, φ w ξ := fun h => hnA (hall w h)
-      have : ∃ ξ', ¬ φ w ξ' :=
+      obtain ⟨ξ', he', hp'⟩ := hex w hA
+      exact (hFR w ξ' ⟨he', hnB, hp'⟩).2.1 hA
+    · intro w ξ ⟨he, hnA, hp⟩
+      refine ⟨he, fun hB => ?_, hp⟩
+      have hnall : ¬ ∀ ξ, E w ξ → φ w ξ := fun h => hnA (hall w h)
+      have : ∃ ξ', E w ξ' ∧ ¬ φ w ξ' :=
         Classical.byContradiction fun hno =>
-          hnall fun ξ' => Classical.byContradiction fun hn => hno ⟨ξ', hn⟩
-      obtain ⟨ξ', hn'⟩ := this
-      exact hnA (hFA w ξ' ⟨hB, hn'⟩).1
+          hnall fun ξ' he' => Classical.byContradiction fun hn => hno ⟨ξ', he', hn⟩
+      obtain ⟨ξ', he', hn'⟩ := this
+      exact hnA (hFA w ξ' ⟨he', hB, hn'⟩).2.1
 
-/-- **Leaf exhaustion, the entailed rule.** Sound and undominated forces
-    agreement with "every context entails it" exactly: soundness gives the
-    "only if", undominance the "if". -/
-theorem sound_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
-    AdmitSound φ A ∧ Undominated φ A ↔ A = fun w => ∀ ξ, φ w ξ := by
-  rw [sound_iff_le_all, undominated_iff]
+/-- **Leaf exhaustion, the entailed rule.** Sound and undominated at a
+    compatibility relation forces agreement with "every compatible context
+    entails it" exactly, whenever every record is compatible with some
+    context: soundness gives the "only if", undominance the "if". -/
+theorem sound_undominated_iff (E φ : R → X → Prop) (hE : ∀ w, ∃ ξ, E w ξ) (A : R → Prop) :
+    AdmitSound E φ A ∧ Undominated E φ A ↔ A = fun w => ∀ ξ, E w ξ → φ w ξ := by
+  rw [sound_iff_le_all, undominated_iff E φ hE]
   constructor
   · rintro ⟨hs, hle, _⟩
     funext w; exact propext ⟨hs w, hle w⟩
   · rintro rfl
-    exact ⟨fun w h => h, fun w h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩⟩
+    exact ⟨fun w ha ξ he => ha ξ he, fun w h => h,
+      fun w h => (hE w).elim fun ξ hξ => ⟨ξ, hξ, h ξ hξ⟩⟩
 
-/-- **Leaf exhaustion, the unrefuted rule.** Complete and undominated
-    forces agreement with "some context has not refuted it" exactly: the
-    dual of `sound_undominated_iff`. -/
-theorem complete_undominated_iff [Nonempty X] (φ : R → X → Prop) (A : R → Prop) :
-    AdmitComplete φ A ∧ Undominated φ A ↔ A = fun w => ∃ ξ, φ w ξ := by
-  rw [complete_iff_ex_le, undominated_iff]
+/-- **Leaf exhaustion, the unrefuted rule.** Complete and undominated at a
+    compatibility relation forces agreement with "some compatible context
+    has not refuted it" exactly, whenever every record is compatible with
+    some context: the dual of `sound_undominated_iff`. -/
+theorem complete_undominated_iff (E φ : R → X → Prop) (hE : ∀ w, ∃ ξ, E w ξ) (A : R → Prop) :
+    AdmitComplete E φ A ∧ Undominated E φ A ↔ A = fun w => ∃ ξ, E w ξ ∧ φ w ξ := by
+  rw [complete_iff_ex_le, undominated_iff E φ hE]
   constructor
   · rintro ⟨hc, _, hub⟩
     funext w; exact propext ⟨hub w, hc w⟩
   · rintro rfl
-    exact ⟨fun w h => h, fun w h => ⟨Classical.ofNonempty, h Classical.ofNonempty⟩, fun w h => h⟩
+    exact ⟨fun w h => h, fun w h => (hE w).elim fun ξ hξ => ⟨ξ, hξ, h ξ hξ⟩, fun w h => h⟩
+
+/-! ## Write-once, at the two modes of admission
+
+Content about a world, read off a record that only narrows which worlds it
+admits, is itself exactly the leaf-exhaustion setting above with the
+content independent of the record (`entailed`, `unrefuted` are `Undominated`'s
+two canonical rules at that content — `entailed_sound_undominated`,
+`unrefuted_complete_undominated`). Each is admitted once, with no further
+check. Write-once's unchecked clause (`writeOnce_iff`, at the oracle) says
+such an admission is kept for good exactly when it is monotone. -/
+
+section WriteOnceAdmission
+
+variable {Z : Type} (G : Growth R) (E : R → Z → Prop) (ψ : Z → Prop)
+
+/-- Entailed: every world the record allows satisfies `ψ`. The leaf
+    exhaustion above's entailed rule, at content independent of the
+    record (`entailed_sound_undominated`). -/
+def entailed : R → Unit → Prop := fun w _ => ∀ z, E w z → ψ z
+
+/-- Unrefuted: some world the record allows satisfies `ψ`. The leaf
+    exhaustion above's unrefuted rule, at content independent of the
+    record (`unrefuted_complete_undominated`). -/
+def unrefuted : R → Unit → Prop := fun w _ => ∃ z, E w z ∧ ψ z
+
+/-- **Entailed is the sound, undominated admission rule for `ψ`** — content
+    independent of the record — among worlds compatible with `E`, whenever
+    every record is compatible with some world: the leaf-exhaustion half
+    backing "the two best ways to admit" at this content
+    (`sound_undominated_iff`, specialized). -/
+theorem entailed_sound_undominated (hZ : ∀ w, ∃ z, E w z) :
+    AdmitSound E (fun _ z => ψ z) (fun w => ∀ z, E w z → ψ z) ∧
+      Undominated E (fun _ z => ψ z) (fun w => ∀ z, E w z → ψ z) :=
+  (sound_undominated_iff E (fun _ z => ψ z) hZ _).mpr rfl
+
+/-- **Unrefuted is the complete, undominated admission rule for `ψ`**: the
+    dual of `entailed_sound_undominated` (`complete_undominated_iff`,
+    specialized). -/
+theorem unrefuted_complete_undominated (hZ : ∀ w, ∃ z, E w z) :
+    AdmitComplete E (fun _ z => ψ z) (fun w => ∃ z, E w z ∧ ψ z) ∧
+      Undominated E (fun _ z => ψ z) (fun w => ∃ z, E w z ∧ ψ z) :=
+  (complete_undominated_iff E (fun _ z => ψ z) hZ _).mpr rfl
+
+/-- **Write-once, read at the two modes.** An admission made once, with no
+    further check, is kept at every later record exactly when it is monotone
+    (Write-once at the oracle). -/
+theorem kept_iff (A : R → Unit → Prop) :
+    Verifiable oracle () id G.grow A ↔ Monotone G A := by
+  refine (writeOnce_iff (S := oracle) G () A).trans ?_
+  rw [oracle_certifiable_iff]
+  exact ⟨fun h => h.2, fun h => ⟨fun _ u u' => by cases u; cases u'; rfl, h⟩⟩
+
+/-- **The entailed admission is kept for good**, for every content, whenever
+    evidence only rules worlds out. -/
+theorem entailed_kept (hE : ∀ w w' z, G.grow w w' → E w' z → E w z) :
+    Verifiable oracle () id G.grow (entailed E ψ) :=
+  (kept_iff G _).mpr fun w w' _ h hg z hz => h z (hE w w' z hg hz)
+
+/-- **The unrefuted admission is kept for good exactly when no growth refutes
+    it.** -/
+theorem unrefuted_kept_iff :
+    Verifiable oracle () id G.grow (unrefuted E ψ) ↔
+      ∀ w w', G.grow w w' → (∃ z, E w z ∧ ψ z) → ∃ z, E w' z ∧ ψ z := by
+  rw [kept_iff]
+  exact ⟨fun h w w' hg hu => h w w' () hu hg, fun h w w' _ hu hg => h w w' hg hu⟩
+
+/-- **And evidence can refute it**: two records, the second a growth of the
+    first; the first allows a world satisfying `ψ`, the second allows none.
+    The non-vacuity example for `unrefuted_kept_iff`'s hypothesis. -/
+theorem unrefuted_not_kept :
+    ¬ Verifiable oracle () id (⟨fun a b => a = b ∨ (a = false ∧ b = true), fun _ => Or.inl rfl⟩ :
+        Growth Bool).grow (unrefuted (fun w z => w = true → z = true) (fun z : Bool => z = false)) := by
+  rw [unrefuted_kept_iff]
+  intro h
+  obtain ⟨z, hz, hψ⟩ := h false true (Or.inr ⟨rfl, rfl⟩) ⟨false, fun h => absurd h (by decide), rfl⟩
+  have := hz rfl
+  rw [hψ] at this
+  exact absurd this (by decide)
+
+/-- **Of the two best ways to admit what the record does not fix** —
+    `entailed`, sound and undominated (`entailed_sound_undominated`), and
+    `unrefuted`, complete and undominated (`unrefuted_complete_undominated`)
+    — **admitting what it entails is kept for good, and admitting what it
+    has not refuted is kept only until something refutes it: Write-once,
+    read at the two modes of admission.** -/
+theorem writeOnce_sorts_admission (hE : ∀ w w' z, G.grow w w' → E w' z → E w z) :
+    Verifiable oracle () id G.grow (entailed E ψ) ∧
+      (Verifiable oracle () id G.grow (unrefuted E ψ) ↔
+        ∀ w w', G.grow w w' → (∃ z, E w z ∧ ψ z) → ∃ z, E w' z ∧ ψ z) :=
+  ⟨entailed_kept G E ψ hE, unrefuted_kept_iff G E ψ⟩
+
+end WriteOnceAdmission
 
 /-- **Monotonicity's best repair from above**: "has held", ◆ (`once`). -/
 theorem mono_above {G : Growth R} (φ : R → X → Prop) :

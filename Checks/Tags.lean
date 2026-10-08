@@ -16,9 +16,11 @@ or `classes` (admission, the grades, faults); a domain instance
 (consistency, equivocation, surety-lite, self-instance, trace) takes the
 layer it instantiates. Role is one of `law` (registered in
 `Checks.Laws`), `limit` (necessity, impossibility, best-possible),
-`witness` (a satisfying instance or a realizing counterexample) or
-`domain` (a result about a particular domain). Component is derived from
-the module path, never declared.
+`example` (a satisfying instance or a realizing counterexample) or
+`domain` (a result about a particular domain). "Witness" is reserved for
+the trusted party (`Factoring.Owes`'s witness); a satisfying instance or a
+realizing counterexample, non-vacuity included, is an example instead.
+Component is derived from the module path, never declared.
 
 `#tag_scan` fails the build unless every pinned flagship has exactly one
 tag, every tagged name is a pinned flagship, and role `law` and
@@ -48,7 +50,7 @@ initialize tagExt : SimplePersistentEnvExtension Tag (Array Tag) ←
 def tags (env : Environment) : Array Tag := tagExt.getState env
 
 def layers : List String := ["foundation", "calculus", "eusynoptic", "ceiling", "threshold", "classes"]
-def roles : List String := ["law", "limit", "witness", "domain"]
+def roles : List String := ["law", "limit", "example", "domain"]
 
 /-- `flagship_tags <name> <layer> <role>`. -/
 syntax (name := flagshipTagsCmd) "flagship_tags " ident ident ident : command

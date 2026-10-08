@@ -72,10 +72,12 @@ here.
 
 ## Non-vacuity
 
-A registered bundle a flagship family actually carries is reported with a
-witness declaration, if one is pinned (`witnesses`): a flagship showing the
-hypothesis is satisfiable, not merely assumed. Absence of a witness is
-reported, never gated — the scan still passes.
+A registered bundle a flagship family actually carries is reported with an
+example declaration, if one is pinned (`examples`): a flagship showing the
+hypothesis is satisfiable, not merely assumed. "Witness" is reserved for
+the trusted party (`Factoring.Owes`'s witness); this is a satisfying
+instance, so it is an example. Absence of an example is reported, never
+gated — the scan still passes.
 -/
 
 namespace Checks.Hypotheses
@@ -146,30 +148,30 @@ syntax (name := registerHypothesisCmd)
     modifyEnv fun env => registryExt.addEntry env { head, cls }
   | _ => throwUnsupportedSyntax
 
-/-- `register_witness <head> <decl>`: `decl` is a pinned flagship exhibiting
+/-- `register_example <head> <decl>`: `decl` is a pinned flagship exhibiting
     an instance of the bundle `head` names — non-vacuity, reported by
     `#hypothesis_scan`, never gated. -/
-syntax (name := registerWitnessCmd) "register_witness " ident ident : command
+syntax (name := registerExampleCmd) "register_example " ident ident : command
 
-/-- The witness registry. -/
-initialize witnessExt : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
+/-- The example registry. -/
+initialize exampleExt : SimplePersistentEnvExtension (Name × Name) (Array (Name × Name)) ←
   registerSimplePersistentEnvExtension {
     addEntryFn := Array.push
     addImportedFn := fun ass => ass.foldl (· ++ ·) #[]
   }
 
-def witnesses (env : Environment) : Array (Name × Name) := witnessExt.getState env
+def examples (env : Environment) : Array (Name × Name) := exampleExt.getState env
 
-/-- `register_witness`'s own elaborator, a plain `def` for the same reason
+/-- `register_example`'s own elaborator, a plain `def` for the same reason
     as `elabRegisterHypothesis`. -/
-@[command_elab registerWitnessCmd] def elabRegisterWitness : CommandElab := fun stx => do
+@[command_elab registerExampleCmd] def elabRegisterExample : CommandElab := fun stx => do
   match stx with
-  | `(register_witness $h:ident $d:ident) => do
+  | `(register_example $h:ident $d:ident) => do
     let head ← resolveGlobalConstNoOverload h
     let decl ← resolveGlobalConstNoOverload d
     unless flagships (← getEnv) |>.contains decl do
-      throwErrorAt d s!"register_witness: {decl} is not a pinned flagship"
-    modifyEnv fun env => witnessExt.addEntry env (head, decl)
+      throwErrorAt d s!"register_example: {decl} is not a pinned flagship"
+    modifyEnv fun env => exampleExt.addEntry env (head, decl)
   | _ => throwUnsupportedSyntax
 
 /-! ## Grant-carrying structures, and their hidden fields -/
@@ -263,8 +265,8 @@ def collectHeads (n : Name) : MetaM (Array (Option Name)) := do
 /-- `#hypothesis_scan`: every Prop, instance, or grant-carrying-structure
     binder of every pinned flagship has a registered head, or the build
     fails naming the flagship and the head; prints, for each registered
-    head, the flagships that carry it, and for each witnessed head, its
-    witness. -/
+    head, the flagships that carry it, and for each exemplified head, its
+    example. -/
 elab "#hypothesis_scan" : command => do
   let env ← getEnv
   let regs := registry env
@@ -291,11 +293,11 @@ elab "#hypothesis_scan" : command => do
           carriers := carriers.insert h ((carriers.getD h #[]).push f)
         else
           throwError s!"#hypothesis_scan: {f} carries the unregistered hypothesis {h}"
-  let wit := witnesses env
+  let exs := examples env
   let lines := regs.toList.map fun e =>
     let fs := carriers.getD e.head #[]
-    let w := match wit.find? (·.1 == e.head) with
-      | some (_, d) => s!"; witness {d}"
+    let w := match exs.find? (·.1 == e.head) with
+      | some (_, d) => s!"; example {d}"
       | none => ""
     s!"{e.head}: {fs.size} — {String.intercalate ", " (fs.toList.map toString)}{w}"
   logInfo (String.intercalate "\n" lines)

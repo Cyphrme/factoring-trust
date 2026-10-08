@@ -78,8 +78,8 @@ private def BSub (a b : Bool → Prop) : Prop := ∀ x, a x → b x
     `Bool` is transitive but not down-linear: `(· = true)` and `(· = false)`
     are inconsistent (neither includes the other), yet both grow into the
     full set, where they agree. So disagreement between two such views is
-    not monotone, the shape `divergence_monotone` forces: down-linearity
-    is necessary, not merely sufficient. -/
+    not monotone: dropping down-linearity from `divergence_monotone`'s
+    hypotheses breaks its conclusion. -/
 theorem divergence_monotone_needs_downLinear :
     ∃ (G : Growth (Bool → Prop)) (G' : Growth ((Bool → Prop) × (Bool → Prop)))
       (p₁ p₂ : (Bool → Prop) × (Bool → Prop) → Bool → Prop),
