@@ -319,9 +319,8 @@ check reads the "entailed" half). What forces the flag to exactly these two
 values: among the rules correct wherever the record already determines the
 claim, these are the only two that make the single error they are allowed
 the same way everywhere, at any compatibility relation `E` saying which
-contexts a record admits at all (`E` total — every context compatible with
-every record — is the case read above and throughout the rest of this
-file; AX1, mathematician's probe 2026-10-06, is the general source). -/
+contexts a record admits at all (total `E`, every context compatible with
+every record, is the reading of the sections before this one). -/
 
 /-- An admission rule is sound for `φ` at a compatibility relation `E`: it
     never admits a record where some compatible context makes `φ`
