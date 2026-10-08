@@ -16,7 +16,7 @@
 % the oracle, the record growing or frozen (growth, or equality). Each vertex
 % is a dot labelled S, the conditions left live there, written as a
 % word (empty: none); key (b) names its setting. Verification at a setting
-% is exactly that: S forces phi iff tau(phi) meets S nowhere; going up makes one coordinate trivial and
+% is exactly that, panel (b) being read at admissible settings: S forces phi iff tau(phi) meets S nowhere; going up makes one coordinate trivial and
 % removes exactly its condition. At the three settings named by a party, a
 % claim fails exactly when it owes that party.
 %
@@ -77,11 +77,11 @@
     clm/.style={font=\tiny\itshape, text=black!55},
     lbl/.style={black!60, align=center},
   }
-  % A hidden-face icon: four dots laid out as (b)'s hidden face, (S, grows)
-  % bottom, (oracle, grows) above it, (S, frozen) to its right, (oracle,
+  % A hidden-face icon: four dots laid out as (b)'s hidden face, (Γ, grows)
+  % bottom, (oracle, grows) above it, (Γ, frozen) to its right, (oracle,
   % frozen) top right; a dot is filled where the claim verifies with the
-  % context hidden. Arguments: centre, then the verdicts at (S, grows),
-  % (S, frozen), (oracle, grows), (oracle, frozen), each 1 or 0.
+  % context hidden. Arguments: centre, then the verdicts at (Γ, grows),
+  % (Γ, frozen), (oracle, grows), (oracle, frozen), each 1 or 0.
   \newcommand{\ftdot}[2]{%
     \ifnum#2=1 \fill[black] #1 circle (2pt);%
     \else \draw[black!65, fill=white, line width=0.6pt] #1 circle (2pt);\fi}
@@ -198,10 +198,10 @@
     \node[lbl, anchor=west] at (-4.6,0.28) {each icon: (b)'s hidden face; {\color{black}$\bullet$} the class verifies there, $\circ$ it does not};
     % key
     \fticon{(-2.75,-0.35)}{1}{1}{1}{1}
-    \node[lbl, anchor=north, font=\tiny] at (-2.96,-0.72) {$\Gamma$, grows};
-    \node[lbl, anchor=east,  font=\tiny] at (-3.02,-0.35) {oracle, grows};
-    \node[lbl, anchor=west,  font=\tiny] at (-2.48,-0.35) {$\Gamma$, frozen};
-    \node[lbl, anchor=west,  font=\tiny] at (-2.48,0.0) {oracle, frozen};
+    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-2.96,-0.72) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.02,-0.35) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,-0.35) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,0.0) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
     % the five
     \fticon{(-0.55,-0.35)}{1}{1}{1}{1}
     \node[anchor=north, align=center] at (-0.55,-0.75) {verifiable\\[-1pt]\textcolor{black!60}{owes nothing}};
@@ -228,6 +228,6 @@
         & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice & \ftR take the oracle\tabularnewline
       \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{growth}}
         & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
-      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at a setting exactly when it meets every condition left live there: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
+      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition left live there: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
     \end{tabular}};
 \end{tikzpicture}
