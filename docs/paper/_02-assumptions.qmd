@@ -1,22 +1,25 @@
 # What the results assume {#sec-assumptions}
 
-Every result rests on two grants. Every other hypothesis is stated in the theorem that carries it and classed in Appendix A. Each grant comes with what survives without it, and each survival is a theorem, stated where its symbols are defined.$\claim{asm-grants}$
+Two grants carry the theorems about the model to a running system. The first is part of what a commitment is, and what survives without it is exact (§3–§4). The second is assumed by no theorem. Every other hypothesis is registered with its class, and each necessary one has a theorem showing the result fails without it (Appendix A).$\claim{asm-grants}$
 <!-- obl:asm-grants final:directive -->
 
-**The first grant: the extension check is sound.** A verifier holds a commitment to the record, and an extension check accepts a certificate that one committed record grew into another. Completeness is free: an honest prover can always show growth. Soundness holds when the commitment binds. On a log, binding is a theorem$\decl{Factoring.prefix_commitment_binds}$; elsewhere only frozen growth needs it.$\claim{asm-grant-one}$
-<!-- obl:asm-grant-one final:proved/machine via:Factoring.prefix_commitment_binds -->
+**The first grant: the extension check is sound.** The check accepts a certificate that one committed record grew into another. Completeness, accepting every true growth, costs nothing. Soundness holds when the commitment binds. On a log binding is a theorem$\decl{Factoring.prefix_commitment_binds}$, so the log's theorems concern the exact commitment, which identifies no two records. Elsewhere only frozen settings, where growth is equality and the record stands still, need it$\decl{Factoring.binding_needed}$.$\claim{asm-grant-one}$
+<!-- obl:asm-grant-one final:proved/machine via:Factoring.prefix_commitment_binds, Factoring.binding_needed -->
 
-Without binding, a claim verified at a fixed record is exactly a claim about commitments, so what the commitment does not distinguish a witness must supply (@sec-characterization)$\decl{Factoring.verifiable_eq_iff_pullback}$. With no hypothesis at all, a certificate that carries its record either establishes the claim or exhibits a collision$\decl{Factoring.collision_extraction_reduction}$.$\claim{asm-pullback}$
+The constructions assume nothing about a forger's running time. Against such a prover a compressing commitment binds nothing; a claim verifies at a fixed record exactly when it is a claim about the commitment value, pulled back along the commitment$\decl{Factoring.verifiable_eq_iff_pullback}$, and a claim the commitment does not fix lacks, in substance, a witness to which record it stands for. A certificate carrying its record either establishes the claim or exhibits a collision with the true record$\decl{Factoring.collision_extraction_reduction}$.$\claim{asm-pullback}$
 <!-- obl:asm-pullback final:proved/machine via:Factoring.verifiable_eq_iff_pullback, Factoring.collision_extraction_reduction -->
 
-Without soundness, the commitment still commits, to the relation the check certifies. That relation only adds growth, so a forged extension costs monotonicity alone, the watcher's coordinate, and moves nothing else (@sec-characterization)$\decl{Factoring.monotone_of_certifiedGrowth}$. A failed extension check is therefore priced inside the factoring, at the watcher. Outside lies only how sure a verdict is: the chance of finding a collision.$\claim{asm-certified}$
-<!-- obl:asm-certified final:proved/machine via:Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth -->
+Without soundness, the commitment still commits, to the certified relation, which only adds growth: a forged extension costs monotonicity alone$\decl{Factoring.monotone_of_certifiedGrowth}$, and an accepting verifier is right on every later record or exhibits the certificate the check erred on$\decl{Factoring.enduringVerifier_sound_or_ungrown}$.$\claim{asm-certified}$
+<!-- obl:asm-certified final:proved/machine via:Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.characterization, Factoring.enduringVerifier_sound_or_ungrown -->
 
-The constructions assume nothing about a forger's running time. A deployed digest reaches the exact commitment by the standard reduction to collision resistance, machine-checked for inclusion [@barbosa-et-al-2024] and proved in sketch for consistency [@chase-meiklejohn-2016]. By the standard argument, cited and not proved here, the characterization transfers up to that chance when the honest prover is efficient; otherwise only its sufficiency transfers.$\claim{asm-transfer}$
-<!-- obl:asm-transfer final:cited -->
+A deployed hash reaches the exact commitment against efficient provers by the tight, standard reduction to collision resistance, machine-checked for inclusion [@barbosa-et-al-2024] and, for consistency, proved in sketch [@chase-meiklejohn-2016] and machine-checked nowhere we know of. With an efficient honest prover the characterization then holds up to the chance of a collision, and otherwise only its sufficiency does; this is the standard argument, cited, not proved.$\claim{asm-transfer}$
+<!-- obl:asm-transfer status:dispatchable target:cited via:PP51 (concrete-bound citation, pending a read) -->
 
-**The second grant: the verifier that runs is the verifier specified** [@thompson-1984]. No theorem uses it, since to be verifiable is for some sound verifier to exist. It carries an observed verdict to the claim's truth. Where it fails, the verdict is correct or the running verifier departed from its specification, outside the factoring.$\claim{asm-grant-two}$
+**The second grant: the verifier that runs is the one specified** [@thompson-1984]. No theorem assumes it, since verifiability asserts that a sound verifier exists. It carries a verdict to the claim's truth: without it, a verdict is correct or the running verifier departed from its specification.$\claim{asm-grant-two}$
 <!-- obl:asm-grant-two final:proved/reader -->
 
-The verifier decides from one commitment and one certificate, without error; randomized and interactive verifiers belong to another theorem, and the polynomial stratum is future work.$\claim{asm-bounds}$
+So the first grant's failure is priced inside the factoring, at the watcher and the witness, and outside lie only a verdict's sureness and the second grant. A grant decides which profile a claim has and how sure its verdict is, never the factoring or which party each failure names. Everything else is adversarial: soundness quantifies over every certificate, later record and context.$\claim{asm-priced}$
+<!-- obl:asm-priced final:proved/reader -->
+
+A verifier is one predicate of its stratum, its power, on a commitment and a certificate, without error: randomness keeping it so is covered, bounded error and interaction are not, and the polynomial stratum is future work.$\claim{asm-bounds}$
 <!-- obl:asm-bounds final:directive -->
