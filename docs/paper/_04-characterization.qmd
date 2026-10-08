@@ -10,8 +10,9 @@ When does a verifier exist? This section answers with the first two of the three
 $\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $\mathrm{Ver}^{\triangleright}_{\Gamma,\kappa}(\varphi)$ for a reflexive $\triangleright$, then $\varphi\in\mathsf D$ at every $\Gamma$; if $\triangleright$ is $\rightsquigarrow$, then $\varphi\in\mathsf M$; and if $\Gamma$ is closed and computes $\kappa$, then $\varphi\in\mathsf C_{\mathcal X}\subseteq\mathsf D$.$\decl{Factoring.Certifiable.determined}$
 :::
 
-A sound verifier's acceptance at a record is the claim itself, and soundness carries it along the reach. These are the laws Determination, Certifiability and Endurance.$\claim{char-legs}$
+A sound verifier's acceptance at a record is the claim itself, and soundness carries it along the reach. These are the laws Determination, Certifiability and Endurance.$\claim{char-legs}$ The first is the impossibility at the heart of CAP [@gilbert-lynch-2002]: a node answering from its own state cannot be right about writes it has not seen, because its state is its record, the unseen writes are the context, and a claim the record does not fix has no verifier, at any stratum and for any commitment. Availability, partition and atomic consistency enter only as that reading; the step itself is the theorem.$\claim{char-cap}$
 <!-- obl:char-legs final:proved/machine via:Factoring.Verifiable.determined, Factoring.Verifiable.monotone, Factoring.Verifiable.certifiable, Factoring.Certifiable.determined, Factoring.Verifiable.collapse -->
+<!-- obl:char-cap final:proved/reader via:Factoring.Verifiable.determined; the CAP identification is a reading (mathematician CAP1); gilbert-lynch-2002 to reopen before print -->
 
 ::: {#thm-write-once}
 ## Write-once, the law of unenforced invariants
@@ -68,7 +69,7 @@ A claim verifies at a setting exactly when it owes nothing there. Read trust-fir
 $\decl{Factoring.owes_iff_only_fails}$ If $\{K\}$ is admissible, then $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$.
 :::
 
-Each party is owed exactly where its own single-condition setting fails, so whom one must trust is a theorem, not an assignment. A platform can hold all three roles, but it is then trusted three ways, each owed at its own setting.$\claim{char-owners}$
+Each party is owed exactly where its own single-condition setting fails, so whom one must trust is a theorem, not an assignment. Read at CAP, a partitioned node that answers anyway trusts a witness for the writes it cannot see. A platform can hold all three roles, but it is then trusted three ways, each owed at its own setting.$\claim{char-owners}$
 <!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
 
 ::: {#thm-uniqueness}
