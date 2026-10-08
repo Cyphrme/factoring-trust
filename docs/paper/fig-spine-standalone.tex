@@ -1,0 +1,8 @@
+% Standalone wrapper: compiles fig-spine.tex alone so dvisvgm can derive
+% the SVG the HTML build uses. Not part of the paper build.
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb,stmaryrd}
+\usetikzlibrary{patterns}
+\begin{document}
+\input{fig-spine.tex}
+\end{document}
