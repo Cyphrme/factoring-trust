@@ -1,0 +1,93 @@
+# The characterization and its representation {#sec-characterization}
+
+This section proves the characterization from a law about writes, then shows that verification at every setting is represented, exactly and uniquely, by the trust a claim owes.$\claim{char-engage}$
+<!-- obl:char-engage final:directive -->
+
+## The characterization
+
+::: {#thm-legs}
+## The three legs
+$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $\mathrm{Ver}^{\triangleright}_{\Gamma,\kappa}(\varphi)$ for a reflexive $\triangleright$, then $\varphi\in\mathsf D$ at every $\Gamma$; if $\triangleright$ is $\rightsquigarrow$, then $\varphi\in\mathsf M$; and if $\Gamma$ is closed and computes $\kappa$, then $\varphi\in\mathsf C_{\mathcal X}\subseteq\mathsf D$.$\decl{Factoring.Certifiable.determined}$
+:::
+
+A sound verifier's acceptance at a record is the claim itself, and soundness carries it along the reach. These are the laws Determination, Certifiability and Endurance.$\claim{char-legs}$
+<!-- obl:char-legs final:proved/machine via:Factoring.Verifiable.determined, Factoring.Verifiable.monotone, Factoring.Verifiable.certifiable, Factoring.Certifiable.determined, Factoring.Verifiable.collapse -->
+
+::: {#thm-write-once}
+## Write-once, the law of unenforced invariants
+$\decl{Factoring.writeOnce_iff}$ At every $\Gamma$, with no hypothesis, $\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\mathrm{id}}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}\cap\mathsf M$.
+:::
+
+At the identity commitment the verifier holds the record itself. So a check made once, at the write, reads only the record and refuses no record where the claim holds; it keeps the claim on every later record exactly when the claim is certifiable from the record and monotone. Left unchecked, the claim is kept exactly when it is monotone. This is the folklore "every unenforced invariant is eventually broken" at exact strength: some adversary choosing the growth breaks an unchecked invariant, from some record where it holds, exactly when it is not monotone.$\claim{char-write-once}$
+<!-- obl:char-write-once final:proved/machine via:Factoring.writeOnce_iff -->
+
+::: {#thm-characterization}
+## The characterization
+$\decl{Factoring.characterization}$$\decl{Factoring.snapshot}$ Let $\Gamma$ be closed and compute $\kappa$. If $E$ is decided in $\Gamma$, then $\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}\cap\mathsf M$. If $\kappa$ is injective and equality on $\mathcal K$ is decided in $\Gamma$, then $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}$. When $\mathcal Z$ is encoded in $\Gamma$, $\mathsf C_{\mathcal X}=\mathsf D\cap\mathsf C$.$\decl{Factoring.certifiable_iff_det_given_at}$
+:::
+
+The characterization is Write-once moved across the commitment. Its reverse direction builds the verifier, whose certificate carries an anchor record, the anchor's certificate and an extension certificate to the presented record. That verifier uses growth once and never composes it, so transitivity is never assumed. Binding is the price of verifying at a distance, since a check at the writer holds the record and needs none. *For good* qualifies the verdict, not the claim's truth: a claim is *enduring* when it verifies for good, and "entry $e$ is in the log" is enduring and false before $e$ is appended. The oracle and computable strata are instances$\decl{Log.characterization_oracle}$$\decl{Effective.characterization}$. At the log, the trilemma of eternal, offline and current verification is the theorem's monotonicity leg$\decl{Log.eon_trilemma_impossibility}$.$\claim{char-main}$
+<!-- obl:char-main final:proved/machine via:Factoring.characterization, Factoring.snapshot, Factoring.certifiable_iff_det_given_at, Log.characterization_oracle, Effective.characterization, Log.eon_trilemma_impossibility -->
+
+The two limits of the first grant (@sec-assumptions) are now exact.
+
+::: {#thm-pullback}
+## The snapshot leg without binding
+$\decl{Factoring.verifiable_eq_iff_pullback}$ For every $\Gamma$ and every $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\exists\psi\in\exists\Gamma(\mathcal K):\ \varphi=\pi^{*}\kappa^{*}\psi$.
+:::
+
+::: {#thm-certified}
+## A forgery costs monotonicity alone
+$\decl{Factoring.monotone_of_certifiedGrowth}$ If $E$ is complete, then $\kappa$ is a commitment to $\rightsquigarrow_E$, $\rightsquigarrow\,\subseteq\,\rightsquigarrow_E$, and $\varphi\in\mathsf M_{\rightsquigarrow_E}\Rightarrow\varphi\in\mathsf M$.$\decl{Factoring.certifiedCommitment}$
+:::
+
+Without binding, the record is replaced by what the pullback along $\kappa$ distinguishes; binding only makes that the whole record$\decl{Factoring.pullback_of_binding}$. Without the check's soundness, the characterization applies verbatim along $\rightsquigarrow_E$, whose demand on monotonicity is the stronger one.$\claim{char-limits}$
+<!-- obl:char-limits final:proved/machine via:Factoring.verifiable_eq_iff_pullback, Factoring.pullback_of_binding, Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth -->
+
+## The trust representation theorem
+
+::: {#def-admissible}
+## Admissible setting
+A setting $S$ is *admissible* when the premises of its live conditions hold. Where $\mathsf C$ is live, $\Gamma$ is closed and computes $\kappa$. Where $\mathsf C$ and $\mathsf M$ are both live, $E$ is decided in $\Gamma$. Where $\mathsf M$ is not live, $\kappa$ is injective. Where $\mathsf C$ is live and $\mathsf M$ or $\mathsf D$ is not, equality on $\mathcal K$ or on $\mathcal Z$ is decided in $\Gamma$.$\decl{Factoring.Setting.Premises}$
+:::
+
+::: {#thm-representation}
+## The trust representation theorem
+$\decl{Factoring.verdictAt_iff_live}$$\decl{Factoring.verdictAt_iff_nothing_owed}$ At every admissible setting $S$,
+$$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing .$$
+:::
+
+A claim verifies at a setting exactly when it owes nothing there. Read trust-first, a claim owes trust exactly for the conditions it fails, and at a setting only for those the setting leaves live. A setting is the verifier's situation: each condition it removes is one the verifier stops checking and starts trusting someone for.$\claim{char-representation}$
+<!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_live, Factoring.verdictAt_iff_nothing_owed -->
+
+::: {#thm-owners}
+## The owners are forced
+$\decl{Factoring.owes_iff_only_fails}$ If $\{K\}$ is admissible, then $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$.
+:::
+
+Each party is owed exactly where its own single-condition setting fails, so whom one must trust is a theorem, not an assignment. A platform can hold all three roles, but it is then trusted three ways, each owed at its own setting.$\claim{char-owners}$
+<!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
+
+::: {#thm-uniqueness}
+## Locality and uniqueness
+$\decl{Factoring.verdictAt_local}$$\decl{Factoring.Local.represents_unique}$ If every setting is admissible, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$, and $\tau$ is the only assignment $\theta$ with $S\Vdash\varphi\iff\theta(\varphi)\cap S=\varnothing$ for all $S$ and $\varphi$.
+:::
+
+Verification judges severally: with several conditions live, a claim verifies exactly when it verifies with each alone. Any such relation is represented by exactly one assignment, the set of limitations it fails one at a time, and for verification that assignment is trust owed. Two claims therefore receive the same verdicts at all eight settings exactly when they owe the same trust$\decl{Factoring.verdicts_iff_profile}$.$\claim{char-uniqueness}$
+<!-- obl:char-uniqueness final:proved/machine via:Factoring.verdictAt_local, Factoring.Local.represents_unique, Factoring.verdicts_iff_profile -->
+
+::: {#thm-rank}
+## Rank three
+$\decl{Factoring.three_cover_unique}$ If each condition is failed alone by some claim, then the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles, by no two rectangles, and by no other three.$\decl{Factoring.no_two_cover}$
+:::
+
+::: {#thm-cube}
+## All eight occur
+$\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with two contexts, $\{\tau(\varphi):\varphi\in\Phi\}=2^{\mathsf{DCM}}$.
+:::
+
+Four claims about the entries give four values: "some entry names a program that halts" owes nothing; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness. So the three conditions, eight forms of trust owed, and one party for each failure are exact counts, and no further law holds of one claim's eight verdicts; this is the Armstrong-relation argument [@abiteboul-hull-vianu]$\decl{Effective.Profiles.verdicts_complete}$. The eight settings are @fig-cube$\decl{Factoring.non_crossing}$. With the context hidden, an undetermined claim fails everywhere, so its four values look alike and the eight become five; a witness supplies the context and makes the other failures visible$\decl{Effective.Profiles.hidden_patterns}$. At the oracle, trust owed takes only the four values without $\mathsf C$.$\claim{char-cube}$
+<!-- obl:char-cube final:proved/machine via:Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.cube_realized, Effective.Profiles.verdicts_complete, Factoring.non_crossing, Effective.Profiles.hidden_patterns -->
+
+That trusting and verifying are complementary is folklore [@gollmann-2006]. The nearest prior statement treats trust as the propositions a verifier cannot decide from its evidence, one undifferentiated set [@suzuki-abe-2026]. What is new here is the exact three-way factoring, with the party each failure owes, its unique cover of rank three, all eight values realized, and the mechanization.$\claim{char-prior}$
+<!-- obl:char-prior final:cited -->
