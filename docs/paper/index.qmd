@@ -1,10 +1,5 @@
 ---
 title: 'Factoring Trust: An Exact Representation of Verification'
-author:
-  - name: Timothy DeHerrera
-    affiliations:
-      - name: Cyphrpunk LLC
-    email: timothy@cyphrpunk.com
 abstract: |
   Trust has been formalized before, in pieces. Append-only logs give permanence, decision procedures give checkability, and logics of delegation say whose word a claim rests on. None drew the boundary the three make together, so none could say in how many ways verification can fail.
 

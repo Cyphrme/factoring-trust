@@ -13,6 +13,8 @@ project:
 manuscript:
   article: index.qmd
 
+anonymous: true
+
 format:
   pdf:
     template: template.tex
