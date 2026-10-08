@@ -1,0 +1,34 @@
+# What the results assume {#sec-assumptions}
+
+Every result rests on two grants. Every other hypothesis is stated in the theorem that carries it and classed in Appendix A. Each grant comes with what survives without it.$\claim{asm-grants}$
+<!-- obl:asm-grants final:directive -->
+
+**The first grant: the extension check is sound.** A verifier holds a commitment $\kappa x$ to the record $x$, and an extension check $E$ accepts a certificate that one committed record grew into another. Completeness is free: an honest prover can always show growth. Soundness holds when the commitment binds. On a log, binding is a theorem$\decl{Factoring.prefix_commitment_binds}$; elsewhere only frozen growth needs it. Write $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)$ when some verifier of power $\Gamma$, reading $\kappa x$ and a certificate, decides $\varphi$ at a fixed record (@sec-model).$\claim{asm-grant-one}$
+<!-- obl:asm-grant-one final:proved/machine via:Factoring.prefix_commitment_binds -->
+
+::: {#thm-pullback}
+## Verification without binding
+$\decl{Factoring.verifiable_eq_iff_pullback}$ For every $\Gamma$ and $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\exists\psi\in\exists\Gamma(\mathcal K):\ \varphi=\pi^{*}\kappa^{*}\psi$.
+:::
+
+A claim is verified exactly when it is a claim about commitments, and what $\kappa$ does not distinguish a witness must supply. With no hypothesis, a certificate that carries its record either establishes the claim or exhibits a collision$\decl{Factoring.collision_extraction_reduction}$.$\claim{asm-pullback}$
+<!-- obl:asm-pullback final:proved/machine via:Factoring.verifiable_eq_iff_pullback, Factoring.collision_extraction_reduction -->
+
+Without soundness, $\kappa$ still commits, to the relation $\rightsquigarrow_E$ that $E$ certifies.
+
+::: {#thm-certified}
+## A forgery costs monotonicity alone
+$\decl{Factoring.monotone_of_certifiedGrowth}$ If $E$ is complete, then $\rightsquigarrow\,\subseteq\,\rightsquigarrow_E$, and $\varphi\in\mathsf M_{\rightsquigarrow_E}\Rightarrow\varphi\in\mathsf M$.
+:::
+
+Forged growth moves only the watcher's coordinate$\decl{Factoring.certifiedCommitment}$, so a failed extension check is priced inside the factoring, at the watcher. Outside lies only how sure a verdict is: the chance of finding a collision.$\claim{asm-certified}$
+<!-- obl:asm-certified final:proved/machine via:Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth -->
+
+The constructions assume nothing about a forger's running time. A deployed digest reaches the exact commitment by the standard reduction to collision resistance, machine-checked for inclusion [@barbosa-et-al-2024] and proved in sketch for consistency [@chase-meiklejohn-2016]. By the standard argument, cited and not proved here, the characterization transfers up to that chance when the honest prover is efficient; otherwise only its sufficiency transfers.$\claim{asm-transfer}$
+<!-- obl:asm-transfer final:cited -->
+
+**The second grant: the verifier that runs is the verifier specified** [@thompson-1984]. No theorem uses it, since to be verifiable is for some sound verifier to exist. It carries an observed verdict to the claim's truth. Where it fails, the verdict is correct or the running verifier departed from its specification, outside the factoring.$\claim{asm-grant-two}$
+<!-- obl:asm-grant-two final:proved/reader -->
+
+The verifier decides from one commitment and one certificate, without error; randomized and interactive verifiers belong to another theorem, and the polynomial stratum is future work.$\claim{asm-bounds}$
+<!-- obl:asm-bounds final:directive -->
