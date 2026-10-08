@@ -36,7 +36,7 @@ monotone over every growth, with no transitivity assumed.
 * **Once, written ◆** (`once`), is "has held" under the name the calculus
   (`Core.Owed.Calculus`) builds terms from. It is past-time LTL's "once"
   (K. Havelund and G. Roşu, *Synthesizing monitors for safety properties*,
-  TACAS 2002, §2), read over any growth rather than along a trace. It is
+  TACAS 2002, §3), read over any growth rather than along a trace. It is
   the reflector onto the monotone claims, left adjoint to their inclusion
   (`once_least`); it never loses determination (`once_determined`) or, at a
   closed stratum whose closure of growth has a certifiable graph,
