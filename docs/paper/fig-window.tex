@@ -1,103 +1,121 @@
 % fig-window: one window, three blocks (Section 6, eusynopsis).
-% One column, 8.6 x 4.2 cm, drawn at final size; type floor 7 pt.
+% One column, 8.6 x 5.0 cm, drawn at final size; type floor 7 pt.
 % Every element names, in a comment beside it, the declaration it draws.
 % The instance is Log/WindowInstance.lean, namespace Log.Window.Instance.
 %
 % Caption draft:
 %   A window's answer assembled from block summaries. A record of thirteen
-%   entries in which one entry renews key K (keyRecord) is cut into the
+%   entries in which entry 9 renews key K (keyRecord) is cut into the
 %   aligned blocks of 8, 4 and 1 entries (cover_thirteen). For the count
 %   of renewals, each block's summary is a number of a few bits: here
 %   0, 1 and 0, one bit each (summaries_eq, summary_bits); their sum, 1,
 %   is the count over the whole window (combined_eq_direct), so K did not
-%   expire unrenewed (not_expired). The certificate costs 3 bits, within
-%   the 32-bit bound every accepted certificate for this window meets
-%   (cost_within_bound; Log.Window.absence_count_certCost). For the whole
-%   list, a block's summary is its entries (Log.Window.listFold_size), and
-%   no bound on summary size below the block's length holds
-%   (Log.Window.list_not_foldBounded). Recombination checks exactly the
-%   queries whose answers compose (Log.BoundaryIff.boundary_iff). Size is
-%   not a fourth condition: both claims are determined, certifiable and
-%   monotone, so the locator glyph is the same for both. Queries whose
-%   answers do not compose, such as the median, are outside the boundary.
+%   expire unrenewed (not_expired). For the whole list, a block's summary
+%   is its entries (Log.Window.listFold_size), and no bound on summary size
+%   below the block's length holds (Log.Window.list_not_foldBounded). One
+%   bar unit is one bit in the count row and one entry in the list row.
+%   With an opener that commits to each aligned block's count of renewals,
+%   sound and complete on aligned blocks, a certificate costs at most 32
+%   bits (Log.Window.absence_count_certCost); this one costs 3
+%   (cost_within_bound). Recombination checks exactly the queries whose
+%   answers compose (Log.BoundaryIff.boundary_iff). Size is not a fourth
+%   condition: at a closed stratum that computes the fold, both claims are
+%   determined, certifiable given the context and monotone, so the glyph,
+%   which places the result in the regions of Figure 1, marks the centre
+%   for both.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% determination
   \definecolor{ftG}{HTML}{D55E00}% certifiability given the context
   \definecolor{ftM}{HTML}{009E73}% monotonicity
   \tikzset{
     f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f7b/.style={font=\fontsize{7}{8.4}\selectfont\bfseries},
     f9b/.style={font=\fontsize{9}{10.8}\selectfont\bfseries},
     sD/.style={solid},
     sC/.style={dash pattern=on 2.2pt off 1.4pt},
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
     lbl/.style={inner sep=1pt},
   }
-  % cell width = one bit of summary = 0.45 cm; strip from x = 0.75
-  \def\cw{0.45}\def\xo{0.75}
-  \path[use as bounding box] (0,0) rectangle (8.6,4.2);
+  % cell width = one bit of summary = 0.40 cm; strip from x = 0.95
+  \def\cw{0.40}\def\xo{0.95}
+  \path[use as bounding box] (0,0) rectangle (8.6,5.0);
 
   % title
-  \node[lbl, f9b, anchor=north west, align=left, text width=7.0cm]
-    at (0,4.2)
-    {One window, three blocks: a count's summaries are bits; the list's are the entries.};
+  \node[lbl, f9b, anchor=north west, align=left] at (0,5.0)
+    {One window, three blocks:\\a count's summaries are bits;\\the list's are the entries.};
+  % subtitle -- Log.Window.refutationAbsence_iff_count
+  \node[lbl, f7, anchor=north west, align=left, text width=6.3cm] at (0,3.82)
+    {``K expired unrenewed'' means no entry in the window renews K: the count of renewals is 0.};
 
   % strip label -- keyRecord: issue, 8 uses, renew (entry 9), 3 uses
-  \node[lbl, f7, anchor=base west] at (\xo,3.02) {13 entries; one renews key K};
+  \node[lbl, f7, anchor=base west] at (\xo,2.75) {13 entries; one renews key K};
 
   % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
+  % the renewing cell, entry 9 -- keyRecord; summaries_eq (it lies in [8,12))
+  \fill[black!60] (\xo+9*\cw,2.25) rectangle ++(\cw,0.40);
+  \node[lbl, f7, anchor=base] at (\xo+9.5*\cw,2.75) {renews K};
   \foreach \i in {0,...,12}
-    \draw[line width=0.5pt] (\xo+\i*\cw,2.45) rectangle ++(\cw,0.40);
+    \draw[line width=0.5pt] (\xo+\i*\cw,2.25) rectangle ++(\cw,0.40);
   % indices at the block boundaries -- cover_thirteen
   % (12 and 13 sit one narrow cell apart, so they lean away from each other)
   \foreach \i/\dx in {0/0,8/0,12/-0.05,13/0.05}
-    \node[lbl, f7, anchor=north] at (\xo+\i*\cw+\dx,2.43) {\i};
+    \node[lbl, f7, anchor=north] at (\xo+\i*\cw+\dx,2.23) {\i};
 
   % the cut: brackets over [0,8), [8,12), [12,13) -- cover_thirteen;
   % Log.Window.binaryCover
   \foreach \a/\n in {0/8,8/4,12/1} {
     \draw[line width=0.8pt]
-      (\xo+\a*\cw+0.06,2.12) -- ++(0,-0.08) -- (\xo+\a*\cw+\n*\cw-0.06,2.04) -- ++(0,0.08);
-    \node[lbl, f7, anchor=north] at (\xo+\a*\cw+\n*\cw/2,2.02) {\n};
+      (\xo+\a*\cw+0.06,1.90) -- ++(0,-0.08) -- (\xo+\a*\cw+\n*\cw-0.06,1.82) -- ++(0,0.08);
+    \node[lbl, f7, anchor=north] at (\xo+\a*\cw+\n*\cw/2,1.80) {\n};
   }
 
-  % row 1, the count: one bar per block, length = bits of its summary
-  % (Nat.log2 n + 1 = 1 bit for n = 0 and n = 1) -- summaries_eq [0,1,0];
-  % summary_bits, from Log.Window.count_foldBounded
-  \node[lbl, f7, anchor=base west] at (0,1.03) {count};
-  \foreach \a/\s in {0/0,8/1,12/0} {
-    \fill[black] (\xo+\a*\cw+0.03,1.00) rectangle ++(\cw-0.06,0.18);
-    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\cw/2,1.26) {\s};
+  % row 1, the count: one bar per block, centred under it, length = bits of
+  % its summary (Nat.log2 n + 1 = 1 bit for n = 0 and n = 1) --
+  % summaries_eq [0,1,0]; summary_bits, from Log.Window.count_foldBounded
+  \node[lbl, f7, anchor=base west, align=left] at (0,0.90) {count\\(bits)};
+  \foreach \a/\n/\s in {0/8/0,8/4/1,12/1/0} {
+    \fill[black] (\xo+\a*\cw+\n*\cw/2-\cw/2+0.03,0.78) rectangle ++(\cw-0.06,0.18);
+    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\n*\cw/2,1.03) {\s};
+    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\n*\cw/2,0.52) {1 bit};
   }
+  % the renewal run down to the bar labelled 1 -- summaries_eq
+  \draw[line width=0.5pt, dotted] (\xo+9.62*\cw,2.25) -- (\xo+9.62*\cw,0.96);
   % the recombined count and the verdict -- combined_eq, combined_eq_direct,
   % not_expired (by Log.Window.refutationAbsence_iff_count)
-  \node[lbl, f7, anchor=west, align=left] at (6.72,1.12)
-    {$0+1+0=1$:\\K not expired};
+  \node[lbl, f7, anchor=west, align=left] at (6.28,1.05)
+    {0\,+\,1\,+\,0 = 1 renewal:\\K did not expire\\unrenewed};
 
   % row 2, the whole list: one bar per block, as long as the block --
   % Log.Window.listFold_size; Log.Window.list_not_foldBounded
-  \node[lbl, f7, anchor=base west] at (0,0.13) {list};
+  \node[lbl, f7, anchor=base west, align=left] at (0,0.13) {list\\(entries)};
   \foreach \a/\n in {0/8,8/4,12/1}
     \fill[black!35] (\xo+\a*\cw+0.03,0.10) rectangle ++(\n*\cw-0.06,0.18);
-  \node[lbl, f7, anchor=base west] at (6.72,0.13) {13 entries};
+  \node[lbl, f7, anchor=base west] at (6.28,0.13) {13 entries};
 
-  % locator glyph: both claims land in the centre (determined, certifiable,
-  % monotone) -- Log.Window.windowClaim_determined,
-  % Log.Window.windowClaim_monotone; for the count, cost_within_bound
-  % (Log.Window.windowScheme_enduringSound); for the list,
-  % Log.BoundaryIff.free_scheme
-  \begin{scope}[shift={(7.95,3.55)}]
-    \draw[line width=0.4pt, draw=black!30] (-0.65,-0.65) rectangle (0.65,0.65);
-    \begin{scope}[shift={(0,0.13)}]
-      \clip (-0.15,0) circle (0.30);
-      \clip (0.15,0) circle (0.30);
-      \fill[black!35] (0,-0.26) circle (0.30);
-    \end{scope}
-    \begin{scope}[shift={(0,0.13)}]
-      \draw[ftD, sD, line width=0.6pt] (-0.15,0) circle (0.30);
-      \draw[ftG, sC, line width=0.6pt] (0.15,0) circle (0.30);
-      \draw[ftM, sM, line width=0.6pt] (0,-0.26) circle (0.30);
+  % locator glyph: both claims land in the centre, inside D, C and M.
+  % D -- Log.Window.windowClaim_determined;
+  % C -- Log.Calculus.foldClaim_certifiableGiven (at a closed stratum that
+  %      computes the fold);
+  % M -- Log.Window.windowClaim_monotone
+  \begin{scope}[shift={(7.6,4.0)}]
+    \draw[line width=0.4pt, draw=black!30] (-1.0,-1.0) rectangle (1.0,1.0);
+    \begin{scope}[shift={(0,0.18)}]
+      % the centre cell, exactly the triple intersection, as one path of
+      % three arcs (nested clips do not survive every SVG renderer):
+      % M from C∩M to D∩M, D from D∩M to D∩C, C from D∩C to C∩M
+      \fill[black!35] (-0.22995,0.05681)
+        arc[start angle=120.730, end angle=59.270, radius=0.45]
+        arc[start angle=0.867, end angle=-60.732, radius=0.45]
+        arc[start angle=-119.268, end angle=-180.867, radius=0.45] -- cycle;
+      \draw[ftD, sD, line width=0.7pt] (-0.22,0.05) circle (0.45);
+      \draw[ftG, sC, line width=0.7pt] (0.22,0.05) circle (0.45);
+      \draw[ftM, sM, line width=0.7pt] (0,-0.33) circle (0.45);
+      \node[lbl, f7b, text=ftD, anchor=south east] at (-0.50,0.38) {D};
+      \node[lbl, f7b, text=ftG, anchor=south west] at (0.50,0.38) {C};
+      \node[lbl, f7b, text=ftM, anchor=north] at (0,-0.79) {M};
     \end{scope}
   \end{scope}
-  \node[lbl, f7, anchor=north, align=center] at (7.95,2.86)
-    {lands here:\\both claims};
+  % Fig. 1 is fig-venn, the first figure (Section 1); set in two lines
+  % centred under the square, so it reads with the glyph, not the strip
+  \node[lbl, f7, anchor=north, align=center] at (7.6,2.96) {in Fig.~1:\\inside D, C and M};
 \end{tikzpicture}
