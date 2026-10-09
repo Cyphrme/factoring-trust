@@ -1,0 +1,41 @@
+# Repair, and verifiable for good {#sec-repair}
+
+@sec-characterization left a cube and the three parties it names. Read along its three edges, the cube is where the familiar trilemmas live: a condition a claim fails blocks it on a whole face, and each failure has exactly two repairs, or else its party is owed.$\claim{rep-engage}$
+<!-- obl:rep-engage final:directive -->
+
+::: {#thm-faces}
+## The three faces
+$\decl{Factoring.determination_face}$$\decl{Factoring.stratum_face}$$\decl{Factoring.growth_face}$ If $\varphi\notin\mathsf D$, no verifier for $\varphi$ exists with the context hidden, at any $\Gamma$, $\kappa$ and reflexive reach. If $\varphi\notin\mathsf C_{\mathcal X}$, none exists with the context hidden, and if $\varphi\notin\mathsf C$, none with it recorded, at a closed $\Gamma$ that computes the commitment, along any reflexive reach. If $\varphi\notin\mathsf M$, none exists along $\rightsquigarrow$, the context hidden or recorded, at any $\Gamma$ and $\kappa$.
+:::
+
+The faces are the characterization's necessity legs (@thm-legs), each read on the face of the cube where its condition is live. Each is a trilemma, and the three name the edges of [`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}; at the log or at $\Delta^0_1$ each has its pick-two instance:$\claim{rep-faces}$
+
+| Face | Trilemma | Pick two |
+|:--|:--|:--|
+| determination | CAP [@gilbert-lynch-2002] | offline, sound and complete, for a claim the record does not determine$\decl{Log.determination_gate}$ |
+| certifiability | Rice's static-analysis trilemma [@rice-1953] | sound, complete, computable$\decl{Effective.certifiability_trilemma_impossibility}$ |
+| growth | eternal, offline, now (EON) | offline, unexpiring, non-monotone$\decl{Log.eon_trilemma_impossibility}$ |
+
+<!-- obl:rep-faces final:proved/machine via:Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face, Log.determination_gate, Effective.certifiability_trilemma_impossibility, Log.eon_trilemma_impossibility, Factoring.Verifiable.determined, Factoring.Verifiable.certifiable, Factoring.Verifiable.monotone -->
+
+@sec-characterization read CAP at determination; Rice's and EON are its siblings. The stratum face does not reprove Rice's theorem: that the voucher's face is inhabited at $\Delta^0_1$ rests on the halting problem, since "some entry names a program that never halts" is not certifiable$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$. For EON we found no prior statement of this trilemma, or of any pick-two among offline, eternal and current verification. Its instances are known case by case. Revocation makes a certificate's validity temporally nonmonotonic, so confirming non-revocation needs current information [@li-feigenbaum-2001], and query freshness in authenticated data structures is handled by revocation, validity windows and re-signing rather than by proof [@li-hadjieleftheriou-kollios-reyzin-2006]. Its monotone side is the condition of the CALM theorem [@ameloot-neven-vandenbussche-2013; @hellerstein-alvaro-2020], read here for verification rather than coordination.$\claim{rep-eon}$
+<!-- obl:rep-eon final:cited via:Effective.NonCertifiable.stuckClaim_not_certifiable, rice-1953, li-feigenbaum-2001, li-hadjieleftheriou-kollios-reyzin-2006, ameloot-neven-vandenbussche-2013, hellerstein-alvaro-2020 -->
+
+::: {#thm-repair}
+## Two repairs, or trust owed
+$\decl{Factoring.repair_determination}$$\decl{Factoring.repair_monotone}$$\decl{Factoring.repair_certifiable}$ Let $\varphi$ fail a condition $K$, and let $\varphi'$ verify at a setting that leaves $K$ live. Then $\varphi'$ meets $K$, so $\varphi'\neq\varphi$: for $\mathsf D$ with the context hidden, at any $\Gamma$, $\kappa$ and reflexive reach; for $\mathsf M$ along $\rightsquigarrow$, the context hidden or recorded, at any $\Gamma$ and $\kappa$; and for $\mathsf C$ at a closed $\Gamma$ that computes the commitment, the context hidden or recorded, along any reflexive reach.
+:::
+
+A failed condition therefore has two repairs: move its own coordinate, or replace the claim by one that meets the condition. Otherwise its party is owed; the trusted party is what remains, not a way out. At CAP the two repairs are recording the context and weakening the claim, and Gilbert and Lynch's own ways out are these: forwarding to a designated node obtains what the node cannot see (their §3.2.1), without partitions the context is not hidden (§3.2.2), and weakened consistency claims less (§3.2.3, §4.3–4.4); the node that answers the atomic claim anyway is the witness case of @sec-characterization. At Rice's face the repairs are a stronger verifier or an under-approximation, else a voucher; at EON's, a snapshot or a claim read as of a fixed record, else a watcher. The as-of claim is a repair for every determined claim: read as of a fixed earlier record, as in "as of entry $n$, the newest build was $X$", it verifies for good at the oracle along any growth$\decl{Factoring.asOfStar_verifiable}$.$\claim{rep-repair}$
+<!-- obl:rep-repair final:proved/machine via:Factoring.repair_determination, Factoring.repair_monotone, Factoring.repair_certifiable, Factoring.asOfStar_verifiable; Gilbert–Lynch sections from the GL deposit [GL8] -->
+
+The repairs are not symmetric. Determination and monotonicity each have a best repair from either side: the claim read for some context or for every context$\decl{Factoring.det_above}$$\decl{Factoring.det_below}$, and $\blacklozenge\varphi$, "has held", or "holds from here on", each least above or greatest below among the claims meeting the condition$\decl{Factoring.mono_above}$$\decl{Factoring.mono_below}$. Certifiability given the context has neither: at $\Delta^0_1$, over encodable entries and contexts, a claim that is not certifiable has no least certifiable claim above it and no greatest one below$\decl{Effective.NoBestRepair.no_least_above_given}$$\decl{Effective.NoBestRepair.no_greatest_below_given}$. So a witness or a watcher is replaced by construction, and a voucher only case by case.$\claim{rep-asymmetry}$
+<!-- obl:rep-asymmetry final:proved/machine via:Factoring.det_above, Factoring.det_below, Factoring.mono_above, Factoring.mono_below, Effective.NoBestRepair.no_least_above_given, Effective.NoBestRepair.no_greatest_below_given -->
+
+::: {#thm-open}
+## Verifiable for good is open
+$\decl{Effective.verifiable_iff_isOpen}$ Let growth be a preorder on records, carry its upper-set topology, and let $\kappa$ commit to it. A determined claim $\varphi$ verifies for good at the oracle exactly when, for every context $z$, the set $\{x:\varphi(x,z)\}$ is open.
+:::
+
+These open sets are the affirmable properties of the topology of observation [@smyth-1983; @abramsky-1987; @vickers-1989]: a claim true of a record is affirmed from what is already seen, and no growth takes the affirmation back. At the oracle the definition of verifying for good is theirs; what the characterization adds is the context, the stratum, the parties owed and the repairs. Liveness is not currency. "$p$ has happened", some prefix of the record satisfying $p$, is monotone and owes no watcher$\decl{Factoring.happened_monotone}$, while "the record is exactly $x_0$" is undone by the next append$\decl{Factoring.isTip_not_monotone}$. The least repair at growth is $\blacklozenge$, and @sec-log names the structure on which it is cheap.$\claim{rep-open}$
+<!-- obl:rep-open final:proved/machine via:Effective.verifiable_iff_isOpen, Factoring.happened_monotone, Factoring.isTip_not_monotone, Factoring.mono_above -->
