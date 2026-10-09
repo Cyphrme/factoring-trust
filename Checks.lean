@@ -2119,6 +2119,81 @@ info: 'Log.Window.honestOpener_complete' does not depend on any axioms
 #flagship Log.Window.honestOpener_complete
 
 /--
+info: Log.Window.Instance.cover_thirteen : Log.Window.binaryCover.cover 0 Log.Window.Instance.b = [(0, 8), (8, 4), (12, 1)]
+---
+info: 'Log.Window.Instance.cover_thirteen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.cover_thirteen
+
+/--
+info: Log.Window.Instance.summaries_eq : List.map Prod.snd Log.Window.Instance.cert = [0, 1, 0]
+---
+info: 'Log.Window.Instance.summaries_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.summaries_eq
+
+/--
+info: Log.Window.Instance.combined_eq_direct : Log.Boundary.recombine Log.countMonoid Log.Window.Instance.cert =
+  Log.Indexed.indexedFold Log.countMonoid (Log.Window.countMeasure Log.Window.Instance.renews)
+    Log.Window.Instance.keyRecord 0 Log.Window.Instance.b
+---
+info: 'Log.Window.Instance.combined_eq_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.combined_eq_direct
+
+/--
+info: Log.Window.Instance.not_expired : ¬Log.QueryProof.refutationAbsenceClaim Log.Window.Instance.renews
+    Log.Window.Instance.b Log.Window.Instance.keyRecord ()
+---
+info: 'Log.Window.Instance.not_expired' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.not_expired
+
+/--
+info: Log.Window.Instance.summary_bits : ∀ p ∈ Log.Window.Instance.cert, p.2.log2 + 1 ≤ p.1.2.log2 + 1
+---
+info: 'Log.Window.Instance.summary_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.summary_bits
+
+/--
+info: Log.Window.Instance.cost_within_bound : Log.Window.certCost (fun n ↦ n.log2 + 1) Log.Window.Instance.cert = 3 ∧
+  Log.Window.certCost (fun n ↦ n.log2 + 1) Log.Window.Instance.cert ≤
+    (2 * Log.Window.Instance.b.log2 + 2) * (Log.Window.Instance.b.log2 + 1)
+---
+info: 'Log.Window.Instance.cost_within_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Log.Window.Instance.cost_within_bound
+
+/--
+info: Evidence.Trace.parts_eq : List.map (fun r ↦ (r.k, r.closed, r.seeds, r.vouched, r.anonymous)) Evidence.Trace.trace =
+  [(0, [], [1, 2, 3], [], [8, 7, 4, 5, 6]), (1, [], [1, 2, 3], [4], [8, 7, 5, 6]),
+    (2, [4], [1, 2, 3], [], [8, 7, 5, 6]), (3, [4], [1, 2, 3], [5], [8, 7, 6]), (4, [4], [1, 2, 3], [7, 5], [8, 6]),
+    (5, [4, 5], [1, 2, 3], [7], [8, 6]), (6, [4, 5], [1, 2, 3], [7], [8, 6]), (7, [4, 5, 6], [1, 2, 3], [7], [8]),
+    (8, [4, 5, 6], [1, 2, 3], [8, 7], []), (9, [7, 4, 5, 6], [1, 2, 3], [8], []),
+    (10, [8, 7, 4, 5, 6], [1, 2, 3], [], [])]
+---
+info: 'Evidence.Trace.parts_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Trace.parts_eq
+
+/--
+info: Evidence.Trace.closeStep_eq : List.map (fun i ↦ Evidence.Trace.closeStep (i + 1)) (List.range 8) =
+  [none, none, none, some 2, some 5, some 7, some 9, some 10]
+---
+info: 'Evidence.Trace.closeStep_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Trace.closeStep_eq
+
+/--
 info: @Log.Consistency.compact_nonOverRevealing : ∀ {Entry Comm Dg : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (comb : Dg → Dg → Dg)
   (Op' : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)),
@@ -4227,6 +4302,12 @@ flagship_tags Log.Window.absence_count_certCost eusynoptic «example»
 flagship_tags Log.Window.accepted_verifies eusynoptic «example»
 flagship_tags Log.Window.honestOpener_sound eusynoptic «example»
 flagship_tags Log.Window.honestOpener_complete eusynoptic «example»
+flagship_tags Log.Window.Instance.cover_thirteen eusynoptic «example»
+flagship_tags Log.Window.Instance.summaries_eq eusynoptic «example»
+flagship_tags Log.Window.Instance.combined_eq_direct eusynoptic «example»
+flagship_tags Log.Window.Instance.not_expired eusynoptic «example»
+flagship_tags Log.Window.Instance.summary_bits eusynoptic «example»
+flagship_tags Log.Window.Instance.cost_within_bound eusynoptic «example»
 flagship_tags Log.Consistency.compact_nonOverRevealing eusynoptic domain
 flagship_tags Log.Consistency.compactWindow_representation eusynoptic domain
 flagship_tags Log.BoundaryIff.boundary_iff calculus law
@@ -4314,6 +4395,8 @@ flagship_tags Evidence.sealedPart_never_refuted classes limit
 flagship_tags Evidence.core_faultFree classes «example»
 flagship_tags Evidence.accommodated_mono classes «example»
 flagship_tags Evidence.collision_not_union_closed classes limit
+flagship_tags Evidence.Trace.parts_eq threshold «example»
+flagship_tags Evidence.Trace.closeStep_eq threshold «example»
 flagship_tags Effective.computable_dec_eq foundation «example»
 flagship_tags Effective.characterization foundation law
 flagship_tags Effective.computable_closed foundation «example»
@@ -4396,6 +4479,7 @@ eusynoptic domain Log.Consistency: 9
 eusynoptic example Log.CompactRange: 2
 eusynoptic example Log.Consistency: 1
 eusynoptic example Log.Width: 6
+eusynoptic example Log.WindowInstance: 6
 eusynoptic example Log.WindowScheme: 7
 eusynoptic limit Log.CompactRange: 1
 eusynoptic limit Log.OffImage: 1
@@ -4444,6 +4528,7 @@ foundation limit Effective.Pins: 1
 threshold example Evidence.Accounting: 6
 threshold example Evidence.Grounding: 1
 threshold example Evidence.Premises: 2
+threshold example Evidence.Trace: 2
 threshold limit Evidence.Grounding: 1
 -/
 #guard_msgs in

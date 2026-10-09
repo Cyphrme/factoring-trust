@@ -7,6 +7,7 @@ import Log.Indexed
 import Log.CompactRange
 import Log.Boundary
 import Log.WindowScheme
+import Log.WindowInstance
 import Log.BoundaryIff
 import Log.Consistency
 import Log.Calculus
@@ -96,6 +97,8 @@ is a fold of unbounded width. Those last two facts are cited, not mechanized
   whose summary is logarithmic in its window.
 * `Log.Boundary` — the boundary theorem.
 * `Log.WindowScheme` — the bounded window scheme.
+* `Log.WindowInstance` — one run of it: key expiry over thirteen entries,
+  decided from the three block summaries of the binary cover.
 * `Log.BoundaryIff` — the boundary, as a characterization: a window query's
   answers compose exactly when it has a sound, complete, non-over-revealing
   recombining scheme.
