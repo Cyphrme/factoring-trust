@@ -25,7 +25,7 @@ This is where the calculus meets the characterization. At the log's host, over a
 <!-- obl:calc-sound final:proved/machine via:Factoring.Term.sound, Factoring.or_needed, Log.Calculus.full_endures -->
 
 ::: {#thm-calc-once}
-## The ◆ rule is best
+## The $\blacklozenge$ rule is best
 $\decl{Factoring.once_rule_best}$$\decl{Effective.Profiles.once_rule_best_computable}$ Any rule $r$ for $\blacklozenge$ sound on every claim has $r(T)\supseteq T\setminus\{\mathsf M\}$ wherever some monotone claim owes exactly $T\setminus\{\mathsf M\}$; at $\Delta^0_1$ over the log, at every $T$.
 :::
 
