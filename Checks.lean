@@ -2988,6 +2988,30 @@ info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 #guard_msgs in
 #flagship Evidence.SelfInstance.grades_readerAdmitting
 
+/--
+info: Evidence.SelfInstance.verdict : Evidence.Grades.tally
+      (Evidence.Grades.verdicts Evidence.Grades.machineOnly Evidence.SelfInstance.claims) =
+    Evidence.SelfInstance.machineTally ∧
+  Evidence.Grades.tally (Evidence.Grades.verdicts Evidence.Grades.readerAdmitting Evidence.SelfInstance.claims) =
+      Evidence.SelfInstance.readerTally ∧
+    ¬Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.machineOnly
+          (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+          (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+      ¬Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.readerAdmitting
+            (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+            (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+        ¬Evidence.StandsOnSeeds (fun x ↦ true) id (fun x ↦ true) Evidence.Grades.machineOnly
+              (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+              (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+          ¬Evidence.StandsOnSeeds (fun x ↦ true) id (fun x ↦ true) Evidence.Grades.readerAdmitting
+              (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+              (Evidence.Grades.claimNodes Evidence.SelfInstance.claims)
+---
+info: 'Evidence.SelfInstance.verdict' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.SelfInstance.verdict
+
 /-- The paper graded by its own grades (`Evidence.SelfInstance`, generated
     from its claim markers) numbers its parts positionally, so its closure
     is identified: no two members share an id. -/
@@ -4247,6 +4271,7 @@ flagship_tags Evidence.discharges_nonvacuous ceiling «example»
 flagship_tags Evidence.openSurface_of_linRecord ceiling «example»
 flagship_tags Evidence.SelfInstance.grades_machineOnly classes domain
 flagship_tags Evidence.SelfInstance.grades_readerAdmitting classes domain
+flagship_tags Evidence.SelfInstance.verdict classes domain
 flagship_tags Evidence.Endures.closed_endures ceiling «example»
 flagship_tags Evidence.Endures.standsOnSeeds_all_full ceiling «example»
 flagship_tags Evidence.roots_iff_parts ceiling «example»
@@ -4337,7 +4362,7 @@ ceiling law Evidence.Realization: 1
 ceiling limit Evidence.Claim: 1
 ceiling limit Evidence.Endures: 1
 ceiling limit Evidence.Grounding: 1
-classes domain Evidence.SelfInstance: 2
+classes domain Evidence.SelfInstance: 3
 classes example Evidence.Classify: 6
 classes example Evidence.Faults: 6
 classes example Evidence.Partition: 1
