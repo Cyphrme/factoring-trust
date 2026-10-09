@@ -211,6 +211,48 @@ theorem table_eq :
         ⟨5, 0, 0, 3, 3, 0, true, true⟩ ] := by
   decide +kernel
 
+/-- The per-part table the figure colours: at every snapshot `k`, the ids of
+    the closure's closed parts, its seeds, its vouched parts and its anonymous
+    parts, each list in the order `depclosure` visits the members. Every
+    member is in exactly one list (`classify_exhaustive`). The snapshots the
+    figure draws read: at `k = 0` the five derived members are anonymous; at
+    `k = 4` (after `v4 c4 v5 v7`) member 4 is closed, 5 and 7 vouched, 6 and
+    8 anonymous; at `k = 8` nothing is anonymous, which is the provenance
+    threshold, with 4, 5 and 6 closed and 7 and 8 vouched; at `k = 10` all five
+    derived members are closed and only the seeds `1, 2, 3` remain open, which
+    is standing on the seeds. The counts of `table_eq` are the lengths of these
+    lists. -/
+theorem parts_eq :
+    trace.map (fun r => (r.k, r.closed, r.seeds, r.vouched, r.anonymous)) =
+      [ (0, [], [1, 2, 3], [], [8, 7, 4, 5, 6]),
+        (1, [], [1, 2, 3], [4], [8, 7, 5, 6]),
+        (2, [4], [1, 2, 3], [], [8, 7, 5, 6]),
+        (3, [4], [1, 2, 3], [5], [8, 7, 6]),
+        (4, [4], [1, 2, 3], [7, 5], [8, 6]),
+        (5, [4, 5], [1, 2, 3], [7], [8, 6]),
+        (6, [4, 5], [1, 2, 3], [7], [8, 6]),
+        (7, [4, 5, 6], [1, 2, 3], [7], [8]),
+        (8, [4, 5, 6], [1, 2, 3], [8, 7], []),
+        (9, [7, 4, 5, 6], [1, 2, 3], [8], []),
+        (10, [8, 7, 4, 5, 6], [1, 2, 3], [], []) ] := by
+  decide +kernel
+
+/-- The first snapshot at which member `m` is closed, read off the per-part
+    table, `none` if it never is. -/
+def closeStep (m : Nat) : Option Nat :=
+  (trace.find? fun r => m ∈ r.closed).map Row.k
+
+/-- **When each part closes.** The three seeds never close (they are
+    given, so `classify` never places them in `closed`); the derived
+    members 4, 5, 6, 7 and 8 first close at steps 2, 5, 7, 9 and 10, each at
+    the admission that completes its vouch and corroboration (`c4`, `c5`,
+    `v6`, `c7`, `c8`), and the root closes last, at the final step. Derived
+    from `parts_eq`'s table. -/
+theorem closeStep_eq :
+    (List.range 8).map (fun i => closeStep (i + 1)) =
+      [none, none, none, some 2, some 5, some 7, some 9, some 10] := by
+  decide +kernel
+
 /-! ## JSON -/
 
 def natList (l : List Nat) : String :=

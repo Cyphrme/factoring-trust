@@ -2172,6 +2172,28 @@ info: 'Log.Window.Instance.cost_within_bound' depends on axioms: [propext, Class
 #flagship Log.Window.Instance.cost_within_bound
 
 /--
+info: Evidence.Trace.parts_eq : List.map (fun r ↦ (r.k, r.closed, r.seeds, r.vouched, r.anonymous)) Evidence.Trace.trace =
+  [(0, [], [1, 2, 3], [], [8, 7, 4, 5, 6]), (1, [], [1, 2, 3], [4], [8, 7, 5, 6]),
+    (2, [4], [1, 2, 3], [], [8, 7, 5, 6]), (3, [4], [1, 2, 3], [5], [8, 7, 6]), (4, [4], [1, 2, 3], [7, 5], [8, 6]),
+    (5, [4, 5], [1, 2, 3], [7], [8, 6]), (6, [4, 5], [1, 2, 3], [7], [8, 6]), (7, [4, 5, 6], [1, 2, 3], [7], [8]),
+    (8, [4, 5, 6], [1, 2, 3], [8, 7], []), (9, [7, 4, 5, 6], [1, 2, 3], [8], []),
+    (10, [8, 7, 4, 5, 6], [1, 2, 3], [], [])]
+---
+info: 'Evidence.Trace.parts_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Trace.parts_eq
+
+/--
+info: Evidence.Trace.closeStep_eq : List.map (fun i ↦ Evidence.Trace.closeStep (i + 1)) (List.range 8) =
+  [none, none, none, some 2, some 5, some 7, some 9, some 10]
+---
+info: 'Evidence.Trace.closeStep_eq' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.Trace.closeStep_eq
+
+/--
 info: @Log.Consistency.compact_nonOverRevealing : ∀ {Entry Comm Dg : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (comb : Dg → Dg → Dg)
   (Op' : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)),
@@ -4348,6 +4370,8 @@ flagship_tags Evidence.sealedPart_never_refuted classes limit
 flagship_tags Evidence.core_faultFree classes «example»
 flagship_tags Evidence.accommodated_mono classes «example»
 flagship_tags Evidence.collision_not_union_closed classes limit
+flagship_tags Evidence.Trace.parts_eq threshold «example»
+flagship_tags Evidence.Trace.closeStep_eq threshold «example»
 flagship_tags Effective.computable_dec_eq foundation «example»
 flagship_tags Effective.characterization foundation law
 flagship_tags Effective.computable_closed foundation «example»
@@ -4479,6 +4503,7 @@ foundation limit Effective.Pins: 1
 threshold example Evidence.Accounting: 6
 threshold example Evidence.Grounding: 1
 threshold example Evidence.Premises: 2
+threshold example Evidence.Trace: 2
 threshold limit Evidence.Grounding: 1
 -/
 #guard_msgs in
