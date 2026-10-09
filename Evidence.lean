@@ -195,7 +195,10 @@ grades, with `Evidence.SelfInstance` generated from its claim markers;
 `Evidence.Trace`, one closure traced admission by admission, the source of
 the paper's interval figure; and `Evidence.Endures`, parts whose payloads are
 terms of the log's calculus, whose closed parts' terms denote claims
-verifiable for good.
+verifiable for good. `Effective.Release` is a further instance of that
+kind, a specification, Lemma L, a test run and a release, whose terms are
+typed at the computable stratum; it lives in `Effective` because it needs
+Mathlib, which `Evidence` does not import.
 
 The light surety witness's scope is enforced structurally: this workspace's
 `lakefile.toml` requires only `mathlib`, so no fuller build-domain model is

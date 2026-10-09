@@ -30,10 +30,12 @@ written by a term. The release is derived from Lemma L and the test run.
   its seeds. Standing on the seeds would make the test run's term owe
   nothing (`attainable_iff`), hence denote a certifiable claim
   (`Log.Calculus.full_endures`), hence a determined one.
-* **The instance is inhabited** (`witnesses`): a term owing nothing exists,
+* **The instance is inhabited** (`inhabited`): a term owing nothing exists,
   presenting "entry `e` is present", and a term reading the context exists,
-  presenting "the context is `true`", both by the complete language's exact
-  presentation (`Effective.Language.exact_presentation_computable`).
+  presenting "the context is `true`"; the first by the class equation
+  (`Effective.Language.class_equation`), the second by the complete
+  language's exact presentation
+  (`Effective.Language.exact_presentation_computable`).
 
 The library `Evidence` is Mathlib-free, so the instance lives in `Effective`,
 which already imports Mathlib and may import `Evidence`. -/
@@ -48,11 +50,12 @@ variable {Entry : Type} [Primcodable Entry]
 abbrev Tm (Entry : Type) [Primcodable Entry] :=
   Term (foldHost (codeLang (Entry := Entry) (X := Bool)) computable_closed)
 
-/-- Every term is well formed; labels and signers are trivial; the policy
-    admits every voucher and corroborator. The closing check is
-    `owesNothing Term.ty`. -/
+/-- Every term is well formed. -/
 def wf : Tm Entry → Bool := fun _ => true
+/-- Labels are trivial. -/
 def lab : Tm Entry → Unit := fun _ => ()
+/-- The policy admits every voucher and corroborator. The closing check is
+    `owesNothing Term.ty`. -/
 def P : Policy Unit := ⟨fun _ => true, fun _ => true⟩
 
 /-- The specification: a declared seed. -/
@@ -121,18 +124,11 @@ theorem release_never_stands (tL tT tR : Tm Entry) (hT : ¬ Determined tT.den)
 /-- **The instance is inhabited.** A term owing nothing exists, presenting
     "entry `e` is present", and a term reading the context exists,
     presenting "the context is `true`". -/
-theorem witnesses (e : Entry) :
+theorem inhabited (e : Entry) :
     (∃ tL : Tm Entry, tL.ty = Profile.full ∧ tL.den = present Bool e) ∧
       (∃ tT : Tm Entry, tT.den = (fun _ ξ => ξ = true) ∧ ¬ Determined tT.den) := by
   refine ⟨?_, ?_⟩
-  · obtain ⟨hd, hg⟩ := Profiles.cert_iff_det_given.mp (present_certifiable Bool e)
-    obtain ⟨t, hden, hD, hG, hM⟩ := exact_presentation_computable (Entry := Entry) (present Bool e)
-    refine ⟨t, ?_, hden⟩
-    have h1 := hD.mp hd
-    have h2 := hG.mp hg
-    have h3 := hM.mp (present_monotone e)
-    cases hty : t.ty
-    simp_all
+  · exact (class_equation (present Bool e)).mpr ⟨present_certifiable Bool e, present_monotone e⟩
   · obtain ⟨t, hden, -⟩ := exact_presentation_computable (Entry := Entry) (X := Bool)
       (fun _ ξ => ξ = true)
     refine ⟨t, hden, fun hd => ?_⟩
