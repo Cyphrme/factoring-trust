@@ -157,11 +157,13 @@
 
   % ---- The law line and completeness -------------------------------------------------
   % [verdictAt_iff_live, verdictAt_iff_nothing_owed]
-  \node[f8] at (9.0,2.65)
-    {$S \Vdash \varphi \iff \varphi$ lies inside every circle in $S$\quad
+  % the law holds at admissible settings [Setting.Premises, premises_iff]
+  \node[f8] (law) at (9.0,2.65)
+    {at admissible $S$:\enspace $S \Vdash \varphi \iff \varphi$ lies inside every
+     circle in $S$\quad
      \circnum{2} representation};
   % [verification_complete, verdicts_iff_profile]
-  \node[f7, anchor=west, align=left, inner sep=0pt] at (12.75,2.65)
+  \node[f7, anchor=west, align=left, inner sep=0pt] (c3) at (13.9,2.65)
     {\circnum{3} every cell is inhabited (a--h),\\and the cell decides every verdict};
 
   % ---- Callouts ------------------------------------------------------------------------
@@ -228,7 +230,8 @@
   \fill (1.6,4.6) circle[radius=1.2pt];% derived
   \fill (2.5,5.4) circle[radius=1.2pt];% root
   \leader{(2.5,5.4)}{(8.6,7.7)}
-  \node[f7, align=center, inner sep=1pt] (vfg) at (5.95,5.4)
+  % outside Phi, beside the inset: the label is not a claim's position
+  \node[f7, align=center, inner sep=1pt] (vfg) at (3.75,4.55)
     {$\bigwedge{\downarrow}R$\\verifies\\for good};
 
   % ---- Inset: folds over windows ---------------------------------------------------------
@@ -247,18 +250,20 @@
     {a window query is checkable by recombination iff it is a fold summary\\[2pt]
      a fold atom written in the language is inside C; over a fixed window,
      inside M};
-  \leader{(13.6,5.0)}{(10.9,6.9)}
+  % ends on D's arc inside C cap M: an atom's D bit is its test's
+  % signature, so the figure leaves D unstated [FAtom.kind, det_sound]
+  \leader{(13.6,6.75)}{(9.948,8.101)}
 
   % ---- Legend row ------------------------------------------------------------------------
   % [Factor and its docstrings; Owes; owes_iff_only_fails; verdictC; the
   % three _face lemmas; repair_determination, repair_certifiable,
   % repair_monotone; three_cover, no_two_cover]
-  \node[f7, anchor=north west, inner sep=0pt, align=left] at (0.2,1.95)
+  \node[f7, anchor=north west, inner sep=0pt, align=left] at (0.2,2.12)
     {\begin{tabular}{@{}l@{\ \ }l@{\qquad}l@{\qquad}l@{\qquad}l@{\qquad}l@{}}
       \textcolor{black!60}{} & & \textcolor{black!60}{condition}
         & \textcolor{black!60}{party owed outside}
         & \textcolor{black!60}{move (setting coordinate)}
-        & \textcolor{black!60}{its boundary is}\\
+        & \textcolor{black!60}{outside it}\\
       \tikz[baseline=-0.5ex]\draw[circ, ftD, sD] (0,0) -- (1.4em,0);
         & \textcolor{ftD}{\bfseries D} & determination & witness
         & record the context & CAP\\
@@ -270,6 +275,11 @@
         & freeze growth & EON\\
       \multicolumn{6}{@{}l}{outside circle $k$: no verifier wherever $k$ is
         live; crossing back needs $k$'s move, $k$'s party, or a different
-        claim; three circles, no fewer}
+        claim; three circles, no fewer}\\
+      % scope of the realizers, cells and repairs [cube_realized,
+      % owedBits_only, Effective.NoBestRepair; premises of Term.sound and
+      % once_certifiableGiven hold there]
+      \multicolumn{6}{@{}l}{realizers, cells and repairs at
+        $\Delta^{\sev{0}}_{\sev{1}}$ over the log}
     \end{tabular}};
 \end{tikzpicture}
