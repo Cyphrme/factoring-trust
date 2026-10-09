@@ -44,7 +44,11 @@ the voucher's:
   language of folds and tests, whose atoms earn certifiability by form, and
   the running examples written in it with their calculated types; and a
   complete language, whose tests are programs run for as many steps as a
-  certificate gives, at which every claim has an exactly typed presentation.
+  certificate gives, at which every claim has an exactly typed presentation,
+  so the terms typed full are exactly the certifiable monotone claims, and at
+  a computed, decided commitment those that verify for good
+  (`class_equation`, `class_equation_verifiable`), and a sound closing check
+  on the calculated type passes only full (`owesNothing_forced`).
 * **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
   and the context are jointly necessary parts of the model.
 * **The normal form** (`Effective.NormalForm`): a claim is certifiable and

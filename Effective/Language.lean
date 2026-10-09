@@ -31,7 +31,12 @@ identity fold and, for tests, partial recursive programs run for as many
 steps as the certificate gives, so that every claim certifiable given the
 context is a program atom (`codeLang_complete`), and the calculus's
 `exact_presentation` holds at this stratum non-vacuously
-(`exact_presentation_computable`).
+(`exact_presentation_computable`). The terms typed full are then exactly the
+claims certifiable from the record and monotone (`class_equation`), and at a
+commitment the stratum computes and decides, exactly the claims that verify
+for good (`class_equation_verifiable`); a closing check that reads only the
+calculated type and is sound can therefore pass nothing short of full
+(`owesNothing_forced`).
 
 Two examples are written in it, and their types are calculated, not
 proved: "some entry is `e₀`" is ◆ of the last entry's
