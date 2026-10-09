@@ -24,6 +24,11 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     script rather than reaching the page: a superscript that points at
     something the reader cannot open is worse than no superscript.
 
+  - The reviewer's guide also carries the dependency table: one row per
+    numbered result, its proof mode, what it rests on (a law's from the
+    pinned `#rests_on`), where it sits in fig-venn, and whether `#flagship`
+    pins its declarations. See DEPENDENCIES.
+
   - _tag-map.txt — what the render needs to do the same: which printed
     tag each obligation and each declaration name was given. Read by
     _claim-filter.lua; see NUMBERING below.
@@ -1233,6 +1238,128 @@ def threshold_sentence(guide_rows: list[GuideRow]) -> str:
             "has not yet reached its own provenance threshold.")
 
 
+# ---------------------------------------------------------------------------
+# The dependency table (reviewer's guide)
+#
+# One row per numbered result of the paper (every `::: {#thm-...}` and
+# `::: {#cor-...}` block in an included section), in document order. The
+# result's title, its declarations and its section are read from the block
+# itself. What cannot be read from the text is authored here, once per
+# label: the proof mode, what the result rests on, where it sits in
+# fig-venn, the appendix that carries it, and the law it registers, if any.
+# A law's "rests on" is read from the `#rests_on` block Checks.lean pins,
+# and "pinned by" from the `#flagship` lines, so neither can drift from the
+# build. A block with no entry here, or an entry with no block, is FATAL.
+# ---------------------------------------------------------------------------
+
+SPINE, COROLLARY, INSTANCE, FRAMED = ("spine", "corollary by proof",
+                                      "instance by statement", "framed")
+
+# label: (mode, rests on (prose; a law's #rests_on is appended), fig-venn, appendix, law)
+DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
+    "thm-legs": (SPINE, "the characterization's necessity half", "each circle: a verified claim lies inside it", "", "Determination"),
+    "thm-write-once": (COROLLARY, "", "the centre, at the identity commitment", "", "Write-once"),
+    "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
+    "thm-pullback": (FRAMED, "the first grant's limit", "not drawn", "A.1", None),
+    "thm-certified": (FRAMED, "the first grant's limit", "inside M, over the certified growth", "A.1", None),
+    "thm-representation": (SPINE, "the characterization, at each of the eight lines of non-crossing", "inside every asked circle", "", None),
+    "thm-owners": (COROLLARY, "the representation", "one party for each circle", "", None),
+    "cor-local": (COROLLARY, "the representation", "the three circles cover every failure; no two do", "", None),
+    "thm-cube": (SPINE, "the representation, at the computable stratum", "every region inhabited", "", None),
+    "thm-complete": (SPINE, "the representation, at the computable stratum", "a claim's region decides its verdicts", "", None),
+    "thm-faces": (COROLLARY, "the characterization's legs", "each circle's boundary", "", None),
+    "thm-repair": (COROLLARY, "the characterization", "a move across one boundary", "", None),
+    "thm-open": (COROLLARY, "the characterization, at the oracle", "inside M, at the oracle", "", None),
+    "thm-normal-form": (INSTANCE, "", "C and M on the determined claims", "", None),
+    "thm-erasure": (COROLLARY, "", "presence claims inside M", "", "Erasure"),
+    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "", None),
+    "thm-boundary": (FRAMED, "", "not drawn: the log's folds", "", "Boundary"),
+    "thm-calc-sound": (INSTANCE, "", "a type is a region holding its meaning", "", None),
+    "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
+    "thm-calc-once": (INSTANCE, "", "the once rule moves a claim into M", "", None),
+    "thm-calc-exact": (INSTANCE, "", "every region written by some term", "", None),
+    "thm-calc-composition": (FRAMED, "", "not drawn", "", "Composition"),
+    "thm-threshold": (INSTANCE, "", "not drawn: the evidence record", "", None),
+    "thm-grounding": (INSTANCE, "", "not drawn: the evidence record", "", "Grounding"),
+    "thm-admission": (COROLLARY, "", "not drawn: the evidence record", "", "Write-once"),
+    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "", None),
+    "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
+    "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
+    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "", "Conservation"),
+    "thm-unique-fibred": (COROLLARY, "the characterization and its snapshot leg", "no other three circles", "A.2", None),
+}
+
+RESULT_RE = re.compile(r"^::: \{#((?:thm|cor)-[a-z0-9-]+)\}\n## ([^\n]*)\n([^\n]*)", re.M)
+DECL_RE = re.compile(r"\\decl\{([^}]*)\}")
+
+
+def rests_on_pins(checks: str) -> dict[str, str]:
+    """The `#rests_on` output Checks.lean pins: law name -> what it rests on."""
+    m = re.search(r"/--\ninfo: (Determination:.*?)\n-/\n#guard_msgs in\n#rests_on", checks, re.S)
+    if not m:
+        return {}
+    out = {}
+    for line in m.group(1).splitlines():
+        law, _, rest = line.partition(": ")
+        out[law.strip()] = rest.strip()
+    return out
+
+
+def render_dependencies(files: list[Path], lean_dir: Path) -> tuple[str, list[str]]:
+    checks = (lean_dir / "Checks.lean").read_text(encoding="utf-8")
+    pins = rests_on_pins(checks)
+    flagships = set(re.findall(r"^#flagship (\S+)", checks, re.M))
+    problems: list[str] = []
+    rows: list[str] = []
+    seen: set[str] = set()
+    for f in authored(files):
+        if f.name == "index.qmd":
+            continue
+        text = f.read_text(encoding="utf-8")
+        for m in RESULT_RE.finditer(text):
+            label, title, body = m.group(1), m.group(2), m.group(3)
+            seen.add(label)
+            if label not in DEPENDENCIES:
+                problems.append(f"{f.name}: {label} has no DEPENDENCIES entry")
+                continue
+            mode, rests, venn, app, law = DEPENDENCIES[label]
+            decls = DECL_RE.findall(body)
+            if law is not None:
+                if law not in pins:
+                    problems.append(f"{label}: law {law} is not in the pinned #rests_on")
+                    continue
+                pin = pins[law] if pins[law] != "—" else "nothing"
+                rests = (rests + "; " if rests else "") + f"{law} (#rests_on): {pin}"
+            pinned = [d for d in decls if d in flagships]
+            pinned_cell = ("#flagship, all" if decls and len(pinned) == len(decls)
+                           else f"#flagship: {', '.join('`' + d + '`' for d in pinned)}" if pinned
+                           else "—")
+            where = ("Appendix " + app if f.stem.startswith("_A") else
+                     section_label(f) + (f"; {app}" if app else ""))
+            rows.append(
+                f"| [{escape_pipe(title)}](#{label}) | "
+                f"{', '.join('`' + d + '`' for d in decls) or '—'} | {mode} | "
+                f"{escape_pipe(rests) or '—'} | {escape_pipe(venn)} | {where} | {pinned_cell} |\n")
+    for label in DEPENDENCIES:
+        if label not in seen:
+            problems.append(f"{label}: DEPENDENCIES entry with no result block")
+    out = [
+        "\n## How the results depend {#sec-appendix-dependencies .unnumbered}\n\n"
+        "One row per numbered result. Its mode says how it stands to the three "
+        "theorems: on the *spine*, a *corollary by proof*, an *instance by "
+        "statement* (a theorem that rewrites one of the characterization's classes "
+        "by a proof that does not use it), or *framed* by them and not proved by "
+        "them. A law's dependencies are the build's own `#rests_on`; the last "
+        "column names the results whose every declaration the build pins by "
+        "`#flagship`.\n\n",
+        "| Result | Declarations | Mode | Rests on | In Figure 1 | Section; appendix | Pinned by |\n",
+        "|:---|:---|:---|:---|:---|:---|:---|\n",
+        *rows,
+        "\n: The dependencies of the paper's results. {#tbl-dependencies}\n",
+    ]
+    return "".join(out), problems
+
+
 def render_guide(guide_rows: list[GuideRow]) -> str:
     out = [GENERATED_HEADER]
     out.append(
@@ -1597,8 +1724,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {r.loc}: obl:{r.obl_id} — {reason}", file=sys.stderr)
         return 1
 
+    dependencies, dep_problems = render_dependencies(files, lean_dir)
+    if dep_problems:
+        print(f"FATAL: the dependency table does not match the paper's results:", file=sys.stderr)
+        for p in dep_problems:
+            print(f"  {p}", file=sys.stderr)
+        return 1
+
     outputs = (
-        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows)),
+        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows) + dependencies),
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
