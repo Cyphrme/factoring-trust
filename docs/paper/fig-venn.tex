@@ -72,7 +72,7 @@
   % ---- Gloss on setting, asked, dropped [verdictC, Setting.liveAt; Owes is
   % setting-free]
   \node[lbl, align=center, font=\fontsize{7.5}{8.6}\selectfont] (gl) at (8.8,9.42)
-    {A setting is what the verifier can do. It asks every circle unless it is strengthened past it:\\
+    {A setting is what the verifier holds, can compute, and must keep. It asks every circle unless it moves past it:\\
      recording the context drops D, unbounded checking drops C, a snapshot drops M. Dropping a circle stops asking it; it pays no party.};
 
   % ================= Panel (a): the verifier as it is =================
@@ -118,7 +118,7 @@
   % M [Monotone; growth_face; Owes; the move reachAt, equality: the verdict
   % need hold only at the committed record]
   \node[lbl, anchor=south west, align=left, font=\fontsize{7}{7.6}\selectfont] (lMa) at (3.2,0.34)
-    {\figvennhead{ftM}{M: monotone}\\outside: EON (offline, unexpiring, current: pick two), owes a watcher\\dropped by a snapshot};% Log.eon_trilemma_impossibility
+    {\figvennhead{ftM}{M: monotone}\\outside: EON (eternal, offline, now: pick two), owes a watcher\\dropped by a snapshot};% Log.eon_trilemma_impossibility
   % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim_determined,
   % Effective.NonCertifiable.stuckClaim_not_certifiable,
   % Effective.NonCertifiable.stuckClaim_monotone, Effective.Profiles.detClaim_exact]
@@ -133,8 +133,8 @@
     {$\varphi$: some build never finishes\\$\varphi$ fails here:\\outside C (Rice)};
 
   % Independence [cube_realized, owedBits_only]
-  \node[f7, lbl, anchor=south west] (ind) at (0.1,0.02)
-    {$\bullet$ a claim lies in every cell: the three are independent, and each party is owed alone by some claim.};
+  \node[f7, inner sep=0pt, anchor=south west] (ind) at (0.13,0.03)
+    {$\bullet$ at $\Delta^0_1$ a claim lies in every cell: the three are independent, and each party is owed alone by some claim.};
 
   % ================= The exit at C, split two ways =================
   % Drop C [stratAt: the stratum coordinate set to unbounded checking]
@@ -147,7 +147,7 @@
   \node[f8b, lbl, anchor=west] (tb) at (9.6,8.93) {(b) C not asked};
   % [verdictAt_iff_live at S = DM; Owes]
   \node[f7, lbl, anchor=north west, align=left] (sb) at (9.6,8.72)
-    {$\varphi$ verifies: it lies inside every circle still asked.\\It still lies outside C, and owes a voucher wherever C is asked.};
+    {$\varphi$ verifies: it lies inside every circle still asked.\\It still lies outside C, and the voucher it owes is not asked here.};
   % Shading: the whole D cap M lens [verdictAt_iff_live at S = DM]
   \begin{scope}
     \clip (12.6,6.8) circle (1.25);
