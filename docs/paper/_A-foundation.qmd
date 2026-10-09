@@ -1,0 +1,17 @@
+# The foundation {#sec-a-foundation .appendix}
+
+## A.1 The grants and what survives {#sec-a-grants}
+
+<!-- Stub (2026-10-08): the paragraphs moved here from §2 under the F4 restructure, held verbatim until A.1 is drafted. Not yet included in index.qmd: the appendix structure is not wired. -->
+
+The build registers the fifty hypotheses its flagships carry and fails on any it does not name; each is a grant (a parameter, or an opener's grant), necessary (with a theorem that the result fails without it), standard, argued, definitional, or discharged by a theorem at the log. A hostile critic will dispute the openers' grants first, then binding off the log, then the hypotheses of acting.$\claim{asm-count-kinds}$
+<!-- obl:asm-count-kinds final:proved/machine via:Checks.lean (#hypothesis_scan), Checks/Hypotheses.lean -->
+
+The openers' soundness conditions are the first grant read block by block, and reach a deployed hash by the same reduction.$\claim{asm-openers}$
+<!-- obl:asm-openers final:proved/reader -->
+
+A deployed hash is related to the exact commitment by the standard reduction to collision resistance, machine-checked for inclusion on balanced trees under SM-DT-TCR, a target-collision-resistance notion for tweakable hashes [@barbosa-et-al-2024], and proved in sketch for an append-proof format close to Certificate Transparency's [@chase-meiklejohn-2016]. Against efficient provers, the characterization's sufficiency transfers through the collision reduction. Its three necessity legs transfer when completeness is achieved by an efficient honest prover and soundness holds against non-uniform provers; for certifiability the checker becomes the verifier run on the honest prover's output. Both directions hold together for a keyed hash family collision-resistant against non-uniform adversaries. These arguments are ours and are not mechanized (@sec-a-grants).$\claim{asm-transfer}$
+<!-- obl:asm-transfer status:dispatchable target:proved/reader via:Appendix A.1 (LMM20(2), pending its drafting; Rogaway 2006 at PP52 pending a read) -->
+
+The polynomial stratum needs certificates bounded in the record, since unbounded projections of polynomial predicates are $\Sigma^0_1$ again; the determination and monotonicity legs already hold there, at every stratum$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$.$\claim{asm-polynomial}$
+<!-- obl:asm-polynomial final:proved/reader via:Factoring.Verifiable.determined, Factoring.Verifiable.monotone; Kleene's normal form -->
