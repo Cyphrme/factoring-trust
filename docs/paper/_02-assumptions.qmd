@@ -3,16 +3,16 @@
 Two grants carry the three theorems of @sec-intro to a running system. The first is that the check that one committed record grew into another is sound. The second is that the verifier that runs is the one specified. Every limit either grant leaves is priced where it bites, beside the theorem it limits (@sec-characterization).$\claim{asm-grants}$
 <!-- obl:asm-grants final:directive -->
 
-**The first grant: the extension check is sound.** The check accepts a certificate that one committed record grew into another. Completeness, accepting every true growth, costs nothing, and a binding commitment, one that identifies no two records, admits a sound check$\decl{Factoring.collisionCommitment}$. On a log, soundness forces binding$\decl{Factoring.prefix_commitment_binds}$, so the log's theorems concern the exact commitment.$\claim{asm-grant-one}$ A deployed hash is related to the exact commitment by the standard reduction to collision resistance [@barbosa-et-al-2024; @chase-meiklejohn-2016] (@sec-a-grants).$\claim{asm-deployed}$
+**The first grant: the extension check is sound.** The check accepts a certificate that one committed record grew into another. Completeness, accepting every true growth, costs nothing, and a binding commitment, one that identifies no two records, admits a sound check$\decl{Factoring.collisionCommitment}$. On a log, soundness forces binding$\decl{Factoring.prefix_commitment_binds}$, so the log's theorems concern the exact commitment.$\claim{asm-grant-one}$ A deployed hash is related to the exact commitment by the standard reduction to collision resistance [@barbosa-et-al-2024; @chase-meiklejohn-2016] ([Appendix A.1](#sec-a-grants)).$\claim{asm-deployed}$
 <!-- obl:asm-grant-one final:proved/machine via:Factoring.collisionCommitment, Factoring.prefix_commitment_binds -->
 <!-- obl:asm-deployed final:cited via:barbosa-et-al-2024, chase-meiklejohn-2016 -->
 
 **The second grant: the verifier that runs is the one specified** [@thompson-1984]. No theorem assumes it, since verifiability asserts that a sound verifier exists; it carries a verdict to the claim's truth, and without it a verdict is correct or the running verifier departed from its specification.$\claim{asm-grant-two}$
 <!-- obl:asm-grant-two final:proved/reader -->
 
-Every other hypothesis is counted: the build registers the fifty hypotheses its flagships carry, classes each, and fails on any it does not name (@sec-a-grants).$\claim{asm-count}$ Everything else is adversarial: soundness quantifies over every certificate, every later record and every context.$\claim{asm-adversary}$
+Every other hypothesis is counted: the build registers the fifty hypotheses its flagships carry, classes each, and fails on any it does not name ([Appendix A.1](#sec-a-grants)).$\claim{asm-count}$ Everything else is adversarial: soundness quantifies over every certificate, every later record and every context.$\claim{asm-adversary}$
 <!-- obl:asm-count final:proved/machine via:Checks.lean (#hypothesis_scan), Checks/Hypotheses.lean -->
 <!-- obl:asm-adversary final:directive -->
 
-A verifier decides from one commitment and one certificate, without error; randomized and interactive verification and the polynomial stratum are taken up in @sec-characterization and @sec-a-grants. With the grants named in plain words, the model can be stated.$\claim{asm-bounds}$
+A verifier decides from one commitment and one certificate, without error; randomized and interactive verification and the polynomial stratum are taken up in @sec-characterization and [Appendix A.1](#sec-a-grants). With the grants named in plain words, the model can be stated.$\claim{asm-bounds}$
 <!-- obl:asm-bounds final:directive -->
