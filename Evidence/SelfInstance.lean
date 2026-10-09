@@ -147,11 +147,12 @@ def claims : List (String × Grade) := [
   ("prac-table", .vouched),  -- du
   ("prac-placed", .vouched),  -- dv
   ("prac-self", .mechanized),  -- dw
-  ("prac-pinned", .reasoned),  -- dx
-  ("prac-godel", .vouched),  -- dy
-  ("prac-handoff", .given),  -- dz
-  ("ack-write", .given),  -- ea
-  ("ack-write", .anonymous)  -- eb
+  ("prac-trace", .mechanized),  -- dx
+  ("prac-pinned", .reasoned),  -- dy
+  ("prac-godel", .vouched),  -- dz
+  ("prac-handoff", .given),  -- ea
+  ("ack-write", .given),  -- eb
+  ("ack-write", .anonymous)  -- ec
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the

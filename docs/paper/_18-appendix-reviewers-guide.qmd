@@ -134,13 +134,14 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dr](#p-dr){#rg-dr} | laws-table | laws | closed (mechanized) | $\decl{Checks.Laws.laws}$, $\decl{Effective.Profiles.verdicts_complete}$, $\decl{Checks/Laws.lean}$, $\decl{Checks.lean}$, [@hoare-1987; @goguen-meseguer-1982; @turing-1936; @rice-1953; @alpern-schneider-1985; @giacobazzi-ranzato-scozzari-2000; @shapiro-crdt-2011; @popper-1959; @fisher-1922; @lawvere-1969; @parno-2008; @bird-1986-prg56] |
 | [ds](#p-ds){#rg-ds} | laws-handoff | laws | stipulated | — |
 | [dt](#p-dt){#rg-dt} | prac-engage | practice | stipulated | — |
-| [du](#p-du){#rg-du} | prac-table | practice | cited | $\decl{Factoring.divergence_enduring}$, $\decl{Factoring.oneView_agreement_no_scheme}$, $\decl{Factoring.presence_endures_iff_erases_nothing}$, $\decl{Factoring.non_crossing}$, [@rfc6962; @rfc9162; @ban-1989; @ameloot-neven-vandenbussche-2013; @gilbert-lynch-2002; @haber-stornetta-1991; @nakamoto-2008; @aumann-1976; @halpern-moses-1990; @fre-902; @dolstra-2004] |
-| [dv](#p-dv){#rg-dv} | prac-placed | practice | cited | $\decl{Factoring.non_crossing}$, $\decl{Factoring.record_all_least_owed}$, [@xie-zkbridge-2022; @maurer-1996] |
-| [dw](#p-dw){#rg-dw} | prac-self | practice | closed (mechanized) | $\decl{Evidence.Grades.paper}$, $\decl{Evidence.Grades.evidence}$, $\decl{Evidence.SelfInstance.grades_machineOnly}$, $\decl{Evidence.SelfInstance.grades_readerAdmitting}$, $\decl{Evidence/SelfInstance.lean}$ |
-| [dx](#p-dx){#rg-dx} | prac-pinned | practice | closed (reasoning) | $\decl{Checks.AxiomScan.allowed}$, $\decl{Checks.lean}$, $\decl{Checks/CorePath.lean}$ |
-| [dy](#p-dy){#rg-dy} | prac-godel | practice | cited | [@godel-1931; @thompson-1984] |
-| [dz](#p-dz){#rg-dz} | prac-handoff | practice | stipulated | — |
-| [ea](#p-ea){#rg-ea} | ack-write | acknowledgment | stipulated | — |
-| [eb](#p-eb){#rg-eb} | ack-write | acknowledgment | anonymous | — |
+| [du](#p-du){#rg-du} | prac-table | practice | cited | $\decl{Factoring.divergence_enduring}$, $\decl{Factoring.oneView_agreement_no_scheme}$, $\decl{Factoring.presence_endures_iff_erases_nothing}$, $\decl{Factoring.non_crossing}$, [@rfc6962; @rfc9162; @ban-1989; @ameloot-neven-vandenbussche-2013; @gilbert-lynch-2002; @haber-stornetta-1991; @nakamoto-2008; @aumann-1976; @halpern-oneill-2002; @fre-902; @dolstra-2004] |
+| [dv](#p-dv){#rg-dv} | prac-placed | practice | cited | $\decl{Factoring.non_crossing}$, $\decl{Factoring.Certifiable.determined}$, [@maurer-1996] |
+| [dw](#p-dw){#rg-dw} | prac-self | practice | closed (mechanized) | $\decl{Evidence.Grades.paper}$, $\decl{Evidence.Grades.evidence}$, $\decl{Evidence.Grades.Grade.bucket}$, $\decl{Evidence.SelfInstance.grades_machineOnly}$, $\decl{Evidence.SelfInstance.grades_readerAdmitting}$, $\decl{Evidence/SelfInstance.lean}$ |
+| [dx](#p-dx){#rg-dx} | prac-trace | practice | closed (mechanized) | $\decl{Evidence.SelfInstance.grades_machineOnly}$, $\decl{Evidence.SelfInstance.grades_readerAdmitting}$, $\decl{Evidence.Grades.machineOnly}$, $\decl{Evidence.Grades.readerAdmitting}$, $\decl{Evidence.Grades.Grade.node}$, $\decl{Evidence.Grades.Grade.evidence}$ |
+| [dy](#p-dy){#rg-dy} | prac-pinned | practice | closed (reasoning) | $\decl{Checks.AxiomScan.allowed}$, $\decl{Checks.lean}$, $\decl{Checks/CorePath.lean}$ |
+| [dz](#p-dz){#rg-dz} | prac-godel | practice | cited | [@godel-1931; @thompson-1984] |
+| [ea](#p-ea){#rg-ea} | prac-handoff | practice | stipulated | — |
+| [eb](#p-eb){#rg-eb} | ack-write | acknowledgment | stipulated | — |
+| [ec](#p-ec){#rg-ec} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
