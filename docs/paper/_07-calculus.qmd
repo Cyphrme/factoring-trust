@@ -1,0 +1,47 @@
+# The monimic calculus {#sec-calculus}
+
+@sec-log ended with what an atom on the log can be written as: a fold over a window, its shape fixed by the boundary and its cost by width and the summary. This section types such atoms and the claims built from them, and asks how much of a claim's trust owed its writing shows.$\claim{calc-engage}$
+<!-- obl:calc-engage final:directive -->
+
+The calculus is a trust analysis in Ørbæk's sense [@orbaek-palsberg-1997]: a syntax-directed type system with calculated types, in which the judgment $\vdash t:T$ is synthesized from the term's shape and never declared, read as an abstract interpretation into the cube. Their trust lattice is postulated, two points, trusted and untrusted. Ours is derived: it is the cube $2^\Lambda$ of trust owed, which the representation makes exhaustive (@thm-representation). With no binders, the typing coincides with a flat coeffect reading [@petricek-orchard-mycroft-2014]. The calculus is an instance of the paper's three theorems by statement: its proofs do not invoke them, and it meets the characterization through one theorem, below.$\claim{calc-class}$
+<!-- obl:calc-class final:cited via:orbaek-palsberg-1997, petricek-orchard-mycroft-2014; the instance-by-statement class is the spine's (narrative SN1), and the one link is Log.Calculus.full_endures -->
+
+::: {#def-calculus}
+## The monimic typing
+$\decl{Factoring.Host}$$\decl{Factoring.Term}$$\decl{Factoring.Term.ty}$ A *host* gives atoms $a$, each with a denotation $\llbracket a\rrbracket$ and a type $T_a\subseteq\Lambda$ read off the atom's form, and proves once that $\tau(\llbracket a\rrbracket)\subseteq T_a$. Terms are atoms under $\wedge$, $\vee$ and $\blacklozenge$, typed by
+$$\vdash a:T_a\qquad\frac{\vdash t:T\quad\vdash u:U}{\vdash t\wedge u:T\cup U}\qquad\frac{\vdash t:T\quad\vdash u:U}{\vdash t\vee u:T\cup U}\qquad\frac{\vdash t:T}{\vdash\blacklozenge t:T\setminus\{\mathsf M\}}.$$
+There is no rule for $\neg$; negation lives in an atom's own test.
+:::
+
+At the log's host an atom folds a window through a monoid and tests the summary, and each condition is read off one part of its form$\decl{Log.Calculus.foldHost}$. A test that does not mention the context makes the atom determined$\decl{Log.Calculus.foldClaim_determined}$. A fixed window $[0,n)$, rather than the whole record, makes it monotone$\decl{Log.Calculus.foldClaim_fixed_monotone}$. Being written in the stratum's own language, a fold and a test each proved once to lie in $\Gamma$, makes it certifiable given the context$\decl{Log.Calculus.foldClaim_certifiableGiven}$; Rice's theorem forbids reading certifiability off arbitrary code, so the obligation is discharged once per language, not once per atom. Read at the cube, each condition a form leaves unset names its party and the face that blocks it (@sec-repair): a test that reads the context is exposed to CAP, an atom outside the language to Rice, a whole-record window to EON.$\claim{calc-atoms}$
+<!-- obl:calc-atoms final:proved/machine via:Log.Calculus.foldHost, Log.Calculus.foldClaim_determined, Log.Calculus.foldClaim_fixed_monotone, Log.Calculus.foldClaim_certifiableGiven, Log.Calculus.FAtom.det_sound, Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound -->
+
+::: {#thm-calc-sound}
+## Soundness
+$\decl{Factoring.Term.sound}$$\decl{Factoring.or_needed}$ Let $\Gamma$ be closed, with $\mathsf C$ closed under $\vee$ and the graph of $\rightsquigarrow^{*}$ certifiable. Then $\vdash t:T$ implies $\tau(\llbracket t\rrbracket)\subseteq T$, for every term, with nothing assumed of the term. Closure under $\vee$ cannot be dropped: if the typing is sound at the host whose atoms are the claims of $\mathsf C$, then $\mathsf C$ is closed under $\vee$.
+:::
+
+This is where the calculus meets the characterization. At the log's host, over a closed $\Gamma$ whose verifier predicates combine under $\vee$ and whose prefix order is certifiable, a term typed as owing nothing denotes a claim certifiable from the record and monotone$\decl{Log.Calculus.full_endures}$, the two conditions under which it verifies for good (@thm-characterization).$\claim{calc-sound}$
+<!-- obl:calc-sound final:proved/machine via:Factoring.Term.sound, Factoring.or_needed, Log.Calculus.full_endures -->
+
+::: {#thm-calc-once}
+## The ◆ rule is best
+$\decl{Factoring.once_rule_best}$$\decl{Effective.Profiles.once_rule_best_computable}$ Any rule $r$ for $\blacklozenge$ sound on every claim has $r(T)\supseteq T\setminus\{\mathsf M\}$ wherever some monotone claim owes exactly $T\setminus\{\mathsf M\}$; at $\Delta^0_1$ over the log, at every $T$.
+:::
+
+The rule for $\blacklozenge$ is the best correct approximation of abstract interpretation [@cousot-cousot-1979]: $\blacklozenge$ cannot be typed more generously without over-claiming on some claim the cube realizes. Soundness alone is cheap. Written blind, the record itself as the summary and the claim as a test of the whole record that reads the context, every claim is denoted$\decl{Log.Calculus.blind_den}$ and typed as owing everything$\decl{Log.Calculus.blind_kind}$. The content is exactness.$\claim{calc-best}$
+<!-- obl:calc-best final:proved/machine via:Factoring.once_rule_best, Effective.Profiles.once_rule_best_computable, Log.Calculus.blind_den, Log.Calculus.blind_kind; credit cousot-cousot-1979 pending (register: unread at source, credited via Giacobazzi–Ranzato MFCS'98) -->
+
+::: {#thm-calc-exact}
+## Exact per claim, never per writing
+$\decl{Log.Calculus.exact_presentation}$$\decl{Log.Calculus.no_exact_profile_rule}$ Over the log's host at a closed $\Gamma$, with a language complete for $\Gamma$ and $\mathcal Z$ nonempty, every claim $\varphi$ has a term $t$ with $\llbracket t\rrbracket=\varphi$ and $\vdash t:\tau(\varphi)$; at $\Delta^0_1$ the program language is complete$\decl{Effective.Language.codeLang_complete}$$\decl{Effective.Language.exact_presentation_computable}$. With two distinct contexts and some entry, at a closed $\Gamma$ with $\mathsf C$ closed under $\vee$ that decides the three base claims, no rule from the parts' trust owed gives a compound's exactly, for $\wedge$, for $\vee$, or for $\neg$.
+:::
+
+The second half is the Composition law: to classify a compound exactly, examine the compound, not its parts' types. At $\Delta^0_1$ the meet rule is the best sound rule, and it is not exact$\decl{Effective.Profiles.sound_rules_below}$: the typing is incomplete in Giacobazzi, Ranzato and Scozzari's sense [@giacobazzi-ranzato-scozzari-2000], and choosing the exact writing is not effective. The question of exactness can be asked here only because the factoring is exhaustive. A typing can be exact only relative to a classification every claim falls in, and the representation and completeness supply one, trust owed over arbitrary claims (@thm-representation, @thm-complete); without it there would be nothing for a calculus to be exact to. How much of its trust owed a writing shows depends on its shape, and that is the reader's method: break the claim into atoms, and each atom's type says what verifying it costs and what it owes.$\claim{calc-exact}$
+<!-- obl:calc-exact final:proved/machine via:Log.Calculus.exact_presentation, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Log.Calculus.no_exact_profile_rule, Factoring.no_exact_rule, Effective.Profiles.sound_rules_below; credit giacobazzi-ranzato-scozzari-2000 (venue-checked; the MFCS'98 companion read) -->
+
+Beyond its atoms the calculus has three formers, and they do different work. The pointer binds: a claim citing earlier claims relies on all of them, its type is its own joined with theirs, and it owes nothing exactly when each part owes nothing$\decl{Factoring.Term.all}$$\decl{Factoring.all_full}$. The anchor and the alternative choose: $\blacklozenge$ chooses one earlier record, and $\vee$ one alternative, at the price of $\mathsf C$ closed under $\vee$, which is necessary$\decl{Factoring.or_needed}$. Only the binding former makes a closure. Relative to the calculus the list is exhaustive by its grammar; relative to the claims that verify for good, the formers are the geometric connectives of observational logic [@abramsky-1991], with $\blacklozenge$ the existential image along growth. Two neighbours sit close. Justification logic checks justifications along a monotone order of evidence, with no context axis [@artemov-fitting-sep]. Temporal logic with aggregates combines window aggregates with past operators, but its aggregates are functions of multisets, so the order-sensitive folds over indexed entries are not among them [@basin-klaedtke-marinovic-zalinescu-2015]; a fold's measure and monoid are Tangwongsan et al.'s two operations for incremental window aggregation [@tangwongsan-2015].$\claim{calc-formers}$
+<!-- obl:calc-formers final:proved/machine via:Factoring.Term.all, Factoring.all_full, Factoring.or_needed, Factoring.once; credits abramsky-1991, artemov-fitting-sep, basin-klaedtke-marinovic-zalinescu-2015, tangwongsan-2015 -->
+
+So @sec-evidence receives the binding former and a typed claim that owes nothing: a part citing its inputs is $\wedge$, and its closure is what that former builds.$\claim{calc-handoff}$
+<!-- obl:calc-handoff final:directive -->
