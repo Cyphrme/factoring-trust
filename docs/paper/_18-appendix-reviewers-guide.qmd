@@ -136,7 +136,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dt](#p-dt){#rg-dt} | concl-path | conclusion | mechanized: closes on the reader's re-run | $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, $\decl{Factoring.verdictAt_iff_live}$ |
 | [du](#p-du){#rg-du} | concl-thesis | conclusion | cited | $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.factoring_forced}$, $\decl{Effective.verifiable_iff_isOpen}$, [@turing-1936; @kleene-1952; @sieg-2008; @gandy-1980] |
 | [dv](#p-dv){#rg-dv} | concl-open | conclusion | stipulated | — |
-| [dw](#p-dw){#rg-dw} | concl-factoring | conclusion | reasoned: closes on the reader's check of the argument | $\decl{Factoring.verdictAt_iff_live}$, $\decl{Factoring.three_cover_unique}$ |
+| [dw](#p-dw){#rg-dw} | concl-factoring | conclusion | mechanized: closes on the reader's re-run | $\decl{Factoring.verdictAt_iff_live}$, $\decl{Factoring.three_cover_unique}$, $\decl{Factoring.no_two_cover}$ |
 | [dx](#p-dx){#rg-dx} | ack-write | acknowledgment | stipulated | — |
 | [dy](#p-dy){#rg-dy} | ack-write | acknowledgment | anonymous | — |
 | [dz](#p-dz){#rg-dz} | a-grant-one | _A-foundation | mechanized: closes on the reader's re-run | $\decl{Factoring.Commitment.sound}$, $\decl{Factoring.collisionCommitment}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.enduringVerifier_sound_or_ungrown}$ |
@@ -151,3 +151,42 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ei](#p-ei){#rg-ei} | a-forced | _A-foundation | mechanized: closes on the reader's re-run | $\decl{Factoring.factoring_forced}$, $\decl{Factoring.unique_fibred}$, $\decl{Factoring.verificationAt}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.certifiable_iff_det_given_at}$, $\decl{Factoring.characterization}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
+
+## How the results depend {#sec-appendix-dependencies .unnumbered}
+
+One row per numbered result. Its mode says how it stands to the three theorems: on the *spine*, a *corollary by proof*, an *instance by statement* (a theorem that rewrites one of the characterization's classes by a proof that does not use it), or *framed* by them and not proved by them. A law's dependencies are the build's own `#rests_on`; the last column names the results whose every declaration the build pins by `#flagship`.
+
+| Result | Declarations | Mode | Rests on | In Figure 1 | Section; appendix | Pinned by |
+|:---|:---|:---|:---|:---|:---|:---|
+| [The three legs](#thm-legs) | `Factoring.Verifiable.determined`, `Factoring.Verifiable.monotone`, `Factoring.Verifiable.certifiable`, `Factoring.Certifiable.determined` | spine | the characterization's necessity half; Determination (#rests_on): nothing | each circle: a verified claim lies inside it | characterization | #flagship, all |
+| [Write-once, the law of unenforced invariants](#thm-write-once) | `Factoring.writeOnce_iff` | corollary by proof | Write-once (#rests_on): Determination, Endurance | the centre, at the identity commitment | characterization | #flagship, all |
+| [The characterization](#thm-characterization) | `Factoring.characterization_given` | spine | the two grants | the centre region, panel (a) | characterization; A.1, A.2 | #flagship, all |
+| [The snapshot leg without binding](#thm-pullback) | `Factoring.verifiable_eq_iff_pullback` | framed | the first grant's limit | not drawn | characterization; A.1 | #flagship, all |
+| [A forgery costs monotonicity alone](#thm-certified) | `Factoring.monotone_of_certifiedGrowth`, `Factoring.certifiedCommitment` | framed | the first grant's limit | inside M, over the certified growth | characterization; A.1 | #flagship, all |
+| [The trust representation theorem](#thm-representation) | `Factoring.verdictAt_iff_live`, `Factoring.verdictAt_iff_nothing_owed` | spine | the characterization, at each of the eight lines of non-crossing | inside every asked circle | characterization | #flagship, all |
+| [The owners are forced](#thm-owners) | `Factoring.owes_iff_only_fails` | corollary by proof | the representation | one party for each circle | characterization | #flagship, all |
+| [The representation is local, unique, and of Boolean rank three](#cor-local) | `Factoring.verdictAt_local`, `Factoring.Local.represents_unique`, `Factoring.three_cover_unique`, `Factoring.no_two_cover` | corollary by proof | the representation | the three circles cover every failure; no two do | characterization | #flagship, all |
+| [All eight occur](#thm-cube) | `Effective.Profiles.cube_realized` | spine | the representation, at the computable stratum | every region inhabited | characterization | #flagship, all |
+| [Completeness relative to the formulation](#thm-complete) | `Effective.Profiles.verification_complete` | spine | the representation, at the computable stratum | a claim's region decides its verdicts | characterization | #flagship, all |
+| [The three faces](#thm-faces) | `Factoring.determination_face`, `Factoring.stratum_face`, `Factoring.growth_face` | corollary by proof | the characterization's legs | each circle's boundary | repair | #flagship, all |
+| [Two repairs, or trust owed](#thm-repair) | `Factoring.repair_determination`, `Factoring.repair_monotone`, `Factoring.repair_certifiable` | corollary by proof | the characterization | a move across one boundary | repair | #flagship, all |
+| [Verifiable for good is open](#thm-open) | `Effective.verifiable_iff_isOpen` | corollary by proof | the characterization, at the oracle | inside M, at the oracle | repair | #flagship, all |
+| [The normal form](#thm-normal-form) | `Factoring.cert_mono_eq_once` | instance by statement | — | C and M on the determined claims | log | #flagship, all |
+| [Erasure](#thm-erasure) | `Factoring.presence_endures_iff_erases_nothing` | corollary by proof | Erasure (#rests_on): Endurance, the characterization's sufficiency | presence claims inside M | log | #flagship, all |
+| [Width](#thm-width) | `Log.Width.width_iff`, `Log.Width.pointScheme_enduringSound`, `Log.Width.pointScheme_count` | framed | nothing | not drawn: the log's folds | log | #flagship: `Log.Width.width_iff`, `Log.Width.pointScheme_enduringSound` |
+| [The boundary](#thm-boundary) | `Log.BoundaryIff.boundary_iff`, `Log.Boundary.representation` | framed | Boundary (#rests_on): Incompressibility | not drawn: the log's folds | log | #flagship, all |
+| [Soundness](#thm-calc-sound) | `Factoring.Term.sound`, `Factoring.or_needed` | instance by statement | — | a type is a region holding its meaning | calculus | #flagship, all |
+| [The class equation](#thm-class-equation) | `Effective.Language.class_equation`, `Effective.Language.class_equation_verifiable` | instance by statement | the characterization, for its last clause | the centre region, typed | calculus | #flagship, all |
+| [The $\blacklozenge$ rule is best](#thm-calc-once) | `Factoring.once_rule_best`, `Effective.Profiles.once_rule_best_computable` | instance by statement | — | the once rule moves a claim into M | calculus | #flagship: `Effective.Profiles.once_rule_best_computable` |
+| [Exact for each claim, by some writing](#thm-calc-exact) | `Log.Calculus.exact_presentation`, `Effective.Language.codeLang_complete`, `Effective.Language.exact_presentation_computable` | instance by statement | — | every region written by some term | calculus | #flagship, all |
+| [Composition: never by a rule from the parts](#thm-calc-composition) | `Log.Calculus.no_exact_profile_rule` | framed | Composition (#rests_on): Determination | not drawn | calculus | #flagship, all |
+| [The threshold, read](#thm-threshold) | `Evidence.provenanceThreshold_iff_reliedOn_determined` | instance by statement | — | not drawn: the evidence record | evidence | #flagship, all |
+| [Grounding](#thm-grounding) | `Evidence.attainable_iff`, `Evidence.seeds_least` | instance by statement | Grounding (#rests_on): Determination | not drawn: the evidence record | evidence | #flagship, all |
+| [Write-once, at the two modes](#thm-admission) | `Factoring.writeOnce_sorts_admission` | corollary by proof | Write-once (#rests_on): Determination, Endurance | not drawn: the evidence record | evidence | #flagship, all |
+| [Refutation strikes or contradicts](#thm-strikes) | `Evidence.strikes_or_contradicts` | framed | — | not drawn: the evidence record | evidence | #flagship, all |
+| [Flattening](#thm-flattening) | `Evidence.claim_iff_closure`, `Evidence.roots_iff_parts` | framed | — | not drawn: the evidence record | evidence | #flagship: `Evidence.roots_iff_parts` |
+| [The closure verifies for good](#thm-closure) | `Evidence.standsOnSeeds_verifiable` | corollary by proof | the characterization and the calculus's soundness | lands in the centre | evidence | #flagship, all |
+| [Conservation](#thm-conservation) | `Factoring.conservation_determined_iff`, `Factoring.conservation_monotone_iff`, `Factoring.conservation_certifiable_iff` | instance by statement | Conservation (#rests_on): nothing | a conservative map keeps a claim's region | laws | #flagship, all |
+| [The factoring is forced](#thm-unique-fibred) | `Factoring.factoring_forced` | corollary by proof | the characterization and its snapshot leg | no other three circles | Appendix A.2 | #flagship, all |
+
+: The dependencies of the paper's results. {#tbl-dependencies}

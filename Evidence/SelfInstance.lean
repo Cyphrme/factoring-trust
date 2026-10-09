@@ -148,7 +148,7 @@ def claims : List (String × Grade) := [
   ("concl-path", .mechanized),  -- dt
   ("concl-thesis", .vouched),  -- du
   ("concl-open", .given),  -- dv
-  ("concl-factoring", .reasoned),  -- dw
+  ("concl-factoring", .mechanized),  -- dw
   ("ack-write", .given),  -- dx
   ("ack-write", .anonymous),  -- dy
   ("a-grant-one", .mechanized),  -- dz
