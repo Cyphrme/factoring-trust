@@ -63,7 +63,7 @@ The representation is the characterization read at every setting. Each coordinat
 
 ::: {#def-admissible}
 ## Admissible setting
-With $\mathcal Z$ encoded in $\Gamma$ as throughout (@def-settings), recording the context reads $\varphi$ on $\hat{\mathcal X}=\mathcal X\times\mathcal Z$, committed by $\hat\kappa=\kappa\times\mathrm{id}$ and growing by $\hat\rightsquigarrow={\rightsquigarrow}\times{=}$. A setting $S$ is *admissible* when the premises of its live conditions hold:$\decl{Factoring.Setting.Premises}$
+With $\mathcal Z$ encoded in $\Gamma$ as throughout (@def-settings), recording the context reads $\varphi$ on $\hat{\mathcal X}=\mathcal X\times\mathcal Z$, committed by $\hat\kappa=\kappa\times\mathrm{id}$ and growing by $\hat\rightsquigarrow={\rightsquigarrow}\times{=}$. A setting $S$ is *admissible* when the premises of the conditions it asks hold:$\decl{Factoring.Setting.Premises}$
 
 | Where | Premise |
 |:--|:--|
@@ -80,7 +80,7 @@ $\decl{Factoring.verdictAt_iff_live}$$\decl{Factoring.verdictAt_iff_nothing_owed
 $$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing .$$
 :::
 
-A claim verifies at a setting exactly when it owes nothing there. Read trust-first, a claim owes trust exactly for the conditions it fails, and at a setting only for those the setting leaves live. A setting is the verifier's situation. Moving a coordinate changes the problem and owes nobody; a claim owes its party only where the coordinate stays and the claim stands.$\claim{char-representation}$
+A claim verifies at a setting exactly when it owes nothing there. Read trust-first, a claim owes trust exactly for the conditions it fails, and at a setting only for those the setting asks. A setting is the verifier's situation. Moving a coordinate changes the problem and owes nobody; a claim owes its party only where the coordinate stays and the claim stands.$\claim{char-representation}$
 <!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_live, Factoring.verdictAt_iff_nothing_owed -->
 
 ::: {#thm-owners}
@@ -96,7 +96,7 @@ Which trust a claim owes is a theorem: each condition is owed exactly where its 
 $\decl{Factoring.verdictAt_local}$$\decl{Factoring.Local.represents_unique}$$\decl{Factoring.three_cover_unique}$ If every setting is admissible, then (i) $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$; (ii) $\tau$ is the only assignment $\theta$ with $S\Vdash\varphi\iff\theta(\varphi)\cap S=\varnothing$ for all $S$ and $\varphi$; and (iii) if each condition is failed alone by some claim, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three$\decl{Factoring.no_two_cover}$.
 :::
 
-Where every setting is admissible, verification is local: with several conditions live, a claim verifies exactly when it verifies with each alone. Any local verdict relation is represented by exactly one assignment, the set of limitations it fails one at a time [@birkhoff-1948; @ore-1944], and for verification that assignment is trust owed. So two claims receive the same verdicts at all eight settings exactly when they owe the same trust$\decl{Factoring.verdicts_iff_profile}$.$\claim{char-uniqueness}$ Three is a count, not a choice: by the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019], no two conditions can be merged, and the single failures clause (iii) assumes occur at the computable stratum$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
+Where every setting is admissible, verification is local: with several conditions asked, a claim verifies exactly when it verifies with each alone. Any local verdict relation is represented by exactly one assignment, the set of limitations it fails one at a time [@birkhoff-1948; @ore-1944], and for verification that assignment is trust owed. So two claims receive the same verdicts at all eight settings exactly when they owe the same trust$\decl{Factoring.verdicts_iff_profile}$.$\claim{char-uniqueness}$ Three is a count, not a choice: by the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019], no two conditions can be merged, and the single failures clause (iii) assumes occur at the computable stratum$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
 <!-- obl:char-uniqueness final:proved/machine via:Factoring.verdictAt_local, Factoring.Local.represents_unique, Factoring.verdicts_iff_profile; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 <!-- obl:char-rank final:proved/machine via:Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
 
@@ -105,23 +105,22 @@ Where every setting is admissible, verification is local: with several condition
 $\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with two contexts, $\{\tau(\varphi):\varphi\in\Phi\}=2^{\Lambda}$.
 :::
 
-Call $2^\Lambda$, the eight values of trust owed, the *cube*, and a claim's value $\tau(\varphi)$ its *profile*, its point of the cube. Label the three conditions by three primes; then a profile and a setting are squarefree numbers $n_{\tau(\varphi)}$ and $n_S$, and @thm-representation reads $S\Vdash\varphi\iff\gcd(n_{\tau(\varphi)},n_S)=1$: verification is coprimality, and trust owed is a factoring. Four claims about the entries give four profiles$\decl{Effective.Profiles.detClaim_exact}$: "some entry names a program that halts" owes nothing, though halting is undecidable [@turing-1936, §8]; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. The build claims of @sec-model sort the same way, each owing the party of the condition it fails: a witness for the provenance attested after the build, a voucher for the build that never finishes, and a watcher for the newest build. [`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"} draws the cube and the eight settings. With the context hidden, an undetermined claim fails everywhere, so its four profiles look alike and the eight become five$\decl{Effective.Profiles.hidden_patterns}$; with the context recorded, the eight are told apart (@thm-complete), which is why the voucher's condition is certifiability given the context.$\claim{char-cube}$
-<!-- obl:char-cube final:proved/machine via:Factoring.verdictAt_iff_live (the coprimality form restates it, AR1060), turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems), Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.cube_realized, Effective.Profiles.hidden_patterns, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone -->
+Call $2^\Lambda$, the eight values of trust owed, the *cube*, and a claim's value $\tau(\varphi)$ its *profile*, its point of the cube. In [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"} the profiles are the eight regions of three circles, one circle for each condition, and a claim's region is the circles it lies outside; ordered by owing more, the regions are the cube. @tbl-cells gives each region's realizer. The four determined realizers read the record alone, and the first owes nothing, though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. The build claims of @sec-model sort the same way, each owing the party of the condition it fails: a witness for the provenance attested after the build, a voucher for the build that never finishes, and a watcher for the newest build. With the context hidden, an undetermined claim fails everywhere, so its four profiles look alike and the eight become five$\decl{Effective.Profiles.hidden_patterns}$; with the context recorded, the eight are told apart (@thm-complete), which is why the voucher's condition is certifiability given the context.$\claim{char-cube}$
+<!-- obl:char-cube final:proved/machine via:Factoring.verdictAt_iff_live, turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems), Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.cube_realized, Effective.Profiles.hidden_patterns, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone -->
 
-::: {.content-visible when-format="pdf"}
-```{=latex}
-\begin{figure*}[t]
-\centering
-\input{fig-cube.tex}
-\caption{The cube, read twice. (b) The eight settings $S$, each named by the conditions it leaves live; the three edges out of the bottom vertex are the three directions, each named by its impossibility: CAP at determination, Rice's theorem at certifiability, and EON at growth, each the face of one condition. (a) A claim's profile $\tau(\varphi)$, the conditions it fails; going up fails one more. The key gives the eight realizers at the computable stratum over a log whose entries name programs, with two contexts$\decl{Effective.Profiles.cube_realized}$. A claim verifies at an admissible setting exactly when $\tau(\varphi)\cap S=\varnothing$$\decl{Factoring.verdictAt_iff_live}$. On the hidden face (tinted) the four undetermined profiles look alike; the strip shows the five verification classes.}
-\label{fig-cube}
-\end{figure*}
-```
-:::
+| Region: conditions failed | Parties owed | Realizer at $\Delta^0_1$ |
+|:--|:--|:--|
+| none | nobody | some entry names a program that halts |
+| $\mathsf M$ | a watcher | the record is empty |
+| $\mathsf C$ | a voucher | some entry names a program that never halts |
+| $\mathsf C$, $\mathsf M$ | a voucher and a watcher | every entry names a program that never halts |
+| $\mathsf D$ | a witness | the first, and the context is the second |
+| $\mathsf D$, $\mathsf M$ | a witness and a watcher | the second, and the context is the second |
+| $\mathsf D$, $\mathsf C$ | a witness and a voucher | the third, and the context is the second |
+| $\mathsf D$, $\mathsf C$, $\mathsf M$ | all three | the fourth, and the context is the second |
 
-::: {.content-visible when-format="html"}
-![The cube, read twice. (b) The eight settings $S$, each named by the conditions it leaves live; the three edges out of the bottom vertex are the three directions, each named by its impossibility: CAP at determination, Rice's theorem at certifiability, and EON at growth, each the face of one condition. (a) A claim's profile $\tau(\varphi)$, the conditions it fails; going up fails one more. The key gives the eight realizers at the computable stratum over a log whose entries name programs, with two contexts$\decl{Effective.Profiles.cube_realized}$. A claim verifies at an admissible setting exactly when $\tau(\varphi)\cap S=\varnothing$$\decl{Factoring.verdictAt_iff_live}$. On the hidden face (tinted) the four undetermined profiles look alike; the strip shows the five verification classes.](fig-cube.svg){#fig-cube}
-:::
+: The eight regions of [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}, over a log whose entries name programs, with two contexts (`Effective.Profiles.cube_realized`, through `baseClaim_exact`). {#tbl-cells}
+
 
 
 ::: {#thm-complete}

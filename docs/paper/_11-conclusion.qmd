@@ -15,5 +15,5 @@ That verification has exactly these three parameters is a thesis, not a theorem,
 Four questions stay open, each raised in the body: the polynomial stratum; interaction, soundness error and several verifiers (@sec-characterization); exact typing of compounds, which no rule from the parts provides (@thm-calc-composition); and the seeds, below which trust owed cannot be discharged (@thm-grounding).$\claim{concl-open}$
 <!-- obl:concl-open final:directive -->
 
-Verification is coprimality with the setting, and trust owed is its factoring: three primes, one for each condition, and one party for each prime.$\claim{concl-factoring}$
-<!-- obl:concl-factoring final:proved/reader via:Factoring.verdictAt_iff_live, Factoring.three_cover_unique; the coprimality form restates @thm-representation (§4) -->
+Trust owed is the factoring of verification: three conditions, one party for each, covering every failure, and no other three and no two do (@cor-local).$\claim{concl-factoring}$
+<!-- obl:concl-factoring final:proved/machine via:Factoring.verdictAt_iff_live, Factoring.three_cover_unique, Factoring.no_two_cover; the coprimality sentence cut (DR24) -->
