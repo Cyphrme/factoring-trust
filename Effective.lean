@@ -10,6 +10,7 @@ import Effective.NormalForm
 import Effective.Pins
 import Effective.NoBestRepair
 import Effective.Adequacy
+import Effective.Release
 
 /-!
 # Part 8: the computable stratum
@@ -60,4 +61,8 @@ the voucher's:
 * **Certifiable claims are not closed under countable intersection**
   (`Effective.NoBestRepair.iInter_member_not_certifiable`), as monotone
   claims are under every intersection.
+* **The release instance** (`Effective.Release`): a closure whose payloads
+  are terms of the calculus; Lemma L, typed full, stands on its seeds and
+  verifies for good, and a release whose test run reads the context stands
+  on its seeds at no evidence record.
 -/

@@ -99,7 +99,8 @@ is wrong for this artifact.
   (`Evidence/Grades.lean`, with `Evidence/SelfInstance.lean` generated from
   the paper's claim markers by `docs/paper/tools/make_appendices.py`), one
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
-  whose payloads are terms of the log's calculus (`Evidence/Endures.lean`).
+  whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
+  the release instance, at the computable stratum, in `Effective/Release.lean`).
 - The two grants: the commitment's extension check is sound
   (`Factoring.Commitment.sound`), which a deployed commitment supplies by binding and
   which collision extraction relates to computational binding
