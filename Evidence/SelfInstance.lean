@@ -108,13 +108,13 @@ def claims : List (String × Grade) := [
   ("log-boundary", .mechanized),  -- ch
   ("log-eusynoptic", .mechanized),  -- ci
   ("log-members", .reasoned),  -- cj
-  ("log-separation", .vouched),  -- ck
-  ("log-engine", .anonymous),  -- cl
-  ("log-key-expiry", .mechanized),  -- cm
+  ("log-key-expiry", .mechanized),  -- ck
+  ("log-separation", .vouched),  -- cl
+  ("log-engine", .anonymous),  -- cm
   ("log-handoff", .given),  -- cn
   ("calc-engage", .given),  -- co
-  ("calc-class", .vouched),  -- cp
-  ("calc-atoms", .mechanized),  -- cq
+  ("calc-atoms", .mechanized),  -- cp
+  ("calc-class", .vouched),  -- cq
   ("calc-sound", .mechanized),  -- cr
   ("calc-class-equation", .mechanized),  -- cs
   ("calc-best", .mechanized),  -- ct
@@ -130,25 +130,24 @@ def claims : List (String × Grade) := [
   ("ev-grounding", .mechanized),  -- dd
   ("ev-admission", .mechanized),  -- de
   ("ev-faults", .mechanized),  -- df
-  ("ev-split", .mechanized),  -- dg
-  ("ev-flattening", .mechanized),  -- dh
-  ("ev-closure", .mechanized),  -- di
-  ("ev-handoff", .given),  -- dj
-  ("laws-engage", .given),  -- dk
-  ("laws-incompressibility", .mechanized),  -- dl
-  ("laws-erasure", .vouched),  -- dm
-  ("laws-refutation", .mechanized),  -- dn
-  ("laws-least-owed", .mechanized),  -- do
-  ("laws-conservation", .mechanized),  -- dp
-  ("laws-image", .mechanized),  -- dq
-  ("laws-equivocation", .mechanized),  -- dr
-  ("laws-table", .mechanized),  -- ds
-  ("laws-handoff", .given),  -- dt
-  ("conclusion-engage", .mechanized),  -- du
-  ("conclusion-engage", .given),  -- dv
-  ("concl-the-line-closed", .given),  -- dw
-  ("ack-write", .given),  -- dx
-  ("ack-write", .anonymous)  -- dy
+  ("ev-flattening", .mechanized),  -- dg
+  ("ev-closure", .mechanized),  -- dh
+  ("ev-handoff", .given),  -- di
+  ("laws-engage", .given),  -- dj
+  ("laws-incompressibility", .mechanized),  -- dk
+  ("laws-erasure", .vouched),  -- dl
+  ("laws-refutation", .mechanized),  -- dm
+  ("laws-least-owed", .mechanized),  -- dn
+  ("laws-conservation", .mechanized),  -- do
+  ("laws-image", .mechanized),  -- dp
+  ("laws-equivocation", .mechanized),  -- dq
+  ("laws-table", .mechanized),  -- dr
+  ("laws-handoff", .given),  -- ds
+  ("conclusion-engage", .mechanized),  -- dt
+  ("conclusion-engage", .given),  -- du
+  ("concl-the-line-closed", .given),  -- dv
+  ("ack-write", .given),  -- dw
+  ("ack-write", .anonymous)  -- dx
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
