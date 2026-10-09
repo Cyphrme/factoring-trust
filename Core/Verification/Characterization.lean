@@ -373,7 +373,22 @@ stratum asked only of claims meeting `A` and vacuous at the oracle, and a
 condition `C` on growth vacuous with no growth, has `A` determination, `B`
 certifiability, and `C` monotonicity on the determined claims. The three
 conditions are the successive marginals of one chain, and no other factoring
-of that shape over these parameters exists. -/
+of that shape over these parameters exists.
+
+`factoring_forced` is `unique_fibred` read at verification itself: `V s g` is
+`verificationAt`, verification at the oracle or at the closed stratum `S`
+(`s`), snapshot or along the growth `G` (`g`), and the three marginals are
+supplied by `snapshot`, `oracle_certifiable_iff` and `characterization`. -/
+
+/-- Verification at power `s` (the stratum `S` when true, the oracle when
+    false) and growth `g` (the record's growth `Γ.G` when true, the snapshot
+    `Eq` when false), over the commitment function of `Γ`. -/
+def verificationAt {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (eC : S.Enc Comm) :
+    Bool → Bool → (R → X → Prop) → Prop
+  | true, true, φ => Verifiable S eC Γ.C G.grow φ
+  | true, false, φ => Verifiable S eC Γ.C Eq φ
+  | false, true, φ => Verifiable oracle.{0} PUnit.unit Γ.C G.grow φ
+  | false, false, φ => Verifiable oracle.{0} PUnit.unit Γ.C Eq φ
 
 /-- **The factoring is unique.** Given verification `V s g` indexed by power
     (`s`, false at the oracle) and growth (`g`, false for the snapshot) whose
@@ -400,6 +415,39 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
   · have := (hfac false true φ).symm.trans (m_oe φ)
     exact ⟨fun hc => (this.mp ⟨(hA φ).mpr hd, hB φ _, hc⟩).2,
       fun hm => (this.mpr ⟨hd, hm⟩).2.2⟩
+
+/-- **The factoring of verification is forced.** `unique_fibred` at
+    `verificationAt`: over a binding commitment `Γ` to the growth `G`, whose
+    function a closed stratum `S` admits and whose equality on commitments it
+    decides, any factoring of verification (power `s`, growth `g`) as
+    `∃ a : A φ, B s φ a ∧ C g φ`, with `B` vacuous at the oracle and `C`
+    vacuous for the snapshot, has `A` determination, `B true` certifiability
+    in `S`, and `C true` monotonicity over `G` on determined claims.
+
+    The marginals are the existing theorems. Snapshot at the oracle is
+    determination (`snapshot` at `oracle`, then `oracle_certifiable_iff`);
+    snapshot at `S` is determination and certifiability (`snapshot`, with
+    `Certifiable.determined`); enduring at the oracle is determination and
+    monotonicity (`characterization` at `oracle`, then `oracle_certifiable_iff`).
+    The oracle admits everything, so only the stratum's marginal carries
+    hypotheses (closure, binding, admissibility, decidable equality). -/
+theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
+    {eC : S.Enc Comm} (Γ : Commitment G Comm) (hbind : Binding Γ.C) (hC : S.Fn eR eC Γ.C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (A : (R → X → Prop) → Prop) (B : Bool → ∀ φ, A φ → Prop)
+    (C : Bool → (R → X → Prop) → Prop)
+    (hfac : ∀ s g φ, verificationAt (S := S) Γ eC s g φ ↔ ∃ a : A φ, B s φ a ∧ C g φ)
+    (hB : ∀ φ a, B false φ a) (hC' : ∀ φ, C false φ) :
+    (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔ Certifiable S eR φ) ∧
+      (∀ φ, Determined φ → (C true φ ↔ Monotone G φ)) :=
+  unique_fibred Determined (Certifiable S eR) (Monotone G) (verificationAt (S := S) Γ eC)
+    (fun φ => (snapshot oracle_closed.{0} Γ.C hbind trivial trivial φ).trans
+      (oracle_certifiable_iff φ))
+    (fun φ => (snapshot hS Γ.C hbind hC hEq φ).trans
+      ⟨fun h => ⟨h.determined, h⟩, fun h => h.2⟩)
+    (fun φ => (characterization oracle_closed.{0} Γ PUnit.unit trivial trivial φ).trans
+      (and_congr_left' (oracle_certifiable_iff φ)))
+    A B C hfac hB hC'
 
 /-! ## The construction, at the oracle
 
