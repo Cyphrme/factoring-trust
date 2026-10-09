@@ -1,10 +1,33 @@
-% The claims space as a Venn diagram, graspable at a glance: panel (a) the
-% claims Phi and the three conditions D, C, M as three circles, one realizer
-% per cell; panel (b) the same eight cells as the cube; the spine strip
-% beneath. Only incidence carries meaning: positions, areas and shapes mean
-% nothing. Drawn at final size, 17.6 x 11.4 cm, for figure*; never scaled.
+% fig-venn: the claim never moves; the setting does. Two panels of the same
+% Venn, the worked claim's dot at the same place in both: (a) all three
+% circles live, (b) circle C lifted. An arrow between the panels carries the
+% move and, beneath it, the alternative of trusting a party. A key row gives
+% the same mechanism for all three circles. Only incidence carries meaning.
+% Drawn at final size, 17.6 x 9.6 cm (the 17.6 x 9.0 cm design extended
+% downward by 0.6 cm for the key row), for figure*; never scaled. Brief
+% coordinates are kept as drawn; the key row occupies y in [-0.6, 0.6].
 % Every element names its deciding declaration in a comment beside it.
-% Needs the TikZ libraries patterns and calc.
+% Needs no TikZ library beyond arrows.meta.
+%
+% CAPTION (draft for the composer, not drawn; the composer sets the register):
+% (1) Panel (a) is the verifier as it is, at its own stratum along growth:
+%     verifying there is verifying for good, and the shaded centre is the
+%     characterization (Factoring.characterization). Panel (b) is another
+%     setting. In general a claim verifies at a setting exactly when it lies
+%     inside every circle the setting leaves live (the representation,
+%     verdictAt_iff_live).
+% (2) The law holds at admissible settings (Setting.Premises), while each
+%     circle's impossibility holds without those premises (determination_face,
+%     stratum_face, growth_face). The claim phi, "some build in the record
+%     never finishes", is read at the computable stratum over a log
+%     (Effective.Profiles.detClaim_exact).
+% (3) The third exit: change the claim, moving it inside the circle
+%     (repair_determination, repair_certifiable, repair_monotone). D and M
+%     have best such changes; C has none (Section 5).
+% (4) Every cell of the diagram is inhabited at Delta^0_1, and a claim's cell
+%     decides all its verdicts (cube_realized, verification_complete).
+%     Ordered by owing more, the eight cells are the cube 2^Lambda.
+% (5) Incidence only: positions and areas mean nothing.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% context, determination, witness
   \definecolor{ftG}{HTML}{D55E00}% stratum, certifiability given the context, voucher
@@ -17,156 +40,110 @@
     sD/.style={solid},
     sC/.style={dash pattern=on 2.2pt off 1.4pt},
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
-    circ/.style={line width=1.2pt},
-    edge/.style={line width=1.0pt},
-    dot/.style={circle, fill=black!60, inner sep=0pt, minimum size=3.0pt},
-    letter/.style={f8, anchor=north west, inner sep=0.5pt},
-    vletter/.style={f8, anchor=west, inner sep=0.5pt, xshift=5pt},
+    live/.style={line width=1.2pt},
+    lifted/.style={line width=0.5pt, draw=black!30},
+    claim/.style={circle, fill=black, inner sep=0pt, minimum size=4pt},
+    lbl/.style={inner sep=1pt},
   }
-  % a circled tag, its digit at 8 pt bold
-  \newcommand{\tagn}[1]{\tikz[baseline=(n.base)]\node[circle, draw,
-    line width=0.5pt, inner sep=0.4pt, font=\fontsize{8}{8}\selectfont\bfseries]
-    (n) {#1};}
-  % scripts set at 7 pt, the type floor, not at math script size
-  \newcommand{\sev}[1]{\mbox{\fontsize{7}{7}\selectfont #1}}
-  % bounding boxes for the geometric check; silent unless \figcheck is defined
-  \newcommand{\figbox}[1]{\ifdefined\figcheck
-    \path let \p1=(#1.south west), \p2=(#1.north east) in
-      \pgfextra{\typeout{FIGBOX #1 \x1\space\y1\space\x2\space\y2}};\fi}
-  \useasboundingbox (0,0) rectangle (17.6,11.4);
+  % Canvas, fixed: never let content grow the figure.
+  \path[use as bounding box] (0,-0.6) rectangle (17.6,9.0);
 
-  % ---- the headline: the representation in words [verdictAt_iff_live; Owes]
-  \node[f9b, align=center, inner sep=0pt] (head) at (8.8,11.0)
-    {A claim verifies at an admissible setting exactly when it lies inside every circle
-     the setting leaves live;\\ it owes exactly the circles it lies outside.};
-  \figbox{head}
+  % ---- Title [verdictAt_iff_live; verdictC; Owes, owes_iff_only_fails]
+  \node[f9b, lbl] (t1) at (8.8,8.55)
+    {A claim verifies where it lies inside every live circle.};
+  \node[f9b, lbl] (t2) at (8.8,8.15)
+    {A circle it lies outside is lifted by its move, checked and owing nobody, or kept live and trusted to its party.};
 
-  % ---- panel (a): Phi, the space of claims -----------------------------------
-  \draw[line width=0.6pt, black!50, rounded corners=0.3cm]
-    (3.4,1.9) rectangle (12.6,10.5);
-  \node[f8b, anchor=west, inner sep=0pt] (tagA) at (3.6,10.3) {(a)};
-  \figbox{tagA}
+  % ================= Panel (a): the verifier as it is =================
+  \node[f8b, lbl, anchor=west] (ta) at (0.4,7.55)
+    {(a) the verifier as it is: D, C, M all live};
+  % Shading: the triple intersection [characterization; verdictAt_iff_live at S = DCM]
+  % Each centre lies on the other two circles, so the triple intersection is
+  % the Reuleaux triangle on the three centres, drawn as three arcs (nested
+  % clips do not survive every SVG renderer).
+  \fill[black!16] (3.4,4.6) arc[start angle=120, end angle=60, radius=2.0]
+    arc[start angle=0, end angle=-60, radius=2.0]
+    arc[start angle=240, end angle=180, radius=2.0] -- cycle;
+  \node[f7, lbl] (va) at (4.4,4.02) {verifies};% characterization
+  % Circles, all live [Factor: determination, certifiability, monotonicity]
+  \draw[live, ftD, sD] (3.4,4.6) circle (2.0);% D: determination
+  \draw[live, ftG, sC] (5.4,4.6) circle (2.0);% C: certifiability given the context
+  \draw[live, ftM, sM] (4.4,2.87) circle (2.0);% M: monotonicity
+  % Letters and their impossibilities [determination_face, stratum_face, growth_face]
+  \node[f8b, lbl, text=ftD] (lDa) at (1.0,6.4) {D $\cdot$ CAP};% determination_face
+  \node[f8b, lbl, text=ftG, anchor=east] (lCa) at (7.9,6.4) {C $\cdot$ Rice};% stratum_face
+  \node[f8b, lbl, text=ftM] (lMa) at (2.2,0.75) {M $\cdot$ EON};% growth_face
+  % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim =
+  % detClaim false true; Effective.Profiles.detClaim_exact; stuckClaim_determined,
+  % stuckClaim_not_certifiable]
+  \node[claim] (pa) at (3.06,3.25) {};
+  \node[f8, lbl, anchor=west] (pna) at (3.12,3.25) {$\varphi$};
+  % phi fails at the verifier as it is [stratum_face, through
+  % stuckClaim_not_certifiable and Effective.Profiles.cert_iff_det_given]
+  \node[f7, lbl, anchor=east, align=right] (pla) at (1.85,2.9)
+    {$\varphi$ fails here:\\outside C (Rice)};
 
-  % ---- fills: the centre cell (shaded) and the D cap M lens (hatched) ------
-  % Each centre lies on the other two circles, so the centre cell is the
-  % Reuleaux triangle on the three centres and the lens D cap M runs from
-  % (5.6,4.62) to C's centre; both are drawn as arcs, without clipping.
-  % centre cell, inside all three: S = DCM, verifying for good is lying here
-  % [characterization, certifiable_iff_det_given_at]
-  \fill[black!14] (6.8,6.7) arc[start angle=120, end angle=60, radius=2.4]
-    arc[start angle=0, end angle=-60, radius=2.4]
-    arc[start angle=240, end angle=180, radius=2.4] -- cycle;
-  % D cap M, hatched over the shade (the centre lies inside D cap M too):
-  % verifying at S = DM is lying here [verdictAt_iff_live, Setting.Premises]
-  \fill[pattern=north east lines, pattern color=black!30]
-    (5.6,4.62) arc[start angle=240, end angle=360, radius=2.4]
-    arc[start angle=60, end angle=180, radius=2.4] -- cycle;
+  % ================= The arrow between the panels =================
+  % The setting moves, the claim does not [verdictC; stratAt: the stratum
+  % coordinate set to the oracle]
+  \draw[line width=1.0pt, -{Stealth[length=5pt]}] (7.9,4.6) -- (10.7,4.6);
+  \node[f7, lbl, align=center] (mv) at (9.3,5.35)
+    {the move:\\take the oracle\\checked; owes nobody};% verdictC
+  % The alternative [Owes at certifiability; owes_iff_only_fails at
+  % Setting.only .certifiability]
+  \node[f7, lbl, align=center] (al) at (9.3,3.75)
+    {or keep C live\\and trust a voucher,\\owed in the move's place};
 
-  % ---- the three circles -----------------------------------------------------
-  \draw[circ, sD, ftD] (6.8,6.7) circle[radius=2.4];% D [Determined]
-  \draw[circ, sC, ftG] (9.2,6.7) circle[radius=2.4];% C [CertifiableGiven]
-  \draw[circ, sM, ftM] (8.0,4.62) circle[radius=2.4];% M [Monotone]
+  % ================= Panel (b): C lifted =================
+  \node[f8b, lbl, anchor=west] (tb) at (10.0,7.55)
+    {(b) take the oracle: C lifted; D, M live};
+  % Shading: the whole D cap M lens, including its part inside the ghosted C
+  % [verdictAt_iff_live at S = DM (context hidden, oracle, growth);
+  % non_crossing_hidden_oracle_G]
+  \begin{scope}
+    \clip (13.0,4.6) circle (2.0);
+    \fill[black!16] (14.0,2.87) circle (2.0);
+  \end{scope}
+  \node[f7, lbl] (vb) at (14.15,3.8) {verifies};% verdictAt_iff_live at S = DM
+  % Circles: C lifted keeps its dash, ghosted [verdictC: C no longer live]
+  \draw[lifted, sC] (15.0,4.6) circle (2.0);% C: lifted by the oracle
+  \draw[live, ftD, sD] (13.0,4.6) circle (2.0);% D: determination, live
+  \draw[live, ftM, sM] (14.0,2.87) circle (2.0);% M: monotonicity, live
+  % Letters [determination_face, growth_face; C lifted: verdictC]
+  \node[f8b, lbl, text=ftD] (lDb) at (10.6,6.4) {D $\cdot$ CAP};% determination_face
+  \node[f8b, lbl, text=ftM] (lMb) at (11.8,0.75) {M $\cdot$ EON};% growth_face
+  \node[lbl, text=black!60, anchor=east] (lCb) at (17.5,6.4)
+    {\fontsize{8}{9.6}\selectfont\bfseries C\fontsize{7}{8.4}\selectfont\mdseries\ lifted};% verdictC
+  % phi at the same relative place, now inside the shading
+  % [verdictAt_iff_live at S = DM; stuckClaim_determined]
+  \node[claim] (pb) at (12.66,3.25) {};
+  \node[f8, lbl, anchor=west] (pnb) at (12.72,3.25) {$\varphi$};
+  \node[f7, lbl, anchor=east] (plb) at (11.45,2.9) {$\varphi$ verifies here};
 
-  % ---- the circle labels: condition, impossibility, party owed --------------
-  % D [determination_face; Owes, owes_iff_only_fails]
-  \node[f7, anchor=north west, align=left, inner sep=0pt] (labD) at (3.6,10.0)
-    {{\fontsize{9}{10.8}\selectfont\bfseries\color{ftD}D}
-     {\fontsize{8}{9.6}\selectfont determination}\\
-     outside D: CAP,\\ owes a witness};
-  \figbox{labD}
-  % C [stratum_face; Owes, owes_iff_only_fails]
-  \node[f7, anchor=north east, align=right, inner sep=0pt] (labC) at (12.4,10.0)
-    {{\fontsize{9}{10.8}\selectfont\bfseries\color{ftG}C}
-     {\fontsize{8}{9.6}\selectfont certifiability}\\
-     {\fontsize{8}{9.6}\selectfont given the context}\\
-     outside C: Rice,\\ owes a voucher};
-  \figbox{labC}
-  % M [growth_face; Owes, owes_iff_only_fails]
-  \node[f7, anchor=south west, align=left, inner sep=0pt] (labM) at (3.6,2.1)
-    {{\fontsize{9}{10.8}\selectfont\bfseries\color{ftM}M}
-     {\fontsize{8}{9.6}\selectfont monotonicity}\\
-     outside M: EON,\\ owes a watcher};
-  \figbox{labM}
+  % ================= Key row: the same mechanism for all three circles ======
+  % [Factor and its docstrings; the three _face lemmas; verdictC; Owes]
+  \begin{scope}[f7]
+    \foreach \x/\t in {0.2/circle, 5.2/outside it, 8.9/lifted by its move,
+                       13.0/or kept and trusted to}
+      \node[lbl, anchor=base west, text=black!60] at (\x,0.34) {\t};
+    % D row [determination_face; record the context; Owes: a witness]
+    \draw[live, ftD, sD] (0.2,0.115) -- ++(9.8pt,0);
+    \node[lbl, anchor=base west] (kD) at (0.65,0.06) {\textcolor{ftD}{\bfseries D} determination};
+    \node[lbl, anchor=base west] at (5.2,0.06) {CAP};
+    \node[lbl, anchor=base west] at (8.9,0.06) {record the context};
+    \node[lbl, anchor=base west] at (13.0,0.06) {a witness};
+    % C row [stratum_face; take the oracle; Owes: a voucher]
+    \draw[live, ftG, sC] (0.2,-0.165) -- ++(9.8pt,0);
+    \node[lbl, anchor=base west] (kC) at (0.65,-0.22) {\textcolor{ftG}{\bfseries C} certifiability given the context};
+    \node[lbl, anchor=base west] at (5.2,-0.22) {Rice};
+    \node[lbl, anchor=base west] at (8.9,-0.22) {take the oracle};
+    \node[lbl, anchor=base west] at (13.0,-0.22) {a voucher};
+    % M row [growth_face; freeze growth; Owes: a watcher]
+    \draw[live, ftM, sM] (0.2,-0.445) -- ++(9.8pt,0);
+    \node[lbl, anchor=base west] (kM) at (0.65,-0.50) {\textcolor{ftM}{\bfseries M} monotonicity};
+    \node[lbl, anchor=base west] at (5.2,-0.50) {EON};
+    \node[lbl, anchor=base west] at (8.9,-0.50) {freeze growth};
+    \node[lbl, anchor=base west] (kMw) at (13.0,-0.50) {a watcher};
+  \end{scope}
 
-  % ---- the lens label: S = DM verifies inside D and M [verdictAt_iff_live]
-  \node[f8, align=center, inner sep=0pt] (lens) at (6.44,5.18)
-    {$S = \mathrm{DM}$:\\ verifies \tagn{2}};
-  \figbox{lens}
-  % ---- tag 1 on the centre cell [characterization]
-  \node[inner sep=0pt] (one) at (8.0,6.45) {\tagn{1}};
-  \figbox{one}
-
-  % ---- panel (a): one realizer per cell ---------------------------------------
-  % Every cell is inhabited at the computable stratum, over a log whose
-  % entries name programs, with two contexts; the key is in the caption.
-  % [Effective.Profiles.cube_realized, detClaim_exact, onTrue_exact]
-  \foreach \l/\p in {a/{(8.0,6.01)},%  D C M: some entry halts
-                     b/{(8.0,7.85)},%  D C:   the record is empty
-                     c/{(6.9,4.60)},%  D M:   some entry diverges
-                     d/{(5.4,7.51)},%  D:     every entry diverges
-                     e/{(9.6,5.09)},%  C M:   some entry halts and xi
-                     f/{(10.6,7.51)},% C:     the record is empty and xi
-                     g/{(8.0,3.01)},%  M:     some entry diverges and xi
-                     h/{(11.6,2.90)}}% none:  every entry diverges and xi
-  {
-    \node[dot] (pa\l) at \p {};
-    \node[letter] (la\l) at ([xshift=0.6pt, yshift=-0.6pt]pa\l.south east) {\l};
-    \figbox{la\l}
-  }
-
-  % ---- panel (b): the same eight cells, as the cube ---------------------------
-  % one vertex per cell; adjacency is a one-coordinate difference
-  % [Profile, Profile.le]; every vertex is inhabited and decides every
-  % verdict [verification_complete, verdicts_iff_profile, cube_realized]
-  \node[f8b, anchor=base west, inner sep=0pt] (titB) at (13.0,9.9)
-    {(b) the cells, as the cube \tagn{3}};
-  \figbox{titB}
-  \node[f7, anchor=base west, inner sep=0pt] (capB1) at (13.0,9.5)
-    {one vertex per cell; an edge where one circle};
-  \figbox{capB1}
-  \node[f7, anchor=base west, inner sep=0pt] (capB2) at (13.0,9.15)
-    {separates two cells. Up: one more circle left,};
-  \figbox{capB2}
-  \node[f7, anchor=base west, inner sep=0pt] (capB3) at (13.0,8.8)
-    {one more party owed.};
-  \figbox{capB3}
-  \coordinate (va) at (15.2,2.9);
-  \coordinate (ve) at (13.9,4.2);
-  \coordinate (vc) at (15.2,4.2);
-  \coordinate (vb) at (16.5,4.2);
-  \coordinate (vg) at (13.9,5.5);
-  \coordinate (vf) at (15.2,5.5);
-  \coordinate (vd) at (16.5,5.5);
-  \coordinate (vh) at (15.2,6.8);
-  % edges, each in the style of the circle separating its two cells
-  \draw[edge, sD, ftD] (va)--(ve) (vc)--(vg) (vb)--(vf) (vd)--(vh);% D, (-1.3,+1.3)
-  \draw[edge, sC, ftG] (va)--(vc) (ve)--(vg) (vb)--(vd) (vf)--(vh);% C, (0,+1.3)
-  \draw[edge, sM, ftM] (va)--(vb) (ve)--(vf) (vc)--(vd) (vg)--(vh);% M, (+1.3,+1.3)
-  \foreach \l in {a,b,c,d,e,f,g,h} {\node[dot] at (v\l) {};}
-  \foreach \l in {b,c,d,e,f,g} {\node[vletter] (lb\l) at (v\l) {\l}; \figbox{lb\l}}
-  % a owes nothing, h owes all three [Owes, owes_iff_only_fails]
-  \node[f7, anchor=north, inner sep=0pt] (lba) at ([yshift=-3pt]va) {a: owes nothing};
-  \figbox{lba}
-  \node[f7, anchor=south, inner sep=0pt] (lbh) at ([yshift=3pt]vh) {h: owes all three};
-  \figbox{lbh}
-
-  % ---- the spine strip ----------------------------------------------------------
-  % (0.2,0.1)--(17.4,1.75), four lines at 8 pt, left-aligned at x = 0.4
-  % 1 [characterization, certifiable_iff_det_given_at]: 2 at S = DCM, whose
-  % premises carry the closed stratum computing the commitment and deciding
-  % its extension check
-  % 3 at the computable stratum [cube_realized]
-  % 2 [verdictAt_iff_live, with Setting.Premises]
-  % 3 [verification_complete, verdicts_iff_profile, cube_realized]
-  % settings [verdictC, Setting.liveAt]
-  \node[f8, anchor=north west, align=left, inner sep=0pt] (spine) at (0.4,1.65)
-    {\textbf{\tagn{1} characterization.} A claim verifies for good exactly when
-     it lies in the centre: \tagn{2} at $S = \mathrm{DCM}$.\\
-     \textbf{\tagn{2} representation.} At every admissible setting $S$, a claim
-     verifies exactly when it lies inside every circle $S$ leaves live.\\
-     \textbf{\tagn{3} completeness.} Every cell is inhabited at $\Delta^{\sev{0}}_{\sev{1}}$, and a claim's cell
-     decides all its verdicts.\\
-     \textit{settings.} $S$ lists the circles left live; recording the
-     context, taking the oracle, or freezing growth removes D, C or M.};
-  \figbox{spine}
 \end{tikzpicture}
