@@ -567,6 +567,74 @@ theorem count_certCost (Opc : BlockOpener Comm Nat) (p : Entry → Bool) (Dc : D
   windowScheme_certCost countMonoid Γ Opc Dc Context (countMeasure p) finalize a b v Pc hc hP H _ _
     (fun h => Nat.succ_le_succ (log2_mono h)) (count_foldBounded p) w c hacc
 
+/-! ### Absence is a count
+
+The refutation-absence claim collects the refuting entries of `[0, b)` and
+asks the collection to be empty. The collection is a list, whose summary is
+unbounded (`refutationAbsence_certLen` bounds the openings, not their size).
+But emptiness is the count at zero: the number of refuting entries is `0`
+exactly when none refutes. So the claim is the count window claim finalized
+at `0` (`refutationAbsence_iff_count`), and the count's bounds apply
+unchanged: an accepted certificate costs at most
+`(2⌊log₂ b⌋ + 2)(⌊log₂ b⌋ + 1)` bits (`absence_count_certCost`). That is
+the sense in which a fixed-window absence, such as the expiry of a key, is
+eusynoptic: what the verifier must be shown about a window is one number of
+logarithmically many bits per block, not the entries. The bound rests on an
+opener sound and complete for the count of this `refutes` predicate on
+aligned blocks, that is, one that commits to each aligned block's count of
+refuting entries (a count-annotated tree); a plain Merkle or CT tree does
+not give it. -/
+
+/-- The bridge on lists: the refutations collected are empty exactly when
+    their count is zero. -/
+theorem refutations_isEmpty_iff_count (refutes : Entry → Bool) (l : List Entry) :
+    (foldAll (listMonoid Entry) (Log.QueryProof.refuteMeasure refutes) l).isEmpty = true ↔
+      foldAll countMonoid (fun e => if refutes e then 1 else 0) l = 0 := by
+  induction l with
+  | nil => simp [foldAll_nil, listMonoid, countMonoid]
+  | cons x xs ih =>
+      have h1 := foldAll_append (listMonoid Entry) (Log.QueryProof.refuteMeasure refutes) [x] xs
+      have h2 := foldAll_append countMonoid (fun e => if refutes e then 1 else 0) [x] xs
+      simp only [List.singleton_append, foldAll_singleton] at h1 h2
+      rw [h1, h2]
+      simp only [listMonoid, countMonoid] at ih ⊢
+      cases h : refutes x <;> simp_all [Log.QueryProof.refuteMeasure, List.isEmpty_iff]
+
+/-- **Absence is the count at zero.** The fixed-window refutation-absence
+    claim over `[0, b)` is the count window claim finalized by `n = 0`. -/
+theorem refutationAbsence_iff_count (refutes : Entry → Bool) (b : Nat)
+    (w : Record Entry) (ξ : Context) :
+    Log.QueryProof.refutationAbsenceClaim (Context := Context) refutes b w ξ ↔
+      windowClaim countMonoid Context (countMeasure refutes)
+        (fun _ _ n => decide (n = 0)) 0 b true w ξ := by
+  show (b ≤ w.length ∧ _) ↔ (0 ≤ b ∧ b ≤ w.length ∧ _)
+  have hraw := indexedFold_raw countMonoid (fun e => if refutes e then 1 else 0) w 0 b
+  have hs : slice w 0 b = w.take b := List.drop_zero
+  unfold countMeasure
+  rw [hraw, rangeFold_eq_foldAll_slice, hs]
+  unfold Log.QueryProof.prefixFold
+  constructor
+  · rintro ⟨hb, h⟩
+    exact ⟨Nat.zero_le b, hb, by simpa using (refutations_isEmpty_iff_count refutes _).mp h⟩
+  · rintro ⟨_, hb, h⟩
+    exact ⟨hb, (refutations_isEmpty_iff_count refutes _).mpr (by simpa using h)⟩
+
+/-- **The cost of absence.** An accepted count certificate for the absence
+    window `[0, b)` over the binary cover costs at most
+    `(2⌊log₂ b⌋ + 2)(⌊log₂ b⌋ + 1)` bits (`binaryCover.bound 0 b` openings,
+    each at most `⌊log₂ b⌋ + 1` bits), under an opener sound and complete on
+    aligned blocks. -/
+theorem absence_count_certCost {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
+    (Opc : BlockOpener Comm Nat) (refutes : Entry → Bool) (b : Nat)
+    (hc : OpeningCompleteOn countMonoid Γ Opc (countMeasure refutes) Aligned)
+    (H : OpeningSound countMonoid Γ Opc (countMeasure refutes)) (w : Record Entry) (c : Cert Nat)
+    (hacc : (windowScheme countMonoid Γ Opc binaryCover Context (countMeasure refutes)
+      (fun _ _ n => decide (n = 0)) 0 b true Aligned hc binaryCover_aligned).V (Γ.C w) c) :
+    certCost (fun n => Nat.log2 n + 1) c ≤ (2 * Nat.log2 b + 2) * (Nat.log2 b + 1) := by
+  have h := count_certCost Γ Opc refutes binaryCover Context _ 0 b true Aligned hc
+    binaryCover_aligned H w c hacc
+  simpa [binaryCover] using h
+
 /-! ## Under the boundary theorem
 
 `Log.Boundary.representation` is stated over a scheme shape — `Verify`: any
