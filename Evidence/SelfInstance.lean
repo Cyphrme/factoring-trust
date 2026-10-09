@@ -163,16 +163,25 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
+/-- The paper's 125 claims by bucket (given, anonymous, vouched, closed),
+    admitting only the build. The generator writes the literals; the
+    kernel checks them in `verdict`. -/
+def machineTally : Nat × Nat × Nat × Nat := (22, 5, 98, 0)
+
+/-- The same, admitting the reader's re-run as well. -/
+def readerTally : Nat × Nat × Nat × Nat := (22, 5, 18, 80)
+
 /-- **The verdict on the paper at its commit**, over its 125 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
     seeds, under each policy. The literals and the negations are
     computed by the generator from the grades; the kernel checks
-    them. -/
+    them. The tallies are stated by name, so that the statement does
+    not move with the counts. -/
 theorem verdict :
-    tally (verdicts machineOnly claims) = (22, 5, 98, 0) ∧
-    tally (verdicts readerAdmitting claims) = (22, 5, 18, 80) ∧
+    tally (verdicts machineOnly claims) = machineTally ∧
+    tally (verdicts readerAdmitting claims) = readerTally ∧
     ¬ ProvenanceThreshold (fun _ => true) id
       machineOnly (evidence claims) (claimNodes claims) ∧
     ¬ ProvenanceThreshold (fun _ => true) id

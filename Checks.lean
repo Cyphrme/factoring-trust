@@ -2991,9 +2991,9 @@ info: 'Evidence.SelfInstance.grades_readerAdmitting' depends on axioms: [propext
 /--
 info: Evidence.SelfInstance.verdict : Evidence.Grades.tally
       (Evidence.Grades.verdicts Evidence.Grades.machineOnly Evidence.SelfInstance.claims) =
-    (22, 5, 98, 0) ∧
+    Evidence.SelfInstance.machineTally ∧
   Evidence.Grades.tally (Evidence.Grades.verdicts Evidence.Grades.readerAdmitting Evidence.SelfInstance.claims) =
-      (22, 5, 18, 80) ∧
+      Evidence.SelfInstance.readerTally ∧
     ¬Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.machineOnly
           (Evidence.Grades.evidence Evidence.SelfInstance.claims)
           (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧

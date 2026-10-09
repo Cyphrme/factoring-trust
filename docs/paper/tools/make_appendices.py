@@ -236,7 +236,7 @@ USAGE
                  paper is ready to be submitted, which it is not until
                  every claim is closed, cited or stipulated.
 
-A row graded "closed (mechanized)" with no Lean name or `.lean` file in
+A row graded "mechanized: closes on the reader's re-run" with no Lean name or `.lean` file in
 its via:, one graded "cited" with no recognized citation key, or a
 marker whose final: matches none of the four known grades, is FATAL in
 every mode above (plain write, --check, and --threshold alike) — printed and
@@ -489,7 +489,7 @@ def section_label(f: Path) -> str:
 # ---------------------------------------------------------------------------
 
 GRADE_WORDS = {
-    "machine": "closed (mechanized)",
+    "machine": "mechanized: closes on the reader's re-run",
     "reader": "closed (reasoning)",
     "cited": "cited",
     "directive": "stipulated",
@@ -1369,16 +1369,25 @@ def render_verdict(kinds: list[str]) -> str:
         return f"{pol} (evidence claims) (claimNodes claims)"
 
     return (
+        f"/-- The paper's {n} claims by bucket (given, anonymous, vouched, closed),\n"
+        "    admitting only the build. The generator writes the literals; the\n"
+        "    kernel checks them in `verdict`. -/\n"
+        f"def machineTally : Nat × Nat × Nat × Nat := {machine}\n"
+        "\n"
+        "/-- The same, admitting the reader's re-run as well. -/\n"
+        f"def readerTally : Nat × Nat × Nat × Nat := {reader}\n"
+        "\n"
         f"/-- **The verdict on the paper at its commit**, over its {n} claims:\n"
         "    the claims by bucket (given, anonymous, vouched, closed) under the\n"
         "    machine-only and the reader-admitting policy; whether its claims\n"
         "    meet the provenance threshold, and whether they stand on their\n"
         "    seeds, under each policy. The literals and the negations are\n"
         "    computed by the generator from the grades; the kernel checks\n"
-        "    them. -/\n"
+        "    them. The tallies are stated by name, so that the statement does\n"
+        "    not move with the counts. -/\n"
         "theorem verdict :\n"
-        f"    tally (verdicts machineOnly claims) = {machine} ∧\n"
-        f"    tally (verdicts readerAdmitting claims) = {reader} ∧\n"
+        "    tally (verdicts machineOnly claims) = machineTally ∧\n"
+        "    tally (verdicts readerAdmitting claims) = readerTally ∧\n"
         f"    {neg(not holds(machine, False))}ProvenanceThreshold (fun _ => true) id\n"
         f"      {ev('machineOnly')} ∧\n"
         f"    {neg(not holds(reader, False))}ProvenanceThreshold (fun _ => true) id\n"
