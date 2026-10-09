@@ -2,14 +2,15 @@
 % the verifier as it is, all three circles asked, with the worked claim phi
 % outside C. From (a) the exit at C splits two ways: (b) C not asked, where
 % phi verifies, and (c) C still asked, where phi is accepted only on a
-% voucher's word. Each circle's label gives what lies inside, what lies
-% outside and the party it owes, and the move that drops the circle. Every
-% cell of (a) carries an inhabitant dot and the parties it owes. Only
-% incidence carries meaning. Drawn at final size, 17.6 x 10.6 cm, for
-% figure*; never scaled. Every element names its deciding declaration in a
-% comment beside it. Needs no TikZ library beyond arrows.meta.
+% voucher's word. The drawing carries labels only; every explanation is in
+% the caption. Every cell of (a) carries an inhabitant dot and the parties
+% it owes. Only incidence carries meaning. Drawn at final size,
+% 17.6 x 9.2 cm, for figure*; never scaled. Every element names its
+% deciding declaration in a comment beside it. Needs no TikZ library
+% beyond arrows.meta.
 %
-% CAPTION (draft for the composer, not drawn; the composer sets the register):
+% CAPTION BACKING (the caption is in _01-introduction.qmd; the declarations
+% behind its sentences):
 % (1) Panel (a) is the verifier as it is, at its own stratum along growth:
 %     verifying there is verifying for good, and the shaded centre is the
 %     characterization (Factoring.characterization). Panels (b) and (c) are
@@ -59,25 +60,11 @@
   % Line 1 of a circle label: 8 pt bold, in the circle's colour.
   \newcommand\figvennhead[2]{{\fontsize{8}{9.6}\selectfont\bfseries\textcolor{#1}{#2}}}
   % Canvas, fixed: never let content grow the figure.
-  \path[use as bounding box] (0,0) rectangle (17.6,10.6);
-
-  % ---- Title [line 1: verdictAt_iff_live; line 2: characterization with
-  % certifiable_iff_det_given_at; "exactly these three": factoring_forced,
-  % three_cover_unique]
-  \node[f9b, lbl] (t1) at (8.8,10.35)
-    {At each admissible setting, a claim verifies exactly when it lies inside every circle the setting asks.};
-  \node[f9b, lbl] (t2) at (8.8,9.95)
-    {Asked all three, it verifies for good exactly when it is determined, certifiable given the context, and monotone: exactly these three.};
-
-  % ---- Gloss on setting, asked, dropped [verdictC, Setting.liveAt; Owes is
-  % setting-free]
-  \node[lbl, align=center, font=\fontsize{7.5}{8.6}\selectfont] (gl) at (8.8,9.42)
-    {A setting is what the verifier holds, can compute, and must keep. It asks every circle unless it moves past it:\\
-     recording the context drops D, unbounded checking drops C, a snapshot drops M. Dropping a circle stops asking it; it pays no party.};
+  \path[use as bounding box] (0,0) rectangle (17.6,9.2);
 
   % ================= Panel (a): the verifier as it is =================
   \node[f8b, lbl, anchor=west] (ta) at (0.4,8.93)
-    {(a) the verifier as it is: all three asked};% Setting.liveAt: all three
+    {(a) all asked};% Setting.liveAt: all three
   % Shading: the triple intersection [characterization; verdictAt_iff_live at
   % S = DCM]. Each centre lies on the other two circles, so the triple
   % intersection is the Reuleaux triangle on the three centres, drawn as
@@ -90,7 +77,7 @@
   % owes_iff_only_fails; the one-party cells: owedBits_only, no_two_cover,
   % three_cover_unique]
   \node[cell] (c111) at (4.4,4.42) {};% inside all three
-  \node[lbl, anchor=south, align=center, font=\fontsize{7}{7.6}\selectfont] (va) at (4.4,4.48) {verifies\\owes nothing};% characterization
+  \node[lbl, anchor=south, align=center, font=\fontsize{7}{7.6}\selectfont] (va) at (4.4,4.48) {owes nothing};% characterization
   \node[cell] (c110) at (4.4,5.95) {};% inside D, C; outside M
   \node[f7, lbl, anchor=south] (w110) at (4.4,6.03) {watcher};
   \node[cell] (c011) at (5.74,3.65) {};% inside C, M; outside D
@@ -110,15 +97,15 @@
   % D: inside, outside and its party, the move that drops it [Determined;
   % determination_face; Owes; the move RecAt / commitAt]
   \node[f7, lbl, anchor=south west, align=left] (lDa) at (0.1,7.08)
-    {\figvennhead{ftD}{D: determined}\\outside: CAP, owes a witness\\dropped by recording the context};
+    {\figvennhead{ftD}{D determined}\\outside: CAP};
   % C [CertifiableGiven; stratum_face; Owes; the move stratAt, the oracle
   % stratum: every predicate a check, more power, not a party]
   \node[f7, lbl, anchor=south east, align=right] (lCa) at (8.6,7.08)
-    {\figvennhead{ftG}{C: certifiable given the context}\\outside: Rice, owes a voucher\\dropped by unbounded checking};
+    {\figvennhead{ftG}{C certifiable given the context}\\outside: Rice};
   % M [Monotone; growth_face; Owes; the move reachAt, equality: the verdict
   % need hold only at the committed record]
   \node[lbl, anchor=south west, align=left, font=\fontsize{7}{7.6}\selectfont] (lMa) at (3.2,0.34)
-    {\figvennhead{ftM}{M: monotone}\\outside: EON (eternal, offline, now: pick two), owes a watcher\\dropped by a snapshot};% Log.eon_trilemma_impossibility
+    {\figvennhead{ftM}{M monotone}\\outside: EON};% Log.eon_trilemma_impossibility
   % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim_determined,
   % Effective.NonCertifiable.stuckClaim_not_certifiable,
   % Effective.NonCertifiable.stuckClaim_monotone, Effective.Profiles.detClaim_exact]
@@ -127,27 +114,16 @@
   % phi's dot is its cell's inhabitant: it owes a voucher [detClaim_exact at
   % detClaim false true; Owes at certifiability]
   \node[f7, lbl, anchor=north west] (w101) at (3.08,3.50) {voucher};
-  % phi fails at the verifier as it is [stratum_face, through
-  % stuckClaim_not_certifiable and Effective.Profiles.cert_iff_det_given]
-  \node[f7, lbl, anchor=south west, align=left] (pla) at (0.1,0.37)
-    {$\varphi$: some build never finishes\\$\varphi$ fails here:\\outside C (Rice)};
-
-  % Independence [cube_realized, owedBits_only]
-  \node[f7, inner sep=0pt, anchor=south west] (ind) at (0.13,0.03)
-    {$\bullet$ at $\Delta^0_1$ a claim lies in every region: the three are independent, and each party is owed alone by some claim.};
 
   % ================= The exit at C, split two ways =================
   % Drop C [stratAt: the stratum coordinate set to unbounded checking]
-  \draw[exit] (7.7,5.4) -- node[f7, lbl, sloped, above=1.5pt] (au) {drop C: unbounded checking} (10.8,6.6);
+  \draw[exit] (7.7,5.4) -- node[f7, lbl, sloped, above=1.5pt] (au) {unbounded checking} (10.8,6.6);
   % Keep C [Owes at certifiability]
-  \draw[exit] (7.7,4.6) -- node[f7, lbl, sloped, below=1.5pt] (al) {or keep C: trust a voucher} (10.8,2.6);
+  \draw[exit] (7.7,4.6) -- node[f7, lbl, sloped, below=1.5pt] (al) {trust a voucher} (10.8,2.6);
   \node[f7, lbl] (or) at (8.6,5.0) {or};
 
   % ================= Panel (b): C not asked =================
   \node[f8b, lbl, anchor=west] (tb) at (9.6,8.93) {(b) C not asked};
-  % [verdictAt_iff_live at S = DM; Owes]
-  \node[f7, lbl, anchor=north west, align=left] (sb) at (9.6,8.72)
-    {$\varphi$ verifies: it lies inside every circle still asked.\\It still lies outside C, and the voucher it owes is not asked here.};
   % Shading: the whole D cap M lens [verdictAt_iff_live at S = DM]
   \begin{scope}
     \clip (12.6,6.8) circle (1.25);
@@ -166,10 +142,7 @@
   \node[f8, lbl, anchor=west] (pnb) at (12.45,5.955) {$\varphi$};
 
   % ================= Panel (c): C still asked =================
-  \node[f8b, lbl, anchor=west] (tc) at (9.6,4.56) {(c) C still asked};
-  % [stratum_face; Owes at certifiability; owes_iff_only_fails]
-  \node[f7, lbl, anchor=north west, align=left] (sc) at (9.6,4.37)
-    {$\varphi$ still fails verification; a voucher's word stands in for it,\\and the voucher is owed.};
+  \node[f8b, lbl, anchor=west] (tc) at (9.6,4.56) {(c) C asked};
   % Shading: the centre only, as in (a) [characterization]; Reuleaux
   % triangle on the three centres, as in (a)
   \fill[black!16] (12.6,2.4) arc[start angle=120, end angle=60, radius=1.25]
@@ -187,5 +160,5 @@
   \draw[ftG, line width=1.0pt] (pc) circle (3.5pt);
   \node[f8, lbl, anchor=west] (pnc) at (12.53,1.47) {$\varphi$};
   \node[f7, lbl, text=ftG, anchor=east, align=right] (vc) at (11.4,1.52)
-    {a voucher's word:\\accepted, not verified};
+    {voucher's word};
 \end{tikzpicture}
