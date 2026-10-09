@@ -27,6 +27,8 @@
   \newcommand{\tagn}[1]{\tikz[baseline=(n.base)]\node[circle, draw,
     line width=0.5pt, inner sep=0.4pt, font=\fontsize{8}{8}\selectfont\bfseries]
     (n) {#1};}
+  % scripts set at 7 pt, the type floor, not at math script size
+  \newcommand{\sev}[1]{\mbox{\fontsize{7}{7}\selectfont #1}}
   % bounding boxes for the geometric check; silent unless \figcheck is defined
   \newcommand{\figbox}[1]{\ifdefined\figcheck
     \path let \p1=(#1.south west), \p2=(#1.north east) in
@@ -35,7 +37,7 @@
 
   % ---- the headline: the representation in words [verdictAt_iff_live; Owes]
   \node[f9b, align=center, inner sep=0pt] (head) at (8.8,11.0)
-    {A claim verifies at a setting exactly when it lies inside every circle
+    {A claim verifies at an admissible setting exactly when it lies inside every circle
      the setting leaves live;\\ it owes exactly the circles it lies outside.};
   \figbox{head}
 
@@ -150,16 +152,19 @@
 
   % ---- the spine strip ----------------------------------------------------------
   % (0.2,0.1)--(17.4,1.75), four lines at 8 pt, left-aligned at x = 0.4
-  % 1 [characterization, certifiable_iff_det_given_at]
+  % 1 [characterization, certifiable_iff_det_given_at]: 2 at S = DCM, whose
+  % premises carry the closed stratum computing the commitment and deciding
+  % its extension check
+  % 3 at the computable stratum [cube_realized]
   % 2 [verdictAt_iff_live, with Setting.Premises]
   % 3 [verification_complete, verdicts_iff_profile, cube_realized]
   % settings [verdictC, Setting.liveAt]
   \node[f8, anchor=north west, align=left, inner sep=0pt] (spine) at (0.4,1.65)
     {\textbf{\tagn{1} characterization.} A claim verifies for good exactly when
-     it lies in the centre, inside all three circles.\\
+     it lies in the centre: \tagn{2} at $S = \mathrm{DCM}$.\\
      \textbf{\tagn{2} representation.} At every admissible setting $S$, a claim
      verifies exactly when it lies inside every circle $S$ leaves live.\\
-     \textbf{\tagn{3} completeness.} Every cell is inhabited, and a claim's cell
+     \textbf{\tagn{3} completeness.} Every cell is inhabited at $\Delta^{\sev{0}}_{\sev{1}}$, and a claim's cell
      decides all its verdicts.\\
      \textit{settings.} $S$ lists the circles left live; recording the
      context, taking the oracle, or freezing growth removes D, C or M.};
