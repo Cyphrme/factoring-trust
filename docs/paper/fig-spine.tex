@@ -78,8 +78,8 @@
   \newcommand{\lD}{\textcolor{ftD}{\ensuremath{\mathsf D}}}
   \newcommand{\lG}{\textcolor{ftG}{\ensuremath{\mathsf C}}}
   \newcommand{\lM}{\textcolor{ftM}{\ensuremath{\mathsf M}}}
-  % The full condition set, one token: swap here if the notation renames it.
-  \newcommand{\fullset}{\lD\lG\lM}
+  % The full condition set, one token (the notation's Lambda).
+  \newcommand{\fullset}{\Lambda}
   \newcommand{\stg}[1]{\hfill{\fontsize{6}{7}\selectfont\textcolor{black!60}{#1}}}
   \newcommand{\sub}[1]{{\fontsize{6}{7}\selectfont\textcolor{black!60}{#1}}}
   \tikzset{
@@ -110,14 +110,14 @@
   \draw[ar] (G.south) -- (n1.north);
 
   % left: corollaries by proof
-  \node[nd] (cA) at (1.32,-2.0) {\textbf{EON, EALM}};
-  \node[nd] (cB) at (1.32,-2.45) {\textbf{The three faces}};
+  \node[nd] (cA) at (1.32,-2.0) {\textbf{EON, EALM}\stg{\S4}};
+  \node[nd] (cB) at (1.32,-2.45) {\textbf{Three faces}\stg{\S5}};
   \node[nd] (cC) at (1.32,-2.9) {\textbf{Repair}\stg{\S5}};
   \node[nd] (cD) at (1.32,-3.35) {\textbf{Open}\stg{\S5}};
   \node[nd] (cE) at (1.32,-3.95) {\textbf{The log}\stg{\S6}\\ \tikz[baseline=(c.base)]\node[pill, inner sep=1pt] (c) {monimograph};};
   \node[nd] (cF) at (1.32,-4.55) {\textbf{Admission}\stg{\S8}};
   \node[nd] (cG) at (1.32,-5.2) {\textbf{Refutation,}\\ \textbf{Equivocation}\stg{\S9}};
-  \node[nd] (cH) at (1.32,-5.9) {\textbf{Locality}};
+  \node[nd] (cH) at (1.32,-5.9) {\textbf{Locality}\stg{\S4}};
   % the bus from the characterization, down the left margin
   \draw[ar] (n1.west |- 0,-1.5) -- (0.04,-1.5) -- (0.04,0|-cA.west) -- (cA.west);
   \foreach \c in {cB,cC,cD,cE,cF,cG} \draw[ar] (0.04,0|-\c.west) -- (\c.west);
@@ -152,5 +152,7 @@
   \node[nd] (bD) at (1.32,-8.6) {\textbf{No best repair} \sub{(the voucher)}\stg{\S5}};
   \node[nd, text width=6.1cm] (bE) at (5.65,-8.75) {\textbf{The admission classes}\stg{\S8}\\[1pt] \tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{\ $\mid$\ }c@{}}$\mathrm{Bounded}(R)$ & $\mathrm{Defeasible}(R)$\\ (all entailed) & (some presumption)\end{tabular}};};
   \draw[rest] (bB.east) -- (bC.west);
+  \draw[white, line width=1.6pt] ([xshift=-1.5pt]8.55,0|-cl.north) -- ([xshift=1.5pt]8.55,0|-cl.north);
+  \draw[white, line width=1.6pt] ([xshift=-1.5pt]8.55,0|-cl.south) -- ([xshift=1.5pt]8.55,0|-cl.south);
   \draw[ar] (8.55,0|-bC.north) -- (8.55,0|-rE.south);
 \end{tikzpicture}
