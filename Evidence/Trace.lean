@@ -246,8 +246,8 @@ def closeStep (m : Nat) : Option Nat :=
     given, so `classify` never places them in `closed`); the derived
     members 4, 5, 6, 7 and 8 first close at steps 2, 5, 7, 9 and 10, each at
     the admission that completes its vouch and corroboration (`c4`, `c5`,
-    `v6`, `c7`, `c8`), and the root closes last, at the final step. Derived
-    from `parts_eq`'s table. -/
+    `v6`, `c7`, `c8`), and the root closes last, at the final step. Read off
+    the same trace. -/
 theorem closeStep_eq :
     (List.range 8).map (fun i => closeStep (i + 1)) =
       [none, none, none, some 2, some 5, some 7, some 9, some 10] := by

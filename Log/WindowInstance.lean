@@ -5,9 +5,8 @@ import Log.WindowScheme
 
 The window scheme (`Log.WindowScheme`) answers a window of the log from the
 summaries of the aligned blocks that tile it. This module is one concrete
-run of it, small enough to draw: the §6 figure is generated from the
-declarations below, as `Evidence.Trace.table_eq` generates the interval
-figure.
+run of it, small enough to draw: the §6 figure draws these values, each
+kernel-checked here.
 
 ## The instance
 
