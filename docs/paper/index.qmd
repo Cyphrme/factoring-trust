@@ -71,11 +71,11 @@ date: 2026-07-24
 
 {{< include _01-introduction.qmd >}}
 
-{{< include _02-model.qmd >}}
+{{< include _02-assumptions.qmd >}}
 
-{{< include _03-grammar.qmd >}}
+{{< include _03-model.qmd >}}
 
-{{< include _04-trichotomy.qmd >}}
+{{< include _04-characterization.qmd >}}
 
 {{< include _05-corollaries.qmd >}}
 
