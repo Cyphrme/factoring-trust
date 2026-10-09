@@ -1,10 +1,10 @@
 % Caption (draft; placed in the paper at the redraft).
 %
 % The cube, read twice. Both panels are the Boolean lattice 2³ over
-% determination D, certifiability given the context G, and monotonicity M,
+% determination D, certifiability given the context C, and monotonicity M,
 % one colour per direction (legend).
 %
-% (a) A claim's profile. Each vertex is a dot labelled F, the conditions its
+% (a) A claim's profile. Each vertex is a dot labelled tau(phi), the conditions its
 % claims fail; each letter owes the party of its legend row, and going up
 % gains one condition. Key (a) gives, for each, the parties it owes and an
 % example claim, over a log whose entries name programs, at the computable
@@ -12,11 +12,11 @@
 % The claims are witnesses, one per profile; each undetermined one is its
 % determined neighbour across the blue edge, conjoined with ξ.
 %
-% (b) The eight settings: the context hidden or recorded, the stratum S or
+% (b) The eight settings: the context hidden or recorded, the stratum Gamma or
 % the oracle, the record growing or frozen (growth, or equality). Each vertex
-% is a dot labelled L, the conditions live there, written as their
-% conjunction (⊤: none); key (b) names its setting. Verification at a setting
-% is exactly that conjunction; going up makes one coordinate trivial and
+% is a dot labelled S, the conditions left live there, written as a
+% word (empty: none); key (b) names its setting. Verification at a setting
+% is exactly that, panel (b) being read at admissible settings: S forces phi iff tau(phi) meets S nowhere; going up makes one coordinate trivial and
 % removes exactly its condition. At the three settings named by a party, a
 % claim fails exactly when it owes that party.
 %
@@ -46,16 +46,20 @@
 %   latex -output-format=dvi fig-cube-standalone.tex && \
 %   dvisvgm --no-fonts --exact fig-cube-standalone.dvi -o fig-cube.svg
 %
-% Notation. (a) labels a profile by F, the set of conditions it fails, in
-% the legend's letters D, G, M; each letter owes the party of its legend
-% row. (b) labels a setting by L, the conditions live there, written as
-% their conjunction (T where none is live). The law under the legend,
-% F n L = 0, then reads directly off the two labels. G is only the
+% Notation. (a) labels a profile by tau(phi), the set of conditions it fails, in
+% the legend's letters D, C, M; each letter owes the party of its legend
+% row. (b) labels a setting by S, the conditions left live there, written as
+% a word. The law under the legend, S forces phi iff tau(phi) n S = 0,
+% reads directly off the two labels. Gamma is the stratum, C only the
 % condition; the growth coordinate stays in words, in key (b).
 % Dots: the panels' vertices are soft grey dots, smaller than the strip's,
 % and carry no verdict; the strip's subtitle says its black and white dots
 % are verdicts.
 
+% Displays verdictAt_iff_live and cube_realized (notation rows 5, 15): the
+% antipode relation, that going up never loses a verdict, and the hidden face
+% collapsing four profiles into one. Symbols per state/2026-10-10-notation.md;
+% G, F, L are retired (section 5).
 \begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
   \definecolor{ftD}{HTML}{0072B2}% context, determination, witness
   \definecolor{ftG}{HTML}{D55E00}% stratum, certifiability given the context, voucher
@@ -73,11 +77,11 @@
     clm/.style={font=\tiny\itshape, text=black!55},
     lbl/.style={black!60, align=center},
   }
-  % A hidden-face icon: four dots laid out as (b)'s hidden face, (S, grows)
-  % bottom, (oracle, grows) above it, (S, frozen) to its right, (oracle,
+  % A hidden-face icon: four dots laid out as (b)'s hidden face, (Γ, grows)
+  % bottom, (oracle, grows) above it, (Γ, frozen) to its right, (oracle,
   % frozen) top right; a dot is filled where the claim verifies with the
-  % context hidden. Arguments: centre, then the verdicts at (S, grows),
-  % (S, frozen), (oracle, grows), (oracle, frozen), each 1 or 0.
+  % context hidden. Arguments: centre, then the verdicts at (Γ, grows),
+  % (Γ, frozen), (oracle, grows), (oracle, frozen), each 1 or 0.
   \newcommand{\ftdot}[2]{%
     \ifnum#2=1 \fill[black] #1 circle (2pt);%
     \else \draw[black!65, fill=white, line width=0.6pt] #1 circle (2pt);\fi}
@@ -94,15 +98,15 @@
     vl/.style={inner sep=1.5pt, font=\scriptsize},
     keyt/.style={anchor=north west, inner sep=0pt, font=\scriptsize},
   }
-  \newcommand{\lD}{\textcolor{ftD}{\ensuremath{D}}}\newcommand{\lG}{\textcolor{ftG}{\ensuremath{G}}}\newcommand{\lM}{\textcolor{ftM}{\ensuremath{M}}}
+  \newcommand{\lD}{\textcolor{ftD}{\ensuremath{\mathsf D}}}\newcommand{\lG}{\textcolor{ftG}{\ensuremath{\mathsf C}}}\newcommand{\lM}{\textcolor{ftM}{\ensuremath{\mathsf M}}}
   \newcommand{\setF}[1]{\ensuremath{\{}#1\ensuremath{\}}}
   \newcommand{\cH}{\textcolor{ftD}{hidden}}\newcommand{\cR}{\textcolor{black!45}{recorded}}
-  \newcommand{\sS}{\textcolor{ftG}{$S$}}\newcommand{\sO}{\textcolor{black!45}{oracle}}
+  \newcommand{\sS}{\textcolor{ftG}{$\Gamma$}}\newcommand{\sO}{\textcolor{black!45}{oracle}}
   \newcommand{\gG}{\textcolor{ftM}{grows}}\newcommand{\gE}{\textcolor{black!45}{frozen}}
 
   % ================= (a) trust owed: the eight profiles =================
   \node[ttl] at (-4.6,5.1) {(a) Trust owed: the eight profiles};
-  \node[lbl, anchor=west] at (-4.6,4.75) {vertex: $F$, the conditions its claims fail};
+  \node[lbl, anchor=west] at (-4.6,4.75) {vertex: $\tau(\varphi)$, the conditions $\varphi$ fails};
   \begin{scope}[xshift=-1.25cm]
     \fill[pattern=north east lines, pattern color=black!11] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
     \draw[black!40, dashed, rounded corners=3pt] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
@@ -125,15 +129,15 @@
     \node[vl, anchor=east, xshift=-2pt, align=center] at (q110) {\setF{\lM}};
     \node[vl, anchor=south west, xshift=1pt, align=center] at (q101) {\setF{\lG}};
     \node[vl, anchor=west, xshift=2pt, align=center] at (q011) {\setF{\lD}};
-    \node[vl, anchor=south, yshift=2pt, align=center] at (q111) {$\emptyset$};
+    \node[vl, anchor=south, yshift=2pt, align=center] at (q111) {$\varnothing$};
     \path (0.35,-0.42) -- (2.68,1.00) node[pos=0.44, below, sloped, black!60, inner sep=1.5pt] {undetermined: owes a witness};
   \end{scope}
   % key (a): F, the trusted parties it owes, and an example claim
   \node[keyt] at (-4.6,-0.95) {%
     \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
     \begin{tabular}{@{}lll@{}}
-      \textcolor{black!60}{$F$} & \textcolor{black!60}{owes} & \textcolor{black!60}{example claim}\\ \hline
-      $\emptyset$ & nothing & \textit{some entry halts}\\
+      \textcolor{black!60}{$\tau(\varphi)$} & \textcolor{black!60}{owes} & \textcolor{black!60}{example claim}\\ \hline
+      $\varnothing$ & nothing & \textit{some entry halts}\\
       \setF{\lM} & \textcolor{ftM}{watcher} & \textit{the record is empty}\\
       \setF{\lG} & \textcolor{ftG}{voucher} & \textit{some entry diverges}\\
       \setF{\lD} & \textcolor{ftD}{witness} & $\xi\wedge{}$\textit{some entry halts}\\
@@ -145,7 +149,7 @@
 
   % ============== (b) verification: the eight settings ==============
   \node[ttl] at (5.0,5.1) {(b) Verification: the eight settings};
-  \node[lbl, anchor=north west, align=left] at (5.0,4.92) {vertex: $L$, the conditions live there,\\written as their conjunction ($\top$: none)};
+  \node[lbl, anchor=north west, align=left] at (5.0,4.92) {vertex: $S$, the conditions left live there,\\written as a word ($\varnothing$: none)};
   \begin{scope}[xshift=9.0cm]
     \fill[black!8] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
     \draw[black!40, dashed, rounded corners=3pt] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
@@ -161,14 +165,14 @@
     \draw[eG] (t000) -- (t010) (t100) -- (t110) (t001) -- (t011) (t101) -- (t111);
     \draw[eM] (t000) -- (t001) (t100) -- (t101) (t010) -- (t011) (t110) -- (t111);
     \foreach \v in {t000,t100,t010,t001,t110,t101,t011,t111} \node[vdot] at (\v) {};
-    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\lD\wedge\lG\wedge\lM$};
-    \node[vl, anchor=east, xshift=-2pt, align=center] at (t100) {$\lG\wedge\lM$};
-    \node[vl, anchor=north west, xshift=1pt, align=center] at (t010) {$\lD\wedge\lM$};
-    \node[vl, anchor=west, xshift=2pt, align=center] at (t001) {$\lD\wedge\lG$};
+    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\lD\lG\lM$};
+    \node[vl, anchor=east, xshift=-2pt, align=center] at (t100) {$\lG\lM$};
+    \node[vl, anchor=north west, xshift=1pt, align=center] at (t010) {$\lD\lM$};
+    \node[vl, anchor=west, xshift=2pt, align=center] at (t001) {$\lD\lG$};
     \node[vl, anchor=east, xshift=-2pt, align=center] at (t110) {$\lM$\\[-2pt]\textcolor{ftM!75!black}{\textbf{watcher}}};
     \node[vl, anchor=south east, xshift=-1pt, align=center] at (t101) {$\lG$ \textcolor{ftG!85!black}{\textbf{voucher}}};
     \node[vl, anchor=west, xshift=2pt, align=center] at (t011) {$\lD$\\[-2pt]\textcolor{ftD!85!black}{\textbf{witness}}};
-    \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\top$};
+    \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\varnothing$};
     \path (0.35,-0.42) -- (2.68,1.00) node[pos=0.55, below, sloped, black!60, inner sep=1.5pt] {context hidden};
     \node[lbl, anchor=north east, xshift=-0.45cm, yshift=-0.2cm, align=right] at (t000) {the verifier as it is};
     \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {the omniscient snapshot};
@@ -177,15 +181,15 @@
   \node[keyt] at (5.0,-0.95) {%
     \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
     \begin{tabular}{@{}ll@{}}
-      \textcolor{black!60}{$L$} & \textcolor{black!60}{setting}\\ \hline
-      $\top$ \textcolor{black!60}{(nothing live)} & \cR, \sO, \gE\\
+      \textcolor{black!60}{$S$} & \textcolor{black!60}{setting}\\ \hline
+      $\varnothing$ \textcolor{black!60}{(nothing live)} & \cR, \sO, \gE\\
       \lM & \cR, \sO, \gG\\
       \lG & \cR, \sS, \gE\\
       \lD & \cH, \sO, \gE\\
-      $\lG\wedge\lM$ & \cR, \sS, \gG\\
-      $\lD\wedge\lM$ & \cH, \sO, \gG\\
-      $\lD\wedge\lG$ & \cH, \sS, \gE\\
-      $\lD\wedge\lG\wedge\lM$ & \cH, \sS, \gG\\
+      $\lG\lM$ & \cR, \sS, \gG\\
+      $\lD\lM$ & \cH, \sO, \gG\\
+      $\lD\lG$ & \cH, \sS, \gE\\
+      $\lD\lG\lM$ & \cH, \sS, \gG\\
     \end{tabular}};
 
   % ======== the five verification classes: verdicts on the hidden face ========
@@ -194,10 +198,10 @@
     \node[lbl, anchor=west] at (-4.6,0.28) {each icon: (b)'s hidden face; {\color{black}$\bullet$} the class verifies there, $\circ$ it does not};
     % key
     \fticon{(-2.75,-0.35)}{1}{1}{1}{1}
-    \node[lbl, anchor=north, font=\tiny] at (-2.96,-0.72) {$S$, grows};
-    \node[lbl, anchor=east,  font=\tiny] at (-3.02,-0.35) {oracle, grows};
-    \node[lbl, anchor=west,  font=\tiny] at (-2.48,-0.35) {$S$, frozen};
-    \node[lbl, anchor=west,  font=\tiny] at (-2.48,0.0) {oracle, frozen};
+    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-2.96,-0.72) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.02,-0.35) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,-0.35) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
+    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,0.0) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
     % the five
     \fticon{(-0.55,-0.35)}{1}{1}{1}{1}
     \node[anchor=north, align=center] at (-0.55,-0.75) {verifiable\\[-1pt]\textcolor{black!60}{owes nothing}};
@@ -219,11 +223,11 @@
       \ftR\textcolor{black!60}{direction} & \ftR\textcolor{black!60}{condition} & \ftR\textcolor{black!60}{trusted party}
         & \ftR\textcolor{black!60}{pick-two impossibility} & \ftR\textcolor{black!60}{move}\tabularnewline[1pt] \hline
       \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{context}}
-        & \ftR determination, $D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP & \ftR record the context\tabularnewline
+        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP & \ftR record the context\tabularnewline
       \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{stratum}}
-        & \ftR certifiability given the context, $G$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice & \ftR take the oracle\tabularnewline
+        & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice & \ftR take the oracle\tabularnewline
       \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{growth}}
-        & \ftR monotonicity, $M$ & \ftR\textcolor{ftM}{watcher} & \ftR eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
-      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at a setting exactly when it meets every condition written there: $F \cap L = \emptyset$, over $D$, $G$, $M$.}\tabularnewline
+        & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
+      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition left live there: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
     \end{tabular}};
 \end{tikzpicture}
