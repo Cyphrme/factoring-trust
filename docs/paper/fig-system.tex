@@ -94,26 +94,27 @@
   % Owes; Effective.Profiles.owedBits
   \draw[map] (8.8,9.2) -- (8.8,8.3)
     node[midway, right, font=\ftS, inner sep=2pt] {$\tau$: \textit{trust owed}};
-  % verification_complete, cube_realized
+  % verification_complete, verdicts_iff_profile, cube_realized
   \node[txt, anchor=east, align=right] at (8.62,8.75)
-    {\ftn{3}\,completeness:\\$\tau$ faithful; onto at $\Delta^{\ftsc{0}}_{\ftsc{1}}$};
+    {\ftn{3}\,completeness:\\verdicts = $\tau$; onto at $\Delta^{\ftsc{0}}_{\ftsc{1}}$};
 
   % ===================== C. loops on claims =====================
   % det_above, det_below, record_all_least_owed
   \draw[loop, cD] (5.6,10.12) to[out=165, in=195] (5.6,9.82);
   \node[txt, anchor=east, align=right] at (4.95,9.97)
-    {$\exists/\forall$ context: best repair down \lD;\\design: \lD\ only shrinks};
+    {$\exists/\forall$ context: best repair of \lD;\\design: \lD\ only shrinks};
   % Effective.NoBestRepair.no_least_above_given, no_greatest_below_given
   \draw[stub] (7.4,10.7) to[out=90, in=180] (7.75,11.02);
-  \node[txt, anchor=east, align=right] at (7.28,10.98) {no best repair (\lG)};
+  \node[txt, anchor=east, align=right] at (7.28,10.98) {no best repair (\lG, at $\Delta^{\ftsc{0}}_{\ftsc{1}}$)};
   % once_least, mono_above, asOfStar_verifiable
   \draw[loop, cM] (9.3,10.7) to[out=110, in=70] (9.5,10.7);
   \node[txt, anchor=south] at (9.4,11.17)
     {$\blacklozenge$: best repair down \lM; as-of};
-  % conservation_*_iff, lift_determined, lift_monotone
+  % conservation_determined_iff, conservation_certifiable_iff,
+  % conservation_monotone_iff; lift_determined, lift_monotone (ErasesNothing)
   \draw[loop, black] (11.1,10.7) to[out=110, in=70] (11.3,10.7);
   \node[txt, anchor=west] at (11.45,10.98)
-    {reindex by a retraction: $\tau$ fixed;\\lift: into \lD, \lM\ met};
+    {reindex by a retraction: \lD, certifiable, \lM\ kept;\\lift: into \lD, \lM\ met (growth erasing nothing)};
 
   % ===================== D. settings (left) =====================
   % verdictC, verdictC_iff
@@ -128,10 +129,11 @@
 
   % ===================== E. placements (left, lower) =====================
   % contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable,
-  % isTip_not_monotone; splitClaim_determined, no_enduring_scheme_for_view_consistency;
+  % isTip_not_monotone; splitClaim_determined, splitClaim_not_monotone,
+  % no_enduring_scheme_for_view_consistency;
   % writeOnce_sorts_admission
   \ftspace{(0.2,2.4)}{(4.4,4.4)}{Claims placed}
-    {build claims: $\{\lD\}$, $\{\lG\}$, $\{\lM\}$\\view consistency: $\{\lM\}$\\admission: entailed kept;\\\hspace*{0.6em}unrefuted until refuted}
+    {owes a witness / a voucher / a watcher\\view consistency: determined,\\\hspace*{0.6em}owes a watcher\\admission: entailed kept;\\\hspace*{0.6em}unrefuted until refuted}
   \draw[lands] (4.4,3.4) -- (6.3,3.4);
 
   % ===================== F. terms (right, middle) =====================
@@ -139,7 +141,7 @@
   % once_rule_best; Log.Calculus.exact_presentation;
   % Effective.Language.class_equation, class_equation_verifiable
   \ftspace{(13.2,5.6)}{(17.4,7.6)}{Terms: the monimic calculus}
-    {atoms, $\wedge$, $\vee$, $\blacklozenge$\\\textit{ty} takes meets; $\tau$ does not\\$\blacklozenge$ best; exact for some writing\\typed $\varnothing$ = bottom vertex at $\Delta^{\ftsc{0}}_{\ftsc{1}}$}
+    {atoms, $\wedge$, $\vee$, $\blacklozenge$\\\textit{ty} takes joins; $\tau$ does not\\$\blacklozenge$ best; exact for some writing\\typed $\varnothing$ = bottom vertex at $\Delta^{\ftsc{0}}_{\ftsc{1}}$}
   % Term.den
   \draw[map] (13.2,7.4) -- (12.0,9.5) node[pos=0.45, right, mlbl] {den};
   % Term.ty
@@ -163,10 +165,10 @@
     {closure ${\downarrow}R$, seeds, open surface\\Grounding: seeds least\\admission: bounded $|$ defeasible}
   % Evidence.Endures
   \draw[map] (15.3,4.8) -- (15.3,5.6) node[midway, right, mlbl] {payloads};
-  % Evidence.standsOnSeeds_verifiable
+  % Evidence.standsOnSeeds_verifiable (with some part derived)
   \draw[lands] (13.2,3.3) -- (8.87,3.3);
   \node[txt, anchor=south, align=center] at (12.25,3.38)
-    {stands on\\its seeds $\Rightarrow$\\verifies\\for good};
+    {stands on\\its seeds $\Rightarrow$\\verifies\\for good\\(some part\\derived)};
 
   % ===================== I. legend band (bottom) =====================
   % determination_face, stratum_face, growth_face, Log.eon_trilemma_impossibility;
@@ -179,13 +181,13 @@
     \begin{tabular*}{17.2cm}{@{\extracolsep{\fill}}lllllll@{}}
       & \textcolor{black!60}{factor} & \textcolor{black!60}{condition} & \textcolor{black!60}{party}
         & \textcolor{black!60}{move} & \textcolor{black!60}{cut (impossibility)}
-        & \textcolor{black!60}{the condition, characterized}\\ \hline
+        & \textcolor{black!60}{the condition, in the characterization}\\ \hline
       \ftsample{cD} & \lD & determination & witness & record the context & CAP
         & certifiable $\Rightarrow$ determined\\
       \ftsample{cG} & \lG & certifiability given the context & voucher & take the oracle & Rice
         & certifiable = \lD\ and \lG\\
       \ftsample{cM} & \lM & monotonicity & watcher & freeze growth & EON
-        & open; EALM; presence $\in$ \lM\ $\Leftrightarrow$ erases nothing\\[2pt]
+        & open (oracle, determined); EALM; presence $\in$ \lM\ $\Leftrightarrow$ erases nothing\\[2pt]
       \multicolumn{7}{@{}l@{}}{each colour's four edges are its cut: crossing one needs its move or its party; three cuts, no fewer}\\
     \end{tabular*}};
 \end{tikzpicture}
