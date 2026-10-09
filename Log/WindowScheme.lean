@@ -567,7 +567,6 @@ theorem count_certCost (Opc : BlockOpener Comm Nat) (p : Entry → Bool) (Dc : D
   windowScheme_certCost countMonoid Γ Opc Dc Context (countMeasure p) finalize a b v Pc hc hP H _ _
     (fun h => Nat.succ_le_succ (log2_mono h)) (count_foldBounded p) w c hacc
 
-
 /-! ### Absence is a count
 
 The refutation-absence claim collects the refuting entries of `[0, b)` and
@@ -580,7 +579,11 @@ unchanged: an accepted certificate costs at most
 `(2⌊log₂ b⌋ + 2)(⌊log₂ b⌋ + 1)` bits (`absence_count_certCost`). That is
 the sense in which a fixed-window absence, such as the expiry of a key, is
 eusynoptic: what the verifier must be shown about a window is one number of
-logarithmically many bits per block, not the entries. -/
+logarithmically many bits per block, not the entries. The bound rests on an
+opener sound and complete for the count of this `refutes` predicate on
+aligned blocks, that is, one that commits to each aligned block's count of
+refuting entries (a count-annotated tree); a plain Merkle or CT tree does
+not give it. -/
 
 /-- The bridge on lists: the refutations collected are empty exactly when
     their count is zero. -/
@@ -631,6 +634,7 @@ theorem absence_count_certCost {Comm : Type} (Γ : Commitment (prefixGrowth Entr
   have h := count_certCost Γ Opc refutes binaryCover Context _ 0 b true Aligned hc
     binaryCover_aligned H w c hacc
   simpa [binaryCover] using h
+
 /-! ## Under the boundary theorem
 
 `Log.Boundary.representation` is stated over a scheme shape — `Verify`: any
