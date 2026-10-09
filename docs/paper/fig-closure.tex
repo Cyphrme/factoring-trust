@@ -1,0 +1,128 @@
+% fig-closure: the evidence record closes a set of artifacts part by part,
+% down to its seeds and never past them. One tree, the instance
+% Evidence.Trace, drawn once with time written on it: each derived part
+% carries the step at which it closed and, beside it, the steps at which its
+% vouch (v) and its corroboration (c) were admitted. The seeds carry no step.
+% Drawn at final size, 8.6 x 5.4 cm, one column; never scaled. Type floor
+% 7 pt. Every element names its deciding declaration in a comment beside it.
+% Declarations are on branch lean/window-instance, Evidence/Trace.lean
+% unless another module is named.
+%
+% CAPTION (draft for the composer, not drawn; the composer sets the register):
+% (1) One closure, eight parts, ten admissions (Evidence.Trace.admissions:
+%     v4 c4 v5 v7 c5 c6 v6 v8 c7 c8). Each derived part closes at the
+%     admission that completes both its vouch and its corroboration
+%     (Evidence.Trace.closeStep_eq), and stays closed: the open surface only
+%     shrinks (card_openSurface_anti_evidence). A corroboration alone moves
+%     nothing: step 6 closes nothing (declaration_alone_never_closes).
+% (2) The provenance threshold is reached at step 8, the last vouch, after
+%     which nothing is anonymous (provenanceThreshold_iff_no_anonymous;
+%     Evidence.Trace.parts_eq, row k = 8).
+% (3) The seeds 1, 2 and 3 never close (no_seed_discharged): they are the
+%     least the open surface can be (Evidence.seeds_least). After step 10
+%     the open surface is exactly the seeds, which is standing on the seeds
+%     (standsOnSeeds_iff_surface_eq_seeds; Evidence.Trace.table_eq, last
+%     row). The surface shrinks 8, 7, 6, 5, 4, 3 along the way
+%     (Evidence.Trace.table_eq).
+% (4) The glyph: when the parts are calculus terms owing nothing (Section 7),
+%     a set standing on its seeds verifies (Evidence.standsOnSeeds_verifiable);
+%     the traced payloads here are Unit, hence the qualifier.
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
+  \definecolor{ftD}{HTML}{0072B2}% D, determined
+  \definecolor{ftG}{HTML}{D55E00}% C, certifiable given the context
+  \definecolor{ftM}{HTML}{009E73}% M, monotone
+  \tikzset{
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f8b/.style={font=\fontsize{8}{9.6}\selectfont\bfseries},
+    f9b/.style={font=\fontsize{9}{10.8}\selectfont\bfseries},
+    sD/.style={solid},
+    sC/.style={dash pattern=on 2.2pt off 1.4pt},
+    sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
+    edge/.style={line width=0.6pt, draw=black!60},
+    part/.style={circle, draw=black, line width=0.8pt, fill=white,
+      minimum size=0.55cm, inner sep=0pt},
+    seed/.style={rectangle, fill=black, minimum size=0.55cm, inner sep=0pt},
+    tick/.style={f7, inner sep=1pt},
+  }
+  % Final size: the frame fixes the bounding box at 8.6 x 5.4 cm.
+  \path (0,0) rectangle (8.6,5.4);
+
+  % Title. [Evidence.Trace.closeStep_eq; Evidence.Trace.parts_eq]
+  \node[f9b, anchor=north west, inner sep=0pt] at (0,5.4)
+    {Evidence closes the parts one by one, down to the seeds.};
+
+  % ---- The tree: each part above what it rests on. ----
+  % Shape: 8 on 7, 6; 7 on 4, 5; 4 on 1; 5 on 2, 3; 6 on nothing.
+  % [Evidence.Trace.root, d7, d6, d5, d4, s1, s2, s3]
+  \coordinate (n8) at (4.3,4.3);
+  \coordinate (n7) at (3.0,3.2);
+  \coordinate (n6) at (5.6,3.2);
+  \coordinate (n4) at (2.2,2.1);
+  \coordinate (n5) at (3.8,2.1);
+  \coordinate (n1) at (2.2,1.0);
+  \coordinate (n2) at (3.4,1.0);
+  \coordinate (n3) at (4.2,1.0);
+  % Edges. [Evidence.Trace.root, d7, d5, d4]
+  \draw[edge] (n8) -- (n7);  \draw[edge] (n8) -- (n6);
+  \draw[edge] (n7) -- (n4);  \draw[edge] (n7) -- (n5);
+  \draw[edge] (n4) -- (n1);
+  \draw[edge] (n5) -- (n2);  \draw[edge] (n5) -- (n3);
+
+  % A derived part: id (7 pt, black!60) over its closing step (8 pt bold).
+  % #1 position, #2 id, #3 closing step.
+  \newcommand\figclosurepart[3]{%
+    \node[part] at (#1) {};
+    \node[f7, text=black!60, inner sep=0pt] at ([shift={(0,0.125)}]#1) {#2};
+    \node[f8b, inner sep=0pt] at ([shift={(0,-0.09)}]#1) {#3};}
+
+  % Closing steps: closeStep 4..8 = some 2, 5, 7, 9, 10.
+  % [Evidence.Trace.closeStep_eq]
+  \figclosurepart{n8}{8}{10}
+  \figclosurepart{n7}{7}{9}
+  \figclosurepart{n6}{6}{7}
+  \figclosurepart{n4}{4}{2}
+  \figclosurepart{n5}{5}{5}
+
+  % Evidence ticks: the step at which each vouch (v) and corroboration (c)
+  % for the part was admitted, in admission order.
+  % [Evidence.Trace.admissions: v4 c4 v5 v7 c5 c6 v6 v8 c7 c8]
+  \node[tick, anchor=west] at ([shift={(0.33,0)}]n8) {v8\enspace c10};
+  \node[tick, anchor=east] at ([shift={(-0.33,0)}]n7) {v4\enspace c9};
+  \node[tick, anchor=west] at ([shift={(0.33,0)}]n6) {c6\enspace v7};
+  \node[tick, anchor=east] at ([shift={(-0.33,0)}]n4) {v1\enspace c2};
+  \node[tick, anchor=west] at ([shift={(0.33,0)}]n5) {v3\enspace c5};
+
+  % Seeds: filled black squares, no step; they never close.
+  % [Evidence.Trace.parts_eq (seeds [1, 2, 3] at every k);
+  %  Evidence.Trace.closeStep_eq (none, none, none); no_seed_discharged;
+  %  Evidence.seeds_least]
+  \foreach \s in {1,2,3}
+    \node[seed, text=white, f7] at (n\s) {\s};
+  \node[f7, anchor=north, inner sep=0pt] at (3.2,0.62) {seeds: never close};
+
+  % The line under the tree.
+  % [standsOnSeeds_iff_surface_eq_seeds; Evidence.Trace.table_eq, last row;
+  %  Evidence.Trace.parts_eq, row k = 10]
+  \node[f7, anchor=south, inner sep=0pt] at (4.3,0)
+    {after step 10 only the seeds are open: the set stands on its seeds.};
+
+  % ---- Locator glyph: the centre of the paper's Venn figure. ----
+  % [Evidence.standsOnSeeds_verifiable]
+  % The 1.3 cm square spans (7.3,4.1)--(8.6,5.4); it is not stroked, so the
+  % title's last word clears the circles.
+  \begin{scope}[shift={(7.95,4.75)}]
+    \begin{scope}[shift={(0,0.04)}]
+      % The shaded centre: inside all three circles. Its corners lie where
+      % two circles cross on the third; each side is an arc of one circle.
+      % Drawn as a path, not by clipping, so every SVG renderer agrees.
+      \fill[black!35] (0,-0.26) arc[start angle=-60, end angle=0, radius=0.30]
+        arc[start angle=60, end angle=120, radius=0.30]
+        arc[start angle=180, end angle=240, radius=0.30] -- cycle;
+      \draw[ftD, sD, line width=0.6pt] (-0.15,0) circle (0.30);
+      \draw[ftG, sC, line width=0.6pt] (0.15,0) circle (0.30);
+      \draw[ftM, sM, line width=0.6pt] (0,-0.26) circle (0.30);
+    \end{scope}
+  \end{scope}
+  \node[f7, anchor=north east, align=right, inner sep=0pt] at (8.6,4.08)
+    {lands here\\when the parts\\are calculus\\terms owing\\nothing (\S7)};
+\end{tikzpicture}

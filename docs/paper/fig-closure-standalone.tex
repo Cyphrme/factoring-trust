@@ -1,0 +1,9 @@
+% Standalone wrapper: compiles fig-closure.tex alone so dvisvgm can derive
+% the SVG the HTML build uses. Not part of the paper build.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\sfdefault}{phv}
+\begin{document}
+\input{fig-closure.tex}
+\end{document}
