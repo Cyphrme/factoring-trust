@@ -490,7 +490,7 @@ def section_label(f: Path) -> str:
 
 GRADE_WORDS = {
     "machine": "mechanized: closes on the reader's re-run",
-    "reader": "closed (reasoning)",
+    "reader": "reasoned: closes on the reader's check of the argument",
     "cited": "cited",
     "directive": "stipulated",
     "anonymous": "anonymous",
