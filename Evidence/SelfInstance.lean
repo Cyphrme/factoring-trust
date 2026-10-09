@@ -134,29 +134,21 @@ def claims : List (String × Grade) := [
   ("ev-flattening", .mechanized),  -- dh
   ("ev-closure", .mechanized),  -- di
   ("ev-handoff", .given),  -- dj
-  ("future-work-engage", .given),  -- dk
-  ("fw-tree-records", .reasoned),  -- dl
-  ("fw-tree-records", .given),  -- dm
-  ("fw-crypto", .mechanized),  -- dn
-  ("fw-crypto", .given),  -- do
-  ("fw-crypto", .anonymous),  -- dp
-  ("fw-distsys", .reasoned),  -- dq
-  ("fw-distsys", .given),  -- dr
-  ("fw-distsys", .anonymous),  -- ds
-  ("fw-db-kr", .anonymous),  -- dt
-  ("fw-epistemic", .anonymous),  -- du
-  ("fw-lifting", .mechanized),  -- dv
-  ("fw-lifting", .given),  -- dw
-  ("fw-growth-model", .anonymous),  -- dx
-  ("fw-security", .given),  -- dy
-  ("fw-engine", .anonymous),  -- dz
-  ("fw-law", .anonymous),  -- ea
-  ("fw-companions", .given),  -- eb
-  ("conclusion-engage", .mechanized),  -- ec
-  ("conclusion-engage", .given),  -- ed
-  ("concl-the-line-closed", .given),  -- ee
-  ("ack-write", .given),  -- ef
-  ("ack-write", .anonymous)  -- eg
+  ("laws-engage", .given),  -- dk
+  ("laws-incompressibility", .mechanized),  -- dl
+  ("laws-erasure", .vouched),  -- dm
+  ("laws-refutation", .mechanized),  -- dn
+  ("laws-least-owed", .mechanized),  -- do
+  ("laws-conservation", .mechanized),  -- dp
+  ("laws-image", .mechanized),  -- dq
+  ("laws-equivocation", .mechanized),  -- dr
+  ("laws-table", .mechanized),  -- ds
+  ("laws-handoff", .given),  -- dt
+  ("conclusion-engage", .mechanized),  -- du
+  ("conclusion-engage", .given),  -- dv
+  ("concl-the-line-closed", .given),  -- dw
+  ("ack-write", .given),  -- dx
+  ("ack-write", .anonymous)  -- dy
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the

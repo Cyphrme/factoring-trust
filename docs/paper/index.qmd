@@ -87,7 +87,7 @@ date: 2026-07-24
 
 {{< include _08-evidence.qmd >}}
 
-{{< include _09-future-work.qmd >}}
+{{< include _09-laws.qmd >}}
 
 {{< include _10-conclusion.qmd >}}
 

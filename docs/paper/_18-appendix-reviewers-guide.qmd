@@ -6,7 +6,7 @@
 
 # Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}
 
-See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 19 rows below are still anonymous, so the paper has not yet reached its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
+See for yourself. Every claim in the body carries a superscript tag pointing at its row here: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration in the Declarations appendix, a citation, or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is vouched for at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 12 rows below are still anonymous, so the paper has not yet reached its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -124,28 +124,20 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dh](#p-dh){#rg-dh} | ev-flattening | evidence | closed (mechanized) | $\decl{Evidence.claim_iff_closure}$, $\decl{Evidence.roots_iff_parts}$ |
 | [di](#p-di){#rg-di} | ev-closure | evidence | closed (mechanized) | $\decl{Evidence.standsOnSeeds_verifiable}$, $\decl{Evidence.Endures.standsOnSeeds_parts_full}$, $\decl{Evidence.owedCount_anti}$, $\decl{Evidence.owedCount_eq_zero_iff}$, $\decl{Log.Calculus.full_endures}$, $\decl{Factoring.characterization}$ |
 | [dj](#p-dj){#rg-dj} | ev-handoff | evidence | stipulated | — |
-| [dk](#p-dk){#rg-dk} | future-work-engage | future work | stipulated | — |
-| [dl](#p-dl){#rg-dl} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
-| [dm](#p-dm){#rg-dm} | fw-tree-records | future work | stipulated | — |
-| [dn](#p-dn){#rg-dn} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
-| [do](#p-do){#rg-do} | fw-crypto | future work | stipulated | — |
-| [dp](#p-dp){#rg-dp} | fw-crypto | future work | anonymous | — |
-| [dq](#p-dq){#rg-dq} | fw-distsys | future work | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
-| [dr](#p-dr){#rg-dr} | fw-distsys | future work | stipulated | — |
-| [ds](#p-ds){#rg-ds} | fw-distsys | future work | anonymous | — |
-| [dt](#p-dt){#rg-dt} | fw-db-kr | future work | anonymous | — |
-| [du](#p-du){#rg-du} | fw-epistemic | future work | anonymous | — |
-| [dv](#p-dv){#rg-dv} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.certifiable_lift_iff}$ |
-| [dw](#p-dw){#rg-dw} | fw-lifting | future work | stipulated | — |
-| [dx](#p-dx){#rg-dx} | fw-growth-model | future work | anonymous | — |
-| [dy](#p-dy){#rg-dy} | fw-security | future work | stipulated | — |
-| [dz](#p-dz){#rg-dz} | fw-engine | future work | anonymous | — |
-| [ea](#p-ea){#rg-ea} | fw-law | future work | anonymous | — |
-| [eb](#p-eb){#rg-eb} | fw-companions | future work | stipulated | — |
-| [ec](#p-ec){#rg-ec} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
-| [ed](#p-ed){#rg-ed} | conclusion-engage | conclusion | stipulated | — |
-| [ee](#p-ee){#rg-ee} | concl-the-line-closed | conclusion | stipulated | — |
-| [ef](#p-ef){#rg-ef} | ack-write | acknowledgment | stipulated | — |
-| [eg](#p-eg){#rg-eg} | ack-write | acknowledgment | anonymous | — |
+| [dk](#p-dk){#rg-dk} | laws-engage | laws | stipulated | — |
+| [dl](#p-dl){#rg-dl} | laws-incompressibility | laws | closed (mechanized) | $\decl{Factoring.binding_forced_of_uniform_soundness}$, $\decl{Factoring.no_uniform_soundness_over_bool}$, $\decl{Factoring.prefix_commitment_binds}$ |
+| [dm](#p-dm){#rg-dm} | laws-erasure | laws | cited | $\decl{Factoring.presence_endures_iff_erases_nothing}$, [@shapiro-crdt-2011] |
+| [dn](#p-dn){#rg-dn} | laws-refutation | laws | closed (mechanized) | $\decl{Factoring.refuted_verifiable}$, $\decl{Factoring.asOfStar_verifiable}$, [@popper-1959] |
+| [do](#p-do){#rg-do} | laws-least-owed | laws | closed (mechanized) | $\decl{Factoring.record_all_least_owed}$, [@fisher-1922] |
+| [dp](#p-dp){#rg-dp} | laws-conservation | laws | closed (mechanized) | $\decl{Factoring.conservation_determined_iff}$, $\decl{Factoring.conservation_monotone_iff}$, $\decl{Factoring.conservation_certifiable_iff}$ |
+| [dq](#p-dq){#rg-dq} | laws-image | laws | closed (mechanized) | $\decl{Factoring.enduringScheme_imageSound_iff}$, $\decl{Factoring.forced_of_readsLift}$, $\decl{Factoring.readsLift_of}$, [@lawvere-1969] |
+| [dr](#p-dr){#rg-dr} | laws-equivocation | laws | closed (mechanized) | $\decl{Factoring.oneView_agreement_no_scheme}$, $\decl{Factoring.divergence_enduring}$, $\decl{Factoring.splitClaim_snapshot}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$, $\decl{Factoring.determination_face}$ |
+| [ds](#p-ds){#rg-ds} | laws-table | laws | closed (mechanized) | $\decl{Checks.Laws.laws}$, $\decl{Effective.Profiles.verdicts_complete}$, $\decl{Checks/Laws.lean}$, $\decl{Checks.lean}$, [@hoare-1987] |
+| [dt](#p-dt){#rg-dt} | laws-handoff | laws | stipulated | — |
+| [du](#p-du){#rg-du} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
+| [dv](#p-dv){#rg-dv} | conclusion-engage | conclusion | stipulated | — |
+| [dw](#p-dw){#rg-dw} | concl-the-line-closed | conclusion | stipulated | — |
+| [dx](#p-dx){#rg-dx} | ack-write | acknowledgment | stipulated | — |
+| [dy](#p-dy){#rg-dy} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
