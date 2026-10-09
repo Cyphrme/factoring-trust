@@ -120,8 +120,12 @@ claim	prac-trace#1	dx
 claim	prac-pinned#1	dy
 claim	prac-godel#1	dz
 claim	prac-handoff#1	ea
-claim	ack-write#1	eb
-claim	ack-write#2	ec
+claim	concl-instruction#1	eb
+claim	concl-strength#1	ec
+claim	concl-thesis#1	ed
+claim	concl-open#1	ee
+claim	ack-write#1	ef
+claim	ack-write#2	eg
 decl	Factoring.collisionCommitment	D1
 decl	Factoring.prefix_commitment_binds	D2
 decl	Factoring.Growth	D3

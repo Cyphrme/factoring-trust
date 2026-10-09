@@ -141,7 +141,11 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dy](#p-dy){#rg-dy} | prac-pinned | practice | closed (reasoning) | $\decl{Checks.AxiomScan.allowed}$, $\decl{Checks.lean}$, $\decl{Checks/CorePath.lean}$ |
 | [dz](#p-dz){#rg-dz} | prac-godel | practice | cited | [@godel-1931; @thompson-1984] |
 | [ea](#p-ea){#rg-ea} | prac-handoff | practice | stipulated | — |
-| [eb](#p-eb){#rg-eb} | ack-write | acknowledgment | stipulated | — |
-| [ec](#p-ec){#rg-ec} | ack-write | acknowledgment | anonymous | — |
+| [eb](#p-eb){#rg-eb} | concl-instruction | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.growth_face}$ |
+| [ec](#p-ec){#rg-ec} | concl-strength | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.characterization_given}$, $\decl{Factoring.verdictAt_iff_nothing_owed}$, $\decl{Effective.Profiles.verification_complete}$, $\decl{Factoring.writeOnce_iff}$, $\decl{Factoring.verdictAt_local}$, $\decl{Factoring.three_cover_unique}$, $\decl{Effective.Profiles.cube_realized}$, $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, $\decl{Factoring.cert_mono_eq_once}$, $\decl{Log.BoundaryIff.boundary_iff}$, $\decl{Factoring.Term.sound}$, $\decl{Factoring.once_rule_best}$, $\decl{Log.Calculus.exact_presentation}$, $\decl{Evidence.attainable_iff}$, $\decl{Evidence.standsOnSeeds_verifiable}$ |
+| [ed](#p-ed){#rg-ed} | concl-thesis | conclusion | cited | $\decl{Effective.verifiable_iff_isOpen}$, $\decl{Factoring.enduringVerifier_accepts_iff}$, $\decl{Effective.characterization}$, $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.unique_fibred}$, $\decl{Factoring.Local.represents_unique}$, [@church-1936; @sieg-2008; @genin-kelly-2017; @gandy-1980] |
+| [ee](#p-ee){#rg-ee} | concl-open | conclusion | stipulated | — |
+| [ef](#p-ef){#rg-ef} | ack-write | acknowledgment | stipulated | — |
+| [eg](#p-eg){#rg-eg} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

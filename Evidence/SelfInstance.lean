@@ -151,8 +151,12 @@ def claims : List (String × Grade) := [
   ("prac-pinned", .reasoned),  -- dy
   ("prac-godel", .vouched),  -- dz
   ("prac-handoff", .given),  -- ea
-  ("ack-write", .given),  -- eb
-  ("ack-write", .anonymous)  -- ec
+  ("concl-instruction", .mechanized),  -- eb
+  ("concl-strength", .mechanized),  -- ec
+  ("concl-thesis", .vouched),  -- ed
+  ("concl-open", .given),  -- ee
+  ("ack-write", .given),  -- ef
+  ("ack-write", .anonymous)  -- eg
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
