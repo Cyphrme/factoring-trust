@@ -1,45 +1,39 @@
 % Caption (draft; placed in the paper at the redraft).
 %
-% The cube, read twice. Both panels are the Boolean lattice 2³ over
-% determination D, certifiability given the context C, and monotonicity M,
-% one colour per direction (legend).
+% Read (b) from the verifier as it is, at the bottom. Both panels are the
+% Boolean lattice 2^3 over determination D, certifiability given the context
+% C, and monotonicity M, one colour per direction (legend). In (b) each vertex
+% is a setting S, the conditions left live there, written as a word (empty:
+% none); the three edges out of the bottom vertex are the three directions,
+% each named by its trilemma. (b) is read at admissible settings.
 %
-% (a) A claim's profile. Each vertex is a dot labelled tau(phi), the conditions its
-% claims fail; each letter owes the party of its legend row, and going up
-% gains one condition. Key (a) gives, for each, the parties it owes and an
-% example claim, over a log whose entries name programs, at the computable
-% stratum, with two contexts ("halts": on input 0; ξ: the context is true).
-% The claims are witnesses, one per profile; each undetermined one is its
-% determined neighbour across the blue edge, conjoined with ξ.
+% Each trilemma is the face of one condition, proved with its pick-two
+% instance: CAP at determination (offline, sound and complete, for a claim the
+% record does not determine), Rice's static-analysis trilemma at
+% certifiability (sound, complete, computable), and EON at growth (offline,
+% unexpiring, non-monotone). Each holds on the whole face behind its edge:
+% three faces of one theorem. Gilbert and Lynch's network formalism is not
+% re-derived, and Rice's theorem is not reproved.
 %
-% (b) The eight settings: the context hidden or recorded, the stratum Gamma or
-% the oracle, the record growing or frozen (growth, or equality). Each vertex
-% is a dot labelled S, the conditions left live there, written as a
-% word (empty: none); key (b) names its setting. Verification at a setting
-% is exactly that, panel (b) being read at admissible settings: S forces phi iff tau(phi) meets S nowhere; going up makes one coordinate trivial and
-% removes exactly its condition. At the three settings named by a party, a
-% claim fails exactly when it owes that party.
+% The law beneath the legend is the whole representation: a claim verifies at
+% an admissible setting exactly when it meets every condition left live there,
+% S forces phi iff tau(phi) meets S nowhere. By it, a claim verifies at a
+% setting exactly when it lies at or above the vertex of (a) opposite the
+% setting's place in (b). An undetermined claim (hatched in (a)) verifies
+% nowhere on the hidden face (tinted in (b)), so four profiles look alike
+% there.
 %
-% By the law beneath the legend, a claim verifies at a setting exactly when
-% it lies at or above the vertex of (a) opposite the setting's place in (b);
-% in its own place it verifies only at the top. An undetermined claim
-% (hatched in (a)) verifies nowhere on the hidden face (tinted in (b)), so
-% the four undetermined profiles look alike there; the strip shows the five
-% verification classes. With the context recorded, each undetermined profile
-% verifies exactly where its determined neighbour across the blue edge does;
-% the two faces together tell all eight apart.
+% (a) A claim's profile: each vertex is tau(phi), the conditions its claims
+% fail, and going up gains one condition. Its key gives the eight realizers,
+% over a log whose entries name programs, at the computable stratum, with two
+% contexts: four claims about the entries give the four values without D, and
+% conjoining each with xi adds D. "halts": names a program that halts on
+% input 0; xi: the context is the second. The strip shows the five
+% verification classes on the hidden face. The figure is at the bare record, to
+% which every design reduces; the lines hold at every closed stratum.
 %
-% The pick-two impossibilities are, at determination, the step CAP's proof
-% turns on; at certifiability, the static-analysis trilemma Rice's theorem
-% forces; at monotonicity, the trilemma of eternal, offline and now. A
-% failure has two repairs, the move along its direction or a claim that meets
-% the condition; otherwise its party is owed, and no move along another
-% direction repairs it. The figure is at the bare record, to which every
-% design reduces; premises per line in the text. The claims, and so the
-% occurrence of all five patterns and all eight profiles, are at that log;
-% the lines hold at every closed stratum.
 % The cube figure: the Boolean lattice 2^3 over determination D,
-% certifiability given the context G, and monotonicity M, drawn as two
+% certifiability given the context C, and monotonicity M, drawn as two
 % panels -- (a) a claim's profile, (b) a verifier's setting -- plus a strip
 % of the five verification classes and a three-row legend stating the law.
 % To regenerate the SVG:
@@ -132,19 +126,16 @@
     \node[vl, anchor=south, yshift=2pt, align=center] at (q111) {$\varnothing$};
     \path (0.35,-0.42) -- (2.68,1.00) node[pos=0.44, below, sloped, black!60, inner sep=1.5pt] {undetermined: owes a witness};
   \end{scope}
-  % key (a): F, the trusted parties it owes, and an example claim
+  % key (a): the eight realizers, four claims by two values
   \node[keyt] at (-4.6,-0.95) {%
-    \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
+    \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}%
     \begin{tabular}{@{}lll@{}}
-      \textcolor{black!60}{$\tau(\varphi)$} & \textcolor{black!60}{owes} & \textcolor{black!60}{example claim}\\ \hline
-      $\varnothing$ & nothing & \textit{some entry halts}\\
-      \setF{\lM} & \textcolor{ftM}{watcher} & \textit{the record is empty}\\
-      \setF{\lG} & \textcolor{ftG}{voucher} & \textit{some entry diverges}\\
-      \setF{\lD} & \textcolor{ftD}{witness} & $\xi\wedge{}$\textit{some entry halts}\\
-      \setF{\lG,\lM} & \textcolor{ftG}{voucher}, \textcolor{ftM}{watcher} & \textit{every entry diverges}\\
-      \setF{\lD,\lM} & \textcolor{ftD}{witness}, \textcolor{ftM}{watcher} & $\xi\wedge{}$\textit{the record is empty}\\
-      \setF{\lD,\lG} & \textcolor{ftD}{witness}, \textcolor{ftG}{voucher} & $\xi\wedge{}$\textit{some entry diverges}\\
-      \setF{\lD,\lG,\lM} & \textcolor{ftD}{witness}, \textcolor{ftG}{voucher}, \textcolor{ftM}{watcher} & $\xi\wedge{}$\textit{every entry diverges}\\
+      \multicolumn{3}{@{}l@{}}{\textcolor{black!60}{realized by (\texttt{cube\_realized})}}\\
+      \textcolor{black!60}{claim} & \textcolor{black!60}{$\tau(\varphi)$} & \textcolor{black!60}{$\tau(\xi\wedge\varphi)$}\\ \hline
+      \textit{some entry halts} & $\varnothing$ & \setF{\lD}\\
+      \textit{the record is empty} & \setF{\lM} & \setF{\lD,\lM}\\
+      \textit{some entry diverges} & \setF{\lG} & \setF{\lD,\lG}\\
+      \textit{every entry diverges} & \setF{\lG,\lM} & \setF{\lD,\lG,\lM}\\
     \end{tabular}};
 
   % ============== (b) verification: the eight settings ==============
@@ -165,7 +156,7 @@
     \draw[eG] (t000) -- (t010) (t100) -- (t110) (t001) -- (t011) (t101) -- (t111);
     \draw[eM] (t000) -- (t001) (t100) -- (t101) (t010) -- (t011) (t110) -- (t111);
     \foreach \v in {t000,t100,t010,t001,t110,t101,t011,t111} \node[vdot] at (\v) {};
-    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\lD\lG\lM$};
+    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\Lambda$};
     \node[vl, anchor=east, xshift=-2pt, align=center] at (t100) {$\lG\lM$};
     \node[vl, anchor=north west, xshift=1pt, align=center] at (t010) {$\lD\lM$};
     \node[vl, anchor=west, xshift=2pt, align=center] at (t001) {$\lD\lG$};
@@ -173,7 +164,10 @@
     \node[vl, anchor=south east, xshift=-1pt, align=center] at (t101) {$\lG$ \textcolor{ftG!85!black}{\textbf{voucher}}};
     \node[vl, anchor=west, xshift=2pt, align=center] at (t011) {$\lD$\\[-2pt]\textcolor{ftD!85!black}{\textbf{witness}}};
     \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\varnothing$};
-    \path (0.35,-0.42) -- (2.68,1.00) node[pos=0.55, below, sloped, black!60, inner sep=1.5pt] {context hidden};
+    \node[lbl, rotate=90, align=center, font=\scriptsize] at (3.05,1.8) {context\\hidden};
+    \draw[draw=none] (t000) -- (t100) node[pos=0.5, below, sloped, ftD, font=\scriptsize\bfseries, inner sep=2pt] {CAP};
+    \node[ftG, font=\scriptsize\bfseries, anchor=east, inner sep=1pt] at (-0.5,0.9) {Rice};
+    \draw[draw=none] (0.35,-0.42) -- (2.68,1.00) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
     \node[lbl, anchor=north east, xshift=-0.45cm, yshift=-0.2cm, align=right] at (t000) {the verifier as it is};
     \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {the omniscient snapshot};
   \end{scope}
@@ -189,7 +183,7 @@
       $\lG\lM$ & \cR, \sS, \gG\\
       $\lD\lM$ & \cH, \sO, \gG\\
       $\lD\lG$ & \cH, \sS, \gE\\
-      $\lD\lG\lM$ & \cH, \sS, \gG\\
+      $\Lambda$ & \cH, \sS, \gG\\
     \end{tabular}};
 
   % ======== the five verification classes: verdicts on the hidden face ========
@@ -221,13 +215,13 @@
     \newcommand{\ftR}{\raggedright\hspace{0pt}}%
     \begin{tabular}{@{}p{1.85cm}p{4.4cm}p{1.9cm}p{3.5cm}p{4.9cm}@{}}
       \ftR\textcolor{black!60}{direction} & \ftR\textcolor{black!60}{condition} & \ftR\textcolor{black!60}{trusted party}
-        & \ftR\textcolor{black!60}{pick-two impossibility} & \ftR\textcolor{black!60}{move}\tabularnewline[1pt] \hline
+        & \ftR\textcolor{black!60}{impossibility (its face)} & \ftR\textcolor{black!60}{move}\tabularnewline[1pt] \hline
       \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{context}}
         & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP & \ftR record the context\tabularnewline
       \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{stratum}}
         & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice & \ftR take the oracle\tabularnewline
       \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{growth}}
-        & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
+        & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR EON: eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
       \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition left live there: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
     \end{tabular}};
 \end{tikzpicture}
