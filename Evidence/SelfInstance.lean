@@ -120,37 +120,38 @@ def claims : List (String × Grade) := [
   ("calc-handoff", .given),  -- ct
   ("ev-engage", .given),  -- cu
   ("ev-defs", .mechanized),  -- cv
-  ("ev-threshold", .mechanized),  -- cw
-  ("ev-grounding", .mechanized),  -- cx
-  ("ev-admission", .mechanized),  -- cy
-  ("ev-faults", .mechanized),  -- cz
-  ("ev-split", .mechanized),  -- da
-  ("ev-flattening", .mechanized),  -- db
-  ("ev-closure", .mechanized),  -- dc
-  ("ev-handoff", .given),  -- dd
-  ("future-work-engage", .given),  -- de
-  ("fw-tree-records", .reasoned),  -- df
-  ("fw-tree-records", .given),  -- dg
-  ("fw-crypto", .mechanized),  -- dh
-  ("fw-crypto", .given),  -- di
-  ("fw-crypto", .anonymous),  -- dj
-  ("fw-distsys", .reasoned),  -- dk
-  ("fw-distsys", .given),  -- dl
-  ("fw-distsys", .anonymous),  -- dm
-  ("fw-db-kr", .anonymous),  -- dn
-  ("fw-epistemic", .anonymous),  -- do
-  ("fw-lifting", .mechanized),  -- dp
-  ("fw-lifting", .given),  -- dq
-  ("fw-growth-model", .anonymous),  -- dr
-  ("fw-security", .given),  -- ds
-  ("fw-engine", .anonymous),  -- dt
-  ("fw-law", .anonymous),  -- du
-  ("fw-companions", .given),  -- dv
-  ("conclusion-engage", .mechanized),  -- dw
-  ("conclusion-engage", .given),  -- dx
-  ("concl-the-line-closed", .given),  -- dy
-  ("ack-write", .given),  -- dz
-  ("ack-write", .anonymous)  -- ea
+  ("ev-running", .mechanized),  -- cw
+  ("ev-threshold", .mechanized),  -- cx
+  ("ev-grounding", .mechanized),  -- cy
+  ("ev-admission", .mechanized),  -- cz
+  ("ev-faults", .mechanized),  -- da
+  ("ev-split", .mechanized),  -- db
+  ("ev-flattening", .mechanized),  -- dc
+  ("ev-closure", .mechanized),  -- dd
+  ("ev-handoff", .given),  -- de
+  ("future-work-engage", .given),  -- df
+  ("fw-tree-records", .reasoned),  -- dg
+  ("fw-tree-records", .given),  -- dh
+  ("fw-crypto", .mechanized),  -- di
+  ("fw-crypto", .given),  -- dj
+  ("fw-crypto", .anonymous),  -- dk
+  ("fw-distsys", .reasoned),  -- dl
+  ("fw-distsys", .given),  -- dm
+  ("fw-distsys", .anonymous),  -- dn
+  ("fw-db-kr", .anonymous),  -- do
+  ("fw-epistemic", .anonymous),  -- dp
+  ("fw-lifting", .mechanized),  -- dq
+  ("fw-lifting", .given),  -- dr
+  ("fw-growth-model", .anonymous),  -- ds
+  ("fw-security", .given),  -- dt
+  ("fw-engine", .anonymous),  -- du
+  ("fw-law", .anonymous),  -- dv
+  ("fw-companions", .given),  -- dw
+  ("conclusion-engage", .mechanized),  -- dx
+  ("conclusion-engage", .given),  -- dy
+  ("concl-the-line-closed", .given),  -- dz
+  ("ack-write", .given),  -- ea
+  ("ack-write", .anonymous)  -- eb
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the

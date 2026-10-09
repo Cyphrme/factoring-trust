@@ -109,37 +109,38 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [cs](#p-cs){#rg-cs} | calc-formers | calculus | closed (mechanized) | $\decl{Factoring.Term.all}$, $\decl{Factoring.all_full}$, $\decl{Factoring.or_needed}$, $\decl{Factoring.once}$, $\decl{Factoring.verifiable_positive_closure}$, [@abramsky-1991; @vickers-2014; @artemov-fitting-sep; @basin-klaedtke-marinovic-zalinescu-2015; @tangwongsan-2015] |
 | [ct](#p-ct){#rg-ct} | calc-handoff | calculus | stipulated | — |
 | [cu](#p-cu){#rg-cu} | ev-engage | evidence | stipulated | — |
-| [cv](#p-cv){#rg-cv} | ev-defs | evidence | closed (mechanized) | $\decl{Evidence.Node}$, $\decl{Evidence.EvidenceRecord}$, $\decl{Evidence.classify}$, $\decl{Evidence.Worked.classes_of_examples}$, $\decl{Evidence.Worked.strip_grows}$, $\decl{Evidence/Premises.lean}$ |
-| [cw](#p-cw){#rg-cw} | ev-threshold | evidence | closed (mechanized) | $\decl{Evidence.provenanceThreshold_iff_reliedOn_determined}$, $\decl{Evidence.reliedOnClaim}$ |
-| [cx](#p-cx){#rg-cx} | ev-grounding | evidence | closed (mechanized) | $\decl{Evidence.seeds_least}$, $\decl{Evidence.attainable_iff}$, $\decl{Evidence.closed_iff_weakest_link}$, $\decl{Evidence.distance_anti_evidence_of_provenanceThreshold}$, $\decl{Evidence.owedCount_eq_zero_iff}$, $\decl{Evidence.Endures.closed_endures}$ |
-| [cy](#p-cy){#rg-cy} | ev-admission | evidence | closed (mechanized) | $\decl{Factoring.sound_undominated_iff}$, $\decl{Factoring.complete_undominated_iff}$, $\decl{Factoring.writeOnce_sorts_admission}$, $\decl{Evidence.not_bounded_and_defeasible}$, $\decl{Evidence.bounded_or_defeasible_of_provenanceThreshold}$, $\decl{Evidence.neither_iff}$, $\decl{Evidence.Worked.classes_of_examples}$, [@antoniou-2001; @modgil-prakken-2014] |
-| [cz](#p-cz){#rg-cz} | ev-faults | evidence | closed (mechanized) | $\decl{Evidence.strikes_or_contradicts}$, $\decl{Evidence.circularPart}$, $\decl{Evidence.shadowed}$, $\decl{Evidence.equivocal}$, $\decl{Evidence.unentailedPart}$, $\decl{Evidence.inflatedPart}$, $\decl{Evidence.accommodatedPart}$, $\decl{Evidence.identified_no_naming_fault}$, $\decl{Evidence.collision_not_union_closed}$, $\decl{Evidence.core_faultFree}$, $\decl{Evidence.core_greatest}$ |
-| [da](#p-da){#rg-da} | ev-split | evidence | closed (mechanized) | $\decl{Factoring.enduringVerifier_accepts_iff}$, $\decl{Factoring.enduringVerifier_accepts_iff_monotone}$, $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, [@genin-kelly-2017] |
-| [db](#p-db){#rg-db} | ev-flattening | evidence | closed (mechanized) | $\decl{Evidence.claim_iff_closure}$, $\decl{Evidence.roots_iff_parts}$ |
-| [dc](#p-dc){#rg-dc} | ev-closure | evidence | closed (mechanized) | $\decl{Evidence.standsOnSeeds_verifiable}$, $\decl{Evidence.Endures.standsOnSeeds_parts_full}$, $\decl{Log.Calculus.full_endures}$, $\decl{Factoring.characterization}$ |
-| [dd](#p-dd){#rg-dd} | ev-handoff | evidence | stipulated | — |
-| [de](#p-de){#rg-de} | future-work-engage | future work | stipulated | — |
-| [df](#p-df){#rg-df} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
-| [dg](#p-dg){#rg-dg} | fw-tree-records | future work | stipulated | — |
-| [dh](#p-dh){#rg-dh} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
-| [di](#p-di){#rg-di} | fw-crypto | future work | stipulated | — |
-| [dj](#p-dj){#rg-dj} | fw-crypto | future work | anonymous | — |
-| [dk](#p-dk){#rg-dk} | fw-distsys | future work | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
-| [dl](#p-dl){#rg-dl} | fw-distsys | future work | stipulated | — |
-| [dm](#p-dm){#rg-dm} | fw-distsys | future work | anonymous | — |
-| [dn](#p-dn){#rg-dn} | fw-db-kr | future work | anonymous | — |
-| [do](#p-do){#rg-do} | fw-epistemic | future work | anonymous | — |
-| [dp](#p-dp){#rg-dp} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.certifiable_lift_iff}$ |
-| [dq](#p-dq){#rg-dq} | fw-lifting | future work | stipulated | — |
-| [dr](#p-dr){#rg-dr} | fw-growth-model | future work | anonymous | — |
-| [ds](#p-ds){#rg-ds} | fw-security | future work | stipulated | — |
-| [dt](#p-dt){#rg-dt} | fw-engine | future work | anonymous | — |
-| [du](#p-du){#rg-du} | fw-law | future work | anonymous | — |
-| [dv](#p-dv){#rg-dv} | fw-companions | future work | stipulated | — |
-| [dw](#p-dw){#rg-dw} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
-| [dx](#p-dx){#rg-dx} | conclusion-engage | conclusion | stipulated | — |
-| [dy](#p-dy){#rg-dy} | concl-the-line-closed | conclusion | stipulated | — |
-| [dz](#p-dz){#rg-dz} | ack-write | acknowledgment | stipulated | — |
-| [ea](#p-ea){#rg-ea} | ack-write | acknowledgment | anonymous | — |
+| [cv](#p-cv){#rg-cv} | ev-defs | evidence | closed (mechanized) | $\decl{Evidence.Node}$, $\decl{Evidence.EvidenceRecord}$, $\decl{Evidence.classify}$, $\decl{Evidence.closed_iff_weakest_link}$ |
+| [cw](#p-cw){#rg-cw} | ev-running | evidence | closed (mechanized) | $\decl{Evidence.Worked.strip_grows}$, $\decl{Evidence.Worked.classes_of_examples}$, $\decl{Evidence.Worked.transposed_strike}$, $\decl{Evidence.Worked.contradiction}$, $\decl{Evidence.Worked.conjecture_defeasible}$, $\decl{Evidence/Premises.lean}$ |
+| [cx](#p-cx){#rg-cx} | ev-threshold | evidence | closed (mechanized) | $\decl{Evidence.provenanceThreshold_iff_reliedOn_determined}$, $\decl{Evidence.reliedOnClaim}$, $\decl{Factoring.owes_witness_iff}$ |
+| [cy](#p-cy){#rg-cy} | ev-grounding | evidence | closed (mechanized) | $\decl{Evidence.seeds_least}$, $\decl{Evidence.attainable_iff}$, $\decl{Evidence.closed_iff_weakest_link}$, $\decl{Evidence.owedCount_anti}$, $\decl{Evidence.owedCount_eq_zero_iff}$, $\decl{Evidence.distance_anti_evidence_of_provenanceThreshold}$, $\decl{Evidence.Endures.closed_endures}$, $\decl{Checks.lean}$, [@parno-2008] |
+| [cz](#p-cz){#rg-cz} | ev-admission | evidence | closed (mechanized) | $\decl{Factoring.undominated_iff}$, $\decl{Factoring.sound_undominated_iff}$, $\decl{Factoring.complete_undominated_iff}$, $\decl{Factoring.writeOnce_sorts_admission}$, $\decl{Evidence.not_bounded_and_defeasible}$, $\decl{Evidence.bounded_or_defeasible_of_provenanceThreshold}$, $\decl{Evidence.neither_iff}$, [@antoniou-2001; @modgil-prakken-2014] |
+| [da](#p-da){#rg-da} | ev-faults | evidence | closed (mechanized) | $\decl{Evidence.strikes_or_contradicts}$, $\decl{Evidence.circularPart}$, $\decl{Evidence.shadowed}$, $\decl{Evidence.equivocal}$, $\decl{Evidence.unentailedPart}$, $\decl{Evidence.inflatedPart}$, $\decl{Evidence.accommodatedPart}$, $\decl{Evidence.identified_no_naming_fault}$, $\decl{Evidence.collision_not_union_closed}$, $\decl{Evidence.core_faultFree}$, $\decl{Evidence.core_greatest}$ |
+| [db](#p-db){#rg-db} | ev-split | evidence | closed (mechanized) | $\decl{Factoring.enduringVerifier_accepts_iff}$, $\decl{Factoring.enduringVerifier_accepts_iff_monotone}$, $\decl{Factoring.characterization}$, $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, [@genin-kelly-2017] |
+| [dc](#p-dc){#rg-dc} | ev-flattening | evidence | closed (mechanized) | $\decl{Evidence.claim_iff_closure}$, $\decl{Evidence.roots_iff_parts}$ |
+| [dd](#p-dd){#rg-dd} | ev-closure | evidence | closed (mechanized) | $\decl{Evidence.standsOnSeeds_verifiable}$, $\decl{Evidence.Endures.standsOnSeeds_parts_full}$, $\decl{Log.Calculus.full_endures}$, $\decl{Factoring.characterization}$, $\decl{Factoring.once_graph_necessary}$ |
+| [de](#p-de){#rg-de} | ev-handoff | evidence | stipulated | — |
+| [df](#p-df){#rg-df} | future-work-engage | future work | stipulated | — |
+| [dg](#p-dg){#rg-dg} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
+| [dh](#p-dh){#rg-dh} | fw-tree-records | future work | stipulated | — |
+| [di](#p-di){#rg-di} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
+| [dj](#p-dj){#rg-dj} | fw-crypto | future work | stipulated | — |
+| [dk](#p-dk){#rg-dk} | fw-crypto | future work | anonymous | — |
+| [dl](#p-dl){#rg-dl} | fw-distsys | future work | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
+| [dm](#p-dm){#rg-dm} | fw-distsys | future work | stipulated | — |
+| [dn](#p-dn){#rg-dn} | fw-distsys | future work | anonymous | — |
+| [do](#p-do){#rg-do} | fw-db-kr | future work | anonymous | — |
+| [dp](#p-dp){#rg-dp} | fw-epistemic | future work | anonymous | — |
+| [dq](#p-dq){#rg-dq} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.certifiable_lift_iff}$ |
+| [dr](#p-dr){#rg-dr} | fw-lifting | future work | stipulated | — |
+| [ds](#p-ds){#rg-ds} | fw-growth-model | future work | anonymous | — |
+| [dt](#p-dt){#rg-dt} | fw-security | future work | stipulated | — |
+| [du](#p-du){#rg-du} | fw-engine | future work | anonymous | — |
+| [dv](#p-dv){#rg-dv} | fw-law | future work | anonymous | — |
+| [dw](#p-dw){#rg-dw} | fw-companions | future work | stipulated | — |
+| [dx](#p-dx){#rg-dx} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
+| [dy](#p-dy){#rg-dy} | conclusion-engage | conclusion | stipulated | — |
+| [dz](#p-dz){#rg-dz} | concl-the-line-closed | conclusion | stipulated | — |
+| [ea](#p-ea){#rg-ea} | ack-write | acknowledgment | stipulated | — |
+| [eb](#p-eb){#rg-eb} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
