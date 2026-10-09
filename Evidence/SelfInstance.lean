@@ -140,11 +140,13 @@ def claims : List (String × Grade) := [
   ("prac-godel", .vouched),  -- dn
   ("prac-handoff", .given),  -- do
   ("concl-instruction", .mechanized),  -- dp
-  ("concl-strength", .mechanized),  -- dq
-  ("concl-thesis", .vouched),  -- dr
-  ("concl-open", .given),  -- ds
-  ("ack-write", .given),  -- dt
-  ("ack-write", .anonymous)  -- du
+  ("concl-bounds", .reasoned),  -- dq
+  ("concl-path", .mechanized),  -- dr
+  ("concl-thesis", .vouched),  -- ds
+  ("concl-open", .given),  -- dt
+  ("concl-factoring", .reasoned),  -- du
+  ("ack-write", .given),  -- dv
+  ("ack-write", .anonymous)  -- dw
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the

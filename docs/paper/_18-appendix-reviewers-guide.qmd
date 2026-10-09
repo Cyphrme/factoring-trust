@@ -56,7 +56,7 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [ar](#p-ar){#rg-ar} | char-owners | characterization | closed (mechanized) | $\decl{Factoring.owes_iff_only_fails}$ |
 | [as](#p-as){#rg-as} | char-uniqueness | characterization | closed (mechanized) | $\decl{Factoring.verdictAt_local}$, $\decl{Factoring.Local.represents_unique}$, $\decl{Factoring.verdicts_iff_profile}$, [@birkhoff-1948; @ore-1944] |
 | [at](#p-at){#rg-at} | char-rank | characterization | closed (mechanized) | $\decl{Factoring.three_cover_unique}$, $\decl{Factoring.no_two_cover}$, $\decl{Effective.Profiles.owedBits_only}$, [@arora-barak-2009; @bun-2019] |
-| [au](#p-au){#rg-au} | char-cube | characterization | closed (mechanized) | $\decl{Factoring.three_cover_unique}$, $\decl{Factoring.no_two_cover}$, $\decl{Effective.Profiles.cube_realized}$, $\decl{Effective.Profiles.hidden_patterns}$, $\decl{Effective.Profiles.detClaim_exact}$, $\decl{Effective.Profiles.onTrue_exact}$, $\decl{Factoring.contextClaim_not_determined}$, $\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, $\decl{Factoring.isTip_not_monotone}$, [@turing-1936] |
+| [au](#p-au){#rg-au} | char-cube | characterization | closed (mechanized) | $\decl{Factoring.verdictAt_iff_live}$, $\decl{Factoring.three_cover_unique}$, $\decl{Factoring.no_two_cover}$, $\decl{Effective.Profiles.cube_realized}$, $\decl{Effective.Profiles.hidden_patterns}$, $\decl{Effective.Profiles.detClaim_exact}$, $\decl{Effective.Profiles.onTrue_exact}$, $\decl{Factoring.contextClaim_not_determined}$, $\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, $\decl{Factoring.isTip_not_monotone}$, [@turing-1936] |
 | [av](#p-av){#rg-av} | char-complete | characterization | closed (mechanized) | $\decl{Effective.Profiles.verification_complete}$, $\decl{Effective.Profiles.verdicts_complete}$, $\decl{Factoring.no_exact_rule}$, $\decl{Factoring.oracle_certifiable_iff}$ |
 | [aw](#p-aw){#rg-aw} | char-three | characterization | closed (reasoning) | $\decl{Effective.Necessity.drop_permanence}$, $\decl{Effective.Necessity.drop_checkability}$, $\decl{Effective.Necessity.context_factor_live}$, $\decl{Effective.Profiles.cube_realized}$, $\decl{Factoring.no_two_cover}$, $\decl{Factoring.three_cover_unique}$, $\decl{Factoring.unique_fibred}$, $\decl{Effective.verifiable_iff_isOpen}$ |
 | [ax](#p-ax){#rg-ax} | char-error | characterization | closed (reasoning) | — |
@@ -129,11 +129,13 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dm](#p-dm){#rg-dm} | prac-pinned | practice | closed (reasoning) | $\decl{Checks.AxiomScan.allowed}$, $\decl{Checks.lean}$, $\decl{Checks/CorePath.lean}$ |
 | [dn](#p-dn){#rg-dn} | prac-godel | practice | cited | [@godel-1931; @thompson-1984] |
 | [do](#p-do){#rg-do} | prac-handoff | practice | stipulated | — |
-| [dp](#p-dp){#rg-dp} | concl-instruction | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.growth_face}$ |
-| [dq](#p-dq){#rg-dq} | concl-strength | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.characterization_given}$, $\decl{Factoring.verdictAt_iff_nothing_owed}$, $\decl{Effective.Profiles.verification_complete}$, $\decl{Factoring.writeOnce_iff}$, $\decl{Factoring.verdictAt_local}$, $\decl{Factoring.three_cover_unique}$, $\decl{Effective.Profiles.cube_realized}$, $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, $\decl{Factoring.cert_mono_eq_once}$, $\decl{Log.BoundaryIff.boundary_iff}$, $\decl{Factoring.Term.sound}$, $\decl{Factoring.once_rule_best}$, $\decl{Log.Calculus.exact_presentation}$, $\decl{Evidence.attainable_iff}$, $\decl{Evidence.standsOnSeeds_verifiable}$ |
-| [dr](#p-dr){#rg-dr} | concl-thesis | conclusion | cited | $\decl{Effective.verifiable_iff_isOpen}$, $\decl{Factoring.enduringVerifier_accepts_iff}$, $\decl{Effective.characterization}$, $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.unique_fibred}$, $\decl{Factoring.Local.represents_unique}$, [@church-1936; @sieg-2008; @genin-kelly-2017; @gandy-1980] |
-| [ds](#p-ds){#rg-ds} | concl-open | conclusion | stipulated | — |
-| [dt](#p-dt){#rg-dt} | ack-write | acknowledgment | stipulated | — |
-| [du](#p-du){#rg-du} | ack-write | acknowledgment | anonymous | — |
+| [dp](#p-dp){#rg-dp} | concl-instruction | conclusion | closed (mechanized) | $\decl{Factoring.verdictAt_iff_nothing_owed}$, $\decl{Factoring.owes_iff_only_fails}$ |
+| [dq](#p-dq){#rg-dq} | concl-bounds | conclusion | closed (reasoning) | $\decl{Effective.Profiles.verification_complete}$, $\decl{Factoring.no_exact_rule}$, $\decl{Factoring.oracle_certifiable_iff}$ |
+| [dr](#p-dr){#rg-dr} | concl-path | conclusion | closed (mechanized) | $\decl{Factoring.determination_face}$, $\decl{Factoring.stratum_face}$, $\decl{Factoring.growth_face}$, $\decl{Factoring.verdictAt_iff_live}$ |
+| [ds](#p-ds){#rg-ds} | concl-thesis | conclusion | cited | $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.unique_fibred}$, $\decl{Effective.verifiable_iff_isOpen}$, [@turing-1936; @kleene-1952; @sieg-2008; @gandy-1980] |
+| [dt](#p-dt){#rg-dt} | concl-open | conclusion | stipulated | — |
+| [du](#p-du){#rg-du} | concl-factoring | conclusion | closed (reasoning) | $\decl{Factoring.verdictAt_iff_live}$, $\decl{Factoring.three_cover_unique}$ |
+| [dv](#p-dv){#rg-dv} | ack-write | acknowledgment | stipulated | — |
+| [dw](#p-dw){#rg-dw} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
