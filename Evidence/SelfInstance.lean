@@ -153,13 +153,14 @@ def claims : List (String × Grade) := [
   ("ack-write", .anonymous),  -- dy
   ("a-grant-one", .mechanized),  -- dz
   ("a-binding", .mechanized),  -- ea
-  ("asm-transfer", .reasoned),  -- eb
+  ("asm-transfer", .anonymous),  -- eb
   ("a-grant-two", .reasoned),  -- ec
   ("asm-count-kinds", .mechanized),  -- ed
   ("asm-openers", .reasoned),  -- ee
-  ("asm-polynomial", .reasoned),  -- ef
-  ("a-table", .reasoned),  -- eg
-  ("a-forced", .mechanized)  -- eh
+  ("asm-structural", .mechanized),  -- ef
+  ("asm-polynomial", .reasoned),  -- eg
+  ("a-table", .reasoned),  -- eh
+  ("a-forced", .mechanized)  -- ei
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -176,15 +177,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 138 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 139 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (22, 5, 111, 0)
+def machineTally : Nat × Nat × Nat × Nat := (22, 6, 111, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (22, 5, 18, 93)
+def readerTally : Nat × Nat × Nat × Nat := (22, 6, 18, 93)
 
-/-- **The verdict on the paper at its commit**, over its 138 claims:
+/-- **The verdict on the paper at its commit**, over its 139 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
