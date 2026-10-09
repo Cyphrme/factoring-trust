@@ -138,27 +138,28 @@ def claims : List (String × Grade) := [
   ("prac-table", .vouched),  -- dj
   ("prac-placed", .reasoned),  -- dk
   ("prac-self", .mechanized),  -- dl
-  ("prac-trace", .mechanized),  -- dm
-  ("prac-pinned", .reasoned),  -- dn
-  ("prac-godel", .vouched),  -- do
-  ("prac-handoff", .given),  -- dp
-  ("concl-instruction", .mechanized),  -- dq
-  ("concl-bounds", .reasoned),  -- dr
-  ("concl-path", .mechanized),  -- ds
-  ("concl-thesis", .vouched),  -- dt
-  ("concl-open", .given),  -- du
-  ("concl-factoring", .reasoned),  -- dv
-  ("ack-write", .given),  -- dw
-  ("ack-write", .anonymous),  -- dx
-  ("a-grant-one", .mechanized),  -- dy
-  ("a-binding", .mechanized),  -- dz
-  ("asm-transfer", .reasoned),  -- ea
-  ("a-grant-two", .reasoned),  -- eb
-  ("asm-count-kinds", .mechanized),  -- ec
-  ("asm-openers", .reasoned),  -- ed
-  ("asm-polynomial", .reasoned),  -- ee
-  ("a-table", .reasoned),  -- ef
-  ("a-forced", .reasoned)  -- eg
+  ("prac-verdict", .mechanized),  -- dm
+  ("prac-trace", .mechanized),  -- dn
+  ("prac-pinned", .reasoned),  -- do
+  ("prac-godel", .vouched),  -- dp
+  ("prac-handoff", .given),  -- dq
+  ("concl-instruction", .mechanized),  -- dr
+  ("concl-bounds", .reasoned),  -- ds
+  ("concl-path", .mechanized),  -- dt
+  ("concl-thesis", .vouched),  -- du
+  ("concl-open", .given),  -- dv
+  ("concl-factoring", .reasoned),  -- dw
+  ("ack-write", .given),  -- dx
+  ("ack-write", .anonymous),  -- dy
+  ("a-grant-one", .mechanized),  -- dz
+  ("a-binding", .mechanized),  -- ea
+  ("asm-transfer", .reasoned),  -- eb
+  ("a-grant-two", .reasoned),  -- ec
+  ("asm-count-kinds", .mechanized),  -- ed
+  ("asm-openers", .reasoned),  -- ee
+  ("asm-polynomial", .reasoned),  -- ef
+  ("a-table", .reasoned),  -- eg
+  ("a-forced", .reasoned)  -- eh
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -175,15 +176,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 137 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 138 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (22, 5, 110, 0)
+def machineTally : Nat × Nat × Nat × Nat := (22, 5, 111, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (22, 5, 18, 92)
+def readerTally : Nat × Nat × Nat × Nat := (22, 5, 18, 93)
 
-/-- **The verdict on the paper at its commit**, over its 137 claims:
+/-- **The verdict on the paper at its commit**, over its 138 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
