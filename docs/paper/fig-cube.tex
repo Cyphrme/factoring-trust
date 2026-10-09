@@ -156,7 +156,7 @@
     \draw[eG] (t000) -- (t010) (t100) -- (t110) (t001) -- (t011) (t101) -- (t111);
     \draw[eM] (t000) -- (t001) (t100) -- (t101) (t010) -- (t011) (t110) -- (t111);
     \foreach \v in {t000,t100,t010,t001,t110,t101,t011,t111} \node[vdot] at (\v) {};
-    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\lD\lG\lM$};
+    \node[vl, anchor=east, xshift=-0.45cm, align=center] at (t000) {$\Lambda$};
     \node[vl, anchor=east, xshift=-2pt, align=center] at (t100) {$\lG\lM$};
     \node[vl, anchor=north west, xshift=1pt, align=center] at (t010) {$\lD\lM$};
     \node[vl, anchor=west, xshift=2pt, align=center] at (t001) {$\lD\lG$};
@@ -166,8 +166,8 @@
     \node[vl, anchor=south, yshift=2pt, align=center] at (t111) {$\varnothing$};
     \node[lbl, rotate=90, align=center, font=\scriptsize] at (3.05,1.8) {context\\hidden};
     \draw[draw=none] (t000) -- (t100) node[pos=0.5, below, sloped, ftD, font=\scriptsize\bfseries, inner sep=2pt] {CAP};
-    \draw[draw=none] (t000) -- (t010) node[pos=0.5, right, ftG, font=\scriptsize\bfseries, inner sep=3pt] {Rice};
-    \draw[draw=none] (t000) -- (t001) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
+    \node[ftG, font=\scriptsize\bfseries, anchor=east, inner sep=1pt] at (-0.5,0.9) {Rice};
+    \draw[draw=none] (0.35,-0.42) -- (2.68,1.00) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
     \node[lbl, anchor=north east, xshift=-0.45cm, yshift=-0.2cm, align=right] at (t000) {the verifier as it is};
     \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {the omniscient snapshot};
   \end{scope}
@@ -183,7 +183,7 @@
       $\lG\lM$ & \cR, \sS, \gG\\
       $\lD\lM$ & \cH, \sO, \gG\\
       $\lD\lG$ & \cH, \sS, \gE\\
-      $\lD\lG\lM$ & \cH, \sS, \gG\\
+      $\Lambda$ & \cH, \sS, \gG\\
     \end{tabular}};
 
   % ======== the five verification classes: verdicts on the hidden face ========
