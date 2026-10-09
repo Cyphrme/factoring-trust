@@ -133,7 +133,7 @@ def claims : List (String × Grade) := [
   ("laws-handoff", .given),  -- dg
   ("prac-engage", .given),  -- dh
   ("prac-table", .vouched),  -- di
-  ("prac-placed", .vouched),  -- dj
+  ("prac-placed", .reasoned),  -- dj
   ("prac-self", .mechanized),  -- dk
   ("prac-trace", .mechanized),  -- dl
   ("prac-pinned", .reasoned),  -- dm
