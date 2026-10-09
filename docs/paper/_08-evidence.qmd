@@ -1,0 +1,75 @@
+# What artifacts stand on {#sec-evidence}
+
+@sec-calculus handed over the pointer, $\wedge$: a claim that cites earlier claims relies on all of them. Read across many claims, the pointer builds a closure. The claim in focus $m$ is your goal, and its closure $\downarrow m$ is everything the goal stands on: an answered goal becomes an input to the next through the pointer. This section asks what that closure must hold for the goal to verify for good.$\claim{ev-engage}$
+<!-- obl:ev-engage final:directive -->
+
+::: {#def-evidence}
+## The evidence record
+$\decl{Evidence.Node}$$\decl{Evidence.EvidenceRecord}$$\decl{Evidence.classify}$ A *part* is a leaf, a declared seed or not, or derived: a payload with its inputs. A finite set of roots $R$ stands on $\downarrow R$, everything beneath it; an artifact is the one-root case. The *evidence record* $\sigma$ holds vouches and corroborations of parts and grows by inclusion. At $\sigma$ each part has a grade $g_\sigma$: $\textsc{given}$ (a seed), $\textsc{anonymous}$, $\textsc{vouched}$ or $\textsc{closed}$. $R$ *stands on its seeds*, $\mathrm{Stands}_\sigma(R)$, when every part of $\downarrow R$ outside the seeds $G$ is closed, and meets *the provenance threshold*, $\mathrm{Prov}_\sigma(R)$, when every such part is vouched or closed.
+:::
+
+The evidence record is a record growing by inclusion, so the general results read it directly; no second calculus is needed. A running closure shows the definitions at work: a lemma proved from an axiom, an observation admitted as a presumption, and a conclusion drawn from both. Vouched for the observation and the conclusion only, it falls short of the threshold, since the lemma is anonymous; once the lemma is vouched it meets the threshold but does not stand on its seeds; corroborated throughout, it stands on its seeds; and a later vouch refuting the observation leaves it standing on its seeds and struck$\decl{Evidence.Worked.classes_of_examples}$$\decl{Evidence.Worked.strip_grows}$.$\claim{ev-defs}$
+<!-- obl:ev-defs final:proved/machine via:Evidence.Node, Evidence.EvidenceRecord, Evidence.classify, Evidence.Worked.classes_of_examples, Evidence.Worked.strip_grows, Evidence/Premises.lean (the four strips, below the threshold through struck) -->
+
+::: {#thm-threshold}
+## The threshold, characterized
+$\decl{Evidence.provenanceThreshold_iff_reliedOn_determined}$ Given two distinct parties, $\mathrm{Prov}_{\sigma_0}(R)$ holds exactly when every derived part of $\downarrow R$ is well formed and, for every part of $\downarrow R$ outside the seeds, the party relied on, the one the record names or else the one the world holds, is determined from $\sigma_0$ on.
+:::
+
+The threshold is trust owed one level up: below it, who is relied on is context the record does not fix, and so owes a witness. The theorem characterizes the threshold without forcing it; given and closed are the forced grades.$\claim{ev-threshold}$
+<!-- obl:ev-threshold final:proved/machine via:Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim -->
+
+::: {#thm-grounding}
+## Grounding
+$\decl{Evidence.seeds_least}$$\decl{Evidence.attainable_iff}$ At every $\sigma$, every seed of $\downarrow R$ is open. Some $\sigma$ brings $R$ to stand on its seeds exactly when no undeclared leaf lies beneath $R$, every derived part is well formed and passes its closing check, and, if any part is derived, the policy admits a voucher and a corroborator; and then some $\sigma$ leaves open exactly the seeds.
+:::
+
+The seeds are the least the open surface can be. A part is closed exactly when it is not a seed and everything beneath it is a seed or passes its own checks$\decl{Evidence.closed_iff_weakest_link}$: the weakest link. Past the threshold the owed count $d_\sigma(R)$ only falls as evidence grows, and it is zero exactly when $R$ stands on its seeds$\decl{Evidence.distance_anti_evidence_of_provenanceThreshold}$$\decl{Evidence.owedCount_eq_zero_iff}$. When the payloads are terms of the calculus and the closing check is "owes nothing", at a stratum as in @thm-calc-sound, a closed part carries a claim certifiable and monotone, so verifiable for good$\decl{Evidence.Endures.closed_endures}$.$\claim{ev-grounding}$
+<!-- obl:ev-grounding final:proved/machine via:Evidence.seeds_least, Evidence.attainable_iff, Evidence.closed_iff_weakest_link, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.owedCount_eq_zero_iff, Evidence.Endures.closed_endures -->
+
+What the record does not fix can be admitted in two ways, and where every record leaves some world open, the sound undominated way to admit is to admit what the record entails, and the complete undominated way is to admit what it has not refuted$\decl{Factoring.sound_undominated_iff}$$\decl{Factoring.complete_undominated_iff}$.
+
+::: {#thm-admission}
+## Write-once, at the two modes
+$\decl{Factoring.writeOnce_sorts_admission}$ At the oracle, at the identity commitment, where growth only shuts worlds out, admitting what the record entails verifies for good, and admitting what it has not refuted verifies for good exactly when no growth refutes it.
+:::
+
+So a derived part is admitted either as entailed or as a presumption kept until refuted. Read over the closure, $R$ is $\mathrm{Bounded}(R)$ when every part is a seed or entailed, and $\mathrm{Defeasible}(R)$ when some part is a presumption. The two are exclusive$\decl{Evidence.not_bounded_and_defeasible}$ and cover every $R$ past the threshold$\decl{Evidence.bounded_or_defeasible_of_provenanceThreshold}$; below it lies the third case, an undeclared leaf with no presumption$\decl{Evidence.neither_iff}$. The classes correspond to defeasible logic's definite provability and to ASPIC+'s strict and firm [@antoniou-2001; @modgil-prakken-2014]. In the running closure, the lemma alone is bounded, and the conclusion is defeasible through the observation.$\claim{ev-admission}$
+<!-- obl:ev-admission final:proved/machine via:Factoring.sound_undominated_iff, Factoring.complete_undominated_iff, Factoring.writeOnce_sorts_admission, Evidence.not_bounded_and_defeasible, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.neither_iff, Evidence.Worked.classes_of_examples; credits antoniou-2001, modgil-prakken-2014 -->
+
+::: {#thm-strikes}
+## Refutation strikes or contradicts
+$\decl{Evidence.strikes_or_contradicts}$ If $\mathrm{Prov}_{\sigma_0}(R)$, then at every $\sigma$ an admitted refutation of any part of $\downarrow R$ either strikes, falling on a part with a presumption beneath it, or contradicts, falling on a bounded part.
+:::
+
+No refutation vanishes past the threshold. Six faults are decided from the record, each an existential over the same closure that exhibits its failing part: circular, a part resting on one bearing its own name; shadowed and equivocal, two parts sharing a name; unentailed, a step the domain's check refuses; inflated, an asserted grade above the computed one; and accommodated, a confirmation of a presumption that reads a presumption beneath it. Where a part's name is its content, the three naming faults vanish$\decl{Evidence.identified_no_naming_fault}$. Name collisions are not local: two closures free of them can collide when joined$\decl{Evidence.collision_not_union_closed}$. For the local checks, the roots whose closures pass form the greatest fault-free core$\decl{Evidence.core_faultFree}$$\decl{Evidence.core_greatest}$.$\claim{ev-faults}$
+<!-- obl:ev-faults final:proved/machine via:Evidence.strikes_or_contradicts, Evidence.circularPart, Evidence.shadowed, Evidence.equivocal, Evidence.unentailedPart, Evidence.inflatedPart, Evidence.accommodatedPart, Evidence.identified_no_naming_fault, Evidence.collision_not_union_closed, Evidence.core_faultFree, Evidence.core_greatest -->
+
+The two builds close here. The verifier the characterization builds already has the closure's shape.
+
+::: {#thm-anchor-split}
+## The anchor split
+$\decl{Factoring.enduringVerifier_accepts_iff}$$\decl{Factoring.enduringVerifier_accepts_iff_monotone}$ Let $\chi$ certify $\varphi$. Over any growth and any commitment, the enduring verifier built from $\chi$ accepts at $\kappa x$ exactly when some record $x_0$ with $x_0\rightsquigarrow x$ has $\varphi(x_0,z)$; for $\varphi\in\mathsf M$, exactly when $\varphi(x,z)$.
+:::
+
+The anchor $x_0$ points back, and the extension proof is the new information. The extension check's soundness is used here alone, to read an accepted extension as growth. Genin and Kelly's verifier for the open claims accepts once the information state entails the claim [@genin-kelly-2017]; this is that construction read through a commitment. The division into anchor and extension exists because the verifier holds only the commitment. At the anchor the split fails in exactly three ways, the faces of @sec-repair: the claim owes a witness if it reads the context there, a voucher if it cannot be checked there, and a watcher if the extension can undo it.$\claim{ev-split}$
+<!-- obl:ev-split final:proved/machine via:Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face; credit genin-kelly-2017 (read) -->
+
+::: {#thm-flattening}
+## Flattening
+$\decl{Evidence.claim_iff_closure}$$\decl{Evidence.roots_iff_parts}$ Let a part's claim be its own content $\nu_m$ together with, by the pointer, every input's claim. Then $\mathrm{claim}(m)\iff\bigwedge_{n\in\downarrow m}\nu_n$, and $\bigwedge_{r\in R}\mathrm{claim}(r)\iff\bigwedge_{n\in\downarrow R}\nu_n$.
+:::
+
+A part shared by two roots counts once. A closure is one claim, the conjunction of what each part adds.$\claim{ev-flattening}$
+<!-- obl:ev-flattening final:proved/machine via:Evidence.claim_iff_closure, Evidence.roots_iff_parts -->
+
+::: {#thm-closure}
+## The closure verifies for good
+$\decl{Evidence.standsOnSeeds_verifiable}$ At the log, let $\Gamma$ be closed, with $\mathsf C$ closed under $\vee$, the graph of $\rightsquigarrow^{*}$ certifiable, and $\Gamma$ computing $\kappa$ and deciding $E$. Let the payloads be terms of the calculus and the closing check "owes nothing". If $\mathrm{Stands}_\sigma(R)$ and some part of $\downarrow R$ is derived, then, at any context $z$, $\bigwedge_{r\in R}\mathrm{claim}(r)$ verifies for good.
+:::
+
+Each part's term owes nothing$\decl{Evidence.Endures.standsOnSeeds_parts_full}$, so each claim is certifiable and monotone (@sec-calculus); the finite conjunction stays both, and the characterization finishes. The closure's claim is assembled part by part from claims that owe nothing, and the verifier for it is the anchor split's.$\claim{ev-closure}$
+<!-- obl:ev-closure final:proved/machine via:Evidence.standsOnSeeds_verifiable, Evidence.Endures.standsOnSeeds_parts_full, Log.Calculus.full_endures, Factoring.characterization -->
+
+@sec-laws receives the two builds, the log's and the evidence record's, closed into one model.$\claim{ev-handoff}$
+<!-- obl:ev-handoff final:directive -->
