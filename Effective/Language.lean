@@ -1,4 +1,5 @@
 import Effective.NonCertifiable
+import Effective.NormalForm
 import Effective.Profiles
 import Log.Calculus
 
@@ -30,7 +31,12 @@ identity fold and, for tests, partial recursive programs run for as many
 steps as the certificate gives, so that every claim certifiable given the
 context is a program atom (`codeLang_complete`), and the calculus's
 `exact_presentation` holds at this stratum non-vacuously
-(`exact_presentation_computable`).
+(`exact_presentation_computable`). The terms typed full are then exactly the
+claims certifiable from the record and monotone (`class_equation`), and at a
+commitment the stratum computes and decides, exactly the claims that verify
+for good (`class_equation_verifiable`); a closing check that reads only the
+calculated type and is sound can therefore pass nothing short of full
+(`owesNothing_forced`).
 
 Two examples are written in it, and their types are calculated, not
 proved: "some entry is `e₀`" is ◆ of the last entry's
@@ -311,5 +317,59 @@ theorem owesNothing_forced (c : Profile → Bool)
   obtain rfl := hg.mp hgiven
   obtain rfl := hm.mp hmono
   rfl
+
+/-! ### The class equation
+
+The calculus is an instance of the characterization, and exactly so. The
+terms typed full (`Profile.full`: determined, given, monotone) over the
+complete language `codeLang` write exactly the claims that are certifiable
+from the record and monotone, the two conditions of the characterization.
+The inclusion `⊆` is soundness: a term typed full writes a claim that
+endures (`Log.Calculus.full_endures`). The inclusion `⊇` is the complete
+language's exact presentation (`exact_presentation_computable`): a
+certifiable, monotone claim has a presentation whose calculated type is its
+profile, and certifiability splits into determination and givenness
+(`Effective.Profiles.cert_iff_det_given`), so that profile is full. At a
+commitment the stratum computes and whose extension check it decides, those
+conditions are exactly verifying for good (`Factoring.characterization`),
+so the terms typed full are exactly the claims that verify for good. -/
+
+/-- **The class equation.** At the computable stratum over the log, the
+    claims written by terms typed full are exactly the claims certifiable
+    from the record and monotone. -/
+theorem class_equation [Nonempty X] (φ : Claim Entry X) :
+    (∃ t : Term (foldHost (codeLang (Entry := Entry) (X := X)) computable_closed),
+        t.ty = Profile.full ∧ t.den = φ) ↔
+      Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ∧
+        Monotone (prefixGrowth Entry) φ := by
+  constructor
+  · rintro ⟨t, hfull, rfl⟩
+    exact full_endures computable_closed Connectives.computable_decOr
+      NormalForm.prefix_graph_certifiable t hfull
+  · rintro ⟨hc, hm⟩
+    obtain ⟨hd, hg⟩ := Profiles.cert_iff_det_given.mp hc
+    obtain ⟨t, hden, hD, hG, hM⟩ := exact_presentation_computable (Entry := Entry) φ
+    refine ⟨t, ?_, hden⟩
+    have h1 := hD.mp hd
+    have h2 := hG.mp hg
+    have h3 := hM.mp hm
+    cases hty : t.ty
+    simp_all
+
+/-- **The class equation with the characterization.** At any commitment
+    whose map the stratum computes and whose extension check it decides,
+    the claims written by terms typed full are exactly the claims that
+    verify for good. -/
+theorem class_equation_verifiable [Nonempty X] {Comm : Type} [Primcodable Comm]
+    (Γ : Commitment (prefixGrowth Entry) Comm) (eπ : computable.Enc Γ.VCProof)
+    (hC : computable.Fn (inferInstance : Primcodable (Record Entry))
+      (inferInstance : Primcodable Comm) Γ.C)
+    (hVC : computable.Dec (computable.prod inferInstance (computable.prod inferInstance eπ))
+      (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : Claim Entry X) :
+    (∃ t : Term (foldHost (codeLang (Entry := Entry) (X := X)) computable_closed),
+        t.ty = Profile.full ∧ t.den = φ) ↔
+      Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ :=
+  (class_equation φ).trans (Factoring.characterization computable_closed Γ eπ hC hVC φ).symm
 
 end Effective.Language
