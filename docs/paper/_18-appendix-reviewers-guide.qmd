@@ -138,5 +138,14 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dv](#p-dv){#rg-dv} | concl-factoring | conclusion | closed (reasoning) | $\decl{Factoring.verdictAt_iff_live}$, $\decl{Factoring.three_cover_unique}$ |
 | [dw](#p-dw){#rg-dw} | ack-write | acknowledgment | stipulated | — |
 | [dx](#p-dx){#rg-dx} | ack-write | acknowledgment | anonymous | — |
+| [dy](#p-dy){#rg-dy} | a-grant-one | _A-foundation | closed (mechanized) | $\decl{Factoring.Commitment.sound}$, $\decl{Factoring.collisionCommitment}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.enduringVerifier_sound_or_ungrown}$ |
+| [dz](#p-dz){#rg-dz} | a-binding | _A-foundation | closed (mechanized) | $\decl{Factoring.binding_iff_nbhd_separates}$, $\decl{Factoring.binding_iff_antisymm}$, $\decl{Factoring.every_commitment_binds}$, $\decl{Factoring.prefix_commitment_binds}$, $\decl{Factoring.binding_needed}$, $\decl{Factoring.ker_nbhd}$, $\decl{Factoring.nbhdCommitment}$ |
+| [ea](#p-ea){#rg-ea} | asm-transfer | _A-foundation | closed (reasoning) | $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$, $\decl{Factoring.enduringVerifier_sound_or_ungrown}$, $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$, $\decl{Factoring.Verifiable.certifiable}$, [@barbosa-et-al-2024; @chase-meiklejohn-2016; @rogaway-2006] |
+| [eb](#p-eb){#rg-eb} | a-grant-two | _A-foundation | closed (reasoning) | $\decl{Factoring.Verifiable}$ |
+| [ec](#p-ec){#rg-ec} | asm-count-kinds | _A-foundation | closed (mechanized) | $\decl{Checks.lean}$, $\decl{Checks/Hypotheses.lean}$ |
+| [ed](#p-ed){#rg-ed} | asm-openers | _A-foundation | closed (reasoning) | — |
+| [ee](#p-ee){#rg-ee} | asm-polynomial | _A-foundation | closed (reasoning) | $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
+| [ef](#p-ef){#rg-ef} | a-table | _A-foundation | closed (reasoning) | $\decl{Factoring.Verifiable.collapse}$, $\decl{Factoring.Certifiable.determined}$, $\decl{Factoring.binding_iff_nbhd_separates}$, $\decl{Factoring.ker_nbhd}$, $\decl{Factoring.subsingleton_context_trivializes}$, $\decl{Factoring.writeOnce_iff}$, $\decl{Core/Parameters/Signature.lean}$ |
+| [eg](#p-eg){#rg-eg} | a-forced | _A-foundation | closed (reasoning) | $\decl{Factoring.unique_fibred}$, $\decl{Factoring.non_crossing}$, $\decl{Factoring.snapshot}$, $\decl{Factoring.oracle_certifiable_iff}$, $\decl{Factoring.certifiable_iff_det_given_at}$, $\decl{Factoring.characterization}$ |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

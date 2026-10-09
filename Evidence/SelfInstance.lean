@@ -147,7 +147,16 @@ def claims : List (String × Grade) := [
   ("concl-open", .given),  -- du
   ("concl-factoring", .reasoned),  -- dv
   ("ack-write", .given),  -- dw
-  ("ack-write", .anonymous)  -- dx
+  ("ack-write", .anonymous),  -- dx
+  ("a-grant-one", .mechanized),  -- dy
+  ("a-binding", .mechanized),  -- dz
+  ("asm-transfer", .reasoned),  -- ea
+  ("a-grant-two", .reasoned),  -- eb
+  ("asm-count-kinds", .mechanized),  -- ec
+  ("asm-openers", .reasoned),  -- ed
+  ("asm-polynomial", .reasoned),  -- ee
+  ("a-table", .reasoned),  -- ef
+  ("a-forced", .reasoned)  -- eg
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
