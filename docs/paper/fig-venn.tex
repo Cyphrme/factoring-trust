@@ -1,29 +1,32 @@
-% fig-venn: the claim never moves; the setting does. Two panels of the same
-% Venn, the worked claim's dot at the same place in both: (a) all three
-% circles live, (b) circle C lifted. An arrow between the panels carries the
-% move and, beneath it, the alternative of trusting a party. A key row gives
-% the same mechanism for all three circles. Only incidence carries meaning.
-% Drawn at final size, 17.6 x 9.6 cm (the 17.6 x 9.0 cm design extended
-% downward by 0.6 cm for the key row), for figure*; never scaled. Brief
-% coordinates are kept as drawn; the key row occupies y in [-0.6, 0.6].
-% Every element names its deciding declaration in a comment beside it.
-% Needs no TikZ library beyond arrows.meta.
+% fig-venn: the claim never moves; what the setting asks does. Panel (a) is
+% the verifier as it is, all three circles asked, with the worked claim phi
+% outside C. From (a) the exit at C splits two ways: (b) C not asked, where
+% phi verifies, and (c) C still asked, where phi is accepted only on a
+% voucher's word. Each circle's label gives what lies inside, what lies
+% outside and the party it owes, and the move that drops the circle. Only
+% incidence carries meaning. Drawn at final size, 17.6 x 10.2 cm, for
+% figure*; never scaled. Every element names its deciding declaration in a
+% comment beside it. Needs no TikZ library beyond arrows.meta.
 %
 % CAPTION (draft for the composer, not drawn; the composer sets the register):
 % (1) Panel (a) is the verifier as it is, at its own stratum along growth:
 %     verifying there is verifying for good, and the shaded centre is the
-%     characterization (Factoring.characterization). Panel (b) is another
-%     setting. In general a claim verifies at a setting exactly when it lies
-%     inside every circle the setting leaves live (the representation,
-%     verdictAt_iff_live).
+%     characterization (Factoring.characterization). Panels (b) and (c) are
+%     other settings. In general a claim verifies at a setting exactly when
+%     it lies inside every circle the setting asks (the representation,
+%     verdictAt_iff_live). Unbounded checking is the model's oracle stratum.
+%     Lifting a circle changes what is asked, not what the claim owes: phi
+%     owes a voucher at every setting, but at (b) no asked circle is one it
+%     lies outside (Owes is setting-free; verdictAt_iff_nothing_owed).
 % (2) The law holds at admissible settings (Setting.Premises), while each
-%     circle's impossibility holds without those premises (determination_face,
+%     circle's impossibility holds with fewer premises (determination_face,
 %     stratum_face, growth_face). The claim phi, "some build in the record
 %     never finishes", is read at the computable stratum over a log
 %     (Effective.Profiles.detClaim_exact).
 % (3) The third exit: change the claim, moving it inside the circle
 %     (repair_determination, repair_certifiable, repair_monotone). D and M
-%     have best such changes; C has none (Section 5).
+%     have best such changes; C has none at Delta^0_1 (Section 5;
+%     Effective.NoBestRepair.no_least_above_given).
 % (4) Every cell of the diagram is inhabited at Delta^0_1, and a claim's cell
 %     decides all its verdicts (cube_realized, verification_complete).
 %     Ordered by owing more, the eight cells are the cube 2^Lambda.
@@ -40,110 +43,111 @@
     sD/.style={solid},
     sC/.style={dash pattern=on 2.2pt off 1.4pt},
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
-    live/.style={line width=1.2pt},
-    lifted/.style={line width=0.5pt, draw=black!30},
+    asked/.style={line width=1.2pt},
+    dropped/.style={line width=0.5pt, draw=black!30},
     claim/.style={circle, fill=black, inner sep=0pt, minimum size=4pt},
     lbl/.style={inner sep=1pt},
+    exit/.style={line width=1.0pt, -{Stealth[length=5pt]}},
   }
+  % Line 1 of a circle label: 8 pt bold, in the circle's colour.
+  \newcommand\figvennhead[2]{{\fontsize{8}{9.6}\selectfont\bfseries\textcolor{#1}{#2}}}
   % Canvas, fixed: never let content grow the figure.
-  \path[use as bounding box] (0,-0.6) rectangle (17.6,9.0);
+  \path[use as bounding box] (0,0) rectangle (17.6,10.2);
 
-  % ---- Title [verdictAt_iff_live; verdictC; Owes, owes_iff_only_fails]
-  \node[f9b, lbl] (t1) at (8.8,8.55)
-    {A claim verifies where it lies inside every live circle.};
-  \node[f9b, lbl] (t2) at (8.8,8.15)
-    {A circle it lies outside is lifted by its move, checked and owing nobody, or kept live and trusted to its party.};
+  % ---- Title [line 1: verdictAt_iff_live; line 2: characterization with
+  % certifiable_iff_det_given_at; "exactly these three": factoring_forced,
+  % three_cover_unique]
+  \node[f9b, lbl] (t1) at (8.8,9.95)
+    {At each setting, a claim verifies exactly when it lies inside every circle the setting asks.};
+  \node[f9b, lbl] (t2) at (8.8,9.55)
+    {Asked all three, it verifies for good exactly when it is determined, certifiable given the context, and monotone: exactly these three.};
 
   % ================= Panel (a): the verifier as it is =================
-  \node[f8b, lbl, anchor=west] (ta) at (0.4,7.55)
-    {(a) the verifier as it is: D, C, M all live};
-  % Shading: the triple intersection [characterization; verdictAt_iff_live at S = DCM]
-  % Each centre lies on the other two circles, so the triple intersection is
-  % the Reuleaux triangle on the three centres, drawn as three arcs (nested
-  % clips do not survive every SVG renderer).
-  \fill[black!16] (3.4,4.6) arc[start angle=120, end angle=60, radius=2.0]
+  \node[f8b, lbl, anchor=west] (ta) at (0.4,8.75)
+    {(a) the verifier as it is: all three asked};% Setting.liveAt: all three
+  % Shading: the triple intersection [characterization; verdictAt_iff_live at
+  % S = DCM]. Each centre lies on the other two circles, so the triple
+  % intersection is the Reuleaux triangle on the three centres, drawn as
+  % three arcs (nested clips do not survive every SVG renderer).
+  \fill[black!16] (3.4,5.0) arc[start angle=120, end angle=60, radius=2.0]
     arc[start angle=0, end angle=-60, radius=2.0]
     arc[start angle=240, end angle=180, radius=2.0] -- cycle;
-  \node[f7, lbl] (va) at (4.4,4.02) {verifies};% characterization
-  % Circles, all live [Factor: determination, certifiability, monotonicity]
-  \draw[live, ftD, sD] (3.4,4.6) circle (2.0);% D: determination
-  \draw[live, ftG, sC] (5.4,4.6) circle (2.0);% C: certifiability given the context
-  \draw[live, ftM, sM] (4.4,2.87) circle (2.0);% M: monotonicity
-  % Letters and their impossibilities [determination_face, stratum_face, growth_face]
-  \node[f8b, lbl, text=ftD] (lDa) at (1.0,6.4) {D $\cdot$ CAP};% determination_face
-  \node[f8b, lbl, text=ftG, anchor=east] (lCa) at (7.9,6.4) {C $\cdot$ Rice};% stratum_face
-  \node[f8b, lbl, text=ftM] (lMa) at (2.2,0.75) {M $\cdot$ EON};% growth_face
-  % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim =
-  % detClaim false true; Effective.Profiles.detClaim_exact; stuckClaim_determined,
-  % stuckClaim_not_certifiable]
-  \node[claim] (pa) at (3.06,3.25) {};
-  \node[f8, lbl, anchor=west] (pna) at (3.12,3.25) {$\varphi$};
+  \node[f7, lbl] (va) at (4.4,4.42) {verifies};% characterization
+  % Circles, all asked [Factor: determination, certifiability, monotonicity]
+  \draw[asked, ftD, sD] (3.4,5.0) circle (2.0);% D: Determined
+  \draw[asked, ftG, sC] (5.4,5.0) circle (2.0);% C: CertifiableGiven
+  \draw[asked, ftM, sM] (4.4,3.27) circle (2.0);% M: Monotone
+  % D: inside, outside and its party, the move that drops it [Determined;
+  % determination_face; Owes; the move RecAt / commitAt]
+  \node[f7, lbl, anchor=south west, align=left] (lDa) at (0.1,7.08)
+    {\figvennhead{ftD}{D: determined}\\outside: CAP, owes a witness\\dropped by recording the context};
+  % C [CertifiableGiven; stratum_face; Owes; the move stratAt, the oracle
+  % stratum: every predicate a check, more power, not a party]
+  \node[f7, lbl, anchor=south east, align=right] (lCa) at (8.6,7.08)
+    {\figvennhead{ftG}{C: certifiable given the context}\\outside: Rice, owes a voucher\\dropped by unbounded checking};
+  % M [Monotone; growth_face; Owes; the move reachAt, equality: the verdict
+  % need hold only at the committed record]
+  \node[f7, lbl, anchor=south west, align=left] (lMa) at (3.2,0.08)
+    {\figvennhead{ftM}{M: monotone}\\outside: EON, owes a watcher\\dropped by a snapshot};
+  % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim_determined,
+  % Effective.NonCertifiable.stuckClaim_not_certifiable,
+  % Effective.NonCertifiable.stuckClaim_monotone, Effective.Profiles.detClaim_exact]
+  \node[claim] (pa) at (3.06,3.65) {};
+  \node[f8, lbl, anchor=west] (pna) at (3.12,3.65) {$\varphi$};
   % phi fails at the verifier as it is [stratum_face, through
   % stuckClaim_not_certifiable and Effective.Profiles.cert_iff_det_given]
-  \node[f7, lbl, anchor=east, align=right] (pla) at (1.85,2.9)
-    {$\varphi$ fails here:\\outside C (Rice)};
+  \node[f7, lbl, anchor=south west, align=left] (pla) at (0.1,0.08)
+    {$\varphi$: some build never finishes\\$\varphi$ fails here:\\outside C (Rice)};
 
-  % ================= The arrow between the panels =================
-  % The setting moves, the claim does not [verdictC; stratAt: the stratum
-  % coordinate set to the oracle]
-  \draw[line width=1.0pt, -{Stealth[length=5pt]}] (7.9,4.6) -- (10.7,4.6);
-  \node[f7, lbl, align=center] (mv) at (9.3,5.35)
-    {the move:\\take the oracle\\checked; owes nobody};% verdictC
-  % The alternative [Owes at certifiability; owes_iff_only_fails at
-  % Setting.only .certifiability]
-  \node[f7, lbl, align=center] (al) at (9.3,3.75)
-    {or keep C live\\and trust a voucher,\\owed in the move's place};
+  % ================= The exit at C, split two ways =================
+  % Drop C [stratAt: the stratum coordinate set to unbounded checking]
+  \draw[exit] (7.7,5.4) -- node[f7, lbl, sloped, above=1.5pt] (au) {drop C: unbounded checking} (10.8,6.6);
+  % Keep C [Owes at certifiability]
+  \draw[exit] (7.7,4.6) -- node[f7, lbl, sloped, below=1.5pt] (al) {or keep C: trust a voucher} (10.8,2.6);
+  \node[f7, lbl] (or) at (8.6,5.0) {or};
 
-  % ================= Panel (b): C lifted =================
-  \node[f8b, lbl, anchor=west] (tb) at (10.0,7.55)
-    {(b) take the oracle: C lifted; D, M live};
-  % Shading: the whole D cap M lens, including its part inside the ghosted C
-  % [verdictAt_iff_live at S = DM (context hidden, oracle, growth);
-  % non_crossing_hidden_oracle_G]
+  % ================= Panel (b): C not asked =================
+  \node[f8b, lbl, anchor=west] (tb) at (9.6,8.75) {(b) C not asked};
+  % [verdictAt_iff_nothing_owed, OwedAt, at S = DM]
+  \node[f7, lbl, anchor=west] (sb) at (9.6,8.40)
+    {$\varphi$ verifies: it still lies outside C, but nothing it owes is asked.};
+  % Shading: the whole D cap M lens [verdictAt_iff_live at S = DM]
   \begin{scope}
-    \clip (13.0,4.6) circle (2.0);
-    \fill[black!16] (14.0,2.87) circle (2.0);
+    \clip (12.6,6.8) circle (1.25);
+    \fill[black!16] (13.225,5.72) circle (1.25);
   \end{scope}
-  \node[f7, lbl] (vb) at (14.15,3.8) {verifies};% verdictAt_iff_live at S = DM
-  % Circles: C lifted keeps its dash, ghosted [verdictC: C no longer live]
-  \draw[lifted, sC] (15.0,4.6) circle (2.0);% C: lifted by the oracle
-  \draw[live, ftD, sD] (13.0,4.6) circle (2.0);% D: determination, live
-  \draw[live, ftM, sM] (14.0,2.87) circle (2.0);% M: monotonicity, live
-  % Letters [determination_face, growth_face; C lifted: verdictC]
-  \node[f8b, lbl, text=ftD] (lDb) at (10.6,6.4) {D $\cdot$ CAP};% determination_face
-  \node[f8b, lbl, text=ftM] (lMb) at (11.8,0.75) {M $\cdot$ EON};% growth_face
-  \node[lbl, text=black!60, anchor=east] (lCb) at (17.5,6.4)
-    {\fontsize{8}{9.6}\selectfont\bfseries C\fontsize{7}{8.4}\selectfont\mdseries\ lifted};% verdictC
-  % phi at the same relative place, now inside the shading
-  % [verdictAt_iff_live at S = DM; stuckClaim_determined]
-  \node[claim] (pb) at (12.66,3.25) {};
-  \node[f8, lbl, anchor=west] (pnb) at (12.72,3.25) {$\varphi$};
-  \node[f7, lbl, anchor=east] (plb) at (11.45,2.9) {$\varphi$ verifies here};
+  \draw[dropped, sC] (13.85,6.8) circle (1.25);% C: not asked (stratAt)
+  \draw[asked, ftD, sD] (12.6,6.8) circle (1.25);% D: Determined, asked
+  \draw[asked, ftM, sM] (13.225,5.72) circle (1.25);% M: Monotone, asked
+  \node[f8b, lbl, text=ftD, anchor=south east] (lDb) at (11.65,7.75) {D};% Determined
+  \node[f8b, lbl, text=ftM, anchor=east] (lMb) at (11.85,5.2) {M};% Monotone
+  \node[lbl, text=black!60, anchor=west] (lCb) at (15.2,7.4)
+    {\fontsize{8}{9.6}\selectfont\bfseries C\fontsize{7}{8.4}\selectfont\mdseries\ not asked};% Setting.liveAt
+  % phi at the same relative place, inside the shading
+  % [verdictAt_iff_nothing_owed at S = DM; stuckClaim_determined, stuckClaim_monotone]
+  \node[claim] (pb) at (12.39,5.955) {};
+  \node[f8, lbl, anchor=west] (pnb) at (12.45,5.955) {$\varphi$};
 
-  % ================= Key row: the same mechanism for all three circles ======
-  % [Factor and its docstrings; the three _face lemmas; verdictC; Owes]
-  \begin{scope}[f7]
-    \foreach \x/\t in {0.2/circle, 5.2/outside it, 8.9/lifted by its move,
-                       13.0/or kept and trusted to}
-      \node[lbl, anchor=base west, text=black!60] at (\x,0.34) {\t};
-    % D row [determination_face; record the context; Owes: a witness]
-    \draw[live, ftD, sD] (0.2,0.115) -- ++(9.8pt,0);
-    \node[lbl, anchor=base west] (kD) at (0.65,0.06) {\textcolor{ftD}{\bfseries D} determination};
-    \node[lbl, anchor=base west] at (5.2,0.06) {CAP};
-    \node[lbl, anchor=base west] at (8.9,0.06) {record the context};
-    \node[lbl, anchor=base west] at (13.0,0.06) {a witness};
-    % C row [stratum_face; take the oracle; Owes: a voucher]
-    \draw[live, ftG, sC] (0.2,-0.165) -- ++(9.8pt,0);
-    \node[lbl, anchor=base west] (kC) at (0.65,-0.22) {\textcolor{ftG}{\bfseries C} certifiability given the context};
-    \node[lbl, anchor=base west] at (5.2,-0.22) {Rice};
-    \node[lbl, anchor=base west] at (8.9,-0.22) {take the oracle};
-    \node[lbl, anchor=base west] at (13.0,-0.22) {a voucher};
-    % M row [growth_face; freeze growth; Owes: a watcher]
-    \draw[live, ftM, sM] (0.2,-0.445) -- ++(9.8pt,0);
-    \node[lbl, anchor=base west] (kM) at (0.65,-0.50) {\textcolor{ftM}{\bfseries M} monotonicity};
-    \node[lbl, anchor=base west] at (5.2,-0.50) {EON};
-    \node[lbl, anchor=base west] at (8.9,-0.50) {freeze growth};
-    \node[lbl, anchor=base west] (kMw) at (13.0,-0.50) {a watcher};
-  \end{scope}
-
+  % ================= Panel (c): C still asked =================
+  \node[f8b, lbl, anchor=west] (tc) at (9.6,4.35) {(c) C still asked};
+  % [stratum_face; Owes at certifiability; owes_iff_only_fails]
+  \node[f7, lbl, anchor=west] (sc) at (9.6,4.00)
+    {$\varphi$ does not verify: accepted only on a voucher's word, and the voucher is owed.};
+  % Shading: the centre only, as in (a) [characterization]; Reuleaux
+  % triangle on the three centres, as in (a)
+  \fill[black!16] (12.6,2.4) arc[start angle=120, end angle=60, radius=1.25]
+    arc[start angle=0, end angle=-60, radius=1.25]
+    arc[start angle=240, end angle=180, radius=1.25] -- cycle;
+  \draw[asked, ftD, sD] (12.6,2.4) circle (1.25);% D: Determined
+  \draw[asked, ftG, sC] (13.85,2.4) circle (1.25);% C: CertifiableGiven
+  \draw[asked, ftM, sM] (13.225,1.32) circle (1.25);% M: Monotone
+  \node[f8b, lbl, text=ftD, anchor=south east] (lDc) at (11.65,3.35) {D};% Determined
+  \node[f8b, lbl, text=ftG, anchor=south west] (lCc) at (14.85,3.35) {C};% CertifiableGiven
+  \node[f8b, lbl, text=ftM, anchor=east] (lMc) at (11.85,0.8) {M};% Monotone
+  % phi, ringed: the voucher it owes at C [Owes at certifiability;
+  % owes_iff_only_fails at Setting.only .certifiability]
+  \node[claim] (pc) at (12.39,1.555) {};
+  \draw[ftG, line width=1.0pt] (pc) circle (3.5pt);
+  \node[f8, lbl, anchor=west] (pnc) at (12.53,1.47) {$\varphi$};
+  \node[f7, lbl, text=ftG, anchor=east] (vc) at (11.45,1.555) {voucher};
 \end{tikzpicture}
