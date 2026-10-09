@@ -35,7 +35,9 @@ $\decl{Factoring.Term.sound}$$\decl{Factoring.or_needed}$ Let $\Gamma$ be closed
 
 The type may owe more than the claim does, never less. The graph hypothesis cannot be dropped either: $\blacklozenge$ keeps certifiability given the context only where the closure of growth has a certifiable graph, witnessed at the equality claim, with records as contexts$\decl{Factoring.once_graph_necessary}$. This is where the calculus meets the characterization. At the log's host, over a closed $\Gamma$ whose verifier predicates combine under $\vee$ and whose prefix order is certifiable, a term typed as owing nothing denotes a claim certifiable from the record and monotone$\decl{Log.Calculus.full_endures}$; at a $\Gamma$ that also computes $\kappa$ and decides $E$, it verifies for good (@thm-characterization).$\claim{calc-sound}$
 <!-- obl:calc-sound final:proved/machine via:Factoring.Term.sound, Factoring.or_needed, Factoring.once_graph_necessary, Log.Calculus.full_endures, Factoring.characterization -->
-<!-- SLOT (F3, pending): the Δ⁰₁ class equation, the claims of terms typed as owing nothing are exactly C_X ∩ M, with its declaration; sentence and name from the mathematician (deposit 2026-10-08-s7-class-equation.md) -->
+
+At the computable stratum over the log, the claims written by terms typed as owing nothing are exactly the claims certifiable from the record and monotone, $\{\llbracket t\rrbracket : \vdash t : \varnothing\} = \mathsf{C}_{\mathcal X}\cap\mathsf{M}$: soundness gives one inclusion, and the complete language, which types every claim exactly, the other$\decl{Effective.Language.class_equation}$. By the characterization, at a commitment the stratum computes and whose extension check it decides, these are exactly the claims that verify for good$\decl{Effective.Language.class_equation_verifiable}$.$\claim{calc-class-equation}$
+<!-- obl:calc-class-equation final:proved/machine via:Effective.Language.class_equation, Effective.Language.class_equation_verifiable; verbatim from the mathematician's S7C3 -->
 
 How generous can the $\blacklozenge$ rule be?
 
