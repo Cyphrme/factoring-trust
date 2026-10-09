@@ -1,0 +1,103 @@
+% fig-window: one window, three blocks (Section 6, eusynopsis).
+% One column, 8.6 x 4.2 cm, drawn at final size; type floor 7 pt.
+% Every element names, in a comment beside it, the declaration it draws.
+% The instance is Log/WindowInstance.lean, namespace Log.Window.Instance.
+%
+% Caption draft:
+%   A window's answer assembled from block summaries. A record of thirteen
+%   entries in which one entry renews key K (keyRecord) is cut into the
+%   aligned blocks of 8, 4 and 1 entries (cover_thirteen). For the count
+%   of renewals, each block's summary is a number of a few bits: here
+%   0, 1 and 0, one bit each (summaries_eq, summary_bits); their sum, 1,
+%   is the count over the whole window (combined_eq_direct), so K did not
+%   expire unrenewed (not_expired). The certificate costs 3 bits, within
+%   the 32-bit bound every accepted certificate for this window meets
+%   (cost_within_bound; Log.Window.absence_count_certCost). For the whole
+%   list, a block's summary is its entries (Log.Window.listFold_size), and
+%   no bound on summary size below the block's length holds
+%   (Log.Window.list_not_foldBounded). Recombination checks exactly the
+%   queries whose answers compose (Log.BoundaryIff.boundary_iff). Size is
+%   not a fourth condition: both claims are determined, certifiable and
+%   monotone, so the locator glyph is the same for both. Queries whose
+%   answers do not compose, such as the median, are outside the boundary.
+\begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
+  \definecolor{ftD}{HTML}{0072B2}% determination
+  \definecolor{ftG}{HTML}{D55E00}% certifiability given the context
+  \definecolor{ftM}{HTML}{009E73}% monotonicity
+  \tikzset{
+    f7/.style={font=\fontsize{7}{8.4}\selectfont},
+    f9b/.style={font=\fontsize{9}{10.8}\selectfont\bfseries},
+    sD/.style={solid},
+    sC/.style={dash pattern=on 2.2pt off 1.4pt},
+    sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
+    lbl/.style={inner sep=1pt},
+  }
+  % cell width = one bit of summary = 0.45 cm; strip from x = 0.75
+  \def\cw{0.45}\def\xo{0.75}
+  \path[use as bounding box] (0,0) rectangle (8.6,4.2);
+
+  % title
+  \node[lbl, f9b, anchor=north west, align=left, text width=7.0cm]
+    at (0,4.2)
+    {One window, three blocks: a count's summaries are bits; the list's are the entries.};
+
+  % strip label -- keyRecord: issue, 8 uses, renew (entry 9), 3 uses
+  \node[lbl, f7, anchor=base west] at (\xo,3.02) {13 entries; one renews key K};
+
+  % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
+  \foreach \i in {0,...,12}
+    \draw[line width=0.5pt] (\xo+\i*\cw,2.45) rectangle ++(\cw,0.40);
+  % indices at the block boundaries -- cover_thirteen
+  % (12 and 13 sit one narrow cell apart, so they lean away from each other)
+  \foreach \i/\dx in {0/0,8/0,12/-0.05,13/0.05}
+    \node[lbl, f7, anchor=north] at (\xo+\i*\cw+\dx,2.43) {\i};
+
+  % the cut: brackets over [0,8), [8,12), [12,13) -- cover_thirteen;
+  % Log.Window.binaryCover
+  \foreach \a/\n in {0/8,8/4,12/1} {
+    \draw[line width=0.8pt]
+      (\xo+\a*\cw+0.06,2.12) -- ++(0,-0.08) -- (\xo+\a*\cw+\n*\cw-0.06,2.04) -- ++(0,0.08);
+    \node[lbl, f7, anchor=north] at (\xo+\a*\cw+\n*\cw/2,2.02) {\n};
+  }
+
+  % row 1, the count: one bar per block, length = bits of its summary
+  % (Nat.log2 n + 1 = 1 bit for n = 0 and n = 1) -- summaries_eq [0,1,0];
+  % summary_bits, from Log.Window.count_foldBounded
+  \node[lbl, f7, anchor=base west] at (0,1.03) {count};
+  \foreach \a/\s in {0/0,8/1,12/0} {
+    \fill[black] (\xo+\a*\cw+0.03,1.00) rectangle ++(\cw-0.06,0.18);
+    \node[lbl, f7, anchor=base] at (\xo+\a*\cw+\cw/2,1.26) {\s};
+  }
+  % the recombined count and the verdict -- combined_eq, combined_eq_direct,
+  % not_expired (by Log.Window.refutationAbsence_iff_count)
+  \node[lbl, f7, anchor=west, align=left] at (6.72,1.12)
+    {$0+1+0=1$:\\K not expired};
+
+  % row 2, the whole list: one bar per block, as long as the block --
+  % Log.Window.listFold_size; Log.Window.list_not_foldBounded
+  \node[lbl, f7, anchor=base west] at (0,0.13) {list};
+  \foreach \a/\n in {0/8,8/4,12/1}
+    \fill[black!35] (\xo+\a*\cw+0.03,0.10) rectangle ++(\n*\cw-0.06,0.18);
+  \node[lbl, f7, anchor=base west] at (6.72,0.13) {13 entries};
+
+  % locator glyph: both claims land in the centre (determined, certifiable,
+  % monotone) -- Log.Window.windowClaim_determined,
+  % Log.Window.windowClaim_monotone; for the count, cost_within_bound
+  % (Log.Window.windowScheme_enduringSound); for the list,
+  % Log.BoundaryIff.free_scheme
+  \begin{scope}[shift={(7.95,3.55)}]
+    \draw[line width=0.4pt, draw=black!30] (-0.65,-0.65) rectangle (0.65,0.65);
+    \begin{scope}[shift={(0,0.13)}]
+      \clip (-0.15,0) circle (0.30);
+      \clip (0.15,0) circle (0.30);
+      \fill[black!35] (0,-0.26) circle (0.30);
+    \end{scope}
+    \begin{scope}[shift={(0,0.13)}]
+      \draw[ftD, sD, line width=0.6pt] (-0.15,0) circle (0.30);
+      \draw[ftG, sC, line width=0.6pt] (0.15,0) circle (0.30);
+      \draw[ftM, sM, line width=0.6pt] (0,-0.26) circle (0.30);
+    \end{scope}
+  \end{scope}
+  \node[lbl, f7, anchor=north, align=center] at (7.95,2.86)
+    {lands here:\\both claims};
+\end{tikzpicture}
