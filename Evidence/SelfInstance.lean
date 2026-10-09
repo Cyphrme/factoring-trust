@@ -159,7 +159,7 @@ def claims : List (String × Grade) := [
   ("asm-openers", .reasoned),  -- ee
   ("asm-polynomial", .reasoned),  -- ef
   ("a-table", .reasoned),  -- eg
-  ("a-forced", .reasoned)  -- eh
+  ("a-forced", .mechanized)  -- eh
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
