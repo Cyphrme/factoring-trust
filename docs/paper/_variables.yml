@@ -1,0 +1,16 @@
+# GENERATED — DO NOT EDIT.
+#   Regenerate with: python3 docs/paper/tools/make_appendices.py
+#   The numbers of Evidence.SelfInstance.verdict, for the prose.
+selfverdict:
+  claims: 138
+  anonymous: 5
+  machine:
+    given: 22
+    anonymous: 5
+    vouched: 111
+    closed: 0
+  reader:
+    given: 22
+    anonymous: 5
+    vouched: 18
+    closed: 93

@@ -40,9 +40,15 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
     computed here and checked by the kernel. `lake build` checks it; rebuild after
     regenerating, since a stale file fails --check like any output.
 
+  - _variables.yml — the numbers of that `verdict` theorem (the claim
+    count, the anonymous count, and both tallies), which the prose reads
+    by `{{< var selfverdict.* >}}`, so the sentence reporting the theorem
+    cannot drift from it. Quarto's `include` is block-level and cannot
+    place a number inside a sentence; `var` can.
+
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
 `\claim`/`\decl` tags already present in every section file — never
-hand-edit the four outputs above; regenerate instead. The four grades
+hand-edit the five outputs above; regenerate instead. The four grades
 are fixed by editorial policy, not by this script; do not change them
 here.
 
@@ -1408,6 +1414,32 @@ def render_verdict(kinds: list[str]) -> str:
     )
 
 
+def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
+    """The verdict's numbers for the prose, as Quarto variables
+    (`_variables.yml`, read by `{{< var selfverdict.* >}}`): the claim
+    count, the anonymous count, and both tallies, from the same
+    `verdict_tallies` that writes `Evidence.SelfInstance.verdict`, so the
+    sentence that reports the theorem cannot drift from it. The theorem
+    and its pin remain the authority; --check covers this file."""
+    kinds = [r.grade.kind for r in guide_rows]
+    machine, reader = verdict_tallies(kinds)
+    names = ("given", "anonymous", "vouched", "closed")
+
+    def tally(t: tuple[int, int, int, int]) -> str:
+        return "".join(f"    {k}: {v}\n" for k, v in zip(names, t))
+
+    return (
+        "# GENERATED — DO NOT EDIT.\n"
+        "#   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
+        "#   The numbers of Evidence.SelfInstance.verdict, for the prose.\n"
+        "selfverdict:\n"
+        f"  claims: {len(kinds)}\n"
+        f"  anonymous: {kinds.count('anonymous')}\n"
+        "  machine:\n" + tally(machine) +
+        "  reader:\n" + tally(reader)
+    )
+
+
 def render_self_instance(guide_rows: list[GuideRow]) -> str:
     """The paper graded by its own model, as a Lean module.
 
@@ -1570,6 +1602,7 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
+        (paper_dir / "_variables.yml", render_verdict_vars(guide_rows)),
     )
 
     if args.threshold:
