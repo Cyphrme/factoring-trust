@@ -4,7 +4,7 @@
 % the characterization, the representation, completeness. Corollaries to the
 % left, by proof (solid arrows from the theorem whose proof yields them);
 % instances to the right, by statement; results the three frame but do not
-% prove, below; dashed, a law rests on another (#rests_on, pinned). Every
+% prove, below; dashed, a law whose proof uses another law's declaration without being its corollary (#rests_on, pinned). Every
 % solid arrow reads "the target's proof uses the source". Letters are
 % coloured as in Fig. [cube]. A framed label is a class the result produces.
 % The figure is drawn at column width and is not scaled.
@@ -89,7 +89,7 @@
     pill/.style={draw=black!70, line width=0.6pt, rounded corners=3pt, fill=white, inner sep=1.5pt,
       align=center, font=\scriptsize\itshape},
     ar/.style={->, >=stealth, line width=0.5pt, black!75, rounded corners=1pt},
-    rest/.style={ar, dashed, dash pattern=on 2pt off 1.5pt},
+    rest/.style={ar, dashed, dash pattern=on 3pt off 2pt},
     dbl/.style={->, >=stealth, double, double distance=1.2pt, line width=0.5pt, draw=black!85},
     jn/.style={circle, fill=black!75, inner sep=0pt, minimum size=1.2pt},
     bt/.style={font=\fontsize{6.5}{7}\selectfont\bfseries, text=black!60, anchor=north west, inner sep=1pt},
