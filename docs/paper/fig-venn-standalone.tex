@@ -1,0 +1,10 @@
+% Standalone wrapper: compiles fig-venn.tex alone so dvisvgm can derive
+% the SVG the HTML build uses. Not part of the paper build.
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{amsmath,amssymb}
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\sfdefault}{phv}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+\input{fig-venn.tex}
+\end{document}
