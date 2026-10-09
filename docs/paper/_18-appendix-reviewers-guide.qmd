@@ -133,10 +133,14 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [dq](#p-dq){#rg-dq} | laws-equivocation | laws | closed (mechanized) | $\decl{Factoring.oneView_agreement_no_scheme}$, $\decl{Factoring.divergence_enduring}$, $\decl{Factoring.splitClaim_snapshot}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$, $\decl{Factoring.determination_face}$ |
 | [dr](#p-dr){#rg-dr} | laws-table | laws | closed (mechanized) | $\decl{Checks.Laws.laws}$, $\decl{Effective.Profiles.verdicts_complete}$, $\decl{Checks/Laws.lean}$, $\decl{Checks.lean}$, [@hoare-1987] |
 | [ds](#p-ds){#rg-ds} | laws-handoff | laws | stipulated | — |
-| [dt](#p-dt){#rg-dt} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
-| [du](#p-du){#rg-du} | conclusion-engage | conclusion | stipulated | — |
-| [dv](#p-dv){#rg-dv} | concl-the-line-closed | conclusion | stipulated | — |
-| [dw](#p-dw){#rg-dw} | ack-write | acknowledgment | stipulated | — |
-| [dx](#p-dx){#rg-dx} | ack-write | acknowledgment | anonymous | — |
+| [dt](#p-dt){#rg-dt} | prac-engage | practice | stipulated | — |
+| [du](#p-du){#rg-du} | prac-table | practice | cited | $\decl{Factoring.divergence_enduring}$, $\decl{Factoring.oneView_agreement_no_scheme}$, $\decl{Factoring.presence_endures_iff_erases_nothing}$, $\decl{Factoring.non_crossing}$, [@rfc6962; @rfc9162; @ban-1989; @ameloot-neven-vandenbussche-2013; @gilbert-lynch-2002; @haber-stornetta-1991; @nakamoto-2008; @aumann-1976; @halpern-moses-1990; @fre-902; @dolstra-2004] |
+| [dv](#p-dv){#rg-dv} | prac-placed | practice | cited | $\decl{Factoring.non_crossing}$, $\decl{Factoring.record_all_least_owed}$, [@xie-zkbridge-2022; @maurer-1996] |
+| [dw](#p-dw){#rg-dw} | prac-self | practice | closed (mechanized) | $\decl{Evidence.Grades.paper}$, $\decl{Evidence.Grades.evidence}$, $\decl{Evidence.SelfInstance.grades_machineOnly}$, $\decl{Evidence.SelfInstance.grades_readerAdmitting}$, $\decl{Evidence/SelfInstance.lean}$ |
+| [dx](#p-dx){#rg-dx} | prac-pinned | practice | closed (reasoning) | $\decl{Checks.AxiomScan.allowed}$, $\decl{Checks.lean}$, $\decl{Checks/CorePath.lean}$ |
+| [dy](#p-dy){#rg-dy} | prac-godel | practice | cited | [@godel-1931; @thompson-1984] |
+| [dz](#p-dz){#rg-dz} | prac-handoff | practice | stipulated | — |
+| [ea](#p-ea){#rg-ea} | ack-write | acknowledgment | stipulated | — |
+| [eb](#p-eb){#rg-eb} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}

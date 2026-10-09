@@ -89,7 +89,7 @@ date: 2026-07-24
 
 {{< include _09-laws.qmd >}}
 
-{{< include _10-conclusion.qmd >}}
+{{< include _10-practice.qmd >}}
 
 {{< include _12-acknowledgment.qmd >}}
 

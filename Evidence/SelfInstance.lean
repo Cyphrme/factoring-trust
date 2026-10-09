@@ -143,11 +143,15 @@ def claims : List (String × Grade) := [
   ("laws-equivocation", .mechanized),  -- dq
   ("laws-table", .mechanized),  -- dr
   ("laws-handoff", .given),  -- ds
-  ("conclusion-engage", .mechanized),  -- dt
-  ("conclusion-engage", .given),  -- du
-  ("concl-the-line-closed", .given),  -- dv
-  ("ack-write", .given),  -- dw
-  ("ack-write", .anonymous)  -- dx
+  ("prac-engage", .given),  -- dt
+  ("prac-table", .vouched),  -- du
+  ("prac-placed", .vouched),  -- dv
+  ("prac-self", .mechanized),  -- dw
+  ("prac-pinned", .reasoned),  -- dx
+  ("prac-godel", .vouched),  -- dy
+  ("prac-handoff", .given),  -- dz
+  ("ack-write", .given),  -- ea
+  ("ack-write", .anonymous)  -- eb
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
