@@ -16,29 +16,43 @@ is `classify`'s verdict on it.
 * **The paper** is one derived node whose inputs are its claims (`paper`), one
   node per claim marker, numbered in document order from `1`.
 * **A claim's node** follows its grade (`Grade.node`): a given claim is a
-  declared seed, an anonymous one an undeclared leaf, and every other claim a
-  derived node with no inputs whose payload is its obligation id. The label a
-  vouch names is that obligation id, so a vouch stands behind one claim.
+  declared seed, an anonymous one an undeclared leaf, and a vouched or
+  reasoned claim a derived node with no inputs whose payload is its
+  obligation id. A mechanized claim is a sentence part over one input, its
+  declaration part, numbered `n + i` among `n` claims so that it is distinct
+  from every claim. The label a vouch names is that obligation id, so a vouch
+  stands behind one claim.
 * **Gate and closure test** are the generator's own checks, which pass for
   every claim it emits: it refuses to write any output while a marker is
   malformed or a closed or vouched claim names no backing it can resolve. Here
   both are therefore constant `true`.
 * **The evidence** (`Grade.evidence`): the authors' marker on a claim is their
   vouch that the sentence says what its backing shows; a cited source vouches
-  for what it is cited for; the build that elaborates `Checks.lean`
-  corroborates a mechanized claim; a reasoned claim's corroboration is the
-  argument in the text, run by the reader.
+  for what it is cited for; a reasoned claim's corroboration is the argument
+  in the text, run by the reader. A mechanized claim has two parts: the build
+  that elaborates `Checks.lean` corroborates its declaration part, which
+  checks that the declaration exists and elaborates, and the reader's re-run
+  of the statement match corroborates the sentence, since the build does not
+  check that the sentence says what the declaration states.
 * **The policies** admit the authors and cited sources as vouchers. The
   machine-only policy (`machineOnly`) admits the build alone as corroborator;
   the reader-admitting policy (`readerAdmitting`) admits the reader's own
   re-run as well.
 
 Under both policies a given claim is given, an anonymous one
-is not established, a vouched one is established and not
-corroborated, and a mechanized one is closed. A reasoned claim is
-vouched under the machine-only policy and closed under the reader-admitting
-one (`Grade.bucket`): what closes it is the reader's admission of their own
-re-run, a relativity the classifier itself never resolves.
+is not established, and a vouched one is established and not
+corroborated. A reasoned claim and a mechanized one are vouched under the
+machine-only policy and closed under the reader-admitting one
+(`Grade.bucket`): what closes them is the reader's admission of their own
+re-run, a relativity the classifier itself never resolves. Nothing that
+checks less than the sentence corroborates it, so the build alone closes only
+a mechanized claim's declaration part, never the sentence.
+
+`verdicts` classifies the claims, and `tally` counts them by bucket. The
+generated `Evidence.SelfInstance.verdict` states the paper's tallies under
+both policies, whether its claims meet the provenance threshold, and whether
+they stand on their seeds; the generator writes each number and each negation
+from the grades, and the kernel checks them, so a wrong one fails the build.
 
 ## What the self-instance shows
 
@@ -64,33 +78,40 @@ inductive Signer where
   | authors | source | build | reader
   deriving DecidableEq, Repr
 
-/-- The node a claim with this grade is: a given claim a declared seed, an
-    anonymous one an undeclared leaf, any other a derived node with no inputs
-    whose payload is its obligation id. -/
-def Grade.node (i : Nat) (obl : String) : Grade → Node String
+/-- The node claim `i` of `n` with this grade is: a given claim a declared
+    seed, an anonymous one an undeclared leaf, a vouched or reasoned one a
+    derived node with no inputs whose payload is its obligation id. A
+    mechanized claim is a sentence part over one input, its declaration part,
+    numbered `n + i`. -/
+def Grade.node (n i : Nat) (obl : String) : Grade → Node String
   | .given => .ground i true
   | .anonymous => .ground i false
-  | .vouched | .mechanized | .reasoned => .derived i obl []
+  | .vouched | .reasoned => .derived i obl []
+  | .mechanized => .derived i obl [.derived (n + i) (obl ++ "#decl") []]
 
-/-- The evidence a claim with this grade carries: the authors' vouch on every
-    derived claim, with a cited source's vouch, the build's corroboration, or
-    the reader's re-run as corroboration, by grade. -/
-def Grade.evidence (i : Nat) (obl : String) : Grade → EvidenceRecord Signer String
+/-- The evidence claim `i` of `n` with this grade carries: the authors' vouch
+    on every derived claim, with a cited source's vouch or the reader's re-run
+    as corroboration, by grade. A mechanized claim: the authors vouch for the
+    sentence and for its declaration, the build corroborates the declaration,
+    and the reader's re-run of the statement match corroborates the
+    sentence. -/
+def Grade.evidence (n i : Nat) (obl : String) : Grade → EvidenceRecord Signer String
   | .given | .anonymous => []
   | .vouched => [.vouch .authors i obl, .vouch .source i obl]
-  | .mechanized => [.vouch .authors i obl, .corroboration .build i]
   | .reasoned => [.vouch .authors i obl, .corroboration .reader i]
+  | .mechanized =>
+      [.vouch .authors i obl, .corroboration .reader i,
+       .vouch .authors (n + i) (obl ++ "#decl"), .corroboration .build (n + i)]
 
 /-- The verdict a grade names, with or without the reader's re-run admitted:
     given is given, anonymous unestablished, vouched is vouched and not
-    corroborated, mechanized closed, and reasoned closed exactly when the
-    reader is admitted. -/
+    corroborated, and mechanized and reasoned closed exactly when the reader
+    is admitted. -/
 def Grade.bucket (readerAdmitted : Bool) : Grade → Bucket
   | .given => .given
   | .anonymous => .anonymous
   | .vouched => .vouched
-  | .mechanized => .closed
-  | .reasoned => if readerAdmitted then .closed else .vouched
+  | .mechanized | .reasoned => if readerAdmitted then .closed else .vouched
 
 /-- The machine-only policy: the authors and cited sources vouch, only the
     build corroborates. -/
@@ -103,9 +124,9 @@ def readerAdmitting : Policy Signer :=
   ⟨fun s => s == .build || s == .reader, fun s => s == .authors || s == .source⟩
 
 /-- The paper's claim nodes, from its claims' obligation ids and grades in
-    document order, numbered from `1`. -/
+    document order, numbered from `1`; the roots of its closure. -/
 def claimNodes (claims : List (String × Grade)) : List (Node String) :=
-  claims.zipIdx.map fun ((obl, g), i) => g.node (i + 1) obl
+  claims.zipIdx.map fun ((obl, g), i) => g.node claims.length (i + 1) obl
 
 /-- The paper: one derived node, numbered `0`, whose inputs are its claims. -/
 def paper (claims : List (String × Grade)) : Node String :=
@@ -113,14 +134,17 @@ def paper (claims : List (String × Grade)) : Node String :=
 
 /-- All the evidence the paper's claims carry. -/
 def evidence (claims : List (String × Grade)) : EvidenceRecord Signer String :=
-  claims.zipIdx.flatMap fun ((obl, g), i) => g.evidence (i + 1) obl
+  claims.zipIdx.flatMap fun ((obl, g), i) => g.evidence claims.length (i + 1) obl
 
-/-- `classify`'s verdict under the policy `P` on each member of the paper's
-    closure beneath the paper itself, which are its claims, against all the
-    evidence the paper carries, with the generator's gate and closure test. -/
+/-- `classify`'s verdict under the policy `P` on each of the paper's claims,
+    against all the evidence the paper carries, with the generator's gate and
+    closure test. The declaration parts are inputs, not claims. -/
 def verdicts (P : Policy Signer) (claims : List (String × Grade)) : List Bucket :=
-  ((depclosure (paper claims)).drop 1).map
-    (classify (fun _ => true) id (fun _ => true) P (evidence claims))
+  (claimNodes claims).map (classify (fun _ => true) id (fun _ => true) P (evidence claims))
+
+/-- Claims counted by bucket: given, anonymous, vouched, closed. -/
+def tally (bs : List Bucket) : Nat × Nat × Nat × Nat :=
+  (bs.count .given, bs.count .anonymous, bs.count .vouched, bs.count .closed)
 
 end Evidence.Grades
 

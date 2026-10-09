@@ -30,11 +30,14 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
   - Evidence/SelfInstance.lean, in the Lean tree — the paper graded by
     its own model, at the artifact instance: one entry per claim, in the guide's
-    order, its obligation id and grade, and two theorems checked by
+    order, its obligation id and grade, two theorems checked by
     kernel evaluation that each grade is `Evidence.classify`'s verdict
     on the claim, under a machine-only admission policy and under one
     that admits the reader's re-run of an argument (the instantiation
-    is `Evidence/Grades.lean`). `lake build` checks it; rebuild after
+    is `Evidence/Grades.lean`), and the `verdict` theorem: the claims'
+    tallies under both policies and whether they meet the provenance
+    threshold and stand on their seeds, its literals and negations
+    computed here and checked by the kernel. `lake build` checks it; rebuild after
     regenerating, since a stale file fails --check like any output.
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
@@ -1334,6 +1337,68 @@ LEAN_GRADE = {
 }
 
 
+def verdict_tallies(kinds: list[str]) -> tuple[tuple[int, int, int, int], tuple[int, int, int, int]]:
+    """Claims by bucket (given, anonymous, vouched, closed) under the
+    machine-only and the reader-admitting policy, as `Evidence.Grades.bucket`
+    assigns them: a reasoned or mechanized claim is vouched until the
+    reader's re-run is admitted, and closed after."""
+    given = kinds.count("directive")
+    anon = kinds.count("anonymous")
+    cited = kinds.count("cited")
+    both = kinds.count("reader") + kinds.count("machine")
+    return (given, anon, cited + both, 0), (given, anon, cited, both)
+
+
+def render_verdict(kinds: list[str]) -> str:
+    """The paper's verdict as a Lean theorem, its numbers and negations
+    computed from the grades and checked by the kernel, so a wrong literal
+    fails the build. The provenance threshold fails iff some claim is
+    anonymous (`provenanceThreshold_iff_no_anonymous`); standing on the seeds
+    fails iff some claim is anonymous or vouched under the policy
+    (`standsOnSeeds_iff_no_vouched_no_anonymous`)."""
+    machine, reader = verdict_tallies(kinds)
+    n = len(kinds)
+
+    def neg(fails: bool) -> str:
+        return "¬ " if fails else ""
+
+    def holds(t: tuple[int, int, int, int], seeds: bool) -> bool:
+        return not (t[1] > 0 or (seeds and t[2] > 0))
+
+    def ev(pol: str) -> str:
+        return f"{pol} (evidence claims) (claimNodes claims)"
+
+    return (
+        f"/-- **The verdict on the paper at its commit**, over its {n} claims:\n"
+        "    the claims by bucket (given, anonymous, vouched, closed) under the\n"
+        "    machine-only and the reader-admitting policy; whether its claims\n"
+        "    meet the provenance threshold, and whether they stand on their\n"
+        "    seeds, under each policy. The literals and the negations are\n"
+        "    computed by the generator from the grades; the kernel checks\n"
+        "    them. -/\n"
+        "theorem verdict :\n"
+        f"    tally (verdicts machineOnly claims) = {machine} ∧\n"
+        f"    tally (verdicts readerAdmitting claims) = {reader} ∧\n"
+        f"    {neg(not holds(machine, False))}ProvenanceThreshold (fun _ => true) id\n"
+        f"      {ev('machineOnly')} ∧\n"
+        f"    {neg(not holds(reader, False))}ProvenanceThreshold (fun _ => true) id\n"
+        f"      {ev('readerAdmitting')} ∧\n"
+        f"    {neg(not holds(machine, True))}StandsOnSeeds (fun _ => true) id (fun _ => true)\n"
+        f"      {ev('machineOnly')} ∧\n"
+        f"    {neg(not holds(reader, True))}StandsOnSeeds (fun _ => true) id (fun _ => true)\n"
+        f"      {ev('readerAdmitting')} := by\n"
+        "  refine ⟨by decide +kernel, by decide +kernel, ?_, ?_, ?_, ?_⟩\n"
+        "  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]\n"
+        "    decide +kernel\n"
+        "  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]\n"
+        "    decide +kernel\n"
+        "  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]\n"
+        "    decide +kernel\n"
+        "  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]\n"
+        "    decide +kernel\n"
+    )
+
+
 def render_self_instance(guide_rows: list[GuideRow]) -> str:
     """The paper graded by its own model, as a Lean module.
 
@@ -1345,6 +1410,7 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         f'  ("{r.obl_id}", .{LEAN_GRADE[r.grade.kind]}){"," if i < len(guide_rows) - 1 else ""}'
         f'  -- {r.tag}'
         for i, r in enumerate(guide_rows))
+    verdict = render_verdict([r.grade.kind for r in guide_rows])
     return (
         "-- GENERATED — DO NOT EDIT.\n"
         "--   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
@@ -1356,15 +1422,17 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "\n"
         "Generated from the paper's claim markers: one entry per claim of the\n"
         "reviewer's guide, in its order, with the claim's obligation id and\n"
-        "grade. The two theorems check by kernel evaluation that every claim's\n"
+        "grade. The first two theorems check by kernel evaluation that every claim's\n"
         "grade is `Evidence.classify`'s verdict on it, under the\n"
         "instantiation of `Evidence.Grades`: once admitting only the build as\n"
         "corroborator, once admitting the reader's re-run of an argument too.\n"
+        "The third, `verdict`, states what the paper's claims sum to and whether\n"
+        "they meet the provenance threshold and stand on their seeds.\n"
         "-/\n"
         "\n"
         "namespace Evidence.SelfInstance\n"
         "\n"
-        "open Evidence.Grades\n"
+        "open Evidence Evidence.Grades\n"
         "\n"
         "/-- The paper's claims in the guide's order: obligation id and grade. -/\n"
         "def claims : List (String × Grade) := [\n"
@@ -1373,18 +1441,19 @@ def render_self_instance(guide_rows: list[GuideRow]) -> str:
         "\n"
         "/-- **The grades are the classifier's verdicts, admitting only the\n"
         "    build.** Given claims are given, anonymous ones\n"
-        "    unestablished, vouched and reasoned ones vouched, mechanized ones\n"
-        "    closed. -/\n"
+        "    unestablished, and vouched, reasoned and mechanized ones vouched. -/\n"
         "theorem grades_machineOnly :\n"
         "    verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by\n"
         "  decide +kernel\n"
         "\n"
         "/-- **The grades are the classifier's verdicts, admitting the reader's\n"
-        "    re-run.** As `grades_machineOnly`, except that reasoned claims\n"
-        "    are closed. -/\n"
+        "    re-run.** As `grades_machineOnly`, except that reasoned and\n"
+        "    mechanized claims are closed. -/\n"
         "theorem grades_readerAdmitting :\n"
         "    verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by\n"
         "  decide +kernel\n"
+        "\n"
+        f"{verdict}"
         "\n"
         "end Evidence.SelfInstance\n"
     )

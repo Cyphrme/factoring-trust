@@ -8,15 +8,17 @@ import Evidence.Grades
 
 Generated from the paper's claim markers: one entry per claim of the
 reviewer's guide, in its order, with the claim's obligation id and
-grade. The two theorems check by kernel evaluation that every claim's
+grade. The first two theorems check by kernel evaluation that every claim's
 grade is `Evidence.classify`'s verdict on it, under the
 instantiation of `Evidence.Grades`: once admitting only the build as
 corroborator, once admitting the reader's re-run of an argument too.
+The third, `verdict`, states what the paper's claims sum to and whether
+they meet the provenance threshold and stand on their seeds.
 -/
 
 namespace Evidence.SelfInstance
 
-open Evidence.Grades
+open Evidence Evidence.Grades
 
 /-- The paper's claims in the guide's order: obligation id and grade. -/
 def claims : List (String × Grade) := [
@@ -149,17 +151,44 @@ def claims : List (String × Grade) := [
 
 /-- **The grades are the classifier's verdicts, admitting only the
     build.** Given claims are given, anonymous ones
-    unestablished, vouched and reasoned ones vouched, mechanized ones
-    closed. -/
+    unestablished, and vouched, reasoned and mechanized ones vouched. -/
 theorem grades_machineOnly :
     verdicts machineOnly claims = claims.map (fun c => c.2.bucket false) := by
   decide +kernel
 
 /-- **The grades are the classifier's verdicts, admitting the reader's
-    re-run.** As `grades_machineOnly`, except that reasoned claims
-    are closed. -/
+    re-run.** As `grades_machineOnly`, except that reasoned and
+    mechanized claims are closed. -/
 theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
+
+/-- **The verdict on the paper at its commit**, over its 125 claims:
+    the claims by bucket (given, anonymous, vouched, closed) under the
+    machine-only and the reader-admitting policy; whether its claims
+    meet the provenance threshold, and whether they stand on their
+    seeds, under each policy. The literals and the negations are
+    computed by the generator from the grades; the kernel checks
+    them. -/
+theorem verdict :
+    tally (verdicts machineOnly claims) = (22, 5, 98, 0) ∧
+    tally (verdicts readerAdmitting claims) = (22, 5, 18, 80) ∧
+    ¬ ProvenanceThreshold (fun _ => true) id
+      machineOnly (evidence claims) (claimNodes claims) ∧
+    ¬ ProvenanceThreshold (fun _ => true) id
+      readerAdmitting (evidence claims) (claimNodes claims) ∧
+    ¬ StandsOnSeeds (fun _ => true) id (fun _ => true)
+      machineOnly (evidence claims) (claimNodes claims) ∧
+    ¬ StandsOnSeeds (fun _ => true) id (fun _ => true)
+      readerAdmitting (evidence claims) (claimNodes claims) := by
+  refine ⟨by decide +kernel, by decide +kernel, ?_, ?_, ?_, ?_⟩
+  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]
+    decide +kernel
+  · rw [provenanceThreshold_iff_no_anonymous (closureOk := fun _ => true)]
+    decide +kernel
+  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]
+    decide +kernel
+  · rw [standsOnSeeds_iff_no_vouched_no_anonymous]
+    decide +kernel
 
 end Evidence.SelfInstance
