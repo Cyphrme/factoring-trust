@@ -212,6 +212,73 @@ theorem stuckClaim_not_certifiable (Context : Type) [Nonempty Context] :
     fun c => ?_
   simp [stuckClaim, Diverges, entryCode_codeEntry]
 
+/-! ## Provability is certifiable, so no prover is complete
+
+A proof system is a computable relation `Prf p e`, read: `p` proves that the
+program `e` names diverges. Reading provability over the record, as "some entry of
+the record is proved to diverge", gives a claim whose certificate is the entry
+and its proof, so it is certifiable at the computable stratum. If every true
+divergence claim were provable, that certifiable claim would be `stuckClaim`,
+which is not. -/
+
+/-- Provability by a computable proof system, read over the record, is certifiable
+    at the computable stratum. The certificate is a position in the record and a
+    proof of the divergence of the entry found there; the checker reads that entry
+    off the record and runs the computable check of the proof system. -/
+theorem provable_certifiable (Prf : ℕ → Entry → Prop)
+    (hPrf : ComputablePred fun q : ℕ × Entry => Prf q.1 q.2) (Context : Type) :
+    Factoring.Certifiable computable (inferInstance : Primcodable (Record Entry))
+      (fun w (_ : Context) => ∃ e ∈ w, ∃ p, Prf p e) := by
+  obtain ⟨g, hg, hgeq⟩ := ComputablePred.computable_iff.1 hPrf
+  have hgiff : ∀ (p : ℕ) (e : Entry), Prf p e ↔ g (p, e) = true := fun p e =>
+    (congrFun hgeq (p, e)).to_iff
+  -- The checker, as a `Bool`-valued computable function of the record and the
+  -- position-and-proof certificate.
+  have hf : Computable fun x : Record Entry × (ℕ × ℕ) =>
+      ((x.1[x.2.1]?).map fun e => g (x.2.2, e)).getD false :=
+    Computable.option_getD
+      (Computable.option_map
+        (Primrec.list_getElem?.to_comp.comp Computable.fst (Computable.fst.comp Computable.snd))
+        (hg.comp (Computable.pair
+          (Computable.snd.comp (Computable.snd.comp Computable.fst)) Computable.snd)))
+      (Computable.const false)
+  refine ⟨ℕ × ℕ, inferInstance,
+    fun w t => ∃ e, w[t.1]? = some e ∧ Prf t.2 e, ?_, fun w _ => ?_⟩
+  · refine ComputablePred.computable_iff.2 ⟨_, hf, funext fun x => propext ?_⟩
+    obtain ⟨w, i, p⟩ := x
+    simp only
+    rcases hw : w[i]? with - | e
+    · simp
+    · simp [hgiff]
+  · constructor
+    · rintro ⟨e, he, p, hp⟩
+      obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 he
+      exact ⟨(i, p), e, hi, hp⟩
+    · rintro ⟨⟨i, p⟩, e, hi, hp⟩
+      exact ⟨e, List.mem_of_getElem? hi, p, hp⟩
+
+/-- **The semantic form of Gödel's first incompleteness theorem, at the voucher's
+    face.** No sound computable proof system proves every true divergence claim:
+    some entry names a program that never halts, and no proof of it exists. The
+    argument is the halting argument of Turing and Kleene. A system that proved
+    every true divergence claim would make `stuckClaim` provability, which
+    `provable_certifiable` makes certifiable, and `stuckClaim_not_certifiable`
+    refutes that. This is the statement about proof systems whose sentences are the
+    divergence claims themselves; that a sound, effectively axiomatized theory
+    induces such a proof system is not proved here. -/
+theorem no_sound_complete_prover (Prf : ℕ → Entry → Prop)
+    (hPrf : ComputablePred fun q : ℕ × Entry => Prf q.1 q.2)
+    (hsound : ∀ p e, Prf p e → Diverges e) :
+    ¬ ∀ e, Diverges e → ∃ p, Prf p e := by
+  intro hcomplete
+  refine stuckClaim_not_certifiable (Entry := Entry) Unit ?_
+  have : stuckClaim (Entry := Entry) Unit = fun w _ => ∃ e ∈ w, ∃ p, Prf p e :=
+    funext fun w => funext fun _ => propext
+      ⟨fun ⟨e, he, hd⟩ => ⟨e, he, hcomplete e hd⟩,
+       fun ⟨e, he, p, hp⟩ => ⟨e, he, hsound p e hp⟩⟩
+  rw [this]
+  exact provable_certifiable Prf hPrf Unit
+
 /-! ## Determined, neither certifiable nor monotone
 
 "No build in the record has terminated." Fixed by the bytes and non-certifiable for

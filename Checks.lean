@@ -3421,6 +3421,28 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #flagship Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
+info: @Effective.NonCertifiable.provable_certifiable : ∀ {Entry : Type} [inst : Denumerable Entry] (Prf : ℕ → Entry → Prop),
+  (ComputablePred fun q ↦ Prf q.1 q.2) →
+    ∀ (Context : Type), Factoring.Certifiable Effective.computable inferInstance fun w x ↦ ∃ e ∈ w, ∃ p, Prf p e
+---
+info: 'Effective.NonCertifiable.provable_certifiable' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NonCertifiable.provable_certifiable
+
+/--
+info: @Effective.NonCertifiable.no_sound_complete_prover : ∀ {Entry : Type} [inst : Denumerable Entry]
+  (Prf : ℕ → Entry → Prop),
+  (ComputablePred fun q ↦ Prf q.1 q.2) →
+    (∀ (p : ℕ) (e : Entry), Prf p e → Effective.NonCertifiable.Diverges e) →
+      ¬∀ (e : Entry), Effective.NonCertifiable.Diverges e → ∃ p, Prf p e
+---
+info: 'Effective.NonCertifiable.no_sound_complete_prover' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.NonCertifiable.no_sound_complete_prover
+
+/--
 info: @Effective.Lifting.lift_snapshot_scheme_iff : ∀ {Entry Context EA CommA : Type} [inst : Primcodable Entry]
   [inst_1 : Primcodable EA] [inst_2 : Primcodable CommA] {CommB : Type} [inst_3 : Primcodable CommB]
   (embed : CommA → Entry),
@@ -4122,7 +4144,7 @@ Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold, Ev
 Nonempty: 13 — Factoring.presence_endures_iff_erases_nothing, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Log.Consistency.extends_of_accepted, Log.Calculus.exact_presentation, Evidence.discharges_nonvacuous, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation_verifiable
 DecidableEq: 38 — Evidence.vouched_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.seed_mem_openSurface, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.linRealization, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable, Evidence.Endures.endures_not_closed, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Effective.Language.Fold.primrec
 Primcodable: 31 — Effective.computable_dec_eq, Effective.characterization, Effective.characterization, Effective.characterization, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Necessity.drop_permanence, Effective.Necessity.drop_context_unsound, Effective.NormalForm.log_cert_mono_eq_once, Effective.NormalForm.incl_cert_mono_eq_once, Effective.Language.Fold.primrec, Effective.Language.Fold.test_primrec, Effective.Language.Fold.test_primrec, Effective.Language.codeLang_complete, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.exact_presentation_computable, Effective.Release.lemmaL_verifies, Effective.Release.release_never_stands, Effective.Release.inhabited, Effective.Language.class_equation, Effective.Language.class_equation, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.NoBestRepair.no_least_above, Effective.NoBestRepair.no_greatest_below
-Denumerable: 14 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verification_complete, Effective.Profiles.verdict_patterns, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
+Denumerable: 16 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.provable_certifiable, Effective.NonCertifiable.no_sound_complete_prover, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verification_complete, Effective.Profiles.verdict_patterns, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
 Inhabited: 6 — Log.Window.list_not_foldBounded, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme, Log.OffImage.windowScheme_not_imageSound
 Preorder: 1 — Effective.verifiable_iff_isOpen
 TopologicalSpace: 1 — Effective.verifiable_iff_isOpen
@@ -4377,6 +4399,8 @@ flagship_tags Effective.characterization foundation law
 flagship_tags Effective.computable_closed foundation «example»
 flagship_tags Effective.verifiable_iff_isOpen foundation «example»
 flagship_tags Effective.NonCertifiable.stuckClaim_not_certifiable foundation limit
+flagship_tags Effective.NonCertifiable.provable_certifiable foundation «example»
+flagship_tags Effective.NonCertifiable.no_sound_complete_prover foundation limit
 flagship_tags Effective.Lifting.lift_snapshot_scheme_iff foundation «example»
 flagship_tags Effective.Conservation.erasurePullback_certifiable_iff foundation «example»
 flagship_tags Effective.Profiles.cube_realized calculus «example»
@@ -4476,6 +4500,7 @@ foundation example Effective.Computable: 2
 foundation example Effective.Conservation: 1
 foundation example Effective.Lifting: 1
 foundation example Effective.Necessity: 3
+foundation example Effective.NonCertifiable: 1
 foundation example Effective.Pins: 1
 foundation example Log.ListModel: 1
 foundation law Core.Carrying.AtTheLog: 4
@@ -4498,7 +4523,7 @@ foundation limit Core.Parameters.Commitment: 2
 foundation limit Core.Verification.Characterization: 3
 foundation limit Effective.Necessity: 1
 foundation limit Effective.NoBestRepair: 3
-foundation limit Effective.NonCertifiable: 1
+foundation limit Effective.NonCertifiable: 2
 foundation limit Effective.Pins: 1
 threshold example Evidence.Accounting: 6
 threshold example Evidence.Grounding: 1
