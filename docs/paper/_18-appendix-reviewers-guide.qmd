@@ -88,72 +88,74 @@ See for yourself. Every claim in the body carries a superscript tag pointing at 
 | [bx](#p-bx){#rg-bx} | log-structure | log | closed (mechanized) | $\decl{Factoring.prefix_commitment_binds}$, $\decl{Factoring.prefix_erases_nothing}$, $\decl{Effective.NormalForm.prefix_star_iff}$, $\decl{Factoring.prefix_strict_wf}$, $\decl{Effective.NormalForm.log_cert_mono_eq_once}$ |
 | [by](#p-by){#rg-by} | log-erasure | log | closed (mechanized) | $\decl{Factoring.presence_endures_iff_erases_nothing}$, $\decl{Factoring.erases_nothing_iff}$, $\decl{Factoring.erases_nothing_of_presence_verifiable}$, $\decl{Factoring.owes_iff_only_fails}$, $\decl{Factoring.overwrite_presence_not_verifiable}$, $\decl{Factoring.present_determined}$, $\decl{Effective.present_certifiable}$, $\decl{Factoring.characterization}$ |
 | [bz](#p-bz){#rg-bz} | log-independent | log | closed (reasoning) | $\decl{Checks/Laws.lean}$ |
-| [ca](#p-ca){#rg-ca} | log-width | log | closed (mechanized) | $\decl{Log.Width.width_iff}$, $\decl{Log.Width.pointScheme_enduringSound}$, $\decl{Log.Width.pointScheme_count}$, $\decl{Log.Width.pointScheme_cost}$, $\decl{Log.Width.widthDNF_monotone}$, $\decl{Log.Width.twoPointEq_width}$ |
-| [cb]{#rg-cb} | log-width-not-fold | log | cited | [@arora-barak-2009; @bun-2019] |
-| [cc](#p-cc){#rg-cc} | log-boundary | log | closed (mechanized) | $\decl{Log.BoundaryIff.boundary_iff}$, $\decl{Log.Boundary.representation}$, $\decl{Log.BoundaryIff.foldQuery_scheme}$, $\decl{Log.BoundaryIff.necessity}$, $\decl{Log.BoundaryIff.answersCompose_iff_syntactic}$, $\decl{Log.Boundary.representation_flat}$, $\decl{Log.Indexed.isLocalHom_iff_fold}$, $\decl{Log.Indexed.indexedFold_measureOf}$, [@bird-1987; @gibbons-1996] |
-| [cd](#p-cd){#rg-cd} | log-eusynoptic | log | closed (mechanized) | $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.windowScheme_certCost}$, $\decl{Log.Window.count_foldBounded}$, $\decl{Log.Consistency.compact_foldBounded}$, $\decl{Log.Window.list_not_foldBounded}$, $\decl{Log.Consistency.compactPrefixScheme_certLen}$, $\decl{Log.Consistency.compactPrefixScheme_certCost}$, [@gray-data-cube-1997; @tamassia-triandopoulos-2005] |
-| [ce](#p-ce){#rg-ce} | log-engine | log | anonymous | — |
-| [cf](#p-cf){#rg-cf} | log-key-expiry | log | closed (mechanized) | $\decl{Log.QueryProof.movingAbsence_not_monotone}$, $\decl{Log.QueryProof.refutationAbsenceClaim}$, $\decl{Log.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Log.Window.refutationAbsence_certLen}$, $\decl{Factoring.owes_iff_only_fails}$ |
-| [cg](#p-cg){#rg-cg} | log-handoff | log | stipulated | — |
-| [ch](#p-ch){#rg-ch} | related-work-engage | in the field | stipulated | — |
-| [ci](#p-ci){#rg-ci} | rw-question-not-posed | in the field | anonymous | — |
-| [cj](#p-cj){#rg-cj} | rw-by-coordinate | in the field | anonymous | — |
-| [ck](#p-ck){#rg-ck} | rw-concession | in the field | anonymous | — |
-| [cl](#p-cl){#rg-cl} | rw-concession | in the field | closed (reasoning) | $\decl{Factoring.Monotone}$ |
-| [cm](#p-cm){#rg-cm} | rw-trust-literatures | in the field | anonymous | — |
-| [cn](#p-cn){#rg-cn} | rw-near-compositions | in the field | anonymous | — |
-| [co](#p-co){#rg-co} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
-| [cp](#p-cp){#rg-cp} | rw-lifting | in the field | anonymous | — |
-| [cq](#p-cq){#rg-cq} | rw-lifting | in the field | closed (mechanized) | $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$ |
-| [cr](#p-cr){#rg-cr} | field-engage | in the field | stipulated | — |
-| [cs](#p-cs){#rg-cs} | field-table | in the field | anonymous | — |
-| [ct](#p-ct){#rg-ct} | field-nix | in the field | anonymous | — |
-| [cu](#p-cu){#rg-cu} | field-nix | in the field | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.determined_iff_factors}$ |
-| [cv](#p-cv){#rg-cv} | field-table | in the field | anonymous | — |
-| [cw](#p-cw){#rg-cw} | field-table | in the field | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.Determined}$, $\decl{Factoring.Monotone}$ |
-| [cx](#p-cx){#rg-cx} | scope-guard | scope objections | closed (mechanized) | $\decl{Effective.characterization}$, $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$ |
-| [cy](#p-cy){#rg-cy} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.characterization}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
-| [cz](#p-cz){#rg-cz} | scope-guard | scope objections | anonymous | — |
-| [da](#p-da){#rg-da} | scope-engage | scope objections | stipulated | — |
+| [ca](#p-ca){#rg-ca} | log-width-credit | log | cited | $\decl{Log.Width.width_iff}$, [@buhrman-dewolf-2002] |
+| [cb](#p-cb){#rg-cb} | log-width | log | closed (mechanized) | $\decl{Log.Width.width_iff}$, $\decl{Log.Width.pointScheme_enduringSound}$, $\decl{Log.Width.pointScheme_count}$, $\decl{Log.Width.pointScheme_cost}$, $\decl{Log.Width.widthDNF_monotone}$, $\decl{Log.Width.twoPointEq_width}$ |
+| [cc]{#rg-cc} | log-width-not-fold | log | cited | [@arora-barak-2009; @bun-2019] |
+| [cd](#p-cd){#rg-cd} | log-recombining | log | cited | [@crosby-wallach-2009; @li-yi-hadjieleftheriou-kollios-2007] |
+| [ce](#p-ce){#rg-ce} | log-boundary | log | closed (mechanized) | $\decl{Log.BoundaryIff.boundary_iff}$, $\decl{Log.Boundary.representation}$, $\decl{Log.BoundaryIff.foldQuery_scheme}$, $\decl{Log.BoundaryIff.necessity}$, $\decl{Log.BoundaryIff.answersCompose_iff_syntactic}$, $\decl{Log.Boundary.representation_flat}$, $\decl{Log.Indexed.isLocalHom_iff_fold}$, $\decl{Log.Indexed.indexedFold_measureOf}$, $\decl{Log.BoundaryIff.carrier_is_answers}$, $\decl{Log.Window.honestOpener}$, [@bird-1986-prg56; @gibbons-1996; @myhill-1957] |
+| [cf](#p-cf){#rg-cf} | log-eusynoptic | log | closed (mechanized) | $\decl{Log.Window.windowScheme_certLen}$, $\decl{Log.Window.windowScheme_certCost}$, $\decl{Log.Window.count_foldBounded}$, $\decl{Log.Consistency.compact_foldBounded}$, $\decl{Log.Window.list_not_foldBounded}$, $\decl{Log.Consistency.compactPrefixScheme_certLen}$, $\decl{Log.Consistency.compactPrefixScheme_certCost}$, $\decl{Log.Consistency.compactPrefixClaim}$, $\decl{Log.Consistency.compactRootClaim_iff_bag}$, $\decl{Log.Consistency.extends_of_accepted_root}$, $\decl{Log.BoundaryIff.carrier_is_answers}$, [@todd-2012; @transparency-dev-compact-ranges; @rfc9162; @gray-data-cube-1997; @tamassia-triandopoulos-2005] |
+| [cg](#p-cg){#rg-cg} | log-engine | log | anonymous | — |
+| [ch](#p-ch){#rg-ch} | log-key-expiry | log | closed (mechanized) | $\decl{Log.QueryProof.movingAbsence_not_monotone}$, $\decl{Log.QueryProof.movingAbsenceClaim}$, $\decl{Log.QueryProof.refutationAbsenceClaim}$, $\decl{Log.QueryProof.refutationAbsence_enduring_exists}$, $\decl{Log.Window.refutationAbsence_iff_count}$, $\decl{Log.Window.absence_count_certCost}$, $\decl{Factoring.owes_iff_only_fails}$ |
+| [ci](#p-ci){#rg-ci} | log-handoff | log | stipulated | — |
+| [cj](#p-cj){#rg-cj} | related-work-engage | in the field | stipulated | — |
+| [ck](#p-ck){#rg-ck} | rw-question-not-posed | in the field | anonymous | — |
+| [cl](#p-cl){#rg-cl} | rw-by-coordinate | in the field | anonymous | — |
+| [cm](#p-cm){#rg-cm} | rw-concession | in the field | anonymous | — |
+| [cn](#p-cn){#rg-cn} | rw-concession | in the field | closed (reasoning) | $\decl{Factoring.Monotone}$ |
+| [co](#p-co){#rg-co} | rw-trust-literatures | in the field | anonymous | — |
+| [cp](#p-cp){#rg-cp} | rw-near-compositions | in the field | anonymous | — |
+| [cq](#p-cq){#rg-cq} | rw-near-compositions | in the field | closed (mechanized) | $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
+| [cr](#p-cr){#rg-cr} | rw-lifting | in the field | anonymous | — |
+| [cs](#p-cs){#rg-cs} | rw-lifting | in the field | closed (mechanized) | $\decl{Factoring.readsLift_of}$, $\decl{Factoring.forced_of_readsLift}$ |
+| [ct](#p-ct){#rg-ct} | field-engage | in the field | stipulated | — |
+| [cu](#p-cu){#rg-cu} | field-table | in the field | anonymous | — |
+| [cv](#p-cv){#rg-cv} | field-nix | in the field | anonymous | — |
+| [cw](#p-cw){#rg-cw} | field-nix | in the field | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.determined_iff_factors}$ |
+| [cx](#p-cx){#rg-cx} | field-table | in the field | anonymous | — |
+| [cy](#p-cy){#rg-cy} | field-table | in the field | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.Determined}$, $\decl{Factoring.Monotone}$ |
+| [cz](#p-cz){#rg-cz} | scope-guard | scope objections | closed (mechanized) | $\decl{Effective.characterization}$, $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$ |
+| [da](#p-da){#rg-da} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.characterization}$, $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$ |
 | [db](#p-db){#rg-db} | scope-guard | scope objections | anonymous | — |
-| [dc](#p-dc){#rg-dc} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Factoring.characterization}$ |
-| [dd](#p-dd){#rg-dd} | scope-guard | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
-| [de](#p-de){#rg-de} | scope-guard | scope objections | stipulated | — |
-| [df](#p-df){#rg-df} | scope-one-message | scope objections | anonymous | — |
-| [dg](#p-dg){#rg-dg} | scope-no-prover | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
-| [dh](#p-dh){#rg-dh} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
-| [di](#p-di){#rg-di} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
-| [dj](#p-dj){#rg-dj} | scope-binding | scope objections | closed (mechanized) | $\decl{Factoring.collision_extraction_reduction}$ |
-| [dk](#p-dk){#rg-dk} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Log.Boundary.QueryLocal}$, $\decl{Log.Boundary.representation}$, $\decl{Log.Consistency.compactWindow_representation}$, $\decl{Log.Boundary.Verify}$, $\decl{Log.Boundary.NonOverRevealing}$, $\decl{Log.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Log.Consistency.compactRoot_not_nonOverRevealing}$ |
-| [dl](#p-dl){#rg-dl} | scope-classifies-nothing | scope objections | anonymous | — |
-| [dm](#p-dm){#rg-dm} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Factoring.SnapshotSound}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
-| [dn](#p-dn){#rg-dn} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Log.OffImage.windowScheme_not_imageSound}$, $\decl{Factoring.forced_of_readsLift}$ |
-| [do](#p-do){#rg-do} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Log.OffImage.windowScheme_not_imageSound}$ |
-| [dp](#p-dp){#rg-dp} | scope-commitment-source | scope objections | anonymous | — |
-| [dq](#p-dq){#rg-dq} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Evidence.established}$ |
-| [dr](#p-dr){#rg-dr} | scope-out | scope objections | stipulated | — |
-| [ds](#p-ds){#rg-ds} | future-work-engage | future work | stipulated | — |
-| [dt](#p-dt){#rg-dt} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
-| [du](#p-du){#rg-du} | fw-tree-records | future work | stipulated | — |
-| [dv](#p-dv){#rg-dv} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
-| [dw](#p-dw){#rg-dw} | fw-crypto | future work | stipulated | — |
-| [dx](#p-dx){#rg-dx} | fw-crypto | future work | anonymous | — |
-| [dy](#p-dy){#rg-dy} | fw-distsys | future work | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
-| [dz](#p-dz){#rg-dz} | fw-distsys | future work | stipulated | — |
-| [ea](#p-ea){#rg-ea} | fw-distsys | future work | anonymous | — |
-| [eb](#p-eb){#rg-eb} | fw-db-kr | future work | anonymous | — |
-| [ec](#p-ec){#rg-ec} | fw-epistemic | future work | anonymous | — |
-| [ed](#p-ed){#rg-ed} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.certifiable_lift_iff}$ |
-| [ee](#p-ee){#rg-ee} | fw-lifting | future work | stipulated | — |
-| [ef](#p-ef){#rg-ef} | fw-growth-model | future work | anonymous | — |
-| [eg](#p-eg){#rg-eg} | fw-security | future work | stipulated | — |
-| [eh](#p-eh){#rg-eh} | fw-engine | future work | anonymous | — |
-| [ei](#p-ei){#rg-ei} | fw-law | future work | anonymous | — |
-| [ej](#p-ej){#rg-ej} | fw-companions | future work | stipulated | — |
-| [ek](#p-ek){#rg-ek} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
-| [el](#p-el){#rg-el} | conclusion-engage | conclusion | stipulated | — |
-| [em](#p-em){#rg-em} | concl-the-line-closed | conclusion | stipulated | — |
-| [en](#p-en){#rg-en} | ack-write | acknowledgment | stipulated | — |
-| [eo](#p-eo){#rg-eo} | ack-write | acknowledgment | anonymous | — |
+| [dc](#p-dc){#rg-dc} | scope-engage | scope objections | stipulated | — |
+| [dd](#p-dd){#rg-dd} | scope-guard | scope objections | anonymous | — |
+| [de](#p-de){#rg-de} | scope-guard | scope objections | closed (reasoning) | $\decl{Effective.Necessity.drop_context_unsound}$, $\decl{Effective.Necessity.drop_permanence}$, $\decl{Factoring.characterization}$ |
+| [df](#p-df){#rg-df} | scope-guard | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
+| [dg](#p-dg){#rg-dg} | scope-guard | scope objections | stipulated | — |
+| [dh](#p-dh){#rg-dh} | scope-one-message | scope objections | anonymous | — |
+| [di](#p-di){#rg-di} | scope-no-prover | scope objections | closed (reasoning) | $\decl{Factoring.Scheme}$ |
+| [dj](#p-dj){#rg-dj} | scope-polynomial-stratum | scope objections | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
+| [dk](#p-dk){#rg-dk} | scope-polynomial-stratum | scope objections | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.Verifiable.determined}$, $\decl{Factoring.Verifiable.monotone}$ |
+| [dl](#p-dl){#rg-dl} | scope-binding | scope objections | closed (mechanized) | $\decl{Factoring.collision_extraction_reduction}$ |
+| [dm](#p-dm){#rg-dm} | scope-representation-reading | scope objections | closed (mechanized) | $\decl{Log.Boundary.QueryLocal}$, $\decl{Log.Boundary.representation}$, $\decl{Log.Consistency.compactWindow_representation}$, $\decl{Log.Boundary.Verify}$, $\decl{Log.Boundary.NonOverRevealing}$, $\decl{Log.Consistency.compactRoot_nonOverRevealing_of_injective}$, $\decl{Log.Consistency.compactRoot_not_nonOverRevealing}$ |
+| [dn](#p-dn){#rg-dn} | scope-classifies-nothing | scope objections | anonymous | — |
+| [do](#p-do){#rg-do} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Factoring.SnapshotSound}$, $\decl{Factoring.EnduringSound}$, $\decl{Factoring.no_enduring_scheme_for_view_consistency}$ |
+| [dp](#p-dp){#rg-dp} | scope-commitment-source | scope objections | closed (mechanized) | $\decl{Log.OffImage.windowScheme_not_imageSound}$, $\decl{Factoring.forced_of_readsLift}$ |
+| [dq](#p-dq){#rg-dq} | scope-commitment-source | scope objections | closed (reasoning) | $\decl{Log.OffImage.windowScheme_not_imageSound}$ |
+| [dr](#p-dr){#rg-dr} | scope-commitment-source | scope objections | anonymous | — |
+| [ds](#p-ds){#rg-ds} | scope-one-vouch | scope objections | closed (mechanized) | $\decl{Evidence.established}$ |
+| [dt](#p-dt){#rg-dt} | scope-out | scope objections | stipulated | — |
+| [du](#p-du){#rg-du} | future-work-engage | future work | stipulated | — |
+| [dv](#p-dv){#rg-dv} | fw-tree-records | future work | closed (reasoning) | $\decl{Factoring.characterization}$, $\decl{Factoring.Monotone}$ |
+| [dw](#p-dw){#rg-dw} | fw-tree-records | future work | stipulated | — |
+| [dx](#p-dx){#rg-dx} | fw-crypto | future work | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Factoring.collision_extraction_reduction}$, $\decl{Factoring.preimageVC_soundness_up_to_collision}$ |
+| [dy](#p-dy){#rg-dy} | fw-crypto | future work | stipulated | — |
+| [dz](#p-dz){#rg-dz} | fw-crypto | future work | anonymous | — |
+| [ea](#p-ea){#rg-ea} | fw-distsys | future work | closed (reasoning) | $\decl{Log.determination_gate}$, $\decl{Effective.certifiability_trilemma_impossibility}$, $\decl{Log.eon_trilemma_impossibility}$, $\decl{Factoring.characterization}$ |
+| [eb](#p-eb){#rg-eb} | fw-distsys | future work | stipulated | — |
+| [ec](#p-ec){#rg-ec} | fw-distsys | future work | anonymous | — |
+| [ed](#p-ed){#rg-ed} | fw-db-kr | future work | anonymous | — |
+| [ee](#p-ee){#rg-ee} | fw-epistemic | future work | anonymous | — |
+| [ef](#p-ef){#rg-ef} | fw-lifting | future work | closed (mechanized) | $\decl{Effective.Lifting.certifiable_lift_iff}$ |
+| [eg](#p-eg){#rg-eg} | fw-lifting | future work | stipulated | — |
+| [eh](#p-eh){#rg-eh} | fw-growth-model | future work | anonymous | — |
+| [ei](#p-ei){#rg-ei} | fw-security | future work | stipulated | — |
+| [ej](#p-ej){#rg-ej} | fw-engine | future work | anonymous | — |
+| [ek](#p-ek){#rg-ek} | fw-law | future work | anonymous | — |
+| [el](#p-el){#rg-el} | fw-companions | future work | stipulated | — |
+| [em](#p-em){#rg-em} | conclusion-engage | conclusion | closed (mechanized) | $\decl{Factoring.characterization}$, $\decl{Log.characterization_oracle}$, $\decl{Effective.characterization}$ |
+| [en](#p-en){#rg-en} | conclusion-engage | conclusion | stipulated | — |
+| [eo](#p-eo){#rg-eo} | concl-the-line-closed | conclusion | stipulated | — |
+| [ep](#p-ep){#rg-ep} | ack-write | acknowledgment | stipulated | — |
+| [eq](#p-eq){#rg-eq} | ack-write | acknowledgment | anonymous | — |
 
 : One row per claim, in the order it appears in the body. {#tbl-reviewers-guide}
