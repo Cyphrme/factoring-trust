@@ -1,28 +1,37 @@
 % fig-window: one window, three blocks (Section 6, eusynopsis).
-% One column, 8.6 x 5.0 cm, drawn at final size; type floor 7 pt.
+% One column, 8.6 x 3.6 cm, drawn at final size; type floor 7 pt.
 % Every element names, in a comment beside it, the declaration it draws.
 % The instance is Log/WindowInstance.lean, namespace Log.Window.Instance.
 %
-% Caption draft:
-%   A window's answer assembled from block summaries. A record of thirteen
-%   entries in which entry 9 renews key K (keyRecord) is cut into the
-%   aligned blocks of 8, 4 and 1 entries (cover_thirteen). For the count
-%   of renewals, each block's summary is a number of a few bits: here
-%   0, 1 and 0, one bit each (summaries_eq, summary_bits); their sum, 1,
-%   is the count over the whole window (combined_eq_direct), so K did not
-%   expire unrenewed (not_expired). For the whole list, a block's summary
-%   is its entries (Log.Window.listFold_size), and no bound on summary size
-%   below the block's length holds (Log.Window.list_not_foldBounded). One
-%   bar unit is one bit in the count row and one entry in the list row.
+% Caption (section 17 of the figure brief):
+%   A window's answer, assembled from block summaries: a count needs a few
+%   bits per block, while the whole list needs the entries themselves.
+%   Thirteen log entries are cut by the aligned binary cover into blocks
+%   [0,8), [8,12) and [12,13). One entry, in [8,12), renews key K.
+%
+%   "K expired unrenewed" means that no entry in the window renews K, i.e.
+%   that the count of renewals is 0. Each block's count is a one-bit
+%   summary, and their sum, 0 + 1 + 0 = 1, decides that K did not expire
+%   unrenewed. The whole list recombines too, but its summaries are as long
+%   as their blocks. The two rows use one bar length for different units:
+%   bits in the count row, entries in the list row.
+%
 %   With an opener that commits to each aligned block's count of renewals,
-%   sound and complete on aligned blocks, a certificate costs at most 32
-%   bits (Log.Window.absence_count_certCost); this one costs 3
-%   (cost_within_bound). Recombination checks exactly the queries whose
-%   answers compose (Log.BoundaryIff.boundary_iff). Size is not a fourth
-%   condition: at a closed stratum that computes the fold, both claims are
-%   determined, certifiable given the context and monotone, so the glyph,
-%   which places the result in the regions of Figure 1, marks the centre
-%   for both.
+%   sound and complete on aligned blocks, a certificate for this window
+%   costs at most 32 bits, whatever the record. Recombination checks exactly
+%   the window queries whose answers compose (the boundary theorem).
+%
+%   Both claims lie in Fig. 1's centre (the glyph): determined, certifiable
+%   given the context at a closed stratum that computes the fold, and
+%   monotone. Certificate size is not one of the three conditions.
+%
+% Caption declarations: keyRecord, cover_thirteen, summaries_eq,
+% summary_bits, combined_eq_direct, not_expired,
+% Log.Window.refutationAbsence_iff_count, Log.Window.listFold_size,
+% Log.Window.list_not_foldBounded, Log.Window.absence_count_certCost,
+% cost_within_bound, Log.BoundaryIff.boundary_iff,
+% Log.Window.windowClaim_determined, Log.Calculus.foldClaim_certifiableGiven,
+% Log.Window.windowClaim_monotone.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% determination
   \definecolor{ftG}{HTML}{D55E00}% certifiability given the context
@@ -30,7 +39,6 @@
   \tikzset{
     f7/.style={font=\fontsize{7}{8.4}\selectfont},
     f7b/.style={font=\fontsize{7}{8.4}\selectfont\bfseries},
-    f9b/.style={font=\fontsize{9}{10.8}\selectfont\bfseries},
     sD/.style={solid},
     sC/.style={dash pattern=on 2.2pt off 1.4pt},
     sM/.style={dash pattern=on 2.6pt off 1.1pt on 0.6pt off 1.1pt},
@@ -38,17 +46,7 @@
   }
   % cell width = one bit of summary = 0.40 cm; strip from x = 0.95
   \def\cw{0.40}\def\xo{0.95}
-  \path[use as bounding box] (0,0) rectangle (8.6,5.0);
-
-  % title
-  \node[lbl, f9b, anchor=north west, align=left] at (0,5.0)
-    {One window, three blocks:\\a count's summaries are bits;\\the list's are the entries.};
-  % subtitle -- Log.Window.refutationAbsence_iff_count
-  \node[lbl, f7, anchor=north west, align=left, text width=6.3cm] at (0,3.82)
-    {``K expired unrenewed'' means no entry in the window renews K: the count of renewals is 0.};
-
-  % strip label -- keyRecord: issue, 8 uses, renew (entry 9), 3 uses
-  \node[lbl, f7, anchor=base west] at (\xo,2.75) {13 entries; one renews key K};
+  \path[use as bounding box] (0,0) rectangle (8.6,3.6);
 
   % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
   % the renewing cell, entry 9 -- keyRecord; summaries_eq (it lies in [8,12))
@@ -83,7 +81,7 @@
   % the recombined count and the verdict -- combined_eq, combined_eq_direct,
   % not_expired (by Log.Window.refutationAbsence_iff_count)
   \node[lbl, f7, anchor=west, align=left] at (6.28,1.05)
-    {0\,+\,1\,+\,0 = 1 renewal:\\K did not expire\\unrenewed};
+    {0\,+\,1\,+\,0 = 1};
 
   % row 2, the whole list: one bar per block, as long as the block --
   % Log.Window.listFold_size; Log.Window.list_not_foldBounded
@@ -97,7 +95,8 @@
   % C -- Log.Calculus.foldClaim_certifiableGiven (at a closed stratum that
   %      computes the fold);
   % M -- Log.Window.windowClaim_monotone
-  \begin{scope}[shift={(7.6,4.0)}]
+  % the glyph keeps its place at the canvas's top-right corner
+  \begin{scope}[shift={(7.6,2.6)}]
     \draw[line width=0.4pt, draw=black!30] (-1.0,-1.0) rectangle (1.0,1.0);
     \begin{scope}[shift={(0,0.18)}]
       % the centre cell, exactly the triple intersection, as one path of
@@ -115,7 +114,6 @@
       \node[lbl, f7b, text=ftM, anchor=north] at (0,-0.79) {M};
     \end{scope}
   \end{scope}
-  % Fig. 1 is fig-venn, the first figure (Section 1); set in two lines
-  % centred under the square, so it reads with the glyph, not the strip
-  \node[lbl, f7, anchor=north, align=center] at (7.6,2.96) {in Fig.~1:\\inside D, C and M};
+  % Fig. 1 is fig-venn, the first figure (Section 1)
+  \node[lbl, f7, anchor=north] at (7.6,1.56) {Fig.~1};
 \end{tikzpicture}
