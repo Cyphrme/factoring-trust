@@ -381,7 +381,7 @@ of that shape over these parameters exists.
 supplied by `snapshot`, `oracle_certifiable_iff` and `characterization`. -/
 
 /-- Verification at power `s` (the stratum `S` when true, the oracle when
-    false) and growth `g` (the record's growth `Γ.G` when true, the snapshot
+    false) and growth `g` (the growth `G` when true, the snapshot
     `Eq` when false), over the commitment function of `Γ`. -/
 def verificationAt {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (eC : S.Enc Comm) :
     Bool → Bool → (R → X → Prop) → Prop
@@ -430,7 +430,11 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
     `Certifiable.determined`); enduring at the oracle is determination and
     monotonicity (`characterization` at `oracle`, then `oracle_certifiable_iff`).
     The oracle admits everything, so only the stratum's marginal carries
-    hypotheses (closure, binding, admissibility, decidable equality). -/
+    hypotheses (closure, binding, admissibility, decidable equality).
+
+    It proves uniqueness only. That the canonical factoring exists at the
+    stratum's enduring corner is the characterization, which also needs the
+    decided extension check, and that is not assumed here. -/
 theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (hbind : Binding Γ.C) (hC : S.Fn eR eC Γ.C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
