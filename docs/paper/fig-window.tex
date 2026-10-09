@@ -17,7 +17,7 @@
 %   bits in the count row, entries in the list row.
 %
 %   With an opener that commits to each aligned block's count of renewals,
-%   sound and complete on aligned blocks, a certificate for this window
+%   sound and complete on aligned blocks, every accepted certificate for this window
 %   costs at most 32 bits, whatever the record. Recombination checks exactly
 %   the window queries whose answers compose (the boundary theorem).
 %
@@ -115,5 +115,6 @@
     \end{scope}
   \end{scope}
   % Fig. 1 is fig-venn, the first figure (Section 1)
-  \node[lbl, f7, anchor=north] at (7.6,1.56) {Fig.~1};
+  \providecommand\figvennref{1}% the paper may define it as a \ref
+  \node[lbl, f7, anchor=north] at (7.6,1.56) {Fig.~\figvennref};
 \end{tikzpicture}
