@@ -4,32 +4,33 @@
 % the height of the step at which it closed, y(k) = 1.0 + 0.45 k, read on
 % the step axis at the left; beside it, "vN cM" gives the steps at which its
 % vouch (v) and its corroboration (c) were admitted. The seeds sit below
-% step 0 and never close. Drawn at final size, 8.6 x 7.3 cm, one column;
+% step 0 and never close. Drawn at final size, 8.6 x 5.55 cm, one column;
 % never scaled. Type floor 7 pt. Every element names its deciding
 % declaration in a comment beside it. Declarations are on branch
 % lean/window-instance, Evidence/Trace.lean unless another module is named.
 %
-% CAPTION (draft for the composer, not drawn; the composer sets the register):
-% (1) One closure, eight parts, ten admissions (Evidence.Trace.admissions:
-%     v4 c4 v5 v7 c5 c6 v6 v8 c7 c8). Each derived part closes at the
-%     admission that completes both its vouch and its corroboration
-%     (Evidence.Trace.closeStep_eq), and stays closed: the open surface only
-%     shrinks (card_openSurface_anti_evidence). A corroboration alone moves
-%     nothing: step 6 closes nothing (declaration_alone_never_closes).
-% (2) The provenance threshold is reached at step 8, the last vouch, after
-%     which nothing is anonymous (provenanceThreshold_iff_no_anonymous;
-%     Evidence.Trace.parts_eq, row k = 8).
-% (3) The seeds 1, 2 and 3 never close (no_seed_discharged): they are the
-%     least the open surface can be (Evidence.seeds_least). After step 10
-%     the open surface is exactly the seeds, which is standing on the seeds
-%     (standsOnSeeds_iff_surface_eq_seeds; Evidence.Trace.table_eq, last
-%     row). The surface shrinks 8, 7, 6, 5, 4, 3 along the way
-%     (Evidence.Trace.table_eq).
-% (4) The glyph is the paper's Venn figure in miniature: the shaded region
-%     is its centre, inside D, C and M, where a closure standing on its
-%     seeds lands at an admissible verifier when the parts are calculus
-%     terms owing nothing (Section 7; Evidence.standsOnSeeds_verifiable); the
-%     traced payloads here are Unit, hence the qualifier.
+% CAPTION (from the composer's brief; the composer sets the register):
+% Evidence closes a set of artifacts from the bottom up, and only its seeds
+% stay open. Eight parts form a tree: three seeds (black squares) at the base
+% and a root at the top. Ten admissions arrive in order. Each part is labelled
+% by the steps at which a party vouched for it (v) and an independent check
+% corroborated it (c). It closes once it has both, and sits at the height of
+% the step at which it closed, so closing climbs the tree. A corroboration
+% alone closes nothing. Seeds never close.
+%
+% After step 10 only the seeds are open: the set stands on its seeds. The
+% seeds are the least the open surface can be under any evidence. The trace is
+% computed from the paper's definitions and kernel-checked.
+%
+% When the parts are calculus terms that owe nothing, a set standing on its
+% seeds lands in Fig. 1's centre (the glyph), at an admissible verifier. This
+% instance's parts carry no terms.
+%
+% Declarations behind the caption: Evidence.Trace.admissions,
+% Evidence.Trace.closeStep_eq, Evidence.classify (recClosed),
+% declaration_alone_never_closes, no_seed_discharged,
+% standsOnSeeds_iff_surface_eq_seeds, Evidence.Trace.table_eq (last row),
+% Evidence.seeds_least, Evidence.standsOnSeeds_verifiable.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
   \definecolor{ftD}{HTML}{0072B2}% D, determined
   \definecolor{ftG}{HTML}{D55E00}% C, certifiable given the context
@@ -50,20 +51,8 @@
   }
   % The paper's number for fig-venn; the paper may define it as a \ref.
   \providecommand\figvennref{1}
-  % Final size: the frame fixes the bounding box at 8.6 x 7.3 cm.
-  \path (0,0) rectangle (8.6,7.3);
-
-  % Title. [card_openSurface_anti_evidence; standsOnSeeds_iff_surface_eq_seeds]
-  \node[f9b, anchor=north west, inner sep=0pt, text width=8.6cm, align=left]
-    at (0,7.3)
-    {Evidence closes the parts from the bottom up;\\only the seeds stay open.};
-  % Key. [declaration_alone_never_closes; Evidence.Trace.admissions;
-  %  Evidence.Trace.closeStep_eq; Evidence.classify, recClosed]
-  \node[f7, anchor=north west, inner sep=0pt, text width=8.6cm, align=left]
-    at (0,6.48)
-    {v: a party vouches for the part; c: an independent check corroborates
-     it. A part closes, at its height, once it has both and everything
-     it rests on is closed or a seed.};
+  % Final size: the frame fixes the bounding box at 8.6 x 5.55 cm.
+  \path (0,0.3) rectangle (8.6,5.85);
 
   % ---- The step axis: y(k) = 1.0 + 0.45 k. ----
   % Ticks at the closing steps. [Evidence.Trace.closeStep_eq: 2, 5, 7, 9, 10]
@@ -110,13 +99,7 @@
   % [Evidence.Trace.closeStep_eq (none, none, none); no_seed_discharged;
   %  Evidence.seeds_least]
   \foreach \s in {n1,n2,n3} \node[seed] at (\s) {};
-  \node[f7, anchor=west, inner sep=0pt] at (4.35,0.6) {seeds: open throughout};
-
-  % The line under the tree.
-  % [standsOnSeeds_iff_surface_eq_seeds; Evidence.Trace.table_eq, last row;
-  %  Evidence.Trace.parts_eq, row k = 10]
-  \node[f7, anchor=south, inner sep=0pt] at (4.3,0)
-    {after step 10 only the seeds are open: the set stands on its seeds.};
+  \node[f7, anchor=west, inner sep=0pt] at (4.35,0.6) {seeds};
 
   % ---- Locator glyph: a 2.0 cm square, unstroked, centred at (7.6,3.4). ----
   % [Evidence.standsOnSeeds_verifiable]
@@ -134,7 +117,6 @@
     \node[f7b, text=ftG, inner sep=0pt] at (0.64,0.47) {C};
     \node[f7b, text=ftM, inner sep=0pt] at (0,-0.92) {M};
   \end{scope}
-  \node[f7, anchor=north east, align=right, inner sep=0pt] at (8.6,2.26)
-    {in Fig.~\figvennref: inside\\D, C and M\\[2pt] when the parts are\\
-     calculus terms owing\\nothing (\S7)};
+  \node[f7, anchor=north, inner sep=0pt] at (7.6,2.26)
+    {Fig.~\figvennref};
 \end{tikzpicture}
