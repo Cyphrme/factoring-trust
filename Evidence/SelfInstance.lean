@@ -52,13 +52,13 @@ def claims : List (String × Grade) := [
   ("asm-bounds", .given),  -- ab
   ("q-question", .given),  -- ac
   ("q-collapse", .mechanized),  -- ad
-  ("q-parts", .reasoned),  -- ae
-  ("q-recording", .mechanized),  -- af
-  ("q-binding", .mechanized),  -- ag
-  ("char-legs", .mechanized),  -- ah
-  ("a-forced", .mechanized),  -- ai
-  ("model-thread", .mechanized),  -- aj
-  ("q-monitors", .vouched),  -- ak
+  ("char-legs", .mechanized),  -- ae
+  ("model-thread", .mechanized),  -- af
+  ("q-monitors", .vouched),  -- ag
+  ("q-parts", .reasoned),  -- ah
+  ("q-recording", .mechanized),  -- ai
+  ("q-binding", .mechanized),  -- aj
+  ("a-forced", .mechanized),  -- ak
   ("q-least-owed", .mechanized),  -- al
   ("char-engage", .given),  -- am
   ("char-write-once", .mechanized),  -- an
