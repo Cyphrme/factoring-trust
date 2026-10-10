@@ -10,7 +10,7 @@ This section proves the converse of the legs of @thm-demands, the characterizati
 $\decl{Factoring.writeOnce_iff}$ At every $\Gamma$, with no hypothesis, $\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\mathrm{id}}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}\cap\mathsf M$.
 :::
 
-At the identity commitment the verifier holds the record, so a check made once, at the write, refusing no record where the claim holds, keeps the claim on every later record exactly when the claim is certifiable from the record and monotone. This is the folklore "every unenforced invariant is eventually broken" at exact strength: an unchecked invariant is broken, from some record where it holds, by some growth, exactly when it is not monotone.$\claim{char-write-once}$
+At the identity commitment the verifier holds the record, so a check made once, at the write, refusing no record where the claim holds, keeps the claim on every later record exactly when the claim is certifiable from the record and monotone. Informally, an invariant nothing enforces is eventually broken; precisely, an unchecked one is broken, from some record where it holds, by some growth, exactly when it is not monotone.$\claim{char-write-once}$
 <!-- obl:char-write-once final:proved/machine via:Factoring.writeOnce_iff -->
 
 ::: {#thm-characterization}
