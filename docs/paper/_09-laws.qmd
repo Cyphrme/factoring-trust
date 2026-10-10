@@ -3,9 +3,6 @@
 @sec-evidence handed over one model. This section carries claims across records, commitments, designs and views, and then reads the results as laws for anyone who keeps a record.$\claim{laws-engage}$
 <!-- obl:laws-engage final:directive -->
 
-**Incompressibility, the law of binding's price.** *A commitment function that admits complete, sound offline verification of every claim over records is injective*$\decl{Factoring.binding_forced_of_uniform_soundness}$; the singleton claims suffice, and each is determined. Uniform verification of what the record fixes needs the commitment to lose nothing of the verifier's view: a two-valued digest fails already$\decl{Factoring.no_uniform_soundness_over_bool}$. This is information-theoretic soundness; a deployed hash buys it computationally, through collision resistance (@sec-assumptions). The log binds because its growth separates records (@sec-log).$\claim{laws-incompressibility}$
-<!-- obl:laws-incompressibility final:proved/machine via:Factoring.binding_forced_of_uniform_soundness, Factoring.no_uniform_soundness_over_bool, Factoring.prefix_commitment_binds, Factoring.Determined -->
-
 **Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party (@thm-faces). Replicated data keeps the presence claim co-safe with grow-only structures and tombstones [@shapiro-crdt-2011].$\claim{laws-erasure}$
 <!-- obl:laws-erasure final:cited via:Factoring.presence_endures_iff_erases_nothing, Factoring.erases_nothing_of_presence_verifiable, Factoring.Owes, shapiro-crdt-2011 (read) -->
 

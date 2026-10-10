@@ -8,7 +8,7 @@
 $\decl{Factoring.determination_face}$$\decl{Factoring.stratum_face}$$\decl{Factoring.growth_face}$ If $\varphi\notin\mathsf D$, no verifier for $\varphi$ exists with the context hidden, at any $\Gamma$, $\kappa$ and reflexive reach. At a closed $\Gamma$ that computes the commitment, along any reflexive reach: if $\varphi\notin\mathsf C_{\mathcal X}$, none exists with the context hidden, and if $\varphi\notin\mathsf C$, none with it recorded. If $\varphi\notin\mathsf M$, none exists along $\rightsquigarrow$, the context hidden or recorded, at any $\Gamma$ and $\kappa$.
 :::
 
-The three are the necessity half of one theorem, the characterization's legs (@thm-legs), each read at its condition. They need fewer premises than the representation (no binding, no decided equalities), and give its necessity direction. Each face is a trilemma at the boundary of its condition's circle ([`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}). Each has its pick-two instance at the log or at $\Delta^0_1$, its two repairs, and the party owed short of them:$\claim{rep-faces}$
+The three are the necessity half of one theorem, the characterization's legs (@thm-demands), each read at its condition. They need fewer premises than the representation (no binding, no decided equalities), and give its necessity direction. Each face is a trilemma at the boundary of its condition's circle ([`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}). Each has its pick-two instance at the log or at $\Delta^0_1$, its two repairs, and the party owed short of them:$\claim{rep-faces}$
 
 | Face | Trilemma | Pick two | Repairs | Else owed |
 |:--|:--|:--|:--|:--|

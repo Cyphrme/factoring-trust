@@ -1257,7 +1257,7 @@ SPINE, COROLLARY, INSTANCE, FRAMED = ("spine", "corollary by proof",
 
 # label: (mode, rests on (prose; a law's #rests_on is appended), fig-venn, appendix, law)
 DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
-    "thm-legs": (SPINE, "the characterization's necessity half", "each circle: a verified claim lies inside it", "", "Determination"),
+    "thm-demands": (SPINE, "the collapse (the legs); the single-lever lines of non-crossing (the converses)", "each circle: a verified claim lies inside it", "", "Determination"),
     "thm-write-once": (COROLLARY, "", "the centre, at the identity commitment", "", "Write-once"),
     "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
     "thm-pullback": (FRAMED, "the first grant's limit", "not drawn", "A.1", None),
@@ -1286,7 +1286,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
     "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
     "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "", "Conservation"),
-    "thm-unique-fibred": (COROLLARY, "the characterization and its snapshot leg", "no other three circles", "A.2", None),
+    "thm-unique-fibred": (COROLLARY, "the three demands, the snapshot leg and the oracle line of non-crossing", "no other three circles", "", None),
 }
 
 RESULT_RE = re.compile(r"^::: \{#((?:thm|cor)-[a-z0-9-]+)\}\n## ([^\n]*)\n([^\n]*)", re.M)

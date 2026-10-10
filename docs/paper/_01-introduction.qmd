@@ -39,5 +39,5 @@ The characterization is stated over every record and then built twice: over a lo
 Every theorem the paper states is checked in Lean 4, with no axiom beyond Lean's three standard ones; each flagship's statement and axiom footprint is pinned in the build, and the reviewer's guide maps every claim to its declaration and its grade. The artifact accompanies the submission at an anonymized mirror.$\claim{intro-artifact}$
 <!-- obl:intro-artifact final:proved/machine via:Checks.AxiomScan.allowed, Checks.lean (#axiom_scan, #flagship) -->
 
-@sec-assumptions states the two grants the results stand on, and @sec-model the vocabulary used throughout: a record and its context, growth, a claim, a commitment, the three conditions, and the parties a failed condition owes, a witness, a voucher and a watcher.$\claim{intro-handoff}$
+@sec-assumptions states the two grants the results stand on, and @sec-question the vocabulary used throughout: a record and its context, growth, a claim, a commitment, the three conditions, and the parties a failed condition owes, a witness, a voucher and a watcher.$\claim{intro-handoff}$
 <!-- obl:intro-handoff final:directive -->
