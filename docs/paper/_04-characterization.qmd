@@ -29,7 +29,7 @@ The two limits of the first grant (@sec-assumptions) are the two theorems below.
 
 ::: {#thm-pullback}
 ## The snapshot leg without binding
-$\decl{Factoring.verifiable_eq_iff_pullback}$ For every $\Gamma$ and every $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\exists\psi\in\exists\Gamma(\mathcal K):\ \varphi=\pi^{*}\kappa^{*}\psi$.
+$\decl{Factoring.verifiable_eq_iff_pullback}$ For every $\Gamma$ and every $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\exists\psi\in\exists\Gamma(\mathcal K):\ \varphi=\pi^{*}\kappa^{*}\psi$, where $\kappa^{*}\psi=\psi\circ\kappa$.
 :::
 
 ::: {#thm-certified}
