@@ -97,15 +97,15 @@
   % D: inside, outside and its party, the move that drops it [Determined;
   % determination_face; Owes; the move RecAt / commitAt]
   \node[f7, lbl, anchor=south west, align=left] (lDa) at (0.1,7.08)
-    {\figvennhead{ftD}{D determined}\\outside: CAP};
+    {\figvennhead{ftD}{$\mathsf{D}$ determined}\\outside: CAP};
   % C [CertifiableGiven; stratum_face; Owes; the move stratAt, the oracle
   % stratum: every predicate a check, more power, not a party]
   \node[f7, lbl, anchor=south east, align=right] (lCa) at (8.6,7.08)
-    {\figvennhead{ftG}{C certifiable given the context}\\outside: Rice};
+    {\figvennhead{ftG}{$\mathsf{C}$ certifiable given the context}\\outside: Rice};
   % M [Monotone; growth_face; Owes; the move reachAt, equality: the verdict
   % need hold only at the committed record]
   \node[lbl, anchor=south west, align=left, font=\fontsize{7}{7.6}\selectfont] (lMa) at (3.2,0.34)
-    {\figvennhead{ftM}{M monotone}\\outside: EON};% Log.eon_trilemma_impossibility
+    {\figvennhead{ftM}{$\mathsf{M}$ monotone}\\outside: EON};% Log.eon_trilemma_impossibility
   % phi: inside D and M, outside C [Effective.NonCertifiable.stuckClaim_determined,
   % Effective.NonCertifiable.stuckClaim_not_certifiable,
   % Effective.NonCertifiable.stuckClaim_monotone, Effective.Profiles.detClaim_exact]
@@ -123,7 +123,7 @@
   \node[f7, lbl] (or) at (8.6,5.0) {or};
 
   % ================= Panel (b): C not asked =================
-  \node[f8b, lbl, anchor=west] (tb) at (9.6,8.93) {(b) C not asked};
+  \node[f8b, lbl, anchor=west] (tb) at (9.6,8.93) {(b) $\mathsf{C}$ not asked};
   % Shading: the whole D cap M lens [verdictAt_iff_live at S = DM]
   \begin{scope}
     \clip (12.6,6.8) circle (1.25);
@@ -132,17 +132,17 @@
   \draw[dropped, sC] (13.85,6.8) circle (1.25);% C: not asked (stratAt)
   \draw[asked, ftD, sD] (12.6,6.8) circle (1.25);% D: Determined, asked
   \draw[asked, ftM, sM] (13.225,5.72) circle (1.25);% M: Monotone, asked
-  \node[f8b, lbl, text=ftD, anchor=south east] (lDb) at (11.65,7.75) {D};% Determined
-  \node[f8b, lbl, text=ftM, anchor=east] (lMb) at (11.85,5.2) {M};% Monotone
+  \node[f8b, lbl, text=ftD, anchor=south east] (lDb) at (11.65,7.75) {$\mathsf{D}$};% Determined
+  \node[f8b, lbl, text=ftM, anchor=east] (lMb) at (11.85,5.2) {$\mathsf{M}$};% Monotone
   \node[lbl, text=black!60, anchor=west] (lCb) at (15.2,7.4)
-    {\fontsize{8}{9.6}\selectfont\bfseries C\fontsize{7}{8.4}\selectfont\mdseries\ not asked};% Setting.liveAt
+    {\fontsize{8}{9.6}\selectfont\bfseries $\mathsf{C}$\fontsize{7}{8.4}\selectfont\mdseries\ not asked};% Setting.liveAt
   % phi at the same relative place, inside the shading
   % [verdictAt_iff_nothing_owed at S = DM; stuckClaim_determined, stuckClaim_monotone]
   \node[claim] (pb) at (12.39,5.955) {};
   \node[f8, lbl, anchor=west] (pnb) at (12.45,5.955) {$\varphi$};
 
   % ================= Panel (c): C still asked =================
-  \node[f8b, lbl, anchor=west] (tc) at (9.6,4.56) {(c) C asked};
+  \node[f8b, lbl, anchor=west] (tc) at (9.6,4.56) {(c) $\mathsf{C}$ asked};
   % Shading: the centre only, as in (a) [characterization]; Reuleaux
   % triangle on the three centres, as in (a)
   \fill[black!16] (12.6,2.4) arc[start angle=120, end angle=60, radius=1.25]
@@ -151,9 +151,9 @@
   \draw[asked, ftD, sD] (12.6,2.4) circle (1.25);% D: Determined
   \draw[asked, ftG, sC] (13.85,2.4) circle (1.25);% C: CertifiableGiven
   \draw[asked, ftM, sM] (13.225,1.32) circle (1.25);% M: Monotone
-  \node[f8b, lbl, text=ftD, anchor=south east] (lDc) at (11.65,3.35) {D};% Determined
-  \node[f8b, lbl, text=ftG, anchor=south west] (lCc) at (14.85,3.35) {C};% CertifiableGiven
-  \node[f8b, lbl, text=ftM, anchor=east] (lMc) at (11.85,0.8) {M};% Monotone
+  \node[f8b, lbl, text=ftD, anchor=south east] (lDc) at (11.65,3.35) {$\mathsf{D}$};% Determined
+  \node[f8b, lbl, text=ftG, anchor=south west] (lCc) at (14.85,3.35) {$\mathsf{C}$};% CertifiableGiven
+  \node[f8b, lbl, text=ftM, anchor=east] (lMc) at (11.85,0.8) {$\mathsf{M}$};% Monotone
   % phi, ringed: the voucher it owes at C [Owes at certifiability;
   % owes_iff_only_fails at Setting.only .certifiability]
   \node[claim] (pc) at (12.39,1.555) {};
