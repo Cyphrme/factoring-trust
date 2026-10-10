@@ -311,11 +311,16 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
     give the same verdict on every claim: both verdicts equal certifiable and
     monotone (`characterization`), which mention no commitment. Likewise at
     equality, any two binding commitments whose equality `S` decides give the
-    same verdict (`snapshot`). So the commitment is not a fourth parameter:
-    the verdict is a function of the claim, the split of the record into
-    context, the stratum and the reach alone, and with the `drop_*` lemmas,
-    each of which shows a lever matters, the model's verdict has exactly three
-    free parameters. -/
+    same verdict (`snapshot`). So among the commitments to `G` that `S`
+    admits (`hC`, `hVC`), the commitment is not a fourth parameter: the verdict
+    is a function of the claim, the split of the record into context, the
+    stratum and the reach alone. The scope is the admission: a commitment `S`
+    does not admit can change the verdict. That the model's verdict has exactly
+    three free parameters is a reading, assembled from this theorem and
+    `Effective.Necessity.drop_permanence`,
+    `Effective.Necessity.drop_checkability` and
+    `Effective.Necessity.drop_context_unsound`, each of which shows a
+    lever matters. -/
 theorem verdict_commitment_invariant (hS : S.Closed) {G : Growth R} {C₁ C₂ : Type}
     {eR : S.Enc R} (Γ₁ : Commitment G C₁) (Γ₂ : Commitment G C₂)
     {e₁ : S.Enc C₁} {e₂ : S.Enc C₂} (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof)
