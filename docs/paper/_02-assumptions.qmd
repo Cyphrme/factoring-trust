@@ -14,5 +14,5 @@ Every other hypothesis is counted: the build registers the fifty hypotheses its 
 <!-- obl:asm-count final:proved/machine via:Checks.lean (#hypothesis_scan), Checks/Hypotheses.lean -->
 <!-- obl:asm-adversary final:directive -->
 
-A verifier decides from one commitment and one certificate, without error; randomized and interactive verification and the polynomial stratum are taken up in @sec-characterization and [Appendix A.1](#sec-a-grants). With the grants named in plain words, the model can be stated.$\claim{asm-bounds}$
+A verifier decides from one commitment and one certificate, without error; randomized and interactive verification are taken up in @sec-characterization, the polynomial stratum in [Appendix A.1](#sec-a-grants). With the grants named in plain words, the model can be stated.$\claim{asm-bounds}$
 <!-- obl:asm-bounds final:directive -->
