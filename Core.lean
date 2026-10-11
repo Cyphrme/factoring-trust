@@ -37,7 +37,8 @@ Part 1, when a claim is enduring:
 * `Core.Verification.Model` — the model: records with a reflexive growth
   relation, a commitment to it, a stratum, a claim; the three conditions
   (`Determined`, `Certifiable`, `Monotone`) and certifiability given the
-  context; the scheme (`Scheme`), its soundness along a relation, and
+  context; the closure of growth (`Growth.star`), along which a monotone
+  claim stays true (`mono_closure`); the scheme (`Scheme`), its soundness along a relation, and
   `Verifiable`; the index of the three conditions (`Factor`) and the cube of
   profiles (`Profile`); verifier predicates closed under `∨` (`Stratum.DecOr`),
   kept apart from `Stratum.Closed` since `Stratum` encodes pairs, not sums.
@@ -105,8 +106,7 @@ Part 4, when verification fails, whom must you trust:
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).
 * `Core.Owed.Repairs` — two repairs or trust owed (`repair_determination`,
-  `repair_monotone`, `repair_certifiable`); the closure of growth
-  (`Growth.star`) and the best repairs; once, written ◆ (`once`), the
+  `repair_monotone`, `repair_certifiable`); the best repairs; once, written ◆ (`once`), the
   reflector onto the monotone claims, left adjoint to their inclusion
   (`once_least`) and sound for determination and, at a closed stratum
   whose closure of growth has a certifiable graph, certifiability given

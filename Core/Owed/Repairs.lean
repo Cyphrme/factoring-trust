@@ -26,9 +26,10 @@ anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
 ## The closure of growth
 
 Growth is reflexive and need not be transitive. Its reflexive-transitive
-closure (`Growth.star`, transitive by `star_trans`) has the same monotone
-claims (`mono_closure`), so ◆ and the as-of claims taken along it are
-monotone over every growth, with no transitivity assumed.
+closure (`Growth.star`, transitive by `star_trans`, in
+`Core.Verification.Model`) has the same monotone claims (`mono_closure`),
+so ◆ and the as-of claims taken along it are monotone over every growth,
+with no transitivity assumed.
 
 * **The best repairs.** Determination's are the claim read for some context
   above and for every context below; monotonicity's are ◆, "has held",
@@ -113,29 +114,6 @@ theorem repair_certifiable (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
     exact ⟨hg, fun he => hng (he ▸ hg)⟩
   · have hg : CertifiableGiven S eR eX φ' := h.certifiable hS hC hrefl
     exact ⟨hg, fun he => hng (he ▸ hg)⟩
-
-/-! ## The closure of growth -/
-
-/-- The reflexive-transitive closure of a growth relation. -/
-inductive Growth.star (G : Growth R) : R → R → Prop
-  | refl (w : R) : Growth.star G w w
-  | tail {w w' w'' : R} : Growth.star G w w' → G.grow w' w'' → Growth.star G w w''
-
-/-- A monotone claim stays true along the closure of growth. -/
-theorem mono_closure {G : Growth R} {ψ : R → X → Prop} (h : Monotone G ψ) :
-    ∀ w w' ξ, ψ w ξ → G.star w w' → ψ w' ξ := by
-  intro w w' ξ hψ hr
-  induction hr with
-  | refl => exact hψ
-  | tail _ hg ih => exact h _ _ ξ ih hg
-
-/-- The closure is transitive, with no transitivity assumed of `G` itself:
-    reflexive-transitive closure is its own closure. -/
-theorem star_trans {G : Growth R} {a b c : R} (h₁ : G.star a b) (h₂ : G.star b c) :
-    G.star a c := by
-  induction h₂ with
-  | refl => exact h₁
-  | tail _ hg ih => exact ih.tail hg
 
 /-! ## Once, written ◆
 
