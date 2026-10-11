@@ -1,35 +1,42 @@
 # The characterization {#sec-characterization}
 
-This section proves the converse of the legs of @thm-demands, the characterization.$\claim{char-engage}$
-<!-- obl:char-engage final:directive -->
+This section proves the converse of the legs (@thm-demands), the characterization.
 
 ::: {#thm-write-once}
 ## Write-once, the law of unenforced invariants
-$\decl{Factoring.writeOnce_iff}$ At every $\Gamma$, with no hypothesis, $\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\mathrm{id}}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}\cap\mathsf M$.
+At every $\Gamma$, with no hypothesis, $\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\mathrm{id}}(\varphi)\iff\varphi\in\pi^{*}\exists\Gamma(\mathcal X)\cap\mathsf M$, which is $\mathsf D\cap\mathsf C\cap\mathsf M$ at a closed $\Gamma$.
 :::
 
-At the identity commitment the verifier holds the record, so Write-once concerns a check made once, at the write, that refuses no record where the claim holds: against an adversary who controls the growth (@sec-assumptions), the check keeps a claim on every later record exactly when the claim is certifiable from the record and monotone.$\claim{char-write-once}$
-<!-- obl:char-write-once final:proved/machine via:Factoring.writeOnce_iff -->
+At the identity commitment the verifier holds the record, so Write-once concerns a check made once, at the write, that refuses no record where the claim holds: against an adversary who controls the growth (@sec-assumptions), the check keeps a claim on every later record exactly when the claim is certifiable from the record and monotone.
 
 ::: {#thm-characterization}
 ## The characterization
-$\decl{Factoring.characterization_given}$ Let $\Gamma$ be closed, compute $\kappa$ and decide $E$, with $\mathcal Z$ encoded in $\Gamma$. Then
-$$\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf D\cap\mathsf C\cap\mathsf M,$$
-equivalently $\varphi\in\mathsf C_{\mathcal X}\cap\mathsf M$$\decl{Factoring.characterization}$, since $\mathsf C_{\mathcal X}=\mathsf D\cap\mathsf C$$\decl{Factoring.certifiable_iff_det_given_at}$. For a closed $\Gamma$ that computes an injective $\kappa$ and decides equality on $\mathcal K$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf C_{\mathcal X}$$\decl{Factoring.snapshot}$.
+Let $\Gamma$ be closed, compute $\kappa$ and decide $E$. Then
+$$\mathrm{Ver}^{\rightsquigarrow}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf D\cap\mathsf C\cap\mathsf M.$$
+Let $\Gamma$ be closed, compute $\kappa$ and decide $=_{\mathcal K}$, and let $\kappa$ bind. Then $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\varphi\in\mathsf D\cap\mathsf C$.
 :::
 
-The characterization is Write-once moved across the commitment. Its converse builds the verifier from the *anchor split*: a certificate is an anchor record, the checker's certificate there, and an extension proof from the anchor to the presented record. The verifier accepts exactly when some record the present one grew from satisfies the claim$\decl{Factoring.enduringVerifier_accepts_iff}$, and, for a monotone claim, exactly when the claim holds$\decl{Factoring.enduringVerifier_accepts_iff_monotone}$. This is Genin and Kelly's verifier for open propositions, here the monotone claims [@genin-kelly-2017], read through a commitment, since the verifier holds only the commitment. It uses growth once and never composes it, so transitivity is never assumed. The first grant enters only this direction: along growth as the check's soundness, at the frozen record as binding.
+The characterization is Write-once moved across the commitment. Its converse builds the verifier from the *anchor split*: a certificate is an anchor record, the checker's certificate there, and an extension proof from the anchor to the presented record. The verifier accepts exactly when some record the present one grew from satisfies the claim, and, for a monotone claim, exactly when the claim holds. This is Genin and Kelly's verifier for open propositions, here the monotone claims [@genin-kelly-2017], read through a commitment, since the verifier holds only the commitment. It uses growth once and never composes it, so transitivity is never assumed. The first grant enters only this direction. Along growth it is $E$'s soundness, and no binding is needed: since $E$ is sound and complete for $\rightsquigarrow$, records with one commitment grow into each other, and a monotone claim agrees on them. At the frozen record it is binding.
 
-*For good* qualifies the verdict, not the claim's truth: a claim is *enduring* when it verifies for good, and "entry $e$ is in the log" is enduring and false before $e$ is appended. The oracle and computable strata are instances$\decl{Log.characterization_oracle}$$\decl{Effective.characterization}$; at the oracle a determined claim is enduring exactly when it is monotone$\decl{Factoring.non_crossing_hidden_oracle_G}$, on the log as well$\decl{Log.endurance_iff_monotone}$, which is where EON lives (@thm-faces).$\claim{char-main}$
-<!-- obl:char-main final:proved/machine via:Factoring.characterization, Factoring.snapshot, Factoring.certifiable_iff_det_given_at, Log.characterization_oracle, Effective.characterization, Log.endurance_iff_monotone, Factoring.non_crossing_hidden_oracle_G, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization_given -->
+*Enduring* qualifies the verdict, not the claim's truth: "entry $e$ is in the log" is enduring and false before $e$ is appended. The theorem holds at the oracle and computable strata; at the oracle a determined claim is enduring exactly when it is monotone, on the log as well, which is where EON lives (@thm-faces).
+
+::: {#prp-count}
+## The count
+(a) Two commitments admissible at a setting $S$ give the same verdicts at $S$; in particular, at a closed $\Gamma$, any two commitments to $\rightsquigarrow$ that $\Gamma$ computes, each with its extension check in $\Gamma$, give the same enduring verdicts. (b) At the instance of @thm-cube, for each parameter some claim verifies at the setting that changes none and fails at the setting that changes that parameter alone.
+:::
+
+Within admissibility, then, the verdict is a function of the claim, the split, the power and the reach, and of no coarser datum. A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions). That this model is the question posed is argued, as the thesis of @sec-conclusion.
 
 ::: {#thm-limits}
-## The limits of the first grant
-$\decl{Factoring.verifiable_eq_iff_pullback}$$\decl{Factoring.monotone_of_certifiedGrowth}$ For every $\Gamma$ and $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\varphi=\pi^{*}\kappa^{*}\psi$ for some $\psi\in\exists\Gamma(\mathcal K)$, where $\kappa^{*}\psi=\psi\circ\kappa$. If $E$ is complete and not assumed sound, $\kappa$ is a commitment to the *certified relation* $x\rightsquigarrow_E x'\iff\exists\eta\,E(\kappa x,\kappa x',\eta)$, which contains $\rightsquigarrow$, and a claim monotone along $\rightsquigarrow_E$ is monotone.$\decl{Factoring.certifiedGrowth}$$\decl{Factoring.certifiedCommitment}$
+## The first grant, failed
+(i) For every $\Gamma$ and $\kappa$, $\mathrm{Ver}^{=}_{\Gamma,\kappa}(\varphi)\iff\varphi=\pi^{*}\kappa^{*}\psi$ for some $\psi\in\exists\Gamma(\mathcal K)$, where $\kappa^{*}\psi=\psi\circ\kappa$. (ii) If $E$ is complete and not assumed sound, $\kappa$ is a sound and complete commitment to the *certified relation* $x\rightsquigarrow_E x'\iff\exists\eta\,E(\kappa x,\kappa x',\eta)$, which contains $\rightsquigarrow$; a claim monotone along $\rightsquigarrow_E$ is monotone; and at a closed $\Gamma$ that computes $\kappa$ and decides $E$, a claim is enduring exactly when it is in $\mathsf D\cap\mathsf C$ and monotone along $\rightsquigarrow_E$.
 :::
 
-A compressing $\kappa$ does not bind. Against provers of unbounded time the first clause reads the frozen record over the split whose view is $\kappa x$: there a claim is determined exactly when it is constant on $\kappa$'s fibres, $\varphi=\pi^{*}\kappa^{*}\psi$, so a claim the commitment does not fix owes a witness, and under an injective $\kappa$ every determined claim is $\pi^{*}\kappa^{*}\psi$ for some $\psi$$\decl{Factoring.pullback_of_binding}$.$\claim{asm-pullback}$$\claim{asm-pullback-reading}$ By the second clause, at a closed $\Gamma$ that computes $\kappa$ and decides $E$, the characterization holds along $\rightsquigarrow_E$, whose demand on monotonicity is the stronger: a forgery costs monotonicity alone. Since a verified claim reads only $\kappa x$$\decl{Factoring.Verifiable.collapse}$, under a compressing $\kappa$ only claims about the commitment value verify, at any reach.$\claim{char-limits}$ Against such provers the first grant's failure is thus priced inside the factoring, at the watcher and at the witness.$\claim{asm-priced}$
-<!-- obl:asm-pullback final:proved/machine via:Factoring.verifiable_eq_iff_pullback, Factoring.pullback_of_binding -->
-<!-- obl:asm-pullback-reading final:proved/reader via:Factoring.verifiable_eq_iff_pullback, Factoring.Determined (the split with view κx, context (x,z); mathematician S4V11) -->
-<!-- obl:char-limits final:proved/machine via:Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.characterization, Factoring.Verifiable.collapse (mathematician S4C5); the enduring verifier's dichotomy and collision extraction are in Appendix A.1 -->
-<!-- obl:asm-priced final:proved/reader -->
+A compressing $\kappa$ does not bind. Its failure moves the split: (i) is the snapshot verdict at the instance whose view is $\kappa x$, where a claim not constant on $\kappa$'s fibres is undetermined and owes a witness; under an injective $\kappa$ every determined claim is some $\pi^{*}\kappa^{*}\psi$, and (i) is the snapshot leg of @thm-characterization. An unsound $E$ moves the reach: by (ii), a forged extension proof costs monotonicity alone, and a claim monotone along $\rightsquigarrow$ but not along $\rightsquigarrow_E$ owes a watcher. Against provers of unbounded time, the first grant's failure is thus priced at the witness and the watcher, the parties of the two parameters it moves.
+
+::: {#prp-incompressibility}
+## Incompressibility
+If $\kappa$ binds, every determined claim verifies as a snapshot at the oracle over $\kappa$. Conversely, a commitment for which every claim the record fixes has a complete and sound verifier is injective; so, when $\mathcal Z$ is nonempty and every determined claim verifies as a snapshot at the oracle over $\kappa$, $\kappa$ binds. On a log every commitment to the append order binds.
+:::
+
+A certificate accepted for a false claim exhibits a collision, so against efficient provers the first grant at the frozen record is collision resistance ([Appendix A.1](#sec-a-grants)).

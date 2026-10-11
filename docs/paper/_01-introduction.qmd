@@ -9,7 +9,7 @@ One such boundary is familiar without its name: CAP [@gilbert-lynch-2002]. A nod
 The contributions are three theorems, each built on the one before.
 
 1. *The characterization* (@thm-characterization). At a closed stratum that computes the commitment and decides its extension check, a claim verifies for good exactly when it is determined by the record, certifiable given the context, and monotone under growth.
-2. *The representation* (@thm-representation). At every admissible setting, a claim verifies exactly when it owes nothing there, and, where every setting is admissible, trust owed is the only assignment that stands in that relation to verification (@def-owed).
+2. *The representation* (@thm-representation). At every admissible setting, a claim verifies exactly when it owes nothing there, and, where every setting is admissible, trust owed is the only assignment that stands in that relation to verification (@cor-forced).
 3. *Completeness, relative to the formulation* (@thm-complete). At the computable stratum, over a log with two contexts, two claims receive the same verdicts at all eight settings exactly when they owe the same trust, and every value of trust owed occurs: trust owed is the coimage of verification.
 
 An account of what can be verified is therefore, read the other way, an account of what must be trusted. The old instruction, verify all you can, then decide what to trust of what remains, gets an exact form: what remains is the trust owed, and its owners are forced. The title states the theorem: trust is the representing side, and verification the represented one.$\claim{intro-contributions}$

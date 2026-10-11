@@ -46,20 +46,35 @@ Every component of the model is forced by a theorem, absorbed into another, one 
 | $E$ sound | grant | the first grant, A.1 |
 | one certificate, no error, sound against every certificate | problem | what "a verifier decides" means |
 
-The premises of @thm-representation restrict which values of the stratum are admissible, as a complexity class's closure does, and are not further parameters; at the identity commitment none is needed (@thm-write-once).$\claim{a-table}$
+The premises of admissibility (@def-settings) restrict which values of the stratum are admissible, as a complexity class's closure does, and are not further parameters; at the identity commitment none is needed (@thm-write-once).$\claim{a-table}$
 <!-- obl:a-table final:proved/reader via:Core/Parameters/Signature.lean (the component table), Factoring.Verifiable.collapse, Factoring.Certifiable.determined, Factoring.binding_iff_nbhd_separates, Factoring.ker_nbhd, Factoring.subsingleton_context_trivializes, Factoring.writeOnce_iff -->
 
-The factoring of verification into the three conditions is itself forced (@thm-unique-fibred).
+The factoring of verification into the three conditions is itself forced (@cor-forced).
 
 Two details of §3's argument sit here. The context parameter's trivial value is a single context: with one, every claim is determined$\decl{Factoring.subsingleton_context_trivializes}$. Every reach the question admits (equality, appending, erasing, branching, non-transitive growth) is a reflexive relation, so a value of the one reach parameter$\decl{Factoring.Growth}$$\decl{Factoring.Verifiable.collapse}$. Monotonicity's dual in the monitoring literature is exact: execution monitors enforce only safety properties [@schneider-2000], and, relative to a universe of possible traces and the actions the monitor observes but cannot control, the enforceable ones are exactly the safety properties whose prefix set is decidable and which contain the empty trace [@basin-juge-klaedtke-zalinescu-2013, Thm 3.8]; runtime monitors reach the strictly larger monitorable class [@bauer-leucker-schallhart-2011, Lem 3.8].$\claim{a-levers}$
 <!-- obl:a-levers final:proved/machine via:Factoring.subsingleton_context_trivializes, Factoring.Verifiable.collapse, Factoring.Growth; credit schneider-2000 (read), basin-juge-klaedtke-zalinescu-2013 (read, Thm 3.8: "Let U ⊆ Σ∞ be a trace universe … and let O ⊆ Σ", quoted at deposits/prior-art/enforcement/2026-09-29-enforcement-novelty.md [N2]; O observable, uncontrollable, per [CN7]), bauer-leucker-schallhart-2011 (read, Lem 3.8); moved from §3 in round 5 -->
 
-A claim certifiable from the record alone is algorithmic knowledge in epistemic logic, what an agent computes from its view with a given algorithm [@moses-1988; @halpern-moses-vardi-1994], here taken sound and complete and read at a power. The proof of @thm-unique-fibred runs over any verification that takes the same values at the three settings: that is its general form$\decl{Factoring.unique_fibred}$.$\claim{a-moved3}$
+A claim certifiable from the record alone is algorithmic knowledge in epistemic logic, what an agent computes from its view with a given algorithm [@moses-1988; @halpern-moses-vardi-1994], here taken sound and complete and read at a power. The four hidden-context verdicts alone, a deployed verifier's settings, force the factors on the determined claims: if verification at the oracle and at $\Gamma$, along equality and along growth, is a condition on the claim, one on power true at the oracle and one on growth true at equality, these are $\mathsf D$, $\pi^{*}\exists\Gamma(\mathcal X)$ and $\mathsf M$ on $\mathsf D$, and the argument runs over any verification that takes the same values at three of those settings$\decl{Factoring.unique_fibred}$.$\claim{a-moved3}$
 <!-- obl:a-moved3 final:proved/machine via:Factoring.unique_fibred, Factoring.certifiable_iff_det_given_at; credit moses-1988 (read), halpern-moses-vardi-1994 (read); moved from §3 in the final cut -->
 
-## A.3 The cube realized {#sec-a-cube .unnumbered}
+## A.3 The eight settings and the cube {#sec-a-cube .unnumbered}
 
-@tbl-cells gives, for each profile, a claim that has it at $\Delta^0_1$ (@thm-cube).
+@tbl-settings unfolds admissibility (@def-settings) beside each setting's verdict, one row for each clause of `Factoring.non_crossing`. On every row that asks $\mathsf C$, $\Gamma$ is also closed and computes $\kappa$.
+
+| $S$ | $S\Vdash\varphi$ when | Premises |
+|:--|:--|:--|
+| $\varnothing$ | always | $\kappa$ binds |
+| $\{\mathsf D\}$ | $\varphi\in\mathsf D$ | $\kappa$ binds |
+| $\{\mathsf C\}$ | $\varphi\in\mathsf C$ | $\kappa$ binds; $=_{\mathcal K},=_{\mathcal Z}\in\Gamma$ |
+| $\{\mathsf M\}$ | $\varphi\in\mathsf M$ | none |
+| $\{\mathsf D,\mathsf C\}$ | $\varphi\in\mathsf D\cap\mathsf C$ | $\kappa$ binds; $=_{\mathcal K}\in\Gamma$ |
+| $\{\mathsf D,\mathsf M\}$ | $\varphi\in\mathsf D\cap\mathsf M$ | none |
+| $\{\mathsf C,\mathsf M\}$ | $\varphi\in\mathsf C\cap\mathsf M$ | $E,\ =_{\mathcal Z}\in\Gamma$ |
+| $\Lambda$ | $\varphi\in\mathsf D\cap\mathsf C\cap\mathsf M$ | $E\in\Gamma$ |
+
+: The eight settings, each with its verdict and its premises. {#tbl-settings}
+
+@tbl-cells gives, for each value of trust owed, a claim that owes it at $\Delta^0_1$ (@thm-cube).
 
 | Region: conditions failed | Parties owed | Realizer at $\Delta^0_1$ |
 |:--|:--|:--|
