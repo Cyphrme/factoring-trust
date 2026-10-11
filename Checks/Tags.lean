@@ -26,7 +26,8 @@ Component is derived from the module path, never declared.
 tag, every tagged name is a pinned flagship, and role `law` and
 law-registration (`Checks.Laws.laws`, `.sufficiency`, `.halves`) agree
 exactly both ways. It prints, and `Checks.lean` pins, the layer × role ×
-component counts the paper's appendix reads.
+component counts, so that a flagship added or moved changes the tally the
+build checks.
 -/
 
 namespace Checks.Tags

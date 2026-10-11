@@ -4264,7 +4264,8 @@ Every pinned flagship classified (`Checks.Tags`): the layer and role are
 declared below, the component derived from the module path. `#tag_scan`
 checks that every flagship has exactly one tag and that role `law` agrees
 exactly with `Checks.Laws`'s own registration, then prints the layer x
-role x component counts, pinned here for the paper's appendix. -/
+role x component counts, pinned here so that a flagship added or moved
+changes the tally the build checks. -/
 
 flagship_tags Factoring.Certifiable.determined foundation law
 flagship_tags Factoring.Verifiable.collapse foundation «example»
