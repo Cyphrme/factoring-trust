@@ -37,8 +37,10 @@ The construction the converse builds is named at the oracle at the end
 
 ## The limits
 
-Where each face of the first grant, binding and extension soundness, is
-dropped, what survives:
+`characterization` is stated over a commitment, a commitment function with
+an extension check, which is the deployed verifier's object. The first grant
+the verdict itself needs is weaker, cohesion, and where binding or the
+check's soundness is dropped, what survives is:
 
 * **Without binding** (`verifiable_iff_pullback`, `pullback_of_binding`):
   along any reach, a claim verifies exactly when it is monotone and the
@@ -46,9 +48,10 @@ dropped, what survives:
   from the commitment alone; at the discrete growth this is the snapshot
   leg read at that pullback. Binding only makes the pullback the record
   itself.
-* **With cohesion alone** (`Cohesive`, `oracle_cohesive_iff`): along growth
-  the verdict asks only that records the commitment function identifies be
-  joined by the closure of growth; at the oracle that is exactly when every
+* **With cohesion alone, the first grant** (`Cohesive`,
+  `oracle_cohesive_iff`): along growth the verdict asks only that records
+  the commitment function identifies be joined by the closure of growth; at
+  the oracle that is exactly when every
   determined monotone claim verifies. At a closed stratum the
   characterization holds under it with no extension check
   (`Core.Operations.Design`'s `characterization_cohesive`).
@@ -393,16 +396,37 @@ verifies only if it is read off the committed value, so it must agree on
 records the function identifies. A monotone claim agrees along every chain
 of growth steps (`mono_closure`), so it loses nothing exactly when records
 the function identifies are joined by such a chain. That is cohesion
-(`Cohesive`): weaker than the first grant, which asks the identified records
-to share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and it is
-all the verdict asks. At the oracle it is exactly the condition under which
+(`Cohesive`), and it is the first grant: all the verdict asks of the
+commitment function. At the oracle it is exactly the condition under which
 every determined monotone claim verifies (`oracle_cohesive_iff`). At the
-discrete growth it is binding (`cohesive_discrete_iff_binding`). -/
+discrete growth it is binding (`cohesive_discrete_iff_binding`), and a
+binding function is cohesive along every growth (`cohesive_of_binding`).
+An extension check exact for the growth asks more, that the identified
+records share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and a
+commitment carrying one is cohesive (`Commitment.cohesive`). A failure of
+the verifier that reads no extension check exhibits a pair the function
+identifies that the closure does not join (`noncohesive_pair_of_failure`). -/
 
 /-- **Cohesion**: records the commitment function identifies are joined by
     the closure of growth, the first reaching the second. -/
 def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
   ∀ w w', κ w = κ w' → G.star w w'
+
+/-- **A binding function is cohesive along every growth**: records it
+    identifies are equal, and the closure of growth joins a record to
+    itself. -/
+theorem cohesive_of_binding (G : Growth R) {κ : R → Comm} (hb : Binding κ) :
+    Cohesive G κ := by
+  sorry
+
+/-- **A commitment is cohesive.** Records a commitment identifies grow one
+    into the other: the first grows into itself, completeness certifies that
+    growth by an extension proof, the proof is read at the second record's
+    equal commitment, and soundness returns it as growth. So the deployed
+    object, a commitment function with an extension check exact for the
+    growth, meets the grant the verdict asks for, in one growth step. -/
+theorem Commitment.cohesive {G : Growth R} (Γ : Commitment G Comm) : Cohesive G Γ.C := by
+  sorry
 
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
     context with at least one value, every determined claim monotone along
@@ -448,9 +472,9 @@ theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
     cohesive along the discrete growth exactly when it is injective: the
     closure of the discrete growth is equality (`discrete_star_iff`), so
     records it identifies are joined by that closure exactly when they are
-    equal. Cohesion is thus one condition at both reaches, and at equality
-    it is binding, the first grant at the frozen record; along growth the
-    first grant supplies it (`Commitment.ker'`). Read at `discrete R`,
+    equal. Cohesion is thus one condition at both reaches, the first grant,
+    and at equality it is binding; along growth a commitment with an exact
+    extension check supplies it (`Commitment.cohesive`). Read at `discrete R`,
     `characterization_cohesive` is the snapshot leg over a binding
     commitment function, and `oracle_cohesive_iff` is Incompressibility at
     the frozen record: over a context with a value, every determined claim
@@ -460,6 +484,26 @@ theorem cohesive_discrete_iff_binding (κ : R → Comm) :
     Cohesive (discrete R) κ ↔ Binding κ := by
   exact ⟨fun h w w' e => discrete_star_iff.mp (h w w' e),
     fun h w w' e => discrete_star_iff.mpr (h w w' e)⟩
+
+/-- **A failure of the verifier that reads no extension check exhibits a
+    non-cohesive pair.** The verifier the cohesive characterization builds
+    (`characterization_cohesive`) takes a certificate `(x₀, t)` and accepts
+    it at the committed value `κ x` when `t` checks the claim at `x₀` and
+    `κ x₀ = κ x`. Suppose it accepts, `x` grows into `x'`, and the claim,
+    monotone along `G`, fails at `x'`. Then `x₀` and `x` are a pair `κ`
+    identifies that the closure of growth does not join: had `x₀` reached
+    `x`, the claim checked at `x₀` would hold at `x` (`mono_closure`) and
+    then at `x'`. The pair is read off the certificate and the present
+    record, so a failure of cohesion is as checkable as a failure of an
+    exact extension check (`enduring_sound_or_distinguishable_collision`);
+    at a log, where cohesion is binding (`prefix_cohesive_iff_binding`), it
+    is an ordinary collision. -/
+theorem noncohesive_pair_of_failure {G : Growth R} {W : Type} (κ : R → Comm)
+    {Chk : R → W → Prop} {φ : R → X → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (hm : Monotone G φ) (x₀ x x' : R) (t : W) (ξ : X)
+    (hacc : Chk x₀ t ∧ κ x₀ = κ x) (hg : G.grow x x') (hfail : ¬ φ x' ξ) :
+    κ x₀ = κ x ∧ ¬ G.star x₀ x := by
+  sorry
 
 end Pullback
 
