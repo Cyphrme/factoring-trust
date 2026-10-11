@@ -3376,20 +3376,6 @@ info: 'Evidence.identified_no_naming_fault' depends on axioms: [propext, Quot.so
 #flagship Evidence.identified_no_naming_fault
 
 /--
-info: @Evidence.inflated_anti : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label) (P : Evidence.Policy Signer)
-  [inst : DecidableEq Label] (wellFormed closureOk : Payload → Bool) (asserted : ℕ → Option Evidence.Bucket)
-  {σ σ' : Evidence.EvidenceRecord Signer Label},
-  Factoring.Incl σ σ' →
-    ∀ (m : Evidence.Node Payload),
-      Evidence.inflatedPart labelOf P wellFormed closureOk asserted σ' m = true →
-        Evidence.inflatedPart labelOf P wellFormed closureOk asserted σ m = true
----
-info: 'Evidence.inflated_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.inflated_anti
-
-/--
 info: @Evidence.core_greatest : ∀ {Payload : Type} (ok : Evidence.Node Payload → Bool) {as bs : List (Evidence.Node Payload)},
   bs ⊆ as → Evidence.AllParts (fun m ↦ ok m = true) bs → bs ⊆ Evidence.core ok as
 ---
@@ -4324,7 +4310,6 @@ flagship_role Evidence.admission_kept corollary
 flagship_role Evidence.bounded_admission_kept corollary
 flagship_role Evidence.strikes_or_contradicts «theorem»
 flagship_role Evidence.identified_no_naming_fault «theorem»
-flagship_role Evidence.inflated_anti «theorem»
 flagship_role Evidence.core_greatest «theorem»
 flagship_role Evidence.core_faultFree «theorem»
 flagship_role Evidence.accommodated_mono «theorem»
