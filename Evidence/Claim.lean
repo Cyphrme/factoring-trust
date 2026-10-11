@@ -38,8 +38,8 @@ responsible party stands behind this part, in this artifact. What gives that
 assertion weight is not that it is believed but that it is accountable.
 Refutation, stated growth-generically in `Core.Owed.Repairs`, holds over the
 evidence record as over the log, since growth by inclusion erases nothing
-(`vouch_refutation_verifiable`, and `Factoring.asOfStar_verifiable` for the
-as-of verdicts): a vouch,
+(`Factoring.refuted_verifiable` at `inclGrowth`, and
+`Factoring.asOfStar_verifiable` for the as-of verdicts): a vouch,
 once recorded, stays recorded; a refutation of it, once recorded, stays
 recorded beside it; and every verdict read at an evidence record stays the
 verdict as of that record. A false vouch is therefore on record as false for good,
@@ -140,20 +140,6 @@ theorem closedClaim_not_determined :
   have h2 := (h [.vouch () 1 (), .corroboration () 1] (.derived 1 () []) (.derived 2 () [])).mp
     (by simp [closedClaim, classify, established, corroborated, Node.id])
   simp [closedClaim, classify, established] at h2
-
-omit [DecidableEq Label] in
-/-- **A vouch and its refutation endure.** That a vouch `v` is recorded and
-    some recorded item refutes it has an enduring scheme at the oracle
-    stratum, over any commitment to the evidence record's growth, whatever
-    the domain counts as refuting: Refutation's fact half
-    (`Factoring.refuted_verifiable`) at inclusion growth, which erases
-    nothing by definition. -/
-theorem vouch_refutation_verifiable {Context Comm : Type}
-    (Γ : Commitment (inclGrowth (Item Signer Label)) Comm) (v : Item Signer Label)
-    (refutes : Item Signer Label → Prop) :
-    Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
-      (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e) :=
-  refuted_verifiable (fun _ _ h => h) Γ.C Γ.cohesive v refutes
 
 /-! ## The party relied on
 

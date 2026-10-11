@@ -3248,21 +3248,6 @@ info: 'Evidence.standsOnSeeds_enduring' depends on axioms: [propext,
 #flagship Evidence.standsOnSeeds_enduring
 
 /--
-info: @Evidence.vouch_refutation_verifiable : ∀ {Label Signer Context Comm :
-  Type}
-  (Γ : Factoring.Commitment (Factoring.inclGrowth (Evidence.Item Signer
-    Label)) Comm) (v : Evidence.Item Signer Label)
-  (refutes : Evidence.Item Signer Label → Prop),
-  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.inclGrowth
-    (Evidence.Item Signer Label)).grow fun σ x ↦
-    v ∈ σ ∧ ∃ e ∈ σ, refutes e
----
-info: 'Evidence.vouch_refutation_verifiable' does not depend on any axioms
--/
-#guard_msgs (whitespace := lax) in
-#flagship Evidence.vouch_refutation_verifiable
-
-/--
 info: @Evidence.distance_eq_card_established : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
@@ -4719,7 +4704,6 @@ flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
 flagship_role Evidence.corroboration_not_graded «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
-flagship_role Evidence.vouch_refutation_verifiable «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.standsOnSeeds_subset_provenanceThreshold «theorem»
