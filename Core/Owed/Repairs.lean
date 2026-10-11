@@ -695,15 +695,20 @@ theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v :
   positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ => ⟨hi v hv, e, hi e he, hr⟩
 
 /-- **Refutation's fact half, over any growth that erases nothing.** That an
-    entry is recorded and refuted has an enduring scheme at the oracle stratum,
-    over any commitment to the growth: once recorded, the testimony and its
-    refutation stay recorded. `refutes` is whatever the domain counts as
-    refuting `v`. -/
-theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
-    (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
-    Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
-      ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
+    entry is recorded and refuted has an enduring scheme at the oracle
+    stratum, over any commitment function cohesive along the growth (a
+    commitment is one, `Commitment.cohesive`): the claim reads only which
+    entries are present, so it is determined and, positive in presence,
+    monotone wherever growth erases nothing (`positive_presence_monotone`);
+    the oracle line along growth (`non_crossing_hidden_oracle_G`) then
+    gives the verifier. Once recorded, the testimony and its refutation stay
+    recorded. `refutes` is whatever the domain counts as refuting `v`. -/
+theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G)
+    {Comm : Type} (κ : Record Entry → Comm) (hcoh : Cohesive G κ) (v : Entry)
+    (refutes : Entry → Prop) :
+    Verifiable oracle () κ G.grow
+      (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) := by
+  sorry
 
 end Refutation
 

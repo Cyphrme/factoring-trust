@@ -168,7 +168,7 @@ theorem vouch_refutation_verifiable {Context Comm : Type}
     (refutes : Item Signer Label → Prop) :
     Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
       (fun σ (_ : Context) => v ∈ σ ∧ ∃ e ∈ σ, refutes e) :=
-  refuted_verifiable (fun _ _ h => h) Γ v refutes
+  refuted_verifiable (fun _ _ h => h) Γ.C Γ.cohesive v refutes
 
 /-! ## The party relied on
 
