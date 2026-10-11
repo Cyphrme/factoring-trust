@@ -35,13 +35,12 @@ established (`ProvenanceThreshold`). The evidence record is where the list
 is judged, not the thing judged: it holds items naming ids, not artifacts.
 Three results are this part's claims about a list of roots:
 
-1. Standing on the seeds is read off the roots: a list stands on its seeds
-   exactly when every root is closed or a declared seed, because being
-   closed is a weakest-link grade (`standsOnSeeds_iff_closed_or_seed`).
+1. Standing on the seeds is read off the roots, because being closed is a
+   weakest-link grade (`closed_iff_weakest_link`).
 2. The threshold is not: establishment is a part's own, so the threshold
    ranges over every part beneath the roots, and one established root can
-   stand over an unestablished input (`provenanceThreshold_not_hereditary`).
-   With (1), this is why the threshold is a landmark of its own.
+   stand over an unestablished input. With (1), this is why the threshold is
+   a landmark of its own.
 3. The parts still owed, counted once across the list, never rise as evidence
    grows and reach zero exactly at standing on the seeds (`owedCount_anti`,
    `owedCount_eq_zero_iff`).

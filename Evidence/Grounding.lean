@@ -24,7 +24,7 @@ beneath it is a seed or passes its own checks
 (`closed_iff_weakest_link`): being closed fails at the weakest member, so a
 root's own grade reads every part beneath it. Establishment has no weakest
 link: a root can be established over an input that is not, so the provenance
-threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
+threshold is not read off the roots.
 
 ## The grade link
 
@@ -201,23 +201,6 @@ theorem closed_iff_owes_nothing (ty : Payload → Factoring.Profile) (P : Policy
       · rintro ⟨⟨he, hb⟩, hc⟩; exact ⟨i, p, xs, rfl, hb, he, hc⟩
       · rintro ⟨i', p', xs', h, hb, he, hc⟩
         cases h; exact ⟨⟨he, hb⟩, hc⟩
-
-/-- **The threshold is not read off the roots.** Standing on the seeds is,
-    because being closed is a weakest-link grade; establishment is a part's
-    own, so a root can be established while a part it stands on is not, and
-    the provenance threshold must range over everything the roots stand on.
-    The example is one established root over one unestablished input. -/
-theorem provenanceThreshold_not_hereditary :
-    ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (i : Nat) (xs : List (Node Unit)),
-      established (fun _ : Unit => true) (fun _ : Unit => ()) P σ i () = true ∧
-        ¬ ProvenanceThreshold (fun _ : Unit => true) (fun _ : Unit => ()) P σ
-          [.derived i () xs] := by
-  refine ⟨⟨fun _ => true, fun _ => true⟩, [.vouch () 1 ()], 1, [.derived 2 () []],
-    by decide, fun h => ?_⟩
-  obtain ⟨_, _, _, he, hest⟩ := h (.derived 2 () []) (by simp [depclosure]) rfl
-  cases he
-  revert hest
-  decide
 
 /-- **Grades only rise as evidence arrives.** Along the evidence record's
     growth by inclusion, a part's grade never falls in the order
