@@ -204,8 +204,8 @@ def halves : Array Halves :=
     -- Necessity reads certifiability and monotonicity off the verifier
     -- (`Verifiable.certifiable`, `Verifiable.monotone`); sufficiency builds
     -- the pullback verifier (`verifiable_of_pullback`).
-    { decl := ``Factoring.verifiable_iff_pullback, mp := #["Determination", "Endurance"],
-      mpr := suff },
+    { decl := ``Factoring.verifiable_iff_pullback,
+      mp := #["Determination", "Endurance"], mpr := suff },
     { decl := ``Factoring.verifiable_iff_certifiable_monotone, mp := legs, mpr := suff },
     { decl := ``Factoring.characterization_cohesive, mp := legs, mpr := suff },
     -- At the oracle the necessity half reads determination and
@@ -217,9 +217,12 @@ def halves : Array Halves :=
     -- The other equality lines restate `snapshot` at their setting, so they
     -- charge as it does; at the recorded oracle every claim verifies, so the
     -- necessity half there asserts nothing and charges nothing.
-    { decl := ``Factoring.non_crossing_hidden_S_eq, mp := admission, mpr := suff },
-    { decl := ``Factoring.non_crossing_recorded_S_eq, mp := admission, mpr := suff },
-    { decl := ``Factoring.non_crossing_recorded_oracle_eq, mp := #[], mpr := suff },
+    { decl := ``Factoring.non_crossing_hidden_S_eq,
+      mp := admission, mpr := suff },
+    { decl := ``Factoring.non_crossing_recorded_S_eq,
+      mp := admission, mpr := suff },
+    { decl := ``Factoring.non_crossing_recorded_oracle_eq,
+      mp := #[], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses `Certifiable.determined`, building a checker
