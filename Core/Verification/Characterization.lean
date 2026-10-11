@@ -418,7 +418,19 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
     (∀ φ : R → X → Prop, Determined φ → Monotone G φ →
         Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) ↔
       Cohesive G κ := by
-  sorry
+  constructor
+  · intro h x y hxy
+    obtain ⟨ξ⟩ := ‹Nonempty X›
+    obtain ⟨ψ, -, hφ, -⟩ := (verifiable_iff_pullback G κ (fun y (_ : X) => G.star x y)).mp
+      (h _ (fun _ _ _ => Iff.rfl) fun _ _ _ hs hg => hs.tail hg)
+    exact (hφ y ξ).mpr (hxy ▸ (hφ x ξ).mp (Growth.star.refl x))
+  · intro hcoh φ hd hm
+    refine (verifiable_iff_pullback G κ φ).mpr
+      ⟨fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ, ⟨Unit, PUnit.unit, fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ, trivial,
+          fun _ _ => ⟨fun hh => ⟨(), hh⟩, fun ⟨_, hh⟩ => hh⟩⟩,
+        fun w ξ => ⟨fun hw => ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp hw⟩, ?_⟩, hm⟩
+    rintro ⟨w', hκ, hall⟩
+    exact mono_closure hm w' w ξ (hall ξ) (hcoh w' w hκ)
 
 end Pullback
 
