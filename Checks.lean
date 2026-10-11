@@ -944,7 +944,7 @@ info: @Factoring.characterization_cohesive : ∀ {R X : Type} {S : Factoring.Str
               Factoring.Verifiable S eC κ G.grow φ ↔
                 Factoring.Determined φ ∧ Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.characterization_cohesive' does not depend on any axioms
+info: 'Factoring.characterization_cohesive' depends on axioms: [propext]
 -/
 #guard_msgs in
 #flagship Factoring.characterization_cohesive
@@ -1112,11 +1112,12 @@ info: 'Factoring.record_all_least_owed' does not depend on any axioms
 info: @Factoring.non_crossing_hidden_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   {eR : S.Enc R} {eC : S.Enc Comm},
   S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          ∀ (φ : R → X → Prop),
-            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+    ∀ (κ : R → Comm),
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive G κ →
+            ∀ (φ : R → X → Prop),
+              Factoring.Verifiable S eC κ G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_hidden_S_G' does not depend on any axioms
 -/
@@ -1139,9 +1140,10 @@ info: 'Factoring.non_crossing_hidden_S_eq' does not depend on any axioms
 #flagship Factoring.non_crossing_hidden_S_eq
 
 /--
-info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
+info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} (κ : R → Comm),
+  Factoring.Cohesive G κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.Verifiable Factoring.oracle PUnit.unit κ G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
 -/
@@ -1162,15 +1164,17 @@ info: 'Factoring.non_crossing_hidden_oracle_eq' does not depend on any axioms
 info: @Factoring.non_crossing_recorded_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
   S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+    ∀ (κ : R → Comm),
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
           (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-            ∀ (φ : R → X → Prop),
-              Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-                Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
+            Factoring.Cohesive G κ →
+              ∀ (φ : R → X → Prop),
+                Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                    (Factoring.recorded φ) ↔
+                  Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.non_crossing_recorded_S_G' does not depend on any axioms
+info: 'Factoring.non_crossing_recorded_S_G' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.non_crossing_recorded_S_G
@@ -1194,10 +1198,12 @@ info: 'Factoring.non_crossing_recorded_S_eq' depends on axioms: [propext, Quot.s
 #flagship Factoring.non_crossing_recorded_S_eq
 
 /--
-info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-    Factoring.Monotone G φ
+info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} (κ : R → Comm),
+  Factoring.Cohesive G κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.Verifiable Factoring.oracle PUnit.unit (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+          (Factoring.recorded φ) ↔
+        Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
 -/
@@ -1217,37 +1223,42 @@ info: 'Factoring.non_crossing_recorded_oracle_eq' does not depend on any axioms
 
 /--
 info: @Factoring.non_crossing : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R}
-  {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop),
+  {eX : S.Enc X} {eC : S.Enc Comm} (κ : R → Comm) (φ : R → X → Prop),
   (S.Closed →
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ)) ∧
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive G κ →
+            (Factoring.Verifiable S eC κ G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ)) ∧
     (S.Closed →
-        S.Fn eR eC Γ.C →
-          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+        S.Fn eR eC κ →
+          (∀ (w w' : R), κ w = κ w' → w = w') →
             (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-              (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Certifiable S eR φ)) ∧
-      (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ) ∧
-        ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
-            (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔ Factoring.Determined φ)) ∧
+              (Factoring.Verifiable S eC κ Eq φ ↔ Factoring.Certifiable S eR φ)) ∧
+      (Factoring.Cohesive G κ →
+          (Factoring.Verifiable Factoring.oracle () κ G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ)) ∧
+        ((∀ (w w' : R), κ w = κ w' → w = w') →
+            (Factoring.Verifiable Factoring.oracle () κ Eq φ ↔ Factoring.Determined φ)) ∧
           (S.Closed →
-              S.Fn eR eC Γ.C →
-                (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+              S.Fn eR eC κ →
+                (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
                   (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                    (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                        (Factoring.recorded φ) ↔
-                      Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ)) ∧
+                    Factoring.Cohesive G κ →
+                      (Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                          (Factoring.recorded φ) ↔
+                        Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ)) ∧
             (S.Closed →
-                S.Fn eR eC Γ.C →
-                  (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+                S.Fn eR eC κ →
+                  (∀ (w w' : R), κ w = κ w' → w = w') →
                     (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
                       (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                        (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
+                        (Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ) ↔
                           Factoring.CertifiableGiven S eR eX φ)) ∧
-              (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-                  Factoring.Monotone G φ) ∧
-                ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
-                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔ True))
+              (Factoring.Cohesive G κ →
+                  (Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                      (Factoring.recorded φ) ↔
+                    Factoring.Monotone G φ)) ∧
+                ((∀ (w w' : R), κ w = κ w' → w = w') →
+                  (Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ) ↔ True))
 ---
 info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 -/
@@ -1255,9 +1266,9 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
-info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
-  Factoring.verdictC Γ eC eX s φ ↔ Factoring.verdictAt Γ eC eX s φ
+info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R) (κ : R → Comm)
+  (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
+  Factoring.verdictC G κ eC eX s φ ↔ Factoring.verdictAt G κ eC eX s φ
 ---
 info: 'Factoring.verdictC_iff' does not depend on any axioms
 -/
@@ -1265,12 +1276,11 @@ info: 'Factoring.verdictC_iff' does not depend on any axioms
 #flagship Factoring.verdictC_iff
 
 /--
-info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
+info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
     ∀ (φ : R → X → Prop),
-      Factoring.verdictAt Γ eC eX s φ ↔
+      Factoring.verdictAt G κ eC eX s φ ↔
         (s.hidden = true → Factoring.Determined φ) ∧
           (s.stratum = true → Factoring.CertifiableGiven S eR eX φ) ∧ (s.growth = true → Factoring.Monotone G φ)
 ---
@@ -1281,12 +1291,11 @@ info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
 
 /--
 info: @Factoring.verdictAt_commitment_invariant : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R}
-  {Comm₁ Comm₂ : Type} (Γ₁ : Factoring.Commitment G Comm₁) (Γ₂ : Factoring.Commitment G Comm₂) (eR : S.Enc R)
-  (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂) (eX : S.Enc X) (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ₁ eR e₁ eX eπ₁ s →
-    Factoring.Setting.Premises Γ₂ eR e₂ eX eπ₂ s →
-      ∀ (φ : R → X → Prop), Factoring.verdictAt Γ₁ e₁ eX s φ ↔ Factoring.verdictAt Γ₂ e₂ eX s φ
+  {Comm₁ Comm₂ : Type} (κ₁ : R → Comm₁) (κ₂ : R → Comm₂) (eR : S.Enc R) (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂)
+  (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ₁ eR e₁ eX s →
+    Factoring.Setting.Premises G κ₂ eR e₂ eX s →
+      ∀ (φ : R → X → Prop), Factoring.verdictAt G κ₁ e₁ eX s φ ↔ Factoring.verdictAt G κ₂ e₂ eX s φ
 ---
 info: 'Factoring.verdictAt_commitment_invariant' depends on axioms: [propext, Quot.sound]
 -/
@@ -1294,11 +1303,9 @@ info: 'Factoring.verdictAt_commitment_invariant' depends on axioms: [propext, Qu
 #flagship Factoring.verdictAt_commitment_invariant
 
 /--
-info: @Factoring.premises_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s ↔
-    Factoring.Setting.Runs Γ eR eC eπ s ∧ Factoring.Setting.Freezes Γ eC s ∧ Factoring.Setting.Records eX s
+info: @Factoring.premises_iff : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R) (κ : R → Comm)
+  (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s ↔ Factoring.Setting.Grant G κ s ∧ Factoring.Setting.Runs κ eR eC eX s
 ---
 info: 'Factoring.premises_iff' does not depend on any axioms
 -/
@@ -1307,8 +1314,8 @@ info: 'Factoring.premises_iff' does not depend on any axioms
 
 /--
 info: Factoring.binding_needed : Factoring.Determined Factoring.isTrue ∧
-  ¬Factoring.Setting.Freezes Factoring.constCommit PUnit.unit { hidden := true, stratum := false, growth := false } ∧
-    ¬Factoring.verdictAt Factoring.constCommit PUnit.unit PUnit.unit
+  ¬Factoring.Setting.Grant Factoring.allGrowth (fun x ↦ ()) { hidden := true, stratum := false, growth := false } ∧
+    ¬Factoring.verdictAt Factoring.allGrowth (fun x ↦ ()) PUnit.unit PUnit.unit
         { hidden := true, stratum := false, growth := false } Factoring.isTrue
 ---
 info: 'Factoring.binding_needed' does not depend on any axioms
@@ -1317,11 +1324,10 @@ info: 'Factoring.binding_needed' does not depend on any axioms
 #flagship Factoring.binding_needed
 
 /--
-info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
-    ∀ (φ : R → X → Prop), Factoring.verdictAt Γ eC eX s φ ↔ ∀ (k : Factoring.Factor), ¬Factoring.OwedAt eR eX G s φ k
+info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
+    ∀ (φ : R → X → Prop), Factoring.verdictAt G κ eC eX s φ ↔ ∀ (k : Factoring.Factor), ¬Factoring.OwedAt eR eX G s φ k
 ---
 info: 'Factoring.verdictAt_iff_nothing_owed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1329,12 +1335,11 @@ info: 'Factoring.verdictAt_iff_nothing_owed' depends on axioms: [propext, Classi
 #flagship Factoring.verdictAt_iff_nothing_owed
 
 /--
-info: @Factoring.owes_iff_only_fails : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (k : Factoring.Factor),
-  Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k) →
+info: @Factoring.owes_iff_only_fails : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (k : Factoring.Factor),
+  Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k) →
     ∀ (φ : R → X → Prop),
-      Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ k ↔ ¬Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+      Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ k ↔ ¬Factoring.verdictAt G κ eC eX (Factoring.Setting.only k) φ
 ---
 info: 'Factoring.owes_iff_only_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1342,15 +1347,13 @@ info: 'Factoring.owes_iff_only_fails' depends on axioms: [propext, Classical.cho
 #flagship Factoring.owes_iff_only_fails
 
 /--
-info: @Factoring.verdictAt_iff_each_only : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
-    (∀ (k : Factoring.Factor),
-        s.liveAt k = true → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k)) →
+info: @Factoring.verdictAt_iff_each_only : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
+    (∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k)) →
       ∀ (φ : R → X → Prop),
-        Factoring.verdictAt Γ eC eX s φ ↔
-          ∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+        Factoring.verdictAt G κ eC eX s φ ↔
+          ∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.verdictAt G κ eC eX (Factoring.Setting.only k) φ
 ---
 info: 'Factoring.verdictAt_iff_each_only' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1385,15 +1388,14 @@ info: 'Factoring.Local.of_represents' depends on axioms: [propext]
 #flagship Factoring.Local.of_represents
 
 /--
-info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   S.Closed →
-    S.Fn eR eC Γ.C →
-      (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-        Factoring.Binding Γ.C →
-          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-              Factoring.Local fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            Factoring.Local fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
 ---
 info: 'Factoring.verdictAt_local' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1422,13 +1424,13 @@ info: 'Factoring.LocalOn.represents_unique' depends on axioms: [propext, Classic
 #flagship Factoring.LocalOn.represents_unique
 
 /--
-info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   Factoring.LocalOn
     (fun S' ↦
-      Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.ofPred S') ∧
-        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k))
-    fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+      Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.ofPred S') ∧
+        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k))
+    fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
 ---
 info: 'Factoring.verdictAt_localOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1454,18 +1456,17 @@ info: 'Factoring.localVector_iff' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.localVector_iff
 
 /--
-info: @Factoring.verdicts_local_sound : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+info: @Factoring.verdicts_local_sound : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   S.Closed →
-    S.Fn eR eC Γ.C →
-      (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-        Factoring.Binding Γ.C →
-          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-              (∀ (φ : R → X → Prop), Factoring.LocalVector fun s ↦ decide (Factoring.verdictAt Γ eC eX s φ)) ∧
-                ∀ (f : (Factoring.Setting → Bool) → Bool),
-                  (∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true) →
-                    ∀ (φ : R → X → Prop), (f fun s ↦ decide (Factoring.verdictAt Γ eC eX s φ)) = true
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            (∀ (φ : R → X → Prop), Factoring.LocalVector fun s ↦ decide (Factoring.verdictAt G κ eC eX s φ)) ∧
+              ∀ (f : (Factoring.Setting → Bool) → Bool),
+                (∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true) →
+                  ∀ (φ : R → X → Prop), (f fun s ↦ decide (Factoring.verdictAt G κ eC eX s φ)) = true
 ---
 info: 'Factoring.verdicts_local_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1506,19 +1507,21 @@ info: 'Factoring.three_cover_unique' depends on axioms: [propext, Classical.choi
 
 /--
 info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (κ : R → Comm) (φ : R → X → Prop),
+  ((∀ (w w' : R), κ w = κ w' → w = w') →
       (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.determination ↔
-        ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq φ)) ∧
+        ¬Factoring.Verifiable Factoring.oracle () κ Eq φ)) ∧
     (S.Closed →
-        S.Fn eR eC Γ.C →
-          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+        S.Fn eR eC κ →
+          (∀ (w w' : R), κ w = κ w' → w = w') →
             (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
               (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
                 (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.certifiability ↔
-                  ¬Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ))) ∧
-      (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.monotonicity ↔
-        ¬Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ))
+                  ¬Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ))) ∧
+      (Factoring.Cohesive G κ →
+        (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.monotonicity ↔
+          ¬Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+              (Factoring.recorded φ)))
 ---
 info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
 -/
@@ -1526,39 +1529,18 @@ info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.owes_iff_setting
 
 /--
-info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
+info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          Factoring.Binding Γ.C →
-            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                ∀ (φ ψ : R → X → Prop),
-                  (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Verifiable S eC Γ.C G.grow ψ) ∧
-                      (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Verifiable S eC Γ.C Eq ψ) ∧
-                        (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔
-                            Factoring.Verifiable Factoring.oracle () Γ.C G.grow ψ) ∧
-                          (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔
-                              Factoring.Verifiable Factoring.oracle () Γ.C Eq ψ) ∧
-                            (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                                  (Factoring.recorded φ) ↔
-                                Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                                  (Factoring.recorded ψ)) ∧
-                              (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
-                                  Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded ψ)) ∧
-                                (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
-                                      (Factoring.recorded φ) ↔
-                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
-                                      (Factoring.recorded ψ)) ∧
-                                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔
-                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded ψ)) ↔
-                    (Factoring.Determined φ ↔ Factoring.Determined ψ) ∧
-                      (Factoring.CertifiableGiven S eR eX φ ↔ Factoring.CertifiableGiven S eR eX ψ) ∧
-                        (Factoring.Monotone G φ ↔ Factoring.Monotone G ψ)
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            ∀ (φ ψ : R → X → Prop),
+              (∀ (s : Factoring.Setting), Factoring.verdictAt G κ eC eX s φ ↔ Factoring.verdictAt G κ eC eX s ψ) ↔
+                Factoring.profileOf S eR eX G φ = Factoring.profileOf S eR eX G ψ
 ---
-info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
+info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.verdicts_iff_profile
@@ -1608,12 +1590,13 @@ info: 'Factoring.stratum_face' does not depend on any axioms
 info: @Factoring.design_S_G : ∀ {R X D : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm}
-      (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn (S.prod eR eD) eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          ∀ (φ : R → X → Prop),
-            Factoring.VerifiableUnder S eC Γ.C (Factoring.designGrowth G o).grow o φ ↔
-              Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
+      (κ : R × D → Comm),
+      S.Fn (S.prod eR eD) eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive (Factoring.designGrowth G o) κ →
+            ∀ (φ : R → X → Prop),
+              Factoring.VerifiableUnder S eC κ (Factoring.designGrowth G o).grow o φ ↔
+                Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.design_S_G' does not depend on any axioms
 -/
@@ -1635,10 +1618,11 @@ info: 'Factoring.design_S_Eq' does not depend on any axioms
 #flagship Factoring.design_S_Eq
 
 /--
-info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (φ : R → X → Prop),
-  Factoring.VerifiableUnder Factoring.oracle () Γ.C (Factoring.designGrowth G o).grow o φ ↔
-    Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
+info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} (κ : R × D → Comm),
+  Factoring.Cohesive (Factoring.designGrowth G o) κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.VerifiableUnder Factoring.oracle () κ (Factoring.designGrowth G o).grow o φ ↔
+        Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.design_oracle_G' depends on axioms: [propext]
 -/
