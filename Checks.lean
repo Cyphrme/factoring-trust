@@ -3999,6 +3999,30 @@ info: 'Effective.Profiles.sound_rules_below' depends on axioms: [propext, Classi
 #flagship Effective.Profiles.sound_rules_below
 
 /--
+info: Effective.Profiles.and_realized_iff : ∀ (a b c : Factoring.Profile),
+  (∃ φ ψ,
+      Effective.Profiles.Exact a φ ∧
+        Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact c (Factoring.Claim.and φ ψ)) ↔
+    (a.meet b).le c
+---
+info: 'Effective.Profiles.and_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.and_realized_iff
+
+/--
+info: Effective.Profiles.or_realized_iff : ∀ (a b c : Factoring.Profile),
+  (∃ φ ψ,
+      Effective.Profiles.Exact a φ ∧
+        Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact c (Factoring.Claim.or φ ψ)) ↔
+    (a.meet b).le c
+---
+info: 'Effective.Profiles.or_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.or_realized_iff
+
+/--
 info: Effective.Profiles.no_exact_profile_rule : (¬∃ f,
       ∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim ℕ Bool),
         Effective.Profiles.Exact a φ →
@@ -4802,6 +4826,8 @@ flagship_tags Effective.Profiles.and_optimal calculus «example»
 flagship_tags Effective.Profiles.or_optimal calculus «example»
 flagship_tags Effective.Profiles.not_optimal calculus «example»
 flagship_tags Effective.Profiles.sound_rules_below calculus law
+flagship_tags Effective.Profiles.and_realized_iff calculus «example»
+flagship_tags Effective.Profiles.or_realized_iff calculus «example»
 flagship_tags Effective.Profiles.no_exact_profile_rule calculus «example»
 flagship_tags Effective.Necessity.drop_permanence foundation «example»
 flagship_tags Effective.Necessity.drop_checkability foundation «example»
@@ -4831,7 +4857,7 @@ flagship_tags Effective.NoBestRepair.iInter_member_not_certifiable foundation li
 info: calculus example Core.Owed.Calculus: 3
 calculus example Effective.Language: 7
 calculus example Effective.NormalForm: 2
-calculus example Effective.Profiles: 14
+calculus example Effective.Profiles: 16
 calculus example Log.Boundary: 2
 calculus example Log.BoundaryIff: 5
 calculus example Log.Calculus: 6

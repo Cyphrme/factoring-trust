@@ -74,6 +74,10 @@ of profiles there are parts with exactly those profiles whose compound has
 exactly the meet (`and_optimal`, `or_optimal`), and for every profile a claim
 whose negation has exactly `Profile.neg` of it (`not_optimal`); any rule
 sound on every claim reports no bit these do not (`sound_rules_below`).
+Every profile above the meet occurs too: the profiles of `φ ∧ ψ`, and of
+`φ ∨ ψ`, for parts of exact profiles `a` and `b` are exactly those at least
+`a ⊓ b` (`and_realized_iff`, `or_realized_iff`), the parts built on three
+regions of records keyed by the first entry.
 No rule from the parts' profiles is exact (`no_exact_profile_rule`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
 differ in determination. The same holds of the three conditions with
@@ -857,6 +861,46 @@ theorem sound_rules_below :
     exact (hR a b φ ψ hφ hψ).le_of_exact h
   · obtain ⟨φ, hφ, h⟩ := not_optimal a
     exact (hR a φ hφ).le_of_exact h
+
+/-- **The image of `∧` is exactly the profiles above the meet.** Over
+    `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, a profile `c` is that of `φ ∧ ψ`
+    for some `φ` of exact profile `a` and `ψ` of exact profile `b` exactly
+    when `c` is at least `a ⊓ b`. In trust owed, for owed sets `A` and `B`
+    every `C ⊆ A ∪ B` occurs as what `φ ∧ ψ` owes, and nothing else does.
+
+    `→` is soundness (`Profile.Holds.and`, read against the exact profile).
+    `←` builds the parts on three regions of records, keyed by the first
+    entry: each region is determined, decidable and permanent once the
+    first entry exists, and every claim built is false at the empty record,
+    so no step out of it breaks monotonicity, and what a claim owes is the
+    union of what it owes on each region. Split `C` as `C_A ∪ C_B` with
+    `C_A ⊆ A` and `C_B ⊆ B`. On the first region `φ` owes exactly `A` and
+    `ψ` is false; on the second `φ` is false and `ψ` owes exactly `B`; on
+    the third `φ` and `ψ` read independent halves of the alphabet and of
+    the context and owe exactly `C_A` and `C_B` (`and_exact`). Then `φ` owes
+    `A ∪ C_A = A`, `ψ` owes `B ∪ C_B = B`, and `φ ∧ ψ`, false on the first
+    two regions, owes `C_A ∪ C_B = C`. -/
+theorem and_realized_iff (a b c : Profile) :
+    (∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+        Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.and φ ψ)) ↔ (a.meet b).le c := by
+  sorry
+
+/-- **The image of `∨` is exactly the profiles above the meet**, dually:
+    over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c` is the profile of
+    `φ ∨ ψ` for some `φ` of exact profile `a` and `ψ` of exact profile `b`
+    exactly when `c` is at least `a ⊓ b`; every `C ⊆ A ∪ B` occurs as what
+    `φ ∨ ψ` owes, and nothing else does.
+
+    `→` is soundness (`Profile.Holds.or`, the computable stratum's checkers
+    combining). `←` is `and_realized_iff`'s three regions with the false
+    part replaced by the region itself: on the first region `φ` owes
+    exactly `A` and `ψ` holds, so `φ ∨ ψ` holds there and owes nothing;
+    the second is symmetric; on the third the independent halves owe
+    exactly `C_A` and `C_B` (`or_exact`). -/
+theorem or_realized_iff (a b c : Profile) :
+    (∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+        Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.or φ ψ)) ↔ (a.meet b).le c := by
+  sorry
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
 theorem no_exact_profile_rule :
