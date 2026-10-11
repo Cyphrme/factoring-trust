@@ -1,9 +1,7 @@
-# The characterization and its representation {#sec-characterization}
+# The characterization {#sec-characterization}
 
-This section proves the converse of the legs of @thm-demands, the characterization, reads it at every setting, the representation, and proves the third theorem, completeness relative to the formulation.$\claim{char-engage}$
+This section proves the converse of the legs of @thm-demands, the characterization.$\claim{char-engage}$
 <!-- obl:char-engage final:directive -->
-
-## The characterization
 
 ::: {#thm-write-once}
 ## Write-once, the law of unenforced invariants
@@ -35,85 +33,3 @@ A compressing $\kappa$ does not bind. Against provers of unbounded time the firs
 <!-- obl:asm-pullback-reading final:proved/reader via:Factoring.verifiable_eq_iff_pullback, Factoring.Determined (the split with view κx, context (x,z); mathematician S4V11) -->
 <!-- obl:char-limits final:proved/machine via:Factoring.monotone_of_certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.characterization, Factoring.Verifiable.collapse (mathematician S4C5); the enduring verifier's dichotomy and collision extraction are in Appendix A.1 -->
 <!-- obl:asm-priced final:proved/reader -->
-
-## The trust representation theorem
-
-The representation is the characterization read at every setting. Each coordinate, moved, removes exactly its own condition and no other: each of the eight lines of the non-crossing theorem is the characterization or its snapshot leg at one setting, and carries only that setting's premises$\decl{Factoring.non_crossing}$. Gathering the eight lines into one statement needs those premises named.$\claim{char-noncrossing}$
-<!-- obl:char-noncrossing final:proved/machine via:Factoring.non_crossing, Factoring.verdictAt_iff_live -->
-
-::: {#def-admissible}
-## Admissible setting
-A setting $S$ is *admissible* when the premises of the conditions it asks hold, that is, when its verifier can run and every trivial value it applies is available$\decl{Factoring.premises_iff}$:$\decl{Factoring.Setting.Premises}$
-
-| Where | Premise |
-|:--|:--|
-| $\mathsf C\in S$ | $\Gamma$ is closed and computes $\kappa$ |
-| $\mathsf C,\mathsf M\in S$ | $E$ is decided in $\Gamma$ |
-| $\mathsf M\notin S$ | $\kappa$ is injective |
-| $\mathsf C\in S$, $\mathsf M\notin S$ | equality on $\mathcal K$ is decided in $\Gamma$ |
-| $\mathsf C\in S$, $\mathsf D\notin S$ | equality on $\mathcal Z$ is decided in $\Gamma$ |
-:::
-
-::: {#thm-representation}
-## The trust representation theorem
-$\decl{Factoring.verdictAt_iff_live}$$\decl{Factoring.verdictAt_iff_nothing_owed}$ At every admissible setting $S$,
-$$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing .$$
-:::
-
-A claim verifies at a setting exactly when it owes nothing there. Read trust-first, a claim owes trust exactly for the conditions it fails, and at a setting only for those the setting asks. A setting is the verifier's situation. Moving a coordinate changes the problem and owes nobody; a claim owes its party only where the coordinate stays and the claim stands.$\claim{char-representation}$
-<!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_live, Factoring.verdictAt_iff_nothing_owed -->
-
-::: {#thm-owners}
-## The owners are forced
-$\decl{Factoring.owes_iff_only_fails}$ If $\{K\}$ is admissible, then $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$.
-:::
-
-Which trust a claim owes is a theorem: each condition is owed exactly where its own single-condition setting fails; each party supplies what moving its coordinate would have supplied: the context, a check beyond the verifier's power, or a record that does not grow. So a witness is owed for what the record does not fix, a voucher for what no checker at that power certifies (the static analyzer whose "this program is safe" no sound and complete computable checker certifies: the certifiability face, Rice's, @sec-repair), and a watcher for what growth can undo. Read at CAP, a partitioned node that answers "v is the register's current value" anyway trusts a witness for the writes it cannot see. A platform can be all three parties, but it is then trusted three ways, each owed at its own setting and repaired by its own move.$\claim{char-owners}$
-<!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
-
-::: {#cor-local}
-## The representation is local, unique, and of Boolean rank three
-$\decl{Factoring.verdictAt_local}$$\decl{Factoring.Local.represents_unique}$$\decl{Factoring.three_cover_unique}$ If every setting is admissible, then (i) $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$; (ii) $\tau$ is the only assignment $\theta$ with $S\Vdash\varphi\iff\theta(\varphi)\cap S=\varnothing$ for all $S$ and $\varphi$; and (iii) if each condition is failed alone by some claim, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three$\decl{Factoring.no_two_cover}$.
-:::
-
-Where every setting is admissible, verification is local: with several conditions asked, a claim verifies exactly when it verifies with each alone. Any local verdict relation is represented by exactly one assignment, the set of limitations it fails one at a time [@birkhoff-1948; @ore-1944], and for verification that assignment is trust owed. So two claims receive the same verdicts at all eight settings exactly when they owe the same trust$\decl{Factoring.verdicts_iff_profile}$.$\claim{char-uniqueness}$ Three is a count, not a choice: by the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019], no two conditions can be merged, and the single failures clause (iii) assumes occur at the computable stratum$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
-<!-- obl:char-uniqueness final:proved/machine via:Factoring.verdictAt_local, Factoring.Local.represents_unique, Factoring.verdicts_iff_profile; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
-<!-- obl:char-rank final:proved/machine via:Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
-
-::: {#thm-cube}
-## All eight occur
-$\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with two contexts, $\{\tau(\varphi):\varphi\in\Phi\}=2^{\Lambda}$.
-:::
-
-Call $2^\Lambda$, the eight values of trust owed, the *cube*, and a claim's value $\tau(\varphi)$ its *profile*, its point of the cube. In [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"} the profiles are the eight regions of three circles, one circle for each condition, and a claim's region is the circles it lies outside; ordered by owing more, the regions are the cube. @tbl-cells gives each region's realizer. The four determined realizers read the record alone, and the first owes nothing, though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. The build claims of @sec-question sort the same way, each owing the party of the condition it fails: a witness for the provenance attested after the build, a voucher for the build that never finishes, and a watcher for the newest build. With the context hidden, an undetermined claim fails everywhere, so its four profiles look alike and the eight become five$\decl{Effective.Profiles.hidden_patterns}$; with the context recorded, the eight are told apart (@thm-complete), which is why the voucher's condition is certifiability given the context.$\claim{char-cube}$
-<!-- obl:char-cube final:proved/machine via:Factoring.verdictAt_iff_live, turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems), Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.cube_realized, Effective.Profiles.hidden_patterns, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone -->
-
-| Region: conditions failed | Parties owed | Realizer at $\Delta^0_1$ |
-|:--|:--|:--|
-| none | nobody | some entry names a program that halts |
-| $\mathsf M$ | a watcher | the record is empty |
-| $\mathsf C$ | a voucher | some entry names a program that never halts |
-| $\mathsf C$, $\mathsf M$ | a voucher and a watcher | every entry names a program that never halts |
-| $\mathsf D$ | a witness | the first, and the context is the second |
-| $\mathsf D$, $\mathsf M$ | a witness and a watcher | the second, and the context is the second |
-| $\mathsf D$, $\mathsf C$ | a witness and a voucher | the third, and the context is the second |
-| $\mathsf D$, $\mathsf C$, $\mathsf M$ | all three | the fourth, and the context is the second |
-
-: The eight regions of [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}, over a log whose entries name programs, with two contexts (`Effective.Profiles.cube_realized`, through `baseClaim_exact`). {#tbl-cells}
-
-
-
-::: {#thm-complete}
-## Completeness relative to the formulation
-$\decl{Effective.Profiles.verification_complete}$ At $\Delta^0_1$, over a log whose entries name programs, with two contexts, at the identity commitment: $S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing$ at every setting; $(\forall S:\ S\Vdash\varphi\Leftrightarrow S\Vdash\psi)\iff\tau(\varphi)=\tau(\psi)$; and every profile occurs (@thm-cube).
-:::
-
-Its first clause is the representation at $\Delta^0_1$ over the log, and its third is @thm-cube; its second holds at any closed $\Gamma$ that computes $\kappa$ and decides $E$, with $\kappa$ injective and equality on $\mathcal K$ and on $\mathcal Z$ decided in $\Gamma$, the premises under which every setting is admissible$\decl{Factoring.verdicts_iff_profile}$. The profile decides every verdict, and every profile occurs, so $\tau$ is faithful and onto: trust owed is the coimage of verification, the coarsest invariant through which the verdicts factor. This is what the title's word *exact* asserts, and its counts are exact: three conditions, eight forms of trust owed, one party for each failure; every Boolean law of one claim's eight verdicts is a law of the cube, and no further law holds, by the Armstrong-relation argument [@abiteboul-hull-vianu]$\decl{Effective.Profiles.verdicts_complete}$. It covers one claim's verdicts only, since a compound's profile is no function of its parts'$\decl{Factoring.no_exact_rule}$. The onto clause is proved at the computable stratum; at the oracle, trust owed takes only the four values without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-complete}$
-<!-- obl:char-complete final:proved/machine via:Effective.Profiles.verification_complete, Effective.Profiles.verdicts_complete, Factoring.no_exact_rule, Factoring.oracle_certifiable_iff -->
-
-Three is relative to the formulation, and we say exactly how. A verification problem here has three free parameters: what the verifier holds against what the claim reads, the verifier's power, and how far its verdict must hold. Given them, each is necessary and they are independent (every one of the eight profiles occurs), the trust they leave has Boolean rank exactly three, and the form of the factoring is forced. None of this restates the parametrization: trust owed is defined on the claim alone, before any verifier; the settings are the verifier's situations; that the two agree is the characterization at each line, the non-crossing theorem; and any factoring of verification into a condition on the claim, one on power vacuous at the oracle and one on growth vacuous when growth is frozen is these three conditions on the determined claims (@thm-unique-fibred). A resource bound or a randomized decider is a choice of the power; interaction, soundness with error and several verifiers change what a scheme is. That verification has exactly these three parameters is our thesis, and its support is that the formulation agrees with an independently defined notion: at the oracle, for a determined claim, over a preorder, verifiable for good is open in the topology of growth (@thm-open).$\claim{char-three}$ Even with soundness error, the determination and monotonicity legs survive: the verifier reads the same commitment and certificate at two contexts that share a record, so an acceptance probability above its soundness error at one context and below it at the other cannot both hold, and the same argument runs along growth.$\claim{char-error}$
-<!-- obl:char-three final:proved/reader via:Factoring.non_crossing, Factoring.factoring_forced, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Necessity.context_factor_live, Effective.Profiles.cube_realized, Factoring.no_two_cover, Factoring.three_cover_unique, Factoring.unique_fibred, Effective.verifiable_iff_isOpen -->
-<!-- obl:char-error final:proved/reader -->
-
-That trusting and verifying are complementary is folklore [@gollmann-2006]. The nearest prior statement treats trust as the propositions a verifier cannot decide from its evidence, one undifferentiated set [@suzuki-abe-2026]. What is new here is the factoring itself: that three conditions on one claim are jointly necessary and sufficient for verification along growth, an exact three-way split of verification by cause, stated relative to a commitment, with the party each failure owes; the cube of its eight values, all realized at the computable stratum, with a unique cover of rank three; and the mechanization. The sufficiency construction is not new: it is Genin and Kelly's verifier for the open claims, read through a commitment [@genin-kelly-2017].$\claim{char-prior}$ Every later result stands to these theorems in one of three ways: as a corollary, proved through them; as an *instance by statement*, a theorem that rewrites one of the characterization's classes by a proof that does not use it; or as an independent result they frame. From here on every later result lives in the cube (@sec-repair, @sec-calculus, @sec-evidence), and @sec-repair reads the cube's three directions: CAP, Rice's theorem and EON, each the face of one condition.
-<!-- obl:char-prior final:cited via:gollmann-2006, suzuki-abe-2026, genin-kelly-2017 (read, full; the sufficiency construction), Factoring.enduringVerifier_accepts_iff -->

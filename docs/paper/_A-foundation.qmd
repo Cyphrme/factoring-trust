@@ -25,7 +25,7 @@ Both directions therefore hold together for a keyed hash family collision-resist
 <!-- obl:asm-openers final:proved/reader via:Log.Window.OpeningSound, Log.Width.PointSound, Log.Consistency.PeakBinding; the reduction reaching a deployed hash is asm-transfer's -->
 <!-- obl:asm-structural final:proved/machine via:Log.Window.OpeningCompleteOn, Log.Width.PointComplete, Log.Window.honestOpener_complete, Log.Width.honestPointOpener_complete, Log.Boundary.UnitNonOverRevealing, Log.Boundary.id_unitNonOverRevealing, Log.CompactRange.ValidCompact -->
 
-**Scope.** A verifier decides from one commitment and one certificate. Randomness inside the stratum is admitted, since acceptance decided with bounded error is still a predicate of a stratum. Bounded-error soundness is not, and under it the determination and monotonicity legs survive by the argument of @sec-characterization while certifiability is read at another class; interaction lies outside the formulation (@sec-characterization). The polynomial stratum needs certificates bounded in the record, since unbounded projections of polynomial predicates are $\Sigma^0_1$ again. The characterization is not proved there, for two reasons: the certificate its converse builds carries a whole anchor record$\decl{Factoring.enduringVerifier}$, with no bound on its size, and the closure lemmas for polynomial-time machines are not yet proved in Mathlib. The determination and monotonicity legs already hold there, at every stratum$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$.$\claim{asm-polynomial}$
+**Scope.** A verifier decides from one commitment and one certificate. Randomness inside the stratum is admitted, since acceptance decided with bounded error is still a predicate of a stratum. Bounded-error soundness is not, and under it the determination and monotonicity legs survive by the argument of @sec-representation while certifiability is read at another class; interaction lies outside the formulation (@sec-question). The polynomial stratum needs certificates bounded in the record, since unbounded projections of polynomial predicates are $\Sigma^0_1$ again. The characterization is not proved there, for two reasons: the certificate its converse builds carries a whole anchor record$\decl{Factoring.enduringVerifier}$, with no bound on its size, and the closure lemmas for polynomial-time machines are not yet proved in Mathlib. The determination and monotonicity legs already hold there, at every stratum$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$.$\claim{asm-polynomial}$
 <!-- obl:asm-polynomial final:proved/reader via:Factoring.Verifiable.determined, Factoring.Verifiable.monotone; Kleene's normal form; randomized verifiers and bounded-error soundness per the mathematician's LMM9, argued; interaction out of scope as at char-three -->
 
 ## A.2 The parametrization {#sec-a-model .unnumbered}
@@ -46,7 +46,7 @@ Every component of the model is forced by a theorem, absorbed into another, one 
 | $E$ sound | grant | the first grant, A.1 |
 | one certificate, no error, sound against every certificate | problem | what "a verifier decides" means |
 
-The premises of @def-admissible restrict which values of the stratum are admissible, as a complexity class's closure does, and are not further parameters; at the identity commitment none is needed (@thm-write-once).$\claim{a-table}$
+The premises of @thm-representation restrict which values of the stratum are admissible, as a complexity class's closure does, and are not further parameters; at the identity commitment none is needed (@thm-write-once).$\claim{a-table}$
 <!-- obl:a-table final:proved/reader via:Core/Parameters/Signature.lean (the component table), Factoring.Verifiable.collapse, Factoring.Certifiable.determined, Factoring.binding_iff_nbhd_separates, Factoring.ker_nbhd, Factoring.subsingleton_context_trivializes, Factoring.writeOnce_iff -->
 
 The factoring of verification into the three conditions is itself forced (@thm-unique-fibred).
@@ -56,3 +56,20 @@ Two details of §3's argument sit here. The context parameter's trivial value is
 
 A claim certifiable from the record alone is algorithmic knowledge in epistemic logic, what an agent computes from its view with a given algorithm [@moses-1988; @halpern-moses-vardi-1994], here taken sound and complete and read at a power. The proof of @thm-unique-fibred runs over any verification that takes the same values at the three settings: that is its general form$\decl{Factoring.unique_fibred}$.$\claim{a-moved3}$
 <!-- obl:a-moved3 final:proved/machine via:Factoring.unique_fibred, Factoring.certifiable_iff_det_given_at; credit moses-1988 (read), halpern-moses-vardi-1994 (read); moved from §3 in the final cut -->
+
+## A.3 The cube realized {#sec-a-cube .unnumbered}
+
+@tbl-cells gives, for each profile, a claim that has it at $\Delta^0_1$ (@thm-cube).
+
+| Region: conditions failed | Parties owed | Realizer at $\Delta^0_1$ |
+|:--|:--|:--|
+| none | nobody | some entry names a program that halts |
+| $\mathsf M$ | a watcher | the record is empty |
+| $\mathsf C$ | a voucher | some entry names a program that never halts |
+| $\mathsf C$, $\mathsf M$ | a voucher and a watcher | every entry names a program that never halts |
+| $\mathsf D$ | a witness | the first, and the context is the second |
+| $\mathsf D$, $\mathsf M$ | a witness and a watcher | the second, and the context is the second |
+| $\mathsf D$, $\mathsf C$ | a witness and a voucher | the third, and the context is the second |
+| $\mathsf D$, $\mathsf C$, $\mathsf M$ | all three | the fourth, and the context is the second |
+
+: The eight regions of [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}, over a log whose entries name programs, with two contexts (`Effective.Profiles.cube_realized`, through `baseClaim_exact`). {#tbl-cells}
