@@ -382,7 +382,8 @@ theorem profile_minimal_sufficient :
   have hvp := verdicts_iff_profile (S := computable) (prefixGrowth Entry)
     (idCommitment (Entry := Entry)).C inferInstance inferInstance
     (inferInstance : Primcodable Bool) computable_closed
-    idCommitment_C_computable (fun _ _ h => h)
+    idCommitment_C_computable
+    ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) φ ψ
   have hprof : profileOf computable inferInstance
@@ -430,7 +431,7 @@ theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     inferInstance inferInstance (inferInstance : Primcodable Bool) s
     (Setting.premises_of_full _ _ _ _ _ computable_closed
       idCommitment_C_computable
-      (fun _ _ h => h)
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
       (PrimrecPred.computablePred
         (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) s) φ
@@ -464,10 +465,10 @@ open Classical in
     (i) At every fully admissible instance, at any stratum and over any
     records, contexts, growth and commitment function (the stratum closed,
     computing the commitment function and deciding equality of its values
-    and of contexts, the commitment function binding), every claim's verdict
-    vector is local: it is the live pattern of the claim's profile
-    (`Factoring.verdictVector_eq_live`), and every live pattern is local
-    (`Factoring.localVector_iff`). (ii) At this instance, the computable
+    and of contexts, the commitment function cohesive along equality), every
+    claim's verdict vector is local: it is the live pattern of the claim's
+    profile (`Factoring.verdictVector_eq_live`), and every live pattern is
+    local (`Factoring.localVector_iff`). (ii) At this instance, the computable
     stratum over a log whose entries name programs, a vector is local
     exactly when some claim's verdict vector is that vector: every local
     vector is a profile's live pattern, every profile is some claim's
@@ -490,7 +491,7 @@ open Classical in
 theorem completeness :
     (∀ {R X Comm : Type} {S : Stratum.{u}} (G : Growth R) (κ : R → Comm)
       (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
-      S.Closed → S.Fn eR eC κ → Binding κ →
+      S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
       ∀ φ : R → X → Prop,
@@ -502,10 +503,10 @@ theorem completeness :
       (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
     fun φ => funext fun s => Bool.eq_iff_iff.2
       (by simpa using verdict_iff_live_prof φ s)
-  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_,
+  refine ⟨fun G κ eR eC eX hS hC hcoh hEq hEqX φ' => ?_,
     fun v => ⟨fun hv => ?_, ?_⟩⟩
   · exact (localVector_iff _).2.1.2
-      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ')⟩
+      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hcoh hEq hEqX φ')⟩
   · obtain ⟨p, rfl⟩ := ((localVector_iff v).2.1).1 hv
     obtain ⟨φ, hφ⟩ := prof_onto (Entry := Entry) p
     exact ⟨φ, (hlive φ).trans (by rw [hφ])⟩
@@ -605,11 +606,14 @@ theorem hidden_lines (φ : Claim Entry Bool) :
       (cohesive_of_binding _ fun _ _ h => h) φ).trans
       (by rw [cert_iff_det_given, and_assoc]),
     (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
-      (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
-      φ).trans cert_iff_det_given,
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) φ).trans
+      cert_iff_det_given,
     non_crossing_hidden_oracle_G idCommitment.C
         (cohesive_of_binding _ fun _ _ h => h) φ,
-    non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
+    non_crossing_hidden_oracle_eq idCommitment.C
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h) φ⟩
 
 /-- **The four hidden lines take exactly five verdict patterns.** Over the
     log, at the computable stratum and the oracle, along the growth and along

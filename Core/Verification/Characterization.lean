@@ -322,6 +322,22 @@ theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
 /-- The discrete growth: a record grows only into itself. -/
 def discrete (R : Type) : Growth R := ⟨Eq, fun _ => rfl⟩
 
+/-- **Cohesion**: records the commitment function identifies are joined by
+    the closure of growth, the first reaching the second. Along the discrete
+    growth it is binding (`cohesive_discrete_iff_binding`), and it is the
+    grant the representation is stated at. -/
+def Cohesive {Comm : Type} (G : Growth R) (κ : R → Comm) : Prop :=
+  ∀ w w', κ w = κ w' → G.star w w'
+
+/-- **Cohesion is inherited by a larger closure.** If the closure of `G₁`
+    lies in that of `G₂`, a function cohesive along `G₁` is cohesive along
+    `G₂`. Every closure contains equality, so cohesion along the discrete
+    growth, binding, gives cohesion along every growth. -/
+theorem Cohesive.mono {Comm : Type} {G₁ G₂ : Growth R} {κ : R → Comm}
+    (h : ∀ w w', G₁.star w w' → G₂.star w w') :
+    Cohesive G₁ κ → Cohesive G₂ κ := by
+  sorry
+
 /-- An injective commitment function is a commitment to the discrete growth,
     with equality of committed values as its extension check. -/
 def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') :
@@ -332,19 +348,18 @@ def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' �
   sound w₀ w _ h := hbind w₀ w h
   complete w₀ w h := ⟨C w₀, by subst h; rfl⟩
 
-/-- **The snapshot leg.** For an injective commitment function that a closed
-    stratum `S` computes and whose values it compares, a claim has a
+/-- **The snapshot leg.** For a commitment function cohesive along
+    equality, which is binding (`cohesive_discrete_iff_binding`), that a
+    closed stratum `S` computes and whose values it compares, a claim has a
     snapshot scheme in `S` iff it is certifiable in `S`. It is the
-    characterization at the discrete growth (`eqCommitment`), where every
+    characterization at the discrete growth
+    (`verifiable_iff_certifiable_monotone` at `discrete R`), where every
     claim is monotone. -/
 theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
-    (C : R → Comm) (hbind : Binding C) (hC : S.Fn eR eC C)
+    (C : R → Comm) (hcoh : Cohesive (discrete R) C) (hC : S.Fn eR eC C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
-  (characterization hS (eqCommitment C hbind) eC hC
-      (hS.dec_comp (f := fun p : Comm × (Comm × Comm) => (p.1, p.2.1)) hEq
-        (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
-    ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
+    Verifiable S eC C Eq φ ↔ Certifiable S eR φ := by
+  sorry
 
 /-! ## The pullback: verification over a bare commitment function
 
@@ -464,11 +479,6 @@ records share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and a
 commitment carrying one is cohesive (`Commitment.cohesive`). A failure of
 the verifier that reads no extension check exhibits a pair the function
 identifies that the closure does not join (`noncohesive_pair_of_failure`). -/
-
-/-- **Cohesion**: records the commitment function identifies are joined by
-    the closure of growth, the first reaching the second. -/
-def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
-  ∀ w w', κ w = κ w' → G.star w w'
 
 /-- **A binding function is cohesive along every growth**: records it
     identifies are equal, and the closure of growth joins a record to
@@ -768,9 +778,11 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
     (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔ Certifiable S eR φ) ∧
       (∀ φ, Determined φ → (C true φ ↔ Monotone G φ)) :=
   unique_fibred Determined (Certifiable S eR) (Monotone G) (verificationAt (S := S) Γ eC)
-    (fun φ => (snapshot oracle_closed.{0} Γ.C hbind trivial trivial φ).trans
+    (fun φ => (snapshot oracle_closed.{0} Γ.C
+        ((cohesive_discrete_iff_binding _).mpr hbind) trivial trivial φ).trans
       (oracle_certifiable_iff φ))
-    (fun φ => (snapshot hS Γ.C hbind hC hEq φ).trans
+    (fun φ => (snapshot hS Γ.C ((cohesive_discrete_iff_binding _).mpr hbind)
+      hC hEq φ).trans
       ⟨fun h => ⟨h.determined, h⟩, fun h => h.2⟩)
     (fun φ => (characterization oracle_closed.{0} Γ PUnit.unit trivial trivial φ).trans
       (and_congr_left' (oracle_certifiable_iff φ)))

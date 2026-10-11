@@ -130,10 +130,11 @@ theorem design_S_Eq (hS : S.Closed) {o : R → X → D} {Comm : Type}
     (hbind : ∀ p q, C p = C q → p = q) (hC : S.Fn (S.prod eR eD) eC C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     VerifiableUnder S eC C Eq o φ ↔ CertifiableUnder S eR eD o φ := by
+  have hcoh := (cohesive_discrete_iff_binding C).mpr hbind
   refine ⟨fun ⟨ψ, hf, hv⟩ => certifiableUnder_iff_factors.mpr
-    ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hbind hEq ψ).mp hv⟩, fun hc => ?_⟩
+    ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mp hv⟩, fun hc => ?_⟩
   obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-  exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hbind hEq ψ).mpr hc⟩
+  exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mpr hc⟩
 
 /-- The oracle, growth: determined under the design and monotone, over a
     commitment function on the designed record cohesive along the designed
@@ -158,7 +159,9 @@ theorem design_oracle_Eq {o : R → X → D} {Comm : Type} (C : R × D → Comm)
     VerifiableUnder oracle () C Eq o φ ↔ DeterminedUnder o φ :=
   ⟨fun ⟨ψ, hf, _⟩ => determinedUnder_iff_factors.mpr ⟨ψ, hf⟩,
     fun hd => let ⟨ψ, hf⟩ := determinedUnder_iff_factors.mp hd
-      ⟨ψ, hf, (non_crossing_hidden_oracle_eq C hbind ψ).mpr (unit_determined ψ)⟩⟩
+      ⟨ψ, hf, (non_crossing_hidden_oracle_eq C
+        ((cohesive_discrete_iff_binding C).mpr hbind) ψ).mpr
+          (unit_determined ψ)⟩⟩
 
 /-- **The witness under any design** is the failure of the oracle/equality
     line read over that design's record; at the constant design it is
