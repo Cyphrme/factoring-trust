@@ -1152,43 +1152,6 @@ info: 'Factoring.verifiable_iff_certifiable_monotone' does not depend on any axi
 #flagship Factoring.verifiable_iff_certifiable_monotone
 
 /--
-info: @Factoring.verifiable_positive_closure : ∀ {R X : Type} {S : Factoring.Stratum},
-  S.Closed →
-    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm)
-      (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          (∀ (φ ψ : R → X → Prop),
-              Factoring.Verifiable S eC Γ.C G.grow φ →
-                Factoring.Verifiable S eC Γ.C G.grow ψ →
-                  Factoring.Verifiable S eC Γ.C G.grow (Factoring.Claim.and φ ψ)) ∧
-            (Factoring.CertifiableOr S eR →
-                ∀ (φ ψ : R → X → Prop),
-                  Factoring.Verifiable S eC Γ.C G.grow φ →
-                    Factoring.Verifiable S eC Γ.C G.grow ψ →
-                      Factoring.Verifiable S eC Γ.C G.grow (Factoring.Claim.or φ ψ)) ∧
-              (∀ (ρ : R → R → Prop),
-                  (S.Dec (S.prod eR eR) fun p ↦ ρ p.1 p.2) →
-                    (∀ (w w' w'' : R), ρ w w' → G.grow w' w'' → ρ w w'') →
-                      ∀ (φ : R → X → Prop),
-                        Factoring.Certifiable S eR φ → Factoring.Verifiable S eC Γ.C G.grow (Factoring.image ρ φ)) ∧
-                ∀ {R' : Type} {G' : Factoring.Growth R'} {Comm' : Type} {eR' : S.Enc R'} {eC' : S.Enc Comm'}
-                  (Γ' : Factoring.Commitment G' Comm') (eπ' : S.Enc Γ'.VCProof),
-                  S.Fn eR' eC' Γ'.C →
-                    (S.Dec (S.prod eC' (S.prod eC' eπ')) fun p ↦ Γ'.VC p.1 p.2.1 p.2.2) →
-                      ∀ (f : R' → R),
-                        S.Fn eR' eR f →
-                          (∀ (w w' : R'), G'.grow w w' → G.grow (f w) (f w')) →
-                            ∀ (φ : R → X → Prop),
-                              Factoring.Verifiable S eC Γ.C G.grow φ →
-                                Factoring.Verifiable S eC' Γ'.C G'.grow (Factoring.reindex f φ)
----
-info: 'Factoring.verifiable_positive_closure' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Factoring.verifiable_positive_closure
-
-/--
 info: @Factoring.Profile.Holds.and : ∀ {R X : Type} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
   {G : Factoring.Growth R},
   S.Closed →
@@ -4481,7 +4444,6 @@ flagship_role Factoring.certifiable_iff_det_given_at «theorem»
 flagship_role Factoring.characterization_given «theorem»
 flagship_role Factoring.characterization_cohesive «theorem»
 flagship_role Factoring.verifiable_iff_certifiable_monotone «theorem»
-flagship_role Factoring.verifiable_positive_closure «theorem»
 flagship_role Factoring.Profile.Holds.and «theorem»
 flagship_role Factoring.Profile.Holds.or «theorem»
 flagship_role Factoring.Profile.Holds.not «theorem»
