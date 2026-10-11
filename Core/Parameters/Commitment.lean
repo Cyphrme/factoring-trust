@@ -130,7 +130,17 @@ def nbhdCommitment (G : Growth R) : Commitment G ((R → Prop) × (R → Prop)) 
     cannot tell apart, and nothing of how the check is computed. -/
 theorem commitment_iff_ker_nbhd (G : Growth R) {Comm : Type} (κ : R → Comm) :
     (∃ Γ : Commitment G Comm, Γ.C = κ) ↔ ∀ w w', κ w = κ w' → NbhdEq G w w' := by
-  sorry
+  constructor
+  · rintro ⟨Γ, rfl⟩ w w' h
+    exact ker_nbhd Γ h
+  · intro hk
+    refine ⟨{ C := κ, VCProof := R × R
+              VC := fun h₀ h p => κ p.1 = h₀ ∧ κ p.2 = h ∧ G.grow p.1 p.2
+              sound := ?_, complete := fun a b hg => ⟨(a, b), rfl, rfl, hg⟩ }, rfl⟩
+    rintro a b p ⟨h₀, h, hg⟩
+    have ha := hk p.1 a h₀
+    have hb := hk p.2 b h
+    exact (hb.1 a).mp ((ha.2 p.2).mp hg)
 
 /-- **Binding is forced exactly where growth separates records by their
     neighbourhoods**, for any reflexive growth. If neighbourhood-equivalent
