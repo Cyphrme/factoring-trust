@@ -115,11 +115,12 @@ theorem design_S_G (hS : S.Closed) {G : Growth R} {o : R → X → D} {Comm : Ty
       CertifiableUnder S eR eD o φ ∧ Monotone G φ := by
   constructor
   · rintro ⟨ψ, hf, hv⟩
-    obtain ⟨hc, hm⟩ := (non_crossing_hidden_S_G hS κ hC hEq hcoh ψ).mp hv
+    obtain ⟨hc, hm⟩ :=
+      (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mp hv
     exact ⟨certifiableUnder_iff_factors.mpr ⟨ψ, hf, hc⟩, (monotone_design_iff hf).mp hm⟩
   · rintro ⟨hc, hm⟩
     obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-    exact ⟨ψ, hf, (non_crossing_hidden_S_G hS κ hC hEq hcoh ψ).mpr
+    exact ⟨ψ, hf, (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mpr
       ⟨hc, (monotone_design_iff hf).mpr hm⟩⟩
 
 /-- Stratum `S`, equality: the bare record's line over the designed record. -/

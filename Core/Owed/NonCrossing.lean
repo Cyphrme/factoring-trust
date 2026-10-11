@@ -33,6 +33,8 @@ claim is (`monotone_recorded_iff`).
 | recorded | oracle | equality | always | `κ` binds |
 
 Each line is its own lemma (`non_crossing_<hidden|recorded>_<S|oracle>_<G|eq>`),
+except the hidden line at the stratum along the growth, which is
+`verifiable_iff_certifiable_monotone` itself (`Core.Operations.Design`),
 and `non_crossing` is their conjunction, each line carrying only its own
 premises. They hold for any commitment function `κ`: the grant is that `κ`
 is cohesive along the line's reach, which along equality is binding
@@ -196,17 +198,6 @@ section Lines
 
 variable {G : Growth R} {Comm : Type} {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm}
 
-/-- Context hidden, stratum `S`, growth `G`: certifiable and monotone, over a
-    commitment function cohesive along `G` that the stratum computes and
-    whose values it compares (`characterization_cohesive`). No extension
-    check enters. -/
-theorem non_crossing_hidden_S_G (hS : S.Closed) (κ : R → Comm)
-    (hC : S.Fn eR eC κ)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
-    (φ : R → X → Prop) :
-    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ :=
-  verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ
-
 /-- Context hidden, stratum `S`, equality: certifiable. Along equality no
     growth enters, so the line asks only for the commitment function. -/
 theorem non_crossing_hidden_S_eq (hS : S.Closed) (C : R → Comm)
@@ -326,7 +317,7 @@ theorem non_crossing (κ : R → Comm) (φ : R → X → Prop) :
     ((∀ w w', κ w = κ w' → w = w') →
       (Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) Eq (recorded φ) ↔
           True)) :=
-  ⟨fun hS hC hEq hcoh => non_crossing_hidden_S_G hS κ hC hEq hcoh φ,
+  ⟨fun hS hC hEq hcoh => verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ,
     fun hS hC hbind hEq => non_crossing_hidden_S_eq hS κ hC hbind hEq φ,
     fun hcoh => non_crossing_hidden_oracle_G κ hcoh φ,
     fun hbind => non_crossing_hidden_oracle_eq κ hbind φ,
@@ -520,8 +511,8 @@ theorem verdictAt_iff_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     exact ((non_crossing_hidden_S_eq hS κ hC hb hEq φ).trans
       (certifiable_iff_det_given_at hS eX)).trans (by simp)
   · obtain ⟨hS, hC, hEq⟩ := p1 rfl
-    exact ((non_crossing_hidden_S_G (G := G) hS κ hC hEq hcoh φ).trans
-      (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans
+    exact ((verifiable_iff_certifiable_monotone (G := G) hS κ hC hEq hcoh
+      φ).trans (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans
       (by simp [and_assoc])
 
 /-- **The commitment function is not a parameter, at every setting.** Two

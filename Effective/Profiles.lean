@@ -582,7 +582,7 @@ theorem hidden_lines (φ : Claim Entry Bool) :
     (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ) ∧
     (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ Determined φ) :=
-  ⟨(non_crossing_hidden_S_G computable_closed idCommitment.C
+  ⟨(verifiable_iff_certifiable_monotone computable_closed idCommitment.C
       idCommitment_C_computable
       (PrimrecPred.computablePred
         (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
