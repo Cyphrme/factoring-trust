@@ -412,9 +412,9 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     trust is derivable; it says that within the model the three conditions
     lose nothing and gain nothing. It covers one claim's verdicts only: the
     profile of a compound claim is not a function of its parts' profiles
-    (`Factoring.no_exact_rule`). And every value occurs below the oracle:
-    at the oracle stratum the image is the four-element face without the
-    voucher, so (iii) is a property of the computable stratum. -/
+    (`Log.Calculus.no_exact_profile_rule`). And every value occurs below the
+    oracle: at the oracle stratum the image is the four-element face without
+    the voucher, so (iii) is a property of the computable stratum. -/
 theorem verification_complete :
     (∀ φ : Claim Entry Bool, ∀ s, verdict s φ ↔ s.live (prof φ) = true) ∧
     (∀ φ ψ : Claim Entry Bool, (∀ s, verdict s φ ↔ verdict s ψ) ↔ prof φ = prof ψ) ∧

@@ -49,8 +49,8 @@ fixed window. A term is built from atoms by ∧, ∨ and ◆, and typed by the
 meet and by ◆'s rule. The typing is sound with no premise on the term
 (`Factoring.Term.sound`), ◆'s rule is the best sound rule
 (`Factoring.once_rule_best`), and it is incomplete, since no rule over
-profiles is exact (`Factoring.no_exact_rule`): a compound may be typed below
-its claim's profile. No claim is lost: given a language complete for the
+profiles is exact (`Log.Calculus.no_exact_profile_rule`): a compound may be
+typed below its claim's profile. No claim is lost: given a language complete for the
 stratum, every claim has a presentation typed exactly
 (`Log.Calculus.exact_presentation`; at the computable stratum such a
 language exists, `Effective.Language.codeLang_complete`), and a full type
