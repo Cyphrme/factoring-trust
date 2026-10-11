@@ -137,10 +137,6 @@ theorem positive_presence_monotone {G : Growth (Record Entry)} (hG : ErasesNothi
 theorem overwrite_erases : ¬ ErasesNothing (totalGrowth (Record Nat)) := fun h =>
   absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
-/-- The identity commitment to records that may be overwritten. -/
-def overwriteCommitment : Commitment (totalGrowth (Record Nat)) (Record Nat) :=
-  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
-
 /-- A record that may be overwritten erases: over the identity, which binds
     and so is cohesive along any growth (`cohesive_of_binding`), some
     presence claim does not endure, since `[0]` may be followed by `[]`. -/
