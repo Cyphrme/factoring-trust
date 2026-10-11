@@ -50,6 +50,69 @@ theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 /-- The inclusion growth: fact bases grow by inclusion. -/
 def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
 
+/-! ## What monotonicity sees of growth: its closure
+
+Monotonicity along a growth is monotonicity along its reflexive-transitive
+closure (`mono_closure`), so the determined claims monotone along `G` are
+read off `G.star` alone. The order form: over a context with a value, every
+determined claim monotone along `G'` is monotone along `G` exactly when
+`G`'s closure lies in `G'`'s (`enduring_le_iff_star_le`). Back is
+`mono_closure`; forward needs only the up-set claims "reached from `x`
+along `G'`" (`star_le_of_upsets_monotone`). The equality form
+(`enduring_eq_iff_star_eq`) is its corollary both ways. Erasure is the order
+form's instance at inclusion growth, whose closure is inclusion
+(`inclGrowth_star_iff`) and whose up-sets are finite conjunctions of
+presence claims (`incl_upset_iff_presence`). No context value is spared:
+with no context every monotonicity statement holds vacuously. -/
+
+section Closure
+
+/-- **The up-set test.** Over a context with a value, if for every record
+    `x` the claim "reached from `x` along the closure of `G'`" is monotone
+    along `G`, then `G`'s closure lies in `G'`'s: the claim holds at `x`,
+    is carried along the closure of `G` (`mono_closure`), and so holds
+    wherever that closure reaches from `x`. -/
+theorem star_le_of_upsets_monotone {R X : Type} [Nonempty X] {G G' : Growth R}
+    (h : ∀ x : R, Monotone G fun y (_ : X) => G'.star x y) :
+    ∀ w w', G.star w w' → G'.star w w' := by
+  sorry
+
+/-- **Monotonicity sees growth only through its closure, as an order.**
+    Over a context with a value, every determined claim monotone along `G'`
+    is monotone along `G` exactly when the closure of `G` lies in that of
+    `G'`. Back, a claim monotone along `G'` is monotone along its closure
+    (`mono_closure`), which contains `G`. Forward, the up-set claims along
+    `G'` are determined and monotone along `G'`, so monotone along `G`, and
+    `star_le_of_upsets_monotone` concludes. -/
+theorem enduring_le_iff_star_le {R X : Type} [Nonempty X] (G G' : Growth R) :
+    (∀ φ : R → X → Prop, Determined φ → Monotone G' φ → Monotone G φ) ↔
+      ∀ w w', G.star w w' → G'.star w w' := by
+  sorry
+
+/-- **Monotonicity sees growth only through its closure.** Over a context
+    with a value, two growths make the same determined claims monotone
+    exactly when their closures agree: `enduring_le_iff_star_le` in both
+    directions. -/
+theorem enduring_eq_iff_star_eq {R X : Type} [Nonempty X] (G G' : Growth R) :
+    (∀ φ : R → X → Prop, Determined φ → (Monotone G φ ↔ Monotone G' φ)) ↔
+      ∀ w w', (G.star w w' ↔ G'.star w w') := by
+  sorry
+
+end Closure
+
+/-- **Inclusion is its own closure**: inclusion is reflexive and
+    transitive, so a chain of inclusions is an inclusion. -/
+theorem inclGrowth_star_iff {w w' : Record Entry} :
+    (inclGrowth Entry).star w w' ↔ Incl w w' := by
+  sorry
+
+/-- **An inclusion up-set is a conjunction of presence claims**: a record
+    includes `x` exactly when every entry of `x` is present in it, read at
+    any context. -/
+theorem incl_upset_iff_presence (x y : Record Entry) (ξ : Context) :
+    Incl x y ↔ ∀ e ∈ x, present Context e y ξ := by
+  sorry
+
 /-- Inclusion is not antisymmetric: `[e]` includes into `[e, e]` and back. -/
 theorem incl_not_antisymm (e : Entry) :
     ∃ w w' : Record Entry, Incl w w' ∧ Incl w' w ∧ w ≠ w' := by
