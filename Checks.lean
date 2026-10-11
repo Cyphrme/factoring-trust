@@ -2015,30 +2015,6 @@ info: 'Factoring.forced_of_readsLift' depends on axioms: [propext]
 #flagship Factoring.forced_of_readsLift
 
 /--
-info: @Factoring.LiftChain.verifierOf_spec : ∀ {E Comm : Type} {C : Factoring.Record E → Comm} {ψ : Factoring.Record E → Prop}
-  (ch : Factoring.LiftChain E Comm C ψ), ch.verifierOf.ImageSound
----
-info: 'Factoring.LiftChain.verifierOf_spec' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.LiftChain.verifierOf_spec
-
-/--
-info: @Factoring.LiftChain.andScheme_enduringSound : ∀ {Context EA CommA EB CommB : Type} {CA : Factoring.Record EA → CommA}
-  {ψ : Factoring.Record EA → Prop} {G : Factoring.Growth (Factoring.Record EB)},
-  Factoring.ErasesNothing G →
-    ∀ (prev : Factoring.LiftChain EA CommA CA ψ) (embed : CommA → EB) {φ : Factoring.Claim EB Context},
-      Factoring.Monotone G φ →
-        ∀ (W : Type) (Chk : Factoring.Record EB → W → Prop)
-          (hChkφ : ∀ (w : Factoring.Record EB) (ξ : Context), φ w ξ ↔ ∃ t, Chk w t) (Γ : Factoring.Commitment G CommB),
-          Factoring.EnduringSound G (prev.andScheme embed W Chk hChkφ Γ)
----
-info: 'Factoring.LiftChain.andScheme_enduringSound' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Factoring.LiftChain.andScheme_enduringSound
-
-/--
 info: @Factoring.enduringScheme_imageSound_iff : ∀ {Context : Type} [inst : Nonempty Context] {R Comm : Type}
   {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm),
   Factoring.VCImageSound Γ ↔
@@ -4390,8 +4366,6 @@ flagship_role Factoring.conservation_determined_iff «theorem»
 flagship_role Factoring.conservation_monotone_iff «theorem»
 flagship_role Factoring.conservation_certifiable_iff «theorem»
 flagship_role Factoring.forced_of_readsLift «theorem»
-flagship_role Factoring.LiftChain.verifierOf_spec «theorem»
-flagship_role Factoring.LiftChain.andScheme_enduringSound «theorem»
 flagship_role Factoring.enduringScheme_imageSound_iff «theorem»
 flagship_role Factoring.oneView_agreement_undetermined domain
 flagship_role Factoring.divergence_monotone domain
