@@ -66,105 +66,106 @@ def claims : List (String × Grade) := [
   ("char-three", .reasoned),  -- ap
   ("asm-pullback", .mechanized),  -- aq
   ("asm-pullback-reading", .reasoned),  -- ar
-  ("char-limits", .mechanized),  -- as
-  ("asm-priced", .reasoned),  -- at
-  ("q-binding", .reasoned),  -- au
-  ("char-representation", .mechanized),  -- av
-  ("char-owners", .mechanized),  -- aw
-  ("char-uniqueness", .mechanized),  -- ax
-  ("char-local-vectors", .mechanized),  -- ay
-  ("char-cube", .mechanized),  -- az
-  ("char-complete", .mechanized),  -- ba
-  ("char-armstrong", .mechanized),  -- bb
-  ("char-exactly", .mechanized),  -- bc
-  ("char-rank", .mechanized),  -- bd
-  ("char-scope", .mechanized),  -- be
-  ("char-error", .reasoned),  -- bf
-  ("char-prior", .vouched),  -- bg
-  ("rep-engage", .mechanized),  -- bh
-  ("rep-faces", .mechanized),  -- bi
-  ("rep-rice", .vouched),  -- bj
-  ("rep-eon", .vouched),  -- bk
-  ("rep-repair", .mechanized),  -- bl
-  ("rep-exit-rule", .reasoned),  -- bm
-  ("rep-exits", .vouched),  -- bn
-  ("rep-representation", .mechanized),  -- bo
-  ("rep-asymmetry", .mechanized),  -- bp
-  ("rep-open", .mechanized),  -- bq
-  ("log-engage", .given),  -- br
-  ("log-normal-form", .mechanized),  -- bs
-  ("log-structure", .mechanized),  -- bt
-  ("log-erasure", .mechanized),  -- bu
-  ("log-key-expiry", .mechanized),  -- bv
-  ("log-independent", .reasoned),  -- bw
-  ("log-width-credit", .vouched),  -- bx
-  ("log-width", .mechanized),  -- by
-  ("log-recombining", .vouched),  -- bz
-  ("log-boundary", .mechanized),  -- ca
-  ("log-eusynoptic", .mechanized),  -- cb
-  ("log-members", .reasoned),  -- cc
-  ("log-key-price", .mechanized),  -- cd
-  ("log-separation", .vouched),  -- ce
-  ("log-engine", .anonymous),  -- cf
-  ("log-handoff", .given),  -- cg
-  ("calc-engage", .given),  -- ch
-  ("calc-atoms", .mechanized),  -- ci
-  ("calc-class", .vouched),  -- cj
-  ("calc-sound", .mechanized),  -- ck
-  ("calc-class-equation", .mechanized),  -- cl
-  ("calc-best", .mechanized),  -- cm
-  ("calc-exact-choice", .reasoned),  -- cn
-  ("calc-exact", .mechanized),  -- co
-  ("calc-method", .given),  -- cp
-  ("calc-formers", .mechanized),  -- cq
-  ("calc-handoff", .given),  -- cr
-  ("ev-engage", .given),  -- cs
-  ("ev-defs", .mechanized),  -- ct
-  ("ev-running", .mechanized),  -- cu
-  ("ev-threshold", .mechanized),  -- cv
-  ("ev-grounding", .mechanized),  -- cw
-  ("ev-admission", .mechanized),  -- cx
-  ("ev-faults", .mechanized),  -- cy
-  ("ev-flattening", .mechanized),  -- cz
-  ("ev-closure", .mechanized),  -- da
-  ("ev-handoff", .given),  -- db
-  ("laws-engage", .given),  -- dc
-  ("laws-erasure", .vouched),  -- dd
-  ("laws-refutation", .mechanized),  -- de
-  ("laws-least-owed", .mechanized),  -- df
-  ("laws-conservation", .mechanized),  -- dg
-  ("laws-image", .mechanized),  -- dh
-  ("laws-equivocation", .mechanized),  -- di
-  ("laws-table", .mechanized),  -- dj
-  ("laws-handoff", .given),  -- dk
-  ("prac-engage", .given),  -- dl
-  ("prac-table", .vouched),  -- dm
-  ("prac-placed", .reasoned),  -- dn
-  ("prac-self", .mechanized),  -- do
-  ("prac-verdict", .mechanized),  -- dp
-  ("prac-trace", .mechanized),  -- dq
-  ("prac-pinned", .reasoned),  -- dr
-  ("prac-godel", .vouched),  -- ds
-  ("prac-handoff", .given),  -- dt
-  ("concl-instruction", .mechanized),  -- du
-  ("concl-bounds", .reasoned),  -- dv
-  ("concl-path", .mechanized),  -- dw
-  ("concl-thesis", .vouched),  -- dx
-  ("concl-open", .given),  -- dy
-  ("concl-factoring", .mechanized),  -- dz
-  ("ack-write", .given),  -- ea
-  ("ack-write", .anonymous),  -- eb
-  ("a-grant-one", .mechanized),  -- ec
-  ("a-binding", .mechanized),  -- ed
-  ("asm-transfer", .anonymous),  -- ee
-  ("a-grant-two", .reasoned),  -- ef
-  ("asm-count-kinds", .mechanized),  -- eg
-  ("asm-openers", .reasoned),  -- eh
-  ("asm-structural", .mechanized),  -- ei
-  ("asm-polynomial", .reasoned),  -- ej
-  ("a-table", .reasoned),  -- ek
-  ("a-levers", .mechanized),  -- el
-  ("a-moved3", .mechanized)  -- em
+  ("char-pullback", .mechanized),  -- as
+  ("char-limits", .mechanized),  -- at
+  ("asm-priced", .reasoned),  -- au
+  ("q-binding", .reasoned),  -- av
+  ("char-representation", .mechanized),  -- aw
+  ("char-owners", .mechanized),  -- ax
+  ("char-uniqueness", .mechanized),  -- ay
+  ("char-local-vectors", .mechanized),  -- az
+  ("char-cube", .mechanized),  -- ba
+  ("char-complete", .mechanized),  -- bb
+  ("char-armstrong", .mechanized),  -- bc
+  ("char-exactly", .mechanized),  -- bd
+  ("char-rank", .mechanized),  -- be
+  ("char-scope", .mechanized),  -- bf
+  ("char-error", .reasoned),  -- bg
+  ("char-prior", .vouched),  -- bh
+  ("rep-engage", .mechanized),  -- bi
+  ("rep-faces", .mechanized),  -- bj
+  ("rep-rice", .vouched),  -- bk
+  ("rep-eon", .vouched),  -- bl
+  ("rep-repair", .mechanized),  -- bm
+  ("rep-exit-rule", .reasoned),  -- bn
+  ("rep-exits", .vouched),  -- bo
+  ("rep-representation", .mechanized),  -- bp
+  ("rep-asymmetry", .mechanized),  -- bq
+  ("rep-open", .mechanized),  -- br
+  ("log-engage", .given),  -- bs
+  ("log-normal-form", .mechanized),  -- bt
+  ("log-structure", .mechanized),  -- bu
+  ("log-erasure", .mechanized),  -- bv
+  ("log-key-expiry", .mechanized),  -- bw
+  ("log-independent", .reasoned),  -- bx
+  ("log-width-credit", .vouched),  -- by
+  ("log-width", .mechanized),  -- bz
+  ("log-recombining", .vouched),  -- ca
+  ("log-boundary", .mechanized),  -- cb
+  ("log-eusynoptic", .mechanized),  -- cc
+  ("log-members", .reasoned),  -- cd
+  ("log-key-price", .mechanized),  -- ce
+  ("log-separation", .vouched),  -- cf
+  ("log-engine", .anonymous),  -- cg
+  ("log-handoff", .given),  -- ch
+  ("calc-engage", .given),  -- ci
+  ("calc-atoms", .mechanized),  -- cj
+  ("calc-class", .vouched),  -- ck
+  ("calc-sound", .mechanized),  -- cl
+  ("calc-class-equation", .mechanized),  -- cm
+  ("calc-best", .mechanized),  -- cn
+  ("calc-exact-choice", .reasoned),  -- co
+  ("calc-exact", .mechanized),  -- cp
+  ("calc-method", .given),  -- cq
+  ("calc-formers", .mechanized),  -- cr
+  ("calc-handoff", .given),  -- cs
+  ("ev-engage", .given),  -- ct
+  ("ev-defs", .mechanized),  -- cu
+  ("ev-running", .mechanized),  -- cv
+  ("ev-threshold", .mechanized),  -- cw
+  ("ev-grounding", .mechanized),  -- cx
+  ("ev-admission", .mechanized),  -- cy
+  ("ev-faults", .mechanized),  -- cz
+  ("ev-flattening", .mechanized),  -- da
+  ("ev-closure", .mechanized),  -- db
+  ("ev-handoff", .given),  -- dc
+  ("laws-engage", .given),  -- dd
+  ("laws-erasure", .vouched),  -- de
+  ("laws-refutation", .mechanized),  -- df
+  ("laws-least-owed", .mechanized),  -- dg
+  ("laws-conservation", .mechanized),  -- dh
+  ("laws-image", .mechanized),  -- di
+  ("laws-equivocation", .mechanized),  -- dj
+  ("laws-table", .mechanized),  -- dk
+  ("laws-handoff", .given),  -- dl
+  ("prac-engage", .given),  -- dm
+  ("prac-table", .vouched),  -- dn
+  ("prac-placed", .reasoned),  -- do
+  ("prac-self", .mechanized),  -- dp
+  ("prac-verdict", .mechanized),  -- dq
+  ("prac-trace", .mechanized),  -- dr
+  ("prac-pinned", .reasoned),  -- ds
+  ("prac-godel", .vouched),  -- dt
+  ("prac-handoff", .given),  -- du
+  ("concl-instruction", .mechanized),  -- dv
+  ("concl-bounds", .reasoned),  -- dw
+  ("concl-path", .mechanized),  -- dx
+  ("concl-thesis", .vouched),  -- dy
+  ("concl-open", .given),  -- dz
+  ("concl-factoring", .mechanized),  -- ea
+  ("ack-write", .given),  -- eb
+  ("ack-write", .anonymous),  -- ec
+  ("a-grant-one", .mechanized),  -- ed
+  ("a-binding", .mechanized),  -- ee
+  ("asm-transfer", .anonymous),  -- ef
+  ("a-grant-two", .reasoned),  -- eg
+  ("asm-count-kinds", .mechanized),  -- eh
+  ("asm-openers", .reasoned),  -- ei
+  ("asm-structural", .mechanized),  -- ej
+  ("asm-polynomial", .reasoned),  -- ek
+  ("a-table", .reasoned),  -- el
+  ("a-levers", .mechanized),  -- em
+  ("a-moved3", .mechanized)  -- en
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -181,15 +182,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 143 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 144 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (22, 6, 115, 0)
+def machineTally : Nat × Nat × Nat × Nat := (22, 6, 116, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (22, 6, 16, 99)
+def readerTally : Nat × Nat × Nat × Nat := (22, 6, 16, 100)
 
-/-- **The verdict on the paper at its commit**, over its 143 claims:
+/-- **The verdict on the paper at its commit**, over its 144 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
