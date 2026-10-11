@@ -10,8 +10,8 @@ there, at the oracle stratum, where certifiability is determination
 
 * an enduring scheme exists iff the claim is determined and monotone
   (`characterization_oracle`), a snapshot scheme iff it is determined
-  (`snapshot_oracle`, over the binding prefix growth forces), and for a
-  determined claim endurance is monotonicity (`endurance_iff_monotone`, EALM);
+  (`non_crossing_hidden_oracle_eq`, over the binding prefix growth forces,
+  `prefix_cohesive_iff_binding`), and for a determined claim endurance is monotonicity (`endurance_iff_monotone`, EALM);
 * the pick-two impossibilities at the log: a claim the record does not determine
   has no snapshot scheme (`determination_gate`, the CAP reading), and a claim
   that is not monotone has no enduring one (`eon_trilemma_impossibility`, the
@@ -52,15 +52,6 @@ theorem characterization_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Ent
       Determined φ ∧ Monotone (prefixGrowth Entry) φ :=
   (characterization (eR := ()) oracle_closed Γ () trivial trivial φ).trans
     (and_congr_left' (oracle_certifiable_iff φ))
-
-/-- **The snapshot leg at the oracle.** A claim has a snapshot scheme iff it is
-    determined: `snapshot` at the oracle stratum, over the injectivity
-    that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
-theorem snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
-    Verifiable oracle () Γ.C Eq φ ↔ Determined φ :=
-  (snapshot (eR := ()) oracle_closed Γ.C
-    ((cohesive_discrete_iff_binding _).mpr (prefix_commitment_binds Γ))
-    trivial trivial φ).trans (oracle_certifiable_iff φ)
 
 /-- The anchor construction, packaged: the converse direction of
     `characterization_oracle`. -/

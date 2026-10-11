@@ -2119,15 +2119,6 @@ info: 'Log.characterization_oracle' does not depend on any axioms
 #flagship Log.characterization_oracle
 
 /--
-info: @Log.snapshot_oracle : ∀ {Entry Context Comm : Type} (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (φ : Factoring.Claim Entry Context), Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔ Factoring.Determined φ
----
-info: 'Log.snapshot_oracle' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Log.snapshot_oracle
-
-/--
 info: @Log.endurance_construction : ∀ {Entry Context Comm : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (φ : Factoring.Claim Entry Context),
   Factoring.Determined φ →
@@ -4183,7 +4174,6 @@ flagship_role Factoring.oneView_agreement_no_scheme corollary
 flagship_role Factoring.divergence_enduring corollary
 flagship_role Factoring.splitClaim_snapshot corollary
 flagship_role Log.characterization_oracle «theorem»
-flagship_role Log.snapshot_oracle «theorem»
 flagship_role Log.endurance_construction «theorem»
 flagship_role Log.endurance_iff_monotone «theorem»
 flagship_role Log.Indexed.isLocalHom_iff_fold «theorem»
