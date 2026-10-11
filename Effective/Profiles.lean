@@ -532,7 +532,13 @@ theorem owedBits_only :
 theorem each_parameter_moves :
     ∀ k : Factor, ∃ φ : Claim Entry Bool,
       verdict ⟨false, false, false⟩ φ ∧ ¬ verdict (Setting.only k) φ := by
-  sorry
+  intro k
+  obtain ⟨φ, h⟩ := owedBits_only (Entry := Entry) k
+  have hd := congrFun h .determination
+  have hg := congrFun h .certifiability
+  have hm := congrFun h .monotonicity
+  refine ⟨φ, ?_, ?_⟩ <;> rw [verdict_iff_live] <;>
+    cases k <;> simp_all [owedBits, Setting.only, Setting.liveAt, prof]
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
