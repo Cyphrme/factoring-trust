@@ -186,9 +186,8 @@ current.
 "Factoring Trust" is the work. A claim is *enduring* when it verifies for good:
 its verification endures (`Factoring.EnduringSound`); the three
 *legs* are the necessity direction of the characterization, one per
-condition. *Trust owed* is the complement of the `Factoring.Profile`, the
-conditions met, and the paper says trust owed where the Lean type says
-profile; the eight-setting theorem is *the representation theorem*
+condition. The paper's *trust owed* is the complement of the Lean
+`Factoring.Profile`, the conditions met; the eight-setting theorem is *the representation theorem*
 (`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is certifiable from the record, which
 at a closed stratum is determination together with certifiability given the
 context, and `Factoring.CertifiableGiven` is the paper's bare certifiable.

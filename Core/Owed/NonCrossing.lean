@@ -38,7 +38,7 @@ them.
 ## The two faces
 
 * **The hidden face** reads `Certifiable` over the record alone. Its four
-  lines take exactly five verdict patterns, the five verification classes
+  lines take exactly five verdict patterns
   (`Effective.Profiles.hidden_patterns`): determination, then certifiability
   given the context or monotonicity, then both. Determination reappears on
   its oracle lines.

@@ -70,21 +70,14 @@ when the import closure is not this list.
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
-* *the canonical factorization of trust*: the result, in two halves. The
-  conditions: a claim is enduring exactly when it is determined,
-  certifiable and monotone (`characterization`), and no other factoring of
-  that shape exists (`unique_fibred`). The factors: each party owed is the
-  failure of verification at one setting (`owes_iff_setting`), and trust
-  owed is a minimal sufficient statistic of the verdicts
-  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
-  both stated on `Profile`, its complement).
 * *enduring*: a claim is enduring when it verifies for good: its
   verification endures, some scheme for it being sound along the growth
   (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
   equality the same word is not used: that is a snapshot (`SnapshotSound`,
   written ⊢).
-* *the characterization*: `characterization`, with its snapshot leg
-  `snapshot`.
+* *the characterization*: `characterization`, a claim is enduring exactly
+  when it is certifiable from the record and monotone, with its snapshot leg
+  `snapshot`; no other factoring of that shape exists (`unique_fibred`).
 * *the first grant*: the commitment binds (`Binding`) and its extension
   check is sound (`Commitment.sound`). Dropping each face leaves a theorem:
   without binding, verification is at the pullback along the commitment
@@ -112,7 +105,6 @@ One entry per word the paper uses, with the Lean it names. Names are in
   is closed and admits the commitment, and monotone (`Verifiable.determined`,
   `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
   `Verifiable.collapse`). Neither grant enters them.
-* *the gate*: `Certifiable.determined`, a certifiable claim is determined.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
 * *certifiable from the record*, *certifiable given the context*: the
@@ -125,7 +117,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
   complement of a claim's `Profile`: a claim owes exactly where its profile
-  is false.
+  is false. Each party owed is the failure of verification at one setting
+  (`owes_iff_setting`), and trust owed is a minimal sufficient statistic of
+  the verdicts (`verdicts_iff_profile`,
+  `Effective.Profiles.profile_minimal_sufficient`, both stated on
+  `Profile`, its complement).
 * *live*, *the single-condition setting*: a condition is live at a
   setting when the setting's coordinate for it is not trivial
   (`Setting.liveAt`); the setting at which only `K` is live, written
@@ -148,9 +144,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`once_certifiableGiven`), a hypothesis that cannot be dropped
   (`once_graph_necessary`); a claim is certifiable from the record and
   monotone exactly when it is ◆ of a claim certifiable from the record
-  (`cert_mono_eq_once`).
-* *generating set*: a claim `A` with `◆A = φ`; over well-founded strict
-  growth, a monotone claim's generating sets are exactly the interval
+  (`cert_mono_eq_once`). Over well-founded strict growth a monotone claim's
+  generating claims, the `A` with `◆A = φ`, are exactly the interval
   `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).
 * *the calculated type*: a term's type read off its form, never declared
   (`Factoring.Host`, `Factoring.Term.ty`), sound with no premise on the term
@@ -200,9 +195,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   single-condition failure occurs (`no_two_cover`), and by no other
   three (`three_cover_unique`); the hypothesis is met at the computable
   stratum (`Effective.Profiles.owedBits_only`).
-* *the five verification classes*: the five verdict patterns the four lines
-  with the context hidden take, at the log
-  (`Effective.Profiles.hidden_patterns`).
+* *the hidden lines' verdict patterns*: the five patterns the four lines with
+  the context hidden take, at the log (`Effective.Profiles.hidden_patterns`).
 * *CAP*, *Rice*, *EON*: the pick-two impossibilities read as known
   trilemmas. CAP (consistency, availability, partition tolerance) at
   determination (`determination_face`, at the log `Log.determination_gate`);

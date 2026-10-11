@@ -542,7 +542,7 @@ theorem hidden_lines (φ : Claim Entry Bool) :
     equality, the verdicts `(computable, growth)`, `(computable, equality)`,
     `(oracle, growth)`, `(oracle, equality)` of some claim are exactly one of:
     none; the oracle at equality only; both equality lines; both oracle
-    lines; all four. These are the five verification classes: the lines read
+    lines; all four. These are the five patterns: the lines read
     the profile as determination, then certifiability given the context or
     monotonicity, then both (`hidden_lines`), and every profile is some
     claim's (`cube_realized`). -/
