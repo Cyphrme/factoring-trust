@@ -613,13 +613,13 @@ theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.E
 /-! ## Duality: verification as the absence of owed trust
 
 The verdict form of the representation theorem reads a setting's live
-conditions off its three booleans; read through `Factor` instead, the same three booleans say which
-conditions are live, and so which parties can be owed there.
-`Setting.liveAt` is that reading, `Setting.only` the
-setting at which a single party's trust is the only one live, and `OwedAt`
-the trust owed whose condition is live at a setting and fails. Verification
-is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
-each party owed exactly where its own single-condition setting fails
+conditions off its three booleans; read through `Factor` instead, the same
+three booleans say which conditions are live, and so which parties can be
+owed there. `Setting.liveAt` is that reading, `Setting.only` the setting at
+which a single party's trust is the only one live, and `OwedAt` the trust
+owed whose condition is live at a setting and fails. Verification is then
+exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`), each
+party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
 representation theorem read the other way round. -/

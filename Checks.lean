@@ -384,15 +384,15 @@ axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
 problem, the theorems assume only the premises of admissibility on the
-verifier's power: that it is closed under the operations the proofs perform, that it admits the
-commitment function, and that it decides the commitment's extension check
-(read at whichever commitment a theorem uses: the discrete one for
-snapshots, the one carrying the context where the context is recorded); the
-results about disjunction assume as well that certifiability is closed
-under it. Some secondary results are stated over a narrower growth
+verifier's power: that it is closed under the operations the proofs perform,
+that it admits the commitment function, and that it decides the commitment's
+extension check (read at whichever commitment a theorem uses: the discrete
+one for snapshots, the one carrying the context where the context is
+recorded); the results about disjunction assume as well that certifiability
+is closed under it. Some secondary results are stated over a narrower growth
 (transitive, or down-linear), and the existence results need a domain rich
-enough to exhibit them (two contexts, an alphabet that names programs).
-Part 2's table classifies each hypothesis the pinned statements carry. -/
+enough to exhibit them (two contexts, an alphabet that names programs). Part
+2's table classifies each hypothesis the pinned statements carry. -/
 
 /-! ### Part 1: when is a claim enduring? -/
 

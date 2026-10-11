@@ -341,10 +341,10 @@ variable {Comm : Type}
     committed value, which is all the verifier sees, it is undetermined, and
     it owes a witness.
     Third, a forged extension proof matters only to a verifier that reads
-    growth through the check: such a verifier verifies along the relation the check
-    certifies, which is the characterization at `certifiedCommitment`
-    (`characterization_given`), and the monotonicity it asks is read over
-    `certifiedGrowth`.
+    growth through the check: such a verifier verifies along the relation
+    the check certifies, which is the characterization at
+    `certifiedCommitment` (`characterization_given`), and the monotonicity
+    it asks is read over `certifiedGrowth`.
 
     At the discrete growth (`discrete`), along which every claim is monotone,
     the monotone conjunct holds trivially and this reduces to the snapshot

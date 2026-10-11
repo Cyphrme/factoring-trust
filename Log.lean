@@ -40,29 +40,28 @@ choice of unit, all scope. Everything else is parts 1 to 5, read there.
 
 ## The monimic calculus
 
-The monimic calculus is the calculated typing of `Core.Owed.Calculus` at
-the log's fold host (`Log.Calculus`). An atom folds a window of the record
-through a monoid and tests the summary, and its calculated type is read
-off its form: determination from the test's signature, certifiability given the
+The monimic calculus is the calculated typing of `Core.Owed.Calculus` at the
+log's fold host (`Log.Calculus`). An atom folds a window of the record
+through a monoid and tests the summary, and its calculated type is read off
+its form: determination from the test's signature, certifiability given the
 context from being written in the stratum's language, monotonicity from a
 fixed window. A term is built from atoms by ∧, ∨ and ◆, and typed by the
 meet and by ◆'s rule. The typing is sound with no premise on the term
 (`Factoring.Term.sound`), ◆'s rule is the best sound rule
 (`Factoring.once_rule_best`), and it is incomplete, since no rule over
 profiles is exact (`Log.Calculus.no_exact_profile_rule`): a compound may be
-typed below its claim's profile. No claim is lost: given a language complete for the
-stratum, every claim has a presentation typed exactly
+typed below its claim's profile. No claim is lost: given a language complete
+for the stratum, every claim has a presentation typed exactly
 (`Log.Calculus.exact_presentation`; at the computable stratum such a
 language exists, `Effective.Language.codeLang_complete`), and a full type
-denotes an enduring claim (`Log.Calculus.full_endures`). At a closed
-stratum whose growth closure is certifiable, a claim that holds for good is
-◆ of a certifiable claim (`Factoring.cert_mono_eq_once`), so presence
-anywhere in the record is typed to hold for good by being written as ◆ of
-the last entry (`Log.Calculus.exists_is_once_last`). The boundary theorem
-characterizes the window queries checkable by recombination
-(`Log.BoundaryIff.boundary_iff`), and these are exactly the summaries of
-the calculus's fold atoms (`Log.BoundaryIff.foldQuery_scheme` with
-`Log.BoundaryIff.necessity`).
+denotes an enduring claim (`Log.Calculus.full_endures`). At a closed stratum
+whose growth closure is certifiable, a claim that holds for good is ◆ of a
+certifiable claim (`Factoring.cert_mono_eq_once`), so presence anywhere in
+the record is typed to hold for good by being written as ◆ of the last entry
+(`Log.Calculus.exists_is_once_last`). The boundary theorem characterizes the
+window queries checkable by recombination (`Log.BoundaryIff.boundary_iff`),
+and these are exactly the summaries of the calculus's fold atoms
+(`Log.BoundaryIff.foldQuery_scheme` with `Log.BoundaryIff.necessity`).
 
 ## Small certificates: a genus
 

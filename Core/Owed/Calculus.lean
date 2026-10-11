@@ -59,10 +59,10 @@ A. Mycroft, *Coeffects: a calculus of context-dependent computation*, ICFP
 approximation of abstract interpretation (P. Cousot and R. Cousot, POPL
 1979, pp. 269–282), and the typing's incompleteness
 (`Log.Calculus.no_exact_profile_rule`) is incompleteness in R. Giacobazzi,
-F. Ranzato and F. Scozzari's sense (*Making abstract interpretations complete*, J. ACM 47(2), 2000). What is
-ours is the grade's meaning, the three conditions the type records;
-soundness against it; the ◆ row; and the exact presentation at the log
-(`Log.Calculus.exact_presentation`).
+F. Ranzato and F. Scozzari's sense (*Making abstract interpretations
+complete*, J. ACM 47(2), 2000). What is ours is the grade's meaning, the
+three conditions the type records; soundness against it; the ◆ row; and the
+exact presentation at the log (`Log.Calculus.exact_presentation`).
 -/
 
 namespace Factoring
