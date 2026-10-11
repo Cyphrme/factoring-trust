@@ -275,14 +275,15 @@ theorem non_crossing_recorded_S_G (hS : S.Closed) (κ : R → Comm)
     (and_congr Iff.rfl monotone_recorded_iff)
 
 /-- Recording keeps cohesion along equality: the recorded function `κ × id`
-    is injective when `κ` is. -/
+    identifies only equal recorded records when `κ` identifies only equal
+    records (`discrete_star_iff`). -/
 private theorem cohesive_discrete_withCtx {C : R → Comm}
     (hcoh : Cohesive (discrete R) C) :
     Cohesive (discrete (R × X)) (fun p : R × X => (C p.1, p.2)) :=
-  (cohesive_discrete_iff_binding _).mpr fun ⟨a, b⟩ ⟨c, d⟩ h =>
+  fun ⟨a, b⟩ ⟨c, d⟩ h => discrete_star_iff.mpr <|
     (Prod.mk.inj h).elim fun h1 h2 => by
       subst h2
-      exact congrArg (·, b) ((cohesive_discrete_iff_binding C).mp hcoh a c h1)
+      exact congrArg (·, b) (discrete_star_iff.mp (hcoh a c h1))
 
 /-- Context recorded, stratum `S`, equality: certifiable given the context,
     over a commitment function cohesive along equality. The recorded

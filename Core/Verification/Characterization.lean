@@ -779,7 +779,8 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
       fun hm => (this.mpr ⟨hd, hm⟩).2.2⟩
 
 /-- **The factoring of verification is forced.** `unique_fibred` at
-    `verificationAt`: over a binding commitment `Γ` to the growth `G`, whose
+    `verificationAt`: over a commitment `Γ` to the growth `G` whose function
+    is cohesive along equality, whose
     function a closed stratum `S` admits and whose equality on commitments it
     decides, any factoring of verification (power `s`, growth `g`) as
     `∃ a : A φ, B s φ a ∧ C g φ`, with `B` vacuous at the oracle and `C`
@@ -790,17 +791,20 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
     determination (`snapshot` at `oracle`, then `oracle_certifiable_iff`);
     snapshot at `S` is determination and certifiability (`snapshot`, with
     `Certifiable.determined`); enduring at the oracle is determination and
-    monotonicity (`characterization` at `oracle`, then `oracle_certifiable_iff`).
+    monotonicity (`verifiable_iff_certifiable_monotone` at `oracle`, over the
+    commitment's cohesion `Commitment.cohesive`, then
+    `oracle_certifiable_iff`).
     The oracle admits everything, so only the stratum's marginal carries
-    hypotheses (closure, binding, the stratum computing the commitment
-    function, decided equality).
+    hypotheses (closure, cohesion along equality, the stratum computing the
+    commitment function, decided equality).
 
     It proves uniqueness only. That the canonical factoring exists at the
     stratum's enduring corner is the characterization at a binding function,
     which is cohesive along every growth (`cohesive_of_binding`,
     `verifiable_iff_certifiable_monotone`). -/
 theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
-    {eC : S.Enc Comm} (Γ : Commitment G Comm) (hbind : Binding Γ.C) (hC : S.Fn eR eC Γ.C)
+    {eC : S.Enc Comm} (Γ : Commitment G Comm) (hcoh : Cohesive (discrete R) Γ.C)
+    (hC : S.Fn eR eC Γ.C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (A : (R → X → Prop) → Prop) (B : Bool → ∀ φ, A φ → Prop)
     (C : Bool → (R → X → Prop) → Prop)
@@ -809,13 +813,12 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
     (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔ Certifiable S eR φ) ∧
       (∀ φ, Determined φ → (C true φ ↔ Monotone G φ)) :=
   unique_fibred Determined (Certifiable S eR) (Monotone G) (verificationAt (S := S) Γ eC)
-    (fun φ => (snapshot oracle_closed.{0} Γ.C
-        ((cohesive_discrete_iff_binding _).mpr hbind) trivial trivial φ).trans
+    (fun φ => (snapshot oracle_closed.{0} Γ.C hcoh trivial trivial φ).trans
       (oracle_certifiable_iff φ))
-    (fun φ => (snapshot hS Γ.C ((cohesive_discrete_iff_binding _).mpr hbind)
-      hC hEq φ).trans
+    (fun φ => (snapshot hS Γ.C hcoh hC hEq φ).trans
       ⟨fun h => ⟨h.determined, h⟩, fun h => h.2⟩)
-    (fun φ => (characterization oracle_closed.{0} Γ PUnit.unit trivial trivial φ).trans
+    (fun φ => (verifiable_iff_certifiable_monotone oracle_closed.{0} Γ.C
+        trivial trivial Γ.cohesive φ).trans
       (and_congr_left' (oracle_certifiable_iff φ)))
     A B C hfac hB hC'
 
