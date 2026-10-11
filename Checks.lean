@@ -93,6 +93,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the gate*: `Certifiable.determined`, a certifiable claim is determined.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
+* *certifiable from the record*, *certifiable given the context*: the
+  Lean's `Certifiable` is certifiable from the record, which at a closed
+  stratum is determination together with certifiability given the context
+  (𝖣∩𝖢, `certifiable_iff_det_given_at`), and `CertifiableGiven` is the
+  paper's 𝖢. Where the Lean says bare "certifiable" it means `Certifiable`,
+  as in the characterization's "certifiable from the record and monotone".
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
@@ -118,8 +124,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`once_least`). At a closed stratum whose closure of growth has a
   certifiable graph it keeps certifiability given the context
   (`once_certifiableGiven`), a hypothesis that cannot be dropped
-  (`once_graph_necessary`); a claim is certifiable and monotone exactly
-  when it is ◆ of a certifiable claim (`cert_mono_eq_once`).
+  (`once_graph_necessary`); a claim is certifiable from the record and
+  monotone exactly when it is ◆ of a claim certifiable from the record
+  (`cert_mono_eq_once`).
 * *generating set*: a claim `A` with `◆A = φ`; over well-founded strict
   growth, a monotone claim's generating sets are exactly the interval
   `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).

@@ -75,7 +75,8 @@ open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_compu
 
 /-! ## Certifiability is determination and certifiability given the context -/
 
-/-- **C = D ∧ G at the computable stratum**: part 3's
+/-- **Certifiable from the record is determination together with
+    certifiability given the context, at the computable stratum**: part 3's
     `Factoring.certifiable_iff_det_given_at` at `computable_closed`. -/
 theorem cert_iff_det_given {R X : Type} [Primcodable R] [Primcodable X]
     {φ : R → X → Prop} :

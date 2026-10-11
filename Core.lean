@@ -109,8 +109,9 @@ Part 4, when verification fails, whom must you trust:
   claim, over well-founded strict growth an interval (`anchors_interval`); the
   as-of restriction along the closure, least at its anchor
   (`asOfStar_least`), and uniform pins (`asOf_joint_monotone`); a claim is
-  certifiable and monotone exactly when it is ◆ of a certifiable claim
-  (`cert_mono_eq_once`); and Refutation's fact half (`refuted_verifiable`).
+  certifiable from the record and monotone exactly when it is ◆ of a claim
+  certifiable from the record (`cert_mono_eq_once`); and Refutation's fact
+  half (`refuted_verifiable`).
 * `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
   (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
   (`log_anchors_interval`).

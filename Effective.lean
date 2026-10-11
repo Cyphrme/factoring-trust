@@ -46,15 +46,15 @@ the voucher's:
   the running examples written in it with their calculated types; and a
   complete language, whose tests are programs run for as many steps as a
   certificate gives, at which every claim has an exactly typed presentation,
-  so the terms typed full are exactly the certifiable monotone claims, and at
-  a computed, decided commitment the enduring ones
+  so the terms typed full are exactly the monotone claims certifiable from
+  the record, and at a computed, decided commitment the enduring ones
   (`class_equation`, `class_equation_verifiable`), and a sound closing check
   on the calculated type passes only full (`owesNothing_forced`).
 * **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
   and the context are jointly necessary parts of the model.
-* **The normal form** (`Effective.NormalForm`): a claim is certifiable and
-  monotone exactly when it is a certifiable union of anchors, at the log and
-  at the evidence record.
+* **The normal form** (`Effective.NormalForm`): a claim is certifiable from
+  the record and monotone exactly when it is a union of anchors certifiable
+  from the record, at the log and at the evidence record.
 * **The voucher's repair** (`Effective.Pins`): the record pin repairs
   certifiability anchor by anchor and not uniformly, and certifiability has
   no best repair from either side (`Effective.NoBestRepair`).

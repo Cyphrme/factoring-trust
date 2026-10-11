@@ -188,7 +188,10 @@ its verification endures (`Factoring.EnduringSound`); the three
 condition. *Trust owed* is the complement of the `Factoring.Profile`, the
 conditions met, and the paper says trust owed where the Lean type says
 profile; the eight-setting theorem is *the representation theorem*
-(`Factoring.non_crossing`). Claims over a record carry no coined name;
+(`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is certifiable from the record, which
+at a closed stratum is determination together with certifiability given the
+context, and `Factoring.CertifiableGiven` is the paper's bare certifiable.
+Claims over a record carry no coined name;
 the enduring claims are the geometric fragment over the topology
 of growth, credited to the home literature. The *monimic calculus* is the
 calculated typing over a host (`Factoring.Term`) at the log's fold host
