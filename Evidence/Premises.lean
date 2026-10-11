@@ -246,6 +246,33 @@ theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasible
     (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as :=
   fun ⟨_, hm, _, hd⟩ => not_bounded_and_defeasible defeasibleStep as ⟨hb, SomePart.of_mem hm hd⟩
 
+/-- **An admission is kept exactly when no extension strikes it.** That
+    the closure is not struck is a claim on evidence records with no
+    context; an admission made once, with no further check, is kept at
+    every later evidence record exactly when that claim is monotone along
+    inclusion: Write-once at the oracle (`Factoring.kept_iff`), read with
+    monotonicity spelled out at the evidence record's growth. -/
+theorem admission_kept (as : List (Node Payload)) :
+    Factoring.Verifiable Factoring.oracle () id
+        (Factoring.inclGrowth (Item Signer Label)).grow
+        (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) ↔
+      ∀ σ σ' : EvidenceRecord Signer Label, Incl σ σ' →
+        ¬ Struck defeasibleStep labelOf P refutes σ as →
+          ¬ Struck defeasibleStep labelOf P refutes σ' as := by
+  sorry
+
+/-- **A bounded admission is kept for good.** A bounded closure is never
+    struck at any evidence record (`bounded_never_struck`), so no extension
+    strikes it, and `admission_kept` keeps the admission: the entailment
+    endpoint of Write-once, where a defeasible closure is the until-refuted
+    one. -/
+theorem bounded_admission_kept {as : List (Node Payload)}
+    (hb : Bounded defeasibleStep as) :
+    Factoring.Verifiable Factoring.oracle () id
+      (Factoring.inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) := by
+  sorry
+
 /-- **No refutation vanishes past the provenance threshold**: an admitted
     refutation of any part of a closure strikes it or contradicts it. -/
 theorem strikes_or_contradicts [DecidableEq Label] (wellFormed : Payload → Bool)
