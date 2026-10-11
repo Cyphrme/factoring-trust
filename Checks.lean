@@ -1103,19 +1103,6 @@ info: 'Log.idCommitment' does not depend on any axioms
 #guard_msgs in
 #flagship Log.idCommitment
 
-/--
-info: @Factoring.no_uniform_soundness_over_bool : ∀ {Entry : Type} (e : Entry) (Cw : Factoring.Record Entry → Bool),
-  (∀ (ψ : Factoring.Record Entry → Prop),
-      ∃ Proof V,
-        (∀ (w : Factoring.Record Entry), ψ w → ∃ c, V (Cw w) c) ∧
-          ∀ (w : Factoring.Record Entry) (c : Proof), V (Cw w) c → ψ w) →
-    False
----
-info: 'Factoring.no_uniform_soundness_over_bool' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Factoring.no_uniform_soundness_over_bool
-
 /-! ### Part 3: what happens to a claim under operations? -/
 
 /--
@@ -4550,7 +4537,6 @@ flagship_role Factoring.incl_upset_iff_presence «theorem»
 flagship_role Factoring.prefix_commitment_binds realization
 flagship_role Factoring.prefix_cohesive_iff_binding «theorem»
 flagship_role Log.idCommitment realization
-flagship_role Factoring.no_uniform_soundness_over_bool «theorem»
 flagship_role Factoring.record_more_keeps «theorem»
 flagship_role Factoring.record_more_keeps_certifiable «theorem»
 flagship_role Factoring.record_more_gains «theorem»

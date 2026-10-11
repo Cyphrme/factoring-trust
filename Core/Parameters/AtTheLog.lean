@@ -11,12 +11,10 @@ there, as is carrying an exact extension check
 commitment function receives every record injectively
 (`commitment_codomain_embeds_record`). A digest space smaller than the records
 admits no commitment at all, and no construction can supply one: at the
-smallest, `Bool`, three records collide (`no_injection_record_to_bool`), and no
-uniformly sound offline verification exists over a one-bit digest
-(`no_uniform_soundness_over_bool`), nor over any finite one
-(`no_uniform_soundness_finite`). The obstruction is soundness itself, not a
-missing construction: a verifier complete and sound for a claim that separates
-two colliding records cannot exist (`no_soundness_at_a_collision`).
+smallest, `Bool`, three records collide (`no_injection_record_to_bool`). The
+obstruction is soundness itself, not a missing construction: a verifier
+complete and sound for a claim that separates two colliding records cannot
+exist (`no_soundness_at_a_collision`).
 
 This is why the polynomial stratum differs in kind from the ones above it: a
 succinct commitment must give up uniform, information-theoretic soundness.
@@ -109,50 +107,6 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
     (h₁ : ψ w₁) (h₂ : ¬ ψ w₂) : False := by
   obtain ⟨c, hc⟩ := hcomplete w₁ h₁
   exact h₂ (hsound w₂ c (hcol ▸ hc))
-
-/-- The chain closed at the smallest digest space: uniform soundness forces
-    injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
-    hosts no uniformly-sound offline verification — and the obstruction is *soundness
-    itself*, not a missing construction. Extension proofs at prefix growth force the
-    same injectivity via `prefix_commitment_binds`; here it is uniform snapshot soundness,
-    the other hypothesis that entails it, so nothing is assumed about the commitment
-    beyond what snapshot verification is asked to deliver. -/
-theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
-    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
-  no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
-
-/-- **No finite digest is uniformly sound.** Uniform soundness forces the
-    commitment function to be injective (`binding_forced_of_uniform_soundness`),
-    and the records `[]`, `[e]`, `[e, e]`, … are infinitely many, so no finite
-    codomain, listed by `l`, receives them all. -/
-theorem no_uniform_soundness_finite (e : Entry) {Comm : Type} (l : List Comm)
-    (hl : ∀ c, c ∈ l) (Cw : Record Entry → Comm)
-    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False := by
-  -- Pigeonhole: no injection from `Nat` lands in a list.
-  have key : ∀ (l : List Comm) (f : Nat → Comm), (∀ m n, f m = f n → m = n) →
-      (∀ n, f n ∈ l) → False := by
-    intro l
-    induction l with
-    | nil => intro f _ hf; exact absurd (hf 0) (by simp)
-    | cons a t ih =>
-      intro f hinj hf
-      by_cases ha : ∃ n₀, f n₀ = a
-      · obtain ⟨n₀, hn₀⟩ := ha
-        let g : Nat → Comm := fun n => f (if n < n₀ then n else n + 1)
-        have hskip : ∀ n, (if n < n₀ then n else n + 1) ≠ n₀ := by
-          intro n; split <;> omega
-        refine ih g (fun m n h => ?_) (fun n => ?_)
-        · have := hinj _ _ h
-          split at this <;> split at this <;> omega
-        · rcases List.mem_cons.mp (hf (if n < n₀ then n else n + 1)) with h | h
-          · exact absurd (hinj _ _ (h.trans hn₀.symm)) (hskip n)
-          · exact h
-      · exact ih f hinj fun n => (List.mem_cons.mp (hf n)).resolve_left fun h => ha ⟨n, h⟩
-  have hbind := binding_forced_of_uniform_soundness Cw huniform
-  exact key l (fun n => Cw (List.replicate n e))
-    (fun m n h => by simpa using congrArg List.length (hbind _ _ h)) (fun n => hl _)
 
 /-- Appending erases nothing: the log's growth keeps every entry, so a log is a
     monimograph. -/
