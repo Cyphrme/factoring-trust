@@ -255,8 +255,7 @@ theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
 theorem non_crossing_recorded_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (κ p.1, p.2))
-        (withCtx G).grow
-        (recorded φ) ↔
+        (withCtx G).grow (recorded φ) ↔
       Monotone G φ := by
   sorry
 
@@ -283,14 +282,13 @@ theorem non_crossing (κ : R → Comm) (φ : R → X → Prop) :
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       (Verifiable S eC κ Eq φ ↔ Certifiable S eR φ)) ∧
     (Cohesive G κ →
-    (Verifiable oracle () κ G.grow φ ↔ Determined φ ∧ Monotone G φ)) ∧
+      (Verifiable oracle () κ G.grow φ ↔ Determined φ ∧ Monotone G φ)) ∧
     ((∀ w w', κ w = κ w' → w = w') →
-    (Verifiable oracle () κ Eq φ ↔ Determined φ)) ∧
+      (Verifiable oracle () κ Eq φ ↔ Determined φ)) ∧
     (S.Closed → S.Fn eR eC κ → S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       S.Dec (S.prod eX eX) (fun p => p.1 = p.2) → Cohesive G κ →
       (Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2))
-          (withCtx G).grow
-          (recorded φ) ↔
+          (withCtx G).grow (recorded φ) ↔
         CertifiableGiven S eR eX φ ∧ Monotone G φ)) ∧
     (S.Closed → S.Fn eR eC κ → (∀ w w', κ w = κ w' → w = w') →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
@@ -347,8 +345,7 @@ def verdictAt (G : Growth R) (κ : R → Comm) (eC : S.Enc Comm) (eX : S.Enc X)
           (recorded φ)
   | false, false, true =>
       Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (κ p.1, p.2))
-          (withCtx G).grow
-        (recorded φ)
+          (withCtx G).grow (recorded φ)
   | false, false, false =>
       Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (κ p.1, p.2)) Eq
           (recorded φ)
@@ -683,8 +680,9 @@ theorem owes_iff_only_fails (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
 theorem verdictAt_iff_each_only (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (s : Setting)
     (hp : Setting.Premises G κ eR eC eX s)
-    (hk : ∀ k, s.liveAt k = true → Setting.Premises G κ eR eC eX
-    (Setting.only k)) (φ : R → X → Prop) :
+    (hk : ∀ k, s.liveAt k = true →
+      Setting.Premises G κ eR eC eX (Setting.only k))
+    (φ : R → X → Prop) :
     verdictAt G κ eC eX s φ ↔
       ∀ k, s.liveAt k = true → verdictAt G κ eC eX (Setting.only k) φ := by
   rw [verdictAt_iff_nothing_owed G κ eR eC eX s hp φ]
@@ -1010,11 +1008,11 @@ theorem verdicts_local_sound (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
     (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
-    (∀ φ : R → X → Prop, LocalVector
-    (fun s => decide (verdictAt G κ eC eX s φ))) ∧
+    (∀ φ : R → X → Prop,
+      LocalVector (fun s => decide (verdictAt G κ eC eX s φ))) ∧
     ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
-      ∀ φ : R → X → Prop, f
-          (fun s => decide (verdictAt G κ eC eX s φ)) = true := by
+      ∀ φ : R → X → Prop,
+        f (fun s => decide (verdictAt G κ eC eX s φ)) = true := by
   have hfull := Setting.premises_of_full G κ eR eC eX hS hC hbind hEq hEqX
   have hloc : ∀ φ : R → X → Prop, LocalVector
       (fun s => decide (verdictAt G κ eC eX s φ)) :=

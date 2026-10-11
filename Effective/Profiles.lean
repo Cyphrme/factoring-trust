@@ -490,12 +490,12 @@ open Classical in
     every claim's verdicts exactly when it follows from locality. -/
 theorem completeness :
     (∀ {R X Comm : Type} {S : Stratum.{u}} (G : Growth R) (κ : R → Comm)
-    (eR : S.Enc R)
-      (eC : S.Enc Comm) (eX : S.Enc X), S.Closed → S.Fn eR eC κ → Binding κ →
-      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX)
-          (fun p => p.1 = p.2) →
-      ∀ φ : R → X → Prop, LocalVector
-          (fun s => decide (verdictAt G κ eC eX s φ))) ∧
+      (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
+      S.Closed → S.Fn eR eC κ → Binding κ →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
+      S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      ∀ φ : R → X → Prop,
+        LocalVector (fun s => decide (verdictAt G κ eC eX s φ))) ∧
     ∀ v : Setting → Bool,
       LocalVector v ↔ ∃ φ : Claim Entry Bool,
           (fun s => decide (verdict s φ)) = v := by
