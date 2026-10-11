@@ -21,10 +21,9 @@ A part passes its own checks when it is derived, established, passes the
 domain's closing check and is corroborated (`localOk`); nothing about its
 inputs. A part is closed exactly when it is not a seed and everything
 beneath it is a seed or passes its own checks
-(`closed_iff_weakest_link`): being closed fails at the weakest member. So a list of roots stands on its seeds
-exactly when every root's own grade is closed or the root is itself a seed
-(`standsOnSeeds_iff_closed_or_seed`). Establishment has no weakest link: a
-root can be established over an input that is not, so the provenance
+(`closed_iff_weakest_link`): being closed fails at the weakest member, so a
+root's own grade reads every part beneath it. Establishment has no weakest
+link: a root can be established over an input that is not, so the provenance
 threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 
 ## The grade link
@@ -203,35 +202,11 @@ theorem closed_iff_owes_nothing (ty : Payload → Factoring.Profile) (P : Policy
       · rintro ⟨i', p', xs', h, hb, he, hc⟩
         cases h; exact ⟨⟨he, hb⟩, hc⟩
 
-/-- **Standing on the seeds is read off the roots' own grades.** A list of
-    roots stands on its seeds exactly when every root is itself closed or a
-    declared seed: being closed is a weakest-link grade, so a root's own
-    verdict already reads every part beneath it. -/
-theorem standsOnSeeds_iff_closed_or_seed (σ : EvidenceRecord Signer Label)
-    (as : List (Node Payload)) :
-    StandsOnSeeds wellFormed labelOf closureOk P σ as ↔
-      ∀ a ∈ as, classify wellFormed labelOf closureOk P σ a = .closed ∨ a.seed? = true := by
-  rw [standsOnSeeds_iff_every_nonseed_closed]
-  constructor
-  · intro h a ha
-    by_cases hs : a.seed? = true
-    · exact Or.inr hs
-    · exact Or.inl (h a (root_mem_parts ha) (by simpa using hs))
-  · intro h m hm hns
-    obtain ⟨a, ha, hma⟩ := mem_parts.mp hm
-    rcases h a ha with hc | hs
-    · obtain ⟨_, hall⟩ := (closed_iff_weakest_link wellFormed labelOf closureOk P σ a).mp hc
-      refine (closed_iff_weakest_link wellFormed labelOf closureOk P σ m).mpr ⟨hns, fun n hn => ?_⟩
-      exact hall n (depclosure_mono a m hma hn)
-    · rw [seed_depclosure hs] at hma
-      simp at hma; subst hma; simp [hs] at hns
-
-/-- **The threshold is not read off the roots.** Standing on the seeds is
-    (`standsOnSeeds_iff_closed_or_seed`), because being closed is a
-    weakest-link grade; establishment is a part's own, so a root can be
-    established while a part it stands on is not, and the provenance
-    threshold must range over everything the roots stand on. The example is one
-    established root over one unestablished input. -/
+/-- **The threshold is not read off the roots.** Standing on the seeds is,
+    because being closed is a weakest-link grade; establishment is a part's
+    own, so a root can be established while a part it stands on is not, and
+    the provenance threshold must range over everything the roots stand on.
+    The example is one established root over one unestablished input. -/
 theorem provenanceThreshold_not_hereditary :
     ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (i : Nat) (xs : List (Node Unit)),
       established (fun _ : Unit => true) (fun _ : Unit => ()) P σ i () = true ∧
