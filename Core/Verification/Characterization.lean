@@ -416,8 +416,8 @@ def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
     identifies are equal, and the closure of growth joins a record to
     itself. -/
 theorem cohesive_of_binding (G : Growth R) {κ : R → Comm} (hb : Binding κ) :
-    Cohesive G κ := by
-  sorry
+    Cohesive G κ :=
+  fun w w' h => hb w w' h ▸ .refl w
 
 /-- **A commitment is cohesive.** Records a commitment identifies grow one
     into the other: the first grows into itself, completeness certifies that
@@ -427,7 +427,9 @@ theorem cohesive_of_binding (G : Growth R) {κ : R → Comm} (hb : Binding κ) :
     growth, meets the grant the verdict asks for, in one growth step. -/
 theorem Commitment.cohesive {G : Growth R}
     (Γ : Commitment G Comm) : Cohesive G Γ.C := by
-  sorry
+  intro w w' h
+  obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
+  exact (Growth.star.refl w).tail (Γ.sound w w' π (h ▸ hπ))
 
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
     context with at least one value, every determined claim monotone along
@@ -504,7 +506,9 @@ theorem noncohesive_pair_of_failure {G : Growth R} {W : Type} (κ : R → Comm)
     (hm : Monotone G φ) (x₀ x x' : R) (t : W) (ξ : X)
     (hacc : Chk x₀ t ∧ κ x₀ = κ x) (hg : G.grow x x') (hfail : ¬ φ x' ξ) :
     κ x₀ = κ x ∧ ¬ G.star x₀ x := by
-  sorry
+  obtain ⟨ht, hκ⟩ := hacc
+  refine ⟨hκ, fun hs => hfail ?_⟩
+  exact hm x x' ξ (mono_closure hm x₀ x ξ ((hChk x₀ ξ).mpr ⟨t, ht⟩) hs) hg
 
 end Pullback
 
