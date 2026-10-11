@@ -115,13 +115,20 @@ theorem erases_nothing_of_presence_verifiable [Nonempty Context] {S : Stratum.{u
     (`verifiable_iff_certifiable_monotone`, whose stratum premises the oracle
     meets): a presence claim is certifiable there, its checker reading
     whether the entry occurs, and growth that erases nothing keeps it
-    monotone (`erases_nothing_iff`). No extension check enters. -/
+    monotone (`erases_nothing_iff`). No extension check enters. A context
+    value is needed so that presence can be read at some context: with
+    none, every claim verifies vacuously. -/
 theorem presence_endures_iff_erases_nothing [Nonempty Context]
     (G : Growth (Record Entry)) {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive G κ) :
     ErasesNothing G ↔
-      ∀ e, Verifiable oracle () κ G.grow (present Context e) := by
-  sorry
+      ∀ e, Verifiable oracle () κ G.grow (present Context e) :=
+  ⟨fun h e => (verifiable_iff_certifiable_monotone (eR := ()) (eC := ())
+      oracle_closed κ trivial trivial hcoh _).mpr
+      ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
+        fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+        fun w w' _ he hg => h w w' hg e he⟩,
+    erases_nothing_of_presence_verifiable G⟩
 
 /-- **A claim positive in presence is monotone wherever growth erases
     nothing.** If adding entries never falsifies `φ`, growth that only ever adds
