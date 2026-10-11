@@ -31,14 +31,16 @@ variable {R X Comm : Type} [Preorder R]
 def preGrowth (R : Type) [Preorder R] : Growth R := ⟨(· ≤ ·), le_refl⟩
 
 /-- **Adequacy.** For any topology on records that is the upper-set topology
-    of the preorder, and any commitment to that growth: a determined claim is
+    of the preorder, and any commitment function cohesive along that growth
+    (a commitment is one, `Commitment.cohesive`): a determined claim is
     enduring at the oracle exactly when, at each context, the set of records
     where it holds is open. -/
 theorem verifiable_iff_isOpen [TopologicalSpace R] [Topology.IsUpperSet R]
-    (Γ : Commitment (preGrowth R) Comm) (φ : R → X → Prop) (hd : Determined φ) :
-    Verifiable oracle ⟨⟩ Γ.C (preGrowth R).grow φ ↔
+    (κ : R → Comm) (hcoh : Cohesive (preGrowth R) κ) (φ : R → X → Prop)
+    (hd : Determined φ) :
+    Verifiable oracle ⟨⟩ κ (preGrowth R).grow φ ↔
       ∀ ξ, IsOpen {w | φ w ξ} := by
-  rw [non_crossing_hidden_oracle_G Γ.C Γ.cohesive φ]
+  rw [non_crossing_hidden_oracle_G κ hcoh φ]
   simp only [Topology.IsUpperSet.isOpen_iff_isUpperSet]
   refine ⟨fun ⟨_, hm⟩ ξ a b hab ha => hm a b ξ ha hab,
     fun h => ⟨hd, fun a b ξ ha hab => h ξ hab ha⟩⟩
