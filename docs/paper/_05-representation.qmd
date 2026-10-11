@@ -57,8 +57,8 @@ Where the three single-condition settings are admissible, the verdicts there rec
 $\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ (a) Two instances that differ only in $(\kappa,E)$, at both of which a setting is admissible, give every claim the same verdict at that setting. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
 :::
 
-With unbounded certificates a time bound on the decider leaves $\mathsf C$ as at $\Delta^0_1$, by Kleene's normal form [@kleene-1952], and every verdict once that stratum is shown closed; a certificate bound is future work ([Appendix A.1](#sec-a-grants)). Error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
-<!-- obl:char-three final:proved/reader via:kleene-1952 (normal form, ∃P = Σ⁰₁); the verdict half awaits the polynomial stratum's closure (A.1 Scope; mathematician DC23); Core/Parameters/Signature.lean (the component table); the scope of the power per the mathematician's R2C1 (a time bound is a value of the power; a certificate bound varies three definitions, Core/Verification/Model.lean:63–66) -->
+With unbounded certificates a time bound on the decider leaves $\mathsf C$ as at $\Delta^0_1$, by Kleene's normal form [@kleene-1952]; a certificate bound is future work ([Appendix A.1](#sec-a-grants)). Error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
+<!-- obl:char-three final:proved/reader via:kleene-1952 (normal form, ∃P = Σ⁰₁); the verdict half moved to A.1 Scope (mathematician DC23, Grothendieck's form determination); Core/Parameters/Signature.lean (the component table); the scope of the power per the mathematician's R2C1 (a time bound is a value of the power; a certificate bound varies three definitions, Core/Verification/Model.lean:63–66) -->
 
 ::: {#cor-local}
 ## Boolean rank three
