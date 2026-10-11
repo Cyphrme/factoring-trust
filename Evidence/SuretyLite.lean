@@ -125,8 +125,12 @@ theorem surety_ceiling {Comm : Type} (κ : Record Entry → Comm)
     (StandsOnSeedsI P σ [a] → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ [a]) ∧
-        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ [a])) := by
-  sorry
+        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ [a])) :=
+  ⟨fun h => hfiber (h.determined fun _ => rfl),
+    fun m hmem hseed => seed_mem_openSurface wellFormed labelOf closureOk P σ
+      [a] m (parts_singleton a ▸ hmem) hseed,
+    fun h m hm => standsOnSeeds_carries_both_species wellFormed labelOf
+      closureOk P σ [a] h m (parts_singleton a ▸ hm)⟩
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 

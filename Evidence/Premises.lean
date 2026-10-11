@@ -258,8 +258,9 @@ theorem admission_kept (as : List (Node Payload)) :
         (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) ↔
       ∀ σ σ' : EvidenceRecord Signer Label, Incl σ σ' →
         ¬ Struck defeasibleStep labelOf P refutes σ as →
-          ¬ Struck defeasibleStep labelOf P refutes σ' as := by
-  sorry
+          ¬ Struck defeasibleStep labelOf P refutes σ' as :=
+  (Factoring.kept_iff _ _).trans
+    ⟨fun h σ σ' hg hn => h σ σ' () hn hg, fun h σ σ' _ hn hg => h σ σ' hg hn⟩
 
 /-- **A bounded admission is kept for good.** A bounded closure is never
     struck at any evidence record (`bounded_never_struck`), so no extension
@@ -270,8 +271,9 @@ theorem bounded_admission_kept {as : List (Node Payload)}
     (hb : Bounded defeasibleStep as) :
     Factoring.Verifiable Factoring.oracle () id
       (Factoring.inclGrowth (Item Signer Label)).grow
-      (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) := by
-  sorry
+      (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) :=
+  (admission_kept defeasibleStep labelOf P refutes _).mpr fun _ σ' _ _ =>
+    bounded_never_struck defeasibleStep labelOf P refutes hb σ'
 
 /-- **No refutation vanishes past the provenance threshold**: an admitted
     refutation of any part of a closure strikes it or contradicts it. -/
