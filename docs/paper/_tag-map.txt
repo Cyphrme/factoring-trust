@@ -196,9 +196,9 @@ decl	Factoring.verdictAt_iff_nothing_owed	D65
 decl	Factoring.Setting.Premises	D66
 decl	Factoring.premises_iff	D67
 decl	Factoring.verdictAt_iff_each_only	D68
-decl	Factoring.verdictAt_local	D69
-decl	Factoring.three_cover_unique	D70
-decl	Factoring.no_two_cover	D71
+decl	Factoring.three_cover_unique	D69
+decl	Factoring.no_two_cover	D70
+decl	Factoring.verdictAt_local	D71
 decl	Effective.Profiles.owedBits_only	D72
 decl	Effective.Profiles.cube_realized	D73
 decl	Effective.Profiles.detClaim_exact	D74
