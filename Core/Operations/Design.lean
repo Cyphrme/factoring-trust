@@ -206,6 +206,39 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
   (characterization hS Γ eπ hC hVC φ).trans
     (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
+/-- **Certifiable and monotone, under cohesion alone.** At a closed stratum
+    that computes a commitment function `κ` and decides equality of its
+    values, if `κ` is cohesive along `G`, a claim verifies along the growth
+    exactly when it is certifiable and monotone. This is
+    `characterization_cohesive` without the context's encoding, which only
+    the reading of certifiability as determination and certifiability given
+    the context needs; it is the form the recorded lines use, whose context
+    is `Unit`. The record checker gives a checker on commitments, accepting
+    a value with a record carrying it and a certificate the record checker
+    accepts, and `verifiable_iff_pullback` gives the verifier. -/
+theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
+    {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm)
+    (hC : S.Fn eR eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
+    (φ : R → X → Prop) :
+    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
+  constructor
+  · exact fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩
+  · rintro ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩
+    refine (verifiable_iff_pullback G κ φ).mpr
+      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
+        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
+          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
+            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
+        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
+    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
+        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
+          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            hS.fn_fst))
+    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
+      exact ⟨w, t, ht, rfl⟩
+    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
+
 /-- **The characterization under cohesion alone.** At a closed stratum that
     computes a commitment function `κ` and decides equality of its values, if
     `κ` is cohesive (`Cohesive`: records it identifies are joined by the
@@ -232,27 +265,8 @@ theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable S eC κ G.grow φ ↔
-      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ := by
-  constructor
-  · intro h
-    obtain ⟨hd, hg⟩ := (certifiable_iff_det_given_at hS eX).mp
-      (h.certifiable hS hC G.refl)
-    exact ⟨hd, hg, h.monotone⟩
-  · rintro ⟨hd, hg, hm⟩
-    obtain ⟨W, eW, Chk, hD, hiff⟩ :=
-      (certifiable_iff_det_given_at hS eX).mpr ⟨hd, hg⟩
-    refine (verifiable_iff_pullback G κ φ).mpr
-      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
-        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
-          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
-            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
-        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
-    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
-        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
-          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-            hS.fn_fst))
-    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
-      exact ⟨w, t, ht, rfl⟩
-    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
+      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ).trans
+    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
 end Factoring
