@@ -38,7 +38,7 @@ theorem verifiable_iff_isOpen [TopologicalSpace R] [Topology.IsUpperSet R]
     (Γ : Commitment (preGrowth R) Comm) (φ : R → X → Prop) (hd : Determined φ) :
     Verifiable oracle ⟨⟩ Γ.C (preGrowth R).grow φ ↔
       ∀ ξ, IsOpen {w | φ w ξ} := by
-  rw [non_crossing_hidden_oracle_G Γ φ]
+  rw [non_crossing_hidden_oracle_G Γ.C Γ.cohesive φ]
   simp only [Topology.IsUpperSet.isOpen_iff_isUpperSet]
   refine ⟨fun ⟨_, hm⟩ ξ a b hab ha => hm a b ξ ha hab,
     fun h => ⟨hd, fun a b ξ ha hab => h ξ hab ha⟩⟩

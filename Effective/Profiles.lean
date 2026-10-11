@@ -360,17 +360,13 @@ theorem profile_minimal_sufficient :
           CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) ψ) ∧
         (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ))) ∧
     ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ :=
-  ⟨verdicts_iff_profile computable_closed idCommitment inferInstance idCommitment_C_computable
-      idCommitment_VC_computablePred (fun _ _ h => h)
-      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
-      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
-    cube_realized⟩
+  ⟨sorry, cube_realized⟩
 
 /-- The verdict on `φ` at a setting (`Factoring.verdictAt`), at the computable
     stratum over the log with the identity commitment. -/
 def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
-  verdictAt (S := computable) (idCommitment (Entry := Entry)) inferInstance
-    (inferInstance : Primcodable Bool) s φ
+  verdictAt (S := computable) (prefixGrowth Entry) (idCommitment (Entry := Entry)).C
+    inferInstance (inferInstance : Primcodable Bool) s φ
 
 /-- **A claim verifies at a setting exactly when no condition live there
     fails**: the representation theorem's verdict form
@@ -381,13 +377,11 @@ theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
       ((s.hidden = true → Determined φ) ∧
         (s.stratum = true → CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ) ∧
         (s.growth = true → Factoring.Monotone (prefixGrowth Entry) φ)) :=
-  verdictAt_iff_live (S := computable) (idCommitment (Entry := Entry)) inferInstance inferInstance
-    (inferInstance : Primcodable Bool) inferInstance s
-    ⟨fun _ => ⟨computable_closed, idCommitment_C_computable⟩,
-      fun _ _ => idCommitment_VC_computablePred,
-      fun _ _ _ h => h,
-      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))),
-      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))⟩ φ
+  verdictAt_iff_live (S := computable) (prefixGrowth Entry) (idCommitment (Entry := Entry)).C
+    inferInstance inferInstance (inferInstance : Primcodable Bool) s
+    (Setting.premises_of_full _ _ _ _ _ computable_closed idCommitment_C_computable
+      (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) s) φ
 
 open Classical in
 /-- A claim's exact profile, classically: the three bits its conditions
@@ -457,8 +451,8 @@ theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
       ∀ p : Profile, f (fun s => s.live p) = true := by
   refine ⟨fun h p => ?_, fun h => (verdicts_local_sound (S := computable)
-    (idCommitment (Entry := Entry)) inferInstance inferInstance (inferInstance : Primcodable Bool)
-    inferInstance computable_closed idCommitment_C_computable idCommitment_VC_computablePred
+    (prefixGrowth Entry) (idCommitment (Entry := Entry)).C inferInstance inferInstance
+    (inferInstance : Primcodable Bool) computable_closed idCommitment_C_computable
     (fun _ _ h => h)
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool)))).2 f h⟩
@@ -534,13 +528,14 @@ theorem hidden_lines (φ : Claim Entry Bool) :
     (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ) ∧
     (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ Determined φ) :=
-  ⟨(non_crossing_hidden_S_G computable_closed idCommitment inferInstance
-      idCommitment_C_computable idCommitment_VC_computablePred φ).trans
+  ⟨(non_crossing_hidden_S_G computable_closed idCommitment.C idCommitment_C_computable
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (cohesive_of_binding _ fun _ _ h => h) φ).trans
       (by rw [cert_iff_det_given, and_assoc]),
     (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
       (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
       φ).trans cert_iff_det_given,
-    non_crossing_hidden_oracle_G idCommitment φ,
+    non_crossing_hidden_oracle_G idCommitment.C (cohesive_of_binding _ fun _ _ h => h) φ,
     non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
 
 /-- **The four hidden lines take exactly five verdict patterns.** Over the

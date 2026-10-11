@@ -330,7 +330,7 @@ theorem no_enduring_scheme_for_view_consistency [Nonempty Context] {Comm : Type}
     ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (splitClaim (Context := Context) tag) := by
   intro hex
   have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
-    ((non_crossing_hidden_oracle_G Γ _).mp hex).2
+    ((non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mp hex).2
   exact splitClaim_not_monotone tag e1 e2 h1 h2 hne hm
 
 /-! ## The lone view, and disagreement
@@ -408,7 +408,7 @@ theorem splitDiverge_monotone (tag : Entry → Bool) :
 theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     Verifiable oracle () Γ.C (prefixGrowth _).grow (splitDiverge (Context := Context) tag) :=
-  (non_crossing_hidden_oracle_G Γ _).mpr ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
 
 /-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
     it has a snapshot-sound scheme at the oracle stratum, over any

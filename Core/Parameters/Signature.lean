@@ -26,25 +26,29 @@ component.
 | The growth relation | setting | Whether and how the record changes: any reflexive relation, transitive or not. |
 | The stratum `S`, with its encodings | setting | What the verifier can compute; the oracle is its trivial value. |
 | Reflexivity of growth | problem | Deciding a claim about the record covers the committed record itself. |
-| The extension check's completeness | problem | Every growth has an extension proof: that is half of what a commitment to growth is (`Commitment`). |
-| The extension check's soundness | grant | The first grant: an accepted extension proof is growth (`Commitment.sound`), which a deployed commitment supplies by binding. |
+| Cohesion of the commitment function along the reach | grant | The first grant: records the commitment function identifies are joined by the closure of growth (`Cohesive`). It is necessary at the oracle (`oracle_cohesive_iff`) and binding at equality (`cohesive_discrete_iff_binding`). |
+| The extension check | deployed instance | Read only by the deployed verifier, never by a verdict (`verifiable_iff_pullback`). An extension check exact for the growth exists exactly when the commitment function identifies only neighbourhood-equivalent records (`commitment_iff_ker_nbhd`), and it supplies the grant (`Commitment.cohesive`, `deployed_instance`). |
 | Offline, deterministic, error-free acceptance, sound against every certificate | problem | That is what "an offline verifier decides" means (`Scheme`). |
-| Injectivity of the commitment function on the equality lines (`hbind`) | grant | The first grant read at the discrete growth: the extension check's soundness there is the `sound` field of `eqCommitment`. |
-| Decided equality on commitments (`hEq`), on contexts (`hEqX`), on designed values | premise of admissibility 3 | The extension check decided in the stratum, read at the commitment a theorem uses: the discrete one for snapshots (`eqCommitment`), the one carrying the context where it is recorded (`Commitment.withCtx`), the designed record. |
+| Injectivity of the commitment function on the equality lines (`hbind`) | grant | The first grant read at the discrete growth (`cohesive_discrete_iff_binding`). |
+| Decided equality on commitments (`hEq`), on contexts (`hEqX`), on designed values | premise of admissibility 3 | The stratum compares the committed values a verifier reads (`Setting.Runs`): the commitment function's, the recorded one's from its two parts (`Stratum.Closed.dec_eq_prod`), the designed record's. |
 | Certifiability closed under disjunction (`CertifiableOr`) | premise of admissibility 4 | Used only by the results about `∨` (`Profile.Holds.or`, `verifiable_positive_closure`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
 | Transitivity of growth; down-linearity (`hlin`) | scope | Assumptions of the secondary results that use them (`binding_iff_antisymm`, `asOfAlong_monotone`, `divergence_monotone`); they restrict the growth setting, and the characterization uses neither. |
 | Two distinct contexts (`hnt`), `[Nonempty Context]`, `[Denumerable Entry]`, `[Inhabited Entry]` | scope | Non-vacuity: the domain is rich enough to exhibit the existence results' witnesses. Over an empty context every claim is vacuously verifiable. |
 | Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim is enduring (`presence_endures_iff_erases_nothing`, `Core.Parameters.Erasure`). |
 
-**The premises of admissibility.** The characterization's sufficiency uses three
-hypotheses that no theorem forces, and they are named here once:
+**The premises of admissibility.** The characterization's sufficiency at the
+stratum (`characterization_cohesive`) uses three hypotheses that no theorem
+forces, and they are named here once:
 
 1. **`S.Closed`**: the verifier's power is closed under pairing,
    projection, composition and conjunction (`Stratum.Closed`);
-2. **an admissible commitment function**: the commitment is a map the
-   stratum admits (`hC : S.Fn eR eC Γ.C`);
-3. **an extension check decided in the stratum**
-   (`hVC : S.Dec … Γ.VC`).
+2. **an admissible commitment function**: the commitment function is a map
+   the stratum admits (`hC : S.Fn eR eC κ`);
+3. **decided equality of committed values** (`hEq : S.Dec … (· = ·)`), and
+   of contexts where they are recorded (`hEqX`).
+
+The deployed verifier (`characterization`) decides an extension check in the
+stratum (`hVC : S.Dec … Γ.VC`) in place of the third.
 
 They are not further parameters. They restrict the stratum's admissible
 values, as a complexity class's closure does, and say that the commitment

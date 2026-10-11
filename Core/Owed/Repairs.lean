@@ -571,7 +571,7 @@ theorem asOfAlong_least {G : Growth R} {w_t : R} {φ ψ : R → X → Prop} (hψ
 theorem asOfAlong_verifiable {G : Growth R} (htrans : ∀ a b c, G.grow a b → G.grow b c → G.grow a c)
     {Comm : Type} (Γ : Commitment G Comm) {φ : R → X → Prop} (hd : Determined φ) (w_t : R) :
     Verifiable oracle () Γ.C G.grow (asOfAlong G w_t φ) :=
-  (non_crossing_hidden_oracle_G Γ _).mpr
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
     ⟨asOfAlong_determined G hd w_t, asOfAlong_monotone htrans w_t φ⟩
 
 /-- The as-of restriction along the closure of growth: true at `w` once the
@@ -632,7 +632,7 @@ theorem asOf_joint_monotone (G : Growth R) (φ : R → X → Prop) :
 theorem asOfStar_verifiable {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (w_t : R)
     {φ : R → X → Prop} (hd : Determined φ) :
     Verifiable oracle () Γ.C G.grow (asOfStar G w_t φ) :=
-  (non_crossing_hidden_oracle_G Γ _).mpr
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
     ⟨fun _ ξ ξ' => and_congr Iff.rfl (hd w_t ξ ξ'),
       fun w w' ξ h hg => asOf_joint_monotone G φ (w, w_t) (w', w_t) ξ h ⟨hg, rfl⟩⟩
 
@@ -701,7 +701,7 @@ theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v :
 theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
     (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
     Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  (non_crossing_hidden_oracle_G Γ _).mpr ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
 
 end Refutation
 
