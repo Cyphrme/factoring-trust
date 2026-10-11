@@ -504,16 +504,19 @@ theorem deployed_instance {G : Growth R} {X : Type} (κ : R → Comm) :
         Chk x₀ t ∧ preimageVC G κ (κ x₀) (κ x) (a, b) → G.grow x x' → ¬ φ x' ξ →
         (κ a = κ x₀ ∧ ¬ NbhdEq G a x₀) ∨ (κ b = κ x ∧ ¬ NbhdEq G b x)) := by
   refine ⟨fun ⟨Γ, h⟩ => h ▸ Γ.cohesive, fun htrans hcoh => ?_,
-    fun Γ _ _ _ _ hChk hm w ξ => enduringVerifier_accepts_iff_monotone Γ hChk hm w ξ,
+    fun Γ _ _ _ _ hChk hm w ξ =>
+      enduringVerifier_accepts_iff_monotone Γ hChk hm w ξ,
     fun hChk hm x₀ x x' t a b ξ hacc hg hfail =>
-      enduring_sound_or_distinguishable_collision κ hChk hm x₀ x x' t a b ξ hacc hg hfail⟩
+      enduring_sound_or_distinguishable_collision κ hChk hm x₀ x x' t a b ξ
+        hacc hg hfail⟩
   have hgrow : ∀ {w w' : R}, G.star w w' → G.grow w w' := by
     intro w w' h
     induction h with
     | refl => exact G.refl _
     | tail _ hg ih => exact htrans _ _ _ ih hg
   exact (commitment_iff_ker_nbhd G κ).mpr fun w w' e =>
-    (nbhdEq_iff_mutual G htrans w w').mpr ⟨hgrow (hcoh w w' e), hgrow (hcoh w' w e.symm)⟩
+    (nbhdEq_iff_mutual G htrans w w').mpr
+      ⟨hgrow (hcoh w w' e), hgrow (hcoh w' w e.symm)⟩
 
 end Collision
 

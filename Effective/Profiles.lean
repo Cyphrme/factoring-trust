@@ -366,19 +366,21 @@ theorem profile_minimal_sufficient :
   refine ⟨fun φ ψ => ?_, cube_realized⟩
   have hvp := verdicts_iff_profile (S := computable) (prefixGrowth Entry)
     (idCommitment (Entry := Entry)).C inferInstance inferInstance
-    (inferInstance : Primcodable Bool) computable_closed idCommitment_C_computable
-    (fun _ _ h => h)
+    (inferInstance : Primcodable Bool) computable_closed
+    idCommitment_C_computable (fun _ _ h => h)
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) φ ψ
-  have hprof : profileOf computable inferInstance (inferInstance : Primcodable Bool)
-      (prefixGrowth Entry) φ = profileOf computable inferInstance
+  have hprof : profileOf computable inferInstance
+      (inferInstance : Primcodable Bool) (prefixGrowth Entry) φ =
+      profileOf computable inferInstance
       (inferInstance : Primcodable Bool) (prefixGrowth Entry) ψ ↔
       ((Determined φ ↔ Determined ψ) ∧
         (CertifiableGiven computable inferInstance
           (inferInstance : Primcodable Bool) φ ↔
           CertifiableGiven computable inferInstance
           (inferInstance : Primcodable Bool) ψ) ∧
-        (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ)) := by
+        (Monotone (prefixGrowth Entry) φ ↔
+          Monotone (prefixGrowth Entry) ψ)) := by
     classical
     simp [profileOf, Owes, determinedUnder_const_iff]
   refine Iff.trans ?_ hprof
@@ -528,9 +530,10 @@ theorem completeness :
           (fun s => decide (verdict s φ)) = v := by
   have hlive : ∀ φ : Claim Entry Bool,
       (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
-    fun φ => funext fun s =>
-      Bool.eq_iff_iff.2 (by simpa using (verification_complete (Entry := Entry)).1 φ s)
-  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_, fun v => ⟨fun hv => ?_, ?_⟩⟩
+    fun φ => funext fun s => Bool.eq_iff_iff.2
+      (by simpa using (verification_complete (Entry := Entry)).1 φ s)
+  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_,
+    fun v => ⟨fun hv => ?_, ?_⟩⟩
   · exact (localVector_iff _).2.1.2
       ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ')⟩
   · obtain ⟨p, rfl⟩ := ((localVector_iff v).2.1).1 hv
