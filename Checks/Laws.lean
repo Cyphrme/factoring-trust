@@ -137,7 +137,9 @@ def laws : Array Law := #[
     decls := #[``Factoring.Verifiable.monotone] },
   { name := "Incompressibility"
     decls := #[``Factoring.binding_forced_of_uniform_soundness,
-      ``Factoring.no_uniform_soundness_over_bool, ``Factoring.prefix_commitment_binds] },
+      ``Factoring.no_uniform_soundness_over_bool,
+      ``Factoring.prefix_commitment_binds,
+      ``Factoring.cohesive_discrete_iff_binding] },
   { name := "Erasure"
     decls := #[``Factoring.presence_endures_iff_erases_nothing] },
   { name := "Write-once"

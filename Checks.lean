@@ -340,7 +340,8 @@ Fourteen laws, each registered by the declarations that state it
 * Certifiability: `Verifiable.certifiable`.
 * Endurance: `Verifiable.monotone`.
 * Incompressibility: `binding_forced_of_uniform_soundness`,
-  `no_uniform_soundness_over_bool`, `prefix_commitment_binds`.
+  `no_uniform_soundness_over_bool`, `prefix_commitment_binds`,
+  `cohesive_discrete_iff_binding`.
 * Erasure: `presence_endures_iff_erases_nothing`.
 * Write-once: `writeOnce_iff`, `writeOnce_sorts_admission`.
 * Refutation: `asOfStar_verifiable`, `refuted_verifiable`. The pin's
@@ -649,6 +650,15 @@ info: 'Factoring.oracle_cohesive_iff' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.oracle_cohesive_iff
+
+/--
+info: @Factoring.cohesive_discrete_iff_binding : ∀ {R Comm : Type} (κ : R → Comm),
+  Factoring.Cohesive (Factoring.discrete R) κ ↔ Factoring.Binding κ
+---
+info: 'Factoring.cohesive_discrete_iff_binding' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.cohesive_discrete_iff_binding
 
 /--
 info: @Factoring.oracle_certifiable_iff : ∀ {R X : Type} (φ : R → X → Prop),
@@ -4375,6 +4385,7 @@ flagship_tags Factoring.snapshot foundation law
 flagship_tags Factoring.verifiable_iff_pullback foundation limit
 flagship_tags Factoring.pullback_of_binding foundation limit
 flagship_tags Factoring.oracle_cohesive_iff foundation limit
+flagship_tags Factoring.cohesive_discrete_iff_binding foundation law
 flagship_tags Factoring.oracle_certifiable_iff foundation law
 flagship_tags Factoring.oracle_closed foundation «example»
 flagship_tags Factoring.unique_fibred foundation «example»
@@ -4714,7 +4725,7 @@ foundation law Core.Owed.Repairs: 3
 foundation law Core.Parameters.AtTheLog: 2
 foundation law Core.Parameters.Commitment: 1
 foundation law Core.Parameters.Erasure: 1
-foundation law Core.Verification.Characterization: 9
+foundation law Core.Verification.Characterization: 10
 foundation law Effective.Computable: 1
 foundation law Log.ListModel: 4
 foundation limit Core.Carrying.Equivocation: 1
