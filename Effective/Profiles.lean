@@ -46,7 +46,7 @@ two bits.
 
 ## The verdict patterns
 
-The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and distinct profiles have distinct live patterns (`live_injective`), so a claim's eight verdicts and its profile determine each other. `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
+The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and a profile is read off its live pattern at the three single-condition settings (`Factoring.localVector_iff`), so a claim's eight verdicts and its profile determine each other (`verification_complete`). `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
 
 ## The rule is optimal, and no rule is exact
 
@@ -427,18 +427,6 @@ theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     obtain ⟨p, hp⟩ := (verdict_patterns (Entry := Entry) (fun s => decide (verdict s φ))).mp ⟨φ, rfl⟩
     rw [← hp]; exact h p
 
-/-- **Distinct profiles give distinct live patterns.** With
-    `verdict_patterns`, a profile's live pattern is a bijection onto the
-    verdict patterns claims realize. The three settings with exactly one
-    coordinate live tell any two profiles apart. -/
-theorem live_injective : Function.Injective (fun (p : Profile) (s : Setting) => s.live p) := by
-  rintro ⟨d, g, m⟩ ⟨d', g', m'⟩ h
-  have h1 := congrFun h (Setting.only .determination)
-  have h2 := congrFun h (Setting.only .certifiability)
-  have h3 := congrFun h (Setting.only .monotonicity)
-  simp [Setting.live, Setting.only] at h1 h2 h3
-  simp [h1, h2, h3]
-
 open Classical in
 /-- A claim's exact profile, classically: the three bits its conditions
     decide. -/
@@ -454,8 +442,10 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     is some claim's. So the claims, modulo "verified alike everywhere", are
     exactly the cube: nothing a verdict can
     distinguish escapes the profile, and the profile distinguishes nothing a
-    verdict cannot. It assembles `verdict_iff_live`, `live_injective` and
-    `cube_realized`; the general-stratum half is part 4's
+    verdict cannot. It assembles `verdict_iff_live`, the uniqueness of the profile
+    behind a live pattern (`Factoring.localVector_iff`, part (iii): the
+    three settings with exactly one coordinate live tell any two profiles
+    apart) and `cube_realized`; the general-stratum half is part 4's
     `Factoring.verdicts_iff_profile`, and only (iii) needs the log, where
     undecidable claims separate the conditions.
 
@@ -477,7 +467,10 @@ theorem verification_complete :
     rw [verdict_iff_live]
     obtain ⟨h, st, gr⟩ := s
     cases h <;> cases st <;> cases gr <;> simp [Setting.live, prof, and_assoc]
-  refine ⟨hv, fun φ ψ => ⟨fun h => live_injective (funext fun s => ?_), fun h s => ?_⟩, fun p => ?_⟩
+  have hinj : ∀ p q : Profile, (fun s : Setting => s.live p) = (fun s => s.live q) → p = q :=
+    fun p q h => ((localVector_iff fun s => s.live q).2.2 p h.symm).trans
+      ((localVector_iff fun s => s.live q).2.2 q rfl).symm
+  refine ⟨hv, fun φ ψ => ⟨fun h => hinj _ _ (funext fun s => ?_), fun h s => ?_⟩, fun p => ?_⟩
   · have := (hv φ s).symm.trans ((h s).trans (hv ψ s))
     cases hφ : s.live (prof φ) <;> cases hψ : s.live (prof ψ) <;> simp_all
   · rw [hv, hv, h]

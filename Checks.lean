@@ -3648,14 +3648,6 @@ info: 'Effective.Profiles.verdict_patterns' depends on axioms: [propext, Classic
 #flagship Effective.Profiles.verdict_patterns
 
 /--
-info: Effective.Profiles.live_injective : Function.Injective fun p s ↦ s.live p
----
-info: 'Effective.Profiles.live_injective' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Effective.Profiles.live_injective
-
-/--
 info: @Effective.Profiles.each_parameter_moves : ∀ {Entry : Type} [inst : Denumerable Entry] (k : Factoring.Factor),
   ∃ φ,
     Effective.Profiles.verdict { hidden := false, stratum := false, growth := false } φ ∧
@@ -4476,7 +4468,6 @@ flagship_tags Effective.Profiles.verdict_iff_live calculus «example»
 flagship_tags Effective.Profiles.verdicts_complete calculus «example»
 flagship_tags Effective.Profiles.verdict_patterns calculus «example»
 flagship_tags Effective.Profiles.verification_complete calculus «example»
-flagship_tags Effective.Profiles.live_injective calculus «example»
 flagship_tags Effective.Profiles.each_parameter_moves calculus «example»
 flagship_tags Effective.Profiles.hidden_patterns calculus «example»
 flagship_tags Effective.Profiles.and_optimal calculus «example»
@@ -4510,7 +4501,7 @@ flagship_tags Effective.NoBestRepair.iInter_member_not_certifiable foundation li
 info: calculus example Core.Owed.Calculus: 3
 calculus example Effective.Language: 7
 calculus example Effective.NormalForm: 2
-calculus example Effective.Profiles: 15
+calculus example Effective.Profiles: 14
 calculus example Log.Boundary: 2
 calculus example Log.BoundaryIff: 5
 calculus example Log.Calculus: 6
