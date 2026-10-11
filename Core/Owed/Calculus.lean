@@ -11,17 +11,18 @@ host's own obligation, proved once per host: its three soundness theorems,
 `det_sound`, `given_sound`, `mono_sound`, say that whenever an atom's type
 sets a bit, the condition that bit names holds of the atom's denotation.
 
-A **term** (`Term`) over a host is built from its atoms by `∧`, `∨` and ◆
-(`once`, `Core.Owed.Repairs`); negation is not a term-former here — it lives
-in an atom's own test, where the host that builds the atom chooses whether
-to carry it. A term's denotation (`Term.den`) is the connectives read
-pointwise; its calculated type (`Term.ty`) is the atom's type at a leaf,
-the meet at `∧` and `∨` (certifiability needs both parts checked, so a
-conjunction or disjunction is no more certifiable than its weaker part — the
-meet is sound for `∨` only where the stratum's checkers combine,
-`CertifiableOr`), and ◆'s rule at `once`: ◆ keeps determination and
-certifiability given the context, and always makes monotonicity hold,
-whatever the term inside was.
+A **term** (`Term`) over a host is built from its atoms by `∧`, `∨`, `¬`
+and ◆ (`once`, `Core.Owed.Repairs`). A term's denotation (`Term.den`) is the
+connectives read pointwise; its calculated type (`Term.ty`) is the atom's
+type at a leaf, the meet at `∧` and `∨` (certifiability needs both parts
+checked, so a conjunction or disjunction is no more certifiable than its
+weaker part — the meet is sound for `∨` only where the stratum's checkers
+combine, `CertifiableOr`), `Profile.neg` at `¬` (negation keeps
+determination and asserts nothing else, `Profile.Holds.not`), and ◆'s rule
+at `once`: ◆ keeps determination and certifiability given the context, and
+always makes monotonicity hold, whatever the term inside was. Since
+`Profile.neg` clears certifiability and monotonicity, no term under `¬` at
+its root is typed full.
 
 **Soundness has no premise on the term.** `Term.sound` says every term's
 calculated type holds of its denotation outright, at a closed stratum whose
@@ -93,30 +94,33 @@ structure Host (R X : Type) (G : Growth R) (S : Stratum.{u}) (eR : S.Enc R) (eX 
 
 variable {G : Growth R} {S : Stratum.{u}} {eR : S.Enc R} {eX : S.Enc X}
 
-/-- A term over a host's atoms: the atoms themselves, under `∧`, `∨` and ◆.
-    No `¬`: negation lives in an atom's own test, never at this layer. -/
+/-- A term over a host's atoms: the atoms themselves, under `∧`, `∨`, `¬`
+    and ◆. -/
 inductive Term (H : Host R X G S eR eX) where
   | atom (a : H.A)
   | and (t u : Term H)
   | or (t u : Term H)
+  | not (t : Term H)
   | once (t : Term H)
 
 variable {H : Host R X G S eR eX}
 
-/-- The term's denotation: pointwise at `∧` and `∨`, ◆ at `once`. -/
+/-- The term's denotation: pointwise at `∧`, `∨` and `¬`, ◆ at `once`. -/
 def Term.den : Term H → R → X → Prop
   | .atom a => H.den a
   | .and t u => Claim.and t.den u.den
   | .or t u => Claim.or t.den u.den
+  | .not t => Claim.not t.den
   | .once t => Factoring.once G t.den
 
 /-- The term's **calculated type**: the atom's own at a leaf, the meet at
-    `∧` and `∨`, and at ◆ the inner D and C with M set — nothing beyond
-    the term's own shape is read. -/
+    `∧` and `∨`, `Profile.neg` at `¬`, and at ◆ the inner D and C with M
+    set — nothing beyond the term's own shape is read. -/
 def Term.ty : Term H → Profile
   | .atom a => H.kind a
   | .and t u => t.ty.meet u.ty
   | .or t u => t.ty.meet u.ty
+  | .not t => t.ty.neg
   | .once t => ⟨t.ty.det, t.ty.given, true⟩
 
 /-- **Soundness, with no premise on the term.** Every term's calculated type
@@ -128,10 +132,39 @@ theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
   | .atom a => ⟨H.det_sound a, H.given_sound a, H.mono_sound a⟩
   | .and t u => Profile.Holds.and hS (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
   | .or t u => Profile.Holds.or hOr (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
+  | .not t => Profile.Holds.not (Term.sound hS hOr hG t)
   | .once t =>
       let ⟨hd, hg, _⟩ := Term.sound hS hOr hG t
       ⟨fun h => once_determined G (hd h), fun h => once_certifiableGiven eR eX hS hG (hg h),
         fun _ => once_monotone G t.den⟩
+
+/-! ## The typing a choice of rules induces -/
+
+/-- The typing a choice of rules induces: the atom types `k` at the leaves,
+    and at each former its rule applied to its parts' types. It reads
+    nothing but the term's shape. -/
+def Term.foldTy (k : H.A → Profile) (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile) : Term H → Profile
+  | .atom a => k a
+  | .and t u =>
+      rAnd (t.foldTy k rAnd rOr rNot rOnce) (u.foldTy k rAnd rOr rNot rOnce)
+  | .or t u =>
+      rOr (t.foldTy k rAnd rOr rNot rOnce) (u.foldTy k rAnd rOr rNot rOnce)
+  | .not t => rNot (t.foldTy k rAnd rOr rNot rOnce)
+  | .once t => rOnce (t.foldTy k rAnd rOr rNot rOnce)
+
+/-- **The calculated type is such a typing**: the host's own atom types,
+    the meet at `∧` and `∨`, `Profile.neg` at `¬`, and ◆'s rule
+    `⟨d, g, m⟩ ↦ ⟨d, g, true⟩`. -/
+theorem Term.ty_eq_foldTy (t : Term H) :
+    t.ty = t.foldTy H.kind Profile.meet Profile.meet Profile.neg
+      (fun p => ⟨p.det, p.given, true⟩) := by
+  induction t with
+  | atom a => rfl
+  | and t u iht ihu => simp only [Term.ty, Term.foldTy, iht, ihu]
+  | or t u iht ihu => simp only [Term.ty, Term.foldTy, iht, ihu]
+  | not t ih => simp only [Term.ty, Term.foldTy, ih]
+  | once t ih => simp only [Term.ty, Term.foldTy, ih]
 
 /-! ## The ∨ hypothesis is necessary -/
 

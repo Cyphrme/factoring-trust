@@ -2163,7 +2163,7 @@ info: @Factoring.Term.sound : ∀ {R X : Type} {G : Factoring.Growth R} {S : Fac
       (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
         ∀ (t : Factoring.Term H), Factoring.Profile.Holds eR eX G t.ty t.den
 ---
-info: 'Factoring.Term.sound' depends on axioms: [propext]
+info: 'Factoring.Term.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.Term.sound
@@ -4086,9 +4086,18 @@ info: 'Effective.Profiles.cube_realized' depends on axioms: [propext, Classical.
 #flagship Effective.Profiles.cube_realized
 
 /--
+info: @Effective.Profiles.cube_realized_pair : ∀ {Entry : Type} [inst : Denumerable Entry] (p : Factoring.Profile),
+  ∃ φ, Effective.Profiles.Exact p φ
+---
+info: 'Effective.Profiles.cube_realized_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.cube_realized_pair
+
+/--
 info: @Effective.Profiles.once_rule_best_computable : ∀ {Entry : Type} [inst : Denumerable Entry]
   (r : Factoring.Profile → Factoring.Profile),
-  (∀ (p : Factoring.Profile) (φ : Factoring.Claim Entry Bool),
+  (∀ (p : Factoring.Profile) (φ : Factoring.Claim Entry (Bool × Bool)),
       Effective.Profiles.Holds p φ → Effective.Profiles.Holds (r p) (Factoring.once (Factoring.prefixGrowth Entry) φ)) →
     ∀ (p : Factoring.Profile), (r p).le { det := p.det, given := p.given, mono := true }
 ---
@@ -4274,6 +4283,50 @@ info: 'Effective.Profiles.sound_rules_below' depends on axioms: [propext, Classi
 -/
 #guard_msgs in
 #flagship Effective.Profiles.sound_rules_below
+
+/--
+info: Effective.Profiles.and_realized_iff : ∀ (a b c : Factoring.Profile),
+  (∃ φ ψ,
+      Effective.Profiles.Exact a φ ∧
+        Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact c (Factoring.Claim.and φ ψ)) ↔
+    (a.meet b).le c
+---
+info: 'Effective.Profiles.and_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.and_realized_iff
+
+/--
+info: Effective.Profiles.or_realized_iff : ∀ (a b c : Factoring.Profile),
+  (∃ φ ψ,
+      Effective.Profiles.Exact a φ ∧
+        Effective.Profiles.Exact b ψ ∧ Effective.Profiles.Exact c (Factoring.Claim.or φ ψ)) ↔
+    (a.meet b).le c
+---
+info: 'Effective.Profiles.or_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.or_realized_iff
+
+/--
+info: Effective.Profiles.once_realized_iff : ∀ (a c : Factoring.Profile),
+  (∃ φ, Effective.Profiles.Exact a φ ∧ Effective.Profiles.Exact c (Factoring.once (Factoring.prefixGrowth (ℕ ⊕ ℕ)) φ)) ↔
+    if a.mono = true then c = a else { det := a.det, given := a.given, mono := true }.le c
+---
+info: 'Effective.Profiles.once_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.once_realized_iff
+
+/--
+info: Effective.Profiles.not_realized_iff : ∀ (a c : Factoring.Profile),
+  (∃ φ, Effective.Profiles.Exact a φ ∧ Effective.Profiles.Exact c (Factoring.Claim.not φ)) ↔
+    c.det = a.det ∧ (a.mono = true → c.mono = true → a.given = true ∧ c.given = true)
+---
+info: 'Effective.Profiles.not_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Profiles.not_realized_iff
 
 /--
 info: Effective.Profiles.no_exact_profile_rule : (¬∃ f,
@@ -4478,6 +4531,38 @@ info: 'Effective.Language.owesNothing_forced' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #flagship Effective.Language.owesNothing_forced
+
+/--
+info: Effective.Language.typing_least : ∀ (rAnd rOr : Factoring.Profile → Factoring.Profile → Factoring.Profile)
+  (rNot rOnce : Factoring.Profile → Factoring.Profile),
+  (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Effective.Profiles.Holds a φ →
+        Effective.Profiles.Holds b ψ → Effective.Profiles.Holds (rAnd a b) (Factoring.Claim.and φ ψ)) →
+    (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+        Effective.Profiles.Holds a φ →
+          Effective.Profiles.Holds b ψ → Effective.Profiles.Holds (rOr a b) (Factoring.Claim.or φ ψ)) →
+      (∀ (a : Factoring.Profile) (φ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+          Effective.Profiles.Holds a φ → Effective.Profiles.Holds (rNot a) (Factoring.Claim.not φ)) →
+        (∀ (a : Factoring.Profile) (φ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+            Effective.Profiles.Holds a φ →
+              Effective.Profiles.Holds (rOnce a) (Factoring.once (Factoring.prefixGrowth (ℕ ⊕ ℕ)) φ)) →
+          ∀ (t : Factoring.Term Effective.Language.forcedHost),
+            (Factoring.Term.foldTy Log.Calculus.FAtom.kind rAnd rOr rNot rOnce t).le t.ty
+---
+info: 'Effective.Language.typing_least' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.typing_least
+
+/--
+info: Effective.Language.atom_form_best : ∀ (g : Log.Calculus.Form → Factoring.Profile),
+  (∀ (α : Log.Calculus.FAtom Effective.Language.codeLang), Effective.Profiles.Holds (g α.form) α.den) →
+    ∀ (f : Log.Calculus.Form), (g f).le (Log.Calculus.FAtom.kindOf f)
+---
+info: 'Effective.Language.atom_form_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Language.atom_form_best
 
 /--
 info: @Effective.Pins.stuck_pinned : ∀ {Entry : Type} [inst : Denumerable Entry] (w_t : Factoring.Record Entry),
@@ -4884,6 +4969,11 @@ flagship_role Effective.NonCertifiable.no_sound_complete_prover «theorem»
 flagship_role Effective.Lifting.lift_snapshot_scheme_iff «theorem»
 flagship_role Effective.Conservation.erasurePullback_certifiable_iff «theorem»
 flagship_role Effective.Profiles.cube_realized «theorem»
+flagship_role Effective.Profiles.cube_realized_pair realization
+flagship_role Effective.Profiles.and_realized_iff realization
+flagship_role Effective.Profiles.or_realized_iff realization
+flagship_role Effective.Profiles.once_realized_iff realization
+flagship_role Effective.Profiles.not_realized_iff realization
 flagship_role Effective.Profiles.once_rule_best_computable «theorem»
 flagship_role Effective.Profiles.conditions_realized_iff «theorem»
 flagship_role Effective.Profiles.profile_minimal_sufficient «theorem»
@@ -4906,6 +4996,8 @@ flagship_role Effective.NormalForm.incl_cert_mono_eq_once «theorem»
 flagship_role Effective.Language.Fold.primrec «theorem»
 flagship_role Effective.Language.Fold.test_primrec «theorem»
 flagship_role Effective.Language.codeLang_complete realization
+flagship_role Effective.Language.typing_least «theorem»
+flagship_role Effective.Language.atom_form_best «theorem»
 flagship_role Effective.Language.exact_presentation_computable «theorem»
 flagship_role Effective.Release.lemmaL_verifies «theorem»
 flagship_role Effective.Release.release_never_stands «theorem»

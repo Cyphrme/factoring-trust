@@ -36,7 +36,10 @@ claims certifiable from the record and monotone (`class_equation`), and at a
 commitment the stratum computes and decides, exactly the enduring claims
 (`class_equation_verifiable`); a closing check that reads only the
 calculated type and is sound can therefore pass nothing short of full
-(`owesNothing_forced`).
+(`owesNothing_forced`). At entries `ℕ ⊕ ℕ` and contexts `Bool × Bool` the
+typing is forced: rules sound on every claim induce a typing no higher than
+the calculated type (`typing_least`, `typing_least_eq`), and a type read off
+an atom's form and sound is no higher than the form's (`atom_form_best`).
 
 Two examples are written in it, and their types are calculated, not
 proved: "some entry is `e₀`" is ◆ of the last entry's
@@ -372,5 +375,329 @@ theorem class_equation_verifiable [Nonempty X] {Comm : Type} [Primcodable Comm]
         t.ty = Profile.full ∧ t.den = φ) ↔
       Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ :=
   (class_equation φ).trans (Factoring.characterization computable_closed Γ eπ hC hVC φ).symm
+
+/-! ### The typing is forced
+
+At one instance — the computable stratum, entries `ℕ ⊕ ℕ`, contexts
+`Bool × Bool`, the complete language `codeLang` — the calculated type is the
+best typing that reads only a term's shape and is sound. Two statements
+carry it. `typing_least` holds the atom types fixed: any choice of one rule
+per former (`Term.foldTy`), each sound on every claim, types every term at
+most as high as `Term.ty`, which is itself such a typing
+(`Factoring.Term.ty_eq_foldTy`, sound by `Factoring.Term.sound`). And
+`atom_form_best` closes the atom clause: any type read off an atom's form
+alone (`Log.Calculus.Form`) and sound on every atom is at most the form's
+calculated type (`Log.Calculus.FAtom.kindOf`). -/
+
+/-- The host the typing is forced at: the complete language `codeLang` over
+    entries `ℕ ⊕ ℕ` and contexts `Bool × Bool`, at the computable stratum. -/
+abbrev forcedHost :=
+  foldHost (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) computable_closed
+
+/-- **The calculated type bounds every sound compositional typing.** Choose
+    a rule for each former, each sound on every claim of `ℕ ⊕ ℕ` and
+    `Bool × Bool` at the computable stratum; the typing they induce with the
+    atoms' own types (`Term.foldTy`) types every term at most as high as
+    `Term.ty`.
+
+    By induction on the term. At a leaf the two agree. At `∧`, `∨` and `¬`
+    a rule sound on every claim is sound on claims of exact profile, so it
+    is below the meet, the meet and `Profile.neg`
+    (`Effective.Profiles.sound_rules_below`); these are monotone, so the
+    induction hypothesis carries through. At ◆ the rule is below
+    `⟨d, g, true⟩` (`Effective.Profiles.once_rule_best_computable`, at
+    `Bool × Bool` by `Effective.Profiles.cube_realized_pair`), again
+    monotone. -/
+theorem typing_least (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile)
+    (hAnd : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rAnd a b) (Claim.and φ ψ))
+    (hOr : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rOr a b) (Claim.or φ ψ))
+    (hNot : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds (rNot a) (Claim.not φ))
+    (hOnce : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ →
+        Profiles.Holds (rOnce a) (once (prefixGrowth (ℕ ⊕ ℕ)) φ)) :
+    ∀ t : Term forcedHost,
+      (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t).le t.ty := by
+  have le_trans : ∀ {a b c : Profile}, a.le b → b.le c → a.le c :=
+    fun ha hb => ⟨fun h => hb.1 (ha.1 h), fun h => hb.2.1 (ha.2.1 h),
+      fun h => hb.2.2 (ha.2.2 h)⟩
+  have meet_le : ∀ {a a' b b' : Profile}, a.le a' → b.le b' →
+      (a.meet b).le (a'.meet b') := fun ha hb => by
+    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;>
+      simp only [Profile.meet, Bool.and_eq_true] at h ⊢
+    · exact ⟨ha.1 h.1, hb.1 h.2⟩
+    · exact ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+    · exact ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+  have toHolds : ∀ {p : Profile} {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)},
+      Profiles.Exact p φ → Profiles.Holds p φ :=
+    fun he => ⟨he.1.mpr, he.2.1.mpr, he.2.2.mpr⟩
+  obtain ⟨hA, hO, hN⟩ := Profiles.sound_rules_below
+  intro t
+  induction t with
+  | atom a => exact ⟨id, id, id⟩
+  | and t u iht ihu =>
+    exact le_trans
+      (hA rAnd
+        (fun a b φ ψ ha hb => hAnd a b φ ψ (toHolds ha) (toHolds hb)) _ _)
+      (meet_le iht ihu)
+  | or t u iht ihu =>
+    exact le_trans
+      (hO rOr
+        (fun a b φ ψ ha hb => hOr a b φ ψ (toHolds ha) (toHolds hb)) _ _)
+      (meet_le iht ihu)
+  | not t ih =>
+    exact le_trans (hN rNot (fun a φ ha => hNot a φ (toHolds ha)) _)
+      ⟨ih.1, fun h => by simp [Profile.neg] at h,
+        fun h => by simp [Profile.neg] at h⟩
+  | once t ih =>
+    exact le_trans (Profiles.once_rule_best_computable rOnce hOnce _)
+      ⟨ih.1, ih.2.1, id⟩
+
+/-- **A sound compositional typing at least as precise as the calculated
+    type is the calculated type.** If the rules of `typing_least` also type
+    every term at least as high as `Term.ty`, the two typings agree on every
+    term: `typing_least` and the antisymmetry of the coordinatewise order. -/
+theorem typing_least_eq (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile)
+    (hAnd : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rAnd a b) (Claim.and φ ψ))
+    (hOr : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rOr a b) (Claim.or φ ψ))
+    (hNot : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds (rNot a) (Claim.not φ))
+    (hOnce : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ →
+        Profiles.Holds (rOnce a) (once (prefixGrowth (ℕ ⊕ ℕ)) φ))
+    (hge : ∀ t : Term forcedHost,
+      t.ty.le (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t)) :
+    ∀ t : Term forcedHost,
+      Term.foldTy FAtom.kind rAnd rOr rNot rOnce t = t.ty := by
+  intro t
+  have h1 := typing_least rAnd rOr rNot rOnce hAnd hOr hNot hOnce t
+  have h2 := hge t
+  generalize Term.foldTy FAtom.kind rAnd rOr rNot rOnce t = p at h1 h2 ⊢
+  generalize t.ty = q at h1 h2 ⊢
+  obtain ⟨d, g, m⟩ := p
+  obtain ⟨d', g', m'⟩ := q
+  cases d <;> cases g <;> cases m <;> cases d' <;> cases g' <;> cases m' <;>
+    simp_all [Profile.le]
+
+section Witnesses
+
+open Effective.NonCertifiable Nat.Partrec
+
+/-- A claim whose instance at one context on single-entry records is the
+    complement of halting is not certifiable given the context. -/
+private theorem not_given_of_halting {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)}
+    (ξ₀ : Bool × Bool)
+    (h : ∀ c : Code, φ [codeEntry c] ξ₀ ↔ ¬ (Code.eval c 0).Dom) :
+    ¬ CertifiableGiven computable (inferInstance : Primcodable (Record (ℕ ⊕ ℕ)))
+      (inferInstance : Primcodable (Bool × Bool)) φ := by
+  intro hg
+  have hc := Connectives.certifiable_comp (X := Unit) (X' := Unit)
+    (f := fun w : Record (ℕ ⊕ ℕ) => (w, ξ₀))
+    (Computable.pair Computable.id (Computable.const ξ₀)) id hg
+  exact ComputablePred.halting_problem_not_re 0
+    (REPred.of_eq
+      (rePred_comp (certifiable_rePred hc ()) singletonRecord_computable)
+      fun c => h c)
+
+/-- The raw atom over a fixed window of one entry, with a log test: the
+    first entry is stuck. -/
+private def stuckFirst : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) :=
+  .raw (.log fun l => ∃ e ∈ l, Diverges e) (.fixed 1)
+
+private theorem stuckFirst_den (w : Record (ℕ ⊕ ℕ)) (ξ : Bool × Bool) :
+    stuckFirst.den w ξ ↔ 1 ≤ w.length ∧ ∃ e ∈ w.take 1, Diverges e := by
+  show foldClaim _ _ _ (.fixed 1) w ξ ↔ _
+  rw [foldClaim_fixed_iff, indexedFold_list]
+  rfl
+
+private theorem stuckFirst_exact :
+    Profiles.Exact (FAtom.kindOf ⟨false, true, true⟩) stuckFirst.den :=
+  ⟨iff_of_true (foldClaim_determined _ _ _ (.fixed 1) rfl) rfl,
+    iff_of_false (not_given_of_halting (false, false) fun c => by
+      rw [stuckFirst_den]; simp [Diverges, entryCode_codeEntry])
+      Bool.false_ne_true,
+    iff_of_true
+      (fun w w' ξ h hg => foldClaim_fixed_monotone _ _ _ 1 w w' ξ h hg) rfl⟩
+
+/-- The raw atom over the whole record with a log test: the last entry is
+    stuck. -/
+private def stuckLast : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) :=
+  .raw (.log fun l => ∃ e, l.getLast? = some e ∧ Diverges e) .whole
+
+private theorem stuckLast_den (w : Record (ℕ ⊕ ℕ)) (ξ : Bool × Bool) :
+    stuckLast.den w ξ ↔ ∃ e, w.getLast? = some e ∧ Diverges e :=
+  foldClaim_list (.log fun l => ∃ e, l.getLast? = some e ∧ Diverges e) w ξ
+
+private theorem stuckLast_exact :
+    Profiles.Exact (FAtom.kindOf ⟨false, false, true⟩) stuckLast.den := by
+  refine ⟨iff_of_true (foldClaim_determined _ _ _ .whole rfl) rfl,
+    iff_of_false (not_given_of_halting (false, false) fun c => ?_)
+      Bool.false_ne_true,
+    iff_of_false (fun h => ?_) Bool.false_ne_true⟩
+  · rw [stuckLast_den]; simp [Diverges, entryCode_codeEntry]
+  · obtain ⟨e, he⟩ := Profiles.exists_diverges (Entry := ℕ ⊕ ℕ)
+    obtain ⟨e', h1, h2⟩ := (stuckLast_den _ (false, false)).mp
+      (h [e] [e, codeEntry Nat.Partrec.Code.zero] (false, false)
+        ((stuckLast_den _ _).mpr ⟨e, rfl, he⟩)
+        ⟨[codeEntry Nat.Partrec.Code.zero], rfl⟩)
+    obtain rfl := Option.some.inj (by simpa using h1)
+    exact not_diverges_settledEntry h2
+
+/-- The raw atom over a fixed window of one entry with a world test: the
+    first context bit, or the first entry stuck. -/
+private def bitOrStuck : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) :=
+  .raw (.world fun l ξ => ξ.1 = true ∨ ∃ e ∈ l, Diverges e) (.fixed 1)
+
+private theorem bitOrStuck_den (w : Record (ℕ ⊕ ℕ)) (ξ : Bool × Bool) :
+    bitOrStuck.den w ξ ↔
+      1 ≤ w.length ∧ (ξ.1 = true ∨ ∃ e ∈ w.take 1, Diverges e) := by
+  show foldClaim _ _ _ (.fixed 1) w ξ ↔ _
+  rw [foldClaim_fixed_iff, indexedFold_list]
+  rfl
+
+private theorem bitOrStuck_exact :
+    Profiles.Exact (FAtom.kindOf ⟨false, true, false⟩) bitOrStuck.den := by
+  refine ⟨iff_of_false (fun h => ?_) Bool.false_ne_true,
+    iff_of_false (not_given_of_halting (false, false) fun c => ?_)
+      Bool.false_ne_true,
+    iff_of_true
+      (fun w w' ξ h hg => foldClaim_fixed_monotone _ _ _ 1 w w' ξ h hg) rfl⟩
+  · have := (bitOrStuck_den _ _).mp
+      ((h [codeEntry Nat.Partrec.Code.zero] (true, false) (false, false)).mp
+        ((bitOrStuck_den _ _).mpr ⟨le_rfl, Or.inl rfl⟩))
+    rcases this.2 with h' | ⟨e, he, hd⟩
+    · exact Bool.noConfusion h'
+    · obtain rfl := List.mem_singleton.mp (by simpa using he)
+      exact not_diverges_settledEntry hd
+  · rw [bitOrStuck_den]; simp [Diverges, entryCode_codeEntry]
+
+/-- Written in the language over the whole record, with either test
+    signature: the complete language presents any claim certifiable given
+    the context, with a log test where the claim is determined. -/
+private theorem program_whole (lg : Bool) :
+    ∃ α : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)),
+      α.form = ⟨true, false, lg⟩ ∧
+        Profiles.Exact (FAtom.kindOf ⟨true, false, lg⟩) α.den := by
+  obtain ⟨φ, hex⟩ :=
+    Profiles.cube_realized_pair (Entry := ℕ ⊕ ℕ) ⟨lg, true, false⟩
+  obtain ⟨c, t, hdet, hden⟩ := codeLang_complete φ (hex.2.1.mpr rfl)
+  refine ⟨.program c t .whole, congrArg (Form.mk true false) ?_, hden ▸ hex⟩
+  cases lg
+  · cases hl : (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)).test c t |>.isLog
+    · rfl
+    · exact absurd
+        (hex.1.mp (hden ▸ FAtom.det_sound (.program c t .whole) hl))
+        Bool.false_ne_true
+  · exact hdet (hex.1.mpr rfl)
+
+/-- A constant test over the empty window: the claim that is always true. -/
+private def alwaysTrue : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) :=
+  .program () (.inl Code.zero) (.fixed 0)
+
+private theorem alwaysTrue_den (w : Record (ℕ ⊕ ℕ)) (ξ : Bool × Bool) :
+    alwaysTrue.den w ξ ↔ True := by
+  refine ⟨fun _ => trivial, fun _ => ?_⟩
+  obtain ⟨k, hk⟩ := (exists_evaln_iff Code.zero
+    (Encodable.encode ([] : Record (ℕ ⊕ ℕ)))).mpr trivial
+  refine ⟨k, Nat.zero_le _, ?_⟩
+  show (Code.evaln k Code.zero (Encodable.encode
+    (indexedFold (listMonoid (ℕ ⊕ ℕ)) (fun p => [p.1]) w 0 0))).isSome = true
+  rw [indexedFold_list, List.take_zero]
+  exact hk
+
+private theorem alwaysTrue_exact :
+    Profiles.Exact (FAtom.kindOf ⟨true, true, true⟩) alwaysTrue.den := by
+  have h : alwaysTrue.den = fun _ _ => True := funext fun w => funext fun ξ =>
+    propext (alwaysTrue_den w ξ)
+  rw [h]
+  refine ⟨iff_of_true (fun _ _ _ => Iff.rfl) rfl, iff_of_true ?_ rfl,
+    iff_of_true (fun _ _ _ h _ => h) rfl⟩
+  exact Profiles.given_of_computablePred (C := Bool × Bool) (ψ := fun _ => True)
+    (ComputablePred.computable_iff.mpr
+      ⟨fun _ => true, Computable.const true, by funext; simp⟩)
+
+/-- A context test over the empty window: the claim "the first context bit
+    is set". -/
+private theorem program_bit :
+    ∃ α : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)),
+      α.form = ⟨true, true, false⟩ ∧
+        Profiles.Exact (FAtom.kindOf ⟨true, true, false⟩) α.den := by
+  have hp : ComputablePred
+      fun q : Record (ℕ ⊕ ℕ) × (Bool × Bool) => q.2.1 = true :=
+    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq
+      (Primrec.fst.comp Primrec.snd) (Primrec.const true)))
+  obtain ⟨e, he⟩ := rePred_code (α := Record (ℕ ⊕ ℕ) × (Bool × Bool)) hp.to_re
+  have hden : (FAtom.program
+      (L := codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) () (.inr e)
+      (.fixed 0)).den = fun _ ξ => ξ.1 = true := by
+    funext w ξ; apply propext
+    show (∃ k, 0 ≤ w.length ∧ (Code.evaln k e (Encodable.encode
+      (indexedFold (listMonoid (ℕ ⊕ ℕ)) (fun p => [p.1]) w 0 0,
+        ξ))).isSome = true) ↔ _
+    rw [indexedFold_list, List.take_zero]
+    exact ⟨fun ⟨k, _, h⟩ => (he ([], ξ)).mpr ⟨k, h⟩,
+      fun h => let ⟨k, hk⟩ := (he ([], ξ)).mp h; ⟨k, Nat.zero_le _, hk⟩⟩
+  refine ⟨.program () (.inr e) (.fixed 0), rfl, ?_⟩
+  rw [hden]
+  refine ⟨iff_of_false (fun h => ?_) Bool.false_ne_true, iff_of_true ?_ rfl,
+    iff_of_true (fun _ _ _ h _ => h) rfl⟩
+  · exact Bool.false_ne_true ((h [] (false, false) (true, false)).mpr rfl)
+  · exact Profiles.given_of_computablePred (C := Bool × Bool)
+      (ψ := fun q => q.2.1 = true)
+      (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq
+        (Primrec.fst.comp Primrec.snd) (Primrec.const true)))
+
+end Witnesses
+
+/-- **Each atom form's type is best.** A type read off an atom's form alone
+    (`g : Form → Profile`), sound on every atom of `codeLang` over `ℕ ⊕ ℕ`
+    and `Bool × Bool`, is at most the form's calculated type
+    (`FAtom.kindOf`), for every form.
+
+    For each of the eight forms there is an atom of that form whose claim
+    has exactly that form's calculated type, so `g` can set no bit the form
+    does not. Written in the language over the whole record, the complete
+    language supplies one (`codeLang_complete`); over a fixed window, a
+    program over the empty window `[0, 0)` testing the context, or the
+    record alone. Raw, the witnesses are the halting problem's
+    (`Effective.NonCertifiable`): entry `0` stuck over `[0, 1)`; the last
+    entry stuck over the whole record; the first context bit or entry `0`
+    stuck, over `[0, 1)`; and a blind presentation (`blind`) of a claim
+    owing everything (`Effective.Profiles.cube_realized_pair`). -/
+theorem atom_form_best (g : Form → Profile)
+    (hg : ∀ α : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)),
+      Profiles.Holds (g α.form) α.den) :
+    ∀ f, (g f).le (FAtom.kindOf f) := by
+  intro f
+  have key : ∃ α : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)),
+      α.form = f ∧ Profiles.Exact (FAtom.kindOf f) α.den := by
+    obtain ⟨p, fx, lg⟩ := f
+    cases p
+    · cases fx
+      · cases lg
+        · obtain ⟨φ, hφ⟩ :=
+            Profiles.cube_realized_pair (Entry := ℕ ⊕ ℕ) ⟨false, false, false⟩
+          exact ⟨blind φ, rfl, (blind_den φ).symm ▸ hφ⟩
+        · exact ⟨stuckLast, rfl, stuckLast_exact⟩
+      · cases lg
+        · exact ⟨bitOrStuck, rfl, bitOrStuck_exact⟩
+        · exact ⟨stuckFirst, rfl, stuckFirst_exact⟩
+    · cases fx
+      · exact program_whole lg
+      · cases lg
+        · exact program_bit
+        · exact ⟨alwaysTrue, rfl, alwaysTrue_exact⟩
+  obtain ⟨α, hf, hex⟩ := key
+  exact hf ▸ (hg α).le_of_exact (hf ▸ hex)
 
 end Effective.Language
