@@ -589,14 +589,6 @@ no verifier. -/
 /-- Records `Bool`, every pair related by growth. -/
 def allGrowth : Growth Bool := ⟨fun _ _ => True, fun _ => trivial⟩
 
-/-- A commitment that forgets the record: constant. -/
-def constCommit : Commitment allGrowth Unit where
-  C := fun _ => ()
-  VCProof := Unit
-  VC := fun _ _ _ => True
-  sound := fun _ _ _ _ => trivial
-  complete := fun _ _ _ => ⟨(), trivial⟩
-
 /-- The claim "the record is `true`": determined. -/
 def isTrue : Bool → Unit → Prop := fun w _ => w = true
 
