@@ -20,8 +20,10 @@ starts or stops using a law fails the build.
 * `laws` lists the laws in registry order, each with the declarations that state
   it.
 * `sufficiency` is the characterization's sufficiency: the constructions that
-  build a scheme for a claim meeting the conditions. A law can rest on it, but
-  it is not itself a row.
+  build a scheme for a claim meeting the conditions, the deployed verifier's
+  anchor construction over a commitment and the pullback verifier over a
+  commitment function (`Factoring.verifiable_of_pullback`). A law can rest on
+  it, but it is not itself a row.
 * `halves` lists the biconditionals that state the characterization: the
   model's own (`Factoring.characterization`, `Factoring.snapshot`), its
   computable instance (`Effective.characterization`), and the list model's
@@ -39,7 +41,15 @@ starts or stops using a law fails the build.
   (`Iff.mpr`) charges `sufficiency`. The list model's snapshot form
   builds a verifier that needs the commitment injective, which is
   `Factoring.prefix_commitment_binds`, so its sufficiency half charges
-  Incompressibility as well. One more biconditional is registered, not a
+  Incompressibility as well. Over a commitment function cohesive along the
+  growth, the characterization is `Factoring.characterization_cohesive`, in
+  certifiable form `Factoring.verifiable_iff_certifiable_monotone`, proved
+  through `Factoring.verifiable_iff_pullback`; the oracle line along the
+  growth is proved the same way. Their necessity halves read the legs off the
+  verifier (`Verifiable.certifiable`, `Verifiable.monotone`, and at the
+  oracle `Verifiable.determined`) and charge those laws, not Write-once; their
+  sufficiency halves build the pullback verifier and charge `sufficiency`.
+  One more biconditional is registered, not a
   form of the characterization: `Factoring.oracle_certifiable_iff`,
   certifiability at the oracle as determination. Its `Iff.mp` reads a
   certifiable claim as determined and charges Determination; its `Iff.mpr`
@@ -122,10 +132,12 @@ structure Halves where
 
 /-- The characterization's sufficiency: the soundness of the verifier the
     converse builds, which the snapshot leg reuses at the discrete growth, and
-    the packaged anchor construction. -/
+    the packaged anchor construction; over a bare commitment function, the
+    pullback verifier (`Factoring.verifiable_of_pullback`). -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
-  decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
+  decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction,
+    ``Factoring.verifiable_of_pullback]
 
 /-- The laws, in registry order, with the declarations that state each. -/
 def laws : Array Law := #[
@@ -177,12 +189,25 @@ def halves : Array Halves :=
   -- The list model's snapshot verifier recomputes a commitment, so it is
   -- sound only because the commitment binds (`prefix_commitment_binds`).
   let bound := #["Incompressibility", sufficiency.name]
+  let legs := #["Determination", "Certifiability", "Endurance"]
   #[{ decl := ``Factoring.characterization, mp := admission, mpr := suff },
     { decl := ``Factoring.snapshot, mp := admission, mpr := suff },
     { decl := ``Log.characterization_oracle, mp := admission, mpr := suff },
     { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Log.endurance_iff_monotone, mp := #["Write-once"], mpr := suff },
-    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := admission, mpr := suff },
+    -- Variant B: the characterization over a commitment function,
+    -- cohesive along the growth, and the pullback it is proved through.
+    -- Necessity reads certifiability and monotonicity off the verifier
+    -- (`Verifiable.certifiable`, `Verifiable.monotone`); sufficiency builds
+    -- the pullback verifier (`verifiable_of_pullback`).
+    { decl := ``Factoring.verifiable_iff_pullback, mp := #["Endurance"], mpr := suff },
+    { decl := ``Factoring.verifiable_iff_certifiable_monotone, mp := legs, mpr := suff },
+    { decl := ``Factoring.characterization_cohesive, mp := legs, mpr := suff },
+    -- At the oracle the necessity half reads determination and
+    -- monotonicity off the verifier directly (`Verifiable.determined`,
+    -- `Verifiable.monotone`).
+    { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
+      mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
