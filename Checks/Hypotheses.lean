@@ -1,4 +1,5 @@
 import Checks.AxiomScan
+import Checks.Tags
 import Lean.Elab.Command
 
 /-!
@@ -30,6 +31,27 @@ below) and its class:
   instantiates, by the named flagship, so it costs nothing there even
   though it is not necessary in the abstract.
 
+## The pairing
+
+A premise is paid for in one of three ways, and the registry names the
+payment: a `grant` the paper owns; a necessity witness, the flagship a
+`necessary` entry names, showing the premise cannot be dropped; or a
+realization, the flagship a `discharged` entry names, showing the premise is
+met where the development instantiates it. The pairing is checked against
+the roles `Checks.Tags` declares: a `necessary` entry's flagship must have
+role `necessity`, and a `discharged` entry's role `realization`, or
+`#hypothesis_scan` fails naming the entry. A `definitional`, `standard` or
+`argued` entry carries its justification in its own text or in the
+definition it names.
+
+Some premises cannot be keyed by their head: the head is one the scan
+exempts as a statement's own antecedent (`Certifiable`, read as ◆'s
+hypothesis that growth's graph is certifiable), so registering the head
+would pair every use of it. `register_premise <flagship> <binder> <class>
+<decl>` pairs one binder of one flagship instead, with `necessary` or
+`discharged` as above; the scan fails unless the flagship is pinned and
+the binder is one of its Prop hypotheses.
+
 ## The scan
 
 `#hypothesis_scan` walks every flagship `Checks.AxiomScan.flagships` has
@@ -39,9 +61,10 @@ Pi-binder of its type, in order:
 * an instance-implicit binder, or a Prop-sorted binder, is a hypothesis: its
   head constant must be registered, or the build fails naming the flagship
   and the unregistered head;
-* a binder whose type's head is one of the six *grant-carrying structures*
-  (`Factoring.Commitment`, `Factoring.Growth`, `Log.FoldMonoid`,
-  `Factoring.Host`, `Log.Calculus.Lang`, `Factoring.Stratum`) is not itself a
+* a binder whose type's head is one of the seven *grant-carrying
+  structures* (`Factoring.Commitment`, `Factoring.Growth`, `Log.FoldMonoid`,
+  `Factoring.Host`, `Log.Calculus.Lang`, `Factoring.Stratum`,
+  `Log.Window.Decomposition`) is not itself a
   Prop, but its own Prop-valued fields are hypotheses smuggled in by its
   mere presence — `grantFields` names them, and each must be registered
   too, the same as a binder's own head;
@@ -54,7 +77,8 @@ Pi-binder of its type, in order:
   visible, not merely silent.
 
 The scan's own output — one line per registered head, the flagships that
-carry it, in flagship-pin order — is pinned by `Checks.lean`'s
+carry it, in flagship-pin order, then one line per registered premise and
+what pays for it — is pinned by `Checks.lean`'s
 `#guard_msgs`, exactly as `#rests_on`'s is: a hypothesis moved onto or off a
 flagship changes that line and fails the build, the way `#rests_on` catches
 a moved dependency.
@@ -82,7 +106,7 @@ gated — the scan still passes.
 
 namespace Checks.Hypotheses
 
-open Lean Elab Command Meta Checks.AxiomScan
+open Lean Elab Command Meta Checks.AxiomScan Checks.Tags
 
 /-! ## The registry -/
 
@@ -174,6 +198,71 @@ def examples (env : Environment) : Array (Name × Name) := exampleExt.getState e
     modifyEnv fun env => exampleExt.addEntry env (head, decl)
   | _ => throwUnsupportedSyntax
 
+/-- One binder of one flagship, paired: `necessary` or `discharged`, with
+    the flagship that pays for it. -/
+structure Premise where
+  flagship : Name
+  binder : Name
+  cls : Class
+  deriving Inhabited
+
+/-- The premise registry, built by `register_premise`. -/
+initialize premiseExt : SimplePersistentEnvExtension Premise (Array Premise) ←
+  registerSimplePersistentEnvExtension {
+    addEntryFn := Array.push
+    addImportedFn := fun ass => ass.foldl (· ++ ·) #[]
+  }
+
+def premises (env : Environment) : Array Premise := premiseExt.getState env
+
+/-- `register_premise <flagship> <binder> <necessary|discharged> <decl>`. -/
+syntax (name := registerPremiseCmd)
+  "register_premise " ident ident ident ident : command
+
+/-- `register_premise`'s own elaborator, a plain `def` for the same reason
+    as `elabRegisterHypothesis`. -/
+@[command_elab registerPremiseCmd]
+def elabRegisterPremise : CommandElab := fun stx => do
+  match stx with
+  | `(register_premise $f:ident $b:ident $k:ident $d:ident) => do
+    let flagship ← resolveGlobalConstNoOverload f
+    let decl ← resolveGlobalConstNoOverload d
+    let cls ← match k.getId.toString with
+      | "necessary" => pure (Class.necessary decl)
+      | "discharged" => pure (Class.discharged decl)
+      | other => throwErrorAt k
+          s!"register_premise: '{other}' is not necessary or discharged"
+    modifyEnv fun env =>
+      premiseExt.addEntry env { flagship, binder := b.getId, cls }
+  | _ => throwUnsupportedSyntax
+
+/-- The pairing violation of class `c`, registered for `subject`, if any: a
+    necessity witness without role `necessity`, a realization without role
+    `realization`, or either not a pinned flagship. -/
+def pairingProblem (env : Environment) (subject : String) (c : Class) :
+    Option String :=
+  let check (d : Name) (want : Role) : Option String :=
+    if !(flagships env).contains d then
+      some s!"{subject} names {d}, which is not a pinned flagship"
+    else if roleOf env d != want then
+      some s!"{subject} is paired with {d}, whose role is {roleOf env d}, \
+        not {want}"
+    else none
+  match c with
+  | .necessary d => check d .necessity
+  | .discharged d => check d .realization
+  | _ => none
+
+/-- The Prop hypotheses of `f`'s statement, by binder name. -/
+def propBinders (f : Name) : MetaM (Array Name) := do
+  let some ci := (← getEnv).find? f | return #[]
+  forallTelescope ci.type fun xs _ => do
+    let mut out := #[]
+    for x in xs do
+      if ← isProp (← inferType x) then
+        out := out.push (← x.fvarId!.getDecl).userName
+    return out
+
 /-! ## Grant-carrying structures, and their hidden fields -/
 
 /-- A binder of one of these types is not itself a Prop, but its mere
@@ -182,7 +271,8 @@ def examples (env : Environment) : Array (Name × Name) := exampleExt.getState e
     `Commitment.complete` with no premise naming either. -/
 def grantStructures : List Name :=
   [``Factoring.Commitment, ``Factoring.Growth, ``Log.FoldMonoid,
-   ``Factoring.Host, ``Log.Calculus.Lang, ``Factoring.Stratum]
+   ``Factoring.Host, ``Log.Calculus.Lang, ``Factoring.Stratum,
+   ``Log.Window.Decomposition]
 
 /-- Each grant-carrying structure's own Prop-valued fields, which a binder
     of that type assumes without a separate premise. -/
@@ -197,6 +287,9 @@ def grantFields : Name → Array Name
     else if n == ``Log.Calculus.Lang then
       #[``Log.Calculus.Lang.fold_fn, ``Log.Calculus.Lang.test_dec,
         ``Log.Calculus.Lang.take_fn, ``Log.Calculus.Lang.len_dec]
+    else if n == ``Log.Window.Decomposition then
+      #[``Log.Window.Decomposition.consecutive,
+        ``Log.Window.Decomposition.pinsEnd, ``Log.Window.Decomposition.count]
     else #[]
 
 /-! ## Exempt heads: the statement's own claim, not a standing hypothesis
@@ -220,7 +313,7 @@ def exemptHeads : List Name :=
    ``Factoring.Verifiable, ``Factoring.Scheme.V, ``Factoring.Profile.Holds,
    ``Factoring.Owes, ``Factoring.Local, ``Factoring.LocalOn, ``Factoring.once,
    ``Factoring.enduringVerifier, ``Factoring.agreeClaim, ``Factoring.divergeClaim,
-   ``Log.Boundary.Sound, ``Log.Boundary.Complete, ``Log.Boundary.NonOverRevealing,
+   ``Log.Boundary.Complete, ``Log.Boundary.NonOverRevealing,
    ``Log.Boundary.Realized, ``Log.Window.FoldBounded, ``Log.Calculus.FAtom.den,
    ``Evidence.StandsOnSeeds, ``Evidence.ProvenanceThreshold, ``Evidence.Struck,
    ``Evidence.sealedPart, ``Evidence.AllParts, ``Evidence.Identified, ``Evidence.Bounded,
@@ -272,13 +365,20 @@ elab "#hypothesis_scan" : command => do
   let regs := registry env
   let known := regs.map (·.head)
   let flg := flagships env
-  -- a necessary/discharged entry must name a pinned flagship
+  -- a necessary/discharged entry names a pinned flagship of the paired role
   for e in regs do
-    match e.cls with
-    | .necessary d | .discharged d =>
-      unless flg.contains d do
-        throwError s!"register_hypothesis: {e.head} names {d}, which is not a pinned flagship"
-    | _ => pure ()
+    let subject := s!"register_hypothesis {e.head}"
+    if let some p := pairingProblem env subject e.cls then
+      throwError p
+  for p in premises env do
+    unless flg.contains p.flagship do
+      throwError s!"register_premise: {p.flagship} is not a pinned flagship"
+    unless (← liftTermElabM (propBinders p.flagship)).contains p.binder do
+      throwError s!"register_premise: {p.binder} is not a Prop hypothesis \
+        of {p.flagship}"
+    let subject := s!"register_premise {p.flagship} {p.binder}"
+    if let some q := pairingProblem env subject p.cls then
+      throwError q
   -- the scan itself
   let mut carriers : Std.HashMap Name (Array Name) := {}
   for f in flg do
@@ -300,6 +400,12 @@ elab "#hypothesis_scan" : command => do
       | some (_, d) => s!"; example {d}"
       | none => ""
     s!"{e.head}: {fs.size} — {String.intercalate ", " (fs.toList.map toString)}{w}"
-  logInfo (String.intercalate "\n" lines)
+  let plines := (premises env).toList.map fun p =>
+    let w := match p.cls with
+      | .necessary d => s!"necessary {d}"
+      | .discharged d => s!"discharged {d}"
+      | _ => ""
+    s!"{p.flagship} ({p.binder}): {w}"
+  logInfo (String.intercalate "\n" (lines ++ plines))
 
 end Checks.Hypotheses
