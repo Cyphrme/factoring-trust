@@ -33,8 +33,7 @@ def Consistent (G : Growth R) (a b : R) : Prop := G.grow a b ∨ G.grow b a
 
 /-- `G` is down-linear: two records below a common one are consistent.
     Named so the hypothesis has a head to register; `divergence_monotone`
-    needs it and `divergence_monotone_needs_downLinear` shows it cannot be
-    dropped. -/
+    needs it. -/
 def DownLinear (G : Growth R) : Prop := ∀ a b c, G.grow a c → G.grow b c → Consistent G a b
 
 /-- "The views are consistent", reindexed along the pair of maps that read
@@ -69,36 +68,5 @@ theorem divergence_monotone {G : Growth R} {G' : Growth R'}
   rcases hcons with h | h
   · exact hlin _ _ _ (htrans _ _ _ (hp₁ w w' hg) h) (hp₂ w w' hg)
   · exact hlin _ _ _ (hp₁ w w' hg) (htrans _ _ _ (hp₂ w w' hg) h)
-
-/-- Subsets of `Bool`, read as predicates, so the counterexample below needs
-    no library beyond what `Core` already allows. -/
-private def BSub (a b : Bool → Prop) : Prop := ∀ x, a x → b x
-
-/-- **Down-linearity cannot be dropped.** Growth by inclusion of subsets of
-    `Bool` is transitive but not down-linear: `(· = true)` and `(· = false)`
-    are inconsistent (neither includes the other), yet both grow into the
-    full set, where they agree. So disagreement between two such views is
-    not monotone: dropping down-linearity from `divergence_monotone`'s
-    hypotheses breaks its conclusion. -/
-theorem divergence_monotone_needs_downLinear :
-    ∃ (G : Growth (Bool → Prop)) (G' : Growth ((Bool → Prop) × (Bool → Prop)))
-      (p₁ p₂ : (Bool → Prop) × (Bool → Prop) → Bool → Prop),
-      Transitive G.grow ∧
-      (∀ w w', G'.grow w w' → G.grow (p₁ w) (p₁ w')) ∧
-      (∀ w w', G'.grow w w' → G.grow (p₂ w) (p₂ w')) ∧
-      ¬ Monotone (X := Unit) G' (divergeClaim G p₁ p₂) := by
-  refine ⟨⟨BSub, fun _ _ h => h⟩,
-    ⟨fun p q => BSub p.1 q.1 ∧ BSub p.2 q.2, fun p => ⟨fun _ h => h, fun _ h => h⟩⟩,
-    Prod.fst, Prod.snd, fun _ _ _ hab hbc x h => hbc x (hab x h), fun _ _ h => h.1,
-    fun _ _ h => h.2, fun hmono => ?_⟩
-  have hdiv : divergeClaim (X := Unit) (⟨BSub, fun _ _ h => h⟩ : Growth (Bool → Prop))
-      Prod.fst Prod.snd ((· = true), (· = false)) () :=
-    fun h => h.elim (fun hs => Bool.noConfusion (hs true rfl))
-      (fun hs => Bool.noConfusion (hs false rfl))
-  have hg : (⟨fun p q => BSub p.1 q.1 ∧ BSub p.2 q.2, fun p => ⟨fun _ h => h, fun _ h => h⟩⟩ :
-      Growth ((Bool → Prop) × (Bool → Prop))).grow ((· = true), (· = false)) (fun _ => True, fun _ => True) :=
-    ⟨fun _ _ => trivial, fun _ _ => trivial⟩
-  exact hmono ((· = true), (· = false)) (fun _ => True, fun _ => True) () hdiv hg
-    (Or.inl (fun _ _ => trivial))
 
 end Factoring

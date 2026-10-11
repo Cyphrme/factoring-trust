@@ -2075,18 +2075,6 @@ info: 'Factoring.divergence_monotone' does not depend on any axioms
 #flagship Factoring.divergence_monotone
 
 /--
-info: Factoring.divergence_monotone_needs_downLinear : ∃ G G' p₁ p₂,
-  Factoring.Transitive G.grow ∧
-    (∀ (w w' : (Bool → Prop) × (Bool → Prop)), G'.grow w w' → G.grow (p₁ w) (p₁ w')) ∧
-      (∀ (w w' : (Bool → Prop) × (Bool → Prop)), G'.grow w w' → G.grow (p₂ w) (p₂ w')) ∧
-        ¬Factoring.Monotone G' (Factoring.divergeClaim G p₁ p₂)
----
-info: 'Factoring.divergence_monotone_needs_downLinear' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.divergence_monotone_needs_downLinear
-
-/--
 info: @Factoring.neutral_cannot_cure : ∀ {Context : Type} (EntryR New : Type) {φ : Factoring.Claim EntryR Context},
   (¬Factoring.Determined φ → ¬Factoring.Determined (Factoring.erasurePullback EntryR New φ)) ∧
     (¬Factoring.Monotone (Factoring.prefixGrowth EntryR) φ →
@@ -4419,7 +4407,6 @@ flagship_role Factoring.LiftChain.andScheme_enduringSound «theorem»
 flagship_role Factoring.enduringScheme_imageSound_iff «theorem»
 flagship_role Factoring.oneView_agreement_undetermined domain
 flagship_role Factoring.divergence_monotone domain
-flagship_role Factoring.divergence_monotone_needs_downLinear necessity
 flagship_role Factoring.neutral_cannot_cure «theorem»
 flagship_role Factoring.no_enduring_scheme_for_view_consistency corollary
 flagship_role Factoring.oneView_agreement_no_scheme corollary
