@@ -121,8 +121,8 @@ structure Halves where
   mpr : Array String
 
 /-- The characterization's sufficiency: the soundness of the verifier the
-    reverse leg builds, which the snapshot leg reuses at the discrete growth,
-    and the packaged enduring construction. -/
+    converse builds, which the snapshot leg reuses at the discrete growth, and
+    the packaged anchor construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
   decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]
@@ -184,8 +184,8 @@ def halves : Array Halves :=
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
-    -- claim as determined uses the gate, building a checker for a determined
-    -- one uses nothing.
+    -- claim as determined uses `Certifiable.determined`, building a checker
+    -- for a determined one uses nothing.
     { decl := ``Factoring.oracle_certifiable_iff, mp := #["Determination"], mpr := #[] }]
 
 /-! ## The traversal -/

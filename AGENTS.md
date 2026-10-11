@@ -109,11 +109,12 @@ is wrong for this artifact.
   whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
   the release instance, at the computable stratum, in `Effective/Release.lean`).
 - The two grants: the commitment's extension check is sound
-  (`Factoring.Commitment.sound`), which a deployed commitment supplies by binding and
-  which collision extraction relates to computational binding
+  (`Factoring.Commitment.sound`), which a deployed commitment supplies by
+  binding and which collision extraction relates to computational binding
   (`Factoring.collision_extraction_reduction`); and the verifier that runs is
-  the verifier specified. Where a grant is unmechanized, the paper states it
-  as prose and says so.
+  the verifier specified. Without binding, verification is at the pullback
+  along the commitment function (`Factoring.verifiable_iff_pullback`).
+  Where a grant is unmechanized, the paper states it as prose and says so.
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
 minimal: the full surety/build model, the deployment (eml) bridge, and the
@@ -130,8 +131,9 @@ maps its modules.
   conditions, the characterization), `Core/Parameters/` (why the model is
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
-  connectives), `Core/Owed/` (trust owed, the representation theorem and its
-  duality and locality, design reduction, repairs, and the calculus), and
+  connectives), `Core/Owed/` (trust owed, the representation theorem with its
+  commitment invariance, duality, locality, local vectors and rank three,
+  design reduction, repairs, and the calculus), and
   `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
   5 close with their running example, the log, in a module named
   `AtTheLog`.
@@ -153,7 +155,9 @@ maps its modules.
   `Checks/ListsOnly.lean` (the list model stays at the log),
   `Checks/Directions.lean` (which way the proofs run), and
   `Checks/CorePath.lean` (the modules the headline rests on, named in the
-  front matter).
+  front matter), `Checks/Hypotheses.lean` (every flagship hypothesis
+  classified) and `Checks/Tags.lean` (every flagship tagged by layer and
+  role).
 - `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
   tools in `docs/paper/tools/`.
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
@@ -182,25 +186,26 @@ current.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization`);
-"Factoring Trust" is the work. A claim is *enduring* when it verifies for good:
-its verification endures (`Factoring.EnduringSound`); the three
-*legs* are the necessity direction of the characterization, one per
-condition. *Trust owed* is the complement of the `Factoring.Profile`, the
-conditions met, and the paper says trust owed where the Lean type says
-profile; the eight-setting theorem is *the representation theorem*
-(`Factoring.non_crossing`). Claims over a record carry no coined name;
-the enduring claims are the geometric fragment over the topology
-of growth, credited to the home literature. The *monimic calculus* is the
-calculated typing over a host (`Factoring.Term`) at the log's fold host
-(`Log.Calculus.foldHost`): its atoms, the type each reads off its form,
-and the typing's soundness, optimality at ◆ and incompleteness. The
+"Factoring Trust" is the work. A claim is *enduring* when it verifies for
+good: its verification endures (`Factoring.EnduringSound`); the three *legs*
+are the necessity direction of the characterization, one per condition. The
+paper's *trust owed* is the complement of the Lean `Factoring.Profile`, the
+conditions met; the eight-setting theorem is *the representation theorem*
+(`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is
+certifiable from the record, which at a closed stratum is determination
+together with certifiability given the context, and
+`Factoring.CertifiableGiven` is the paper's bare certifiable. Claims over a
+record carry no coined name; the enduring claims are the geometric fragment
+over the topology of growth, credited to the home literature. The *monimic
+calculus* is the calculated typing over a host (`Factoring.Term`) at the log's
+fold host (`Log.Calculus.foldHost`): its atoms, the type each reads off its
+form, and the typing's soundness, optimality at ◆ and incompleteness. The
 evidence record (`Evidence`) is an instance of the general results, not a
-calculus. A finite set of artifacts, given by its roots,
-*stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
-nothing but seeds, and meets *the provenance threshold*
-(`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is
-established; an artifact is the one-root case, and *everything the set
-stands on* names `Evidence.parts`. The *surety ceiling* is the trust owed at
-the seeds at the build domain (the follow-up paper). The full list, one entry
-per word the paper uses with the Lean it names, is the Names section of
-`Checks.lean`.
+calculus. A finite set of artifacts, given by its roots, *stands on its seeds*
+(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds, and
+meets *the provenance threshold* (`Evidence.ProvenanceThreshold`) when every
+non-seed part it stands on is established; an artifact is the one-root case,
+and *everything the set stands on* names `Evidence.parts`. The *surety
+ceiling* is the trust owed at the seeds at the build domain (the follow-up
+paper). The full list, one entry per word the paper uses with the Lean it
+names, is the Names section of `Checks.lean`.

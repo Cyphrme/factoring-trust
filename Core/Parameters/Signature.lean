@@ -7,9 +7,9 @@ Part 1 stated the problem by a record, a context, a way the record grows, a
 commitment to that growth, and a verifier's power. This part shows that the
 model has no other free choice: every component is forced by a theorem,
 absorbed into another, one of three free settings, a clause of stating the
-problem, or one of four regularity hypotheses, the fourth used only for
-disjunction. Beside the model, some secondary results are stated over a
-narrower growth, and the existence results need a domain rich enough to
+problem, a grant, or one of four premises of admissibility, the fourth used
+only for disjunction. Beside the model, some secondary results are stated
+over a narrower growth, and the existence results need a domain rich enough to
 exhibit them; the table names these as scope. It classes each component and
 each hypothesis the pinned statements carry, and names what classes it; the
 claim itself is the input, and append-only, the last row, is not a
@@ -26,16 +26,17 @@ component.
 | The growth relation | setting | Whether and how the record changes: any reflexive relation, transitive or not. |
 | The stratum `S`, with its encodings | setting | What the verifier can compute; the oracle is its trivial value. |
 | Reflexivity of growth | problem | Deciding a claim about the record covers the committed record itself. |
-| The extension check's soundness and completeness | problem | That is what a commitment to growth is (`Commitment`). |
+| The extension check's completeness | problem | Every growth has an extension proof: that is half of what a commitment to growth is (`Commitment`). |
+| The extension check's soundness | grant | The first grant: an accepted extension proof is growth (`Commitment.sound`), which a deployed commitment supplies by binding. |
 | Offline, deterministic, error-free acceptance, sound against every certificate | problem | That is what "an offline verifier decides" means (`Scheme`). |
-| Injectivity of the commitment function on the equality lines (`hbind`) | problem | The extension check's soundness, read at the discrete growth: the `sound` field of `eqCommitment`. |
-| Decided equality on commitments (`hEq`), on contexts (`hEqX`), on designed values | regularity 3 | The extension check decided in the stratum, read at the commitment a theorem uses: the discrete one for snapshots (`eqCommitment`), the one carrying the context where it is recorded (`Commitment.withCtx`), the designed record. |
-| Certifiability closed under disjunction (`CertifiableOr`) | regularity 4 | Used only by the results about `∨` (`Profile.Holds.or`, `verifiable_positive_closure`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
+| Injectivity of the commitment function on the equality lines (`hbind`) | grant | The first grant read at the discrete growth: the extension check's soundness there is the `sound` field of `eqCommitment`. |
+| Decided equality on commitments (`hEq`), on contexts (`hEqX`), on designed values | premise of admissibility 3 | The extension check decided in the stratum, read at the commitment a theorem uses: the discrete one for snapshots (`eqCommitment`), the one carrying the context where it is recorded (`Commitment.withCtx`), the designed record. |
+| Certifiability closed under disjunction (`CertifiableOr`) | premise of admissibility 4 | Used only by the results about `∨` (`Profile.Holds.or`, `verifiable_positive_closure`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
 | Transitivity of growth; down-linearity (`hlin`) | scope | Assumptions of the secondary results that use them (`binding_iff_antisymm`, `asOfAlong_monotone`, `divergence_monotone`); they restrict the growth setting, and the characterization uses neither. |
 | Two distinct contexts (`hnt`), `[Nonempty Context]`, `[Denumerable Entry]`, `[Inhabited Entry]` | scope | Non-vacuity: the domain is rich enough to exhibit the existence results' witnesses. Over an empty context every claim is vacuously verifiable. |
 | Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim is enduring (`presence_endures_iff_erases_nothing`, `Core.Parameters.Erasure`). |
 
-**The regularity hypotheses.** The characterization's sufficiency uses three
+**The premises of admissibility.** The characterization's sufficiency uses three
 hypotheses that no theorem forces, and they are named here once:
 
 1. **`S.Closed`**: the verifier's power is closed under pairing,

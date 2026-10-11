@@ -166,8 +166,8 @@ theorem leaves_are_givens [DecidableEq Label] (wellFormed : Payload → Bool)
     cases h
   · rfl
 
-/-- **The gate restricts**: the provenance threshold on a closure gives the
-    threshold on every one of its parts' own closures. -/
+/-- **The provenance threshold restricts**: the threshold on a closure gives
+    the threshold on every one of its parts' own closures. -/
 theorem provenanceThreshold_of_mem [DecidableEq Label] (wellFormed : Payload → Bool)
     (labelOf : Payload → Label) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {as : List (Node Payload)} (hp : ProvenanceThreshold wellFormed labelOf P σ as)
@@ -176,10 +176,9 @@ theorem provenanceThreshold_of_mem [DecidableEq Label] (wellFormed : Payload →
   rw [parts_singleton] at hn
   exact hp n (depclosure_subset_parts hm hn) hs
 
-/-- **Past the gate, classified**: meeting the provenance threshold, every
-    closure is bounded or defeasible — the concealed leaf `neither_iff`
-    names is itself ruled out, since every leaf is a declared seed
-    (`leaves_are_givens`). -/
+/-- **Past the provenance threshold, classified**: every closure is bounded
+    or defeasible — the concealed leaf `neither_iff` names is itself ruled
+    out, since every leaf is a declared seed (`leaves_are_givens`). -/
 theorem bounded_or_defeasible_of_provenanceThreshold [DecidableEq Label]
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
     (σ : EvidenceRecord Signer Label) {as : List (Node Payload)}
@@ -247,9 +246,8 @@ theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasible
     (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as :=
   fun ⟨_, hm, _, hd⟩ => not_bounded_and_defeasible defeasibleStep as ⟨hb, SomePart.of_mem hm hd⟩
 
-/-- **No refutation vanishes past the gate**: past the provenance
-    threshold, an admitted refutation of any part of a closure strikes it
-    or contradicts it. -/
+/-- **No refutation vanishes past the provenance threshold**: an admitted
+    refutation of any part of a closure strikes it or contradicts it. -/
 theorem strikes_or_contradicts [DecidableEq Label] (wellFormed : Payload → Bool)
     {σ₀ : EvidenceRecord Signer Label} {as : List (Node Payload)}
     (hp : ProvenanceThreshold wellFormed labelOf P σ₀ as)
@@ -325,7 +323,8 @@ end Evidence
 A spine of four parts: a declared seed (`axiom0`); `proof`, a step offered
 as entailed from it; `obs`, an observation admitted as a presumption, with
 no inputs; and `concl`, a step offered as entailed from both. Four evidence
-records, `σ₀` through `σ₃`, grow it from below the gate to struck. -/
+records, `σ₀` through `σ₃`, grow it from below the provenance threshold to
+struck. -/
 
 namespace Evidence.Worked
 
@@ -353,12 +352,12 @@ theorem classes_of_examples :
   simp [proof, axiom0, depclosure] at hm
   rcases hm with rfl | rfl <;> rfl
 
-/-- Below the gate: at `σ₀`, `proof` is unvouched, so the closure of
-    `concl` holds an anonymous part. -/
+/-- Below the provenance threshold: at `σ₀`, `proof` is unvouched, so the
+    closure of `concl` holds an anonymous part. -/
 theorem strip_σ₀ : ¬ ProvenanceThreshold wf id P σ₀ [concl] := by
   rw [provenanceThreshold_iff_no_anonymous wf id ok P σ₀ [concl]]; decide +kernel
 
-/-- At the gate: `σ₁` meets the provenance threshold but does not yet stand
+/-- At the provenance threshold: `σ₁` meets it but does not yet stand
     on its seeds. -/
 theorem strip_σ₁ : ProvenanceThreshold wf id P σ₁ [concl] ∧ ¬ StandsOnSeeds wf id ok P σ₁ [concl] := by
   refine ⟨(provenanceThreshold_iff_no_anonymous wf id ok P σ₁ [concl]).mpr (by decide +kernel), ?_⟩

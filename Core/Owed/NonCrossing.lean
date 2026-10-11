@@ -38,7 +38,7 @@ them.
 ## The two faces
 
 * **The hidden face** reads `Certifiable` over the record alone. Its four
-  lines take exactly five verdict patterns, the five verification classes
+  lines take exactly five verdict patterns
   (`Effective.Profiles.hidden_patterns`): determination, then certifiability
   given the context or monotonicity, then both. Determination reappears on
   its oracle lines.
@@ -263,7 +263,7 @@ theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R �
     non_crossing_recorded_oracle_G Γ φ,
     fun hbind => non_crossing_recorded_oracle_eq Γ.C hbind φ⟩
 
-/-! ## The law of the cube -/
+/-! ## The verdict form of the representation theorem -/
 
 /-- A setting of the representation theorem: the context hidden or recorded, the
     verifier's stratum or the oracle, growth or equality. -/
@@ -397,11 +397,11 @@ def Setting.Premises (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (
   (s.stratum = true → s.growth = false → S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) ∧
   (s.stratum = true → s.hidden = false → S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
 
-/-- **The law of the cube.** At every setting whose line's premises hold, a
-    claim verifies exactly when it meets every condition live there:
-    `non_crossing`'s line, with certifiability on the hidden lines at the
-    stratum read as determination and certifiability given the context
-    (`certifiable_iff_det_given_at`). -/
+/-- **The verdict form of the representation theorem.** At every setting
+    whose line's premises hold, a claim verifies exactly when it meets every
+    condition live there: `non_crossing`'s line, with certifiability on the
+    hidden lines at the stratum read as determination and certifiability
+    given the context (`certifiable_iff_det_given_at`). -/
 theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
     (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (s : Setting) (hp : Setting.Premises Γ eR eC eX eπ s)
     (φ : R → X → Prop) :
@@ -431,7 +431,7 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
 /-- **The commitment is not a parameter, at every setting.** Two commitments
     to the same growth `G`, each admissible at the setting `s` (each meets
     `s`'s premises, with its own encodings), give every claim the same
-    verdict there. The law of the cube (`verdictAt_iff_live`) rewrites each
+    verdict there. The verdict form (`verdictAt_iff_live`) rewrites each
     side to the conditions live at `s`, and that right side reads the claim,
     the stratum, the encodings of the record and the context, and the
     growth, never the commitment. With the stratum, the encodings and the
@@ -612,14 +612,14 @@ theorem verdicts_iff_profile (hS : S.Closed) (Γ : Commitment G Comm) (eπ : S.E
 
 /-! ## Duality: verification as the absence of owed trust
 
-The law of the cube reads a setting's live conditions off its three
-booleans; read through `Factor` instead, the same three booleans say which
-conditions are live, and so which parties can be owed there.
-`Setting.liveAt` is that reading, `Setting.only` the
-setting at which a single party's trust is the only one live, and `OwedAt`
-the trust owed whose condition is live at a setting and fails. Verification
-is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
-each party owed exactly where its own single-condition setting fails
+The verdict form of the representation theorem reads a setting's live
+conditions off its three booleans; read through `Factor` instead, the same
+three booleans say which conditions are live, and so which parties can be
+owed there. `Setting.liveAt` is that reading, `Setting.only` the setting at
+which a single party's trust is the only one live, and `OwedAt` the trust
+owed whose condition is live at a setting and fails. Verification is then
+exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`), each
+party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
 representation theorem read the other way round. -/
@@ -890,10 +890,11 @@ holds of every claim's verdicts exactly when it follows from locality. -/
 def Setting.union (s s' : Setting) : Setting :=
   ⟨s.hidden || s'.hidden, s.stratum || s'.stratum, s.growth || s'.growth⟩
 
-/-- **A local verdict vector**: at every setting, `v` is true exactly when
-    it is true at each of that setting's live single-condition settings,
-    `v(s) = ⋀_{k live at s} v(only k)`. At the setting with nothing live the
-    meet is empty, so a local vector is true there. -/
+/-- **A local verdict vector, the law of the cube**: at every setting, `v`
+    is true exactly when it is true at each of that setting's live
+    single-condition settings, so `v` at `s` is the meet of `v` at
+    `Setting.only k` over the conditions `k` live at `s`. At the setting
+    with nothing live the meet is empty, so a local vector is true there. -/
 def LocalVector (v : Setting → Bool) : Prop :=
   ∀ s, v s = true ↔ ∀ k, s.liveAt k = true → v (Setting.only k) = true
 
@@ -959,7 +960,7 @@ open Classical in
     computing the commitment and deciding its extension check, the
     commitment binding, and equality of commitments and of contexts
     decided), a claim's eight verdicts, read as Booleans, form a local
-    vector: by the law of the cube (`verdictAt_iff_live`) the verdict at a
+    vector: by the verdict form (`verdictAt_iff_live`) the verdict at a
     setting is the meet of the conditions live there, and the verdict at
     `Setting.only k` is condition `k`. So a Boolean statement about the
     eight verdicts that holds at every profile's live pattern holds of every

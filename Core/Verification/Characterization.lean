@@ -4,12 +4,14 @@ import Core.Verification.Model
 # Part 1, the answer: the characterization
 
 A claim is enduring, at a closed stratum over an admissible commitment,
-exactly when it is certifiable and monotone (`characterization`). The module
-proves it in the order the dependencies run.
+exactly when it is certifiable from the record and monotone
+(`characterization`). The module proves it in the order the dependencies
+run.
 
-1. **The gate** (`Certifiable.determined`): a checker reads only the record, so
-   a claim it decides is determined. This is the one place the gate is stated;
-   it holds at every stratum, with no closure and no commitment.
+1. **Determination from the record** (`Certifiable.determined`): a checker
+   reads only the record, so a claim it decides is determined. This is the
+   one place it is stated; it holds at every stratum, with no closure and no
+   commitment.
 2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
    claim along every reach. No closure is used. Its three readings are the
@@ -22,14 +24,14 @@ proves it in the order the dependencies run.
    at every later record exactly when the claim is certifiable and monotone.
    It holds at every stratum, with no closure.
 4. **The characterization** at any commitment is Write-once moved across the
-   commitment, and the three regularity hypotheses pay for that move. Its
+   commitment, and the three premises of admissibility pay for that move. Its
    snapshot leg (`snapshot`) is the characterization at the discrete growth,
    where a record grows only into itself, over an injective commitment.
 
 Around them: certifiability at the oracle as determination
 (`oracle_certifiable_iff`); and the uniqueness of the factoring
 (`unique_fibred`).
-The construction the reverse leg builds is named at the oracle at the end
+The construction the converse builds is named at the oracle at the end
 (`enduringScheme`); at equality, over a binding commitment function
 (`eqCommitment`), it is the snapshot construction.
 
@@ -77,10 +79,11 @@ universe u
 
 variable {R X : Type} {S : Stratum.{u}} {φ : R → X → Prop}
 
-/-! ## The gate -/
+/-! ## A certifiable claim is determined -/
 
-/-- **The gate.** A checker reads only the record, so a claim it decides is
-    determined: no claim is certifiable and undetermined. -/
+/-- **A claim certifiable from the record is determined.** A checker reads
+    only the record, so a claim it decides is determined: no claim is
+    certifiable and undetermined. -/
 theorem Certifiable.determined {eR : S.Enc R} (h : Certifiable S eR φ) : Determined φ := by
   obtain ⟨_, _, _, _, h⟩ := h
   exact fun w ξ ξ' => (h w ξ).trans (h w ξ').symm
@@ -161,7 +164,7 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
-/-! ## The verifier the reverse leg builds -/
+/-! ## The verifier the converse builds -/
 
 section Verifier
 
@@ -203,14 +206,14 @@ theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → C
   · exact Or.inl (hm w w' ξ (hm anchor w ξ ((hChk anchor ξ).mpr ⟨t, hChkA⟩) h) hg)
   · exact Or.inr ⟨h, hVC⟩
 
-/-- **The anchor split.** The enduring verifier accepts at the present
+/-- **The anchor construction.** The enduring verifier accepts at the present
     commitment exactly when some record the present one grew from satisfies
     the claim: the certificate's anchor is the pointer back to that record,
     and the extension proof is the new information joining it to the present
     one. Genin and Kelly's verifier for the open claims (TARK 2017, Thm 1.1)
     accepts once the whole information state entails the claim; this is that
-    construction read through a commitment, which the split needs, since the
-    verifier holds only the commitment. Among the calculus's formers, the
+    construction read through a commitment, since the verifier holds only the
+    commitment. Among the calculus's formers, the
     pointer binds while the anchor (◆) and the alternative (∨) choose; here
     the anchor chooses which earlier record the claim rests on. -/
 theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
@@ -224,10 +227,10 @@ theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
     obtain ⟨π, hπ⟩ := Γ.complete w₀ w hg
     exact ⟨(w₀, t, π), ht, hπ⟩
 
-/-- **For a monotone claim the anchor split decides the claim itself.**
+/-- **For a monotone claim the anchor construction decides the claim itself.**
     Pointing back loses nothing, since the anchor may be the present record;
-    this is what monotonicity buys, kept apart from the split so that it does
-    not hide inside a hypothesis. -/
+    this is what monotonicity buys, kept apart from the construction so that
+    it does not hide inside a hypothesis. -/
 theorem enduringVerifier_accepts_iff_monotone {G : Growth R} (Γ : Commitment G Comm)
     {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
     (w : R) (ξ : X) :
@@ -249,7 +252,7 @@ end Verifier
     with no hypothesis: a check made once at admission keeps a claim exactly
     when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
     At any other commitment it follows by moving the verifier across the
-    commitment, and the three regularity hypotheses are what that move uses:
+    commitment, and the three premises of admissibility are what that move uses:
     one way, the verifier is read at the record's commitment (`hC`); the
     other, it is the enduring verifier, which checks the extension proof
     (`hVC`), sound by monotonicity. -/
@@ -339,15 +342,16 @@ variable {Comm : Type}
     claim on commitments, so it fails along every growth. Read at the
     committed value, which is all the verifier sees, it is undetermined, and
     it owes a witness.
-    Third, a forged extension proof binds only a verifier that reads growth
-    through the check: such a verifier verifies along the relation the check
-    certifies, which is the characterization at `certifiedCommitment`
-    (`characterization_given`), and the monotonicity it asks is read over
-    `certifiedGrowth`. At the discrete growth (`discrete`), along which
-    every claim is monotone, the monotone conjunct holds trivially and this
-    reduces to the snapshot form: a claim verifies at the snapshot exactly
-    when it is the pullback along `C` of a claim certifiable from the
-    commitment alone. -/
+    Third, a forged extension proof matters only to a verifier that reads
+    growth through the check: such a verifier verifies along the relation
+    the check certifies, which is the characterization at
+    `certifiedCommitment` (`characterization_given`), and the monotonicity
+    it asks is read over `certifiedGrowth`.
+
+    At the discrete growth (`discrete`), along which every claim is monotone,
+    the monotone conjunct holds trivially and this reduces to the snapshot
+    form: a claim verifies at the snapshot exactly when it is the pullback
+    along `C` of a claim certifiable from the commitment alone. -/
 theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
     (φ : R → X → Prop) :
     Verifiable S eC C G.grow φ ↔
@@ -364,10 +368,10 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
     exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
 
 /-- **With binding, the pullback is the record.** At a binding commitment
-    function, a determined claim's pullback form (`verifiable_iff_pullback` at `discrete R`)
-    is the claim itself, read as "some record `C` identifies with `w` makes
-    it hold everywhere": binding collapses the pullback onto the record it
-    was pulled back from. -/
+    function, a determined claim's pullback form (`verifiable_iff_pullback`
+    at `discrete R`) is the claim itself, read as "some record `C`
+    identifies with `w` makes it hold everywhere": binding collapses the
+    pullback onto the record it was pulled back from. -/
 theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → Prop)
     (hd : Determined φ) :
     ∀ w ξ, φ w ξ ↔ (fun (h : Comm) (_ : Unit) => ∃ w', C w' = h ∧ ∀ ξ', φ w' ξ') (C w) () := by
@@ -485,7 +489,7 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
 
 /-! ## The construction, at the oracle
 
-The scheme the reverse leg builds, named at the oracle and over any growth,
+The scheme the converse builds, named at the oracle and over any growth,
 where its verifier needs no encoding (`enduringScheme`): its certificate is
 an anchor record, a checker witness and an extension proof. At equality,
 over a binding commitment function, it is the snapshot construction
@@ -509,7 +513,7 @@ section Constructions
 
 variable {G : Growth R} {Comm : Type}
 
-/-- The enduring construction: the certificate is an anchor record, a checker
+/-- The anchor construction: the certificate is an anchor record, a checker
     witness for it, and an extension proof from the anchor's commitment to the
     one presented (`enduringVerifier`). Completeness takes the record itself as
     the anchor, with the reflexive extension proof. -/
@@ -525,7 +529,7 @@ def enduringScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type
     let ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
     ⟨(w, t, π), ht, hπ⟩
 
-/-- The enduring construction is enduring-sound for a monotone claim
+/-- The anchor construction is enduring-sound for a monotone claim
     (`enduringVerifier_sound`). -/
 theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → Prop)
     (hm : Monotone G φ) (Cert : Type) (Chk : R → Cert → Prop)

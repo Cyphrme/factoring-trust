@@ -7,7 +7,7 @@ import Lean.Elab.Command
 `Checks.lean`'s front matter names the core path: the modules a reviewer
 reads to check the headline, with the rest of the development refining or
 instantiating them. They are the import closure of `coreModule`, the module
-that states the representation theorem and the cube's law, taken within the
+that states the representation theorem and its verdict form, taken within the
 project's libraries (`Checks.Roots.projectRoots`).
 
 `corePath` names that closure once, in reading order. `#core_path_guard`

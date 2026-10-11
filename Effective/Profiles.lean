@@ -75,7 +75,8 @@ open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_compu
 
 /-! ## Certifiability is determination and certifiability given the context -/
 
-/-- **C = D ∧ G at the computable stratum**: part 3's
+/-- **Certifiable from the record is determination together with
+    certifiability given the context, at the computable stratum**: part 3's
     `Factoring.certifiable_iff_det_given_at` at `computable_closed`. -/
 theorem cert_iff_det_given {R X : Type} [Primcodable R] [Primcodable X]
     {φ : R → X → Prop} :
@@ -183,6 +184,11 @@ def detClaim : Bool → Bool → Claim Entry Bool
   | false, true => stuckClaim Bool
   | false, false => unsettledClaim Bool
 
+/-- **The determined base claim has exactly its profile.** The claim
+    `detClaim g m` is determined, and its certifiability and monotonicity
+    bits are `g` and `m`: each of the four determined claims (the halting
+    claim, the empty claim, the stuck claim and the unsettled claim) fails
+    exactly the conditions its profile says. -/
 theorem detClaim_exact (g m : Bool) : Exact ⟨true, g, m⟩ (detClaim (Entry := Entry) g m) := by
   have hcg : ∀ {φ : Claim Entry Bool}, Determined φ →
       (CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ ↔
@@ -280,11 +286,11 @@ theorem baseClaim_fals (p : Profile) : ∃ w ξ, ¬ baseClaim (Entry := Entry) p
 theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
   ⟨_, baseClaim_exact p⟩
 
-/-- **The ◆ rule is best at every input, at the computable stratum.** Any
-    rule sound for ◆ there reports at most `⟨d, g, true⟩` on input
-    `⟨d, g, m⟩`, for every input: the monotone face is full there
-    (`cube_realized`), so `Factoring.once_rule_best`'s side condition always
-    holds over the log. -/
+/-- **The rule for once is best at every input, at the computable
+    stratum.** Any rule sound for the once operator there reports at most
+    `⟨d, g, true⟩` on input `⟨d, g, m⟩`, for every input: the monotone face
+    is full there (`cube_realized`), so `Factoring.once_rule_best`'s side
+    condition always holds over the log. -/
 theorem once_rule_best_computable (r : Profile → Profile)
     (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
       Holds (r p) (Factoring.once (prefixGrowth Entry) φ))
@@ -367,9 +373,9 @@ def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
     (inferInstance : Primcodable Bool) s φ
 
 /-- **A claim verifies at a setting exactly when no condition live there
-    fails**: the law of the cube (`Factoring.verdictAt_iff_live`) at the
-    computable stratum, whose premises the identity commitment meets at every
-    setting. -/
+    fails**: the representation theorem's verdict form
+    (`Factoring.verdictAt_iff_live`) at the computable stratum, whose
+    premises the identity commitment meets at every setting. -/
 theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     verdict s φ ↔
       ((s.hidden = true → Determined φ) ∧
@@ -411,9 +417,9 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     trust is derivable; it says that within the model the three conditions
     lose nothing and gain nothing. It covers one claim's verdicts only: the
     profile of a compound claim is not a function of its parts' profiles
-    (`Factoring.no_exact_rule`). And every value occurs below the oracle:
-    at the oracle stratum the image is the four-element face without the
-    voucher, so (iii) is a property of the computable stratum. -/
+    (`Log.Calculus.no_exact_profile_rule`). And every value occurs below the
+    oracle: at the oracle stratum the image is the four-element face without
+    the voucher, so (iii) is a property of the computable stratum. -/
 theorem verification_complete :
     (∀ φ : Claim Entry Bool, ∀ s, verdict s φ ↔ s.live (prof φ) = true) ∧
     (∀ φ ψ : Claim Entry Bool, (∀ s, verdict s φ ↔ verdict s ψ) ↔ prof φ = prof ψ) ∧
@@ -496,14 +502,15 @@ theorem owedBits_only :
     the record frozen) and fails once only `k`'s parameter is changed
     (`Setting.only k`): the split for determination, the power for
     certifiability, the reach for monotonicity. The claim is one owing
-    exactly `k` (`owedBits_only`), read through the law of the cube
-    (`verdict_iff_live`): no condition is live at the trivial setting, and
-    only `k` is live at `Setting.only k`. One instance serves all three
-    parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
-    the commitment, this is the count: within admission the verdict is a
-    function of the claim and the three parameters, and it depends on each
-    of the three. The statement is existential, about this instance; it does
-    not say that every instance moves every verdict. -/
+    exactly `k` (`owedBits_only`), read through the verdict form of the
+    representation theorem (`verdict_iff_live`): no condition is live at the
+    trivial setting, and only `k` is live at `Setting.only k`. One instance
+    serves all three parameters. With
+    `Factoring.verdictAt_commitment_invariant`, which drops the commitment,
+    this is the count: within admission the verdict is a function of the
+    claim and the three parameters, and it depends on each of the three. The
+    statement is existential, about this instance; it does not say that
+    every instance moves every verdict. -/
 theorem each_parameter_moves :
     ∀ k : Factor, ∃ φ : Claim Entry Bool,
       verdict ⟨false, false, false⟩ φ ∧ ¬ verdict (Setting.only k) φ := by
@@ -541,7 +548,7 @@ theorem hidden_lines (φ : Claim Entry Bool) :
     equality, the verdicts `(computable, growth)`, `(computable, equality)`,
     `(oracle, growth)`, `(oracle, equality)` of some claim are exactly one of:
     none; the oracle at equality only; both equality lines; both oracle
-    lines; all four. These are the five verification classes: the lines read
+    lines; all four. These are the five patterns: the lines read
     the profile as determination, then certifiability given the context or
     monotonicity, then both (`hidden_lines`), and every profile is some
     claim's (`cube_realized`). -/

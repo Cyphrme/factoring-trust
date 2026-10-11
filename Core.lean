@@ -41,11 +41,11 @@ Part 1, when a claim is enduring:
   `Verifiable`; the index of the three conditions (`Factor`) and the cube of
   profiles (`Profile`); verifier predicates closed under `∨` (`Stratum.DecOr`),
   kept apart from `Stratum.Closed` since `Stratum` encodes pairs, not sums.
-* `Core.Verification.Characterization` — the gate (`Certifiable.determined`),
-  the collapse (`Verifiable.collapse`) and its three readings, Write-once
-  (`writeOnce_iff`), the characterization (`characterization`) and its
-  snapshot leg (`snapshot`), certifiability at the oracle
-  (`oracle_certifiable_iff`), and the uniqueness of the factoring
+* `Core.Verification.Characterization` — determination from the record
+  (`Certifiable.determined`), the collapse (`Verifiable.collapse`) and its
+  three readings, Write-once (`writeOnce_iff`), the characterization
+  (`characterization`) and its snapshot leg (`snapshot`), certifiability at
+  the oracle (`oracle_certifiable_iff`), and the uniqueness of the factoring
   (`unique_fibred`).
 * `Core.Verification.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
@@ -53,8 +53,8 @@ Part 1, when a claim is enduring:
 
 Part 2, why the model is what it is:
 * `Core.Parameters.Signature` — the component table: each component of the
-  model forced, absorbed, a setting, a clause of the problem, or one of the
-  four regularity hypotheses, named there once.
+  model forced, absorbed, a setting, a clause of the problem, a grant, or one
+  of the four premises of admissibility, named there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
   `Commitment.ker'`), binding where growth separates records by their
   neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
@@ -89,13 +89,18 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.Owes` — the trust a claim owes, one party per condition
   (`Owes`), and the least design over a domain's recordable facts
   (`record_all_least_owed`).
-* `Core.Owed.NonCrossing` — the eight settings, each line with only its own
-  premises (`non_crossing`), and read as one law, a claim verifies at a
-  setting exactly when it meets every condition live there
-  (`verdictAt_iff_live`); trust owed read off them (`owes_iff_setting`);
-  the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
-  the faces of a failure (`determination_face`, `stratum_face`,
-  `growth_face`).
+* `Core.Owed.NonCrossing` — the representation theorem: the eight settings,
+  each line with only its own premises (`non_crossing`), read as one law, a
+  claim verifies at a setting exactly when it meets every condition live
+  there (`verdictAt_iff_live`), with the commitment no fourth parameter
+  (`verdictAt_commitment_invariant`); trust owed read off them
+  (`owes_iff_setting`), the duality (`verdictAt_iff_nothing_owed`,
+  `owes_iff_only_fails`, `verdictAt_iff_each_only`) and its locality
+  (`verdictAt_local`); the three conditions as a sufficient statistic
+  (`verdicts_iff_profile`); the local vectors, one claim's eight verdicts
+  (`LocalVector`, `localVector_iff`, `verdicts_local_sound`); Boolean rank
+  three (`three_cover`, `no_two_cover`, `three_cover_unique`); and the faces
+  of a failure (`determination_face`, `stratum_face`, `growth_face`).
 * `Core.Owed.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).
@@ -109,8 +114,9 @@ Part 4, when verification fails, whom must you trust:
   claim, over well-founded strict growth an interval (`anchors_interval`); the
   as-of restriction along the closure, least at its anchor
   (`asOfStar_least`), and uniform pins (`asOf_joint_monotone`); a claim is
-  certifiable and monotone exactly when it is ◆ of a certifiable claim
-  (`cert_mono_eq_once`); and Refutation's fact half (`refuted_verifiable`).
+  certifiable from the record and monotone exactly when it is ◆ of a claim
+  certifiable from the record (`cert_mono_eq_once`); and Refutation's fact
+  half (`refuted_verifiable`).
 * `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
   (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
   (`log_anchors_interval`).

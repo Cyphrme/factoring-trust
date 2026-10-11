@@ -4,15 +4,14 @@ import Evidence.Realization
 /-!
 # Evidence.Trace — a concrete closure, traced admission by admission
 
-The paper's interval figure (the open surface partitioned between the
-provenance threshold and standing on the seeds) is not drawn by hand: it is the
-trace this module computes, over one concrete closure and one fixed
+The paper's closure figure (the open surface partitioned between the
+provenance threshold and standing on the seeds) is not drawn by hand: it is
+the trace this module computes, over one concrete closure and one fixed
 sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
 `classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
 `surfaceAnonymous`, `distance` — evaluated at every prefix of that
-sequence. To change the figure, change the instance here; the drawing
-tool (`docs/paper/tools/make_fig_interval.py`) reads the JSON `main`
-prints and lays the figure out.
+sequence. To change the figure, change the instance here; `main` prints the
+trace as JSON.
 
     lake env lean --run Evidence/Trace.lean
 

@@ -19,7 +19,7 @@ Verifiable claims are closed under the connectives of finite observation
 * under `∨`, at every stratum whose checkers combine into one accepting
   either part's certificate (`CertifiableOr`). `Stratum` encodes pairs but
   not sums, so `Stratum.Closed` does not give this; it restricts the stratum
-  as the regularity hypotheses do, and the oracle (`oracle_certifiableOr`)
+  as the premises of admissibility do, and the oracle (`oracle_certifiableOr`)
   and the computable stratum meet it;
 * under existential image along a relation on records that the stratum
   decides and that is up-closed in its target, the record the image is read
@@ -217,7 +217,7 @@ end Certifiability
 
 /-- **Verifiable claims are closed under the connectives of finite
     observation**, at a closed stratum and an admissible commitment whose
-    extension check the stratum decides (the regularity hypotheses,
+    extension check the stratum decides (the premises of admissibility,
     `Core.Parameters.Signature`):
 
     1. under `∧`;
@@ -228,7 +228,7 @@ end Certifiability
        or not, since the image is monotone whatever the claim;
     4. under reindexing along a map of records the stratum admits and that
        carries growth to growth, into any commitment that meets the
-       regularity hypotheses (`Certifiable.pull`, `Monotone.pull`).
+       premises of admissibility (`Certifiable.pull`, `Monotone.pull`).
 
     Each clause goes through the characterization: `∧` and `∨` keep
     certifiability (`certifiable_and`, `CertifiableOr`) and monotonicity

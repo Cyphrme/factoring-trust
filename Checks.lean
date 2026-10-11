@@ -33,8 +33,8 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, or one of the four regularity hypotheses, the fourth used only
-   for disjunction.
+   problem, a grant, or one of the four premises of admissibility, the
+   fourth used only for disjunction.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -47,7 +47,8 @@ Parts 1, 2, 3 and 5 of `Core` end with their running example, the log, in a
 module of their own named `AtTheLog`; part 4's forms at the log are read in
 part 6 (`Log.ListModel`). The checks below run last; each gate's module
 states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
-`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`).
+`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`,
+`Checks.Hypotheses`, `Checks.Tags`).
 
 ## The core path
 
@@ -56,7 +57,7 @@ The headline rests on five modules of parts 1, 3 and 4:
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the representation theorem, and they state the
 characterization (`characterization`), the eight settings (`non_crossing`),
-the cube's law (`verdictAt_iff_live`), trust owed read off the settings
+its verdict form (`verdictAt_iff_live`), trust owed read off the settings
 (`owes_iff_setting`) and trust owed as what the verdicts depend on
 (`verdicts_iff_profile`, stated on the profile, the conditions met). That
 none of the three conditions can be dropped is the one fact of the headline
@@ -70,34 +71,58 @@ when the import closure is not this list.
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
-* *the canonical factorization of trust*: the result, in two halves. The
-  conditions: a claim is enduring exactly when it is determined,
-  certifiable and monotone (`characterization`), and no other factoring of
-  that shape exists (`unique_fibred`). The factors: each party owed is the
-  failure of verification at one setting (`owes_iff_setting`), and trust
-  owed is a minimal sufficient statistic of the verdicts
-  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
-  both stated on `Profile`, its complement).
 * *enduring*: a claim is enduring when it verifies for good: its
   verification endures, some scheme for it being sound along the growth
   (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
   equality the same word is not used: that is a snapshot (`SnapshotSound`,
   written ⊢).
-* *the characterization*: `characterization`, with its snapshot leg
-  `snapshot`.
+* *the characterization*: `characterization`, a claim is enduring exactly
+  when it is certifiable from the record and monotone, with its snapshot leg
+  `snapshot`; no other factoring of that shape exists (`unique_fibred`).
+* *the first grant*: the commitment binds (`Binding`) and its extension
+  check is sound (`Commitment.sound`). Dropping each face leaves a theorem:
+  without binding, verification is at the pullback along the commitment
+  function (`verifiable_iff_pullback`, `pullback_of_binding`); without the
+  extension check's soundness, the characterization holds over the relation
+  the check certifies (`certifiedGrowth`).
+* *the pullback*: `verifiable_iff_pullback`, along any reach and over any
+  commitment function, a claim verifies exactly when it is monotone and the
+  pullback along the commitment function of a claim over bare commitments
+  that is certifiable from the commitment alone.
+* *the certified relation*: `certifiedGrowth`, the relation an extension check
+  actually certifies, which contains the true growth
+  (`grow_le_certifiedGrowth`); a forged extension costs only monotonicity,
+  read over it (`monotone_of_certifiedGrowth`).
+* *the anchor construction*: `enduringScheme`, with verifier
+  `enduringVerifier`: its certificate is an anchor record, a checker's
+  witness for the claim there, and an extension proof from the anchor's
+  commitment to the present one. It accepts exactly when some record the
+  present one grew from satisfies the claim
+  (`enduringVerifier_accepts_iff`), and is enduring-sound for a monotone
+  claim (`enduringScheme_enduringSound`); at equality, over a binding
+  commitment function, it is the snapshot construction.
 * *the legs*: the necessity direction of the characterization, one leg per
   condition: an enduring claim is determined, certifiable where the stratum
   is closed and admits the commitment, and monotone (`Verifiable.determined`,
   `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
   `Verifiable.collapse`). Neither grant enters them.
-* *the gate*: `Certifiable.determined`, a certifiable claim is determined.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
+* *certifiable from the record*, *certifiable given the context*: the
+  Lean's `Certifiable` is certifiable from the record, which at a closed
+  stratum is determination together with certifiability given the context
+  (𝖣∩𝖢, `certifiable_iff_det_given_at`), and `CertifiableGiven` is the
+  paper's 𝖢. Where the Lean says bare "certifiable" it means `Certifiable`,
+  as in the characterization's "certifiable from the record and monotone".
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
   complement of a claim's `Profile`: a claim owes exactly where its profile
-  is false.
+  is false. Each party owed is the failure of verification at one setting
+  (`owes_iff_setting`), and trust owed is a minimal sufficient statistic of
+  the verdicts (`verdicts_iff_profile`,
+  `Effective.Profiles.profile_minimal_sufficient`, both stated on
+  `Profile`, its complement).
 * *live*, *the single-condition setting*: a condition is live at a
   setting when the setting's coordinate for it is not trivial
   (`Setting.liveAt`); the setting at which only `K` is live, written
@@ -118,10 +143,10 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`once_least`). At a closed stratum whose closure of growth has a
   certifiable graph it keeps certifiability given the context
   (`once_certifiableGiven`), a hypothesis that cannot be dropped
-  (`once_graph_necessary`); a claim is certifiable and monotone exactly
-  when it is ◆ of a certifiable claim (`cert_mono_eq_once`).
-* *generating set*: a claim `A` with `◆A = φ`; over well-founded strict
-  growth, a monotone claim's generating sets are exactly the interval
+  (`once_graph_necessary`); a claim is certifiable from the record and
+  monotone exactly when it is ◆ of a claim certifiable from the record
+  (`cert_mono_eq_once`). Over well-founded strict growth a monotone claim's
+  generating claims, the `A` with `◆A = φ`, are exactly the interval
   `[min φ, φ]` (`anchors_interval`, at the log `log_anchors_interval`).
 * *the calculated type*: a term's type read off its form, never declared
   (`Factoring.Host`, `Factoring.Term.ty`), sound with no premise on the term
@@ -142,6 +167,15 @@ One entry per word the paper uses, with the Lean it names. Names are in
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
   (`determination_face`, `stratum_face`, `growth_face`).
+* *the law of the cube*: `LocalVector`, a vector of verdicts over the eight
+  settings is local when its value at each setting is the meet of its
+  values at that setting's live single-condition settings, the empty meet
+  true; the local vectors are exactly the eight live patterns
+  (`localVector_iff`).
+* *verdict vector*: a claim's eight verdicts read as a Boolean function of
+  the settings, `fun s => decide (verdictAt Γ eC eX s φ)`; at a fully
+  admissible instance it is local, so it is one of the eight live patterns
+  (`verdicts_local_sound`).
 * *locality*: `Local`, a verdict relation holds at a set of limitations in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
@@ -162,9 +196,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   single-condition failure occurs (`no_two_cover`), and by no other
   three (`three_cover_unique`); the hypothesis is met at the computable
   stratum (`Effective.Profiles.owedBits_only`).
-* *the five verification classes*: the five verdict patterns the four lines
-  with the context hidden take, at the log
-  (`Effective.Profiles.hidden_patterns`).
+* *the hidden lines' verdict patterns*: the five patterns the four lines with
+  the context hidden take, at the log (`Effective.Profiles.hidden_patterns`).
 * *CAP*, *Rice*, *EON*: the pick-two impossibilities read as known
   trilemmas. CAP (consistency, availability, partition tolerance) at
   determination (`determination_face`, at the log `Log.determination_gate`);
@@ -350,16 +383,16 @@ Boundary: Incompressibility
 axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
-problem, the theorems assume only regularity of the verifier's power: that
-it is closed under the operations the proofs perform, that it admits the
-commitment function, and that it decides the commitment's extension check
-(read at whichever commitment a theorem uses: the discrete one for
-snapshots, the one carrying the context where the context is recorded); the
-results about disjunction assume as well that certifiability is closed
-under it. Some secondary results are stated over a narrower growth
+problem, the theorems assume only the premises of admissibility on the
+verifier's power: that it is closed under the operations the proofs perform,
+that it admits the commitment function, and that it decides the commitment's
+extension check (read at whichever commitment a theorem uses: the discrete
+one for snapshots, the one carrying the context where the context is
+recorded); the results about disjunction assume as well that certifiability
+is closed under it. Some secondary results are stated over a narrower growth
 (transitive, or down-linear), and the existence results need a domain rich
-enough to exhibit them (two contexts, an alphabet that names programs).
-Part 2's table classifies each hypothesis the pinned statements carry. -/
+enough to exhibit them (two contexts, an alphabet that names programs). Part
+2's table classifies each hypothesis the pinned statements carry. -/
 
 /-! ### Part 1: when is a claim enduring? -/
 
@@ -4256,7 +4289,8 @@ Every pinned flagship classified (`Checks.Tags`): the layer and role are
 declared below, the component derived from the module path. `#tag_scan`
 checks that every flagship has exactly one tag and that role `law` agrees
 exactly with `Checks.Laws`'s own registration, then prints the layer x
-role x component counts, pinned here for the paper's appendix. -/
+role x component counts, pinned here so that a flagship added or moved
+changes the tally the build checks. -/
 
 flagship_tags Factoring.Certifiable.determined foundation law
 flagship_tags Factoring.Verifiable.collapse foundation «example»

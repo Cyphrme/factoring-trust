@@ -12,10 +12,10 @@ states that problem once, at its weakest;
 settings as given: the context type `X` (what the verifier cannot see), the
 growth relation (whether and how the record changes), and the stratum `S`
 (what the verifier can compute). It forces one component: the split of the
-world into the record the verifier holds and a context it does not, by the
-gate (`Certifiable.determined`) and the collapse (`Verifiable.collapse`). The
+world into the record the verifier holds and a context it does not, by
+`Certifiable.determined` and the collapse (`Verifiable.collapse`). The
 other components are forced or absorbed in part 2, which also names, once,
-the three regularity hypotheses the characterization's sufficiency uses:
+the three premises of admissibility the characterization's sufficiency uses:
 `S.Closed`, an admissible commitment function, and an extension check the
 stratum decides.
 
@@ -92,7 +92,7 @@ structure Stratum : Type (u + 1) where
   /-- The admissible maps between encoded types. -/
   Fn : ∀ {α β : Type}, Enc α → Enc β → (α → β) → Prop
 
-/-- The closure the characterization's certifiability and reverse legs use:
+/-- The closure the characterization's certifiability leg and its converse use:
     verifier predicates are closed under reindexing along admissible maps and
     under `∧`; admissible maps are closed under composition and contain the
     projections and pairing. In categorical terms these are the parts of a
