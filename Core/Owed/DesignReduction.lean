@@ -28,15 +28,16 @@ lines. So `owes_iff_setting` holds at every design, and the statements of
 `Core.Owed.NonCrossing`, made at the bare record, lose no generality.
 
 **The conditions.**
-* The equality lines need an injective commitment on the designed record,
-  with the bare record's admissibility and decided equality at `S`.
+* The equality lines need an injective commitment function on the designed
+  record, which at `S` the stratum computes and whose values it compares.
 * The lines along growth need a commitment function on the designed record
   cohesive along `designGrowth G o`, and at `S` one the stratum computes and
   whose values it compares. No extension check enters, so nothing need decide
   `∃ ξ, o w ξ = d ∧ o w' ξ = d'`: the deployed verifier's check for the
   designed growth may fall outside `S`, but the verdict does not read it.
-* None of the three parties owed is read at that line, so `owes_iff_setting`
-  needs nothing at a design beyond injectivity on the designed record.
+* None of the three parties owed is read at a growth line with the context
+  hidden, so at a design the witness (`owes_witness_iff`) needs only
+  injectivity on the designed record.
 * Reading the line at `S` with equality as the voucher still needs `o`
   admissible and equality on `D` decided (`certifiableUnder_iff_given`).
 -/

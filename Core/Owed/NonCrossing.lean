@@ -33,15 +33,15 @@ claim is (`monotone_recorded_iff`).
 | recorded | oracle | equality | always | `κ` binds |
 
 Each line is its own lemma (`non_crossing_<hidden|recorded>_<S|oracle>_<G|eq>`),
-except the hidden line at the stratum along the growth, which is
-`verifiable_iff_certifiable_monotone` itself (`Core.Operations.Design`),
-and `non_crossing` is their conjunction, each line carrying only its own
-premises. They hold for any commitment function `κ`: the grant is that `κ`
-is cohesive along the line's reach, which along equality is binding
-(`cohesive_discrete_iff_binding`), and at the stratum the stratum computes
-`κ` and compares its values. No line reads an extension check; the deployed
-verifier, which does, is the instance `Core.Parameters.Commitment` packages
-(`deployed_instance`).
+except the hidden line at the stratum along the growth, which is the
+characterization itself (`verifiable_iff_certifiable_monotone`,
+`Core.Operations.Design`); `non_crossing` is their conjunction, each line
+carrying only its own premises. They hold for any commitment function `κ`:
+the grant is that `κ` is cohesive along the line's reach, which along
+equality is binding (`cohesive_discrete_iff_binding`), and at the stratum
+the stratum computes `κ` and compares its values. No line reads an
+extension check; the deployed verifier, which does, is placed in the model
+by `deployed_instance` (`Core.Parameters.Commitment`).
 
 ## The two faces
 
@@ -68,13 +68,33 @@ admissible at a setting give every claim the same verdict there
 verdict vector is the live pattern of its profile, the complement of the
 trust it owes (`verdictVector_eq_live`, `profileOf`), so two claims receive
 the same verdict at all eight settings exactly when they have the same
-profile (`verdicts_iff_profile`). That every profile occurs, so that
-none of the three can be dropped, is a fact of the computable stratum
-(`Effective.Profiles.cube_realized`).
+profile (`verdicts_iff_profile`): faithfulness, a fact of the map from
+claims to verdict vectors. Its image is a fact of the computable stratum:
+there every live pattern is some claim's, so the verdict vectors are
+exactly the local vectors and none of the three conditions can be dropped
+(`Effective.Profiles.completeness`).
 
 ## Duality, locality, and rank three
 
-Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). On one claim's eight verdicts, read as a vector, locality picks out exactly the eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and at every fully admissible instance each claim's verdict vector is the live pattern of its profile (`verdictVector_eq_live`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
+Read through `Factor`, the law says that verification at a setting is the
+absence of owed trust whose condition is live there
+(`verdictAt_iff_nothing_owed`): each party is owed exactly where its own
+single-condition setting fails (`owes_iff_only_fails`), and verifying at a
+setting is verifying at each of its live single-condition settings
+(`verdictAt_iff_each_only`). That last form is an instance of a fact about
+any relation between sets of limitations and claims: such a relation is
+*local* exactly when it is disjointness from an assignment of owed
+limitations, and that assignment is unique (`Local.represents`,
+`Local.of_represents`, `Local.represents_unique`); the model's verdicts are
+local once every setting's premises hold (`verdictAt_local`). On one
+claim's eight verdicts, read as a vector, locality picks out exactly the
+eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and
+at every fully admissible instance each claim's verdict vector is the live
+pattern of its profile (`verdictVector_eq_live`). Read as a table of claims
+against settings, the failure relation is covered by the three condition
+rectangles, by no two once every single-condition failure occurs, and by no
+other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its
+Boolean rank is three.
 
 ## The faces of a failure
 
@@ -107,7 +127,9 @@ def withCtx (G : Growth R) : Growth (R × X) :=
 def recorded (φ : R → X → Prop) : R × X → Unit → Prop := fun p _ => φ p.1 p.2
 
 /-- A commitment to `G` gives one to the recorded growth: the committed value
-    carries the context beside the record's. -/
+    carries the context beside the record's. The lines read only its
+    function, `κ × id`; the structure serves the instances stated over a
+    deployed commitment. -/
 def Commitment.withCtx {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) :
     Commitment (withCtx (X := X) G) (Comm × X) where
   C p := (Γ.C p.1, p.2)
@@ -1212,10 +1234,10 @@ theorem growth_face {G : Growth R} {φ : R → X → Prop} (hnm : ¬ Monotone G 
 /-- **The stratum face (the reading behind Rice's theorem).** At a closed
     stratum, a claim not certifiable has no verifier with the context hidden,
     and a claim not certifiable given the context has none with the context
-    recorded: at any admissible commitment function and any reflexive reach,
-    the growth or equality. A claim not certifiable given the context is not
-    certifiable either (`certifiable_iff_det_given_at`), so it fails at all
-    four settings at the stratum. -/
+    recorded: at any commitment function the stratum computes and any
+    reflexive reach, the growth or equality. A claim not certifiable given
+    the context is not certifiable either (`certifiable_iff_det_given_at`),
+    so it fails at all four settings at the stratum. -/
 theorem stratum_face (hS : S.Closed) {eR : S.Enc R} {φ : R → X → Prop} :
     (¬ Certifiable S eR φ → ∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm)
       {reach : R → R → Prop}, S.Fn eR e C → (∀ w, reach w w) →
