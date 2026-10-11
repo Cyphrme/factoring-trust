@@ -184,6 +184,11 @@ def detClaim : Bool → Bool → Claim Entry Bool
   | false, true => stuckClaim Bool
   | false, false => unsettledClaim Bool
 
+/-- **The determined base claim has exactly its profile.** The claim
+    `detClaim g m` is determined, and its certifiability and monotonicity
+    bits are `g` and `m`: each of the four determined claims (the halting
+    claim, the empty claim, the stuck claim and the unsettled claim) fails
+    exactly the conditions its profile says. -/
 theorem detClaim_exact (g m : Bool) : Exact ⟨true, g, m⟩ (detClaim (Entry := Entry) g m) := by
   have hcg : ∀ {φ : Claim Entry Bool}, Determined φ →
       (CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ ↔
@@ -281,11 +286,11 @@ theorem baseClaim_fals (p : Profile) : ∃ w ξ, ¬ baseClaim (Entry := Entry) p
 theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
   ⟨_, baseClaim_exact p⟩
 
-/-- **The ◆ rule is best at every input, at the computable stratum.** Any
-    rule sound for ◆ there reports at most `⟨d, g, true⟩` on input
-    `⟨d, g, m⟩`, for every input: the monotone face is full there
-    (`cube_realized`), so `Factoring.once_rule_best`'s side condition always
-    holds over the log. -/
+/-- **The rule for once is best at every input, at the computable
+    stratum.** Any rule sound for the once operator there reports at most
+    `⟨d, g, true⟩` on input `⟨d, g, m⟩`, for every input: the monotone face
+    is full there (`cube_realized`), so `Factoring.once_rule_best`'s side
+    condition always holds over the log. -/
 theorem once_rule_best_computable (r : Profile → Profile)
     (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
       Holds (r p) (Factoring.once (prefixGrowth Entry) φ))

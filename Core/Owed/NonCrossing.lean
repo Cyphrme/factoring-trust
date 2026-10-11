@@ -890,10 +890,11 @@ holds of every claim's verdicts exactly when it follows from locality. -/
 def Setting.union (s s' : Setting) : Setting :=
   ⟨s.hidden || s'.hidden, s.stratum || s'.stratum, s.growth || s'.growth⟩
 
-/-- **A local verdict vector**: at every setting, `v` is true exactly when
-    it is true at each of that setting's live single-condition settings,
-    `v(s) = ⋀_{k live at s} v(only k)`. At the setting with nothing live the
-    meet is empty, so a local vector is true there. -/
+/-- **A local verdict vector, the law of the cube**: at every setting, `v`
+    is true exactly when it is true at each of that setting's live
+    single-condition settings, so `v` at `s` is the meet of `v` at
+    `Setting.only k` over the conditions `k` live at `s`. At the setting
+    with nothing live the meet is empty, so a local vector is true there. -/
 def LocalVector (v : Setting → Bool) : Prop :=
   ∀ s, v s = true ↔ ∀ k, s.liveAt k = true → v (Setting.only k) = true
 
