@@ -635,19 +635,18 @@ theorem binding_needed :
     voucher, the stratum running with the context recorded. -/
 theorem owes_iff_setting (κ : R → Comm) (φ : R → X → Prop) :
     (Cohesive (discrete R) κ →
-      (Owes S eR eX G (fun _ _ => ()) φ .determination ↔
+      (Owes S eR eX G φ .determination ↔
           ¬ Verifiable oracle () κ Eq φ)) ∧
     (S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
-      (Owes S eR eX G (fun _ _ => ()) φ .certifiability ↔
+      (Owes S eR eX G φ .certifiability ↔
         ¬ Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2)) Eq
             (recorded φ))) ∧
     (Cohesive G κ →
-      (Owes S eR eX G (fun _ _ => ()) φ .monotonicity ↔
+      (Owes S eR eX G φ .monotonicity ↔
         ¬ Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) (withCtx G).grow
           (recorded φ))) :=
-  ⟨fun hcoh => (not_congr determinedUnder_const_iff).trans
-      (not_congr (non_crossing_hidden_oracle_eq κ hcoh φ)).symm,
+  ⟨fun hcoh => (not_congr (non_crossing_hidden_oracle_eq κ hcoh φ)).symm,
     fun hS hC hcoh hEq hEqX =>
       (not_congr (non_crossing_recorded_S_eq hS κ hC hcoh hEq hEqX φ)).symm,
     fun hcoh => (not_congr (non_crossing_recorded_oracle_G κ hcoh φ)).symm⟩
@@ -683,7 +682,7 @@ def Setting.only : Factor → Setting
     and fails, at the bare record. -/
 def OwedAt (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (s : Setting) (φ : R → X → Prop)
     (k : Factor) : Prop :=
-  s.liveAt k = true ∧ Owes S eR eX G (fun _ _ => ()) φ k
+  s.liveAt k = true ∧ Owes S eR eX G φ k
 
 open Classical in
 /-- **A claim's profile at an instance**: the conditions it meets, read as
@@ -691,9 +690,9 @@ open Classical in
     met exactly when its party is not owed. -/
 noncomputable def profileOf (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X)
     (G : Growth R) (φ : R → X → Prop) : Profile :=
-  ⟨!decide (Owes S eR eX G (fun _ _ => ()) φ .determination),
-   !decide (Owes S eR eX G (fun _ _ => ()) φ .certifiability),
-   !decide (Owes S eR eX G (fun _ _ => ()) φ .monotonicity)⟩
+  ⟨!decide (Owes S eR eX G φ .determination),
+   !decide (Owes S eR eX G φ .certifiability),
+   !decide (Owes S eR eX G φ .monotonicity)⟩
 
 /-- **Verification is the absence of owed trust.** At every setting whose
     line's premises hold, a claim verifies exactly when it owes no party
@@ -707,13 +706,12 @@ theorem verdictAt_iff_nothing_owed (G : Growth R) (κ : R → Comm) (eR : S.Enc 
   constructor
   · rintro ⟨hd, hg, hm⟩ k ⟨hl, ho⟩
     cases k
-    · exact ho (determinedUnder_const_iff.mpr (hd hl))
+    · exact ho (hd hl)
     · exact ho (hg hl)
     · exact ho (hm hl)
   · intro h
     refine ⟨fun hl => ?_, fun hl => ?_, fun hl => ?_⟩
-    · exact determinedUnder_const_iff.mp
-        (Classical.byContradiction fun hn => h .determination ⟨hl, hn⟩)
+    · exact Classical.byContradiction fun hn => h .determination ⟨hl, hn⟩
     · exact Classical.byContradiction fun hn => h .certifiability ⟨hl, hn⟩
     · exact Classical.byContradiction fun hn => h .monotonicity ⟨hl, hn⟩
 
@@ -722,7 +720,7 @@ theorem verdictAt_iff_nothing_owed (G : Growth R) (κ : R → Comm) (eR : S.Enc 
 theorem owes_iff_only_fails (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (k : Factor)
     (hp : Setting.Premises G κ eR eC eX (Setting.only k)) (φ : R → X → Prop) :
-    Owes S eR eX G (fun _ _ => ()) φ k ↔ ¬ verdictAt G κ eC eX
+    Owes S eR eX G φ k ↔ ¬ verdictAt G κ eC eX
         (Setting.only k) φ := by
   rw [verdictAt_iff_nothing_owed G κ eR eC eX _ hp φ]
   constructor
@@ -1111,7 +1109,7 @@ theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (τ' : (R → X → Prop) → Factor → Prop)
     (hτ : ∀ s φ, verdictAt G κ eC eX s φ ↔ ∀ k, s.liveAt k = true → ¬ τ' φ k)
     (φ : R → X → Prop) (k : Factor) :
-    τ' φ k ↔ Owes S eR eX G (fun _ _ => ()) φ k := by
+    τ' φ k ↔ Owes S eR eX G φ k := by
   sorry
 
 /-! ## Boolean rank three: the failure relation's cover

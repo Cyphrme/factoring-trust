@@ -398,7 +398,7 @@ theorem profile_minimal_sufficient :
         (Monotone (prefixGrowth Entry) φ ↔
           Monotone (prefixGrowth Entry) ψ)) := by
     classical
-    simp [profileOf, Owes, determinedUnder_const_iff]
+    simp [profileOf, Owes]
   refine Iff.trans ?_ hprof
   refine Iff.trans ?_ hvp
   refine ⟨fun h s => ?_, fun h =>
@@ -970,7 +970,7 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
-example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : ∀ k, ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
   | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
   | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
@@ -980,7 +980,7 @@ example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcod
   | .monotonicity => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
-example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
     (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
@@ -989,7 +989,7 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     records a function of the record and the number: the witness for what the
     domain cannot record is irreducible. -/
 example (D : Type) (d : ℕ × ℕ → D) :
-    Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
       (fun _ ξ => ξ.2 = true) .determination :=
   Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
@@ -1000,13 +1000,13 @@ example (D : Type) (d : ℕ × ℕ → D) :
     witness and nothing else, since a checker given the context decides it and
     growth cannot revoke it. Certifiability under the design fails for it, and
     still no voucher is owed. -/
-example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
-    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
-    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
     ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
@@ -1027,7 +1027,7 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     every design: that some entry of the record diverges, with a bit the
     domain can record as context. -/
 example (D : Type) (d : Record ℕ × Bool → D) :
-    Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.OwesUnder Effective.computable (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (Factoring.prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
       (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
@@ -1043,7 +1043,8 @@ example (D : Type) (d : Record ℕ × Bool → D) :
 
 /-- Over the computable design that records the number, the claim that it is
     `0` is determined, so a checker given the context yields one reading the
-    designed record alone: `Owes` charges no voucher, and none is owed. -/
+    designed record alone: `OwesUnder` charges no voucher, and none is
+    owed. -/
 example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
   (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
