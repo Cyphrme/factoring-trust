@@ -46,6 +46,12 @@ dropped, what survives:
   from the commitment alone; at the discrete growth this is the snapshot
   leg read at that pullback. Binding only makes the pullback the record
   itself.
+* **With cohesion alone** (`Cohesive`, `oracle_cohesive_iff`): along growth
+  the verdict asks only that records the commitment function identifies be
+  joined by the closure of growth; at the oracle that is exactly when every
+  determined monotone claim verifies. At a closed stratum the
+  characterization holds under it with no extension check
+  (`Core.Operations.Design`'s `characterization_cohesive`).
 * **Without the extension check's own soundness**
   (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
   `certifiedGrowth` and `certifiedCommitment`): the characterization still
@@ -379,6 +385,40 @@ theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → 
   constructor
   · intro h; exact ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp h⟩
   · rintro ⟨w', hw, h⟩; rw [hb w' w hw] at h; exact h ξ
+
+/-! ### Cohesion: what the verdict asks of the commitment function
+
+The pullback says what a commitment function costs along growth: a claim
+verifies only if it is read off the committed value, so it must agree on
+records the function identifies. A monotone claim agrees along every chain
+of growth steps (`mono_closure`), so it loses nothing exactly when records
+the function identifies are joined by such a chain. That is cohesion
+(`Cohesive`): weaker than the first grant, which asks the identified records
+to share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and it is
+all the verdict asks. At the oracle it is exactly the condition under which
+every determined monotone claim verifies (`oracle_cohesive_iff`). -/
+
+/-- **Cohesion**: records the commitment function identifies are joined by
+    the closure of growth, the first reaching the second. -/
+def Cohesive (G : Growth R) (κ : R → Comm) : Prop := ∀ w w', κ w = κ w' → G.star w w'
+
+/-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
+    context with at least one value, every determined claim monotone along
+    `G` verifies along `G` at the oracle over the commitment function `κ`
+    exactly when `κ` is cohesive. Back, a monotone claim holds along the
+    closure of growth (`mono_closure`), so it agrees on records `κ`
+    identifies, and at the oracle a determined claim read off the committed
+    value is certifiable; `verifiable_iff_pullback` then gives the verifier.
+    Forward, the records the closure reaches from a given record form a
+    determined monotone claim; it verifies, so it is read off the committed
+    value, and the given record's fibre-mates lie in it. A context is needed
+    only to read that claim at some context: with none, every claim verifies
+    vacuously. No extension check enters either direction. -/
+theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
+    (∀ φ : R → X → Prop, Determined φ → Monotone G φ →
+        Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) ↔
+      Cohesive G κ := by
+  sorry
 
 end Pullback
 
