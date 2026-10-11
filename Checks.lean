@@ -34,7 +34,8 @@ absorbs or takes as given, and maps its modules in reading order.
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
    problem, a grant, or one of the four premises of admissibility, the
-   fourth used only for disjunction.
+   fourth used only for disjunction. The first grant is cohesion of the
+   commitment function along the reach.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -76,28 +77,54 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
   equality the same word is not used: that is a snapshot (`SnapshotSound`,
   written ⊢).
-* *the characterization*: `characterization`, a claim is enduring exactly
-  when it is certifiable from the record and monotone, with its snapshot leg
-  `snapshot`; no other factoring of that shape exists (`unique_fibred`).
-* *the first grant*: the commitment binds (`Binding`) and its extension
-  check is sound (`Commitment.sound`). A complete and sound check exists
-  exactly when the commitment function identifies only
-  neighbourhood-equivalent records (`commitment_iff_ker_nbhd`). Dropping
-  each face leaves a theorem:
-  without binding, verification is at the pullback along the commitment
-  function (`verifiable_iff_pullback`, `pullback_of_binding`); without the
-  extension check's soundness, the characterization holds over the relation
-  the check certifies (`certifiedGrowth`).
+* *the characterization*: over a commitment function cohesive along the
+  growth, `characterization_cohesive`, a claim is enduring exactly when it is
+  determined, certifiable given its context and monotone (in certifiable
+  form `verifiable_iff_certifiable_monotone`); its snapshot leg is `snapshot`
+  over a binding function. Over a commitment, the deployed verifier's object,
+  it is `characterization`. No other factoring of that shape exists
+  (`unique_fibred`).
+* *the first grant*: the deployed commitment function is cohesive along the
+  reach (`Cohesive`, at a setting `Setting.Grant`), which at equality is
+  binding (`cohesive_discrete_iff_binding`) and at the log is binding and
+  carrying an exact extension check alike (`prefix_cohesive_iff_binding`).
+  A commitment, whose extension check is exact, supplies it
+  (`Commitment.cohesive`); such a check exists exactly when the commitment
+  function identifies only neighbourhood-equivalent records
+  (`commitment_iff_ker_nbhd`). Without binding, verification is at the
+  pullback along the commitment function (`verifiable_iff_pullback`,
+  `pullback_of_binding`); without the extension check's soundness, the
+  deployed verifier's characterization holds over the relation the check
+  certifies (`certifiedGrowth`).
 * *the pullback*: `verifiable_iff_pullback`, along any reach and over any
   commitment function, a claim verifies exactly when it is monotone and the
   pullback along the commitment function of a claim over bare commitments
-  that is certifiable from the commitment alone.
+  that is certifiable from the commitment alone. The verifier it builds is
+  the pullback verifier (`verifiable_of_pullback`), the characterization's
+  sufficiency over a commitment function.
 * *cohesion*: `Cohesive`, records the commitment function identifies are
   joined by the closure of growth (`Growth.star`). It is what the verdict
   asks of the commitment function along growth: at the oracle, every
   determined monotone claim verifies exactly under it
   (`oracle_cohesive_iff`), and at a closed stratum the characterization
   holds under it with no extension check (`characterization_cohesive`).
+  Recording the context keeps it (`Cohesive.withCtx`), and a failure of the
+  pullback verifier exhibits a pair it breaks
+  (`noncohesive_pair_of_failure`).
+* *admissibility*: `Setting.Premises`, the grant and the verifier running
+  (`premises_iff`): the commitment function is cohesive along the setting's
+  reach (`Setting.Grant`), and at the stratum the stratum is closed,
+  computes the commitment function and decides equality of its values, and
+  of contexts once recorded (`Setting.Runs`). An instance is fully
+  admissible when every setting is (`Setting.premises_of_full`): closed,
+  computing a binding commitment function, deciding both equalities.
+* *the deployed instance*: `deployed_instance`, the commitment with an
+  extension check in the model. An exact check supplies the grant; at a
+  transitive growth, as at a log, a cohesive commitment function carries
+  one, so there the standard construction is exactly what the grant asks;
+  the anchor construction run with it accepts exactly the claim; and run
+  with the preimage-carrying check over any function, every failure carries
+  a collision the reach can tell apart.
 * *the certified relation*: `certifiedGrowth`, the relation an extension check
   actually certifies, which contains the true growth
   (`grow_le_certifiedGrowth`); a forged extension costs only monotonicity,
@@ -126,8 +153,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
-  complement of a claim's `Profile`: a claim owes exactly where its profile
-  is false. Each party owed is the failure of verification at one setting
+  complement of a claim's `Profile`, read at an instance as `profileOf`: a
+  claim owes exactly where its profile is false. Each party owed is the failure of verification at one setting
   (`owes_iff_setting`), and trust owed is a minimal sufficient statistic of
   the verdicts (`verdicts_iff_profile`,
   `Effective.Profiles.profile_minimal_sufficient`, both stated on
@@ -182,9 +209,10 @@ One entry per word the paper uses, with the Lean it names. Names are in
   true; the local vectors are exactly the eight live patterns
   (`localVector_iff`).
 * *verdict vector*: a claim's eight verdicts read as a Boolean function of
-  the settings, `fun s => decide (verdictAt Γ eC eX s φ)`; at a fully
-  admissible instance it is local, so it is one of the eight live patterns
-  (`verdicts_local_sound`).
+  the settings, `fun s => decide (verdictAt G κ eC eX s φ)`; at a fully
+  admissible instance it is the live pattern of the claim's profile
+  (`verdictVector_eq_live`), so it is local, and two claims have the same
+  vector exactly when they owe the same trust (`verdicts_iff_profile`).
 * *locality*: `Local`, a verdict relation holds at a set of limitations in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
@@ -194,10 +222,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   predicate on `Factor` classically collapses to (`Setting.ofPred`). On one
   claim's eight verdicts, read as a vector, the local vectors are exactly the
   eight live patterns of the profiles (`LocalVector`, `localVector_iff`);
-  at a fully admissible instance every claim's vector is local
-  (`verdicts_local_sound`), and at the computable stratum over the log every
-  live pattern occurs, so the lines of the representation theorem are the
-  complete theory of a claim's verdicts
+  at a fully admissible instance every claim's vector is local, and at the
+  computable stratum over the log every local vector occurs, so the verdict
+  vectors are exactly the local vectors (`Effective.Profiles.completeness`,
+  completeness as the image) and the lines of the representation theorem
+  are the complete theory of a claim's verdicts
   (`Effective.Profiles.verdicts_complete`). Each parameter moves a verdict
   (`Effective.Profiles.each_parameter_moves`).
 * *Boolean rank three*: the failure relation is covered by the three
@@ -221,9 +250,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
   the stratum and its completeness. `Verifiable` is the existence of one
   sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
   growth (`SnapshotSound`, `EnduringSound`).
-* *the commitment*: `Commitment`, the record up to mutual growth, for a
-  preorder; in general, up to neighbourhood equivalence (`ker_nbhd`,
-  `NbhdEq`).
+* *the commitment*: `Commitment`, a commitment function with an extension
+  check exact for the growth, the deployed verifier's object
+  (`deployed_instance`); it identifies records up to mutual growth, for a
+  preorder, and in general up to neighbourhood equivalence (`ker_nbhd`,
+  `NbhdEq`). The model's own premises ask only for a commitment function
+  and the grant.
 * *monimograph*: a record whose growth satisfies `ErasesNothing`.
 * *the presence claim*: `present`.
 * *co-safety*: at the log, the monotone claims are the complements of safety
@@ -395,11 +427,11 @@ moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
 problem, the theorems assume only the premises of admissibility on the
 verifier's power: that it is closed under the operations the proofs perform,
-that it admits the commitment function, and that it decides the commitment's
-extension check (read at whichever commitment a theorem uses: the discrete
-one for snapshots, the one carrying the context where the context is
-recorded); the results about disjunction assume as well that certifiability
-is closed under it. Some secondary results are stated over a narrower growth
+that it admits the commitment function, and that it decides equality of its
+values (and of contexts, where the context is recorded); the deployed
+verifier's theorems decide its extension check in place of the last. The
+results about disjunction assume as well that certifiability is closed under
+it. Some secondary results are stated over a narrower growth
 (transitive, or down-linear), and the existence results need a domain rich
 enough to exhibit them (two contexts, an alphabet that names programs). Part
 2's table classifies each hypothesis the pinned statements carry. -/

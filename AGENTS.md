@@ -24,17 +24,25 @@ is wrong for this artifact.
 
 ## Scope — the flagship
 - The one theorem: the characterization, stated once over any verifier
-  stratum closed under the operations its proof uses and any growth relation
-  (`Factoring.characterization`, with its snapshot leg `Factoring.snapshot`);
-  the oracle (`Log.characterization_oracle`) and computable
+  stratum closed under the operations its proof uses and any growth relation,
+  over a commitment function cohesive along it
+  (`Factoring.characterization_cohesive`, with its snapshot leg
+  `Factoring.snapshot`); over a commitment, the deployed verifier's object,
+  it is `Factoring.characterization`, and the oracle
+  (`Log.characterization_oracle`) and computable
   (`Effective.characterization`) strata are its instances. The polynomial
   stratum is future work, and the model says so
   (`Core/Verification/Model.lean`).
 - Corollaries: EON and EALM, as specializations of the one theorem at the log
   (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
   settings of the representation theorem (`Factoring.non_crossing`), each line
-  carrying only its own premises, at which the commitment is no fourth
-  parameter (`Factoring.verdictAt_commitment_invariant`); and the cube's
+  carrying only its own premises, at which the commitment function is no
+  fourth parameter (`Factoring.verdictAt_commitment_invariant`); completeness
+  as the image of the representation, the verdict vectors at fully
+  admissible instances being exactly the local vectors
+  (`Effective.Profiles.completeness`, with each vector the live pattern of
+  the claim's profile, `Factoring.verdictVector_eq_live`,
+  `Factoring.profileOf`); and the cube's
   three directions, one per condition (`Factoring.determination_face`,
   `Factoring.stratum_face`, `Factoring.growth_face`), where CAP and EON are
   read at determination and at growth.
@@ -108,13 +116,20 @@ is wrong for this artifact.
   closure traced admission by admission (`Evidence/Trace.lean`), and parts
   whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
   the release instance, at the computable stratum, in `Effective/Release.lean`).
-- The two grants: the commitment's extension check is sound
-  (`Factoring.Commitment.sound`), which a deployed commitment supplies by
-  binding and which collision extraction relates to computational binding
-  (`Factoring.collision_extraction_reduction`); and the verifier that runs is
-  the verifier specified. Without binding, verification is at the pullback
-  along the commitment function (`Factoring.verifiable_iff_pullback`).
-  Where a grant is unmechanized, the paper states it as prose and says so.
+- The two grants: the deployed commitment function is cohesive along the
+  reach (`Factoring.Cohesive`), binding at equality
+  (`Factoring.cohesive_discrete_iff_binding`) and at the log
+  (`Factoring.prefix_cohesive_iff_binding`); and the verifier that runs is
+  the verifier specified. Admissibility is the grant and the verifier
+  running (`Factoring.premises_iff`). The deployed object, a commitment with
+  an exact extension check, supplies the grant, and at a transitive growth,
+  as at a log, is exactly what it asks (`Factoring.deployed_instance`);
+  collision extraction relates its check to computational binding
+  (`Factoring.collision_extraction_reduction`,
+  `Factoring.enduring_sound_or_distinguishable_collision`). Without binding,
+  verification is at the pullback along the commitment function
+  (`Factoring.verifiable_iff_pullback`). Where a grant is unmechanized, the
+  paper states it as prose and says so.
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
 minimal: the full surety/build model, the deployment (eml) bridge, and the
@@ -185,7 +200,8 @@ adds its pin there. The paper's declaration appendix is generated:
 current.
 
 ## Names
-"The characterization" is the theorem (`Factoring.characterization`);
+"The characterization" is the theorem (`Factoring.characterization_cohesive`,
+over a commitment `Factoring.characterization`);
 "Factoring Trust" is the work. A claim is *enduring* when it verifies for
 good: its verification endures (`Factoring.EnduringSound`); the three *legs*
 are the necessity direction of the characterization, one per condition. The
