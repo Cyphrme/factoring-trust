@@ -221,12 +221,11 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
 
     So the verdict needs of the commitment function only cohesion along the
     closure of growth, which at the oracle it cannot do without
-    (`oracle_cohesive_iff`). The first grant, a complete and sound extension
-    check (`commitment_iff_ker_nbhd`), is what the anchor construction needs:
-    the deployed verifier reads growth through that check
-    (`characterization_given`), and the grant implies cohesion, since
-    records a commitment identifies grow into each other
-    (`Commitment.ker'`). -/
+    (`oracle_cohesive_iff`): cohesion is the first grant. A complete and
+    sound extension check (`commitment_iff_ker_nbhd`) is what the anchor
+    construction needs: the deployed verifier reads growth through that
+    check (`characterization_given`), and a commitment carrying one is
+    cohesive (`Commitment.cohesive`). -/
 theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
     {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm)
     (hC : S.Fn eR eC κ)
