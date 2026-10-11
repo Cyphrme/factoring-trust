@@ -1449,16 +1449,6 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
-info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R) (κ : R → Comm)
-  (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
-  Factoring.verdictC G κ eC eX s φ ↔ Factoring.verdictAt G κ eC eX s φ
----
-info: 'Factoring.verdictC_iff' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.verdictC_iff
-
-/--
 info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
   (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
   Factoring.Setting.Premises G κ eR eC eX s →
@@ -4454,7 +4444,6 @@ flagship_role Factoring.non_crossing_recorded_S_eq «theorem»
 flagship_role Factoring.non_crossing_recorded_oracle_G «theorem»
 flagship_role Factoring.non_crossing_recorded_oracle_eq «theorem»
 flagship_role Factoring.non_crossing «theorem»
-flagship_role Factoring.verdictC_iff «theorem»
 flagship_role Factoring.verdictAt_iff_live «theorem»
 flagship_role Factoring.verdictAt_commitment_invariant «theorem»
 flagship_role Factoring.premises_iff «theorem»

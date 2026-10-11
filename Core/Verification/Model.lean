@@ -127,8 +127,7 @@ def Stratum.DecOr (S : Stratum.{u}) : Prop :=
     S.Dec ea p → S.Dec ea q → S.Dec ea (fun a => p a ∨ q a)
 
 /-- The oracle stratum: every predicate is a verifier and every map admissible.
-    Universe-polymorphic so it can stand at any stratum's own universe
-    (`Factoring.stratAt`). -/
+    Universe-polymorphic so it can stand at any stratum's own universe. -/
 def oracle : Stratum.{u} where
   Enc _ := PUnit
   prod _ _ := PUnit.unit
