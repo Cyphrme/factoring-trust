@@ -806,6 +806,23 @@ theorem Setting.liveAt_ofPred (S : Factor → Prop) (k : Factor) :
 theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (· = k) := by
   cases k <;> simp [Setting.ofPred, Setting.only]
 
+/-- **Full admissibility meets every setting's premises.** The five
+    hypotheses (the stratum closed and computing the commitment; the
+    extension check, equality of commitments and equality of contexts
+    decided; the commitment binding) are the union of what the eight lines
+    ask, so with all of them in hand `Setting.Premises` holds at every
+    setting at once. This is the form in which locality, which quantifies
+    over every setting, asks for admissibility (`verdictAt_local`,
+    `verdicts_local_sound`). -/
+theorem Setting.premises_of_full (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (hS : S.Closed) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : Binding Γ.C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (s : Setting) :
+    Setting.Premises Γ eR eC eX eπ s :=
+  ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
     setting (`Setting.ofPred`), `verdictAt` holds at a set exactly when it
@@ -820,8 +837,7 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
     Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
       verdictAt Γ eC eX (Setting.ofPred S') φ) := by
-  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
-    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hfull := Setting.premises_of_full Γ eR eC eX eπ hS hC hVC hbind hEq hEqX
   intro S' φ
   show verdictAt Γ eC eX (Setting.ofPred S') φ ↔
     ∀ k, S' k → verdictAt Γ eC eX (Setting.ofPred (· = k)) φ
@@ -959,8 +975,7 @@ theorem verdicts_local_sound (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc
     (∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ))) ∧
     ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
       ∀ φ : R → X → Prop, f (fun s => decide (verdictAt Γ eC eX s φ)) = true := by
-  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
-    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hfull := Setting.premises_of_full Γ eR eC eX eπ hS hC hVC hbind hEq hEqX
   have hloc : ∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ)) :=
     fun φ s => by
       simpa using verdictAt_iff_each_only Γ eR eC eX eπ s (hfull _) (fun k _ => hfull _) φ
