@@ -444,8 +444,9 @@ theorem verdictAt_commitment_invariant {Comm₁ Comm₂ : Type}
     (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof) (s : Setting)
     (hp₁ : Setting.Premises Γ₁ eR e₁ eX eπ₁ s) (hp₂ : Setting.Premises Γ₂ eR e₂ eX eπ₂ s)
     (φ : R → X → Prop) :
-    verdictAt Γ₁ e₁ eX s φ ↔ verdictAt Γ₂ e₂ eX s φ := by
-  sorry
+    verdictAt Γ₁ e₁ eX s φ ↔ verdictAt Γ₂ e₂ eX s φ :=
+  (verdictAt_iff_live Γ₁ eR e₁ eX eπ₁ s hp₁ φ).trans
+    (verdictAt_iff_live Γ₂ eR e₂ eX eπ₂ s hp₂ φ).symm
 
 /-! ## Admissibility: the verifier runs, and every trivialization it applies
     is available
@@ -897,7 +898,43 @@ theorem localVector_iff (v : Setting → Bool) :
     (∀ p : Profile, (v = fun s => s.live p) →
       p = ⟨v (Setting.only .determination), v (Setting.only .certifiability),
         v (Setting.only .monotonicity)⟩) := by
-  sorry
+  have hF : ∀ P : Factor → Prop,
+      (∀ k, P k) ↔ P .determination ∧ P .certifiability ∧ P .monotonicity :=
+    fun P => ⟨fun h => ⟨h _, h _, h _⟩, fun ⟨a, b, c⟩ k => by cases k <;> assumption⟩
+  have live_local : ∀ p : Profile, LocalVector fun s => s.live p := by
+    intro p s
+    obtain ⟨h, st, g⟩ := s
+    obtain ⟨d, c, m⟩ := p
+    cases h <;> cases st <;> cases g <;> cases d <;> cases c <;> cases m <;>
+      simp [Setting.live, Setting.liveAt, Setting.only, hF]
+  have ii : LocalVector v ↔ ∃ p : Profile, v = fun s => s.live p := by
+    refine ⟨fun hv => ⟨⟨v (Setting.only .determination), v (Setting.only .certifiability),
+      v (Setting.only .monotonicity)⟩, funext fun s => ?_⟩, fun ⟨p, hp⟩ => hp ▸ live_local p⟩
+    obtain ⟨h, st, g⟩ := s
+    have := hv ⟨h, st, g⟩
+    refine Bool.eq_iff_iff.2 ?_
+    cases h <;> cases st <;> cases g <;>
+      simp_all [Setting.live, Setting.liveAt, Setting.only, and_assoc]
+  refine ⟨⟨fun hv => ?_, fun ⟨hz, hu⟩ => ?_⟩, ii, fun p hp => ?_⟩
+  · obtain ⟨p, rfl⟩ := ii.1 hv
+    refine ⟨by simp [Setting.live], fun s s' => ?_⟩
+    obtain ⟨h, st, g⟩ := s
+    obtain ⟨h', st', g'⟩ := s'
+    obtain ⟨d, c, m⟩ := p
+    cases h <;> cases st <;> cases g <;> cases h' <;> cases st' <;> cases g' <;> cases d <;>
+      cases c <;> cases m <;> simp [Setting.live, Setting.union]
+  · refine ii.2 ⟨⟨v (Setting.only .determination), v (Setting.only .certifiability),
+      v (Setting.only .monotonicity)⟩, funext fun s => ?_⟩
+    have h1 := hu ⟨true, false, false⟩ ⟨false, true, false⟩
+    have h2 := hu ⟨true, false, false⟩ ⟨false, false, true⟩
+    have h3 := hu ⟨false, true, false⟩ ⟨false, false, true⟩
+    have h4 := hu ⟨true, true, false⟩ ⟨false, false, true⟩
+    obtain ⟨h, st, g⟩ := s
+    cases h <;> cases st <;> cases g <;>
+      simp_all [Setting.live, Setting.only, Setting.union]
+  · subst hp
+    obtain ⟨d, c, m⟩ := p
+    simp [Setting.only, Setting.live]
 
 open Classical in
 /-- **Every claim's verdict vector is local, at every fully admissible
@@ -922,7 +959,15 @@ theorem verdicts_local_sound (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc
     (∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ))) ∧
     ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
       ∀ φ : R → X → Prop, f (fun s => decide (verdictAt Γ eC eX s φ)) = true := by
-  sorry
+  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
+    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hloc : ∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ)) :=
+    fun φ s => by
+      simpa using verdictAt_iff_each_only Γ eR eC eX eπ s (hfull _) (fun k _ => hfull _) φ
+  refine ⟨hloc, fun f hf φ => ?_⟩
+  obtain ⟨p, hp⟩ := (localVector_iff _).2.1.1 (hloc φ)
+  rw [hp]
+  exact hf p
 
 /-! ## Boolean rank three: the failure relation's cover
 
