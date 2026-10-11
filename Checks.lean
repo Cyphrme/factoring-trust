@@ -344,15 +344,6 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *struck*: `Evidence.Struck`, an admitted refutation of a
   part whose closure is defeasible — by transposition, a refutation of an
   entailed step indicts the presumptions beneath it.
-* *sealed*: `Evidence.Sealed`, some part of the closure is such a
-  presumption — one whose label nothing refutes (`Evidence.sealedPart`).
-  It is never refuted, at any record, so it cannot be made strikeable by
-  any further evidence (`Evidence.sealedPart_never_refuted`). Past the
-  provenance threshold, a part is strikeable by further evidence exactly
-  when some label refutes it: the policy cannot seal
-  (`Evidence.strikeable_iff_of_provenanceThreshold`). `Evidence.sealedB_iff`
-  decides it relative to a domain's own channel decider, whose coherence
-  the domain proves.
 * *the fault-free core*: `Evidence.core`, the greatest sub-list of roots
   with everything beneath it passing a per-part check
   (`Evidence.core_faultFree`, `Evidence.core_greatest`); stated for the
@@ -3815,21 +3806,6 @@ info: 'Evidence.strikes_or_contradicts' depends on axioms: [propext, Classical.c
 #flagship Evidence.strikes_or_contradicts
 
 /--
-info: @Evidence.strikeable_iff_of_provenanceThreshold : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
-  (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) [inst : DecidableEq Label] (wellFormed : Payload → Bool)
-  {σ : Evidence.EvidenceRecord Signer Label} {as : List (Evidence.Node Payload)},
-  Evidence.ProvenanceThreshold wellFormed labelOf P σ as →
-    ∀ {i : ℕ} {p : Payload} {xs : List (Evidence.Node Payload)},
-      Evidence.Node.derived i p xs ∈ Evidence.parts as →
-        ((∃ σ', Factoring.Incl σ σ' ∧ Evidence.refuted labelOf P refutes σ' (Evidence.Node.derived i p xs) = true) ↔
-          ∃ l, refutes l (labelOf p) = true)
----
-info: 'Evidence.strikeable_iff_of_provenanceThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.strikeable_iff_of_provenanceThreshold
-
-/--
 info: @Evidence.identified_no_naming_fault : ∀ {Payload : Type} [inst : DecidableEq Payload]
   {as : List (Evidence.Node Payload)},
   Evidence.Identified as →
@@ -3856,18 +3832,6 @@ info: 'Evidence.inflated_anti' depends on axioms: [propext, Classical.choice, Qu
 #flagship Evidence.inflated_anti
 
 /--
-info: @Evidence.sealedB_iff : ∀ {Payload Label : Type} (defeasibleStep : Payload → Bool) (labelOf : Payload → Label)
-  (refutes : Label → Label → Bool) (open_ : Label → Bool),
-  (∀ (x : Label), open_ x = true ↔ ∃ l, refutes l x = true) →
-    ∀ (m : Evidence.Node Payload),
-      Evidence.sealedB defeasibleStep labelOf open_ m = true ↔ Evidence.sealedPart defeasibleStep labelOf refutes m
----
-info: 'Evidence.sealedB_iff' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Evidence.sealedB_iff
-
-/--
 info: @Evidence.core_greatest : ∀ {Payload : Type} (ok : Evidence.Node Payload → Bool) {as bs : List (Evidence.Node Payload)},
   bs ⊆ as → Evidence.AllParts (fun m ↦ ok m = true) bs → bs ⊆ Evidence.core ok as
 ---
@@ -3875,17 +3839,6 @@ info: 'Evidence.core_greatest' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.core_greatest
-
-/--
-info: @Evidence.sealedPart_never_refuted : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
-  (labelOf : Payload → Label) (P : Evidence.Policy Signer) (refutes : Label → Label → Bool) {m : Evidence.Node Payload},
-  Evidence.sealedPart defeasibleStep labelOf refutes m →
-    ∀ (σ : Evidence.EvidenceRecord Signer Label), Evidence.refuted labelOf P refutes σ m = false
----
-info: 'Evidence.sealedPart_never_refuted' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.sealedPart_never_refuted
 
 /--
 info: @Evidence.core_faultFree : ∀ {Payload : Type} (ok : Evidence.Node Payload → Bool) (as : List (Evidence.Node Payload)),
@@ -4843,12 +4796,9 @@ flagship_role Evidence.bounded_never_struck «theorem»
 flagship_role Evidence.admission_kept corollary
 flagship_role Evidence.bounded_admission_kept corollary
 flagship_role Evidence.strikes_or_contradicts «theorem»
-flagship_role Evidence.strikeable_iff_of_provenanceThreshold «theorem»
 flagship_role Evidence.identified_no_naming_fault «theorem»
 flagship_role Evidence.inflated_anti «theorem»
-flagship_role Evidence.sealedB_iff «theorem»
 flagship_role Evidence.core_greatest «theorem»
-flagship_role Evidence.sealedPart_never_refuted «theorem»
 flagship_role Evidence.core_faultFree «theorem»
 flagship_role Evidence.accommodated_mono «theorem»
 flagship_role Evidence.collision_not_union_closed «theorem»

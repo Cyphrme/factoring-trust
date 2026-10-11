@@ -2,7 +2,7 @@ import Evidence.Grounding
 import Evidence.Partition
 
 /-!
-# Evidence — Premises: the step's mode, the two classes, strikes and the seal
+# Evidence — Premises: the step's mode, the two classes, strikes
 
 `parts as` is the spine: every condition a whole closure must meet below
 is a ∀-test over it (`AllParts`), and every fault is an ∃-test over it,
@@ -34,13 +34,6 @@ vanishes: it strikes or it contradicts (`strikes_or_contradicts`).
 not among the faults of `Evidence.Faults`: a contradiction says that some
 given, some step's declared mode or the refuter is wrong without saying
 which, so it charges no defect to the presentation.
-
-**The seal.** A presumption whose label nothing refutes is sealed
-(`Sealed`); it is never refuted, at any record, and so cannot be made
-strikeable by any further evidence (`sealedPart_never_refuted`). Past
-the provenance threshold, a part is strikeable by some larger record
-exactly when some label refutes it: the policy cannot seal
-(`strikeable_iff_of_provenanceThreshold`).
 
 A part cannot contain itself — acyclicity is `Node`'s own shape
 (`Evidence.Node`) — so "rests on itself" can only mean sharing a *name*
@@ -287,63 +280,6 @@ theorem strikes_or_contradicts [DecidableEq Label] (wellFormed : Payload → Boo
       (provenanceThreshold_of_mem wellFormed labelOf P σ₀ hp hm) with hb | hd
   · exact Or.inr ⟨m, hm, hr, hb⟩
   · exact Or.inl ⟨m, hm, hr, hd⟩
-
-/-! ## The seal -/
-
-/-- **The lock**: a presumption whose label nothing refutes. -/
-def sealedPart : Node Payload → Prop
-  | .ground .. => False
-  | .derived _ p _ => defeasibleStep p = true ∧ ∀ l, refutes l (labelOf p) = false
-
-/-- **Sealed**: some part of the closure is locked. -/
-def Sealed (as : List (Node Payload)) : Prop := SomePart (sealedPart defeasibleStep labelOf refutes) as
-
-/-- A sealed part is never refuted, at any evidence record. -/
-theorem sealedPart_never_refuted {m : Node Payload}
-    (hs : sealedPart defeasibleStep labelOf refutes m) (σ : EvidenceRecord Signer Label) :
-    refuted labelOf P refutes σ m = false := by
-  cases m with
-  | ground => exact hs.elim
-  | derived i p xs =>
-    cases hr : refuted labelOf P refutes σ (.derived i p xs)
-    · rfl
-    · obtain ⟨e, -, he⟩ := List.any_eq_true.mp hr
-      cases e with
-      | vouch s t l =>
-        simp only [Bool.and_eq_true] at he
-        rw [hs.2 l] at he
-        exact absurd he.2 Bool.false_ne_true
-      | corroboration => exact absurd he Bool.false_ne_true
-
-/-- **The policy cannot seal**: past the provenance threshold, a part is
-    strikeable by some larger evidence record exactly when some label
-    refutes it — no admission policy can seal a part the channel leaves
-    open. -/
-theorem strikeable_iff_of_provenanceThreshold [DecidableEq Label] (wellFormed : Payload → Bool)
-    {σ : EvidenceRecord Signer Label} {as : List (Node Payload)}
-    (hp : ProvenanceThreshold wellFormed labelOf P σ as)
-    {i : Nat} {p : Payload} {xs : List (Node Payload)} (hm : Node.derived i p xs ∈ parts as) :
-    (∃ σ', Incl σ σ' ∧ refuted labelOf P refutes σ' (Node.derived i p xs) = true) ↔
-      ∃ l, refutes l (labelOf p) = true := by
-  constructor
-  · rintro ⟨σ', -, hr⟩
-    obtain ⟨e, -, he⟩ := List.any_eq_true.mp hr
-    cases e with
-    | vouch s t l =>
-      simp only [Bool.and_eq_true] at he
-      exact ⟨l, he.2⟩
-    | corroboration => simp at he
-  · rintro ⟨l, hl⟩
-    obtain ⟨i', p', xs', he, hest⟩ := hp _ hm rfl
-    cases he
-    simp only [established, Bool.and_eq_true, List.any_eq_true] at hest
-    obtain ⟨-, e, -, he⟩ := hest
-    cases e with
-    | vouch s t l' =>
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at he
-      refine ⟨σ ++ [Item.vouch s i l], fun x hx => List.mem_append_left _ hx, ?_⟩
-      simp [refuted, he.1.1, hl]
-    | corroboration => simp at he
 
 end Evidence
 
