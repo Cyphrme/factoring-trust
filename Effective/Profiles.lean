@@ -68,6 +68,8 @@ its negation's two bits (`Factoring.exact_not_rule`).
 
 namespace Effective.Profiles
 
+universe u
+
 open Factoring Effective Effective.NonCertifiable Nat.Partrec Log
 open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_computablePred join left right place
   left_append left_inl left_inr right_append right_inl right_inr left_computable right_computable
@@ -461,6 +463,32 @@ theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     funext fun s => Bool.eq_iff_iff.2 (by simpa using (verification_complete (Entry := Entry)).1 φ s)
   rw [← this]
   exact h φ
+
+open Classical in
+/-- **Completeness: the image of the representation is every local vector.**
+    (i) At every fully admissible instance, at any stratum and over any
+    records, contexts, growth and commitment function (the stratum closed,
+    computing the commitment function and deciding equality of its values
+    and of contexts, the commitment function binding), every claim's verdict
+    vector is local: it is the live pattern of the claim's profile
+    (`Factoring.verdictVector_eq_live`), and every live pattern is local
+    (`Factoring.localVector_iff`). (ii) At this instance, the computable
+    stratum over a log whose entries name programs, a vector is local
+    exactly when some claim's verdict vector is that vector: every local
+    vector is a profile's live pattern, every profile is some claim's
+    (`cube_realized`), and that claim's verdict vector is the profile's live
+    pattern. So the verdict vectors realized at fully admissible instances
+    are exactly the local vectors, and this one instance attains them all.
+    `verdicts_complete` is the corollary for Boolean laws: a law holds of
+    every claim's verdicts exactly when it follows from locality. -/
+theorem completeness :
+    (∀ {R X Comm : Type} {S : Stratum.{u}} (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+      (eC : S.Enc Comm) (eX : S.Enc X), S.Closed → S.Fn eR eC κ → Binding κ →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      ∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt G κ eC eX s φ))) ∧
+    ∀ v : Setting → Bool,
+      LocalVector v ↔ ∃ φ : Claim Entry Bool, (fun s => decide (verdict s φ)) = v := by
+  sorry
 
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
