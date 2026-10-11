@@ -35,7 +35,8 @@ contexts an explicit separating pair `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`.
 
 Part 1, when a claim is enduring:
 * `Core.Verification.Model` — the model: records with a reflexive growth
-  relation, a commitment to it, a stratum, a claim; the three conditions
+  relation, a commitment function, a stratum, a claim, and the deployed
+  commitment (`Commitment`); the three conditions
   (`Determined`, `Certifiable`, `Monotone`) and certifiability given the
   context; the closure of growth (`Growth.star`), along which a monotone
   claim stays true (`mono_closure`); the scheme (`Scheme`), its soundness
@@ -45,9 +46,12 @@ Part 1, when a claim is enduring:
   since `Stratum` encodes pairs, not sums.
 * `Core.Verification.Characterization` — determination from the record
   (`Certifiable.determined`), the collapse (`Verifiable.collapse`) and its
-  three readings, Write-once (`writeOnce_iff`), the characterization
-  (`characterization`) and its snapshot leg (`snapshot`), certifiability at
-  the oracle (`oracle_certifiable_iff`), and the uniqueness of the factoring
+  three readings, Write-once (`writeOnce_iff`), the pullback
+  (`verifiable_iff_pullback`), cohesion, the first grant (`Cohesive`,
+  `oracle_cohesive_iff`), the snapshot leg (`snapshot`), the anchor
+  construction and the characterization over a commitment
+  (`enduringVerifier`, `characterization`), certifiability at the oracle
+  (`oracle_certifiable_iff`), and the uniqueness of the factoring
   (`unique_fibred`).
 * `Core.Verification.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
@@ -55,18 +59,22 @@ Part 1, when a claim is enduring:
 
 Part 2, why the model is what it is:
 * `Core.Parameters.Signature` — the component table: each component of the
-  model forced, absorbed, a setting, a clause of the problem, a grant, or one
-  of the four premises of admissibility, named there once.
+  model forced, absorbed, a setting, a clause of the problem, the first
+  grant, or a clause of the verifier's running, with admissibility named
+  there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
   `Commitment.ker'`), binding where growth separates records by their
   neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
-  antisymmetric) and from uniform soundness (`binding_forced_of_uniform_soundness`), what erasing growth costs
-  (`snapshot_needs_binding`), and collision extraction.
+  antisymmetric) and from uniform soundness
+  (`binding_forced_of_uniform_soundness`), what erasing growth costs
+  (`snapshot_needs_binding`), collision extraction, and the deployed
+  instance (`deployed_instance`).
 * `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
   characterized by Erasure (`presence_endures_iff_erases_nothing`), with
   inclusion and overwriting as its two sides.
-* `Core.Parameters.AtTheLog` — binding at the log (`prefix_commitment_binds`)
-  and incompressibility.
+* `Core.Parameters.AtTheLog` — binding at the log
+  (`prefix_commitment_binds`), where the grant is binding
+  (`prefix_cohesive_iff_binding`), and incompressibility.
 
 Part 3, what happens to a claim under operations:
 * `Core.Operations.Reindex` — reindexing along maps of records (`reindex`)
@@ -76,9 +84,10 @@ Part 3, what happens to a claim under operations:
   (`determined_iff_factors`, `monotone_iff_projUpClosed`).
 * `Core.Operations.Design` — what the record carries: determination and
   certifiability under a design, recording more (`record_more_keeps`,
-  `record_more_gains`), and certifiability as determination with
+  `record_more_gains`), certifiability as determination with
   certifiability given the context (`certifiableUnder_iff_given`,
-  `certifiable_iff_det_given_at`).
+  `certifiable_iff_det_given_at`), and the characterization in those
+  three conditions (`characterization_cohesive`).
 * `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
   (`verifiable_positive_closure`); soundness over the cube of profiles
   (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
@@ -94,15 +103,17 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.NonCrossing` — the representation theorem: the eight settings,
   each line with only its own premises (`non_crossing`), read as one law, a
   claim verifies at a setting exactly when it meets every condition live
-  there (`verdictAt_iff_live`), with the commitment no fourth parameter
-  (`verdictAt_commitment_invariant`); trust owed read off them
+  there (`verdictAt_iff_live`), admissibility being the grant and the
+  verifier running (`premises_iff`), with the commitment function no fourth
+  parameter (`verdictAt_commitment_invariant`); trust owed read off them
   (`owes_iff_setting`), the duality (`verdictAt_iff_nothing_owed`,
   `owes_iff_only_fails`, `verdictAt_iff_each_only`) and its locality
-  (`verdictAt_local`); the three conditions as a sufficient statistic
-  (`verdicts_iff_profile`); the local vectors, one claim's eight verdicts
-  (`LocalVector`, `localVector_iff`, `verdictVector_eq_live`); Boolean rank
-  three (`three_cover`, `no_two_cover`, `three_cover_unique`); and the faces
-  of a failure (`determination_face`, `stratum_face`, `growth_face`).
+  (`verdictAt_local`); the local vectors, one claim's eight verdicts
+  (`LocalVector`, `localVector_iff`, `verdictVector_eq_live`), and
+  faithfulness, the verdicts and the profile determining each other
+  (`verdicts_iff_profile`); Boolean rank three (`three_cover`,
+  `no_two_cover`, `three_cover_unique`); and the faces of a failure
+  (`determination_face`, `stratum_face`, `growth_face`).
 * `Core.Owed.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).

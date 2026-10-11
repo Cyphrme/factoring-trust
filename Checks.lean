@@ -33,9 +33,10 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, a grant, or one of the four premises of admissibility, the
-   fourth used only for disjunction. The first grant is cohesion of the
-   commitment function along the reach.
+   problem, the first grant, cohesion of the commitment function along the
+   reach, or a clause of the verifier's running; one premise more serves
+   only disjunction, and the extension check belongs to the deployed
+   instance.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -57,13 +58,15 @@ The headline rests on five modules of parts 1, 3 and 4:
 `Core.Verification.Model`, `Core.Verification.Characterization`,
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the representation theorem, and they state the
-characterization (`characterization`), the eight settings (`non_crossing`),
-its verdict form (`verdictAt_iff_live`), trust owed read off the settings
-(`owes_iff_setting`) and trust owed as what the verdicts depend on
-(`verdicts_iff_profile`, stated on the profile, the conditions met). That
-none of the three conditions can be dropped is the one fact of the headline
-proved at a reading: every profile is some claim's at the computable
-stratum (`Effective.Profiles.cube_realized`). Every other module refines or
+characterization (`characterization_cohesive`), the eight settings
+(`non_crossing`), its verdict form (`verdictAt_iff_live`), trust owed read
+off the settings (`owes_iff_setting`) and faithfulness, trust owed as what
+the verdicts depend on (`verdicts_iff_profile`, stated on the profile, the
+conditions met). The image of the representation is the one fact of the
+headline proved at a reading: at the computable stratum every live pattern
+is some claim's, so the verdict vectors are exactly the local vectors and
+none of the three conditions can be dropped
+(`Effective.Profiles.completeness`). Every other module refines or
 instantiates these. `#core_path_guard` (`Checks.CorePath`) fails the build
 when the import closure is not this list.
 
@@ -136,10 +139,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
   present one grew from satisfies the claim
   (`enduringVerifier_accepts_iff`), and is enduring-sound for a monotone
   claim (`enduringScheme_enduringSound`); at equality, over a binding
-  commitment function, it is the snapshot construction.
+  commitment function, it is the snapshot construction. It is the deployed
+  verifier: its extension check lets the claim be checked at an earlier
+  record, which is incrementality, not succinctness.
 * *the legs*: the necessity direction of the characterization, one leg per
   condition: an enduring claim is determined, certifiable where the stratum
-  is closed and admits the commitment, and monotone (`Verifiable.determined`,
+  is closed and computes the commitment function, and monotone
+  (`Verifiable.determined`,
   `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
   `Verifiable.collapse`). Neither grant enters them.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
@@ -154,11 +160,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
   complement of a claim's `Profile`, read at an instance as `profileOf`: a
-  claim owes exactly where its profile is false. Each party owed is the failure of verification at one setting
-  (`owes_iff_setting`), and trust owed is a minimal sufficient statistic of
-  the verdicts (`verdicts_iff_profile`,
-  `Effective.Profiles.profile_minimal_sufficient`, both stated on
-  `Profile`, its complement).
+  claim owes exactly where its profile is false. Each party owed is the
+  failure of verification at one setting (`owes_iff_setting`), and trust
+  owed is a minimal sufficient statistic of the verdicts
+  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
+  both stated on `Profile`, its complement).
 * *live*, *the single-condition setting*: a condition is live at a
   setting when the setting's coordinate for it is not trivial
   (`Setting.liveAt`); the setting at which only `K` is live, written
@@ -197,7 +203,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the representation theorem*: `non_crossing`, which keeps its Lean name.
   Verification at a setting is represented by the trust owed, with nothing
   owed whose condition is live there (`verdictAt_iff_nothing_owed`), and the
-  commitment is no fourth parameter at any setting
+  commitment function is no fourth parameter at any setting
   (`verdictAt_commitment_invariant`). Its eight lines are the
   observer's settings: the context hidden or recorded, the stratum or the
   oracle, the growth or equality. Its three directions (each a parallel
@@ -208,6 +214,15 @@ One entry per word the paper uses, with the Lean it names. Names are in
   values at that setting's live single-condition settings, the empty meet
   true; the local vectors are exactly the eight live patterns
   (`localVector_iff`).
+* *faithfulness*: `verdicts_iff_profile`, at a fully admissible instance
+  two claims receive the same verdict at all eight settings exactly when
+  they have the same profile; a fact of the representation, the map from
+  claims to verdict vectors, needing no instance that realizes every
+  profile.
+* *completeness*: `Effective.Profiles.completeness`, the image of that map:
+  at every fully admissible instance a claim's verdict vector is local, and
+  at the computable stratum over the log every local vector is some
+  claim's.
 * *verdict vector*: a claim's eight verdicts read as a Boolean function of
   the settings, `fun s => decide (verdictAt G κ eC eX s φ)`; at a fully
   admissible instance it is the live pattern of the claim's profile
@@ -425,10 +440,11 @@ Boundary: Incompressibility
 axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
-problem, the theorems assume only the premises of admissibility on the
-verifier's power: that it is closed under the operations the proofs perform,
-that it admits the commitment function, and that it decides equality of its
-values (and of contexts, where the context is recorded); the deployed
+problem, the theorems assume only admissibility: the first grant, that the
+commitment function is cohesive along the reach (binding along equality),
+and that the verifier runs, its power closed under the operations the
+proofs perform, computing the commitment function and deciding equality of
+its values (and of contexts, where the context is recorded); the deployed
 verifier's theorems decide its extension check in place of the last. The
 results about disjunction assume as well that certifiability is closed under
 it. Some secondary results are stated over a narrower growth

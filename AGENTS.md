@@ -37,7 +37,10 @@ is wrong for this artifact.
   (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
   settings of the representation theorem (`Factoring.non_crossing`), each line
   carrying only its own premises, at which the commitment function is no
-  fourth parameter (`Factoring.verdictAt_commitment_invariant`); completeness
+  fourth parameter (`Factoring.verdictAt_commitment_invariant`);
+  faithfulness, two claims receiving the same verdicts at a fully admissible
+  instance exactly when they have the same profile
+  (`Factoring.verdicts_iff_profile`); completeness
   as the image of the representation, the verdict vectors at fully
   admissible instances being exactly the local vectors
   (`Effective.Profiles.completeness`, with each vector the live pattern of
