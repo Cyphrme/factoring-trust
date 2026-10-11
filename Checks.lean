@@ -230,14 +230,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   admissible instance it is the live pattern of the claim's profile
   (`verdictVector_eq_live`), so it is local, and two claims have the same
   vector exactly when they owe the same trust (`verdicts_iff_profile`).
-* *locality*: `Local`, a verdict relation holds at a set of limitations in
-  force exactly when it holds at each one alone; such a relation is exactly
-  the one representable by disjointness from a fixed assignment of trust
-  owed, uniquely (`Local.represents`, `Local.represents_unique`,
-  `Local.of_represents`). The model's own `verdictAt` is local once every
-  setting's premises hold (`verdictAt_local`), read through the setting a
-  predicate on `Factor` classically collapses to (`Setting.ofPred`). On one
-  claim's eight verdicts, read as a vector, the local vectors are exactly the
+* *locality*: the model's verdicts are represented by disjointness from an
+  assignment of trust owed, and the assignment is unique
+  (`verdictAt_forced`). On one claim's eight verdicts, read as a vector, the local vectors are exactly the
   eight live patterns of the profiles (`LocalVector`, `localVector_iff`);
   at a fully admissible instance every claim's vector is local, and at the
   computable stratum over the log every local vector occurs, so the verdict
@@ -1679,83 +1674,6 @@ info: 'Factoring.verdictAt_iff_each_only' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #flagship Factoring.verdictAt_iff_each_only
-
-/--
-info: @Factoring.Local.represents : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop),
-  Factoring.Local V → ∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬Factoring.Local.owed V φ k
----
-info: 'Factoring.Local.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.Local.represents
-
-/--
-info: @Factoring.Local.represents_unique : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop) (τ : Φ → K → Prop),
-  (∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬τ φ k) → ∀ (φ : Φ) (k : K), τ φ k ↔ Factoring.Local.owed V φ k
----
-info: 'Factoring.Local.represents_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.Local.represents_unique
-
-/--
-info: @Factoring.Local.of_represents : ∀ {Φ K : Type} (V : (K → Prop) → Φ → Prop) (τ : Φ → K → Prop),
-  (∀ (S : K → Prop) (φ : Φ), V S φ ↔ ∀ (k : K), S k → ¬τ φ k) → Factoring.Local V
----
-info: 'Factoring.Local.of_represents' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Factoring.Local.of_represents
-
-/--
-info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
-  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
-  S.Closed →
-    S.Fn eR eC κ →
-      Factoring.Cohesive (Factoring.discrete R) κ →
-        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-            Factoring.Local fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
----
-info: 'Factoring.verdictAt_local' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.verdictAt_local
-
-/--
-info: @Factoring.LocalOn.represents : ∀ {Φ K : Type} {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop},
-  Factoring.LocalOn A V → ∀ {S' : K → Prop}, A S' → ∀ (φ : Φ), V S' φ ↔ ∀ (k : K), S' k → ¬¬V (fun x ↦ x = k) φ
----
-info: 'Factoring.LocalOn.represents' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.LocalOn.represents
-
-/--
-info: @Factoring.LocalOn.represents_unique : ∀ {Φ K : Type} {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
-  (τ : Φ → K → Prop),
-  (∀ (k : K), A fun x ↦ x = k) →
-    (∀ (S' : K → Prop), A S' → ∀ (φ : Φ), V S' φ ↔ ∀ (k : K), S' k → ¬τ φ k) →
-      ∀ (φ : Φ) (k : K), τ φ k ↔ ¬V (fun x ↦ x = k) φ
----
-info: 'Factoring.LocalOn.represents_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.LocalOn.represents_unique
-
-/--
-info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
-  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
-  Factoring.LocalOn
-    (fun S' ↦
-      Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.ofPred S') ∧
-        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k))
-    fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
----
-info: 'Factoring.verdictAt_localOn' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.verdictAt_localOn
 
 /--
 info: Factoring.localVector_iff : ∀ (v : Factoring.Setting → Bool),
@@ -4773,13 +4691,6 @@ flagship_role Factoring.grant_needed necessity
 flagship_role Factoring.verdictAt_iff_nothing_owed «theorem»
 flagship_role Factoring.owes_iff_only_fails «theorem»
 flagship_role Factoring.verdictAt_iff_each_only «theorem»
-flagship_role Factoring.Local.represents «theorem»
-flagship_role Factoring.Local.represents_unique «theorem»
-flagship_role Factoring.Local.of_represents «theorem»
-flagship_role Factoring.verdictAt_local «theorem»
-flagship_role Factoring.LocalOn.represents «theorem»
-flagship_role Factoring.LocalOn.represents_unique «theorem»
-flagship_role Factoring.verdictAt_localOn «theorem»
 flagship_role Factoring.localVector_iff «theorem»
 flagship_role Factoring.three_cover «theorem»
 flagship_role Factoring.no_two_cover «theorem»
