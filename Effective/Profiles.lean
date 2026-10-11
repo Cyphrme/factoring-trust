@@ -367,9 +367,9 @@ def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
     (inferInstance : Primcodable Bool) s φ
 
 /-- **A claim verifies at a setting exactly when no condition live there
-    fails**: the law of the cube (`Factoring.verdictAt_iff_live`) at the
-    computable stratum, whose premises the identity commitment meets at every
-    setting. -/
+    fails**: the representation theorem's verdict form
+    (`Factoring.verdictAt_iff_live`) at the computable stratum, whose
+    premises the identity commitment meets at every setting. -/
 theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     verdict s φ ↔
       ((s.hidden = true → Determined φ) ∧
@@ -496,10 +496,10 @@ theorem owedBits_only :
     the record frozen) and fails once only `k`'s parameter is changed
     (`Setting.only k`): the split for determination, the power for
     certifiability, the reach for monotonicity. The claim is one owing
-    exactly `k` (`owedBits_only`), read through the law of the cube
-    (`verdict_iff_live`): no condition is live at the trivial setting, and
-    only `k` is live at `Setting.only k`. One instance serves all three
-    parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
+    exactly `k` (`owedBits_only`), read through the verdict form of the
+    representation theorem (`verdict_iff_live`): no condition is live at the
+    trivial setting, and only `k` is live at `Setting.only k`. One instance
+    serves all three parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
     the commitment, this is the count: within admission the verdict is a
     function of the claim and the three parameters, and it depends on each
     of the three. The statement is existential, about this instance; it does

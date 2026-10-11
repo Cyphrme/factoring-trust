@@ -56,7 +56,7 @@ The headline rests on five modules of parts 1, 3 and 4:
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the representation theorem, and they state the
 characterization (`characterization`), the eight settings (`non_crossing`),
-the cube's law (`verdictAt_iff_live`), trust owed read off the settings
+its verdict form (`verdictAt_iff_live`), trust owed read off the settings
 (`owes_iff_setting`) and trust owed as what the verdicts depend on
 (`verdicts_iff_profile`, stated on the profile, the conditions met). That
 none of the three conditions can be dropped is the one fact of the headline
