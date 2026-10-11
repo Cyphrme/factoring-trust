@@ -28,8 +28,8 @@ commitment-function and extension-check rows).
   antisymmetry: the triad's growth separates records without being
   antisymmetric (`triadGrowth_not_antisymm`, `every_commitment_binds`).
 * **Binding, from uniform soundness.** A commitment function that admits a
-  complete and sound verifier for every record-determined claim is injective,
-  whatever the growth (`binding_forced_of_uniform_soundness`). Uniformity does
+  snapshot verifier for every determined claim is injective, whatever the
+  growth (`binding_of_uniform_snapshot`). Uniformity does
   the work: a commitment sound for some claims need not be injective, which is
   the deployed situation, a Merkle root sound for inclusion and consistency
   under collision resistance.
@@ -233,21 +233,6 @@ theorem every_commitment_binds {Comm : Type} (Γ : Commitment triadGrowth Comm) 
       | rfl
       | (exfalso; have := (hout .c); simp [triadGrowth] at this; done)
       | (exfalso; have := (hin .a); simp [triadGrowth] at this; done)) _ Γ
-
-/-! ## Binding from uniform soundness -/
-
-/-- **Binding is forced by uniform soundness.** A commitment function admitting
-    complete, sound offline verification for *every* record-determined claim is
-    injective. The separating claim is the sharpest determined one available,
-    `fun u => u = w`. -/
-theorem binding_forced_of_uniform_soundness {R Comm : Type} (Cw : R → Comm)
-    (huniform : ∀ ψ : R → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
-    ∀ w w', Cw w = Cw w' → w = w' := by
-  intro w w' hcol
-  obtain ⟨Proof, V, hcomplete, hsound⟩ := huniform (fun u => u = w)
-  obtain ⟨c, hc⟩ := hcomplete w rfl
-  exact (hsound w' c (hcol ▸ hc)).symm
 
 /-! ## Growth that may erase, where binding is not forced -/
 

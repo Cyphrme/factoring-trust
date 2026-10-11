@@ -928,16 +928,6 @@ info: 'Factoring.binding_iff_antisymm' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.binding_iff_antisymm
 
 /--
-info: @Factoring.binding_forced_of_uniform_soundness : ∀ {R Comm : Type} (Cw : R → Comm),
-  (∀ (ψ : R → Prop), ∃ Proof V, (∀ (w : R), ψ w → ∃ c, V (Cw w) c) ∧ ∀ (w : R) (c : Proof), V (Cw w) c → ψ w) →
-    ∀ (w w' : R), Cw w = Cw w' → w = w'
----
-info: 'Factoring.binding_forced_of_uniform_soundness' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.binding_forced_of_uniform_soundness
-
-/--
 info: @Factoring.certifiedGrowth : {R Comm P : Type} →
   (C : R → Comm) →
     (VC : Comm → Comm → P → Prop) →
@@ -4522,7 +4512,6 @@ flagship_role Factoring.factoring_forced «theorem»
 flagship_role Factoring.commitment_iff_ker_nbhd «theorem»
 flagship_role Factoring.binding_iff_nbhd_separates «theorem»
 flagship_role Factoring.binding_iff_antisymm «theorem»
-flagship_role Factoring.binding_forced_of_uniform_soundness «theorem»
 flagship_role Factoring.certifiedGrowth «theorem»
 flagship_role Factoring.certifiedCommitment «theorem»
 flagship_role Factoring.grow_le_certifiedGrowth «theorem»
