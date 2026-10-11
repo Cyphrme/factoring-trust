@@ -51,8 +51,8 @@ computable stratum such a language exists, its tests programs run for as
 many steps as the certificate gives
 (`Effective.Language.exact_presentation_computable`). A term whose
 calculated type is full denotes a claim that is certifiable and monotone
-(`full_endures`), the characterization's two conditions for verifying for
-good. No rule over profiles is exact, at any stratum
+(`full_endures`), the two conditions the characterization asks of an
+enduring claim. No rule over profiles is exact, at any stratum
 (`no_exact_profile_rule`): a compound may be typed below its claim's
 profile, which is why no choice of presentation is forced.
 `Effective.Profiles.no_exact_profile_rule` is this theorem's instance at
