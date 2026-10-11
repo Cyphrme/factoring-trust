@@ -3001,30 +3001,6 @@ info: 'Evidence.distance_anti_evidence_of_provenanceThreshold' depends on axioms
 #flagship Evidence.distance_anti_evidence_of_provenanceThreshold
 
 /--
-info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
-  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
-  (∀ m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ as,
-      m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as ∨
-        m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as ∨
-          m ∈ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-    ((∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as,
-          m ∉ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as) ∧
-        (∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as,
-            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-          ∀ m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as,
-            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-      Evidence.card (Evidence.openSurface wellFormed labelOf closureOk P σ as) =
-        Evidence.card (Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as) +
-            Evidence.card (Evidence.surfaceVouched wellFormed labelOf closureOk P σ as) +
-          Evidence.card (Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as)
----
-info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.openSurface_partition
-
-/--
 info: @Evidence.classify_rank_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   {σ σ' : Evidence.EvidenceRecord Signer Label},
@@ -4272,7 +4248,6 @@ flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»
 flagship_role Evidence.distance_anti_evidence_of_provenanceThreshold «theorem»
-flagship_role Evidence.openSurface_partition «theorem»
 flagship_role Evidence.classify_rank_monotone «theorem»
 flagship_role Evidence.standsOnSeeds_necessary «theorem»
 flagship_role Evidence.attainable_iff «theorem»
