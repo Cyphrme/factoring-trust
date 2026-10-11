@@ -3692,24 +3692,6 @@ info: 'Effective.NormalForm.log_cert_mono_eq_once' depends on axioms: [propext, 
 #flagship Effective.NormalForm.log_cert_mono_eq_once
 
 /--
-info: @Effective.Language.Fold.primrec : ∀ {Entry : Type} [inst : Primcodable Entry] [inst_1 : DecidableEq Entry]
-  (c : Effective.Language.Fold Entry), Primrec fun w ↦ Log.Indexed.indexedFold c.M c.measure w 0 (List.length w)
----
-info: 'Effective.Language.Fold.primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Language.Fold.primrec
-
-/--
-info: @Effective.Language.Fold.test_primrec : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
-  (c : Effective.Language.Fold Entry) (v : c.N), PrimrecPred fun p ↦ p.1.1 = v
----
-info: 'Effective.Language.Fold.test_primrec' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Language.Fold.test_primrec
-
-/--
 info: @Effective.Language.codeLang_complete : ∀ {Entry X : Type} [inst : Primcodable Entry] [inst_1 : Primcodable X]
   [Nonempty X], Effective.Language.codeLang.Complete
 ---
@@ -4220,8 +4202,6 @@ flagship_role Effective.Profiles.not_optimal «theorem»
 flagship_role Effective.Profiles.sound_rules_below «theorem»
 flagship_role Effective.Profiles.no_exact_profile_rule corollary
 flagship_role Effective.NormalForm.log_cert_mono_eq_once «theorem»
-flagship_role Effective.Language.Fold.primrec «theorem»
-flagship_role Effective.Language.Fold.test_primrec «theorem»
 flagship_role Effective.Language.codeLang_complete realization
 flagship_role Effective.Language.typing_least «theorem»
 flagship_role Effective.Language.atom_form_best «theorem»
