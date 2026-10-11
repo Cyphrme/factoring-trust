@@ -1212,17 +1212,6 @@ info: 'Factoring.and_det_summary_injective' depends on axioms: [propext, Classic
 #flagship Factoring.and_det_summary_injective
 
 /--
-info: @Factoring.and_mono_summary_injective : ∀ {R X B : Type} (G : Factoring.Growth R),
-  (∀ (w : R), ∃ w', G.grow w w' ∧ w' ≠ w) →
-    ∀ (β : (R → X → Prop) → B) (g : B → B → Prop),
-      (∀ (φ ψ : R → X → Prop), Factoring.Monotone G (Factoring.Claim.and φ ψ) ↔ g (β φ) (β ψ)) → Function.Injective β
----
-info: 'Factoring.and_mono_summary_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.and_mono_summary_injective
-
-/--
 info: @Factoring.or_det_summary_injective : ∀ {R X B : Type},
   (∃ ξ ξ', ξ ≠ ξ') →
     ∀ (β : (R → X → Prop) → B) (g : B → B → Prop),
@@ -4450,7 +4439,6 @@ flagship_role Factoring.Profile.Holds.not «theorem»
 flagship_role Factoring.conditions_stable_formers «theorem»
 flagship_role Factoring.exact_not_rule «theorem»
 flagship_role Factoring.and_det_summary_injective «theorem»
-flagship_role Factoring.and_mono_summary_injective «theorem»
 flagship_role Factoring.or_det_summary_injective «theorem»
 flagship_role Factoring.no_exact_rule «theorem»
 flagship_role Factoring.record_all_least_owed «theorem»

@@ -71,15 +71,13 @@ or `∨`; that is the next section.
 
 ## Atoms separate
 
-For `∧`, no summary of the parts determines the compound's determination or
-its monotonicity, short of remembering the claims themselves; for `∨`, the
-same holds of its determination (`and_det_summary_injective`,
-`and_mono_summary_injective`, `or_det_summary_injective`). The mechanism is
+For `∧` and for `∨`, no summary of the parts determines the compound's
+determination, short of remembering the claims themselves
+(`and_det_summary_injective`, `or_det_summary_injective`). The mechanism is
 the point claim (`pointClaim w₀ ξ₀`, true at exactly one record and
 context). Where `φ` holds there, `φ ∧ pointClaim w₀ ξ₀` is the point claim
-itself, neither determined, given a second context, nor monotone, given a
-record grown strictly from every record; where `φ` fails there, the
-conjunction is false everywhere, and so both. The compound's one bit
+itself, not determined, given a second context; where `φ` fails there, the
+conjunction is false everywhere, and so determined. The compound's one bit
 therefore reads off `φ`'s value at every record and context, and two claims
 with the same summary are equal.
 -/
@@ -382,14 +380,6 @@ theorem and_det_summary_injective {B : Type} (hnt : ∃ ξ ξ' : X, ξ ≠ ξ')
     (hg : ∀ φ ψ, Determined (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
     Function.Injective β :=
   fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_determined_iff hnt φ)
-
-/-- **Atoms separate, for the monotonicity bit of `∧`**, over any growth in
-    which every record grows into another. -/
-theorem and_mono_summary_injective {B : Type} (G : Growth R)
-    (hgrow : ∀ w, ∃ w', G.grow w w' ∧ w' ≠ w) (β : (R → X → Prop) → B) (g : B → B → Prop)
-    (hg : ∀ φ ψ, Monotone G (Claim.and φ ψ) ↔ g (β φ) (β ψ)) :
-    Function.Injective β :=
-  fun _ _ => eq_of_pointwise _ g hg (fun φ => and_pointClaim_monotone_iff G hgrow φ)
 
 /-- **Atoms separate, for the determination bit of `∨`**, by duality: `φ ∨ ψ`
     is `¬(¬φ ∧ ¬ψ)`, negation keeps determination (`not_determined_iff`), and
