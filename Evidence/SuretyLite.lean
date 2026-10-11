@@ -104,21 +104,23 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
 
 /-- **`surety_ceiling`** — the surety ceiling: the determination failure and
     the trust owed at the seeds at this domain, under the domain's own
-    `hfiber`, with the verifiable case beside them. No snapshot-sound scheme
-    exists for `bindingClaim Genuine`: the determination failure
-    (`determination_gate`). Every genesis seed in `a`'s closure stays on the
-    open surface whatever the evidence record (`Evidence.seed_mem_openSurface`
-    read at the instance), so the witness it owes is never discharged. And
+    `hfiber`, with the verifiable case beside them. No snapshot verifier
+    over any map `κ` exists for `bindingClaim Genuine`: the determination
+    failure, the determination face read at the instance
+    (`Factoring.Verifiable.determined`). Every genesis seed in `a`'s closure
+    stays on the open surface whatever the evidence record
+    (`Evidence.seed_mem_openSurface` read at the instance), so the witness
+    it owes is never discharged. And
     under `StandsOnSeeds`, every non-seed member is `derived` and carries,
     in the assumption basis, both a corroboration and a vouch for its own
     `id` (`Evidence.standsOnSeeds_carries_both_species`): the verifiable
     case. -/
-theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
+theorem surety_ceiling {Comm : Type} (κ : Record Entry → Comm)
     (Genuine : Record Entry → Context → Prop)
     (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
     (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : EvidenceRecord Signer ClassName) :
-    ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
+    ¬ Factoring.Verifiable oracle () κ Eq (bindingClaim Genuine) ∧
     (∀ m ∈ depclosure a, m.seed? = true → m ∈ openSurfaceI P σ [a]) ∧
     (StandsOnSeedsI P σ [a] → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
