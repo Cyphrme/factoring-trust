@@ -17,7 +17,7 @@ A position, after it is filled, stays filled under appending, so a claim of fini
 
 ## D.2 Window certificates and eusynopsis {.unnumbered}
 
-The boundary fixes the shape of a window certificate; its size is the summary's. An accepted certificate opens at most the cover's block count, $2\lfloor\log_2 w\rfloor+2$ for the aligned binary cover$\decl{Log.Window.windowScheme_certLen}$. Given sound openings and a monotone summary-size bound $s$, it costs at most that bound times $s$ of the window's width$\decl{Log.Window.windowScheme_certCost}$.$\claim{log-summaries}$ The summaries' sizes, for a window of width $w$:
+A certificate's *cost* is the summed sizes of its summaries; block descriptors and the opener's own proof material are not counted$\decl{Log.Window.certCost}$. The boundary fixes the shape of a window certificate; its size is the summary's. An accepted certificate opens at most the cover's block count, $2\lfloor\log_2 w\rfloor+2$ for the aligned binary cover$\decl{Log.Window.windowScheme_certLen}$. Given sound openings and a monotone summary-size bound $s$, it costs at most that bound times $s$ of the window's width$\decl{Log.Window.windowScheme_certCost}$.$\claim{log-summaries}$ The summaries' sizes, for a window of width $w$:
 
 | Claim | Summary size | |
 |:--|:--|:--|
@@ -28,7 +28,7 @@ The boundary fixes the shape of a window certificate; its size is the summary's.
 
 : Summary sizes for a window of width $w$. The median is "holistic" in Gray et al.'s sense [@gray-data-cube-1997]. {#tbl-summaries}
 
-<!-- obl:log-summaries final:proved/machine via:Log.Window.binaryCover, Log.Window.windowScheme_certLen, Log.Window.windowScheme_certCost, Log.Window.count_foldBounded, Log.Consistency.compact_foldBounded, Log.Window.list_not_foldBounded; credit gray-data-cube-1997 (the median as holistic) -->
+<!-- obl:log-summaries final:proved/machine via:Log.Window.certCost, Log.Window.binaryCover, Log.Window.windowScheme_certLen, Log.Window.windowScheme_certCost, Log.Window.count_foldBounded, Log.Consistency.compact_foldBounded, Log.Window.list_not_foldBounded; credit gray-data-cube-1997 (the median as holistic) -->
 
 Count is in: it takes $w+1 \le 2^{\lfloor\log_2 w\rfloor+1}$ answers, within the bound at $p(x)=x+1$ and $\lambda\ge 1$$\decl{Log.Window.count_foldBounded}$. The compact range is in: it holds at most $2\lfloor\log_2 w\rfloor+1$ peaks of $\lambda$ bits each, with positions fixed by the window, so at most $2^{(2\lfloor\log_2 w\rfloor+1)\lambda}$ answers$\decl{Log.Consistency.compact_foldBounded}$. The whole list is out: it takes $2^{w\lambda}$ answers, which exceeds $2^{p(\log_2 w)\lambda}$ for large $w$ at every $\lambda$. The median is out: its answers do not compose.$\claim{log-members}$
 <!-- obl:log-members final:proved/reader via:Log.Window.count_foldBounded, Log.Consistency.compact_foldBounded; verbatim from mathematician SE9 -->
