@@ -36,15 +36,15 @@ what it names. `Checks.lean` pins their output with `#guard_msgs`.
   (`Factoring.verifiable_of_pullback`). A law can rest on it, but it is not
   itself a row.
 * `halves` lists the biconditionals that state the characterization: the
-  model's own (`Factoring.characterization`, `Factoring.snapshot`), its
+  model's own over a commitment (`Factoring.characterization`), its
   computable instance (`Effective.characterization`), the list model's forms
   at the oracle (`Log.characterization_oracle`,
   `Log.endurance_iff_monotone`), and the general forms at the oracle with
   the context hidden, two of `non_crossing`'s lines
   (`Factoring.non_crossing_hidden_oracle_G` along the growth,
-  `Factoring.non_crossing_hidden_oracle_eq` along equality), and the other
-  equality lines, which restate `Factoring.snapshot` at their setting
-  (`Factoring.non_crossing_hidden_S_eq`,
+  `Factoring.non_crossing_hidden_oracle_eq` along equality), the snapshot
+  leg (`Factoring.snapshot`), and the other equality lines, which restate
+  it at their setting (`Factoring.non_crossing_hidden_S_eq`,
   `Factoring.non_crossing_recorded_S_eq`,
   `Factoring.non_crossing_recorded_oracle_eq`). Each is charged by the half
   a proof uses, and each half charges the nodes its own proof reaches, with
@@ -57,7 +57,8 @@ what it names. `Checks.lean` pins their output with `#guard_msgs`.
   characterization is `Factoring.characterization_cohesive`, in certifiable
   form `Factoring.verifiable_iff_certifiable_monotone`, proved through the
   collapse, `Factoring.verifiable_iff_pullback`; the oracle line along the
-  growth is proved the same way. Their necessity halves read the legs off
+  growth is proved the same way, and so is the snapshot leg, the certifiable
+  form at the discrete growth. Their necessity halves read the legs off
   the verifier (`Verifiable.certifiable`, `Verifiable.monotone`, and at the
   oracle `Verifiable.determined`) and charge those laws, not Write-once;
   their sufficiency halves build the pullback verifier and charge
@@ -289,8 +290,6 @@ def corollaries : Array Corollary := #[
       `Log.Calculus.full_endures] },
   { decl := `Evidence.standsOnSeeds_enduring
     corollaryOf := #[`Factoring.non_crossing_hidden_oracle_G] },
-  { decl := `Effective.Profiles.no_exact_profile_rule
-    corollaryOf := #[`Log.Calculus.no_exact_profile_rule] },
   { decl := `Effective.verifiable_iff_isOpen
     corollaryOf := #[`Factoring.non_crossing_hidden_oracle_G] },
   { decl := `Evidence.admission_kept
@@ -312,7 +311,6 @@ def halves : Array Halves :=
   let suff := #[sufficiency.name]
   let legs := #["Determination", "Certifiability", "Endurance"]
   #[{ decl := `Factoring.characterization, mp := admission, mpr := suff },
-    { decl := `Factoring.snapshot, mp := admission, mpr := suff },
     { decl := `Log.characterization_oracle, mp := admission, mpr := suff },
     { decl := `Log.endurance_iff_monotone, mp := #["Write-once"], mpr := suff },
     -- The characterization over a commitment function, cohesive along
@@ -325,6 +323,9 @@ def halves : Array Halves :=
     { decl := `Factoring.verifiable_iff_certifiable_monotone,
       mp := legs, mpr := suff },
     { decl := `Factoring.characterization_cohesive, mp := legs, mpr := suff },
+    -- The snapshot leg is the certifiable form at the discrete growth, so
+    -- its halves charge as that form's do.
+    { decl := `Factoring.snapshot, mp := legs, mpr := suff },
     -- At the oracle the necessity half reads determination and
     -- monotonicity off the verifier directly (`Verifiable.determined`,
     -- `Verifiable.monotone`).
@@ -336,9 +337,9 @@ def halves : Array Halves :=
     -- charge as it does; at the recorded oracle every claim verifies, so the
     -- necessity half there asserts nothing and charges nothing.
     { decl := `Factoring.non_crossing_hidden_S_eq,
-      mp := admission, mpr := suff },
+      mp := legs, mpr := suff },
     { decl := `Factoring.non_crossing_recorded_S_eq,
-      mp := admission, mpr := suff },
+      mp := legs, mpr := suff },
     { decl := `Factoring.non_crossing_recorded_oracle_eq,
       mp := #[], mpr := suff },
     { decl := `Effective.characterization, mp := admission, mpr := suff },

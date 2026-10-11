@@ -39,9 +39,16 @@ destination (`declDestinations`), and so are its auxiliary declarations:
 the headline `characterization_cohesive` and `certifiable_iff_det_given_at`
 go down from the design to the foundation, the commitment forms
 `characterization` and `characterization_given` go to the deployed
-instance at the given, and `record_all_least_owed` goes to the design at
-the maps. An entry whose declaration is gone, or already sits in a module
-bound for its destination, fails `#rank_guard` the same way.
+instance at the given, and `record_all_least_owed`, `OwesUnder` and
+`owesUnder_const_iff` go to the design at the maps; `Binding`,
+`cohesive_of_binding` and `cohesive_discrete_iff_binding` go to the given,
+where binding is cohesion along equality, and so do the readings of
+cohesion at the oracle (`oracle_cohesive_iff`, `cohesive_of_uniform_oracle`,
+`binding_of_uniform_snapshot`, `noncohesive_pair_of_failure`) and the
+kernel invariant (`snapshot_kernel_necessity`,
+`snapshot_eq_iff_kernel_eq`). An entry whose declaration is gone, or
+already sits in a module bound for its destination, fails `#rank_guard`
+the same way.
 
 ## The rank guard
 
@@ -164,13 +171,27 @@ def mathModule (m : Name) : Bool :=
   Checks.Roots.projectRoots.contains m.getRoot && m.getRoot != `Checks
 
 /-- Each declaration the move takes out of its module, with the module it
-    goes to (the build plan's BP10). -/
+    goes to: BP10's placements, the design-indexed trust owed with its
+    bridge, BP8.4's binding, the given's name for cohesion along equality,
+    with its two bridges, and BP2's split of the characterization's module,
+    whose readings of cohesion at the oracle go to the given. -/
 def declDestinations : Array (Name × Name) := #[
   (`Factoring.characterization_cohesive, `Core.Foundation.Characterization),
   (`Factoring.certifiable_iff_det_given_at, `Core.Foundation.Characterization),
   (`Factoring.characterization, `Core.Given.Deployed),
   (`Factoring.characterization_given, `Core.Given.Deployed),
-  (`Factoring.record_all_least_owed, `Core.Maps.Design)]
+  (`Factoring.record_all_least_owed, `Core.Maps.Design),
+  (`Factoring.OwesUnder, `Core.Maps.Design),
+  (`Factoring.owesUnder_const_iff, `Core.Maps.Design),
+  (`Factoring.Binding, `Core.Given.Cohesion),
+  (`Factoring.cohesive_of_binding, `Core.Given.Cohesion),
+  (`Factoring.cohesive_discrete_iff_binding, `Core.Given.Cohesion),
+  (`Factoring.cohesive_of_uniform_oracle, `Core.Given.Cohesion),
+  (`Factoring.oracle_cohesive_iff, `Core.Given.Cohesion),
+  (`Factoring.binding_of_uniform_snapshot, `Core.Given.Cohesion),
+  (`Factoring.noncohesive_pair_of_failure, `Core.Given.Cohesion),
+  (`Factoring.snapshot_kernel_necessity, `Core.Given.Cohesion),
+  (`Factoring.snapshot_eq_iff_kernel_eq, `Core.Given.Cohesion)]
 
 /-- The declaration-level destination of `n`: that of the entry naming it
     or the declaration it is auxiliary to. -/
