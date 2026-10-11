@@ -31,7 +31,11 @@ starts or stops using a law fails the build.
   `Log.snapshot_oracle`, `Log.endurance_iff_monotone`), and the
   general forms at the oracle with the context hidden, two of
   `non_crossing`'s lines (`Factoring.non_crossing_hidden_oracle_G` along the
-  growth, `Factoring.non_crossing_hidden_oracle_eq` along equality). Each is
+  growth, `Factoring.non_crossing_hidden_oracle_eq` along equality), and the
+  other equality lines, which restate `Factoring.snapshot` at their setting
+  (`Factoring.non_crossing_hidden_S_eq`,
+  `Factoring.non_crossing_recorded_S_eq`,
+  `Factoring.non_crossing_recorded_oracle_eq`). Each is
   charged by the half a proof uses, and each half charges the nodes its own
   proof reaches, with Determination wherever the statement asserts
   certifiability, since certifiability entails determination
@@ -210,6 +214,12 @@ def halves : Array Halves :=
     { decl := ``Factoring.non_crossing_hidden_oracle_G, mp := #["Determination", "Endurance"],
       mpr := suff },
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
+    -- The other equality lines restate `snapshot` at their setting, so they
+    -- charge as it does; at the recorded oracle every claim verifies, so the
+    -- necessity half there asserts nothing and charges nothing.
+    { decl := ``Factoring.non_crossing_hidden_S_eq, mp := admission, mpr := suff },
+    { decl := ``Factoring.non_crossing_recorded_S_eq, mp := admission, mpr := suff },
+    { decl := ``Factoring.non_crossing_recorded_oracle_eq, mp := #[], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
     -- claim as determined uses `Certifiable.determined`, building a checker

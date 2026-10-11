@@ -4525,13 +4525,13 @@ flagship_tags Factoring.record_all_least_owed foundation law
 flagship_tags Factoring.Cohesive.withCtx foundation «example»
 flagship_tags Factoring.cohesive_withCtx_iff foundation «example»
 flagship_tags Factoring.Stratum.Closed.dec_eq_prod foundation «example»
-flagship_tags Factoring.non_crossing_hidden_S_eq foundation «example»
+flagship_tags Factoring.non_crossing_hidden_S_eq foundation law
 flagship_tags Factoring.non_crossing_hidden_oracle_G foundation law
 flagship_tags Factoring.non_crossing_hidden_oracle_eq foundation law
 flagship_tags Factoring.non_crossing_recorded_S_G foundation «example»
-flagship_tags Factoring.non_crossing_recorded_S_eq foundation «example»
+flagship_tags Factoring.non_crossing_recorded_S_eq foundation law
 flagship_tags Factoring.non_crossing_recorded_oracle_G foundation «example»
-flagship_tags Factoring.non_crossing_recorded_oracle_eq foundation «example»
+flagship_tags Factoring.non_crossing_recorded_oracle_eq foundation law
 flagship_tags Factoring.non_crossing foundation «example»
 flagship_tags Factoring.verdictC_iff foundation «example»
 flagship_tags Factoring.verdictAt_iff_live foundation «example»
@@ -4803,7 +4803,7 @@ foundation example Core.Operations.Connectives: 4
 foundation example Core.Operations.Design: 6
 foundation example Core.Owed.AtTheLog: 2
 foundation example Core.Owed.DesignReduction: 5
-foundation example Core.Owed.NonCrossing: 34
+foundation example Core.Owed.NonCrossing: 31
 foundation example Core.Owed.Repairs: 14
 foundation example Core.Parameters.AtTheLog: 1
 foundation example Core.Parameters.Commitment: 6
@@ -4823,7 +4823,7 @@ foundation law Core.Carrying.Image: 2
 foundation law Core.Operations.AtTheLog: 1
 foundation law Core.Operations.Connectives: 4
 foundation law Core.Operations.Design: 2
-foundation law Core.Owed.NonCrossing: 2
+foundation law Core.Owed.NonCrossing: 5
 foundation law Core.Owed.Owes: 1
 foundation law Core.Owed.Repairs: 3
 foundation law Core.Parameters.AtTheLog: 2
