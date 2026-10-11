@@ -52,7 +52,18 @@ theorem prefix_commitment_binds {Comm : Type}
 theorem prefix_cohesive_iff_binding {Comm : Type} (κ : Record Entry → Comm) :
     (Cohesive (prefixGrowth Entry) κ ↔ Binding κ) ∧
       (Binding κ ↔ ∃ Γ : Commitment (prefixGrowth Entry) Comm, Γ.C = κ) := by
-  sorry
+  have hext : ∀ {w w' : Record Entry}, (prefixGrowth Entry).star w w' → w ⊑ w' := by
+    intro w w' h
+    induction h with
+    | refl => exact ext_refl _
+    | tail _ hg ih => exact ext_trans ih hg
+  refine ⟨⟨fun h w w' e => ext_antisymm (hext (h w w' e)) (hext (h w' w e.symm)),
+    cohesive_of_binding _⟩, ⟨fun hb => ?_, ?_⟩⟩
+  · refine (commitment_iff_ker_nbhd _ κ).mpr fun w w' e => ?_
+    obtain rfl := hb w w' e
+    exact ⟨fun _ => Iff.rfl, fun _ => Iff.rfl⟩
+  · rintro ⟨Γ, rfl⟩
+    exact prefix_commitment_binds Γ
 
 /-! ## Incompressibility — binding's price, mechanized
 
