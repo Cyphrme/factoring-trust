@@ -135,8 +135,7 @@ the model's own condition, which closure meets (`closedClaim_monotone`).
   generate.
 * `Evidence.Claim` — closure as a claim of the model: monotone
   (`closedClaim_monotone`), not determined while the part is the context
-  (`closedClaim_not_determined`), enduring for a fixed part
-  (`closed_fixed_verifiable`); and a vouch's warrant, Refutation over the
+  (`closedClaim_not_determined`); and a vouch's warrant, Refutation over the
   evidence record (`vouch_refutation_verifiable`).
 * `Evidence.Distinct` — counting parts rather than paths.
 * `Evidence.Accounting` — `openSurface`, `basis`, `StandsOnSeeds`,

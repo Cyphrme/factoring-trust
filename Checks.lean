@@ -3232,18 +3232,6 @@ info: 'Evidence.closedClaim_monotone' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.closedClaim_monotone
 
 /--
-info: @Evidence.closed_fixed_verifiable : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] {Context Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.inclGrowth (Evidence.Item Signer Label)) Comm) (wellFormed : Payload → Bool)
-  (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer) (m : Evidence.Node Payload),
-  Factoring.Verifiable Factoring.oracle () Γ.C (Factoring.inclGrowth (Evidence.Item Signer Label)).grow fun σ x ↦
-    Evidence.closedClaim wellFormed labelOf closureOk P σ m
----
-info: 'Evidence.closed_fixed_verifiable' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.closed_fixed_verifiable
-
-/--
 info: @Evidence.standsOnSeeds_enduring : ∀ {Payload Label Signer : Type}
   [inst : DecidableEq Label] {X : Type}
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk :
@@ -4731,7 +4719,6 @@ flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
 flagship_role Evidence.corroboration_not_graded «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
-flagship_role Evidence.closed_fixed_verifiable «theorem»
 flagship_role Evidence.vouch_refutation_verifiable «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
