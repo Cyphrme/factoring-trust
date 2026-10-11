@@ -52,7 +52,9 @@ them.
 Read setting by setting, the eight lines are one law: a claim verifies at a
 setting (`verdictAt`) exactly when it meets every condition live there
 (`verdictAt_iff_live`), each setting carrying only its line's premises
-(`Setting.Premises`). The three conditions are then a sufficient statistic of
+(`Setting.Premises`). That right side names no commitment, so two
+commitments admissible at a setting give every claim the same verdict there
+(`verdictAt_commitment_invariant`). The three conditions are then a sufficient statistic of
 verification: two claims receive the same verdict at all eight settings
 exactly when they have the same profile (`verdicts_iff_profile`). That every profile occurs, so that
 none of the three can be dropped, is a fact of the computable stratum
@@ -60,7 +62,7 @@ none of the three can be dropped, is a fact of the computable stratum
 
 ## Duality, locality, and rank three
 
-Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
+Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). On one claim's eight verdicts, read as a vector, locality picks out exactly the eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and at every fully admissible instance each claim's verdict vector is one of them (`verdicts_local_sound`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
 
 ## The faces of a failure
 
@@ -424,6 +426,27 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
   · obtain ⟨hS, hC⟩ := p1 rfl
     exact ((non_crossing_hidden_S_G hS Γ eπ hC (p2 rfl rfl) φ).trans
       (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans (by simp [and_assoc])
+
+/-- **The commitment is not a parameter, at every setting.** Two commitments
+    to the same growth `G`, each admissible at the setting `s` (each meets
+    `s`'s premises, with its own encodings), give every claim the same
+    verdict there. The law of the cube (`verdictAt_iff_live`) rewrites each
+    side to the conditions live at `s`, and that right side reads the claim,
+    the stratum, the encodings of the record and the context, and the
+    growth, never the commitment. This is `verdict_commitment_invariant` and
+    `verdict_commitment_invariant_eq` carried to all eight settings at once,
+    the recorded-context lines included: with the stratum, the encodings
+    and the growth fixed, the verdict among admissible commitments is a
+    function of the claim and the setting alone. -/
+theorem verdictAt_commitment_invariant {Comm₁ Comm₂ : Type}
+    (Γ₁ : Commitment G Comm₁) (Γ₂ : Commitment G Comm₂) (eR : S.Enc R)
+    (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂) (eX : S.Enc X)
+    (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof) (s : Setting)
+    (hp₁ : Setting.Premises Γ₁ eR e₁ eX eπ₁ s) (hp₂ : Setting.Premises Γ₂ eR e₂ eX eπ₂ s)
+    (φ : R → X → Prop) :
+    verdictAt Γ₁ e₁ eX s φ ↔ verdictAt Γ₂ e₂ eX s φ :=
+  (verdictAt_iff_live Γ₁ eR e₁ eX eπ₁ s hp₁ φ).trans
+    (verdictAt_iff_live Γ₂ eR e₂ eX eπ₂ s hp₂ φ).symm
 
 /-! ## Admissibility: the verifier runs, and every trivialization it applies
     is available
@@ -822,6 +845,129 @@ theorem verdictAt_localOn (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Co
     (fun k hl => hk k ((Setting.liveAt_ofPred S' k).mpr hl)) φ]
   refine forall_congr' fun k => ?_
   rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
+
+/-! ### Local vectors
+
+`Local` is locality of a relation between sets of limitations and claims.
+One claim's verdicts, read at the eight settings, are a vector
+`v : Setting → Bool`, and locality reads on it directly: `v` is local when
+its value at each setting is the meet of its values at that setting's live
+single-condition settings, the empty meet true (`LocalVector`).
+Equivalently, `v` is true at the setting with nothing live and turns a union
+of settings (`Setting.union`) into a conjunction; and the local vectors are
+exactly the eight live patterns `s ↦ s.live p`, one per profile `p`, the
+profile read off `v` at the three single-condition settings
+(`localVector_iff`). A profile is the set of conditions met, so `s.live p`
+is true exactly when no condition `p` fails is live at `s`: it is the
+vector `[T ∩ s = ∅]` for `T` the trust owed, the complement of `p`.
+
+At every fully admissible instance each claim's verdict vector is local, so
+a Boolean statement about the eight verdicts that holds at every live
+pattern holds of every claim (`verdicts_local_sound`). At the computable
+stratum over the log every live pattern is some claim's, so the converse
+holds there too (`Effective.Profiles.verdicts_complete`): a Boolean law
+holds of every claim's verdicts exactly when it follows from locality. -/
+
+/-- The union of two settings: a coordinate is live in `s.union s'` when it
+    is live in `s` or in `s'`. -/
+def Setting.union (s s' : Setting) : Setting :=
+  ⟨s.hidden || s'.hidden, s.stratum || s'.stratum, s.growth || s'.growth⟩
+
+/-- **A local verdict vector**: at every setting, `v` is true exactly when
+    it is true at each of that setting's live single-condition settings,
+    `v(s) = ⋀_{k live at s} v(only k)`. At the setting with nothing live the
+    meet is empty, so a local vector is true there. -/
+def LocalVector (v : Setting → Bool) : Prop :=
+  ∀ s, v s = true ↔ ∀ k, s.liveAt k = true → v (Setting.only k) = true
+
+/-- **The local vectors are the eight live patterns.** (i) A vector is local
+    exactly when it is true at the setting with nothing live and takes the
+    union of two settings to the conjunction of its values at them. (ii) It
+    is local exactly when it is some profile's live pattern `s ↦ s.live p`,
+    true at `s` exactly when no condition `p` fails is live at `s`: the
+    vector `[T ∩ s = ∅]` for `T` the conditions `p` fails. (iii) A profile
+    whose live pattern is `v` is the one `v` reads at the three
+    single-condition settings, so `T` is the set of conditions whose
+    single-condition setting `v` fails, the profile is unique, and the local
+    vectors are exactly eight, one per profile. Each part is a finite check:
+    a vector is its eight values. -/
+theorem localVector_iff (v : Setting → Bool) :
+    (LocalVector v ↔
+      v ⟨false, false, false⟩ = true ∧ ∀ s s', v (s.union s') = (v s && v s')) ∧
+    (LocalVector v ↔ ∃ p : Profile, v = fun s => s.live p) ∧
+    (∀ p : Profile, (v = fun s => s.live p) →
+      p = ⟨v (Setting.only .determination), v (Setting.only .certifiability),
+        v (Setting.only .monotonicity)⟩) := by
+  have hF : ∀ P : Factor → Prop,
+      (∀ k, P k) ↔ P .determination ∧ P .certifiability ∧ P .monotonicity :=
+    fun P => ⟨fun h => ⟨h _, h _, h _⟩, fun ⟨a, b, c⟩ k => by cases k <;> assumption⟩
+  have live_local : ∀ p : Profile, LocalVector fun s => s.live p := by
+    intro p s
+    obtain ⟨h, st, g⟩ := s
+    obtain ⟨d, c, m⟩ := p
+    cases h <;> cases st <;> cases g <;> cases d <;> cases c <;> cases m <;>
+      simp [Setting.live, Setting.liveAt, Setting.only, hF]
+  have ii : LocalVector v ↔ ∃ p : Profile, v = fun s => s.live p := by
+    refine ⟨fun hv => ⟨⟨v (Setting.only .determination), v (Setting.only .certifiability),
+      v (Setting.only .monotonicity)⟩, funext fun s => ?_⟩, fun ⟨p, hp⟩ => hp ▸ live_local p⟩
+    obtain ⟨h, st, g⟩ := s
+    have := hv ⟨h, st, g⟩
+    refine Bool.eq_iff_iff.2 ?_
+    cases h <;> cases st <;> cases g <;>
+      simp_all [Setting.live, Setting.liveAt, Setting.only, and_assoc]
+  refine ⟨⟨fun hv => ?_, fun ⟨hz, hu⟩ => ?_⟩, ii, fun p hp => ?_⟩
+  · obtain ⟨p, rfl⟩ := ii.1 hv
+    refine ⟨by simp [Setting.live], fun s s' => ?_⟩
+    obtain ⟨h, st, g⟩ := s
+    obtain ⟨h', st', g'⟩ := s'
+    obtain ⟨d, c, m⟩ := p
+    cases h <;> cases st <;> cases g <;> cases h' <;> cases st' <;> cases g' <;> cases d <;>
+      cases c <;> cases m <;> simp [Setting.live, Setting.union]
+  · refine ii.2 ⟨⟨v (Setting.only .determination), v (Setting.only .certifiability),
+      v (Setting.only .monotonicity)⟩, funext fun s => ?_⟩
+    have h1 := hu ⟨true, false, false⟩ ⟨false, true, false⟩
+    have h2 := hu ⟨true, false, false⟩ ⟨false, false, true⟩
+    have h3 := hu ⟨false, true, false⟩ ⟨false, false, true⟩
+    have h4 := hu ⟨true, true, false⟩ ⟨false, false, true⟩
+    obtain ⟨h, st, g⟩ := s
+    cases h <;> cases st <;> cases g <;>
+      simp_all [Setting.live, Setting.only, Setting.union]
+  · subst hp
+    obtain ⟨d, c, m⟩ := p
+    simp [Setting.only, Setting.live]
+
+open Classical in
+/-- **Every claim's verdict vector is local, at every fully admissible
+    instance.** Once every setting's premises hold (the stratum closed,
+    computing the commitment and deciding its extension check, the
+    commitment binding, and equality of commitments and of contexts
+    decided), a claim's eight verdicts, read as Booleans, form a local
+    vector: by the law of the cube (`verdictAt_iff_live`) the verdict at a
+    setting is the meet of the conditions live there, and the verdict at
+    `Setting.only k` is condition `k`. So a Boolean statement about the
+    eight verdicts that holds at every profile's live pattern holds of every
+    claim's verdicts (`localVector_iff`). This is the soundness half of
+    completeness, at an arbitrary fully admissible instance; its converse,
+    at the computable stratum over the log where every live pattern occurs,
+    is `Effective.Profiles.verdicts_complete`. -/
+theorem verdicts_local_sound (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (hS : S.Closed) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : Binding Γ.C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
+    (∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ))) ∧
+    ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
+      ∀ φ : R → X → Prop, f (fun s => decide (verdictAt Γ eC eX s φ)) = true := by
+  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
+    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hloc : ∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ)) :=
+    fun φ s => by
+      simpa using verdictAt_iff_each_only Γ eR eC eX eπ s (hfull _) (fun k _ => hfull _) φ
+  refine ⟨hloc, fun f hf φ => ?_⟩
+  obtain ⟨p, hp⟩ := (localVector_iff _).2.1.1 (hloc φ)
+  rw [hp]
+  exact hf p
 
 /-! ## Boolean rank three: the failure relation's cover
 
