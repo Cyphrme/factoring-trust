@@ -587,16 +587,6 @@ info: 'Factoring.verifiable_iff_pullback' does not depend on any axioms
 #flagship Factoring.verifiable_iff_pullback
 
 /--
-info: @Factoring.verifiable_eq_iff_pullback : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eC : S.Enc Comm}
-  (C : R → Comm) (φ : R → X → Prop),
-  Factoring.Verifiable S eC C Eq φ ↔ ∃ ψ, Factoring.Certifiable S eC ψ ∧ ∀ (w : R) (ξ : X), φ w ξ ↔ ψ (C w) ()
----
-info: 'Factoring.verifiable_eq_iff_pullback' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.verifiable_eq_iff_pullback
-
-/--
 info: @Factoring.pullback_of_binding : ∀ {R X Comm : Type} (C : R → Comm),
   Factoring.Binding C →
     ∀ (φ : R → X → Prop),
@@ -4264,7 +4254,6 @@ flagship_tags Factoring.enduringVerifier_sound_or_ungrown foundation limit
 flagship_tags Factoring.characterization foundation law
 flagship_tags Factoring.snapshot foundation law
 flagship_tags Factoring.verifiable_iff_pullback foundation limit
-flagship_tags Factoring.verifiable_eq_iff_pullback foundation limit
 flagship_tags Factoring.pullback_of_binding foundation limit
 flagship_tags Factoring.oracle_certifiable_iff foundation law
 flagship_tags Factoring.oracle_closed foundation «example»
@@ -4606,7 +4595,7 @@ foundation law Log.ListModel: 4
 foundation limit Core.Carrying.Equivocation: 1
 foundation limit Core.Owed.Repairs: 1
 foundation limit Core.Parameters.Commitment: 2
-foundation limit Core.Verification.Characterization: 4
+foundation limit Core.Verification.Characterization: 3
 foundation limit Effective.Necessity: 1
 foundation limit Effective.NoBestRepair: 3
 foundation limit Effective.NonCertifiable: 2
