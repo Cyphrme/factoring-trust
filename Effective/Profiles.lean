@@ -970,7 +970,8 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
-example : ∀ k, ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
+example : ∀ k, ¬ Factoring.OwesUnder Effective.computable
+    (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
   | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
   | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
@@ -980,7 +981,8 @@ example : ∀ k, ¬ Factoring.OwesUnder Effective.computable (inferInstance : Pr
   | .monotonicity => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
-example : Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable
+    (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
     (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
@@ -1000,7 +1002,8 @@ example (D : Type) (d : ℕ × ℕ → D) :
     witness and nothing else, since a checker given the context decides it and
     growth cannot revoke it. Certifiability under the design fails for it, and
     still no voucher is owed. -/
-example : Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable
+      (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
     ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
@@ -1027,7 +1030,8 @@ example : Factoring.OwesUnder Effective.computable (inferInstance : Primcodable 
     every design: that some entry of the record diverges, with a bit the
     domain can record as context. -/
 example (D : Type) (d : Record ℕ × Bool → D) :
-    Factoring.OwesUnder Effective.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.OwesUnder Effective.computable
+      (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (Factoring.prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
       (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
