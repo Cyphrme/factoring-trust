@@ -341,7 +341,7 @@ Fourteen laws, each registered by the declarations that state it
 * Endurance: `Verifiable.monotone`.
 * Incompressibility: `binding_forced_of_uniform_soundness`,
   `no_uniform_soundness_over_bool`, `prefix_commitment_binds`,
-  `oracle_cohesive_iff`, `cohesive_discrete_iff_binding`.
+  `cohesive_discrete_iff_binding`.
 * Erasure: `presence_endures_iff_erases_nothing`.
 * Write-once: `writeOnce_iff`, `writeOnce_sorts_admission`.
 * Refutation: `asOfStar_verifiable`, `refuted_verifiable`. The pin's
@@ -372,7 +372,7 @@ nothing (`ErasesNothing`) and does not rest on Erasure.
 info: Determination: —
 Certifiability: —
 Endurance: —
-Incompressibility: Endurance
+Incompressibility: —
 Erasure: Endurance, the characterization's sufficiency
 Write-once: Determination, Endurance
 Refutation: the characterization's sufficiency
@@ -4360,7 +4360,7 @@ flagship_tags Factoring.characterization foundation law
 flagship_tags Factoring.snapshot foundation law
 flagship_tags Factoring.verifiable_iff_pullback foundation limit
 flagship_tags Factoring.pullback_of_binding foundation limit
-flagship_tags Factoring.oracle_cohesive_iff foundation law
+flagship_tags Factoring.oracle_cohesive_iff foundation limit
 flagship_tags Factoring.cohesive_discrete_iff_binding foundation law
 flagship_tags Factoring.oracle_certifiable_iff foundation law
 flagship_tags Factoring.oracle_closed foundation «example»
@@ -4700,13 +4700,13 @@ foundation law Core.Owed.Repairs: 3
 foundation law Core.Parameters.AtTheLog: 2
 foundation law Core.Parameters.Commitment: 1
 foundation law Core.Parameters.Erasure: 1
-foundation law Core.Verification.Characterization: 11
+foundation law Core.Verification.Characterization: 10
 foundation law Effective.Computable: 1
 foundation law Log.ListModel: 4
 foundation limit Core.Carrying.Equivocation: 1
 foundation limit Core.Owed.Repairs: 1
 foundation limit Core.Parameters.Commitment: 3
-foundation limit Core.Verification.Characterization: 3
+foundation limit Core.Verification.Characterization: 4
 foundation limit Effective.Necessity: 1
 foundation limit Effective.NoBestRepair: 3
 foundation limit Effective.NonCertifiable: 2
