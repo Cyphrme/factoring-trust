@@ -1,5 +1,6 @@
 import Effective.Connectives
 import Effective.NonCertifiable
+import Effective.NormalForm
 
 /-!
 # Effective.Profiles — the cube of profiles, realized at the computable stratum
@@ -94,6 +95,7 @@ namespace Effective.Profiles
 universe u
 
 open Factoring Effective Effective.NonCertifiable Nat.Partrec Log
+open Effective.NormalForm (prefix_star_iff prefix_graph_certifiable)
 open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_computablePred join left right place
   left_append left_inl left_inr right_append right_inl right_inr left_computable right_computable
   place_left_computable place_right_computable join_and_bits join_or_bits)
@@ -905,6 +907,342 @@ theorem or_realized_iff (a b c : Profile) :
         Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.or φ ψ)) ↔ (a.meet b).le c := by
   sorry
 
+/-! ## The witnesses for the image of ◆
+
+The sufficiency half of `once_realized_iff` builds, for a non-monotone
+profile `a` and a monotone `c ≥ ⟨a.det, a.given, true⟩`, a claim `φ` of
+exact profile `a` whose ◆ is the monotone claim `χ` of exact profile `c`
+(`onceTarget`). `φ` is `χ` thinned to its first records
+(`minimal`) together with `χ` read through a test that makes up the bits `χ`
+has and `a` lacks (`onceTail`): ◆ sees only the first records, so the tail
+costs nothing; the thinning is what breaks monotonicity. -/
+
+/-- ◆ keeps certifiability given the context at the log, at the computable
+    stratum: part 3's `Factoring.once_certifiableGiven`, whose hypothesis,
+    the certifiable graph of prefix growth, the log meets
+    (`Effective.NormalForm.prefix_graph_certifiable`). -/
+theorem once_given {E C : Type} [Primcodable E] [Primcodable C] {φ : Claim E C}
+    (h : CertifiableGiven computable inferInstance
+      (inferInstance : Primcodable C) φ) :
+    CertifiableGiven computable inferInstance (inferInstance : Primcodable C)
+      (once (prefixGrowth E) φ) :=
+  once_certifiableGiven (S := computable)
+    (inferInstance : Primcodable (Record E)) (inferInstance : Primcodable C)
+    computable_closed prefix_graph_certifiable h
+
+section OnceImage
+
+variable {Entry : Type} [Denumerable Entry]
+
+/-- The entry test behind `onceTarget`: trivial when `g`, and otherwise the
+    entry names a program that diverges. -/
+def onceEntry : Bool → Entry → Prop
+  | true, _ => True
+  | false, e => Diverges e
+
+theorem exists_onceEntry (g : Bool) : ∃ e : Entry, onceEntry g e := by
+  cases g
+  · exact exists_diverges
+  · exact ⟨Denumerable.ofNat Entry 0, trivial⟩
+
+/-- **The monotone claim `χ`** of profile `⟨d, g, true⟩`: some entry passes
+    the entry test, and, unless `d`, the first context bit is `true`.
+    Certifiable given the context exactly when `g`: the test is trivial, or
+    non-r.e. -/
+def onceTarget (d g : Bool) : Claim Entry (Bool × Bool) :=
+  fun w ξ => (d = true ∨ ξ.1 = true) ∧ ∃ e ∈ w, onceEntry g e
+
+/-- The tail's two tests, switched by `p` and `q`: the second context bit is
+    `true` (`p`, to lose determination), and the last entry names a
+    diverging program (`q`, to lose certifiability). -/
+def onceTail (p q : Bool) : Claim Entry (Bool × Bool) :=
+  fun w ξ => (p = true ∧ ξ.2 = true) ∨
+    (q = true ∧ ∃ e, w.getLast? = some e ∧ Diverges e)
+
+/-- **The witness `φ`**: `χ` at its first records, or `χ` where the tail
+    holds. Each disjunct implies `χ`, and the first disjunct contains
+    `χ`'s minimal records. -/
+def onceSource (d g p q : Bool) : Claim Entry (Bool × Bool) :=
+  fun w ξ => minimal (prefixGrowth Entry) (onceTarget d g) w ξ ∨
+    (onceTarget d g w ξ ∧ onceTail p q w ξ)
+
+theorem onceTarget_monotone (d g : Bool) :
+    Monotone (prefixGrowth (Entry := Entry)) (onceTarget d g) := by
+  rintro w _ ξ ⟨h, e, he, hq⟩ ⟨u, rfl⟩
+  exact ⟨h, e, List.mem_append_left u he, hq⟩
+
+/-- **◆ of the witness is `χ`**, whatever the tail: the generating sets of
+    `χ` are the claims between its minimal records and `χ`
+    (`Factoring.anchors_interval`), and `φ` is one. -/
+theorem once_onceSource (d g p q : Bool) :
+    once (prefixGrowth Entry) (onceSource d g p q) = onceTarget d g := by
+  funext w ξ
+  refine propext ((anchors_interval (prefix_strict_wf Entry)
+    (onceTarget_monotone d g) (onceSource d g p q)).mpr
+    ⟨fun _ _ h => Or.inl h, fun _ _ h => ?_⟩ w ξ)
+  rcases h with h | h
+  · exact h.1
+  · exact h.1
+
+theorem onceTarget_determined_iff (d g : Bool) :
+    Determined (onceTarget (Entry := Entry) d g) ↔ d = true := by
+  refine ⟨fun h => ?_, fun hd w ξ ξ' => by simp [onceTarget, hd]⟩
+  by_contra hd
+  obtain ⟨e, he⟩ := exists_onceEntry (Entry := Entry) g
+  have := (h [e] (true, true) (false, true)).mp
+    ⟨Or.inr rfl, e, List.mem_singleton_self e, he⟩
+  simp_all [onceTarget]
+
+/-- Certifiable given the context at the contexts `Bool × Bool`, at the
+    computable stratum. -/
+abbrev GivenPair {E : Type} [Primcodable E]
+    (φ : Claim E (Bool × Bool)) : Prop :=
+  CertifiableGiven computable inferInstance
+    (inferInstance : Primcodable (Bool × Bool)) φ
+
+/-- A claim whose instances along a computable family of records, at one
+    context, are the complement of the halting problem is not certifiable
+    given the context. -/
+theorem not_given_of_halting {φ : Claim Entry (Bool × Bool)}
+    {f : Nat.Partrec.Code → Record Entry} (hf : Computable f) (ξ : Bool × Bool)
+    (h : ∀ c, φ (f c) ξ ↔ ¬ (Nat.Partrec.Code.eval c 0).Dom) :
+    ¬ GivenPair φ := by
+  intro hc
+  refine ComputablePred.halting_problem_not_re 0 ?_
+  exact REPred.of_eq (rePred_comp (certifiable_rePred hc ())
+    (hf.pair (Computable.const ξ))) fun c => h c
+
+/-- A constant proposition is a primitive recursive predicate. -/
+theorem primrecPred_const {α : Type} [Primcodable α] (P : Prop) [Decidable P] :
+    PrimrecPred (fun _ : α => P) :=
+  ⟨fun _ => inferInstance, Primrec.const (decide P)⟩
+
+/-- The record is not empty, primitive recursively. -/
+theorem primrecPred_ne_nil {E X : Type} [Primcodable E] [Primcodable X] :
+    PrimrecPred (fun p : Record E × X => p.1 ≠ []) :=
+  PrimrecPred.not (PrimrecRel.comp Primrec.eq Primrec.fst (Primrec.const []))
+
+/-- The first context bit is `true`, primitive recursively. -/
+theorem primrecPred_bit1 {E : Type} [Primcodable E] :
+    PrimrecPred (fun p : Record E × (Bool × Bool) => p.2.1 = true) :=
+  PrimrecRel.comp Primrec.eq (Primrec.fst.comp Primrec.snd) (Primrec.const true)
+
+theorem onceTarget_given_iff (d g : Bool) :
+    GivenPair (onceTarget (Entry := Entry) d g) ↔ g = true := by
+  cases g
+  · refine iff_of_false (not_given_of_halting singletonRecord_computable
+      (true, true) fun c => ?_) Bool.false_ne_true
+    simp [onceTarget, onceEntry, Diverges, entryCode_codeEntry]
+  · have hp : PrimrecPred (fun p : Record Entry × (Bool × Bool) =>
+        (d = true ∨ p.2.1 = true) ∧ p.1 ≠ []) :=
+      PrimrecPred.and
+        (PrimrecPred.or (primrecPred_const _) primrecPred_bit1)
+        primrecPred_ne_nil
+    refine iff_of_true ?_ rfl
+    have := given_of_computablePred (E := Entry) (C := Bool × Bool)
+      hp.computablePred
+    refine certifiable_congr (fun p _ => ?_) this
+    obtain ⟨w, ξ⟩ := p
+    simp only [onceTarget, onceEntry, and_true]
+    exact ⟨fun ⟨h, e, he⟩ => ⟨h, fun hw => by simp_all⟩,
+      fun ⟨h, hw⟩ => ⟨h, (List.exists_mem_of_ne_nil w hw).imp fun _ h => h⟩⟩
+
+
+/-- At a one-entry record the first records are all the records `χ` holds
+    at: the only strict prefix is the empty record, where `χ` fails. -/
+theorem minimal_onceTarget_singleton (d g : Bool) (e : Entry)
+    (ξ : Bool × Bool) :
+    minimal (prefixGrowth Entry) (onceTarget d g) [e] ξ ↔
+      onceTarget d g [e] ξ := by
+  refine ⟨fun h => h.1, fun h => ⟨h, fun w' hs hw' => ?_⟩⟩
+  obtain ⟨u, hu⟩ := prefix_star_ext hs
+  cases w' with
+  | nil => obtain ⟨_, e', he', _⟩ := hw'; nomatch he'
+  | cons x xs =>
+    have := List.cons.inj hu
+    simp_all
+
+/-- Once `χ` holds at a record, it is not minimal at any record that adds an
+    entry: the shorter record is an earlier record of `χ`. -/
+theorem not_minimal_onceTarget_pair {d g : Bool} {x y : Entry} {ξ : Bool × Bool}
+    (h : onceTarget d g [x] ξ) :
+    ¬ minimal (prefixGrowth Entry) (onceTarget d g) [x, y] ξ := fun hm => by
+  have := hm.2 [x] (prefix_star_iff.mpr ⟨[y], rfl⟩) h
+  simp at this
+
+/-- The witness at the one-entry records is `χ`, whatever the tail. -/
+theorem onceSource_singleton (d g p q : Bool) (e : Entry) (ξ : Bool × Bool) :
+    onceSource d g p q [e] ξ ↔ onceTarget d g [e] ξ :=
+  ⟨fun h => h.elim (fun h => h.1) (fun h => h.1),
+    fun h => Or.inl ((minimal_onceTarget_singleton d g e ξ).mpr h)⟩
+
+/-- A settled entry: the program `Code.zero` halts. -/
+abbrev settled : Entry := codeEntry Nat.Partrec.Code.zero
+
+/-- At the context `(true, false)` the tail is silent on a record whose last
+    entry is settled, and the witness fails on the two-entry record that
+    follows an entry passing the test. -/
+theorem not_onceSource_pair {d g : Bool} (p q : Bool) {x : Entry}
+    (hx : onceEntry g x) :
+    ¬ onceSource d g p q [x, settled] (true, false) := by
+  rintro (h | ⟨_, h | ⟨_, e, he, hd⟩⟩)
+  · exact not_minimal_onceTarget_pair
+      ⟨Or.inr rfl, x, List.mem_singleton_self x, hx⟩ h
+  · exact absurd h.2 Bool.false_ne_true
+  · simp at he
+    exact not_diverges_settledEntry (he ▸ hd)
+
+/-- Cutting `χ` to its first records breaks monotonicity: a one-entry record
+    satisfies the witness and the record that extends it does not. -/
+theorem onceSource_not_monotone (d g p q : Bool) :
+    ¬ Monotone (prefixGrowth (Entry := Entry)) (onceSource d g p q) :=
+  fun h => by
+  obtain ⟨e, he⟩ := exists_onceEntry (Entry := Entry) g
+  exact not_onceSource_pair p q he (h [e] [e, settled] (true, false)
+    ((onceSource_singleton d g p q e _).mpr
+      ⟨Or.inr rfl, e, List.mem_singleton_self e, he⟩)
+    ⟨[settled], rfl⟩)
+
+/-- With the second context bit free, the witness is undetermined exactly
+    when the tail's first test is switched on. -/
+theorem onceSource_not_determined (d g q : Bool) :
+    ¬ Determined (onceSource (Entry := Entry) d g true q) := fun h => by
+  obtain ⟨e, he⟩ := exists_onceEntry (Entry := Entry) g
+  refine not_onceSource_pair true q he
+    ((h [e, settled] (true, true) (true, false)).mp
+      (Or.inr ⟨⟨Or.inr rfl, e, by simp, he⟩, Or.inl ⟨rfl, rfl⟩⟩))
+
+theorem onceSource_determined {d g p q : Bool} (hd : d = true)
+    (hp : p = false) :
+    Determined (onceSource (Entry := Entry) d g p q) := by
+  intro w ξ ξ'
+  simp [onceSource, onceTail, minimal, onceTarget, hd, hp]
+
+
+/-- With the trivial entry test, `χ`'s first records are the one-entry
+    records at which its context bit holds. -/
+theorem minimal_onceTarget_true (d : Bool) (w : Record Entry)
+    (ξ : Bool × Bool) :
+    minimal (prefixGrowth Entry) (onceTarget d true) w ξ ↔
+      (d = true ∨ ξ.1 = true) ∧ w.length = 1 := by
+  constructor
+  · rintro ⟨⟨h, e, he, -⟩, hmin⟩
+    refine ⟨h, ?_⟩
+    cases w with
+    | nil => nomatch he
+    | cons x xs =>
+      have := hmin [x] (prefix_star_iff.mpr ⟨xs, rfl⟩)
+        ⟨h, x, List.mem_singleton_self x, trivial⟩
+      simp_all
+  · rintro ⟨h, hl⟩
+    obtain ⟨x, rfl⟩ := List.length_eq_one_iff.mp hl
+    exact (minimal_onceTarget_singleton d true x ξ).mpr
+      ⟨h, x, List.mem_singleton_self x, trivial⟩
+
+/-- **The witness is certifiable given the context** when the entry test is
+    trivial and the tail's second test is off: it is then a decidable
+    condition on the length of the record and the context. -/
+theorem onceSource_given (d p : Bool) :
+    GivenPair (onceSource (Entry := Entry) d true p false) := by
+  have hlen : PrimrecPred (fun q : Record Entry × (Bool × Bool) =>
+      q.1.length = 1) :=
+    PrimrecRel.comp Primrec.eq (Primrec.list_length.comp Primrec.fst)
+      (Primrec.const 1)
+  have hbit2 : PrimrecPred (fun q : Record Entry × (Bool × Bool) =>
+      q.2.2 = true) :=
+    PrimrecRel.comp Primrec.eq (Primrec.snd.comp Primrec.snd)
+      (Primrec.const true)
+  have hp : PrimrecPred (fun q : Record Entry × (Bool × Bool) =>
+      (d = true ∨ q.2.1 = true) ∧
+        (q.1.length = 1 ∨ (p = true ∧ q.2.2 = true ∧ q.1 ≠ []))) :=
+    PrimrecPred.and (PrimrecPred.or (primrecPred_const _) primrecPred_bit1)
+      (PrimrecPred.or hlen (PrimrecPred.and (primrecPred_const _)
+        (PrimrecPred.and hbit2 primrecPred_ne_nil)))
+  refine certifiable_congr (fun q _ => ?_)
+    (given_of_computablePred (E := Entry) (C := Bool × Bool) hp.computablePred)
+  obtain ⟨w, ξ⟩ := q
+  simp only [onceSource, onceTail, minimal_onceTarget_true, onceTarget,
+    onceEntry, and_true, Bool.false_eq_true, false_and, or_false]
+  constructor
+  · rintro (h | ⟨⟨hc, e, he⟩, hp, hξ⟩)
+    · exact ⟨h.1, Or.inl h.2⟩
+    · exact ⟨hc, Or.inr ⟨hp, hξ, fun hw => by simp_all⟩⟩
+  · rintro ⟨h, h1 | ⟨hp, hξ, hw⟩⟩
+    · exact Or.inl ⟨h, h1⟩
+    · exact Or.inr ⟨⟨h, (List.exists_mem_of_ne_nil w hw)⟩, hp, hξ⟩
+
+/-- **The witness is not certifiable given the context** when it is not
+    already: either `χ` is not (the tail adds nothing at one-entry
+    records), or the entry test is trivial and the last-entry test is on:
+    after one entry the record `[settled, e]` reads whether `e` diverges. -/
+theorem onceSource_not_given {d g p q : Bool} (h : g = false ∨ q = true) :
+    ¬ GivenPair (onceSource (Entry := Entry) d g p q) := by
+  rcases h with rfl | rfl
+  · refine not_given_of_halting singletonRecord_computable (true, false)
+      fun c => ?_
+    rw [onceSource_singleton]
+    simp [onceTarget, onceEntry, Diverges, entryCode_codeEntry]
+  · cases g
+    · refine not_given_of_halting singletonRecord_computable (true, false)
+        fun c => ?_
+      rw [onceSource_singleton]
+      simp [onceTarget, onceEntry, Diverges, entryCode_codeEntry]
+    · have hf : Computable fun c : Nat.Partrec.Code =>
+          ([settled, codeEntry c] : Record Entry) :=
+        Computable.list_cons.comp (Computable.const settled)
+          singletonRecord_computable
+      refine not_given_of_halting hf (true, false) fun c => ?_
+      have hm := not_minimal_onceTarget_pair (d := d) (g := true)
+        (x := (settled : Entry)) (y := codeEntry c) (ξ := (true, false))
+        ⟨Or.inr rfl, (settled : Entry), List.mem_singleton_self _, trivial⟩
+      constructor
+      · rintro (h | ⟨-, h | ⟨-, e, he, hd⟩⟩)
+        · exact absurd h hm
+        · exact absurd h.2 Bool.false_ne_true
+        · simp at he
+          subst he
+          simpa [Diverges, entryCode_codeEntry] using hd
+      · intro h
+        exact Or.inr ⟨⟨Or.inr rfl, (settled : Entry), by simp, trivial⟩,
+          Or.inr ⟨rfl, codeEntry c, by simp, by
+            simpa [Diverges, entryCode_codeEntry] using h⟩⟩
+
+
+/-- `χ` has exactly the profile `⟨d, g, true⟩`. -/
+theorem onceTarget_exact (d g : Bool) :
+    Exact ⟨d, g, true⟩ (onceTarget (Entry := Entry) d g) :=
+  ⟨onceTarget_determined_iff d g, onceTarget_given_iff d g,
+    iff_of_true (onceTarget_monotone d g) rfl⟩
+
+/-- **The witness has exactly the profile `a`**, for a non-monotone `a` at or
+    below the monotone `c`, with `χ` of profile `c` and the tail's two
+    tests switched on where `a` lacks what `c` has: determination (the
+    second context bit) and certifiability (the last entry, needed only
+    when `χ` is certifiable, which otherwise `χ` already loses). -/
+theorem onceSource_exact {a c : Profile} (hm : a.mono = false)
+    (hd : a.det = true → c.det = true) (hg : a.given = true → c.given = true) :
+    Exact a (onceSource (Entry := Entry) c.det c.given (!a.det)
+      (!a.given && c.given)) := by
+  refine ⟨⟨fun h => ?_, fun h => onceSource_determined (hd h) (by simp [h])⟩,
+    ⟨fun h => ?_, fun h => ?_⟩,
+    ⟨fun h => absurd h (onceSource_not_monotone _ _ _ _),
+      fun h => by simp [hm] at h⟩⟩
+  · by_contra hn
+    have : a.det = false := by simpa using hn
+    exact onceSource_not_determined _ _ _ (by simpa [this] using h)
+  · by_contra hn
+    have ha : a.given = false := by simpa using hn
+    refine onceSource_not_given (d := c.det) (g := c.given) (p := !a.det)
+      (q := !a.given && c.given) ?_ h
+    cases hcg : c.given
+    · exact Or.inl rfl
+    · exact Or.inr (by simp [ha])
+  · have e2 : (!a.given && c.given) = false := by simp [h]
+    rw [e2, hg h]
+    exact onceSource_given _ _
+
+end OnceImage
+
 /-- **The image of ◆.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c` is
     the profile of ◆`φ` for some `φ` of exact profile `a` exactly when: `c`
     is `a` itself, if `a` is monotone; otherwise `c` is at least
@@ -928,7 +1266,32 @@ theorem once_realized_iff (a c : Profile) :
     (∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
         Exact a φ ∧ Exact c (once (prefixGrowth _) φ)) ↔
       (if a.mono then c = a else (⟨a.det, a.given, true⟩ : Profile).le c) := by
-  sorry
+  constructor
+  · rintro ⟨φ, ha, hc⟩
+    by_cases hm : a.mono = true
+    · rw [if_pos hm]
+      rw [once_of_monotone _ (ha.2.2.mpr hm)] at hc
+      exact Exact.unique hc ha
+    · rw [if_neg hm]
+      exact ⟨fun h => hc.1.mp (once_determined _ (ha.1.mpr h)),
+        fun h => hc.2.1.mp (once_given (ha.2.1.mpr h)),
+        fun _ => hc.2.2.mp (once_monotone _ _)⟩
+  · intro h
+    by_cases hm : a.mono = true
+    · rw [if_pos hm] at h
+      subst h
+      refine ⟨leftPart c, leftPart_exact c, ?_⟩
+      rw [once_of_monotone _ ((leftPart_exact c).2.2.mpr hm)]
+      exact leftPart_exact c
+    · rw [if_neg hm] at h
+      have hm' : a.mono = false := by simpa using hm
+      refine ⟨onceSource c.det c.given (!a.det) (!a.given && c.given),
+        onceSource_exact hm' h.1 h.2.1, ?_⟩
+      rw [once_onceSource]
+      have hmc : c.mono = true := h.2.2 rfl
+      have hcc : (⟨c.det, c.given, true⟩ : Profile) = c := by cases c; simp_all
+      have := onceTarget_exact (Entry := ℕ ⊕ ℕ) c.det c.given
+      rwa [hcc] at this
 
 /-- **The image of `¬`.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c`
     is the profile of `¬φ` for some `φ` of exact profile `a` exactly when
