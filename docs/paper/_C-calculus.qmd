@@ -1,0 +1,21 @@
+# Appendix C: The calculus {#sec-c-calculus .unnumbered}
+
+## C.1 The formers {.unnumbered}
+
+The pointer binds, as $\wedge$; the anchor and the alternative choose:
+
+| Former | Forms | Typing | Entails each part |
+|:--|:--|:--|:--|
+| $\wedge$ (the pointer) | a claim citing other claims | the union of owed sets | yes |
+| $\blacklozenge$ (once) | the existential over records reaching this one, the current included | drops $\mathsf M$; needs the graph of $\rightsquigarrow^{*}$ certifiable | no |
+| $\vee$ (the alternative) | one of two | the union of owed sets; needs $\mathsf C$ closed under $\vee$$\decl{Factoring.or_needed}$ | no |
+
+: The three formers of the monimic typing (@def-calculus). {#tbl-formers}
+
+$\blacklozenge$ and $\vee$ are existential and choose one: $\blacklozenge$ the anchor, the earlier record, and $\vee$ an alternative; only $\wedge$ entails each part, so the closure of a claim, the set of claims it rests on through the pointer, is made by $\wedge$ alone. The typing does not draw this line, since $\wedge$ and $\vee$ have the same rule; "owes nothing" as the closing check is the design @sec-evidence adopts. Relative to the calculus the list of formers is exhaustive by its grammar$\decl{Factoring.Term}$. Relative to the enduring claims, the formers are geometric connectives of observational logic [@abramsky-1991; @vickers-2014]. Justification logic checks justifications along a monotone order of evidence, with no context axis [@artemov-fitting-sep]. Metric first-order temporal logic with aggregations combines window aggregates with past operators, but its aggregation operators are a fixed set, so arbitrary monoid folds over indexed entries are not among them [@basin-klaedtke-marinovic-zalinescu-2015]. A fold's measure and monoid are the first two of Tangwongsan et al.'s three operations [@tangwongsan-2015].$\claim{calc-formers}$
+<!-- obl:calc-formers final:proved/machine via:Factoring.Term, Factoring.Term.all, Factoring.all_full, Factoring.or_needed, Factoring.once; credits abramsky-1991, vickers-2014, artemov-fitting-sep, basin-klaedtke-marinovic-zalinescu-2015 (the fixed operator set is the referee's recall; §2.1 read), tangwongsan-2015 -->
+
+## C.2 Negation {.unnumbered}
+
+The typing has no former for $\neg$, but trust owed has a sound rule for it: if $\varphi$ owes at most $T$, then $\neg\varphi$ owes at most $T\cup\{\mathsf C,\mathsf M\}$, keeping the determination bit$\decl{Factoring.Profile.Holds.not}$, and the rule is exact once the summary also carries the negation's own certifiability and monotonicity bits$\decl{Factoring.exact_not_rule}$.$\claim{calc-negation}$
+<!-- obl:calc-negation final:proved/machine via:Factoring.Profile.Holds.not, Factoring.Profile.neg, Factoring.exact_not_rule; per the mathematician's S78-4 -->
