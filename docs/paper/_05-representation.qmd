@@ -27,7 +27,7 @@ The two sides are defined independently: $\tau$ on the claim alone, before any v
 <!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_live, Factoring.verdictAt_iff_nothing_owed, Factoring.non_crossing -->
 <!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_nothing_owed -->
 
-::: {#thm-owners}
+::: {#thm-noninteraction}
 ## The conditions do not interact
 $\decl{Factoring.verdictAt_iff_each_only}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then
 $$S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi .$$
@@ -38,7 +38,7 @@ $$S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi .$$
 $\decl{Factoring.verdictAt_local}$$\decl{Factoring.Local.represents_unique}$$\decl{Factoring.three_cover_unique}$ Let every setting be admissible: $\Gamma$ is closed, computes a binding $\kappa$, and decides $E$ and equality on $\mathcal K$ and on $\mathcal Z$. Then (i) $\tau$ is the only assignment $\theta$ with $S\Vdash\varphi\iff\theta(\varphi)\cap S=\varnothing$ for all $S$ and $\varphi$; and (ii) if each condition is failed alone by some claim, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three$\decl{Factoring.no_two_cover}$.
 :::
 
-A verdict relation is *local* when the equivalence of @thm-owners holds for it at every set of conditions. Any local relation is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944], and for verification that assignment is trust owed.$\claim{char-uniqueness}$ By the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019], no two conditions can be merged, and the single failures that clause (ii) assumes occur at the computable stratum$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
+A verdict relation is *local* when the equivalence of @thm-noninteraction holds for it at every set of conditions. Any local relation is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944], and for verification that assignment is trust owed.$\claim{char-uniqueness}$ By the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019], no two conditions can be merged, and the single failures that clause (ii) assumes occur at the computable stratum$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
 <!-- obl:char-uniqueness final:proved/machine via:Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.Local.represents_unique; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 <!-- obl:char-rank final:proved/machine via:Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
 

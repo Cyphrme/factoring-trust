@@ -1262,7 +1262,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
     "thm-limits": (FRAMED, "the first grant's limits", "inside M, over the certified growth", "A.1", None),
     "thm-representation": (SPINE, "the characterization, at each of the eight lines of non-crossing", "inside every asked circle", "", None),
-    "thm-owners": (COROLLARY, "the representation", "one party for each circle", "", None),
+    "thm-noninteraction": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
     "cor-local": (COROLLARY, "the representation", "the three circles cover every failure; no two do", "", None),
     "thm-cube": (SPINE, "the representation, at the computable stratum", "every region inhabited", "", None),
     "thm-complete": (SPINE, "the representation, at the computable stratum", "a claim's region decides its verdicts", "", None),
