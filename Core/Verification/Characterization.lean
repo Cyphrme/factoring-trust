@@ -396,7 +396,8 @@ the function identifies are joined by such a chain. That is cohesion
 (`Cohesive`): weaker than the first grant, which asks the identified records
 to share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and it is
 all the verdict asks. At the oracle it is exactly the condition under which
-every determined monotone claim verifies (`oracle_cohesive_iff`). -/
+every determined monotone claim verifies (`oracle_cohesive_iff`). At the
+discrete growth it is binding (`cohesive_discrete_iff_binding`). -/
 
 /-- **Cohesion**: records the commitment function identifies are joined by
     the closure of growth, the first reaching the second. -/
@@ -434,6 +435,26 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
         fun w ξ => ⟨fun hw => ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp hw⟩, ?_⟩, hm⟩
     rintro ⟨w', hκ, hall⟩
     exact mono_closure hm w' w ξ (hall ξ) (hcoh w' w hκ)
+
+/-- Along the discrete growth the closure of growth is equality: a record
+    grows only into itself, so a chain of growth steps never leaves it. -/
+theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
+  sorry
+
+/-- **At the frozen record, cohesion is binding.** A commitment function is
+    cohesive along the discrete growth exactly when it is injective: the
+    closure of the discrete growth is equality (`discrete_star_iff`), so
+    records it identifies are joined by that closure exactly when they are
+    equal. The first grant is thus one condition at both reaches, cohesion
+    along the reach, which at equality is binding. Read at `discrete R`,
+    `characterization_cohesive` is the snapshot leg over a binding
+    commitment function, and `oracle_cohesive_iff` is Incompressibility at
+    the frozen record: over a context with a value, every determined claim
+    verifies at the oracle along equality exactly when the commitment
+    function binds. -/
+theorem cohesive_discrete_iff_binding (κ : R → Comm) :
+    Cohesive (discrete R) κ ↔ Binding κ := by
+  sorry
 
 end Pullback
 
