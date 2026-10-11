@@ -41,7 +41,7 @@ Read as necessities on practice, these results and the earlier ones are fourteen
 | Least owed | second | coarsening a design never discharges a witness | Fisher–Neyman | nothing |
 | Conservation | second | a map with a section preserves each condition (@thm-conservation) | | nothing |
 | Image | second | carrying a claim is an image-sound verifier | Lawvere | nothing |
-| Equivocation | beyond | one view: agreement never, even as a snapshot; recorded: agreement snapshot-only, disagreement enduring | Mazières–Shasha; SUNDR | Determination, Incompressibility, Write-once, sufficiency |
+| Equivocation | beyond | one view: agreement never, even as a snapshot; recorded: agreement snapshot-only, disagreement enduring | Mazières–Shasha; SUNDR | Determination, Endurance, Incompressibility, sufficiency |
 | Grounding | beyond | the seeds are the least open surface (@thm-grounding) | Parno | Determination |
 | Boundary | beyond | recombination checks exactly the summaries of folds, up to a finalizer (@thm-boundary) | Bird–Meertens; Gibbons | Incompressibility |
 
