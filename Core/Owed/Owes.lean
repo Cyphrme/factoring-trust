@@ -9,7 +9,7 @@ that fails, and the setting at which each failure shows.
 
 **What this part takes as given, forces and absorbs.** It forces the three
 parties owed: each is the failure of verification at the setting that
-trivializes the other two coordinates (`owes_iff_setting`). It absorbs
+trivializes the other two coordinates (`owes_iff_only_fails`). It absorbs
 designs: what a domain records beside the record reduces to the bare record
 over its designed record (`Core.Owed.DesignReduction`), so the statements are
 made at the bare record. It takes nothing new: its eight settings are the

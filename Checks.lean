@@ -61,7 +61,7 @@ the foundation less its running example. They are the import closure of
 the representation theorem, and they state the
 characterization (`characterization_cohesive`), the eight settings
 (`non_crossing`), its verdict form (`verdictAt_iff_live`), trust owed read
-off the settings (`owes_iff_setting`) and faithfulness, trust owed as what
+off the settings (`owes_iff_only_fails`) and faithfulness, trust owed as what
 the verdicts depend on (`verdicts_iff_profile`, stated on the profile, the
 conditions met). The image of the representation is the one fact of the
 headline proved at a reading: at the computable stratum every live pattern
@@ -1585,33 +1585,6 @@ info: 'Factoring.three_cover_unique' depends on axioms: [propext, Classical.choi
 -/
 #guard_msgs in
 #flagship Factoring.three_cover_unique
-
-/--
-info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum}
-  {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (κ : R → Comm) (φ : R → X
-    → Prop),
-  (Factoring.Cohesive (Factoring.discrete R) κ →
-      (Factoring.Owes S eR eX G φ Factoring.Factor.determination ↔
-        ¬Factoring.Verifiable Factoring.oracle () κ Eq φ)) ∧
-    (S.Closed →
-        S.Fn eR eC κ →
-          Factoring.Cohesive (Factoring.discrete R) κ →
-            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                (Factoring.Owes S eR eX G φ Factoring.Factor.certifiability ↔
-                  ¬Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1,
-                    p.2)) Eq (Factoring.recorded φ))) ∧
-      (Factoring.Cohesive G κ →
-        (Factoring.Owes S eR eX G φ Factoring.Factor.monotonicity ↔
-          ¬Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2))
-            (Factoring.withCtx G).grow
-              (Factoring.recorded φ)))
----
-info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs (whitespace := lax) in
-#flagship Factoring.owes_iff_setting
 
 /--
 info: @Factoring.verdictVector_eq_live : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
@@ -4455,7 +4428,6 @@ flagship_role Factoring.localVector_iff «theorem»
 flagship_role Factoring.three_cover «theorem»
 flagship_role Factoring.no_two_cover «theorem»
 flagship_role Factoring.three_cover_unique «theorem»
-flagship_role Factoring.owes_iff_setting «theorem»
 flagship_role Factoring.verdicts_iff_profile «theorem»
 flagship_role Factoring.verdict_laws_iff_image «theorem»
 flagship_role Factoring.verdictAt_forced corollary

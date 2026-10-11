@@ -24,7 +24,7 @@ the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
 Trust owed under a design, `OwesUnder`, matches this exactly: the witness
 at `o` is the failure of the oracle/equality line at `o`
 (`owes_witness_iff`), and the voucher and the watcher do not depend on the
-design, so they are the bare record's recorded lines. So `owes_iff_setting`
+design, so they are the bare record's recorded lines. So `owes_iff_only_fails`
 holds at every design, and the statements of `Core.Owed.NonCrossing`, made
 at the bare record, lose no generality.
 
@@ -164,7 +164,7 @@ theorem design_oracle_Eq {o : R → X → D} {Comm : Type} (C : R × D → Comm)
 
 /-- **The witness under any design** is the failure of the oracle/equality
     line read over that design's record; at the constant design it is
-    `owes_iff_setting`'s witness line. The voucher and the watcher do not
+    `owes_iff_only_fails` at determination. The voucher and the watcher do not
     depend on the design, so they are the bare record's recorded lines. -/
 theorem owes_witness_iff {G : Growth R} {o : R → X → D} {eR : S.Enc R} {eX : S.Enc X}
     {Comm : Type} (C : R × D → Comm) (hbind : ∀ p q, C p = C q → p = q) (φ : R → X → Prop) :

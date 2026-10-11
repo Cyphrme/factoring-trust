@@ -50,7 +50,7 @@ model by `deployed_instance` (`Core.Parameters.Commitment`).
   (`Effective.Profiles.hidden_patterns`): determination, then certifiability
   given the context or monotonicity, then both. Determination reappears on
   its oracle lines.
-* **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
+* **The recorded face** reads `CertifiableGiven`. Through `owes_iff_only_fails`
   each party owed is the failure of verification at the setting that
   trivializes the other two coordinates, so trust owed ranges over the
   complements of the eight profiles over determination, certifiability
@@ -544,35 +544,6 @@ theorem grant_needed :
     exact Bool.noConfusion (hs false c hc false () rfl)
 
 /-! ## Trust owed, read off the settings -/
-
-/-- **Each party owed is the failure of verification at the setting that
-    trivializes the other two coordinates**, at the bare record, which every
-    design reduces to (`Core.Owed.DesignReduction`): the witness at the
-    oracle with the context hidden and equality; the voucher at the stratum
-    with the context recorded and equality; the watcher at the oracle with the
-    context recorded and growth. Each line carries only its own premises.
-
-    Each line is the single-condition case of `owes_iff_only_fails` below,
-    with the same premises: the grant at the line's reach (binding for the
-    witness and the voucher, cohesion along `G` for the watcher) and, for the
-    voucher, the stratum running with the context recorded. -/
-theorem owes_iff_setting (κ : R → Comm) (φ : R → X → Prop) :
-    (Cohesive (discrete R) κ →
-      (Owes S eR eX G φ .determination ↔
-          ¬ Verifiable oracle () κ Eq φ)) ∧
-    (S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
-      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
-      (Owes S eR eX G φ .certifiability ↔
-        ¬ Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2)) Eq
-            (recorded φ))) ∧
-    (Cohesive G κ →
-      (Owes S eR eX G φ .monotonicity ↔
-        ¬ Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) (withCtx G).grow
-          (recorded φ))) :=
-  ⟨fun hcoh => (not_congr (non_crossing_hidden_oracle_eq κ hcoh φ)).symm,
-    fun hS hC hcoh hEq hEqX =>
-      (not_congr (non_crossing_recorded_S_eq hS κ hC hcoh hEq hEqX φ)).symm,
-    fun hcoh => (not_congr (non_crossing_recorded_oracle_G κ hcoh φ)).symm⟩
 
 /-! ## Duality: verification as the absence of owed trust
 
