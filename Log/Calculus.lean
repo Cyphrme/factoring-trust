@@ -299,7 +299,7 @@ def FAtom.kindOf (f : Form) : Profile := ⟨f.log, f.program, f.fixed⟩
 /-- **The calculated type reads only the form**: two atoms of one form have
     one type. -/
 theorem FAtom.kind_eq_kindOf (α : FAtom L) : α.kind = FAtom.kindOf α.form := by
-  sorry
+  cases α <;> rfl
 
 /-- The D bit is sound: a log test cannot read the context. -/
 theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.den := by
