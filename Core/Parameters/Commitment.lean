@@ -3,10 +3,12 @@ import Core.Parameters.Signature
 /-!
 # Part 2, the commitment: what verification forces of it
 
-A commitment is a commitment function `C` with an extension check sound and
-complete for the growth (`Commitment`). This module shows how much of it the
-problem fixes (`Core.Parameters.Signature`, the binding and
-commitment-function rows).
+The verdict reads a commitment function and asks of it one grant, cohesion
+along the reach (`Cohesive`, part 1). A deployment holds more, a commitment
+(`Commitment`): the function with an extension check sound and complete for
+the growth. This module shows what the growth forces of a commitment, and
+places it in the model (`Core.Parameters.Signature`, the binding,
+commitment-function and extension-check rows).
 
 * **The kernel.** Records a commitment identifies have the same growth
   neighbourhoods (`ker_nbhd`), and in particular each grows into the other
@@ -15,8 +17,7 @@ commitment-function rows).
   Conversely, any function identifying only neighbourhood-equivalent records
   admits a complete and sound extension check, so this is exactly what an
   exact check asks of a commitment function (`commitment_iff_ker_nbhd`).
-  The first grant, cohesion, asks less; the two meet at a transitive growth,
-  and the deployed object is placed in the model by `deployed_instance`.
+  Cohesion asks less, and the two meet at a transitive growth.
 * **Binding, exactly where growth separates records.** For a preorder,
   binding is forced exactly where growth is antisymmetric
   (`binding_iff_antisymm`). That is the preorder form of the general theorem:
@@ -55,6 +56,11 @@ commitment-function rows).
   is a commitment (`collisionCommitment`). A hash is not a `Commitment`, and
   the reduction's reach is the hypothesis-free statements, which never mention
   one.
+* **The deployed instance** (`deployed_instance`). An exact check supplies
+  the grant; at a transitive growth, as at a log, the grant forces one to
+  exist; the anchor construction run with it accepts exactly the claim; and
+  run with the preimage-carrying check over any function, every failure
+  carries a collision the reach can tell apart.
 -/
 
 namespace Factoring
@@ -461,15 +467,18 @@ def collisionCommitment (G : Growth R) (Cw : R → Comm) (hnc : NoCollision Cw) 
 
 /-! ## The deployed instance
 
-The verdict needs of the commitment function only cohesion
-(`Cohesive`, `characterization_cohesive`), and reads no extension check. A
-deployment holds a commitment function with an extension check and runs the
-anchor construction (`enduringVerifier`), whose witness may sit at an earlier
-record. `deployed_instance` places that object in the model: the check, when
-exact, supplies the grant; at a transitive growth the grant forces an exact
-check to exist; the anchor construction run with an exact check accepts
-exactly the claim; and run with the preimage-carrying check over any
-function, every failure carries a collision the reach can tell apart. -/
+The verdict asks of the commitment function only cohesion (`Cohesive`,
+`characterization_cohesive`), and reads no extension check. A deployment
+holds a commitment function with an extension check and runs the anchor
+construction (`enduringVerifier`), whose checker's witness may be for an
+earlier record than the present one. That is what the check adds:
+incrementality. It does not add succinctness, which no statement here
+measures; that comes from the format of the extension proofs.
+`deployed_instance` places the object in the model: the check, when exact,
+supplies the grant; at a transitive growth the grant forces an exact check
+to exist; the anchor construction run with an exact check accepts exactly
+the claim; and run with the preimage-carrying check over any function,
+every failure carries a collision the reach can tell apart. -/
 
 /-- **The deployed instance: the standard construction, forced by the
     abstract grant.** Fix a commitment function `κ` and a growth `G`.

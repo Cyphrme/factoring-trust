@@ -31,8 +31,8 @@ variable {Entry : Type}
 /-- **Extension proofs bind at the log.** A commitment whose extension proofs
     are sound and complete for the log's growth is injective: records it
     identifies grow into each other (`Commitment.ker'`), and the prefix order is
-    antisymmetric (`ext_antisymm`). So the commitment the characterization takes
-    at the log already carries the injectivity the snapshot leg asks for. -/
+    antisymmetric (`ext_antisymm`). So a deployed commitment at the log
+    already carries the injectivity the snapshot leg asks for. -/
 theorem prefix_commitment_binds {Comm : Type}
     (Γ : Commitment (prefixGrowth Entry) Comm) :
     ∀ w w', Γ.C w = Γ.C w' → w = w' :=
@@ -74,8 +74,10 @@ Binding with compression is unsatisfiable at the log, and that is a theorem.
 `Commitment Comm` exhibits an injection `Record ↪ Comm`: the codomain is at least
 as large as the entire record space. A digest space — a codomain *smaller* than
 `Record` — therefore admits no `Commitment` at all, and no construction can supply
-one. `Bool` is the smallest digest space and settles the general shape: one entry
-already makes the record space larger than any two-element codomain. -/
+one; nor does it admit a cohesive commitment function, since at the log cohesion
+is binding (`prefix_cohesive_iff_binding`). `Bool` is the smallest digest space
+and settles the general shape: one entry already makes the record space larger
+than any two-element codomain. -/
 
 /-- Incompressibility, abstract form: a `Commitment` codomain receives all of
     `Record` injectively. Compression is not merely unassumed — it is excluded. -/
