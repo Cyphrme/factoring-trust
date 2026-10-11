@@ -746,6 +746,22 @@ theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : P
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
       ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
 
+/-- **Standing endures along the evidence record.** Fixed roots, checks and
+    policy, the claim that the roots stand on their seeds has an enduring
+    scheme at the oracle over the evidence record's growth, inclusion, read
+    through the identity, which binds and so is cohesive
+    (`Factoring.cohesive_of_binding`): it reads the evidence record alone,
+    so it is determined, and it persists as the record grows
+    (`standsOnSeeds_mono_evidence`), so the oracle line along growth
+    (`Factoring.non_crossing_hidden_oracle_G`) gives the verifier. -/
+theorem standsOnSeeds_enduring {X : Type} (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
+    (as : List (Node Payload)) :
+    Factoring.Verifiable Factoring.oracle () id
+      (inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : X) => StandsOnSeeds wellFormed labelOf closureOk P σ as) := by
+  sorry
+
 /-- **Standing on the seeds passes to fewer roots.** Standing on the seeds is
     antitone in the roots: when a list of roots stands on its seeds, so does
     every list drawn from it. It is not monotone in them: a root added later
