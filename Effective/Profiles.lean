@@ -1,5 +1,7 @@
 import Effective.Connectives
 import Effective.NonCertifiable
+import Mathlib.Data.Finite.Prod
+import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Effective.Profiles — the cube of profiles, realized at the computable stratum
@@ -930,31 +932,419 @@ theorem once_realized_iff (a c : Profile) :
       (if a.mono then c = a else (⟨a.det, a.given, true⟩ : Profile).le c) := by
   sorry
 
+/-! ### The image of `¬`: twins
+
+Negation keeps and reflects determination, so the image splits by the
+shared determination bit. For sufficiency a *twin* is a satisfiable claim
+over `ℕ` and `Bool` that carries the exact profile of itself and of its
+negation. Two twins on independent halves conjoin to a claim whose profile
+and whose negation's profile are the bitwise meets of the twins' own and of
+the twins' negations (`Twin.join_exact`: the negation of the conjunction is
+the disjunction of the negations). Seven twins have, between them, every
+quadruple of given and monotone bits of a claim and its negation that
+the image allows, as the meet of at most two of them
+(`Atom.cover`); conjoining one of them with "the context is `true`"
+(`Twin.onTrue`) leaves those four bits and makes the claim and its
+negation undetermined. -/
+
+section NotImage
+
+/-- Profiles transport along pointwise agreement of claims. -/
+theorem Exact.congr {E C : Type} [Primcodable E] [Primcodable C] {p : Profile}
+    {φ ψ : Claim E C} (h : ∀ w ξ, φ w ξ ↔ ψ w ξ) (hφ : Exact p φ) :
+    Exact p ψ := by
+  have : φ = ψ := funext fun w => funext fun ξ => propext (h w ξ)
+  exact this ▸ hφ
+
+/-- A claim decided by a finite context is computable. -/
+theorem computablePred_finite {α : Type} [Primcodable α] [Finite α]
+    (g : α → Prop) : ComputablePred g :=
+  open Classical in
+  ComputablePred.computable_iff.mpr
+    ⟨fun x => decide (g x), (Primrec.dom_finite _).to_comp, by funext x; simp⟩
+
+/-- **The collapse.** A claim and its negation both monotone along prefix
+    growth read the context alone: `[]` is a prefix of every record, so
+    truth at `[]` passes up by the claim's monotonicity and falsity at `[]`
+    by the negation's. -/
+theorem collapse {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)}
+    (h : Monotone (prefixGrowth (ℕ ⊕ ℕ)) φ)
+    (hn : Monotone (prefixGrowth (ℕ ⊕ ℕ)) (Claim.not φ)) (w : Record (ℕ ⊕ ℕ))
+    (ξ : Bool × Bool) : φ w ξ ↔ φ [] ξ :=
+  have hext : ([] : Record (ℕ ⊕ ℕ)) ⊑ w := ⟨w, (List.nil_append w).symm⟩
+  ⟨fun hw => Classical.byContradiction fun h0 => hn [] w ξ h0 hext hw,
+    fun h0 => h [] w ξ h0 hext⟩
+
+/-- **A claim and its negation both monotone are both certifiable given
+    the context.** By the collapse each reads the context alone, and the
+    contexts `Bool × Bool` are finite, so each is decided by a computable
+    predicate of the context. -/
+theorem given_of_both_monotone {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)}
+    (h : Monotone (prefixGrowth (ℕ ⊕ ℕ)) φ)
+    (hn : Monotone (prefixGrowth (ℕ ⊕ ℕ)) (Claim.not φ)) :
+    CertifiableGiven computable inferInstance
+        (inferInstance : Primcodable (Bool × Bool)) φ ∧
+      CertifiableGiven computable inferInstance
+        (inferInstance : Primcodable (Bool × Bool)) (Claim.not φ) :=
+  ⟨certifiable_congr (fun p _ => (collapse h hn p.1 p.2))
+      (given_of_computablePred (E := ℕ ⊕ ℕ) (C := Bool × Bool)
+        (ψ := fun p => φ [] p.2)
+        (ComputablePred.comp (p := fun ξ : Bool × Bool => φ [] ξ)
+          (computablePred_finite _)
+          Computable.snd)),
+    certifiable_congr (fun p _ => not_congr (collapse h hn p.1 p.2))
+      (given_of_computablePred (E := ℕ ⊕ ℕ) (C := Bool × Bool)
+        (ψ := fun p => ¬ φ [] p.2)
+        (ComputablePred.comp (p := fun ξ : Bool × Bool => ¬ φ [] ξ)
+          (computablePred_finite _)
+          Computable.snd))⟩
+
+/-- **Necessity.** A claim of exact profile `a` whose negation has exact
+    profile `c` shares determination with it (`Factoring.not_determined_iff`),
+    and if both are monotone, both are certifiable given the context
+    (`given_of_both_monotone`). -/
+theorem not_realized_necessary {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)} {a c : Profile}
+    (ha : Exact a φ) (hc : Exact c (Claim.not φ)) :
+    c.det = a.det ∧
+      (a.mono = true → c.mono = true → a.given = true ∧ c.given = true) :=
+  ⟨Bool.eq_iff_iff.mpr (hc.1.symm.trans (not_determined_iff.trans ha.1)),
+    fun hma hmc =>
+      let hg := given_of_both_monotone (ha.2.2.mpr hma) (hc.2.2.mpr hmc)
+      ⟨ha.2.1.mp hg.1, hc.2.1.mp hg.2⟩⟩
+
+/-- A satisfiable claim over `ℕ` and `Bool`, with the exact profile of itself
+    and of its negation (which share determination). -/
+structure Twin where
+  claim : Claim ℕ Bool
+  det : Bool
+  given : Bool
+  mono : Bool
+  givenNot : Bool
+  monoNot : Bool
+  isExact : Exact ⟨det, given, mono⟩ claim
+  isExactNot : Exact ⟨det, givenNot, monoNot⟩ (Claim.not claim)
+  sat : ∃ w ξ, claim w ξ
+
+/-- **The negation of a twin whose claim is falsifiable** is a twin, with
+    the two profiles exchanged: the claim is the negation's negation. -/
+def Twin.flip (P : Twin) (h : ∃ w ξ, ¬ P.claim w ξ) : Twin where
+  claim := Claim.not P.claim
+  det := P.det
+  given := P.givenNot
+  mono := P.monoNot
+  givenNot := P.given
+  monoNot := P.mono
+  isExact := P.isExactNot
+  isExactNot := Exact.congr (fun w ξ => by simp [Claim.not]) P.isExact
+  sat := h
+
+/-- **A negation conjoined with "the context is `true`" has its negation's
+    profile, undetermined.** For `B` satisfiable with determined negation,
+    `¬(ξ = true ∧ B)` is determined by neither the record nor anything but
+    the context, and keeps both of `¬B`'s other bits: a checker for `¬B`
+    given the context is one for it (test the context first), and
+    monotonicity of either is read at the context `true`. -/
+theorem not_onTrue_exact {B : Claim ℕ Bool} {g m : Bool}
+    (hB : Exact ⟨true, g, m⟩ (Claim.not B)) (hs : ∃ w ξ, B w ξ) :
+    Exact ⟨false, g, m⟩ (Claim.not (onTrue B)) := by
+  obtain ⟨w₀, ξ₀, h₀⟩ := hs
+  have hd : Determined B := not_determined_iff.mp (hB.1.mpr rfl)
+  have hiff : ∀ w ξ, Claim.not (onTrue B) w true ↔ Claim.not B w ξ := fun w ξ =>
+    ⟨fun hn hb => hn ⟨rfl, (hd w ξ true).mp hb⟩,
+      fun hn ⟨_, hb⟩ => hn ((hd w ξ true).mpr hb)⟩
+  refine ⟨⟨fun h => ?_, fun h => nomatch h⟩, ?_, ?_⟩
+  · have := not_determined_iff.mp h w₀ true false
+    exact absurd (this.mp ⟨rfl, (hd _ _ true).mp h₀⟩).1 Bool.false_ne_true
+  · refine Iff.trans ⟨fun h => ?_, fun h => ?_⟩ hB.2.1
+    · have hp := certifiable_comp (R := Record ℕ × Bool) (R' := Record ℕ × Bool)
+        (φ := fun p (_ : Unit) => Claim.not (onTrue B) p.1 p.2)
+        (f := fun p => (p.1, true))
+        (Computable.pair Computable.fst (Computable.const true)) id h
+      exact certifiable_congr (fun p _ => (hiff p.1 p.2).symm) hp
+    · have hF := given_of_computablePred (E := ℕ) (C := Bool)
+        (ψ := fun p => p.2 = false)
+        (PrimrecPred.computablePred
+          (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const false)))
+      refine certifiable_congr (fun p _ => ?_) (certifiable_or hF h)
+      obtain ⟨w, ξ⟩ := p
+      cases ξ <;> simp [Claim.not, onTrue]
+  · refine Iff.trans ⟨fun h w w' ξ hn hx => ?_,
+      fun h w w' ξ hn hx hb => ?_⟩ hB.2.2
+    · exact fun hb =>
+        h w w' true ((hiff w ξ).mpr hn) hx ⟨rfl, (hd w' ξ true).mp hb⟩
+    · exact h w w' ξ (fun hb' => hn ⟨hb.1, hb'⟩) hx hb.2
+
+/-- A determined twin's profiles, with determination spelled `true`. -/
+theorem Twin.isExact_of_det (P : Twin) (h : P.det = true) :
+    Exact ⟨true, P.given, P.mono⟩ P.claim :=
+  h ▸ P.isExact
+
+/-- A determined twin's negation's profile, likewise. -/
+theorem Twin.isExactNot_of_det (P : Twin) (h : P.det = true) :
+    Exact ⟨true, P.givenNot, P.monoNot⟩ (Claim.not P.claim) :=
+  h ▸ P.isExactNot
+
+/-- A twin conjoined with "the context is `true`", for a determined one:
+    the same four bits, undetermined. -/
+def Twin.onTrue (P : Twin) (h : P.det = true) : Twin where
+  claim := Effective.Profiles.onTrue P.claim
+  det := false
+  given := P.given
+  mono := P.mono
+  givenNot := P.givenNot
+  monoNot := P.monoNot
+  isExact := onTrue_exact (Twin.isExact_of_det P h) P.sat
+  isExactNot := not_onTrue_exact (Twin.isExactNot_of_det P h) P.sat
+  sat :=
+    let ⟨w, ξ, hw⟩ := P.sat
+    ⟨w, true, rfl, ((Twin.isExact_of_det P h).1.mpr rfl w ξ true).mp hw⟩
+
+/-- **Twins on independent halves conjoin to the meets**: the conjunction
+    has the meet of the twins' profiles, and its negation, the disjunction
+    of the negations (`or_exact`), the meet of theirs. -/
+theorem Twin.join_exact (P Q : Twin) :
+    Exact ⟨P.det && Q.det, P.given && Q.given, P.mono && Q.mono⟩
+        (join And P.claim Q.claim) ∧
+      Exact ⟨P.det && Q.det, P.givenNot && Q.givenNot, P.monoNot && Q.monoNot⟩
+        (Claim.not (join And P.claim Q.claim)) := by
+  refine ⟨and_exact P.isExact Q.isExact P.sat Q.sat, ?_⟩
+  have heq : Claim.not (join And P.claim Q.claim) =
+      join Or (Claim.not P.claim) (Claim.not Q.claim) := by
+    funext w ξ; exact propext not_and_or
+  rw [heq]
+  obtain ⟨u, ξ, hu⟩ := P.sat
+  obtain ⟨v, ζ, hv⟩ := Q.sat
+  exact or_exact P.isExactNot Q.isExactNot ⟨u, ξ, not_not.mpr hu⟩
+    ⟨v, ζ, not_not.mpr hv⟩
+
+/-- The twin of the constant claims: `True`, whose negation `False` has the
+    full profile too. -/
+def Twin.truth : Twin where
+  claim := trueClaim ℕ Bool
+  det := true
+  given := true
+  mono := true
+  givenNot := true
+  monoNot := true
+  isExact := trueClaim_exact
+  isExactNot :=
+    ⟨iff_of_true (fun _ _ _ => Iff.rfl) rfl,
+      iff_of_true (certifiable_congr
+        (fun _ _ => ⟨fun h => h trivial, False.elim⟩)
+        (given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun _ => False)
+          (ComputablePred.computable_iff.mpr
+            ⟨fun _ => false, Computable.const false, by funext; simp⟩))) rfl,
+      iff_of_true (fun _ _ _ h _ => (h trivial).elim) rfl⟩
+  sat := ⟨[], true, trivial⟩
+
+/-- "Some entry names a halting program": determined, certifiable, monotone;
+    its negation, that every entry diverges, is determined only. -/
+def Twin.halt : Twin where
+  claim := haltClaim (Entry := ℕ) Bool
+  det := true
+  given := true
+  mono := true
+  givenNot := false
+  monoNot := false
+  isExact := detClaim_exact (Entry := ℕ) true true
+  isExactNot := Exact.congr (φ := unsettledClaim (Entry := ℕ) Bool)
+    (fun w ξ => by simp [unsettledClaim, Claim.not, haltClaim, Diverges])
+    (detClaim_exact (Entry := ℕ) false false)
+  sat := detClaim_sat (Entry := ℕ) true true
+
+/-- **A common step count for finitely many halting entries**: a certificate
+    for "every entry halts" is one bound within which all of them do. -/
+theorem exists_common_steps (w : Record ℕ)
+    (h : ∀ e ∈ w, (Code.eval (entryCode e) 0).Dom) :
+    ∃ k, ∀ e ∈ w, (Code.evaln k (entryCode e) 0).isSome = true := by
+  induction w with
+  | nil => exact ⟨0, by simp⟩
+  | cons e w ih =>
+    obtain ⟨k, hk⟩ := ih (fun e' he' => h e' (List.mem_cons_of_mem _ he'))
+    obtain ⟨x, hx⟩ := Part.dom_iff_mem.mp (h e List.mem_cons_self)
+    obtain ⟨k₁, hk₁⟩ := Code.evaln_complete.mp hx
+    refine ⟨max k k₁, fun e' he' => ?_⟩
+    rcases List.mem_cons.mp he' with rfl | he'
+    · exact Option.isSome_iff_exists.mpr
+        ⟨x, Code.evaln_mono (le_max_right _ _) hk₁⟩
+    · obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hk e' he')
+      exact Option.isSome_iff_exists.mpr
+        ⟨y, Code.evaln_mono (le_max_left _ _) hy⟩
+
+/-- "Every entry names a halting program": determined, certifiable by one
+    step count (`exists_common_steps`), and not monotone, since a diverging
+    entry may be appended to the empty record. -/
+theorem allHalt_exact :
+    Exact ⟨true, true, false⟩ (Claim.not (stuckClaim (Entry := ℕ) Bool)) := by
+  have hiff : ∀ w : Record ℕ, ¬ (∃ e ∈ w, Diverges e) ↔
+      ∀ e ∈ w, (Code.eval (entryCode e) 0).Dom :=
+    fun w => by simp [Diverges]
+  refine ⟨iff_of_true (fun _ _ _ => Iff.rfl) rfl, iff_of_true ?_ rfl,
+    iff_of_false ?_ (by simp)⟩
+  · refine ⟨ℕ, inferInstance,
+      fun p k => ∀ e ∈ p.1, (Code.evaln k (entryCode e) 0).isSome = true,
+      ?_, fun p _ => ?_⟩
+    · have hcode : Primrec (entryCode : ℕ → Code) :=
+        (Primrec.ofNat Code).comp Primrec.encode
+      have hf : Primrec
+          (fun q : ℕ × ℕ => (Code.evaln q.2 (entryCode q.1) 0).isSome) :=
+        Primrec.option_isSome.comp (Code.primrec_evaln.comp
+          (Primrec.pair (Primrec.pair Primrec.snd (hcode.comp Primrec.fst))
+            (Primrec.const 0)))
+      have hR : PrimrecRel (fun (e : ℕ) (k : ℕ) =>
+          (Code.evaln k (entryCode e) 0).isSome = true) :=
+        PrimrecRel.comp Primrec.eq hf (Primrec.const true)
+      exact PrimrecPred.computablePred
+        ((PrimrecRel.forall_mem_list hR).comp
+          (Primrec.fst.comp Primrec.fst) Primrec.snd)
+    · simp only [Claim.not, stuckClaim]
+      rw [hiff]
+      refine ⟨exists_common_steps _, fun ⟨k, hk⟩ e he => ?_⟩
+      obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp (hk e he)
+      exact Part.dom_iff_mem.mpr ⟨x, Code.evaln_sound hx⟩
+  · intro hm
+    obtain ⟨e, he⟩ := exists_diverges (Entry := ℕ)
+    exact hm [] [e] true (fun ⟨_, h, _⟩ => nomatch h) ⟨[e], rfl⟩
+      ⟨e, List.mem_singleton_self _, he⟩
+
+/-- "Some entry diverges": determined and monotone, not certifiable; its
+    negation, that every entry halts, is determined and certifiable only. -/
+def Twin.stuck : Twin where
+  claim := stuckClaim (Entry := ℕ) Bool
+  det := true
+  given := false
+  mono := true
+  givenNot := true
+  monoNot := false
+  isExact := detClaim_exact (Entry := ℕ) false true
+  isExactNot := allHalt_exact
+  sat := detClaim_sat (Entry := ℕ) false true
+
+/-- "The record is empty": determined and certifiable, not monotone; its
+    negation, that it is not, has the full profile. -/
+def Twin.empty : Twin where
+  claim := emptyClaim ℕ Bool
+  det := true
+  given := true
+  mono := false
+  givenNot := true
+  monoNot := true
+  isExact := detClaim_exact (Entry := ℕ) true false
+  isExactNot :=
+    ⟨iff_of_true (fun _ _ _ => Iff.rfl) rfl,
+      iff_of_true (given_of_computablePred (E := ℕ) (C := Bool)
+        (ψ := fun p => p.1 ≠ [])
+        (ComputablePred.not (PrimrecPred.computablePred
+          (PrimrecRel.comp Primrec.eq Primrec.fst (Primrec.const []))))) rfl,
+      iff_of_true (fun w w' _ h ⟨x, hx⟩ => by
+        subst hx; exact fun hc => h (List.append_eq_nil_iff.mp hc).1) rfl⟩
+  sat := detClaim_sat (Entry := ℕ) true false
+
+/-- The seven twins every pair of given and monotone bits of a claim and its
+    negation is the meet of two of. -/
+inductive Atom
+  | truth | halt | unsettled | stuck | settled | empty | nonempty
+  deriving DecidableEq, Fintype
+
+/-- The twin of each atom: `unsettled`, `settled` and `nonempty` are the
+    negations of `halt`, `stuck` and `empty`. -/
+def Atom.twin : Atom → Twin
+  | .truth => Twin.truth
+  | .halt => Twin.halt
+  | .unsettled => Twin.halt.flip (detClaim_fals (Entry := ℕ) true true)
+  | .stuck => Twin.stuck
+  | .settled => Twin.stuck.flip (detClaim_fals (Entry := ℕ) false true)
+  | .empty => Twin.empty
+  | .nonempty => Twin.empty.flip (detClaim_fals (Entry := ℕ) true false)
+
+/-- An atom's bits, in the order given, monotone, negation given, negation
+    monotone. -/
+def Atom.bits : Atom → Bool × Bool × Bool × Bool
+  | .truth => (true, true, true, true)
+  | .halt => (true, true, false, false)
+  | .unsettled => (false, false, true, true)
+  | .stuck => (false, true, true, false)
+  | .settled => (true, false, false, true)
+  | .empty => (true, false, true, true)
+  | .nonempty => (true, true, true, false)
+
+theorem Atom.twin_bits (i : Atom) :
+    (i.twin.given, i.twin.mono, i.twin.givenNot, i.twin.monoNot) = i.bits := by
+  cases i <;> rfl
+
+theorem Atom.twin_det (i : Atom) : (i.twin).det = true := by
+  cases i <;> rfl
+
+/-- **Two atoms cover every allowed quadruple.** Each quadruple of given and
+    monotone bits of a claim and its negation, except that both being
+    monotone needs both given, is the coordinatewise meet of the bits of two
+    atoms. -/
+theorem Atom.cover : ∀ g m g' m' : Bool,
+    (m = true → m' = true → g = true ∧ g' = true) →
+    ∃ i j : Atom, (i.bits.1 && j.bits.1) = g ∧ (i.bits.2.1 && j.bits.2.1) = m ∧
+      (i.bits.2.2.1 && j.bits.2.2.1) = g' ∧
+      (i.bits.2.2.2 && j.bits.2.2.2) = m' := by
+  decide
+
+/-- **Sufficiency.** An allowed pair of profiles is realized: pick two atoms
+    covering its bits, conjoin them on independent halves, conjoining the
+    first with "the context is `true`" first when the pair is undetermined. -/
+theorem not_realized_of (a c : Profile) (hd : c.det = a.det)
+    (hm : a.mono = true → c.mono = true → a.given = true ∧ c.given = true) :
+    ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool), Exact a φ ∧ Exact c (Claim.not φ) := by
+  obtain ⟨d, g, m⟩ := a
+  obtain ⟨d', g', m'⟩ := c
+  simp only at hd hm
+  subst hd
+  obtain ⟨i, j, hg, hmo, hg', hm'⟩ := Atom.cover g m g' m' hm
+  rw [← Atom.twin_bits i, ← Atom.twin_bits j] at hg hmo hg' hm'
+  simp only at hg hmo hg' hm'
+  have key : ∀ P Q : Twin, (P.det && Q.det) = d' → (P.given && Q.given) = g →
+      (P.mono && Q.mono) = m → (P.givenNot && Q.givenNot) = g' →
+      (P.monoNot && Q.monoNot) = m' →
+      ∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+        Exact ⟨d', g, m⟩ φ ∧ Exact ⟨d', g', m'⟩ (Claim.not φ) := by
+    rintro P Q rfl rfl rfl rfl rfl
+    exact ⟨_, Twin.join_exact P Q⟩
+  cases d'
+  · exact key (i.twin.onTrue (Atom.twin_det i)) j.twin rfl hg hmo hg' hm'
+  · exact key i.twin j.twin (by rw [Atom.twin_det i, Atom.twin_det j]; rfl)
+      hg hmo hg' hm'
+
+end NotImage
+
 /-- **The image of `¬`.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c`
     is the profile of `¬φ` for some `φ` of exact profile `a` exactly when
     the two share determination and, if both are monotone, both are
     certifiable given the context.
 
-    `→`: negation keeps and reflects determination
-    (`Factoring.not_determined_iff`); and if `φ` and `¬φ` are both monotone
-    along prefix growth, `φ w ξ ↔ φ [] ξ` since `[]` is a prefix of every
-    record, so `φ` reads the context alone and, the contexts being finite,
-    it and its negation are decidable. `←` covers 26 pairs. The 13
-    determined ones have explicit formulas: "some entry is tagged left",
-    "some entry halts", "some entry does not halt", "some entry is tagged
-    left and does not halt or tagged right and halts", their last-entry and
-    length-parity variants split by the first entry's tag for the
-    non-monotone pairs, and a constant claim for full and full. Each
-    undetermined pair comes from its determined one by splitting on the
-    first context bit, `φ'(w, ξ) := if ξ.1 then φ w else φ_sw w` with
-    `φ_sw` the tag-swapped `φ`, which keeps both bits of `φ` and of `¬φ`
-    and makes both undetermined; when both are monotone, `φ` is a
-    non-constant test of the context. -/
+    `→` is `not_realized_necessary`: negation keeps and reflects
+    determination (`Factoring.not_determined_iff`); and if `φ` and `¬φ` are
+    both monotone along prefix growth, `φ w ξ ↔ φ [] ξ` since `[]` is a
+    prefix of every record (`collapse`), so `φ` reads the context alone
+    and, the contexts being finite, it and its negation are decidable
+    (`given_of_both_monotone`). `←` is `not_realized_of`, over 26 pairs:
+    with determination shared, the given and monotone bits of `φ` and of
+    `¬φ` are free but for the three both-monotone quadruples missing a
+    given bit, 13 quadruples for each value of determination. Seven
+    claims over `ℕ` and `Bool`, with the exact profiles of themselves and
+    of their negations (`Twin`: "some entry halts" and its negation, "some
+    entry diverges" and its negation, "the record is empty" and its
+    negation, and `True`), have every one of the 13 as the coordinatewise
+    meet of the bits of two of them (`Atom.cover`). Two such claims on
+    independent halves of the alphabet and the context conjoin to a claim
+    whose profile is the meet of theirs, and whose negation, the
+    disjunction of their negations, has the meet of theirs
+    (`Twin.join_exact`). The undetermined quadruples come from the
+    determined ones by conjoining the first claim with "the context is
+    `true`" (`Twin.onTrue`), which keeps the four bits and makes both
+    the claim and its negation undetermined. -/
 theorem not_realized_iff (a c : Profile) :
     (∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool), Exact a φ ∧ Exact c (Claim.not φ)) ↔
       c.det = a.det ∧ (a.mono = true → c.mono = true →
-        a.given = true ∧ c.given = true) := by
-  sorry
+        a.given = true ∧ c.given = true) :=
+  ⟨fun ⟨_, ha, hc⟩ => not_realized_necessary ha hc,
+    fun ⟨hd, hm⟩ => not_realized_of a c hd hm⟩
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
 theorem no_exact_profile_rule :
