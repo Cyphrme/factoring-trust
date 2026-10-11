@@ -397,11 +397,11 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
 /-- **The peak summary binds the prefix.** Two records with the same
     `[0, n)` compact summary agree on their first `n` entries — the digest's
     `NoCollision` read at a prefix. A property of `comb` and `leafOf`, not of
-    any scheme; factored into `RootBinding` by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
-    it satisfiable, at a carrier with nothing to compress; no deployed hash
-    discharges it here, since it is the first grant read at this combinator,
-    binding at the log (`prefix_cohesive_iff_binding`): collision
-    resistance, not a theorem. -/
+    any scheme; factored into `RootBinding` by `rootBinding_of_peakBinding`.
+    `entriesComb_peakBinding` below witnesses it satisfiable, at a carrier
+    with nothing to compress; no deployed hash discharges it here, since it
+    is the first grant read at this combinator, binding at the log
+    (`prefix_cohesive_iff_binding`): collision resistance, not a theorem. -/
 def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
   ∀ (w₀ w₁ : Record Entry) (n : Nat), n ≤ w₀.length → n ≤ w₁.length →
     (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n).1

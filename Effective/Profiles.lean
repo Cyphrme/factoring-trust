@@ -1982,15 +1982,16 @@ theorem no_exact_profile_rule :
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.or φ ψ)) ∧
     (¬ ∃ f : Profile → Profile, ∀ (a : Profile) (φ : Claim ℕ Bool),
       Exact a φ → Exact (f a) (Claim.not φ)) :=
-  Log.Calculus.no_exact_profile_rule (S := computable) (ξ₁ := true) (ξ₂ := false)
-    (by decide) (0 : ℕ) computable_closed
+  Log.Calculus.no_exact_profile_rule (S := computable) (ξ₁ := true)
+    (ξ₂ := false) (by decide) (0 : ℕ) computable_closed
     (certifiableOr_of_decOr computable _ computable_closed
       Effective.Connectives.computable_decOr)
-    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true)))
     (PrimrecPred.computablePred
-      (PrimrecPred.not (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true))))
-    (PrimrecPred.computablePred
-      (PrimrecPred.not (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const []))))
+      (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true)))
+    (PrimrecPred.computablePred (PrimrecPred.not
+      (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true))))
+    (PrimrecPred.computablePred (PrimrecPred.not
+      (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const []))))
 
 end Optimality
 
@@ -2050,7 +2051,8 @@ def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
     determine. -/
 example : ∃ φ : ℕ → ℕ × Bool → Prop,
     Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
-  ⟨fun _ ξ => ξ.1 = 0, fun w ξ ξ' ho => by simp only [recNumber] at ho; simp only [ho],
+  ⟨fun _ ξ => ξ.1 = 0,
+    fun w ξ ξ' ho => by simp only [recNumber] at ho; simp only [ho],
     fun hd => absurd ((hd 0 (0, true) (1, true)).mp rfl) (by decide)⟩
 
 /-- Under the design that records the number, the claim that it is `0` owes

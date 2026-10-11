@@ -143,10 +143,11 @@ def lang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record E
         Primrec.option_some).to_comp
     | count e =>
       exact (fold_primrec countMonoid Primrec.nat_add
-        (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e)) (Primrec.const 1)
-          (Primrec.const 0))).to_comp
+        (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e))
+          (Primrec.const 1) (Primrec.const 0))).to_comp
   test_dec c v := letI := c.enc;
-    (Primrec.eq.comp (Primrec.fst.comp Primrec.fst) (Primrec.const v)).computablePred
+    (Primrec.eq.comp (Primrec.fst.comp Primrec.fst)
+      (Primrec.const v)).computablePred
   take_fn n := (Primrec.list_take.comp (Primrec.const n) Primrec.id).to_comp
   len_dec n := (Primrec.nat_le.comp (Primrec.const n) Primrec.list_length).computablePred
 

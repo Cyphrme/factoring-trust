@@ -97,9 +97,10 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Commitment.cohesive`); such a check exists exactly when the commitment
   function identifies only neighbourhood-equivalent records
   (`commitment_iff_ker_nbhd`). Without binding, verification is at the
-  pullback along the commitment function (`verifiable_iff_pullback`); without the extension check's soundness, the
-  deployed verifier's characterization holds over the relation the check
-  certifies (`certifiedGrowth`).
+  pullback along the commitment function (`verifiable_iff_pullback`);
+  without the extension check's soundness, the deployed verifier's
+  characterization holds over the relation the check certifies
+  (`certifiedGrowth`).
 * *the pullback*: `verifiable_iff_pullback`, along any reach and over any
   commitment function, a claim verifies exactly when it is monotone and the
   pullback along the commitment function of a claim over bare commitments
@@ -231,12 +232,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
   vector exactly when they owe the same trust (`verdicts_iff_profile`).
 * *locality*: the model's verdicts are represented by disjointness from an
   assignment of trust owed, and the assignment is unique
-  (`verdictAt_forced`). On one claim's eight verdicts, read as a vector, the local vectors are exactly the
-  eight live patterns of the profiles (`LocalVector`, `localVector_iff`);
-  at a fully admissible instance every claim's vector is local, and at the
-  computable stratum over the log every local vector occurs, so the verdict
-  vectors are exactly the local vectors (`Effective.Profiles.completeness`,
-  completeness as the image) and the lines of the representation theorem
+  (`verdictAt_forced`). On one claim's eight verdicts, read as a vector,
+  the local vectors are exactly the eight live patterns of the profiles
+  (`LocalVector`, `localVector_iff`); at a fully admissible instance
+  every claim's vector is local, and at the computable stratum over the
+  log every local vector occurs, so the verdict vectors are exactly the
+  local vectors (`Effective.Profiles.completeness`, completeness as the
+  image) and the lines of the representation theorem
   are the complete theory of a claim's verdicts
   (`Effective.Profiles.verdicts_complete`). Each parameter moves a verdict
   (`Effective.Profiles.each_parameter_moves`).

@@ -12,7 +12,8 @@ new kinds is the coproduct alphabet `EntryR ⊕ New`. Erasing the new entries
 (`pi_iotaHat`), so the erasure pullback of a claim, `φ ∘ π`, is determined
 and monotone exactly when `φ` is (`erasurePullback_determined_iff`,
 `erasurePullback_monotone_iff`, Conservation at that retraction): extending
-the alphabet cannot repair a claim's determination or monotonicity. A claim over the larger alphabet that agrees with
+the alphabet cannot repair a claim's determination or monotonicity. A claim
+over the larger alphabet that agrees with
 `φ` on the embedded records but is not its erasure pullback can lose
 monotonicity: a revocation entry of a new kind does it
 (`revokedClaim_not_pi_coherent`).

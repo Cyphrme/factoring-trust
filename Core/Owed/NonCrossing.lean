@@ -83,10 +83,11 @@ single-condition setting fails (`owes_iff_only_fails`), and verifying at a
 setting is verifying at each of its live single-condition settings
 (`verdictAt_iff_each_only`). The assignment of owed conditions is unique:
 any assignment to claims that represents the verdicts is the trust owed
-(`verdictAt_forced`). On one claim's eight verdicts, read as a vector, locality picks out exactly the
-eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and
-at every fully admissible instance each claim's verdict vector is the live
-pattern of its profile (`verdictVector_eq_live`). Read as a table of claims
+(`verdictAt_forced`). On one claim's eight verdicts, read as a vector,
+locality picks out exactly the eight live patterns of the profiles
+(`LocalVector`, `localVector_iff`), and at every fully admissible instance
+each claim's verdict vector is the live pattern of its profile
+(`verdictVector_eq_live`). Read as a table of claims
 against settings, the failure relation is covered by the three condition
 rectangles, by no two once every single-condition failure occurs, and by no
 other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its

@@ -17,10 +17,11 @@ Three dictionary lemmas translate between the two sides:
 `monotone_design_iff`. The four lines with the context hidden at `o` are
 then the bare record's lines applied to `ψ` over `R × D`; the oracle line
 along equality is `design_oracle_Eq`, and the others are `non_crossing` at the
-designed record. The four lines with the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
-`ξ`. The context recorded is itself a design, the identity
-`o := fun _ ξ => ξ`: `designGrowth G o` then relates the same pairs as
-`withCtx G`, since growth is reflexive, and `recorded φ` is `φ`'s factor.
+designed record. The four lines with the context recorded do not see the
+design, since `(w, o w ξ, ξ)` carries `ξ`. The context recorded is itself a
+design, the identity `o := fun _ ξ => ξ`: `designGrowth G o` then relates
+the same pairs as `withCtx G`, since growth is reflexive, and `recorded φ`
+is `φ`'s factor.
 Trust owed under a design, `OwesUnder`, matches this exactly: the witness
 at `o` is the failure of the oracle/equality line at `o`
 (`owes_witness_iff`), and the voucher and the watcher do not depend on the

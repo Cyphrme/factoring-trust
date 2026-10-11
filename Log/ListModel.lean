@@ -11,7 +11,8 @@ there, at the oracle stratum, where certifiability is determination
 * an enduring scheme exists iff the claim is determined and monotone
   (`characterization_oracle`), a snapshot scheme iff it is determined
   (`non_crossing_hidden_oracle_eq`, over the binding prefix growth forces,
-  `prefix_cohesive_iff_binding`), and for a determined claim endurance is monotonicity (`endurance_iff_monotone`, EALM);
+  `prefix_cohesive_iff_binding`), and for a determined claim endurance is
+  monotonicity (`endurance_iff_monotone`, EALM);
 * the pick-two impossibilities at the log: a claim the record does not determine
   has no snapshot scheme (`determination_gate`, the CAP reading), and a claim
   that is not monotone has no enduring one (`eon_trilemma_impossibility`, the
