@@ -423,7 +423,36 @@ theorem typing_least (rAnd rOr : Profile → Profile → Profile)
         Profiles.Holds (rOnce a) (once (prefixGrowth (ℕ ⊕ ℕ)) φ)) :
     ∀ t : Term forcedHost,
       (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t).le t.ty := by
-  sorry
+  have le_trans : ∀ {a b c : Profile}, a.le b → b.le c → a.le c :=
+    fun ha hb => ⟨fun h => hb.1 (ha.1 h), fun h => hb.2.1 (ha.2.1 h),
+      fun h => hb.2.2 (ha.2.2 h)⟩
+  have meet_le : ∀ {a a' b b' : Profile}, a.le a' → b.le b' →
+      (a.meet b).le (a'.meet b') := fun ha hb => by
+    refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;>
+      simp only [Profile.meet, Bool.and_eq_true] at h ⊢
+    · exact ⟨ha.1 h.1, hb.1 h.2⟩
+    · exact ⟨ha.2.1 h.1, hb.2.1 h.2⟩
+    · exact ⟨ha.2.2 h.1, hb.2.2 h.2⟩
+  have toHolds : ∀ {p : Profile} {φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)},
+      Profiles.Exact p φ → Profiles.Holds p φ :=
+    fun he => ⟨he.1.mpr, he.2.1.mpr, he.2.2.mpr⟩
+  obtain ⟨hA, hO, hN⟩ := Profiles.sound_rules_below
+  intro t
+  induction t with
+  | atom a => exact ⟨id, id, id⟩
+  | and t u iht ihu =>
+    exact le_trans (hA rAnd (fun a b φ ψ ha hb => hAnd a b φ ψ (toHolds ha) (toHolds hb)) _ _)
+      (meet_le iht ihu)
+  | or t u iht ihu =>
+    exact le_trans (hO rOr (fun a b φ ψ ha hb => hOr a b φ ψ (toHolds ha) (toHolds hb)) _ _)
+      (meet_le iht ihu)
+  | not t ih =>
+    exact le_trans (hN rNot (fun a φ ha => hNot a φ (toHolds ha)) _)
+      ⟨ih.1, fun h => by simp [Profile.neg] at h,
+        fun h => by simp [Profile.neg] at h⟩
+  | once t ih =>
+    exact le_trans (Profiles.once_rule_best_computable rOnce hOnce _)
+      ⟨ih.1, ih.2.1, id⟩
 
 /-- **A sound compositional typing at least as precise as the calculated
     type is the calculated type.** If the rules of `typing_least` also type
@@ -446,7 +475,15 @@ theorem typing_least_eq (rAnd rOr : Profile → Profile → Profile)
       t.ty.le (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t)) :
     ∀ t : Term forcedHost,
       Term.foldTy FAtom.kind rAnd rOr rNot rOnce t = t.ty := by
-  sorry
+  intro t
+  have h1 := typing_least rAnd rOr rNot rOnce hAnd hOr hNot hOnce t
+  have h2 := hge t
+  generalize Term.foldTy FAtom.kind rAnd rOr rNot rOnce t = p at h1 h2 ⊢
+  generalize t.ty = q at h1 h2 ⊢
+  obtain ⟨d, g, m⟩ := p
+  obtain ⟨d', g', m'⟩ := q
+  cases d <;> cases g <;> cases m <;> cases d' <;> cases g' <;> cases m' <;>
+    simp_all [Profile.le]
 
 /-- **Each atom form's type is best.** A type read off an atom's form alone
     (`g : Form → Profile`), sound on every atom of `codeLang` over `ℕ ⊕ ℕ`
