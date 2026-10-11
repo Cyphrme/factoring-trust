@@ -2641,29 +2641,6 @@ info: 'Log.Consistency.compactPrefixScheme_certCost' depends on axioms: [propext
 #flagship Log.Consistency.compactPrefixScheme_certCost
 
 /--
-info: @Log.Consistency.extends_of_accepted : ∀ {Entry Comm Dg : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm)
-  (Op : Log.Window.BlockOpener Comm (Log.CompactRange.Peaks Dg)) (Context : Type) [Nonempty Context]
-  (comb : Dg → Dg → Dg) (leafOf : Entry → Dg)
-  (hc :
-    Log.Window.OpeningCompleteOn (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf)
-      Log.Window.Aligned),
-  Log.Window.OpeningSound (Log.CompactRange.compactMonoid comb) Γ Op (Log.CompactRange.compactMeasure leafOf) →
-    Log.Consistency.PeakBinding comb leafOf →
-      ∀ (w₀ w : Factoring.Record Entry) (c : Log.Boundary.Cert (Log.CompactRange.Peaks Dg)),
-        (Log.Consistency.compactPrefixScheme Γ Op Context comb leafOf (List.length w₀)
-                (↑(Log.Indexed.indexedFold (Log.CompactRange.compactMonoid comb)
-                    (Log.CompactRange.compactMeasure leafOf) w₀ 0 (List.length w₀)))
-                hc).V
-            (Γ.C w) c →
-          Factoring.Ext w₀ w
----
-info: 'Log.Consistency.extends_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Log.Consistency.extends_of_accepted
-
-/--
 info: @Log.Consistency.compactRoot : {Dg : Type} → (Dg → Dg → Dg) → Dg → ℕ → ℕ → Log.CompactRange.Peaks Dg → Dg
 ---
 info: 'Log.Consistency.compactRoot' does not depend on any axioms
@@ -4212,7 +4189,6 @@ flagship_role Log.Consistency.compactPrefixClaim domain
 flagship_role Log.Consistency.compactPrefixScheme_certLen domain
 flagship_role Log.Consistency.compact_foldBounded domain
 flagship_role Log.Consistency.compactPrefixScheme_certCost domain
-flagship_role Log.Consistency.extends_of_accepted domain
 flagship_role Log.Consistency.compactRoot domain
 flagship_role Log.Consistency.entriesComb_rootBinding domain
 flagship_role Log.Consistency.entriesComb_peakBinding realization

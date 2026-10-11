@@ -85,14 +85,15 @@ hardness assumption, not structure.
 Certificate Transparency's consistency proof answers "does the record
 committing to `h₀` extend to the record committing to `h`" — in this
 development's own vocabulary, `Factoring.Commitment.VC h₀ h π`. The reduction
-to the claim above is `extends_of_accepted`: a verifier who retained the
+to the claim above is `extends_of_accepted_root`: a verifier who retained the
 compact summary of an earlier record `w₀` asks the `[0, w₀.length)` claim
 at that summary against the *current* commitment `Γ.C w`, and an accepted
 certificate gives `w₀ ⊑ w`. Its proof is two steps, and only the first is
 this module's. `compactPrefixScheme_snapshotSound` gives that the current
 record's own `[0, n)` summary *is* the retained one. The step from there to
 "the current record's first `n` entries *are* `w₀`" is the hypothesis
-`PeakBinding` the theorem carries explicitly: two records with the same
+`RootBinding` the theorem carries explicitly, which `PeakBinding` and an
+injective bagging give (`rootBinding_of_peakBinding`): two records with the same
 `[0, n)` compact summary agree on their first `n` entries —
 `Factoring.NoCollision`, in `Core.Parameters.Commitment`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
@@ -396,8 +397,7 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
 /-- **The peak summary binds the prefix.** Two records with the same
     `[0, n)` compact summary agree on their first `n` entries — the digest's
     `NoCollision` read at a prefix. A property of `comb` and `leafOf`, not of
-    any scheme; used by `extends_of_accepted` and factored into `RootBinding`
-    by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
+    any scheme; factored into `RootBinding` by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
     it satisfiable, at a carrier with nothing to compress; no deployed hash
     discharges it here, since it is the first grant read at this combinator,
     binding at the log (`prefix_cohesive_iff_binding`): collision
@@ -407,30 +407,6 @@ def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
     (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n).1
       = (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₁ 0 n).1
       → w₀.take n = w₁.take n
-
-/-- **An accepted prefix certificate at `w₀`'s own summary gives `w₀ ⊑ w`.**
-    Soundness (`H`, through `compactPrefixScheme_snapshotSound`) supplies
-    that `w`'s `[0, w₀.length)` summary is `w₀`'s; `PeakBinding` carries
-    that equality to the entries. `Nonempty Context` only instantiates the
-    `Determined` claim once. -/
-theorem extends_of_accepted (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
-    (leafOf : Entry → Dg)
-    (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
-    (H : OpeningSound (compactMonoid comb) Γ Op (compactMeasure leafOf))
-    (hinj : PeakBinding comb leafOf)
-    (w₀ w : Record Entry) (c : Cert (Peaks Dg))
-    (hacc : (compactPrefixScheme Γ Op Context comb leafOf w₀.length
-      (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 w₀.length).1 hc).V (Γ.C w) c) :
-    w₀ ⊑ w := by
-  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
-  obtain ⟨hn, heq⟩ := (compactPrefixClaim_iff Context comb leafOf _ _ w ξ).mp
-    (compactPrefixScheme_snapshotSound Γ Op Context comb leafOf _ _ hc H w c hacc w ξ rfl)
-  have htake : w.take w₀.length = w₀ := by
-    rw [hinj w w₀ w₀.length hn (Nat.le_refl _) heq, List.take_length]
-  refine ⟨w.drop w₀.length, ?_⟩
-  have hsplit := List.take_append_drop w₀.length w
-  rw [htake] at hsplit
-  exact hsplit.symm
 
 /-! ## The construction under the boundary theorem, at the peak list -/
 
@@ -581,9 +557,10 @@ theorem rootBinding_of_peakBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (l
     (compactFold_valid comb leafOf w₀ (Nat.zero_le n) h₀)
     (compactFold_valid comb leafOf w₁ (Nat.zero_le n) h₁) hr)
 
-/-- **An accepted root certificate at `w₀`'s own root gives `w₀ ⊑ w`** —
-    `extends_of_accepted` at the root finalizer, under `RootBinding` in
-    place of `PeakBinding`; the proof is the same two steps. -/
+/-- **An accepted root certificate at `w₀`'s own root gives `w₀ ⊑ w`.**
+    Soundness (`H`, through the root scheme's snapshot soundness) supplies
+    that `w`'s `[0, w₀.length)` root is `w₀`'s; `RootBinding` carries that
+    equality to the entries. -/
 theorem extends_of_accepted_root (Context : Type) [Nonempty Context] (comb : Dg → Dg → Dg)
     (emptyRoot : Dg) (leafOf : Entry → Dg)
     (hc : OpeningCompleteOn (compactMonoid comb) Γ Op (compactMeasure leafOf) Aligned)
