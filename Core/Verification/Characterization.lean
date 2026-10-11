@@ -67,10 +67,10 @@ snapshot construction.
 
 ## The limits
 
-* **Without binding** (`verifiable_iff_pullback`, `pullback_of_binding`):
-  the pullback holds over any commitment function; at the discrete growth it
-  is the snapshot leg read at the function's image. Binding only makes the
-  pullback the record itself.
+* **Without binding** (`verifiable_iff_pullback`): the pullback holds over
+  any commitment function; at the discrete growth it is the snapshot leg
+  read at the function's image. Binding only makes the pullback the record
+  itself (`snapshot`).
 * **A failure of cohesion is checkable**
   (`noncohesive_pair_of_failure`): when the pullback verifier accepts and
   the claim fails along growth, the certificate and the present record are a
@@ -375,19 +375,6 @@ theorem pullback_id_iff {G : Growth R} {eR : S.Enc R} (φ : R → X → Prop) :
       ⟨⟨W, eW, Chk, hD, fun w ξ => (hφ w ξ).trans (hiff w ())⟩, hm⟩,
     fun ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩ =>
       ⟨fun w _ => ∃ t, Chk w t, ⟨W, eW, Chk, hD, fun _ _ => Iff.rfl⟩, hiff, hm⟩⟩
-
-/-- **With binding, the pullback is the record.** At a binding commitment
-    function, a determined claim's pullback form (`verifiable_iff_pullback`
-    at `discrete R`) is the claim itself, read as "some record `C`
-    identifies with `w` makes it hold everywhere": binding collapses the
-    pullback onto the record it was pulled back from. -/
-theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → Prop)
-    (hd : Determined φ) :
-    ∀ w ξ, φ w ξ ↔ (fun (h : Comm) (_ : Unit) => ∃ w', C w' = h ∧ ∀ ξ', φ w' ξ') (C w) () := by
-  intro w ξ
-  constructor
-  · intro h; exact ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp h⟩
-  · rintro ⟨w', hw, h⟩; rw [hb w' w hw] at h; exact h ξ
 
 /-! ### Cohesion: what the verdict asks of the commitment function
 

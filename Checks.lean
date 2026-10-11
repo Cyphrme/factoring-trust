@@ -97,8 +97,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Commitment.cohesive`); such a check exists exactly when the commitment
   function identifies only neighbourhood-equivalent records
   (`commitment_iff_ker_nbhd`). Without binding, verification is at the
-  pullback along the commitment function (`verifiable_iff_pullback`,
-  `pullback_of_binding`); without the extension check's soundness, the
+  pullback along the commitment function (`verifiable_iff_pullback`); without the extension check's soundness, the
   deployed verifier's characterization holds over the relation the check
   certifies (`certifiedGrowth`).
 * *the pullback*: `verifiable_iff_pullback`, along any reach and over any
@@ -712,17 +711,6 @@ info: 'Factoring.pullback_id_iff' does not depend on any axioms
 -/
 #guard_msgs (whitespace := lax) in
 #flagship Factoring.pullback_id_iff
-
-/--
-info: @Factoring.pullback_of_binding : ∀ {R X Comm : Type} (C : R → Comm),
-  Factoring.Binding C →
-    ∀ (φ : R → X → Prop),
-      Factoring.Determined φ → ∀ (w : R) (ξ : X), φ w ξ ↔ (fun h x ↦ ∃ w', C w' = h ∧ ∀ (ξ' : X), φ w' ξ') (C w) ()
----
-info: 'Factoring.pullback_of_binding' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.pullback_of_binding
 
 /--
 info: @Factoring.oracle_cohesive_iff : ∀ {R X Comm : Type} [Nonempty X] (G : Factoring.Growth R) (κ : R → Comm),
@@ -4494,7 +4482,6 @@ flagship_role Factoring.characterization «theorem»
 flagship_role Factoring.snapshot «theorem»
 flagship_role Factoring.verifiable_of_pullback «theorem»
 flagship_role Factoring.verifiable_iff_pullback «theorem»
-flagship_role Factoring.pullback_of_binding «theorem»
 flagship_role Factoring.oracle_cohesive_iff «theorem»
 flagship_role Factoring.cohesive_of_uniform_oracle «theorem»
 flagship_role Factoring.snapshot_kernel_necessity «theorem»
