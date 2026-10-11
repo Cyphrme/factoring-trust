@@ -264,7 +264,8 @@ example : VCImageSound (idCommitment (Entry := Bool)) :=
     claim endures (Erasure). -/
 example : ∀ e : Nat, Verifiable oracle () (idCommitment (Entry := Nat)).C
     (prefixGrowth Nat).grow (present Bool e) :=
-  (presence_endures_iff_erases_nothing (prefixGrowth Nat) idCommitment).mp
+  (presence_endures_iff_erases_nothing (prefixGrowth Nat) idCommitment.C
+    idCommitment.cohesive).mp
     fun _ _ ⟨u, hu⟩ _ he => hu ▸ List.mem_append_left u he
 
 /-- Equivocation, at `Entry := Bool` and `Context := Unit`: the lone view's
