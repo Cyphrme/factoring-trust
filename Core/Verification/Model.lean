@@ -92,7 +92,7 @@ structure Stratum : Type (u + 1) where
   /-- The admissible maps between encoded types. -/
   Fn : ∀ {α β : Type}, Enc α → Enc β → (α → β) → Prop
 
-/-- The closure the characterization's certifiability and reverse legs use:
+/-- The closure the characterization's certifiability leg and its converse use:
     verifier predicates are closed under reindexing along admissible maps and
     under `∧`; admissible maps are closed under composition and contain the
     projections and pairing. In categorical terms these are the parts of a

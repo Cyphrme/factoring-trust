@@ -29,7 +29,7 @@ proves it in the order the dependencies run.
 Around them: certifiability at the oracle as determination
 (`oracle_certifiable_iff`); and the uniqueness of the factoring
 (`unique_fibred`).
-The construction the reverse leg builds is named at the oracle at the end
+The construction the converse builds is named at the oracle at the end
 (`enduringScheme`); at equality, over a binding commitment function
 (`eqCommitment`), it is the snapshot construction.
 
@@ -161,7 +161,7 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
-/-! ## The verifier the reverse leg builds -/
+/-! ## The verifier the converse builds -/
 
 section Verifier
 
@@ -485,7 +485,7 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
 
 /-! ## The construction, at the oracle
 
-The scheme the reverse leg builds, named at the oracle and over any growth,
+The scheme the converse builds, named at the oracle and over any growth,
 where its verifier needs no encoding (`enduringScheme`): its certificate is
 an anchor record, a checker witness and an extension proof. At equality,
 over a binding commitment function, it is the snapshot construction

@@ -79,14 +79,16 @@ theorem queryClaim_monotone (b : Nat) (v : V) : Factoring.Monotone (prefixGrowth
   rw [htake]
   exact heq
 
-/-! ## The scheme, obtained from the biconditional's reverse leg
+/-! ## The scheme, obtained from the biconditional's converse
 
 `queryClaim` is `Determined` and `Monotone`; `endurance_construction`
-(`Log.ListModel`, the characterization's ⟸ direction at the log) therefore hands back an enduring-sound scheme with no
-further work — the constructed verifier IS the demonstration. Its certificate is the
-generic one (`Record × Unit × Γ.VCProof`, over the checker
-`Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole witnessing prefix: this leg proves existence, not succinctness,
-which is exactly why the concrete, bounded scheme is exhibited separately
+(`Log.ListModel`, the characterization's ⟸ direction at the log) therefore
+hands back an enduring-sound scheme with no further work — the constructed
+verifier IS the demonstration. Its certificate is the generic one
+(`Record × Unit × Γ.VCProof`, over the checker
+`Factoring.oracle_certifiable_iff` supplies at the oracle), i.e. the whole
+witnessing prefix: the converse proves existence, not succinctness, which is
+exactly why the concrete, bounded scheme is exhibited separately
 (`Log.Window.windowScheme`). -/
 
 theorem queryClaim_enduring_exists {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) (b : Nat) (v : V) :
