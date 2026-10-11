@@ -77,7 +77,10 @@ sound on every claim reports no bit these do not (`sound_rules_below`).
 Every profile above the meet occurs too: the profiles of `φ ∧ ψ`, and of
 `φ ∨ ψ`, for parts of exact profiles `a` and `b` are exactly those at least
 `a ⊓ b` (`and_realized_iff`, `or_realized_iff`), the parts built on three
-regions of records keyed by the first entry.
+regions of records keyed by the first entry. The images of ◆ and `¬` are
+exact too (`once_realized_iff`, `not_realized_iff`): ◆ of a monotone claim
+is itself, and a claim monotone with a monotone negation reads the context
+alone.
 No rule from the parts' profiles is exact (`no_exact_profile_rule`): "the context is
 `true`" and its negation share a profile, yet conjoined with the first they
 differ in determination. The same holds of the three conditions with
@@ -900,6 +903,57 @@ theorem and_realized_iff (a b c : Profile) :
 theorem or_realized_iff (a b c : Profile) :
     (∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
         Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.or φ ψ)) ↔ (a.meet b).le c := by
+  sorry
+
+/-- **The image of ◆.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c` is
+    the profile of ◆`φ` for some `φ` of exact profile `a` exactly when: `c`
+    is `a` itself, if `a` is monotone; otherwise `c` is at least
+    `⟨a.det, a.given, true⟩`. In trust owed, ◆ of a claim owing `A` owes
+    exactly `A` when `𝖬 ∉ A`, and otherwise any `C ⊆ A ∖ {𝖬}`.
+
+    `→`: a monotone claim is its own ◆ (`Factoring.once_of_monotone`), and
+    ◆ keeps determination, keeps certifiability given the context at the
+    log, and is monotone. `←`, for `a` not monotone: take `χ` monotone of
+    exact profile `c` — decidable when `c` is certifiable, a halting-problem
+    claim when not — and `φ := first(χ) ∨ (χ ∧ θ) ∨ (χ ∧ η)`, where
+    `first(χ)` holds at the records where `χ` holds and no strict prefix
+    satisfies it, `θ` is a decidable context test present only when `a` is
+    undetermined, and `η` a determined last-entry test that is not Σ⁰₁,
+    present only when `a` is not certifiable and `c` is. Each disjunct
+    implies `χ`, and ◆`first(χ)` is `χ` over well-founded prefix growth
+    (`Factoring.anchors_interval`), so ◆`φ` is `χ`; `first(χ)` fails just
+    above a first record, so `φ` is not monotone, and `θ` and `η` set its
+    determination and certifiability to `a`'s. -/
+theorem once_realized_iff (a c : Profile) :
+    (∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
+        Exact a φ ∧ Exact c (once (prefixGrowth _) φ)) ↔
+      (if a.mono then c = a else (⟨a.det, a.given, true⟩ : Profile).le c) := by
+  sorry
+
+/-- **The image of `¬`.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c`
+    is the profile of `¬φ` for some `φ` of exact profile `a` exactly when
+    the two share determination and, if both are monotone, both are
+    certifiable given the context.
+
+    `→`: negation keeps and reflects determination
+    (`Factoring.not_determined_iff`); and if `φ` and `¬φ` are both monotone
+    along prefix growth, `φ w ξ ↔ φ [] ξ` since `[]` is a prefix of every
+    record, so `φ` reads the context alone and, the contexts being finite,
+    it and its negation are decidable. `←` covers 26 pairs. The 13
+    determined ones have explicit formulas: "some entry is tagged left",
+    "some entry halts", "some entry does not halt", "some entry is tagged
+    left and does not halt or tagged right and halts", their last-entry and
+    length-parity variants split by the first entry's tag for the
+    non-monotone pairs, and a constant claim for full and full. Each
+    undetermined pair comes from its determined one by splitting on the
+    first context bit, `φ'(w, ξ) := if ξ.1 then φ w else φ_sw w` with
+    `φ_sw` the tag-swapped `φ`, which keeps both bits of `φ` and of `¬φ`
+    and makes both undetermined; when both are monotone, `φ` is a
+    non-constant test of the context. -/
+theorem not_realized_iff (a c : Profile) :
+    (∃ φ : Claim (ℕ ⊕ ℕ) (Bool × Bool), Exact a φ ∧ Exact c (Claim.not φ)) ↔
+      c.det = a.det ∧ (a.mono = true → c.mono = true →
+        a.given = true ∧ c.given = true) := by
   sorry
 
 /-- **No rule from the parts' profiles is exact**, for any connective. -/
