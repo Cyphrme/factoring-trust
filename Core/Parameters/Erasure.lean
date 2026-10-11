@@ -105,19 +105,28 @@ theorem erases_nothing_of_presence_verifiable [Nonempty Context] {S : Stratum.{u
     ErasesNothing G :=
   (erases_nothing_iff G).mpr fun e => (h e).monotone
 
-/-- **Presence endures exactly when growth erases nothing.** For records growing
-    by any reflexive relation `G`, over a commitment whose extension proof is
-    sound and complete for `G`, every claim that an entry is present has an
-    enduring scheme iff `G` is contained in inclusion. Necessity is
-    `erases_nothing_of_presence_verifiable`. Sufficiency builds the scheme by
-    `characterization`'s sufficiency at the oracle stratum: a presence claim
-    is always certifiable there, and growth that erases nothing keeps it
-    monotone. -/
-theorem presence_endures_iff_erases_nothing [Nonempty Context] (G : Growth (Record Entry))
-    {Comm : Type} (Γ : Commitment G Comm) :
-    ErasesNothing G ↔ ∀ e, Verifiable oracle () Γ.C G.grow (present Context e) :=
-  ⟨fun h e => (characterization (eR := ()) oracle_closed Γ () trivial trivial _).mpr
-      ⟨⟨Unit, (), fun w _ => e ∈ w, trivial, fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
+/-- **Presence endures exactly when growth erases nothing.** For records
+    growing by any reflexive relation `G`, over any commitment function `κ`
+    cohesive along `G` (a commitment is one, `Commitment.cohesive`), every
+    claim that an entry is present has an enduring scheme at the oracle iff
+    `G` is contained in inclusion. Necessity is
+    `erases_nothing_of_presence_verifiable`, over any function at all.
+    Sufficiency is the characterization at the oracle
+    (`verifiable_iff_certifiable_monotone`, whose stratum premises the oracle
+    meets): a presence claim is certifiable there, its checker reading
+    whether the entry occurs, and growth that erases nothing keeps it
+    monotone (`erases_nothing_iff`). No extension check enters. A context
+    value is needed so that presence can be read at some context: with
+    none, every claim verifies vacuously. -/
+theorem presence_endures_iff_erases_nothing [Nonempty Context]
+    (G : Growth (Record Entry)) {Comm : Type} (κ : Record Entry → Comm)
+    (hcoh : Cohesive G κ) :
+    ErasesNothing G ↔
+      ∀ e, Verifiable oracle () κ G.grow (present Context e) :=
+  ⟨fun h e => (verifiable_iff_certifiable_monotone (eR := ()) (eC := ())
+      oracle_closed κ trivial trivial hcoh _).mpr
+      ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
+        fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
         fun w w' _ he hg => h w w' hg e he⟩,
     erases_nothing_of_presence_verifiable G⟩
 
@@ -135,16 +144,14 @@ theorem positive_presence_monotone {G : Growth (Record Entry)} (hG : ErasesNothi
 theorem overwrite_erases : ¬ ErasesNothing (totalGrowth (Record Nat)) := fun h =>
   absurd (h [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
-/-- The identity commitment to records that may be overwritten. -/
-def overwriteCommitment : Commitment (totalGrowth (Record Nat)) (Record Nat) :=
-  ⟨id, Unit, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ => ⟨(), trivial⟩⟩
-
-/-- A record that may be overwritten erases: some presence claim does not
-    endure, since `[0]` may be followed by `[]`. -/
+/-- A record that may be overwritten erases: over the identity, which binds
+    and so is cohesive along any growth (`cohesive_of_binding`), some
+    presence claim does not endure, since `[0]` may be followed by `[]`. -/
 theorem overwrite_presence_not_verifiable :
-    ¬ ∀ e : Nat, Verifiable oracle () overwriteCommitment.C (totalGrowth (Record Nat)).grow
-      (present Bool e) := fun h =>
-  absurd ((presence_endures_iff_erases_nothing (totalGrowth (Record Nat)) overwriteCommitment).mpr h
+    ¬ ∀ e : Nat, Verifiable oracle () (id : Record Nat → Record Nat)
+      (totalGrowth (Record Nat)).grow (present Bool e) := fun h =>
+  absurd ((presence_endures_iff_erases_nothing (totalGrowth (Record Nat)) id
+    (cohesive_of_binding _ fun _ _ h => h)).mpr h
     [0] [] trivial 0 (List.mem_singleton_self 0)) (by simp)
 
 /-- A commitment to inclusion growth that keeps only which entries occur,
