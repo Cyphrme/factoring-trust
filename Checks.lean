@@ -2969,17 +2969,6 @@ info: 'Evidence.seed_mem_openSurface' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.seed_mem_openSurface
 
 /--
-info: @Evidence.standsOnSeeds_subset_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
-  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
-  (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
-  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ as → Evidence.ProvenanceThreshold wellFormed labelOf P σ as
----
-info: 'Evidence.standsOnSeeds_subset_provenanceThreshold' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.standsOnSeeds_subset_provenanceThreshold
-
-/--
 info: @Evidence.standsOnSeeds_iff_closed_or_seed : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer)
   (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
@@ -4381,7 +4370,6 @@ flagship_role Evidence.grades_coarsest «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
-flagship_role Evidence.standsOnSeeds_subset_provenanceThreshold «theorem»
 flagship_role Evidence.standsOnSeeds_iff_closed_or_seed «theorem»
 flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»

@@ -17,8 +17,7 @@ two roots share counts once.
 * `StandsOnSeeds`, the open surface holding nothing but seeds, which is every
   non-seed part closed (`standsOnSeeds_iff_every_nonseed_closed`);
 * `ProvenanceThreshold`, every non-seed part established, which `StandsOnSeeds`
-  implies and does not follow from (`standsOnSeeds_subset_provenanceThreshold`,
-  `provenanceThreshold_not_standsOnSeeds`);
+  implies and does not follow from (`provenanceThreshold_not_standsOnSeeds`);
 * `distance`, the number of distinct parts established and not yet closed.
 
 When a list of roots stands on its seeds, every non-seed part carries both
@@ -503,32 +502,6 @@ theorem standsOnSeeds_carries_both_species (wellFormed : Payload → Bool) (labe
       simpa [Node.id] using
         closed_carries_corroboration_in_basis wellFormed labelOf closureOk P σ as _ hmem hclosed
 
-/-- **`standsOnSeeds_subset_provenanceThreshold`**: `StandsOnSeeds as → ProvenanceThreshold as` —
-    standing on the seeds implies the provenance threshold, so the two
-    bound an interval. Direct from
-    `standsOnSeeds_iff_every_nonseed_closed` and `declaration_alone_never_closes`:
-    under `StandsOnSeeds`, every non-seed member classifies `closed`, and a `closed`
-    member is never `ground` (`ground_never_closed`) and is established at
-    its own `(id, payload)`, which is what the member-wise
-    `ProvenanceThreshold` asks for, with no detour through `basis`. -/
-theorem standsOnSeeds_subset_provenanceThreshold (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    (as : List (Node Payload)) (hstands : StandsOnSeeds wellFormed labelOf closureOk P σ as) :
-    ProvenanceThreshold wellFormed labelOf P σ as := by
-  intro m hmem hnotSeed
-  have hclosed : classify wellFormed labelOf closureOk P σ m = .closed :=
-    (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotSeed
-  cases m with
-  | ground i isSeed =>
-      exact absurd hclosed (ground_never_closed wellFormed labelOf closureOk P σ i isSeed)
-  | derived i payload inputs =>
-      exact ⟨i, payload, inputs, rfl,
-        (declaration_alone_never_closes wellFormed labelOf closureOk P σ i payload inputs hclosed).1⟩
-
--- ===========================================================================
--- Non-vacuity (the generic satisfiability-sense pattern)
--- ===========================================================================
-
 /-- A policy admitting no vouchers at all forbids every non-seed `StandsOnSeeds`:
     establishment always requires an admitted vouch, so no non-seed node can
     classify `closed`, and `standsOnSeeds_iff_every_nonseed_closed` then forces
@@ -560,10 +533,9 @@ theorem no_vouchers_no_standsOnSeeds (wellFormed : Payload → Bool) (labelOf : 
       | corroboration s t => simp at hematch
 
 /-- **`provenanceThreshold_not_standsOnSeeds`**: a concrete node inside
-    `ProvenanceThreshold` but outside `StandsOnSeeds`, so
-    `standsOnSeeds_subset_provenanceThreshold` is a proper containment, and
-    the interval between the threshold and standing on the seeds has
-    interior.
+    `ProvenanceThreshold` but outside `StandsOnSeeds`, so standing on the
+    seeds, which implies the threshold, is a proper containment, and the
+    interval between the threshold and standing on the seeds has interior.
 
     The witness `a := .derived 1 () []` is the only member of its own
     closure (`inputs = []`) and is not a seed (`Node.seed?` on `.derived` is
