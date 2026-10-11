@@ -64,7 +64,7 @@ def claims : List (String × Grade) := [
   ("char-construction", .mechanized),  -- an
   ("char-main", .mechanized),  -- ao
   ("char-limits", .mechanized),  -- ap
-  ("q-binding", .reasoned),  -- aq
+  ("q-binding", .mechanized),  -- aq
   ("char-local-vectors", .mechanized),  -- ar
   ("char-representation", .mechanized),  -- as
   ("char-owners", .mechanized),  -- at
