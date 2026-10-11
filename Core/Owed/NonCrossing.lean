@@ -604,19 +604,20 @@ def allGrowth : Growth Bool := ⟨fun _ _ => True, fun _ => trivial⟩
 /-- The claim "the record is `true`": determined. -/
 def isTrue : Bool → Unit → Prop := fun w _ => w = true
 
-/-- **Binding cannot be dropped.** At (hidden, oracle, equality) every
-    premise but the grant holds vacuously, the grant fails for the constant
-    commitment function, and the law fails: the claim is determined (the only
-    live condition), yet it does not verify. -/
-theorem binding_needed :
+/-- **The grant cannot be dropped.** At (hidden, oracle, equality) every
+    premise but the grant holds vacuously, the grant, cohesion along
+    equality, fails for the constant commitment function, since the closure
+    of the discrete growth is equality (`discrete_star_iff`), and the law
+    fails: the claim is determined (the only live condition), yet it does
+    not verify. -/
+theorem grant_needed :
     Determined isTrue ∧
       ¬ Setting.Grant allGrowth (fun _ : Bool => ()) ⟨true, false, false⟩ ∧
       ¬ verdictAt (S := oracle.{0}) allGrowth
           (fun _ : Bool => ()) PUnit.unit PUnit.unit
         ⟨true, false, false⟩ isTrue := by
   refine ⟨fun _ _ _ => Iff.rfl, fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
-  · exact Bool.noConfusion
-      ((cohesive_discrete_iff_binding _).mp h false true rfl)
+  · exact Bool.noConfusion (discrete_star_iff.mp (h false true rfl))
   · obtain ⟨c, hc⟩ := s.complete true () rfl
     exact Bool.noConfusion (hs false c hc false () rfl)
 

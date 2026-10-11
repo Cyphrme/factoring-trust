@@ -1564,15 +1564,15 @@ info: 'Factoring.premises_iff' does not depend on any axioms
 #flagship Factoring.premises_iff
 
 /--
-info: Factoring.binding_needed : Factoring.Determined Factoring.isTrue ∧
+info: Factoring.grant_needed : Factoring.Determined Factoring.isTrue ∧
   ¬Factoring.Setting.Grant Factoring.allGrowth (fun x ↦ ()) { hidden := true, stratum := false, growth := false } ∧
     ¬Factoring.verdictAt Factoring.allGrowth (fun x ↦ ()) PUnit.unit PUnit.unit
         { hidden := true, stratum := false, growth := false } Factoring.isTrue
 ---
-info: 'Factoring.binding_needed' does not depend on any axioms
+info: 'Factoring.grant_needed' does not depend on any axioms
 -/
 #guard_msgs in
-#flagship Factoring.binding_needed
+#flagship Factoring.grant_needed
 
 /--
 info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
@@ -4529,7 +4529,7 @@ register_hypothesis Factoring.Commitment.sound standard
    reach can tell apart (enduring_sound_or_distinguishable_collision)."
 register_hypothesis Factoring.Commitment.complete standard
   "every growth has a consistency proof (RFC 9162, as above)."
-register_hypothesis Factoring.Binding necessary Factoring.binding_needed
+register_hypothesis Factoring.Binding necessary Factoring.grant_needed
 register_hypothesis Factoring.Cohesive grant
 register_hypothesis Factoring.Growth grant
 register_hypothesis Factoring.Growth.refl standard
@@ -4779,7 +4779,7 @@ flagship_tags Factoring.verdictC_iff foundation «example»
 flagship_tags Factoring.verdictAt_iff_live foundation «example»
 flagship_tags Factoring.verdictAt_commitment_invariant foundation «example»
 flagship_tags Factoring.premises_iff foundation «example»
-flagship_tags Factoring.binding_needed foundation «example»
+flagship_tags Factoring.grant_needed foundation «example»
 flagship_tags Factoring.verdictAt_iff_nothing_owed foundation «example»
 flagship_tags Factoring.owes_iff_only_fails foundation «example»
 flagship_tags Factoring.verdictAt_iff_each_only foundation «example»
