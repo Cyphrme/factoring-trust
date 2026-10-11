@@ -38,12 +38,12 @@ The construction the reverse leg builds is named at the oracle at the end
 Where each face of the first grant, binding and extension soundness, is
 dropped, what survives:
 
-* **Without binding** (`verifiable_iff_pullback`, `verifiable_eq_iff_pullback`,
-  `pullback_of_binding`): along any reach, a claim verifies exactly when it
-  is monotone and the pullback along `C` of a claim over bare commitments
-  that is certifiable from the commitment alone; at equality this is the
-  snapshot leg read at that pullback. Binding only makes the pullback the
-  record itself.
+* **Without binding** (`verifiable_iff_pullback`, `pullback_of_binding`):
+  along any reach, a claim verifies exactly when it is monotone and the
+  pullback along `C` of a claim over bare commitments that is certifiable
+  from the commitment alone; at the discrete growth this is the snapshot
+  leg read at that pullback. Binding only makes the pullback the record
+  itself.
 * **Without the extension check's own soundness**
   (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
   `certifiedGrowth` and `certifiedCommitment`): the characterization still
@@ -345,35 +345,26 @@ variable {Comm : Type}
     (`characterization_given`), and the monotonicity it asks is read over
     `certifiedGrowth`. At the discrete growth (`discrete`), along which
     every claim is monotone, the monotone conjunct holds trivially and this
-    reduces to `verifiable_eq_iff_pullback`. -/
+    reduces to the snapshot form: a claim verifies at the snapshot exactly
+    when it is the pullback along `C` of a claim certifiable from the
+    commitment alone. -/
 theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
     (φ : R → X → Prop) :
     Verifiable S eC C G.grow φ ↔
       ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ (∀ w ξ, φ w ξ ↔ ψ (C w) ()) ∧
         Monotone G φ := by
-  sorry
-
-/-- **Without binding, verification is at the pullback.** A claim verifies at
-    the snapshot over any commitment function `C` exactly when it is the
-    pullback along `C` of a claim over bare commitments that is certifiable
-    from the commitment alone: the record is replaced by what `C`
-    identifies, and binding (`snapshot`) only makes that replacement the
-    whole record. No closure, no admissibility and no hypothesis on `C` is
-    used. -/
-theorem verifiable_eq_iff_pullback {eC : S.Enc Comm} (C : R → Comm) (φ : R → X → Prop) :
-    Verifiable S eC C Eq φ ↔
-      ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ ∀ w ξ, φ w ξ ↔ ψ (C w) () := by
   constructor
   · rintro ⟨s, hs⟩
     refine ⟨fun h _ => ∃ c, s.V h c, ⟨s.Proof, s.eP, s.V, s.dec, fun _ _ => Iff.rfl⟩,
-      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ rfl⟩⟩
-  · rintro ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ⟩
+      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩,
+      Verifiable.monotone ⟨s, hs⟩⟩
+  · rintro ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩
     refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
-    rintro w c hc w' ξ rfl
-    exact (hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)
+    rintro w c hc w' ξ hg
+    exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
 
 /-- **With binding, the pullback is the record.** At a binding commitment
-    function, a determined claim's pullback form (`verifiable_eq_iff_pullback`)
+    function, a determined claim's pullback form (`verifiable_iff_pullback` at `discrete R`)
     is the claim itself, read as "some record `C` identifies with `w` makes
     it hold everywhere": binding collapses the pullback onto the record it
     was pulled back from. -/
