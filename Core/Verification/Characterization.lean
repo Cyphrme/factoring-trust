@@ -10,8 +10,8 @@ run.
 
 1. **Determination from the record** (`Certifiable.determined`): a checker
    reads only the record, so a claim it decides is determined. This is the
-   one place that is stated; it holds at every stratum, with no closure and
-   no commitment.
+   one place it is stated; it holds at every stratum, with no closure and no
+   commitment.
 2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
    claim along every reach. No closure is used. Its three readings are the

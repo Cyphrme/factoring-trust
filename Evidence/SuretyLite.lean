@@ -102,12 +102,12 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Evidence.RecordRealization (LitePayload ClassName) Entry a :=
   Evidence.countRealization e0 a
 
-/-- **`surety_ceiling`** — the surety ceiling: determination and the trust
-    owed at the seeds at this domain, under the domain's own `hfiber`, over
-    the constructed `suretyRealization`, with the verifiable case beside
-    them. No snapshot-sound scheme exists for `bindingClaim Genuine`: the
-    determination failure. For every scheme `S : Scheme oracle () Γ.C
-    (bindingClaim Genuine)`, every genesis seed in `a`'s closure is
+/-- **`surety_ceiling`** — the surety ceiling: the determination failure and
+    the trust owed at the seeds at this domain, under the domain's own
+    `hfiber`, over the constructed `suretyRealization`, with the verifiable
+    case beside them. No snapshot-sound scheme exists for `bindingClaim
+    Genuine`: the determination failure. For every scheme `S : Scheme oracle
+    () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s closure is
     undischargeable by `S` and stays on the open surface regardless
     (`Evidence.seeds_undischargeable_and_open`). And under `StandsOnSeeds`,
     every non-seed member is `derived` and carries, in the assumption basis,

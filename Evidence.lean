@@ -85,12 +85,12 @@ The model's conditions read on that claim as on any other
 the context, and it is enduring once the part is fixed; Refutation holds
 over the evidence record. Nothing here is a second theory. Each result is a
 condition of the model read at this instance (closure's monotonicity is
-proved here, by `classify`'s own recursion), an unfolding of `classify`,
-determination applied to a seed's binding claim, a count over a closure, or
-what a log realizing the artifact determines. The vocabulary (the open
-surface, the basis, `StandsOnSeeds`, the provenance threshold, the distance)
-names what the per-part verdicts say about everything a list of roots stands
-on. The library is Mathlib-free.
+proved here, by `classify`'s own recursion), an unfolding of `classify`, the
+determination face applied to a seed's binding claim, a count over a
+closure, or what a log realizing the artifact determines. The vocabulary
+(the open surface, the basis, `StandsOnSeeds`, the provenance threshold, the
+distance) names what the per-part verdicts say about everything a list of
+roots stands on. The library is Mathlib-free.
 
 **Grounding** is this part's law: the seeds are the least the open surface
 can be, when some evidence brings the roots to stand on their seeds

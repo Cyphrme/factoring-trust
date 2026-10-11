@@ -184,8 +184,8 @@ def halves : Array Halves :=
     { decl := ``Factoring.non_crossing_hidden_oracle_eq, mp := #["Determination"], mpr := suff },
     { decl := ``Effective.characterization, mp := admission, mpr := suff },
     -- At the oracle certifiability is determination: reading a certifiable
-    -- claim as determined uses the gate, building a checker for a determined
-    -- one uses nothing.
+    -- claim as determined uses `Certifiable.determined`, building a checker
+    -- for a determined one uses nothing.
     { decl := ``Factoring.oracle_certifiable_iff, mp := #["Determination"], mpr := #[] }]
 
 /-! ## The traversal -/

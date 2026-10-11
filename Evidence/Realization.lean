@@ -490,7 +490,7 @@ theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (C : Record Entry
 end DischargesNonvacuity
 
 -- ===========================================================================
--- The trust owed at the seeds: a corollary of determination
+-- The trust owed at the seeds: a corollary of the determination face
 -- ===========================================================================
 
 variable {Label Signer : Type} [DecidableEq Label]
@@ -498,9 +498,9 @@ variable {Label Signer : Type} [DecidableEq Label]
 /-- **The trust owed at the seeds.** Under the domain's `hfiber`, no scheme
     `S : Scheme T e C φ_bind`, at any stratum and commitment function, is
     snapshot-sound, so none discharges any seed under any realization
-    (`no_seed_discharged`, determination applied to the binding claim), and
-    every seed `m` a list of roots stands on stays on their open surface
-    whatever the evidence (`seed_mem_openSurface`, `classify`'s own
+    (`no_seed_discharged`, the determination face applied to the binding
+    claim), and every seed `m` a list of roots stands on stays on their open
+    surface whatever the evidence (`seed_mem_openSurface`, `classify`'s own
     cascade). -/
 theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
     (C : Record Entry → Comm)
