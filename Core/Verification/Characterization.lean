@@ -23,7 +23,7 @@ run.
    at every later record exactly when the claim is certifiable and monotone.
    It holds at every stratum, with no closure.
 4. **The characterization** at any commitment is Write-once moved across the
-   commitment, and the three regularity hypotheses pay for that move. Its
+   commitment, and the three premises of admissibility pay for that move. Its
    snapshot leg (`snapshot`) is the characterization at the discrete growth,
    where a record grows only into itself, over an injective commitment.
 
@@ -250,7 +250,7 @@ end Verifier
     with no hypothesis: a check made once at admission keeps a claim exactly
     when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
     At any other commitment it follows by moving the verifier across the
-    commitment, and the three regularity hypotheses are what that move uses:
+    commitment, and the three premises of admissibility are what that move uses:
     one way, the verifier is read at the record's commitment (`hC`); the
     other, it is the enduring verifier, which checks the extension proof
     (`hVC`), sound by monotonicity. -/

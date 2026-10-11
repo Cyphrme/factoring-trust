@@ -33,8 +33,8 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, or one of the four regularity hypotheses, the fourth used only
-   for disjunction.
+   problem, a grant, or one of the four premises of admissibility, the
+   fourth used only for disjunction.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -382,8 +382,8 @@ Boundary: Incompressibility
 axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
-problem, the theorems assume only regularity of the verifier's power: that
-it is closed under the operations the proofs perform, that it admits the
+problem, the theorems assume only the premises of admissibility on the
+verifier's power: that it is closed under the operations the proofs perform, that it admits the
 commitment function, and that it decides the commitment's extension check
 (read at whichever commitment a theorem uses: the discrete one for
 snapshots, the one carrying the context where the context is recorded); the

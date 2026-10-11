@@ -15,7 +15,7 @@ growth relation (whether and how the record changes), and the stratum `S`
 world into the record the verifier holds and a context it does not, by the
 gate (`Certifiable.determined`) and the collapse (`Verifiable.collapse`). The
 other components are forced or absorbed in part 2, which also names, once,
-the three regularity hypotheses the characterization's sufficiency uses:
+the three premises of admissibility the characterization's sufficiency uses:
 `S.Closed`, an admissible commitment function, and an extension check the
 stratum decides.
 

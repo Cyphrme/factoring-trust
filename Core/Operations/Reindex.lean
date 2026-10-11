@@ -4,7 +4,7 @@ import Core.Verification.Model
 # Part 3: what happens to a claim under operations?
 
 Parts 1 and 2 fixed the model and showed every component of it forced,
-absorbed, a setting or a regularity hypothesis. **This part forces no
+absorbed, a setting or a premise of admissibility. **This part forces no
 component and takes none as given beyond them.** It acts on claims with
 operations on records and on claims, and asks which of the three conditions
 each operation keeps. One component is treated here beside them: what a

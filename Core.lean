@@ -53,8 +53,8 @@ Part 1, when a claim is enduring:
 
 Part 2, why the model is what it is:
 * `Core.Parameters.Signature` — the component table: each component of the
-  model forced, absorbed, a setting, a clause of the problem, or one of the
-  four regularity hypotheses, named there once.
+  model forced, absorbed, a setting, a clause of the problem, a grant, or one
+  of the four premises of admissibility, named there once.
 * `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
   `Commitment.ker'`), binding where growth separates records by their
   neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
