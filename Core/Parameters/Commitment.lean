@@ -397,7 +397,7 @@ theorem preimageVC_soundness_up_to_collision (G : Growth R) (Cw : R → Comm) (w
   · exact Or.inr (Or.inl ⟨hv₀, h₀⟩)
 
 /-- **An accepted certificate for a failing claim carries a collision the
-    reach can tell apart.** Run the anchor verifier for a monotone claim
+    reach can tell apart.** Run the enduring verifier for a monotone claim
     with the preimage-carrying check over an arbitrary function `κ`, which
     is complete for every `κ`: it accepts a certificate `(x₀, t, (a, b))`
     at `κ x` when `t` checks the claim at the anchor `x₀` and `(a, b)` is a
@@ -417,8 +417,8 @@ theorem preimageVC_soundness_up_to_collision (G : Growth R) (Cw : R → Comm) (w
     failure of the enduring verifier is witnessed by such a collision in
     the certificate it accepted. At a log, where every commitment to the
     append order binds (`prefix_commitment_binds`) and so neighbourhood
-    equivalence is equality, the collision is an ordinary one: a succinct
-    enduring verifier is sound exactly up to collisions. -/
+    equivalence is equality, the collision is an ordinary one: an enduring
+    verifier over a non-injective commitment is sound up to collisions. -/
 theorem enduring_sound_or_distinguishable_collision {G : Growth R} {X W : Type}
     (κ : R → Comm) {Chk : R → W → Prop} {φ : R → X → Prop}
     (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
