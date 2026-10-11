@@ -920,7 +920,7 @@ info: @Factoring.characterization_cohesive : ∀ {R X : Type} {S : Factoring.Str
               Factoring.Verifiable S eC κ G.grow φ ↔
                 Factoring.Determined φ ∧ Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.characterization_cohesive' depends on axioms: [propext, Quot.sound]
+info: 'Factoring.characterization_cohesive' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.characterization_cohesive
