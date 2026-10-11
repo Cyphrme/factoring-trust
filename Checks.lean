@@ -4110,17 +4110,6 @@ info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, 
 #flagship Effective.Lifting.lift_snapshot_scheme_iff
 
 /--
-info: Effective.Conservation.erasurePullback_certifiable_iff : ∀ (EntryR New : Type) [inst : Primcodable EntryR]
-  [inst_1 : Primcodable New] {Context : Type} {φ : Factoring.Claim EntryR Context},
-  Factoring.Certifiable Effective.computable inferInstance (Factoring.erasurePullback EntryR New φ) ↔
-    Factoring.Certifiable Effective.computable inferInstance φ
----
-info: 'Effective.Conservation.erasurePullback_certifiable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Conservation.erasurePullback_certifiable_iff
-
-/--
 info: @Effective.Profiles.cube_realized : ∀ {Entry : Type} [inst : Denumerable Entry] (p : Factoring.Profile),
   ∃ φ, Effective.Profiles.Exact p φ
 ---
@@ -5031,7 +5020,6 @@ flagship_role Effective.NonCertifiable.stuckClaim_not_certifiable «theorem»
 flagship_role Effective.NonCertifiable.provable_certifiable «theorem»
 flagship_role Effective.NonCertifiable.no_sound_complete_prover «theorem»
 flagship_role Effective.Lifting.lift_snapshot_scheme_iff «theorem»
-flagship_role Effective.Conservation.erasurePullback_certifiable_iff «theorem»
 flagship_role Effective.Profiles.cube_realized «theorem»
 flagship_role Effective.Profiles.cube_realized_pair realization
 flagship_role Effective.Profiles.and_realized_iff realization

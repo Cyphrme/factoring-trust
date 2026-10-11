@@ -1,7 +1,6 @@
 import Effective.Computable
 import Effective.NonCertifiable
 import Effective.Lifting
-import Effective.Conservation
 import Effective.Connectives
 import Effective.Profiles
 import Effective.Language
@@ -34,9 +33,8 @@ the voucher's:
 * **Claims no checker certifies** (`Effective.NonCertifiable`): determined
   claims, one monotone and one not, whose non-certifiability is the halting
   problem.
-* **Certifiability survives a change of record** (`Effective.Lifting`,
-  `Effective.Conservation`): computable lifts and the neutral erasure
-  pullback preserve and reflect it.
+* **Certifiability survives a change of record** (`Effective.Lifting`):
+  computable lifts preserve and reflect it.
 * **The cube** (`Effective.Connectives`, `Effective.Profiles`): all eight
   profiles occur, so the verdict vectors are exactly the local vectors,
   completeness as the image of the representation (`completeness`); the
