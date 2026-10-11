@@ -194,7 +194,7 @@ concrete types rather than a separate bundling structure. The domains:
 `Evidence.SuretyLite`, the surety ceiling; `Evidence.Grades`, the paper's own
 grades, with `Evidence.SelfInstance` generated from its claim markers;
 `Evidence.Trace`, one closure traced admission by admission, the source of
-the paper's interval figure; and `Evidence.Endures`, parts whose payloads are
+the paper's closure figure; and `Evidence.Endures`, parts whose payloads are
 terms of the log's calculus, whose closed parts' terms denote enduring
 claims. `Effective.Release` is a further instance of that
 kind, a specification, Lemma L, a test run and a release, whose terms are

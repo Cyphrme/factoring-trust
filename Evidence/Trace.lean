@@ -4,7 +4,7 @@ import Evidence.Realization
 /-!
 # Evidence.Trace — a concrete closure, traced admission by admission
 
-The paper's interval figure (the open surface partitioned between the
+The paper's closure figure (the open surface partitioned between the
 provenance threshold and standing on the seeds) is not drawn by hand: it is the
 trace this module computes, over one concrete closure and one fixed
 sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
