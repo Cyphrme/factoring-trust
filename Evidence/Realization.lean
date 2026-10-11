@@ -3,7 +3,7 @@ import Log.ListModel
 import Evidence.Accounting
 
 /-!
-# Evidence — Realization: an artifact's parts as logs, and the gate at its seeds
+# Evidence — Realization: parts as logs, and determination at the seeds
 
 The artifact instance's records are evidence records, which grow by inclusion;
 the list model's records are logs, which grow by prefix. A **record
@@ -22,30 +22,31 @@ properties it must satisfy, the same shape `Factoring.Commitment` takes;
 Two realizations exist at the prefix order: `countRealization` forgets every
 part's identity, and `linRealization` records the parts themselves.
 
-## The gate at the seeds
+## Determination at the seeds
 
 A domain's binding claim `φ_bind`, a claim over logs, is what discharging a
 part would certify. A scheme **discharges** a part when it is snapshot-sound
 for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
-When `φ_bind` is not determined, the gate's face
+When `φ_bind` is not determined, the determination face
 (`Factoring.determination_face`, at the log `Log.determination_gate`) leaves
 it no snapshot-sound scheme, so no scheme discharges any part, at any
-stratum and any commitment function (`no_seed_discharged`); and every seed stays on the open surface whatever the
-evidence (`seed_mem_openSurface`). Together these are the **trust owed at the seeds**
-(`seeds_undischargeable_and_open`), a corollary of the gate: an
-artifact's trust bottoms out at its declared seeds, and no verifier removes
-them.
+stratum and any commitment function (`no_seed_discharged`); and every seed
+stays on the open surface whatever the evidence (`seed_mem_openSurface`).
+Together these are the **trust owed at the seeds**
+(`seeds_undischargeable_and_open`), a corollary of the determination face:
+an artifact's trust bottoms out at its declared seeds, and no verifier
+removes them.
 
 That `φ_bind` is not determined (`hfiber`) is the domain's hypothesis,
 stated by the domain and never proved here: that what its seeds bind reads
 the world, not the log. For a domain whose binding claim is determined the
-gate does not apply, and only the open-surface half remains.
+determination face does not apply, and only the open-surface half remains.
 
 `Discharges` is a relation, not two facts riding in a pair:
 `discharges_forces_binding` consumes both halves in one step, and at a seed
 it reads the empty log (`discharges_seed_iff_certifies_empty`).
-`no_seed_discharged` needs only the first half, because the gate's verdict
-does not depend on the part.
+`no_seed_discharged` needs only the first half, because the determination
+face's verdict does not depend on the part.
 
 ## What a log determines
 
@@ -414,7 +415,7 @@ theorem discharges_seed_iff_certifies_empty {T : Stratum.{u}} {Comm : Type} {e :
   rw [Discharges, hrec]
 
 -- ===========================================================================
--- The gate: nothing is discharged
+-- Determination: nothing is discharged
 -- ===========================================================================
 
 /-- **No seed is discharged**, at any stratum and any commitment function.
@@ -489,18 +490,18 @@ theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (C : Record Entry
 end DischargesNonvacuity
 
 -- ===========================================================================
--- The trust owed at the seeds: a corollary of the gate
+-- The trust owed at the seeds: a corollary of determination
 -- ===========================================================================
 
 variable {Label Signer : Type} [DecidableEq Label]
 
 /-- **The trust owed at the seeds.** Under the domain's `hfiber`, no scheme
     `S : Scheme T e C φ_bind`, at any stratum and commitment function, is
-    snapshot-sound, so none discharges
-    any seed under any realization (`no_seed_discharged`, the gate applied to
-    the binding claim), and every seed `m` a list of roots stands on stays on
-    their open surface whatever the evidence (`seed_mem_openSurface`,
-    `classify`'s own cascade). -/
+    snapshot-sound, so none discharges any seed under any realization
+    (`no_seed_discharged`, determination applied to the binding claim), and
+    every seed `m` a list of roots stands on stays on their open surface
+    whatever the evidence (`seed_mem_openSurface`, `classify`'s own
+    cascade). -/
 theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
     (C : Record Entry → Comm)
     (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)

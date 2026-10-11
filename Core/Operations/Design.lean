@@ -85,8 +85,9 @@ theorem certifiableUnder_fst_iff {A Y : Type} {eR : S.Enc R} {eA : S.Enc A}
   ⟨fun ⟨W, eW, Chk, hChk, hφ⟩ => ⟨W, eW, Chk, hChk, fun p y => hφ p.1 (p.2, y)⟩,
    fun ⟨W, eW, Chk, hChk, hφ⟩ => ⟨W, eW, Chk, hChk, fun w ξ => hφ (w, ξ.1) ξ.2⟩⟩
 
-/-- **The gate, under a design.** A checker reads only the designed record, so a
-    claim it decides is determined under the design. -/
+/-- **A certifiable claim is determined, under a design.** A checker reads
+    only the designed record, so a claim it decides is determined under the
+    design. -/
 theorem CertifiableUnder.determinedUnder {eR : S.Enc R} {eD : S.Enc D} {o : R → X → D}
     {φ : R → X → Prop} (h : CertifiableUnder S eR eD o φ) : DeterminedUnder o φ := by
   obtain ⟨_, _, _, _, h⟩ := h
@@ -162,12 +163,12 @@ theorem certifiableUnder_iff_given (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
     · exact (hd w ξ' ξ he).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)
 
 /-- **Certifiability is determination and certifiability given the context**,
-    at every closed stratum. Forward, the gate gives determination, and the
-    record's checker reads the record off the record and context. Back, the
-    checker for the record alone takes a context in its witness, runs the
-    checker given that context, and determination carries the claim from the
-    witnessed context to every other. No context is fixed in advance, so no
-    witness context and no admissible constant are needed. -/
+    at every closed stratum. Forward, certifiability gives determination,
+    and the record's checker reads the record off the record and context.
+    Back, the checker for the record alone takes a context in its witness,
+    runs the checker given that context, and determination carries the claim
+    from the witnessed context to every other. No context is fixed in
+    advance, so no witness context and no admissible constant are needed. -/
 theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc X)
     {φ : R → X → Prop} :
     Certifiable S eR φ ↔ Determined φ ∧ CertifiableGiven S eR eX φ := by

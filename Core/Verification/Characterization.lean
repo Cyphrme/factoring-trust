@@ -8,9 +8,10 @@ exactly when it is certifiable from the record and monotone
 (`characterization`). The module proves it in the order the dependencies
 run.
 
-1. **The gate** (`Certifiable.determined`): a checker reads only the record, so
-   a claim it decides is determined. This is the one place the gate is stated;
-   it holds at every stratum, with no closure and no commitment.
+1. **Determination from the record** (`Certifiable.determined`): a checker
+   reads only the record, so a claim it decides is determined. This is the
+   one place that is stated; it holds at every stratum, with no closure and
+   no commitment.
 2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
    claim along every reach. No closure is used. Its three readings are the
@@ -78,10 +79,11 @@ universe u
 
 variable {R X : Type} {S : Stratum.{u}} {φ : R → X → Prop}
 
-/-! ## The gate -/
+/-! ## A certifiable claim is determined -/
 
-/-- **The gate.** A checker reads only the record, so a claim it decides is
-    determined: no claim is certifiable and undetermined. -/
+/-- **A claim certifiable from the record is determined.** A checker reads
+    only the record, so a claim it decides is determined: no claim is
+    certifiable and undetermined. -/
 theorem Certifiable.determined {eR : S.Enc R} (h : Certifiable S eR φ) : Determined φ := by
   obtain ⟨_, _, _, _, h⟩ := h
   exact fun w ξ ξ' => (h w ξ).trans (h w ξ').symm

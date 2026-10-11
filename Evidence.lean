@@ -82,14 +82,15 @@ record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 
 The model's conditions read on that claim as on any other
 (`Evidence.Claim`): it is monotone, it is not determined while the part is
-the context, and it is enduring once the part is fixed; Refutation holds over the
-evidence record. Nothing here is a second theory. Each result is a condition
-of the model read at this instance (closure's monotonicity is proved here,
-by `classify`'s own recursion), an unfolding of `classify`, the gate applied
-to a seed's binding claim, a count over a closure, or what a log realizing
-the artifact determines. The vocabulary (the open surface, the basis,
-`StandsOnSeeds`, the provenance threshold, the distance) names what the per-part
-verdicts say about everything a list of roots stands on. The library is Mathlib-free.
+the context, and it is enduring once the part is fixed; Refutation holds
+over the evidence record. Nothing here is a second theory. Each result is a
+condition of the model read at this instance (closure's monotonicity is
+proved here, by `classify`'s own recursion), an unfolding of `classify`,
+determination applied to a seed's binding claim, a count over a closure, or
+what a log realizing the artifact determines. The vocabulary (the open
+surface, the basis, `StandsOnSeeds`, the provenance threshold, the distance)
+names what the per-part verdicts say about everything a list of roots stands
+on. The library is Mathlib-free.
 
 **Grounding** is this part's law: the seeds are the least the open surface
 can be, when some evidence brings the roots to stand on their seeds
@@ -122,11 +123,10 @@ admitted vouch; closure adds an admitted corroboration, the domain's closure
 check, and the closure of every input. Every `closed` verdict therefore
 rests on at least one derived item, a corroboration, which closes what is
 certifiable from the record, and one asserted item, a vouch, which closes
-what the record does not determine and so, by the gate, only testimony
-closes (`closed_carries_corroboration_in_basis`,
-`closed_carries_vouch_in_basis`). Monotonicity is not a third species:
-it is the model's own condition, which closure meets
-(`closedClaim_monotone`).
+what the record does not determine and so, since a certifiable claim is
+determined, only testimony closes (`closed_carries_corroboration_in_basis`,
+`closed_carries_vouch_in_basis`). Monotonicity is not a third species: it is
+the model's own condition, which closure meets (`closedClaim_monotone`).
 
 ## Module map, in reading order
 
@@ -163,8 +163,9 @@ it is the model's own condition, which closure meets
   the greatest fault-free sub-list of roots for the per-part ones among
   them.
 * `Evidence.Realization` — an artifact's parts as logs of the list model;
-  the gate at the seeds, the trust owed at the seeds (`seeds_undischargeable_and_open`);
-  and what a log determines of the open surface.
+  determination at the seeds, the trust owed at the seeds
+  (`seeds_undischargeable_and_open`); and what a log determines of the open
+  surface.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
 * `Evidence.Closure` — a closure is one claim: each part's own content and,

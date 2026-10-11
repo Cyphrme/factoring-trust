@@ -6,12 +6,12 @@ import Evidence.Realization
 
 A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
-case (a closure that reaches `StandsOnSeeds`) and the determination failure through
-the gate (`bindingClaim` is not record-determined, so it admits no
-snapshot-sound scheme), together with the trust owed at the seeds: no scheme discharges
-a genesis seed, and every seed stays on the open surface. It does not
-exercise the monotonicity or certifiability failures; the certifiability
-failure's witnesses are the divergence claims of `Effective.NonCertifiable`.
+case (a closure that reaches `StandsOnSeeds`) and the determination failure
+(`bindingClaim` is not record-determined, so it admits no snapshot-sound
+scheme), together with the trust owed at the seeds: no scheme discharges a
+genesis seed, and every seed stays on the open surface. It does not exercise
+the monotonicity or certifiability failures; the certifiability failure's
+witnesses are the divergence claims of `Effective.NonCertifiable`.
 
 The trust owed at the seeds, at the build domain, is the **surety ceiling**. This
 instance is deliberately light: no format or parse
@@ -102,16 +102,16 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
     Evidence.RecordRealization (LitePayload ClassName) Entry a :=
   Evidence.countRealization e0 a
 
-/-- **`surety_ceiling`** — the surety ceiling: the gate and the trust owed at the seeds
-    at this domain, under the domain's own `hfiber`, over the constructed
-    `suretyRealization`, with the verifiable case beside them. No
-    snapshot-sound scheme exists for `bindingClaim Genuine`: the
-    determination failure, through the gate. For every scheme
-    `S : Scheme oracle () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s
-    closure is undischargeable by `S` and stays on the open surface
-    regardless (`Evidence.seeds_undischargeable_and_open`). And under
-    `StandsOnSeeds`, every non-seed member is `derived` and carries, in the
-    assumption basis, both a corroboration and a vouch for its own `id`
+/-- **`surety_ceiling`** — the surety ceiling: determination and the trust
+    owed at the seeds at this domain, under the domain's own `hfiber`, over
+    the constructed `suretyRealization`, with the verifiable case beside
+    them. No snapshot-sound scheme exists for `bindingClaim Genuine`: the
+    determination failure. For every scheme `S : Scheme oracle () Γ.C
+    (bindingClaim Genuine)`, every genesis seed in `a`'s closure is
+    undischargeable by `S` and stays on the open surface regardless
+    (`Evidence.seeds_undischargeable_and_open`). And under `StandsOnSeeds`,
+    every non-seed member is `derived` and carries, in the assumption basis,
+    both a corroboration and a vouch for its own `id`
     (`Evidence.standsOnSeeds_carries_both_species`): the verifiable case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))

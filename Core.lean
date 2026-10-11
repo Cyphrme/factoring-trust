@@ -41,11 +41,11 @@ Part 1, when a claim is enduring:
   `Verifiable`; the index of the three conditions (`Factor`) and the cube of
   profiles (`Profile`); verifier predicates closed under `∨` (`Stratum.DecOr`),
   kept apart from `Stratum.Closed` since `Stratum` encodes pairs, not sums.
-* `Core.Verification.Characterization` — the gate (`Certifiable.determined`),
-  the collapse (`Verifiable.collapse`) and its three readings, Write-once
-  (`writeOnce_iff`), the characterization (`characterization`) and its
-  snapshot leg (`snapshot`), certifiability at the oracle
-  (`oracle_certifiable_iff`), and the uniqueness of the factoring
+* `Core.Verification.Characterization` — determination from the record
+  (`Certifiable.determined`), the collapse (`Verifiable.collapse`) and its
+  three readings, Write-once (`writeOnce_iff`), the characterization
+  (`characterization`) and its snapshot leg (`snapshot`), certifiability at
+  the oracle (`oracle_certifiable_iff`), and the uniqueness of the factoring
   (`unique_fibred`).
 * `Core.Verification.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
