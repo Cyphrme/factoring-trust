@@ -4,7 +4,7 @@
 <!-- obl:concl-instruction final:proved/machine via:Factoring.characterization, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails -->
 
 The bounds are stated where the results are. Completeness is exact relative to the formulation, for one claim's verdicts, with every value of trust owed realized at the instance of @thm-cube (@thm-complete); the results reach a running system through the two grants (@sec-assumptions); and the steps argued rather than mechanized, among them the transfer from the idealized commitment to a deployed hash and the survival of the determination and monotonicity legs under soundness error (@sec-representation), are marked where they occur.$\claim{concl-bounds}$
-<!-- obl:concl-bounds final:proved/reader via:Effective.Profiles.verification_complete, Factoring.no_exact_rule, Factoring.oracle_certifiable_iff; the transfer (asm-deployed) and char-error are argued, not mechanized -->
+<!-- obl:concl-bounds final:proved/reader via:Effective.Profiles.verification_complete, Log.Calculus.no_exact_profile_rule, Factoring.oracle_certifiable_iff; the transfer (asm-deployed) and char-error are argued, not mechanized -->
 
 CAP, Rice's theorem and EON are one theorem read at determination, certifiability and growth: the cube's three directions, the three edges the representation reads.$\claim{concl-path}$
 <!-- obl:concl-path final:proved/machine via:Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face, Factoring.verdictAt_iff_live -->

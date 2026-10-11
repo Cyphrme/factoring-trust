@@ -1262,7 +1262,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-write-once": (COROLLARY, "", "the centre, at the identity commitment", "", "Write-once"),
     "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
     "thm-limits": (FRAMED, "the first grant's limits", "inside M, over the certified growth", "A.1", None),
-    "thm-representation": (SPINE, "the characterization, at each of the eight lines of non-crossing", "inside every asked circle", "", None),
+    "thm-representation": (SPINE, "the characterization, at each of the eight settings", "inside every asked circle", "", None),
     "cor-locality": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
     "cor-forced": (COROLLARY, "the representation, at the three single-condition settings", "no other three circles", "", None),
     "cor-local": (COROLLARY, "the representation, at the instance of all eight", "the three circles cover every failure; no two do", "", None),

@@ -21,9 +21,9 @@
 % setting exactly when it lies at or above the vertex of (a) opposite the
 % setting's place in (b). An undetermined claim (hatched in (a)) verifies
 % nowhere on the hidden face (tinted in (b)), so with the context hidden the four
-% undetermined profiles look alike; a witness, by supplying the context, unmasks them.
+% undetermined values of trust owed look alike; a witness, by supplying the context, unmasks them.
 %
-% (a) A claim's profile: each vertex is tau(phi), the conditions its claims
+% (a) A claim's trust owed: each vertex is tau(phi), the conditions its claims
 % fail, and going up gains one condition. Its key gives the eight realizers,
 % over a log whose entries name programs, at the computable stratum, with two
 % contexts: four claims about the entries give the four values without D, and
@@ -34,13 +34,13 @@
 %
 % The cube figure: the Boolean lattice 2^3 over determination D,
 % certifiability given the context C, and monotonicity M, drawn as two
-% panels -- (a) a claim's profile, (b) a verifier's setting -- plus a strip
+% panels -- (a) a claim's trust owed, (b) a verifier's setting -- plus a strip
 % of the five verification classes and a three-row legend stating the law.
 % To regenerate the SVG:
 %   latex -output-format=dvi fig-cube-standalone.tex && \
 %   dvisvgm --no-fonts --exact fig-cube-standalone.dvi -o fig-cube.svg
 %
-% Notation. (a) labels a profile by tau(phi), the set of conditions it fails, in
+% Notation. (a) labels a value of trust owed by tau(phi), the set of conditions it fails, in
 % the legend's letters D, C, M; each letter owes the party of its legend
 % row. (b) labels a setting by S, the conditions left live there, written as
 % a word. The law under the legend, S forces phi iff tau(phi) n S = 0,
@@ -50,10 +50,9 @@
 % and carry no verdict; the strip's subtitle says its black and white dots
 % are verdicts.
 
-% Displays verdictAt_iff_live and cube_realized (notation rows 5, 15): the
+% Displays verdictAt_iff_live and cube_realized: the
 % antipode relation, that going up never loses a verdict, and the hidden face
-% collapsing four profiles into one. Symbols per state/2026-10-10-notation.md;
-% G, F, L are retired (section 5).
+% collapsing four values into one. Symbols as in the paper.
 \begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
   \definecolor{ftD}{HTML}{0072B2}% context, determination, witness
   \definecolor{ftG}{HTML}{D55E00}% stratum, certifiability given the context, voucher
@@ -98,8 +97,8 @@
   \newcommand{\sS}{\textcolor{ftG}{$\Gamma$}}\newcommand{\sO}{\textcolor{black!45}{oracle}}
   \newcommand{\gG}{\textcolor{ftM}{grows}}\newcommand{\gE}{\textcolor{black!45}{frozen}}
 
-  % ================= (a) trust owed: the eight profiles =================
-  \node[ttl] at (-4.6,5.1) {(a) Trust owed: the eight profiles};
+  % ================= (a) trust owed: the eight values =================
+  \node[ttl] at (-4.6,5.1) {(a) Trust owed: the eight values of trust owed};
   \node[lbl, anchor=west] at (-4.6,4.75) {vertex: $\tau(\varphi)$, the conditions $\varphi$ fails};
   \begin{scope}[xshift=-1.25cm]
     \fill[pattern=north east lines, pattern color=black!11] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;

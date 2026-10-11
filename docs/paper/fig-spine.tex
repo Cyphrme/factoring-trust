@@ -55,13 +55,12 @@
 %
 % Moved out of the nodes. The two grants: a sound extension check; the
 % specified verifier. Repair: two repairs, or trust owed. Open: at the oracle,
-% a determined claim verifies for good iff it is open in the topology of
+% a determined claim is enduring iff it is open in the topology of
 % growth. Self-instance (grades_machineOnly): a reading of the evidence record.
 % Classes. The log: monimograph, growth erases nothing iff every presence
 % claim is in M. Grounding: the four grades. The admission classes: Bounded(R),
 % all entailed; Defeasible(R), some presumption.
-% Sections of EON, EALM, the three faces and locality are not tagged: the
-% placement does not fix them.
+% Every node carries its section tag.
 %
 % To regenerate the SVG:
 %   latex -output-format=dvi fig-spine-standalone.tex && \
@@ -104,21 +103,21 @@
   % centre: the three theorems
   \node[nd, text width=3.2cm] (G) at (4.4,-0.72) {\textbf{The two grants}\stg{\S2}};
   \node[hd] (n1) at (4.4,-1.6) {\textbf{The characterization}\stg{\S4}\\ $\fullset\Vdash\varphi\,\Longleftrightarrow\,\varphi\in\lD\cap\lG\cap\lM$\\ \sub{base case: Write-once}};
-  \node[hd] (n2) at (4.4,-3.0) {\textbf{The representation}\stg{\S4}\\ $S\Vdash\varphi\,\Longleftrightarrow\,\tau(\varphi)\cap S\!=\!\varnothing$};
-  \node[hd] (n3) at (4.4,-4.45) {\textbf{Completeness}\stg{\S4}\\ same verdicts $\Longleftrightarrow$ same $\tau$;\\ all eight occur};
-  \draw[dbl] (n1.south) -- (n2.north) node[rl, midway] {eight lines of non-crossing};
+  \node[hd] (n2) at (4.4,-3.0) {\textbf{The representation}\stg{\S5}\\ $S\Vdash\varphi\,\Longleftrightarrow\,\tau(\varphi)\cap S\!=\!\varnothing$};
+  \node[hd] (n3) at (4.4,-4.45) {\textbf{Completeness}\stg{\S5}\\ same verdicts $\Longleftrightarrow$ same $\tau$;\\ all eight occur};
+  \draw[dbl] (n1.south) -- (n2.north) node[rl, midway] {each of the eight settings};
   \draw[dbl] (n2.south) -- (n3.north) node[rl, midway] {at $\Delta^0_1$};
   \draw[ar] (G.south) -- (n1.north);
 
   % left: corollaries by proof
   \node[nd] (cA) at (1.25,-1.65) {\textbf{EON, EALM}\stg{\S4}};
-  \node[nd] (cB) at (1.25,-2.07) {\textbf{Three faces}\stg{\S5}};
-  \node[nd] (cC) at (1.25,-2.49) {\textbf{Repair}\stg{\S5}};
-  \node[nd] (cH) at (1.25,-3.0) {\textbf{Locality}\stg{\S4}};
-  \node[nd] (cD) at (1.25,-3.5) {\textbf{Open}\stg{\S5}};
-  \node[nd] (cE) at (1.25,-4.12) {\textbf{Log}\stg{\S6}\\ \tikz[baseline=(c.base)]\node[pill, inner sep=1pt] (c) {monimograph};};
-  \node[nd] (cF) at (1.25,-4.95) {\textbf{Two admission modes}\stg{\S8}};
-  \node[nd] (cG) at (1.25,-5.75) {\textbf{Refutation,}\\ \textbf{Equivocation}\stg{\S9}};
+  \node[nd] (cB) at (1.25,-2.07) {\textbf{Three faces}\stg{\S6}};
+  \node[nd] (cC) at (1.25,-2.49) {\textbf{Repair}\stg{\S6}};
+  \node[nd] (cH) at (1.25,-3.0) {\textbf{Locality}\stg{\S5}};
+  \node[nd] (cD) at (1.25,-3.5) {\textbf{Open}\stg{\S6}};
+  \node[nd] (cE) at (1.25,-4.12) {\textbf{Log}\stg{\S7}\\ \tikz[baseline=(c.base)]\node[pill, inner sep=1pt] (c) {monimograph};};
+  \node[nd] (cF) at (1.25,-4.95) {\textbf{Two admission modes}\stg{\S9}};
+  \node[nd] (cG) at (1.25,-5.75) {\textbf{Refutation,}\\ \textbf{Equivocation}\stg{\S10}};
   % the bus from the characterization, down the left margin
   \draw[ar] (n1.west |- 0,-1.2) -- (0.04,-1.2) -- (0.04,0|-cA.west) -- (cA.west);
   \foreach \c in {cB,cC,cD,cE,cF,cG} \draw[ar] (0.04,0|-\c.west) -- (\c.west);
@@ -126,12 +125,12 @@
   \draw[ar] (n2.west) -- (cH.east);
 
   % right: instances by statement
-  \node[nd, text width=2.15cm] (rA) at (7.62,-1.7) {\textbf{Grounding}\stg{\S8}\\[1pt]
+  \node[nd, text width=2.15cm] (rA) at (7.62,-1.7) {\textbf{Grounding}\stg{\S9}\\[1pt]
     \centering\tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{}}\textsc{given}\\ \textsc{anonymous}\\ \textsc{vouched}\\ \textsc{closed}\end{tabular}};};
-  \node[nd, text width=2.15cm] (rB) at (7.62,-3.05) {\textbf{Least owed}\stg{\S9}};
-  \node[nd, text width=2.15cm] (rC) at (7.62,-3.5) {\textbf{Conservation}\stg{\S9}};
-  \node[nd, text width=2.15cm] (rD) at (7.62,-4.35) {\textbf{Normal form}\stg{\S6}\\ $\lG_{\mathcal X}\cap\lM=$\\ $\{\blacklozenge\alpha\,{:}\,\alpha\in\lG_{\mathcal X}\}$};
-  \node[nd, text width=2.15cm] (rE) at (7.62,-5.45) {\textbf{Monimic}\\ \textbf{calculus}\\ $\vdash t:T$\stg{\S7}};
+  \node[nd, text width=2.15cm] (rB) at (7.62,-3.05) {\textbf{Least owed}\stg{\S3}};
+  \node[nd, text width=2.15cm] (rC) at (7.62,-3.5) {\textbf{Conservation}\stg{\S10}};
+  \node[nd, text width=2.15cm] (rD) at (7.62,-4.35) {\textbf{Normal form}\stg{\S7}\\ $\lD\cap\lG\cap\lM=$\\ $\{\blacklozenge\alpha\,{:}\,\alpha\in\lD\cap\lG\}$};
+  \node[nd, text width=2.15cm] (rE) at (7.62,-5.45) {\textbf{Monimic}\\ \textbf{calculus}\\ $\vdash t:T$\stg{\S8}};
   \draw[rest] (n1.east |- 0,-1.2) -- (rA.west |- 0,-1.2);
   \draw[ar] (rD.south) -- (rE.north);
   % trunk: the characterization to the calculus and to the closure
@@ -140,17 +139,17 @@
   \draw[ar] (6.3,-6.0) -- (6.3,-6.35);
 
   % the closure bar
-  \node[nd, text width=7.9cm, minimum width=8.2cm, anchor=north west] (cl) at (0.08,-6.35) {\textbf{The closure}\stg{\S8}\\
-    a claim carries its own content and points to what it rests on; standing on the seeds verifies $\bigwedge{\downarrow}R$ for good};
+  \node[nd, text width=7.9cm, minimum width=8.2cm, anchor=north west] (cl) at (0.08,-6.35) {\textbf{The closure}\stg{\S9}\\
+    a claim carries its own content and points to what it rests on; standing on the seeds, $\bigwedge{\downarrow}R$ is enduring};
   \draw[ar] (rE.south -| 7.2,0) -- (7.2,0|-cl.north);
 
   % bottom band: framed by the three, not proved by them
   \node[bt] at (0.05,-7.5) {framed by the three, not proved by them};
-  \node[nd] (bA) at (1.25,-8.1) {\textbf{Width}\stg{\S6}};
-  \node[nd, text width=2.5cm] (bB) at (3.9,-8.1) {\textbf{Incompressibility, Image}\stg{\S9}};
-  \node[nd, text width=2.15cm] (bC) at (7.62,-8.1) {\textbf{The boundary}\stg{\S6}};
-  \node[nd] (bD) at (1.25,-9.0) {\textbf{No best repair}\\ \sub{(the voucher)}\stg{\S5}};
-  \node[nd, text width=5.7cm] (bE) at (5.45,-9.0) {\textbf{The admission classes}\stg{\S8}\\[1pt] \tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{\ $\mid$\ }c@{}}$\mathrm{Bounded}(R)$ & $\mathrm{Defeasible}(R)$\\ (all entailed) & (some presumption)\end{tabular}};};
+  \node[nd] (bA) at (1.25,-8.1) {\textbf{Width}\stg{\S7}};
+  \node[nd, text width=2.5cm] (bB) at (3.9,-8.1) {\textbf{Incompressibility, Image}\stg{\S4, \S10}};
+  \node[nd, text width=2.15cm] (bC) at (7.62,-8.1) {\textbf{The boundary}\stg{\S7}};
+  \node[nd] (bD) at (1.25,-9.0) {\textbf{No best repair}\\ \sub{(the voucher)}\stg{\S6}};
+  \node[nd, text width=5.7cm] (bE) at (5.45,-9.0) {\textbf{The admission classes}\stg{\S9}\\[1pt] \tikz[baseline=(c.base)]\node[pill] (c) {\begin{tabular}{@{}c@{\ $\mid$\ }c@{}}$\mathrm{Bounded}(R)$ & $\mathrm{Defeasible}(R)$\\ (all entailed) & (some presumption)\end{tabular}};};
   \draw[rest] (bB.east) -- (bC.west);
   \draw[ar] (8.6,0|-bC.north) -- (8.6,0|-rE.south);
 \end{tikzpicture}

@@ -30,17 +30,17 @@ Both directions therefore hold together for a keyed hash family collision-resist
 
 ## A.2 The parametrization {#sec-a-model .unnumbered}
 
-Every component of the model is forced by a theorem, absorbed into another, one of three free settings, a clause of stating the problem, or the first grant$\decl{Factoring.Verifiable.collapse}$$\decl{Factoring.binding_iff_nbhd_separates}$:
+Every component of the model is forced by a theorem, absorbed into another part, a parameter, a clause of the question, or the first grant$\decl{Factoring.Verifiable.collapse}$$\decl{Factoring.binding_iff_nbhd_separates}$:
 
 | Component | Status | Why |
 |:--|:--|:--|
 | that a record/context split exists | forced | a verified claim factors through what the verifier holds |
-| where the split falls, $\mathcal Z$ | setting | what the verifier cannot see; with one context, determination is vacuous |
+| where the split falls, $\mathcal Z$ | parameter | what the verifier cannot see; with one context, determination is vacuous |
 | binding | forced where growth separates records | A.1 |
 | the commitment function | forced up to its kernel | records it identifies have the same growth neighbourhoods |
 | what a domain records | absorbed | every design is the bare record over its designed record |
-| growth $\rightsquigarrow$ | setting | any reflexive relation, transitive or not |
-| the stratum $\Gamma$ | setting | what the verifier can compute; the oracle is its trivial value |
+| growth $\rightsquigarrow$ | parameter | any reflexive relation, transitive or not |
+| the stratum $\Gamma$ | parameter | what the verifier can compute; the oracle is its trivial value |
 | reflexivity of growth | problem | a claim about the record covers the committed record itself |
 | $E$ complete | problem | every growth has an extension proof |
 | $E$ sound | grant | the first grant, A.1 |
@@ -52,7 +52,7 @@ The premises of admissibility (@def-settings) restrict which values of the strat
 The factoring of verification into the three conditions is itself forced (@cor-forced).
 
 Two details of §3's argument sit here. The context parameter's trivial value is a single context: with one, every claim is determined$\decl{Factoring.subsingleton_context_trivializes}$. Every reach the question admits (equality, appending, erasing, branching, non-transitive growth) is a reflexive relation, so a value of the one reach parameter$\decl{Factoring.Growth}$$\decl{Factoring.Verifiable.collapse}$. Monotonicity's dual in the monitoring literature is exact: execution monitors enforce only safety properties [@schneider-2000], and, relative to a universe of possible traces and the actions the monitor observes but cannot control, the enforceable ones are exactly the safety properties whose prefix set is decidable and which contain the empty trace [@basin-juge-klaedtke-zalinescu-2013, Thm 3.8]; runtime monitors reach the strictly larger monitorable class [@bauer-leucker-schallhart-2011, Lem 3.8].$\claim{a-levers}$
-<!-- obl:a-levers final:proved/machine via:Factoring.subsingleton_context_trivializes, Factoring.Verifiable.collapse, Factoring.Growth; credit schneider-2000 (read), basin-juge-klaedtke-zalinescu-2013 (read, Thm 3.8: "Let U ⊆ Σ∞ be a trace universe … and let O ⊆ Σ", quoted at deposits/prior-art/enforcement/2026-09-29-enforcement-novelty.md [N2]; O observable, uncontrollable, per [CN7]), bauer-leucker-schallhart-2011 (read, Lem 3.8); moved from §3 in round 5 -->
+<!-- obl:a-levers final:proved/machine via:Factoring.subsingleton_context_trivializes, Factoring.Verifiable.collapse, Factoring.Growth; credit schneider-2000 (read), basin-juge-klaedtke-zalinescu-2013 (read, Thm 3.8: "Let U ⊆ Σ∞ be a trace universe … and let O ⊆ Σ"; O observable, uncontrollable, per [CN7]), bauer-leucker-schallhart-2011 (read, Lem 3.8); moved from §3 in round 5 -->
 
 A claim certifiable from the record alone is algorithmic knowledge in epistemic logic, what an agent computes from its view with a given algorithm [@moses-1988; @halpern-moses-vardi-1994], here taken sound and complete and read at a power. When $\Gamma$ is closed and computes a binding $\kappa$, with $=_{\mathcal K}\in\Gamma$, the four hidden-context verdicts alone, a deployed verifier's settings, force the factors on the determined claims: if verification at the oracle and at $\Gamma$, along equality and along growth, is a condition on the claim, one on power true at the oracle and one on growth true at equality, these are $\mathsf D$, $\pi^{*}\exists\Gamma(\mathcal X)$ and $\mathsf M$ on $\mathsf D$$\decl{Factoring.factoring_forced}$, and the argument runs over any verification that takes the same values at three of those settings$\decl{Factoring.unique_fibred}$.$\claim{a-moved3}$
 <!-- obl:a-moved3 final:proved/machine via:Factoring.unique_fibred, Factoring.certifiable_iff_det_given_at; credit moses-1988 (read), halpern-moses-vardi-1994 (read); moved from §3 in the final cut -->
