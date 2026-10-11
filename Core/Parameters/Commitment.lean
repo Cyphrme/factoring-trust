@@ -42,13 +42,17 @@ commitment-function rows).
   `certifiedCommitment`); that relation only contains more than the true
   growth (`grow_le_certifiedGrowth`), so a forged extension costs
   monotonicity alone, read over it (`monotone_of_certifiedGrowth`).
-* **Collision extraction.** Replaying a verifier against a commitment
-  function not assumed injective, acceptance yields the claim or a collision
-  (`collision_extraction_reduction`), and an extension certificate that carries
-  its preimages yields the growth or a collision
-  (`preimageVC_soundness_up_to_collision`). A collision-free function is a
-  commitment (`collisionCommitment`). A hash is not a `Commitment`, and the
-  reduction's reach is the hypothesis-free statements, which never mention one.
+* **Collision extraction.** Replaying a verifier against a commitment function
+  not assumed injective, acceptance yields the claim or a collision
+  (`collision_extraction_reduction`), and an extension certificate that
+  carries its preimages yields the growth or a collision
+  (`preimageVC_soundness_up_to_collision`). Read through the enduring verifier
+  for a monotone claim, an accepted certificate at which the claim fails
+  carries a collision the reach can tell apart
+  (`enduring_sound_or_distinguishable_collision`). A collision-free function
+  is a commitment (`collisionCommitment`). A hash is not a `Commitment`, and
+  the reduction's reach is the hypothesis-free statements, which never mention
+  one.
 -/
 
 namespace Factoring
@@ -391,6 +395,38 @@ theorem preimageVC_soundness_up_to_collision (G : Growth R) (Cw : R → Comm) (w
     · exact Or.inl (by rw [← hv₀, ← hv]; exact hg)
     · exact Or.inr (Or.inr ⟨hv, h⟩)
   · exact Or.inr (Or.inl ⟨hv₀, h₀⟩)
+
+/-- **An accepted certificate for a failing claim carries a collision the
+    reach can tell apart.** Run the anchor verifier for a monotone claim
+    with the preimage-carrying check over an arbitrary function `κ`, which
+    is complete for every `κ`: it accepts a certificate `(x₀, t, (a, b))`
+    at `κ x` when `t` checks the claim at the anchor `x₀` and `(a, b)` is a
+    growth carried as preimages of `κ x₀` and `κ x`. If such a certificate
+    is accepted while the claim fails at some `x'` grown from `x`, then one
+    of the two carried preimages collides with its record under `κ` without
+    being neighbourhood-equivalent to it, and the certificate's projections
+    name which. Were both equivalent, `a` growing into `b` would make `x₀`
+    grow into `b`, by their equal out-neighbourhoods, and then into `x`, by
+    the equal in-neighbourhoods of `b` and `x`; the claim, checked at `x₀`,
+    would then hold at `x` and at `x'` by monotonicity, twice. Growth is
+    never composed, so no transitivity is assumed.
+
+    This is the explicit reduction behind the first grant. With
+    `commitment_iff_ker_nbhd`, a check over `κ` can be sound exactly when
+    `κ` identifies only records the reach cannot tell apart, and every
+    failure of the enduring verifier is witnessed by such a collision in
+    the certificate it accepted. At a log, where every commitment to the
+    append order binds (`prefix_commitment_binds`) and so neighbourhood
+    equivalence is equality, the collision is an ordinary one: a succinct
+    enduring verifier is sound exactly up to collisions. -/
+theorem enduring_sound_or_distinguishable_collision {G : Growth R} {X W : Type}
+    (κ : R → Comm) {Chk : R → W → Prop} {φ : R → X → Prop}
+    (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
+    (x₀ x x' : R) (t : W) (a b : R) (ξ : X)
+    (hacc : Chk x₀ t ∧ preimageVC G κ (κ x₀) (κ x) (a, b))
+    (hg : G.grow x x') (hfail : ¬ φ x' ξ) :
+    (κ a = κ x₀ ∧ ¬ NbhdEq G a x₀) ∨ (κ b = κ x ∧ ¬ NbhdEq G b x) := by
+  sorry
 
 /-- The commitment the reduction buys: every obligation `Commitment` imposes is
     *derived* from the single hypothesis `hnc`, none assumed of `Cw` separately.
