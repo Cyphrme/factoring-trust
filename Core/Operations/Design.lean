@@ -228,7 +228,8 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
     records a commitment identifies grow into each other
     (`Commitment.ker'`). -/
 theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
-    {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm) (hC : S.Fn eR eC κ)
+    {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm)
+    (hC : S.Fn eR eC κ)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable S eC κ G.grow φ ↔
@@ -239,15 +240,18 @@ theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
       (h.certifiable hS hC G.refl)
     exact ⟨hd, hg, h.monotone⟩
   · rintro ⟨hd, hg, hm⟩
-    obtain ⟨W, eW, Chk, hD, hiff⟩ := (certifiable_iff_det_given_at hS eX).mpr ⟨hd, hg⟩
+    obtain ⟨W, eW, Chk, hD, hiff⟩ :=
+      (certifiable_iff_det_given_at hS eX).mpr ⟨hd, hg⟩
     refine (verifiable_iff_pullback G κ φ).mpr
       ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
         ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
-          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩, fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
+          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
+            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
         fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
     · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
         (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
-          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd)) hS.fn_fst))
+          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            hS.fn_fst))
     · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
       exact ⟨w, t, ht, rfl⟩
     · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)

@@ -400,7 +400,8 @@ every determined monotone claim verifies (`oracle_cohesive_iff`). -/
 
 /-- **Cohesion**: records the commitment function identifies are joined by
     the closure of growth, the first reaching the second. -/
-def Cohesive (G : Growth R) (κ : R → Comm) : Prop := ∀ w w', κ w = κ w' → G.star w w'
+def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
+  ∀ w w', κ w = κ w' → G.star w w'
 
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
     context with at least one value, every determined claim monotone along

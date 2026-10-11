@@ -206,7 +206,8 @@ chain of growth steps. -/
 /-- The reflexive-transitive closure of a growth relation. -/
 inductive Growth.star (G : Growth R) : R → R → Prop
   | refl (w : R) : Growth.star G w w
-  | tail {w w' w'' : R} : Growth.star G w w' → G.grow w' w'' → Growth.star G w w''
+  | tail {w w' w'' : R} :
+      Growth.star G w w' → G.grow w' w'' → Growth.star G w w''
 
 /-- A monotone claim stays true along the closure of growth. -/
 theorem mono_closure {G : Growth R} {ψ : R → X → Prop} (h : Monotone G ψ) :
@@ -218,7 +219,8 @@ theorem mono_closure {G : Growth R} {ψ : R → X → Prop} (h : Monotone G ψ) 
 
 /-- The closure is transitive, with no transitivity assumed of `G` itself:
     reflexive-transitive closure is its own closure. -/
-theorem star_trans {G : Growth R} {a b c : R} (h₁ : G.star a b) (h₂ : G.star b c) :
+theorem star_trans {G : Growth R} {a b c : R} (h₁ : G.star a b)
+    (h₂ : G.star b c) :
     G.star a c := by
   induction h₂ with
   | refl => exact h₁
