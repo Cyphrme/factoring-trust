@@ -1241,8 +1241,9 @@ def threshold_sentence(guide_rows: list[GuideRow]) -> str:
 # ---------------------------------------------------------------------------
 # The dependency table (reviewer's guide)
 #
-# One row per numbered result of the paper (every `::: {#thm-...}` and
-# `::: {#cor-...}` block in an included section), in document order. The
+# One row per numbered result of the paper (every `::: {#thm-...}`,
+# `::: {#prp-...}` and `::: {#cor-...}` block in an included section), in
+# document order. The
 # result's title, its declarations and its section are read from the block
 # itself. What cannot be read from the text is authored here, once per
 # label: the proof mode, what the result rests on, where it sits in
@@ -1257,13 +1258,14 @@ SPINE, COROLLARY, INSTANCE, FRAMED = ("spine", "corollary by proof",
 
 # label: (mode, rests on (prose; a law's #rests_on is appended), fig-venn, appendix, law)
 DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
-    "thm-demands": (SPINE, "the collapse (the legs); the single-lever lines of non-crossing (the converses)", "each circle: a verified claim lies inside it", "", "Determination"),
+    "thm-demands": (SPINE, "the collapse", "each circle: a verified claim lies inside it", "", "Determination"),
     "thm-write-once": (COROLLARY, "", "the centre, at the identity commitment", "", "Write-once"),
     "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
     "thm-limits": (FRAMED, "the first grant's limits", "inside M, over the certified growth", "A.1", None),
     "thm-representation": (SPINE, "the characterization, at each of the eight lines of non-crossing", "inside every asked circle", "", None),
-    "thm-noninteraction": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
-    "cor-local": (COROLLARY, "the representation", "the three circles cover every failure; no two do", "", None),
+    "cor-locality": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
+    "cor-forced": (COROLLARY, "the representation, at the three single-condition settings", "no other three circles", "", None),
+    "cor-local": (COROLLARY, "the representation, at the instance of all eight", "the three circles cover every failure; no two do", "", None),
     "thm-cube": (SPINE, "the representation, at the computable stratum", "every region inhabited", "", None),
     "thm-complete": (SPINE, "the representation, at the computable stratum", "a claim's region decides its verdicts", "", None),
     "thm-faces": (COROLLARY, "the characterization's legs", "each circle's boundary", "", None),
@@ -1285,10 +1287,11 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
     "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
     "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "", "Conservation"),
-    "thm-unique-fibred": (COROLLARY, "the three demands, the snapshot leg and the oracle line of non-crossing", "no other three circles", "", None),
+    "prp-count": (COROLLARY, "the representation (the commitment drops out); the instance of all eight (each parameter moves a verdict)", "each circle moves some claim", "", None),
+    "prp-incompressibility": (COROLLARY, "the oracle snapshot line; uniform soundness for its converse", "inside D, at the oracle snapshot", "A.1", "Incompressibility"),
 }
 
-RESULT_RE = re.compile(r"^::: \{#((?:thm|cor)-[a-z0-9-]+)\}\n## ([^\n]*)\n([^\n]*)", re.M)
+RESULT_RE = re.compile(r"^::: \{#((?:thm|prp|cor)-[a-z0-9-]+)\}\n## ([^\n]*)\n([^\n]*)", re.M)
 DECL_RE = re.compile(r"\\decl\{([^}]*)\}")
 
 

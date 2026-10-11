@@ -4,55 +4,67 @@
 
 ::: {#thm-representation}
 ## The representation theorem
-At every instance, and every setting $S$ admissible there,
+$\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.verdictAt_iff_live}$$\decl{Factoring.non_crossing}$ At every instance, and every setting $S$ admissible there,
 $$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing .$$
 On the admissible settings, $\Vdash$ is thus the pullback along $\tau$ of disjointness on $2^\Lambda$. At $S=\Lambda$ and $S=\{\mathsf D,\mathsf C\}$ it is @thm-characterization.
 :::
 
-The two sides are defined independently: $\tau$ on the claim, given the split, $\Gamma$ and growth, and not on the setting or $\kappa$ (@def-owed); $\Vdash$ by the verifiers each setting allows (@def-settings). The theorem says they agree: at an admissible $S$ a claim verifies exactly when what it owes at $S$, $\tau(\varphi)\cap S$, is empty. At a single condition's setting it reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$, so each party is owed exactly where its own setting fails. [Appendix A.3](#sec-a-cube) unfolds the eight settings with their premises.
+The two sides are defined independently: $\tau$ on the claim, given the split, $\Gamma$ and growth, and not on the setting or $\kappa$ (@def-owed); $\Vdash$ by the verifiers each setting allows (@def-settings). The theorem says they agree: at an admissible $S$ a claim verifies exactly when what it owes at $S$, $\tau(\varphi)\cap S$, is empty.$\claim{char-representation}$ At a single condition's setting it reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ [Appendix A.3](#sec-a-cube) unfolds the eight settings with their premises.
+<!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_iff_live, Factoring.non_crossing, Factoring.Owes -->
+<!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
 
 ::: {#cor-locality}
 ## Locality
-If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$.
+$\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.Local.antitone}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$$\decl{Factoring.non_crossing_recorded_oracle_eq}$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$.
 :::
 
 ::: {#cor-forced}
 ## The factoring is forced
-Let the three single-condition settings be admissible: $\kappa$ binds, and $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$. If classes of claims $\mathsf D'$, $\mathsf C'$ and $\mathsf M'$ satisfy $S\Vdash\varphi\iff\forall K\in S:\ \varphi\in K'$ at every admissible $S$, then $\mathsf D'=\mathsf D$, $\mathsf C'=\mathsf C$ and $\mathsf M'=\mathsf M$. Equivalently, $\tau$ is the only assignment that represents $\Vdash$ by disjointness.
+$\decl{Factoring.LocalOn.represents_unique}$$\decl{Factoring.Local.represents_unique}$ Let the three single-condition settings be admissible: $\kappa$ binds, and $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$. If classes of claims $\mathsf D'$, $\mathsf C'$ and $\mathsf M'$ satisfy $S\Vdash\varphi\iff\forall K\in S:\ \varphi\in K'$ at every admissible $S$, then $\mathsf D'=\mathsf D$, $\mathsf C'=\mathsf C$ and $\mathsf M'=\mathsf M$. Equivalently, $\tau$ is the only assignment that represents $\Vdash$ by disjointness.
 :::
 
-A local relation is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944]; @cor-forced is that fact for verification, read on the conditions.
+A local relation is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944]; @cor-forced is that fact for verification, read on the conditions.$\claim{char-uniqueness}$
+<!-- obl:char-uniqueness final:proved/machine via:Factoring.LocalOn.represents_unique, Factoring.owes_iff_only_fails, Factoring.Local.represents_unique, Factoring.verdictAt_localOn; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 
 ## Completeness
 
 ::: {#def-cube}
 ## The cube
-The *cube* is $2^\Lambda$. It indexes both the settings and the values of trust owed, and @thm-representation pairs the two by disjointness. A *verdict vector* $v:2^\Lambda\to 2$ is *local*, and satisfies the *law of the cube*, when $v(S)=\bigwedge_{K\in S}v(\{K\})$; equivalently, $v(\varnothing)$ is true and $v(S\cup S')=v(S)\wedge v(S')$. The local vectors are the eight $v_T(S)=(T\cap S=\varnothing)$, $T\subseteq\Lambda$, with $T=\{K: v(\{K\})\text{ false}\}$.
+The *cube* is $2^\Lambda$. It indexes both the settings and the values of trust owed, and @thm-representation pairs the two by disjointness. A *verdict vector* $v:2^\Lambda\to 2$ is *local*, and satisfies the *law of the cube*, when $v(S)=\bigwedge_{K\in S}v(\{K\})$; equivalently, $v(\varnothing)$ is true and $v(S\cup S')=v(S)\wedge v(S')$. The local vectors are the eight $v_T(S)=(T\cap S=\varnothing)$, $T\subseteq\Lambda$, with $T=\{K: v(\{K\})\text{ false}\}$$\decl{Factoring.LocalVector}$$\decl{Factoring.Setting.union}$$\decl{Factoring.localVector_iff}$.$\claim{char-local-vectors}$
 :::
+<!-- obl:char-local-vectors final:proved/machine via:Factoring.localVector_iff (stated with Profile, the conditions met: v_T is live at Λ∖T), Factoring.LocalVector, Factoring.Setting.union -->
 
 ::: {#thm-cube}
 ## All eight occur
-At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, $\tau$ takes every value in $2^{\Lambda}$.
+$\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, $\tau$ takes every value in $2^{\Lambda}$.
 :::
 
-[Appendix A.3](#sec-a-cube) lists a claim for each value; four are determined. "Some entry names a program that halts" owes nothing, though halting is undecidable [@turing-1936, §8]; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness. With the context hidden, every undetermined claim fails everywhere, so the eight values look like five; recording the context separates them, which is why $\Lambda$ takes $\mathsf C$.
+[Appendix A.3](#sec-a-cube) lists a claim for each value; four are determined. "Some entry names a program that halts" owes nothing, though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden, every undetermined claim fails everywhere, so the eight values look like five$\decl{Effective.Profiles.hidden_patterns}$; recording the context separates them, which is why $\Lambda$ takes $\mathsf C$.$\claim{char-cube}$
+<!-- obl:char-cube final:proved/machine via:Effective.Profiles.cube_realized, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Effective.Profiles.hidden_patterns, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems) -->
 
 ::: {#thm-complete}
 ## Completeness relative to the formulation
-(i) At every fully admissible instance, each claim's verdict vector $v_\varphi=(S\Vdash\varphi)_S$ is local, and $v_\varphi=v_{\tau(\varphi)}$. (ii) At the instance of @thm-cube, the verdict vectors of the claims are all eight local vectors. Hence (iii) a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it holds of every local vector, that is, when it follows from the law of the cube. Moreover, $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$.
+$\decl{Factoring.verdicts_local_sound}$$\decl{Effective.Profiles.verdict_patterns}$$\decl{Effective.Profiles.verdicts_complete}$$\decl{Factoring.verdicts_iff_profile}$ (i) At every fully admissible instance, each claim's verdict vector $v_\varphi=(S\Vdash\varphi)_S$ is local, and $v_\varphi=v_{\tau(\varphi)}$. (ii) At the instance of @thm-cube, the verdict vectors of the claims are all eight local vectors. Hence (iii) a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it holds of every local vector, that is, when it follows from the law of the cube. Moreover, $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$.
 :::
 
-Trust owed is therefore the coimage of verification, the coarsest invariant through which the verdicts factor, and no law beyond the cube's holds of the formulation; this is the sense of *exact* in the title. The direction of (iii) from the cube's laws is (i); the converse is the Armstrong-relation argument [@abiteboul-hull-vianu], with (ii) as the Armstrong relation. Within a fixed instance, by @prp-count and @thm-representation, the verdict depends on the claim exactly through $\tau(\varphi)$ and on the verifier exactly through $S$.
+Trust owed is therefore the coimage of verification, the coarsest invariant through which the verdicts factor, and no law beyond the cube's holds of the formulation; this is the sense of *exact* in the title.$\claim{char-complete}$ The direction of (iii) from the cube's laws is (i); the converse is the Armstrong-relation argument [@abiteboul-hull-vianu], with (ii) as the Armstrong relation.$\claim{char-armstrong}$ Within a fixed instance, by @prp-count and @thm-representation, the verdict depends on the claim exactly through $\tau(\varphi)$ and on the verifier exactly through $S$.$\claim{char-exactly}$
+<!-- obl:char-complete final:proved/machine via:Factoring.verdicts_local_sound, Factoring.verdictAt_iff_nothing_owed, Effective.Profiles.verdict_patterns, Effective.Profiles.verdicts_complete, Factoring.verdicts_iff_profile, Effective.Profiles.verification_complete; the cube instance is fully admissible by the definition of Effective.Profiles.verdict at the identity commitment -->
+<!-- obl:char-armstrong final:proved/machine via:Factoring.verdicts_local_sound (the if), Effective.Profiles.verdicts_complete (the only if); credit abiteboul-hull-vianu -->
+<!-- obl:char-exactly final:proved/machine via:Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_iff_nothing_owed, Factoring.verdicts_iff_profile; within a fixed instance (mathematician OM8) -->
 
 ::: {#cor-local}
 ## Boolean rank three
-At the instance of @thm-cube, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three, where a cover is a set of rectangles inside the relation whose union is the relation.
+$\decl{Factoring.three_cover_unique}$$\decl{Factoring.no_two_cover}$$\decl{Factoring.three_cover}$ At the instance of @thm-cube, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three, where a cover is a set of rectangles inside the relation whose union is the relation.
 :::
 
-Two rectangles give at most four distinct rows of the relation, and the instance has eight; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019].
+Two rectangles give at most four distinct rows of the relation, and the instance has eight; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019]; the single failures it needs occur at that instance$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
+<!-- obl:char-rank final:proved/machine via:Factoring.three_cover, Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
 
-The theorem covers one claim's verdicts only, since a compound's trust owed is no function of its parts'. Other instances realize fewer values, with one context for example; at the oracle, only the four without $\mathsf C$. Completeness is relative to the formulation: its verdicts are those of @def-settings, whose fit to the question is the thesis of @sec-conclusion.
+The theorem covers one claim's verdicts only, since a compound's trust owed is no function of its parts'$\decl{Factoring.no_exact_rule}$. Other instances realize fewer values, with one context for example$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation: its verdicts are those of @def-settings, whose fit to the question is the thesis of @sec-conclusion.
+<!-- obl:char-scope final:proved/machine via:Factoring.no_exact_rule, Factoring.subsingleton_context_trivializes, Factoring.oracle_certifiable_iff -->
 
-Under bounded error the determination and monotonicity legs still hold, for a verifier that accepts some certificate with probability at least $c$ when $\varphi(x,z)$ holds, and each with probability at most $s<c$ when $\varphi(x',z)$ fails for some $x'$ with $x\triangleright x'$. Otherwise, were $\varphi$ true at $(x,z)$ and false at $(x,z')$ or at $(x',z)$ with $x\rightsquigarrow x'$, one certificate would be accepted at $\kappa x$ with probability at least $c$ and at most $s$.
+Under bounded error the determination and monotonicity legs still hold, for a verifier that accepts some certificate with probability at least $c$ when $\varphi(x,z)$ holds, and each with probability at most $s<c$ when $\varphi(x',z)$ fails for some $x'$ with $x\triangleright x'$. Otherwise, were $\varphi$ true at $(x,z)$ and false at $(x,z')$ or at $(x',z)$ with $x\rightsquigarrow x'$, one certificate would be accepted at $\kappa x$ with probability at least $c$ and at most $s$.$\claim{char-error}$
+<!-- obl:char-error final:proved/reader -->
 
-That trusting and verifying are complementary is folklore [@gollmann-2006]. For a credential verifier, Suzuki and Abe take trust to be the assumption of a proposition the verifier cannot decide from its evidence [@suzuki-abe-2026]. The representation divides the claims that do not verify by the conditions they fail, three, each owed to one party; at the instance of @thm-cube all seven nonempty values of trust owed occur, and no two conditions cover the failures (@cor-local). The build claims of @sec-question show the division: the provenance attested after the build owes a witness, the build that never finishes a voucher, and the newest build a watcher.
+That trusting and verifying are complementary is folklore [@gollmann-2006]. For a credential verifier, Suzuki and Abe take trust to be the assumption of a proposition the verifier cannot decide from its evidence [@suzuki-abe-2026]. The representation divides the claims that do not verify by the conditions they fail, three, each owed to one party; at the instance of @thm-cube all seven nonempty values of trust owed occur, and no two conditions cover the failures (@cor-local). The build claims of @sec-question show the division: the provenance attested after the build owes a witness, the build that never finishes a voucher, and the newest build a watcher.$\claim{char-prior}$
+<!-- obl:char-prior final:cited via:gollmann-2006 (read, §2), suzuki-abe-2026 (read, §III-D); the build claims: Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone -->
