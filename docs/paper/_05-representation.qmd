@@ -12,10 +12,10 @@ The *cube* is $2^\Lambda$. It indexes both the settings and the values of trust 
 ## The representation theorem
 $\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.verdictAt_iff_live}$$\decl{Factoring.non_crossing}$ At every instance, and every setting $S$ admissible there,
 $$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing ,$$
-so $v_\varphi=v_{\tau(\varphi)}$ on the admissible settings, where $v_\varphi=(S\Vdash\varphi)_S$: $\Vdash$ is the pullback along $\tau$ of disjointness on $2^\Lambda$. At $S=\Lambda$ and $S=\{\mathsf D,\mathsf C\}$ it is @thm-characterization.
+so $v_\varphi=v_{\tau(\varphi)}$ on the admissible settings, where $v_\varphi=(S\Vdash\varphi)_S$: restricted to the admissible settings, $\Vdash$ is the pullback along $\tau$ of disjointness on $2^\Lambda$.
 :::
 
-The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting $\{K\}$, when admissible, the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ At the faces (@sec-repair), the build claims of @sec-question owe their face's party: the provenance attested after the build a witness$\decl{Factoring.contextClaim_not_determined}$, the build that never finishes a voucher$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, and the newest build a watcher$\decl{Factoring.isTip_not_monotone}$.$\claim{char-faces}$
+The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting $\{K\}$, when admissible, the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ The build claims of @sec-question owe the parties of the conditions they fail: the provenance attested after the build a witness$\decl{Factoring.contextClaim_not_determined}$, the build that never finishes a voucher$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, and the newest build a watcher$\decl{Factoring.isTip_not_monotone}$.$\claim{char-faces}$
 <!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_iff_live, Factoring.non_crossing, Factoring.Owes -->
 <!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
 <!-- obl:char-faces final:proved/machine via:Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; each claim owes its face's party, not claimed to owe only that one (mathematician DM6) -->
@@ -30,7 +30,7 @@ $\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing
 $\decl{Factoring.LocalOn.represents_unique}$$\decl{Factoring.Local.represents_unique}$ Let the three single-condition settings be admissible: $\kappa$ binds, and $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$. If classes of claims $\mathsf D'$, $\mathsf C'$ and $\mathsf M'$ satisfy $S\Vdash\varphi\iff\forall K\in S:\ \varphi\in K'$ at every admissible $S$, then $\mathsf D'=\mathsf D$, $\mathsf C'=\mathsf C$ and $\mathsf M'=\mathsf M$. Equivalently, $\tau$ is the only assignment that represents $\Vdash$ by disjointness.
 :::
 
-@cor-forced is the case of verification of a classical fact on local relations (@def-cube) [@birkhoff-1948; @ore-1944].$\claim{char-uniqueness}$
+Every relation whose verdict vectors are local (@def-cube) is represented by exactly one assignment [@birkhoff-1948; @ore-1944]; @cor-forced is that fact at verification.$\claim{char-uniqueness}$
 <!-- obl:char-uniqueness final:proved/machine via:Factoring.LocalOn.represents_unique, Factoring.owes_iff_only_fails, Factoring.Local.represents_unique, Factoring.verdictAt_localOn; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 
 ## Completeness
@@ -40,24 +40,24 @@ $\decl{Factoring.LocalOn.represents_unique}$$\decl{Factoring.Local.represents_un
 $\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, a fully admissible instance, $\tau$ takes every value in $2^{\Lambda}$.
 :::
 
-[Appendix A.3](#sec-a-cube) lists a claim for each value; four are determined. "Some entry names a program that halts" owes nothing, though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden, every undetermined claim fails everywhere, so the eight values look like five$\decl{Effective.Profiles.hidden_patterns}$; recording the context separates them.$\claim{char-cube}$
+[Appendix A.3](#sec-a-cube) lists a claim for each value. Four are determined, among them "some entry names a program that halts", which owes nothing though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden the eight values look like five$\decl{Effective.Profiles.hidden_patterns}$; recording the context separates them.$\claim{char-cube}$
 <!-- obl:char-cube final:proved/machine via:Effective.Profiles.cube_realized, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Effective.Profiles.hidden_patterns, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems) -->
 
 ::: {#thm-complete}
 ## Completeness relative to the formulation
-$\decl{Factoring.verdicts_local_sound}$$\decl{Effective.Profiles.verdicts_complete}$$\decl{Factoring.verdicts_iff_profile}$ (i) At a fully admissible instance each verdict vector is local (@thm-representation, @cor-locality). (ii) At the instance of @thm-cube, the verdict vectors of the claims are all eight local vectors. Hence (iii) a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it holds of every local vector, that is, when it follows from the law of the cube. Moreover, $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$.
+$\decl{Factoring.verdicts_local_sound}$$\decl{Effective.Profiles.verdicts_complete}$$\decl{Factoring.verdicts_iff_profile}$ (i) At a fully admissible instance each verdict vector is local (@thm-representation, @cor-locality). (ii) At the instance of @thm-cube, the verdict vectors of the claims are all eight local vectors. Hence (iii) a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it holds of every local vector, that is, when it follows from the law of the cube. Moreover, at a fully admissible instance, $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$.
 :::
 
-Where the three single-condition settings are admissible, trust owed is therefore the coimage of verification, the coarsest invariant through which the verdicts factor.$\claim{char-complete}$ The converse in (iii) is the Armstrong-relation argument [@abiteboul-hull-vianu], with (ii) as the Armstrong relation.$\claim{char-armstrong}$
-<!-- obl:char-complete final:proved/machine via:Factoring.verdicts_local_sound, Factoring.verdictAt_iff_nothing_owed, Effective.Profiles.cube_realized, Effective.Profiles.verdicts_complete, Factoring.verdicts_iff_profile, Effective.Profiles.verification_complete; the cube instance is fully admissible by the definition of Effective.Profiles.verdict at the identity commitment -->
+Where the three single-condition settings are admissible, the verdicts there recover $\tau(\varphi)$$\decl{Factoring.owes_iff_only_fails}$, and trust owed is the coimage of verification, the coarsest invariant through which the verdicts factor.$\claim{char-complete}$ The converse in (iii) is the Armstrong-relation argument [@abiteboul-hull-vianu], with (ii) as the Armstrong relation.$\claim{char-armstrong}$
+<!-- obl:char-complete final:proved/machine via:Factoring.verdicts_local_sound, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Effective.Profiles.cube_realized, Effective.Profiles.verdicts_complete, Factoring.verdicts_iff_profile, Effective.Profiles.verification_complete; the cube instance is fully admissible by the definition of Effective.Profiles.verdict at the identity commitment -->
 <!-- obl:char-armstrong final:proved/machine via:Factoring.verdicts_local_sound (the if), Effective.Profiles.verdicts_complete (the only if); credit abiteboul-hull-vianu -->
 
 ::: {#cor-exactly}
-## The verdict, exactly
-$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ (a) Two instances that differ only in $(\kappa,E)$, at both of which a setting is admissible, give every claim the same verdict at that setting. (b) At the instance of @thm-cube, each condition, asked alone, moves some verdict.
+## The count
+$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ (a) Two instances that differ only in $(\kappa,E)$, at both of which a setting is admissible, give every claim the same verdict at that setting. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
 :::
 
-A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
+With unbounded certificates a time bound on the decider leaves $\mathsf C$, and every verdict, as at $\Delta^0_1$; efficient verification needs a certificate bound, future work ([Appendix A.1](#sec-a-grants)). Error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
 <!-- obl:char-three final:proved/reader via:Core/Parameters/Signature.lean (the component table); the scope of the power per the mathematician's R2C1 (a time bound is a value of the power; a certificate bound varies three definitions, Core/Verification/Model.lean:63–66) -->
 
 ::: {#cor-local}
@@ -65,7 +65,7 @@ A decider's time bound is a choice of the power; a bound on certificates keeps t
 $\decl{Factoring.three_cover_unique}$$\decl{Factoring.no_two_cover}$$\decl{Factoring.three_cover}$ At the instance of @thm-cube, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three, where a cover is a set of rectangles inside the relation whose union is the relation.
 :::
 
-Two rectangles give at most four distinct rows, and the instance has eight; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019]$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
+Two rectangles give at most four distinct rows, against eight here; so does the fooling-set argument [@arora-barak-2009, ch. 13; @bun-2019]$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
 <!-- obl:char-rank final:proved/machine via:Factoring.three_cover, Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
 
 @thm-complete covers one claim's verdicts only, since a compound's trust owed is no function of its parts'$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances realize fewer values, with one context for example$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation, whose fit to the question is the thesis of @sec-conclusion.

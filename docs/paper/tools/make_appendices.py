@@ -1261,7 +1261,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-collapse": (SPINE, "nothing", "a verified claim reads only the commitment value", "", None),
     "cor-legs": (COROLLARY, "the collapse", "each circle: a verified claim lies inside it", "", "Determination"),
     "cor-write-once": (COROLLARY, "the collapse, at the identity commitment", "the centre, at the identity commitment", "", "Write-once"),
-    "thm-characterization": (SPINE, "the two grants", "the centre region, panel (a)", "A.1, A.2", None),
+    "thm-characterization": (SPINE, "cohesion, which the first grant supplies", "the centre region, panel (a)", "A.1, A.2", None),
     "thm-representation": (SPINE, "the characterization, at each of the eight settings", "inside every asked circle", "", None),
     "cor-locality": (COROLLARY, "the representation", "a setting's verdict is read circle by circle", "", None),
     "cor-forced": (COROLLARY, "the representation, at the three single-condition settings", "no other three circles", "", None),
@@ -1288,7 +1288,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
     "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "", "Conservation"),
     "cor-exactly": (COROLLARY, "the representation (the commitment drops out); the instance of all eight (each condition moves a verdict)", "each circle moves some claim", "", None),
-    "cor-incompressibility": (COROLLARY, "the collapse at the oracle; uniform soundness for its converse", "inside D, at the oracle snapshot", "A.1", "Incompressibility"),
+    "cor-incompressibility": (COROLLARY, "the collapse at the oracle; cohesion at equality is binding", "inside D, at the oracle snapshot", "A.1", "Incompressibility"),
     "prp-design": (COROLLARY, "", "the witness shrinks as the design records more", "", "Least owed"),
 }
 
