@@ -59,20 +59,20 @@ def claims : List (String × Grade) := [
   ("char-error", .reasoned),  -- ai
   ("model-thread", .mechanized),  -- aj
   ("q-parties", .mechanized),  -- ak
-  ("char-engage", .given),  -- al
-  ("char-write-once", .mechanized),  -- am
-  ("char-construction", .mechanized),  -- an
-  ("char-main", .mechanized),  -- ao
+  ("q-trusted-base", .vouched),  -- al
+  ("char-engage", .given),  -- am
+  ("char-write-once", .mechanized),  -- an
+  ("char-construction", .mechanized),  -- ao
   ("char-shortfall", .reasoned),  -- ap
-  ("char-limits", .mechanized),  -- aq
-  ("q-binding", .mechanized),  -- ar
-  ("char-local-vectors", .mechanized),  -- as
-  ("char-representation", .mechanized),  -- at
-  ("char-owners", .mechanized),  -- au
-  ("char-faces", .mechanized),  -- av
-  ("char-uniqueness", .mechanized),  -- aw
-  ("char-cube", .mechanized),  -- ax
-  ("char-complete", .mechanized),  -- ay
+  ("char-witnessed", .mechanized),  -- aq
+  ("char-main", .mechanized),  -- ar
+  ("char-deployed", .mechanized),  -- as
+  ("char-local-vectors", .mechanized),  -- at
+  ("char-representation", .mechanized),  -- au
+  ("char-owners", .mechanized),  -- av
+  ("char-faces", .mechanized),  -- aw
+  ("char-uniqueness", .mechanized),  -- ax
+  ("char-cube", .mechanized),  -- ay
   ("char-armstrong", .mechanized),  -- az
   ("char-three", .reasoned),  -- ba
   ("char-rank", .mechanized),  -- bb
@@ -185,7 +185,7 @@ theorem grades_readerAdmitting :
 def machineTally : Nat × Nat × Nat × Nat := (22, 6, 113, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (22, 6, 16, 97)
+def readerTally : Nat × Nat × Nat × Nat := (22, 6, 17, 96)
 
 /-- **The verdict on the paper at its commit**, over its 141 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
