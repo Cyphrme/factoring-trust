@@ -239,7 +239,8 @@ theorem conditions_stable_formers (G : Growth R) :
       Profile.Holds eR eX G a φ → Profile.Holds eR eX G a.neg (Claim.not φ)) ∧
     (∀ φ : R → X → Prop, Monotone G (once G φ)) ∧
     (∀ φ : R → X → Prop, Determined φ → Determined (once G φ)) ∧
-    (S.Closed → Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) →
+    (S.Closed →
+      Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) →
       ∀ φ : R → X → Prop, CertifiableGiven S eR eX φ →
         CertifiableGiven S eR eX (once G φ)) := by
   sorry
