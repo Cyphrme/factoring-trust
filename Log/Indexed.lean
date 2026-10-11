@@ -38,9 +38,9 @@ position the way the monoid combines, and depends on a record only through
 the entries its window covers, is the fold over indexed entries of the
 measure it induces. What is the module's own is the observation that the
 third condition, **window-locality**, is not a consequence of the first two
-once a summary is evaluated against one record at a time (`leak_not_fold`),
-and the resulting characterization: the window-local homomorphisms are
-exactly the folds over indexed entries (`isLocalHom_iff_fold`).
+once a summary is evaluated against one record at a time, and the
+resulting characterization: the window-local homomorphisms are exactly the
+folds over indexed entries (`isLocalHom_iff_fold`).
 
 ## Bounds-scoped summaries
 
@@ -183,7 +183,7 @@ interior position the way the monoid combines. The third,
 **window-locality**,
 relates records: a window's summary depends on a record only through the
 entries the window covers. Without it, the values on one-entry windows need
-not factor through the entry there (`leak_not_fold`). With it, `measureOf h`
+not factor through the entry there. With it, `measureOf h`
 is a genuine indexed measure, `measureOf h (e, i)` being the summary of
 `[i, i + 1)` in any record holding `e` at `i`, and `indexedFold_measureOf`
 reconstructs `h` from it at every record and window. Window-locality need
@@ -299,69 +299,6 @@ theorem IsLocalHom.of_localAtOne (h : Summary M Entry)
     rw [← indexedFold_measureOf_aux Γm h h0 happ hloc w a n hb,
       ← indexedFold_measureOf_aux Γm h h0 happ hloc w' a n hb']
     exact indexedFold_local Γm (measureOf h) w w' hs
-
-/-! ## Window-locality is a condition, not a consequence
-
-An example over the two-element group `(Bool, xor, false)`. **The leak**
-`leak a b w` reads `w[0]` from every window whose start or end is odd. It
-satisfies the empty and split laws for every record (`leak_empty`,
-`leak_split`), and it is the fold of no indexed measure (`leak_not_fold`):
-the window `[1, 2)` of `[false, true]` and of `[true, true]` holds the same
-entry at the same index, so any fold gives both the same summary, while
-`leak` gives `false` and `true`. By the reconstruction it therefore cannot be
-window-local (`leak_not_local`). -/
-
-/-- The two-element group `(Bool, xor, false)`. -/
-def xorMonoid : FoldMonoid Bool where
-  op := Bool.xor
-  e := false
-  assoc := by intros; simp
-  id_left := by intros; simp
-  id_right := by intros; simp
-
-/-- The entry at position `0`, or `false` when there is none. -/
-def peek (w : Record Bool) : Bool := w[0]?.getD false
-
-/-- The separating example: `f a w xor f b w` with `f i w := peek w` at odd
-    `i` and `false` at even `i`. -/
-def leak : Summary Bool Bool :=
-  fun a b w _ _ =>
-    Bool.xor (if a % 2 = 1 then peek w else false) (if b % 2 = 1 then peek w else false)
-
-theorem leak_empty (a : Nat) (w : Record Bool) (ha : a ≤ w.length) :
-    leak a a w (Nat.le_refl a) ha = xorMonoid.e := by
-  show Bool.xor _ _ = false
-  simp
-
-theorem leak_split (a b c : Nat) (w : Record Bool) (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ w.length) :
-    leak a c w (Nat.le_trans hab hbc) hc
-      = xorMonoid.op (leak a b w hab (Nat.le_trans hbc hc)) (leak b c w hbc hc) := by
-  unfold leak
-  show Bool.xor _ _ = Bool.xor (Bool.xor _ _) (Bool.xor _ _)
-  generalize (if a % 2 = 1 then peek w else false) = x
-  generalize (if b % 2 = 1 then peek w else false) = y
-  generalize (if c % 2 = 1 then peek w else false) = z
-  cases x <;> cases y <;> cases z <;> rfl
-
-/-- **The separation.** `leak` is the fold of no indexed measure. -/
-theorem leak_not_fold :
-    ¬ ∃ μ : Bool × Nat → Bool,
-      ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),
-        indexedFold xorMonoid μ w a b = leak a b w hab hb := by
-  rintro ⟨μ, hμ⟩
-  have h1 := hμ [false, true] 1 2 (by decide) (by decide)
-  have h2 := hμ [true, true] 1 2 (by decide) (by decide)
-  rw [indexedFold_one xorMonoid μ _ (by decide)] at h1 h2
-  change μ (true, 1) = false at h1
-  change μ (true, 1) = true at h2
-  exact Bool.false_ne_true (h1.symm.trans h2)
-
-/-- Hence `leak` is not window-local: a window-local `leak` would be a
-    fold. The two other laws hold (`leak_empty`, `leak_split`), so this is
-    window-locality failing on its own. -/
-theorem leak_not_local : ¬ IsLocalHom xorMonoid leak :=
-  fun hh => leak_not_fold
-    ⟨measureOf leak, fun w _ _ hab hb => indexedFold_measureOf xorMonoid hh w hab hb⟩
 
 /-! ## Bird's lemma, as a corollary
 

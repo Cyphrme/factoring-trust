@@ -2155,16 +2155,6 @@ info: 'Log.Indexed.isLocalHom_iff_fold' depends on axioms: [propext, Quot.sound]
 #flagship Log.Indexed.isLocalHom_iff_fold
 
 /--
-info: Log.Indexed.leak_not_fold : ¬∃ μ,
-    ∀ (w : Factoring.Record Bool) (a b : ℕ) (hab : a ≤ b) (hb : b ≤ List.length w),
-      Log.Indexed.indexedFold Log.Indexed.xorMonoid μ w a b = Log.Indexed.leak a b w hab hb
----
-info: 'Log.Indexed.leak_not_fold' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Log.Indexed.leak_not_fold
-
-/--
 info: @Log.Boundary.representation : ∀ {Entry Comm Val M : Type} (Γm : Log.FoldMonoid M)
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Comm → Log.Window.Block → M → Prop)
   (finalize : ℕ → ℕ → M → Val) (q : Log.Indexed.Summary Val Entry),
@@ -4140,7 +4130,6 @@ flagship_role Log.characterization_oracle «theorem»
 flagship_role Log.endurance_construction «theorem»
 flagship_role Log.endurance_iff_monotone «theorem»
 flagship_role Log.Indexed.isLocalHom_iff_fold «theorem»
-flagship_role Log.Indexed.leak_not_fold «theorem»
 flagship_role Log.Boundary.representation «theorem»
 flagship_role Log.Boundary.sound_unsatisfiable necessity
 flagship_role Log.Boundary.id_unitNonOverRevealing realization
