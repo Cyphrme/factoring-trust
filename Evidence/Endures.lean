@@ -1,7 +1,6 @@
 import Core
 import Log.Calculus
 import Evidence.Partition
-import Evidence.Realization
 import Evidence.Grounding
 
 /-!

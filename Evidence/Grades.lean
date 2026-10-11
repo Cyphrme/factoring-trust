@@ -1,5 +1,4 @@
 import Evidence.Partition
-import Evidence.Realization
 
 /-!
 # Evidence.Grades — the paper's grades as the artifact instance's verdicts

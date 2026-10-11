@@ -1,5 +1,4 @@
 import Evidence.Partition
-import Evidence.Realization
 
 /-!
 # Evidence.Trace — a concrete closure, traced admission by admission

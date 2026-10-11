@@ -5,8 +5,8 @@ import Evidence.Accounting
 
 Grounding in its stronger form. Its necessity half: no evidence record
 removes a seed from the open surface (`seed_mem_openSurface`, in
-`Evidence.Accounting`), and no scheme discharges a seed's binding claim
-(`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
+`Evidence.Accounting`), and no snapshot scheme verifies a seed's binding
+claim when it is undetermined (`determination_face`). This module
 proves the other half: the seeds are
 also attainable. Some evidence record brings a list of roots to stand on its
 seeds exactly when every leaf it stands on is a declared seed, every

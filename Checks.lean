@@ -3665,51 +3665,6 @@ info: 'Evidence.closed_iff_owes_nothing' depends on axioms: [propext, Quot.sound
 #flagship Evidence.closed_iff_owes_nothing
 
 /--
-info: @Evidence.linRealization : {Payload : Type} →
-  [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
----
-info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.linRealization
-
-/--
-info: @Evidence.no_seed_discharged : ∀ {Payload Entry Context : Type} {T : Factoring.Stratum} {Comm : Type} {e : T.Enc Comm}
-  {a : Evidence.Node Payload} (C : Factoring.Record Entry → Comm) (φ_bind : Factoring.Claim Entry Context),
-  ¬Factoring.Determined φ_bind →
-    ∀ (ρ : Evidence.RecordRealization Payload Entry a) (S : Factoring.Scheme T e C φ_bind) (m : Evidence.Node Payload),
-      ¬Evidence.Discharges C φ_bind ρ S m
----
-info: 'Evidence.no_seed_discharged' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.no_seed_discharged
-
-/--
-info: @Evidence.discharges_nonvacuous : ∀ {Payload Entry Context Comm : Type} {a : Evidence.Node Payload}
-  (C : Factoring.Record Entry → Comm) (ρ : Evidence.RecordRealization Payload Entry a) (m : Evidence.Node Payload)
-  [Nonempty Context], ∃ S, Evidence.Discharges C (Evidence.trivialClaim Entry Context) ρ S m
----
-info: 'Evidence.discharges_nonvacuous' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.discharges_nonvacuous
-
-/--
-info: @Evidence.openSurface_of_linRecord : ∀ {Payload : Type} [inst : DecidableEq Payload] {Label Signer : Type}
-  [inst_1 : DecidableEq Label] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label),
-  ∃ F,
-    ∀ (a : Evidence.Node Payload),
-      a.seed? = false →
-        Evidence.openSurface wellFormed labelOf closureOk P σ [a] = F ((Evidence.linRealization a).recordOf a)
----
-info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.openSurface_of_linRecord
-
-/--
 info: Evidence.SelfInstance.grades_machineOnly : Evidence.Grades.verdicts Evidence.Grades.machineOnly
     Evidence.SelfInstance.claims =
   List.map (fun c ↦ Evidence.Grades.Grade.bucket false c.2) Evidence.SelfInstance.claims
@@ -5040,10 +4995,6 @@ flagship_role Evidence.seeds_least «theorem»
 flagship_role Evidence.owedCount_anti «theorem»
 flagship_role Evidence.owedCount_eq_zero_iff «theorem»
 flagship_role Evidence.closed_iff_owes_nothing «theorem»
-flagship_role Evidence.linRealization «theorem»
-flagship_role Evidence.no_seed_discharged «theorem»
-flagship_role Evidence.discharges_nonvacuous «theorem»
-flagship_role Evidence.openSurface_of_linRecord «theorem»
 flagship_role Evidence.SelfInstance.grades_machineOnly domain
 flagship_role Evidence.SelfInstance.grades_readerAdmitting domain
 flagship_role Evidence.Endures.closed_endures «theorem»

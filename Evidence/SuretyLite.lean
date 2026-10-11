@@ -1,5 +1,6 @@
+import Core
+import Log.ListModel
 import Evidence.Partition
-import Evidence.Realization
 
 /-!
 # Evidence.SuretyLite — the surety ceiling, a deliberately light witness
@@ -8,8 +9,8 @@ A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
 case (a closure that reaches `StandsOnSeeds`) and the determination failure
 (`bindingClaim` is not record-determined, so it admits no snapshot-sound
-scheme), together with the trust owed at the seeds: no scheme discharges a
-genesis seed, and every seed stays on the open surface. It does not exercise
+scheme), together with the trust owed at the seeds: every genesis seed stays
+on the open surface. It does not exercise
 the monotonicity or certifiability failures; the certifiability failure's
 witnesses are the divergence claims of `Effective.NonCertifiable`.
 
@@ -89,18 +90,6 @@ needs it, never proved here, never a fresh axiom. -/
 
 /-- The toolchain genesis seed. -/
 abbrev genesisSeed : Node (LitePayload ClassName) := Node.ground 0 true
-
-/-- **`suretyRealization`** — the surety-lite domain's `RecordRealization`,
-    CONSTRUCTED, not assumed: `Evidence.countRealization`, scoped to
-    whichever `a` the caller supplies, over this instance's abstract
-    `Entry`. It is content-neutral and unconditional, and claims no more than
-    `LitePayload` supports. A realization that carries the parts exists too
-    (`Evidence.linRealization`), but its entries are the parts themselves,
-    which fixes `Entry` to the node type; this instance keeps `Entry`
-    abstract, and its trust owed at the seeds needs no more than the count. -/
-def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
-    Evidence.RecordRealization (LitePayload ClassName) Entry a :=
-  Evidence.countRealization e0 a
 
 /-- **`surety_ceiling`** — the surety ceiling: the determination failure and
     the trust owed at the seeds at this domain, under the domain's own
