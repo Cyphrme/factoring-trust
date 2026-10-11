@@ -34,6 +34,15 @@ removes; its lower half is checked once it moves. An entry whose module no
 longer exists fails `#rank_guard`, so the table empties as the move lands
 and is then deleted.
 
+A declaration the move takes out of its module is ranked by its own
+destination (`declDestinations`), and so are its auxiliary declarations:
+the headline `characterization_cohesive` and `certifiable_iff_det_given_at`
+go down from the design to the foundation, the commitment forms
+`characterization` and `characterization_given` go to the deployed
+instance at the given, and `record_all_least_owed` goes to the design at
+the maps. An entry whose declaration is gone, or already sits in a module
+bound for its destination, fails `#rank_guard` the same way.
+
 ## The rank guard
 
 `#rank_guard` reads every declaration of a ranked module, and every
@@ -154,11 +163,31 @@ def moduleOf (env : Environment) (n : Name) : Option Name :=
 def mathModule (m : Name) : Bool :=
   Checks.Roots.projectRoots.contains m.getRoot && m.getRoot != `Checks
 
-/-- The rank of declaration `n`: its module's. `none` for a declaration
-    outside the development, or in a module with no rank. -/
+/-- Each declaration the move takes out of its module, with the module it
+    goes to (the build plan's BP10). -/
+def declDestinations : Array (Name × Name) := #[
+  (`Factoring.characterization_cohesive, `Core.Foundation.Characterization),
+  (`Factoring.certifiable_iff_det_given_at, `Core.Foundation.Characterization),
+  (`Factoring.characterization, `Core.Given.Deployed),
+  (`Factoring.characterization_given, `Core.Given.Deployed),
+  (`Factoring.record_all_least_owed, `Core.Maps.Design)]
+
+/-- The declaration-level destination of `n`: that of the entry naming it
+    or the declaration it is auxiliary to. -/
+def declDestination? (n : Name) : Option Name :=
+  declDestinations.findSome? fun (d, m) =>
+    if d.isPrefixOf n then some m else none
+
+/-- The rank of declaration `n`: its own destination's, else its module's.
+    `none` for a declaration outside the development, or in a module with
+    no rank. -/
 def rankOf (env : Environment) (n : Name) : Option Rank :=
   match moduleOf env n with
-  | some m => if mathModule m then moduleRank m else none
+  | some m =>
+    if !mathModule m then none
+    else match declDestination? n with
+      | some d => rankOfPath d
+      | none => moduleRank m
   | none => none
 
 /-- The rank-guard violations among `decls`, ranked by `rank`: each
@@ -192,6 +221,14 @@ elab "#rank_guard" : command => do
     unless mods.contains old do
       problems := problems.push
         s!"destinations names {old}, which is no longer a module: delete it"
+  for (d, target) in declDestinations do
+    if let some m := moduleOf env d then
+      if destination m == target then
+        problems := problems.push
+          s!"declDestinations names {d}, already bound for {target}: delete it"
+    else
+      problems := problems.push
+        s!"declDestinations names {d}, which is not declared: delete it"
   let mut decls : Array Name := #[]
   for (m, i) in mods.zipIdx do
     if mathModule m then
