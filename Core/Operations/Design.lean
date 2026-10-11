@@ -39,10 +39,15 @@ claim needs is the same under every design.
   So certifiability is not a third coordinate beside the two: the cube of
   owed trust is over determination, certifiability given the context and
   monotonicity (`Profile`).
-* `characterization_given`: the characterization in those three conditions,
-  over a commitment; `characterization_cohesive`: the same three conditions
-  over a bare commitment function that is cohesive and whose values the
-  stratum compares, with no extension check.
+* `characterization_cohesive`: **the characterization**, part 1's answer in
+  those three conditions. Over a commitment function cohesive along the
+  growth, at a closed stratum that computes it and compares its values, a
+  claim is enduring exactly when it is determined, certifiable given its
+  context and monotone; `verifiable_iff_certifiable_monotone` is its form
+  in certifiability from the record. It is stated here because the three
+  conditions are read off this part's `certifiable_iff_det_given_at`.
+* `characterization_given`: the same three conditions over a commitment,
+  the deployed verifier's form.
 -/
 
 namespace Factoring
@@ -192,10 +197,11 @@ theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc 
     · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
       exact ⟨(ξ, t), ht⟩
 
-/-- **The characterization, in three conditions.** A claim has an enduring
-    scheme exactly when it is determined, certifiable given its context, and
-    monotone: `characterization` with certifiability read as determination
-    and certifiability given the context (`certifiable_iff_det_given_at`). -/
+/-- **The characterization over a commitment, in three conditions.** A claim
+    has an enduring scheme exactly when it is determined, certifiable given
+    its context, and monotone: `characterization`, the deployed verifier's
+    form, with certifiability read as determination and certifiability given
+    the context (`certifiable_iff_det_given_at`). -/
 theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (eX : S.Enc X) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
@@ -206,16 +212,19 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
   (characterization hS Γ eπ hC hVC φ).trans
     (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
-/-- **Certifiable and monotone, under cohesion alone.** At a closed stratum
-    that computes a commitment function `κ` and decides equality of its
-    values, if `κ` is cohesive along `G`, a claim verifies along the growth
-    exactly when it is certifiable and monotone. This is
+/-- **The characterization, from the record.** At a closed stratum that
+    computes a commitment function `κ` and decides equality of its values,
+    if `κ` is cohesive along `G`, a claim verifies along the growth exactly
+    when it is certifiable from the record and monotone. This is
     `characterization_cohesive` without the context's encoding, which only
     the reading of certifiability as determination and certifiability given
-    the context needs; it is the form the recorded lines use, whose context
-    is `Unit`. The record checker gives a checker on commitments, accepting
-    a value with a record carrying it and a certificate the record checker
-    accepts, and `verifiable_iff_pullback` gives the verifier. -/
+    the context needs; it is the form the eight lines use, the recorded ones
+    with context `Unit`. Forward are the legs. Back, the record's checker
+    gives a checker on committed values, accepting a value with a record
+    carrying it and a certificate the record's checker accepts; a record
+    sharing that value is joined to the accepted one by the closure of
+    growth, along which a monotone claim stays true (`mono_closure`), and
+    `verifiable_iff_pullback` gives the verifier. -/
 theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
     {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm)
     (hC : S.Fn eR eC κ)
@@ -239,26 +248,22 @@ theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
       exact ⟨w, t, ht, rfl⟩
     · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
 
-/-- **The characterization under cohesion alone.** At a closed stratum that
-    computes a commitment function `κ` and decides equality of its values, if
-    `κ` is cohesive (`Cohesive`: records it identifies are joined by the
+/-- **The characterization.** At a closed stratum that computes a
+    commitment function `κ` and decides equality of its values, if `κ` is
+    cohesive along `G` (`Cohesive`: records it identifies are joined by the
     closure of growth), a claim verifies along the growth exactly when it is
-    determined, certifiable given its context, and monotone. No extension
-    check is assumed, sound or otherwise. Forward are the legs. Back, the
-    claim's record checker gives a checker on commitments: accept a value
-    with a record carrying it and a certificate the record checker accepts.
-    That claim on commitments pulls back to the claim itself, since a
-    record sharing a value with an accepted one is joined to it by the
-    closure, along which a monotone claim stays true;
-    `verifiable_iff_pullback` then gives the verifier.
+    determined, certifiable given its context, and monotone. It is
+    `verifiable_iff_certifiable_monotone` with certifiability from the
+    record read as determination and certifiability given the context
+    (`certifiable_iff_det_given_at`). No extension check enters.
 
-    So the verdict needs of the commitment function only cohesion along the
-    closure of growth, which at the oracle it cannot do without
-    (`oracle_cohesive_iff`): cohesion is the first grant. A complete and
-    sound extension check (`commitment_iff_ker_nbhd`) is what the anchor
-    construction needs: the deployed verifier reads growth through that
-    check (`characterization_given`), and a commitment carrying one is
-    cohesive (`Commitment.cohesive`). -/
+    So the verdict asks of the commitment function only cohesion, which at
+    the oracle it cannot do without (`oracle_cohesive_iff`): cohesion is the
+    first grant. An extension check exact for the growth
+    (`commitment_iff_ker_nbhd`) is what the anchor construction needs: the
+    deployed verifier reads growth through that check
+    (`characterization_given`), and a commitment carrying one is cohesive
+    (`Commitment.cohesive`). -/
 theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
     {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm)
     (hC : S.Fn eR eC κ)
