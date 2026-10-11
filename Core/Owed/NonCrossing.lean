@@ -1068,6 +1068,45 @@ theorem verdicts_iff_profile (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
       ((congrFun vφ s).trans
         ((congrArg (s.live ·) h).trans (congrFun vψ s).symm))
 
+open Classical in
+/-- **The verdict laws of an instance are its image.** At every fully
+    admissible instance, a Boolean statement about a claim's eight verdicts
+    holds of every claim exactly when it holds at the live pattern of every
+    profile some claim has there: each verdict vector is its profile's live
+    pattern (`verdictVector_eq_live`), so the vectors the claims realize are
+    exactly the live patterns of the realized profiles. On one claim's
+    verdicts the laws are therefore closed: they are the law of the cube
+    (`localVector_iff`) restricted to the values of trust owed that the
+    instance realizes, and where every profile is realized
+    (`Effective.Profiles.completeness`) they are the law of the cube. -/
+theorem verdict_laws_iff_image (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
+    (f : (Setting → Bool) → Bool) :
+    (∀ φ : R → X → Prop, f (fun s => decide (verdictAt G κ eC eX s φ)) = true) ↔
+      ∀ p : Profile, (∃ φ : R → X → Prop, profileOf S eR eX G φ = p) →
+        f (fun s => s.live p) = true := by
+  sorry
+
+/-- **The factoring is forced.** At every fully admissible instance, any
+    assignment `τ'` of owed conditions to claims that represents the
+    verdicts, a claim verifying at a setting exactly when it owes nothing
+    live there, is the trust owed: read `τ'`'s representation at the setting
+    where only `k` is live (admissible, by `Setting.premises_of_full`), and
+    `owes_iff_only_fails` reads the trust owed off the same setting. So the
+    three conditions are the only classes whose meets give the verdicts at
+    the model's settings. -/
+theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
+    (τ' : (R → X → Prop) → Factor → Prop)
+    (hτ : ∀ s φ, verdictAt G κ eC eX s φ ↔ ∀ k, s.liveAt k = true → ¬ τ' φ k)
+    (φ : R → X → Prop) (k : Factor) :
+    τ' φ k ↔ Owes S eR eX G (fun _ _ => ()) φ k := by
+  sorry
+
 /-! ## Boolean rank three: the failure relation's cover
 
 Read a claim as a row and a setting as a column of a table, with `φ`
