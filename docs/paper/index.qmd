@@ -101,6 +101,8 @@ date: 2026-07-24
 
 {{< include _D-certificates.qmd >}}
 
+{{< include _E-evidence.qmd >}}
+
 <!-- Generated appendices — never hand-edit either file; see
      docs/paper/tools/make_appendices.py, which builds them from the
      claim markers above and in every included section. -->

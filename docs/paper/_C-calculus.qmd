@@ -1,4 +1,4 @@
-# Appendix C: The calculus {#sec-c-calculus .unnumbered}
+# Appendix C: The calculus and the laws {#sec-c-calculus .unnumbered}
 
 ## C.1 The formers {.unnumbered}
 
@@ -19,3 +19,52 @@ $\blacklozenge$ and $\vee$ are existential and choose one: $\blacklozenge$ the a
 
 The typing has no former for $\neg$, but trust owed has a sound rule for it: if $\varphi$ owes at most $T$, then $\neg\varphi$ owes at most $T\cup\{\mathsf C,\mathsf M\}$, keeping the determination bit$\decl{Factoring.Profile.Holds.not}$, and the rule is exact once the summary also carries the negation's own certifiability and monotonicity bits$\decl{Factoring.exact_not_rule}$.$\claim{calc-negation}$
 <!-- obl:calc-negation final:proved/machine via:Factoring.Profile.Holds.not, Factoring.Profile.neg, Factoring.exact_not_rule; per the mathematician's S78-4 -->
+
+## C.3 The laws {#sec-c-laws .unnumbered}
+
+The fourteen laws (@sec-practice), each a theorem, are listed here with what the build computes that each rests on. The three legs rest on nothing, being the characterization's necessity, and so do Incompressibility, Least owed, Conservation and Image, independent results stated in the model's vocabulary. Write-once, Composition, Erasure, Equivocation and Grounding rest on legs; Erasure, Refutation and Equivocation on the characterization's sufficiency half, the verifier it builds for a claim that meets the conditions (written *sufficiency* below); and Boundary on Incompressibility alone. Composition, Image, Equivocation and Boundary are stated at the log, and Grounding at the evidence record. The ranks are our classification, by the least structure a statement adds. The *foundation* is the legs of the limit, with Write-once their base case; the *first* rank adds nothing to the model; the *second* adds one thing each, a property of growth, a design, a map or the connectives; and the laws *beyond* each have a domain of their own.
+
+| Law | Rank | Statement | Credit | Rests on |
+|:--|:--|:--|:--|:--|
+| Determination | foundation | along a reflexive reach, a verified claim is determined: noninterference, the view fixes it$\decl{Factoring.Verifiable.determined}$ | Goguen–Meseguer | nothing |
+| Certifiability | foundation | at a closed stratum computing the commitment, certifiable from the record ($\Sigma_1$ at $\Delta^0_1$)$\decl{Factoring.Verifiable.certifiable}$ | Turing; Rice–Shapiro | nothing |
+| Endurance | foundation | verified along growth, monotone: a guarantee (co-safety) property, open$\decl{Factoring.Verifiable.monotone}$ | Manna–Pnueli; Smyth, Vickers | nothing |
+| Write-once | foundation | a check made once keeps the claim exactly when certifiable from the record and monotone (@cor-write-once) | | Determination, Endurance |
+| Composition | second | no rule from the parts is exact (@thm-calc-composition) | Giacobazzi–Ranzato–Scozzari | Determination |
+| Incompressibility | first | uniform verification of what the view fixes forces binding | | nothing |
+| Erasure | second | presence is co-safe exactly when growth erases nothing (@thm-erasure) | CRDTs | Endurance, sufficiency |
+| Refutation | second | over growth that erases nothing, a testimony and its refutation both endure | Popper | sufficiency |
+| Least owed | second | coarsening a design never discharges a witness | Fisher–Neyman | nothing |
+| Conservation | second | a map with a section preserves each condition (@thm-conservation) | | nothing |
+| Image | second | carrying a claim is an image-sound verifier | Lawvere | nothing |
+| Equivocation | beyond | one view: agreement never, even as a snapshot; recorded: agreement snapshot-only, disagreement enduring | Mazières–Shasha; SUNDR | Determination, Endurance, Incompressibility, sufficiency |
+| Grounding | beyond | the seeds are the least open surface (@thm-grounding) | Parno | Determination |
+| Boundary | beyond | recombination checks exactly the summaries of folds, up to a finalizer (@thm-boundary) | Bird–Meertens; Gibbons | Incompressibility |
+
+: The fourteen laws, with their ranks and what each rests on. {#tbl-laws}
+
+**Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party (@tbl-faces). Replicated data keeps the presence claim co-safe with grow-only structures and tombstones, as conflict-free replicated data types (CRDTs) do [@shapiro-crdt-2011].$\claim{laws-erasure}$
+<!-- obl:laws-erasure final:cited via:Factoring.presence_endures_iff_erases_nothing, Factoring.erases_nothing_of_presence_verifiable, Factoring.Owes, shapiro-crdt-2011 (read) -->
+
+**Refutation, the elenctic law.** *Over growth that erases nothing, "the entry $v$ is recorded, and some recorded entry refutes it" is enduring at the oracle, over any commitment to the growth*$\decl{Factoring.refuted_verifiable}$; *over every growth, a determined claim read as of an anchor record is enduring at the oracle* (@sec-repair)$\decl{Factoring.asOfStar_verifiable}$. A refutation is an entry, never a deletion, so a testimony and its refutation both endure, co-safe together, a conjecture kept beside its refutation [@popper-1959]. It is a law apart from Erasure because its claim is the pair, and because its second half pins any determined claim to an anchor record over every growth, erasing or not.$\claim{laws-refutation}$
+<!-- obl:laws-refutation final:proved/machine via:Factoring.refuted_verifiable, Factoring.asOfStar_verifiable, Factoring.ErasesNothing; credit popper-1959 pending (recalled via SEP, PP57) -->
+
+**Least owed, the law of declaring first.** *Fix what a domain can record. For every claim and every condition, whatever trust the design recording it owes, every design built from what it records owes too*$\decl{Factoring.record_all_least_owed}$. By definition only the witness depends on the design, through what the design's view fixes; the theorem is that coarsening a design never discharges a witness. Its correspondence is the factorization criterion of Fisher and Neyman [@fisher-1922; @neyman-1935].$\claim{laws-least-owed}$
+<!-- obl:laws-least-owed final:proved/machine via:Factoring.record_all_least_owed, Factoring.Owes; credits fisher-1922 and neyman-1935 pending (recalled, PP57), stated as a correspondence -->
+
+::: {#thm-conservation}
+## Conservation
+$\decl{Factoring.conservation_determined_iff}$$\decl{Factoring.conservation_monotone_iff}$$\decl{Factoring.conservation_certifiable_iff}$ Let $r$ map one record space onto another with a section $s$, where $r\circ s=\mathrm{id}$. Reading a claim along $r$ preserves and reflects determination; where $r$ and $s$ both carry growth to growth, monotonicity; and, at a closed stratum $\Gamma$ that computes $r$ and $s$, certifiability from the record.
+:::
+
+A map with a section neither creates nor removes a failure of any condition, so none of the three faces can be crossed by recoding the record.$\claim{laws-conservation}$
+<!-- obl:laws-conservation final:proved/machine via:Factoring.conservation_determined_iff, Factoring.conservation_monotone_iff, Factoring.conservation_certifiable_iff -->
+
+**Image, the law of carrying a claim.** *Where the carrying entry is injective, a verifier that reads a claim certified in another record, through that record's commitment alone, is complete and image-sound, every certificate it accepts naming a record that satisfies the claim; complete and image-sound suffices for the carrying*$\decl{Factoring.forced_of_readsLift}$$\decl{Factoring.readsLift_of}$. *The enduring verifier is image-sound for every determined, monotone claim exactly when the extension check is image-sound from committed values, over any growth*$\decl{Factoring.enduringScheme_imageSound_iff}$. Carrying is an existential image [@lawvere-1969]. Image-soundness is soundness for the relation "the committed value is some record's, and that record satisfies the claim", at every committed value; it stops short of knowledge soundness, which asks for an extractor.$\claim{laws-image}$
+<!-- obl:laws-image final:proved/machine via:Factoring.enduringScheme_imageSound_iff, Factoring.forced_of_readsLift, Factoring.readsLift_of; credit lawvere-1969 (read) -->
+
+The algebraic laws of programming were presented as self-evident axioms or postulates [@hoare-1987], and semantic models later made such laws theorems [@hoare-he-1998]. The fourteen are not an algebra. The analogue of Hoare's completeness is narrower: at the computable stratum, over the log with a two-valued context, every Boolean law relating one claim's eight verdicts holds of the cube, its eight values of trust owed, and no further law holds$\decl{Effective.Profiles.verdicts_complete}$. Not laws: Persistence and "closing needs both species" are definitions; "standing is monotone in evidence" is a property of the classifier; "determination is information" is a correspondence; and the repair theorem and the voucher's missing best repair are recorded without a row.$\claim{laws-table}$
+<!-- obl:laws-table final:proved/machine via:Checks.Laws.laws, Checks/Laws.lean, Checks.lean (#rests_on, pinned), Effective.Profiles.verdicts_complete; credit hoare-1987 (read; "self-evident axioms or postulates", p. 686); hoare-he-1998 pending (recalled, unread); the row credits are cited at the sections stating each law (goguen-meseguer-1982 and turing-1936 and rice-1953 and alpern-schneider-1985 in @sec-question, giacobazzi-ranzato-scozzari-2000 in @sec-log, rice-1953 and johnson-1977 in @sec-repair, manna-pnueli-1990 in @sec-question, smyth-1983 and vickers-1989 in @sec-repair, gibbons-1996 in @sec-log, mazieres-shasha-2002 and sundr-2004 above, shapiro-crdt-2011, popper-1959 and fisher-1922 and neyman-1935 above, lawvere-1969 above, parno-2008 in @sec-practice, bird-1986-prg56 in @sec-log); the ranks are the narrative's classification, not Lean (Image and Composition at second, AR1056) -->
+
+Two further systems read against the model. Linked timestamping makes the inclusion of a document in the linked chain monotone, included once and included after, and owes none for inclusion but a watcher for any current claim [@haber-stornetta-1991]. Common knowledge places what each party's view fixes at the meet of the partitions [@aumann-1976], a local fact in Halpern and O'Neill's sense [@halpern-oneill-2002], and owes a witness for what no shared view fixes.$\claim{laws-readings}$
+<!-- obl:laws-readings final:cited via:haber-stornetta-1991 (pending: venue-checked, to read before submission, AR1057), aumann-1976, halpern-oneill-2002 (read in the journal and arXiv versions); the placements are readings, moved from the practice table -->
