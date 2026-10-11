@@ -627,12 +627,13 @@ theorem asOf_joint_monotone (G : Growth R) (φ : R → X → Prop) :
 
 /-- **The as-of repair on any growth**, transitive or not, erasing or not:
     every determined claim pinned to an anchor along the closure has an
-    enduring scheme at the oracle stratum. This is Refutation's as-of
-    half. -/
-theorem asOfStar_verifiable {G : Growth R} {Comm : Type} (Γ : Commitment G Comm) (w_t : R)
-    {φ : R → X → Prop} (hd : Determined φ) :
-    Verifiable oracle () Γ.C G.grow (asOfStar G w_t φ) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
+    enduring scheme at the oracle stratum, over any commitment function
+    cohesive along the growth (a commitment is one, `Commitment.cohesive`).
+    This is Refutation's as-of half. -/
+theorem asOfStar_verifiable {G : Growth R} {Comm : Type} (κ : R → Comm)
+    (hcoh : Cohesive G κ) (w_t : R) {φ : R → X → Prop} (hd : Determined φ) :
+    Verifiable oracle () κ G.grow (asOfStar G w_t φ) :=
+  (non_crossing_hidden_oracle_G κ hcoh _).mpr
     ⟨fun _ ξ ξ' => and_congr Iff.rfl (hd w_t ξ ξ'),
       fun w w' ξ h hg => asOf_joint_monotone G φ (w, w_t) (w', w_t) ξ h ⟨hg, rfl⟩⟩
 
