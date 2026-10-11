@@ -142,7 +142,15 @@ private theorem withCtx_injective {Comm : Type} {C : R → Comm}
 theorem Cohesive.withCtx {G : Growth R} {Comm : Type} {κ : R → Comm}
     (h : Cohesive G κ) :
     Cohesive (withCtx (X := X) G) (fun p : R × X => (κ p.1, p.2)) := by
-  sorry
+  have hlift : ∀ {w w' : R} (ξ : X), G.star w w' →
+      (Factoring.withCtx G).star (w, ξ) (w', ξ) := by
+    intro w w' ξ hs
+    induction hs with
+    | refl => exact .refl _
+    | tail _ hg ih => exact ih.tail ⟨hg, rfl⟩
+  rintro ⟨w, ξ⟩ ⟨w', ξ'⟩ e
+  obtain ⟨hκ, rfl⟩ := Prod.mk.inj e
+  exact hlift ξ (h w w' hκ)
 
 /-- **Recording reflects cohesion, over a context with a value.** The
     recorded function `κ × id` is cohesive along the recorded growth exactly
@@ -155,7 +163,14 @@ theorem cohesive_withCtx_iff [Nonempty X] {G : Growth R} {Comm : Type}
     (κ : R → Comm) :
     Cohesive (withCtx (X := X) G) (fun p : R × X => (κ p.1, p.2)) ↔
         Cohesive G κ := by
-  sorry
+  have hdrop : ∀ {p q : R × X}, (withCtx G).star p q → G.star p.1 q.1 := by
+    intro p q hs
+    induction hs with
+    | refl => exact .refl _
+    | tail _ hg ih => exact ih.tail hg.1
+  refine ⟨fun h w w' e => ?_, Cohesive.withCtx⟩
+  obtain ⟨ξ⟩ := ‹Nonempty X›
+  exact hdrop (h (w, ξ) (w', ξ) (by simp [e]))
 
 /-- **Equality on pairs is decided from its parts** at a closed stratum:
     two pairs are equal exactly when their first parts are and their second
@@ -189,8 +204,8 @@ theorem non_crossing_hidden_S_G (hS : S.Closed) (κ : R → Comm)
     (hC : S.Fn eR eC κ)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
-    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  sorry
+    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ :=
+  verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ
 
 /-- Context hidden, stratum `S`, equality: certifiable. Along equality no
     growth enters, so the line asks only for the commitment function. -/
@@ -214,8 +229,9 @@ private theorem oracle_certifiable_iff' (φ : R → X → Prop) :
 theorem non_crossing_hidden_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ κ G.grow φ ↔ Determined φ ∧
-        Monotone G φ := by
-  sorry
+        Monotone G φ :=
+  (verifiable_iff_certifiable_monotone (eR := ⟨⟩) (eC := ⟨⟩) oracle_closed κ
+    trivial trivial hcoh φ).trans (and_congr_left' (oracle_certifiable_iff' φ))
 
 /-- Context hidden, the oracle, equality: determined. -/
 theorem non_crossing_hidden_oracle_eq (C : R → Comm)
@@ -236,8 +252,11 @@ theorem non_crossing_recorded_S_G (hS : S.Closed) (κ : R → Comm)
     (φ : R → X → Prop) :
     Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2)) (withCtx G).grow
         (recorded φ) ↔
-      CertifiableGiven S eR eX φ ∧ Monotone G φ := by
-  sorry
+      CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (verifiable_iff_certifiable_monotone hS _
+      (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd) (hS.dec_eq_prod hEq hEqX)
+      hcoh.withCtx (recorded φ)).trans
+    (and_congr Iff.rfl monotone_recorded_iff)
 
 /-- Context recorded, stratum `S`, equality: certifiable given the context. -/
 theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
@@ -256,8 +275,12 @@ theorem non_crossing_recorded_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (κ p.1, p.2))
         (withCtx G).grow (recorded φ) ↔
-      Monotone G φ := by
-  sorry
+      Monotone G φ :=
+  (verifiable_iff_certifiable_monotone (eR := ⟨⟩) (eC := ⟨⟩) oracle_closed _
+    trivial trivial hcoh.withCtx (recorded φ)).trans
+    ⟨fun h => monotone_recorded_iff.mp h.2,
+      fun h => ⟨(oracle_certifiable_iff' _).mpr (recorded_determined φ),
+        monotone_recorded_iff.mpr h⟩⟩
 
 /-- Context recorded, the oracle, equality: every claim. -/
 theorem non_crossing_recorded_oracle_eq (C : R → Comm)
@@ -475,7 +498,30 @@ theorem verdictAt_iff_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
       ((s.hidden = true → Determined φ) ∧
         (s.stratum = true → CertifiableGiven S eR eX φ) ∧
         (s.growth = true → Monotone G φ)) := by
-  sorry
+  obtain ⟨h, st, gr⟩ := s
+  obtain ⟨hcoh, p1, p2⟩ := hp
+  cases h <;> cases st <;> cases gr <;> simp only [verdictAt]
+  · have hb := (cohesive_discrete_iff_binding κ).mp hcoh
+    exact (non_crossing_recorded_oracle_eq κ hb φ).trans (by simp)
+  · exact (non_crossing_recorded_oracle_G (G := G) κ hcoh φ).trans (by simp)
+  · obtain ⟨hS, hC, hEq⟩ := p1 rfl
+    have hb := (cohesive_discrete_iff_binding κ).mp hcoh
+    exact (non_crossing_recorded_S_eq hS κ hC hb hEq (p2 rfl rfl) φ).trans
+      (by simp)
+  · obtain ⟨hS, hC, hEq⟩ := p1 rfl
+    exact (non_crossing_recorded_S_G (G := G) hS κ hC hEq (p2 rfl rfl) hcoh
+      φ).trans (by simp)
+  · have hb := (cohesive_discrete_iff_binding κ).mp hcoh
+    exact (non_crossing_hidden_oracle_eq κ hb φ).trans (by simp)
+  · exact (non_crossing_hidden_oracle_G (G := G) κ hcoh φ).trans (by simp)
+  · obtain ⟨hS, hC, hEq⟩ := p1 rfl
+    have hb := (cohesive_discrete_iff_binding κ).mp hcoh
+    exact ((non_crossing_hidden_S_eq hS κ hC hb hEq φ).trans
+      (certifiable_iff_det_given_at hS eX)).trans (by simp)
+  · obtain ⟨hS, hC, hEq⟩ := p1 rfl
+    exact ((non_crossing_hidden_S_G (G := G) hS κ hC hEq hcoh φ).trans
+      (and_congr_left' (certifiable_iff_det_given_at hS eX))).trans
+      (by simp [and_assoc])
 
 /-- **The commitment function is not a parameter, at every setting.** Two
     commitment functions, each admissible at the setting `s` (each meets
@@ -563,7 +609,11 @@ theorem binding_needed :
       ¬ verdictAt (S := oracle.{0}) allGrowth
           (fun _ : Bool => ()) PUnit.unit PUnit.unit
         ⟨true, false, false⟩ isTrue := by
-  sorry
+  refine ⟨fun _ _ _ => Iff.rfl, fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
+  · exact Bool.noConfusion
+      ((cohesive_discrete_iff_binding _).mp h false true rfl)
+  · obtain ⟨c, hc⟩ := s.complete true () rfl
+    exact Bool.noConfusion (hs false c hc false () rfl)
 
 /-! ## Trust owed, read off the settings -/
 
@@ -971,7 +1021,16 @@ theorem verdictVector_eq_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop)
     (s : Setting) :
     decide (verdictAt G κ eC eX s φ) = s.live (profileOf S eR eX G φ) := by
-  sorry
+  have hF : ∀ P : Factor → Prop,
+      (∀ k, P k) ↔ P .determination ∧ P .certifiability ∧ P .monotonicity :=
+    fun P => ⟨fun h => ⟨h _, h _, h _⟩, fun ⟨a, b, c⟩ k => by
+      cases k <;> assumption⟩
+  have hp := Setting.premises_of_full G κ eR eC eX hS hC hbind hEq hEqX s
+  rw [Bool.eq_iff_iff, decide_eq_true_iff,
+    verdictAt_iff_nothing_owed G κ eR eC eX s hp φ, hF]
+  obtain ⟨h, st, g⟩ := s
+  cases h <;> cases st <;> cases g <;>
+    simp [Setting.live, profileOf, OwedAt, Setting.liveAt, and_assoc]
 
 /-- **Faithfulness: the trust owed is a sufficient statistic of
     verification, and a minimal one.** At every fully admissible instance,
@@ -990,7 +1049,16 @@ theorem verdicts_iff_profile (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
     (∀ s, verdictAt G κ eC eX s φ ↔ verdictAt G κ eC eX s ψ) ↔
       profileOf S eR eX G φ = profileOf S eR eX G ψ := by
-  sorry
+  classical
+  have vφ := funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ)
+  have vψ := funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX ψ)
+  refine ⟨fun h => ?_, fun h s => ?_⟩
+  · refine ((localVector_iff _).2.2 _ vφ).trans
+      (Eq.trans ?_ ((localVector_iff _).2.2 _ vψ).symm)
+    simp only [decide_eq_decide.mpr (h _)]
+  · exact decide_eq_decide.mp
+      ((congrFun vφ s).trans
+        ((congrArg (s.live ·) h).trans (congrFun vψ s).symm))
 
 open Classical in
 /-- **Every claim's verdict vector is local, at every fully admissible
