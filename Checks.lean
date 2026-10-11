@@ -58,12 +58,12 @@ are the import closure of the representation theorem, and they state the
 characterization (`characterization`), the eight settings (`non_crossing`),
 the cube's law (`verdictAt_iff_live`), trust owed read off the settings
 (`owes_iff_setting`) and trust owed as what the verdicts depend on
-(`verdicts_iff_profile`, stated on the profile, the conditions met). That none of the three conditions can be dropped
-is the one fact of the headline proved at a reading: every profile is some
-claim's at the computable stratum (`Effective.Profiles.cube_realized`).
-Every other module refines or instantiates these. `#core_path_guard`
-(`Checks.CorePath`) fails the build when the import closure is not this
-list.
+(`verdicts_iff_profile`, stated on the profile, the conditions met). That
+none of the three conditions can be dropped is the one fact of the headline
+proved at a reading: every profile is some claim's at the computable
+stratum (`Effective.Profiles.cube_realized`). Every other module refines or
+instantiates these. `#core_path_guard` (`Checks.CorePath`) fails the build
+when the import closure is not this list.
 
 ## Names
 
@@ -78,8 +78,8 @@ One entry per word the paper uses, with the Lean it names. Names are in
   owed is a minimal sufficient statistic of the verdicts
   (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
   both stated on `Profile`, its complement).
-* *enduring*: a claim is enduring when its verification endures, that is,
-  verifies for good: some scheme for it is sound along the growth
+* *enduring*: a claim is enduring when it verifies for good: its
+  verification endures, some scheme for it being sound along the growth
   (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
   equality the same word is not used: that is a snapshot (`SnapshotSound`,
   written ⊢).
@@ -198,7 +198,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
   at the computable stratum,
   `Effective.Language.exact_presentation_computable`), a blind one is
   typed as owing everything (`Log.Calculus.blind_kind`), a full type
-  verifies enduringly (`Log.Calculus.full_endures`). The boundary theorem
+  denotes an enduring claim (`Log.Calculus.full_endures`). The boundary theorem
   characterizes the window queries checkable by recombination
   (`Log.BoundaryIff.boundary_iff`), and these are exactly the summaries of
   the calculus's fold atoms (`Log.BoundaryIff.foldQuery_scheme` with

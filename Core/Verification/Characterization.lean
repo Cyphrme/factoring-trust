@@ -3,9 +3,9 @@ import Core.Verification.Model
 /-!
 # Part 1, the answer: the characterization
 
-A claim is enduring, at a closed stratum over an admissible
-commitment, exactly when it is certifiable and monotone (`characterization`).
-The module proves it in the order the dependencies run.
+A claim is enduring, at a closed stratum over an admissible commitment,
+exactly when it is certifiable and monotone (`characterization`). The module
+proves it in the order the dependencies run.
 
 1. **The gate** (`Certifiable.determined`): a checker reads only the record, so
    a claim it decides is determined. This is the one place the gate is stated;

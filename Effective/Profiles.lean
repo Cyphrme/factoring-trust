@@ -396,12 +396,12 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     setting exactly when they owe the same trust (`owedBits` is `prof`
     negated bit by bit), that is, have the same profile; (iii) every profile
     is some claim's. So the claims, modulo "verified alike everywhere", are
-    exactly the cube: nothing a verdict can
-    distinguish escapes the profile, and the profile distinguishes nothing a
-    verdict cannot. It assembles `verdict_iff_live`, the uniqueness of the profile
-    behind a live pattern (`Factoring.localVector_iff`, part (iii): the
-    three settings with exactly one coordinate live tell any two profiles
-    apart) and `cube_realized`; the general-stratum half is part 4's
+    exactly the cube: nothing a verdict can distinguish escapes the profile,
+    and the profile distinguishes nothing a verdict cannot. It assembles
+    `verdict_iff_live`, the uniqueness of the profile behind a live
+    pattern (`Factoring.localVector_iff`, part (iii): the three settings
+    with exactly one coordinate live tell any two profiles apart) and
+    `cube_realized`; the general-stratum half is part 4's
     `Factoring.verdicts_iff_profile`, and only (iii) needs the log, where
     undecidable claims separate the conditions.
 
@@ -441,11 +441,12 @@ open Classical in
     claim's verdicts.** A Boolean statement about a claim's verdicts at the
     eight settings holds of every claim exactly when it holds at the eight
     profiles, that is, exactly when it follows from the lines of
-    the representation theorem (`non_crossing`). Forward, every profile is some claim's, and that claim's
-    verdict pattern is the profile's live pattern (`verification_complete`,
-    parts (i) and (iii)). Back, the statement holds of every live pattern
-    and every claim's verdict vector is local at this fully admissible
-    instance (`Factoring.verdicts_local_sound`). -/
+    the representation theorem (`non_crossing`). Forward, every profile is
+    some claim's, and that claim's verdict pattern is the profile's live
+    pattern (`verification_complete`, parts (i) and (iii)). Back, the
+    statement holds of every live pattern and every claim's verdict vector
+    is local at this fully admissible instance
+    (`Factoring.verdicts_local_sound`). -/
 theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
       ∀ p : Profile, f (fun s => s.live p) = true := by
@@ -501,8 +502,8 @@ theorem owedBits_only :
     parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
     the commitment, this is the count: within admission the verdict is a
     function of the claim and the three parameters, and it depends on each
-    of the three. The statement is existential, about this instance; it does not
-    say that every instance moves every verdict. -/
+    of the three. The statement is existential, about this instance; it does
+    not say that every instance moves every verdict. -/
 theorem each_parameter_moves :
     ∀ k : Factor, ∃ φ : Claim Entry Bool,
       verdict ⟨false, false, false⟩ φ ∧ ¬ verdict (Setting.only k) φ := by

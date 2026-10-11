@@ -16,7 +16,7 @@ form rather than declared. The domain's closing check is
 exactly when its term's calculated type is full, so the term owes nothing.
 Two claims of the one model then meet, read at its two instances: that a
 part is closed, over the evidence record, and that the term it carries
-denotes a claim enduringly verifiable — certifiable at a stratum `S`, hence
+denotes an enduring claim — certifiable at a stratum `S`, hence
 determined (`Factoring.Certifiable.determined`), and monotone over prefix
 growth. They meet in one direction only.
 
@@ -28,7 +28,7 @@ growth. They meet in one direction only.
   certifiable at `S`, hence determined, and monotone. Two lines, not a new
   argument.
 * **The converse fails** (`endures_not_closed`): a term can owe nothing,
-  and so denote a claim enduringly verifiable, on a part with no evidence,
+  and so denote an enduring claim, on a part with no evidence,
   and that part is `anonymous`. Besides the full type, `closed` says that
   the part passes the domain's admission check (`wellFormed`), that an
   admitted vouch and an admitted corroboration are on record, and that
@@ -84,8 +84,8 @@ theorem closed_endures (wellFormed : Term (foldHost L hS) → Bool)
     (hall m (self_mem_depclosure m)).resolve_left (by simp [hns])
   exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hfull⟩
 
-/-- **Standing on its seeds, every non-seed part carries a claim
-    enduringly verifiable.** Under `StandsOnSeeds as`, every non-seed part
+/-- **Standing on its seeds, every non-seed part carries an
+    enduring claim.** Under `StandsOnSeeds as`, every non-seed part
     `as` stands on carries a term whose claim is certifiable and monotone
     (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then
     `closed_endures`). -/
@@ -118,7 +118,7 @@ theorem standsOnSeeds_parts_full (wellFormed : Term (foldHost L hS) → Bool)
   exact hf
 
 /-- **Standing on its seeds, the closure owes nothing, and its one claim
-    verifies enduringly.** Each claim carries its own new term and points to
+    is enduring.** Each claim carries its own new term and points to
     the claims it rests on; its type is its own met with theirs
     (`Term.ty`), so the closure owes nothing exactly when every claim in it
     does (`Factoring.all_full`). Let `t` and `us` be terms carried by

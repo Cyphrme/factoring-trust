@@ -47,7 +47,7 @@ the voucher's:
   complete language, whose tests are programs run for as many steps as a
   certificate gives, at which every claim has an exactly typed presentation,
   so the terms typed full are exactly the certifiable monotone claims, and at
-  a computed, decided commitment those that verify for good
+  a computed, decided commitment the enduring ones
   (`class_equation`, `class_equation_verifiable`), and a sound closing check
   on the calculated type passes only full (`owesNothing_forced`).
 * **Necessity** (`Effective.Necessity`): growth order, the verifier's bound
@@ -63,6 +63,6 @@ the voucher's:
   claims are under every intersection.
 * **The release instance** (`Effective.Release`): a closure whose payloads
   are terms of the calculus; Lemma L, typed full, stands on its seeds and
-  verifies for good, and a release whose test run reads the context stands
+  is enduring, and a release whose test run reads the context stands
   on its seeds at no evidence record.
 -/

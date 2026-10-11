@@ -34,10 +34,10 @@ is wrong for this artifact.
   (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
   settings of the representation theorem (`Factoring.non_crossing`), each line
   carrying only its own premises, at which the commitment is no fourth
-  parameter (`Factoring.verdictAt_commitment_invariant`); and the cube's three directions, one per
-  condition (`Factoring.determination_face`, `Factoring.stratum_face`,
-  `Factoring.growth_face`), where CAP and EON are read at determination and
-  at growth.
+  parameter (`Factoring.verdictAt_commitment_invariant`); and the cube's
+  three directions, one per condition (`Factoring.determination_face`,
+  `Factoring.stratum_face`, `Factoring.growth_face`), where CAP and EON are
+  read at determination and at growth.
 - Trust owed: a claim that fails a condition owes one party for it, a
   witness, a voucher or a watcher (`Factoring.Owes`); the duality is exact —
   verifying at a setting is the absence of such owed trust
@@ -182,8 +182,8 @@ current.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization`);
-"Factoring Trust" is the work. A claim is *enduring* when its verification
-endures, that is, verifies for good (`Factoring.EnduringSound`); the three
+"Factoring Trust" is the work. A claim is *enduring* when it verifies for good:
+its verification endures (`Factoring.EnduringSound`); the three
 *legs* are the necessity direction of the characterization, one per
 condition. *Trust owed* is the complement of the `Factoring.Profile`, the
 conditions met, and the paper says trust owed where the Lean type says

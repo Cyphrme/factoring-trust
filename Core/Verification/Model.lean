@@ -4,8 +4,9 @@
 A verifier holds a committed value of a record and a certificate, and decides
 a claim about the record and a context the record does not carry. The claim
 is **enduring**, that is, it verifies for good, when acceptance at a record's
-commitment forces it at every record the record grows into. This module states that problem once, at
-its weakest; `Core.Verification.Characterization` answers it.
+commitment forces it at every record the record grows into. This module
+states that problem once, at its weakest;
+`Core.Verification.Characterization` answers it.
 
 **What this part takes as given, and what it forces.** It takes the three
 settings as given: the context type `X` (what the verifier cannot see), the

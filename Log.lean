@@ -54,7 +54,7 @@ its claim's profile. No claim is lost: given a language complete for the
 stratum, every claim has a presentation typed exactly
 (`Log.Calculus.exact_presentation`; at the computable stratum such a
 language exists, `Effective.Language.codeLang_complete`), and a full type
-is verification for good (`Log.Calculus.full_endures`). At a closed
+denotes an enduring claim (`Log.Calculus.full_endures`). At a closed
 stratum whose growth closure is certifiable, a claim that holds for good is
 ◆ of a certifiable claim (`Factoring.cert_mono_eq_once`), so presence
 anywhere in the record is typed to hold for good by being written as ◆ of

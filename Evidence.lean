@@ -82,8 +82,8 @@ record (`openSurface_not_function_of_record`). Everything else is parts 1 to
 
 The model's conditions read on that claim as on any other
 (`Evidence.Claim`): it is monotone, it is not determined while the part is
-the context, and it is verifiable for good once the part is fixed;
-Refutation holds over the evidence record. Nothing here is a second theory. Each result is a condition
+the context, and it is enduring once the part is fixed; Refutation holds over the
+evidence record. Nothing here is a second theory. Each result is a condition
 of the model read at this instance (closure's monotonicity is proved here,
 by `classify`'s own recursion), an unfolding of `classify`, the gate applied
 to a seed's binding claim, a count over a closure, or what a log realizing
@@ -171,7 +171,8 @@ it is the model's own condition, which closure meets
   by pointer, its inputs' claims, flattened to the conjunction over
   everything it stands on (`claim_iff_closure`, `roots_iff_parts`); standing
   on the seeds makes every derived part's term full, and the roots' claim
-  verifiable for good (`Endures.standsOnSeeds_parts_full`, `standsOnSeeds_verifiable`).
+  enduring (`Endures.standsOnSeeds_parts_full`,
+  `standsOnSeeds_verifiable`).
 
 ## Domains
 
@@ -194,8 +195,8 @@ concrete types rather than a separate bundling structure. The domains:
 grades, with `Evidence.SelfInstance` generated from its claim markers;
 `Evidence.Trace`, one closure traced admission by admission, the source of
 the paper's interval figure; and `Evidence.Endures`, parts whose payloads are
-terms of the log's calculus, whose closed parts' terms denote claims
-verifiable for good. `Effective.Release` is a further instance of that
+terms of the log's calculus, whose closed parts' terms denote enduring
+claims. `Effective.Release` is a further instance of that
 kind, a specification, Lemma L, a test run and a release, whose terms are
 typed at the computable stratum; it lives in `Effective` because it needs
 Mathlib, which `Evidence` does not import.

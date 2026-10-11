@@ -45,7 +45,7 @@ them.
 * **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
   each party owed is the failure of verification at the setting that
   trivializes the other two coordinates, so trust owed ranges over the
-  complements of the cube of profiles over determination, certifiability
+  complements of the eight profiles over determination, certifiability
   given the context and monotonicity (`Profile`, the conditions met). The
   statement is made at the bare record, which every design reduces to
   (`Core.Owed.DesignReduction`).
@@ -230,9 +230,9 @@ theorem non_crossing_recorded_oracle_eq (C : R → Comm)
     (recorded φ)).trans (oracle_certifiable_iff' _)).trans
     ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
 
-/-- **The representation theorem.** At each of the eight settings, verification is exactly
-    the conjunction of the conditions whose coordinate is live there; each
-    line carries only its own premises. -/
+/-- **The representation theorem.** At each of the eight settings,
+    verification is exactly the conjunction of the conditions whose
+    coordinate is live there; each line carries only its own premises. -/
 theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop) :
     (S.Closed → S.Fn eR eC Γ.C →
       S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2) →
@@ -807,9 +807,9 @@ theorem Setting.liveAt_ofPred (S : Factor → Prop) (k : Factor) :
 theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (· = k) := by
   cases k <;> simp [Setting.ofPred, Setting.only]
 
-/-- **Full admissibility meets every setting's premises.** The five
-    hypotheses (the stratum closed and computing the commitment; the
-    extension check, equality of commitments and equality of contexts
+/-- **Full admissibility meets every setting's premises.** The six
+    hypotheses (the stratum closed; the stratum computing the commitment;
+    the extension check, equality of commitments and equality of contexts
     decided; the commitment binding) are the union of what the eight lines
     ask, so with all of them in hand `Setting.Premises` holds at every
     setting at once. This is the form in which locality, which quantifies
