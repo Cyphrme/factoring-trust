@@ -695,7 +695,7 @@ info: @Factoring.pullback_id_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G :
   (∃ ψ, Factoring.Certifiable S eR ψ ∧ (∀ (w : R) (ξ : X), φ w ξ ↔ ψ w ()) ∧ Factoring.Monotone G φ) ↔
     Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.pullback_id_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.pullback_id_iff' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.pullback_id_iff
@@ -728,7 +728,7 @@ info: @Factoring.cohesive_of_uniform_oracle : ∀ {R X Comm : Type} [Nonempty X]
       Factoring.Determined φ → Factoring.Monotone G φ → Factoring.Verifiable Factoring.oracle PUnit.unit κ G.grow φ) →
     Factoring.Cohesive G κ
 ---
-info: 'Factoring.cohesive_of_uniform_oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.cohesive_of_uniform_oracle' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.cohesive_of_uniform_oracle
@@ -738,7 +738,7 @@ info: @Factoring.snapshot_kernel_necessity : ∀ {R X Comm : Type} [Nonempty X] 
   (∀ (x₀ : R), Factoring.Verifiable Factoring.oracle PUnit.unit κ Eq fun w x ↦ κ' w = κ' x₀) →
     ∀ (w w' : R), κ w = κ w' → κ' w = κ' w'
 ---
-info: 'Factoring.snapshot_kernel_necessity' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.snapshot_kernel_necessity' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.snapshot_kernel_necessity
@@ -750,7 +750,7 @@ info: @Factoring.snapshot_eq_iff_kernel_eq : ∀ {R X Comm : Type} [Nonempty X] 
         Factoring.Verifiable Factoring.oracle PUnit.unit κ' Eq φ) ↔
     ∀ (w w' : R), κ w = κ w' ↔ κ' w = κ' w'
 ---
-info: 'Factoring.snapshot_eq_iff_kernel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.snapshot_eq_iff_kernel_eq' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.snapshot_eq_iff_kernel_eq
@@ -760,7 +760,7 @@ info: @Factoring.binding_of_uniform_snapshot : ∀ {R X Comm : Type} [Nonempty X
   (∀ (φ : R → X → Prop), Factoring.Determined φ → Factoring.Verifiable Factoring.oracle PUnit.unit κ Eq φ) →
     Factoring.Binding κ
 ---
-info: 'Factoring.binding_of_uniform_snapshot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.binding_of_uniform_snapshot' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.binding_of_uniform_snapshot
