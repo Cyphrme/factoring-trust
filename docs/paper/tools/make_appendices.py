@@ -1285,10 +1285,11 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-threshold": (INSTANCE, "", "not drawn: the evidence record", "", None),
     "thm-grounding": (INSTANCE, "", "not drawn: the evidence record", "", "Grounding"),
     "thm-admission": (COROLLARY, "", "not drawn: the evidence record", "", "Write-once"),
-    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "", None),
+    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "E", None),
     "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
     "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
-    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "", "Conservation"),
+    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "C", "Conservation"),
+    "prp-equivocation": (COROLLARY, "the faces at determination and growth", "agreement across two views", "", "Equivocation"),
     "cor-exactly": (COROLLARY, "the representation (the commitment function drops out); the instance of all eight (each condition moves a verdict)", "each circle moves some claim", "", None),
     "prp-design": (COROLLARY, "", "the witness shrinks as the design records more", "", "Least owed"),
 }
