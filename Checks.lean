@@ -4309,10 +4309,19 @@ records and `[OM13]`, `[OM15]` rule on. The scan below (`#hypothesis_scan`)
 fails the build the moment a flagship carries a head this list does not
 name. -/
 
--- Class (a): former grants, now parameters.
-register_hypothesis Factoring.Commitment grant
-register_hypothesis Factoring.Commitment.sound grant
-register_hypothesis Factoring.Commitment.complete grant
+-- The model's grants and components, and the structures that carry them.
+register_hypothesis Factoring.Commitment standard
+  "the deployed object, an authenticated data structure's root with sound \
+   and complete consistency proofs (Certificate Transparency, RFC 9162; \
+   M. Chase, S. Meiklejohn, Transparency overlays and applications, CCS \
+   2016). It supplies the first grant (Commitment.cohesive) and is not \
+   one."
+register_hypothesis Factoring.Commitment.sound standard
+  "consistency-proof soundness, which a deployment supplies under \
+   collision resistance (as above); a failure exhibits a collision the \
+   reach can tell apart (enduring_sound_or_distinguishable_collision)."
+register_hypothesis Factoring.Commitment.complete standard
+  "every growth has a consistency proof (RFC 9162, as above)."
 register_hypothesis Factoring.Binding necessary Factoring.binding_needed
 register_hypothesis Factoring.Cohesive grant
 register_hypothesis Factoring.Growth grant
@@ -4352,11 +4361,11 @@ register_hypothesis Factoring.Stratum.Fn standard
    not necessary (a commitment carrying a computable copy of the record \
    admits the verifier without itself being computable)."
 register_hypothesis Factoring.Stratum.Dec standard
-  "verification is an efficient algorithm by definition (Katz–Lindell, \
-   as above) for the extension check; sufficient, not necessary. The \
-   decided-equality use of the same field is additionally discharged at \
-   every stratum the development instantiates: trivially at the oracle, \
-   and at the computable stratum by computable_dec_eq."
+  "comparing committed values and contexts is decided at every stratum the \
+   development instantiates: trivially at the oracle, and at the \
+   computable stratum by computable_dec_eq. The same field also decides \
+   the deployed verifier's extension check, an efficient algorithm by \
+   definition (Katz–Lindell, as above); sufficient, not necessary."
 register_hypothesis Factoring.Stratum.DecOr standard
   "a primitive sufficient condition for CertifiableOr (certifiableOr_of_decOr); \
    met at both strata."
