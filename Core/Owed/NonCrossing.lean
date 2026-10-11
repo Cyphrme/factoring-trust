@@ -433,11 +433,11 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
     verdict there. The law of the cube (`verdictAt_iff_live`) rewrites each
     side to the conditions live at `s`, and that right side reads the claim,
     the stratum, the encodings of the record and the context, and the
-    growth, never the commitment. This is `verdict_commitment_invariant` and
-    `verdict_commitment_invariant_eq` carried to all eight settings at once,
-    the recorded-context lines included: with the stratum, the encodings
-    and the growth fixed, the verdict among admissible commitments is a
-    function of the claim and the setting alone. -/
+    growth, never the commitment. With the stratum, the encodings and the
+    growth fixed, the verdict among admissible commitments is therefore a
+    function of the claim and the setting alone, at the recorded-context
+    lines as at the hidden ones. A commitment the stratum does not admit
+    can change the verdict, so the scope is the admission. -/
 theorem verdictAt_commitment_invariant {Comm₁ Comm₂ : Type}
     (Γ₁ : Commitment G Comm₁) (Γ₂ : Commitment G Comm₂) (eR : S.Enc R)
     (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂) (eX : S.Enc X)
