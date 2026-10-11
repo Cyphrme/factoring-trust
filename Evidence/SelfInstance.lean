@@ -68,7 +68,7 @@ def claims : List (String × Grade) := [
   ("asm-pullback-reading", .reasoned),  -- ar
   ("char-limits", .mechanized),  -- as
   ("asm-priced", .reasoned),  -- at
-  ("q-binding", .mechanized),  -- au
+  ("q-binding", .reasoned),  -- au
   ("char-representation", .mechanized),  -- av
   ("char-owners", .mechanized),  -- aw
   ("char-uniqueness", .mechanized),  -- ax

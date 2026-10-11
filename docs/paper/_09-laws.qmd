@@ -14,7 +14,7 @@
 
 ::: {#thm-conservation}
 ## Conservation
-$\decl{Factoring.conservation_determined_iff}$$\decl{Factoring.conservation_monotone_iff}$$\decl{Factoring.conservation_certifiable_iff}$ Let $r$ map one record space onto another with a section $s$, where $r\circ s=\mathrm{id}$. Reading a claim along $r$ preserves and reflects determination; where $r$ and $s$ both carry growth to growth, monotonicity; and, at a closed stratum $\Gamma$ that computes $r$ and $s$, certifiability.
+$\decl{Factoring.conservation_determined_iff}$$\decl{Factoring.conservation_monotone_iff}$$\decl{Factoring.conservation_certifiable_iff}$ Let $r$ map one record space onto another with a section $s$, where $r\circ s=\mathrm{id}$. Reading a claim along $r$ preserves and reflects determination; where $r$ and $s$ both carry growth to growth, monotonicity; and, at a closed stratum $\Gamma$ that computes $r$ and $s$, certifiability from the record.
 :::
 
 A map with a section neither creates nor removes a failure of any condition, so none of the three faces can be crossed by recoding the record.$\claim{laws-conservation}$
@@ -31,9 +31,9 @@ Read as necessities on practice, these results and the earlier ones are fourteen
 | Law | Rank | Statement | Credit | Rests on |
 |:--|:--|:--|:--|:--|
 | Determination | foundation | along a reflexive reach, a verified claim is determined: noninterference, the view fixes it$\decl{Factoring.Verifiable.determined}$ | Goguen–Meseguer | nothing |
-| Certifiability | foundation | at a closed stratum computing the commitment, certifiable ($\Sigma_1$ at $\Delta^0_1$)$\decl{Factoring.Verifiable.certifiable}$ | Turing; Rice–Shapiro | nothing |
+| Certifiability | foundation | at a closed stratum computing the commitment, certifiable from the record ($\Sigma_1$ at $\Delta^0_1$)$\decl{Factoring.Verifiable.certifiable}$ | Turing; Rice–Shapiro | nothing |
 | Endurance | foundation | verified along growth, monotone: a guarantee (co-safety) property, open$\decl{Factoring.Verifiable.monotone}$ | Manna–Pnueli; Smyth, Vickers | nothing |
-| Write-once | foundation | a check made once keeps the claim exactly when certifiable and monotone (@thm-write-once) | | Determination, Endurance |
+| Write-once | foundation | a check made once keeps the claim exactly when certifiable from the record and monotone (@thm-write-once) | | Determination, Endurance |
 | Composition | second | no rule from the parts is exact (@thm-calc-composition) | Giacobazzi–Ranzato–Scozzari | Determination |
 | Incompressibility | first | uniform verification of what the view fixes forces binding | | nothing |
 | Erasure | second | presence is co-safe exactly when growth erases nothing (@thm-erasure) | CRDTs | Endurance, sufficiency |
