@@ -2075,18 +2075,6 @@ info: 'Factoring.divergence_monotone' does not depend on any axioms
 #flagship Factoring.divergence_monotone
 
 /--
-info: @Factoring.neutral_cannot_cure : ∀ {Context : Type} (EntryR New : Type) {φ : Factoring.Claim EntryR Context},
-  (¬Factoring.Determined φ → ¬Factoring.Determined (Factoring.erasurePullback EntryR New φ)) ∧
-    (¬Factoring.Monotone (Factoring.prefixGrowth EntryR) φ →
-      ¬Factoring.Monotone (Factoring.prefixGrowth (Factoring.EntryR' EntryR New))
-          (Factoring.erasurePullback EntryR New φ))
----
-info: 'Factoring.neutral_cannot_cure' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.neutral_cannot_cure
-
-/--
 info: @Factoring.no_enduring_scheme_for_view_consistency : ∀ {Entry Context
   : Type} [Nonempty Context] {T : Factoring.Stratum}
   {Comm : Type} (e : T.Enc Comm) (κ : Factoring.Record Entry → Comm) (tag :
@@ -4407,7 +4395,6 @@ flagship_role Factoring.LiftChain.andScheme_enduringSound «theorem»
 flagship_role Factoring.enduringScheme_imageSound_iff «theorem»
 flagship_role Factoring.oneView_agreement_undetermined domain
 flagship_role Factoring.divergence_monotone domain
-flagship_role Factoring.neutral_cannot_cure «theorem»
 flagship_role Factoring.no_enduring_scheme_for_view_consistency corollary
 flagship_role Factoring.oneView_agreement_no_scheme corollary
 flagship_role Factoring.divergence_enduring corollary

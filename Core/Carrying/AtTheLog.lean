@@ -12,8 +12,7 @@ new kinds is the coproduct alphabet `EntryR ⊕ New`. Erasing the new entries
 (`pi_iotaHat`), so the erasure pullback of a claim, `φ ∘ π`, is determined
 and monotone exactly when `φ` is (`erasurePullback_determined_iff`,
 `erasurePullback_monotone_iff`, Conservation at that retraction): extending
-the alphabet cannot repair a claim's determination or monotonicity
-(`neutral_cannot_cure`). A claim over the larger alphabet that agrees with
+the alphabet cannot repair a claim's determination or monotonicity. A claim over the larger alphabet that agrees with
 `φ` on the embedded records but is not its erasure pullback can lose
 monotonicity: a revocation entry of a new kind does it
 (`revokedClaim_not_pi_coherent`).
@@ -140,17 +139,6 @@ theorem erasurePullback_monotone_iff {φ : Claim EntryR Context} :
 theorem erasurePullback_determined_iff {φ : Claim EntryR Context} :
     Factoring.Determined (erasurePullback EntryR New φ) ↔ Factoring.Determined φ :=
   conservation_determined_iff (pi EntryR New) (iotaHat EntryR New) (pi_iotaHat EntryR New)
-
-/-- **Extending the alphabet cannot cure**: since erasure pullback preserves
-    and reflects determination and monotonicity, a claim that fails either
-    fails it still when pulled back to the larger alphabet. Adding entries of
-    new kinds repairs neither condition; Conservation at the retraction
-    `π ∘ ι̂ = id`. -/
-theorem neutral_cannot_cure {φ : Claim EntryR Context} :
-    (¬ Factoring.Determined φ → ¬ Factoring.Determined (erasurePullback EntryR New φ)) ∧
-    (¬ Factoring.Monotone (prefixGrowth EntryR) φ → ¬ Factoring.Monotone (prefixGrowth (EntryR' EntryR New)) (erasurePullback EntryR New φ)) :=
-  ⟨fun h hc => h ((erasurePullback_determined_iff EntryR New).mp hc),
-   fun h hc => h ((erasurePullback_monotone_iff EntryR New).mp hc)⟩
 
 end Transports
 
