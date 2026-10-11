@@ -33,7 +33,7 @@ Read as necessities on practice, these results and the earlier ones are fourteen
 | Determination | foundation | along a reflexive reach, a verified claim is determined: noninterference, the view fixes it$\decl{Factoring.Verifiable.determined}$ | Goguen–Meseguer | nothing |
 | Certifiability | foundation | at a closed stratum computing the commitment, certifiable from the record ($\Sigma_1$ at $\Delta^0_1$)$\decl{Factoring.Verifiable.certifiable}$ | Turing; Rice–Shapiro | nothing |
 | Endurance | foundation | verified along growth, monotone: a guarantee (co-safety) property, open$\decl{Factoring.Verifiable.monotone}$ | Manna–Pnueli; Smyth, Vickers | nothing |
-| Write-once | foundation | a check made once keeps the claim exactly when certifiable from the record and monotone (@thm-write-once) | | Determination, Endurance |
+| Write-once | foundation | a check made once keeps the claim exactly when certifiable from the record and monotone (@cor-write-once) | | Determination, Endurance |
 | Composition | second | no rule from the parts is exact (@thm-calc-composition) | Giacobazzi–Ranzato–Scozzari | Determination |
 | Incompressibility | first | uniform verification of what the view fixes forces binding | | nothing |
 | Erasure | second | presence is co-safe exactly when growth erases nothing (@thm-erasure) | CRDTs | Endurance, sufficiency |
