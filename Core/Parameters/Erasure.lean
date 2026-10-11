@@ -105,8 +105,10 @@ theorem enduring_eq_iff_star_eq {R X : Type} [Nonempty X] (G G' : Growth R) :
       ∀ w w', (G.star w w' ↔ G'.star w w') := by
   constructor
   · intro h w w'
-    exact ⟨(enduring_le_iff_star_le G G').mp (fun φ hd hm => (h φ hd).mpr hm) w w',
-      (enduring_le_iff_star_le G' G).mp (fun φ hd hm => (h φ hd).mp hm) w w'⟩
+    exact ⟨(enduring_le_iff_star_le G G').mp
+        (fun φ hd hm => (h φ hd).mpr hm) w w',
+      (enduring_le_iff_star_le G' G).mp
+        (fun φ hd hm => (h φ hd).mp hm) w w'⟩
   · intro h φ hd
     exact ⟨(enduring_le_iff_star_le G' G).mpr (fun w w' => (h w w').mpr) φ hd,
       (enduring_le_iff_star_le G G').mpr (fun w w' => (h w w').mp) φ hd⟩
@@ -195,7 +197,8 @@ theorem erases_nothing_of_presence_verifiable [Nonempty Context] {S : Stratum.{u
     is transitive, so "reached from `w` by inclusion" is monotone along `G`
     and `mono_closure` carries it along every chain. It is the hypothesis
     `enduring_le_iff_star_le` asks of `G` against `inclGrowth`. -/
-theorem star_le_of_erasesNothing {G : Growth (Record Entry)} (h : ErasesNothing G) :
+theorem star_le_of_erasesNothing {G : Growth (Record Entry)}
+    (h : ErasesNothing G) :
     ∀ w w', G.star w w' → (inclGrowth Entry).star w w' := fun w w' hs =>
   inclGrowth_star_iff.mpr
     (mono_closure (X := Unit) (ψ := fun y _ => Incl w y)
