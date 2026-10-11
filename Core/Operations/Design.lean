@@ -25,10 +25,6 @@ claim needs is the same under every design.
 * `record_more_keeps`: if what one design records is a function of the
   record and of what a second records, every claim the first determines,
   the second determines.
-* `certifiableUnder_iff_given`: over a design admissible in the stratum, a
-  claim the design determines is certifiable under it exactly when it is
-  certifiable given the context. What is left to check once the designed
-  record fixes the claim does not depend on the design.
 * `certifiable_iff_det_given_at`: **certifiability is determination and
   certifiability given the context**, at every closed stratum. A checker
   reading the record alone gives one reading the record and the context; back,
@@ -108,42 +104,6 @@ theorem record_more_keeps {o : R → X → D} {o' : R → X → D'} (f : R × D'
     (hf : ∀ w ξ, o w ξ = f (w, o' w ξ)) {φ : R → X → Prop} (h : DeterminedUnder o φ) :
     DeterminedUnder o' φ :=
   fun w ξ ξ' ho => h w ξ ξ' (by rw [hf, hf, ho])
-
-/-- **Over an admissible design, certifiability given the context is
-    certifiability under the design, on the claims the design determines.** Let
-    the design `o`, read as a map on record and context, be admissible in the
-    closed stratum `S`, and let `S` decide equality of recorded values. For a
-    claim determined under `o`, a checker reading the designed record exists
-    iff one reading the record and the context does. Forward, the checker reads
-    `(w, o w ξ)` off the record and context. Back, its witness carries a
-    context consistent with the recorded value, and determination under `o`
-    transfers the claim from that context to every other the designed record
-    does not tell apart. -/
-theorem certifiableUnder_iff_given (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
-    {eD : S.Enc D} {o : R → X → D} (ho : S.Fn (S.prod eR eX) eD (fun p => o p.1 p.2))
-    (hEq : S.Dec (S.prod eD eD) (fun p => p.1 = p.2)) {φ : R → X → Prop}
-    (hd : DeterminedUnder o φ) :
-    CertifiableUnder S eR eD o φ ↔ CertifiableGiven S eR eX φ := by
-  constructor
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨W, eW, fun p t => Chk (p.1, o p.1 p.2) t, ?_, fun p _ => hφ p.1 p.2⟩
-    exact hS.dec_comp (f := fun q : (R × X) × W => ((q.1.1, o q.1.1 q.1.2), q.2)) hChk
-      (hS.fn_pair (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp ho hS.fn_fst))
-        hS.fn_snd)
-  · rintro ⟨W, eW, Chk, hChk, hφ⟩
-    refine ⟨X × W, S.prod eX eW, fun p c => o p.1 c.1 = p.2 ∧ Chk (p.1, c.1) c.2, ?_,
-      fun w ξ => ⟨fun h => ?_, fun ⟨⟨ξ', t⟩, he, ht⟩ => ?_⟩⟩
-    · have hrx : S.Fn (S.prod (S.prod eR eD) (S.prod eX eW)) (S.prod eR eX)
-          (fun q : (R × D) × (X × W) => (q.1.1, q.2.1)) :=
-        hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp hS.fn_fst hS.fn_snd)
-      exact hS.dec_and
-        (hS.dec_comp (f := fun q : (R × D) × (X × W) => (o q.1.1 q.2.1, q.1.2)) hEq
-          (hS.fn_pair (hS.fn_comp ho hrx) (hS.fn_comp hS.fn_snd hS.fn_fst)))
-        (hS.dec_comp (f := fun q : (R × D) × (X × W) => ((q.1.1, q.2.1), q.2.2)) hChk
-          (hS.fn_pair hrx (hS.fn_comp hS.fn_snd hS.fn_snd)))
-    · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
-      exact ⟨(ξ, t), rfl, ht⟩
-    · exact (hd w ξ' ξ he).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)
 
 /-- **Certifiability is determination and certifiability given the context**,
     at every closed stratum. Forward, certifiability gives determination,

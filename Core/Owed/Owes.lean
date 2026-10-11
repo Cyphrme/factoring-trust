@@ -62,10 +62,8 @@ def Owes (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R)
     over the designed record. Only the witness depends on the design.
 
     Where the design determines `φ`, no witness enters, and a voucher is
-    owed when no checker reads the designed record (`CertifiableUnder`). For
-    a design admissible in a closed stratum that decides equality of
-    recorded values, the two agree on such claims
-    (`certifiableUnder_iff_given`). -/
+    owed when no checker reads the record and the context
+    (`CertifiableGiven`), whatever the design records. -/
 def OwesUnder (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R)
     (o : R → X → D) (φ : R → X → Prop) : Factor → Prop
   | .determination => ¬ DeterminedUnder o φ
