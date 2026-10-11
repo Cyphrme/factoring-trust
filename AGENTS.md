@@ -32,8 +32,9 @@ is wrong for this artifact.
   (`Core/Verification/Model.lean`).
 - Corollaries: EON and EALM, as specializations of the one theorem at the log
   (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
-  settings of the non-crossing theorem (`Factoring.non_crossing`), each line
-  carrying only its own premises; and the cube's three directions, one per
+  settings of the representation theorem (`Factoring.non_crossing`), each line
+  carrying only its own premises, at which the commitment is no fourth
+  parameter (`Factoring.verdictAt_commitment_invariant`); and the cube's three directions, one per
   condition (`Factoring.determination_face`, `Factoring.stratum_face`,
   `Factoring.growth_face`), where CAP and EON are read at determination and
   at growth.
@@ -45,8 +46,14 @@ is wrong for this artifact.
   verifying at a setting is verifying at each of its live single-condition
   settings (`Factoring.verdictAt_iff_each_only`), a case of locality, general
   over any relation between limitations and claims (`Factoring.Local`,
-  `Factoring.verdictAt_local`), at Boolean rank three
-  (`Factoring.three_cover`, `Factoring.no_two_cover`,
+  `Factoring.verdictAt_local`), read on one claim's eight verdicts as the
+  local vectors, which are exactly the eight live patterns
+  (`Factoring.localVector_iff`), every claim's verdicts being one at a fully
+  admissible instance (`Factoring.verdicts_local_sound`) and every live
+  pattern some claim's at the computable stratum
+  (`Effective.Profiles.verdicts_complete`), with each parameter moving a
+  verdict (`Effective.Profiles.each_parameter_moves`). The failure relation has
+  Boolean rank three (`Factoring.three_cover`, `Factoring.no_two_cover`,
   `Factoring.three_cover_unique`). The design that records every recordable
   fact is least in trust owed (`Factoring.record_all_least_owed`).
 - The laws: fourteen, each registered by the declarations that state it
@@ -123,7 +130,7 @@ maps its modules.
   conditions, the characterization), `Core/Parameters/` (why the model is
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
-  connectives), `Core/Owed/` (trust owed, the non-crossing theorem and its
+  connectives), `Core/Owed/` (trust owed, the representation theorem and its
   duality and locality, design reduction, repairs, and the calculus), and
   `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
   5 close with their running example, the log, in a module named
@@ -175,8 +182,14 @@ current.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization`);
-"Factoring Trust" is the work. Claims over a record carry no coined name;
-the claims verifiable for good are the geometric fragment over the topology
+"Factoring Trust" is the work. A claim is *enduring* when its verification
+endures, that is, verifies for good (`Factoring.EnduringSound`); the three
+*legs* are the necessity direction of the characterization, one per
+condition. *Trust owed* is the complement of the `Factoring.Profile`, the
+conditions met, and the paper says trust owed where the Lean type says
+profile; the eight-setting theorem is *the representation theorem*
+(`Factoring.non_crossing`). Claims over a record carry no coined name;
+the enduring claims are the geometric fragment over the topology
 of growth, credited to the home literature. The *monimic calculus* is the
 calculated typing over a host (`Factoring.Term`) at the log's fold host
 (`Log.Calculus.foldHost`): its atoms, the type each reads off its form,

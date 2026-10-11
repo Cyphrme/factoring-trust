@@ -3,7 +3,7 @@ import Core.Verification.Model
 /-!
 # Part 1, the answer: the characterization
 
-A claim is verifiable for good, at a closed stratum over an admissible
+A claim is enduring, at a closed stratum over an admissible
 commitment, exactly when it is certifiable and monotone (`characterization`).
 The module proves it in the order the dependencies run.
 
@@ -12,10 +12,11 @@ The module proves it in the order the dependencies run.
    it holds at every stratum, with no closure and no commitment.
 2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
-   claim along every reach. No closure is used. Its three readings follow:
-   determined and monotone at every stratum (`Verifiable.determined`,
-   `Verifiable.monotone`), certifiable where the stratum is closed and admits
-   the commitment (`Verifiable.certifiable`).
+   claim along every reach. No closure is used. Its three readings are the
+   legs, the necessity direction of the characterization: determined and
+   monotone at every stratum (`Verifiable.determined`, `Verifiable.monotone`),
+   certifiable where the stratum is closed and admits the commitment
+   (`Verifiable.certifiable`). Neither grant enters them.
 3. **Write-once** (`writeOnce_iff`), the base case: at the identity
    commitment, a check made once, when the record is admitted, keeps the claim
    at every later record exactly when the claim is certifiable and monotone.

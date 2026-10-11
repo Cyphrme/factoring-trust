@@ -1,14 +1,14 @@
 import Core.Owed.Owes
 
 /-!
-# Part 4: non-crossing
+# Part 4: the representation theorem
 
 The model has three free settings, each with a trivial value: the context
 hidden or recorded, the stratum `S` or the oracle, the growth `G` or
 equality. At each of the eight settings, verification is exactly the
 conjunction of the conditions whose coordinate is live there, and no failure
 of one condition is repaired by a change of another's coordinate
-(`non_crossing`).
+(`non_crossing`, the representation theorem).
 
 Recording the context is a record of its own: the record is `R × X`, growth
 moves only the `R` part (`withCtx`), the claim is read there with no context
@@ -44,10 +44,11 @@ them.
   its oracle lines.
 * **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
   each party owed is the failure of verification at the setting that
-  trivializes the other two coordinates, so trust owed ranges over the cube
-  of profiles over determination, certifiability given the context and
-  monotonicity (`Profile`). The statement is made at the bare record, which
-  every design reduces to (`Core.Owed.DesignReduction`).
+  trivializes the other two coordinates, so trust owed ranges over the
+  complements of the cube of profiles over determination, certifiability
+  given the context and monotonicity (`Profile`, the conditions met). The
+  statement is made at the bare record, which every design reduces to
+  (`Core.Owed.DesignReduction`).
 
 Read setting by setting, the eight lines are one law: a claim verifies at a
 setting (`verdictAt`) exactly when it meets every condition live there
@@ -229,7 +230,7 @@ theorem non_crossing_recorded_oracle_eq (C : R → Comm)
     (recorded φ)).trans (oracle_certifiable_iff' _)).trans
     ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
 
-/-- **Non-crossing.** At each of the eight settings, verification is exactly
+/-- **The representation theorem.** At each of the eight settings, verification is exactly
     the conjunction of the conditions whose coordinate is live there; each
     line carries only its own premises. -/
 theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop) :
@@ -264,7 +265,7 @@ theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R �
 
 /-! ## The law of the cube -/
 
-/-- A setting of the non-crossing theorem: the context hidden or recorded, the
+/-- A setting of the representation theorem: the context hidden or recorded, the
     verifier's stratum or the oracle, growth or equality. -/
 structure Setting where
   hidden : Bool
@@ -621,7 +622,7 @@ is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
 each party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
-non-crossing theorem read the other way round. -/
+representation theorem read the other way round. -/
 
 /-- Whether a condition is live at a setting, `Factor` read off `Setting`'s
     three booleans. -/

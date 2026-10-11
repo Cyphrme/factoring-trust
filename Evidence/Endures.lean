@@ -16,11 +16,11 @@ form rather than declared. The domain's closing check is
 exactly when its term's calculated type is full, so the term owes nothing.
 Two claims of the one model then meet, read at its two instances: that a
 part is closed, over the evidence record, and that the term it carries
-denotes a claim verifiable for good — certifiable at a stratum `S`, hence
+denotes a claim enduringly verifiable — certifiable at a stratum `S`, hence
 determined (`Factoring.Certifiable.determined`), and monotone over prefix
 growth. They meet in one direction only.
 
-* **Closed forces verification for good** (`closed_endures`, and
+* **Closed forces enduring verification** (`closed_endures`, and
   `standsOnSeeds_endures` for a list of roots standing on its seeds): the
   grade link (`Evidence.closed_iff_owes_nothing`) says a `closed` part's own
   term owes nothing, `t.ty = Profile.full`; the calculus's own soundness
@@ -28,7 +28,7 @@ growth. They meet in one direction only.
   certifiable at `S`, hence determined, and monotone. Two lines, not a new
   argument.
 * **The converse fails** (`endures_not_closed`): a term can owe nothing,
-  and so denote a claim verifiable for good, on a part with no evidence,
+  and so denote a claim enduringly verifiable, on a part with no evidence,
   and that part is `anonymous`. Besides the full type, `closed` says that
   the part passes the domain's admission check (`wellFormed`), that an
   admitted vouch and an admitted corroboration are on record, and that
@@ -38,10 +38,10 @@ growth. They meet in one direction only.
   whose term still owes a watcher is never closed**, whatever evidence is
   recorded on it: no evidence changes the type the closing check reads.
 
-That closed forces verification for good is this domain's, not the
+That closed forces enduring verification is this domain's, not the
 evidence record's: it holds because the domain chose `owesNothing Term.ty`
 as its closing check. Under another domain's closing check, a closed part
-says nothing about verification for good.
+says nothing about enduring verification.
 
 ## A computable domain
 
@@ -63,7 +63,7 @@ variable {Entry Context Label Signer : Type} [DecidableEq Label]
 variable {S : Stratum.{u}} {eR : S.Enc (Record Entry)} {eX : S.Enc Context}
 variable {L : Lang Entry Context eR eX} (hS : S.Closed)
 
-/-- **Closed forces verification for good.** A part that `classify`
+/-- **Closed forces enduring verification.** A part that `classify`
     closes, under the closing check `owesNothing Term.ty`, carries a term
     whose calculated type the grade link (`Evidence.closed_iff_owes_nothing`)
     reads, applied at the part itself (`Evidence.self_mem_depclosure`): the
@@ -85,7 +85,7 @@ theorem closed_endures (wellFormed : Term (foldHost L hS) → Bool)
   exact ⟨i, t, inputs, hm, full_endures hS hOr hG t hfull⟩
 
 /-- **Standing on its seeds, every non-seed part carries a claim
-    verifiable for good.** Under `StandsOnSeeds as`, every non-seed part
+    enduringly verifiable.** Under `StandsOnSeeds as`, every non-seed part
     `as` stands on carries a term whose claim is certifiable and monotone
     (`Evidence.standsOnSeeds_iff_every_nonseed_closed`, then
     `closed_endures`). -/
@@ -118,7 +118,7 @@ theorem standsOnSeeds_parts_full (wellFormed : Term (foldHost L hS) → Bool)
   exact hf
 
 /-- **Standing on its seeds, the closure owes nothing, and its one claim
-    verifies for good.** Each claim carries its own new term and points to
+    verifies enduringly.** Each claim carries its own new term and points to
     the claims it rests on; its type is its own met with theirs
     (`Term.ty`), so the closure owes nothing exactly when every claim in it
     does (`Factoring.all_full`). Let `t` and `us` be terms carried by
@@ -188,7 +188,7 @@ def oracleHost (Entry Context : Type) :
 def oracleTerm (Entry Context : Type) : Term (oracleHost Entry Context) :=
   .once (.atom (.program () () .whole))
 
-/-- **Verification for good does not force a part closed.** The term above owes
+/-- **Enduring verification does not force a part closed.** The term above owes
     nothing — it is written in a (trivial) language, so certifiable, and
     wrapped under ◆, so monotone — yet a part carrying it with no evidence,
     at the empty evidence record, is `anonymous` under every well-formedness

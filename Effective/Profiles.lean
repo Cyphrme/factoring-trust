@@ -18,9 +18,10 @@ stratum as the setting's value, an alphabet that can name programs
 (`Denumerable Entry`) and two contexts, and reads part 4's statements there.
 What it adds is that the three conditions are independent: all eight
 profiles occur (`cube_realized`), so none of the three can be dropped, and
-with part 4's `Factoring.verdicts_iff_profile` the profile is a minimal
-sufficient statistic of verification (`profile_minimal_sufficient`), and the
-lines of `non_crossing` are the complete theory of a claim's verdicts
+with part 4's `Factoring.verdicts_iff_profile` the profile, whose complement
+is the trust owed, is a minimal sufficient statistic of verification
+(`profile_minimal_sufficient`), and the lines of the representation theorem
+(`non_crossing`) are the complete theory of a claim's verdicts
 (`verdicts_complete`).
 
 ## Certifiability is derived
@@ -440,7 +441,7 @@ open Classical in
     claim's verdicts.** A Boolean statement about a claim's verdicts at the
     eight settings holds of every claim exactly when it holds at the eight
     profiles, that is, exactly when it follows from the lines of
-    `non_crossing`. Forward, every profile is some claim's, and that claim's
+    the representation theorem (`non_crossing`). Forward, every profile is some claim's, and that claim's
     verdict pattern is the profile's live pattern (`verification_complete`,
     parts (i) and (iii)). Back, the statement holds of every live pattern
     and every claim's verdict vector is local at this fully admissible

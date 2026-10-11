@@ -6,7 +6,7 @@ import Lean.Elab.Command
 # Checks.Tags — every flagship classified on three axes
 
 `flagship_tags <name> <layer> <role>` tags one pinned flagship. Layer is one
-of `foundation` (the characterization, trust owed, duality/non-crossing,
+of `foundation` (the characterization, trust owed, duality/the representation theorem,
 locality, adequacy), `calculus` (Term, typing, soundness, limits, the
 boundary iff, the language), `eusynoptic` (succinct enduring certificates:
 width, compact range, the window schemes and their costs), `ceiling` (the

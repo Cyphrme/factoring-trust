@@ -3,7 +3,7 @@ import Core.Operations.Design
 /-!
 # Part 4: when verification fails, whom must you trust?
 
-Part 1 characterized verification for good; part 3 acted on claims. This
+Part 1 characterized enduring verification; part 3 acted on claims. This
 part reads a failure of verification as trust owed: one party per condition
 that fails, and the setting at which each failure shows.
 

@@ -28,7 +28,7 @@ The development is one argument in eight parts. Each library opens with its
 part's question, says which components of the model the part forces,
 absorbs or takes as given, and maps its modules in reading order.
 
-1. When can a claim be verified for good? `Core.Verification`: the model,
+1. When is a claim enduring? `Core.Verification`: the model,
    the three conditions, and the characterization.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
@@ -54,11 +54,11 @@ states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
 The headline rests on five modules of parts 1, 3 and 4:
 `Core.Verification.Model`, `Core.Verification.Characterization`,
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
-are the import closure of the non-crossing theorem, and they state the
+are the import closure of the representation theorem, and they state the
 characterization (`characterization`), the eight settings (`non_crossing`),
 the cube's law (`verdictAt_iff_live`), trust owed read off the settings
-(`owes_iff_setting`) and the profile as what the verdicts depend on
-(`verdicts_iff_profile`). That none of the three conditions can be dropped
+(`owes_iff_setting`) and trust owed as what the verdicts depend on
+(`verdicts_iff_profile`, stated on the profile, the conditions met). That none of the three conditions can be dropped
 is the one fact of the headline proved at a reading: every profile is some
 claim's at the computable stratum (`Effective.Profiles.cube_realized`).
 Every other module refines or instantiates these. `#core_path_guard`
@@ -71,20 +71,33 @@ One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
 * *the canonical factorization of trust*: the result, in two halves. The
-  conditions: a claim verifies for good exactly when it is determined,
+  conditions: a claim is enduring exactly when it is determined,
   certifiable and monotone (`characterization`), and no other factoring of
   that shape exists (`unique_fibred`). The factors: each party owed is the
-  failure of verification at one setting (`owes_iff_setting`), and the
-  profile is a minimal sufficient statistic of the verdicts
-  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`).
+  failure of verification at one setting (`owes_iff_setting`), and trust
+  owed is a minimal sufficient statistic of the verdicts
+  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
+  both stated on `Profile`, its complement).
+* *enduring*: a claim is enduring when its verification endures, that is,
+  verifies for good: some scheme for it is sound along the growth
+  (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
+  equality the same word is not used: that is a snapshot (`SnapshotSound`,
+  written ⊢).
 * *the characterization*: `characterization`, with its snapshot leg
   `snapshot`.
+* *the legs*: the necessity direction of the characterization, one leg per
+  condition: an enduring claim is determined, certifiable where the stratum
+  is closed and admits the commitment, and monotone (`Verifiable.determined`,
+  `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
+  `Verifiable.collapse`). Neither grant enters them.
 * *the gate*: `Certifiable.determined`, a certifiable claim is determined.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
-* *trust owed*: `Owes`.
+* *trust owed*: `Owes`, the party owed for each failed condition. It is the
+  complement of a claim's `Profile`: a claim owes exactly where its profile
+  is false.
 * *live*, *the single-condition setting*: a condition is live at a
   setting when the setting's coordinate for it is not trivial
   (`Setting.liveAt`); the setting at which only `K` is live, written
@@ -116,9 +129,15 @@ One entry per word the paper uses, with the Lean it names. Names are in
   is full (`once_rule_best`, at the computable stratum
   `Effective.Profiles.once_rule_best_computable`); a citation owes exactly
   what its parts owe (`all_full`).
-* *profile*: `Profile`, a point of the cube over (determined, certifiable
-  given the context, monotone).
-* *the non-crossing theorem*: `non_crossing`. Its eight lines are the
+* *profile*: `Profile`, the conditions met, a point of the cube over
+  (determined, certifiable given the context, monotone). It is the
+  complement of trust owed, and the name belongs to this Lean type alone;
+  the trust owed is not called a profile.
+* *the representation theorem*: `non_crossing`, which keeps its Lean name.
+  Verification at a setting is represented by the trust owed, with nothing
+  owed whose condition is live there (`verdictAt_iff_nothing_owed`), and the
+  commitment is no fourth parameter at any setting
+  (`verdictAt_commitment_invariant`). Its eight lines are the
   observer's settings: the context hidden or recorded, the stratum or the
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
@@ -129,7 +148,15 @@ One entry per word the paper uses, with the Lean it names. Names are in
   owed, uniquely (`Local.represents`, `Local.represents_unique`,
   `Local.of_represents`). The model's own `verdictAt` is local once every
   setting's premises hold (`verdictAt_local`), read through the setting a
-  predicate on `Factor` classically collapses to (`Setting.ofPred`).
+  predicate on `Factor` classically collapses to (`Setting.ofPred`). On one
+  claim's eight verdicts, read as a vector, the local vectors are exactly the
+  eight live patterns of the profiles (`LocalVector`, `localVector_iff`);
+  at a fully admissible instance every claim's vector is local
+  (`verdicts_local_sound`), and at the computable stratum over the log every
+  live pattern occurs, so the lines of the representation theorem are the
+  complete theory of a claim's verdicts
+  (`Effective.Profiles.verdicts_complete`). Each parameter moves a verdict
+  (`Effective.Profiles.each_parameter_moves`).
 * *Boolean rank three*: the failure relation is covered by the three
   condition rectangles (`three_cover`), by no two once every
   single-condition failure occurs (`no_two_cover`), and by no other
@@ -171,7 +198,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
   at the computable stratum,
   `Effective.Language.exact_presentation_computable`), a blind one is
   typed as owing everything (`Log.Calculus.blind_kind`), a full type
-  verifies for good (`Log.Calculus.full_endures`). The boundary theorem
+  verifies enduringly (`Log.Calculus.full_endures`). The boundary theorem
   characterizes the window queries checkable by recombination
   (`Log.BoundaryIff.boundary_iff`), and these are exactly the summaries of
   the calculus's fold atoms (`Log.BoundaryIff.foldQuery_scheme` with
@@ -334,7 +361,7 @@ under it. Some secondary results are stated over a narrower growth
 enough to exhibit them (two contexts, an alphabet that names programs).
 Part 2's table classifies each hypothesis the pinned statements carry. -/
 
-/-! ### Part 1: when can a claim be verified for good? -/
+/-! ### Part 1: when is a claim enduring? -/
 
 /--
 info: @Factoring.Certifiable.determined : ∀ {R X : Type} {S : Factoring.Stratum} {φ : R → X → Prop} {eR : S.Enc R},

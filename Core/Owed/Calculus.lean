@@ -45,7 +45,7 @@ cited bundle's calculated type is full, so it owes nothing, exactly when
 the term's own type is full and every cited part's is too (`all_full`,
 through `meet_full`). This is the closing check the domain of
 `Evidence.Endures` chooses; at the log's host, a full type is
-verification for good (`Log.Calculus.full_endures`).
+enduring verification (`Log.Calculus.full_endures`).
 
 ## What is cited, and what is ours
 

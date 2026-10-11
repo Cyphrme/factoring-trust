@@ -11,7 +11,7 @@ transitive and antisymmetric directly rather than borrowed from a typeclass;
 development cites:
 
 * `present` (`Core.Verification.Model`): the entry `e` is in the record —
-  determined, and monotone at the log, so verifiable for good;
+  determined, and monotone at the log, so enduringly verifiable;
 * `contextClaim`: the context is `ξ₁` — it reads the world, not the record,
   so it is not determined and owes a witness;
 * `absenceClaim`: the entry `e` is not in the record — determined, and a

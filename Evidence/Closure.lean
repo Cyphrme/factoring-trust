@@ -122,7 +122,7 @@ private theorem conj_certifiable_monotone {Payload : Type} {G : Growth (Record E
         (certifiable_and hS hc hp.1) (and_monotone hm hp.2)
       simpa [Node.own, and_assoc] using this
 
-/-- **…and the roots' claim verifies for good.** The roots stand on their
+/-- **…and the roots' claim verifies enduringly.** The roots stand on their
     seeds, and some part they stand on is derived (a closure of leaves alone
     claims the empty conjunction, which no certificate at an arbitrary
     closed stratum can decide). Then the conjunction of the own terms of
