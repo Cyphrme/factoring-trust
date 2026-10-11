@@ -178,24 +178,6 @@ and any stratum, with no closure:
   admissibility hypothesis.
 -/
 
-/-- **Write-once, checked once.** A single admission check — one that admits
-    every `φ`-record, and whose admission keeps `φ` at every later record
-    with no further check — exists in `S` iff `φ` is certifiable at `S` and
-    monotone over `G`: `Verifiable` at the identity commitment, over `G`
-    itself, at every stratum. The law's checked-once clause. An exact
-    admission check, one that admits precisely the records where the claim
-    holds, is a certifier, by `Certifiable`'s definition. -/
-theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
-    Verifiable S eR id G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  constructor
-  · intro h
-    refine ⟨?_, h.monotone⟩
-    obtain ⟨⟨P, eP, V, hD, hc⟩, hs⟩ := h
-    exact ⟨P, eP, V, hD, fun w ξ => ⟨hc w ξ, fun ⟨t, ht⟩ => hs w t ht w ξ (G.refl w)⟩⟩
-  · rintro ⟨⟨W, eW, Chk, hD, h⟩, hm⟩
-    exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
-      fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
-
 /-! ## The anchor construction, the deployed verifier -/
 
 section Verifier
@@ -272,51 +254,6 @@ theorem enduringVerifier_accepts_iff_monotone {G : Growth R} (Γ : Commitment G 
 
 end Verifier
 
-/-! ## The characterization -/
-
-/-- **The characterization over a commitment, the deployed verifier's
-    form.** Over records growing by `G`, a commitment whose function a closed
-    stratum `S` computes and whose extension check is a verifier predicate
-    there, a claim has an enduring scheme in `S` iff it is certifiable in `S`
-    and monotone over `G`. Determination is not a separate condition:
-    certifiability entails it (`Certifiable.determined`).
-
-    At the identity commitment the characterization holds at every stratum
-    with no hypothesis: a check made once at admission keeps a claim exactly
-    when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
-    At any other commitment it follows by moving the verifier across the
-    commitment: one way, the verifier is read at the record's commitment
-    (`hC`); the other, it is the anchor construction, which checks the
-    extension proof (`hVC`), sound by monotonicity. Of the commitment
-    function the characterization itself asks only cohesion
-    (`characterization_cohesive`), which a commitment meets
-    (`Commitment.cohesive`). -/
-theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
-    {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  refine Iff.trans ⟨fun ⟨s, hs⟩ => ?_, fun ⟨s, hs⟩ => ?_⟩ (writeOnce_iff G eR φ)
-  · exact ⟨⟨s.Proof, s.eP, fun w c => s.V (Γ.C w) c,
-      hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd), s.complete⟩, hs⟩
-  · have hm : Monotone G φ := Verifiable.monotone ⟨s, hs⟩
-    have hChk : ∀ w ξ, φ w ξ ↔ ∃ c, s.V w c :=
-      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩
-    refine ⟨⟨R × s.Proof × Γ.VCProof, S.prod eR (S.prod s.eP eπ), enduringVerifier Γ s.V, ?_,
-      fun w ξ h => ?_⟩, enduringVerifier_sound Γ hChk hm⟩
-    · exact hS.dec_and
-        (hS.dec_comp (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (p.2.1, p.2.2.1))
-          s.dec (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
-            (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
-        (hS.dec_comp
-          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (Γ.C p.2.1, p.1, p.2.2.2))
-          hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-            (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
-    · obtain ⟨c, hc⟩ := s.complete w ξ h
-      obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
-      exact ⟨(w, c, π), hc, hπ⟩
-
 /-! ## The snapshot leg: the characterization at the discrete growth -/
 
 /-- The discrete growth: a record grows only into itself. -/
@@ -335,8 +272,8 @@ def Cohesive {Comm : Type} (G : Growth R) (κ : R → Comm) : Prop :=
     growth, binding, gives cohesion along every growth. -/
 theorem Cohesive.mono {Comm : Type} {G₁ G₂ : Growth R} {κ : R → Comm}
     (h : ∀ w w', G₁.star w w' → G₂.star w w') :
-    Cohesive G₁ κ → Cohesive G₂ κ := by
-  sorry
+    Cohesive G₁ κ → Cohesive G₂ κ :=
+  fun hc w w' e => h _ _ (hc w w' e)
 
 /-- An injective commitment function is a commitment to the discrete growth,
     with equality of committed values as its extension check. -/
@@ -347,19 +284,6 @@ def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' �
   VC h₀ h _ := h₀ = h
   sound w₀ w _ h := hbind w₀ w h
   complete w₀ w h := ⟨C w₀, by subst h; rfl⟩
-
-/-- **The snapshot leg.** For a commitment function cohesive along
-    equality, which is binding (`cohesive_discrete_iff_binding`), that a
-    closed stratum `S` computes and whose values it compares, a claim has a
-    snapshot scheme in `S` iff it is certifiable in `S`. It is the
-    characterization at the discrete growth
-    (`verifiable_iff_certifiable_monotone` at `discrete R`), where every
-    claim is monotone. -/
-theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
-    (C : R → Comm) (hcoh : Cohesive (discrete R) C) (hC : S.Fn eR eC C)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    Verifiable S eC C Eq φ ↔ Certifiable S eR φ := by
-  sorry
 
 /-! ## The pullback: verification over a bare commitment function
 
@@ -446,8 +370,11 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
 theorem pullback_id_iff {G : Growth R} {eR : S.Enc R} (φ : R → X → Prop) :
     (∃ ψ : R → Unit → Prop, Certifiable S eR ψ ∧ (∀ w ξ, φ w ξ ↔ ψ w ()) ∧
         Monotone G φ) ↔
-      Certifiable S eR φ ∧ Monotone G φ := by
-  sorry
+      Certifiable S eR φ ∧ Monotone G φ :=
+  ⟨fun ⟨_, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩ =>
+      ⟨⟨W, eW, Chk, hD, fun w ξ => (hφ w ξ).trans (hiff w ())⟩, hm⟩,
+    fun ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩ =>
+      ⟨fun w _ => ∃ t, Chk w t, ⟨W, eW, Chk, hD, fun _ _ => Iff.rfl⟩, hiff, hm⟩⟩
 
 /-- **With binding, the pullback is the record.** At a binding commitment
     function, a determined claim's pullback form (`verifiable_iff_pullback`
@@ -499,6 +426,27 @@ theorem Commitment.cohesive {G : Growth R}
   obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
   exact (Growth.star.refl w).tail (Γ.sound w w' π (h ▸ hπ))
 
+/-- **Cohesion is necessary at the oracle**, along any reach. Over a context
+    with a value, if every determined claim monotone along `G` verifies along
+    `G` at the oracle over `κ`, then `κ` is cohesive along `G`: the records
+    the closure reaches from a record `x` form a determined claim monotone
+    along `G`, it verifies, so its pullback form
+    (`verifiable_iff_pullback`, necessity half) reads it off the committed
+    value, and a record `κ` identifies with `x` lies in it. Only the
+    necessity half of the pullback is used, so the statement charges no
+    construction of a verifier. It is `oracle_cohesive_iff`'s forward
+    half. -/
+theorem cohesive_of_uniform_oracle [Nonempty X] (G : Growth R) (κ : R → Comm)
+    (h : ∀ φ : R → X → Prop, Determined φ → Monotone G φ →
+      Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) :
+    Cohesive G κ := by
+  intro x y hxy
+  obtain ⟨ξ⟩ := ‹Nonempty X›
+  obtain ⟨ψ, -, hφ, -⟩ :=
+    (verifiable_iff_pullback G κ (fun y (_ : X) => G.star x y)).mp
+    (h _ (fun _ _ _ => Iff.rfl) fun _ _ _ hs hg => hs.tail hg)
+  exact (hφ y ξ).mpr (hxy ▸ (hφ x ξ).mp (Growth.star.refl x))
+
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
     context with at least one value, every determined claim monotone along
     `G` verifies along `G` at the oracle over the commitment function `κ`
@@ -515,13 +463,7 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
     (∀ φ : R → X → Prop, Determined φ → Monotone G φ →
         Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) ↔
       Cohesive G κ := by
-  constructor
-  · intro h x y hxy
-    obtain ⟨ξ⟩ := ‹Nonempty X›
-    obtain ⟨ψ, -, hφ, -⟩ :=
-      (verifiable_iff_pullback G κ (fun y (_ : X) => G.star x y)).mp
-      (h _ (fun _ _ _ => Iff.rfl) fun _ _ _ hs hg => hs.tail hg)
-    exact (hφ y ξ).mpr (hxy ▸ (hφ x ξ).mp (Growth.star.refl x))
+  refine ⟨cohesive_of_uniform_oracle G κ, ?_⟩
   · intro hcoh φ hd hm
     refine (verifiable_iff_pullback G κ φ).mpr
       ⟨fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ,
@@ -530,22 +472,6 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
         fun w ξ => ⟨fun hw => ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp hw⟩, ?_⟩, hm⟩
     rintro ⟨w', hκ, hall⟩
     exact mono_closure hm w' w ξ (hall ξ) (hcoh w' w hκ)
-
-/-- **Cohesion is necessary at the oracle**, along any reach. Over a context
-    with a value, if every determined claim monotone along `G` verifies along
-    `G` at the oracle over `κ`, then `κ` is cohesive along `G`: the records
-    the closure reaches from a record `x` form a determined claim monotone
-    along `G`, it verifies, so its pullback form
-    (`verifiable_iff_pullback`, necessity half) reads it off the committed
-    value, and a record `κ` identifies with `x` lies in it. Only the
-    necessity half of the pullback is used, so the statement charges no
-    construction of a verifier. It is `oracle_cohesive_iff`'s forward
-    half. -/
-theorem cohesive_of_uniform_oracle [Nonempty X] (G : Growth R) (κ : R → Comm)
-    (h : ∀ φ : R → X → Prop, Determined φ → Monotone G φ →
-      Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) :
-    Cohesive G κ := by
-  sorry
 
 /-- **A snapshot verifier over `κ` sees no further than `κ`'s kernel**, at
     the oracle. Over a context with a value, if for every record `x₀` the
@@ -560,7 +486,10 @@ theorem snapshot_kernel_necessity [Nonempty X] {Comm' : Type} (κ : R → Comm)
     (h : ∀ x₀ : R, Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq
       (fun w (_ : X) => κ' w = κ' x₀)) :
     ∀ w w', κ w = κ w' → κ' w = κ' w' := by
-  sorry
+  intro w w' e
+  obtain ⟨ξ⟩ := ‹Nonempty X›
+  obtain ⟨ψ, -, hφ, -⟩ := (verifiable_iff_pullback (discrete R) κ _).mp (h w)
+  exact ((hφ w' ξ).mpr (e ▸ (hφ w ξ).mp rfl)).symm
 
 /-- **The snapshot verdicts at the oracle are exactly the kernel.** Over a
     context with a value, two commitment functions give every claim the same
@@ -579,7 +508,30 @@ theorem snapshot_eq_iff_kernel_eq [Nonempty X] {Comm' : Type} (κ : R → Comm)
         Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq φ ↔
           Verifiable (oracle : Stratum.{u}) PUnit.unit κ' Eq φ) ↔
       ∀ w w', (κ w = κ w' ↔ κ' w = κ' w') := by
-  sorry
+  have fibre : ∀ {A : Type} (a : R → A) (x₀ : R),
+      Verifiable (oracle : Stratum.{u}) PUnit.unit a Eq (fun w (_ : X) => a w = a x₀) :=
+    fun a x₀ => (verifiable_iff_pullback (discrete R) a _).mpr
+      ⟨fun h _ => h = a x₀, ⟨Unit, PUnit.unit, fun h _ => h = a x₀, trivial,
+        fun _ _ => ⟨fun hh => ⟨(), hh⟩, fun ⟨_, hh⟩ => hh⟩⟩,
+        fun _ _ => Iff.rfl, fun _ _ _ hφ hg => hg ▸ hφ⟩
+  have transfer : ∀ {A B : Type} (a : R → A) (b : R → B),
+      (∀ w w', b w = b w' → a w = a w') → ∀ φ : R → X → Prop,
+      Verifiable (oracle : Stratum.{u}) PUnit.unit a Eq φ →
+        Verifiable (oracle : Stratum.{u}) PUnit.unit b Eq φ := by
+    intro A B a b K φ hv
+    obtain ⟨ψ, -, hφ, -⟩ := (verifiable_iff_pullback (discrete R) a φ).mp hv
+    refine (verifiable_iff_pullback (discrete R) b φ).mpr
+      ⟨fun h _ => ∃ w, b w = h ∧ ψ (a w) (),
+        ⟨Unit, PUnit.unit, fun h _ => ∃ w, b w = h ∧ ψ (a w) (), trivial,
+          fun _ _ => ⟨fun hh => ⟨(), hh⟩, fun ⟨_, hh⟩ => hh⟩⟩,
+        fun w ξ => ⟨fun h => ⟨w, rfl, (hφ w ξ).mp h⟩, ?_⟩,
+        fun _ _ _ hφ hg => hg ▸ hφ⟩
+    rintro ⟨w', hb, hψ⟩
+    exact (hφ w ξ).mpr (K w' w hb ▸ hψ)
+  refine ⟨fun H w w' => ⟨snapshot_kernel_necessity κ κ' (fun x₀ => (H _).mpr (fibre κ' x₀)) w w',
+    snapshot_kernel_necessity κ' κ (fun x₀ => (H _).mp (fibre κ x₀)) w w'⟩,
+    fun K φ => ⟨transfer κ κ' (fun w w' e => (K w w').mpr e) φ,
+      transfer κ' κ (fun w w' e => (K w w').mp e) φ⟩⟩
 
 /-- **Incompressibility: a snapshot verifier for every determined claim
     forces binding.** Over a context with a value, if every determined claim
@@ -591,8 +543,8 @@ theorem snapshot_eq_iff_kernel_eq [Nonempty X] {Comm' : Type} (κ : R → Comm)
 theorem binding_of_uniform_snapshot [Nonempty X] (κ : R → Comm)
     (h : ∀ φ : R → X → Prop, Determined φ →
       Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq φ) :
-    Binding κ := by
-  sorry
+    Binding κ :=
+  snapshot_kernel_necessity κ id fun _ => h _ fun _ _ _ => Iff.rfl
 
 /-- Along the discrete growth the closure of growth is equality: a record
     grows only into itself, so a chain of growth steps never leaves it. -/
@@ -678,6 +630,76 @@ theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
     · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
 
 end Pullback
+
+/-- **The snapshot leg.** For a commitment function cohesive along
+    equality, which is binding (`cohesive_discrete_iff_binding`), that a
+    closed stratum `S` computes and whose values it compares, a claim has a
+    snapshot scheme in `S` iff it is certifiable in `S`. It is the
+    characterization at the discrete growth
+    (`verifiable_iff_certifiable_monotone` at `discrete R`), where every
+    claim is monotone. -/
+theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
+    (C : R → Comm) (hcoh : Cohesive (discrete R) C) (hC : S.Fn eR eC C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
+    Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
+  (verifiable_iff_certifiable_monotone (G := discrete R) hS C hC hEq hcoh φ).trans
+    ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
+
+/-- **Write-once, checked once.** A single admission check — one that admits
+    every `φ`-record, and whose admission keeps `φ` at every later record
+    with no further check — exists in `S` iff `φ` is certifiable at `S` and
+    monotone over `G`: `Verifiable` at the identity commitment, over `G`
+    itself, at every stratum. The law's checked-once clause. An exact
+    admission check, one that admits precisely the records where the claim
+    holds, is a certifier, by `Certifiable`'s definition. -/
+theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
+    Verifiable S eR id G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ :=
+  (verifiable_iff_pullback G id φ).trans (pullback_id_iff φ)
+
+/-! ## The characterization -/
+
+/-- **The characterization over a commitment, the deployed verifier's
+    form.** Over records growing by `G`, a commitment whose function a closed
+    stratum `S` computes and whose extension check is a verifier predicate
+    there, a claim has an enduring scheme in `S` iff it is certifiable in `S`
+    and monotone over `G`. Determination is not a separate condition:
+    certifiability entails it (`Certifiable.determined`).
+
+    At the identity commitment the characterization holds at every stratum
+    with no hypothesis: a check made once at admission keeps a claim exactly
+    when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
+    At any other commitment it follows by moving the verifier across the
+    commitment: one way, the verifier is read at the record's commitment
+    (`hC`); the other, it is the anchor construction, which checks the
+    extension proof (`hVC`), sound by monotonicity. Of the commitment
+    function the characterization itself asks only cohesion
+    (`characterization_cohesive`), which a commitment meets
+    (`Commitment.cohesive`). -/
+theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
+    {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
+  refine Iff.trans ⟨fun ⟨s, hs⟩ => ?_, fun ⟨s, hs⟩ => ?_⟩ (writeOnce_iff G eR φ)
+  · exact ⟨⟨s.Proof, s.eP, fun w c => s.V (Γ.C w) c,
+      hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd), s.complete⟩, hs⟩
+  · have hm : Monotone G φ := Verifiable.monotone ⟨s, hs⟩
+    have hChk : ∀ w ξ, φ w ξ ↔ ∃ c, s.V w c :=
+      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩
+    refine ⟨⟨R × s.Proof × Γ.VCProof, S.prod eR (S.prod s.eP eπ), enduringVerifier Γ s.V, ?_,
+      fun w ξ h => ?_⟩, enduringVerifier_sound Γ hChk hm⟩
+    · exact hS.dec_and
+        (hS.dec_comp (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (p.2.1, p.2.2.1))
+          s.dec (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
+            (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
+        (hS.dec_comp
+          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (Γ.C p.2.1, p.1, p.2.2.2))
+          hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
+    · obtain ⟨c, hc⟩ := s.complete w ξ h
+      obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
+      exact ⟨(w, c, π), hc, hπ⟩
 
 /-! ## Certifiability, read -/
 
