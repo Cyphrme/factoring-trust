@@ -176,7 +176,9 @@ theorem lift_snapshot_scheme_of_certifiable [Primcodable Entry] [Primcodable EA]
       (fun wA (_ : Context) => ψ wA)) :
     Factoring.Verifiable computable (inferInstance : Primcodable CommB) ΓB.C Eq
       (liftedClaim (Context := Context) embed CA ψ) :=
-  (Factoring.snapshot computable_closed ΓB.C (Factoring.prefix_commitment_binds ΓB) hCB
+  (Factoring.snapshot computable_closed ΓB.C
+    ((Factoring.cohesive_discrete_iff_binding _).mpr
+      (Factoring.prefix_commitment_binds ΓB)) hCB
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq CommB))) _).mpr
     (certifiable_lift embed hE CA hC h)
 
@@ -195,7 +197,9 @@ theorem certifiable_of_lift_snapshot_scheme [Primcodable Entry] [Primcodable EA]
     Factoring.Certifiable computable (inferInstance : Primcodable (Record EA))
       (fun wA (_ : Context) => ψ wA) :=
   certifiable_of_lift embed hE hinjE CA hC hinjC
-    ((Factoring.snapshot computable_closed ΓB.C (Factoring.prefix_commitment_binds ΓB) hCB
+    ((Factoring.snapshot computable_closed ΓB.C
+      ((Factoring.cohesive_discrete_iff_binding _).mpr
+        (Factoring.prefix_commitment_binds ΓB)) hCB
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq CommB))) _).mp h)
 
 /-- At the computable stratum, a record over Core's alphabet carrying A's

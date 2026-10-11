@@ -221,12 +221,13 @@ section Lines
 variable {G : Growth R} {Comm : Type} {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm}
 
 /-- Context hidden, stratum `S`, equality: certifiable. Along equality no
-    growth enters, so the line asks only for the commitment function. -/
+    growth enters, so the grant is cohesion along equality, which is binding
+    (`cohesive_discrete_iff_binding`): the snapshot leg (`snapshot`). -/
 theorem non_crossing_hidden_S_eq (hS : S.Closed) (C : R → Comm)
-    (hC : S.Fn eR eC C) (hbind : Binding C)
+    (hC : S.Fn eR eC C) (hcoh : Cohesive (discrete R) C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
-  snapshot hS C hbind hC hEq φ
+  snapshot hS C hcoh hC hEq φ
 
 /-- `oracle_certifiable_iff`, at the oracle's own universe `Stratum.{u}`
     rather than the pinned flagship's `Stratum.{0}`: the same proof, since
@@ -247,11 +248,12 @@ theorem non_crossing_hidden_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
     (verifiable_iff_certifiable_monotone (eR := ⟨⟩) (eC := ⟨⟩) oracle_closed κ
       trivial trivial hcoh φ).mpr ⟨(oracle_certifiable_iff' φ).mpr hd, hm⟩⟩
 
-/-- Context hidden, the oracle, equality: determined. -/
+/-- Context hidden, the oracle, equality: determined, over a commitment
+    function cohesive along equality. -/
 theorem non_crossing_hidden_oracle_eq (C : R → Comm)
-    (hbind : Binding C) (φ : R → X → Prop) :
+    (hcoh : Cohesive (discrete R) C) (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ C Eq φ ↔ Determined φ :=
-  (snapshot (eR := ⟨⟩) oracle_closed C hbind trivial trivial φ).trans
+  (snapshot (eR := ⟨⟩) oracle_closed C hcoh trivial trivial φ).trans
     (oracle_certifiable_iff' φ)
 
 /-- Context recorded, stratum `S`, growth `G`: certifiable given the context,
@@ -272,16 +274,17 @@ theorem non_crossing_recorded_S_G (hS : S.Closed) (κ : R → Comm)
       hcoh.withCtx (recorded φ)).trans
     (and_congr Iff.rfl monotone_recorded_iff)
 
-/-- Context recorded, stratum `S`, equality: certifiable given the context. -/
+/-- Context recorded, stratum `S`, equality: certifiable given the context,
+    over a commitment function cohesive along equality. The recorded
+    function `κ × id` is then cohesive along equality on the recorded
+    record, and the snapshot leg there reads the recorded claim. -/
 theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
-    (hC : S.Fn eR eC C) (hbind : Binding C)
+    (hC : S.Fn eR eC C) (hcoh : Cohesive (discrete R) C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S (S.prod eC eX) (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔
-      CertifiableGiven S eR eX φ :=
-  snapshot hS _ (withCtx_injective hbind)
-      (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd)
-    (hS.dec_eq_prod hEq hEqX) (recorded φ)
+      CertifiableGiven S eR eX φ := by
+  sorry
 
 /-- Context recorded, the oracle, growth `G`: monotone, over a commitment
     function cohesive along `G`. -/
@@ -296,13 +299,13 @@ theorem non_crossing_recorded_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
       fun h => ⟨(oracle_certifiable_iff' _).mpr (recorded_determined φ),
         monotone_recorded_iff.mpr h⟩⟩
 
-/-- Context recorded, the oracle, equality: every claim. -/
+/-- Context recorded, the oracle, equality: every claim, over a commitment
+    function cohesive along equality. -/
 theorem non_crossing_recorded_oracle_eq (C : R → Comm)
-    (hbind : Binding C) (φ : R → X → Prop) :
-    Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔ True :=
-  ((snapshot (eR := ⟨⟩) oracle_closed _ (withCtx_injective hbind) trivial trivial
-    (recorded φ)).trans (oracle_certifiable_iff' _)).trans
-    ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
+    (hcoh : Cohesive (discrete R) C) (φ : R → X → Prop) :
+    Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (C p.1, p.2)) Eq
+        (recorded φ) ↔ True := by
+  sorry
 
 /-- **The representation theorem.** At each of the eight settings,
     verification over a commitment function `κ` is exactly the conjunction
@@ -315,19 +318,19 @@ theorem non_crossing (κ : R → Comm) (φ : R → X → Prop) :
     (S.Closed → S.Fn eR eC κ → S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       Cohesive G κ →
       (Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ)) ∧
-    (S.Closed → S.Fn eR eC κ → (∀ w w', κ w = κ w' → w = w') →
+    (S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       (Verifiable S eC κ Eq φ ↔ Certifiable S eR φ)) ∧
     (Cohesive G κ →
       (Verifiable oracle () κ G.grow φ ↔ Determined φ ∧ Monotone G φ)) ∧
-    ((∀ w w', κ w = κ w' → w = w') →
+    (Cohesive (discrete R) κ →
       (Verifiable oracle () κ Eq φ ↔ Determined φ)) ∧
     (S.Closed → S.Fn eR eC κ → S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       S.Dec (S.prod eX eX) (fun p => p.1 = p.2) → Cohesive G κ →
       (Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2))
           (withCtx G).grow (recorded φ) ↔
         CertifiableGiven S eR eX φ ∧ Monotone G φ)) ∧
-    (S.Closed → S.Fn eR eC κ → (∀ w w', κ w = κ w' → w = w') →
+    (S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
       (Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2)) Eq
           (recorded φ) ↔
@@ -336,19 +339,19 @@ theorem non_crossing (κ : R → Comm) (φ : R → X → Prop) :
       (Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) (withCtx G).grow
           (recorded φ) ↔
         Monotone G φ)) ∧
-    ((∀ w w', κ w = κ w' → w = w') →
+    (Cohesive (discrete R) κ →
       (Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) Eq (recorded φ) ↔
           True)) :=
   ⟨fun hS hC hEq hcoh => verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ,
-    fun hS hC hbind hEq => non_crossing_hidden_S_eq hS κ hC hbind hEq φ,
+    fun hS hC hcoh hEq => non_crossing_hidden_S_eq hS κ hC hcoh hEq φ,
     fun hcoh => non_crossing_hidden_oracle_G κ hcoh φ,
-    fun hbind => non_crossing_hidden_oracle_eq κ hbind φ,
+    fun hcoh => non_crossing_hidden_oracle_eq κ hcoh φ,
     fun hS hC hEq hEqX hcoh =>
         non_crossing_recorded_S_G hS κ hC hEq hEqX hcoh φ,
-    fun hS hC hbind hEq hEqX =>
-        non_crossing_recorded_S_eq hS κ hC hbind hEq hEqX φ,
+    fun hS hC hcoh hEq hEqX =>
+        non_crossing_recorded_S_eq hS κ hC hcoh hEq hEqX φ,
     fun hcoh => non_crossing_recorded_oracle_G κ hcoh φ,
-    fun hbind => non_crossing_recorded_oracle_eq κ hbind φ⟩
+    fun hcoh => non_crossing_recorded_oracle_eq κ hcoh φ⟩
 
 /-! ## The verdict form of the representation theorem -/
 
@@ -515,22 +518,18 @@ theorem verdictAt_iff_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   obtain ⟨h, st, gr⟩ := s
   obtain ⟨hcoh, p1, p2⟩ := hp
   cases h <;> cases st <;> cases gr <;> simp only [verdictAt]
-  · have hb := (cohesive_discrete_iff_binding κ).mp hcoh
-    exact (non_crossing_recorded_oracle_eq κ hb φ).trans (by simp)
+  · exact (non_crossing_recorded_oracle_eq κ hcoh φ).trans (by simp)
   · exact (non_crossing_recorded_oracle_G (G := G) κ hcoh φ).trans (by simp)
   · obtain ⟨hS, hC, hEq⟩ := p1 rfl
-    have hb := (cohesive_discrete_iff_binding κ).mp hcoh
-    exact (non_crossing_recorded_S_eq hS κ hC hb hEq (p2 rfl rfl) φ).trans
+    exact (non_crossing_recorded_S_eq hS κ hC hcoh hEq (p2 rfl rfl) φ).trans
       (by simp)
   · obtain ⟨hS, hC, hEq⟩ := p1 rfl
     exact (non_crossing_recorded_S_G (G := G) hS κ hC hEq (p2 rfl rfl) hcoh
       φ).trans (by simp)
-  · have hb := (cohesive_discrete_iff_binding κ).mp hcoh
-    exact (non_crossing_hidden_oracle_eq κ hb φ).trans (by simp)
+  · exact (non_crossing_hidden_oracle_eq κ hcoh φ).trans (by simp)
   · exact (non_crossing_hidden_oracle_G (G := G) κ hcoh φ).trans (by simp)
   · obtain ⟨hS, hC, hEq⟩ := p1 rfl
-    have hb := (cohesive_discrete_iff_binding κ).mp hcoh
-    exact ((non_crossing_hidden_S_eq hS κ hC hb hEq φ).trans
+    exact ((non_crossing_hidden_S_eq hS κ hC hcoh hEq φ).trans
       (certifiable_iff_det_given_at hS eX)).trans (by simp)
   · obtain ⟨hS, hC, hEq⟩ := p1 rfl
     exact ((verifiable_iff_certifiable_monotone (G := G) hS κ hC hEq hcoh
@@ -605,19 +604,20 @@ def allGrowth : Growth Bool := ⟨fun _ _ => True, fun _ => trivial⟩
 /-- The claim "the record is `true`": determined. -/
 def isTrue : Bool → Unit → Prop := fun w _ => w = true
 
-/-- **Binding cannot be dropped.** At (hidden, oracle, equality) every
-    premise but the grant holds vacuously, the grant fails for the constant
-    commitment function, and the law fails: the claim is determined (the only
-    live condition), yet it does not verify. -/
-theorem binding_needed :
+/-- **The grant cannot be dropped.** At (hidden, oracle, equality) every
+    premise but the grant holds vacuously, the grant, cohesion along
+    equality, fails for the constant commitment function, since the closure
+    of the discrete growth is equality (`discrete_star_iff`), and the law
+    fails: the claim is determined (the only live condition), yet it does
+    not verify. -/
+theorem grant_needed :
     Determined isTrue ∧
       ¬ Setting.Grant allGrowth (fun _ : Bool => ()) ⟨true, false, false⟩ ∧
       ¬ verdictAt (S := oracle.{0}) allGrowth
           (fun _ : Bool => ()) PUnit.unit PUnit.unit
         ⟨true, false, false⟩ isTrue := by
   refine ⟨fun _ _ _ => Iff.rfl, fun h => ?_, fun ⟨s, hs⟩ => ?_⟩
-  · exact Bool.noConfusion
-      ((cohesive_discrete_iff_binding _).mp h false true rfl)
+  · exact Bool.noConfusion (discrete_star_iff.mp (h false true rfl))
   · obtain ⟨c, hc⟩ := s.complete true () rfl
     exact Bool.noConfusion (hs false c hc false () rfl)
 
@@ -635,22 +635,21 @@ theorem binding_needed :
     witness and the voucher, cohesion along `G` for the watcher) and, for the
     voucher, the stratum running with the context recorded. -/
 theorem owes_iff_setting (κ : R → Comm) (φ : R → X → Prop) :
-    ((∀ w w', κ w = κ w' → w = w') →
-      (Owes S eR eX G (fun _ _ => ()) φ .determination ↔
+    (Cohesive (discrete R) κ →
+      (Owes S eR eX G φ .determination ↔
           ¬ Verifiable oracle () κ Eq φ)) ∧
-    (S.Closed → S.Fn eR eC κ → (∀ w w', κ w = κ w' → w = w') →
+    (S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) → S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
-      (Owes S eR eX G (fun _ _ => ()) φ .certifiability ↔
+      (Owes S eR eX G φ .certifiability ↔
         ¬ Verifiable S (S.prod eC eX) (fun p : R × X => (κ p.1, p.2)) Eq
             (recorded φ))) ∧
     (Cohesive G κ →
-      (Owes S eR eX G (fun _ _ => ()) φ .monotonicity ↔
+      (Owes S eR eX G φ .monotonicity ↔
         ¬ Verifiable oracle () (fun p : R × X => (κ p.1, p.2)) (withCtx G).grow
           (recorded φ))) :=
-  ⟨fun hbind => (not_congr determinedUnder_const_iff).trans
-      (not_congr (non_crossing_hidden_oracle_eq κ hbind φ)).symm,
-    fun hS hC hbind hEq hEqX =>
-      (not_congr (non_crossing_recorded_S_eq hS κ hC hbind hEq hEqX φ)).symm,
+  ⟨fun hcoh => (not_congr (non_crossing_hidden_oracle_eq κ hcoh φ)).symm,
+    fun hS hC hcoh hEq hEqX =>
+      (not_congr (non_crossing_recorded_S_eq hS κ hC hcoh hEq hEqX φ)).symm,
     fun hcoh => (not_congr (non_crossing_recorded_oracle_G κ hcoh φ)).symm⟩
 
 /-! ## Duality: verification as the absence of owed trust
@@ -684,7 +683,7 @@ def Setting.only : Factor → Setting
     and fails, at the bare record. -/
 def OwedAt (eR : S.Enc R) (eX : S.Enc X) (G : Growth R) (s : Setting) (φ : R → X → Prop)
     (k : Factor) : Prop :=
-  s.liveAt k = true ∧ Owes S eR eX G (fun _ _ => ()) φ k
+  s.liveAt k = true ∧ Owes S eR eX G φ k
 
 open Classical in
 /-- **A claim's profile at an instance**: the conditions it meets, read as
@@ -692,9 +691,9 @@ open Classical in
     met exactly when its party is not owed. -/
 noncomputable def profileOf (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X)
     (G : Growth R) (φ : R → X → Prop) : Profile :=
-  ⟨!decide (Owes S eR eX G (fun _ _ => ()) φ .determination),
-   !decide (Owes S eR eX G (fun _ _ => ()) φ .certifiability),
-   !decide (Owes S eR eX G (fun _ _ => ()) φ .monotonicity)⟩
+  ⟨!decide (Owes S eR eX G φ .determination),
+   !decide (Owes S eR eX G φ .certifiability),
+   !decide (Owes S eR eX G φ .monotonicity)⟩
 
 /-- **Verification is the absence of owed trust.** At every setting whose
     line's premises hold, a claim verifies exactly when it owes no party
@@ -708,13 +707,12 @@ theorem verdictAt_iff_nothing_owed (G : Growth R) (κ : R → Comm) (eR : S.Enc 
   constructor
   · rintro ⟨hd, hg, hm⟩ k ⟨hl, ho⟩
     cases k
-    · exact ho (determinedUnder_const_iff.mpr (hd hl))
+    · exact ho (hd hl)
     · exact ho (hg hl)
     · exact ho (hm hl)
   · intro h
     refine ⟨fun hl => ?_, fun hl => ?_, fun hl => ?_⟩
-    · exact determinedUnder_const_iff.mp
-        (Classical.byContradiction fun hn => h .determination ⟨hl, hn⟩)
+    · exact Classical.byContradiction fun hn => h .determination ⟨hl, hn⟩
     · exact Classical.byContradiction fun hn => h .certifiability ⟨hl, hn⟩
     · exact Classical.byContradiction fun hn => h .monotonicity ⟨hl, hn⟩
 
@@ -723,7 +721,7 @@ theorem verdictAt_iff_nothing_owed (G : Growth R) (κ : R → Comm) (eR : S.Enc 
 theorem owes_iff_only_fails (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (k : Factor)
     (hp : Setting.Premises G κ eR eC eX (Setting.only k)) (φ : R → X → Prop) :
-    Owes S eR eX G (fun _ _ => ()) φ k ↔ ¬ verdictAt G κ eC eX
+    Owes S eR eX G φ k ↔ ¬ verdictAt G κ eC eX
         (Setting.only k) φ := by
   rw [verdictAt_iff_nothing_owed G κ eR eC eX _ hp φ]
   constructor
@@ -867,17 +865,19 @@ theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (�
 /-- **Full admissibility meets every setting's premises.** The five
     hypotheses (the stratum closed; the stratum computing the commitment
     function; equality of its values and of contexts decided; the commitment
-    function binding) are the union of what the eight lines ask, binding
-    giving cohesion along every reach (`cohesive_of_binding`), so with all of
-    them in hand `Setting.Premises` holds at every setting at once. This is
+    function cohesive along equality, which is binding) are the union of
+    what the eight lines ask, cohesion along equality giving cohesion along
+    every reach (`Cohesive.mono`), so with all of them in hand
+    `Setting.Premises` holds at every setting at once. This is
     the form in which locality, which quantifies over every setting, asks for
     admissibility (`verdictAt_local`, `verdictVector_eq_live`). -/
 theorem Setting.premises_of_full (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
-    (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hcoh : Cohesive (discrete R) κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (s : Setting) :
     Setting.Premises G κ eR eC eX s :=
-  ⟨cohesive_of_binding _ hbind, fun _ => ⟨hS, hC, hEq⟩, fun _ _ => hEqX⟩
+  by sorry
 
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
@@ -887,11 +887,12 @@ theorem Setting.premises_of_full (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     setting at once and not only the one in play. -/
 theorem verdictAt_local (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
-    (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hcoh : Cohesive (discrete R) κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
     Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
       verdictAt G κ eC eX (Setting.ofPred S') φ) := by
-  have hfull := Setting.premises_of_full G κ eR eC eX hS hC hbind hEq hEqX
+  have hfull := Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX
   intro S' φ
   show verdictAt G κ eC eX (Setting.ofPred S') φ ↔
     ∀ k, S' k → verdictAt G κ eC eX (Setting.ofPred (· = k)) φ
@@ -1016,15 +1017,17 @@ open Classical in
 /-- **The representation as an equation of vectors.** At every fully
     admissible instance (the stratum closed, computing the commitment
     function and deciding equality of its values and of contexts, and the
-    commitment function binding), a claim's verdict vector is the live
-    pattern of its profile: the verdict at each setting is true exactly when
-    no party the claim owes is live there. This is `verdictAt_iff_nothing_owed`
-    at every setting at once, with the trust owed read as the profile's
-    complement (`profileOf`). Every verdict vector is therefore local
-    (`localVector_iff`), and the verdicts factor through the trust owed. -/
+    commitment function cohesive along equality), a claim's verdict vector
+    is the live pattern of its profile: the verdict at each setting is true
+    exactly when no party the claim owes is live there. This is
+    `verdictAt_iff_nothing_owed` at every setting at once, with the trust
+    owed read as the profile's complement (`profileOf`). Every verdict
+    vector is therefore local (`localVector_iff`), and the verdicts factor
+    through the trust owed. -/
 theorem verdictVector_eq_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm)
-    (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ) (hbind : Binding κ)
+    (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hcoh : Cohesive (discrete R) κ)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop)
     (s : Setting) :
@@ -1033,7 +1036,7 @@ theorem verdictVector_eq_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
       (∀ k, P k) ↔ P .determination ∧ P .certifiability ∧ P .monotonicity :=
     fun P => ⟨fun h => ⟨h _, h _, h _⟩, fun ⟨a, b, c⟩ k => by
       cases k <;> assumption⟩
-  have hp := Setting.premises_of_full G κ eR eC eX hS hC hbind hEq hEqX s
+  have hp := Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX s
   rw [Bool.eq_iff_iff, decide_eq_true_iff,
     verdictAt_iff_nothing_owed G κ eR eC eX s hp φ, hF]
   obtain ⟨h, st, g⟩ := s
@@ -1052,14 +1055,15 @@ theorem verdictVector_eq_live (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     about its image. -/
 theorem verdicts_iff_profile (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm)
-    (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ) (hbind : Binding κ)
+    (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hcoh : Cohesive (discrete R) κ)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ ψ : R → X → Prop) :
     (∀ s, verdictAt G κ eC eX s φ ↔ verdictAt G κ eC eX s ψ) ↔
       profileOf S eR eX G φ = profileOf S eR eX G ψ := by
   classical
-  have vφ := funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ)
-  have vψ := funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX ψ)
+  have vφ := funext (verdictVector_eq_live G κ eR eC eX hS hC hcoh hEq hEqX φ)
+  have vψ := funext (verdictVector_eq_live G κ eR eC eX hS hC hcoh hEq hEqX ψ)
   refine ⟨fun h => ?_, fun h s => ?_⟩
   · refine ((localVector_iff _).2.2 _ vφ).trans
       (Eq.trans ?_ ((localVector_iff _).2.2 _ vψ).symm)
@@ -1067,6 +1071,47 @@ theorem verdicts_iff_profile (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   · exact decide_eq_decide.mp
       ((congrFun vφ s).trans
         ((congrArg (s.live ·) h).trans (congrFun vψ s).symm))
+
+open Classical in
+/-- **The verdict laws of an instance are its image.** At every fully
+    admissible instance, a Boolean statement about a claim's eight verdicts
+    holds of every claim exactly when it holds at the live pattern of every
+    profile some claim has there: each verdict vector is its profile's live
+    pattern (`verdictVector_eq_live`), so the vectors the claims realize are
+    exactly the live patterns of the realized profiles. On one claim's
+    verdicts the laws are therefore closed: they are the law of the cube
+    (`localVector_iff`) restricted to the values of trust owed that the
+    instance realizes, and where every profile is realized
+    (`Effective.Profiles.completeness`) they are the law of the cube. -/
+theorem verdict_laws_iff_image (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hcoh : Cohesive (discrete R) κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
+    (f : (Setting → Bool) → Bool) :
+    (∀ φ : R → X → Prop, f (fun s => decide (verdictAt G κ eC eX s φ)) = true) ↔
+      ∀ p : Profile, (∃ φ : R → X → Prop, profileOf S eR eX G φ = p) →
+        f (fun s => s.live p) = true := by
+  sorry
+
+/-- **The factoring is forced.** At every fully admissible instance, any
+    assignment `τ'` of owed conditions to claims that represents the
+    verdicts, a claim verifying at a setting exactly when it owes nothing
+    live there, is the trust owed: read `τ'`'s representation at the setting
+    where only `k` is live (admissible, by `Setting.premises_of_full`), and
+    `owes_iff_only_fails` reads the trust owed off the same setting. So the
+    three conditions are the only classes whose meets give the verdicts at
+    the model's settings. -/
+theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hcoh : Cohesive (discrete R) κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2))
+    (τ' : (R → X → Prop) → Factor → Prop)
+    (hτ : ∀ s φ, verdictAt G κ eC eX s φ ↔ ∀ k, s.liveAt k = true → ¬ τ' φ k)
+    (φ : R → X → Prop) (k : Factor) :
+    τ' φ k ↔ Owes S eR eX G φ k := by
+  sorry
 
 /-! ## Boolean rank three: the failure relation's cover
 

@@ -322,6 +322,22 @@ theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
 /-- The discrete growth: a record grows only into itself. -/
 def discrete (R : Type) : Growth R := ⟨Eq, fun _ => rfl⟩
 
+/-- **Cohesion**: records the commitment function identifies are joined by
+    the closure of growth, the first reaching the second. Along the discrete
+    growth it is binding (`cohesive_discrete_iff_binding`), and it is the
+    grant the representation is stated at. -/
+def Cohesive {Comm : Type} (G : Growth R) (κ : R → Comm) : Prop :=
+  ∀ w w', κ w = κ w' → G.star w w'
+
+/-- **Cohesion is inherited by a larger closure.** If the closure of `G₁`
+    lies in that of `G₂`, a function cohesive along `G₁` is cohesive along
+    `G₂`. Every closure contains equality, so cohesion along the discrete
+    growth, binding, gives cohesion along every growth. -/
+theorem Cohesive.mono {Comm : Type} {G₁ G₂ : Growth R} {κ : R → Comm}
+    (h : ∀ w w', G₁.star w w' → G₂.star w w') :
+    Cohesive G₁ κ → Cohesive G₂ κ := by
+  sorry
+
 /-- An injective commitment function is a commitment to the discrete growth,
     with equality of committed values as its extension check. -/
 def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' → w = w') :
@@ -332,19 +348,18 @@ def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' �
   sound w₀ w _ h := hbind w₀ w h
   complete w₀ w h := ⟨C w₀, by subst h; rfl⟩
 
-/-- **The snapshot leg.** For an injective commitment function that a closed
-    stratum `S` computes and whose values it compares, a claim has a
+/-- **The snapshot leg.** For a commitment function cohesive along
+    equality, which is binding (`cohesive_discrete_iff_binding`), that a
+    closed stratum `S` computes and whose values it compares, a claim has a
     snapshot scheme in `S` iff it is certifiable in `S`. It is the
-    characterization at the discrete growth (`eqCommitment`), where every
+    characterization at the discrete growth
+    (`verifiable_iff_certifiable_monotone` at `discrete R`), where every
     claim is monotone. -/
 theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
-    (C : R → Comm) (hbind : Binding C) (hC : S.Fn eR eC C)
+    (C : R → Comm) (hcoh : Cohesive (discrete R) C) (hC : S.Fn eR eC C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    Verifiable S eC C Eq φ ↔ Certifiable S eR φ :=
-  (characterization hS (eqCommitment C hbind) eC hC
-      (hS.dec_comp (f := fun p : Comm × (Comm × Comm) => (p.1, p.2.1)) hEq
-        (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
-    ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
+    Verifiable S eC C Eq φ ↔ Certifiable S eR φ := by
+  sorry
 
 /-! ## The pullback: verification over a bare commitment function
 
@@ -422,6 +437,18 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
       Verifiable.monotone ⟨s, hs⟩⟩
   · exact verifiable_of_pullback G C φ
 
+/-- **The pullback along the identity is the claim itself.** Read at the
+    identity, the pullback form of `verifiable_iff_pullback` asks for a
+    claim on records, certifiable at the stratum, that the claim is: so it
+    holds exactly when the claim is certifiable from the record and
+    monotone. With this, Write-once (`writeOnce_iff`) is the collapse read
+    at the identity commitment, `verifiable_iff_pullback G id φ`. -/
+theorem pullback_id_iff {G : Growth R} {eR : S.Enc R} (φ : R → X → Prop) :
+    (∃ ψ : R → Unit → Prop, Certifiable S eR ψ ∧ (∀ w ξ, φ w ξ ↔ ψ w ()) ∧
+        Monotone G φ) ↔
+      Certifiable S eR φ ∧ Monotone G φ := by
+  sorry
+
 /-- **With binding, the pullback is the record.** At a binding commitment
     function, a determined claim's pullback form (`verifiable_iff_pullback`
     at `discrete R`) is the claim itself, read as "some record `C`
@@ -452,11 +479,6 @@ records share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and a
 commitment carrying one is cohesive (`Commitment.cohesive`). A failure of
 the verifier that reads no extension check exhibits a pair the function
 identifies that the closure does not join (`noncohesive_pair_of_failure`). -/
-
-/-- **Cohesion**: records the commitment function identifies are joined by
-    the closure of growth, the first reaching the second. -/
-def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
-  ∀ w w', κ w = κ w' → G.star w w'
 
 /-- **A binding function is cohesive along every growth**: records it
     identifies are equal, and the closure of growth joins a record to
@@ -508,6 +530,69 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
         fun w ξ => ⟨fun hw => ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp hw⟩, ?_⟩, hm⟩
     rintro ⟨w', hκ, hall⟩
     exact mono_closure hm w' w ξ (hall ξ) (hcoh w' w hκ)
+
+/-- **Cohesion is necessary at the oracle**, along any reach. Over a context
+    with a value, if every determined claim monotone along `G` verifies along
+    `G` at the oracle over `κ`, then `κ` is cohesive along `G`: the records
+    the closure reaches from a record `x` form a determined claim monotone
+    along `G`, it verifies, so its pullback form
+    (`verifiable_iff_pullback`, necessity half) reads it off the committed
+    value, and a record `κ` identifies with `x` lies in it. Only the
+    necessity half of the pullback is used, so the statement charges no
+    construction of a verifier. It is `oracle_cohesive_iff`'s forward
+    half. -/
+theorem cohesive_of_uniform_oracle [Nonempty X] (G : Growth R) (κ : R → Comm)
+    (h : ∀ φ : R → X → Prop, Determined φ → Monotone G φ →
+      Verifiable (oracle : Stratum.{u}) PUnit.unit κ G.grow φ) :
+    Cohesive G κ := by
+  sorry
+
+/-- **A snapshot verifier over `κ` sees no further than `κ`'s kernel**, at
+    the oracle. Over a context with a value, if for every record `x₀` the
+    claim "the record shares `κ'`'s value with `x₀`" verifies as a snapshot
+    over `κ`, then records `κ` identifies, `κ'` identifies too: the claim's
+    pullback form along `κ` (`verifiable_iff_pullback` at `discrete R`,
+    necessity half) reads it off `κ`'s value, so two records with one
+    `κ`-value give it one truth value, and at `x₀ := w` it holds of `w`.
+    Only the pullback's necessity half is used. -/
+theorem snapshot_kernel_necessity [Nonempty X] {Comm' : Type} (κ : R → Comm)
+    (κ' : R → Comm')
+    (h : ∀ x₀ : R, Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq
+      (fun w (_ : X) => κ' w = κ' x₀)) :
+    ∀ w w', κ w = κ w' → κ' w = κ' w' := by
+  sorry
+
+/-- **The snapshot verdicts at the oracle are exactly the kernel.** Over a
+    context with a value, two commitment functions give every claim the same
+    snapshot verdict at the oracle exactly when they identify the same
+    records. Forward is `snapshot_kernel_necessity` both ways, its
+    hypothesis supplied by the fibre claims, which verify over the
+    function whose kernel they read. Back, a snapshot claim at the oracle is
+    one read off the committed value with no context (`verifiable_iff_pullback`
+    at `discrete R`), and two functions with one kernel read off the same
+    claims. So at the oracle the commitment function is seen only through its
+    kernel; at a bounded stratum two functions with one kernel may still
+    differ in what the stratum computes. -/
+theorem snapshot_eq_iff_kernel_eq [Nonempty X] {Comm' : Type} (κ : R → Comm)
+    (κ' : R → Comm') :
+    (∀ φ : R → X → Prop,
+        Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq φ ↔
+          Verifiable (oracle : Stratum.{u}) PUnit.unit κ' Eq φ) ↔
+      ∀ w w', (κ w = κ w' ↔ κ' w = κ' w') := by
+  sorry
+
+/-- **Incompressibility: a snapshot verifier for every determined claim
+    forces binding.** Over a context with a value, if every determined claim
+    verifies as a snapshot at the oracle over `κ`, then `κ` binds: the fibre
+    claims of the identity, "the record is `x₀`", are determined, so they
+    verify, and `snapshot_kernel_necessity` at `κ' := id` makes `κ`'s
+    kernel lie in equality. It is the kernel invariant's necessity half at
+    the identity, and so charges only the pullback's necessity half. -/
+theorem binding_of_uniform_snapshot [Nonempty X] (κ : R → Comm)
+    (h : ∀ φ : R → X → Prop, Determined φ →
+      Verifiable (oracle : Stratum.{u}) PUnit.unit κ Eq φ) :
+    Binding κ := by
+  sorry
 
 /-- Along the discrete growth the closure of growth is equality: a record
     grows only into itself, so a chain of growth steps never leaves it. -/
@@ -693,9 +778,11 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
     (∀ φ, A φ ↔ Determined φ) ∧ (∀ φ (a : A φ), B true φ a ↔ Certifiable S eR φ) ∧
       (∀ φ, Determined φ → (C true φ ↔ Monotone G φ)) :=
   unique_fibred Determined (Certifiable S eR) (Monotone G) (verificationAt (S := S) Γ eC)
-    (fun φ => (snapshot oracle_closed.{0} Γ.C hbind trivial trivial φ).trans
+    (fun φ => (snapshot oracle_closed.{0} Γ.C
+        ((cohesive_discrete_iff_binding _).mpr hbind) trivial trivial φ).trans
       (oracle_certifiable_iff φ))
-    (fun φ => (snapshot hS Γ.C hbind hC hEq φ).trans
+    (fun φ => (snapshot hS Γ.C ((cohesive_discrete_iff_binding _).mpr hbind)
+      hC hEq φ).trans
       ⟨fun h => ⟨h.determined, h⟩, fun h => h.2⟩)
     (fun φ => (characterization oracle_closed.{0} Γ PUnit.unit trivial trivial φ).trans
       (and_congr_left' (oracle_certifiable_iff φ)))

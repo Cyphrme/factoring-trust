@@ -21,11 +21,12 @@ the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
 `ξ`. The context recorded is itself a design, the identity
 `o := fun _ ξ => ξ`: `designGrowth G o` then relates the same pairs as
 `withCtx G`, since growth is reflexive, and `recorded φ` is `φ`'s factor.
-`Owes` matches this exactly: the witness at `o` is the failure of the
-oracle/equality line at `o` (`owes_witness_iff`), and the voucher and the
-watcher do not depend on the design, so they are the bare record's recorded
-lines. So `owes_iff_setting` holds at every design, and the statements of
-`Core.Owed.NonCrossing`, made at the bare record, lose no generality.
+Trust owed under a design, `OwesUnder`, matches this exactly: the witness
+at `o` is the failure of the oracle/equality line at `o`
+(`owes_witness_iff`), and the voucher and the watcher do not depend on the
+design, so they are the bare record's recorded lines. So `owes_iff_setting`
+holds at every design, and the statements of `Core.Owed.NonCrossing`, made
+at the bare record, lose no generality.
 
 **The conditions.**
 * The equality lines need an injective commitment function on the designed
@@ -130,10 +131,11 @@ theorem design_S_Eq (hS : S.Closed) {o : R → X → D} {Comm : Type}
     (hbind : ∀ p q, C p = C q → p = q) (hC : S.Fn (S.prod eR eD) eC C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     VerifiableUnder S eC C Eq o φ ↔ CertifiableUnder S eR eD o φ := by
+  have hcoh := (cohesive_discrete_iff_binding C).mpr hbind
   refine ⟨fun ⟨ψ, hf, hv⟩ => certifiableUnder_iff_factors.mpr
-    ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hbind hEq ψ).mp hv⟩, fun hc => ?_⟩
+    ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mp hv⟩, fun hc => ?_⟩
   obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-  exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hbind hEq ψ).mpr hc⟩
+  exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mpr hc⟩
 
 /-- The oracle, growth: determined under the design and monotone, over a
     commitment function on the designed record cohesive along the designed
@@ -158,7 +160,9 @@ theorem design_oracle_Eq {o : R → X → D} {Comm : Type} (C : R × D → Comm)
     VerifiableUnder oracle () C Eq o φ ↔ DeterminedUnder o φ :=
   ⟨fun ⟨ψ, hf, _⟩ => determinedUnder_iff_factors.mpr ⟨ψ, hf⟩,
     fun hd => let ⟨ψ, hf⟩ := determinedUnder_iff_factors.mp hd
-      ⟨ψ, hf, (non_crossing_hidden_oracle_eq C hbind ψ).mpr (unit_determined ψ)⟩⟩
+      ⟨ψ, hf, (non_crossing_hidden_oracle_eq C
+        ((cohesive_discrete_iff_binding C).mpr hbind) ψ).mpr
+          (unit_determined ψ)⟩⟩
 
 /-- **The witness under any design** is the failure of the oracle/equality
     line read over that design's record; at the constant design it is
@@ -166,7 +170,8 @@ theorem design_oracle_Eq {o : R → X → D} {Comm : Type} (C : R × D → Comm)
     depend on the design, so they are the bare record's recorded lines. -/
 theorem owes_witness_iff {G : Growth R} {o : R → X → D} {eR : S.Enc R} {eX : S.Enc X}
     {Comm : Type} (C : R × D → Comm) (hbind : ∀ p q, C p = C q → p = q) (φ : R → X → Prop) :
-    Owes S eR eX G o φ .determination ↔ ¬ VerifiableUnder oracle () C Eq o φ :=
+    OwesUnder S eR eX G o φ .determination ↔
+      ¬ VerifiableUnder oracle () C Eq o φ :=
   not_congr (design_oracle_Eq C hbind φ).symm
 
 end Factoring

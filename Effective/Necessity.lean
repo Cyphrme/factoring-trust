@@ -59,7 +59,8 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
       ¬ Factoring.Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
   refine ⟨Factoring.absenceClaim Context e, ?_, ?_⟩
   · exact (Factoring.snapshot computable_closed idCommitment.C
-      (prefix_commitment_binds idCommitment) idCommitment_C_computable
+      ((Factoring.cohesive_discrete_iff_binding _).mpr
+        (prefix_commitment_binds idCommitment)) idCommitment_C_computable
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
       ⟨Unit, inferInstance, fun w _ => e ∉ w, ComputablePred.not (entryMemComputable e),
         fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩

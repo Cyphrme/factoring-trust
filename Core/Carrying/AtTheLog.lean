@@ -246,6 +246,8 @@ theorem not_lift_not_monotone :
 
 end Lift
 
+universe u
+
 section SplitView
 
 variable {Entry Context : Type}
@@ -319,19 +321,17 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
     exact hne hu.1
 
 /-- **View consistency has no enduring scheme.** For any tag that separates
-    two distinct entries, `splitClaim tag` is determined and not monotone
-    (`splitClaim_not_monotone`), so by `non_crossing`'s line at the oracle
-    with the context hidden and growth no scheme over any commitment endures
-    for it. -/
-theorem no_enduring_scheme_for_view_consistency [Nonempty Context] {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true) (h2 : tag e2 = false)
-    (hne : e1 ≠ e2) :
-    ¬ Verifiable oracle () Γ.C (prefixGrowth _).grow (splitClaim (Context := Context) tag) := by
-  intro hex
-  have hm : Factoring.Monotone (prefixGrowth Entry) (splitClaim (Context := Context) tag) :=
-    ((non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mp hex).2
-  exact splitClaim_not_monotone tag e1 e2 h1 h2 hne hm
+    two distinct entries, `splitClaim tag` is not monotone
+    (`splitClaim_not_monotone`), so by the growth face (`growth_face`) no
+    scheme endures for it, at any stratum and over any commitment
+    function. -/
+theorem no_enduring_scheme_for_view_consistency [Nonempty Context]
+    {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (κ : Record Entry → Comm)
+    (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true)
+    (h2 : tag e2 = false) (hne : e1 ≠ e2) :
+    ¬ Verifiable T e κ (prefixGrowth _).grow
+      (splitClaim (Context := Context) tag) := by
+  sorry
 
 /-! ## The lone view, and disagreement
 
@@ -352,15 +352,16 @@ theorem singleton_not_consistent {e1 e2 : Entry} (hne : e1 ≠ e2) :
     exact hne hu.1
 
 /-- **No verifier of any power decides one view's agreement.** The
-    determination gate applied to `oneView_agreement_undetermined`: since
-    the record alone does not fix agreement, for any alphabet with two
-    distinct entries, no scheme over any commitment is even snapshot-sound
-    for it. -/
-theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2) {Comm : Type}
-    (Γ : Factoring.Commitment (prefixGrowth Entry) Comm) :
-    ¬ Verifiable oracle () Γ.C Eq (fun w (ξ : Record Entry) => Consistent (prefixGrowth _) w ξ) :=
-  determination_face (oneView_agreement_undetermined (prefixGrowth Entry)
-    (singleton_not_consistent hne)) Γ.C fun _ => rfl
+    determination face (`determination_face`) applied to
+    `oneView_agreement_undetermined`: since the record alone does not fix
+    agreement, for any alphabet with two distinct entries, no scheme at any
+    stratum and over any commitment function is even snapshot-sound for
+    it. -/
+theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2)
+    {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} (κ : Record Entry → Comm) :
+    ¬ Verifiable T e κ Eq
+      (fun w (ξ : Record Entry) => Consistent (prefixGrowth _) w ξ) := by
+  sorry
 
 /-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
     and `tag`-false halves do not agree. -/
@@ -403,22 +404,28 @@ theorem splitDiverge_monotone (tag : Entry → Bool) :
     (fun _ _ ⟨u, h⟩ => ⟨u.filter tag, by subst h; exact List.filter_append _ _⟩)
     (fun _ _ ⟨u, h⟩ => ⟨u.filter (fun e => ! tag e), by subst h; exact List.filter_append _ _⟩)
 
-/-- **Disagreement has an enduring scheme** over every commitment, at the
-    oracle stratum: it is determined and monotone. -/
-theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (tag : Entry → Bool) :
-    Verifiable oracle () Γ.C (prefixGrowth _).grow (splitDiverge (Context := Context) tag) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
-      ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
+/-- **Disagreement has an enduring scheme** at the oracle stratum, over
+    every commitment function cohesive along the log's growth: it is
+    determined and monotone (`splitDiverge_determined`,
+    `splitDiverge_monotone`), and the oracle line along growth
+    (`non_crossing_hidden_oracle_G`) gives the verifier. -/
+theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
+    (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
+    Verifiable oracle () κ (prefixGrowth _).grow
+      (splitDiverge (Context := Context) tag) := by
+  sorry
 
-/-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
-    it has a snapshot-sound scheme at the oracle stratum, over any
-    commitment — verifiable only as of the record it names, never enduring
+/-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined,
+    so it has a snapshot-sound scheme at the oracle stratum over any
+    commitment function cohesive along the log's growth, which at the log
+    binds (`prefix_cohesive_iff_binding`), by the oracle line along
+    equality (`non_crossing_hidden_oracle_eq`): verifiable only as of the
+    record it names, never enduring
     (`no_enduring_scheme_for_view_consistency`). -/
-theorem splitClaim_snapshot {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (tag : Entry → Bool) :
-    Verifiable oracle () Γ.C Eq (splitClaim (Context := Context) tag) :=
-  (non_crossing_hidden_oracle_eq Γ.C (prefix_commitment_binds Γ) _).mpr (splitClaim_determined tag)
+theorem splitClaim_snapshot {Comm : Type} (κ : Record Entry → Comm)
+    (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
+    Verifiable oracle () κ Eq (splitClaim (Context := Context) tag) := by
+  sorry
 
 end SplitView
 

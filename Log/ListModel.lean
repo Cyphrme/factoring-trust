@@ -61,7 +61,8 @@ theorem characterization_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Ent
     that prefix growth forces on every commitment (`prefix_commitment_binds`). -/
 theorem snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm) (φ : Claim Entry Context) :
     Verifiable oracle () Γ.C Eq φ ↔ Determined φ :=
-  (snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
+  (snapshot (eR := ()) oracle_closed Γ.C
+    ((cohesive_discrete_iff_binding _).mpr (prefix_commitment_binds Γ))
     trivial trivial φ).trans (oracle_certifiable_iff φ)
 
 /-- The anchor construction, packaged: the converse direction of
@@ -282,7 +283,8 @@ example :
   ⟨oneView_agreement_undetermined (prefixGrowth Bool)
       (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
     splitDiverge_determined id, splitDiverge_monotone id,
-    divergence_enduring (idCommitment (Entry := Bool)) id⟩
+    divergence_enduring (idCommitment (Entry := Bool)).C idCommitment.cohesive
+      id⟩
 
 end Instances
 

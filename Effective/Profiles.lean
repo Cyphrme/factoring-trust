@@ -382,7 +382,8 @@ theorem profile_minimal_sufficient :
   have hvp := verdicts_iff_profile (S := computable) (prefixGrowth Entry)
     (idCommitment (Entry := Entry)).C inferInstance inferInstance
     (inferInstance : Primcodable Bool) computable_closed
-    idCommitment_C_computable (fun _ _ h => h)
+    idCommitment_C_computable
+    ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
     (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) φ ψ
   have hprof : profileOf computable inferInstance
@@ -397,7 +398,7 @@ theorem profile_minimal_sufficient :
         (Monotone (prefixGrowth Entry) φ ↔
           Monotone (prefixGrowth Entry) ψ)) := by
     classical
-    simp [profileOf, Owes, determinedUnder_const_iff]
+    simp [profileOf, Owes]
   refine Iff.trans ?_ hprof
   refine Iff.trans ?_ hvp
   refine ⟨fun h s => ?_, fun h =>
@@ -430,7 +431,7 @@ theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     inferInstance inferInstance (inferInstance : Primcodable Bool) s
     (Setting.premises_of_full _ _ _ _ _ computable_closed
       idCommitment_C_computable
-      (fun _ _ h => h)
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
       (PrimrecPred.computablePred
         (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
       (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) s) φ
@@ -464,10 +465,10 @@ open Classical in
     (i) At every fully admissible instance, at any stratum and over any
     records, contexts, growth and commitment function (the stratum closed,
     computing the commitment function and deciding equality of its values
-    and of contexts, the commitment function binding), every claim's verdict
-    vector is local: it is the live pattern of the claim's profile
-    (`Factoring.verdictVector_eq_live`), and every live pattern is local
-    (`Factoring.localVector_iff`). (ii) At this instance, the computable
+    and of contexts, the commitment function cohesive along equality), every
+    claim's verdict vector is local: it is the live pattern of the claim's
+    profile (`Factoring.verdictVector_eq_live`), and every live pattern is
+    local (`Factoring.localVector_iff`). (ii) At this instance, the computable
     stratum over a log whose entries name programs, a vector is local
     exactly when some claim's verdict vector is that vector: every local
     vector is a profile's live pattern, every profile is some claim's
@@ -490,7 +491,7 @@ open Classical in
 theorem completeness :
     (∀ {R X Comm : Type} {S : Stratum.{u}} (G : Growth R) (κ : R → Comm)
       (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
-      S.Closed → S.Fn eR eC κ → Binding κ →
+      S.Closed → S.Fn eR eC κ → Cohesive (discrete R) κ →
       S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
       S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
       ∀ φ : R → X → Prop,
@@ -502,10 +503,10 @@ theorem completeness :
       (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
     fun φ => funext fun s => Bool.eq_iff_iff.2
       (by simpa using verdict_iff_live_prof φ s)
-  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_,
+  refine ⟨fun G κ eR eC eX hS hC hcoh hEq hEqX φ' => ?_,
     fun v => ⟨fun hv => ?_, ?_⟩⟩
   · exact (localVector_iff _).2.1.2
-      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ')⟩
+      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hcoh hEq hEqX φ')⟩
   · obtain ⟨p, rfl⟩ := ((localVector_iff v).2.1).1 hv
     obtain ⟨φ, hφ⟩ := prof_onto (Entry := Entry) p
     exact ⟨φ, (hlive φ).trans (by rw [hφ])⟩
@@ -605,11 +606,14 @@ theorem hidden_lines (φ : Claim Entry Bool) :
       (cohesive_of_binding _ fun _ _ h => h) φ).trans
       (by rw [cert_iff_det_given, and_assoc]),
     (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
-      (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
-      φ).trans cert_iff_det_given,
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h)
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) φ).trans
+      cert_iff_det_given,
     non_crossing_hidden_oracle_G idCommitment.C
         (cohesive_of_binding _ fun _ _ h => h) φ,
-    non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
+    non_crossing_hidden_oracle_eq idCommitment.C
+      ((cohesive_discrete_iff_binding _).mpr fun _ _ h => h) φ⟩
 
 /-- **The four hidden lines take exactly five verdict patterns.** Over the
     log, at the computable stratum and the oracle, along the growth and along
@@ -966,7 +970,8 @@ example : ∃ φ : ℕ → ℕ × Bool → Prop,
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
-example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : ∀ k, ¬ Factoring.OwesUnder Effective.computable
+    (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber (fun _ ξ => ξ.1 = 0) k
   | .determination => fun h => h fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]
   | .certifiability => fun h => h ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
@@ -976,7 +981,8 @@ example : ∀ k, ¬ Factoring.Owes Effective.computable (inferInstance : Primcod
   | .monotonicity => fun h => h fun _ _ _ h _ => h
 
 /-- Under the design that records nothing, the same claim owes a witness. -/
-example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable
+    (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
     (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.1 = 0) .determination :=
   fun h => absurd ((h 0 (0, true) (1, true) rfl).mp rfl) (by decide)
@@ -985,7 +991,7 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     records a function of the record and the number: the witness for what the
     domain cannot record is irreducible. -/
 example (D : Type) (d : ℕ × ℕ → D) :
-    Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth (fun w ξ => d (w, recNumber w ξ))
       (fun _ ξ => ξ.2 = true) .determination :=
   Factoring.record_all_least_owed counterGrowth recNumber d _ .determination
@@ -996,13 +1002,14 @@ example (D : Type) (d : ℕ × ℕ → D) :
     witness and nothing else, since a checker given the context decides it and
     growth cannot revoke it. Certifiability under the design fails for it, and
     still no voucher is owed. -/
-example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+example : Factoring.OwesUnder Effective.computable
+      (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .determination ∧
-    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .certifiability ∧
-    ¬ Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
+    ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
       (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
       (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) (fun _ ξ => ξ.2 = true) .monotonicity ∧
     ¬ Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
@@ -1023,7 +1030,8 @@ example : Factoring.Owes Effective.computable (inferInstance : Primcodable ℕ)
     every design: that some entry of the record diverges, with a bit the
     domain can record as context. -/
 example (D : Type) (d : Record ℕ × Bool → D) :
-    Factoring.Owes Effective.computable (inferInstance : Primcodable (Record ℕ))
+    Factoring.OwesUnder Effective.computable
+      (inferInstance : Primcodable (Record ℕ))
       (inferInstance : Primcodable Bool) (Factoring.prefixGrowth ℕ)
       (fun w ξ => d (w, (fun (_ : Record ℕ) (ξ : Bool) => ξ) w ξ))
       (fun w _ => ∃ e ∈ w, Effective.NonCertifiable.Diverges e) .certifiability := by
@@ -1039,7 +1047,8 @@ example (D : Type) (d : Record ℕ × Bool → D) :
 
 /-- Over the computable design that records the number, the claim that it is
     `0` is determined, so a checker given the context yields one reading the
-    designed record alone: `Owes` charges no voucher, and none is owed. -/
+    designed record alone: `OwesUnder` charges no voucher, and none is
+    owed. -/
 example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
   (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
