@@ -54,9 +54,6 @@ the voucher's:
 * **The voucher's repair** (`Effective.Pins`): the record pin repairs
   certifiability anchor by anchor and not uniformly, and certifiability has
   no best repair from either side (`Effective.NoBestRepair`).
-* **Certifiable claims are not closed under countable intersection**
-  (`Effective.NoBestRepair.iInter_member_not_certifiable`), as monotone
-  claims are under every intersection.
 * **The release instance** (`Effective.Release`): a closure whose payloads
   are terms of the calculus; Lemma L, typed full, stands on its seeds and
   is enduring, and a release whose test run reads the context stands
