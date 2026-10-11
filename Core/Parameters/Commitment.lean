@@ -426,7 +426,13 @@ theorem enduring_sound_or_distinguishable_collision {G : Growth R} {X W : Type}
     (hacc : Chk x₀ t ∧ preimageVC G κ (κ x₀) (κ x) (a, b))
     (hg : G.grow x x') (hfail : ¬ φ x' ξ) :
     (κ a = κ x₀ ∧ ¬ NbhdEq G a x₀) ∨ (κ b = κ x ∧ ¬ NbhdEq G b x) := by
-  sorry
+  obtain ⟨ht, h₀, h₁, hab⟩ := hacc
+  by_cases hA : NbhdEq G a x₀
+  · by_cases hB : NbhdEq G b x
+    · have hxb : G.grow x₀ x := (hB.1 x₀).mp ((hA.2 b).mp hab)
+      exact absurd (hm x x' _ (hm x₀ x _ ((hChk x₀ ξ).mpr ⟨t, ht⟩) hxb) hg) hfail
+    · exact Or.inr ⟨h₁, hB⟩
+  · exact Or.inl ⟨h₀, hA⟩
 
 /-- The commitment the reduction buys: every obligation `Commitment` imposes is
     *derived* from the single hypothesis `hnc`, none assumed of `Cw` separately.
