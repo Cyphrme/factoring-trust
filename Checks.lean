@@ -89,8 +89,9 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`unique_fibred`).
 * *the first grant*: the deployed commitment function is cohesive along the
   reach (`Cohesive`, at a setting `Setting.Grant`), which at equality is
-  binding (`cohesive_discrete_iff_binding`) and at the log is binding and
-  carrying an exact extension check alike (`prefix_cohesive_iff_binding`).
+  binding (`cohesive_discrete_iff_binding`), and binding at the log, which
+  is equivalent to carrying an exact extension check
+  (`prefix_cohesive_iff_binding`).
   A commitment, whose extension check is exact, supplies it
   (`Commitment.cohesive`); such a check exists exactly when the commitment
   function identifies only neighbourhood-equivalent records

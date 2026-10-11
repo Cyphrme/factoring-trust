@@ -19,8 +19,8 @@ Verifiable claims are closed under the connectives of finite observation
 * under `∨`, at every stratum whose checkers combine into one accepting
   either part's certificate (`CertifiableOr`). `Stratum` encodes pairs but
   not sums, so `Stratum.Closed` does not give this; it restricts the stratum
-  as the premises of admissibility do, and the oracle (`oracle_certifiableOr`)
-  and the computable stratum meet it;
+  as the verifier's running clauses do (`Setting.Runs`), and the oracle
+  (`oracle_certifiableOr`) and the computable stratum meet it;
 * under existential image along a relation on records that the stratum
   decides and that is up-closed in its target, the record the image is read
   at: the image of a certifiable claim is verifiable, monotone or not, since
@@ -216,9 +216,10 @@ end Certifiability
 /-! ## Positive closure -/
 
 /-- **Verifiable claims are closed under the connectives of finite
-    observation**, at a closed stratum and an admissible commitment whose
-    extension check the stratum decides (the premises of admissibility,
-    `Core.Parameters.Signature`):
+    observation**, at a closed stratum and an admissible commitment, under
+    the deployed verifier's premises (`Core.Parameters.Signature`:
+    admissibility with the extension check decided in place of equality of
+    committed values):
 
     1. under `∧`;
     2. under `∨`, where the stratum's checkers combine (`CertifiableOr`);
@@ -227,8 +228,8 @@ end Certifiability
        `ρ w w''`): the image of a certifiable claim is verifiable, monotone
        or not, since the image is monotone whatever the claim;
     4. under reindexing along a map of records the stratum admits and that
-       carries growth to growth, into any commitment that meets the
-       premises of admissibility (`Certifiable.pull`, `Monotone.pull`).
+       carries growth to growth, into any commitment that meets those
+       premises (`Certifiable.pull`, `Monotone.pull`).
 
     Each clause goes through the characterization: `∧` and `∨` keep
     certifiability (`certifiable_and`, `CertifiableOr`) and monotonicity

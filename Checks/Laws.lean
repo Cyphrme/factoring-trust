@@ -199,8 +199,8 @@ def halves : Array Halves :=
     { decl := ``Log.characterization_oracle, mp := admission, mpr := suff },
     { decl := ``Log.snapshot_oracle, mp := #["Determination"], mpr := bound },
     { decl := ``Log.endurance_iff_monotone, mp := #["Write-once"], mpr := suff },
-    -- Variant B: the characterization over a commitment function,
-    -- cohesive along the growth, and the pullback it is proved through.
+    -- The characterization over a commitment function, cohesive along
+    -- the growth, and the pullback it is proved through.
     -- Necessity reads certifiability and monotonicity off the verifier
     -- (`Verifiable.certifiable`, `Verifiable.monotone`); sufficiency builds
     -- the pullback verifier (`verifiable_of_pullback`).
