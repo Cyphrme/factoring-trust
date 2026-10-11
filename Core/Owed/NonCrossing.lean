@@ -274,6 +274,16 @@ theorem non_crossing_recorded_S_G (hS : S.Closed) (κ : R → Comm)
       hcoh.withCtx (recorded φ)).trans
     (and_congr Iff.rfl monotone_recorded_iff)
 
+/-- Recording keeps cohesion along equality: the recorded function `κ × id`
+    is injective when `κ` is. -/
+private theorem cohesive_discrete_withCtx {C : R → Comm}
+    (hcoh : Cohesive (discrete R) C) :
+    Cohesive (discrete (R × X)) (fun p : R × X => (C p.1, p.2)) :=
+  (cohesive_discrete_iff_binding _).mpr fun ⟨a, b⟩ ⟨c, d⟩ h =>
+    (Prod.mk.inj h).elim fun h1 h2 => by
+      subst h2
+      exact congrArg (·, b) ((cohesive_discrete_iff_binding C).mp hcoh a c h1)
+
 /-- Context recorded, stratum `S`, equality: certifiable given the context,
     over a commitment function cohesive along equality. The recorded
     function `κ × id` is then cohesive along equality on the recorded
@@ -283,8 +293,10 @@ theorem non_crossing_recorded_S_eq (hS : S.Closed) (C : R → Comm)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
     Verifiable S (S.prod eC eX) (fun p : R × X => (C p.1, p.2)) Eq (recorded φ) ↔
-      CertifiableGiven S eR eX φ := by
-  sorry
+      CertifiableGiven S eR eX φ :=
+  snapshot hS _ (cohesive_discrete_withCtx hcoh)
+    (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd) (hS.dec_eq_prod hEq hEqX)
+    (recorded φ)
 
 /-- Context recorded, the oracle, growth `G`: monotone, over a commitment
     function cohesive along `G`. -/
@@ -304,8 +316,10 @@ theorem non_crossing_recorded_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
 theorem non_crossing_recorded_oracle_eq (C : R → Comm)
     (hcoh : Cohesive (discrete R) C) (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (C p.1, p.2)) Eq
-        (recorded φ) ↔ True := by
-  sorry
+        (recorded φ) ↔ True :=
+  ((snapshot (eR := ⟨⟩) oracle_closed _ (cohesive_discrete_withCtx hcoh) trivial
+    trivial (recorded φ)).trans (oracle_certifiable_iff' _)).trans
+    ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
 
 /-- **The representation theorem.** At each of the eight settings,
     verification over a commitment function `κ` is exactly the conjunction
@@ -877,7 +891,8 @@ theorem Setting.premises_of_full (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (s : Setting) :
     Setting.Premises G κ eR eC eX s :=
-  by sorry
+  ⟨Cohesive.mono (fun _ _ h => discrete_star_iff.mp h ▸ .refl _) hcoh,
+    fun _ => ⟨hS, hC, hEq⟩, fun _ _ => hEqX⟩
 
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
@@ -1092,7 +1107,15 @@ theorem verdict_laws_iff_image (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (∀ φ : R → X → Prop, f (fun s => decide (verdictAt G κ eC eX s φ)) = true) ↔
       ∀ p : Profile, (∃ φ : R → X → Prop, profileOf S eR eX G φ = p) →
         f (fun s => s.live p) = true := by
-  sorry
+  have hv : ∀ φ : R → X → Prop,
+      (fun s => decide (verdictAt G κ eC eX s φ)) =
+        fun s => s.live (profileOf S eR eX G φ) := fun φ =>
+    funext (verdictVector_eq_live G κ eR eC eX hS hC hcoh hEq hEqX φ)
+  refine ⟨fun H p ⟨φ, hp⟩ => ?_, fun K φ => ?_⟩
+  · rw [← hp, ← hv φ]
+    exact H φ
+  · rw [hv φ]
+    exact K _ ⟨φ, rfl⟩
 
 /-- **The factoring is forced.** At every fully admissible instance, any
     assignment `τ'` of owed conditions to claims that represents the
@@ -1111,7 +1134,13 @@ theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (hτ : ∀ s φ, verdictAt G κ eC eX s φ ↔ ∀ k, s.liveAt k = true → ¬ τ' φ k)
     (φ : R → X → Prop) (k : Factor) :
     τ' φ k ↔ Owes S eR eX G φ k := by
-  sorry
+  have hp := Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX
+    (Setting.only k)
+  rw [owes_iff_only_fails G κ eR eC eX k hp φ, hτ]
+  refine ⟨fun h hall => hall k (by cases k <;> rfl) h, fun h => ?_⟩
+  refine Classical.byContradiction fun hn => h fun j hj hτj => ?_
+  cases k <;> cases j <;> simp [Setting.only, Setting.liveAt] at hj <;>
+    exact hn hτj
 
 /-! ## Boolean rank three: the failure relation's cover
 
