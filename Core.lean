@@ -100,7 +100,7 @@ Part 4, when verification fails, whom must you trust:
   `owes_iff_only_fails`, `verdictAt_iff_each_only`) and its locality
   (`verdictAt_local`); the three conditions as a sufficient statistic
   (`verdicts_iff_profile`); the local vectors, one claim's eight verdicts
-  (`LocalVector`, `localVector_iff`, `verdicts_local_sound`); Boolean rank
+  (`LocalVector`, `localVector_iff`, `verdictVector_eq_live`); Boolean rank
   three (`three_cover`, `no_two_cover`, `three_cover_unique`); and the faces
   of a failure (`determination_face`, `stratum_face`, `growth_face`).
 * `Core.Owed.DesignReduction` — every design reduces to the bare record

@@ -57,9 +57,10 @@ is wrong for this artifact.
   `Factoring.verdictAt_local`), read on one claim's eight verdicts as the
   local vectors, which are exactly the eight live patterns
   (`Factoring.localVector_iff`), every claim's verdicts being one at a fully
-  admissible instance (`Factoring.verdicts_local_sound`) and every live
+  admissible instance (`Factoring.verdictVector_eq_live`) and every live
   pattern some claim's at the computable stratum
-  (`Effective.Profiles.verdicts_complete`), with each parameter moving a
+  (`Effective.Profiles.completeness`, `Effective.Profiles.verdicts_complete`),
+  with each parameter moving a
   verdict (`Effective.Profiles.each_parameter_moves`). The failure relation has
   Boolean rank three (`Factoring.three_cover`, `Factoring.no_two_cover`,
   `Factoring.three_cover_unique`). The design that records every recordable

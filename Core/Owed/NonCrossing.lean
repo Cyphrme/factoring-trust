@@ -72,7 +72,7 @@ none of the three can be dropped, is a fact of the computable stratum
 
 ## Duality, locality, and rank three
 
-Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). On one claim's eight verdicts, read as a vector, locality picks out exactly the eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and at every fully admissible instance each claim's verdict vector is one of them (`verdicts_local_sound`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
+Read through `Factor`, the law says that verification at a setting is the absence of owed trust whose condition is live there (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own single-condition setting fails (`owes_iff_only_fails`), and verifying at a setting is verifying at each of its live single-condition settings (`verdictAt_iff_each_only`). That last form is an instance of a fact about any relation between sets of limitations and claims: such a relation is *local* exactly when it is disjointness from an assignment of owed limitations, and that assignment is unique (`Local.represents`, `Local.of_represents`, `Local.represents_unique`); the model's verdicts are local once every setting's premises hold (`verdictAt_local`). On one claim's eight verdicts, read as a vector, locality picks out exactly the eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and at every fully admissible instance each claim's verdict vector is the live pattern of its profile (`verdictVector_eq_live`). Read as a table of claims against settings, the failure relation is covered by the three condition rectangles, by no two once every single-condition failure occurs, and by no other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its Boolean rank is three.
 
 ## The faces of a failure
 
@@ -921,12 +921,14 @@ profile read off `v` at the three single-condition settings
 is true exactly when no condition `p` fails is live at `s`: it is the
 vector `[T ∩ s = ∅]` for `T` the trust owed, the complement of `p`.
 
-At every fully admissible instance each claim's verdict vector is local, so
-a Boolean statement about the eight verdicts that holds at every live
-pattern holds of every claim (`verdicts_local_sound`). At the computable
-stratum over the log every live pattern is some claim's, so the converse
-holds there too (`Effective.Profiles.verdicts_complete`): a Boolean law
-holds of every claim's verdicts exactly when it follows from locality. -/
+At every fully admissible instance each claim's verdict vector is the live
+pattern of its profile (`verdictVector_eq_live`), so it is local, and a
+Boolean statement about the eight verdicts that holds at every live pattern
+holds of every claim. At the computable stratum over the log every live
+pattern is some claim's, so the verdict vectors are exactly the local
+vectors (`Effective.Profiles.completeness`), and a Boolean law holds of
+every claim's verdicts exactly when it follows from locality
+(`Effective.Profiles.verdicts_complete`). -/
 
 /-- The union of two settings: a coordinate is live in `s.union s'` when it
     is live in `s` or in `s'`. -/
@@ -1052,38 +1054,6 @@ theorem verdicts_iff_profile (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   · exact decide_eq_decide.mp
       ((congrFun vφ s).trans
         ((congrArg (s.live ·) h).trans (congrFun vψ s).symm))
-
-open Classical in
-/-- **Every claim's verdict vector is local, at every fully admissible
-    instance.** Once every setting's premises hold (the stratum closed,
-    computing the commitment function, the commitment function binding, and
-    equality of its values and of contexts decided), a claim's eight
-    verdicts, read as Booleans, form a local vector, the live pattern of its
-    profile (`verdictVector_eq_live`). So a Boolean statement about the
-    eight verdicts that holds at every profile's live pattern holds of every
-    claim's verdicts (`localVector_iff`). This is the soundness half of
-    completeness, at an arbitrary fully admissible instance; its converse,
-    at the computable stratum over the log where every live pattern occurs,
-    is `Effective.Profiles.verdicts_complete`. -/
-theorem verdicts_local_sound (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
-    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
-    (hbind : Binding κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
-    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
-    (∀ φ : R → X → Prop,
-      LocalVector (fun s => decide (verdictAt G κ eC eX s φ))) ∧
-    ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
-      ∀ φ : R → X → Prop,
-        f (fun s => decide (verdictAt G κ eC eX s φ)) = true := by
-  have hfull := Setting.premises_of_full G κ eR eC eX hS hC hbind hEq hEqX
-  have hloc : ∀ φ : R → X → Prop, LocalVector
-      (fun s => decide (verdictAt G κ eC eX s φ)) :=
-    fun φ s => by
-      simpa using verdictAt_iff_each_only G κ eR eC eX s (hfull _)
-          (fun k _ => hfull _) φ
-  refine ⟨hloc, fun f hf φ => ?_⟩
-  obtain ⟨p, hp⟩ := (localVector_iff _).2.1.1 (hloc φ)
-  rw [hp]
-  exact hf p
 
 /-! ## Boolean rank three: the failure relation's cover
 
