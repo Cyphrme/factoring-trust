@@ -1704,49 +1704,6 @@ info: 'Factoring.stratum_face' does not depend on any axioms
 #flagship Factoring.stratum_face
 
 /--
-info: @Factoring.design_S_G : ∀ {R X D : Type} {S : Factoring.Stratum},
-  S.Closed →
-    ∀ {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm}
-      (κ : R × D → Comm),
-      S.Fn (S.prod eR eD) eC κ →
-        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-          Factoring.Cohesive (Factoring.designGrowth G o) κ →
-            ∀ (φ : R → X → Prop),
-              Factoring.VerifiableUnder S eC κ (Factoring.designGrowth G o).grow o φ ↔
-                Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
----
-info: 'Factoring.design_S_G' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.design_S_G
-
-/--
-info: @Factoring.design_S_Eq : ∀ {R X D : Type} {S : Factoring.Stratum},
-  S.Closed →
-    ∀ {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (C : R × D → Comm),
-      (∀ (p q : R × D), C p = C q → p = q) →
-        S.Fn (S.prod eR eD) eC C →
-          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-            ∀ (φ : R → X → Prop), Factoring.VerifiableUnder S eC C Eq o φ ↔ Factoring.CertifiableUnder S eR eD o φ
----
-info: 'Factoring.design_S_Eq' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Factoring.design_S_Eq
-
-/--
-info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} (κ : R × D → Comm),
-  Factoring.Cohesive (Factoring.designGrowth G o) κ →
-    ∀ (φ : R → X → Prop),
-      Factoring.VerifiableUnder Factoring.oracle () κ (Factoring.designGrowth G o).grow o φ ↔
-        Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
----
-info: 'Factoring.design_oracle_G' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Factoring.design_oracle_G
-
-/--
 info: @Factoring.design_oracle_Eq : ∀ {R X D : Type} {o : R → X → D} {Comm : Type} (C : R × D → Comm),
   (∀ (p q : R × D), C p = C q → p = q) →
     ∀ (φ : R → X → Prop), Factoring.VerifiableUnder Factoring.oracle () C Eq o φ ↔ Factoring.DeterminedUnder o φ
@@ -4435,9 +4392,6 @@ flagship_role Factoring.verdictVector_eq_live «theorem»
 flagship_role Factoring.determination_face «theorem»
 flagship_role Factoring.growth_face «theorem»
 flagship_role Factoring.stratum_face «theorem»
-flagship_role Factoring.design_S_G «theorem»
-flagship_role Factoring.design_S_Eq «theorem»
-flagship_role Factoring.design_oracle_G «theorem»
 flagship_role Factoring.design_oracle_Eq «theorem»
 flagship_role Factoring.owes_witness_iff «theorem»
 flagship_role Factoring.repair_determination «theorem»

@@ -15,9 +15,9 @@ design re-reads one context.
 Three dictionary lemmas translate between the two sides:
 `determinedUnder_iff_factors`, `certifiableUnder_iff_factors` and
 `monotone_design_iff`. The four lines with the context hidden at `o` are
-then the bare record's lines applied to `ψ` over `R × D`: `design_S_G`,
-`design_S_Eq`, `design_oracle_G` and `design_oracle_Eq`. The four lines with
-the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
+then the bare record's lines applied to `ψ` over `R × D`; the oracle line
+along equality is `design_oracle_Eq`, and the others are `non_crossing` at the
+designed record. The four lines with the context recorded do not see the design, since `(w, o w ξ, ξ)` carries
 `ξ`. The context recorded is itself a design, the identity
 `o := fun _ ξ => ξ`: `designGrowth G o` then relates the same pairs as
 `withCtx G`, since growth is reflexive, and `recorded φ` is `φ`'s factor.
@@ -36,6 +36,7 @@ at the bare record, lose no generality.
   whose values it compares. No extension check enters, so nothing need decide
   `∃ ξ, o w ξ = d ∧ o w' ξ = d'`: the deployed verifier's check for the
   designed growth may fall outside `S`, but the verdict does not read it.
+  (These are the premises of `non_crossing` at the designed record.)
 * None of the three parties owed is read at a growth line with the context
   hidden, so at a design the witness (`owes_witness_iff`) needs only
   injectivity on the designed record.
@@ -100,57 +101,7 @@ theorem monotone_design_iff {G : Growth R} {o : R → X → D} {φ : R → X →
 private theorem unit_determined (ψ : R × D → Unit → Prop) : Determined ψ :=
   fun _ u u' => by cases u; cases u'; exact Iff.rfl
 
-/-! ## The four lines with the context hidden, at any design -/
-
-/-- Stratum `S`, growth: the bare record's line over the designed record,
-    over a commitment function on the designed record that is cohesive
-    along the designed growth, that the stratum computes, and whose values
-    it compares. -/
-theorem design_S_G (hS : S.Closed) {G : Growth R} {o : R → X → D} {Comm : Type}
-    {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (κ : R × D → Comm)
-    (hC : S.Fn (S.prod eR eD) eC κ)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
-    (hcoh : Cohesive (designGrowth G o) κ) (φ : R → X → Prop) :
-    VerifiableUnder S eC κ (designGrowth G o).grow o φ ↔
-      CertifiableUnder S eR eD o φ ∧ Monotone G φ := by
-  constructor
-  · rintro ⟨ψ, hf, hv⟩
-    obtain ⟨hc, hm⟩ :=
-      (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mp hv
-    exact ⟨certifiableUnder_iff_factors.mpr ⟨ψ, hf, hc⟩, (monotone_design_iff hf).mp hm⟩
-  · rintro ⟨hc, hm⟩
-    obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-    exact ⟨ψ, hf, (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mpr
-      ⟨hc, (monotone_design_iff hf).mpr hm⟩⟩
-
-/-- Stratum `S`, equality: the bare record's line over the designed record. -/
-theorem design_S_Eq (hS : S.Closed) {o : R → X → D} {Comm : Type}
-    {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (C : R × D → Comm)
-    (hbind : ∀ p q, C p = C q → p = q) (hC : S.Fn (S.prod eR eD) eC C)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    VerifiableUnder S eC C Eq o φ ↔ CertifiableUnder S eR eD o φ := by
-  have hcoh := (cohesive_discrete_iff_binding C).mpr hbind
-  refine ⟨fun ⟨ψ, hf, hv⟩ => certifiableUnder_iff_factors.mpr
-    ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mp hv⟩, fun hc => ?_⟩
-  obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-  exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hcoh hEq ψ).mpr hc⟩
-
-/-- The oracle, growth: determined under the design and monotone, over a
-    commitment function on the designed record cohesive along the designed
-    growth. -/
-theorem design_oracle_G {G : Growth R} {o : R → X → D} {Comm : Type}
-    (κ : R × D → Comm) (hcoh : Cohesive (designGrowth G o) κ)
-    (φ : R → X → Prop) :
-    VerifiableUnder oracle () κ (designGrowth G o).grow o φ ↔
-      DeterminedUnder o φ ∧ Monotone G φ := by
-  have key := fun ψ => (non_crossing_hidden_oracle_G κ hcoh ψ).trans
-    (and_iff_right (unit_determined ψ))
-  constructor
-  · rintro ⟨ψ, hf, hv⟩
-    exact ⟨determinedUnder_iff_factors.mpr ⟨ψ, hf⟩, (monotone_design_iff hf).mp ((key ψ).mp hv)⟩
-  · rintro ⟨hd, hm⟩
-    obtain ⟨ψ, hf⟩ := determinedUnder_iff_factors.mp hd
-    exact ⟨ψ, hf, (key ψ).mpr ((monotone_design_iff hf).mpr hm)⟩
+/-! ## The witness under a design -/
 
 /-- The oracle, equality: determined under the design. -/
 theorem design_oracle_Eq {o : R → X → D} {Comm : Type} (C : R × D → Comm)
