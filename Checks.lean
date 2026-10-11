@@ -2363,20 +2363,6 @@ info: 'Log.Window.absence_count_certCost' depends on axioms: [propext, Classical
 #flagship Log.Window.absence_count_certCost
 
 /--
-info: @Log.Window.accepted_verifies : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {V Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (Op : Log.Window.BlockOpener Comm M)
-  (D : Log.Window.Decomposition) (Context : Type) (μ : Entry × ℕ → M) (finalize : ℕ → ℕ → M → V) (a b : ℕ) (v : V)
-  (P : Log.Window.Block → Prop) (hc : Log.Window.OpeningCompleteOn Γm Γ Op μ P)
-  (hP : ∀ (a b : ℕ), ∀ blk ∈ D.cover a b, P blk) (h : Comm) (c : Log.Boundary.Cert M),
-  (Log.Window.windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c →
-    Log.Boundary.Verify Γm Op.openBlock finalize h a b (List.filter (fun p ↦ decide (0 < p.1.2)) c) v
----
-info: 'Log.Window.accepted_verifies' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Log.Window.accepted_verifies
-
-/--
 info: @Log.Window.honestOpener_sound : ∀ {Entry M : Type} (Γm : Log.FoldMonoid M) {Comm : Type}
   (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm) (μ : Entry × ℕ → M),
   Log.Window.OpeningSound Γm Γ (Log.Window.honestOpener Γm Γ μ) μ
@@ -4168,7 +4154,6 @@ flagship_role Log.Window.list_not_foldBounded «theorem»
 flagship_role Log.Window.count_certCost «theorem»
 flagship_role Log.Window.refutationAbsence_iff_count «theorem»
 flagship_role Log.Window.absence_count_certCost «theorem»
-flagship_role Log.Window.accepted_verifies «theorem»
 flagship_role Log.Window.honestOpener_sound realization
 flagship_role Log.Window.honestOpener_complete realization
 flagship_role Log.Window.Instance.cover_thirteen «theorem»
