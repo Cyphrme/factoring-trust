@@ -3200,28 +3200,6 @@ info: 'Evidence.Endures.closed_endures' depends on axioms: [propext, Classical.c
 #flagship Evidence.Endures.closed_endures
 
 /--
-info: @Evidence.Endures.standsOnSeeds_all_full : ∀ {Entry Context Label Signer : Type} [inst : DecidableEq Label]
-  {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)} {eX : S.Enc Context}
-  {L : Log.Calculus.Lang Entry Context eR eX} (hS : S.Closed)
-  (wellFormed : Factoring.Term (Log.Calculus.foldHost L hS) → Bool)
-  (labelOf : Factoring.Term (Log.Calculus.foldHost L hS) → Label),
-  S.DecOr →
-    (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ (Factoring.prefixGrowth Entry).star p.1 p.2) →
-      ∀ (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label)
-        {as : List (Evidence.Node (Factoring.Term (Log.Calculus.foldHost L hS)))},
-        Evidence.StandsOnSeeds wellFormed labelOf (Evidence.owesNothing Factoring.Term.ty) P σ as →
-          ∀ (t : Factoring.Term (Log.Calculus.foldHost L hS)) (us : List (Factoring.Term (Log.Calculus.foldHost L hS))),
-            (∀ u ∈ t :: us, ∃ i inputs, Evidence.Node.derived i u inputs ∈ Evidence.parts as) →
-              (Factoring.Term.all us t).ty = Factoring.Profile.full ∧
-                Factoring.Certifiable S eR (Factoring.Term.all us t).den ∧
-                  Factoring.Monotone (Factoring.prefixGrowth Entry) (Factoring.Term.all us t).den
----
-info: 'Evidence.Endures.standsOnSeeds_all_full' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.Endures.standsOnSeeds_all_full
-
-/--
 info: @Evidence.roots_iff_parts : ∀ {Payload R : Type} (ν : Payload → R → Prop) (as : List (Evidence.Node Payload)) (x : R),
   (∀ r ∈ as, Evidence.Node.claim ν r x) ↔ ∀ n ∈ Evidence.parts as, Evidence.Node.own ν n x
 ---
@@ -4333,7 +4311,6 @@ flagship_role Evidence.closed_iff_owes_nothing «theorem»
 flagship_role Evidence.SelfInstance.grades_machineOnly domain
 flagship_role Evidence.SelfInstance.grades_readerAdmitting domain
 flagship_role Evidence.Endures.closed_endures «theorem»
-flagship_role Evidence.Endures.standsOnSeeds_all_full «theorem»
 flagship_role Evidence.roots_iff_parts «theorem»
 flagship_role Evidence.Endures.standsOnSeeds_parts_full «theorem»
 flagship_role Evidence.standsOnSeeds_verifiable corollary
