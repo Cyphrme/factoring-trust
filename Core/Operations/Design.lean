@@ -25,8 +25,6 @@ claim needs is the same under every design.
 * `record_more_keeps`: if what one design records is a function of the
   record and of what a second records, every claim the first determines,
   the second determines.
-* `record_more_gains`: a design that tells apart two contexts at a record
-  where another does not determines a claim the other does not.
 * `certifiableUnder_iff_given`: over a design admissible in the stratum, a
   claim the design determines is certifiable under it exactly when it is
   certifiable given the context. What is left to check once the designed
@@ -110,15 +108,6 @@ theorem record_more_keeps {o : R → X → D} {o' : R → X → D'} (f : R × D'
     (hf : ∀ w ξ, o w ξ = f (w, o' w ξ)) {φ : R → X → Prop} (h : DeterminedUnder o φ) :
     DeterminedUnder o' φ :=
   fun w ξ ξ' ho => h w ξ ξ' (by rw [hf, hf, ho])
-
-/-- **Recording more can gain determination.** If `o'` tells apart two contexts
-    at a record where `o` does not, the claim that `o'` records what it records
-    there is determined under `o'` and not under `o`. -/
-theorem record_more_gains {o : R → X → D} {o' : R → X → D'} {w : R} {ξ ξ' : X}
-    (hsame : o w ξ = o w ξ') (hdiff : o' w ξ ≠ o' w ξ') :
-    ∃ φ : R → X → Prop, DeterminedUnder o' φ ∧ ¬ DeterminedUnder o φ :=
-  ⟨fun v ζ => o' v ζ = o' w ξ, fun _ _ _ h => by show _ = _ ↔ _ = _; rw [h],
-    fun h => hdiff ((h w ξ ξ' hsame).mp rfl).symm⟩
 
 /-- **Over an admissible design, certifiability given the context is
     certifiability under the design, on the claims the design determines.** Let

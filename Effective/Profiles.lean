@@ -2063,9 +2063,8 @@ def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
     determine. -/
 example : ∃ φ : ℕ → ℕ × Bool → Prop,
     Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
-  let ⟨φ, h, hn⟩ := Factoring.record_more_gains (o := fun _ _ => ()) (w := 0)
-    (ξ := (0, true)) (ξ' := (1, true)) rfl (by decide)
-  ⟨φ, h, fun hd => hn (Factoring.determinedUnder_const_iff.mpr hd)⟩
+  ⟨fun _ ξ => ξ.1 = 0, fun w ξ ξ' ho => by simp only [recNumber] at ho; simp only [ho],
+    fun hd => absurd ((hd 0 (0, true) (1, true)).mp rfl) (by decide)⟩
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
