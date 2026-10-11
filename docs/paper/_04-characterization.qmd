@@ -30,7 +30,7 @@ $\decl{Factoring.noncohesive_pair_of_failure}$ If the verifier of @thm-character
 The pair is read off the certificate and the present record, so the log's auditor exhibits it, not the verifier, which holds only $\kappa x$; at a log it is a collision of $\kappa$$\decl{Factoring.prefix_cohesive_iff_binding}$.$\claim{char-witnessed}$
 <!-- obl:char-witnessed final:proved/machine via:Factoring.noncohesive_pair_of_failure, Factoring.prefix_cohesive_iff_binding -->
 
-*Enduring* qualifies the verdict, not the claim's truth: "entry $e$ is in the log" is enduring and false before $e$ is appended. At the oracle$\decl{Log.characterization_oracle}$, for $\kappa$ cohesive along growth, a determined claim is enduring exactly when it is monotone$\decl{Factoring.non_crossing_hidden_oracle_G}$, and EON is this case at the log$\decl{Log.endurance_iff_monotone}$ (@thm-faces).$\claim{char-main}$
+*Enduring* qualifies the verdict, not the claim's truth: "entry $e$ is in the log" is enduring and false before $e$ is appended. At the oracle$\decl{Log.characterization_oracle}$, for $\kappa$ cohesive along growth, a determined claim is enduring exactly when it is monotone$\decl{Factoring.non_crossing_hidden_oracle_G}$, and EON is this case at the log$\decl{Log.endurance_iff_monotone}$ (@tbl-faces).$\claim{char-main}$
 <!-- obl:char-main final:proved/machine via:Factoring.characterization_cohesive, Factoring.snapshot, Factoring.cohesive_discrete_iff_binding, Factoring.verifiable_iff_pullback, Log.characterization_oracle, Effective.characterization, Factoring.non_crossing_hidden_oracle_G, Log.endurance_iff_monotone -->
 
 ::: {#prp-deployed}

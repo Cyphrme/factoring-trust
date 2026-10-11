@@ -89,3 +89,6 @@ A claim certifiable from the record alone is algorithmic knowledge in epistemic 
 | $\mathsf D$, $\mathsf C$, $\mathsf M$ | all three | the fourth, and the context is the second |
 
 : The eight regions of [`Figure~\ref{fig-venn}`{=latex}]{.content-visible when-format="pdf"}[@fig-venn]{.content-visible when-format="html"}, over a log whose entries name programs, with two contexts (`Effective.Profiles.cube_realized`, through `baseClaim_exact`). {#tbl-cells}
+
+The voucher's exit goes anchor record by anchor record (@prp-best). Pinned to any anchor record, the claim that some build never finishes is certifiable from the record and owes nothing$\decl{Effective.Pins.stuck_pinned}$. But the checker at each anchor record encodes whether the claim held there, so the voucher's judgment moves into the choice of checker, and no uniform choice exists: read over every anchor record at once, the pinned claim is not certifiable from the record$\decl{Effective.Pins.joint_not_certifiable}$.$\claim{rep-pins}$
+<!-- obl:rep-pins final:proved/machine via:Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable -->
