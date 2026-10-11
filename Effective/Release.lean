@@ -101,8 +101,8 @@ theorem lemmaL_verifies (tL : Tm Entry) (hL : tL.ty = Profile.full) (z : Bool) :
   obtain ⟨σ, hσ⟩ := (attainable_iff wf lab (owesNothing Term.ty) P [lemmaL tL]).mpr hatt
   refine ⟨σ, hσ, ?_⟩
   exact standsOnSeeds_verifiable computable_closed wf lab Connectives.computable_decOr
-    NormalForm.prefix_graph_certifiable idCommitment inferInstance idCommitment_C_computable
-    idCommitment_VC_computablePred P σ hσ
+    NormalForm.prefix_graph_certifiable idCommitment.C idCommitment_C_computable
+    computable_dec_eq idCommitment.cohesive P σ hσ
     ⟨lemmaL tL, by rw [hparts]; simp, 1, tL, [spec], rfl⟩ z
 
 /-- **The release's closure stands on its seeds at no evidence record.** Its

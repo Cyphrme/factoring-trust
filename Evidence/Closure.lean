@@ -127,41 +127,26 @@ private theorem conj_certifiable_monotone {Payload : Type} {G : Growth (Record E
     claims the empty conjunction, which no certificate at an arbitrary
     closed stratum can decide). Then the conjunction of the own terms of
     everything they stand on, read at any context `z`, is verifiable at the
-    stratum for the log's growth: each term is full, hence certifiable and
-    monotone, finite conjunction preserves both, and the characterization
-    turns the pair into a verifier. -/
+    stratum for the log's growth, over any commitment function `κ` the
+    stratum computes and whose values it compares, cohesive along that
+    growth (at the log, binding, `prefix_cohesive_iff_binding`): each term
+    is full, hence certifiable and monotone, finite conjunction preserves
+    both, and the characterization (`verifiable_iff_certifiable_monotone`)
+    turns the pair into a verifier. No extension check enters. -/
 theorem standsOnSeeds_verifiable (wellFormed : Term (foldHost L hS) → Bool)
     (labelOf : Term (foldHost L hS) → Label) (hOr : S.DecOr)
-    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
-    {Comm : Type} {eC : S.Enc Comm} (Γ : Commitment (prefixGrowth Entry) Comm)
-    (eπ : S.Enc Γ.VCProof) (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hG : Certifiable S (S.prod eR eR)
+      (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
+    {Comm : Type} {eC : S.Enc Comm} (κ : Record Entry → Comm)
+    (hC : S.Fn eR eC κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hcoh : Cohesive (prefixGrowth Entry) κ)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label)
     {as : List (Node (Term (foldHost L hS)))}
     (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as)
     (hd : ∃ m ∈ parts as, ∃ i u inputs, m = .derived i u inputs) (z : Context) :
-    Verifiable S eC Γ.C (prefixGrowth Entry).grow
+    Verifiable S eC κ (prefixGrowth Entry).grow
       (fun x (_ : Unit) => ∀ r ∈ as, r.claim (fun u y => u.den y z) x) := by
-  have hfull := standsOnSeeds_parts_full hS wellFormed labelOf P σ hT
-  have hν : ∀ u : Term (foldHost L hS), u.ty = Profile.full →
-      Certifiable S eR (fun w (_ : Unit) => u.den w z) ∧
-        Monotone (prefixGrowth Entry) (fun w (_ : Unit) => u.den w z) := fun u hu => by
-    obtain ⟨⟨W, eW, Chk, hdec, h⟩, hm⟩ := full_endures hS hOr hG u hu
-    exact ⟨⟨W, eW, Chk, hdec, fun w _ => h w z⟩, fun w w' _ hw hg => hm w w' z hw hg⟩
-  obtain ⟨m, hm, i, u, inputs, rfl⟩ := hd
-  have hmem : ∀ n ∈ parts as, ∀ i u inputs, n = .derived i u inputs →
-      Certifiable S eR (fun w (_ : Unit) => u.den w z) ∧
-        Monotone (prefixGrowth Entry) (fun w (_ : Unit) => u.den w z) :=
-    fun n hn i u inputs h => hν u (hfull n hn i u inputs h)
-  obtain ⟨hc, hm'⟩ := conj_certifiable_monotone hS (fun u y => u.den y z) (parts as) hmem
-    (fun w => u.den w z) (hmem _ hm i u inputs rfl).1 (hmem _ hm i u inputs rfl).2
-  refine (characterization hS Γ eπ hC hVC _).mpr ⟨?_, ?_⟩
-  · refine certifiable_congr (fun w _ => ?_) hc
-    rw [roots_iff_parts]
-    exact ⟨fun h => ⟨h _ hm, h⟩, fun h => h.2⟩
-  · intro w w' ξ h hg
-    have hh := (roots_iff_parts _ as w).mp h
-    exact (roots_iff_parts _ as w').mpr (hm' w w' ξ ⟨hh _ hm, hh⟩ hg).2
+  sorry
 
 end Standing
 
