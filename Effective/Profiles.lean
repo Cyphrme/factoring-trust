@@ -1,6 +1,7 @@
 import Effective.Connectives
 import Effective.NonCertifiable
 import Effective.NormalForm
+import Log.Calculus
 import Mathlib.Data.Finite.Prod
 import Mathlib.Tactic.DeriveFintype
 
@@ -1980,62 +1981,30 @@ theorem not_realized_iff (a c : Profile) :
   ⟨fun ⟨_, ha, hc⟩ => not_realized_necessary ha hc,
     fun ⟨hd, hm⟩ => not_realized_of a c hd hm⟩
 
-/-- **No rule from the parts' profiles is exact**, for any connective. -/
+/-- **No rule from the parts' profiles is exact**, for any connective: the
+    calculus's own limit (`Log.Calculus.no_exact_profile_rule`) at the
+    computable stratum over the log with the context `Bool`, where
+    `true` and `false` are the two contexts, the entry `0` names a record
+    that is not empty, `computable_closed` supplies the closure, the
+    computable stratum's checkers combine under `∨`, and deciding the
+    context against `true` and the record against emptiness are
+    computable. -/
 theorem no_exact_profile_rule :
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.and φ ψ)) ∧
     (¬ ∃ f : Profile → Profile → Profile, ∀ (a b : Profile) (φ ψ : Claim ℕ Bool),
       Exact a φ → Exact b ψ → Exact (f a b) (Claim.or φ ψ)) ∧
     (¬ ∃ f : Profile → Profile, ∀ (a : Profile) (φ : Claim ℕ Bool),
-      Exact a φ → Exact (f a) (Claim.not φ)) := by
-  let κ : Claim ℕ Bool := fun _ ξ => ξ = true
-  let ν : Claim ℕ Bool := fun w ξ => ξ = true ∨ w ≠ []
-  have hT := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.2 = true)
-    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const true)))
-  have hF := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.2 = false)
-    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.snd (Primrec.const false)))
-  have hNE := given_of_computablePred (E := ℕ) (C := Bool) (ψ := fun p => p.1 ≠ [])
-    (ComputablePred.not (PrimrecPred.computablePred
-      (PrimrecRel.comp Primrec.eq Primrec.fst (Primrec.const []))))
-  have hκ : Exact ⟨false, true, true⟩ κ :=
-    ⟨⟨fun h => absurd ((h [] true false).mp rfl) Bool.false_ne_true, fun h => nomatch h⟩,
-      iff_of_true hT rfl, iff_of_true (fun _ _ _ h _ => h) rfl⟩
-  have hnκ : Exact ⟨false, true, true⟩ (Claim.not κ) :=
-    ⟨⟨fun h => absurd ((not_determined_iff.mp h) [] true false |>.mp rfl) Bool.false_ne_true,
-      fun h => nomatch h⟩,
-      iff_of_true (certifiable_congr (fun p _ => by simp [Claim.not, κ]) hF) rfl,
-      iff_of_true (fun _ _ _ h _ => h) rfl⟩
-  have hν : Exact ⟨false, true, true⟩ ν :=
-    ⟨⟨fun h => absurd ((h [] true false).mp (Or.inl rfl))
-        (fun h' => Or.elim h' Bool.false_ne_true (fun e => e rfl)), fun h => nomatch h⟩,
-      iff_of_true (certifiable_or hT hNE) rfl,
-      iff_of_true (fun w w' ξ h ⟨x, hx⟩ => h.imp id (fun hw => by subst hx; simp [hw])) rfl⟩
-  refine ⟨fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_, fun ⟨f, hf⟩ => ?_⟩
-  · -- `κ ∧ κ` is `κ`, undetermined; `¬κ ∧ κ` is false, determined.
-    have h1 := hf _ _ κ κ hκ hκ
-    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
-    have hd2 : Determined (Claim.and (Claim.not κ) κ) := fun w ξ ξ' => by
-      simp [Claim.and, Claim.not, κ]
-    have hnd1 : ¬ Determined (Claim.and κ κ) := fun h => by
-      have := (h [] true false).mp ⟨rfl, rfl⟩; exact Bool.false_ne_true this.1
-    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
-  · have h1 := hf _ _ κ κ hκ hκ
-    have h2 := hf _ _ (Claim.not κ) κ hnκ hκ
-    have hd2 : Determined (Claim.or (Claim.not κ) κ) := fun w ξ ξ' => by
-      simp only [Claim.or, Claim.not, κ]
-      exact ⟨fun _ => Classical.em _ |>.symm, fun _ => Classical.em _ |>.symm⟩
-    have hnd1 : ¬ Determined (Claim.or κ κ) := fun h => by
-      have := (h [] true false).mp (Or.inl rfl)
-      exact this.elim Bool.false_ne_true Bool.false_ne_true
-    exact hnd1 (h1.1.mpr (h2.1.mp hd2))
-  · -- `κ` and `ν` share a profile; `¬κ` is monotone and `¬ν` is not.
-    have h1 := hf _ κ hκ
-    have h2 := hf _ ν hν
-    have hm1 : Monotone (prefixGrowth ℕ) (Claim.not κ) := fun _ _ _ h _ => h
-    have hnm2 : ¬ Monotone (prefixGrowth ℕ) (Claim.not ν) := fun h => by
-      have := h [] [0] false (by simp [Claim.not, ν]) ⟨[0], rfl⟩
-      simp [Claim.not, ν] at this
-    exact hnm2 (h2.2.2.mpr (h1.2.2.mp hm1))
+      Exact a φ → Exact (f a) (Claim.not φ)) :=
+  Log.Calculus.no_exact_profile_rule (S := computable) (ξ₁ := true) (ξ₂ := false)
+    (by decide) (0 : ℕ) computable_closed
+    (certifiableOr_of_decOr computable _ computable_closed
+      Effective.Connectives.computable_decOr)
+    (PrimrecPred.computablePred (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true)))
+    (PrimrecPred.computablePred
+      (PrimrecPred.not (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const true))))
+    (PrimrecPred.computablePred
+      (PrimrecPred.not (PrimrecRel.comp Primrec.eq Primrec.id (Primrec.const []))))
 
 end Optimality
 

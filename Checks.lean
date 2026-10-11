@@ -422,15 +422,15 @@ it, and, where it is a corollary, with what it reads (`Checks.Laws`):
     `non_crossing_hidden_oracle_eq`, `non_crossing_hidden_oracle_G` and
     `prefix_cohesive_iff_binding`, through which it reads Incompressibility.
 
-Eight corollaries are registered apart from the laws, so the count stays
+Nine corollaries are registered apart from the laws, so the count stays
 at fourteen: `Evidence.standsOnSeeds_verifiable`,
 `Evidence.standsOnSeeds_enduring`, `Effective.verifiable_iff_isOpen`,
 `Evidence.admission_kept`, `Evidence.bounded_admission_kept`,
-`enduring_eq_iff_star_eq`, `verdictAt_forced` and
-`Effective.Profiles.verdicts_complete`. Composition at the computable
-stratum (`Effective.Profiles.no_exact_profile_rule`) keeps its own
-witnesses over its own alphabet, so it is a realization, not a reading of
-the log's.
+`enduring_eq_iff_star_eq`, `verdictAt_forced`,
+`Effective.Profiles.verdicts_complete` and
+`Effective.Profiles.no_exact_profile_rule`, the last Composition read at
+the computable stratum, the instance of the log's
+(`Log.Calculus.no_exact_profile_rule`) at the context `Bool`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
@@ -5099,7 +5099,7 @@ flagship_role Effective.Profiles.and_optimal «theorem»
 flagship_role Effective.Profiles.or_optimal «theorem»
 flagship_role Effective.Profiles.not_optimal «theorem»
 flagship_role Effective.Profiles.sound_rules_below «theorem»
-flagship_role Effective.Profiles.no_exact_profile_rule realization
+flagship_role Effective.Profiles.no_exact_profile_rule corollary
 flagship_role Effective.Necessity.drop_permanence «theorem»
 flagship_role Effective.Necessity.drop_checkability «theorem»
 flagship_role Effective.Necessity.context_factor_live «theorem»
@@ -5136,10 +5136,10 @@ maps corollary: 2
 maps necessity: 2
 maps realization: 1
 maps theorem: 46
-structures corollary: 10
+structures corollary: 11
 structures domain: 13
 structures necessity: 5
-structures realization: 16
+structures realization: 15
 structures theorem: 136
 -/
 #guard_msgs in

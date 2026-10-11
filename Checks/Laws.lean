@@ -301,7 +301,9 @@ def corollaries : Array Corollary := #[
   { decl := `Factoring.verdictAt_forced
     corollaryOf := #[`Factoring.owes_iff_only_fails] },
   { decl := `Effective.Profiles.verdicts_complete
-    corollaryOf := #[`Factoring.verdict_laws_iff_image] }
+    corollaryOf := #[`Factoring.verdict_laws_iff_image] },
+  { decl := `Effective.Profiles.no_exact_profile_rule
+    corollaryOf := #[`Log.Calculus.no_exact_profile_rule] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
