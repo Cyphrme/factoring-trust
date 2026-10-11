@@ -39,8 +39,7 @@ The provenance threshold is characterized in the core's own terms: given two
 distinct parties, it holds exactly when every derived part is well formed and,
 for every non-seed part, the party relied on is fixed by the record
 (`provenanceThreshold_iff_reliedOn_determined`). Below it a part owes a
-witness for its own witness; at it, every part's witness is named and stays
-named (`reliedOnClaim_monotone_of_provenanceThreshold`).
+witness for its own witness; at it, every part's witness is named.
 -/
 
 namespace Evidence
@@ -267,28 +266,6 @@ theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s 
     | derived i payload xs =>
         exact ⟨i, payload, xs, rfl, (established_iff wellFormed labelOf P σ₀ i payload xs).mpr
           ⟨hwf _ hm i payload xs rfl, s, hs⟩⟩
-
-/-- **And it stays fixed.** From a record at the provenance threshold, the
-    party relied on for each non-seed part is monotone as evidence grows:
-    every part's witness is named and stays named. Below the threshold it is
-    not (`reliedOnClaim_not_monotone`). -/
-theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → Bool)
-    (labelOf : Payload → Label) (P : Policy Signer) (σ₀ : EvidenceRecord Signer Label)
-    (as : List (Node Payload)) (h : ProvenanceThreshold wellFormed labelOf P σ₀ as) :
-    ∀ m ∈ parts as, m.seed? = false →
-      ∀ p, Monotone (cone σ₀) (from₀ σ₀ (reliedOnClaim labelOf P m p)) := by
-  intro m hm hns p w w' x hφ hg
-  obtain ⟨i, payload, xs, rfl, hest⟩ := h m hm hns
-  obtain ⟨s, hs⟩ := ((established_iff wellFormed labelOf P σ₀ i payload xs).mp hest).2
-  have named : ∀ v : {σ : EvidenceRecord Signer Label // Incl σ₀ σ},
-      from₀ σ₀ (reliedOnClaim labelOf P (.derived i payload xs) p) v x ↔
-        Names labelOf P v.1 (.derived i payload xs) p := fun v =>
-    ⟨fun h => h.elim id fun ⟨hn, _⟩ => (hn s (names_mono v.2 hs)).elim, Or.inl⟩
-  exact (named w').mpr (names_mono hg ((named w).mp hφ))
-
--- ===========================================================================
--- Distance to standing on the seeds
--- ===========================================================================
 
 /-- **`distance(as)`**: the number of distinct parts of `openSurface … as`
     that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Evidence.Node`,

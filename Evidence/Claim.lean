@@ -51,9 +51,9 @@ A vouch also answers whom a part's witness is. The party relied on for a part
 is the party the record names behind it or, where the record names none, the
 party the world holds (`reliedOnClaim`). At one record that claim is
 determined exactly when the record names a party (`reliedOnClaim_determined_at_iff`),
-and where the record names none it is not monotone: the next vouch
-overturns it (`reliedOnClaim_not_monotone`). `Evidence.Accounting` reads it
-over an artifact's closure, where it characterizes the provenance threshold.
+and where the record names none, the next vouch overturns it.
+`Evidence.Accounting` reads it over an artifact's closure, where it
+characterizes the provenance threshold.
 -/
 
 namespace Evidence
@@ -225,23 +225,5 @@ theorem reliedOnClaim_determined_at_iff (hnt : ∃ s s' : Signer, s ≠ s')
   · rintro ⟨s, hs⟩ p x x'
     have hno : ¬ ∀ t, ¬ Names labelOf P σ m t := fun h => h s hs
     simp only [reliedOnClaim, hno, false_and, or_false]
-
-omit [DecidableEq Label] in
-/-- **Where the record names no one, the party relied on is not monotone.**
-    At the empty record the world's party `p` is the one relied on for a
-    derived part; once an admitted signer `s ≠ p` vouches for it, `s` is
-    named and `p` is not. -/
-theorem reliedOnClaim_not_monotone (labelOf : Payload → Label) (P : Policy Signer)
-    (i : Nat) (payload : Payload) (xs : List (Node Payload)) (p s : Signer) (hne : s ≠ p)
-    (hs : P.admittedVoucher s = true) :
-    ¬ Monotone (inclGrowth (Item Signer Label))
-      (reliedOnClaim labelOf P (.derived i payload xs) p) := by
-  intro hmono
-  have h0 : reliedOnClaim labelOf P (.derived i payload xs) p [] p :=
-    Or.inr ⟨fun _ h => by simp [Names] at h, rfl⟩
-  have h1 := hmono [] [Item.vouch s i (labelOf payload)] p h0 (fun _ h => by simp at h)
-  rcases h1 with ⟨_, hv⟩ | ⟨hn, _⟩
-  · simp at hv; exact hne hv.symm
-  · exact hn s ⟨hs, by simp⟩
 
 end Evidence

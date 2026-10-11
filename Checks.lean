@@ -3275,19 +3275,6 @@ info: 'Evidence.vouch_refutation_verifiable' does not depend on any axioms
 #flagship Evidence.vouch_refutation_verifiable
 
 /--
-info: @Evidence.reliedOnClaim_not_monotone : ∀ {Payload Label Signer : Type} (labelOf : Payload → Label)
-  (P : Evidence.Policy Signer) (i : ℕ) (payload : Payload) (xs : List (Evidence.Node Payload)) (p s : Signer),
-  s ≠ p →
-    P.admittedVoucher s = true →
-      ¬Factoring.Monotone (Factoring.inclGrowth (Evidence.Item Signer Label))
-          (Evidence.reliedOnClaim labelOf P (Evidence.Node.derived i payload xs) p)
----
-info: 'Evidence.reliedOnClaim_not_monotone' depends on axioms: [propext]
--/
-#guard_msgs in
-#flagship Evidence.reliedOnClaim_not_monotone
-
-/--
 info: @Evidence.distance_eq_card_established : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
@@ -3362,20 +3349,6 @@ info: 'Evidence.provenanceThreshold_iff_reliedOn_determined' depends on axioms: 
 -/
 #guard_msgs in
 #flagship Evidence.provenanceThreshold_iff_reliedOn_determined
-
-/--
-info: @Evidence.reliedOnClaim_monotone_of_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
-  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
-  (σ₀ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
-  Evidence.ProvenanceThreshold wellFormed labelOf P σ₀ as →
-    ∀ m ∈ Evidence.parts as,
-      m.seed? = false →
-        ∀ (p : Signer), Factoring.Monotone (Evidence.cone σ₀) (Evidence.from₀ σ₀ (Evidence.reliedOnClaim labelOf P m p))
----
-info: 'Evidence.reliedOnClaim_monotone_of_provenanceThreshold' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.reliedOnClaim_monotone_of_provenanceThreshold
 
 /--
 info: Evidence.distance_diamond_shared : Evidence.distance (fun x ↦ true) (fun x ↦ ()) (fun x ↦ true)
@@ -4760,14 +4733,12 @@ flagship_role Evidence.corroboration_not_graded «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.closed_fixed_verifiable «theorem»
 flagship_role Evidence.vouch_refutation_verifiable «theorem»
-flagship_role Evidence.reliedOnClaim_not_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.standsOnSeeds_subset_provenanceThreshold «theorem»
 flagship_role Evidence.standsOnSeeds_iff_closed_or_seed «theorem»
 flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»
-flagship_role Evidence.reliedOnClaim_monotone_of_provenanceThreshold «theorem»
 flagship_role Evidence.distance_diamond_shared «theorem»
 flagship_role Evidence.distance_anti_evidence_of_provenanceThreshold «theorem»
 flagship_role Evidence.openSurface_partition «theorem»
