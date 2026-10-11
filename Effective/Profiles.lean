@@ -38,7 +38,7 @@ computable stratum it is determination and certifiability given the context
 `computable_closed`). So the image of the cube under
 `(d, g, m) ↦ (d, d ∧ g, m)` is exactly the six triples of determination,
 certifiability and monotonicity a claim can have, those whose certifiability
-bit implies its determination bit (`conditions_realized_iff`).
+bit implies its determination bit.
 
 ## Eight base claims
 
@@ -357,20 +357,6 @@ theorem once_rule_best_computable (r : Profile → Profile)
     (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ :=
   let ⟨φ, hex⟩ := cube_realized_pair (Entry := Entry) ⟨p.det, p.given, true⟩
   Factoring.once_rule_best r hr p φ (hex.2.2.mpr rfl) hex
-
-/-- **The six triples of determination, certifiability and monotonicity are
-    the cube's image.** A triple is some claim's exactly when its
-    certifiability bit implies its determination bit: the image of the cube
-    under `(d, g, m) ↦ (d, d ∧ g, m)` (`cert_iff_det_given`). -/
-theorem conditions_realized_iff (d c m : Bool) :
-    (∃ φ : Claim Entry Bool, (Determined φ ↔ d = true) ∧
-      (Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ↔ c = true) ∧
-        (Monotone (prefixGrowth Entry) φ ↔ m = true)) ↔ (c = true → d = true) := by
-  refine ⟨fun ⟨φ, hd, hc, _⟩ h => hd.mp (hc.mpr h).determined, fun h => ?_⟩
-  obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨d, c, m⟩
-  refine ⟨φ, hd, ?_, hm⟩
-  rw [cert_iff_det_given, hd, hg]
-  cases c <;> cases d <;> simp_all
 
 end Base
 
@@ -2037,14 +2023,15 @@ example :
 example : ¬ ∃ φ : Claim ℕ Bool, (Determined φ ↔ false = true) ∧
     (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ true = true) ∧
     (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  fun h => absurd ((conditions_realized_iff false true true).mp h rfl) (by decide)
+  fun ⟨_, hd, hc, _⟩ => absurd (hd.mp (hc.mpr rfl).determined) (by decide)
 
 /-- Some claim over `ℕ` is determined, monotone, and not computably
     certifiable. -/
 example : ∃ φ : Claim ℕ Bool, (Determined φ ↔ true = true) ∧
     (Certifiable Effective.computable (inferInstance : Primcodable (Record ℕ)) φ ↔ false = true) ∧
     (Monotone (prefixGrowth ℕ) φ ↔ true = true) :=
-  (conditions_realized_iff true false true).mpr fun _ => rfl
+  let ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := ℕ) ⟨true, false, true⟩
+  ⟨φ, hd, by rw [cert_iff_det_given, hd, hg]; simp, hm⟩
 
 end Instances
 

@@ -3443,19 +3443,6 @@ info: 'Effective.Profiles.once_rule_best_computable' depends on axioms: [propext
 #flagship Effective.Profiles.once_rule_best_computable
 
 /--
-info: @Effective.Profiles.conditions_realized_iff : ∀ {Entry : Type} [inst : Denumerable Entry] (d c m : Bool),
-  (∃ φ,
-      (Factoring.Determined φ ↔ d = true) ∧
-        (Factoring.Certifiable Effective.computable inferInstance φ ↔ c = true) ∧
-          (Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔ m = true)) ↔
-    c = true → d = true
----
-info: 'Effective.Profiles.conditions_realized_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Profiles.conditions_realized_iff
-
-/--
 info: @Effective.Profiles.profile_minimal_sufficient : ∀ {Entry : Type} [inst : Denumerable Entry],
   (∀ (φ ψ : Factoring.Claim Entry Bool),
       (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow
@@ -4232,7 +4219,6 @@ flagship_role Effective.Profiles.or_realized_iff realization
 flagship_role Effective.Profiles.once_realized_iff realization
 flagship_role Effective.Profiles.not_realized_iff realization
 flagship_role Effective.Profiles.once_rule_best_computable «theorem»
-flagship_role Effective.Profiles.conditions_realized_iff «theorem»
 flagship_role Effective.Profiles.profile_minimal_sufficient «theorem»
 flagship_role Effective.Profiles.verdict_iff_live «theorem»
 flagship_role Effective.Profiles.verdicts_complete corollary
