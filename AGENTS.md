@@ -109,11 +109,12 @@ is wrong for this artifact.
   whose payloads are terms of the log's calculus (`Evidence/Endures.lean`;
   the release instance, at the computable stratum, in `Effective/Release.lean`).
 - The two grants: the commitment's extension check is sound
-  (`Factoring.Commitment.sound`), which a deployed commitment supplies by binding and
-  which collision extraction relates to computational binding
+  (`Factoring.Commitment.sound`), which a deployed commitment supplies by
+  binding and which collision extraction relates to computational binding
   (`Factoring.collision_extraction_reduction`); and the verifier that runs is
-  the verifier specified. Where a grant is unmechanized, the paper states it
-  as prose and says so.
+  the verifier specified. Without binding, verification is at the pullback
+  along the commitment function (`Factoring.verifiable_iff_pullback`).
+  Where a grant is unmechanized, the paper states it as prose and says so.
 
 NOT in this artifact — cited, never vendored, to keep the reviewer's trusted base
 minimal: the full surety/build model, the deployment (eml) bridge, and the

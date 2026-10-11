@@ -85,6 +85,28 @@ One entry per word the paper uses, with the Lean it names. Names are in
   written ⊢).
 * *the characterization*: `characterization`, with its snapshot leg
   `snapshot`.
+* *the first grant*: the commitment binds (`Binding`) and its extension
+  check is sound (`Commitment.sound`). Dropping each face leaves a theorem:
+  without binding, verification is at the pullback along the commitment
+  function (`verifiable_iff_pullback`, `pullback_of_binding`); without the
+  extension check's soundness, the characterization holds over the relation
+  the check certifies (`certifiedGrowth`).
+* *the pullback*: `verifiable_iff_pullback`, along any reach and over any
+  commitment function, a claim verifies exactly when it is monotone and the
+  pullback along the commitment function of a claim over bare commitments
+  that is certifiable from the commitment alone.
+* *the certified relation*: `certifiedGrowth`, the relation an extension check
+  actually certifies, which contains the true growth
+  (`grow_le_certifiedGrowth`); a forged extension costs only monotonicity,
+  read over it (`monotone_of_certifiedGrowth`).
+* *the anchor construction*: `enduringScheme`, with verifier
+  `enduringVerifier`: its certificate is an anchor record, a checker's
+  witness for the claim there, and an extension proof from the anchor's
+  commitment to the present one. It accepts exactly when some record the
+  present one grew from satisfies the claim
+  (`enduringVerifier_accepts_iff`), and is enduring-sound for a monotone
+  claim (`enduringScheme_enduringSound`); at equality, over a binding
+  commitment function, it is the snapshot construction.
 * *the legs*: the necessity direction of the characterization, one leg per
   condition: an enduring claim is determined, certifiable where the stratum
   is closed and admits the commitment, and monotone (`Verifiable.determined`,
@@ -149,6 +171,15 @@ One entry per word the paper uses, with the Lean it names. Names are in
   oracle, the growth or equality. Its three directions (each a parallel
   class of four edges) are the pick-two impossibilities
   (`determination_face`, `stratum_face`, `growth_face`).
+* *the law of the cube*: `LocalVector`, a vector of verdicts over the eight
+  settings is local when its value at each setting is the meet of its
+  values at that setting's live single-condition settings, the empty meet
+  true; the local vectors are exactly the eight live patterns
+  (`localVector_iff`).
+* *verdict vector*: a claim's eight verdicts read as a Boolean function of
+  the settings, `fun s => decide (verdictAt Γ eC eX s φ)`; at a fully
+  admissible instance it is local, so it is one of the eight live patterns
+  (`verdicts_local_sound`).
 * *locality*: `Local`, a verdict relation holds at a set of limitations in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
