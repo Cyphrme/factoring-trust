@@ -3072,22 +3072,6 @@ info: 'Evidence.attainable_iff' depends on axioms: [propext, Classical.choice, Q
 #flagship Evidence.attainable_iff
 
 /--
-info: @Evidence.provenanceThreshold_attainable_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
-  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
-  (as : List (Evidence.Node Payload)),
-  (∃ σ, Evidence.ProvenanceThreshold wellFormed labelOf P σ as) ↔
-    (∀ m ∈ Evidence.parts as, ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ∧
-      (∀ m ∈ Evidence.parts as,
-          ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
-            m = Evidence.Node.derived i p xs → wellFormed p = true) ∧
-        ((∃ m ∈ Evidence.parts as, ∃ i p xs, m = Evidence.Node.derived i p xs) → ∃ s, P.admittedVoucher s = true)
----
-info: 'Evidence.provenanceThreshold_attainable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.provenanceThreshold_attainable_iff
-
-/--
 info: Evidence.attainable_conditions_independent : ∀ (b₁ b₂ b₃ b₄ b₅ : Bool),
   ∃ a wellFormed closureOk P,
     ((∀ m ∈ Evidence.parts [a], ∀ (i : ℕ), m ≠ Evidence.Node.ground i false) ↔ b₁ = true) ∧
@@ -4341,7 +4325,6 @@ flagship_role Evidence.openSurface_partition «theorem»
 flagship_role Evidence.classify_rank_monotone «theorem»
 flagship_role Evidence.standsOnSeeds_necessary «theorem»
 flagship_role Evidence.attainable_iff «theorem»
-flagship_role Evidence.provenanceThreshold_attainable_iff «theorem»
 flagship_role Evidence.attainable_conditions_independent «theorem»
 flagship_role Evidence.seeds_least «theorem»
 flagship_role Evidence.owedCount_anti «theorem»

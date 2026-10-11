@@ -46,9 +46,9 @@ Three results are this part's claims about a list of roots:
    `owedCount_eq_zero_iff`).
 
 Both landmarks are monotone in evidence (`standsOnSeeds_mono_evidence`,
-`provenanceThreshold_mono_evidence`) and attainable exactly under explicit
-conditions (`attainable_iff`, `provenanceThreshold_attainable_iff`). Standing
-on the seeds is antitone in the roots (`standsOnSeeds_of_subset`) and not
+`provenanceThreshold_mono_evidence`), and standing on the seeds is
+attainable exactly under explicit conditions (`attainable_iff`). It
+is antitone in the roots (`standsOnSeeds_of_subset`) and not
 monotone in them: a root added later leaves its parts open until its own
 evidence arrives. Evidence names a part by id and label, so the statements
 are exact relative to that identity; they read part-wise exactly when ids
