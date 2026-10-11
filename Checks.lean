@@ -4371,53 +4371,6 @@ info: 'Effective.Profiles.no_exact_profile_rule' depends on axioms: [propext, Cl
 #flagship Effective.Profiles.no_exact_profile_rule
 
 /--
-info: @Effective.Necessity.drop_permanence : ∀ {Entry Context : Type} [inst : Primcodable Entry] (e : Entry)
-  [Nonempty Context],
-  ∃ φ,
-    Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C Eq φ ∧
-      ¬Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ
----
-info: 'Effective.Necessity.drop_permanence' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Necessity.drop_permanence
-
-/--
-info: @Effective.Necessity.drop_checkability : ∀ {Entry Context : Type} [inst : Denumerable Entry] [Nonempty Context],
-  ∃ φ,
-    Factoring.Verifiable Factoring.oracle () Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ ∧
-      ¬Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow φ
----
-info: 'Effective.Necessity.drop_checkability' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Necessity.drop_checkability
-
-/--
-info: @Effective.Necessity.context_factor_live : ∀ {Entry Context Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.prefixGrowth Entry) Comm),
-  (∃ ξ ξ', ξ ≠ ξ') →
-    ∃ φ, Factoring.Monotone (Factoring.prefixGrowth Entry) φ ∧ ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq φ
----
-info: 'Effective.Necessity.context_factor_live' does not depend on any axioms
--/
-#guard_msgs in
-#flagship Effective.Necessity.context_factor_live
-
-/--
-info: @Effective.Necessity.drop_context_unsound : ∀ {Entry Context : Type} [inst : Primcodable Entry],
-  (∃ ξ ξ', ξ ≠ ξ') →
-    ∃ φ ξ₀,
-      (Factoring.Verifiable Effective.computable inferInstance Log.idCommitment.C (Factoring.prefixGrowth Entry).grow
-          fun w x ↦ φ w ξ₀) ∧
-        ¬Factoring.Verifiable Factoring.oracle () Log.idCommitment.C Eq φ
----
-info: 'Effective.Necessity.drop_context_unsound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Necessity.drop_context_unsound
-
-/--
 info: @Effective.NormalForm.log_cert_mono_eq_once : ∀ {Entry X : Type} [inst : Primcodable Entry]
   (φ : Factoring.Record Entry → X → Prop),
   Factoring.Certifiable Effective.computable inferInstance φ ∧ Factoring.Monotone (Factoring.prefixGrowth Entry) φ ↔
@@ -5017,10 +4970,6 @@ flagship_role Effective.Profiles.or_optimal «theorem»
 flagship_role Effective.Profiles.not_optimal «theorem»
 flagship_role Effective.Profiles.sound_rules_below «theorem»
 flagship_role Effective.Profiles.no_exact_profile_rule corollary
-flagship_role Effective.Necessity.drop_permanence «theorem»
-flagship_role Effective.Necessity.drop_checkability «theorem»
-flagship_role Effective.Necessity.context_factor_live «theorem»
-flagship_role Effective.Necessity.drop_context_unsound «theorem»
 flagship_role Effective.NormalForm.log_cert_mono_eq_once «theorem»
 flagship_role Effective.NormalForm.incl_cert_mono_eq_once «theorem»
 flagship_role Effective.Language.Fold.primrec «theorem»

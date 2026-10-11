@@ -67,8 +67,9 @@ record's shape, and they read only its entries.
 
 **Necessity.** Each premise of the model is needed: dropping the context,
 permanence or checkability lets a claim that owes trust read as verified,
-shown at the computable stratum over the log (`Effective.Necessity`). Each
-profile of the three conditions occurs, so the three vary independently
+shown at the computable stratum over the log
+(`Effective.Profiles.each_parameter_moves`). Each profile of the three
+conditions occurs, so the three vary independently
 (`Effective.Profiles.cube_realized`).
 
 The modules follow the table: `Core.Parameters.Commitment` for the
