@@ -435,7 +435,8 @@ private theorem verdict_iff_live_prof (φ : Claim Entry Bool) (s : Setting) :
   cases h <;> cases st <;> cases gr <;> simp [Setting.live, prof, and_assoc]
 
 /-- Every profile is some claim's (`cube_realized`). -/
-private theorem prof_onto (p : Profile) : ∃ φ : Claim Entry Bool, prof φ = p := by
+private theorem prof_onto (p : Profile) :
+    ∃ φ : Claim Entry Bool, prof φ = p := by
   obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
   refine ⟨φ, ?_⟩
   obtain ⟨d, g, m⟩ := p
