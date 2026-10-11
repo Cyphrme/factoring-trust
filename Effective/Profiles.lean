@@ -128,6 +128,10 @@ theorem Holds.le_of_exact {p q : Profile} {φ : Claim E C} (h : Holds p φ) (he 
     p.le q :=
   ⟨fun hc => he.1.mp (h.1 hc), fun hc => he.2.1.mp (h.2.1 hc), fun hc => he.2.2.mp (h.2.2 hc)⟩
 
+/-- A claim's exact profile holds of it. -/
+theorem Exact.holds {p : Profile} {φ : Claim E C} (h : Exact p φ) : Holds p φ :=
+  ⟨h.1.mpr, h.2.1.mpr, h.2.2.mpr⟩
+
 /-- A claim has one exact profile. -/
 theorem Exact.unique {p q : Profile} {φ : Claim E C} (hp : Exact p φ) (hq : Exact q φ) :
     p = q := by
@@ -865,6 +869,196 @@ theorem sound_rules_below :
   · obtain ⟨φ, hφ, h⟩ := not_optimal a
     exact (hR a φ hφ).le_of_exact h
 
+/-! ### Three permanent regions
+
+The images of `∧` and `∨` are built on records cut into three regions by the
+first entry. A claim is false at the empty record and, from the first entry
+on, reads the rest of the record by the region the first entry names, so the
+region never changes under growth. The profile of the glued claim is the
+meet of the three regions' profiles (`glue_exact`), whatever they are. -/
+
+/-- Claims over the doubled alphabet and the paired contexts. -/
+abbrev PairClaim : Type := Claim (ℕ ⊕ ℕ) (Bool × Bool)
+
+/-- A pair claim is certifiable given the paired contexts. -/
+abbrev PairGiven (T : PairClaim) : Prop :=
+  CertifiableGiven computable inferInstance
+    (inferInstance : Primcodable (Bool × Bool)) T
+
+/-- The region of an entry: left entries are region `0`, right entries are
+    region `1` or `2` by parity. -/
+def reg : ℕ ⊕ ℕ → ℕ := Sum.elim (fun _ => 0) (fun n => n % 2 + 1)
+
+/-- The region claim a first entry selects. -/
+def pick (T₀ T₁ T₂ : PairClaim) : ℕ ⊕ ℕ → PairClaim
+  | .inl _ => T₀
+  | .inr n => if n % 2 = 0 then T₁ else T₂
+
+/-- **The three regions glued.** False at the empty record; otherwise the
+    region claim the first entry selects, read at the rest of the record. -/
+def glue (T₀ T₁ T₂ : PairClaim) : PairClaim
+  | [], _ => False
+  | e :: t, ξ => pick T₀ T₁ T₂ e t ξ
+
+/-- The record is nonempty and its first entry is in region `i`. -/
+def inRegion (i : ℕ) (p : Record (ℕ ⊕ ℕ) × (Bool × Bool)) : Prop :=
+  p.1 ≠ [] ∧ reg p.1.headI = i
+
+theorem reg_primrec : Primrec reg :=
+  (Primrec.sumCasesOn Primrec.id (Primrec.const 0).to₂
+    (Primrec.nat_add.comp (Primrec.nat_mod.comp Primrec.snd (Primrec.const 2))
+      (Primrec.const 1)).to₂).of_eq fun x => by cases x <;> rfl
+
+theorem inRegion_computable (i : ℕ) : ComputablePred (inRegion i) :=
+  PrimrecPred.computablePred
+    (PrimrecPred.and
+      (PrimrecPred.not
+        (PrimrecRel.comp Primrec.eq Primrec.fst (Primrec.const [])))
+      (PrimrecRel.comp Primrec.eq
+        (reg_primrec.comp (Primrec.list_headI.comp Primrec.fst))
+        (Primrec.const i)))
+
+/-- A glued claim at a record, by its region. -/
+theorem glue_iff (T₀ T₁ T₂ : PairClaim) (w : Record (ℕ ⊕ ℕ))
+    (ξ : Bool × Bool) :
+    glue T₀ T₁ T₂ w ξ ↔ (inRegion 0 (w, ξ) ∧ T₀ w.tail ξ) ∨
+      ((inRegion 1 (w, ξ) ∧ T₁ w.tail ξ) ∨
+        (inRegion 2 (w, ξ) ∧ T₂ w.tail ξ)) := by
+  rcases w with _ | ⟨e | n, t⟩
+  · simp [glue, inRegion]
+  · simp [glue, pick, inRegion, reg]
+  · by_cases h : n % 2 = 0
+    · simp [glue, pick, inRegion, reg, h]
+    · simp [glue, pick, inRegion, reg, h]; omega
+
+/-- A glued claim is determined when its regions are, and conversely. -/
+theorem glue_determined_iff (T₀ T₁ T₂ : PairClaim) :
+    Determined (glue T₀ T₁ T₂) ↔
+      Determined T₀ ∧ Determined T₁ ∧ Determined T₂ := by
+  refine ⟨fun h => ⟨fun t ξ ξ' => h (.inl 0 :: t) ξ ξ',
+    fun t ξ ξ' => h (.inr 0 :: t) ξ ξ', fun t ξ ξ' => h (.inr 1 :: t) ξ ξ'⟩,
+    fun ⟨h₀, h₁, h₂⟩ w ξ ξ' => ?_⟩
+  rcases w with _ | ⟨e | n, t⟩
+  · exact Iff.rfl
+  · exact h₀ t ξ ξ'
+  · by_cases h : n % 2 = 0
+    · simpa [glue, pick, h] using h₁ t ξ ξ'
+    · simpa [glue, pick, h] using h₂ t ξ ξ'
+
+/-- A glued claim is monotone when its regions are, and conversely: growth
+    keeps the first entry, so it stays in its region. -/
+theorem glue_monotone_iff (T₀ T₁ T₂ : PairClaim) :
+    Monotone (prefixGrowth (ℕ ⊕ ℕ)) (glue T₀ T₁ T₂) ↔
+      Monotone (prefixGrowth (ℕ ⊕ ℕ)) T₀ ∧ Monotone (prefixGrowth (ℕ ⊕ ℕ)) T₁ ∧
+        Monotone (prefixGrowth (ℕ ⊕ ℕ)) T₂ := by
+  have lift : ∀ (e : ℕ ⊕ ℕ) (t t' : Record (ℕ ⊕ ℕ)),
+      t ⊑ t' → e :: t ⊑ e :: t' :=
+    fun e t t' ⟨u, hu⟩ => ⟨u, by simp [hu]⟩
+  refine ⟨fun h => ⟨fun t t' ξ hx hg =>
+      h (.inl 0 :: t) (.inl 0 :: t') ξ hx (lift _ _ _ hg),
+    fun t t' ξ hx hg => h (.inr 0 :: t) (.inr 0 :: t') ξ hx (lift _ _ _ hg),
+    fun t t' ξ hx hg => h (.inr 1 :: t) (.inr 1 :: t') ξ hx (lift _ _ _ hg)⟩,
+    fun ⟨h₀, h₁, h₂⟩ w w' ξ hx ⟨u, hu⟩ => ?_⟩
+  rcases w with _ | ⟨e | n, t⟩
+  · exact hx.elim
+  · subst hu
+    exact h₀ t (t ++ u) ξ hx ⟨u, rfl⟩
+  · subst hu
+    by_cases h : n % 2 = 0
+    · simp only [List.cons_append, glue, pick, h, if_true] at hx ⊢
+      exact h₁ t (t ++ u) ξ hx ⟨u, rfl⟩
+    · simp only [List.cons_append, glue, pick, h, if_false] at hx ⊢
+      exact h₂ t (t ++ u) ξ hx ⟨u, rfl⟩
+
+/-- A glued claim is certifiable given the context when its regions are, and
+    conversely: a checker reads the first entry to pick the region's checker,
+    and a region's checker is the glued one at a fixed first entry. -/
+theorem glue_given_iff (T₀ T₁ T₂ : PairClaim) :
+    PairGiven (glue T₀ T₁ T₂) ↔ PairGiven T₀ ∧ PairGiven T₁ ∧ PairGiven T₂ := by
+  have back : ∀ (e : ℕ ⊕ ℕ) (T : PairClaim), pick T₀ T₁ T₂ e = T →
+      PairGiven (glue T₀ T₁ T₂) → PairGiven T :=
+    fun e T hT h => by
+      refine certifiable_congr (fun p _ => ?_) (given_comp
+        (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (e :: p.1, p.2))
+        (Computable.pair
+          (Computable.list_cons.comp (Computable.const e) Computable.fst)
+          Computable.snd) h)
+      simp [glue, hT]
+  have fwd : ∀ (i : ℕ) (T : PairClaim), PairGiven T →
+      PairGiven (fun w ξ => inRegion i (w, ξ) ∧ T w.tail ξ) :=
+    fun i T h => certifiable_and computable_closed
+      (given_of_computablePred (inRegion_computable i))
+      (given_comp
+        (h := fun p : Record (ℕ ⊕ ℕ) × (Bool × Bool) => (p.1.tail, p.2))
+        (Computable.pair (Primrec.list_tail.to_comp.comp Computable.fst)
+          Computable.snd) h)
+  refine ⟨fun h => ⟨back (.inl 0) T₀ rfl h, back (.inr 0) T₁ rfl h,
+    back (.inr 1) T₂ rfl h⟩, fun ⟨h₀, h₁, h₂⟩ => ?_⟩
+  exact certifiable_congr (fun p _ => glue_iff T₀ T₁ T₂ p.1 p.2)
+    (certifiable_or (fwd 0 T₀ h₀) (certifiable_or (fwd 1 T₁ h₁) (fwd 2 T₂ h₂)))
+
+/-- **A glued claim has the meet of its regions' profiles**, whatever they
+    are. -/
+theorem glue_exact {T₀ T₁ T₂ : PairClaim} {p₀ p₁ p₂ : Profile}
+    (h₀ : Exact p₀ T₀) (h₁ : Exact p₁ T₁) (h₂ : Exact p₂ T₂) :
+    Exact (p₀.meet (p₁.meet p₂)) (glue T₀ T₁ T₂) := by
+  simp only [Exact, Profile.Exact, Profile.meet, Bool.and_eq_true]
+  exact ⟨(glue_determined_iff _ _ _).trans
+      (and_congr h₀.1 (and_congr h₁.1 h₂.1)),
+    (glue_given_iff _ _ _).trans
+      (and_congr h₀.2.1 (and_congr h₁.2.1 h₂.2.1)),
+    (glue_monotone_iff _ _ _).trans
+      (and_congr h₀.2.2 (and_congr h₁.2.2 h₂.2.2))⟩
+
+/-- The constantly false claim has the full profile. -/
+theorem falseClaim_exact :
+    Exact Profile.full (falseClaim (ℕ ⊕ ℕ) (Bool × Bool)) :=
+  ⟨iff_of_true falseClaim_determined rfl,
+    iff_of_true (given_of_computablePred (E := ℕ ⊕ ℕ) (C := Bool × Bool)
+      (ψ := fun _ => False) (ComputablePred.computable_iff.mpr
+        ⟨fun _ => false, Computable.const false, by funext; simp⟩)) rfl,
+    iff_of_true falseClaim_monotone rfl⟩
+
+/-- A claim true at every record, and constantly true, has the full profile
+    (`trueClaim_exact`, at the doubled alphabet). -/
+theorem trueClaim_exact_pair :
+    Exact Profile.full (trueClaim (ℕ ⊕ ℕ) (Bool × Bool)) :=
+  ⟨iff_of_true trueClaim_determined rfl,
+    iff_of_true (given_of_computablePred (E := ℕ ⊕ ℕ) (C := Bool × Bool)
+      (ψ := fun _ => True) (ComputablePred.computable_iff.mpr
+        ⟨fun _ => true, Computable.const true, by funext; simp⟩)) rfl,
+    iff_of_true trueClaim_monotone rfl⟩
+
+/-- The profile `φ` takes on the third region: what `a` has, or what `c`
+    needs. The conditions `c` has and `a` lacks are owed in the third region
+    by `ψ` instead. -/
+def splitL (a c : Profile) : Profile :=
+  ⟨a.det || c.det, a.given || c.given, a.mono || c.mono⟩
+
+/-- The profile `ψ` takes on the third region: what `c` has or `a` lacks, so
+    that wherever `c` fails and `a` holds, `ψ` carries the failure. -/
+def splitR (a c : Profile) : Profile :=
+  ⟨c.det || !a.det, c.given || !a.given, c.mono || !a.mono⟩
+
+/-- Owed sets split: `splitL` is above `a`, `splitR` above `b` once `c` is
+    above `a ⊓ b`, and their meet is `c`. -/
+theorem split_laws (a b c : Profile) (h : (a.meet b).le c) :
+    a.meet (Profile.full.meet (splitL a c)) = a ∧
+    Profile.full.meet (b.meet (splitR a c)) = b ∧
+    (splitL a c).meet (splitR a c) = c := by
+  have bit : ∀ x y z : Bool, ((x && y) = true → z = true) →
+      ((x && (true && (x || z))) = x) ∧ ((true && (y && (z || !x))) = y) ∧
+        (((x || z) && (z || !x)) = z) := by decide
+  obtain ⟨da, ga, ma⟩ := a
+  obtain ⟨db, gb, mb⟩ := b
+  obtain ⟨dc, gc, mc⟩ := c
+  obtain ⟨h1, h2, h3⟩ := h
+  have e1 := bit da db dc (by simpa [Profile.meet] using h1)
+  have e2 := bit ga gb gc (by simpa [Profile.meet] using h2)
+  have e3 := bit ma mb mc (by simpa [Profile.meet] using h3)
+  simp only [Profile.meet, splitL, splitR, Profile.mk.injEq]
+  exact ⟨⟨e1.1, e2.1, e3.1⟩, ⟨e1.2.1, e2.2.1, e3.2.1⟩, ⟨e1.2.2, e2.2.2, e3.2.2⟩⟩
+
 /-- **The image of `∧` is exactly the profiles above the meet.** Over
     `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, a profile `c` is that of `φ ∧ ψ`
     for some `φ` of exact profile `a` and `ψ` of exact profile `b` exactly
@@ -886,7 +1080,30 @@ theorem sound_rules_below :
 theorem and_realized_iff (a b c : Profile) :
     (∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
         Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.and φ ψ)) ↔ (a.meet b).le c := by
-  sorry
+  refine ⟨fun ⟨φ, ψ, ha, hb, hc⟩ => ?_, fun h => ?_⟩
+  · exact Holds.le_of_exact
+      (Profile.Holds.and computable_closed ha.holds hb.holds) hc
+  · obtain ⟨hA, hB, hC⟩ := split_laws a b c h
+    obtain ⟨Φ, Ψ, hΦ, hΨ, hΞ⟩ := and_optimal (splitL a c) (splitR a c)
+    refine ⟨glue (leftPart a) (falseClaim _ _) Φ,
+      glue (falseClaim _ _) (rightPart b) Ψ, ?_, ?_, ?_⟩
+    · have := glue_exact (leftPart_exact a) falseClaim_exact hΦ
+      rwa [hA] at this
+    · have := glue_exact falseClaim_exact (rightPart_exact b) hΨ
+      rwa [hB] at this
+    · have heq : Claim.and (glue (leftPart a) (falseClaim _ _) Φ)
+          (glue (falseClaim _ _) (rightPart b) Ψ) =
+          glue (falseClaim _ _) (falseClaim _ _) (Claim.and Φ Ψ) := by
+        funext w ξ
+        rcases w with _ | ⟨e | n, t⟩
+        · simp [Claim.and, glue]
+        · simp [Claim.and, glue, pick, falseClaim]
+        · by_cases hn : n % 2 = 0 <;>
+            simp [Claim.and, glue, pick, falseClaim, hn]
+      rw [heq]
+      have := glue_exact falseClaim_exact falseClaim_exact hΞ
+      rwa [top_meet, top_meet, hC] at this
+
 
 /-- **The image of `∨` is exactly the profiles above the meet**, dually:
     over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c` is the profile of
@@ -903,7 +1120,30 @@ theorem and_realized_iff (a b c : Profile) :
 theorem or_realized_iff (a b c : Profile) :
     (∃ φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool),
         Exact a φ ∧ Exact b ψ ∧ Exact c (Claim.or φ ψ)) ↔ (a.meet b).le c := by
-  sorry
+  refine ⟨fun ⟨φ, ψ, ha, hb, hc⟩ => ?_, fun h => ?_⟩
+  · exact Holds.le_of_exact
+      (Profile.Holds.or Effective.Connectives.computable_certifiableOr
+        ha.holds hb.holds) hc
+  · obtain ⟨hA, hB, hC⟩ := split_laws a b c h
+    obtain ⟨Φ, Ψ, hΦ, hΨ, hΞ⟩ := or_optimal (splitL a c) (splitR a c)
+    refine ⟨glue (leftPart a) (trueClaim _ _) Φ,
+      glue (trueClaim _ _) (rightPart b) Ψ, ?_, ?_, ?_⟩
+    · have := glue_exact (leftPart_exact a) trueClaim_exact_pair hΦ
+      rwa [hA] at this
+    · have := glue_exact trueClaim_exact_pair (rightPart_exact b) hΨ
+      rwa [hB] at this
+    · have heq : Claim.or (glue (leftPart a) (trueClaim _ _) Φ)
+          (glue (trueClaim _ _) (rightPart b) Ψ) =
+          glue (trueClaim _ _) (trueClaim _ _) (Claim.or Φ Ψ) := by
+        funext w ξ
+        rcases w with _ | ⟨e | n, t⟩
+        · simp [Claim.or, glue]
+        · simp [Claim.or, glue, pick, trueClaim]
+        · by_cases hn : n % 2 = 0 <;> simp [Claim.or, glue, pick, trueClaim, hn]
+      rw [heq]
+      have := glue_exact trueClaim_exact_pair trueClaim_exact_pair hΞ
+      rwa [top_meet, top_meet, hC] at this
+
 
 /-- **The image of ◆.** Over `ℕ ⊕ ℕ` and the contexts `Bool × Bool`, `c` is
     the profile of ◆`φ` for some `φ` of exact profile `a` exactly when: `c`
