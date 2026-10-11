@@ -701,7 +701,8 @@ theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v :
 theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
     (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
     Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
+      ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
 
 end Refutation
 

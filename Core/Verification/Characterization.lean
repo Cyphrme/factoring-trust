@@ -425,7 +425,8 @@ theorem cohesive_of_binding (G : Growth R) {κ : R → Comm} (hb : Binding κ) :
     equal commitment, and soundness returns it as growth. So the deployed
     object, a commitment function with an extension check exact for the
     growth, meets the grant the verdict asks for, in one growth step. -/
-theorem Commitment.cohesive {G : Growth R} (Γ : Commitment G Comm) : Cohesive G Γ.C := by
+theorem Commitment.cohesive {G : Growth R}
+    (Γ : Commitment G Comm) : Cohesive G Γ.C := by
   sorry
 
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a

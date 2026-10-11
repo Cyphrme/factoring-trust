@@ -408,7 +408,8 @@ theorem splitDiverge_monotone (tag : Entry → Bool) :
 theorem divergence_enduring {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (tag : Entry → Bool) :
     Verifiable oracle () Γ.C (prefixGrowth _).grow (splitDiverge (Context := Context) tag) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
+      ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
 
 /-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined, so
     it has a snapshot-sound scheme at the oracle stratum, over any

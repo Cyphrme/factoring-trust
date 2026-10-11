@@ -108,7 +108,8 @@ private theorem unit_determined (ψ : R × D → Unit → Prop) : Determined ψ 
     it compares. -/
 theorem design_S_G (hS : S.Closed) {G : Growth R} {o : R → X → D} {Comm : Type}
     {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (κ : R × D → Comm)
-    (hC : S.Fn (S.prod eR eD) eC κ) (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hC : S.Fn (S.prod eR eD) eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
     (hcoh : Cohesive (designGrowth G o) κ) (φ : R → X → Prop) :
     VerifiableUnder S eC κ (designGrowth G o).grow o φ ↔
       CertifiableUnder S eR eD o φ ∧ Monotone G φ := by
@@ -136,7 +137,8 @@ theorem design_S_Eq (hS : S.Closed) {o : R → X → D} {Comm : Type}
     commitment function on the designed record cohesive along the designed
     growth. -/
 theorem design_oracle_G {G : Growth R} {o : R → X → D} {Comm : Type}
-    (κ : R × D → Comm) (hcoh : Cohesive (designGrowth G o) κ) (φ : R → X → Prop) :
+    (κ : R × D → Comm) (hcoh : Cohesive (designGrowth G o) κ)
+    (φ : R → X → Prop) :
     VerifiableUnder oracle () κ (designGrowth G o).grow o φ ↔
       DeterminedUnder o φ ∧ Monotone G φ := by
   have key := fun ψ => (non_crossing_hidden_oracle_G κ hcoh ψ).trans
