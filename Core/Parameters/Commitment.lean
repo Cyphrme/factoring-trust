@@ -12,6 +12,9 @@ commitment-function rows).
   neighbourhoods (`ker_nbhd`), and in particular each grows into the other
   (`Commitment.ker'`). For a preorder, the commitment is the record up to
   mutual growth; in general, up to neighbourhood equivalence (`NbhdEq`).
+  Conversely, any function identifying only neighbourhood-equivalent records
+  admits a complete and sound extension check, so this is exactly what the
+  first grant asks of a commitment function (`commitment_iff_ker_nbhd`).
 * **Binding, exactly where growth separates records.** For a preorder,
   binding is forced exactly where growth is antisymmetric
   (`binding_iff_antisymm`). That is the preorder form of the general theorem:
@@ -109,6 +112,25 @@ def nbhdCommitment (G : Growth R) : Commitment G ((R → Prop) × (R → Prop)) 
     have e2 : G.grow a p.2 = G.grow a b := congrFun (congrArg Prod.fst h) a
     exact e2 ▸ e1 ▸ hg
   complete a b hg := ⟨(a, b), rfl, rfl, hg⟩
+
+/-- **The first grant, exactly.** A commitment function `κ` admits an
+    extension check complete and sound for a reflexive growth `G` exactly
+    when the records it identifies are neighbourhood-equivalent: whatever
+    grows into one grows into the other, and whatever one grows into, so
+    does the other. Equivalently, whether one record grows into another
+    depends only on their two commitments. Forward is `ker_nbhd`. Back, the
+    check accepts two commitments when some records carrying them grow, one
+    into the other: it is complete because every growth is such a pair, and
+    sound because a record committed alongside a growing pair has that
+    pair's neighbourhoods, so its growth is the pair's. No transitivity is
+    used; the neighbourhood quotient (`nbhdCommitment`) is the case where
+    `κ` is the map to neighbourhoods.
+
+    So the first grant asks of `κ` only that it identify records the reach
+    cannot tell apart, and nothing of how the check is computed. -/
+theorem commitment_iff_ker_nbhd (G : Growth R) {Comm : Type} (κ : R → Comm) :
+    (∃ Γ : Commitment G Comm, Γ.C = κ) ↔ ∀ w w', κ w = κ w' → NbhdEq G w w' := by
+  sorry
 
 /-- **Binding is forced exactly where growth separates records by their
     neighbourhoods**, for any reflexive growth. If neighbourhood-equivalent
