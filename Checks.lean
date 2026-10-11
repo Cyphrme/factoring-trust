@@ -419,7 +419,8 @@ it, and, where it is a corollary, with what it reads (`Checks.Laws`):
   * Equivocation: `oneView_agreement_no_scheme`, `divergence_enduring`,
     `splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`; a
     corollary of `determination_face`, `growth_face`,
-    `non_crossing_hidden_oracle_eq` and `non_crossing_hidden_oracle_G`.
+    `non_crossing_hidden_oracle_eq`, `non_crossing_hidden_oracle_G` and
+    `prefix_cohesive_iff_binding`, through which it reads Incompressibility.
 
 Nine corollaries are registered apart from the laws, so the count stays at
 fourteen: `Evidence.standsOnSeeds_verifiable`,
@@ -4698,11 +4699,11 @@ foundation realization: 1
 foundation theorem: 59
 given corollary: 1
 given realization: 1
-given theorem: 12
+given theorem: 14
 maps corollary: 2
 maps necessity: 2
 maps realization: 1
-maps theorem: 46
+maps theorem: 44
 structures corollary: 8
 structures domain: 13
 structures necessity: 5
@@ -4715,14 +4716,15 @@ structures theorem: 134
 /-! The build fails if a law rests on a higher rank, or is registered at a
 rank its declarations do not hold (`#rank_check`), and if a registered
 corollary does not name what it reads, does induction of its own, or is
-not exactly a flagship of role `corollary` (`#corollary_check`). -/
+not exactly a flagship of role `corollary`, or charges a law its
+`corollaryOf` does not reach (`#corollary_check`). -/
 
 /-- info: every law is stated at its rank and rests on nothing higher -/
 #guard_msgs in
 #rank_check
 
 /--
-info: each corollary names what it reads, inducts on nothing, has its role
+info: each corollary reads just what it names, inducts on nothing, has its role
 -/
 #guard_msgs in
 #corollary_check
@@ -5367,7 +5369,11 @@ build here first. `low` uses `high`; ranked `low` at the foundation and
 `high` at the maps, the rank guard names the edge, and a law registry
 built from them names both the rank it misstates and the edge it climbs.
 `zero_add` proves by induction, which no corollary may do; `reads` takes
-an existential apart, which every corollary may. -/
+an existential apart, which every corollary may. `smuggled` and `honest`
+both read Endurance (`Verifiable.monotone`): registered a corollary of an
+unregistered helper that charges nothing, `smuggled` carries Endurance in
+past its `corollaryOf`, and the check names it; registered a corollary of
+`Verifiable.monotone`, `honest` passes. -/
 
 namespace Checks.GateTests
 
@@ -5420,5 +5426,20 @@ run_cmd do
   let i := inductionIn env ``zero_add
   let j := inductionIn env ``reads
   Lean.logInfo m!"{i.toList} / {j.toList}"
+
+def smuggled := @Factoring.Verifiable.monotone
+def honest := @Factoring.Verifiable.monotone
+
+/-- info: [Endurance] / [] -/
+#guard_msgs in
+run_cmd do
+  let env ← Lean.getEnv
+  let node (n : Lean.Name) : Law :=
+    { name := toString n, rank := .foundation, decls := #[n] }
+  let a := overcharged env (node ``smuggled) #[``high]
+  let b := overcharged env (node ``honest) #[``Factoring.Verifiable.monotone]
+  match a, b with
+  | .ok a, .ok b => Lean.logInfo m!"{a.toList} / {b.toList}"
+  | _, _ => Lean.logError "overcharged: a traversal failed"
 
 end Checks.GateTests

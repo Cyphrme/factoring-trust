@@ -146,6 +146,16 @@ fails the build, naming the offender, unless:
   `corollaries` in the proof of its declaration. "Directly" counts the
   proof term and its own auxiliary declarations (its matchers and
   abstracted proofs), never what those name in turn;
+* **it reaches only what it names**: every node `#rests_on` charges to the
+  corollary (to a law, all its declarations; to an entry of `corollaries`,
+  its declaration) is charged through its `corollaryOf`. A name there that
+  states a law charges that law; a registered biconditional charges both
+  its halves; any other name charges what `#rests_on` finds in its proof.
+  An unregistered helper the corollary also uses, such as a determinacy
+  lemma, is entered without charging, so it passes; a law edge it would
+  carry in fails the build as `C charges N, which its corollaryOf does not
+  reach`. Containment, not equality, is the check: a corollary that reads
+  only one half of a registered biconditional charges only that half;
 * **it does no induction of its own**: neither the proof term nor its own
   auxiliary declarations names a recursor or case analysis
   (`rec`, `recOn`, `casesOn`, `brecOn`, `binductionOn`, `below`) of a
@@ -268,7 +278,8 @@ def laws : Array Law := #[
       `Factoring.no_enduring_scheme_for_view_consistency]
     corollaryOf := #[`Factoring.determination_face, `Factoring.growth_face,
       `Factoring.non_crossing_hidden_oracle_eq,
-      `Factoring.non_crossing_hidden_oracle_G] }
+      `Factoring.non_crossing_hidden_oracle_G,
+      `Factoring.prefix_cohesive_iff_binding] }
 ]
 
 /-- The corollaries that are not laws, each with what it reads. -/
@@ -641,6 +652,29 @@ def corollaryNames : Array Name :=
   laws.foldl (fun a l => a ++ l.decls ++ l.corollaryOf) #[] ++
     corollaries.foldl (fun a c => a ++ #[c.decl] ++ c.corollaryOf) #[]
 
+/-- The nodes `n` carries when a corollary reads it: the law it states, both
+    halves of the biconditional it is, or what `#rests_on` finds in its
+    proof. -/
+def reachOf (env : Environment) (n : Name) : Except String (Array String) :=
+  match (laws.push sufficiency).find? (·.decls.contains n) with
+  | some l => pure #[l.name]
+  | none => match halves.find? (·.decl == n) with
+    | some h => pure (h.mp ++ h.mpr)
+    | none =>
+      restsOn env { name := toString n, rank := .foundation, decls := #[n] }
+
+/-- The nodes a corollary charges that its `corollaryOf` does not reach,
+    `corollary` being the law, or the one-declaration node, it is. Stated
+    over an arbitrary node so that `Checks.lean`'s negative test can
+    exercise it. -/
+def overcharged (env : Environment) (corollary : Law)
+    (corollaryOf : Array Name) :
+    Except String (Array String) := do
+  let charged ← restsOn env corollary
+  let reached ←
+    corollaryOf.foldlM (fun a n => return a ++ (← reachOf env n)) #[]
+  pure (charged.filter (!reached.contains ·))
+
 open Elab Command in
 /-- `#corollary_check`: every registered corollary names what it reads,
     does no induction of its own, and is exactly a flagship of role
@@ -668,6 +702,18 @@ elab "#corollary_check" : command => do
           s!"{c.decl} is registered a corollary of {n}, \
             which its proof does not name"
     coro := coro.push c.decl
+  let nodes : Array (Law × Array Name) :=
+    (laws.filter (!·.corollaryOf.isEmpty)).map (fun l => (l, l.corollaryOf)) ++
+      corollaries.map fun c =>
+        ({ name := toString c.decl, rank := .foundation, decls := #[c.decl] },
+          c.corollaryOf)
+  for (node, of_) in nodes do
+    match overcharged env node of_ with
+    | .ok extra =>
+      for n in extra do
+        problems := problems.push
+          s!"{node.name} charges {n}, which its corollaryOf does not reach"
+    | .error msg => problems := problems.push msg
   for d in coro do
     let ind := inductionIn env d
     unless ind.isEmpty do
@@ -685,6 +731,7 @@ elab "#corollary_check" : command => do
   unless problems.isEmpty do
     throwError m!"corollary_check: {problems.size} violation(s):\n\
       {MessageData.joinSep (problems.toList.map toMessageData) "\n"}"
-  logInfo "each corollary names what it reads, inducts on nothing, has its role"
+  logInfo "each corollary reads just what it names, inducts on nothing, \
+    has its role"
 
 end Checks.Laws
