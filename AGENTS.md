@@ -186,27 +186,26 @@ current.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization`);
-"Factoring Trust" is the work. A claim is *enduring* when it verifies for good:
-its verification endures (`Factoring.EnduringSound`); the three
-*legs* are the necessity direction of the characterization, one per
-condition. The paper's *trust owed* is the complement of the Lean
-`Factoring.Profile`, the conditions met; the eight-setting theorem is *the representation theorem*
-(`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is certifiable from the record, which
-at a closed stratum is determination together with certifiability given the
-context, and `Factoring.CertifiableGiven` is the paper's bare certifiable.
-Claims over a record carry no coined name;
-the enduring claims are the geometric fragment over the topology
-of growth, credited to the home literature. The *monimic calculus* is the
-calculated typing over a host (`Factoring.Term`) at the log's fold host
-(`Log.Calculus.foldHost`): its atoms, the type each reads off its form,
-and the typing's soundness, optimality at ◆ and incompleteness. The
+"Factoring Trust" is the work. A claim is *enduring* when it verifies for
+good: its verification endures (`Factoring.EnduringSound`); the three *legs*
+are the necessity direction of the characterization, one per condition. The
+paper's *trust owed* is the complement of the Lean `Factoring.Profile`, the
+conditions met; the eight-setting theorem is *the representation theorem*
+(`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is
+certifiable from the record, which at a closed stratum is determination
+together with certifiability given the context, and
+`Factoring.CertifiableGiven` is the paper's bare certifiable. Claims over a
+record carry no coined name; the enduring claims are the geometric fragment
+over the topology of growth, credited to the home literature. The *monimic
+calculus* is the calculated typing over a host (`Factoring.Term`) at the log's
+fold host (`Log.Calculus.foldHost`): its atoms, the type each reads off its
+form, and the typing's soundness, optimality at ◆ and incompleteness. The
 evidence record (`Evidence`) is an instance of the general results, not a
-calculus. A finite set of artifacts, given by its roots,
-*stands on its seeds* (`Evidence.StandsOnSeeds`) when its open surface holds
-nothing but seeds, and meets *the provenance threshold*
-(`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is
-established; an artifact is the one-root case, and *everything the set
-stands on* names `Evidence.parts`. The *surety ceiling* is the trust owed at
-the seeds at the build domain (the follow-up paper). The full list, one entry
-per word the paper uses with the Lean it names, is the Names section of
-`Checks.lean`.
+calculus. A finite set of artifacts, given by its roots, *stands on its seeds*
+(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds, and
+meets *the provenance threshold* (`Evidence.ProvenanceThreshold`) when every
+non-seed part it stands on is established; an artifact is the one-root case,
+and *everything the set stands on* names `Evidence.parts`. The *surety
+ceiling* is the trust owed at the seeds at the build domain (the follow-up
+paper). The full list, one entry per word the paper uses with the Lean it
+names, is the Names section of `Checks.lean`.

@@ -561,9 +561,10 @@ def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
     W Chk hChkφ Γ
 
 omit [Nonempty Context] in
-/-- `LiftChain.andScheme`'s `EnduringSound`, the same way: the chain's claim, carried
-    to its last record and conjoined there with that record's own claims, is
-    enduringly verified by that record's own commitment. -/
+/-- `LiftChain.andScheme`'s `EnduringSound`, the same way: the chain's claim,
+    carried to its last record and conjoined there with that record's own
+    claims, is verified by an enduring-sound scheme over that record's own
+    commitment. -/
 theorem LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type} {CA : Record EA → CommA}
     {ψ : Record EA → Prop} {G : Growth (Record EB)} (hG : ErasesNothing G)
     (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)

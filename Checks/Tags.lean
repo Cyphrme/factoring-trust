@@ -11,8 +11,8 @@ representation theorem, locality, adequacy), `calculus` (Term, typing,
 soundness, limits, the boundary iff, the language), `eusynoptic` (succinct
 enduring certificates: width, compact range, the window schemes and their
 costs), `ceiling` (the evidence record's least surface, `seeds_least`, and
-what an artifact stands on), `threshold` (the provenance threshold and the party relied on)
-or `classes` (admission, the grades, faults); a domain instance
+what an artifact stands on), `threshold` (the provenance threshold and the
+party relied on) or `classes` (admission, the grades, faults); a domain instance
 (consistency, equivocation, surety-lite, self-instance, trace) takes the
 layer it instantiates. Role is one of `law` (registered in
 `Checks.Laws`), `limit` (necessity, impossibility, best-possible),

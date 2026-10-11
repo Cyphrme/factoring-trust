@@ -340,15 +340,16 @@ variable {Comm : Type}
     claim on commitments, so it fails along every growth. Read at the
     committed value, which is all the verifier sees, it is undetermined, and
     it owes a witness.
-    Third, a forged extension proof binds only a verifier that reads growth
-    through the check: such a verifier verifies along the relation the check
+    Third, a forged extension proof matters only to a verifier that reads
+    growth through the check: such a verifier verifies along the relation the check
     certifies, which is the characterization at `certifiedCommitment`
     (`characterization_given`), and the monotonicity it asks is read over
-    `certifiedGrowth`. At the discrete growth (`discrete`), along which
-    every claim is monotone, the monotone conjunct holds trivially and this
-    reduces to the snapshot form: a claim verifies at the snapshot exactly
-    when it is the pullback along `C` of a claim certifiable from the
-    commitment alone. -/
+    `certifiedGrowth`.
+
+    At the discrete growth (`discrete`), along which every claim is monotone,
+    the monotone conjunct holds trivially and this reduces to the snapshot
+    form: a claim verifies at the snapshot exactly when it is the pullback
+    along `C` of a claim certifiable from the commitment alone. -/
 theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
     (φ : R → X → Prop) :
     Verifiable S eC C G.grow φ ↔
@@ -365,10 +366,10 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
     exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
 
 /-- **With binding, the pullback is the record.** At a binding commitment
-    function, a determined claim's pullback form (`verifiable_iff_pullback` at `discrete R`)
-    is the claim itself, read as "some record `C` identifies with `w` makes
-    it hold everywhere": binding collapses the pullback onto the record it
-    was pulled back from. -/
+    function, a determined claim's pullback form (`verifiable_iff_pullback`
+    at `discrete R`) is the claim itself, read as "some record `C`
+    identifies with `w` makes it hold everywhere": binding collapses the
+    pullback onto the record it was pulled back from. -/
 theorem pullback_of_binding (C : R → Comm) (hb : Binding C) (φ : R → X → Prop)
     (hd : Determined φ) :
     ∀ w ξ, φ w ξ ↔ (fun (h : Comm) (_ : Unit) => ∃ w', C w' = h ∧ ∀ ξ', φ w' ξ') (C w) () := by
