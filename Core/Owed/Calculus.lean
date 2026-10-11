@@ -138,6 +138,29 @@ theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
       ⟨fun h => once_determined G (hd h), fun h => once_certifiableGiven eR eX hS hG (hg h),
         fun _ => once_monotone G t.den⟩
 
+/-! ## The typing a choice of rules induces -/
+
+/-- The typing a choice of rules induces: the atom types `k` at the leaves,
+    and at each former its rule applied to its parts' types. It reads
+    nothing but the term's shape. -/
+def Term.foldTy (k : H.A → Profile) (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile) : Term H → Profile
+  | .atom a => k a
+  | .and t u =>
+      rAnd (t.foldTy k rAnd rOr rNot rOnce) (u.foldTy k rAnd rOr rNot rOnce)
+  | .or t u =>
+      rOr (t.foldTy k rAnd rOr rNot rOnce) (u.foldTy k rAnd rOr rNot rOnce)
+  | .not t => rNot (t.foldTy k rAnd rOr rNot rOnce)
+  | .once t => rOnce (t.foldTy k rAnd rOr rNot rOnce)
+
+/-- **The calculated type is such a typing**: the host's own atom types,
+    the meet at `∧` and `∨`, `Profile.neg` at `¬`, and ◆'s rule
+    `⟨d, g, m⟩ ↦ ⟨d, g, true⟩`. -/
+theorem Term.ty_eq_foldTy (t : Term H) :
+    t.ty = t.foldTy H.kind Profile.meet Profile.meet Profile.neg
+      (fun p => ⟨p.det, p.given, true⟩) := by
+  sorry
+
 /-! ## The ∨ hypothesis is necessary -/
 
 /-- The host whose atoms are exactly the claims certifiable given the

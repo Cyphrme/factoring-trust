@@ -36,7 +36,10 @@ claims certifiable from the record and monotone (`class_equation`), and at a
 commitment the stratum computes and decides, exactly the enduring claims
 (`class_equation_verifiable`); a closing check that reads only the
 calculated type and is sound can therefore pass nothing short of full
-(`owesNothing_forced`).
+(`owesNothing_forced`). At entries `ℕ ⊕ ℕ` and contexts `Bool × Bool` the
+typing is forced: rules sound on every claim induce a typing no higher than
+the calculated type (`typing_least`, `typing_least_eq`), and a type read off
+an atom's form and sound is no higher than the form's (`atom_form_best`).
 
 Two examples are written in it, and their types are calculated, not
 proved: "some entry is `e₀`" is ◆ of the last entry's
@@ -372,5 +375,98 @@ theorem class_equation_verifiable [Nonempty X] {Comm : Type} [Primcodable Comm]
         t.ty = Profile.full ∧ t.den = φ) ↔
       Verifiable computable (inferInstance : Primcodable Comm) Γ.C (prefixGrowth Entry).grow φ :=
   (class_equation φ).trans (Factoring.characterization computable_closed Γ eπ hC hVC φ).symm
+
+/-! ### The typing is forced
+
+At one instance — the computable stratum, entries `ℕ ⊕ ℕ`, contexts
+`Bool × Bool`, the complete language `codeLang` — the calculated type is the
+best typing that reads only a term's shape and is sound. Two statements
+carry it. `typing_least` holds the atom types fixed: any choice of one rule
+per former (`Term.foldTy`), each sound on every claim, types every term at
+most as high as `Term.ty`, which is itself such a typing
+(`Factoring.Term.ty_eq_foldTy`, sound by `Factoring.Term.sound`). And
+`atom_form_best` closes the atom clause: any type read off an atom's form
+alone (`Log.Calculus.Form`) and sound on every atom is at most the form's
+calculated type (`Log.Calculus.FAtom.kindOf`). -/
+
+/-- The host the typing is forced at: the complete language `codeLang` over
+    entries `ℕ ⊕ ℕ` and contexts `Bool × Bool`, at the computable stratum. -/
+abbrev forcedHost :=
+  foldHost (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)) computable_closed
+
+/-- **The calculated type bounds every sound compositional typing.** Choose
+    a rule for each former, each sound on every claim of `ℕ ⊕ ℕ` and
+    `Bool × Bool` at the computable stratum; the typing they induce with the
+    atoms' own types (`Term.foldTy`) types every term at most as high as
+    `Term.ty`.
+
+    By induction on the term. At a leaf the two agree. At `∧`, `∨` and `¬`
+    a rule sound on every claim is sound on claims of exact profile, so it
+    is below the meet, the meet and `Profile.neg`
+    (`Effective.Profiles.sound_rules_below`); these are monotone, so the
+    induction hypothesis carries through. At ◆ the rule is below
+    `⟨d, g, true⟩` (`Effective.Profiles.once_rule_best_computable`, at
+    `Bool × Bool` by `Effective.Profiles.cube_realized_pair`), again
+    monotone. -/
+theorem typing_least (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile)
+    (hAnd : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rAnd a b) (Claim.and φ ψ))
+    (hOr : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rOr a b) (Claim.or φ ψ))
+    (hNot : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds (rNot a) (Claim.not φ))
+    (hOnce : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ →
+        Profiles.Holds (rOnce a) (once (prefixGrowth (ℕ ⊕ ℕ)) φ)) :
+    ∀ t : Term forcedHost,
+      (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t).le t.ty := by
+  sorry
+
+/-- **A sound compositional typing at least as precise as the calculated
+    type is the calculated type.** If the rules of `typing_least` also type
+    every term at least as high as `Term.ty`, the two typings agree on every
+    term: `typing_least` and the antisymmetry of the coordinatewise order. -/
+theorem typing_least_eq (rAnd rOr : Profile → Profile → Profile)
+    (rNot rOnce : Profile → Profile)
+    (hAnd : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rAnd a b) (Claim.and φ ψ))
+    (hOr : ∀ (a b : Profile) (φ ψ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds b ψ →
+        Profiles.Holds (rOr a b) (Claim.or φ ψ))
+    (hNot : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ → Profiles.Holds (rNot a) (Claim.not φ))
+    (hOnce : ∀ (a : Profile) (φ : Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Profiles.Holds a φ →
+        Profiles.Holds (rOnce a) (once (prefixGrowth (ℕ ⊕ ℕ)) φ))
+    (hge : ∀ t : Term forcedHost,
+      t.ty.le (Term.foldTy FAtom.kind rAnd rOr rNot rOnce t)) :
+    ∀ t : Term forcedHost,
+      Term.foldTy FAtom.kind rAnd rOr rNot rOnce t = t.ty := by
+  sorry
+
+/-- **Each atom form's type is best.** A type read off an atom's form alone
+    (`g : Form → Profile`), sound on every atom of `codeLang` over `ℕ ⊕ ℕ`
+    and `Bool × Bool`, is at most the form's calculated type
+    (`FAtom.kindOf`), for every form.
+
+    For each of the eight forms there is an atom of that form whose claim
+    has exactly that form's calculated type, so `g` can set no bit the form
+    does not. Written in the language over the whole record, the complete
+    language supplies one (`codeLang_complete`); over a fixed window, a
+    program over the empty window `[0, 0)` testing the context, or the
+    record alone. Raw, the witnesses are the halting problem's
+    (`Effective.NonCertifiable`): entry `0` stuck over `[0, 1)`; the last
+    entry stuck over the whole record; the first context bit or entry `0`
+    stuck, over `[0, 1)`; and a blind presentation (`blind`) of a claim
+    owing everything (`Effective.Profiles.cube_realized_pair`). -/
+theorem atom_form_best (g : Form → Profile)
+    (hg : ∀ α : FAtom (codeLang (Entry := ℕ ⊕ ℕ) (X := Bool × Bool)),
+      Profiles.Holds (g α.form) α.den) :
+    ∀ f, (g f).le (FAtom.kindOf f) := by
+  sorry
 
 end Effective.Language

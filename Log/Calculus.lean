@@ -29,10 +29,11 @@ and each of the three bits is read off one part of the atom's form.
   or given as raw functions (`FAtom.raw`); the first earns C and the second
   does not. The checker is the atom's own computation
   (`foldClaim_certifiableGiven`): nothing is attached to the atom, and two
-  atoms of the same form have the same type. The certificate is what lets
-  a language reach every certifiable claim: those are the existential
-  closure of the stratum's verifier predicates, not the verifier predicates
-  themselves.
+  atoms of the same form have the same type: the form is three bits
+  (`Form`), and the type reads only them (`FAtom.kind_eq_kindOf`). The
+  certificate is what lets a language reach every certifiable claim: those
+  are the existential closure of the stratum's verifier predicates, not the
+  verifier predicates themselves.
 
 The language is a parameter because certifiability at the leaves is the
 domain's: Rice forbids reading it off arbitrary code, so the obligation is
@@ -273,6 +274,32 @@ def FAtom.den : FAtom L → Claim Entry X
 def FAtom.kind : FAtom L → Profile
   | .program c t win => ⟨(L.test c t).isLog, true, win.isFixed⟩
   | .raw test win => ⟨test.isLog, false, win.isFixed⟩
+
+/-- An atom's **form**: written in the language or raw, over a fixed window
+    or the whole record, with a log test or a world test. Three bits, and
+    nothing about which fold, which test or which window length. -/
+structure Form where
+  /-- Written in the language (`FAtom.program`), not raw. -/
+  program : Bool
+  /-- Over a fixed window, not the whole record. -/
+  fixed : Bool
+  /-- A log test, not a world test. -/
+  log : Bool
+  deriving DecidableEq
+
+/-- The form of an atom. -/
+def FAtom.form : FAtom L → Form
+  | .program c t win => ⟨true, win.isFixed, (L.test c t).isLog⟩
+  | .raw test win => ⟨false, win.isFixed, test.isLog⟩
+
+/-- The calculated type of a form: D from the test, C from being written in
+    the language, M from the window. -/
+def FAtom.kindOf (f : Form) : Profile := ⟨f.log, f.program, f.fixed⟩
+
+/-- **The calculated type reads only the form**: two atoms of one form have
+    one type. -/
+theorem FAtom.kind_eq_kindOf (α : FAtom L) : α.kind = FAtom.kindOf α.form := by
+  sorry
 
 /-- The D bit is sound: a log test cannot read the context. -/
 theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.den := by

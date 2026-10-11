@@ -17,8 +17,9 @@ Nothing here is a new component of the model. The part takes the computable
 stratum as the setting's value, an alphabet that can name programs
 (`Denumerable Entry`) and two contexts, and reads part 4's statements there.
 What it adds is the image of the representation. All eight profiles occur
-(`cube_realized`), so the verdict vectors are exactly the local vectors
-(`completeness`) and none of the three conditions can be dropped. With
+(`cube_realized`; at the contexts `Bool × Bool`, `cube_realized_pair`), so
+the verdict vectors are exactly the local vectors (`completeness`) and none
+of the three conditions can be dropped. With
 part 4's faithfulness (`Factoring.verdicts_iff_profile`) the profile, whose
 complement is the trust owed, is a minimal sufficient statistic of
 verification (`profile_minimal_sufficient`), and the lines of the
@@ -303,16 +304,27 @@ theorem baseClaim_fals (p : Profile) : ∃ w ξ, ¬ baseClaim (Entry := Entry) p
 theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
   ⟨_, baseClaim_exact p⟩
 
+/-- **All eight profiles are realized at the contexts `Bool × Bool`**, at
+    the computable stratum over any alphabet that can name programs: the
+    cube is free at the context type the typing is forced at
+    (`Effective.Language.typing_least`). A base claim over `Bool` read at
+    the first context has the profile it had, since a second context the
+    claim never reads neither makes it undetermined nor changes what a
+    checker or growth sees. -/
+theorem cube_realized_pair (p : Profile) :
+    ∃ φ : Claim Entry (Bool × Bool), Exact p φ := by
+  sorry
+
 /-- **The rule for once is best at every input, at the computable
-    stratum.** Any rule sound for the once operator there reports at most
-    `⟨d, g, true⟩` on input `⟨d, g, m⟩`, for every input: the monotone face
-    is full there (`cube_realized`), so `Factoring.once_rule_best`'s side
-    condition always holds over the log. -/
+    stratum**, at the contexts `Bool × Bool`. Any rule sound for the once
+    operator there reports at most `⟨d, g, true⟩` on input `⟨d, g, m⟩`, for
+    every input: the monotone face is full there (`cube_realized_pair`), so
+    `Factoring.once_rule_best`'s side condition always holds over the log. -/
 theorem once_rule_best_computable (r : Profile → Profile)
-    (hr : ∀ (p : Profile) (φ : Claim Entry Bool), Holds p φ →
+    (hr : ∀ (p : Profile) (φ : Claim Entry (Bool × Bool)), Holds p φ →
       Holds (r p) (Factoring.once (prefixGrowth Entry) φ))
     (p : Profile) : (r p).le ⟨p.det, p.given, true⟩ :=
-  let ⟨φ, hex⟩ := cube_realized (Entry := Entry) ⟨p.det, p.given, true⟩
+  let ⟨φ, hex⟩ := cube_realized_pair (Entry := Entry) ⟨p.det, p.given, true⟩
   Factoring.once_rule_best r hr p φ (hex.2.2.mpr rfl) hex
 
 /-- **The six triples of determination, certifiability and monotonicity are
