@@ -43,9 +43,10 @@ claim needs is the same under every design.
   those three conditions. Over a commitment function cohesive along the
   growth, at a closed stratum that computes it and compares its values, a
   claim is enduring exactly when it is determined, certifiable given its
-  context and monotone; `verifiable_iff_certifiable_monotone` is its form
-  in certifiability from the record. It is stated here because the three
-  conditions are read off this part's `certifiable_iff_det_given_at`.
+  context and monotone; `verifiable_iff_certifiable_monotone`, proved in
+  part 1, is its form in certifiability from the record. It is stated here
+  because the three conditions are read off this part's
+  `certifiable_iff_det_given_at`.
 * `characterization_given`: the same three conditions over a commitment,
   the deployed verifier's form.
 -/
@@ -211,42 +212,6 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
       Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
   (characterization hS Γ eπ hC hVC φ).trans
     (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
-
-/-- **The characterization, from the record.** At a closed stratum that
-    computes a commitment function `κ` and decides equality of its values,
-    if `κ` is cohesive along `G`, a claim verifies along the growth exactly
-    when it is certifiable from the record and monotone. This is
-    `characterization_cohesive` without the context's encoding, which only
-    the reading of certifiability as determination and certifiability given
-    the context needs; it is the form the eight lines use, the recorded ones
-    with context `Unit`. Forward are the legs. Back, the record's checker
-    gives a checker on committed values, accepting a value with a record
-    carrying it and a certificate the record's checker accepts; a record
-    sharing that value is joined to the accepted one by the closure of
-    growth, along which a monotone claim stays true (`mono_closure`), and
-    `verifiable_iff_pullback` gives the verifier. -/
-theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
-    {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm)
-    (hC : S.Fn eR eC κ)
-    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
-    (φ : R → X → Prop) :
-    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  constructor
-  · exact fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩
-  · rintro ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩
-    refine (verifiable_iff_pullback G κ φ).mpr
-      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
-        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
-          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
-            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
-        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
-    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
-        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
-          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-            hS.fn_fst))
-    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
-      exact ⟨w, t, ht, rfl⟩
-    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
 
 /-- **The characterization.** At a closed stratum that computes a
     commitment function `κ` and decides equality of its values, if `κ` is

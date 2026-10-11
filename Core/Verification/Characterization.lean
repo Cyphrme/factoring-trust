@@ -38,9 +38,10 @@ proves the parts in the order the dependencies run.
    value with a record carrying it, and cohesion with monotonicity carries
    the claim to every record sharing that value. The stratum runs that
    checker because it computes the function and compares its values. The
-   theorem is stated in part 3 beside its three-condition form
-   (`Core.Operations.Design`'s `verifiable_iff_certifiable_monotone` and
-   `characterization_cohesive`). Its snapshot leg (`snapshot`) is the
+   theorem is `verifiable_iff_certifiable_monotone`, proved here; its
+   three-condition form, `characterization_cohesive`, is stated in part 3
+   (`Core.Operations.Design`), where certifiability is read as determination
+   and certifiability given the context. Its snapshot leg (`snapshot`) is the
    characterization at the discrete growth, where a record grows only into
    itself, over a binding function.
 
@@ -554,6 +555,42 @@ theorem noncohesive_pair_of_failure {G : Growth R} {W : Type} (κ : R → Comm)
   obtain ⟨ht, hκ⟩ := hacc
   refine ⟨hκ, fun hs => hfail ?_⟩
   exact hm x x' ξ (mono_closure hm x₀ x ξ ((hChk x₀ ξ).mpr ⟨t, ht⟩) hs) hg
+
+/-- **The characterization, from the record.** At a closed stratum that
+    computes a commitment function `κ` and decides equality of its values,
+    if `κ` is cohesive along `G`, a claim verifies along the growth exactly
+    when it is certifiable from the record and monotone. This is
+    `characterization_cohesive` without the context's encoding, which only
+    the reading of certifiability as determination and certifiability given
+    the context needs; it is the form the eight lines use, the recorded ones
+    with context `Unit`. Forward are the legs. Back, the record's checker
+    gives a checker on committed values, accepting a value with a record
+    carrying it and a certificate the record's checker accepts; a record
+    sharing that value is joined to the accepted one by the closure of
+    growth, along which a monotone claim stays true (`mono_closure`), and
+    `verifiable_iff_pullback` gives the verifier. -/
+theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
+    {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm)
+    (hC : S.Fn eR eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
+    (φ : R → X → Prop) :
+    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
+  constructor
+  · exact fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩
+  · rintro ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩
+    refine (verifiable_iff_pullback G κ φ).mpr
+      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
+        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
+          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
+            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
+        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
+    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
+        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
+          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            hS.fn_fst))
+    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
+      exact ⟨w, t, ht, rfl⟩
+    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
 
 end Pullback
 

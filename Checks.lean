@@ -4838,14 +4838,14 @@ foundation law Core.Carrying.Conservation: 3
 foundation law Core.Carrying.Image: 2
 foundation law Core.Operations.AtTheLog: 1
 foundation law Core.Operations.Connectives: 4
-foundation law Core.Operations.Design: 2
+foundation law Core.Operations.Design: 1
 foundation law Core.Owed.NonCrossing: 5
 foundation law Core.Owed.Owes: 1
 foundation law Core.Owed.Repairs: 3
 foundation law Core.Parameters.AtTheLog: 2
 foundation law Core.Parameters.Commitment: 1
 foundation law Core.Parameters.Erasure: 1
-foundation law Core.Verification.Characterization: 12
+foundation law Core.Verification.Characterization: 13
 foundation law Effective.Computable: 1
 foundation law Log.ListModel: 4
 foundation limit Core.Carrying.Equivocation: 1
