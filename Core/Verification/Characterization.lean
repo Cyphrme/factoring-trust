@@ -439,7 +439,10 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
 /-- Along the discrete growth the closure of growth is equality: a record
     grows only into itself, so a chain of growth steps never leaves it. -/
 theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
-  sorry
+  refine ⟨fun h => ?_, fun h => h ▸ .refl _⟩
+  induction h with
+  | refl => rfl
+  | tail _ hg ih => exact ih.trans hg
 
 /-- **At the frozen record, cohesion is binding.** A commitment function is
     cohesive along the discrete growth exactly when it is injective: the
@@ -454,7 +457,8 @@ theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
     function binds. -/
 theorem cohesive_discrete_iff_binding (κ : R → Comm) :
     Cohesive (discrete R) κ ↔ Binding κ := by
-  sorry
+  exact ⟨fun h w w' e => discrete_star_iff.mp (h w w' e),
+    fun h w w' e => discrete_star_iff.mpr (h w w' e)⟩
 
 end Pullback
 
