@@ -430,7 +430,8 @@ theorem enduring_sound_or_distinguishable_collision {G : Growth R} {X W : Type}
   by_cases hA : NbhdEq G a x₀
   · by_cases hB : NbhdEq G b x
     · have hxb : G.grow x₀ x := (hB.1 x₀).mp ((hA.2 b).mp hab)
-      exact absurd (hm x x' _ (hm x₀ x _ ((hChk x₀ ξ).mpr ⟨t, ht⟩) hxb) hg) hfail
+      have hx₀ := (hChk x₀ ξ).mpr ⟨t, ht⟩
+      exact absurd (hm x x' _ (hm x₀ x _ hx₀ hxb) hg) hfail
     · exact Or.inr ⟨h₁, hB⟩
   · exact Or.inl ⟨h₀, hA⟩
 
