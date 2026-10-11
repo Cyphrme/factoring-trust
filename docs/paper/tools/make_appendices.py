@@ -1273,7 +1273,9 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "prp-best": (COROLLARY, "", "the nearest claims inside D and M; none for C", "A.3", None),
     "thm-normal-form": (INSTANCE, "", "C and M on the determined claims", "", None),
     "thm-erasure": (COROLLARY, "", "presence claims inside M", "", "Erasure"),
-    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "", None),
+    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "D", None),
+    "prp-log": (INSTANCE, "", "the log: cohesion binding, nothing erased", "", None),
+    "prp-consistency": (INSTANCE, "the boundary", "not drawn: the log's folds", "", None),
     "thm-boundary": (FRAMED, "", "not drawn: the log's folds", "", "Boundary"),
     "thm-calc-sound": (INSTANCE, "", "a type is a region holding its meaning", "", None),
     "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
@@ -1336,7 +1338,7 @@ def render_dependencies(files: list[Path], lean_dir: Path) -> tuple[str, list[st
             pinned_cell = ("#flagship, all" if decls and len(pinned) == len(decls)
                            else f"#flagship: {', '.join('`' + d + '`' for d in pinned)}" if pinned
                            else "—")
-            where = ("Appendix " + app if f.stem.startswith("_A") else
+            where = ("Appendix " + (app or f.stem[1]) if re.match(r"^_[A-Z]-", f.stem) else
                      section_label(f) + (f"; {app}" if app else ""))
             rows.append(
                 f"| [{escape_pipe(title)}](#{label}) | "

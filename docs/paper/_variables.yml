@@ -5,12 +5,12 @@ selfverdict:
   claims: 144
   anonymous: 6
   machine:
-    given: 23
+    given: 19
     anonymous: 6
-    vouched: 115
+    vouched: 119
     closed: 0
   reader:
-    given: 23
+    given: 19
     anonymous: 6
     vouched: 17
-    closed: 98
+    closed: 102
