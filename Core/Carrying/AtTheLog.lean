@@ -330,8 +330,8 @@ theorem no_enduring_scheme_for_view_consistency [Nonempty Context]
     (tag : Entry → Bool) (e1 e2 : Entry) (h1 : tag e1 = true)
     (h2 : tag e2 = false) (hne : e1 ≠ e2) :
     ¬ Verifiable T e κ (prefixGrowth _).grow
-      (splitClaim (Context := Context) tag) := by
-  sorry
+      (splitClaim (Context := Context) tag) :=
+  (growth_face (splitClaim_not_monotone tag e1 e2 h1 h2 hne)).1 e κ
 
 /-! ## The lone view, and disagreement
 
@@ -360,8 +360,10 @@ theorem singleton_not_consistent {e1 e2 : Entry} (hne : e1 ≠ e2) :
 theorem oneView_agreement_no_scheme {e1 e2 : Entry} (hne : e1 ≠ e2)
     {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} (κ : Record Entry → Comm) :
     ¬ Verifiable T e κ Eq
-      (fun w (ξ : Record Entry) => Consistent (prefixGrowth _) w ξ) := by
-  sorry
+      (fun w (ξ : Record Entry) => Consistent (prefixGrowth _) w ξ) :=
+  determination_face
+    (oneView_agreement_undetermined (prefixGrowth Entry)
+      (singleton_not_consistent hne)) κ fun _ => rfl
 
 /-- **Disagreement**, the negation of `splitClaim`: the record's `tag`-true
     and `tag`-false halves do not agree. -/
@@ -412,8 +414,9 @@ theorem splitDiverge_monotone (tag : Entry → Bool) :
 theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
     Verifiable oracle () κ (prefixGrowth _).grow
-      (splitDiverge (Context := Context) tag) := by
-  sorry
+      (splitDiverge (Context := Context) tag) :=
+  (non_crossing_hidden_oracle_G κ hcoh _).mpr
+    ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
 
 /-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined,
     so it has a snapshot-sound scheme at the oracle stratum over any
@@ -424,8 +427,11 @@ theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
     (`no_enduring_scheme_for_view_consistency`). -/
 theorem splitClaim_snapshot {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
-    Verifiable oracle () κ Eq (splitClaim (Context := Context) tag) := by
-  sorry
+    Verifiable oracle () κ Eq (splitClaim (Context := Context) tag) :=
+  (non_crossing_hidden_oracle_eq κ
+    ((cohesive_discrete_iff_binding κ).mpr
+      ((prefix_cohesive_iff_binding κ).1.mp hcoh)) _).mpr
+    (splitClaim_determined tag)
 
 end SplitView
 
