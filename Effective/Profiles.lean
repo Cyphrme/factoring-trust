@@ -362,7 +362,34 @@ theorem profile_minimal_sufficient :
           CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) ψ) ∧
         (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ))) ∧
     ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ :=
-  ⟨sorry, cube_realized⟩
+  by
+  refine ⟨fun φ ψ => ?_, cube_realized⟩
+  have hvp := verdicts_iff_profile (S := computable) (prefixGrowth Entry)
+    (idCommitment (Entry := Entry)).C inferInstance inferInstance
+    (inferInstance : Primcodable Bool) computable_closed idCommitment_C_computable
+    (fun _ _ h => h)
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) φ ψ
+  have hprof : profileOf computable inferInstance (inferInstance : Primcodable Bool)
+      (prefixGrowth Entry) φ = profileOf computable inferInstance
+      (inferInstance : Primcodable Bool) (prefixGrowth Entry) ψ ↔
+      ((Determined φ ↔ Determined ψ) ∧
+        (CertifiableGiven computable inferInstance
+          (inferInstance : Primcodable Bool) φ ↔
+          CertifiableGiven computable inferInstance
+          (inferInstance : Primcodable Bool) ψ) ∧
+        (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ)) := by
+    classical
+    simp [profileOf, Owes, determinedUnder_const_iff]
+  refine Iff.trans ?_ hprof
+  refine Iff.trans ?_ hvp
+  refine ⟨fun h s => ?_, fun h =>
+    ⟨h ⟨true, true, true⟩, h ⟨true, true, false⟩, h ⟨true, false, true⟩,
+      h ⟨true, false, false⟩, h ⟨false, true, true⟩, h ⟨false, true, false⟩,
+      h ⟨false, false, true⟩, h ⟨false, false, false⟩⟩⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  obtain ⟨a, b, c⟩ := s
+  cases a <;> cases b <;> cases c <;> assumption
 
 /-- The verdict on `φ` at a setting (`Factoring.verdictAt`), at the computable
     stratum over the log with the identity commitment. -/
@@ -499,7 +526,18 @@ theorem completeness :
     ∀ v : Setting → Bool,
       LocalVector v ↔ ∃ φ : Claim Entry Bool,
           (fun s => decide (verdict s φ)) = v := by
-  sorry
+  have hlive : ∀ φ : Claim Entry Bool,
+      (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
+    fun φ => funext fun s =>
+      Bool.eq_iff_iff.2 (by simpa using (verification_complete (Entry := Entry)).1 φ s)
+  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_, fun v => ⟨fun hv => ?_, ?_⟩⟩
+  · exact (localVector_iff _).2.1.2
+      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ')⟩
+  · obtain ⟨p, rfl⟩ := ((localVector_iff v).2.1).1 hv
+    obtain ⟨φ, hφ⟩ := (verification_complete (Entry := Entry)).2.2 p
+    exact ⟨φ, (hlive φ).trans (by rw [hφ])⟩
+  · rintro ⟨φ, rfl⟩
+    exact (localVector_iff _).2.1.2 ⟨prof φ, hlive φ⟩
 
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
