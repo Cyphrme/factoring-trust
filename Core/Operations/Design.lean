@@ -39,10 +39,16 @@ claim needs is the same under every design.
   So certifiability is not a third coordinate beside the two: the cube of
   owed trust is over determination, certifiability given the context and
   monotonicity (`Profile`).
-* `characterization_given`: the characterization in those three conditions,
-  over a commitment; `characterization_cohesive`: the same three conditions
-  over a bare commitment function that is cohesive and whose values the
-  stratum compares, with no extension check.
+* `characterization_cohesive`: **the characterization**, part 1's answer in
+  those three conditions. Over a commitment function cohesive along the
+  growth, at a closed stratum that computes it and compares its values, a
+  claim is enduring exactly when it is determined, certifiable given its
+  context and monotone; `verifiable_iff_certifiable_monotone`, proved in
+  part 1, is its form in certifiability from the record. It is stated here
+  because the three conditions are read off this part's
+  `certifiable_iff_det_given_at`.
+* `characterization_given`: the same three conditions over a commitment,
+  the deployed verifier's form.
 -/
 
 namespace Factoring
@@ -192,10 +198,11 @@ theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc 
     · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
       exact ⟨(ξ, t), ht⟩
 
-/-- **The characterization, in three conditions.** A claim has an enduring
-    scheme exactly when it is determined, certifiable given its context, and
-    monotone: `characterization` with certifiability read as determination
-    and certifiability given the context (`certifiable_iff_det_given_at`). -/
+/-- **The characterization over a commitment, in three conditions.** A claim
+    has an enduring scheme exactly when it is determined, certifiable given
+    its context, and monotone: `characterization`, the deployed verifier's
+    form, with certifiability read as determination and certifiability given
+    the context (`certifiable_iff_det_given_at`). -/
 theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (eX : S.Enc X) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
@@ -206,54 +213,30 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
   (characterization hS Γ eπ hC hVC φ).trans
     (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
-/-- **The characterization under cohesion alone.** At a closed stratum that
-    computes a commitment function `κ` and decides equality of its values, if
-    `κ` is cohesive (`Cohesive`: records it identifies are joined by the
+/-- **The characterization.** At a closed stratum that computes a
+    commitment function `κ` and decides equality of its values, if `κ` is
+    cohesive along `G` (`Cohesive`: records it identifies are joined by the
     closure of growth), a claim verifies along the growth exactly when it is
-    determined, certifiable given its context, and monotone. No extension
-    check is assumed, sound or otherwise. Forward are the legs. Back, the
-    claim's record checker gives a checker on commitments: accept a value
-    with a record carrying it and a certificate the record checker accepts.
-    That claim on commitments pulls back to the claim itself, since a
-    record sharing a value with an accepted one is joined to it by the
-    closure, along which a monotone claim stays true;
-    `verifiable_iff_pullback` then gives the verifier.
+    determined, certifiable given its context, and monotone. It is
+    `verifiable_iff_certifiable_monotone` with certifiability from the
+    record read as determination and certifiability given the context
+    (`certifiable_iff_det_given_at`). No extension check enters.
 
-    So the verdict needs of the commitment function only cohesion along the
-    closure of growth, which at the oracle it cannot do without
-    (`oracle_cohesive_iff`). The first grant, a complete and sound extension
-    check (`commitment_iff_ker_nbhd`), is what the anchor construction needs:
-    the deployed verifier reads growth through that check
-    (`characterization_given`), and the grant implies cohesion, since
-    records a commitment identifies grow into each other
-    (`Commitment.ker'`). -/
+    So the verdict asks of the commitment function only cohesion, which at
+    the oracle it cannot do without (`oracle_cohesive_iff`): cohesion is the
+    first grant. An extension check exact for the growth
+    (`commitment_iff_ker_nbhd`) is what the anchor construction needs: the
+    deployed verifier reads growth through that check
+    (`characterization_given`), and a commitment carrying one is cohesive
+    (`Commitment.cohesive`). -/
 theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
     {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm)
     (hC : S.Fn eR eC κ)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable S eC κ G.grow φ ↔
-      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ := by
-  constructor
-  · intro h
-    obtain ⟨hd, hg⟩ := (certifiable_iff_det_given_at hS eX).mp
-      (h.certifiable hS hC G.refl)
-    exact ⟨hd, hg, h.monotone⟩
-  · rintro ⟨hd, hg, hm⟩
-    obtain ⟨W, eW, Chk, hD, hiff⟩ :=
-      (certifiable_iff_det_given_at hS eX).mpr ⟨hd, hg⟩
-    refine (verifiable_iff_pullback G κ φ).mpr
-      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
-        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
-          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
-            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
-        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
-    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
-        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
-          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-            hS.fn_fst))
-    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
-      exact ⟨w, t, ht, rfl⟩
-    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
+      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ).trans
+    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
 end Factoring

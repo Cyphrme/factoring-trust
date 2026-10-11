@@ -152,7 +152,7 @@ theorem closed_fixed_verifiable {Context Comm : Type}
     (P : Policy Signer) (m : Node Payload) :
     Verifiable oracle () Γ.C (inclGrowth (Item Signer Label)).grow
       (fun σ (_ : Context) => closedClaim wellFormed labelOf closureOk P σ m) :=
-  (non_crossing_hidden_oracle_G Γ _).mpr
+  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
     ⟨fun _ _ _ => Iff.rfl,
       fun σ σ' _ h hg => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m h hg⟩
 

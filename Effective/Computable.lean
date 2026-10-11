@@ -98,8 +98,8 @@ theorem ComputablePred.and {α} [Primcodable α] {p q : α → Prop}
 
 /-- **Decided equality is free at the computable stratum.** Equality on any
     `Primcodable` type is `ComputablePred`, by Mathlib's encode-then-compare
-    construction (`Primrec.eq`): `Setting.Freezes` and `Setting.Records`'
-    decided-equality clauses cost nothing here. -/
+    construction (`Primrec.eq`): `Setting.Runs`' decided-equality clauses
+    cost nothing here. -/
 theorem computable_dec_eq {α : Type} [Primcodable α] :
     ComputablePred (fun p : α × α => p.1 = p.2) := by
   haveI : DecidableEq α := Encodable.decidableEqOfEncodable α

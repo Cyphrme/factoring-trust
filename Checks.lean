@@ -33,8 +33,10 @@ absorbs or takes as given, and maps its modules in reading order.
 2. Why is the model what it is? `Core.Parameters`, opening with the
    component table (`Core.Parameters.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
-   problem, a grant, or one of the four premises of admissibility, the
-   fourth used only for disjunction.
+   problem, the first grant, cohesion of the commitment function along the
+   reach, or a clause of the verifier's running; one premise more serves
+   only disjunction, and the extension check belongs to the deployed
+   instance.
 3. What happens to a claim under operations? `Core.Operations`.
 4. When verification fails, whom must you trust? `Core.Owed`.
 5. What happens when a claim is carried to another record? `Core.Carrying`.
@@ -56,13 +58,15 @@ The headline rests on five modules of parts 1, 3 and 4:
 `Core.Verification.Model`, `Core.Verification.Characterization`,
 `Core.Operations.Design`, `Core.Owed.Owes` and `Core.Owed.NonCrossing`. They
 are the import closure of the representation theorem, and they state the
-characterization (`characterization`), the eight settings (`non_crossing`),
-its verdict form (`verdictAt_iff_live`), trust owed read off the settings
-(`owes_iff_setting`) and trust owed as what the verdicts depend on
-(`verdicts_iff_profile`, stated on the profile, the conditions met). That
-none of the three conditions can be dropped is the one fact of the headline
-proved at a reading: every profile is some claim's at the computable
-stratum (`Effective.Profiles.cube_realized`). Every other module refines or
+characterization (`characterization_cohesive`), the eight settings
+(`non_crossing`), its verdict form (`verdictAt_iff_live`), trust owed read
+off the settings (`owes_iff_setting`) and faithfulness, trust owed as what
+the verdicts depend on (`verdicts_iff_profile`, stated on the profile, the
+conditions met). The image of the representation is the one fact of the
+headline proved at a reading: at the computable stratum every live pattern
+is some claim's, so the verdict vectors are exactly the local vectors and
+none of the three conditions can be dropped
+(`Effective.Profiles.completeness`). Every other module refines or
 instantiates these. `#core_path_guard` (`Checks.CorePath`) fails the build
 when the import closure is not this list.
 
@@ -76,28 +80,55 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Verifiable` at `G.grow`, soundness `EnduringSound`, written ⊢⁺). Along
   equality the same word is not used: that is a snapshot (`SnapshotSound`,
   written ⊢).
-* *the characterization*: `characterization`, a claim is enduring exactly
-  when it is certifiable from the record and monotone, with its snapshot leg
-  `snapshot`; no other factoring of that shape exists (`unique_fibred`).
-* *the first grant*: the commitment binds (`Binding`) and its extension
-  check is sound (`Commitment.sound`). A complete and sound check exists
-  exactly when the commitment function identifies only
-  neighbourhood-equivalent records (`commitment_iff_ker_nbhd`). Dropping
-  each face leaves a theorem:
-  without binding, verification is at the pullback along the commitment
-  function (`verifiable_iff_pullback`, `pullback_of_binding`); without the
-  extension check's soundness, the characterization holds over the relation
-  the check certifies (`certifiedGrowth`).
+* *the characterization*: over a commitment function cohesive along the
+  growth, `characterization_cohesive`, a claim is enduring exactly when it is
+  determined, certifiable given its context and monotone (in certifiable
+  form `verifiable_iff_certifiable_monotone`); its snapshot leg is `snapshot`
+  over a binding function. Over a commitment, the deployed verifier's object,
+  it is `characterization`. No other factoring of that shape exists
+  (`unique_fibred`).
+* *the first grant*: the deployed commitment function is cohesive along the
+  reach (`Cohesive`, at a setting `Setting.Grant`), which at equality is
+  binding (`cohesive_discrete_iff_binding`), and binding at the log, which
+  is equivalent to carrying an exact extension check
+  (`prefix_cohesive_iff_binding`).
+  A commitment, whose extension check is exact, supplies it
+  (`Commitment.cohesive`); such a check exists exactly when the commitment
+  function identifies only neighbourhood-equivalent records
+  (`commitment_iff_ker_nbhd`). Without binding, verification is at the
+  pullback along the commitment function (`verifiable_iff_pullback`,
+  `pullback_of_binding`); without the extension check's soundness, the
+  deployed verifier's characterization holds over the relation the check
+  certifies (`certifiedGrowth`).
 * *the pullback*: `verifiable_iff_pullback`, along any reach and over any
   commitment function, a claim verifies exactly when it is monotone and the
   pullback along the commitment function of a claim over bare commitments
-  that is certifiable from the commitment alone.
+  that is certifiable from the commitment alone. The verifier it builds is
+  the pullback verifier (`verifiable_of_pullback`), the characterization's
+  sufficiency over a commitment function.
 * *cohesion*: `Cohesive`, records the commitment function identifies are
   joined by the closure of growth (`Growth.star`). It is what the verdict
   asks of the commitment function along growth: at the oracle, every
   determined monotone claim verifies exactly under it
   (`oracle_cohesive_iff`), and at a closed stratum the characterization
   holds under it with no extension check (`characterization_cohesive`).
+  Recording the context keeps it (`Cohesive.withCtx`), and a failure of the
+  pullback verifier exhibits a pair it breaks
+  (`noncohesive_pair_of_failure`).
+* *admissibility*: `Setting.Premises`, the grant and the verifier running
+  (`premises_iff`): the commitment function is cohesive along the setting's
+  reach (`Setting.Grant`), and at the stratum the stratum is closed,
+  computes the commitment function and decides equality of its values, and
+  of contexts once recorded (`Setting.Runs`). An instance is fully
+  admissible when every setting is (`Setting.premises_of_full`): closed,
+  computing a binding commitment function, deciding both equalities.
+* *the deployed instance*: `deployed_instance`, the commitment with an
+  extension check in the model. An exact check supplies the grant; at a
+  transitive growth, as at a log, a cohesive commitment function carries
+  one, so there the standard construction is exactly what the grant asks;
+  the anchor construction run with it accepts exactly the claim; and run
+  with the preimage-carrying check over any function, every failure carries
+  a collision the reach can tell apart.
 * *the certified relation*: `certifiedGrowth`, the relation an extension check
   actually certifies, which contains the true growth
   (`grow_le_certifiedGrowth`); a forged extension costs only monotonicity,
@@ -109,10 +140,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
   present one grew from satisfies the claim
   (`enduringVerifier_accepts_iff`), and is enduring-sound for a monotone
   claim (`enduringScheme_enduringSound`); at equality, over a binding
-  commitment function, it is the snapshot construction.
+  commitment function, it is the snapshot construction. It is the deployed
+  verifier: its extension check lets the claim be checked at an earlier
+  record, which is incrementality, not succinctness.
 * *the legs*: the necessity direction of the characterization, one leg per
   condition: an enduring claim is determined, certifiable where the stratum
-  is closed and admits the commitment, and monotone (`Verifiable.determined`,
+  is closed and computes the commitment function, and monotone
+  (`Verifiable.determined`,
   `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
   `Verifiable.collapse`). Neither grant enters them.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
@@ -126,12 +160,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *witness, voucher, watcher*: `Owes φ k` at each constructor of `Factor`,
   the party a claim owes when that condition fails.
 * *trust owed*: `Owes`, the party owed for each failed condition. It is the
-  complement of a claim's `Profile`: a claim owes exactly where its profile
-  is false. Each party owed is the failure of verification at one setting
-  (`owes_iff_setting`), and trust owed is a minimal sufficient statistic of
-  the verdicts (`verdicts_iff_profile`,
-  `Effective.Profiles.profile_minimal_sufficient`, both stated on
-  `Profile`, its complement).
+  complement of a claim's `Profile`, read at an instance as `profileOf`: a
+  claim owes exactly where its profile is false. Each party owed is the
+  failure of verification at one setting (`owes_iff_setting`), and trust
+  owed is a minimal sufficient statistic of the verdicts
+  (`verdicts_iff_profile`, `Effective.Profiles.profile_minimal_sufficient`,
+  both stated on `Profile`, its complement).
 * *live*, *the single-condition setting*: a condition is live at a
   setting when the setting's coordinate for it is not trivial
   (`Setting.liveAt`); the setting at which only `K` is live, written
@@ -170,7 +204,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
 * *the representation theorem*: `non_crossing`, which keeps its Lean name.
   Verification at a setting is represented by the trust owed, with nothing
   owed whose condition is live there (`verdictAt_iff_nothing_owed`), and the
-  commitment is no fourth parameter at any setting
+  commitment function is no fourth parameter at any setting
   (`verdictAt_commitment_invariant`). Its eight lines are the
   observer's settings: the context hidden or recorded, the stratum or the
   oracle, the growth or equality. Its three directions (each a parallel
@@ -181,10 +215,20 @@ One entry per word the paper uses, with the Lean it names. Names are in
   values at that setting's live single-condition settings, the empty meet
   true; the local vectors are exactly the eight live patterns
   (`localVector_iff`).
+* *faithfulness*: `verdicts_iff_profile`, at a fully admissible instance
+  two claims receive the same verdict at all eight settings exactly when
+  they have the same profile; a fact of the representation, the map from
+  claims to verdict vectors, needing no instance that realizes every
+  profile.
+* *completeness*: `Effective.Profiles.completeness`, the image of that map:
+  at every fully admissible instance a claim's verdict vector is local, and
+  at the computable stratum over the log every local vector is some
+  claim's.
 * *verdict vector*: a claim's eight verdicts read as a Boolean function of
-  the settings, `fun s => decide (verdictAt Γ eC eX s φ)`; at a fully
-  admissible instance it is local, so it is one of the eight live patterns
-  (`verdicts_local_sound`).
+  the settings, `fun s => decide (verdictAt G κ eC eX s φ)`; at a fully
+  admissible instance it is the live pattern of the claim's profile
+  (`verdictVector_eq_live`), so it is local, and two claims have the same
+  vector exactly when they owe the same trust (`verdicts_iff_profile`).
 * *locality*: `Local`, a verdict relation holds at a set of limitations in
   force exactly when it holds at each one alone; such a relation is exactly
   the one representable by disjointness from a fixed assignment of trust
@@ -194,10 +238,11 @@ One entry per word the paper uses, with the Lean it names. Names are in
   predicate on `Factor` classically collapses to (`Setting.ofPred`). On one
   claim's eight verdicts, read as a vector, the local vectors are exactly the
   eight live patterns of the profiles (`LocalVector`, `localVector_iff`);
-  at a fully admissible instance every claim's vector is local
-  (`verdicts_local_sound`), and at the computable stratum over the log every
-  live pattern occurs, so the lines of the representation theorem are the
-  complete theory of a claim's verdicts
+  at a fully admissible instance every claim's vector is local, and at the
+  computable stratum over the log every local vector occurs, so the verdict
+  vectors are exactly the local vectors (`Effective.Profiles.completeness`,
+  completeness as the image) and the lines of the representation theorem
+  are the complete theory of a claim's verdicts
   (`Effective.Profiles.verdicts_complete`). Each parameter moves a verdict
   (`Effective.Profiles.each_parameter_moves`).
 * *Boolean rank three*: the failure relation is covered by the three
@@ -221,9 +266,12 @@ One entry per word the paper uses, with the Lean it names. Names are in
   the stratum and its completeness. `Verifiable` is the existence of one
   sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
   growth (`SnapshotSound`, `EnduringSound`).
-* *the commitment*: `Commitment`, the record up to mutual growth, for a
-  preorder; in general, up to neighbourhood equivalence (`ker_nbhd`,
-  `NbhdEq`).
+* *the commitment*: `Commitment`, a commitment function with an extension
+  check exact for the growth, the deployed verifier's object
+  (`deployed_instance`); it identifies records up to mutual growth, for a
+  preorder, and in general up to neighbourhood equivalence (`ker_nbhd`,
+  `NbhdEq`). The model's own premises ask only for a commitment function
+  and the grant.
 * *monimograph*: a record whose growth satisfies `ErasesNothing`.
 * *the presence claim*: `present`.
 * *co-safety*: at the log, the monotone claims are the complements of safety
@@ -376,7 +424,7 @@ Incompressibility: —
 Erasure: Endurance, the characterization's sufficiency
 Write-once: Determination, Endurance
 Refutation: the characterization's sufficiency
-Equivocation: Determination, Incompressibility, Write-once, the characterization's sufficiency
+Equivocation: Determination, Endurance, Incompressibility, the characterization's sufficiency
 Grounding: Determination
 Least owed: —
 Conservation: —
@@ -393,13 +441,14 @@ Boundary: Incompressibility
 axiom footprint, and the `#guard_msgs` above it pins both: a hypothesis that
 moves, or an axiom outside Lean's three, fails the build. Every flagship is
 pinned, and every declaration the law registry names. Beyond stating the
-problem, the theorems assume only the premises of admissibility on the
-verifier's power: that it is closed under the operations the proofs perform,
-that it admits the commitment function, and that it decides the commitment's
-extension check (read at whichever commitment a theorem uses: the discrete
-one for snapshots, the one carrying the context where the context is
-recorded); the results about disjunction assume as well that certifiability
-is closed under it. Some secondary results are stated over a narrower growth
+problem, the theorems assume only admissibility: the first grant, that the
+commitment function is cohesive along the reach (binding along equality),
+and that the verifier runs, its power closed under the operations the
+proofs perform, computing the commitment function and deciding equality of
+its values (and of contexts, where the context is recorded); the deployed
+verifier's theorems decide its extension check in place of the last. The
+results about disjunction assume as well that certifiability is closed under
+it. Some secondary results are stated over a narrower growth
 (transitive, or down-linear), and the existence results need a domain rich
 enough to exhibit them (two contexts, an alphabet that names programs). Part
 2's table classifies each hypothesis the pinned statements carry. -/
@@ -619,6 +668,17 @@ info: 'Factoring.snapshot' does not depend on any axioms
 #flagship Factoring.snapshot
 
 /--
+info: @Factoring.verifiable_of_pullback : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eC : S.Enc Comm}
+  (G : Factoring.Growth R) (C : R → Comm) (φ : R → X → Prop),
+  (∃ ψ, Factoring.Certifiable S eC ψ ∧ (∀ (w : R) (ξ : X), φ w ξ ↔ ψ (C w) ()) ∧ Factoring.Monotone G φ) →
+    Factoring.Verifiable S eC C G.grow φ
+---
+info: 'Factoring.verifiable_of_pullback' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.verifiable_of_pullback
+
+/--
 info: @Factoring.verifiable_iff_pullback : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eC : S.Enc Comm}
   (G : Factoring.Growth R) (C : R → Comm) (φ : R → X → Prop),
   Factoring.Verifiable S eC C G.grow φ ↔
@@ -659,6 +719,36 @@ info: 'Factoring.cohesive_discrete_iff_binding' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.cohesive_discrete_iff_binding
+
+/--
+info: @Factoring.cohesive_of_binding : ∀ {R Comm : Type} (G : Factoring.Growth R) {κ : R → Comm},
+  Factoring.Binding κ → Factoring.Cohesive G κ
+---
+info: 'Factoring.cohesive_of_binding' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.cohesive_of_binding
+
+/--
+info: @Factoring.Commitment.cohesive : ∀ {R Comm : Type} {G : Factoring.Growth R} (Γ : Factoring.Commitment G Comm),
+  Factoring.Cohesive G Γ.C
+---
+info: 'Factoring.Commitment.cohesive' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.Commitment.cohesive
+
+/--
+info: @Factoring.noncohesive_pair_of_failure : ∀ {R X Comm : Type} {G : Factoring.Growth R} {W : Type} (κ : R → Comm)
+  {Chk : R → W → Prop} {φ : R → X → Prop},
+  (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ t, Chk w t) →
+    Factoring.Monotone G φ →
+      ∀ (x₀ x x' : R) (t : W) (ξ : X), Chk x₀ t ∧ κ x₀ = κ x → G.grow x x' → ¬φ x' ξ → κ x₀ = κ x ∧ ¬G.star x₀ x
+---
+info: 'Factoring.noncohesive_pair_of_failure' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.noncohesive_pair_of_failure
 
 /--
 info: @Factoring.oracle_certifiable_iff : ∀ {R X : Type} (φ : R → X → Prop),
@@ -816,6 +906,27 @@ info: 'Factoring.enduring_sound_or_distinguishable_collision' depends on axioms:
 #flagship Factoring.enduring_sound_or_distinguishable_collision
 
 /--
+info: @Factoring.deployed_instance : ∀ {R Comm : Type} {G : Factoring.Growth R} {X : Type} (κ : R → Comm),
+  ((∃ Γ, Γ.C = κ) → Factoring.Cohesive G κ) ∧
+    (Factoring.Transitive G.grow → Factoring.Cohesive G κ → ∃ Γ, Γ.C = κ) ∧
+      (∀ (Γ : Factoring.Commitment G Comm),
+          Γ.C = κ →
+            ∀ {W : Type} {Chk : R → W → Prop} {φ : R → X → Prop},
+              (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ t, Chk w t) →
+                Factoring.Monotone G φ → ∀ (w : R) (ξ : X), (∃ c, Factoring.enduringVerifier Γ Chk (Γ.C w) c) ↔ φ w ξ) ∧
+        ∀ {W : Type} {Chk : R → W → Prop} {φ : R → X → Prop},
+          (∀ (w : R) (ξ : X), φ w ξ ↔ ∃ t, Chk w t) →
+            Factoring.Monotone G φ →
+              ∀ (x₀ x x' : R) (t : W) (a b : R) (ξ : X),
+                Chk x₀ t ∧ Factoring.preimageVC G κ (κ x₀) (κ x) (a, b) →
+                  G.grow x x' → ¬φ x' ξ → κ a = κ x₀ ∧ ¬Factoring.NbhdEq G a x₀ ∨ κ b = κ x ∧ ¬Factoring.NbhdEq G b x
+---
+info: 'Factoring.deployed_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.deployed_instance
+
+/--
 info: @Factoring.presence_endures_iff_erases_nothing : ∀ {Entry Context : Type} [Nonempty Context]
   (G : Factoring.Growth (Factoring.Record Entry)) {Comm : Type} (Γ : Factoring.Commitment G Comm),
   Factoring.ErasesNothing G ↔
@@ -835,6 +946,15 @@ info: 'Factoring.prefix_commitment_binds' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.prefix_commitment_binds
+
+/--
+info: @Factoring.prefix_cohesive_iff_binding : ∀ {Entry Comm : Type} (κ : Factoring.Record Entry → Comm),
+  (Factoring.Cohesive (Factoring.prefixGrowth Entry) κ ↔ Factoring.Binding κ) ∧ (Factoring.Binding κ ↔ ∃ Γ, Γ.C = κ)
+---
+info: 'Factoring.prefix_cohesive_iff_binding' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.prefix_cohesive_iff_binding
 
 /--
 info: @Log.idCommitment : {Entry : Type} → Factoring.Commitment (Factoring.prefixGrowth Entry) (Factoring.Record Entry)
@@ -944,10 +1064,25 @@ info: @Factoring.characterization_cohesive : ∀ {R X : Type} {S : Factoring.Str
               Factoring.Verifiable S eC κ G.grow φ ↔
                 Factoring.Determined φ ∧ Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.characterization_cohesive' does not depend on any axioms
+info: 'Factoring.characterization_cohesive' depends on axioms: [propext]
 -/
 #guard_msgs in
 #flagship Factoring.characterization_cohesive
+
+/--
+info: @Factoring.verifiable_iff_certifiable_monotone : ∀ {R X : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm),
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive G κ →
+            ∀ (φ : R → X → Prop),
+              Factoring.Verifiable S eC κ G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+---
+info: 'Factoring.verifiable_iff_certifiable_monotone' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.verifiable_iff_certifiable_monotone
 
 /--
 info: @Factoring.verifiable_positive_closure : ∀ {R X : Type} {S : Factoring.Stratum},
@@ -1109,19 +1244,34 @@ info: 'Factoring.record_all_least_owed' does not depend on any axioms
 #flagship Factoring.record_all_least_owed
 
 /--
-info: @Factoring.non_crossing_hidden_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eC : S.Enc Comm},
-  S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          ∀ (φ : R → X → Prop),
-            Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ
+info: @Factoring.Cohesive.withCtx : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} {κ : R → Comm},
+  Factoring.Cohesive G κ → Factoring.Cohesive (Factoring.withCtx G) fun p ↦ (κ p.1, p.2)
 ---
-info: 'Factoring.non_crossing_hidden_S_G' does not depend on any axioms
+info: 'Factoring.Cohesive.withCtx' does not depend on any axioms
 -/
 #guard_msgs in
-#flagship Factoring.non_crossing_hidden_S_G
+#flagship Factoring.Cohesive.withCtx
+
+/--
+info: @Factoring.cohesive_withCtx_iff : ∀ {R X : Type} [Nonempty X] {G : Factoring.Growth R} {Comm : Type} (κ : R → Comm),
+  (Factoring.Cohesive (Factoring.withCtx G) fun p ↦ (κ p.1, p.2)) ↔ Factoring.Cohesive G κ
+---
+info: 'Factoring.cohesive_withCtx_iff' depends on axioms: [propext]
+-/
+#guard_msgs in
+#flagship Factoring.cohesive_withCtx_iff
+
+/--
+info: @Factoring.Stratum.Closed.dec_eq_prod : ∀ {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {A B : Type} {eA : S.Enc A} {eB : S.Enc B},
+      (S.Dec (S.prod eA eA) fun p ↦ p.1 = p.2) →
+        (S.Dec (S.prod eB eB) fun p ↦ p.1 = p.2) → S.Dec (S.prod (S.prod eA eB) (S.prod eA eB)) fun p ↦ p.1 = p.2
+---
+info: 'Factoring.Stratum.Closed.dec_eq_prod' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.Stratum.Closed.dec_eq_prod
 
 /--
 info: @Factoring.non_crossing_hidden_S_eq : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} {eR : S.Enc R}
@@ -1139,9 +1289,10 @@ info: 'Factoring.non_crossing_hidden_S_eq' does not depend on any axioms
 #flagship Factoring.non_crossing_hidden_S_eq
 
 /--
-info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
+info: @Factoring.non_crossing_hidden_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} (κ : R → Comm),
+  Factoring.Cohesive G κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.Verifiable Factoring.oracle PUnit.unit κ G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_hidden_oracle_G' does not depend on any axioms
 -/
@@ -1162,15 +1313,17 @@ info: 'Factoring.non_crossing_hidden_oracle_eq' does not depend on any axioms
 info: @Factoring.non_crossing_recorded_S_G : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
   {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
   S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+    ∀ (κ : R → Comm),
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
           (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-            ∀ (φ : R → X → Prop),
-              Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-                Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
+            Factoring.Cohesive G κ →
+              ∀ (φ : R → X → Prop),
+                Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                    (Factoring.recorded φ) ↔
+                  Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ
 ---
-info: 'Factoring.non_crossing_recorded_S_G' does not depend on any axioms
+info: 'Factoring.non_crossing_recorded_S_G' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.non_crossing_recorded_S_G
@@ -1194,10 +1347,12 @@ info: 'Factoring.non_crossing_recorded_S_eq' depends on axioms: [propext, Quot.s
 #flagship Factoring.non_crossing_recorded_S_eq
 
 /--
-info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  Factoring.Verifiable Factoring.oracle PUnit.unit Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-    Factoring.Monotone G φ
+info: @Factoring.non_crossing_recorded_oracle_G : ∀ {R X : Type} {G : Factoring.Growth R} {Comm : Type} (κ : R → Comm),
+  Factoring.Cohesive G κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.Verifiable Factoring.oracle PUnit.unit (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+          (Factoring.recorded φ) ↔
+        Factoring.Monotone G φ
 ---
 info: 'Factoring.non_crossing_recorded_oracle_G' does not depend on any axioms
 -/
@@ -1217,37 +1372,42 @@ info: 'Factoring.non_crossing_recorded_oracle_eq' does not depend on any axioms
 
 /--
 info: @Factoring.non_crossing : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type} {eR : S.Enc R}
-  {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop),
+  {eX : S.Enc X} {eC : S.Enc Comm} (κ : R → Comm) (φ : R → X → Prop),
   (S.Closed →
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ)) ∧
+      S.Fn eR eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive G κ →
+            (Factoring.Verifiable S eC κ G.grow φ ↔ Factoring.Certifiable S eR φ ∧ Factoring.Monotone G φ)) ∧
     (S.Closed →
-        S.Fn eR eC Γ.C →
-          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+        S.Fn eR eC κ →
+          (∀ (w w' : R), κ w = κ w' → w = w') →
             (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-              (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Certifiable S eR φ)) ∧
-      (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ) ∧
-        ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
-            (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔ Factoring.Determined φ)) ∧
+              (Factoring.Verifiable S eC κ Eq φ ↔ Factoring.Certifiable S eR φ)) ∧
+      (Factoring.Cohesive G κ →
+          (Factoring.Verifiable Factoring.oracle () κ G.grow φ ↔ Factoring.Determined φ ∧ Factoring.Monotone G φ)) ∧
+        ((∀ (w w' : R), κ w = κ w' → w = w') →
+            (Factoring.Verifiable Factoring.oracle () κ Eq φ ↔ Factoring.Determined φ)) ∧
           (S.Closed →
-              S.Fn eR eC Γ.C →
-                (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
+              S.Fn eR eC κ →
+                (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
                   (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                    (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                        (Factoring.recorded φ) ↔
-                      Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ)) ∧
+                    Factoring.Cohesive G κ →
+                      (Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                          (Factoring.recorded φ) ↔
+                        Factoring.CertifiableGiven S eR eX φ ∧ Factoring.Monotone G φ)) ∧
             (S.Closed →
-                S.Fn eR eC Γ.C →
-                  (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+                S.Fn eR eC κ →
+                  (∀ (w w' : R), κ w = κ w' → w = w') →
                     (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
                       (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                        (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
+                        (Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ) ↔
                           Factoring.CertifiableGiven S eR eX φ)) ∧
-              (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ) ↔
-                  Factoring.Monotone G φ) ∧
-                ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
-                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔ True))
+              (Factoring.Cohesive G κ →
+                  (Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+                      (Factoring.recorded φ) ↔
+                    Factoring.Monotone G φ)) ∧
+                ((∀ (w w' : R), κ w = κ w' → w = w') →
+                  (Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ) ↔ True))
 ---
 info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 -/
@@ -1255,9 +1415,9 @@ info: 'Factoring.non_crossing' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.non_crossing
 
 /--
-info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
-  Factoring.verdictC Γ eC eX s φ ↔ Factoring.verdictAt Γ eC eX s φ
+info: @Factoring.verdictC_iff : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R) (κ : R → Comm)
+  (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting) (φ : R → X → Prop),
+  Factoring.verdictC G κ eC eX s φ ↔ Factoring.verdictAt G κ eC eX s φ
 ---
 info: 'Factoring.verdictC_iff' does not depend on any axioms
 -/
@@ -1265,12 +1425,11 @@ info: 'Factoring.verdictC_iff' does not depend on any axioms
 #flagship Factoring.verdictC_iff
 
 /--
-info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
+info: @Factoring.verdictAt_iff_live : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
     ∀ (φ : R → X → Prop),
-      Factoring.verdictAt Γ eC eX s φ ↔
+      Factoring.verdictAt G κ eC eX s φ ↔
         (s.hidden = true → Factoring.Determined φ) ∧
           (s.stratum = true → Factoring.CertifiableGiven S eR eX φ) ∧ (s.growth = true → Factoring.Monotone G φ)
 ---
@@ -1281,12 +1440,11 @@ info: 'Factoring.verdictAt_iff_live' depends on axioms: [propext, Quot.sound]
 
 /--
 info: @Factoring.verdictAt_commitment_invariant : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R}
-  {Comm₁ Comm₂ : Type} (Γ₁ : Factoring.Commitment G Comm₁) (Γ₂ : Factoring.Commitment G Comm₂) (eR : S.Enc R)
-  (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂) (eX : S.Enc X) (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ₁ eR e₁ eX eπ₁ s →
-    Factoring.Setting.Premises Γ₂ eR e₂ eX eπ₂ s →
-      ∀ (φ : R → X → Prop), Factoring.verdictAt Γ₁ e₁ eX s φ ↔ Factoring.verdictAt Γ₂ e₂ eX s φ
+  {Comm₁ Comm₂ : Type} (κ₁ : R → Comm₁) (κ₂ : R → Comm₂) (eR : S.Enc R) (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂)
+  (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ₁ eR e₁ eX s →
+    Factoring.Setting.Premises G κ₂ eR e₂ eX s →
+      ∀ (φ : R → X → Prop), Factoring.verdictAt G κ₁ e₁ eX s φ ↔ Factoring.verdictAt G κ₂ e₂ eX s φ
 ---
 info: 'Factoring.verdictAt_commitment_invariant' depends on axioms: [propext, Quot.sound]
 -/
@@ -1294,11 +1452,9 @@ info: 'Factoring.verdictAt_commitment_invariant' depends on axioms: [propext, Qu
 #flagship Factoring.verdictAt_commitment_invariant
 
 /--
-info: @Factoring.premises_iff : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s ↔
-    Factoring.Setting.Runs Γ eR eC eπ s ∧ Factoring.Setting.Freezes Γ eC s ∧ Factoring.Setting.Records eX s
+info: @Factoring.premises_iff : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R) (κ : R → Comm)
+  (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s ↔ Factoring.Setting.Grant G κ s ∧ Factoring.Setting.Runs κ eR eC eX s
 ---
 info: 'Factoring.premises_iff' does not depend on any axioms
 -/
@@ -1307,8 +1463,8 @@ info: 'Factoring.premises_iff' does not depend on any axioms
 
 /--
 info: Factoring.binding_needed : Factoring.Determined Factoring.isTrue ∧
-  ¬Factoring.Setting.Freezes Factoring.constCommit PUnit.unit { hidden := true, stratum := false, growth := false } ∧
-    ¬Factoring.verdictAt Factoring.constCommit PUnit.unit PUnit.unit
+  ¬Factoring.Setting.Grant Factoring.allGrowth (fun x ↦ ()) { hidden := true, stratum := false, growth := false } ∧
+    ¬Factoring.verdictAt Factoring.allGrowth (fun x ↦ ()) PUnit.unit PUnit.unit
         { hidden := true, stratum := false, growth := false } Factoring.isTrue
 ---
 info: 'Factoring.binding_needed' does not depend on any axioms
@@ -1317,11 +1473,10 @@ info: 'Factoring.binding_needed' does not depend on any axioms
 #flagship Factoring.binding_needed
 
 /--
-info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
-    ∀ (φ : R → X → Prop), Factoring.verdictAt Γ eC eX s φ ↔ ∀ (k : Factoring.Factor), ¬Factoring.OwedAt eR eX G s φ k
+info: @Factoring.verdictAt_iff_nothing_owed : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
+    ∀ (φ : R → X → Prop), Factoring.verdictAt G κ eC eX s φ ↔ ∀ (k : Factoring.Factor), ¬Factoring.OwedAt eR eX G s φ k
 ---
 info: 'Factoring.verdictAt_iff_nothing_owed' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1329,12 +1484,11 @@ info: 'Factoring.verdictAt_iff_nothing_owed' depends on axioms: [propext, Classi
 #flagship Factoring.verdictAt_iff_nothing_owed
 
 /--
-info: @Factoring.owes_iff_only_fails : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (k : Factoring.Factor),
-  Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k) →
+info: @Factoring.owes_iff_only_fails : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (k : Factoring.Factor),
+  Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k) →
     ∀ (φ : R → X → Prop),
-      Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ k ↔ ¬Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+      Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ k ↔ ¬Factoring.verdictAt G κ eC eX (Factoring.Setting.only k) φ
 ---
 info: 'Factoring.owes_iff_only_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1342,15 +1496,13 @@ info: 'Factoring.owes_iff_only_fails' depends on axioms: [propext, Classical.cho
 #flagship Factoring.owes_iff_only_fails
 
 /--
-info: @Factoring.verdictAt_iff_each_only : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof)
-  (s : Factoring.Setting),
-  Factoring.Setting.Premises Γ eR eC eX eπ s →
-    (∀ (k : Factoring.Factor),
-        s.liveAt k = true → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k)) →
+info: @Factoring.verdictAt_iff_each_only : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (s : Factoring.Setting),
+  Factoring.Setting.Premises G κ eR eC eX s →
+    (∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k)) →
       ∀ (φ : R → X → Prop),
-        Factoring.verdictAt Γ eC eX s φ ↔
-          ∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.verdictAt Γ eC eX (Factoring.Setting.only k) φ
+        Factoring.verdictAt G κ eC eX s φ ↔
+          ∀ (k : Factoring.Factor), s.liveAt k = true → Factoring.verdictAt G κ eC eX (Factoring.Setting.only k) φ
 ---
 info: 'Factoring.verdictAt_iff_each_only' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1385,15 +1537,14 @@ info: 'Factoring.Local.of_represents' depends on axioms: [propext]
 #flagship Factoring.Local.of_represents
 
 /--
-info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+info: @Factoring.verdictAt_local : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   S.Closed →
-    S.Fn eR eC Γ.C →
-      (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-        Factoring.Binding Γ.C →
-          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-              Factoring.Local fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            Factoring.Local fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
 ---
 info: 'Factoring.verdictAt_local' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1422,13 +1573,13 @@ info: 'Factoring.LocalOn.represents_unique' depends on axioms: [propext, Classic
 #flagship Factoring.LocalOn.represents_unique
 
 /--
-info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
+info: @Factoring.verdictAt_localOn : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   Factoring.LocalOn
     (fun S' ↦
-      Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.ofPred S') ∧
-        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises Γ eR eC eX eπ (Factoring.Setting.only k))
-    fun S' φ ↦ Factoring.verdictAt Γ eC eX (Factoring.Setting.ofPred S') φ
+      Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.ofPred S') ∧
+        ∀ (k : Factoring.Factor), S' k → Factoring.Setting.Premises G κ eR eC eX (Factoring.Setting.only k))
+    fun S' φ ↦ Factoring.verdictAt G κ eC eX (Factoring.Setting.ofPred S') φ
 ---
 info: 'Factoring.verdictAt_localOn' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
@@ -1452,25 +1603,6 @@ info: 'Factoring.localVector_iff' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.localVector_iff
-
-/--
-info: @Factoring.verdicts_local_sound : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  (Γ : Factoring.Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X) (eπ : S.Enc Γ.VCProof),
-  S.Closed →
-    S.Fn eR eC Γ.C →
-      (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-        Factoring.Binding Γ.C →
-          (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-            (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-              (∀ (φ : R → X → Prop), Factoring.LocalVector fun s ↦ decide (Factoring.verdictAt Γ eC eX s φ)) ∧
-                ∀ (f : (Factoring.Setting → Bool) → Bool),
-                  (∀ (p : Factoring.Profile), (f fun s ↦ s.live p) = true) →
-                    ∀ (φ : R → X → Prop), (f fun s ↦ decide (Factoring.verdictAt Γ eC eX s φ)) = true
----
-info: 'Factoring.verdicts_local_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Factoring.verdicts_local_sound
 
 /--
 info: @Factoring.three_cover : ∀ {Φ : Type} (τ : Φ → Factoring.Factor → Bool),
@@ -1506,19 +1638,21 @@ info: 'Factoring.three_cover_unique' depends on axioms: [propext, Classical.choi
 
 /--
 info: @Factoring.owes_iff_setting : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (Γ : Factoring.Commitment G Comm) (φ : R → X → Prop),
-  ((∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm} (κ : R → Comm) (φ : R → X → Prop),
+  ((∀ (w w' : R), κ w = κ w' → w = w') →
       (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.determination ↔
-        ¬Factoring.Verifiable Factoring.oracle () Γ.C Eq φ)) ∧
+        ¬Factoring.Verifiable Factoring.oracle () κ Eq φ)) ∧
     (S.Closed →
-        S.Fn eR eC Γ.C →
-          (∀ (w w' : R), Γ.C w = Γ.C w' → w = w') →
+        S.Fn eR eC κ →
+          (∀ (w w' : R), κ w = κ w' → w = w') →
             (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
               (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
                 (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.certifiability ↔
-                  ¬Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ))) ∧
-      (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.monotonicity ↔
-        ¬Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow (Factoring.recorded φ))
+                  ¬Factoring.Verifiable S (S.prod eC eX) (fun p ↦ (κ p.1, p.2)) Eq (Factoring.recorded φ))) ∧
+      (Factoring.Cohesive G κ →
+        (Factoring.Owes S eR eX G (fun x x_1 ↦ ()) φ Factoring.Factor.monotonicity ↔
+          ¬Factoring.Verifiable Factoring.oracle () (fun p ↦ (κ p.1, p.2)) (Factoring.withCtx G).grow
+              (Factoring.recorded φ)))
 ---
 info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
 -/
@@ -1526,39 +1660,34 @@ info: 'Factoring.owes_iff_setting' depends on axioms: [propext, Quot.sound]
 #flagship Factoring.owes_iff_setting
 
 /--
-info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum} {G : Factoring.Growth R} {Comm : Type}
-  {eR : S.Enc R} {eX : S.Enc X} {eC : S.Enc Comm},
+info: @Factoring.verdictVector_eq_live : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
   S.Closed →
-    ∀ (Γ : Factoring.Commitment G Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn eR eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          Factoring.Binding Γ.C →
-            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
-              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
-                ∀ (φ ψ : R → X → Prop),
-                  (Factoring.Verifiable S eC Γ.C G.grow φ ↔ Factoring.Verifiable S eC Γ.C G.grow ψ) ∧
-                      (Factoring.Verifiable S eC Γ.C Eq φ ↔ Factoring.Verifiable S eC Γ.C Eq ψ) ∧
-                        (Factoring.Verifiable Factoring.oracle () Γ.C G.grow φ ↔
-                            Factoring.Verifiable Factoring.oracle () Γ.C G.grow ψ) ∧
-                          (Factoring.Verifiable Factoring.oracle () Γ.C Eq φ ↔
-                              Factoring.Verifiable Factoring.oracle () Γ.C Eq ψ) ∧
-                            (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                                  (Factoring.recorded φ) ↔
-                                Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C (Factoring.withCtx G).grow
-                                  (Factoring.recorded ψ)) ∧
-                              (Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded φ) ↔
-                                  Factoring.Verifiable S (S.prod eC eX) Γ.withCtx.C Eq (Factoring.recorded ψ)) ∧
-                                (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
-                                      (Factoring.recorded φ) ↔
-                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C (Factoring.withCtx G).grow
-                                      (Factoring.recorded ψ)) ∧
-                                  (Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded φ) ↔
-                                    Factoring.Verifiable Factoring.oracle () Γ.withCtx.C Eq (Factoring.recorded ψ)) ↔
-                    (Factoring.Determined φ ↔ Factoring.Determined ψ) ∧
-                      (Factoring.CertifiableGiven S eR eX φ ↔ Factoring.CertifiableGiven S eR eX ψ) ∧
-                        (Factoring.Monotone G φ ↔ Factoring.Monotone G ψ)
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            ∀ (φ : R → X → Prop) (s : Factoring.Setting),
+              decide (Factoring.verdictAt G κ eC eX s φ) = s.live (Factoring.profileOf S eR eX G φ)
 ---
-info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Quot.sound]
+info: 'Factoring.verdictVector_eq_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Factoring.verdictVector_eq_live
+
+/--
+info: @Factoring.verdicts_iff_profile : ∀ {R X : Type} {S : Factoring.Stratum} {Comm : Type} (G : Factoring.Growth R)
+  (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
+  S.Closed →
+    S.Fn eR eC κ →
+      Factoring.Binding κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+            ∀ (φ ψ : R → X → Prop),
+              (∀ (s : Factoring.Setting), Factoring.verdictAt G κ eC eX s φ ↔ Factoring.verdictAt G κ eC eX s ψ) ↔
+                Factoring.profileOf S eR eX G φ = Factoring.profileOf S eR eX G ψ
+---
+info: 'Factoring.verdicts_iff_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.verdicts_iff_profile
@@ -1608,12 +1737,13 @@ info: 'Factoring.stratum_face' does not depend on any axioms
 info: @Factoring.design_S_G : ∀ {R X D : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm}
-      (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (eπ : S.Enc Γ.VCProof),
-      S.Fn (S.prod eR eD) eC Γ.C →
-        (S.Dec (S.prod eC (S.prod eC eπ)) fun p ↦ Γ.VC p.1 p.2.1 p.2.2) →
-          ∀ (φ : R → X → Prop),
-            Factoring.VerifiableUnder S eC Γ.C (Factoring.designGrowth G o).grow o φ ↔
-              Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
+      (κ : R × D → Comm),
+      S.Fn (S.prod eR eD) eC κ →
+        (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+          Factoring.Cohesive (Factoring.designGrowth G o) κ →
+            ∀ (φ : R → X → Prop),
+              Factoring.VerifiableUnder S eC κ (Factoring.designGrowth G o).grow o φ ↔
+                Factoring.CertifiableUnder S eR eD o φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.design_S_G' does not depend on any axioms
 -/
@@ -1635,10 +1765,11 @@ info: 'Factoring.design_S_Eq' does not depend on any axioms
 #flagship Factoring.design_S_Eq
 
 /--
-info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type}
-  (Γ : Factoring.Commitment (Factoring.designGrowth G o) Comm) (φ : R → X → Prop),
-  Factoring.VerifiableUnder Factoring.oracle () Γ.C (Factoring.designGrowth G o).grow o φ ↔
-    Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
+info: @Factoring.design_oracle_G : ∀ {R X D : Type} {G : Factoring.Growth R} {o : R → X → D} {Comm : Type} (κ : R × D → Comm),
+  Factoring.Cohesive (Factoring.designGrowth G o) κ →
+    ∀ (φ : R → X → Prop),
+      Factoring.VerifiableUnder Factoring.oracle () κ (Factoring.designGrowth G o).grow o φ ↔
+        Factoring.DeterminedUnder o φ ∧ Factoring.Monotone G φ
 ---
 info: 'Factoring.design_oracle_G' depends on axioms: [propext]
 -/
@@ -3779,18 +3910,22 @@ info: 'Effective.Profiles.verdicts_complete' depends on axioms: [propext, Classi
 #flagship Effective.Profiles.verdicts_complete
 
 /--
-info: @Effective.Profiles.verification_complete : ∀ {Entry : Type} [inst : Denumerable Entry],
-  (∀ (φ : Factoring.Claim Entry Bool) (s : Factoring.Setting),
-      Effective.Profiles.verdict s φ ↔ s.live (Effective.Profiles.prof φ) = true) ∧
-    (∀ (φ ψ : Factoring.Claim Entry Bool),
-        (∀ (s : Factoring.Setting), Effective.Profiles.verdict s φ ↔ Effective.Profiles.verdict s ψ) ↔
-          Effective.Profiles.prof φ = Effective.Profiles.prof ψ) ∧
-      ∀ (p : Factoring.Profile), ∃ φ, Effective.Profiles.prof φ = p
+info: @Effective.Profiles.completeness : ∀ {Entry : Type} [inst : Denumerable Entry],
+  (∀ {R X Comm : Type} {S : Factoring.Stratum} (G : Factoring.Growth R) (κ : R → Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+      (eX : S.Enc X),
+      S.Closed →
+        S.Fn eR eC κ →
+          Factoring.Binding κ →
+            (S.Dec (S.prod eC eC) fun p ↦ p.1 = p.2) →
+              (S.Dec (S.prod eX eX) fun p ↦ p.1 = p.2) →
+                ∀ (φ : R → X → Prop), Factoring.LocalVector fun s ↦ decide (Factoring.verdictAt G κ eC eX s φ)) ∧
+    ∀ (v : Factoring.Setting → Bool),
+      Factoring.LocalVector v ↔ ∃ φ, (fun s ↦ decide (Effective.Profiles.verdict s φ)) = v
 ---
-info: 'Effective.Profiles.verification_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Effective.Profiles.completeness' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#flagship Effective.Profiles.verification_complete
+#flagship Effective.Profiles.completeness
 
 /--
 info: @Effective.Profiles.each_parameter_moves : ∀ {Entry : Type} [inst : Denumerable Entry] (k : Factoring.Factor),
@@ -4199,11 +4334,21 @@ records and `[OM13]`, `[OM15]` rule on. The scan below (`#hypothesis_scan`)
 fails the build the moment a flagship carries a head this list does not
 name. -/
 
--- Class (a): former grants, now parameters.
-register_hypothesis Factoring.Commitment grant
-register_hypothesis Factoring.Commitment.sound grant
-register_hypothesis Factoring.Commitment.complete grant
+-- The model's grants and components, and the structures that carry them.
+register_hypothesis Factoring.Commitment standard
+  "the deployed object, an authenticated data structure's root with sound \
+   and complete consistency proofs (Certificate Transparency, RFC 9162; \
+   M. Chase, S. Meiklejohn, Transparency overlays and applications, CCS \
+   2016). It supplies the first grant (Commitment.cohesive) and is not \
+   one."
+register_hypothesis Factoring.Commitment.sound standard
+  "consistency-proof soundness, which a deployment supplies under \
+   collision resistance (as above); a failure exhibits a collision the \
+   reach can tell apart (enduring_sound_or_distinguishable_collision)."
+register_hypothesis Factoring.Commitment.complete standard
+  "every growth has a consistency proof (RFC 9162, as above)."
 register_hypothesis Factoring.Binding necessary Factoring.binding_needed
+register_hypothesis Factoring.Cohesive grant
 register_hypothesis Factoring.Growth grant
 register_hypothesis Factoring.Growth.refl standard
   "A snapshot is a growth of itself; Growth.refl."
@@ -4241,18 +4386,17 @@ register_hypothesis Factoring.Stratum.Fn standard
    not necessary (a commitment carrying a computable copy of the record \
    admits the verifier without itself being computable)."
 register_hypothesis Factoring.Stratum.Dec standard
-  "verification is an efficient algorithm by definition (Katz–Lindell, \
-   as above) for the extension check; sufficient, not necessary. The \
-   decided-equality use of the same field is additionally discharged at \
-   every stratum the development instantiates: trivially at the oracle, \
-   and at the computable stratum by computable_dec_eq."
+  "comparing committed values and contexts is decided at every stratum the \
+   development instantiates: trivially at the oracle, and at the \
+   computable stratum by computable_dec_eq. The same field also decides \
+   the deployed verifier's extension check, an efficient algorithm by \
+   definition (Katz–Lindell, as above); sufficient, not necessary."
 register_hypothesis Factoring.Stratum.DecOr standard
   "a primitive sufficient condition for CertifiableOr (certifiableOr_of_decOr); \
    met at both strata."
 register_hypothesis Factoring.CertifiableOr necessary Factoring.or_needed
 register_hypothesis WellFounded discharged Factoring.prefix_strict_wf
 register_hypothesis Factoring.Reflexive definitional
-register_hypothesis Factoring.Cohesive necessary Factoring.oracle_cohesive_iff
 register_hypothesis Factoring.Transitive argued
   "prefix and inclusion growth are transitive; used only by the lifting chain."
 register_hypothesis Factoring.DownLinear necessary
@@ -4299,12 +4443,13 @@ register_example Log.Width.PointComplete Log.Width.honestPointOpener_complete
 register_example Log.Boundary.UnitNonOverRevealing Log.Boundary.id_unitNonOverRevealing
 
 /--
-info: Factoring.Commitment: 72 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.verdicts_local_sound, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
-Factoring.Commitment.sound: 72 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.verdicts_local_sound, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
-Factoring.Commitment.complete: 72 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.verdicts_local_sound, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
-Factoring.Binding: 10 — Factoring.snapshot, Factoring.pullback_of_binding, Factoring.factoring_forced, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_hidden_oracle_eq, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_oracle_eq, Factoring.verdictAt_local, Factoring.verdicts_local_sound, Factoring.verdicts_iff_profile; example Factoring.prefix_commitment_binds
-Factoring.Growth: 70 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.writeOnce_sorts_admission, Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.enduringVerifier_sound_or_ungrown, Factoring.characterization, Factoring.verifiable_iff_pullback, Factoring.oracle_cohesive_iff, Factoring.factoring_forced, Factoring.commitment_iff_ker_nbhd, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.monotone_of_certifiedGrowth, Factoring.enduring_sound_or_distinguishable_collision, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.verdicts_local_sound, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
-Factoring.Growth.refl: 70 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.writeOnce_sorts_admission, Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.enduringVerifier_sound_or_ungrown, Factoring.characterization, Factoring.verifiable_iff_pullback, Factoring.oracle_cohesive_iff, Factoring.factoring_forced, Factoring.commitment_iff_ker_nbhd, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.monotone_of_certifiedGrowth, Factoring.enduring_sound_or_distinguishable_collision, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.verdicts_local_sound, Factoring.owes_iff_setting, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
+info: Factoring.Commitment: 53 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.Commitment.cohesive, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
+Factoring.Commitment.sound: 53 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.Commitment.cohesive, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
+Factoring.Commitment.complete: 53 — Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.characterization, Factoring.Commitment.cohesive, Factoring.factoring_forced, Factoring.presence_endures_iff_erases_nothing, Factoring.prefix_commitment_binds, Factoring.characterization_given, Factoring.verifiable_positive_closure, Factoring.asOfStar_verifiable, Factoring.refuted_verifiable, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Factoring.oneView_agreement_no_scheme, Factoring.divergence_enduring, Factoring.splitClaim_snapshot, Log.characterization_oracle, Log.snapshot_oracle, Log.endurance_construction, Log.endurance_iff_monotone, Log.Boundary.representation, Log.Boundary.id_unitNonOverRevealing, Log.Boundary.representation_flat, Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Window.honestOpener_sound, Log.Window.honestOpener_complete, Log.Consistency.compact_nonOverRevealing, Log.Consistency.compactWindow_representation, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.carrier_is_answers, Log.BoundaryIff.free_scheme, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted, Log.Width.honestPointOpener_sound, Log.Width.honestPointOpener_complete, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_cost, Log.OffImage.windowScheme_not_imageSound, Evidence.closed_fixed_verifiable, Evidence.vouch_refutation_verifiable, Evidence.standsOnSeeds_verifiable, Effective.characterization, Effective.verifiable_iff_isOpen, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Necessity.context_factor_live, Effective.Language.class_equation_verifiable; example Log.idCommitment
+Factoring.Binding: 11 — Factoring.snapshot, Factoring.pullback_of_binding, Factoring.cohesive_of_binding, Factoring.factoring_forced, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_hidden_oracle_eq, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_oracle_eq, Factoring.verdictAt_local, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile; example Factoring.prefix_commitment_binds
+Factoring.Cohesive: 8 — Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.Cohesive.withCtx, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.design_S_G, Factoring.design_oracle_G
+Factoring.Growth: 77 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.writeOnce_sorts_admission, Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.enduringVerifier_sound_or_ungrown, Factoring.characterization, Factoring.verifiable_of_pullback, Factoring.verifiable_iff_pullback, Factoring.oracle_cohesive_iff, Factoring.cohesive_of_binding, Factoring.Commitment.cohesive, Factoring.noncohesive_pair_of_failure, Factoring.factoring_forced, Factoring.commitment_iff_ker_nbhd, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.monotone_of_certifiedGrowth, Factoring.enduring_sound_or_distinguishable_collision, Factoring.deployed_instance, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.Cohesive.withCtx, Factoring.cohesive_withCtx_iff, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
+Factoring.Growth.refl: 77 — Factoring.Verifiable.monotone, Factoring.writeOnce_iff, Factoring.writeOnce_sorts_admission, Factoring.enduringVerifier_sound, Factoring.enduringVerifier_accepts_iff, Factoring.enduringVerifier_accepts_iff_monotone, Factoring.enduringVerifier_sound_or_ungrown, Factoring.characterization, Factoring.verifiable_of_pullback, Factoring.verifiable_iff_pullback, Factoring.oracle_cohesive_iff, Factoring.cohesive_of_binding, Factoring.Commitment.cohesive, Factoring.noncohesive_pair_of_failure, Factoring.factoring_forced, Factoring.commitment_iff_ker_nbhd, Factoring.binding_iff_nbhd_separates, Factoring.binding_iff_antisymm, Factoring.certifiedGrowth, Factoring.certifiedCommitment, Factoring.grow_le_certifiedGrowth, Factoring.monotone_of_certifiedGrowth, Factoring.enduring_sound_or_distinguishable_collision, Factoring.deployed_instance, Factoring.presence_endures_iff_erases_nothing, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Profile.Holds.or, Factoring.Profile.Holds.not, Factoring.exact_not_rule, Factoring.and_mono_summary_injective, Factoring.record_all_least_owed, Factoring.Cohesive.withCtx, Factoring.cohesive_withCtx_iff, Factoring.non_crossing_hidden_oracle_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_oracle_G, Factoring.non_crossing, Factoring.verdictC_iff, Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.premises_iff, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only, Factoring.verdictAt_local, Factoring.verdictAt_localOn, Factoring.owes_iff_setting, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.growth_face, Factoring.design_S_G, Factoring.design_oracle_G, Factoring.owes_witness_iff, Factoring.repair_monotone, Factoring.asOf_joint_monotone, Factoring.asOfStar_verifiable, Factoring.once_least, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.or_needed, Factoring.anchors_interval, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.all_full, Factoring.refuted_verifiable, Factoring.conservation_monotone_iff, Factoring.conservation_monotone_iff, Factoring.LiftChain.andScheme_enduringSound, Factoring.enduringScheme_imageSound_iff, Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone, Factoring.divergence_monotone, Effective.characterization
 Log.Window.OpeningSound: 6 — Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Consistency.compactWindow_representation, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted; example Log.Window.honestOpener_sound
 Log.Window.OpeningCompleteOn: 8 — Log.Window.windowScheme_certCost, Log.Window.count_certCost, Log.Window.absence_count_certCost, Log.Window.accepted_verifies, Log.Consistency.compactWindow_representation, Log.Consistency.compactPrefixScheme_certLen, Log.Consistency.compactPrefixScheme_certCost, Log.Consistency.extends_of_accepted; example Log.Window.honestOpener_complete
 Log.Consistency.PeakBinding: 1 — Log.Consistency.extends_of_accepted; example Log.Consistency.entriesComb_peakBinding
@@ -4326,14 +4471,13 @@ Factoring.Host: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.det_sound: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.given_sound: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.mono_sound: 2 — Factoring.Term.sound, Factoring.all_full
-Factoring.Stratum.Closed: 35 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.certifiable_iff_det_given_at, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdicts_local_sound, Factoring.verdicts_iff_profile, Factoring.stratum_face, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.repair_certifiable, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.conservation_certifiable_iff, Log.Calculus.FAtom.given_sound, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Log.Calculus.no_exact_profile_rule, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable; example Factoring.oracle_closed
-Factoring.Stratum.Fn: 22 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdicts_local_sound, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.conservation_certifiable_iff, Factoring.conservation_certifiable_iff, Evidence.standsOnSeeds_verifiable, Effective.Language.class_equation_verifiable
-Factoring.Stratum.Dec: 29 — Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_G, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdictAt_local, Factoring.verdictAt_local, Factoring.verdicts_local_sound, Factoring.verdicts_local_sound, Factoring.verdicts_local_sound, Factoring.verdicts_iff_profile, Factoring.verdicts_iff_profile, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule, Evidence.standsOnSeeds_verifiable, Effective.Language.class_equation_verifiable
+Factoring.Stratum.Closed: 36 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.certifiable_iff_det_given_at, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.verifiable_positive_closure, Factoring.Profile.Holds.and, Factoring.Stratum.Closed.dec_eq_prod, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.stratum_face, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.repair_certifiable, Factoring.once_certifiableGiven, Factoring.once_graph_necessary, Factoring.cert_mono_eq_once, Factoring.Term.sound, Factoring.conservation_certifiable_iff, Log.Calculus.FAtom.given_sound, Log.Calculus.exact_presentation, Log.Calculus.full_endures, Log.Calculus.no_exact_profile_rule, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable; example Factoring.oracle_closed
+Factoring.Stratum.Fn: 22 — Factoring.Verifiable.certifiable, Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.record_more_keeps_certifiable, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.verifiable_positive_closure, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Factoring.conservation_certifiable_iff, Factoring.conservation_certifiable_iff, Evidence.standsOnSeeds_verifiable, Effective.Language.class_equation_verifiable
+Factoring.Stratum.Dec: 28 — Factoring.characterization, Factoring.snapshot, Factoring.factoring_forced, Factoring.certifiableUnder_iff_given, Factoring.characterization_given, Factoring.characterization_cohesive, Factoring.verifiable_iff_certifiable_monotone, Factoring.verifiable_positive_closure, Factoring.Stratum.Closed.dec_eq_prod, Factoring.Stratum.Closed.dec_eq_prod, Factoring.non_crossing_hidden_S_eq, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_G, Factoring.non_crossing_recorded_S_eq, Factoring.non_crossing_recorded_S_eq, Factoring.verdictAt_local, Factoring.verdictAt_local, Factoring.verdictVector_eq_live, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.verdicts_iff_profile, Factoring.design_S_G, Factoring.design_S_Eq, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule, Log.Calculus.no_exact_profile_rule, Evidence.standsOnSeeds_verifiable, Effective.Language.class_equation_verifiable
 Factoring.Stratum.DecOr: 4 — Log.Calculus.full_endures, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.standsOnSeeds_verifiable
 Factoring.CertifiableOr: 3 — Factoring.Profile.Holds.or, Factoring.Term.sound, Log.Calculus.no_exact_profile_rule
 WellFounded: 1 — Factoring.anchors_interval; example Factoring.prefix_strict_wf
 Factoring.Reflexive: 5 — Factoring.Verifiable.collapse, Factoring.Verifiable.determined, Factoring.Verifiable.certifiable, Factoring.determination_face, Factoring.repair_determination
-Factoring.Cohesive: 1 — Factoring.characterization_cohesive
 Factoring.Transitive: 2 — Factoring.binding_iff_antisymm, Factoring.divergence_monotone
 Factoring.DownLinear: 1 — Factoring.divergence_monotone
 Factoring.Setting.Premises: 6 — Factoring.verdictAt_iff_live, Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_commitment_invariant, Factoring.verdictAt_iff_nothing_owed, Factoring.owes_iff_only_fails, Factoring.verdictAt_iff_each_only
@@ -4342,10 +4486,10 @@ Factoring.ErasesNothing: 2 — Factoring.refuted_verifiable, Factoring.LiftChain
 Factoring.Cover: 1 — Factoring.three_cover_unique
 Factoring.ReadsLift: 1 — Factoring.forced_of_readsLift
 Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.classify_rank_monotone, Evidence.owedCount_anti, Evidence.inflated_anti, Evidence.accommodated_mono
-Nonempty: 14 — Factoring.oracle_cohesive_iff, Factoring.presence_endures_iff_erases_nothing, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Log.Consistency.extends_of_accepted, Log.Calculus.exact_presentation, Evidence.discharges_nonvacuous, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation_verifiable
+Nonempty: 15 — Factoring.oracle_cohesive_iff, Factoring.presence_endures_iff_erases_nothing, Factoring.cohesive_withCtx_iff, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Log.Consistency.extends_of_accepted, Log.Calculus.exact_presentation, Evidence.discharges_nonvacuous, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation_verifiable
 DecidableEq: 38 — Evidence.vouched_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.seed_mem_openSurface, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.linRealization, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable, Evidence.Endures.endures_not_closed, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Effective.Language.Fold.primrec
 Primcodable: 32 — Effective.computable_dec_eq, Effective.characterization, Effective.characterization, Effective.characterization, Effective.NonCertifiable.provable_certifiable, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Necessity.drop_permanence, Effective.Necessity.drop_context_unsound, Effective.NormalForm.log_cert_mono_eq_once, Effective.NormalForm.incl_cert_mono_eq_once, Effective.Language.Fold.primrec, Effective.Language.Fold.test_primrec, Effective.Language.Fold.test_primrec, Effective.Language.codeLang_complete, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.exact_presentation_computable, Effective.Release.lemmaL_verifies, Effective.Release.release_never_stands, Effective.Release.inhabited, Effective.Language.class_equation, Effective.Language.class_equation, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.NoBestRepair.no_least_above, Effective.NoBestRepair.no_greatest_below
-Denumerable: 15 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.no_sound_complete_prover, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verification_complete, Effective.Profiles.each_parameter_moves, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
+Denumerable: 15 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.no_sound_complete_prover, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.completeness, Effective.Profiles.each_parameter_moves, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
 Inhabited: 6 — Log.Window.list_not_foldBounded, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme, Log.OffImage.windowScheme_not_imageSound
 Preorder: 1 — Effective.verifiable_iff_isOpen
 TopologicalSpace: 1 — Effective.verifiable_iff_isOpen
@@ -4382,10 +4526,14 @@ flagship_tags Factoring.enduringVerifier_accepts_iff_monotone foundation «examp
 flagship_tags Factoring.enduringVerifier_sound_or_ungrown foundation limit
 flagship_tags Factoring.characterization foundation law
 flagship_tags Factoring.snapshot foundation law
-flagship_tags Factoring.verifiable_iff_pullback foundation limit
+flagship_tags Factoring.verifiable_of_pullback foundation law
+flagship_tags Factoring.verifiable_iff_pullback foundation law
 flagship_tags Factoring.pullback_of_binding foundation limit
 flagship_tags Factoring.oracle_cohesive_iff foundation limit
 flagship_tags Factoring.cohesive_discrete_iff_binding foundation law
+flagship_tags Factoring.cohesive_of_binding foundation «example»
+flagship_tags Factoring.Commitment.cohesive foundation «example»
+flagship_tags Factoring.noncohesive_pair_of_failure foundation limit
 flagship_tags Factoring.oracle_certifiable_iff foundation law
 flagship_tags Factoring.oracle_closed foundation «example»
 flagship_tags Factoring.unique_fibred foundation «example»
@@ -4400,8 +4548,10 @@ flagship_tags Factoring.grow_le_certifiedGrowth foundation limit
 flagship_tags Factoring.monotone_of_certifiedGrowth foundation limit
 flagship_tags Factoring.enduring_sound_or_distinguishable_collision
   foundation limit
+flagship_tags Factoring.deployed_instance foundation «example»
 flagship_tags Factoring.presence_endures_iff_erases_nothing foundation law
 flagship_tags Factoring.prefix_commitment_binds foundation law
+flagship_tags Factoring.prefix_cohesive_iff_binding foundation «example»
 flagship_tags Log.idCommitment foundation «example»
 flagship_tags Factoring.no_uniform_soundness_over_bool foundation law
 flagship_tags Factoring.record_more_keeps foundation «example»
@@ -4410,7 +4560,8 @@ flagship_tags Factoring.record_more_gains foundation «example»
 flagship_tags Factoring.certifiableUnder_iff_given foundation «example»
 flagship_tags Factoring.certifiable_iff_det_given_at foundation «example»
 flagship_tags Factoring.characterization_given foundation «example»
-flagship_tags Factoring.characterization_cohesive foundation «example»
+flagship_tags Factoring.characterization_cohesive foundation law
+flagship_tags Factoring.verifiable_iff_certifiable_monotone foundation law
 flagship_tags Factoring.verifiable_positive_closure foundation «example»
 flagship_tags Factoring.Profile.Holds.and foundation «example»
 flagship_tags Factoring.Profile.Holds.or foundation «example»
@@ -4421,14 +4572,16 @@ flagship_tags Factoring.and_mono_summary_injective foundation law
 flagship_tags Factoring.or_det_summary_injective foundation law
 flagship_tags Factoring.no_exact_rule foundation law
 flagship_tags Factoring.record_all_least_owed foundation law
-flagship_tags Factoring.non_crossing_hidden_S_G foundation «example»
-flagship_tags Factoring.non_crossing_hidden_S_eq foundation «example»
+flagship_tags Factoring.Cohesive.withCtx foundation «example»
+flagship_tags Factoring.cohesive_withCtx_iff foundation «example»
+flagship_tags Factoring.Stratum.Closed.dec_eq_prod foundation «example»
+flagship_tags Factoring.non_crossing_hidden_S_eq foundation law
 flagship_tags Factoring.non_crossing_hidden_oracle_G foundation law
 flagship_tags Factoring.non_crossing_hidden_oracle_eq foundation law
 flagship_tags Factoring.non_crossing_recorded_S_G foundation «example»
-flagship_tags Factoring.non_crossing_recorded_S_eq foundation «example»
+flagship_tags Factoring.non_crossing_recorded_S_eq foundation law
 flagship_tags Factoring.non_crossing_recorded_oracle_G foundation «example»
-flagship_tags Factoring.non_crossing_recorded_oracle_eq foundation «example»
+flagship_tags Factoring.non_crossing_recorded_oracle_eq foundation law
 flagship_tags Factoring.non_crossing foundation «example»
 flagship_tags Factoring.verdictC_iff foundation «example»
 flagship_tags Factoring.verdictAt_iff_live foundation «example»
@@ -4446,12 +4599,12 @@ flagship_tags Factoring.LocalOn.represents foundation «example»
 flagship_tags Factoring.LocalOn.represents_unique foundation «example»
 flagship_tags Factoring.verdictAt_localOn foundation «example»
 flagship_tags Factoring.localVector_iff foundation «example»
-flagship_tags Factoring.verdicts_local_sound foundation «example»
 flagship_tags Factoring.three_cover foundation «example»
 flagship_tags Factoring.no_two_cover foundation «example»
 flagship_tags Factoring.three_cover_unique foundation «example»
 flagship_tags Factoring.owes_iff_setting foundation «example»
 flagship_tags Factoring.verdicts_iff_profile foundation «example»
+flagship_tags Factoring.verdictVector_eq_live foundation «example»
 flagship_tags Factoring.determination_face foundation «example»
 flagship_tags Factoring.growth_face foundation «example»
 flagship_tags Factoring.stratum_face foundation «example»
@@ -4621,7 +4774,7 @@ flagship_tags Effective.Profiles.conditions_realized_iff calculus «example»
 flagship_tags Effective.Profiles.profile_minimal_sufficient calculus «example»
 flagship_tags Effective.Profiles.verdict_iff_live calculus «example»
 flagship_tags Effective.Profiles.verdicts_complete calculus «example»
-flagship_tags Effective.Profiles.verification_complete calculus «example»
+flagship_tags Effective.Profiles.completeness calculus «example»
 flagship_tags Effective.Profiles.each_parameter_moves calculus «example»
 flagship_tags Effective.Profiles.hidden_patterns calculus «example»
 flagship_tags Effective.Profiles.and_optimal calculus «example»
@@ -4698,13 +4851,14 @@ foundation domain Core.Carrying.Equivocation: 2
 foundation example Core.Carrying.AtTheLog: 1
 foundation example Core.Carrying.Image: 2
 foundation example Core.Operations.Connectives: 4
-foundation example Core.Operations.Design: 7
+foundation example Core.Operations.Design: 6
 foundation example Core.Owed.AtTheLog: 2
 foundation example Core.Owed.DesignReduction: 5
-foundation example Core.Owed.NonCrossing: 32
+foundation example Core.Owed.NonCrossing: 31
 foundation example Core.Owed.Repairs: 14
-foundation example Core.Parameters.Commitment: 5
-foundation example Core.Verification.Characterization: 5
+foundation example Core.Parameters.AtTheLog: 1
+foundation example Core.Parameters.Commitment: 6
+foundation example Core.Verification.Characterization: 7
 foundation example Core.Verification.Model: 1
 foundation example Effective.Adequacy: 1
 foundation example Effective.Computable: 2
@@ -4719,13 +4873,14 @@ foundation law Core.Carrying.Conservation: 3
 foundation law Core.Carrying.Image: 2
 foundation law Core.Operations.AtTheLog: 1
 foundation law Core.Operations.Connectives: 4
-foundation law Core.Owed.NonCrossing: 2
+foundation law Core.Operations.Design: 1
+foundation law Core.Owed.NonCrossing: 5
 foundation law Core.Owed.Owes: 1
 foundation law Core.Owed.Repairs: 3
 foundation law Core.Parameters.AtTheLog: 2
 foundation law Core.Parameters.Commitment: 1
 foundation law Core.Parameters.Erasure: 1
-foundation law Core.Verification.Characterization: 10
+foundation law Core.Verification.Characterization: 13
 foundation law Effective.Computable: 1
 foundation law Log.ListModel: 4
 foundation limit Core.Carrying.Equivocation: 1

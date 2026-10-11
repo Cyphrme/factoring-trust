@@ -75,8 +75,8 @@ inhabited, since there are infinitely many records. The carrier of
 `entriesComb_peakBinding` shows what the count alone admits: its "digests" are whole lists of entries, it satisfies
 `PeakBinding`, and it meets every peak-count bound in this file. So the
 certificate is at most `Nat.log2 n + 1` digests. Reading each as λ bits is the
-first grant, that the extension check is sound, read at this combinator; this
-model does not prove it.
+first grant read at this combinator, binding at the log
+(`prefix_cohesive_iff_binding`); this model does not prove it.
 That a digest is both small and binding is collision resistance, which is a
 hardness assumption, not structure.
 
@@ -399,8 +399,9 @@ theorem compactPrefixScheme_certCost (Context : Type) (comb : Dg → Dg → Dg)
     any scheme; used by `extends_of_accepted` and factored into `RootBinding`
     by `rootBinding_of_peakBinding`. `entriesComb_peakBinding` below witnesses
     it satisfiable, at a carrier with nothing to compress; no deployed hash
-    discharges it here, since it is the first grant, that the extension check
-    is sound, read at this combinator: collision resistance, not a theorem. -/
+    discharges it here, since it is the first grant read at this combinator,
+    binding at the log (`prefix_cohesive_iff_binding`): collision
+    resistance, not a theorem. -/
 def PeakBinding (comb : Dg → Dg → Dg) (leafOf : Entry → Dg) : Prop :=
   ∀ (w₀ w₁ : Record Entry) (n : Nat), n ≤ w₀.length → n ≤ w₁.length →
     (indexedFold (compactMonoid comb) (compactMeasure leafOf) w₀ 0 n).1
@@ -564,8 +565,9 @@ def RootBinding (comb : Dg → Dg → Dg) (emptyRoot : Dg) (leafOf : Entry → D
     entries-concatenation carrier (`entriesComb_not_rootInjective`) and
     witnessed satisfiable at a free digest tree (`freeDigest_rootInjective`
     below); no deployed hash discharges it here, since it is the first
-    grant, that the extension check is sound, read at this combinator:
-    root-collision resistance, not a theorem. -/
+    grant read at this combinator, binding at the log
+    (`prefix_cohesive_iff_binding`): root-collision resistance, not a
+    theorem. -/
 def RootInjective (comb : Dg → Dg → Dg) (emptyRoot : Dg) : Prop :=
   ∀ (a b : Nat) (l l' : List (Block × Dg)), ValidCompact l a b → ValidCompact l' a b →
     bagPeaks comb emptyRoot l = bagPeaks comb emptyRoot l' → l = l'

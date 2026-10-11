@@ -3,18 +3,21 @@ import Core.Parameters.Signature
 /-!
 # Part 2, the commitment: what verification forces of it
 
-A commitment is a commitment function `C` with an extension check sound and
-complete for the growth (`Commitment`). This module shows how much of it the
-problem fixes (`Core.Parameters.Signature`, the binding and
-commitment-function rows).
+The verdict reads a commitment function and asks of it one grant, cohesion
+along the reach (`Cohesive`, part 1). A deployment holds more, a commitment
+(`Commitment`): the function with an extension check sound and complete for
+the growth. This module shows what the growth forces of a commitment, and
+places it in the model (`Core.Parameters.Signature`, the binding,
+commitment-function and extension-check rows).
 
 * **The kernel.** Records a commitment identifies have the same growth
   neighbourhoods (`ker_nbhd`), and in particular each grows into the other
   (`Commitment.ker'`). For a preorder, the commitment is the record up to
   mutual growth; in general, up to neighbourhood equivalence (`NbhdEq`).
   Conversely, any function identifying only neighbourhood-equivalent records
-  admits a complete and sound extension check, so this is exactly what the
-  first grant asks of a commitment function (`commitment_iff_ker_nbhd`).
+  admits a complete and sound extension check, so this is exactly what an
+  exact check asks of a commitment function (`commitment_iff_ker_nbhd`).
+  Cohesion asks less, and the two meet at a transitive growth.
 * **Binding, exactly where growth separates records.** For a preorder,
   binding is forced exactly where growth is antisymmetric
   (`binding_iff_antisymm`). That is the preorder form of the general theorem:
@@ -53,6 +56,11 @@ commitment-function rows).
   is a commitment (`collisionCommitment`). A hash is not a `Commitment`, and
   the reduction's reach is the hypothesis-free statements, which never mention
   one.
+* **The deployed instance** (`deployed_instance`). An exact check supplies
+  the grant; at a transitive growth, as at a log, the grant forces one to
+  exist; the anchor construction run with it accepts exactly the claim; and
+  run with the preimage-carrying check over any function, every failure
+  carries a collision the reach can tell apart.
 -/
 
 namespace Factoring
@@ -117,7 +125,7 @@ def nbhdCommitment (G : Growth R) : Commitment G ((R → Prop) × (R → Prop)) 
     exact e2 ▸ e1 ▸ hg
   complete a b hg := ⟨(a, b), rfl, rfl, hg⟩
 
-/-- **The first grant, exactly.** A commitment function `κ` admits an
+/-- **An exact extension check, exactly.** A commitment function `κ` admits an
     extension check complete and sound for a reflexive growth `G` exactly
     when the records it identifies are neighbourhood-equivalent: whatever
     grows into one grows into the other, and whatever one grows into, so
@@ -130,8 +138,11 @@ def nbhdCommitment (G : Growth R) : Commitment G ((R → Prop) × (R → Prop)) 
     used; the neighbourhood quotient (`nbhdCommitment`) is the case where
     `κ` is the map to neighbourhoods.
 
-    So the first grant asks of `κ` only that it identify records the reach
-    cannot tell apart, and nothing of how the check is computed. -/
+    So an exact check asks of `κ` only that it identify records the reach
+    cannot tell apart, and nothing of how the check is computed. That is
+    more than the first grant, cohesion, which such a `κ` meets
+    (`Commitment.cohesive`) and which asks the same at a transitive growth
+    (`deployed_instance`). -/
 theorem commitment_iff_ker_nbhd (G : Growth R) {Comm : Type} (κ : R → Comm) :
     (∃ Γ : Commitment G Comm, Γ.C = κ) ↔
       ∀ w w', κ w = κ w' → NbhdEq G w w' := by
@@ -411,7 +422,7 @@ theorem preimageVC_soundness_up_to_collision (G : Growth R) (Cw : R → Comm) (w
     would then hold at `x` and at `x'` by monotonicity, twice. Growth is
     never composed, so no transitivity is assumed.
 
-    This is the explicit reduction behind the first grant. With
+    This is the explicit reduction behind the deployed verifier's check. With
     `commitment_iff_ker_nbhd`, a check over `κ` can be sound exactly when
     `κ` identifies only records the reach cannot tell apart, and every
     failure of the enduring verifier is witnessed by such a collision in
@@ -453,6 +464,68 @@ def collisionCommitment (G : Growth R) (Cw : R → Comm) (hnc : NoCollision Cw) 
     · exact absurd (hnc _ _ hc) hne
     · exact absurd (hnc _ _ hc) hne
   complete := preimageVC_completeness G Cw
+
+/-! ## The deployed instance
+
+The verdict asks of the commitment function only cohesion (`Cohesive`,
+`characterization_cohesive`), and reads no extension check. A deployment
+holds a commitment function with an extension check and runs the anchor
+construction (`enduringVerifier`), whose checker's witness may be for an
+earlier record than the present one. That is what the check adds:
+incrementality. It does not add succinctness, which no statement here
+measures; that comes from the format of the extension proofs.
+`deployed_instance` places the object in the model: the check, when exact,
+supplies the grant; at a transitive growth the grant forces an exact check
+to exist; the anchor construction run with an exact check accepts exactly
+the claim; and run with the preimage-carrying check over any function,
+every failure carries a collision the reach can tell apart. -/
+
+/-- **The deployed instance: the standard construction, forced by the
+    abstract grant.** Fix a commitment function `κ` and a growth `G`.
+
+    (i) If `κ` carries an extension check exact for `G`, it is cohesive
+    along `G` (`Commitment.cohesive`): the deployed object meets the grant.
+    (ii) At a transitive growth, the converse: a cohesive `κ` carries an
+    exact extension check. Records `κ` identifies grow into each other, so
+    they are neighbourhood-equivalent (`nbhdEq_iff_mutual`), and such a
+    function admits the canonical check (`commitment_iff_ker_nbhd`). So
+    along every transitive growth, the log's among them, the standard
+    construction is exactly what the abstract grant asks, and only along a
+    growth that is not transitive does an exact check ask more.
+    (iii) The anchor construction run with an exact check accepts at a
+    record exactly when a monotone claim it checks holds there
+    (`enduringVerifier_accepts_iff_monotone`); at a closed stratum that
+    decides the check this is the characterization through the commitment
+    (`characterization_given`).
+    (iv) Run instead with the preimage-carrying check over `κ`, complete for
+    every `κ`, an accepted certificate at which the claim fails along growth
+    carries a collision the reach can tell apart, read off the certificate
+    (`enduring_sound_or_distinguishable_collision`). -/
+theorem deployed_instance {G : Growth R} {X : Type} (κ : R → Comm) :
+    ((∃ Γ : Commitment G Comm, Γ.C = κ) → Cohesive G κ) ∧
+    (Transitive G.grow → Cohesive G κ → ∃ Γ : Commitment G Comm, Γ.C = κ) ∧
+    (∀ Γ : Commitment G Comm, Γ.C = κ → ∀ {W : Type} {Chk : R → W → Prop}
+      {φ : R → X → Prop}, (∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) → Monotone G φ →
+      ∀ w ξ, (∃ c, enduringVerifier Γ Chk (Γ.C w) c) ↔ φ w ξ) ∧
+    (∀ {W : Type} {Chk : R → W → Prop} {φ : R → X → Prop},
+      (∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) → Monotone G φ →
+      ∀ (x₀ x x' : R) (t : W) (a b : R) (ξ : X),
+        Chk x₀ t ∧ preimageVC G κ (κ x₀) (κ x) (a, b) → G.grow x x' → ¬ φ x' ξ →
+        (κ a = κ x₀ ∧ ¬ NbhdEq G a x₀) ∨ (κ b = κ x ∧ ¬ NbhdEq G b x)) := by
+  refine ⟨fun ⟨Γ, h⟩ => h ▸ Γ.cohesive, fun htrans hcoh => ?_,
+    fun Γ _ _ _ _ hChk hm w ξ =>
+      enduringVerifier_accepts_iff_monotone Γ hChk hm w ξ,
+    fun hChk hm x₀ x x' t a b ξ hacc hg hfail =>
+      enduring_sound_or_distinguishable_collision κ hChk hm x₀ x x' t a b ξ
+        hacc hg hfail⟩
+  have hgrow : ∀ {w w' : R}, G.star w w' → G.grow w w' := by
+    intro w w' h
+    induction h with
+    | refl => exact G.refl _
+    | tail _ hg ih => exact htrans _ _ _ ih hg
+  exact (commitment_iff_ker_nbhd G κ).mpr fun w w' e =>
+    (nbhdEq_iff_mutual G htrans w w').mpr
+      ⟨hgrow (hcoh w w' e), hgrow (hcoh w' w e.symm)⟩
 
 end Collision
 

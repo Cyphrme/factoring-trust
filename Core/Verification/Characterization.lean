@@ -3,10 +3,10 @@ import Core.Verification.Model
 /-!
 # Part 1, the answer: the characterization
 
-A claim is enduring, at a closed stratum over an admissible commitment,
-exactly when it is certifiable from the record and monotone
-(`characterization`). The module proves it in the order the dependencies
-run.
+Over a commitment function cohesive along the growth, at a closed stratum
+that computes the function and compares its values, a claim is enduring
+exactly when it is certifiable from the record and monotone. The module
+proves the parts in the order the dependencies run.
 
 1. **Determination from the record** (`Certifiable.determined`): a checker
    reads only the record, so a claim it decides is determined. This is the
@@ -17,48 +17,72 @@ run.
    claim along every reach. No closure is used. Its three readings are the
    legs, the necessity direction of the characterization: determined and
    monotone at every stratum (`Verifiable.determined`, `Verifiable.monotone`),
-   certifiable where the stratum is closed and admits the commitment
-   (`Verifiable.certifiable`). Neither grant enters them.
+   certifiable where the stratum is closed and computes the commitment
+   function (`Verifiable.certifiable`). Neither grant enters them.
 3. **Write-once** (`writeOnce_iff`), the base case: at the identity
-   commitment, a check made once, when the record is admitted, keeps the claim
-   at every later record exactly when the claim is certifiable and monotone.
-   It holds at every stratum, with no closure.
-4. **The characterization** at any commitment is Write-once moved across the
-   commitment, and the three premises of admissibility pay for that move. Its
-   snapshot leg (`snapshot`) is the characterization at the discrete growth,
-   where a record grows only into itself, over an injective commitment.
+   commitment function, a check made once, when the record is admitted,
+   keeps the claim at every later record exactly when the claim is
+   certifiable and monotone. It holds at every stratum, with no closure.
+4. **The pullback** (`verifiable_iff_pullback`): over any commitment
+   function and along any growth, a claim verifies exactly when it is
+   monotone and is read off the committed value by a claim certifiable from
+   the commitment alone. Its verifier (`verifiable_of_pullback`) is the
+   certifiable claim's own checker; no closure and no extension check enters.
+5. **Cohesion** (`Cohesive`): a monotone claim loses nothing by being read
+   off the committed value exactly when records the function identifies are
+   joined by the closure of growth. This is the first grant. At the oracle it
+   is exactly what the verdict asks (`oracle_cohesive_iff`), and at the
+   discrete growth it is binding (`cohesive_discrete_iff_binding`).
+6. **The characterization** is Write-once read through the pullback: the
+   record's checker gives a checker on committed values, which accepts a
+   value with a record carrying it, and cohesion with monotonicity carries
+   the claim to every record sharing that value. The stratum runs that
+   checker because it computes the function and compares its values. The
+   theorem is `verifiable_iff_certifiable_monotone`, proved here; its
+   three-condition form, `characterization_cohesive`, is stated in part 3
+   (`Core.Operations.Design`), where certifiability is read as determination
+   and certifiability given the context. Its snapshot leg (`snapshot`) is the
+   characterization at the discrete growth, where a record grows only into
+   itself, over a binding function.
 
 Around them: certifiability at the oracle as determination
-(`oracle_certifiable_iff`); and the uniqueness of the factoring
+(`oracle_certifiable_iff`), and the uniqueness of the factoring
 (`unique_fibred`).
-The construction the converse builds is named at the oracle at the end
-(`enduringScheme`); at equality, over a binding commitment function
-(`eqCommitment`), it is the snapshot construction.
+
+## The deployed verifier
+
+A deployment holds a commitment (`Commitment`): a commitment function with
+an extension check exact for the growth. It runs the anchor construction
+(`enduringVerifier`), whose certificate is an anchor record, a checker's
+witness there and an extension proof to the present commitment, so the
+claim may be checked at an earlier record than the present one: what the
+extension check adds is incrementality. Over a commitment
+the characterization is `characterization`, with the stratum deciding the
+extension check where the pullback verifier compares values. A commitment is
+cohesive (`Commitment.cohesive`), and part 2 places the object in the model
+(`Core.Parameters.Commitment`'s `deployed_instance`). The anchor
+construction is named at the oracle at the end (`enduringScheme`); at
+equality, over a binding commitment function (`eqCommitment`), it is the
+snapshot construction.
 
 ## The limits
 
-Where each face of the first grant, binding and extension soundness, is
-dropped, what survives:
-
 * **Without binding** (`verifiable_iff_pullback`, `pullback_of_binding`):
-  along any reach, a claim verifies exactly when it is monotone and the
-  pullback along `C` of a claim over bare commitments that is certifiable
-  from the commitment alone; at the discrete growth this is the snapshot
-  leg read at that pullback. Binding only makes the pullback the record
-  itself.
-* **With cohesion alone** (`Cohesive`, `oracle_cohesive_iff`): along growth
-  the verdict asks only that records the commitment function identifies be
-  joined by the closure of growth; at the oracle that is exactly when every
-  determined monotone claim verifies. At a closed stratum the
-  characterization holds under it with no extension check
-  (`Core.Operations.Design`'s `characterization_cohesive`).
+  the pullback holds over any commitment function; at the discrete growth it
+  is the snapshot leg read at the function's image. Binding only makes the
+  pullback the record itself.
+* **A failure of cohesion is checkable**
+  (`noncohesive_pair_of_failure`): when the pullback verifier accepts and
+  the claim fails along growth, the certificate and the present record are a
+  pair the function identifies that the closure of growth does not join; at
+  a log this is an ordinary collision.
 * **Without the extension check's own soundness**
   (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
-  `certifiedGrowth` and `certifiedCommitment`): the characterization still
-  applies, verbatim, over the relation the check actually certifies, which
-  contains the true growth (`grow_le_certifiedGrowth`); a forged extension
-  costs only monotonicity read over that larger relation
-  (`monotone_of_certifiedGrowth`).
+  `certifiedGrowth` and `certifiedCommitment`): the deployed verifier's
+  characterization still applies, verbatim, over the relation the check
+  actually certifies, which contains the true growth
+  (`grow_le_certifiedGrowth`); a forged extension costs only monotonicity
+  read over that larger relation (`monotone_of_certifiedGrowth`).
 
 ## What the characterization means
 
@@ -75,8 +99,10 @@ has passed through `w₀`) cut by a safety one (nothing more has come)
 Abramsky's, with Vickers's logic of finite observations; "open" is said of
 the record and the context only, never of the stratum.
 
-The commitment is the record up to mutual growth, for a preorder, which both
-instances are; part 2 gives the general form.
+A cohesive commitment function identifies only records the closure of
+growth joins both ways: for a preorder, which both instances are, records
+that grow into each other. Part 2 gives the form a commitment with an exact
+check takes (`commitment_iff_ker_nbhd`).
 -/
 
 namespace Factoring
@@ -170,15 +196,15 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     exact ⟨⟨W, eW, Chk, hD, fun w ξ hφ => (h w ξ).mp hφ⟩,
       fun w t ht w' ξ hg => hm w w' ξ ((h w ξ).mpr ⟨t, ht⟩) hg⟩
 
-/-! ## The verifier the converse builds -/
+/-! ## The anchor construction, the deployed verifier -/
 
 section Verifier
 
 variable {Comm W : Type}
 
-/-- The enduring verifier: the certificate is an anchor record `w₀`, a checker
-    witness for `w₀`, and an extension proof from `w₀`'s commitment to the one
-    presented. -/
+/-- The enduring verifier, which a deployment runs over a commitment: the
+    certificate is an anchor record `w₀`, a checker witness for `w₀`, and an
+    extension proof from `w₀`'s commitment to the one presented. -/
 def enduringVerifier {G : Growth R} (Γ : Commitment G Comm) (Chk : R → W → Prop) :
     Comm → R × W × Γ.VCProof → Prop :=
   fun h c => Chk c.1 c.2.1 ∧ Γ.VC (Γ.C c.1) h c.2.2
@@ -248,20 +274,23 @@ end Verifier
 
 /-! ## The characterization -/
 
-/-- **The characterization.** Over records growing by `G`, a commitment whose
-    function is admissible in a closed stratum `S` and whose extension check is
-    a verifier predicate there, a claim has an enduring scheme in `S` iff it is
-    certifiable in `S` and monotone over `G`. Determination is not a separate
-    condition: certifiability entails it (`Certifiable.determined`).
+/-- **The characterization over a commitment, the deployed verifier's
+    form.** Over records growing by `G`, a commitment whose function a closed
+    stratum `S` computes and whose extension check is a verifier predicate
+    there, a claim has an enduring scheme in `S` iff it is certifiable in `S`
+    and monotone over `G`. Determination is not a separate condition:
+    certifiability entails it (`Certifiable.determined`).
 
     At the identity commitment the characterization holds at every stratum
     with no hypothesis: a check made once at admission keeps a claim exactly
     when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
     At any other commitment it follows by moving the verifier across the
-    commitment, and the three premises of admissibility are what that move uses:
-    one way, the verifier is read at the record's commitment (`hC`); the
-    other, it is the enduring verifier, which checks the extension proof
-    (`hVC`), sound by monotonicity. -/
+    commitment: one way, the verifier is read at the record's commitment
+    (`hC`); the other, it is the anchor construction, which checks the
+    extension proof (`hVC`), sound by monotonicity. Of the commitment
+    function the characterization itself asks only cohesion
+    (`characterization_cohesive`), which a commitment meets
+    (`Commitment.cohesive`). -/
 theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
     (hC : S.Fn eR eC Γ.C)
@@ -303,8 +332,8 @@ def eqCommitment {Comm : Type} (C : R → Comm) (hbind : ∀ w w', C w = C w' �
   sound w₀ w _ h := hbind w₀ w h
   complete w₀ w h := ⟨C w₀, by subst h; rfl⟩
 
-/-- **The snapshot leg.** For an injective commitment function admissible in a
-    closed stratum `S` whose equality on commitments `S` decides, a claim has a
+/-- **The snapshot leg.** For an injective commitment function that a closed
+    stratum `S` computes and whose values it compares, a claim has a
     snapshot scheme in `S` iff it is certifiable in `S`. It is the
     characterization at the discrete growth (`eqCommitment`), where every
     claim is monotone. -/
@@ -317,15 +346,38 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
     ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
 
-/-! ## The snapshot leg, without binding
+/-! ## The pullback: verification over a bare commitment function
 
-What the snapshot leg becomes when its commitment function is not assumed
-injective: the record a snapshot verifier reads is not `R` itself but its
-image under `C`, so the leg is the ordinary one, read at that image. -/
+A verifier reads only the committed value, so what verifies over a
+commitment function `C` is what can be read off `C`'s values: along any
+growth, a monotone claim pulled back along `C` from a claim certifiable on
+the values (`verifiable_iff_pullback`). With `C` not assumed injective, the
+snapshot leg is the ordinary one read at `C`'s image; along growth, cohesion
+says when a monotone claim loses nothing in the pullback. -/
 
 section Pullback
 
 variable {Comm : Type}
+
+/-- **The pullback verifier.** A claim that is the pullback along `C` of a
+    claim over bare commitments certifiable from the commitment alone, and
+    that is monotone along `G`, verifies along `G`: the certifiable claim's
+    own checker, read at the committed value, is a verifier. It is complete
+    because the claim is its pullback, and sound along `G` because the claim
+    is monotone, so no extension check and no transitivity enters. This is
+    the construction the characterization's sufficiency builds over a
+    commitment function (`verifiable_iff_pullback`, and through it
+    `characterization_cohesive`); the deployed verifier's anchor
+    construction (`enduringVerifier`) is the one built over a commitment. -/
+theorem verifiable_of_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
+    (φ : R → X → Prop)
+    (h : ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ (∀ w ξ, φ w ξ ↔ ψ (C w) ()) ∧
+      Monotone G φ) :
+    Verifiable S eC C G.grow φ := by
+  obtain ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩ := h
+  refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
+  rintro w c hc w' ξ hg
+  exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
 
 /-- **Along any reach, verification is the pullback of a certifiable claim,
     kept monotone.** Over any commitment function `C` and any growth `G`, a
@@ -368,10 +420,7 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
     refine ⟨fun h _ => ∃ c, s.V h c, ⟨s.Proof, s.eP, s.V, s.dec, fun _ _ => Iff.rfl⟩,
       fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩,
       Verifiable.monotone ⟨s, hs⟩⟩
-  · rintro ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩
-    refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
-    rintro w c hc w' ξ hg
-    exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
+  · exact verifiable_of_pullback G C φ
 
 /-- **With binding, the pullback is the record.** At a binding commitment
     function, a determined claim's pullback form (`verifiable_iff_pullback`
@@ -393,16 +442,40 @@ verifies only if it is read off the committed value, so it must agree on
 records the function identifies. A monotone claim agrees along every chain
 of growth steps (`mono_closure`), so it loses nothing exactly when records
 the function identifies are joined by such a chain. That is cohesion
-(`Cohesive`): weaker than the first grant, which asks the identified records
-to share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and it is
-all the verdict asks. At the oracle it is exactly the condition under which
+(`Cohesive`), and it is the first grant: all the verdict asks of the
+commitment function. At the oracle it is exactly the condition under which
 every determined monotone claim verifies (`oracle_cohesive_iff`). At the
-discrete growth it is binding (`cohesive_discrete_iff_binding`). -/
+discrete growth it is binding (`cohesive_discrete_iff_binding`), and a
+binding function is cohesive along every growth (`cohesive_of_binding`).
+An extension check exact for the growth asks more, that the identified
+records share their growth neighbourhoods (`commitment_iff_ker_nbhd`), and a
+commitment carrying one is cohesive (`Commitment.cohesive`). A failure of
+the verifier that reads no extension check exhibits a pair the function
+identifies that the closure does not join (`noncohesive_pair_of_failure`). -/
 
 /-- **Cohesion**: records the commitment function identifies are joined by
     the closure of growth, the first reaching the second. -/
 def Cohesive (G : Growth R) (κ : R → Comm) : Prop :=
   ∀ w w', κ w = κ w' → G.star w w'
+
+/-- **A binding function is cohesive along every growth**: records it
+    identifies are equal, and the closure of growth joins a record to
+    itself. -/
+theorem cohesive_of_binding (G : Growth R) {κ : R → Comm} (hb : Binding κ) :
+    Cohesive G κ :=
+  fun w w' h => hb w w' h ▸ .refl w
+
+/-- **A commitment is cohesive.** Records a commitment identifies grow one
+    into the other: the first grows into itself, completeness certifies that
+    growth by an extension proof, the proof is read at the second record's
+    equal commitment, and soundness returns it as growth. So the deployed
+    object, a commitment function with an extension check exact for the
+    growth, meets the grant the verdict asks for, in one growth step. -/
+theorem Commitment.cohesive {G : Growth R}
+    (Γ : Commitment G Comm) : Cohesive G Γ.C := by
+  intro w w' h
+  obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
+  exact (Growth.star.refl w).tail (Γ.sound w w' π (h ▸ hπ))
 
 /-- **At the oracle, cohesion is exactly what the verdict asks.** Over a
     context with at least one value, every determined claim monotone along
@@ -448,9 +521,9 @@ theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
     cohesive along the discrete growth exactly when it is injective: the
     closure of the discrete growth is equality (`discrete_star_iff`), so
     records it identifies are joined by that closure exactly when they are
-    equal. Cohesion is thus one condition at both reaches, and at equality
-    it is binding, the first grant at the frozen record; along growth the
-    first grant supplies it (`Commitment.ker'`). Read at `discrete R`,
+    equal. Cohesion is thus one condition at both reaches, the first grant,
+    and at equality it is binding; along growth a commitment with an exact
+    extension check supplies it (`Commitment.cohesive`). Read at `discrete R`,
     `characterization_cohesive` is the snapshot leg over a binding
     commitment function, and `oracle_cohesive_iff` is Incompressibility at
     the frozen record: over a context with a value, every determined claim
@@ -460,6 +533,64 @@ theorem cohesive_discrete_iff_binding (κ : R → Comm) :
     Cohesive (discrete R) κ ↔ Binding κ := by
   exact ⟨fun h w w' e => discrete_star_iff.mp (h w w' e),
     fun h w w' e => discrete_star_iff.mpr (h w w' e)⟩
+
+/-- **A failure of the verifier that reads no extension check exhibits a
+    non-cohesive pair.** The verifier the cohesive characterization builds
+    (`characterization_cohesive`) takes a certificate `(x₀, t)` and accepts
+    it at the committed value `κ x` when `t` checks the claim at `x₀` and
+    `κ x₀ = κ x`. Suppose it accepts, `x` grows into `x'`, and the claim,
+    monotone along `G`, fails at `x'`. Then `x₀` and `x` are a pair `κ`
+    identifies that the closure of growth does not join: had `x₀` reached
+    `x`, the claim checked at `x₀` would hold at `x` (`mono_closure`) and
+    then at `x'`. The pair is read off the certificate and the present
+    record, so a failure of cohesion is as checkable as a failure of an
+    exact extension check (`enduring_sound_or_distinguishable_collision`);
+    at a log, where cohesion is binding (`prefix_cohesive_iff_binding`), it
+    is an ordinary collision. -/
+theorem noncohesive_pair_of_failure {G : Growth R} {W : Type} (κ : R → Comm)
+    {Chk : R → W → Prop} {φ : R → X → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (hm : Monotone G φ) (x₀ x x' : R) (t : W) (ξ : X)
+    (hacc : Chk x₀ t ∧ κ x₀ = κ x) (hg : G.grow x x') (hfail : ¬ φ x' ξ) :
+    κ x₀ = κ x ∧ ¬ G.star x₀ x := by
+  obtain ⟨ht, hκ⟩ := hacc
+  refine ⟨hκ, fun hs => hfail ?_⟩
+  exact hm x x' ξ (mono_closure hm x₀ x ξ ((hChk x₀ ξ).mpr ⟨t, ht⟩) hs) hg
+
+/-- **The characterization, from the record.** At a closed stratum that
+    computes a commitment function `κ` and decides equality of its values,
+    if `κ` is cohesive along `G`, a claim verifies along the growth exactly
+    when it is certifiable from the record and monotone. This is
+    `characterization_cohesive` without the context's encoding, which only
+    the reading of certifiability as determination and certifiability given
+    the context needs; it is the form the eight lines use, the recorded ones
+    with context `Unit`. Forward are the legs. Back, the record's checker
+    gives a checker on committed values, accepting a value with a record
+    carrying it and a certificate the record's checker accepts; a record
+    sharing that value is joined to the accepted one by the closure of
+    growth, along which a monotone claim stays true (`mono_closure`), and
+    `verifiable_iff_pullback` gives the verifier. -/
+theorem verifiable_iff_certifiable_monotone (hS : S.Closed) {G : Growth R}
+    {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm} (κ : R → Comm)
+    (hC : S.Fn eR eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
+    (φ : R → X → Prop) :
+    Verifiable S eC κ G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
+  constructor
+  · exact fun h => ⟨h.certifiable hS hC G.refl, h.monotone⟩
+  · rintro ⟨⟨W, eW, Chk, hD, hiff⟩, hm⟩
+    refine (verifiable_iff_pullback G κ φ).mpr
+      ⟨fun k _ => ∃ x t, Chk x t ∧ κ x = k,
+        ⟨R × W, S.prod eR eW, fun k q => Chk q.1 q.2 ∧ κ q.1 = k, ?_,
+          fun _ _ => ⟨fun ⟨x, t, a, b⟩ => ⟨(x, t), a, b⟩,
+            fun ⟨(x, t), a, b⟩ => ⟨x, t, a, b⟩⟩⟩,
+        fun w ξ => ⟨fun h => ?_, fun ⟨x, t, hc, hκ⟩ => ?_⟩, hm⟩
+    · exact hS.dec_and (hS.dec_comp (f := Prod.snd) hD hS.fn_snd)
+        (hS.dec_comp (f := fun p : Comm × (R × W) => (κ p.2.1, p.1)) hEq
+          (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            hS.fn_fst))
+    · obtain ⟨t, ht⟩ := (hiff w ξ).mp h
+      exact ⟨w, t, ht, rfl⟩
+    · exact mono_closure hm x w ξ ((hiff x ξ).mpr ⟨t, hc⟩) (hcoh x w hκ)
 
 end Pullback
 
@@ -545,11 +676,13 @@ theorem unique_fibred {Claim : Type} (Det Cert Mono : Claim → Prop)
     `Certifiable.determined`); enduring at the oracle is determination and
     monotonicity (`characterization` at `oracle`, then `oracle_certifiable_iff`).
     The oracle admits everything, so only the stratum's marginal carries
-    hypotheses (closure, binding, admissibility, decidable equality).
+    hypotheses (closure, binding, the stratum computing the commitment
+    function, decided equality).
 
     It proves uniqueness only. That the canonical factoring exists at the
-    stratum's enduring corner is the characterization, which also needs the
-    decided extension check, and that is not assumed here. -/
+    stratum's enduring corner is the characterization at a binding function,
+    which is cohesive along every growth (`cohesive_of_binding`,
+    `verifiable_iff_certifiable_monotone`). -/
 theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
     {eC : S.Enc Comm} (Γ : Commitment G Comm) (hbind : Binding Γ.C) (hC : S.Fn eR eC Γ.C)
     (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
@@ -568,9 +701,9 @@ theorem factoring_forced (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.En
       (and_congr_left' (oracle_certifiable_iff φ)))
     A B C hfac hB hC'
 
-/-! ## The construction, at the oracle
+/-! ## The anchor construction, at the oracle
 
-The scheme the converse builds, named at the oracle and over any growth,
+The deployed verifier's scheme, named at the oracle and over any growth,
 where its verifier needs no encoding (`enduringScheme`): its certificate is
 an anchor record, a checker witness and an extension proof. At equality,
 over a binding commitment function, it is the snapshot construction

@@ -28,14 +28,16 @@ lines. So `owes_iff_setting` holds at every design, and the statements of
 `Core.Owed.NonCrossing`, made at the bare record, lose no generality.
 
 **The conditions.**
-* The equality lines need an injective commitment on the designed record,
-  with the bare record's admissibility and decided equality at `S`.
-* The line at `S` along growth needs a commitment to `designGrowth G o`, and
-  that is the one real obstacle: its extension check must decide
-  `∃ ξ, o w ξ = d ∧ o w' ξ = d'`, which can fail to be in `S` even when `G`'s
-  check is. At the oracle any commitment serves.
-* None of the three parties owed is read at that line, so `owes_iff_setting`
-  needs nothing at a design beyond injectivity on the designed record.
+* The equality lines need an injective commitment function on the designed
+  record, which at `S` the stratum computes and whose values it compares.
+* The lines along growth need a commitment function on the designed record
+  cohesive along `designGrowth G o`, and at `S` one the stratum computes and
+  whose values it compares. No extension check enters, so nothing need decide
+  `∃ ξ, o w ξ = d ∧ o w' ξ = d'`: the deployed verifier's check for the
+  designed growth may fall outside `S`, but the verdict does not read it.
+* None of the three parties owed is read at a growth line with the context
+  hidden, so at a design the witness (`owes_witness_iff`) needs only
+  injectivity on the designed record.
 * Reading the line at `S` with equality as the voucher still needs `o`
   admissible and equality on `D` decided (`certifiableUnder_iff_given`).
 -/
@@ -102,21 +104,24 @@ private theorem unit_determined (ψ : R × D → Unit → Prop) : Determined ψ 
 /-! ## The four lines with the context hidden, at any design -/
 
 /-- Stratum `S`, growth: the bare record's line over the designed record,
-    given a commitment to the designed record's growth. -/
+    over a commitment function on the designed record that is cohesive
+    along the designed growth, that the stratum computes, and whose values
+    it compares. -/
 theorem design_S_G (hS : S.Closed) {G : Growth R} {o : R → X → D} {Comm : Type}
-    {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (Γ : Commitment (designGrowth G o) Comm)
-    (eπ : S.Enc Γ.VCProof) (hC : S.Fn (S.prod eR eD) eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    VerifiableUnder S eC Γ.C (designGrowth G o).grow o φ ↔
+    {eR : S.Enc R} {eD : S.Enc D} {eC : S.Enc Comm} (κ : R × D → Comm)
+    (hC : S.Fn (S.prod eR eD) eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hcoh : Cohesive (designGrowth G o) κ) (φ : R → X → Prop) :
+    VerifiableUnder S eC κ (designGrowth G o).grow o φ ↔
       CertifiableUnder S eR eD o φ ∧ Monotone G φ := by
   constructor
   · rintro ⟨ψ, hf, hv⟩
-    obtain ⟨hc, hm⟩ := (non_crossing_hidden_S_G hS Γ eπ hC hVC ψ).mp hv
+    obtain ⟨hc, hm⟩ :=
+      (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mp hv
     exact ⟨certifiableUnder_iff_factors.mpr ⟨ψ, hf, hc⟩, (monotone_design_iff hf).mp hm⟩
   · rintro ⟨hc, hm⟩
     obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
-    exact ⟨ψ, hf, (non_crossing_hidden_S_G hS Γ eπ hC hVC ψ).mpr
+    exact ⟨ψ, hf, (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh ψ).mpr
       ⟨hc, (monotone_design_iff hf).mpr hm⟩⟩
 
 /-- Stratum `S`, equality: the bare record's line over the designed record. -/
@@ -130,12 +135,15 @@ theorem design_S_Eq (hS : S.Closed) {o : R → X → D} {Comm : Type}
   obtain ⟨ψ, hf, hc⟩ := certifiableUnder_iff_factors.mp hc
   exact ⟨ψ, hf, (non_crossing_hidden_S_eq hS C hC hbind hEq ψ).mpr hc⟩
 
-/-- The oracle, growth: determined under the design and monotone. -/
+/-- The oracle, growth: determined under the design and monotone, over a
+    commitment function on the designed record cohesive along the designed
+    growth. -/
 theorem design_oracle_G {G : Growth R} {o : R → X → D} {Comm : Type}
-    (Γ : Commitment (designGrowth G o) Comm) (φ : R → X → Prop) :
-    VerifiableUnder oracle () Γ.C (designGrowth G o).grow o φ ↔
+    (κ : R × D → Comm) (hcoh : Cohesive (designGrowth G o) κ)
+    (φ : R → X → Prop) :
+    VerifiableUnder oracle () κ (designGrowth G o).grow o φ ↔
       DeterminedUnder o φ ∧ Monotone G φ := by
-  have key := fun ψ => (non_crossing_hidden_oracle_G Γ ψ).trans
+  have key := fun ψ => (non_crossing_hidden_oracle_G κ hcoh ψ).trans
     (and_iff_right (unit_determined ψ))
   constructor
   · rintro ⟨ψ, hf, hv⟩

@@ -5,7 +5,9 @@ import Core.Verification.AtTheLog
 # Part 2, at the log
 
 The log's growth is antisymmetric (`ext_antisymm`), so every commitment to it
-binds (`prefix_commitment_binds`): the commitment is the record itself, and a
+binds (`prefix_commitment_binds`), and the first grant, cohesion, is binding
+there, as is carrying an exact extension check
+(`prefix_cohesive_iff_binding`): the commitment is the record itself, and a
 commitment function receives every record injectively
 (`commitment_codomain_embeds_record`). A digest space smaller than the records
 admits no commitment at all, and no construction can supply one: at the
@@ -29,12 +31,41 @@ variable {Entry : Type}
 /-- **Extension proofs bind at the log.** A commitment whose extension proofs
     are sound and complete for the log's growth is injective: records it
     identifies grow into each other (`Commitment.ker'`), and the prefix order is
-    antisymmetric (`ext_antisymm`). So the commitment the characterization takes
-    at the log already carries the injectivity the snapshot leg asks for. -/
+    antisymmetric (`ext_antisymm`). So a deployed commitment at the log
+    already carries the injectivity the snapshot leg asks for. -/
 theorem prefix_commitment_binds {Comm : Type}
     (Γ : Commitment (prefixGrowth Entry) Comm) :
     ∀ w w', Γ.C w = Γ.C w' → w = w' :=
   fun w w' h => let ⟨h₁, h₂⟩ := Γ.ker' w w' h; ext_antisymm h₁ h₂
+
+/-- **At the log the grant is binding, and an exact extension check exists
+    exactly then.** A commitment function is cohesive along the log's growth
+    exactly when it is injective: records it identifies are joined by the
+    closure of the prefix order, which is the prefix order itself, both
+    ways, and the prefix order is antisymmetric (`ext_antisymm`). And it is
+    injective exactly when it carries an extension check exact for the
+    log's growth: neighbourhood-equivalent records are equal at the log, so
+    an injective function identifies only those (`commitment_iff_ker_nbhd`),
+    and conversely a commitment binds (`prefix_commitment_binds`). So at the
+    log the abstract grant, the deployed object and binding coincide, and a
+    collision is exactly a failure of cohesion. -/
+theorem prefix_cohesive_iff_binding {Comm : Type} (κ : Record Entry → Comm) :
+    (Cohesive (prefixGrowth Entry) κ ↔ Binding κ) ∧
+      (Binding κ ↔ ∃ Γ : Commitment (prefixGrowth Entry) Comm, Γ.C = κ) := by
+  have hext : ∀ {w w' : Record Entry},
+      (prefixGrowth Entry).star w w' → w ⊑ w' := by
+    intro w w' h
+    induction h with
+    | refl => exact ext_refl _
+    | tail _ hg ih => exact ext_trans ih hg
+  refine ⟨⟨fun h w w' e =>
+      ext_antisymm (hext (h w w' e)) (hext (h w' w e.symm)),
+    cohesive_of_binding _⟩, ⟨fun hb => ?_, ?_⟩⟩
+  · refine (commitment_iff_ker_nbhd _ κ).mpr fun w w' e => ?_
+    obtain rfl := hb w w' e
+    exact ⟨fun _ => Iff.rfl, fun _ => Iff.rfl⟩
+  · rintro ⟨Γ, rfl⟩
+    exact prefix_commitment_binds Γ
 
 /-! ## Incompressibility — binding's price, mechanized
 
@@ -43,8 +74,10 @@ Binding with compression is unsatisfiable at the log, and that is a theorem.
 `Commitment Comm` exhibits an injection `Record ↪ Comm`: the codomain is at least
 as large as the entire record space. A digest space — a codomain *smaller* than
 `Record` — therefore admits no `Commitment` at all, and no construction can supply
-one. `Bool` is the smallest digest space and settles the general shape: one entry
-already makes the record space larger than any two-element codomain. -/
+one; nor does it admit a cohesive commitment function, since at the log cohesion
+is binding (`prefix_cohesive_iff_binding`). `Bool` is the smallest digest space
+and settles the general shape: one entry already makes the record space larger
+than any two-element codomain. -/
 
 /-- Incompressibility, abstract form: a `Commitment` codomain receives all of
     `Record` injectively. Compression is not merely unassumed — it is excluded. -/

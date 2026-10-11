@@ -16,13 +16,14 @@ improved, and no rule from the parts' profiles is exact.
 Nothing here is a new component of the model. The part takes the computable
 stratum as the setting's value, an alphabet that can name programs
 (`Denumerable Entry`) and two contexts, and reads part 4's statements there.
-What it adds is that the three conditions are independent: all eight
-profiles occur (`cube_realized`), so none of the three can be dropped, and
-with part 4's `Factoring.verdicts_iff_profile` the profile, whose complement
-is the trust owed, is a minimal sufficient statistic of verification
-(`profile_minimal_sufficient`), and the lines of the representation theorem
-(`non_crossing`) are the complete theory of a claim's verdicts
-(`verdicts_complete`).
+What it adds is the image of the representation. All eight profiles occur
+(`cube_realized`), so the verdict vectors are exactly the local vectors
+(`completeness`) and none of the three conditions can be dropped. With
+part 4's faithfulness (`Factoring.verdicts_iff_profile`) the profile, whose
+complement is the trust owed, is a minimal sufficient statistic of
+verification (`profile_minimal_sufficient`), and the lines of the
+representation theorem (`non_crossing`) are the complete theory of a
+claim's verdicts (`verdicts_complete`).
 
 ## Certifiability is derived
 
@@ -47,7 +48,21 @@ two bits.
 
 ## The verdict patterns
 
-A claim's verdict pattern is the live pattern of its profile, and a profile is read off its live pattern at the three single-condition settings (`Factoring.localVector_iff`), so a claim's eight verdicts and its profile determine each other (`verification_complete`). Every live pattern is some claim's (`cube_realized`) and every claim's pattern is a live pattern (`Factoring.verdicts_local_sound`), so a Boolean statement about the patterns holds of every claim exactly when it holds of every profile (`verdicts_complete`). Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
+A claim's verdict pattern is the live pattern of its profile
+(`Factoring.verdictVector_eq_live`), and a profile is read off its live
+pattern at the three single-condition settings (`Factoring.localVector_iff`),
+so a claim's eight verdicts and its profile determine each other
+(`Factoring.verdicts_iff_profile`). Every live pattern is some claim's
+(`cube_realized`), so the patterns are exactly the local vectors
+(`completeness`), and a Boolean statement about the patterns holds of every
+claim exactly when it holds of every profile (`verdicts_complete`). Each
+single-failure profile occurs (`owedBits_only`, through `owedBits`, a
+claim's trust owed as bits on `Factor`); that is the hypothesis of
+`Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`,
+`three_cover_unique`), met here. Read at the settings, the same claims show
+that each parameter moves a verdict: the claim owing only `k` verifies at
+the trivial setting and fails once only `k`'s parameter changes
+(`each_parameter_moves`).
 
 ## The rule is optimal, and no rule is exact
 
@@ -67,6 +82,8 @@ its negation's two bits (`Factoring.exact_not_rule`).
 -/
 
 namespace Effective.Profiles
+
+universe u
 
 open Factoring Effective Effective.NonCertifiable Nat.Partrec Log
 open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_computablePred join left right place
@@ -360,34 +377,63 @@ theorem profile_minimal_sufficient :
           CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) ψ) ∧
         (Monotone (prefixGrowth Entry) φ ↔ Monotone (prefixGrowth Entry) ψ))) ∧
     ∀ p : Profile, ∃ φ : Claim Entry Bool, Exact p φ :=
-  ⟨verdicts_iff_profile computable_closed idCommitment inferInstance idCommitment_C_computable
-      idCommitment_VC_computablePred (fun _ _ h => h)
-      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
-      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))),
-    cube_realized⟩
+  by
+  refine ⟨fun φ ψ => ?_, cube_realized⟩
+  have hvp := verdicts_iff_profile (S := computable) (prefixGrowth Entry)
+    (idCommitment (Entry := Entry)).C inferInstance inferInstance
+    (inferInstance : Primcodable Bool) computable_closed
+    idCommitment_C_computable (fun _ _ h => h)
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) φ ψ
+  have hprof : profileOf computable inferInstance
+      (inferInstance : Primcodable Bool) (prefixGrowth Entry) φ =
+      profileOf computable inferInstance
+      (inferInstance : Primcodable Bool) (prefixGrowth Entry) ψ ↔
+      ((Determined φ ↔ Determined ψ) ∧
+        (CertifiableGiven computable inferInstance
+          (inferInstance : Primcodable Bool) φ ↔
+          CertifiableGiven computable inferInstance
+          (inferInstance : Primcodable Bool) ψ) ∧
+        (Monotone (prefixGrowth Entry) φ ↔
+          Monotone (prefixGrowth Entry) ψ)) := by
+    classical
+    simp [profileOf, Owes, determinedUnder_const_iff]
+  refine Iff.trans ?_ hprof
+  refine Iff.trans ?_ hvp
+  refine ⟨fun h s => ?_, fun h =>
+    ⟨h ⟨true, true, true⟩, h ⟨true, true, false⟩, h ⟨true, false, true⟩,
+      h ⟨true, false, false⟩, h ⟨false, true, true⟩, h ⟨false, true, false⟩,
+      h ⟨false, false, true⟩, h ⟨false, false, false⟩⟩⟩
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  obtain ⟨a, b, c⟩ := s
+  cases a <;> cases b <;> cases c <;> assumption
 
 /-- The verdict on `φ` at a setting (`Factoring.verdictAt`), at the computable
-    stratum over the log with the identity commitment. -/
+    stratum over the log with the identity commitment function. -/
 def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
-  verdictAt (S := computable) (idCommitment (Entry := Entry)) inferInstance
-    (inferInstance : Primcodable Bool) s φ
+  verdictAt (S := computable) (prefixGrowth Entry)
+      (idCommitment (Entry := Entry)).C
+    inferInstance (inferInstance : Primcodable Bool) s φ
 
 /-- **A claim verifies at a setting exactly when no condition live there
     fails**: the representation theorem's verdict form
-    (`Factoring.verdictAt_iff_live`) at the computable stratum, whose
-    premises the identity commitment meets at every setting. -/
+    (`Factoring.verdictAt_iff_live`) at the computable stratum, where the
+    identity commitment function, binding and computed, meets every
+    setting's premises (`Factoring.Setting.premises_of_full`). -/
 theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     verdict s φ ↔
       ((s.hidden = true → Determined φ) ∧
         (s.stratum = true → CertifiableGiven computable inferInstance (inferInstance : Primcodable Bool) φ) ∧
         (s.growth = true → Factoring.Monotone (prefixGrowth Entry) φ)) :=
-  verdictAt_iff_live (S := computable) (idCommitment (Entry := Entry)) inferInstance inferInstance
-    (inferInstance : Primcodable Bool) inferInstance s
-    ⟨fun _ => ⟨computable_closed, idCommitment_C_computable⟩,
-      fun _ _ => idCommitment_VC_computablePred,
-      fun _ _ _ h => h,
-      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))),
-      fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))⟩ φ
+  verdictAt_iff_live (S := computable) (prefixGrowth Entry)
+      (idCommitment (Entry := Entry)).C
+    inferInstance inferInstance (inferInstance : Primcodable Bool) s
+    (Setting.premises_of_full _ _ _ _ _ computable_closed
+      idCommitment_C_computable
+      (fun _ _ h => h)
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) s) φ
 
 open Classical in
 /-- A claim's exact profile, classically: the three bits its conditions
@@ -396,20 +442,40 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
   ⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
     (inferInstance : Primcodable Bool) φ), decide (Factoring.Monotone (prefixGrowth Entry) φ)⟩
 
-/-- **Completeness over the question.** At the computable stratum over the
-    log, (i) a claim's verdict at each of the eight settings is its profile
-    read through `Setting.live`; (ii) two claims are verified alike at every
-    setting exactly when they owe the same trust (`owedBits` is `prof`
-    negated bit by bit), that is, have the same profile; (iii) every profile
-    is some claim's. So the claims, modulo "verified alike everywhere", are
-    exactly the cube: nothing a verdict can distinguish escapes the profile,
-    and the profile distinguishes nothing a verdict cannot. It assembles
-    `verdict_iff_live`, the uniqueness of the profile behind a live
-    pattern (`Factoring.localVector_iff`, part (iii): the three settings
-    with exactly one coordinate live tell any two profiles apart) and
-    `cube_realized`; the general-stratum half is part 4's
-    `Factoring.verdicts_iff_profile`, and only (iii) needs the log, where
-    undecidable claims separate the conditions.
+/-- At this instance a claim's verdict at a setting is its profile read
+    through `Setting.live` (`verdict_iff_live`). -/
+private theorem verdict_iff_live_prof (φ : Claim Entry Bool) (s : Setting) :
+    verdict s φ ↔ s.live (prof φ) = true := by
+  rw [verdict_iff_live]
+  obtain ⟨h, st, gr⟩ := s
+  cases h <;> cases st <;> cases gr <;> simp [Setting.live, prof, and_assoc]
+
+/-- Every profile is some claim's (`cube_realized`). -/
+private theorem prof_onto (p : Profile) :
+    ∃ φ : Claim Entry Bool, prof φ = p := by
+  obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
+  refine ⟨φ, ?_⟩
+  obtain ⟨d, g, m⟩ := p
+  simp only [prof] at *
+  cases d <;> cases g <;> cases m <;> simp_all
+
+open Classical in
+/-- **Completeness: the image of the representation is every local vector.**
+    (i) At every fully admissible instance, at any stratum and over any
+    records, contexts, growth and commitment function (the stratum closed,
+    computing the commitment function and deciding equality of its values
+    and of contexts, the commitment function binding), every claim's verdict
+    vector is local: it is the live pattern of the claim's profile
+    (`Factoring.verdictVector_eq_live`), and every live pattern is local
+    (`Factoring.localVector_iff`). (ii) At this instance, the computable
+    stratum over a log whose entries name programs, a vector is local
+    exactly when some claim's verdict vector is that vector: every local
+    vector is a profile's live pattern, every profile is some claim's
+    (`cube_realized`), and that claim's verdict vector is the profile's live
+    pattern. So the verdict vectors realized at fully admissible instances
+    are exactly the local vectors, and this one instance attains them all.
+    `verdicts_complete` is the corollary for Boolean laws: a law holds of
+    every claim's verdicts exactly when it follows from locality.
 
     The completeness is relative to the formulation. The verdicts are those
     of the model's settings, and the theorem does not say that the model is
@@ -417,56 +483,54 @@ noncomputable def prof (φ : Claim Entry Bool) : Profile :=
     trust is derivable; it says that within the model the three conditions
     lose nothing and gain nothing. It covers one claim's verdicts only: the
     profile of a compound claim is not a function of its parts' profiles
-    (`Log.Calculus.no_exact_profile_rule`). And every value occurs below the
-    oracle: at the oracle stratum the image is the four-element face without
-    the voucher, so (iii) is a property of the computable stratum. -/
-theorem verification_complete :
-    (∀ φ : Claim Entry Bool, ∀ s, verdict s φ ↔ s.live (prof φ) = true) ∧
-    (∀ φ ψ : Claim Entry Bool, (∀ s, verdict s φ ↔ verdict s ψ) ↔ prof φ = prof ψ) ∧
-    (∀ p : Profile, ∃ φ : Claim Entry Bool, prof φ = p) := by
-  have hv : ∀ φ : Claim Entry Bool, ∀ s, verdict s φ ↔ s.live (prof φ) = true := by
-    intro φ s
-    rw [verdict_iff_live]
-    obtain ⟨h, st, gr⟩ := s
-    cases h <;> cases st <;> cases gr <;> simp [Setting.live, prof, and_assoc]
-  have hinj : ∀ p q : Profile, (fun s : Setting => s.live p) = (fun s => s.live q) → p = q :=
-    fun p q h => ((localVector_iff fun s => s.live q).2.2 p h.symm).trans
-      ((localVector_iff fun s => s.live q).2.2 q rfl).symm
-  refine ⟨hv, fun φ ψ => ⟨fun h => hinj _ _ (funext fun s => ?_), fun h s => ?_⟩, fun p => ?_⟩
-  · have := (hv φ s).symm.trans ((h s).trans (hv ψ s))
-    cases hφ : s.live (prof φ) <;> cases hψ : s.live (prof ψ) <;> simp_all
-  · rw [hv, hv, h]
-  · obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
-    refine ⟨φ, ?_⟩
-    obtain ⟨d, g, m⟩ := p
-    simp only [prof] at *
-    cases d <;> cases g <;> cases m <;> simp_all
+    (`Log.Calculus.no_exact_profile_rule`). And every local vector occurs
+    below the oracle: at the oracle stratum the image is the four-element
+    face without the voucher, so (ii) is a property of the computable
+    stratum. -/
+theorem completeness :
+    (∀ {R X Comm : Type} {S : Stratum.{u}} (G : Growth R) (κ : R → Comm)
+      (eR : S.Enc R) (eC : S.Enc Comm) (eX : S.Enc X),
+      S.Closed → S.Fn eR eC κ → Binding κ →
+      S.Dec (S.prod eC eC) (fun p => p.1 = p.2) →
+      S.Dec (S.prod eX eX) (fun p => p.1 = p.2) →
+      ∀ φ : R → X → Prop,
+        LocalVector (fun s => decide (verdictAt G κ eC eX s φ))) ∧
+    ∀ v : Setting → Bool,
+      LocalVector v ↔ ∃ φ : Claim Entry Bool,
+          (fun s => decide (verdict s φ)) = v := by
+  have hlive : ∀ φ : Claim Entry Bool,
+      (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
+    fun φ => funext fun s => Bool.eq_iff_iff.2
+      (by simpa using verdict_iff_live_prof φ s)
+  refine ⟨fun G κ eR eC eX hS hC hbind hEq hEqX φ' => ?_,
+    fun v => ⟨fun hv => ?_, ?_⟩⟩
+  · exact (localVector_iff _).2.1.2
+      ⟨_, funext (verdictVector_eq_live G κ eR eC eX hS hC hbind hEq hEqX φ')⟩
+  · obtain ⟨p, rfl⟩ := ((localVector_iff v).2.1).1 hv
+    obtain ⟨φ, hφ⟩ := prof_onto (Entry := Entry) p
+    exact ⟨φ, (hlive φ).trans (by rw [hφ])⟩
+  · rintro ⟨φ, rfl⟩
+    exact (localVector_iff _).2.1.2 ⟨prof φ, hlive φ⟩
 
 open Classical in
 /-- **The lines of the representation theorem are the complete theory of a
     claim's verdicts.** A Boolean statement about a claim's verdicts at the
     eight settings holds of every claim exactly when it holds at the eight
-    profiles, that is, exactly when it follows from the lines of
-    the representation theorem (`non_crossing`). Forward, every profile is
-    some claim's, and that claim's verdict pattern is the profile's live
-    pattern (`verification_complete`, parts (i) and (iii)). Back, the
-    statement holds of every live pattern and every claim's verdict vector
-    is local at this fully admissible instance
-    (`Factoring.verdicts_local_sound`). -/
+    profiles, that is, exactly when it follows from the lines of the
+    representation theorem (`non_crossing`). Both directions read
+    `completeness` at this instance: every profile's live pattern is local,
+    so it is some claim's verdict vector; and every claim's verdict vector
+    is local, so it is some profile's live pattern (`localVector_iff`). -/
 theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
       ∀ p : Profile, f (fun s => s.live p) = true := by
-  refine ⟨fun h p => ?_, fun h => (verdicts_local_sound (S := computable)
-    (idCommitment (Entry := Entry)) inferInstance inferInstance (inferInstance : Primcodable Bool)
-    inferInstance computable_closed idCommitment_C_computable idCommitment_VC_computablePred
-    (fun _ _ h => h)
-    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
-    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool)))).2 f h⟩
-  obtain ⟨φ, rfl⟩ := (verification_complete (Entry := Entry)).2.2 p
-  have : (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
-    funext fun s => Bool.eq_iff_iff.2 (by simpa using (verification_complete (Entry := Entry)).1 φ s)
-  rw [← this]
-  exact h φ
+  refine ⟨fun h p => ?_, fun h φ => ?_⟩
+  · obtain ⟨φ, hφ⟩ := ((completeness.{0} (Entry := Entry)).2 _).1
+      ((localVector_iff _).2.1.2 ⟨p, rfl⟩)
+    rw [← hφ]; exact h φ
+  · obtain ⟨p, hp⟩ := (localVector_iff _).2.1.1
+      (((completeness.{0} (Entry := Entry)).2 _).2 ⟨φ, rfl⟩)
+    rw [hp]; exact h p
 
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
@@ -534,13 +598,17 @@ theorem hidden_lines (φ : Claim Entry Bool) :
     (Verifiable oracle () (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ ↔
       Determined φ ∧ Monotone (prefixGrowth Entry) φ) ∧
     (Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ ↔ Determined φ) :=
-  ⟨(non_crossing_hidden_S_G computable_closed idCommitment inferInstance
-      idCommitment_C_computable idCommitment_VC_computablePred φ).trans
+  ⟨(verifiable_iff_certifiable_monotone computable_closed idCommitment.C
+      idCommitment_C_computable
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (cohesive_of_binding _ fun _ _ h => h) φ).trans
       (by rw [cert_iff_det_given, and_assoc]),
     (non_crossing_hidden_S_eq computable_closed idCommitment.C idCommitment_C_computable
       (fun _ _ h => h) (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
       φ).trans cert_iff_det_given,
-    non_crossing_hidden_oracle_G idCommitment φ,
+    non_crossing_hidden_oracle_G idCommitment.C
+        (cohesive_of_binding _ fun _ _ h => h) φ,
     non_crossing_hidden_oracle_eq idCommitment.C (fun _ _ h => h) φ⟩
 
 /-- **The four hidden lines take exactly five verdict patterns.** Over the

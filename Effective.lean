@@ -21,7 +21,7 @@ reads it at Turing computability, the one Mathlib-dependent library:
 `Effective.Computable` instantiates `Factoring.Stratum` with
 `Mathlib.Computability.Halting`'s `Computable`, `ComputablePred` and
 `Primcodable` vocabulary, so `Core`'s snapshot and enduring biconditionals
-hold there as instances (`Effective.characterization`).
+hold there as instances (`Effective.characterization`, over a commitment).
 
 **What this part takes as given, forces and absorbs.** It forces no
 component and absorbs none. It takes as given one value of a free setting,
@@ -38,9 +38,10 @@ the voucher's:
   `Effective.Conservation`): computable lifts and the neutral erasure
   pullback preserve and reflect it.
 * **The cube** (`Effective.Connectives`, `Effective.Profiles`): all eight
-  profiles occur, the profile is a minimal sufficient statistic of
-  verification, every live pattern is some claim's so that the lines of the
-  representation theorem are the complete theory of a claim's verdicts
+  profiles occur, so the verdict vectors are exactly the local vectors,
+  completeness as the image of the representation (`completeness`); the
+  profile is a minimal sufficient statistic of verification, the lines of
+  the representation theorem are the complete theory of a claim's verdicts
   (`verdicts_complete`), each parameter moves a verdict
   (`each_parameter_moves`), and the connective rule over profiles is optimal
   with no rule exact.

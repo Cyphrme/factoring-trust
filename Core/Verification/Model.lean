@@ -15,15 +15,19 @@ growth relation (whether and how the record changes), and the stratum `S`
 world into the record the verifier holds and a context it does not, by
 `Certifiable.determined` and the collapse (`Verifiable.collapse`). The
 other components are forced or absorbed in part 2, which also names, once,
-the three premises of admissibility the characterization's sufficiency uses:
-`S.Closed`, an admissible commitment function, and an extension check the
-stratum decides.
+what the characterization's sufficiency asks: the first grant, that the
+commitment function is cohesive along the reach, and that the verifier
+runs, the stratum being closed, computing the commitment function and
+comparing its values.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
   Growth carries only reflexivity, which is all the characterization uses;
   results that need transitivity or linearity take it as a hypothesis.
-* **The commitment** (`Commitment`) is a function `C : R → Comm` with an
-  extension proof `VC` that is sound and complete for that growth.
+* **The commitment function** is any map `C : R → Comm`; a verifier reads
+  the record only through its value. A deployment holds more, a commitment
+  (`Commitment`): the function with an extension check `VC` sound and
+  complete for the growth. Part 1 uses it only for the deployed verifier,
+  and part 2 places it in the model (`deployed_instance`).
 * **The stratum** (`Stratum`) fixes what a verifier may compute: an encoding
   for each type, a class of verifier predicates, and a class of admissible
   maps. `Stratum.Closed` asks both classes to be closed under the operations
@@ -64,7 +68,7 @@ one that accepts everything.
 A polynomial instance needs two things beyond the fields here. First,
 certificates polynomially bounded in the record: `Certifiable` would bound the
 checker's certificates, `Verifiable` the certificates completeness supplies, and
-the commitment the reflexive extension proof. Without the bound the ∃-closure
+the deployed commitment its extension proofs. Without the bound the ∃-closure
 of polynomial-time checkers is exactly the recursively enumerable sets, which
 is the computable stratum again: by Kleene's normal form every such set is the
 projection of a T-predicate, and that predicate is decidable in polynomial
@@ -151,9 +155,11 @@ structure Growth (R : Type) where
   /-- Every record is a growth of itself. -/
   refl : ∀ w, grow w w
 
-/-- A commitment to records growing by `G`: a commitment function `C` and an
-    extension proof `VC h₀ h π`, read "`π` certifies that the record committed
-    by `h` grew from the one committed by `h₀`", sound and complete for `G`. -/
+/-- A commitment to records growing by `G`, the deployed verifier's object:
+    a commitment function `C` and an extension check `VC h₀ h π`, read "`π`
+    certifies that the record committed by `h` grew from the one committed
+    by `h₀`", sound and complete for `G`. A verdict reads only `C`; a
+    commitment meets the first grant (`Commitment.cohesive`). -/
 structure Commitment {R : Type} (G : Growth R) (Comm : Type) where
   /-- The commitment function. -/
   C : R → Comm
