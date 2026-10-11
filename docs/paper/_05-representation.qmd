@@ -15,7 +15,7 @@ $$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing ,$$
 so $v_\varphi=v_{\tau(\varphi)}$ on the admissible settings, where $v_\varphi=(S\Vdash\varphi)_S$: $\Vdash$ is the pullback along $\tau$ of disjointness on $2^\Lambda$. At $S=\Lambda$ and $S=\{\mathsf D,\mathsf C\}$ it is @thm-characterization.
 :::
 
-The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ At the faces, the build claims of @sec-question owe their face's party: the provenance attested after the build a witness$\decl{Factoring.contextClaim_not_determined}$, the build that never finishes a voucher$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, and the newest build a watcher$\decl{Factoring.isTip_not_monotone}$.$\claim{char-faces}$ [Appendix A.3](#sec-a-cube) unfolds the eight settings with their premises.
+The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ At the faces, the build claims of @sec-question owe their face's party: the provenance attested after the build a witness$\decl{Factoring.contextClaim_not_determined}$, the build that never finishes a voucher$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, and the newest build a watcher$\decl{Factoring.isTip_not_monotone}$.$\claim{char-faces}$
 <!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_iff_live, Factoring.non_crossing, Factoring.Owes -->
 <!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
 <!-- obl:char-faces final:proved/machine via:Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; each claim owes its face's party, not claimed to owe only that one (mathematician DM6) -->
@@ -30,7 +30,7 @@ $\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing
 $\decl{Factoring.LocalOn.represents_unique}$$\decl{Factoring.Local.represents_unique}$ Let the three single-condition settings be admissible: $\kappa$ binds, and $\Gamma$ is closed, computes $\kappa$ and decides $=_{\mathcal K}$ and $=_{\mathcal Z}$. If classes of claims $\mathsf D'$, $\mathsf C'$ and $\mathsf M'$ satisfy $S\Vdash\varphi\iff\forall K\in S:\ \varphi\in K'$ at every admissible $S$, then $\mathsf D'=\mathsf D$, $\mathsf C'=\mathsf C$ and $\mathsf M'=\mathsf M$. Equivalently, $\tau$ is the only assignment that represents $\Vdash$ by disjointness.
 :::
 
-A relation whose verdict vectors are local (@def-cube) is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944]; @cor-forced is that fact for verification, read on the conditions.$\claim{char-uniqueness}$
+A relation whose verdict vectors are local (@def-cube) is represented by exactly one assignment, the set of conditions it fails one at a time [@birkhoff-1948; @ore-1944]; @cor-forced is that fact for verification.$\claim{char-uniqueness}$
 <!-- obl:char-uniqueness final:proved/machine via:Factoring.LocalOn.represents_unique, Factoring.owes_iff_only_fails, Factoring.Local.represents_unique, Factoring.verdictAt_localOn; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 
 ## Completeness
@@ -54,11 +54,10 @@ Trust owed is therefore the coimage of verification, the coarsest invariant thro
 
 ::: {#cor-exactly}
 ## The verdict, exactly
-$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ At every fully admissible instance, $S\Vdash\varphi$ is $v_{\tau(\varphi)}(S)$. Hence (a) two commitments to $\rightsquigarrow$ admissible at a setting give every claim the same verdict there; and (b) at the instance of @thm-cube, each condition, asked alone, moves some verdict, and $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$.
+$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ (a) Two instances that differ only in $(\kappa,E)$, at both of which a setting is admissible, give every claim the same verdict at that setting. (b) At the instance of @thm-cube, each condition, asked alone, moves some verdict.
 :::
 
-The verdict therefore depends on exactly $\tau(\varphi)$ and $S$.$\claim{char-count}$ [Appendix A.2](#sec-a-model) classes every part of @def-verification as forced, absorbed into another part, a parameter, a clause of the question, or the first grant. A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
-<!-- obl:char-count final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.Setting.premises_of_full, Factoring.verdictAt_commitment_invariant, Effective.Profiles.each_parameter_moves, Factoring.verdicts_iff_profile -->
+[Appendix A.2](#sec-a-model) classes every part of @def-verification. A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
 <!-- obl:char-three final:proved/reader via:Core/Parameters/Signature.lean (the component table); the scope of the power per the mathematician's R2C1 (a time bound is a value of the power; a certificate bound varies three definitions, Core/Verification/Model.lean:63–66) -->
 
 ::: {#cor-local}
