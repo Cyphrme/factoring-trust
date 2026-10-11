@@ -56,7 +56,7 @@ instance.
 
 ## The snapshot-only leg: raw `Comm` equality, not `VC`
 
-The enduring construction's verifier checks `Γ.VC`; the snapshot leg is the same
+The anchor construction's verifier checks `Γ.VC`; the snapshot leg is the same
 construction at the discrete growth (`Factoring.eqCommitment`), whose extension check
 is **raw equality** of committed values, since a snapshot verifier commits to *this*
 record, not one reached from an earlier one via monotonicity. At a general

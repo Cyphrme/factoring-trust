@@ -203,14 +203,14 @@ theorem enduringVerifier_sound_or_ungrown {G : Growth R} {P : Type} (C : R → C
   · exact Or.inl (hm w w' ξ (hm anchor w ξ ((hChk anchor ξ).mpr ⟨t, hChkA⟩) h) hg)
   · exact Or.inr ⟨h, hVC⟩
 
-/-- **The anchor split.** The enduring verifier accepts at the present
+/-- **The anchor construction.** The enduring verifier accepts at the present
     commitment exactly when some record the present one grew from satisfies
     the claim: the certificate's anchor is the pointer back to that record,
     and the extension proof is the new information joining it to the present
     one. Genin and Kelly's verifier for the open claims (TARK 2017, Thm 1.1)
     accepts once the whole information state entails the claim; this is that
-    construction read through a commitment, which the split needs, since the
-    verifier holds only the commitment. Among the calculus's formers, the
+    construction read through a commitment, since the verifier holds only the
+    commitment. Among the calculus's formers, the
     pointer binds while the anchor (◆) and the alternative (∨) choose; here
     the anchor chooses which earlier record the claim rests on. -/
 theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
@@ -224,10 +224,10 @@ theorem enduringVerifier_accepts_iff {G : Growth R} (Γ : Commitment G Comm)
     obtain ⟨π, hπ⟩ := Γ.complete w₀ w hg
     exact ⟨(w₀, t, π), ht, hπ⟩
 
-/-- **For a monotone claim the anchor split decides the claim itself.**
+/-- **For a monotone claim the anchor construction decides the claim itself.**
     Pointing back loses nothing, since the anchor may be the present record;
-    this is what monotonicity buys, kept apart from the split so that it does
-    not hide inside a hypothesis. -/
+    this is what monotonicity buys, kept apart from the construction so that
+    it does not hide inside a hypothesis. -/
 theorem enduringVerifier_accepts_iff_monotone {G : Growth R} (Γ : Commitment G Comm)
     {Chk : R → W → Prop} (hChk : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) (hm : Monotone G φ)
     (w : R) (ξ : X) :
@@ -509,7 +509,7 @@ section Constructions
 
 variable {G : Growth R} {Comm : Type}
 
-/-- The enduring construction: the certificate is an anchor record, a checker
+/-- The anchor construction: the certificate is an anchor record, a checker
     witness for it, and an extension proof from the anchor's commitment to the
     one presented (`enduringVerifier`). Completeness takes the record itself as
     the anchor, with the reflexive extension proof. -/
@@ -525,7 +525,7 @@ def enduringScheme (Γ : Commitment G Comm) (φ : R → X → Prop) (Cert : Type
     let ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
     ⟨(w, t, π), ht, hπ⟩
 
-/-- The enduring construction is enduring-sound for a monotone claim
+/-- The anchor construction is enduring-sound for a monotone claim
     (`enduringVerifier_sound`). -/
 theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → Prop)
     (hm : Monotone G φ) (Cert : Type) (Chk : R → Cert → Prop)

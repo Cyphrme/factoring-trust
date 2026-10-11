@@ -122,7 +122,7 @@ structure Halves where
 
 /-- The characterization's sufficiency: the soundness of the verifier the
     reverse leg builds, which the snapshot leg reuses at the discrete growth,
-    and the packaged enduring construction. -/
+    and the packaged anchor construction. -/
 def sufficiency : Law where
   name := "the characterization's sufficiency"
   decls := #[``Factoring.enduringVerifier_sound, ``Log.endurance_construction]

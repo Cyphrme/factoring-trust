@@ -59,9 +59,9 @@ verifier reads only `embed`, `V` and the commitment (`liftingScheme`), and it
 is enduring-sound when the growth erases nothing (`liftingScheme_enduringSound`).
 Conjoined with a native claim, so is the chain at its last record
 (`liftingChainScheme`, `LiftChain.andScheme` and their enduring soundness). The
-snapshot construction, the enduring construction at equality, is complete
+snapshot construction, the anchor construction at equality, is complete
 and image-sound for every determined claim, so every claim it verifies over A
-lifts to an enduringly sound claim over B (`verified_lifts`). The enduring
+lifts to an enduringly sound claim over B (`verified_lifts`). The anchor
 construction's own verifier is image-sound for every monotone determined
 claim exactly when the commitment's extension proof is image-sound from
 committed values (`enduringScheme_imageSound_iff`), and that is not automatic
@@ -579,7 +579,7 @@ theorem LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type} {CA : Recor
 /-! ## The snapshot construction, complete and image-sound
 
 Unlike the rest of `CorePart`, this part is not about a lift at all. The
-snapshot construction is the enduring construction at equality
+snapshot construction is the anchor construction at equality
 (`enduringScheme` at `eqCommitment C hbind`, over any binding commitment
 function): its verifier is complete and image-sound for every determined
 claim with an explicit checker, so every claim it verifies over A lifts to
@@ -656,9 +656,9 @@ theorem vcImageSound_of_enduringScheme_imageSound {G : Growth R} (Γ : Commitmen
   obtain ⟨w, hw, _⟩ := h hh (w₀, (), π) ⟨trivial, hvc⟩
   exact ⟨w, hw⟩
 
-/-- **The image-soundness criterion.** The enduring construction's verifier is image-sound
-    for every monotone determined claim exactly when the extension proof is
-    image-sound from committed values, over any growth. -/
+/-- **The image-soundness criterion.** The anchor construction's verifier is
+    image-sound for every monotone determined claim exactly when the extension
+    proof is image-sound from committed values, over any growth. -/
 theorem enduringScheme_imageSound_iff {G : Growth R} (Γ : Commitment G Comm) :
     VCImageSound Γ ↔
       ∀ (φ : R → Context → Prop) (hd : Determined φ), Monotone G φ →
@@ -669,7 +669,7 @@ theorem enduringScheme_imageSound_iff {G : Growth R} (Γ : Commitment G Comm) :
      (h _ _ (fun _ _ _ hx _ => hx) Unit _ _)⟩
 
 omit [Nonempty Context] in
-/-- The enduring construction's verifier is NOT image-sound in general, over
+/-- The anchor construction's verifier is NOT image-sound in general, over
     any growth with a record: `VC` soundness says nothing at values outside
     the commitment's image. The image-soundness criterion above names exactly
     what closes this gap; this is the demonstration that it is not closed by

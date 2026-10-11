@@ -64,7 +64,7 @@ theorem snapshot_oracle {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm
   (snapshot (eR := ()) oracle_closed Γ.C (prefix_commitment_binds Γ)
     trivial trivial φ).trans (oracle_certifiable_iff φ)
 
-/-- Endurance construction, packaged: the reverse direction of
+/-- The anchor construction, packaged: the converse direction of
     `characterization_oracle`. -/
 theorem endurance_construction {Comm : Type} (Γ : Commitment (prefixGrowth Entry) Comm)
     (φ : Claim Entry Context) (hd : Determined φ)
