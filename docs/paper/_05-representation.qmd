@@ -37,7 +37,7 @@ A relation whose verdict vectors are local (@def-cube) is represented by exactly
 
 ::: {#thm-cube}
 ## All eight occur
-$\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, an instance that is fully admissible, $\tau$ takes every value in $2^{\Lambda}$.
+$\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, a fully admissible instance, $\tau$ takes every value in $2^{\Lambda}$.
 :::
 
 [Appendix A.3](#sec-a-cube) lists a claim for each value; four are determined. "Some entry names a program that halts" owes nothing, though halting is undecidable [@turing-1936, §8]$\decl{Effective.Profiles.detClaim_exact}$; "the record is empty" owes a watcher; "some entry names a program that never halts" owes a voucher; and "every entry names a program that never halts" owes both. Conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden, every undetermined claim fails everywhere, so the eight values look like five$\decl{Effective.Profiles.hidden_patterns}$; recording the context separates them.$\claim{char-cube}$
@@ -57,7 +57,7 @@ Trust owed is therefore the coimage of verification, the coarsest invariant thro
 $\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ (a) Two instances that differ only in $(\kappa,E)$, at both of which a setting is admissible, give every claim the same verdict at that setting. (b) At the instance of @thm-cube, each condition, asked alone, moves some verdict.
 :::
 
-[Appendix A.2](#sec-a-model) classes every part of @def-verification. A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
+A decider's time bound is a choice of the power; a bound on certificates keeps the question and is future work ([Appendix A.1](#sec-a-grants)); error, interaction and several verifiers change what a scheme is (@sec-assumptions).$\claim{char-three}$
 <!-- obl:char-three final:proved/reader via:Core/Parameters/Signature.lean (the component table); the scope of the power per the mathematician's R2C1 (a time bound is a value of the power; a certificate bound varies three definitions, Core/Verification/Model.lean:63–66) -->
 
 ::: {#cor-local}
@@ -65,10 +65,10 @@ $\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_
 $\decl{Factoring.three_cover_unique}$$\decl{Factoring.no_two_cover}$$\decl{Factoring.three_cover}$ At the instance of @thm-cube, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three, where a cover is a set of rectangles inside the relation whose union is the relation.
 :::
 
-Two rectangles give at most four distinct rows of the relation, and the instance has eight; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019]; the single failures it needs occur at that instance$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
+Two rectangles give at most four distinct rows, and the instance has eight; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019]; the single failures it needs occur at that instance$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
 <!-- obl:char-rank final:proved/machine via:Factoring.three_cover, Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
 
-The theorem covers one claim's verdicts only, since a compound's trust owed is no function of its parts'$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances realize fewer values, with one context for example$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation: its verdicts are those of @def-settings, whose fit to the question is the thesis of @sec-conclusion.
+The theorem covers one claim's verdicts only, since a compound's trust owed is no function of its parts'$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances realize fewer values, with one context for example$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation, whose fit to the question is the thesis of @sec-conclusion.
 <!-- obl:char-scope final:proved/machine via:Log.Calculus.no_exact_profile_rule, Factoring.subsingleton_context_trivializes, Factoring.oracle_certifiable_iff -->
 
 That trusting and verifying are complementary is folklore [@gollmann-2006]. For a credential verifier, Suzuki and Abe take trust to be the assumption of a proposition the verifier cannot decide from its evidence [@suzuki-abe-2026]; that is the failure of verification at one setting, which @thm-representation divides by the three conditions.$\claim{char-prior}$

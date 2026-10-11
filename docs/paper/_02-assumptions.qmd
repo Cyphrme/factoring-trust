@@ -10,7 +10,7 @@ Two grants carry the three theorems of @sec-intro to a running system. The first
 **The second grant: the verifier that runs is the one specified** [@thompson-1984]. No theorem assumes it, since verifiability asserts that a sound verifier exists; it carries a verdict to the claim's truth, and without it a verdict is correct or the running verifier departed from its specification.$\claim{asm-grant-two}$
 <!-- obl:asm-grant-two final:proved/reader -->
 
-Every other hypothesis is counted: the build registers the fifty hypotheses its flagships carry, classes each, and fails on any it does not name ([Appendix A.1](#sec-a-grants)).$\claim{asm-count}$ Everything else is adversarial: soundness quantifies over every certificate, every later record and every context.$\claim{asm-adversary}$
+Every other hypothesis is counted: the build registers the fifty-one hypotheses its flagships carry, classes each, and fails on any it does not name ([Appendix A.1](#sec-a-grants)).$\claim{asm-count}$ Everything else is adversarial: soundness quantifies over every certificate, every later record and every context.$\claim{asm-adversary}$
 <!-- obl:asm-count final:proved/machine via:Checks.lean (#hypothesis_scan), Checks/Hypotheses.lean -->
 <!-- obl:asm-adversary final:directive -->
 
