@@ -216,8 +216,8 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
     with a record carrying it and a certificate the record checker accepts.
     That claim on commitments pulls back to the claim itself, since a
     record sharing a value with an accepted one is joined to it by the
-    closure, along which a monotone claim stays true; `verifiable_iff_pullback`
-    then gives the verifier.
+    closure, along which a monotone claim stays true;
+    `verifiable_iff_pullback` then gives the verifier.
 
     So the verdict needs of the commitment function only cohesion along the
     closure of growth, which at the oracle it cannot do without

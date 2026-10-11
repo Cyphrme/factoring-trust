@@ -421,12 +421,14 @@ theorem oracle_cohesive_iff [Nonempty X] (G : Growth R) (κ : R → Comm) :
   constructor
   · intro h x y hxy
     obtain ⟨ξ⟩ := ‹Nonempty X›
-    obtain ⟨ψ, -, hφ, -⟩ := (verifiable_iff_pullback G κ (fun y (_ : X) => G.star x y)).mp
+    obtain ⟨ψ, -, hφ, -⟩ :=
+      (verifiable_iff_pullback G κ (fun y (_ : X) => G.star x y)).mp
       (h _ (fun _ _ _ => Iff.rfl) fun _ _ _ hs hg => hs.tail hg)
     exact (hφ y ξ).mpr (hxy ▸ (hφ x ξ).mp (Growth.star.refl x))
   · intro hcoh φ hd hm
     refine (verifiable_iff_pullback G κ φ).mpr
-      ⟨fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ, ⟨Unit, PUnit.unit, fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ, trivial,
+      ⟨fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ,
+        ⟨Unit, PUnit.unit, fun h _ => ∃ w, κ w = h ∧ ∀ ξ, φ w ξ, trivial,
           fun _ _ => ⟨fun hh => ⟨(), hh⟩, fun ⟨_, hh⟩ => hh⟩⟩,
         fun w ξ => ⟨fun hw => ⟨w, rfl, fun ξ' => (hd w ξ ξ').mp hw⟩, ?_⟩, hm⟩
     rintro ⟨w', hκ, hall⟩
