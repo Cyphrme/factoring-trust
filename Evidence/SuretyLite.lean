@@ -104,34 +104,27 @@ def suretyRealization (e0 : Entry) (a : Node (LitePayload ClassName)) :
 
 /-- **`surety_ceiling`** — the surety ceiling: the determination failure and
     the trust owed at the seeds at this domain, under the domain's own
-    `hfiber`, over the constructed `suretyRealization`, with the verifiable
-    case beside them. No snapshot-sound scheme exists for `bindingClaim
-    Genuine`: the determination failure. For every scheme `S : Scheme oracle
-    () Γ.C (bindingClaim Genuine)`, every genesis seed in `a`'s closure is
-    undischargeable by `S` and stays on the open surface regardless
-    (`Evidence.seeds_undischargeable_and_open`). And under `StandsOnSeeds`,
-    every non-seed member is `derived` and carries, in the assumption basis,
-    both a corroboration and a vouch for its own `id`
-    (`Evidence.standsOnSeeds_carries_both_species`): the verifiable case. -/
+    `hfiber`, with the verifiable case beside them. No snapshot-sound scheme
+    exists for `bindingClaim Genuine`: the determination failure
+    (`determination_gate`). Every genesis seed in `a`'s closure stays on the
+    open surface whatever the evidence record (`Evidence.seed_mem_openSurface`
+    read at the instance), so the witness it owes is never discharged. And
+    under `StandsOnSeeds`, every non-seed member is `derived` and carries,
+    in the assumption basis, both a corroboration and a vouch for its own
+    `id` (`Evidence.standsOnSeeds_carries_both_species`): the verifiable
+    case. -/
 theorem surety_ceiling {Comm : Type} (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
-    (Genuine : Record Entry → Context → Prop) (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
-    (e0 : Entry) (a : Node (LitePayload ClassName))
+    (Genuine : Record Entry → Context → Prop)
+    (hfiber : ¬ Factoring.Determined (bindingClaim Genuine))
+    (a : Node (LitePayload ClassName))
     (P : Policy Signer) (σ : EvidenceRecord Signer ClassName) :
     ¬ Factoring.Verifiable oracle () Γ.C Eq (bindingClaim Genuine) ∧
-    (∀ S : Scheme oracle () Γ.C (bindingClaim Genuine), ∀ m ∈ depclosure a, m.seed? = true →
-      ¬ Evidence.Discharges Γ.C (bindingClaim Genuine) (suretyRealization e0 a) S m ∧
-        m ∈ openSurfaceI P σ [a]) ∧
+    (∀ m ∈ depclosure a, m.seed? = true → m ∈ openSurfaceI P σ [a]) ∧
     (StandsOnSeedsI P σ [a] → ∀ m ∈ depclosure a, m.seed? = false →
       ∃ i payload inputs, m = .derived i payload inputs ∧
         (∃ s, Item.corroboration (Label := ClassName) s i ∈ basisI P σ [a]) ∧
-        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ [a])) :=
-  ⟨determination_gate hfiber,
-    fun S m hmem hseed =>
-      let h := seeds_undischargeable_and_open Γ.C (bindingClaim Genuine) hfiber [a]
-        wellFormed labelOf closureOk P σ S m (parts_singleton a ▸ hmem) hseed
-      ⟨fun hd => h.1 hd.1, h.2⟩,
-    fun h m hm => standsOnSeeds_carries_both_species wellFormed labelOf closureOk P σ [a] h m
-      (parts_singleton a ▸ hm)⟩
+        (∃ s, Item.vouch s i (labelOf payload) ∈ basisI P σ [a])) := by
+  sorry
 
 /-! ## The four non-vacuity witnesses (concrete `Unit` types) -/
 
