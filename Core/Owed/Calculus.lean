@@ -159,7 +159,12 @@ def Term.foldTy (k : H.A → Profile) (rAnd rOr : Profile → Profile → Profil
 theorem Term.ty_eq_foldTy (t : Term H) :
     t.ty = t.foldTy H.kind Profile.meet Profile.meet Profile.neg
       (fun p => ⟨p.det, p.given, true⟩) := by
-  sorry
+  induction t with
+  | atom a => rfl
+  | and t u iht ihu => simp only [Term.ty, Term.foldTy, iht, ihu]
+  | or t u iht ihu => simp only [Term.ty, Term.foldTy, iht, ihu]
+  | not t ih => simp only [Term.ty, Term.foldTy, ih]
+  | once t ih => simp only [Term.ty, Term.foldTy, ih]
 
 /-! ## The ∨ hypothesis is necessary -/
 
