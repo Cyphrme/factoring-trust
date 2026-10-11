@@ -3639,15 +3639,6 @@ info: 'Effective.Profiles.verification_complete' depends on axioms: [propext, Cl
 #flagship Effective.Profiles.verification_complete
 
 /--
-info: @Effective.Profiles.verdict_patterns : ∀ {Entry : Type} [inst : Denumerable Entry] (v : Factoring.Setting → Bool),
-  (∃ φ, (fun s ↦ decide (Effective.Profiles.verdict s φ)) = v) ↔ ∃ p, (fun s ↦ s.live p) = v
----
-info: 'Effective.Profiles.verdict_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
--/
-#guard_msgs in
-#flagship Effective.Profiles.verdict_patterns
-
-/--
 info: @Effective.Profiles.each_parameter_moves : ∀ {Entry : Type} [inst : Denumerable Entry] (k : Factoring.Factor),
   ∃ φ,
     Effective.Profiles.verdict { hidden := false, stratum := false, growth := false } φ ∧
@@ -4198,7 +4189,7 @@ Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold, Ev
 Nonempty: 13 — Factoring.presence_endures_iff_erases_nothing, Factoring.enduringScheme_imageSound_iff, Factoring.no_enduring_scheme_for_view_consistency, Log.Consistency.extends_of_accepted, Log.Calculus.exact_presentation, Evidence.discharges_nonvacuous, Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.Necessity.drop_permanence, Effective.Necessity.drop_checkability, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.class_equation, Effective.Language.class_equation_verifiable
 DecidableEq: 38 — Evidence.vouched_iff, Evidence.closedClaim_monotone, Evidence.closed_fixed_verifiable, Evidence.distance_eq_card_established, Evidence.distance_eq_card_established, Evidence.seed_mem_openSurface, Evidence.standsOnSeeds_subset_provenanceThreshold, Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.provenanceThreshold_iff_reliedOn_determined, Evidence.reliedOnClaim_monotone_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.distance_anti_evidence_of_provenanceThreshold, Evidence.openSurface_partition, Evidence.openSurface_partition, Evidence.classify_rank_monotone, Evidence.standsOnSeeds_necessary, Evidence.attainable_iff, Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least, Evidence.owedCount_anti, Evidence.owedCount_anti, Evidence.owedCount_eq_zero_iff, Evidence.owedCount_eq_zero_iff, Evidence.closed_iff_owes_nothing, Evidence.linRealization, Evidence.openSurface_of_linRecord, Evidence.openSurface_of_linRecord, Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_all_full, Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable, Evidence.Endures.endures_not_closed, Evidence.bounded_or_defeasible_of_provenanceThreshold, Evidence.strikes_or_contradicts, Evidence.strikeable_iff_of_provenanceThreshold, Evidence.identified_no_naming_fault, Evidence.inflated_anti, Effective.Language.Fold.primrec
 Primcodable: 32 — Effective.computable_dec_eq, Effective.characterization, Effective.characterization, Effective.characterization, Effective.NonCertifiable.provable_certifiable, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Lifting.lift_snapshot_scheme_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Conservation.erasurePullback_certifiable_iff, Effective.Necessity.drop_permanence, Effective.Necessity.drop_context_unsound, Effective.NormalForm.log_cert_mono_eq_once, Effective.NormalForm.incl_cert_mono_eq_once, Effective.Language.Fold.primrec, Effective.Language.Fold.test_primrec, Effective.Language.Fold.test_primrec, Effective.Language.codeLang_complete, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Effective.Language.exact_presentation_computable, Effective.Release.lemmaL_verifies, Effective.Release.release_never_stands, Effective.Release.inhabited, Effective.Language.class_equation, Effective.Language.class_equation, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.Language.class_equation_verifiable, Effective.NoBestRepair.no_least_above, Effective.NoBestRepair.no_greatest_below
-Denumerable: 16 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.no_sound_complete_prover, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verification_complete, Effective.Profiles.verdict_patterns, Effective.Profiles.each_parameter_moves, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
+Denumerable: 15 — Effective.NonCertifiable.stuckClaim_not_certifiable, Effective.NonCertifiable.no_sound_complete_prover, Effective.Profiles.cube_realized, Effective.Profiles.once_rule_best_computable, Effective.Profiles.conditions_realized_iff, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.verdict_iff_live, Effective.Profiles.verdicts_complete, Effective.Profiles.verification_complete, Effective.Profiles.each_parameter_moves, Effective.Profiles.hidden_patterns, Effective.Necessity.drop_checkability, Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable, Effective.NoBestRepair.iInter_member_not_certifiable
 Inhabited: 6 — Log.Window.list_not_foldBounded, Log.BoundaryIff.boundary_iff, Log.BoundaryIff.foldQuery_scheme, Log.BoundaryIff.answersCompose_iff_syntactic, Log.BoundaryIff.free_scheme, Log.OffImage.windowScheme_not_imageSound
 Preorder: 1 — Effective.verifiable_iff_isOpen
 TopologicalSpace: 1 — Effective.verifiable_iff_isOpen
@@ -4466,7 +4457,6 @@ flagship_tags Effective.Profiles.conditions_realized_iff calculus «example»
 flagship_tags Effective.Profiles.profile_minimal_sufficient calculus «example»
 flagship_tags Effective.Profiles.verdict_iff_live calculus «example»
 flagship_tags Effective.Profiles.verdicts_complete calculus «example»
-flagship_tags Effective.Profiles.verdict_patterns calculus «example»
 flagship_tags Effective.Profiles.verification_complete calculus «example»
 flagship_tags Effective.Profiles.each_parameter_moves calculus «example»
 flagship_tags Effective.Profiles.hidden_patterns calculus «example»
@@ -4501,7 +4491,7 @@ flagship_tags Effective.NoBestRepair.iInter_member_not_certifiable foundation li
 info: calculus example Core.Owed.Calculus: 3
 calculus example Effective.Language: 7
 calculus example Effective.NormalForm: 2
-calculus example Effective.Profiles: 14
+calculus example Effective.Profiles: 13
 calculus example Log.Boundary: 2
 calculus example Log.BoundaryIff: 5
 calculus example Log.Calculus: 6

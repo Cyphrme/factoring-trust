@@ -46,7 +46,7 @@ two bits.
 
 ## The verdict patterns
 
-The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and a profile is read off its live pattern at the three single-condition settings (`Factoring.localVector_iff`), so a claim's eight verdicts and its profile determine each other (`verification_complete`). `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
+A claim's verdict pattern is the live pattern of its profile, and a profile is read off its live pattern at the three single-condition settings (`Factoring.localVector_iff`), so a claim's eight verdicts and its profile determine each other (`verification_complete`). Every live pattern is some claim's (`cube_realized`) and every claim's pattern is a live pattern (`Factoring.verdicts_local_sound`), so a Boolean statement about the patterns holds of every claim exactly when it holds of every profile (`verdicts_complete`). Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
 
 ## The rule is optimal, and no rule is exact
 
@@ -383,51 +383,6 @@ theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
       fun _ _ => PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))⟩ φ
 
 open Classical in
-/-- **The verdict patterns are exactly the live patterns of the eight
-    profiles.** A Boolean function of the eight settings is some claim's
-    verdict pattern exactly when it is some profile's live pattern
-    (`Setting.live`): forward, the claim's own three bits are a profile
-    whose live pattern is its verdict pattern (`verdict_iff_live`); back,
-    every profile is realized (`cube_realized`). -/
-theorem verdict_patterns (v : Setting → Bool) :
-    (∃ φ : Claim Entry Bool, (fun s => decide (verdict s φ)) = v) ↔
-      ∃ p : Profile, (fun s => s.live p) = v := by
-  constructor
-  · rintro ⟨φ, rfl⟩
-    refine ⟨⟨decide (Determined φ), decide (CertifiableGiven computable inferInstance
-      (inferInstance : Primcodable Bool) φ), decide (Factoring.Monotone (prefixGrowth Entry) φ)⟩, ?_⟩
-    funext s
-    have := verdict_iff_live (Entry := Entry) s φ
-    obtain ⟨h, st, gr⟩ := s
-    cases h <;> cases st <;> cases gr <;> simp_all [Setting.live, Bool.and_assoc]
-  · rintro ⟨p, rfl⟩
-    obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) p
-    refine ⟨φ, funext fun s => ?_⟩
-    have := verdict_iff_live (Entry := Entry) s φ
-    obtain ⟨d, g, m⟩ := p
-    obtain ⟨h, st, gr⟩ := s
-    cases h <;> cases st <;> cases gr <;> cases d <;> cases g <;> cases m <;> simp_all [Setting.live]
-
-open Classical in
-/-- **The non-crossing lines are the complete theory of a claim's verdicts.**
-    A Boolean statement about a claim's verdicts at the eight settings holds of
-    every claim exactly when it holds at the eight profiles, that is, exactly
-    when it follows from the lines of `non_crossing`. `verdict_patterns` read
-    for Boolean statements about the patterns: a claim's pattern is some
-    profile's exactly when it is, so `f` holding of every claim's pattern is
-    `f` holding of every profile's. -/
-theorem verdicts_complete (f : (Setting → Bool) → Bool) :
-    (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
-      ∀ p : Profile, f (fun s => s.live p) = true := by
-  constructor
-  · intro h p
-    obtain ⟨φ, hφ⟩ := (verdict_patterns (Entry := Entry) (fun s => s.live p)).mpr ⟨p, rfl⟩
-    rw [← hφ]; exact h φ
-  · intro h φ
-    obtain ⟨p, hp⟩ := (verdict_patterns (Entry := Entry) (fun s => decide (verdict s φ))).mp ⟨φ, rfl⟩
-    rw [← hp]; exact h p
-
-open Classical in
 /-- A claim's exact profile, classically: the three bits its conditions
     decide. -/
 noncomputable def prof (φ : Claim Entry Bool) : Profile :=
@@ -479,6 +434,31 @@ theorem verification_complete :
     obtain ⟨d, g, m⟩ := p
     simp only [prof] at *
     cases d <;> cases g <;> cases m <;> simp_all
+
+open Classical in
+/-- **The lines of the representation theorem are the complete theory of a
+    claim's verdicts.** A Boolean statement about a claim's verdicts at the
+    eight settings holds of every claim exactly when it holds at the eight
+    profiles, that is, exactly when it follows from the lines of
+    `non_crossing`. Forward, every profile is some claim's, and that claim's
+    verdict pattern is the profile's live pattern (`verification_complete`,
+    parts (i) and (iii)). Back, the statement holds of every live pattern
+    and every claim's verdict vector is local at this fully admissible
+    instance (`Factoring.verdicts_local_sound`). -/
+theorem verdicts_complete (f : (Setting → Bool) → Bool) :
+    (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
+      ∀ p : Profile, f (fun s => s.live p) = true := by
+  refine ⟨fun h p => ?_, fun h => (verdicts_local_sound (S := computable)
+    (idCommitment (Entry := Entry)) inferInstance inferInstance (inferInstance : Primcodable Bool)
+    inferInstance computable_closed idCommitment_C_computable idCommitment_VC_computablePred
+    (fun _ _ h => h)
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+    (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool)))).2 f h⟩
+  obtain ⟨φ, rfl⟩ := (verification_complete (Entry := Entry)).2.2 p
+  have : (fun s => decide (verdict s φ)) = fun s => s.live (prof φ) :=
+    funext fun s => Bool.eq_iff_iff.2 (by simpa using (verification_complete (Entry := Entry)).1 φ s)
+  rw [← this]
+  exact h φ
 
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
