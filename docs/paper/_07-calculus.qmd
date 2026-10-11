@@ -13,55 +13,55 @@ At the log's host an atom folds a window through a monoid and tests the summary,
 |:--|:--|:--|:--|
 | determination | a test that does not read the context$\decl{Log.Calculus.foldClaim_determined}$ | the determination face (CAP) | a witness |
 | certifiability | a fold and a test written in the language of the stratum$\decl{Log.Calculus.foldClaim_certifiableGiven}$ | the certifiability face (Rice) | a voucher |
-| monotonicity | a fixed window $[0,n)$$\decl{Log.Calculus.foldClaim_fixed_monotone}$ | the growth face (EON) | a watcher |
+| monotonicity | a fixed window $[0,n)$, the atom false until the record has $n$ entries$\decl{Log.Calculus.foldClaim_fixed_monotone}$ | the growth face (EON) | a watcher |
 
-An unset bit is not shown to fail; it marks the face the atom is exposed to (@tbl-faces). Rice's theorem forbids reading certifiability off arbitrary code, so the obligation is discharged per language, not per atom: at $\Delta^0_1$ the count of entries equal to $v$ in $[0,n)$, tested "$\le c$" and written in its language, owes nothing. The type records whether a certificate exists, and the boundary whether it is compact.$\claim{calc-atoms}$
-<!-- obl:calc-atoms final:proved/machine via:Log.Calculus.foldHost, Log.Calculus.foldClaim_determined, Log.Calculus.foldClaim_fixed_monotone, Log.Calculus.foldClaim_certifiableGiven, Log.Calculus.FAtom.det_sound, Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face; the count atom is the reader's instance of the atom's calculated type -->
+An unset bit is not shown to fail; it marks the face the atom is exposed to (@tbl-faces). Rice's theorem forbids reading certifiability off arbitrary code, so the obligation is discharged per language, not per atom: at $\Delta^0_1$ the count of entries equal to $v$ in $[0,n)$, tested "$\le c$" and written in its language, owes nothing. Under the calculus's premises, a type owing nothing guarantees an enduring certificate (@thm-calc-sound); whether certificates recombine from block summaries is the boundary's question, and whether they are small is eusynopsis's.$\claim{calc-atoms}$
+<!-- obl:calc-atoms final:proved/machine via:Log.Calculus.full_endures, Factoring.verifiable_iff_certifiable_monotone, Log.Calculus.foldHost, Log.Calculus.foldClaim_determined, Log.Calculus.foldClaim_fixed_monotone, Log.Calculus.foldClaim_certifiableGiven, Log.Calculus.FAtom.det_sound, Log.Calculus.FAtom.given_sound, Log.Calculus.FAtom.mono_sound, Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face; the count atom is the reader's instance of the atom's calculated type -->
 
-The calculus is a trust analysis in Ørbæk's sense, typed as in Ørbæk and Palsberg [@orbaek-1995; @orbaek-palsberg-1997], with types calculated from the term's shape and joined over parts as in effect systems, and $\blacklozenge$ a graded modality that discharges $\mathsf M$. Their trust lattice is postulated, with two points; this one is the cube, the coimage of the verdicts (@thm-representation)$\decl{Effective.Profiles.profile_minimal_sufficient}$.$\claim{calc-class}$
-<!-- obl:calc-class final:cited via:orbaek-1995, orbaek-palsberg-1997, Effective.Profiles.profile_minimal_sufficient; the coeffects clause is omitted until PP61 lands -->
+The calculus is a trust analysis in Ørbæk's sense, typed as in Ørbæk and Palsberg [@orbaek-1995; @orbaek-palsberg-1997], with types calculated from the term's shape and joined over parts as in effect systems, and $\blacklozenge$ a modality whose rule discharges $\mathsf M$. Their trust lattice is postulated, with two points; this one is the cube, the coimage of the verdicts at the computable stratum, where all eight profiles are realized (@thm-representation)$\decl{Effective.Profiles.profile_minimal_sufficient}$.$\claim{calc-class}$
+<!-- obl:calc-class final:cited via:orbaek-1995, orbaek-palsberg-1997, Effective.Profiles.profile_minimal_sufficient, Effective.Profiles.cube_realized; the coeffects clause is omitted until PP61 lands -->
 
 ::: {#thm-calc-sound}
 ## Soundness
 $\decl{Factoring.Term.sound}$$\decl{Factoring.or_needed}$ Let $\Gamma$ be closed, with $\mathsf C$ closed under $\vee$ and the graph of $\rightsquigarrow^{*}$ certifiable. Then $\vdash t:T$ implies $\tau(\llbracket t\rrbracket)\subseteq T$, for every term, with nothing assumed of the term. Closure under $\vee$ cannot be dropped: if the typing is sound at the host whose atoms are the claims of $\mathsf C$, then $\mathsf C$ is closed under $\vee$.
 :::
 
-The type may owe more than the claim does, never less. The graph hypothesis cannot be dropped either (@prp-best)$\decl{Factoring.once_graph_necessary}$. Call these *the calculus's premises* on a stratum $\Gamma$: it is closed; it is closed under $\vee$ in its predicates, which gives $\mathsf C$ closed under $\vee$$\decl{Factoring.certifiableOr_of_decOr}$; and the graph of $\rightsquigarrow^{*}$ is certifiable. At the log's host, at a $\Gamma$ meeting them, a term typed as owing nothing denotes a claim certifiable from the record and monotone$\decl{Log.Calculus.full_endures}$, which, for $\kappa$ cohesive along growth, computed by $\Gamma$ with $=_{\mathcal K}\in\Gamma$, is enduring (@thm-characterization).$\claim{calc-sound}$
-<!-- obl:calc-sound final:proved/machine via:Factoring.Term.sound, Factoring.or_needed, Factoring.certifiableOr_of_decOr, Factoring.once_graph_necessary, Log.Calculus.full_endures, Factoring.verifiable_iff_certifiable_monotone -->
+The type may owe more than the claim does, never less. The graph hypothesis cannot be dropped either (@prp-best)$\decl{Factoring.once_graph_necessary}$. Call these *the calculus's premises* on a stratum $\Gamma$: it is closed; it is closed under $\vee$ in its predicates, which gives $\mathsf C$ closed under $\vee$$\decl{Factoring.certifiableOr_of_decOr}$; and the graph of $\rightsquigarrow^{*}$ is certifiable. At the log's host, at a $\Gamma$ meeting them, a term typed as owing nothing denotes a claim certifiable from the record and monotone$\decl{Log.Calculus.full_endures}$, so, under the normal form's premises on $\kappa$, an enduring one (@thm-normal-form).$\claim{calc-sound}$
+<!-- obl:calc-sound final:proved/machine via:Factoring.Term.sound, Factoring.or_needed, Factoring.certifiableOr_of_decOr, Factoring.once_graph_necessary, Log.Calculus.full_endures, Factoring.cert_mono_eq_once, Factoring.verifiable_iff_certifiable_monotone -->
 
 ::: {#thm-class-equation}
 ## The class equation
-$\decl{Effective.Language.class_equation}$$\decl{Effective.Profiles.cert_iff_det_given}$ At the computable stratum over the log, $\{\llbracket t\rrbracket : \vdash t : \varnothing\} = \mathsf D\cap\mathsf C\cap\mathsf M$. For $\kappa$ cohesive along growth, computed by the stratum with $=_{\mathcal K}$ decided, these are exactly the enduring claims$\decl{Factoring.verifiable_iff_certifiable_monotone}$$\decl{Effective.computable_closed}$$\decl{Effective.computable_dec_eq}$.
+$\decl{Effective.Language.class_equation}$$\decl{Effective.Profiles.cert_iff_det_given}$ At the computable stratum over the log's host, with the stratum's complete language and $\mathcal Z$ nonempty, $\{\llbracket t\rrbracket : \vdash t : \varnothing\} = \mathsf D\cap\mathsf C\cap\mathsf M$.
 :::
 
 Soundness gives one inclusion, and the complete language, which types every claim exactly, the other.$\claim{calc-class-equation}$
-<!-- obl:calc-class-equation final:proved/machine via:Effective.Language.class_equation, Effective.Profiles.cert_iff_det_given, Factoring.verifiable_iff_certifiable_monotone, Effective.computable_closed, Effective.computable_dec_eq; the verdict reading composes class_equation with verifiable_iff_certifiable_monotone (mathematician S78-1), not class_equation_verifiable -->
+<!-- obl:calc-class-equation final:proved/machine via:Effective.Language.class_equation (at foldHost codeLang, [Nonempty X]; mathematician RR-LC2), Effective.Profiles.cert_iff_det_given; the enduring reading is stated once, at the normal form (CR53, F9) -->
 
 ::: {#thm-calc-once}
 ## The $\blacklozenge$ rule is best
 $\decl{Factoring.once_rule_best}$$\decl{Effective.Profiles.once_rule_best_computable}$ Any rule $r$ for $\blacklozenge$ sound on every claim has $r(T)\supseteq T\setminus\{\mathsf M\}$ wherever some monotone claim owes exactly $T\setminus\{\mathsf M\}$; at $\Delta^0_1$, over entries that name programs and with two contexts, at every $T$.
 :::
 
-This is Cousot and Cousot's best correct approximation [@cousot-cousot-1979]. Soundness alone is cheap: written blind, the record itself as the summary and the claim as a test of the whole window that reads the context, every claim is denoted$\decl{Log.Calculus.blind_den}$ and typed as owing everything$\decl{Log.Calculus.blind_kind}$.$\claim{calc-best}$
+This is Cousot and Cousot's best correct approximation [@cousot-cousot-1979]. Soundness alone is cheap: written blind, the record itself as the summary and the claim as a test of the whole record that reads the context, every claim is denoted$\decl{Log.Calculus.blind_den}$ and typed as owing everything$\decl{Log.Calculus.blind_kind}$.$\claim{calc-best}$
 <!-- obl:calc-best final:proved/machine via:Factoring.once_rule_best, Effective.Profiles.once_rule_best_computable, Log.Calculus.blind_den, Log.Calculus.blind_kind; credit cousot-cousot-1979 (read, §7.2 Cor. 7.2.0.4, CR8s) -->
 
-A language is *complete for* $\Gamma$ when every claim certifiable given the context is one of its programs over the whole window, with a test that does not read the context wherever the claim is determined.
+A language is *complete for* $\Gamma$ when every claim certifiable given the context is one of its programs over the whole record, with a test that does not read the context wherever the claim is determined.
 
 ::: {#thm-calc-exact}
 ## Exact for each claim, by some writing
 $\decl{Log.Calculus.exact_presentation}$ Over the log's host at a closed $\Gamma$, with a language complete for $\Gamma$ and $\mathcal Z$ nonempty, every claim $\varphi$ has a term $t$ with $\llbracket t\rrbracket=\varphi$ and $\vdash t:\tau(\varphi)$. At $\Delta^0_1$ the language of the stratum is complete$\decl{Effective.Language.codeLang_complete}$$\decl{Effective.Language.exact_presentation_computable}$.
 :::
 
-The writing is chosen knowing $\tau(\varphi)$: a claim certifiable given the context is written in the language, any other is written raw, and a monotone one under $\blacklozenge$. By Rice's theorem no procedure finds it.$\claim{calc-exact-choice}$
-<!-- obl:calc-exact-choice final:proved/reader via:Log.Calculus.exact_presentation; the non-effectiveness is the module docstring's ("choosing that presentation is not effective"), by Rice -->
+The writing is chosen knowing $\tau(\varphi)$: a claim certifiable given the context is written in the language, any other is written raw, and a monotone one under $\blacklozenge$. Given the claim as an index of a $\Sigma^0_1$ set, no procedure finds it: whether the claim is monotone is a nontrivial property of the set, undecidable by Rice's theorem.$\claim{calc-exact-choice}$
+<!-- obl:calc-exact-choice final:proved/reader via:Log.Calculus.exact_presentation; the non-effectiveness is the module docstring's ("choosing that presentation is not effective"), by Rice, with the claim given as a Σ⁰₁ index (mathematician RR14) -->
 
 ::: {#thm-calc-composition}
 ## Composition: never by a rule from the parts
-$\decl{Log.Calculus.no_exact_profile_rule}$ With two distinct contexts and some entry, at a closed $\Gamma$ with $\mathsf C$ closed under $\vee$ that decides the three base claims, no rule from the parts' trust owed gives a compound's exactly, for $\wedge$, for $\vee$, or for $\neg$.
+$\decl{Log.Calculus.no_exact_profile_rule}$ With two distinct contexts and some entry, at a closed $\Gamma$ with $\mathsf C$ closed under $\vee$ that decides "the context is $z_1$", its negation, and "the record is nonempty", no rule from the parts' trust owed gives a compound's exactly, for $\wedge$, for $\vee$, or for $\neg$.
 :::
 
-To classify a compound exactly, examine the compound: the $\wedge$ rule, the union of owed sets, is sound$\decl{Factoring.Profile.Holds.and}$, and at $\Delta^0_1$, over two independent alphabets of entries and contexts $\mathrm{Bool}\times\mathrm{Bool}$, the best sound rule$\decl{Effective.Profiles.sound_rules_below}$, but not exact. The typing is incomplete in Giacobazzi, Ranzato and Scozzari's sense [@giacobazzi-ranzato-scozzari-2000].$\claim{calc-exact}$
+To classify a compound exactly, examine the compound: the $\wedge$ rule, the union of owed sets, is sound$\decl{Factoring.Profile.Holds.and}$, and at $\Delta^0_1$, over two independent alphabets of entries and contexts $\mathrm{Bool}\times\mathrm{Bool}$, the best sound rule$\decl{Effective.Profiles.sound_rules_below}$, but not exact. The typing is therefore not exact, in Giacobazzi, Ranzato and Scozzari's sense of incompleteness [@giacobazzi-ranzato-scozzari-2000].$\claim{calc-exact}$
 <!-- obl:calc-exact final:proved/machine via:Log.Calculus.exact_presentation, Effective.Language.codeLang_complete, Effective.Language.exact_presentation_computable, Log.Calculus.no_exact_profile_rule, Factoring.no_exact_rule, Factoring.Profile.Holds.and, Effective.Profiles.sound_rules_below; credit giacobazzi-ranzato-scozzari-2000 (read, CR8t) -->
 
-$\wedge$ is the one former whose compound entails each of its parts, so a claim citing parts relies on all of them: a cited compound owes nothing exactly when each part does$\decl{Factoring.Term.all}$$\decl{Factoring.all_full}$ ([Appendix C](#sec-c-calculus)).$\claim{calc-binds}$
-<!-- obl:calc-binds final:proved/machine via:Factoring.Term.all, Factoring.all_full; "the one former" by inspection of the grammar, Term's four constructors (mathematician S78-1) -->
+$\wedge$ is the one former whose compound entails each of its parts, so a claim citing parts relies on all of them: a cited compound is typed as owing nothing exactly when each part is$\decl{Factoring.Term.all}$$\decl{Factoring.all_full}$ ([Appendix C](#sec-c-calculus)).$\claim{calc-binds}$
+<!-- obl:calc-binds final:proved/machine via:Factoring.Term.all, Factoring.all_full (about the calculated type, mathematician RR1); "the one former" by inspection of the grammar, Term's four constructors (mathematician S78-1) -->
