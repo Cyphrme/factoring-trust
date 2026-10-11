@@ -556,24 +556,36 @@ theorem completeness :
     exact (localVector_iff _).2.1.2 ⟨prof φ, hlive φ⟩
 
 open Classical in
+/-- At this instance a claim's profile read off its trust owed
+    (`Factoring.profileOf`) is its exact profile `prof`. -/
+private theorem profileOf_eq_prof (φ : Claim Entry Bool) :
+    profileOf computable inferInstance (inferInstance : Primcodable Bool)
+      (prefixGrowth Entry) φ = prof φ := by
+  classical
+  simp [profileOf, Owes, prof]
+
+open Classical in
 /-- **The lines of the representation theorem are the complete theory of a
     claim's verdicts.** A Boolean statement about a claim's verdicts at the
     eight settings holds of every claim exactly when it holds at the eight
     profiles, that is, exactly when it follows from the lines of the
-    representation theorem (`non_crossing`). Both directions read
-    `completeness` at this instance: every profile's live pattern is local,
-    so it is some claim's verdict vector; and every claim's verdict vector
-    is local, so it is some profile's live pattern (`localVector_iff`). -/
+    representation theorem (`non_crossing`). It is the laws as the image
+    (`Factoring.verdict_laws_iff_image`) at this instance, where the image
+    is every profile (`cube_realized`, through `prof`). -/
 theorem verdicts_complete (f : (Setting → Bool) → Bool) :
     (∀ φ : Claim Entry Bool, f (fun s => decide (verdict s φ)) = true) ↔
-      ∀ p : Profile, f (fun s => s.live p) = true := by
-  refine ⟨fun h p => ?_, fun h φ => ?_⟩
-  · obtain ⟨φ, hφ⟩ := ((completeness.{0} (Entry := Entry)).2 _).1
-      ((localVector_iff _).2.1.2 ⟨p, rfl⟩)
-    rw [← hφ]; exact h φ
-  · obtain ⟨p, hp⟩ := (localVector_iff _).2.1.1
-      (((completeness.{0} (Entry := Entry)).2 _).2 ⟨φ, rfl⟩)
-    rw [hp]; exact h p
+      ∀ p : Profile, f (fun s => s.live p) = true :=
+  (verdict_laws_iff_image (S := computable) (prefixGrowth Entry)
+      (idCommitment (Entry := Entry)).C inferInstance inferInstance
+      (inferInstance : Primcodable Bool) computable_closed
+      idCommitment_C_computable
+      (fun w w' h => by cases (h : w = w'); exact Growth.star.refl w)
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq Bool))) f).trans
+    ⟨fun h p => h p (let ⟨φ, hφ⟩ := prof_onto (Entry := Entry) p
+        ⟨φ, (profileOf_eq_prof φ).trans hφ⟩),
+      fun h p _ => h p⟩
 
 /-- A claim's trust owed, as bits on `Factor`: classically, `Factoring.Owes`
     at the bare record, read as whether the claim fails determination,
