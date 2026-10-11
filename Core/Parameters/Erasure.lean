@@ -1,4 +1,5 @@
 import Core.Parameters.Commitment
+import Core.Owed.NonCrossing
 
 /-!
 # Part 2, erasure: append-only is not a component
@@ -75,7 +76,9 @@ section Closure
 theorem star_le_of_upsets_monotone {R X : Type} [Nonempty X] {G G' : Growth R}
     (h : ∀ x : R, Monotone G fun y (_ : X) => G'.star x y) :
     ∀ w w', G.star w w' → G'.star w w' := by
-  sorry
+  intro w w' hs
+  obtain ⟨ξ⟩ := ‹Nonempty X›
+  exact mono_closure (h w) w w' ξ (Growth.star.refl w) hs
 
 /-- **Monotonicity sees growth only through its closure, as an order.**
     Over a context with a value, every determined claim monotone along `G'`
@@ -87,7 +90,11 @@ theorem star_le_of_upsets_monotone {R X : Type} [Nonempty X] {G G' : Growth R}
 theorem enduring_le_iff_star_le {R X : Type} [Nonempty X] (G G' : Growth R) :
     (∀ φ : R → X → Prop, Determined φ → Monotone G' φ → Monotone G φ) ↔
       ∀ w w', G.star w w' → G'.star w w' := by
-  sorry
+  refine ⟨fun h => star_le_of_upsets_monotone fun x =>
+      h (fun y _ => G'.star x y) (fun _ _ _ => Iff.rfl)
+        (fun _ _ _ hy hg => hy.tail hg),
+    fun h φ _ hm w w' ξ hφ hg =>
+      mono_closure hm w w' ξ hφ (h w w' ((Growth.star.refl w).tail hg))⟩
 
 /-- **Monotonicity sees growth only through its closure.** Over a context
     with a value, two growths make the same determined claims monotone
@@ -96,7 +103,13 @@ theorem enduring_le_iff_star_le {R X : Type} [Nonempty X] (G G' : Growth R) :
 theorem enduring_eq_iff_star_eq {R X : Type} [Nonempty X] (G G' : Growth R) :
     (∀ φ : R → X → Prop, Determined φ → (Monotone G φ ↔ Monotone G' φ)) ↔
       ∀ w w', (G.star w w' ↔ G'.star w w') := by
-  sorry
+  constructor
+  · intro h w w'
+    exact ⟨(enduring_le_iff_star_le G G').mp (fun φ hd hm => (h φ hd).mpr hm) w w',
+      (enduring_le_iff_star_le G' G).mp (fun φ hd hm => (h φ hd).mp hm) w w'⟩
+  · intro h φ hd
+    exact ⟨(enduring_le_iff_star_le G' G).mpr (fun w w' => (h w w').mpr) φ hd,
+      (enduring_le_iff_star_le G G').mpr (fun w w' => (h w w').mp) φ hd⟩
 
 end Closure
 
@@ -104,14 +117,17 @@ end Closure
     transitive, so a chain of inclusions is an inclusion. -/
 theorem inclGrowth_star_iff {w w' : Record Entry} :
     (inclGrowth Entry).star w w' ↔ Incl w w' := by
-  sorry
+  refine ⟨fun h => ?_, fun h => (Growth.star.refl w).tail h⟩
+  have hm : Monotone (inclGrowth Entry) fun y (_ : Unit) => Incl w y :=
+    fun _ _ _ hy hg e he => hg e (hy e he)
+  exact mono_closure hm w w' () (incl_refl w) h
 
 /-- **An inclusion up-set is a conjunction of presence claims**: a record
     includes `x` exactly when every entry of `x` is present in it, read at
     any context. -/
 theorem incl_upset_iff_presence (x y : Record Entry) (ξ : Context) :
     Incl x y ↔ ∀ e ∈ x, present Context e y ξ := by
-  sorry
+  exact Iff.rfl
 
 /-- Inclusion is not antisymmetric: `[e]` includes into `[e, e]` and back. -/
 theorem incl_not_antisymm (e : Entry) :
@@ -152,7 +168,14 @@ def ErasesNothing (G : Growth (Record Entry)) : Prop := ∀ w w', G.grow w w' �
 theorem erases_nothing_iff [Nonempty Context] (G : Growth (Record Entry)) :
     ErasesNothing G ↔ ∀ e, Monotone G (present Context e) :=
   ⟨fun h _ w w' _ he hg => h w w' hg _ he,
-   fun h w w' hg e he => h e w w' Classical.ofNonempty he hg⟩
+   fun h w w' hg => inclGrowth_star_iff.mp
+    (star_le_of_upsets_monotone (X := Context) (G := G)
+      (G' := inclGrowth Entry)
+      (fun x _ _ ξ hy hg' => inclGrowth_star_iff.mpr
+        ((incl_upset_iff_presence x _ ξ).mpr fun e he =>
+          h e _ _ ξ ((incl_upset_iff_presence x _ ξ).mp
+            (inclGrowth_star_iff.mp hy) e he) hg'))
+      w w' ((Growth.star.refl w).tail hg))⟩
 
 /-- **Erasure's necessity, at every stratum.** For records growing by any
     reflexive relation `G`, if every claim that an entry is present is
@@ -167,6 +190,16 @@ theorem erases_nothing_of_presence_verifiable [Nonempty Context] {S : Stratum.{u
     (h : ∀ e, Verifiable S eC C G.grow (present Context e)) :
     ErasesNothing G :=
   (erases_nothing_iff G).mpr fun e => (h e).monotone
+
+/-- Growth that erases nothing has its closure inside inclusion's: inclusion
+    is transitive, so "reached from `w` by inclusion" is monotone along `G`
+    and `mono_closure` carries it along every chain. It is the hypothesis
+    `enduring_le_iff_star_le` asks of `G` against `inclGrowth`. -/
+theorem star_le_of_erasesNothing {G : Growth (Record Entry)} (h : ErasesNothing G) :
+    ∀ w w', G.star w w' → (inclGrowth Entry).star w w' := fun w w' hs =>
+  inclGrowth_star_iff.mpr
+    (mono_closure (X := Unit) (ψ := fun y _ => Incl w y)
+      (fun _ _ _ hy hg e he => h _ _ hg e (hy e he)) w w' () (incl_refl w) hs)
 
 /-- **Presence endures exactly when growth erases nothing.** For records
     growing by any reflexive relation `G`, over any commitment function `κ`
@@ -186,11 +219,11 @@ theorem presence_endures_iff_erases_nothing [Nonempty Context]
     (hcoh : Cohesive G κ) :
     ErasesNothing G ↔
       ∀ e, Verifiable oracle () κ G.grow (present Context e) :=
-  ⟨fun h e => (verifiable_iff_certifiable_monotone (eR := ()) (eC := ())
-      oracle_closed κ trivial trivial hcoh _).mpr
-      ⟨⟨Unit, (), fun w _ => e ∈ w, trivial,
-        fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩,
-        fun w w' _ he hg => h w w' hg e he⟩,
+  ⟨fun h e => (non_crossing_hidden_oracle_G κ hcoh _).mpr
+      ⟨fun _ _ _ => Iff.rfl,
+       (enduring_le_iff_star_le (X := Context) G (inclGrowth Entry)).mpr
+         (star_le_of_erasesNothing h) (present Context e) (fun _ _ _ => Iff.rfl)
+         fun _ _ _ he hg => hg _ he⟩,
     erases_nothing_of_presence_verifiable G⟩
 
 /-- **A claim positive in presence is monotone wherever growth erases
