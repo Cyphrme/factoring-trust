@@ -321,17 +321,20 @@ theorem cube_realized (p : Profile) : ∃ φ : Claim Entry Bool, Exact p φ :=
 theorem cube_realized_pair (p : Profile) :
     ∃ φ : Claim Entry (Bool × Bool), Exact p φ := by
   obtain ⟨hd, hg, hm⟩ := baseClaim_exact (Entry := Entry) p
-  have hproj : Computable (fun q : Record Entry × (Bool × Bool) => (q.1, q.2.1)) :=
+  have hproj :
+      Computable (fun q : Record Entry × (Bool × Bool) => (q.1, q.2.1)) :=
     Computable.pair Computable.fst (Computable.fst.comp Computable.snd)
   have hinj : Computable (fun q : Record Entry × Bool => (q.1, (q.2, false))) :=
-    Computable.pair Computable.fst (Computable.pair Computable.snd (Computable.const false))
+    Computable.pair Computable.fst
+      (Computable.pair Computable.snd (Computable.const false))
   refine ⟨fun w ξ => baseClaim p w ξ.1, ?_, ?_, ?_⟩
   · refine Iff.trans ⟨fun h w a a' => ?_, fun h w ξ ξ' => h w ξ.1 ξ'.1⟩ hd
     exact h w (a, false) (a', false)
   · refine Iff.trans ⟨fun h => ?_, fun h => ?_⟩ hg
     · exact certifiable_comp (X := Unit) (X' := Unit) hinj id h
     · exact certifiable_comp (X := Unit) (X' := Unit) hproj id h
-  · refine Iff.trans ⟨fun h w w' a hb hg => ?_, fun h w w' ξ hb hg => h w w' ξ.1 hb hg⟩ hm
+  · refine Iff.trans ⟨fun h w w' a hb hg => ?_,
+      fun h w w' ξ hb hg => h w w' ξ.1 hb hg⟩ hm
     exact h w w' (a, false) hb hg
 
 /-- **The rule for once is best at every input, at the computable
