@@ -42,7 +42,7 @@ calculated type still owes a watcher is never closed, whatever evidence is
 recorded on it, because no evidence changes the type the closing check
 reads. The real content is that owing nothing is not merely this domain's
 choice of check: among closing checks read off the calculated type alone,
-it is the only one sound for verification for good
+it is the only one sound for enduring verification
 (`Effective.Language.owesNothing_forced`) — any other would close a part
 whose claim can still fail a condition the type already shows failing.
 

@@ -1,11 +1,12 @@
 /-!
-# Part 1, the model: when can a claim be verified for good?
+# Part 1, the model: when is a claim enduring?
 
 A verifier holds a committed value of a record and a certificate, and decides
 a claim about the record and a context the record does not carry. The claim
-is verified for good when acceptance at a record's commitment forces it at
-every record the record grows into. This module states that problem once, at
-its weakest; `Core.Verification.Characterization` answers it.
+is **enduring**, that is, it verifies for good, when acceptance at a record's
+commitment forces it at every record the record grows into. This module
+states that problem once, at its weakest;
+`Core.Verification.Characterization` answers it.
 
 **What this part takes as given, and what it forces.** It takes the three
 settings as given: the context type `X` (what the verifier cannot see), the
@@ -300,7 +301,9 @@ inductive Factor where
   deriving DecidableEq, Repr
 
 /-- A profile: a point of the cube of what a claim is, over determination,
-    certifiability given the context and monotonicity. Its eight members are
+    certifiability given the context and monotonicity. It records the
+    conditions met, so it is the complement of the trust owed (`Owes`): a
+    claim owes exactly where its profile is false. Its eight members are
     unconstrained. -/
 structure Profile where
   /-- Determined. -/

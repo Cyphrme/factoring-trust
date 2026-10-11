@@ -33,7 +33,7 @@ contexts an explicit separating pair `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`.
 
 ## Module map, in reading order
 
-Part 1, when a claim can be verified for good:
+Part 1, when a claim is enduring:
 * `Core.Verification.Model` — the model: records with a reflexive growth
   relation, a commitment to it, a stratum, a claim; the three conditions
   (`Determined`, `Certifiable`, `Monotone`) and certifiability given the

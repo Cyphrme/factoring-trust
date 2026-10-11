@@ -610,9 +610,9 @@ end Snapshot
 variable {Comm : Type}
 
 /-- Every claim the snapshot construction verifies over A lifts, through that
-    same scheme, to an enduringly verifiable claim over B, over any growth of
-    B that erases nothing. A's commitment function and claim range over their
-    own alphabet `EA`, never forced to share B's. -/
+    same scheme, to an enduring claim over B, over any growth of B that erases
+    nothing. A's commitment function and claim range over their own alphabet
+    `EA`, never forced to share B's. -/
 theorem verified_lifts {G : Growth (Record EB)} (hG : ErasesNothing G) (embed : Comm → EB)
     (C : Record EA → Comm) (hbind : ∀ w w', C w = C w' → w = w')
     (φ : Claim EA Context) (hd : Determined φ) (W : Type) (Chk : Record EA → W → Prop)

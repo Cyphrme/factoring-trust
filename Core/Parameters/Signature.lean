@@ -33,7 +33,7 @@ component.
 | Certifiability closed under disjunction (`CertifiableOr`) | regularity 4 | Used only by the results about `∨` (`Profile.Holds.or`, `verifiable_positive_closure`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
 | Transitivity of growth; down-linearity (`hlin`) | scope | Assumptions of the secondary results that use them (`binding_iff_antisymm`, `asOfAlong_monotone`, `divergence_monotone`); they restrict the growth setting, and the characterization uses neither. |
 | Two distinct contexts (`hnt`), `[Nonempty Context]`, `[Denumerable Entry]`, `[Inhabited Entry]` | scope | Non-vacuity: the domain is rich enough to exhibit the existence results' witnesses. Over an empty context every claim is vacuously verifiable. |
-| Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim verifiable for good (`presence_endures_iff_erases_nothing`, `Core.Parameters.Erasure`). |
+| Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim is enduring (`presence_endures_iff_erases_nothing`, `Core.Parameters.Erasure`). |
 
 **The regularity hypotheses.** The characterization's sufficiency uses three
 hypotheses that no theorem forces, and they are named here once:

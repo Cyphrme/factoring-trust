@@ -33,8 +33,8 @@ context is a program atom (`codeLang_complete`), and the calculus's
 `exact_presentation` holds at this stratum non-vacuously
 (`exact_presentation_computable`). The terms typed full are then exactly the
 claims certifiable from the record and monotone (`class_equation`), and at a
-commitment the stratum computes and decides, exactly the claims that verify
-for good (`class_equation_verifiable`); a closing check that reads only the
+commitment the stratum computes and decides, exactly the enduring claims
+(`class_equation_verifiable`); a closing check that reads only the
 calculated type and is sound can therefore pass nothing short of full
 (`owesNothing_forced`).
 
@@ -171,7 +171,7 @@ theorem someEntry_den (e₀ : Entry) : (someEntry (X := X) e₀).den = fun w _ =
   refine propext ⟨fun ⟨_, h⟩ => ?_, fun h => ⟨(), ?_⟩⟩ <;>
     simp only [foldClaim_whole_iff, Test.eval, indexedFold_last] at h ⊢ <;> exact h
 
-/-- Its calculated type is full: it is verifiable for good, by form. -/
+/-- Its calculated type is full: it denotes an enduring claim, by form. -/
 theorem someEntry_ty (e₀ : Entry) : (someEntry (X := X) e₀).ty = Profile.full := rfl
 
 /-- The count of `e` over the first `n` entries is `k`, written in the
@@ -331,8 +331,9 @@ certifiable, monotone claim has a presentation whose calculated type is its
 profile, and certifiability splits into determination and givenness
 (`Effective.Profiles.cert_iff_det_given`), so that profile is full. At a
 commitment the stratum computes and whose extension check it decides, those
-conditions are exactly verifying for good (`Factoring.characterization`),
-so the terms typed full are exactly the claims that verify for good. -/
+conditions are exactly what makes a claim enduring
+(`Factoring.characterization`), so the terms typed full are exactly the
+enduring claims. -/
 
 /-- **The class equation.** At the computable stratum over the log, the
     claims written by terms typed full are exactly the claims certifiable
@@ -358,8 +359,8 @@ theorem class_equation [Nonempty X] (φ : Claim Entry X) :
 
 /-- **The class equation with the characterization.** At any commitment
     whose map the stratum computes and whose extension check it decides,
-    the claims written by terms typed full are exactly the claims that
-    verify for good. -/
+    the claims written by terms typed full are exactly the enduring
+    claims. -/
 theorem class_equation_verifiable [Nonempty X] {Comm : Type} [Primcodable Comm]
     (Γ : Commitment (prefixGrowth Entry) Comm) (eπ : computable.Enc Γ.VCProof)
     (hC : computable.Fn (inferInstance : Primcodable (Record Entry))

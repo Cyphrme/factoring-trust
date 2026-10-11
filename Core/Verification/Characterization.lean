@@ -3,19 +3,20 @@ import Core.Verification.Model
 /-!
 # Part 1, the answer: the characterization
 
-A claim is verifiable for good, at a closed stratum over an admissible
-commitment, exactly when it is certifiable and monotone (`characterization`).
-The module proves it in the order the dependencies run.
+A claim is enduring, at a closed stratum over an admissible commitment,
+exactly when it is certifiable and monotone (`characterization`). The module
+proves it in the order the dependencies run.
 
 1. **The gate** (`Certifiable.determined`): a checker reads only the record, so
    a claim it decides is determined. This is the one place the gate is stated;
    it holds at every stratum, with no closure and no commitment.
 2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
-   claim along every reach. No closure is used. Its three readings follow:
-   determined and monotone at every stratum (`Verifiable.determined`,
-   `Verifiable.monotone`), certifiable where the stratum is closed and admits
-   the commitment (`Verifiable.certifiable`).
+   claim along every reach. No closure is used. Its three readings are the
+   legs, the necessity direction of the characterization: determined and
+   monotone at every stratum (`Verifiable.determined`, `Verifiable.monotone`),
+   certifiable where the stratum is closed and admits the commitment
+   (`Verifiable.certifiable`). Neither grant enters them.
 3. **Write-once** (`writeOnce_iff`), the base case: at the identity
    commitment, a check made once, when the record is admitted, keeps the claim
    at every later record exactly when the claim is certifiable and monotone.
@@ -303,44 +304,6 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
       (hS.dec_comp (f := fun p : Comm × (Comm × Comm) => (p.1, p.2.1)) hEq
         (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))) φ).trans
     ⟨And.left, fun h => ⟨h, fun _ _ _ hφ hg => hg ▸ hφ⟩⟩
-
-/-! ## The commitment is not a parameter -/
-
-/-- **The verdict does not depend on the commitment.** Two commitments to the
-    same growth `G`, each admissible in a closed stratum `S` (`hC`, `hVC`),
-    give the same verdict on every claim: both verdicts equal certifiable and
-    monotone (`characterization`), which mention no commitment. Likewise at
-    equality, any two binding commitments whose equality `S` decides give the
-    same verdict (`snapshot`). So among the commitments to `G` that `S`
-    admits (`hC`, `hVC`), the commitment is not a fourth parameter: the verdict
-    is a function of the claim, the split of the record into context, the
-    stratum and the reach alone. The scope is the admission: a commitment `S`
-    does not admit can change the verdict. That the model's verdict has exactly
-    three free parameters is a reading, assembled from this theorem and
-    `Effective.Necessity.drop_permanence`,
-    `Effective.Necessity.drop_checkability` and
-    `Effective.Necessity.drop_context_unsound`, each of which shows a
-    lever matters. -/
-theorem verdict_commitment_invariant (hS : S.Closed) {G : Growth R} {C₁ C₂ : Type}
-    {eR : S.Enc R} (Γ₁ : Commitment G C₁) (Γ₂ : Commitment G C₂)
-    {e₁ : S.Enc C₁} {e₂ : S.Enc C₂} (eπ₁ : S.Enc Γ₁.VCProof) (eπ₂ : S.Enc Γ₂.VCProof)
-    (hC₁ : S.Fn eR e₁ Γ₁.C) (hC₂ : S.Fn eR e₂ Γ₂.C)
-    (hVC₁ : S.Dec (S.prod e₁ (S.prod e₁ eπ₁)) (fun p => Γ₁.VC p.1 p.2.1 p.2.2))
-    (hVC₂ : S.Dec (S.prod e₂ (S.prod e₂ eπ₂)) (fun p => Γ₂.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S e₁ Γ₁.C G.grow φ ↔ Verifiable S e₂ Γ₂.C G.grow φ :=
-  (characterization hS Γ₁ eπ₁ hC₁ hVC₁ φ).trans (characterization hS Γ₂ eπ₂ hC₂ hVC₂ φ).symm
-
-/-- The equality twin of `verdict_commitment_invariant`: at the reach `Eq`,
-    any two binding commitments with `S`-decided equality give the same
-    verdict. -/
-theorem verdict_commitment_invariant_eq (hS : S.Closed) {C₁ C₂ : Type} {eR : S.Enc R}
-    {e₁ : S.Enc C₁} {e₂ : S.Enc C₂} (c₁ : R → C₁) (c₂ : R → C₂)
-    (hb₁ : Binding c₁) (hb₂ : Binding c₂) (hC₁ : S.Fn eR e₁ c₁) (hC₂ : S.Fn eR e₂ c₂)
-    (hEq₁ : S.Dec (S.prod e₁ e₁) (fun p => p.1 = p.2))
-    (hEq₂ : S.Dec (S.prod e₂ e₂) (fun p => p.1 = p.2)) (φ : R → X → Prop) :
-    Verifiable S e₁ c₁ Eq φ ↔ Verifiable S e₂ c₂ Eq φ :=
-  (snapshot hS c₁ hb₁ hC₁ hEq₁ φ).trans (snapshot hS c₂ hb₂ hC₂ hEq₂ φ).symm
 
 /-! ## The snapshot leg, without binding
 

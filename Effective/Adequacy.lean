@@ -4,14 +4,14 @@ import Mathlib.Topology.Order.UpperLowerSetTopology
 /-!
 # Effective.Adequacy — the operational notion agrees with the topological one
 
-`non_crossing_hidden_oracle_G` reads verification for good, at the oracle
+`non_crossing_hidden_oracle_G` reads enduring verification, at the oracle
 with the context hidden, as determination and monotonicity over the
 growth. Where growth is read off a preorder (`preGrowth`), monotonicity is
 exactly upward closure, and an up-closed set is open in the preorder's own
 upper-set (Alexandrov) topology — a notion Mathlib defines independently of
 this development, after Smyth, Abramsky and Vickers's topology of
 observations. `verifiable_iff_isOpen` is that agreement: a determined claim
-is verifiable for good exactly when each of its context slices is open.
+is enduring exactly when each of its context slices is open.
 
 Stated at a preorder, not an arbitrary growth: monotonicity along any
 growth is monotonicity along its reflexive-transitive closure (`G.star`),
@@ -32,8 +32,8 @@ def preGrowth (R : Type) [Preorder R] : Growth R := ⟨(· ≤ ·), le_refl⟩
 
 /-- **Adequacy.** For any topology on records that is the upper-set topology
     of the preorder, and any commitment to that growth: a determined claim is
-    verifiable for good at the oracle exactly when, at each context, the set
-    of records where it holds is open. -/
+    enduring at the oracle exactly when, at each context, the set of records
+    where it holds is open. -/
 theorem verifiable_iff_isOpen [TopologicalSpace R] [Topology.IsUpperSet R]
     (Γ : Commitment (preGrowth R) Comm) (φ : R → X → Prop) (hd : Determined φ) :
     Verifiable oracle ⟨⟩ Γ.C (preGrowth R).grow φ ↔

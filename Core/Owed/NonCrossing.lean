@@ -1,14 +1,14 @@
 import Core.Owed.Owes
 
 /-!
-# Part 4: non-crossing
+# Part 4: the representation theorem
 
 The model has three free settings, each with a trivial value: the context
 hidden or recorded, the stratum `S` or the oracle, the growth `G` or
 equality. At each of the eight settings, verification is exactly the
 conjunction of the conditions whose coordinate is live there, and no failure
 of one condition is repaired by a change of another's coordinate
-(`non_crossing`).
+(`non_crossing`, the representation theorem).
 
 Recording the context is a record of its own: the record is `R × X`, growth
 moves only the `R` part (`withCtx`), the claim is read there with no context
@@ -44,10 +44,11 @@ them.
   its oracle lines.
 * **The recorded face** reads `CertifiableGiven`. Through `owes_iff_setting`
   each party owed is the failure of verification at the setting that
-  trivializes the other two coordinates, so trust owed ranges over the cube
-  of profiles over determination, certifiability given the context and
-  monotonicity (`Profile`). The statement is made at the bare record, which
-  every design reduces to (`Core.Owed.DesignReduction`).
+  trivializes the other two coordinates, so trust owed ranges over the
+  complements of the eight profiles over determination, certifiability
+  given the context and monotonicity (`Profile`, the conditions met). The
+  statement is made at the bare record, which every design reduces to
+  (`Core.Owed.DesignReduction`).
 
 Read setting by setting, the eight lines are one law: a claim verifies at a
 setting (`verdictAt`) exactly when it meets every condition live there
@@ -229,9 +230,9 @@ theorem non_crossing_recorded_oracle_eq (C : R → Comm)
     (recorded φ)).trans (oracle_certifiable_iff' _)).trans
     ⟨fun _ => trivial, fun _ => recorded_determined φ⟩
 
-/-- **Non-crossing.** At each of the eight settings, verification is exactly
-    the conjunction of the conditions whose coordinate is live there; each
-    line carries only its own premises. -/
+/-- **The representation theorem.** At each of the eight settings,
+    verification is exactly the conjunction of the conditions whose
+    coordinate is live there; each line carries only its own premises. -/
 theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R → X → Prop) :
     (S.Closed → S.Fn eR eC Γ.C →
       S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2) →
@@ -264,7 +265,7 @@ theorem non_crossing (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof) (φ : R �
 
 /-! ## The law of the cube -/
 
-/-- A setting of the non-crossing theorem: the context hidden or recorded, the
+/-- A setting of the representation theorem: the context hidden or recorded, the
     verifier's stratum or the oracle, growth or equality. -/
 structure Setting where
   hidden : Bool
@@ -433,11 +434,11 @@ theorem verdictAt_iff_live (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc C
     verdict there. The law of the cube (`verdictAt_iff_live`) rewrites each
     side to the conditions live at `s`, and that right side reads the claim,
     the stratum, the encodings of the record and the context, and the
-    growth, never the commitment. This is `verdict_commitment_invariant` and
-    `verdict_commitment_invariant_eq` carried to all eight settings at once,
-    the recorded-context lines included: with the stratum, the encodings
-    and the growth fixed, the verdict among admissible commitments is a
-    function of the claim and the setting alone. -/
+    growth, never the commitment. With the stratum, the encodings and the
+    growth fixed, the verdict among admissible commitments is therefore a
+    function of the claim and the setting alone, at the recorded-context
+    lines as at the hidden ones. A commitment the stratum does not admit
+    can change the verdict, so the scope is the admission. -/
 theorem verdictAt_commitment_invariant {Comm₁ Comm₂ : Type}
     (Γ₁ : Commitment G Comm₁) (Γ₂ : Commitment G Comm₂) (eR : S.Enc R)
     (e₁ : S.Enc Comm₁) (e₂ : S.Enc Comm₂) (eX : S.Enc X)
@@ -621,7 +622,7 @@ is then exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`),
 each party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
-non-crossing theorem read the other way round. -/
+representation theorem read the other way round. -/
 
 /-- Whether a condition is live at a setting, `Factor` read off `Setting`'s
     three booleans. -/
@@ -806,6 +807,23 @@ theorem Setting.liveAt_ofPred (S : Factor → Prop) (k : Factor) :
 theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (· = k) := by
   cases k <;> simp [Setting.ofPred, Setting.only]
 
+/-- **Full admissibility meets every setting's premises.** The six
+    hypotheses (the stratum closed; the stratum computing the commitment;
+    the extension check, equality of commitments and equality of contexts
+    decided; the commitment binding) are the union of what the eight lines
+    ask, so with all of them in hand `Setting.Premises` holds at every
+    setting at once. This is the form in which locality, which quantifies
+    over every setting, asks for admissibility (`verdictAt_local`,
+    `verdicts_local_sound`). -/
+theorem Setting.premises_of_full (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm)
+    (eX : S.Enc X) (eπ : S.Enc Γ.VCProof) (hS : S.Closed) (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (hbind : Binding Γ.C)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) (s : Setting) :
+    Setting.Premises Γ eR eC eX eπ s :=
+  ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+
 /-- **The model's verdict relation is local.** Read as a function of an
     arbitrary set of limitations in force, classically collapsed to its
     setting (`Setting.ofPred`), `verdictAt` holds at a set exactly when it
@@ -820,8 +838,7 @@ theorem verdictAt_local (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc Comm
     (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
     Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
       verdictAt Γ eC eX (Setting.ofPred S') φ) := by
-  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
-    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hfull := Setting.premises_of_full Γ eR eC eX eπ hS hC hVC hbind hEq hEqX
   intro S' φ
   show verdictAt Γ eC eX (Setting.ofPred S') φ ↔
     ∀ k, S' k → verdictAt Γ eC eX (Setting.ofPred (· = k)) φ
@@ -959,8 +976,7 @@ theorem verdicts_local_sound (Γ : Commitment G Comm) (eR : S.Enc R) (eC : S.Enc
     (∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ))) ∧
     ∀ f : (Setting → Bool) → Bool, (∀ p : Profile, f (fun s => s.live p) = true) →
       ∀ φ : R → X → Prop, f (fun s => decide (verdictAt Γ eC eX s φ)) = true := by
-  have hfull : ∀ s : Setting, Setting.Premises Γ eR eC eX eπ s :=
-    fun _ => ⟨fun _ => ⟨hS, hC⟩, fun _ _ => hVC, fun _ => hbind, fun _ _ => hEq, fun _ _ => hEqX⟩
+  have hfull := Setting.premises_of_full Γ eR eC eX eπ hS hC hVC hbind hEq hEqX
   have hloc : ∀ φ : R → X → Prop, LocalVector (fun s => decide (verdictAt Γ eC eX s φ)) :=
     fun φ s => by
       simpa using verdictAt_iff_each_only Γ eR eC eX eπ s (hfull _) (fun k _ => hfull _) φ

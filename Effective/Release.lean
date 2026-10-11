@@ -22,7 +22,7 @@ written by a term. The release is derived from Lemma L and the test run.
   stand on its seeds (`Evidence.attainable_iff`: no failed seed, every
   derived part well formed and passing the closing check, and an admitted
   voucher and corroborator). There, its claim is certifiable and monotone,
-  so it verifies for good over the identity commitment
+  so it is an enduring claim over the identity commitment
   (`Evidence.standsOnSeeds_verifiable`).
 * **The release never stands** (`release_never_stands`). If the test run's
   term denotes a claim that is not determined, because its test run reads the
@@ -68,10 +68,10 @@ def testRun (tT : Tm Entry) : Node (Tm Entry) := .derived 2 tT [spec]
 def release (tL tT tR : Tm Entry) : Node (Tm Entry) :=
   .derived 3 tR [lemmaL tL, testRun tT]
 
-/-- **L's closure stands on its seeds, and then verifies for good.** For a
+/-- **L's closure stands on its seeds, and then is enduring.** For a
     term owing nothing, some evidence record brings Lemma L's closure to
     stand on its seeds (`attainable_iff`), and there its claim, read at any
-    context, verifies for good over the identity commitment
+    context, is enduring over the identity commitment
     (`standsOnSeeds_verifiable`). -/
 theorem lemmaL_verifies (tL : Tm Entry) (hL : tL.ty = Profile.full) (z : Bool) :
     ∃ σ : EvidenceRecord Unit Unit,

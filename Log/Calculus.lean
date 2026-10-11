@@ -438,7 +438,7 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
     rw [hden]; exact once_of_monotone _ hm
   · exact ⟨.atom α, hden, hd, hg, iff_of_false hm (by simpa [Term.ty, foldHost] using hm0)⟩
 
-/-- **A full type is verification for good.** A term whose calculated type
+/-- **A full type denotes an enduring claim.** A term whose calculated type
     is full denotes a claim certifiable from the record alone and monotone
     — the characterization's two conditions — at a closed stratum whose
     verifier predicates combine under `∨` and whose prefix order is

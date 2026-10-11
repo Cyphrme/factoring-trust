@@ -64,7 +64,7 @@ monotone over every growth, with no transitivity assumed.
 Once the record has grown from the anchor, no entry moves an as-of verdict,
 over every growth (`asOfStar_verifiable`, through `asOf_joint_monotone`).
 Over growth that erases nothing, that an entry and a refutation of it are
-both recorded is verifiable for good (`refuted_verifiable`).
+both recorded is an enduring claim (`refuted_verifiable`).
 -/
 
 namespace Factoring
