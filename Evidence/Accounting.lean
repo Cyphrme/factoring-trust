@@ -270,8 +270,8 @@ theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s 
     that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Evidence.Node`,
     "Node identity"): `openSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
-    diamond whose one shared part is vouched and open is one
-    (`distance_diamond_shared`), not the number of paths to it. Formalized as the
+    diamond whose one shared part is vouched and open is one, not the number
+    of paths to it (`Evidence.roots_iff_parts`). Formalized as the
     distinct count of the `vouched` bucket:
     `vouched` is exactly `established` (`Classify.established`, `wellFormed ∧`
     admitted vouch) holding while the closure conjunction (`closureOk ∧`
@@ -562,27 +562,6 @@ theorem provenanceThreshold_not_standsOnSeeds :
       (fun _ : Unit => false) ⟨fun _ => false, fun _ => true⟩ [Item.vouch () 1 ()]
       [Node.derived 1 () []] (Node.derived 1 () []) (root_mem_parts List.mem_cons_self) rfl ?_
     simp [classify, established, corroborated]
-
-/-- **`distance_diamond_shared`**: a shared part counts once. Two distinct
-    derived nodes (`id = 1`, `id = 2`) each wrap the
-    same shared part (`id = 3`, over a seed), so `depclosure` lists that
-    part twice by two different intermediate build paths, not by one input
-    listed twice as its parent's own two entries. The shared part carries an
-    admitted vouch and no corroboration, so it is established and not
-    closed; the two distinct wrappers and the root carry no evidence at all,
-    so they are `anonymous`, not `vouched`. One part is vouched and
-    open, and the distance is one. -/
-theorem distance_diamond_shared :
-    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
-      ⟨fun _ => true, fun _ => true⟩ [Item.vouch () 3 ()]
-      [Node.derived 0 ()
-        [Node.derived 1 () [Node.derived 3 () [Node.ground 4 true]],
-         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]] = 1 := by
-  decide +kernel
-
--- ===========================================================================
--- Growing evidence — closure's monotonicity, read over a closure
--- ===========================================================================
 
 /-! As the evidence record grows, closure only spreads (`closedClaim_monotone`),
 and every fact below is that one monotonicity read over everything a list

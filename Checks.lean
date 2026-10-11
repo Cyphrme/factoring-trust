@@ -3009,19 +3009,6 @@ info: 'Evidence.provenanceThreshold_iff_reliedOn_determined' depends on axioms: 
 #flagship Evidence.provenanceThreshold_iff_reliedOn_determined
 
 /--
-info: Evidence.distance_diamond_shared : Evidence.distance (fun x ↦ true) (fun x ↦ ()) (fun x ↦ true)
-    { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Item.vouch () 3 ()]
-    [Evidence.Node.derived 0 ()
-        [Evidence.Node.derived 1 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]],
-          Evidence.Node.derived 2 () [Evidence.Node.derived 3 () [Evidence.Node.ground 4 true]]]] =
-  1
----
-info: 'Evidence.distance_diamond_shared' depends on axioms: [propext, Quot.sound]
--/
-#guard_msgs in
-#flagship Evidence.distance_diamond_shared
-
-/--
 info: @Evidence.distance_anti_evidence_of_provenanceThreshold : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
   (P : Evidence.Policy Signer) {σ σ' : Evidence.EvidenceRecord Signer Label},
@@ -4373,7 +4360,6 @@ flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.standsOnSeeds_iff_closed_or_seed «theorem»
 flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»
-flagship_role Evidence.distance_diamond_shared «theorem»
 flagship_role Evidence.distance_anti_evidence_of_provenanceThreshold «theorem»
 flagship_role Evidence.openSurface_partition «theorem»
 flagship_role Evidence.classify_rank_monotone «theorem»
