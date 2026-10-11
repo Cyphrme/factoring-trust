@@ -282,7 +282,7 @@ example :
   ⟨oneView_agreement_undetermined (prefixGrowth Bool)
       (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
     splitDiverge_determined id, splitDiverge_monotone id,
-    divergence_enduring (idCommitment (Entry := Bool)) id⟩
+    divergence_enduring (idCommitment (Entry := Bool)).C idCommitment.cohesive id⟩
 
 end Instances
 
