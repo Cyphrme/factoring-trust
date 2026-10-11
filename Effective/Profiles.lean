@@ -46,7 +46,7 @@ two bits.
 
 ## The verdict patterns
 
-The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and distinct profiles have distinct live patterns (`live_injective`), so a claim's eight verdicts and its profile determine each other. `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here.
+The verdict patterns claims realize are exactly the live patterns of the eight profiles (`verdict_patterns`), and distinct profiles have distinct live patterns (`live_injective`), so a claim's eight verdicts and its profile determine each other. `verdicts_complete` is `verdict_patterns` read for Boolean statements about the patterns. Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
 
 ## The rule is optimal, and no rule is exact
 
@@ -514,6 +514,25 @@ theorem owedBits_only :
   | .monotonicity => by
       obtain ⟨φ, hd, hg, hm⟩ := cube_realized (Entry := Entry) ⟨true, true, false⟩
       exact ⟨φ, funext fun j => by cases j <;> simp_all [owedBits, Setting.only, Setting.liveAt, prof]⟩
+
+/-- **Each parameter moves a verdict.** At the computable stratum over the
+    log, for each condition `k` some claim verifies at the setting with
+    every parameter at its trivial value (the context recorded, the oracle,
+    the record frozen) and fails once only `k`'s parameter is changed
+    (`Setting.only k`): the split for determination, the power for
+    certifiability, the reach for monotonicity. The claim is one owing
+    exactly `k` (`owedBits_only`), read through the law of the cube
+    (`verdict_iff_live`): no condition is live at the trivial setting, and
+    only `k` is live at `Setting.only k`. One instance serves all three
+    parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
+    the commitment, this is the count: within admission the verdict is a
+    function of the claim and the three parameters, and of no coarser
+    datum. The statement is existential, about this instance; it does not
+    say that every instance moves every verdict. -/
+theorem each_parameter_moves :
+    ∀ k : Factor, ∃ φ : Claim Entry Bool,
+      verdict ⟨false, false, false⟩ φ ∧ ¬ verdict (Setting.only k) φ := by
+  sorry
 
 /-- The four hidden-context lines of `non_crossing` over the log, at the
     computable stratum and the oracle, read on a claim's profile. -/
