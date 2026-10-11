@@ -1972,7 +1972,7 @@ info: @Factoring.Term.sound : ∀ {R X : Type} {G : Factoring.Growth R} {S : Fac
       (Factoring.Certifiable S (S.prod eR eR) fun p x ↦ G.star p.1 p.2) →
         ∀ (t : Factoring.Term H), Factoring.Profile.Holds eR eX G t.ty t.den
 ---
-info: 'Factoring.Term.sound' depends on axioms: [propext]
+info: 'Factoring.Term.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.Term.sound
