@@ -146,7 +146,26 @@ theorem standsOnSeeds_verifiable (wellFormed : Term (foldHost L hS) → Bool)
     (hd : ∃ m ∈ parts as, ∃ i u inputs, m = .derived i u inputs) (z : Context) :
     Verifiable S eC κ (prefixGrowth Entry).grow
       (fun x (_ : Unit) => ∀ r ∈ as, r.claim (fun u y => u.den y z) x) := by
-  sorry
+  have hfull := standsOnSeeds_parts_full hS wellFormed labelOf P σ hT
+  have hν : ∀ u : Term (foldHost L hS), u.ty = Profile.full →
+      Certifiable S eR (fun w (_ : Unit) => u.den w z) ∧
+        Monotone (prefixGrowth Entry) (fun w (_ : Unit) => u.den w z) := fun u hu => by
+    obtain ⟨⟨W, eW, Chk, hdec, h⟩, hm⟩ := full_endures hS hOr hG u hu
+    exact ⟨⟨W, eW, Chk, hdec, fun w _ => h w z⟩, fun w w' _ hw hg => hm w w' z hw hg⟩
+  obtain ⟨m, hm, i, u, inputs, rfl⟩ := hd
+  have hmem : ∀ n ∈ parts as, ∀ i u inputs, n = .derived i u inputs →
+      Certifiable S eR (fun w (_ : Unit) => u.den w z) ∧
+        Monotone (prefixGrowth Entry) (fun w (_ : Unit) => u.den w z) :=
+    fun n hn i u inputs h => hν u (hfull n hn i u inputs h)
+  obtain ⟨hc, hm'⟩ := conj_certifiable_monotone hS (fun u y => u.den y z) (parts as) hmem
+    (fun w => u.den w z) (hmem _ hm i u inputs rfl).1 (hmem _ hm i u inputs rfl).2
+  refine (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh _).mpr ⟨?_, ?_⟩
+  · refine certifiable_congr (fun w _ => ?_) hc
+    rw [roots_iff_parts]
+    exact ⟨fun h => ⟨h _ hm, h⟩, fun h => h.2⟩
+  · intro w w' ξ h hg
+    have hh := (roots_iff_parts _ as w).mp h
+    exact (roots_iff_parts _ as w').mpr (hm' w w' ξ ⟨hh _ hm, hh⟩ hg).2
 
 end Standing
 
