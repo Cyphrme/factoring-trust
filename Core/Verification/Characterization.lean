@@ -38,9 +38,12 @@ The construction the reverse leg builds is named at the oracle at the end
 Where each face of the first grant, binding and extension soundness, is
 dropped, what survives:
 
-* **Without binding** (`verifiable_eq_iff_pullback`, `pullback_of_binding`):
-  the snapshot leg still holds, read at the pullback along `C` of a claim
-  over bare commitments. Binding only makes that pullback the record itself.
+* **Without binding** (`verifiable_iff_pullback`, `verifiable_eq_iff_pullback`,
+  `pullback_of_binding`): along any reach, a claim verifies exactly when it
+  is monotone and the pullback along `C` of a claim over bare commitments
+  that is certifiable from the commitment alone; at equality this is the
+  snapshot leg read at that pullback. Binding only makes the pullback the
+  record itself.
 * **Without the extension check's own soundness**
   (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
   `certifiedGrowth` and `certifiedCommitment`): the characterization still
@@ -314,6 +317,41 @@ image under `C`, so the leg is the ordinary one, read at that image. -/
 section Pullback
 
 variable {Comm : Type}
+
+/-- **Along any reach, verification is the pullback of a certifiable claim,
+    kept monotone.** Over any commitment function `C` and any growth `G`, a
+    claim verifies along `G` exactly when it is the pullback along `C` of a
+    claim over bare commitments that is certifiable from the commitment
+    alone, and is monotone along `G`. Forward, the collapse reads the claim
+    as its verifier's acceptance at the committed value, which is that
+    certifiable claim, and the monotone leg carries it along `G`. Back, the
+    certifiable claim's own checker is a verifier: it is complete because the
+    claim is its pullback, and it is sound along `G` because the claim is
+    monotone. No closure, no admissibility and no hypothesis on `C` or `G`
+    is used beyond reflexivity.
+
+    Three readings follow. First, verifiability does not mention the
+    extension check: the right side names the stratum, the commitment
+    function and the growth, never a certificate of extension, so the check
+    enters only the construction of a verifier, never what can be verified.
+    Second, a compressing commitment costs a witness at every reach: a claim
+    that separates two records `C` identifies is not the pullback of any
+    claim on commitments, so it fails along every growth. Read at the
+    committed value, which is all the verifier sees, it is undetermined, and
+    it owes a witness.
+    Third, a forged extension proof binds only a verifier that reads growth
+    through the check: such a verifier verifies along the relation the check
+    certifies, which is the characterization at `certifiedCommitment`
+    (`characterization_given`), and the monotonicity it asks is read over
+    `certifiedGrowth`. At the discrete growth (`discrete`), along which
+    every claim is monotone, the monotone conjunct holds trivially and this
+    reduces to `verifiable_eq_iff_pullback`. -/
+theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
+    (φ : R → X → Prop) :
+    Verifiable S eC C G.grow φ ↔
+      ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ (∀ w ξ, φ w ξ ↔ ψ (C w) ()) ∧
+        Monotone G φ := by
+  sorry
 
 /-- **Without binding, verification is at the pullback.** A claim verifies at
     the snapshot over any commitment function `C` exactly when it is the
