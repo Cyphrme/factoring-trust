@@ -3267,7 +3267,7 @@ info: @Evidence.standsOnSeeds_enduring : ∀ {Payload Label Signer : Type} [inst
   Factoring.Verifiable Factoring.oracle () id (Factoring.inclGrowth (Evidence.Item Signer Label)).grow fun σ x ↦
     Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ as
 ---
-info: 'Evidence.standsOnSeeds_enduring' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.standsOnSeeds_enduring' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.standsOnSeeds_enduring
@@ -3818,7 +3818,7 @@ info: @Evidence.admission_kept : ∀ {Payload Label Signer : Type} (defeasibleSt
       Factoring.Incl σ σ' →
         ¬Evidence.Struck defeasibleStep labelOf P refutes σ as → ¬Evidence.Struck defeasibleStep labelOf P refutes σ' as
 ---
-info: 'Evidence.admission_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.admission_kept' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.admission_kept
@@ -3831,7 +3831,7 @@ info: @Evidence.bounded_admission_kept : ∀ {Payload Label Signer : Type} (defe
     Factoring.Verifiable Factoring.oracle () id (Factoring.inclGrowth (Evidence.Item Signer Label)).grow fun σ x ↦
       ¬Evidence.Struck defeasibleStep labelOf P refutes σ as
 ---
-info: 'Evidence.bounded_admission_kept' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Evidence.bounded_admission_kept' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Evidence.bounded_admission_kept

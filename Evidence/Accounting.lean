@@ -759,8 +759,11 @@ theorem standsOnSeeds_enduring {X : Type} (wellFormed : Payload → Bool)
     (as : List (Node Payload)) :
     Factoring.Verifiable Factoring.oracle () id
       (inclGrowth (Item Signer Label)).grow
-      (fun σ (_ : X) => StandsOnSeeds wellFormed labelOf closureOk P σ as) := by
-  sorry
+      (fun σ (_ : X) => StandsOnSeeds wellFormed labelOf closureOk P σ as) :=
+  (Factoring.non_crossing_hidden_oracle_G id
+    (Factoring.cohesive_of_binding _ fun _ _ h => h) _).mpr
+    ⟨fun _ _ _ => Iff.rfl, fun σ σ' _ h hg =>
+      standsOnSeeds_mono_evidence wellFormed labelOf closureOk P σ σ' as h hg⟩
 
 /-- **Standing on the seeds passes to fewer roots.** Standing on the seeds is
     antitone in the roots: when a list of roots stands on its seeds, so does
