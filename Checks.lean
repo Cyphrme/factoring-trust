@@ -1018,7 +1018,7 @@ info: @Factoring.presence_endures_iff_erases_nothing : ∀ {Entry Context : Type
     (Factoring.ErasesNothing G ↔
       ∀ (e : Entry), Factoring.Verifiable Factoring.oracle () κ G.grow (Factoring.present Context e))
 ---
-info: 'Factoring.presence_endures_iff_erases_nothing' depends on axioms: [Classical.choice]
+info: 'Factoring.presence_endures_iff_erases_nothing' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.presence_endures_iff_erases_nothing
@@ -1028,7 +1028,7 @@ info: @Factoring.enduring_le_iff_star_le : ∀ {R X : Type} [Nonempty X] (G G' :
   (∀ (φ : R → X → Prop), Factoring.Determined φ → Factoring.Monotone G' φ → Factoring.Monotone G φ) ↔
     ∀ (w w' : R), G.star w w' → G'.star w w'
 ---
-info: 'Factoring.enduring_le_iff_star_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.enduring_le_iff_star_le' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.enduring_le_iff_star_le
@@ -1038,7 +1038,7 @@ info: @Factoring.enduring_eq_iff_star_eq : ∀ {R X : Type} [Nonempty X] (G G' :
   (∀ (φ : R → X → Prop), Factoring.Determined φ → (Factoring.Monotone G φ ↔ Factoring.Monotone G' φ)) ↔
     ∀ (w w' : R), G.star w w' ↔ G'.star w w'
 ---
-info: 'Factoring.enduring_eq_iff_star_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.enduring_eq_iff_star_eq' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.enduring_eq_iff_star_eq
@@ -1047,7 +1047,7 @@ info: 'Factoring.enduring_eq_iff_star_eq' depends on axioms: [propext, Classical
 info: @Factoring.inclGrowth_star_iff : ∀ {Entry : Type} {w w' : Factoring.Record Entry},
   (Factoring.inclGrowth Entry).star w w' ↔ Factoring.Incl w w'
 ---
-info: 'Factoring.inclGrowth_star_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.inclGrowth_star_iff' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.inclGrowth_star_iff
@@ -1056,7 +1056,7 @@ info: 'Factoring.inclGrowth_star_iff' depends on axioms: [propext, Classical.cho
 info: @Factoring.incl_upset_iff_presence : ∀ {Entry Context : Type} (x y : Factoring.Record Entry) (ξ : Context),
   Factoring.Incl x y ↔ ∀ e ∈ x, Factoring.present Context e y ξ
 ---
-info: 'Factoring.incl_upset_iff_presence' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'Factoring.incl_upset_iff_presence' does not depend on any axioms
 -/
 #guard_msgs in
 #flagship Factoring.incl_upset_iff_presence

@@ -242,8 +242,12 @@ theorem conditions_stable_formers (G : Growth R) :
     (S.Closed →
       Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) →
       ∀ φ : R → X → Prop, CertifiableGiven S eR eX φ →
-        CertifiableGiven S eR eX (once G φ)) := by
-  sorry
+        CertifiableGiven S eR eX (once G φ)) :=
+  ⟨fun hS _ _ _ _ => Profile.Holds.and hS,
+   fun hOr _ _ _ _ => Profile.Holds.or hOr,
+   fun _ _ => Profile.Holds.not, once_monotone G,
+   fun _ => once_determined G,
+   fun hS hG _ => once_certifiableGiven eR eX hS hG⟩
 
 /-! ## The generating sets
 
@@ -717,14 +721,6 @@ section Refutation
 
 variable {Entry Context : Type}
 
-/-- "The entry `v` is recorded, and some recorded entry refutes it" is
-    monotone over any growth that erases nothing: it reads only which entries
-    are present (`positive_presence_monotone`). -/
-theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v : Entry)
-    (refutes : Entry → Prop) :
-    Monotone G (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ => ⟨hi v hv, e, hi e he, hr⟩
-
 /-- **Refutation's fact half, over any growth that erases nothing.** That an
     entry is recorded and refuted has an enduring scheme at the oracle
     stratum, over any commitment function cohesive along the growth (a
@@ -738,8 +734,11 @@ theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G)
     {Comm : Type} (κ : Record Entry → Comm) (hcoh : Cohesive G κ) (v : Entry)
     (refutes : Entry → Prop) :
     Verifiable oracle () κ G.grow
-      (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) := by
-  sorry
+      (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
+  (non_crossing_hidden_oracle_G κ hcoh _).mpr
+    ⟨fun _ _ _ => Iff.rfl,
+     positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ =>
+       ⟨hi v hv, e, hi e he, hr⟩⟩
 
 end Refutation
 
