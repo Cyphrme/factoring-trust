@@ -330,6 +330,26 @@ section Pullback
 
 variable {Comm : Type}
 
+/-- **The pullback verifier.** A claim that is the pullback along `C` of a
+    claim over bare commitments certifiable from the commitment alone, and
+    that is monotone along `G`, verifies along `G`: the certifiable claim's
+    own checker, read at the committed value, is a verifier. It is complete
+    because the claim is its pullback, and sound along `G` because the claim
+    is monotone, so no extension check and no transitivity enters. This is
+    the construction the characterization's sufficiency builds over a
+    commitment function (`verifiable_iff_pullback`, and through it
+    `characterization_cohesive`); the deployed verifier's anchor
+    construction (`enduringVerifier`) is the one built over a commitment. -/
+theorem verifiable_of_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm)
+    (φ : R → X → Prop)
+    (h : ∃ ψ : Comm → Unit → Prop, Certifiable S eC ψ ∧ (∀ w ξ, φ w ξ ↔ ψ (C w) ()) ∧
+      Monotone G φ) :
+    Verifiable S eC C G.grow φ := by
+  obtain ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩ := h
+  refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
+  rintro w c hc w' ξ hg
+  exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
+
 /-- **Along any reach, verification is the pullback of a certifiable claim,
     kept monotone.** Over any commitment function `C` and any growth `G`, a
     claim verifies along `G` exactly when it is the pullback along `C` of a
@@ -371,10 +391,7 @@ theorem verifiable_iff_pullback {eC : S.Enc Comm} (G : Growth R) (C : R → Comm
     refine ⟨fun h _ => ∃ c, s.V h c, ⟨s.Proof, s.eP, s.V, s.dec, fun _ _ => Iff.rfl⟩,
       fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩,
       Verifiable.monotone ⟨s, hs⟩⟩
-  · rintro ⟨ψ, ⟨W, eW, Chk, hD, hiff⟩, hφ, hm⟩
-    refine ⟨⟨W, eW, Chk, hD, fun w ξ h => (hiff (C w) ()).mp ((hφ w ξ).mp h)⟩, ?_⟩
-    rintro w c hc w' ξ hg
-    exact hm w w' ξ ((hφ w ξ).mpr ((hiff (C w) ()).mpr ⟨c, hc⟩)) hg
+  · exact verifiable_of_pullback G C φ
 
 /-- **With binding, the pullback is the record.** At a binding commitment
     function, a determined claim's pullback form (`verifiable_iff_pullback`

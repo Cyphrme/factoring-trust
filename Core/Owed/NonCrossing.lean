@@ -230,8 +230,9 @@ theorem non_crossing_hidden_oracle_G (κ : R → Comm) (hcoh : Cohesive G κ)
     (φ : R → X → Prop) :
     Verifiable (oracle : Stratum.{u}) ⟨⟩ κ G.grow φ ↔ Determined φ ∧
         Monotone G φ :=
-  (verifiable_iff_certifiable_monotone (eR := ⟨⟩) (eC := ⟨⟩) oracle_closed κ
-    trivial trivial hcoh φ).trans (and_congr_left' (oracle_certifiable_iff' φ))
+  ⟨fun h => ⟨h.determined G.refl, h.monotone⟩, fun ⟨hd, hm⟩ =>
+    (verifiable_iff_certifiable_monotone (eR := ⟨⟩) (eC := ⟨⟩) oracle_closed κ
+      trivial trivial hcoh φ).mpr ⟨(oracle_certifiable_iff' φ).mpr hd, hm⟩⟩
 
 /-- Context hidden, the oracle, equality: determined. -/
 theorem non_crossing_hidden_oracle_eq (C : R → Comm)
