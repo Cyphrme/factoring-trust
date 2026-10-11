@@ -499,8 +499,8 @@ theorem owedBits_only :
     only `k` is live at `Setting.only k`. One instance serves all three
     parameters. With `Factoring.verdictAt_commitment_invariant`, which drops
     the commitment, this is the count: within admission the verdict is a
-    function of the claim and the three parameters, and of no coarser
-    datum. The statement is existential, about this instance; it does not
+    function of the claim and the three parameters, and it depends on each
+    of the three. The statement is existential, about this instance; it does not
     say that every instance moves every verdict. -/
 theorem each_parameter_moves :
     ∀ k : Factor, ∃ φ : Claim Entry Bool,
