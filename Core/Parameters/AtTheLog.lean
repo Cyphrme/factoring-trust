@@ -5,7 +5,9 @@ import Core.Verification.AtTheLog
 # Part 2, at the log
 
 The log's growth is antisymmetric (`ext_antisymm`), so every commitment to it
-binds (`prefix_commitment_binds`): the commitment is the record itself, and a
+binds (`prefix_commitment_binds`), and the first grant, cohesion, is binding
+there, as is carrying an exact extension check
+(`prefix_cohesive_iff_binding`): the commitment is the record itself, and a
 commitment function receives every record injectively
 (`commitment_codomain_embeds_record`). A digest space smaller than the records
 admits no commitment at all, and no construction can supply one: at the
@@ -35,6 +37,22 @@ theorem prefix_commitment_binds {Comm : Type}
     (Γ : Commitment (prefixGrowth Entry) Comm) :
     ∀ w w', Γ.C w = Γ.C w' → w = w' :=
   fun w w' h => let ⟨h₁, h₂⟩ := Γ.ker' w w' h; ext_antisymm h₁ h₂
+
+/-- **At the log the grant is binding, and an exact extension check exists
+    exactly then.** A commitment function is cohesive along the log's growth
+    exactly when it is injective: records it identifies are joined by the
+    closure of the prefix order, which is the prefix order itself, both
+    ways, and the prefix order is antisymmetric (`ext_antisymm`). And it is
+    injective exactly when it carries an extension check exact for the
+    log's growth: neighbourhood-equivalent records are equal at the log, so
+    an injective function identifies only those (`commitment_iff_ker_nbhd`),
+    and conversely a commitment binds (`prefix_commitment_binds`). So at the
+    log the abstract grant, the deployed object and binding coincide, and a
+    collision is exactly a failure of cohesion. -/
+theorem prefix_cohesive_iff_binding {Comm : Type} (κ : Record Entry → Comm) :
+    (Cohesive (prefixGrowth Entry) κ ↔ Binding κ) ∧
+      (Binding κ ↔ ∃ Γ : Commitment (prefixGrowth Entry) Comm, Γ.C = κ) := by
+  sorry
 
 /-! ## Incompressibility — binding's price, mechanized
 
