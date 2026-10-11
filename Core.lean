@@ -89,13 +89,18 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.Owes` — the trust a claim owes, one party per condition
   (`Owes`), and the least design over a domain's recordable facts
   (`record_all_least_owed`).
-* `Core.Owed.NonCrossing` — the eight settings, each line with only its own
-  premises (`non_crossing`), and read as one law, a claim verifies at a
-  setting exactly when it meets every condition live there
-  (`verdictAt_iff_live`); trust owed read off them (`owes_iff_setting`);
-  the three conditions as a sufficient statistic (`verdicts_iff_profile`); and
-  the faces of a failure (`determination_face`, `stratum_face`,
-  `growth_face`).
+* `Core.Owed.NonCrossing` — the representation theorem: the eight settings,
+  each line with only its own premises (`non_crossing`), read as one law, a
+  claim verifies at a setting exactly when it meets every condition live
+  there (`verdictAt_iff_live`), with the commitment no fourth parameter
+  (`verdictAt_commitment_invariant`); trust owed read off them
+  (`owes_iff_setting`), the duality (`verdictAt_iff_nothing_owed`,
+  `owes_iff_only_fails`, `verdictAt_iff_each_only`) and its locality
+  (`verdictAt_local`); the three conditions as a sufficient statistic
+  (`verdicts_iff_profile`); the local vectors, one claim's eight verdicts
+  (`LocalVector`, `localVector_iff`, `verdicts_local_sound`); Boolean rank
+  three (`three_cover`, `no_two_cover`, `three_cover_unique`); and the faces
+  of a failure (`determination_face`, `stratum_face`, `growth_face`).
 * `Core.Owed.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).

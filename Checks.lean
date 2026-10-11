@@ -47,7 +47,8 @@ Parts 1, 2, 3 and 5 of `Core` end with their running example, the log, in a
 module of their own named `AtTheLog`; part 4's forms at the log are read in
 part 6 (`Log.ListModel`). The checks below run last; each gate's module
 states its rule (`Checks.Laws`, `Checks.AxiomScan`, `Checks.Roots`,
-`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`).
+`Checks.ListsOnly`, `Checks.Directions`, `Checks.CorePath`,
+`Checks.Hypotheses`, `Checks.Tags`).
 
 ## The core path
 

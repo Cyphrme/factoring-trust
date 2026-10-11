@@ -39,8 +39,11 @@ the voucher's:
   pullback preserve and reflect it.
 * **The cube** (`Effective.Connectives`, `Effective.Profiles`): all eight
   profiles occur, the profile is a minimal sufficient statistic of
-  verification, and the connective rule over profiles is optimal with no
-  rule exact.
+  verification, every live pattern is some claim's so that the lines of the
+  representation theorem are the complete theory of a claim's verdicts
+  (`verdicts_complete`), each parameter moves a verdict
+  (`each_parameter_moves`), and the connective rule over profiles is optimal
+  with no rule exact.
 * **A language of the stratum** (`Effective.Language`): a deep-embedded
   language of folds and tests, whose atoms earn certifiability by form, and
   the running examples written in it with their calculated types; and a

@@ -131,8 +131,9 @@ maps its modules.
   conditions, the characterization), `Core/Parameters/` (why the model is
   what it is, opening with the component table in
   `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
-  connectives), `Core/Owed/` (trust owed, the representation theorem and its
-  duality and locality, design reduction, repairs, and the calculus), and
+  connectives), `Core/Owed/` (trust owed, the representation theorem with its
+  commitment invariance, duality, locality, local vectors and rank three,
+  design reduction, repairs, and the calculus), and
   `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
   5 close with their running example, the log, in a module named
   `AtTheLog`.
@@ -154,7 +155,9 @@ maps its modules.
   `Checks/ListsOnly.lean` (the list model stays at the log),
   `Checks/Directions.lean` (which way the proofs run), and
   `Checks/CorePath.lean` (the modules the headline rests on, named in the
-  front matter).
+  front matter), `Checks/Hypotheses.lean` (every flagship hypothesis
+  classified) and `Checks/Tags.lean` (every flagship tagged by layer and
+  role).
 - `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
   tools in `docs/paper/tools/`.
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
