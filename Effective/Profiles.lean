@@ -16,13 +16,14 @@ improved, and no rule from the parts' profiles is exact.
 Nothing here is a new component of the model. The part takes the computable
 stratum as the setting's value, an alphabet that can name programs
 (`Denumerable Entry`) and two contexts, and reads part 4's statements there.
-What it adds is that the three conditions are independent: all eight
-profiles occur (`cube_realized`), so none of the three can be dropped, and
-with part 4's `Factoring.verdicts_iff_profile` the profile, whose complement
-is the trust owed, is a minimal sufficient statistic of verification
-(`profile_minimal_sufficient`), and the lines of the representation theorem
-(`non_crossing`) are the complete theory of a claim's verdicts
-(`verdicts_complete`).
+What it adds is the image of the representation. All eight profiles occur
+(`cube_realized`), so the verdict vectors are exactly the local vectors
+(`completeness`) and none of the three conditions can be dropped. With
+part 4's faithfulness (`Factoring.verdicts_iff_profile`) the profile, whose
+complement is the trust owed, is a minimal sufficient statistic of
+verification (`profile_minimal_sufficient`), and the lines of the
+representation theorem (`non_crossing`) are the complete theory of a
+claim's verdicts (`verdicts_complete`).
 
 ## Certifiability is derived
 
@@ -47,7 +48,21 @@ two bits.
 
 ## The verdict patterns
 
-A claim's verdict pattern is the live pattern of its profile, and a profile is read off its live pattern at the three single-condition settings (`Factoring.localVector_iff`), so a claim's eight verdicts and its profile determine each other (`Factoring.verdicts_iff_profile`). Every live pattern is some claim's (`cube_realized`) and every claim's pattern is a live pattern (`Factoring.verdictVector_eq_live`), so the patterns are exactly the local vectors (`completeness`), and a Boolean statement about the patterns holds of every claim exactly when it holds of every profile (`verdicts_complete`). Each single-failure profile occurs (`owedBits_only`, through `owedBits`, a claim's trust owed as bits on `Factor`); that is the hypothesis of `Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`, `three_cover_unique`), met here. Read at the settings, the same claims show that each parameter moves a verdict: the claim owing only `k` verifies at the trivial setting and fails once only `k`'s parameter changes (`each_parameter_moves`).
+A claim's verdict pattern is the live pattern of its profile
+(`Factoring.verdictVector_eq_live`), and a profile is read off its live
+pattern at the three single-condition settings (`Factoring.localVector_iff`),
+so a claim's eight verdicts and its profile determine each other
+(`Factoring.verdicts_iff_profile`). Every live pattern is some claim's
+(`cube_realized`), so the patterns are exactly the local vectors
+(`completeness`), and a Boolean statement about the patterns holds of every
+claim exactly when it holds of every profile (`verdicts_complete`). Each
+single-failure profile occurs (`owedBits_only`, through `owedBits`, a
+claim's trust owed as bits on `Factor`); that is the hypothesis of
+`Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`,
+`three_cover_unique`), met here. Read at the settings, the same claims show
+that each parameter moves a verdict: the claim owing only `k` verifies at
+the trivial setting and fails once only `k`'s parameter changes
+(`each_parameter_moves`).
 
 ## The rule is optimal, and no rule is exact
 
@@ -394,7 +409,7 @@ theorem profile_minimal_sufficient :
   cases a <;> cases b <;> cases c <;> assumption
 
 /-- The verdict on `φ` at a setting (`Factoring.verdictAt`), at the computable
-    stratum over the log with the identity commitment. -/
+    stratum over the log with the identity commitment function. -/
 def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
   verdictAt (S := computable) (prefixGrowth Entry)
       (idCommitment (Entry := Entry)).C
@@ -402,8 +417,9 @@ def verdict (s : Setting) (φ : Claim Entry Bool) : Prop :=
 
 /-- **A claim verifies at a setting exactly when no condition live there
     fails**: the representation theorem's verdict form
-    (`Factoring.verdictAt_iff_live`) at the computable stratum, whose
-    premises the identity commitment meets at every setting. -/
+    (`Factoring.verdictAt_iff_live`) at the computable stratum, where the
+    identity commitment function, binding and computed, meets every
+    setting's premises (`Factoring.Setting.premises_of_full`). -/
 theorem verdict_iff_live (s : Setting) (φ : Claim Entry Bool) :
     verdict s φ ↔
       ((s.hidden = true → Determined φ) ∧
