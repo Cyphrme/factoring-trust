@@ -200,7 +200,8 @@ def halves : Array Halves :=
     -- Necessity reads certifiability and monotonicity off the verifier
     -- (`Verifiable.certifiable`, `Verifiable.monotone`); sufficiency builds
     -- the pullback verifier (`verifiable_of_pullback`).
-    { decl := ``Factoring.verifiable_iff_pullback, mp := #["Endurance"], mpr := suff },
+    { decl := ``Factoring.verifiable_iff_pullback, mp := #["Determination", "Endurance"],
+      mpr := suff },
     { decl := ``Factoring.verifiable_iff_certifiable_monotone, mp := legs, mpr := suff },
     { decl := ``Factoring.characterization_cohesive, mp := legs, mpr := suff },
     -- At the oracle the necessity half reads determination and
