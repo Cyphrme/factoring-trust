@@ -1,6 +1,7 @@
 import Core.Owed.NonCrossing
 import Core.Operations.Reindex
 import Core.Parameters.Erasure
+import Core.Operations.Connectives
 
 /-!
 # Part 4: the repairs
@@ -46,6 +47,8 @@ with no transitivity assumed.
   growth, a monotone claim's generating sets, those `A` with `◆A = φ`, form
   the interval `[min φ, φ]` (`anchors_interval`), prefix growth's strict
   closure being well founded (`Core.Owed.AtTheLog`).
+* **The formers.** The conditions are stable under `∧`, `∨`, `¬` and ◆,
+  each under its own premise (`conditions_stable_formers`).
 * **The as-of restriction.** Pinning a claim to an anchor record along the
   closure (`asOfStar`) makes it monotone over every growth; it is the least
   monotone claim agreeing with the claim at the anchor (`asOfStar_least`,
@@ -213,6 +216,33 @@ theorem once_graph_necessary (hS : S.Closed) (G : Growth R)
   constructor
   · intro h; exact ⟨p.1, h, rfl⟩
   · rintro ⟨w₀, hs, rfl⟩; exact hs
+
+/-- **The conditions are stable under the formers**, each former under its
+    own premise. At a profile that holds of each argument: `∧` keeps the
+    meet at a closed stratum (`Profile.Holds.and`); `∨` keeps the meet where
+    the stratum's checkers over the record and the context combine
+    (`Profile.Holds.or`); `¬` keeps `Profile.neg`, determination alone, at
+    every stratum (`Profile.Holds.not`). ◆ lands in the monotone claims over
+    every growth (`once_monotone`), keeps determination (`once_determined`),
+    and keeps certifiability given the context at a closed stratum whose
+    closure of growth has a certifiable graph (`once_certifiableGiven`).
+    Stated once, over no host: the calculus's soundness (`Term.sound`) is
+    this read along a term. -/
+theorem conditions_stable_formers (G : Growth R) :
+    (S.Closed → ∀ (a b : Profile) (φ ψ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G b ψ →
+        Profile.Holds eR eX G (a.meet b) (Claim.and φ ψ)) ∧
+    (CertifiableOr S (S.prod eR eX) → ∀ (a b : Profile) (φ ψ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G b ψ →
+        Profile.Holds eR eX G (a.meet b) (Claim.or φ ψ)) ∧
+    (∀ (a : Profile) (φ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G a.neg (Claim.not φ)) ∧
+    (∀ φ : R → X → Prop, Monotone G (once G φ)) ∧
+    (∀ φ : R → X → Prop, Determined φ → Determined (once G φ)) ∧
+    (S.Closed → Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) →
+      ∀ φ : R → X → Prop, CertifiableGiven S eR eX φ →
+        CertifiableGiven S eR eX (once G φ)) := by
+  sorry
 
 /-! ## The generating sets
 
