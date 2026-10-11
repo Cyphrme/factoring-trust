@@ -448,8 +448,9 @@ theorem discrete_star_iff {w w' : R} : (discrete R).star w w' ↔ w = w' := by
     cohesive along the discrete growth exactly when it is injective: the
     closure of the discrete growth is equality (`discrete_star_iff`), so
     records it identifies are joined by that closure exactly when they are
-    equal. The first grant is thus one condition at both reaches, cohesion
-    along the reach, which at equality is binding. Read at `discrete R`,
+    equal. Cohesion is thus one condition at both reaches, and at equality
+    it is binding, the first grant at the frozen record; along growth the
+    first grant supplies it (`Commitment.ker'`). Read at `discrete R`,
     `characterization_cohesive` is the snapshot leg over a binding
     commitment function, and `oracle_cohesive_iff` is Incompressibility at
     the frozen record: over a context with a value, every determined claim
