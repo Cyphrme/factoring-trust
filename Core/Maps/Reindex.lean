@@ -167,7 +167,7 @@ component and takes none as given beyond parts 1 and 2. Carrying is part 3's
 two operations on claims: reindexing along a map of records (Conservation,
 this module) and existential image along a relation (Image,
 `Core.Maps.Image`). Equivocation is a claim reindexed along a pair of
-growth maps (`Core.Carrying.Equivocation`).
+growth maps (`Log.Equivocation`).
 
 ## Conservation
 
@@ -185,7 +185,7 @@ stability under reindexing along `r` and along `s`:
 
 The log's coproduct alphabet, a record of entries extended with entries of
 new kinds and the erasure of those, is the example
-(`Core.Carrying.AtTheLog`).
+(`Core.Maps.AtTheLog`).
 -/
 
 section Conservation

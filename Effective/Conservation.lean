@@ -4,7 +4,7 @@ import Effective.Computable
 # Effective.Conservation — the certifiability clause of Conservation
 
 Conservation says a neutral extension neither cures nor creates the trust a
-claim owes. `Core.Carrying.AtTheLog` states the extension as the coproduct
+claim owes. `Core.Maps.AtTheLog` states the extension as the coproduct
 alphabet `EntryR ⊕ New` and the neutral move as the erasure pullback
 `erasurePullback EntryR New φ = φ ∘ π`, where `π` strips the new entries, and
 proves that the pullback preserves and reflects determination and

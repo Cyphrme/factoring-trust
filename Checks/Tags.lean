@@ -125,16 +125,10 @@ def rankOfPath (m : Name) : Option Rank :=
   | _ => none
 
 /-- Each module still at its old path, with the module the move takes it
-    to (the build plan's target tree). `Core.Carrying.AtTheLog` splits
-    between `Core.Maps.AtTheLog` and `Log.Equivocation`, and is ranked by
-    the higher. -/
+    to (the build plan's target tree). -/
 def destinations : Array (Name × Name) := #[
   (`Core.Owed.Owes, `Core.Foundation.Representation),
-  (`Core.Owed.NonCrossing, `Core.Foundation.Representation),
-  (`Core.Operations.AtTheLog, `Core.Maps.AtTheLog),
-  (`Core.Owed.AtTheLog, `Core.Maps.AtTheLog),
-  (`Core.Carrying.Equivocation, `Log.Equivocation),
-  (`Core.Carrying.AtTheLog, `Log.Equivocation)]
+  (`Core.Owed.NonCrossing, `Core.Foundation.Representation)]
 
 /-- Where module `m` belongs: its destination, or itself once moved. -/
 def destination (m : Name) : Name :=

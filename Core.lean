@@ -8,17 +8,13 @@ import Core.Given.AtTheLog
 import Core.Maps.Reindex
 import Core.Maps.Design
 import Core.Maps.Formers
-import Core.Operations.AtTheLog
+import Core.Maps.AtTheLog
 import Core.Owed.Owes
 import Core.Owed.NonCrossing
 import Core.Maps.DesignReduction
 import Core.Maps.Exits
-import Core.Owed.AtTheLog
 import Core.Maps.Calculus
-import Core.Maps.Reindex
 import Core.Maps.Image
-import Core.Carrying.Equivocation
-import Core.Carrying.AtTheLog
 
 /-!
 # Core — the model and its general results, Mathlib-free
@@ -93,7 +89,7 @@ Part 3, what happens to a claim under operations:
   (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
   (`and_det_summary_injective`); `CertifiableOr` from verifier predicates
   closed under `∨` (`certifiableOr_of_decOr`).
-* `Core.Operations.AtTheLog` — the constant and empty claims, and
+* `Core.Maps.AtTheLog` — the constant and empty claims, and
   contamination on overlap.
 
 Part 4, when verification fails, whom must you trust:
@@ -129,7 +125,7 @@ Part 4, when verification fails, whom must you trust:
   (`asOf_joint_monotone`); a claim is certifiable from the record and
   monotone exactly when it is ◆ of a claim certifiable from the record
   (`cert_mono_eq_once`); and Refutation's fact half (`refuted_verifiable`).
-* `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
+* `Core.Maps.AtTheLog` — prefix growth's strict closure is well founded
   (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
   (`log_anchors_interval`).
 * `Core.Maps.Calculus` — terms over a host's atoms, their types
@@ -147,11 +143,11 @@ Part 5, what happens when a claim is carried to another record:
   (`forced_of_readsLift`), monotone over growth that erases nothing, with its
   schemes and chains (`LiftChain.verifierOf_spec`,
   `LiftChain.andScheme_enduringSound`, `enduringScheme_imageSound_iff`).
-* `Core.Carrying.Equivocation` — two views along a pair of growth maps:
+* `Log.Equivocation` — two views along a pair of growth maps:
   agreement from one view is undetermined
   (`oneView_agreement_undetermined`), and disagreement is monotone
   (`divergence_monotone`).
-* `Core.Carrying.AtTheLog` — the coproduct alphabet and its erasure, the
+* `Core.Maps.AtTheLog` — the coproduct alphabet and its erasure, the
   negated lift, and the split and joint views of one log.
 
 The log's results at the oracle stratum are in the `Log` library

@@ -24,7 +24,7 @@ lift is monotone there for every ψ (`lift_monotone`, through
 `positive_presence_monotone`). It is determined for free (`lift_determined`).
 As an existential image it distributes over `∧` one way only (`lift_and_imp`,
 `lift_and_not_of_and`), and its negation is not monotone (at the log,
-`Core.Carrying.AtTheLog`).
+`Core.Maps.AtTheLog`).
 
 ## Reading the lift
 

@@ -46,7 +46,7 @@ with no transitivity assumed.
   that cannot be dropped (`once_graph_necessary`). Over well-founded strict
   growth, a monotone claim's generating sets, those `A` with `◆A = φ`, form
   the interval `[min φ, φ]` (`anchors_interval`), prefix growth's strict
-  closure being well founded (`Core.Owed.AtTheLog`).
+  closure being well founded (`Core.Maps.AtTheLog`).
 * **The formers.** The conditions are stable under `∧`, `∨`, `¬` and ◆,
   each under its own premise (`conditions_stable_formers`).
 * **The as-of restriction.** Pinning a claim to an anchor record along the
@@ -258,7 +258,7 @@ the generating sets form the interval `[min φ, φ]` (`anchors_interval`): `φ`
 itself is the greatest (◆ of a claim can never exceed it), and the minimal
 records the least (dropping any of them loses a record ◆ must still cover).
 Prefix growth's strict closure is well founded, by the record's length
-(`prefix_strict_wf`, `Core.Owed.AtTheLog`). -/
+(`prefix_strict_wf`, `Core.Maps.AtTheLog`). -/
 
 /-- The minimal records of `φ`: those no strictly earlier record satisfies
     `φ` below (in the same context). -/

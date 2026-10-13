@@ -1,4 +1,5 @@
 import Log.ListModel
+import Log.Equivocation
 import Log.Fold
 import Log.Witnesses
 import Log.QueryProof

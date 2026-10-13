@@ -1,4 +1,5 @@
 import Core
+import Log.Equivocation
 
 /-!
 # Log, the list model
@@ -197,7 +198,7 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     case-splitting principle, and no equality decision procedure derivable from
     its own declaration alone. So `[DecidableEq Entry]` is never manufactured
     *for the abstract parameter itself*; the joint-record witnesses
-    (`Core.Carrying.AtTheLog`) discharge it only by committing to a concrete
+    (`Core.Maps.AtTheLog`) discharge it only by committing to a concrete
     representation (`Bool`), not by deriving it from `Entry` in general.
     Taking decidability as an explicit hypothesis, as here, is what keeps the
     lemma general over whichever `Entry` a caller supplies: the hypothesis is
