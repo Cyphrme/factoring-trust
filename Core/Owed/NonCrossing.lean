@@ -1092,9 +1092,11 @@ theorem verdict_laws_iff_image (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
 /-- **The factoring is forced.** At every fully admissible instance, any
     assignment `τ'` of owed conditions to claims that represents the
     verdicts, a claim verifying at a setting exactly when it owes nothing
-    live there, is the trust owed: read `τ'`'s representation at the setting
-    where only `k` is live (admissible, by `Setting.premises_of_full`), and
-    `owes_iff_only_fails` reads the trust owed off the same setting. So the
+    live there, is the trust owed: the model's verdicts are local
+    (`verdictAt_local`, admissible by `Setting.premises_of_full`), so
+    locality's uniqueness (`Local.represents_unique`) makes `τ'` the failure
+    at the setting where only `k` is live, and `owes_iff_only_fails` reads
+    the trust owed off the same setting. So the
     three conditions are the only classes whose meets give the verdicts at
     the model's settings. -/
 theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
@@ -1105,14 +1107,19 @@ theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (τ' : (R → X → Prop) → Factor → Prop)
     (hτ : ∀ s φ, verdictAt G κ eC eX s φ ↔ ∀ k, s.liveAt k = true → ¬ τ' φ k)
     (φ : R → X → Prop) (k : Factor) :
-    τ' φ k ↔ Owes S eR eX G φ k := by
-  have hp := Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX
-    (Setting.only k)
-  rw [owes_iff_only_fails G κ eR eC eX k hp φ, hτ]
-  refine ⟨fun h hall => hall k (by cases k <;> rfl) h, fun h => ?_⟩
-  refine Classical.byContradiction fun hn => h fun j hj hτj => ?_
-  cases k <;> cases j <;> simp [Setting.only, Setting.liveAt] at hj <;>
-    exact hn hτj
+    τ' φ k ↔ Owes S eR eX G φ k :=
+  (Local.represents_unique
+      (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
+        verdictAt G κ eC eX (Setting.ofPred S') φ) τ'
+      (fun S' φ => (hτ (Setting.ofPred S') φ).trans
+        ⟨fun h j hj => h j ((Setting.liveAt_ofPred S' j).mp hj),
+          fun h j hj => h j ((Setting.liveAt_ofPred S' j).mpr hj)⟩) φ k).trans
+    ((show ¬ verdictAt G κ eC eX (Setting.ofPred (· = k)) φ ↔
+          ¬ verdictAt G κ eC eX (Setting.only k) φ by
+        rw [Setting.only_eq_ofPred]).trans
+      (owes_iff_only_fails G κ eR eC eX k
+        (Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX
+          (Setting.only k)) φ).symm)
 
 /-! ## Boolean rank three: the failure relation's cover
 
