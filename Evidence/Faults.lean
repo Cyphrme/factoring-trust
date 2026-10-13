@@ -199,16 +199,6 @@ theorem sealedB_iff (open_ : Label → Bool) (hopen : ∀ x, open_ x = true ↔ 
       · rfl
       · obtain ⟨l, hl⟩ := (hopen _).mp ho; rw [h l] at hl; exact absurd hl Bool.false_ne_true
 
-/-- A finite falsifier list is one coherent decider: emptiness of the
-    falsifier list agrees with the existential `refutes` channel it
-    stands for, so a listing domain gets `sealedB_iff`'s coherence
-    obligation for free. -/
-theorem falsifiers_open_iff [DecidableEq Label] (falsifiers : Label → List Label) (x : Label) :
-    (!(falsifiers x).isEmpty) = true ↔ ∃ l, decide (l ∈ falsifiers x) = true := by
-  cases h : falsifiers x with
-  | nil => simp
-  | cons a t => simp
-
 /-- Collisions are not local: two clean root sets whose union is
     shadowed. -/
 theorem collision_not_union_closed :
