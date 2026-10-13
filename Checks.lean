@@ -1351,6 +1351,17 @@ info: 'Factoring.stratum_face' does not depend on any axioms
 #guard_msgs in
 #flagship Factoring.stratum_face
 
+/--
+info: @Factoring.absenceClaim_not_monotone : ∀ {Entry Context : Type} (e :
+  Entry) [Nonempty Context],
+  ¬Factoring.Monotone (Factoring.prefixGrowth Entry) (Factoring.absenceClaim
+    Context e)
+---
+info: 'Factoring.absenceClaim_not_monotone' depends on axioms: [propext]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.absenceClaim_not_monotone
+
 /-! ### The given (rank 1): what must the commitment function and the growth be?
 
 Cohesion and Incompressibility, the deployed commitment, and Erasure
@@ -2123,6 +2134,22 @@ info: 'Factoring.record_more_gains' does not depend on any axioms
 #flagship Factoring.record_more_gains
 
 /--
+info: @Factoring.record_more_keeps_certifiable : ∀ {R X D D' : Type} {S :
+  Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eD : S.Enc D} {eD' : S.Enc D'} {o : R → X → D} {o' : R
+      → X → D'} (f : R × D' → D),
+      S.Fn (S.prod eR eD') eD f →
+        (∀ (w : R) (ξ : X), o w ξ = f (w, o' w ξ)) →
+          ∀ {φ : R → X → Prop}, Factoring.CertifiableUnder S eR eD o φ →
+            Factoring.CertifiableUnder S eR eD' o' φ
+---
+info: 'Factoring.record_more_keeps_certifiable' does not depend on any axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.record_more_keeps_certifiable
+
+/--
 info: @Factoring.record_all_least_owed : ∀ {R X D : Type} {S :
   Factoring.Stratum} (G : Factoring.Growth R) {A : Type}
   {eR : S.Enc R} {eX : S.Enc X} (rec : R → X → A) (d : R × A → D) (φ : R → X
@@ -2169,6 +2196,30 @@ info: 'Factoring.owes_witness_iff' depends on axioms: [propext]
 -/
 #guard_msgs in
 #flagship Factoring.owes_witness_iff
+
+/--
+info: @Factoring.certifiableUnder_iff_factors : ∀ {R X D : Type} {S :
+  Factoring.Stratum} {eR : S.Enc R} {eD : S.Enc D}
+  {o : R → X → D} {φ : R → X → Prop},
+  Factoring.CertifiableUnder S eR eD o φ ↔ ∃ ψ, Factoring.Factors o φ ψ ∧
+    Factoring.Certifiable S (S.prod eR eD) ψ
+---
+info: 'Factoring.certifiableUnder_iff_factors' does not depend on any axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.certifiableUnder_iff_factors
+
+/--
+info: @Factoring.monotone_design_iff : ∀ {R X D : Type} {G :
+  Factoring.Growth R} {o : R → X → D} {φ : R → X → Prop}
+  {ψ : R × D → Unit → Prop},
+  Factoring.Factors o φ ψ → (Factoring.Monotone (Factoring.designGrowth G o)
+    ψ ↔ Factoring.Monotone G φ)
+---
+info: 'Factoring.monotone_design_iff' does not depend on any axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.monotone_design_iff
 
 /--
 info: @Factoring.forced_of_readsLift : ∀ {EA EB CommA : Type} (embed : CommA → EB),
@@ -2255,6 +2306,31 @@ info: 'Factoring.log_anchors_interval' depends on axioms: [propext, Classical.ch
 -/
 #guard_msgs in
 #flagship Factoring.log_anchors_interval
+
+/--
+info: @Factoring.erasurePullback_determined_iff : ∀ {Context : Type} (EntryR
+  New : Type) {φ : Factoring.Claim EntryR Context},
+  Factoring.Determined (Factoring.erasurePullback EntryR New φ) ↔
+    Factoring.Determined φ
+---
+info: 'Factoring.erasurePullback_determined_iff' depends on axioms:
+  [propext, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.erasurePullback_determined_iff
+
+/--
+info: @Factoring.erasurePullback_monotone_iff : ∀ {Context : Type} (EntryR
+  New : Type) {φ : Factoring.Claim EntryR Context},
+  Factoring.Monotone (Factoring.prefixGrowth (Factoring.EntryR' EntryR New))
+    (Factoring.erasurePullback EntryR New φ) ↔
+    Factoring.Monotone (Factoring.prefixGrowth EntryR) φ
+---
+info: 'Factoring.erasurePullback_monotone_iff' depends on axioms: [propext,
+  Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.erasurePullback_monotone_iff
 
 /-! ### The structures (rank 3): the log, and its small certificates -/
 
@@ -2413,6 +2489,17 @@ info: 'Log.eon_trilemma_impossibility' does not depend on any axioms
 -/
 #guard_msgs (whitespace := lax) in
 #flagship Log.eon_trilemma_impossibility
+
+/--
+info: @Log.Witnesses.exists_undetermined_monotone : ∀ {Entry Context : Type},
+  (∃ ξ ξ', ξ ≠ ξ') → ∃ φ, ¬Factoring.Determined φ ∧ Factoring.Monotone
+    (Factoring.prefixGrowth Entry) φ
+---
+info: 'Log.Witnesses.exists_undetermined_monotone' does not depend on any
+  axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Log.Witnesses.exists_undetermined_monotone
 
 /--
 info: @Log.Calculus.FAtom.given_sound : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
@@ -3144,6 +3231,45 @@ info: 'Evidence.grades_coarsest' depends on axioms: [propext]
 #flagship Evidence.grades_coarsest
 
 /--
+info: @Evidence.readable_iff : ∀ {α γ : Type} (g : α → γ) (P : α → Bool),
+  (∃ h, ∀ (a : α), P a = h (g a)) ↔ ∀ (a b : α), g a = g b → P a = P b
+---
+info: 'Evidence.readable_iff' depends on axioms: [propext, Classical.choice,
+  Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.readable_iff
+
+/--
+info: Evidence.corroboration_not_graded : Evidence.classify (fun x ↦ true)
+  (fun x ↦ ()) (fun x ↦ false)
+      { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦
+        true } [Evidence.Item.vouch () 1 ()]
+      (Evidence.Node.derived 1 () []) =
+    Evidence.Bucket.vouched ∧
+  Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
+        { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦
+          true }
+        [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1]
+          (Evidence.Node.derived 1 () []) =
+      Evidence.Bucket.vouched ∧
+    Evidence.corroborated { admittedCorroborator := fun x ↦ true,
+      admittedVoucher := fun x ↦ true }
+          [Evidence.Item.vouch () 1 ()] (Evidence.Node.derived 1 () []) =
+        false ∧
+      Evidence.corroborated { admittedCorroborator := fun x ↦ true,
+        admittedVoucher := fun x ↦ true }
+          [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1]
+            (Evidence.Node.derived 1 () []) =
+        true
+---
+info: 'Evidence.corroboration_not_graded' depends on axioms: [propext,
+  Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.corroboration_not_graded
+
+/--
 info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
   (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Evidence.Policy Signer),
   Factoring.Monotone (Factoring.inclGrowth (Evidence.Item Signer Label))
@@ -3196,6 +3322,22 @@ info: 'Evidence.distance_eq_card_established' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #flagship Evidence.distance_eq_card_established
+
+/--
+info: @Evidence.standsOnSeeds_subset_provenanceThreshold : ∀ {Payload Label
+  Signer : Type} [inst : DecidableEq Label]
+  (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk :
+    Payload → Bool) (P : Evidence.Policy Signer)
+  (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node
+    Payload)),
+  Evidence.StandsOnSeeds wellFormed labelOf closureOk P σ as →
+    Evidence.ProvenanceThreshold wellFormed labelOf P σ as
+---
+info: 'Evidence.standsOnSeeds_subset_provenanceThreshold' depends on axioms:
+  [propext, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.standsOnSeeds_subset_provenanceThreshold
 
 /--
 info: @Evidence.seed_mem_openSurface : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
@@ -3302,9 +3444,12 @@ info: 'Evidence.provenanceThreshold_not_hereditary' depends on axioms: [propext,
 #flagship Evidence.provenanceThreshold_not_hereditary
 
 /--
-info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
-  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label) (as : List (Evidence.Node Payload)),
+info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type}
+  [inst : DecidableEq Label]
+  [inst_1 : DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf :
+    Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label)
+    (as : List (Evidence.Node Payload)),
   (∀ m ∈ Evidence.openSurface wellFormed labelOf closureOk P σ as,
       m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as ∨
         m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as ∨
@@ -3312,17 +3457,24 @@ info: @Evidence.openSurface_partition : ∀ {Payload Label Signer : Type} [inst 
     ((∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as,
           m ∉ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as) ∧
         (∀ m ∈ Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as,
-            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
+            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ
+              as) ∧
           ∀ m ∈ Evidence.surfaceVouched wellFormed labelOf closureOk P σ as,
-            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-      Evidence.card (Evidence.openSurface wellFormed labelOf closureOk P σ as) =
-        Evidence.card (Evidence.surfaceSeeds wellFormed labelOf closureOk P σ as) +
-            Evidence.card (Evidence.surfaceVouched wellFormed labelOf closureOk P σ as) +
-          Evidence.card (Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ as)
+            m ∉ Evidence.surfaceAnonymous wellFormed labelOf closureOk P σ
+              as) ∧
+      Evidence.card (Evidence.openSurface wellFormed labelOf closureOk P σ
+        as) =
+        Evidence.card (Evidence.surfaceSeeds wellFormed labelOf closureOk P
+          σ as) +
+            Evidence.card (Evidence.surfaceVouched wellFormed labelOf
+              closureOk P σ as) +
+          Evidence.card (Evidence.surfaceAnonymous wellFormed labelOf
+            closureOk P σ as)
 ---
-info: 'Evidence.openSurface_partition' depends on axioms: [propext, Quot.sound]
+info: 'Evidence.openSurface_partition' depends on axioms: [propext,
+  Quot.sound]
 -/
-#guard_msgs in
+#guard_msgs (whitespace := lax) in
 #flagship Evidence.openSurface_partition
 
 /--
@@ -4204,6 +4356,22 @@ info: 'Effective.NonCertifiable.stuckClaim_not_certifiable' depends on axioms: [
 #flagship Effective.NonCertifiable.stuckClaim_not_certifiable
 
 /--
+info: @Effective.NonCertifiable.stuckClaim_no_enduring_scheme : ∀ {Entry :
+  Type} [inst : Denumerable Entry] (Context : Type)
+  [Nonempty Context] {Comm : Type} [inst_2 : Primcodable Comm] (C :
+    Factoring.Record Entry → Comm),
+  Computable C →
+    ¬Factoring.Verifiable Effective.computable inferInstance C
+      (Factoring.prefixGrowth Entry).grow
+        (Effective.NonCertifiable.stuckClaim Context)
+---
+info: 'Effective.NonCertifiable.stuckClaim_no_enduring_scheme' depends on
+  axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Effective.NonCertifiable.stuckClaim_no_enduring_scheme
+
+/--
 info: @Effective.NonCertifiable.provable_certifiable : ∀ {Entry : Type} [inst : Primcodable Entry] (Prf : ℕ → Entry → Prop),
   (ComputablePred fun q ↦ Prf q.1 q.2) →
     ∀ (Context : Type), Factoring.Certifiable Effective.computable inferInstance fun w x ↦ ∃ e ∈ w, ∃ p, Prf p e
@@ -4314,6 +4482,40 @@ info: 'Effective.Language.typing_least' depends on axioms: [propext,
 -/
 #guard_msgs (whitespace := lax) in
 #flagship Effective.Language.typing_least
+
+/--
+info: Effective.Language.typing_least_eq : ∀ (rAnd rOr : Factoring.Profile →
+  Factoring.Profile → Factoring.Profile)
+  (rNot rOnce : Factoring.Profile → Factoring.Profile),
+  (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+      Effective.Profiles.Holds a φ →
+        Effective.Profiles.Holds b ψ → Effective.Profiles.Holds (rAnd a b)
+          (Factoring.Claim.and φ ψ)) →
+    (∀ (a b : Factoring.Profile) (φ ψ : Factoring.Claim (ℕ ⊕ ℕ) (Bool ×
+      Bool)),
+        Effective.Profiles.Holds a φ →
+          Effective.Profiles.Holds b ψ → Effective.Profiles.Holds (rOr a b)
+            (Factoring.Claim.or φ ψ)) →
+      (∀ (a : Factoring.Profile) (φ : Factoring.Claim (ℕ ⊕ ℕ) (Bool × Bool)),
+          Effective.Profiles.Holds a φ → Effective.Profiles.Holds (rNot a)
+            (Factoring.Claim.not φ)) →
+        (∀ (a : Factoring.Profile) (φ : Factoring.Claim (ℕ ⊕ ℕ) (Bool ×
+          Bool)),
+            Effective.Profiles.Holds a φ →
+              Effective.Profiles.Holds (rOnce a) (Factoring.once
+                (Factoring.prefixGrowth (ℕ ⊕ ℕ)) φ)) →
+          (∀ (t : Factoring.Term Effective.Language.forcedHost),
+              t.ty.le (Factoring.Term.foldTy Log.Calculus.FAtom.kind rAnd
+                rOr rNot rOnce t)) →
+            ∀ (t : Factoring.Term Effective.Language.forcedHost),
+              Factoring.Term.foldTy Log.Calculus.FAtom.kind rAnd rOr rNot
+                rOnce t = t.ty
+---
+info: 'Effective.Language.typing_least_eq' depends on axioms: [propext,
+  Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Effective.Language.typing_least_eq
 
 /--
 info: Effective.Language.atom_form_best : ∀ (g : Log.Calculus.Form →
@@ -4589,6 +4791,7 @@ flagship_role Factoring.no_uniform_soundness_over_bool corollary
 flagship_role Factoring.no_uniform_soundness_finite corollary
 flagship_role Factoring.record_more_keeps «theorem»
 flagship_role Factoring.record_more_gains «theorem»
+flagship_role Factoring.record_more_keeps_certifiable «theorem»
 flagship_role Factoring.certifiable_iff_det_given_at «theorem»
 flagship_role Factoring.characterization_given «theorem»
 flagship_role Factoring.characterization_cohesive «theorem»
@@ -4628,7 +4831,7 @@ flagship_role Factoring.Local.represents «theorem»
 flagship_role Factoring.Local.of_represents «theorem»
 flagship_role Factoring.LocalOn.represents_unique «theorem»
 flagship_role Factoring.verdictAt_localOn corollary
-flagship_role Factoring.verdictAt_local «theorem»
+flagship_role Factoring.verdictAt_local corollary
 flagship_role Factoring.localVector_iff «theorem»
 flagship_role Factoring.three_cover «theorem»
 flagship_role Factoring.no_two_cover «theorem»
@@ -4640,8 +4843,11 @@ flagship_role Factoring.verdictVector_eq_live «theorem»
 flagship_role Factoring.determination_face «theorem»
 flagship_role Factoring.growth_face «theorem»
 flagship_role Factoring.stratum_face «theorem»
+flagship_role Factoring.absenceClaim_not_monotone realization
 flagship_role Factoring.design_oracle_Eq «theorem»
 flagship_role Factoring.owes_witness_iff «theorem»
+flagship_role Factoring.certifiableUnder_iff_factors «theorem»
+flagship_role Factoring.monotone_design_iff «theorem»
 flagship_role Factoring.repair_determination «theorem»
 flagship_role Factoring.repair_monotone «theorem»
 flagship_role Factoring.repair_certifiable «theorem»
@@ -4654,6 +4860,8 @@ flagship_role Factoring.prefix_strict_wf realization
 flagship_role Factoring.or_needed necessity
 flagship_role Factoring.anchors_interval «theorem»
 flagship_role Factoring.log_anchors_interval realization
+flagship_role Factoring.erasurePullback_determined_iff domain
+flagship_role Factoring.erasurePullback_monotone_iff domain
 flagship_role Factoring.cert_mono_eq_once «theorem»
 flagship_role Factoring.Term.sound «theorem»
 flagship_role Factoring.all_full «theorem»
@@ -4676,6 +4884,7 @@ flagship_role Log.endurance_construction realization
 flagship_role Log.endurance_iff_monotone realization
 flagship_role Log.determination_gate corollary
 flagship_role Log.eon_trilemma_impossibility realization
+flagship_role Log.Witnesses.exists_undetermined_monotone realization
 flagship_role Log.Indexed.isLocalHom_iff_fold «theorem»
 flagship_role Log.Indexed.leak_not_fold «theorem»
 flagship_role Log.Boundary.representation «theorem»
@@ -4732,9 +4941,12 @@ flagship_role Log.OffImage.windowScheme_not_imageSound necessity
 flagship_role Evidence.vouched_iff «theorem»
 flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
+flagship_role Evidence.readable_iff «theorem»
+flagship_role Evidence.corroboration_not_graded realization
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.reliedOnClaim_not_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
+flagship_role Evidence.standsOnSeeds_subset_provenanceThreshold «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.standsOnSeeds_iff_closed_or_seed «theorem»
 flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
@@ -4787,6 +4999,7 @@ flagship_role Effective.computable_closed realization
 flagship_role Effective.Connectives.computable_decOr realization
 flagship_role Effective.verifiable_iff_isOpen corollary
 flagship_role Effective.NonCertifiable.stuckClaim_not_certifiable «theorem»
+flagship_role Effective.NonCertifiable.stuckClaim_no_enduring_scheme domain
 flagship_role Effective.NonCertifiable.provable_certifiable «theorem»
 flagship_role Effective.NonCertifiable.no_sound_complete_prover «theorem»
 flagship_role Effective.Lifting.lift_snapshot_scheme_iff realization
@@ -4813,6 +5026,7 @@ flagship_role Effective.NormalForm.log_cert_mono_eq_once corollary
 flagship_role Effective.NormalForm.incl_cert_mono_eq_once corollary
 flagship_role Effective.Language.codeLang_complete realization
 flagship_role Effective.Language.typing_least «theorem»
+flagship_role Effective.Language.typing_least_eq corollary
 flagship_role Effective.Language.atom_form_best «theorem»
 flagship_role Effective.Language.exact_presentation_computable realization
 flagship_role Effective.Release.lemmaL_verifies domain
@@ -4828,22 +5042,23 @@ flagship_role Effective.NoBestRepair.no_greatest_below «theorem»
 flagship_role Effective.NoBestRepair.iInter_member_not_certifiable «theorem»
 
 /--
-info: foundation corollary: 3
+info: foundation corollary: 4
 foundation necessity: 1
-foundation realization: 1
-foundation theorem: 54
+foundation realization: 2
+foundation theorem: 53
 given corollary: 5
 given realization: 1
 given theorem: 22
 maps corollary: 2
+maps domain: 2
 maps necessity: 2
 maps realization: 2
-maps theorem: 38
-structures corollary: 15
-structures domain: 25
+maps theorem: 41
+structures corollary: 16
+structures domain: 26
 structures necessity: 4
-structures realization: 35
-structures theorem: 83
+structures realization: 37
+structures theorem: 86
 -/
 #guard_msgs in
 #tag_scan
@@ -4966,6 +5181,9 @@ register_premise Factoring.once_certifiableGiven hG necessary
   Factoring.once_graph_necessary
 register_hypothesis Factoring.ErasesNothing definitional
 register_hypothesis Factoring.Cover definitional
+-- A claim read at the designed record: the relation the design
+-- reduction is about.
+register_hypothesis Factoring.Factors definitional
 -- The bounded window scheme is not image-sound, so reading the lift is no
 -- free premise of Image.
 register_hypothesis Factoring.ReadsLift necessary
@@ -5101,7 +5319,7 @@ Factoring.Cohesive: 25 — Factoring.snapshot, Factoring.Cohesive.mono,
   Evidence.standsOnSeeds_verifiable, Effective.verifiable_iff_isOpen
 Factoring.Binding: 1 — Factoring.cohesive_of_binding; example
   Factoring.prefix_commitment_binds
-Factoring.Growth: 85 — Factoring.Verifiable.monotone,
+Factoring.Growth: 86 — Factoring.Verifiable.monotone,
   Factoring.writeOnce_iff, Factoring.enduringVerifier_sound,
   Factoring.enduringVerifier_accepts_iff,
   Factoring.enduringVerifier_accepts_iff_monotone,
@@ -5143,11 +5361,12 @@ Factoring.Growth: 85 — Factoring.Verifiable.monotone,
   Factoring.cert_mono_eq_once, Factoring.refuted_verifiable,
   Factoring.or_needed, Factoring.Term.sound, Factoring.all_full,
   Factoring.record_all_least_owed, Factoring.owesUnder_const_iff,
-  Factoring.owes_witness_iff, Factoring.LiftChain.andScheme_enduringSound,
+  Factoring.owes_witness_iff, Factoring.monotone_design_iff,
+  Factoring.LiftChain.andScheme_enduringSound,
   Factoring.enduringScheme_imageSound_iff,
   Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone,
   Factoring.divergence_monotone, Effective.characterization
-Factoring.Growth.refl: 85 — Factoring.Verifiable.monotone,
+Factoring.Growth.refl: 86 — Factoring.Verifiable.monotone,
   Factoring.writeOnce_iff, Factoring.enduringVerifier_sound,
   Factoring.enduringVerifier_accepts_iff,
   Factoring.enduringVerifier_accepts_iff_monotone,
@@ -5189,7 +5408,8 @@ Factoring.Growth.refl: 85 — Factoring.Verifiable.monotone,
   Factoring.cert_mono_eq_once, Factoring.refuted_verifiable,
   Factoring.or_needed, Factoring.Term.sound, Factoring.all_full,
   Factoring.record_all_least_owed, Factoring.owesUnder_const_iff,
-  Factoring.owes_witness_iff, Factoring.LiftChain.andScheme_enduringSound,
+  Factoring.owes_witness_iff, Factoring.monotone_design_iff,
+  Factoring.LiftChain.andScheme_enduringSound,
   Factoring.enduringScheme_imageSound_iff,
   Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone,
   Factoring.divergence_monotone, Effective.characterization
@@ -5276,7 +5496,7 @@ Factoring.Host: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.det_sound: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.given_sound: 2 — Factoring.Term.sound, Factoring.all_full
 Factoring.Host.mono_sound: 2 — Factoring.Term.sound, Factoring.all_full
-Factoring.Stratum.Closed: 32 — Factoring.Verifiable.certifiable,
+Factoring.Stratum.Closed: 33 — Factoring.Verifiable.certifiable,
   Factoring.snapshot, Factoring.factoring_forced,
   Factoring.certifiable_iff_det_given_at, Factoring.characterization_cohesive,
   Factoring.verifiable_iff_certifiable_monotone,
@@ -5289,12 +5509,12 @@ Factoring.Stratum.Closed: 32 — Factoring.Verifiable.certifiable,
   Factoring.conservation_certifiable_iff, Factoring.Profile.Holds.and,
   Factoring.repair_certifiable, Factoring.once_certifiableGiven,
   Factoring.once_graph_necessary, Factoring.cert_mono_eq_once,
-  Factoring.Term.sound, Log.Calculus.FAtom.given_sound,
-  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
-  Log.Calculus.no_exact_profile_rule, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full,
+  Factoring.Term.sound, Factoring.record_more_keeps_certifiable,
+  Log.Calculus.FAtom.given_sound, Log.Calculus.exact_presentation,
+  Log.Calculus.full_endures, Log.Calculus.no_exact_profile_rule,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
   Evidence.standsOnSeeds_verifiable; example Factoring.oracle_closed
-Factoring.Stratum.Fn: 19 — Factoring.Verifiable.certifiable,
+Factoring.Stratum.Fn: 20 — Factoring.Verifiable.certifiable,
   Factoring.snapshot, Factoring.factoring_forced,
   Factoring.characterization_cohesive,
   Factoring.verifiable_iff_certifiable_monotone,
@@ -5304,7 +5524,8 @@ Factoring.Stratum.Fn: 19 — Factoring.Verifiable.certifiable,
   Factoring.verdict_laws_iff_image, Factoring.verdictAt_forced,
   Factoring.characterization, Factoring.characterization_given,
   Factoring.conservation_certifiable_iff,
-  Factoring.conservation_certifiable_iff, Evidence.standsOnSeeds_verifiable,
+  Factoring.conservation_certifiable_iff,
+  Factoring.record_more_keeps_certifiable, Evidence.standsOnSeeds_verifiable,
   Effective.Language.class_equation_verifiable
 Factoring.Stratum.Dec: 28 — Factoring.snapshot, Factoring.factoring_forced,
   Factoring.characterization_cohesive,
@@ -5360,14 +5581,15 @@ Factoring.Growth.star: 0 —
 Factoring.ErasesNothing: 2 — Factoring.refuted_verifiable,
   Factoring.LiftChain.andScheme_enduringSound
 Factoring.Cover: 1 — Factoring.three_cover_unique
+Factoring.Factors: 1 — Factoring.monotone_design_iff
 Factoring.ReadsLift: 1 — Factoring.forced_of_readsLift
 Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold,
   Evidence.classify_rank_monotone, Evidence.owedCount_anti,
   Evidence.inflated_anti, Evidence.accommodated_mono
-Nonempty: 20 — Factoring.cohesive_withCtx_iff,
-  Factoring.oracle_cohesive_iff, Factoring.cohesive_of_uniform_oracle,
-  Factoring.snapshot_kernel_necessity, Factoring.snapshot_eq_iff_kernel_eq,
-  Factoring.binding_of_uniform_snapshot,
+Nonempty: 22 — Factoring.cohesive_withCtx_iff,
+  Factoring.absenceClaim_not_monotone, Factoring.oracle_cohesive_iff,
+  Factoring.cohesive_of_uniform_oracle, Factoring.snapshot_kernel_necessity,
+  Factoring.snapshot_eq_iff_kernel_eq, Factoring.binding_of_uniform_snapshot,
   Factoring.presence_endures_iff_erases_nothing,
   Factoring.enduring_le_iff_star_le, Factoring.enduring_eq_iff_star_eq,
   Factoring.no_uniform_soundness_over_bool,
@@ -5376,18 +5598,22 @@ Nonempty: 20 — Factoring.cohesive_withCtx_iff,
   Factoring.no_enduring_scheme_for_view_consistency,
   Log.Calculus.exact_presentation, Log.Consistency.extends_of_accepted,
   Effective.NonCertifiable.stuckClaim_not_certifiable,
+  Effective.NonCertifiable.stuckClaim_no_enduring_scheme,
   Effective.Language.codeLang_complete,
   Effective.Language.exact_presentation_computable,
   Effective.Language.class_equation,
   Effective.Language.class_equation_verifiable
-DecidableEq: 33 — Evidence.vouched_iff, Evidence.closedClaim_monotone,
+DecidableEq: 36 — Evidence.vouched_iff, Evidence.closedClaim_monotone,
   Evidence.standsOnSeeds_enduring, Evidence.distance_eq_card_established,
-  Evidence.distance_eq_card_established, Evidence.seed_mem_openSurface,
+  Evidence.distance_eq_card_established,
+  Evidence.standsOnSeeds_subset_provenanceThreshold,
+  Evidence.seed_mem_openSurface,
   Evidence.provenanceThreshold_iff_reliedOn_determined,
   Evidence.reliedOnClaim_monotone_of_provenanceThreshold,
   Evidence.distance_anti_evidence_of_provenanceThreshold,
   Evidence.distance_anti_evidence_of_provenanceThreshold,
-  Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.classify_rank_monotone,
+  Evidence.standsOnSeeds_iff_closed_or_seed, Evidence.openSurface_partition,
+  Evidence.openSurface_partition, Evidence.classify_rank_monotone,
   Evidence.standsOnSeeds_necessary, Evidence.attainable_iff,
   Evidence.provenanceThreshold_attainable_iff, Evidence.seeds_least,
   Evidence.owedCount_anti, Evidence.owedCount_anti,
@@ -5401,7 +5627,7 @@ DecidableEq: 33 — Evidence.vouched_iff, Evidence.closedClaim_monotone,
   Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
   Evidence.Endures.endures_not_closed, Evidence.standsOnSeeds_verifiable,
   Evidence.SuretyLite.surety_ceiling
-Primcodable: 27 — Effective.computable_dec_eq, Effective.characterization,
+Primcodable: 28 — Effective.computable_dec_eq, Effective.characterization,
   Effective.characterization, Effective.characterization,
   Effective.Conservation.erasurePullback_certifiable_iff,
   Effective.Conservation.erasurePullback_certifiable_iff,
@@ -5409,6 +5635,7 @@ Primcodable: 27 — Effective.computable_dec_eq, Effective.characterization,
   Effective.Lifting.lift_snapshot_scheme_iff,
   Effective.Lifting.lift_snapshot_scheme_iff,
   Effective.Lifting.lift_snapshot_scheme_iff,
+  Effective.NonCertifiable.stuckClaim_no_enduring_scheme,
   Effective.NonCertifiable.provable_certifiable,
   Effective.Language.codeLang_complete, Effective.Language.codeLang_complete,
   Effective.Language.exact_presentation_computable,
@@ -5422,7 +5649,7 @@ Primcodable: 27 — Effective.computable_dec_eq, Effective.characterization,
   Effective.NoBestRepair.no_least_above,
   Effective.NoBestRepair.no_greatest_below, Effective.Release.lemmaL_verifies,
   Effective.Release.release_never_stands, Effective.Release.inhabited
-Denumerable: 14 — Effective.Profiles.cube_realized,
+Denumerable: 15 — Effective.Profiles.cube_realized,
   Effective.Profiles.cube_realized_pair,
   Effective.Profiles.once_rule_best_computable,
   Effective.Profiles.profile_minimal_sufficient,
@@ -5430,6 +5657,7 @@ Denumerable: 14 — Effective.Profiles.cube_realized,
   Effective.Profiles.completeness, Effective.Profiles.each_parameter_moves,
   Effective.Profiles.hidden_patterns,
   Effective.NonCertifiable.stuckClaim_not_certifiable,
+  Effective.NonCertifiable.stuckClaim_no_enduring_scheme,
   Effective.NonCertifiable.no_sound_complete_prover,
   Effective.Pins.stuck_pinned, Effective.Pins.joint_not_certifiable,
   Effective.NoBestRepair.iInter_member_not_certifiable

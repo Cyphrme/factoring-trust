@@ -319,7 +319,11 @@ def corollaries : Array Corollary := #[
   { decl := `Effective.NormalForm.log_cert_mono_eq_once
     corollaryOf := #[`Factoring.cert_mono_eq_once] },
   { decl := `Effective.NormalForm.incl_cert_mono_eq_once
-    corollaryOf := #[`Factoring.cert_mono_eq_once] }
+    corollaryOf := #[`Factoring.cert_mono_eq_once] },
+  { decl := `Factoring.verdictAt_local
+    corollaryOf := #[`Factoring.verdictAt_iff_each_only] },
+  { decl := `Effective.Language.typing_least_eq
+    corollaryOf := #[`Effective.Language.typing_least] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
