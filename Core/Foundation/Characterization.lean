@@ -648,55 +648,6 @@ theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
 
 /-! ## The characterization -/
 
-/-- **The characterization over a commitment, the deployed verifier's
-    form.** Over records growing by `G`, a commitment whose function a closed
-    stratum `S` computes and whose extension check is a verifier predicate
-    there, a claim has an enduring scheme in `S` iff it is certifiable in `S`
-    and monotone over `G`. Determination is not a separate condition:
-    certifiability entails it (`Certifiable.determined`).
-
-    At the identity commitment the characterization holds at every stratum
-    with no hypothesis: a check made once at admission keeps a claim exactly
-    when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
-    At any other commitment it follows by moving the verifier across the
-    commitment: one way, the verifier is read at the record's commitment
-    (`hC`); the other, it is the anchor construction, which checks the
-    extension proof (`hVC`), sound by monotonicity. Of the commitment
-    function the characterization itself asks only cohesion
-    (`characterization_cohesive`), which a commitment meets
-    (`Commitment.cohesive`). -/
-theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type}
-    {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Commitment G Comm)
-    (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
-  refine Iff.trans ⟨fun ⟨s, hs⟩ => ?_, fun ⟨s, hs⟩ => ?_⟩ (writeOnce_iff G eR φ)
-  · exact ⟨⟨s.Proof, s.eP, fun w c => s.V (Γ.C w) c,
-      hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd),
-      s.complete⟩, hs⟩
-  · have hm : Monotone G φ := Verifiable.monotone ⟨s, hs⟩
-    have hChk : ∀ w ξ, φ w ξ ↔ ∃ c, s.V w c :=
-      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩
-    refine ⟨⟨R × s.Proof × Γ.VCProof, S.prod eR (S.prod s.eP eπ),
-      enduringVerifier Γ s.V, ?_, fun w ξ h => ?_⟩,
-      enduringVerifier_sound Γ hChk hm⟩
-    · exact hS.dec_and
-        (hS.dec_comp
-          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (p.2.1, p.2.2.1))
-          s.dec (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
-            (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
-        (hS.dec_comp
-          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) =>
-            (Γ.C p.2.1, p.1, p.2.2.2))
-          hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
-            (hS.fn_pair hS.fn_fst
-              (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
-    · obtain ⟨c, hc⟩ := s.complete w ξ h
-      obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
-      exact ⟨(w, c, π), hc, hπ⟩
-
 /-! ## Certifiability, read -/
 
 /-- **At the oracle, certifiability is determination.** Every predicate is a

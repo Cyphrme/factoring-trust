@@ -158,21 +158,6 @@ theorem certifiableUnder_iff_given (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
       exact ⟨(ξ, t), rfl, ht⟩
     · exact (hd w ξ' ξ he).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)
 
-/-- **The characterization over a commitment, in three conditions.** A claim
-    has an enduring scheme exactly when it is determined, certifiable given
-    its context, and monotone: `characterization`, the deployed verifier's
-    form, with certifiability read as determination and certifiability given
-    the context (`certifiable_iff_det_given_at`). -/
-theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
-    {eC : S.Enc Comm} (eX : S.Enc X) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
-    (hC : S.Fn eR eC Γ.C)
-    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
-    (φ : R → X → Prop) :
-    Verifiable S eC Γ.C G.grow φ ↔
-      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
-  (characterization hS Γ eπ hC hVC φ).trans
-    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
-
 /-- The trust `φ` owes under the design `o`: `Owes` with the witness read
     over the designed record. Only the witness depends on the design.
 
