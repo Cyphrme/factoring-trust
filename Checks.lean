@@ -3808,6 +3808,27 @@ info: 'Effective.NonCertifiable.no_sound_complete_prover' depends on axioms: [pr
 #flagship Effective.NonCertifiable.no_sound_complete_prover
 
 /--
+info: @Effective.Lifting.lift_snapshot_scheme_iff : ∀ {Entry Context EA CommA : Type} [inst : Primcodable Entry]
+  [inst_1 : Primcodable EA] [inst_2 : Primcodable CommA] {CommB : Type} [inst_3 : Primcodable CommB]
+  (embed : CommA → Entry),
+  Computable embed →
+    ∀ (CA : Factoring.Record EA → CommA),
+      Computable CA →
+        ∀ (ψ : Factoring.Record EA → Prop) (ΓB : Factoring.Commitment (Factoring.prefixGrowth Entry) CommB),
+          Computable ΓB.C →
+            ((Factoring.Certifiable Effective.computable inferInstance fun wA x ↦ ψ wA) →
+                Factoring.Verifiable Effective.computable inferInstance ΓB.C Eq (Factoring.liftedClaim embed CA ψ)) ∧
+              ((∀ (h h' : CommA), embed h = embed h' → h = h') →
+                (∀ (w w' : Factoring.Record EA), CA w = CA w' → w = w') →
+                  Factoring.Verifiable Effective.computable inferInstance ΓB.C Eq (Factoring.liftedClaim embed CA ψ) →
+                    Factoring.Certifiable Effective.computable inferInstance fun wA x ↦ ψ wA)
+---
+info: 'Effective.Lifting.lift_snapshot_scheme_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Effective.Lifting.lift_snapshot_scheme_iff
+
+/--
 info: @Effective.Profiles.cube_realized : ∀ {Entry : Type} [inst : Denumerable Entry] (p : Factoring.Profile),
   ∃ φ, Effective.Profiles.Exact p φ
 ---
@@ -4640,6 +4661,7 @@ flagship_role Effective.verifiable_iff_isOpen corollary
 flagship_role Effective.NonCertifiable.stuckClaim_not_certifiable «theorem»
 flagship_role Effective.NonCertifiable.provable_certifiable «theorem»
 flagship_role Effective.NonCertifiable.no_sound_complete_prover «theorem»
+flagship_role Effective.Lifting.lift_snapshot_scheme_iff «theorem»
 flagship_role Effective.Profiles.cube_realized «theorem»
 flagship_role Effective.Profiles.cube_realized_pair realization
 flagship_role Effective.Profiles.and_realized_iff realization

@@ -70,7 +70,7 @@ committed values (`enduringScheme_imageSound_iff`), and that is not automatic
 `liftC` reads φ at the same context as B's claim; a claim whose A-side context
 differs from B's is not addressed. `embed : CommA → EB` is always a hypothesis:
 `EB` carries no inhabitant of its own, so an embedding into it must be
-supplied.
+supplied. The computable stratum's form is `Effective.Lifting`.
 -/
 
 namespace Factoring
