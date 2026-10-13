@@ -189,7 +189,7 @@ theorem no_exact_rule (S : Stratum.{u}) (eR : S.Enc (Record Entry))
 Prefix growth's strict closure (`StrictStar (prefixGrowth Entry)`) is well
 founded: strict growth strictly lengthens the record (`prefix_strict_wf`),
 so no infinite strictly-descending chain of prefixes exists. The interval
-of generating sets (`Core.Owed.Repairs.anchors_interval`) therefore applies
+of generating sets (`Core.Maps.Exits.anchors_interval`) therefore applies
 to every monotone claim of the log: its generating sets are exactly
 `[min φ, φ]` (`log_anchors_interval`).
 -/

@@ -28,18 +28,18 @@ The development is one argument in eight parts. Each library opens with its
 part's question, says which components of the model the part forces,
 absorbs or takes as given, and maps its modules in reading order.
 
-1. When is a claim enduring? `Core.Verification`: the model,
-   the three conditions, and the characterization.
-2. Why is the model what it is? `Core.Parameters`, opening with the
+1. When is a claim enduring? `Core.Foundation`: the model,
+   the three conditions, the characterization and the representation.
+2. Why is the model what it is? `Core.Given`, opening with the
    component table (`Core.Given.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
    problem, the first grant, cohesion of the commitment function along the
    reach, or a clause of the verifier's running; one premise more serves
    only disjunction, and the extension check belongs to the deployed
    instance.
-3. What happens to a claim under operations? `Core.Operations`.
-4. When verification fails, whom must you trust? `Core.Owed`.
-5. What happens when a claim is carried to another record? `Core.Carrying`.
+3. What happens to a claim under operations, and when verification fails,
+   whom must you trust? `Core.Maps`: the formers, the design, the exits,
+   reindexing and the lift.
 6. The log, and the claims with small certificates. `Log`.
 7. The evidence record, and what an artifact stands on. `Evidence`.
 8. The computable stratum. `Effective`, the one library that imports
