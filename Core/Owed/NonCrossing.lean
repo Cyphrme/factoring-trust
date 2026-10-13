@@ -81,13 +81,16 @@ absence of owed trust whose condition is live there
 (`verdictAt_iff_nothing_owed`): each party is owed exactly where its own
 single-condition setting fails (`owes_iff_only_fails`), and verifying at a
 setting is verifying at each of its live single-condition settings
-(`verdictAt_iff_each_only`). The assignment of owed conditions is unique:
-any assignment to claims that represents the verdicts is the trust owed
-(`verdictAt_forced`). On one claim's eight verdicts, read as a vector,
-locality picks out exactly the eight live patterns of the profiles
-(`LocalVector`, `localVector_iff`), and at every fully admissible instance
-each claim's verdict vector is the live pattern of its profile
-(`verdictVector_eq_live`). Read as a table of claims
+(`verdictAt_iff_each_only`). That last form is an instance of a fact about
+any relation between sets of limitations and claims: such a relation is
+*local* exactly when it is disjointness from an assignment of owed
+limitations, and that assignment is unique (`Local.represents`,
+`Local.of_represents`, `Local.represents_unique`); the model's verdicts are
+local once every setting's premises hold (`verdictAt_local`). On one
+claim's eight verdicts, read as a vector, locality picks out exactly the
+eight live patterns of the profiles (`LocalVector`, `localVector_iff`), and
+at every fully admissible instance each claim's verdict vector is the live
+pattern of its profile (`verdictVector_eq_live`). Read as a table of claims
 against settings, the failure relation is covered by the three condition
 rectangles, by no two once every single-condition failure occurs, and by no
 other three (`three_cover`, `no_two_cover`, `three_cover_unique`): its
@@ -730,6 +733,121 @@ theorem verdictAt_iff_each_only (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   · rintro h k ⟨hl, ho⟩
     exact (owes_iff_only_fails G κ eR eC eX k (hk k hl) φ).mp ho (h k hl)
 
+/-! ## Locality: a verdict relation as the meet of single-limitation verdicts
+
+`verdictAt_iff_each_only` is an instance of a fact with nothing to do with
+verification. A relation between a set of limitations in force and a
+claim is **local** when it holds at a set exactly when it holds at each
+member alone. A local relation is exactly one representable by
+disjointness from an assignment of owed limitations (`Local.represents`,
+`Local.of_represents`); that assignment is unique
+(`Local.represents_unique`); and persistence and the empty setting follow
+(`Local.antitone`, `Local.top`). The model's `verdictAt` is local once
+every setting's premises hold (`verdictAt_local`), read through the
+setting to which a predicate on `Factor` classically collapses
+(`Setting.ofPred`). -/
+
+section Locality
+
+variable {Φ K : Type} (V : (K → Prop) → Φ → Prop)
+
+/-- **Locality.** A verdict relation is local when it holds at a set of
+    limitations in force exactly when it holds at each one alone. -/
+def Local : Prop := ∀ S φ, V S φ ↔ ∀ k, S k → V (· = k) φ
+
+/-- Trust owed, read off the single-limitation verdicts: `k` is owed when
+    the relation fails with `k` alone in force. For the model's verdicts
+    this is `Owes` at the bare record (`owes_iff_only_fails`). -/
+def Local.owed (φ : Φ) (k : K) : Prop := ¬ V (· = k) φ
+
+/-- **Representation.** A local verdict relation holds at a set of
+    limitations exactly when it owes nothing live there. -/
+theorem Local.represents (h : Local V) (S : K → Prop) (φ : Φ) :
+    V S φ ↔ ∀ k, S k → ¬ Local.owed V φ k := by
+  rw [h S φ]; exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
+
+/-- **Uniqueness.** Any representation by some `τ` is trust owed. -/
+theorem Local.represents_unique (τ : Φ → K → Prop)
+    (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) (φ : Φ) (k : K) :
+    τ φ k ↔ Local.owed V φ k := by
+  unfold Local.owed
+  rw [hτ (· = k) φ]
+  constructor
+  · intro ht h; exact h k rfl ht
+  · intro h; exact Classical.byContradiction fun ht => h fun k' hk' => hk' ▸ ht
+
+/-- **Converse.** Every such representation is local. -/
+theorem Local.of_represents (τ : Φ → K → Prop)
+    (hτ : ∀ S φ, V S φ ↔ ∀ k, S k → ¬ τ φ k) : Local V := by
+  intro S φ
+  rw [hτ S φ]
+  refine ⟨fun h k hk => (hτ _ φ).mpr fun k' hk' => hk' ▸ h k hk, fun h k hk => ?_⟩
+  exact (hτ _ φ).mp (h k hk) k rfl
+
+/-- **Persistence**: a local verdict relation that holds with some
+    limitations in force holds with any fewer. -/
+theorem Local.antitone (h : Local V) {S S' : K → Prop} (hs : ∀ k, S k → S' k) {φ : Φ}
+    (hv : V S' φ) : V S φ :=
+  (h S φ).mpr fun k hk => (h S' φ).mp hv k (hs k hk)
+
+/-- A local verdict relation holds of every claim with no limitation in
+    force. -/
+theorem Local.top (h : Local V) (φ : Φ) : V (fun _ => False) φ :=
+  (h _ φ).mpr fun _ hk => hk.elim
+
+/-! ### Locality on a family
+
+`Local` asks representation of every set of limitations at once. `LocalOn`
+asks it only on an admissible family `A`: no premise is placed on any set
+outside it, which is what `verdictAt_localOn` needs — the model's verdicts
+are not local at every set (admissibility fails off the family), only on
+one closed under singletons. -/
+
+/-- **Locality on a family.** A verdict relation is local on `A` when it
+    holds at every admissible set of limitations exactly when it holds at
+    each one alone. -/
+def LocalOn (A : (K → Prop) → Prop) (V : (K → Prop) → Φ → Prop) : Prop :=
+  ∀ S', A S' → ∀ φ, V S' φ ↔ ∀ k, S' k → V (· = k) φ
+
+/-- **Representation, on the family.** -/
+theorem LocalOn.represents {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
+    (h : LocalOn A V) {S' : K → Prop} (hA : A S') (φ : Φ) :
+    V S' φ ↔ ∀ k, S' k → ¬ ¬ V (· = k) φ := by
+  rw [h S' hA φ]
+  exact forall_congr' fun k => imp_congr_right fun _ => Classical.not_not.symm
+
+/-- **Uniqueness, on the family.** Any representation by some `τ`, admissible
+    at every singleton, is trust owed — `Local.represents_unique`'s proof,
+    asked only of the family. -/
+theorem LocalOn.represents_unique {A : (K → Prop) → Prop} {V : (K → Prop) → Φ → Prop}
+    (τ : Φ → K → Prop) (hA : ∀ k, A (· = k))
+    (hτ : ∀ S', A S' → ∀ φ, V S' φ ↔ ∀ k, S' k → ¬ τ φ k) (φ : Φ) (k : K) :
+    τ φ k ↔ ¬ V (· = k) φ := by
+  rw [hτ (· = k) (hA k) φ]
+  constructor
+  · intro ht h; exact h k rfl ht
+  · intro h; exact Classical.byContradiction fun ht => h fun k' hk' => hk' ▸ ht
+
+end Locality
+
+/-- Classically, the setting whose live conditions are exactly a predicate
+    `S` on `Factor`: excluded middle collapses `S` to the boolean pattern of
+    some setting. -/
+noncomputable def Setting.ofPred (S : Factor → Prop) : Setting :=
+  ⟨@Decidable.decide _ (Classical.propDecidable (S .determination)),
+   @Decidable.decide _ (Classical.propDecidable (S .certifiability)),
+   @Decidable.decide _ (Classical.propDecidable (S .monotonicity))⟩
+
+/-- `Setting.ofPred S` is live exactly where `S` holds. -/
+theorem Setting.liveAt_ofPred (S : Factor → Prop) (k : Factor) :
+    S k ↔ (Setting.ofPred S).liveAt k = true := by
+  cases k <;> simp [Setting.ofPred, Setting.liveAt]
+
+/-- The setting at which only `k` is live is `Setting.ofPred` of equality
+    with `k`. -/
+theorem Setting.only_eq_ofPred (k : Factor) : Setting.only k = Setting.ofPred (· = k) := by
+  cases k <;> simp [Setting.ofPred, Setting.only]
+
 /-- **Full admissibility meets every setting's premises.** The five
     hypotheses (the stratum closed; the stratum computing the commitment
     function; equality of its values and of contexts decided; the commitment
@@ -737,8 +855,8 @@ theorem verdictAt_iff_each_only (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     what the eight lines ask, cohesion along equality giving cohesion along
     every reach (`Cohesive.mono`), so with all of them in hand
     `Setting.Premises` holds at every setting at once. This is
-    the form in which a statement over every setting at once asks for
-    admissibility (`verdictVector_eq_live`, `verdictAt_forced`). -/
+    the form in which locality, which quantifies over every setting, asks for
+    admissibility (`verdictAt_local`, `verdictVector_eq_live`). -/
 theorem Setting.premises_of_full (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
     (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
     (hcoh : Cohesive (discrete R) κ)
@@ -748,8 +866,50 @@ theorem Setting.premises_of_full (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   ⟨Cohesive.mono (fun _ _ h => discrete_star_iff.mp h ▸ .refl _) hcoh,
     fun _ => ⟨hS, hC, hEq⟩, fun _ _ => hEqX⟩
 
+/-- **The model's verdict relation is local.** Read as a function of an
+    arbitrary set of limitations in force, classically collapsed to its
+    setting (`Setting.ofPred`), `verdictAt` holds at a set exactly when it
+    holds at each one alone (`verdictAt_iff_each_only`) — once every line's
+    premises hold unconditionally, since locality quantifies over every
+    setting at once and not only the one in play. -/
+theorem verdictAt_local (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) (hS : S.Closed) (hC : S.Fn eR eC κ)
+    (hcoh : Cohesive (discrete R) κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2))
+    (hEqX : S.Dec (S.prod eX eX) (fun p => p.1 = p.2)) :
+    Local (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
+      verdictAt G κ eC eX (Setting.ofPred S') φ) := by
+  have hfull := Setting.premises_of_full G κ eR eC eX hS hC hcoh hEq hEqX
+  intro S' φ
+  show verdictAt G κ eC eX (Setting.ofPred S') φ ↔
+    ∀ k, S' k → verdictAt G κ eC eX (Setting.ofPred (· = k)) φ
+  rw [verdictAt_iff_each_only G κ eR eC eX (Setting.ofPred S') (hfull _)
+    (fun k _ => hfull _) φ]
+  refine forall_congr' fun k => ?_
+  rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
+
+/-- **The model is local on the admissible sets whose single-condition
+    settings are admissible too** — no premise asked of any other set of
+    limitations: unlike `verdictAt_local`, every setting's premises need not
+    hold unconditionally. -/
+theorem verdictAt_localOn (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) :
+    LocalOn (fun S' : Factor → Prop =>
+        Setting.Premises G κ eR eC eX (Setting.ofPred S') ∧
+        ∀ k, S' k → Setting.Premises G κ eR eC eX (Setting.only k))
+      (fun (S' : Factor → Prop) (φ : R → X → Prop) =>
+        verdictAt G κ eC eX (Setting.ofPred S') φ) := by
+  intro S' ⟨hp, hk⟩ φ
+  show verdictAt G κ eC eX (Setting.ofPred S') φ ↔
+    ∀ k, S' k → verdictAt G κ eC eX (Setting.ofPred (· = k)) φ
+  rw [verdictAt_iff_each_only G κ eR eC eX (Setting.ofPred S') hp
+    (fun k hl => hk k ((Setting.liveAt_ofPred S' k).mpr hl)) φ]
+  refine forall_congr' fun k => ?_
+  rw [← Setting.liveAt_ofPred S' k, Setting.only_eq_ofPred k]
+
 /-! ### Local vectors
 
+`Local` is locality of a relation between sets of limitations and claims.
 One claim's verdicts, read at the eight settings, are a vector
 `v : Setting → Bool`, and locality reads on it directly: `v` is local when
 its value at each setting is the meet of its values at that setting's live
