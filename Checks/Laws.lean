@@ -241,9 +241,7 @@ def laws : Array Law := #[
     decls := #[`Factoring.binding_of_uniform_snapshot,
       `Factoring.prefix_commitment_binds,
       `Factoring.cohesive_discrete_iff_binding,
-      `Factoring.prefix_cohesive_iff_binding,
-      `Factoring.no_uniform_soundness_over_bool,
-      `Factoring.no_uniform_soundness_finite]
+      `Factoring.prefix_cohesive_iff_binding]
     corollaryOf := #[`Factoring.snapshot_kernel_necessity] },
   { name := "Erasure", rank := .given
     decls := #[`Factoring.presence_endures_iff_erases_nothing,

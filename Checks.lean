@@ -444,8 +444,7 @@ no law the result does not.
 * At the given:
   * Incompressibility: `binding_of_uniform_snapshot`,
     `prefix_commitment_binds`, `cohesive_discrete_iff_binding`,
-    `prefix_cohesive_iff_binding`, `no_uniform_soundness_over_bool`,
-    `no_uniform_soundness_finite`; a corollary of
+    `prefix_cohesive_iff_binding`; a corollary of
     `snapshot_kernel_necessity`.
   * Erasure: `presence_endures_iff_erases_nothing`,
     `positive_presence_monotone`; a corollary of
@@ -491,8 +490,8 @@ fourteen, each with what it reads:
 * `Effective.Profiles.no_exact_profile_rule`: Composition read at the
   computable stratum, the instance of the log's
   (`Log.Calculus.no_exact_profile_rule`) at the context `Bool`;
-* `no_uniform_soundness_over_bool` and `no_uniform_soundness_finite`, which
-  also state Incompressibility: `binding_of_uniform_snapshot`.
+* `no_uniform_soundness_over_bool` and `no_uniform_soundness_finite`,
+  Incompressibility read at a finite digest: `binding_of_uniform_snapshot`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
