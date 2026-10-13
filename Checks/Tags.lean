@@ -152,16 +152,7 @@ def mathModule (m : Name) : Bool :=
     bridge, BP8.4's binding, the given's name for cohesion along equality,
     with its two bridges, and BP2's split of the characterization's module,
     whose readings of cohesion at the oracle go to the given. -/
-def declDestinations : Array (Name × Name) := #[
-  (`Factoring.Binding, `Core.Given.Cohesion),
-  (`Factoring.cohesive_of_binding, `Core.Given.Cohesion),
-  (`Factoring.cohesive_discrete_iff_binding, `Core.Given.Cohesion),
-  (`Factoring.cohesive_of_uniform_oracle, `Core.Given.Cohesion),
-  (`Factoring.oracle_cohesive_iff, `Core.Given.Cohesion),
-  (`Factoring.binding_of_uniform_snapshot, `Core.Given.Cohesion),
-  (`Factoring.noncohesive_pair_of_failure, `Core.Given.Cohesion),
-  (`Factoring.snapshot_kernel_necessity, `Core.Given.Cohesion),
-  (`Factoring.snapshot_eq_iff_kernel_eq, `Core.Given.Cohesion)]
+def declDestinations : Array (Name × Name) := #[]
 
 /-- The declaration-level destination of `n`: that of the entry naming it
     or the declaration it is auxiliary to. -/

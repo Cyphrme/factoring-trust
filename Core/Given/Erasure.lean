@@ -1,3 +1,4 @@
+import Core.Given.Cohesion
 import Core.Given.Deployed
 import Core.Foundation.Representation
 

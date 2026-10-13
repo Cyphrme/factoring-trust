@@ -2,6 +2,7 @@ import Core.Foundation.Model
 import Core.Foundation.Characterization
 import Core.Foundation.AtTheLog
 import Core.Given.Signature
+import Core.Given.Cohesion
 import Core.Given.Deployed
 import Core.Given.Erasure
 import Core.Given.AtTheLog

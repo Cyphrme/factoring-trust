@@ -1,3 +1,4 @@
+import Core.Given.Cohesion
 import Core.Maps.Design
 import Core.Foundation.Representation
 

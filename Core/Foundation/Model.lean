@@ -172,11 +172,6 @@ structure Commitment {R : Type} (G : Growth R) (Comm : Type) where
   /-- Every growth has an extension proof. -/
   complete : ∀ w₀ w, G.grow w₀ w → ∃ π, VC (C w₀) (C w) π
 
-/-- `C` is binding: equal commitments force equal records. Named so a
-    binding hypothesis has a head to register, instead of standing as a
-    bare `∀ w w', C w = C w' → w = w'`. -/
-def Binding {R Comm : Type} (C : R → Comm) : Prop := ∀ w w', C w = C w' → w = w'
-
 variable {R X : Type}
 
 /-- `φ` is determined: its truth at a record does not depend on the context. -/
