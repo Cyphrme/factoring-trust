@@ -1290,17 +1290,20 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "prp-log": (INSTANCE, "", "the log: cohesion binding, nothing erased", "", None),
     "prp-consistency": (INSTANCE, "the boundary", "not drawn: the log's folds", "", None),
     "thm-boundary": (FRAMED, "", "not drawn: the log's folds", "", "Boundary"),
-    "thm-calc-sound": (INSTANCE, "", "a type is a region holding its meaning", "", None),
+    "prp-formers": (FRAMED, "nothing", "the formers keep a claim's circles, each under its premise", "C.1", None),
+    "thm-calc-sound": (COROLLARY, "the conditions under the formers, iterated", "a type is a region holding its meaning", "", None),
     "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
-    "thm-calc-once": (INSTANCE, "", "the once rule moves a claim into M", "", None),
+    "thm-calc-forced": (COROLLARY, "the representation (the domain); the best rule for each former", "the cube, every region inhabited", "", None),
     "thm-calc-exact": (INSTANCE, "", "every region written by some term", "", None),
     "thm-calc-composition": (FRAMED, "", "not drawn", "", "Composition"),
+    "prp-images": (FRAMED, "the conditions under the formers, for necessity", "each former's reach between regions", "", None),
     "thm-threshold": (INSTANCE, "", "not drawn: the evidence record", "", None),
     "thm-grounding": (INSTANCE, "", "not drawn: the evidence record", "", "Grounding"),
     "thm-admission": (COROLLARY, "", "not drawn: the evidence record", "", "Write-once"),
     "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "E", None),
+    "prp-standing": (COROLLARY, "the characterization at the oracle", "not drawn: the evidence record", "", None),
     "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
-    "thm-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
+    "cor-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
     "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "C", "Conservation"),
     "prp-equivocation": (COROLLARY, "the faces at determination and growth", "agreement across two views", "", "Equivocation"),
     "cor-exactly": (COROLLARY, "the representation (the commitment function drops out); the instance of all eight (each condition moves a verdict)", "each circle moves some claim", "", None),
@@ -1313,13 +1316,20 @@ DECL_RE = re.compile(r"\\decl\{([^}]*)\}")
 
 def rests_on_pins(checks: str) -> dict[str, str]:
     """The `#rests_on` output Checks.lean pins: law name -> what it rests on."""
-    m = re.search(r"/--\ninfo: (Determination:.*?)\n-/\n#guard_msgs in\n#rests_on", checks, re.S)
+    m = re.search(r"/--\ninfo: (Determination:.*?)\n-/\n#guard_msgs[^\n]*in\n#rests_on", checks, re.S)
     if not m:
         return {}
-    out = {}
+    out: dict[str, str] = {}
+    last = None
     for line in m.group(1).splitlines():
+        # A long row wraps (the pin is read with whitespace := lax): an
+        # indented line continues the row above it.
+        if line[:1].isspace() and last is not None:
+            out[last] = (out[last] + " " + line.strip()).strip()
+            continue
         law, _, rest = line.partition(": ")
-        out[law.strip()] = rest.strip()
+        last = law.strip()
+        out[last] = rest.strip()
     return out
 
 
@@ -1388,11 +1398,14 @@ def render_guide(guide_rows: list[GuideRow]) -> str:
         "Declarations appendix, a citation, or the authors' say-so, named "
         "plainly rather than folded into prose. A *closed* claim is closed "
         "in the model's sense, mechanized or reasoned; a "
-        "*cited* one is vouched for at its source; a *stipulated* one is "
+        "*cited* one is attested at its source; a *stipulated* one is "
         "given; and an *anonymous* one is a claim nothing backs yet. "
         + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
-        "asks a reviewer to judge.\n\n"
+        "asks a reviewer to judge. The artifact also proves results the "
+        "paper does not discuss, corollaries and supporting theorems each "
+        "tagged in the build by its rank and its role (`Checks/Tags.lean`), "
+        "for a reviewer to explore.\n\n"
     )
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
