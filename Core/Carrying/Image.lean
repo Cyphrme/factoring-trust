@@ -46,7 +46,9 @@ and in the extension-proof form over a growth that erases nothing
 A verifier lifted one record further stays complete and image-sound
 (`liftedVerifier_complete`, `liftedVerifier_imageSound`), and so does one that
 also conjoins a claim native to the new record with its own checker
-(`liftedAndVerifier`). Lifting a context-reading claim neither cures nor
+(`liftedAndVerifier`). `LiftChain` iterates this to any finite depth;
+`LiftChain.verifierOf` is the scheme it builds and `LiftChain.verifierOf_spec`
+proves it image-sound. Lifting a context-reading claim neither cures nor
 introduces a determination failure
 (`liftC_determined_iff`, under injective `embed` and `CA`).
 
@@ -55,8 +57,8 @@ introduces a determination failure
 Over any commitment to a growth of B, the lift is an enduring scheme whose
 verifier reads only `embed`, `V` and the commitment (`liftingScheme`), and it
 is enduring-sound when the growth erases nothing (`liftingScheme_enduringSound`).
-Conjoined with a native claim, so is the lift at its record
-(`liftingChainScheme` and its enduring soundness). The
+Conjoined with a native claim, so is the chain at its last record
+(`liftingChainScheme`, `LiftChain.andScheme` and their enduring soundness). The
 snapshot construction, the anchor construction at equality, is complete
 and image-sound for every determined claim, so every claim it verifies over A
 lifts to an enduringly sound claim over B (`verified_lifts`). The anchor
@@ -255,6 +257,65 @@ theorem liftedAndVerifier_imageSound (embed : CommA → EB) (CA : Record EA → 
   rintro hB ⟨wB, h, cS, t⟩ ⟨hcb, hm, hv, ht⟩
   obtain ⟨wA, hca, hψ⟩ := himageSound h cS hv
   exact ⟨wB, hcb, ⟨wA, ⟨h, hm, hca⟩, hψ⟩, (hφ wB).mpr ⟨t, ht⟩⟩
+
+/-- A claim reachable by finitely many hops from a claim with an image-sound
+    scheme, carried with the commitment each record uses. Each hop either lifts
+    alone (`step`) or conjoins a claim native to the new record with its own
+    explicit checker (`stepAnd`). The claims are read in no context, so a
+    scheme for `ψ` is one for `fun w (_ : Unit) => ψ w`. -/
+inductive LiftChain : (E : Type) → (Comm : Type) → (Record E → Comm) → (Record E → Prop) → Type 1
+  | base {E Comm : Type} (C : Record E → Comm) (ψ : Record E → Prop)
+      (s : Scheme oracle () C (fun w (_ : Unit) => ψ w)) (imageSound : s.ImageSound) :
+      LiftChain E Comm C ψ
+  | step {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
+      (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB) :
+      LiftChain EB CommB CB (lift embed CA ψ)
+  | stepAnd {EA CommA EB CommB : Type} {CA : Record EA → CommA} {ψ : Record EA → Prop}
+      (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB) (CB : Record EB → CommB)
+      (φ : Record EB → Prop) (W : Type) (Chk : Record EB → W → Prop)
+      (hφ : ∀ w, φ w ↔ ∃ t, Chk w t) :
+      LiftChain EB CommB CB (fun w => lift embed CA ψ w ∧ φ w)
+
+/-- The scheme at any depth: structural recursion over the chain — `base`
+    gives the base scheme, `step` the scheme whose verifier is `liftedVerifier`
+    applied to the previous depth's, `stepAnd` the one whose verifier is
+    `liftedAndVerifier` applied to it and the hop's own checker — so the
+    construction is visible in the statement, not merely asserted to exist.
+    Completeness at each depth is the previous depth's, carried by
+    `liftedVerifier_complete` or `liftedAndVerifier_complete`. -/
+def LiftChain.verifierOf : ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop},
+    LiftChain E Comm C ψ → Scheme oracle () C (fun w (_ : Unit) => ψ w)
+  | _, _, _, _, .base _ _ s _ => s
+  | _, _, _, _, .step prev embed CB =>
+    { Proof := _, eP := (), V := liftedVerifier embed CB prev.verifierOf.V, dec := trivial
+      complete := fun w _ =>
+        liftedVerifier_complete embed _ CB prev.verifierOf.V
+          (fun wA => prev.verifierOf.complete wA ()) w }
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ =>
+    { Proof := _, eP := (), V := liftedAndVerifier embed CB prev.verifierOf.V W Chk
+      dec := trivial
+      complete := fun w _ =>
+        liftedAndVerifier_complete embed _ CB prev.verifierOf.V
+          (fun wA => prev.verifierOf.complete wA ()) W Chk hφ w }
+
+/-- Every claim a `LiftChain` reaches, at any finite depth, has `verifierOf`
+    — the explicit iterated scheme itself, never merely its existence —
+    image-sound for it; it is complete by construction. Proved by induction on
+    the chain, from the base scheme through `liftedVerifier_imageSound` at each
+    `step` and `liftedAndVerifier_imageSound` at each `stepAnd`. -/
+theorem LiftChain.verifierOf_spec :
+    ∀ {E Comm : Type} {C : Record E → Comm} {ψ : Record E → Prop} (ch : LiftChain E Comm C ψ),
+      ch.verifierOf.ImageSound
+  | _, _, _, _, .base _ _ _ hi => hi
+  | _, _, _, _, .step prev embed CB => fun h c hv =>
+      let ⟨w, hw, hl⟩ := liftedVerifier_imageSound embed _ CB prev.verifierOf.V
+        (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩) h c hv
+      ⟨w, hw, fun _ => hl⟩
+  | _, _, _, _, .stepAnd prev embed CB _ W Chk hφ => fun h c hv =>
+      let ⟨w, hw, hl⟩ := liftedAndVerifier_imageSound embed _ CB prev.verifierOf.V
+        (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+        W Chk hφ h c hv
+      ⟨w, hw, fun _ => hl⟩
 
 /-! ## Determination, preserved and reflected -/
 
@@ -483,6 +544,38 @@ theorem liftingChainScheme_enduringSound {G : Growth (Record EB)} (hG : ErasesNo
     (and_monotone (liftedClaim_monotone hG embed CA ψ) hmφ)
     ((CommA × P) × W) (fun w t => (embed t.1.1 ∈ w ∧ V t.1.1 t.1.2) ∧ Chk w t.2)
     (liftingChain_checker embed CA V hcomplete himageSound W Chk hChkφ)
+
+/-- **A chain verified at its own last record**: results reached through a
+    chain of any depth, conjoined with claims native to the last record — the
+    record a final `stepAnd` hop would reach — have an enduringly sound scheme
+    over that record's own commitment. One application of `liftingChainScheme`
+    over `prev.verifierOf` — the chain's own iterated verifier — needs no
+    further induction on the chain. -/
+def LiftChain.andScheme {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (W : Type) (Chk : Record EB → W → Prop)
+    (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t) {G : Growth (Record EB)} (Γ : Commitment G CommB) :
+    Scheme oracle () Γ.C (Claim.and (liftedClaim embed CA ψ) φ) :=
+  liftingChainScheme embed CA prev.verifierOf.V (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+    W Chk hChkφ Γ
+
+omit [Nonempty Context] in
+/-- `LiftChain.andScheme`'s `EnduringSound`, the same way: the chain's claim,
+    carried to its last record and conjoined there with that record's own
+    claims, is verified by an enduring-sound scheme over that record's own
+    commitment. -/
+theorem LiftChain.andScheme_enduringSound {EA CommA EB CommB : Type} {CA : Record EA → CommA}
+    {ψ : Record EA → Prop} {G : Growth (Record EB)} (hG : ErasesNothing G)
+    (prev : LiftChain EA CommA CA ψ) (embed : CommA → EB)
+    {φ : Claim EB Context} (hmφ : Monotone G φ) (W : Type)
+    (Chk : Record EB → W → Prop) (hChkφ : ∀ w ξ, φ w ξ ↔ ∃ t, Chk w t)
+    (Γ : Commitment G CommB) :
+    EnduringSound G (prev.andScheme (Context := Context) embed W Chk hChkφ Γ) :=
+  liftingChainScheme_enduringSound hG embed CA prev.verifierOf.V
+    (fun wA => prev.verifierOf.complete wA ())
+    (fun h c hv => let ⟨w, hw, hψ⟩ := prev.verifierOf_spec h c hv; ⟨w, hw, hψ ()⟩)
+    hmφ W Chk hChkφ Γ
 
 /-! ## The snapshot construction, complete and image-sound
 
