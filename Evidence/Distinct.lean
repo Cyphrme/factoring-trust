@@ -1,6 +1,11 @@
 /-!
 # Evidence — Distinct: counting parts rather than paths
 
+**Rank: structures (3), the evidence record.** A counting lemma, with no
+theory of its own: it reads only lists, and contributes the distinct count
+`card` that `Evidence.Accounting` and `Evidence.Partition` use for sizes, so
+that a part two roots or two build paths share counts once.
+
 `depclosure` is the tree unfolding of a node, so a part shared along two
 build paths appears in it once per path, as a part two roots share appears
 once per root in `parts`; every list the accounting filters from them

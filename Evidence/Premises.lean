@@ -4,6 +4,17 @@ import Evidence.Partition
 /-!
 # Evidence — Premises: the step's mode, the two classes, strikes and the seal
 
+**Rank: structures (3), the evidence record.** Admission is Write-once read
+at the evidence record. This module reads Write-once from the foundation
+(`Factoring.kept_iff`), the best repairs of determination from the maps
+(`Factoring.det_below`, `Factoring.det_above`) and the provenance threshold
+of `Evidence.Accounting`, and contributes two kinds of result: corollaries
+of Write-once, an admission kept exactly when no extension strikes it
+(`admission_kept`, `bounded_admission_kept`), and the classification of
+closures by how each step was admitted, with the sorting of refutations,
+which mentions neither verification nor growth and is the structure's own
+content.
+
 `parts as` is the spine: every condition a whole closure must meet below
 is a ∀-test over it (`AllParts`), and every fault is an ∃-test over it,
 with the failing part itself as witness (`SomePart`). The two closure
@@ -246,12 +257,13 @@ theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasible
     (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as :=
   fun ⟨_, hm, _, hd⟩ => not_bounded_and_defeasible defeasibleStep as ⟨hb, SomePart.of_mem hm hd⟩
 
-/-- **An admission is kept exactly when no extension strikes it.** That
-    the closure is not struck is a claim on evidence records with no
-    context; an admission made once, with no further check, is kept at
-    every later evidence record exactly when that claim is monotone along
-    inclusion: Write-once at the oracle (`Factoring.kept_iff`), read with
-    monotonicity spelled out at the evidence record's growth. -/
+/-- **An admission is kept exactly when no extension strikes it.** A
+    corollary of Write-once, `Factoring.kept_iff`. That the closure is not
+    struck is a claim on evidence records with no context; an admission made
+    once, with no further check, is kept at every later evidence record
+    exactly when that claim is monotone along inclusion. Write-once is read
+    at the oracle, with monotonicity spelled out at the evidence record's
+    growth. -/
 theorem admission_kept (as : List (Node Payload)) :
     Factoring.Verifiable Factoring.oracle () id
         (Factoring.inclGrowth (Item Signer Label)).grow
@@ -262,11 +274,11 @@ theorem admission_kept (as : List (Node Payload)) :
   (Factoring.kept_iff _ _).trans
     ⟨fun h σ σ' hg hn => h σ σ' () hn hg, fun h σ σ' _ hn hg => h σ σ' hg hn⟩
 
-/-- **A bounded admission is kept for good.** A bounded closure is never
-    struck at any evidence record (`bounded_never_struck`), so no extension
-    strikes it, and `admission_kept` keeps the admission: the entailment
-    endpoint of Write-once, where a defeasible closure is the until-refuted
-    one. -/
+/-- **A bounded admission is kept for good.** A corollary of
+    `admission_kept`. A bounded closure is never struck at any evidence
+    record (`bounded_never_struck`), so no extension strikes it and the
+    admission is kept: the entailment endpoint of Write-once, where a
+    defeasible closure is the until-refuted one. -/
 theorem bounded_admission_kept {as : List (Node Payload)}
     (hb : Bounded defeasibleStep as) :
     Factoring.Verifiable Factoring.oracle () id

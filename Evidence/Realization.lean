@@ -5,6 +5,16 @@ import Evidence.Accounting
 /-!
 # Evidence — Realization: parts as logs
 
+**Rank: structures (3), the evidence record.** It reads the log of the list
+model (`Log.ListModel`'s records and prefix growth), the evidence record's
+claim that a part is closed, which is not determined while the part is the
+context (`Evidence.closedClaim_not_determined`), and the maps' Least owed,
+that the design recording more owes less (`Factoring.record_all_least_owed`).
+It contributes the two sides of what recording buys, each a realization: a
+record that forgets the parts leaves the open surface owed
+(`openSurface_not_function_of_record`), and a record that carries them
+determines it (`openSurface_of_linRecord`).
+
 The artifact instance's records are evidence records, which grow by inclusion;
 the list model's records are logs, which grow by prefix. A **record
 realization** (`RecordRealization`) maps an artifact's parts into logs so that

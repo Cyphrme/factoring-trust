@@ -3,6 +3,15 @@ import Evidence.Premises
 /-!
 # Evidence — Faults: the six named defects of a presentation
 
+**Rank: structures (3), the evidence record.** It reads the closure scans
+of `Evidence.Premises` and the identity of parts (`Evidence.Node`), and
+contributes the faults of a submission as checks on the record. The three
+naming faults are failures of the map from parts to names to identify, so
+`Identified` asks of the names what binding asks of a commitment function in
+the given (the names must bind); the other three are failures of a step, a
+grade or a confirmation to meet the condition it asserts. The results are
+theorems of this structure; none restates a lower rank.
+
 Each fault is a check on the record, one condition per datum: a name is
 unique; a step offered as entailed is accepted by the domain's step check;
 an asserted grade does not exceed the one the record computes; a

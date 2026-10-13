@@ -5,6 +5,12 @@ import Evidence.Partition
 /-!
 # Evidence.SuretyLite — the surety ceiling, a deliberately light witness
 
+**Rank: structures (3), the evidence record; a domain reading.** It reads
+Grounding (`Evidence.seed_mem_openSurface`, `Evidence.seeds_least`) and the
+determination face of the foundation, and contributes no result of its own:
+the surety ceiling is Grounding at the build domain, the trust owed at the
+seeds.
+
 A domain of the artifact instance: an abstract, vouch-shaped
 source-establishment predicate. `surety_ceiling` exercises the verifiable
 case (a closure that reaches `StandsOnSeeds`) and the determination failure
@@ -16,12 +22,12 @@ witnesses are the divergence claims of `Effective.NonCertifiable`.
 
 The trust owed at the seeds, at the build domain, is the **surety ceiling**. This
 instance is deliberately light: no format or parse
-gates, no corroboration quorum, no generator or Rice–Shapiro tightness
+checks, no corroboration quorum, no generator or Rice–Shapiro tightness
 result. The full build-domain treatment is a follow-up paper, cited and not
 reproduced here.
 
 `LitePayload` has exactly three fields, `declaredClass`, `wellFormed` and
-`closureModeOk`, and leaves both gates uninterpreted: giving them a concrete
+`closureModeOk`, and leaves both checks uninterpreted: giving them a concrete
 format, parse or reproducibility reading belongs to the follow-up treatment,
 not to this witness.
 -/

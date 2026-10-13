@@ -6,6 +6,16 @@ import Evidence.Grounding
 /-!
 # Evidence.Endures — the artifact instance over the calculus's terms
 
+**Rank: structures (3), the evidence record.** It reads the maps' calculus
+(`Factoring.Term`, `Term.ty`, `Factoring.Term.sound`, the owes-nothing
+closing check `Evidence.owesNothing`) at the log's fold host
+(`Log.Calculus.foldHost`, `Log.Calculus.full_endures`), and contributes the
+domain in which the evidence record's closing check is the calculus's: the
+one-way link from closed to enduring (`closed_endures`,
+`standsOnSeeds_parts_full`, theorems of this domain) and its failure in the
+other direction (`endures_not_closed`). The coupling corollary that reads
+them is `Evidence.standsOnSeeds_verifiable` in `Evidence.Closure`.
+
 `Evidence.Grades` grades the paper's sentences. This module grades parts of
 an artifact whose payload is a term of the log's calculus
 (`Factoring.Term`, built over the log's fold host, `Log.Calculus.foldHost`):
@@ -38,9 +48,11 @@ growth. They meet in one direction only.
   recorded on it: no evidence changes the type the closing check reads.
 
 That closed forces enduring verification is this domain's, not the
-evidence record's: it holds because the domain chose `owesNothing Term.ty`
-as its closing check. Under another domain's closing check, a closed part
-says nothing about enduring verification.
+evidence record's: it holds because the domain's closing check is
+`owesNothing Term.ty`, which is the only check read off the calculated type
+alone that is sound for enduring verification
+(`Effective.Language.owesNothing_forced`). Under a closing check that does
+not read the type, a closed part says nothing about enduring verification.
 
 ## A computable domain
 

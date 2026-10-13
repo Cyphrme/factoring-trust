@@ -4,6 +4,17 @@ import Evidence.Items
 /-!
 # Evidence — Classify: establishment, the cascade, and the grades
 
+**Rank: structures (3), the evidence record.** It reads the shape of a part
+(`Evidence.Node`) and the items about it (`Evidence.Items`), and contributes
+the grades. That a part is produced by its step from its inputs is a claim
+its content does not fix, so it owes a witness (`Factoring.Owes` at
+determination), and the grades are the stages of discharging that witness:
+`anonymous`, no witness named; `vouched`, named (the paper's *attested*);
+`closed`, checked; and `given`, a declared seed, which is not discharged
+but declared. Only determination varies across the grades, which is why
+this module needs nothing from the conditions of certifiability and
+monotonicity.
+
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates (`wellFormed`, `labelOf`, `closureOk`).
 Establishment is `wellFormed ∧ admitted-vouch`; closure additionally demands

@@ -3,6 +3,11 @@ import Evidence.Partition
 /-!
 # Evidence.Grades — the paper's grades as the artifact instance's verdicts
 
+**Rank: structures (3), the evidence record; a domain reading.** It reads
+the grades of `Evidence.Classify` (`vouched` is the paper's *attested*), and
+contributes no result about trust owed: it instantiates the evidence record
+at the paper itself, so that the guide's grades are `classify`'s verdicts.
+
 The reviewer's guide grades every claim of the paper: given, anonymous,
 vouched, closed by a machine-checked proof, or closed by reasoning the text
 carries. This module reads those grades as the artifact instance
@@ -18,10 +23,10 @@ is `classify`'s verdict on it.
   declared seed, an anonymous one an undeclared leaf, and every other claim a
   derived node with no inputs whose payload is its obligation id. The label a
   vouch names is that obligation id, so a vouch stands behind one claim.
-* **Gate and closure test** are the generator's own checks, which pass for
-  every claim it emits: it refuses to write any output while a marker is
-  malformed or a closed or vouched claim names no backing it can resolve. Here
-  both are therefore constant `true`.
+* **The well-formedness and closure tests** are the generator's own checks,
+  which pass for every claim it emits: it refuses to write any output while
+  a marker is malformed or a closed or vouched claim names no backing it can
+  resolve. Here both are therefore constant `true`.
 * **The evidence** (`Grade.evidence`): the authors' marker on a claim is their
   vouch that the sentence says what its backing shows; a cited source vouches
   for what it is cited for; the build that elaborates `Checks.lean`
@@ -116,7 +121,8 @@ def evidence (claims : List (String × Grade)) : EvidenceRecord Signer String :=
 
 /-- `classify`'s verdict under the policy `P` on each member of the paper's
     closure beneath the paper itself, which are its claims, against all the
-    evidence the paper carries, with the generator's gate and closure test. -/
+    evidence the paper carries, with the generator's well-formedness and
+    closure tests. -/
 def verdicts (P : Policy Signer) (claims : List (String × Grade)) : List Bucket :=
   ((depclosure (paper claims)).drop 1).map
     (classify (fun _ => true) id (fun _ => true) P (evidence claims))

@@ -3,6 +3,17 @@ import Evidence.Classify
 /-!
 # Evidence — Claim: closure is a claim of the model
 
+**Rank: structures (3), the evidence record.** It reads the three
+conditions from the foundation (`Factoring.Determined`, `Factoring.Monotone`,
+`Factoring.Verifiable`), the determination of a verifiable claim
+(`Factoring.Verifiable.determined`) and Refutation from the maps
+(`Factoring.refuted_verifiable`, `Factoring.asOfStar_verifiable`), and
+contributes the one translation the evidence record needs: the verdict
+`closed` is a claim, over records `σ` growing by inclusion, with the part as
+its context. Of the model's results it proves only the instance's own
+monotonicity, by `classify`'s recursion (`closedClaim_monotone`, a theorem
+of this module); the rest are readings of lower ranks.
+
 `classify`'s verdict `closed`, read at an evidence record with a part as the
 context, is a claim of the model `Core.Foundation` states once
 (`closedClaim`). Its records are evidence records, which grow by inclusion
