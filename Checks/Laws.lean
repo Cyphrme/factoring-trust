@@ -241,7 +241,9 @@ def laws : Array Law := #[
     decls := #[`Factoring.binding_of_uniform_snapshot,
       `Factoring.prefix_commitment_binds,
       `Factoring.cohesive_discrete_iff_binding,
-      `Factoring.prefix_cohesive_iff_binding]
+      `Factoring.prefix_cohesive_iff_binding,
+      `Factoring.no_uniform_soundness_over_bool,
+      `Factoring.no_uniform_soundness_finite]
     corollaryOf := #[`Factoring.snapshot_kernel_necessity] },
   { name := "Erasure", rank := .given
     decls := #[`Factoring.presence_endures_iff_erases_nothing,
@@ -255,6 +257,7 @@ def laws : Array Law := #[
       `Factoring.positive_presence_monotone] },
   { name := "Composition", rank := .maps
     decls := #[`Factoring.no_exact_rule, `Factoring.and_det_summary_injective,
+      `Factoring.and_mono_summary_injective,
       `Factoring.or_det_summary_injective, `Factoring.exact_not_rule,
       `Effective.Profiles.sound_rules_below,
       `Log.Calculus.no_exact_profile_rule] },
@@ -303,7 +306,13 @@ def corollaries : Array Corollary := #[
   { decl := `Effective.Profiles.verdicts_complete
     corollaryOf := #[`Factoring.verdict_laws_iff_image] },
   { decl := `Effective.Profiles.no_exact_profile_rule
-    corollaryOf := #[`Log.Calculus.no_exact_profile_rule] }
+    corollaryOf := #[`Log.Calculus.no_exact_profile_rule] },
+  { decl := `Factoring.no_uniform_soundness_over_bool
+    corollaryOf := #[`Factoring.binding_of_uniform_snapshot] },
+  { decl := `Factoring.no_uniform_soundness_finite
+    corollaryOf := #[`Factoring.binding_of_uniform_snapshot] },
+  { decl := `Factoring.verdictAt_localOn
+    corollaryOf := #[`Factoring.verdictAt_iff_each_only] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,
