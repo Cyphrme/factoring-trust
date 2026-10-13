@@ -2888,6 +2888,15 @@ info: 'Evidence.vouched_iff' depends on axioms: [propext, Classical.choice, Quot
 #flagship Evidence.vouched_iff
 
 /--
+info: @Evidence.readable_iff : ∀ {α γ : Type} (g : α → γ) (P : α → Bool),
+  (∃ h, ∀ (a : α), P a = h (g a)) ↔ ∀ (a b : α), g a = g b → P a = P b
+---
+info: 'Evidence.readable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.readable_iff
+
+/--
 info: Evidence.landmarks_injective : Function.Injective Evidence.landmarks
 ---
 info: 'Evidence.landmarks_injective' depends on axioms: [propext]
@@ -2903,6 +2912,27 @@ info: 'Evidence.grades_coarsest' depends on axioms: [propext]
 -/
 #guard_msgs in
 #flagship Evidence.grades_coarsest
+
+/--
+info: Evidence.corroboration_not_graded : Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
+      { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true } [Evidence.Item.vouch () 1 ()]
+      (Evidence.Node.derived 1 () []) =
+    Evidence.Bucket.vouched ∧
+  Evidence.classify (fun x ↦ true) (fun x ↦ ()) (fun x ↦ false)
+        { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+        [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1] (Evidence.Node.derived 1 () []) =
+      Evidence.Bucket.vouched ∧
+    Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+          [Evidence.Item.vouch () 1 ()] (Evidence.Node.derived 1 () []) =
+        false ∧
+      Evidence.corroborated { admittedCorroborator := fun x ↦ true, admittedVoucher := fun x ↦ true }
+          [Evidence.Item.vouch () 1 (), Evidence.Item.corroboration () 1] (Evidence.Node.derived 1 () []) =
+        true
+---
+info: 'Evidence.corroboration_not_graded' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.corroboration_not_graded
 
 /--
 info: @Evidence.closedClaim_monotone : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label]
@@ -4291,8 +4321,10 @@ flagship_role Log.Width.pointScheme_cost «theorem»
 flagship_role Log.Width.twoPointEq_width «theorem»
 flagship_role Log.OffImage.windowScheme_not_imageSound necessity
 flagship_role Evidence.vouched_iff «theorem»
+flagship_role Evidence.readable_iff «theorem»
 flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
+flagship_role Evidence.corroboration_not_graded «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»

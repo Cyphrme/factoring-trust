@@ -25,9 +25,10 @@ identified, not excluded (`Evidence.circularPart`).
 
 An artifact's grades are the distinctions its named landmarks require: a
 landmark on a notion is read off the grades exactly when they already
-separate that notion, and otherwise it needs a finer grading. Grounding
-names two landmarks, the open surface and standing on the seeds, and they
-give three grades: given, open and closed.
+separate that notion, and otherwise it needs a finer grading
+(`readable_iff`). Grounding names two landmarks, the open surface and
+standing on the seeds, and they give three grades: given, open and
+closed.
 
 The provenance threshold is the first threshold named beyond them: that no
 part beneath the artifact is anonymous. It is not forced. It is named for
@@ -42,9 +43,10 @@ needed for them (`landmarks_injective`, `grades_coarsest`).
 
 The family stays open, and it grows only by refinement. A threshold named
 later splits existing grades: it divides a grade exactly where the
-grading does not yet separate its notion, and since its notion is one
-per-part predicate, each grade divides at most in two. A threshold on
-corroboration would divide `vouched`. Every landmark built from the same
+grading does not yet separate its notion
+(`readable_iff`), and since its notion is one per-part predicate, each
+grade divides at most in two. A threshold on corroboration would divide
+`vouched` (`corroboration_not_graded`). Every landmark built from the same
 kinds of evidence refines the grades within the grading by a part's
 evidence pieces, and only a new kind of evidence goes beyond it.
 -/
@@ -318,6 +320,21 @@ theorem vouched_iff (wellFormed : Payload → Bool) (labelOf : Payload → Label
 
 /-! ## The grades are the distinctions the landmarks require -/
 
+/-- **A predicate is readable from a grading exactly when the grading
+    separates what the predicate splits.** So a threshold on a notion is
+    read off the grades exactly when they already separate that notion, and
+    otherwise needs a finer grading. -/
+theorem readable_iff {α γ : Type} (g : α → γ) (P : α → Bool) :
+    (∃ h : γ → Bool, ∀ a, P a = h (g a)) ↔ ∀ a b, g a = g b → P a = P b := by
+  constructor
+  · rintro ⟨h, hh⟩ a b hab; rw [hh a, hh b, hab]
+  · intro hsep
+    classical
+    refine ⟨fun c => if hc : ∃ a, g a = c then P hc.choose else false, fun a => ?_⟩
+    have hc : ∃ a', g a' = g a := ⟨a, rfl⟩
+    simp only [hc, dite_true]
+    exact (hsep _ _ hc.choose_spec).symm
+
 /-- The three landmarks read off one part's grade: whether the part is off
     the open surface (`closed`), whether it is as standing on the seeds
     (`StandsOnSeeds`) requires of every part (`closed` or `given`), and whether it is as the
@@ -337,5 +354,22 @@ theorem landmarks_injective : Function.Injective landmarks := by
 theorem grades_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool × Bool)
     (hg : ∀ b, landmarks b = g (f b)) : Function.Injective f :=
   fun a b h => landmarks_injective (by rw [hg a, hg b, h])
+
+/-- **A threshold on corroboration needs a finer grading**: two parts with
+    the same grade, `vouched`, one corroborated and one not. -/
+theorem corroboration_not_graded :
+    classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+        (⟨fun _ => true, fun _ => true⟩ : Policy Unit) [Item.vouch () 1 ()]
+        (Node.derived 1 () []) = .vouched ∧
+    classify (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => false)
+        (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        [Item.vouch () 1 (), Item.corroboration () 1]
+        (Node.derived 1 () []) = .vouched ∧
+    corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        ([Item.vouch () 1 ()] : EvidenceRecord Unit Unit) (Node.derived 1 () []) = false ∧
+    corroborated (⟨fun _ => true, fun _ => true⟩ : Policy Unit)
+        ([Item.vouch () 1 (), Item.corroboration () 1] : EvidenceRecord Unit Unit)
+        (Node.derived 1 () []) = true := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [classify, established, corroborated, Node.id]
 
 end Evidence
