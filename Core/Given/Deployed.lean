@@ -1,4 +1,4 @@
-import Core.Parameters.Signature
+import Core.Given.Signature
 
 /-!
 # Part 2, the commitment: what verification forces of it
@@ -7,7 +7,7 @@ The verdict reads a commitment function and asks of it one grant, cohesion
 along the reach (`Cohesive`, part 1). A deployment holds more, a commitment
 (`Commitment`): the function with an extension check sound and complete for
 the growth. This module shows what the growth forces of a commitment, and
-places it in the model (`Core.Parameters.Signature`, the binding,
+places it in the model (`Core.Given.Signature`, the binding,
 commitment-function and extension-check rows).
 
 * **The kernel.** Records a commitment identifies have the same growth

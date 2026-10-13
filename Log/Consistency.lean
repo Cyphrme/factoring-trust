@@ -94,7 +94,7 @@ record's own `[0, n)` summary *is* the retained one. The step from there to
 "the current record's first `n` entries *are* `w₀`" is the hypothesis
 `PeakBinding` the theorem carries explicitly: two records with the same
 `[0, n)` compact summary agree on their first `n` entries —
-`Factoring.NoCollision`, in `Core.Parameters.Commitment`'s sense, of the prefix
+`Factoring.NoCollision`, in `Core.Given.Deployed`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
 same step by which a root hash is a commitment at all. The model proves
 the claim; the digest carries it to the record. A sentence saying the class

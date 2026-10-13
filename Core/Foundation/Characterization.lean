@@ -60,7 +60,7 @@ extension check adds is incrementality. Over a commitment
 the characterization is `characterization`, with the stratum deciding the
 extension check where the pullback verifier compares values. A commitment is
 cohesive (`Commitment.cohesive`), and part 2 places the object in the model
-(`Core.Parameters.Commitment`'s `deployed_instance`). The anchor
+(`Core.Given.Deployed`'s `deployed_instance`). The anchor
 construction is named at the oracle at the end (`enduringScheme`); at
 equality, over a binding commitment function (`eqCommitment`), it is the
 snapshot construction.
@@ -77,7 +77,7 @@ snapshot construction.
   pair the function identifies that the closure of growth does not join; at
   a log this is an ordinary collision.
 * **Without the extension check's own soundness**
-  (`enduringVerifier_sound_or_ungrown`, `Core.Parameters.Commitment`'s
+  (`enduringVerifier_sound_or_ungrown`, `Core.Given.Deployed`'s
   `certifiedGrowth` and `certifiedCommitment`): the deployed verifier's
   characterization still applies, verbatim, over the relation the check
   actually certifies, which contains the true growth

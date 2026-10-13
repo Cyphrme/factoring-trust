@@ -28,7 +28,7 @@ The certifiability of these claims is the computable stratum's question, and
 `stuckClaim` and `unsettledClaim`, which fail it, are defined there
 (`Effective.NonCertifiable`). Growth that overwrites, under which presence
 claims stop enduring, is part 2's (`overwrite_presence_not_verifiable`,
-`Core.Parameters.Erasure`).
+`Core.Given.Erasure`).
 -/
 
 namespace Factoring

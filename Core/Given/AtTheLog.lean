@@ -1,4 +1,4 @@
-import Core.Parameters.Erasure
+import Core.Given.Erasure
 import Core.Foundation.AtTheLog
 
 /-!

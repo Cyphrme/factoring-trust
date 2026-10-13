@@ -1,6 +1,6 @@
 import Core.Carrying.Conservation
 import Core.Operations.Connectives
-import Core.Parameters.Erasure
+import Core.Given.Erasure
 
 /-!
 # Part 5: a claim settled in one record, read in another

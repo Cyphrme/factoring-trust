@@ -1,6 +1,6 @@
 import Core.Owed.NonCrossing
 import Core.Operations.Reindex
-import Core.Parameters.Erasure
+import Core.Given.Erasure
 import Core.Operations.Connectives
 
 /-!

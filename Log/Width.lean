@@ -1,5 +1,5 @@
 import Core.Foundation.AtTheLog
-import Core.Parameters.AtTheLog
+import Core.Given.AtTheLog
 
 /-!
 # Log.Width — opening certificates, and the width of a claim

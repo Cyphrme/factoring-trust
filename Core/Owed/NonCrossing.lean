@@ -41,7 +41,7 @@ function `κ`: the grant is that `κ` is cohesive along the line's reach,
 which along equality is binding (`cohesive_discrete_iff_binding`), and at
 the stratum the stratum computes `κ` and compares its values. No line reads
 an extension check; the deployed verifier, which does, is placed in the
-model by `deployed_instance` (`Core.Parameters.Commitment`).
+model by `deployed_instance` (`Core.Given.Deployed`).
 
 ## The two faces
 

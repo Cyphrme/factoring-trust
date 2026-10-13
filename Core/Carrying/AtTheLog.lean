@@ -1,7 +1,7 @@
 import Core.Carrying.Image
 import Core.Carrying.Equivocation
 import Core.Owed.NonCrossing
-import Core.Parameters.AtTheLog
+import Core.Given.AtTheLog
 
 /-!
 # Part 5, at the log

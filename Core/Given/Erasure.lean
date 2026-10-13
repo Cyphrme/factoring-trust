@@ -1,4 +1,4 @@
-import Core.Parameters.Commitment
+import Core.Given.Deployed
 import Core.Owed.NonCrossing
 
 /-!
@@ -6,7 +6,7 @@ import Core.Owed.NonCrossing
 
 A record of entries (`Record`) may grow in any way the setting allows. Whether
 it erases is not part of the model; it is forced only relative to a goal
-(`Core.Parameters.Signature`, the last row). **Erasure**: over any reflexive
+(`Core.Given.Signature`, the last row). **Erasure**: over any reflexive
 growth, every claim that an entry is present endures exactly when growth
 erases nothing (`presence_endures_iff_erases_nothing`), that is, when it is
 contained in inclusion (`ErasesNothing`). Erasing nothing is the weakest
@@ -160,7 +160,7 @@ record grows. -/
 /-- **Growth that erases nothing:** every entry of a record survives every
     step of growth, so the record grows by inclusion or finer. A record whose
     growth satisfies this is a monimograph. Prefix growth is an instance
-    (`prefix_erases_nothing`, `Core.Parameters.AtTheLog`), and inclusion
+    (`prefix_erases_nothing`, `Core.Given.AtTheLog`), and inclusion
     growth one by definition (the example at the end of this module);
     growth that may overwrite is not (`overwrite_erases`). -/
 def ErasesNothing (G : Growth (Record Entry)) : Prop := ∀ w w', G.grow w w' → Incl w w'

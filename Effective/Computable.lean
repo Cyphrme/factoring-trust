@@ -61,7 +61,7 @@ construction at the discrete growth (`Factoring.eqCommitment`), whose extension 
 is **raw equality** of committed values, since a snapshot verifier commits to *this*
 record, not one reached from an earlier one via monotonicity. At a general
 stratum that equality needs its own hypothesis, the extension check decided
-at the discrete commitment (`Core.Parameters.Signature`). At the computable
+at the discrete commitment (`Core.Given.Signature`). At the computable
 stratum it is discharged: equality on any `[Primcodable Comm]` type is
 `PrimrecRel` by Mathlib's encode-then-compare construction (`Primrec.eq`),
 with no case analysis on `Comm`, so the snapshot form here needs no

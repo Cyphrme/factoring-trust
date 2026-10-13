@@ -131,10 +131,6 @@ def rankOfPath (m : Name) : Option Rank :=
 def destinations : Array (Name × Name) := #[
   (`Core.Owed.Owes, `Core.Foundation.Representation),
   (`Core.Owed.NonCrossing, `Core.Foundation.Representation),
-  (`Core.Parameters.Signature, `Core.Given.Signature),
-  (`Core.Parameters.Commitment, `Core.Given.Deployed),
-  (`Core.Parameters.Erasure, `Core.Given.Erasure),
-  (`Core.Parameters.AtTheLog, `Core.Given.AtTheLog),
   (`Core.Operations.Connectives, `Core.Maps.Formers),
   (`Core.Owed.Calculus, `Core.Maps.Calculus),
   (`Core.Owed.Repairs, `Core.Maps.Exits),

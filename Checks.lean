@@ -31,7 +31,7 @@ absorbs or takes as given, and maps its modules in reading order.
 1. When is a claim enduring? `Core.Verification`: the model,
    the three conditions, and the characterization.
 2. Why is the model what it is? `Core.Parameters`, opening with the
-   component table (`Core.Parameters.Signature`): each component of the
+   component table (`Core.Given.Signature`): each component of the
    model is forced, absorbed, one of the three settings, a clause of the
    problem, the first grant, cohesion of the commitment function along the
    reach, or a clause of the verifier's running; one premise more serves

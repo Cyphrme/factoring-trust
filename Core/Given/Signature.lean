@@ -20,7 +20,7 @@ append-only, the last row, is not a component.
 |:--|:--|:--|
 | The claim `φ : R → X → Prop` | input | Arbitrary: what is asked, not a choice of the model. |
 | The split into the record and the context | forced that it exists; where it falls is a setting | A verifier's verdict factors through what it holds, the record (`Verifiable.collapse`, part 1), and a claim it decides is determined (`Certifiable.determined`). Where the split falls is the context type's setting, below. |
-| Binding of a commitment, the injectivity of its function | forced, for a preorder exactly where growth is antisymmetric; in general exactly where growth separates records by their neighbourhoods | `binding_iff_antisymm` and `binding_iff_nbhd_separates` (`Core.Parameters.Commitment`): records a commitment identifies have the same growth neighbourhoods (`ker_nbhd`), and the neighbourhood quotient is itself a commitment (`nbhdCommitment`); for a preorder, neighbourhood equivalence is mutual growth (`nbhdEq_iff_mutual`). Separation is strictly weaker than antisymmetry (`triadGrowth_not_antisymm`, `every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Parameters.AtTheLog`). |
+| Binding of a commitment, the injectivity of its function | forced, for a preorder exactly where growth is antisymmetric; in general exactly where growth separates records by their neighbourhoods | `binding_iff_antisymm` and `binding_iff_nbhd_separates` (`Core.Given.Deployed`): records a commitment identifies have the same growth neighbourhoods (`ker_nbhd`), and the neighbourhood quotient is itself a commitment (`nbhdCommitment`); for a preorder, neighbourhood equivalence is mutual growth (`nbhdEq_iff_mutual`). Separation is strictly weaker than antisymmetry (`triadGrowth_not_antisymm`, `every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Given.AtTheLog`). |
 | The commitment function | absorbed | The verdict reads it only through the grant (`verifiable_iff_pullback`, `oracle_cohesive_iff`), and two functions that meet a setting's premises give every claim the same verdict there (`verdictAt_commitment_invariant`). A commitment's function identifies only records with the same growth neighbourhoods (`ker_nbhd`); for a preorder, records that grow into each other (`Commitment.ker'`). |
 | What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Owed.DesignReduction`). |
 | The context type `X` | setting | What the verifier cannot see. Where it has one value, determination is vacuous (`subsingleton_context_trivializes`). |
@@ -35,7 +35,7 @@ append-only, the last row, is not a component.
 | Certifiability closed under disjunction (`CertifiableOr`) | premise of the `∨` results | Used only by the results about `∨` (`Profile.Holds.or`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
 | Transitivity of growth; down-linearity (`hlin`) | scope | Assumptions of the secondary results that use them (`binding_iff_antisymm`, `asOfAlong_monotone`, `divergence_monotone`); they restrict the growth setting, and the characterization uses neither. |
 | Two distinct contexts (`hnt`), `[Nonempty Context]`, `[Denumerable Entry]`, `[Inhabited Entry]` | scope | Non-vacuity: the domain is rich enough to exhibit the existence results' witnesses. Over an empty context every claim is vacuously verifiable. |
-| Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim is enduring (`presence_endures_iff_erases_nothing`, `Core.Parameters.Erasure`). |
+| Append-only | not a component | Erasing nothing is forced only relative to a goal: every presence claim is enduring (`presence_endures_iff_erases_nothing`, `Core.Given.Erasure`). |
 
 **Admissibility.** A setting is admissible when two clauses hold
 (`Setting.Premises`, split by `premises_iff`). The grant
@@ -72,8 +72,8 @@ shown at the computable stratum over the log
 conditions occurs, so the three vary independently
 (`Effective.Profiles.cube_realized`).
 
-The modules follow the table: `Core.Parameters.Commitment` for the
+The modules follow the table: `Core.Given.Deployed` for the
 commitment's kernel, binding and the deployed instance, then
-`Core.Parameters.Erasure` for the one row that is not a component, and
-`Core.Parameters.AtTheLog` for the log.
+`Core.Given.Erasure` for the one row that is not a component, and
+`Core.Given.AtTheLog` for the log.
 -/

@@ -1,10 +1,10 @@
 import Core.Foundation.Model
 import Core.Foundation.Characterization
 import Core.Foundation.AtTheLog
-import Core.Parameters.Signature
-import Core.Parameters.Commitment
-import Core.Parameters.Erasure
-import Core.Parameters.AtTheLog
+import Core.Given.Signature
+import Core.Given.Deployed
+import Core.Given.Erasure
+import Core.Given.AtTheLog
 import Core.Operations.Reindex
 import Core.Operations.Design
 import Core.Operations.Connectives
@@ -58,21 +58,21 @@ Part 1, when a claim is enduring:
   `isTip`, `happened`).
 
 Part 2, why the model is what it is:
-* `Core.Parameters.Signature` — the component table: each component of the
+* `Core.Given.Signature` — the component table: each component of the
   model forced, absorbed, a setting, a clause of the problem, the first
   grant, or a clause of the verifier's running, with admissibility named
   there once.
-* `Core.Parameters.Commitment` — the commitment's kernel (`ker_nbhd`,
+* `Core.Given.Deployed` — the commitment's kernel (`ker_nbhd`,
   `Commitment.ker'`), binding where growth separates records by their
   neighbourhoods (`binding_iff_nbhd_separates`; for a preorder, where it is
   antisymmetric) and from uniform soundness
   (`binding_forced_of_uniform_soundness`), what erasing growth costs
   (`snapshot_needs_binding`), collision extraction, and the deployed
   instance (`deployed_instance`).
-* `Core.Parameters.Erasure` — growth that erases nothing (`ErasesNothing`),
+* `Core.Given.Erasure` — growth that erases nothing (`ErasesNothing`),
   characterized by Erasure (`presence_endures_iff_erases_nothing`), with
   inclusion and overwriting as its two sides.
-* `Core.Parameters.AtTheLog` — binding at the log
+* `Core.Given.AtTheLog` — binding at the log
   (`prefix_commitment_binds`), where the grant is binding
   (`prefix_cohesive_iff_binding`), and incompressibility.
 
