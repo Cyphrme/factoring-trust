@@ -316,7 +316,7 @@ def exemptHeads : List Name :=
    ``Log.Boundary.Complete, ``Log.Boundary.NonOverRevealing,
    ``Log.Boundary.Realized, ``Log.Window.FoldBounded, ``Log.Calculus.FAtom.den,
    ``Evidence.StandsOnSeeds, ``Evidence.ProvenanceThreshold, ``Evidence.Struck,
-   ``Evidence.AllParts, ``Evidence.Identified, ``Evidence.Bounded,
+   ``Evidence.sealedPart, ``Evidence.AllParts, ``Evidence.Identified, ``Evidence.Bounded,
    ``Evidence.closedClaim, ``Evidence.from₀,
    ``Computable, ``ComputablePred,
    -- `G.grow`/`reach` applied to specific records inside a theorem's own

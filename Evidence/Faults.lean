@@ -165,9 +165,35 @@ theorem accommodated_mono (builtFrom : Signer → Nat → List Nat) {σ σ' : Ev
     simp only [accommodatedPart, Bool.and_eq_true] at h ⊢
     exact ⟨h.1, any_persists hg h.2⟩
 
+/-- **Sealed, decided**: a presumption whose label the domain's channel
+    decider `open_` reports closed to refutation. It decides `sealedPart`
+    once `open_` agrees with `refutes` (`sealedB_iff`). -/
+def sealedB (open_ : Label → Bool) : Node Payload → Bool
+  | .ground .. => false
+  | .derived _ p _ => defeasibleStep p && !open_ (labelOf p)
+
+/-- `sealedB` agrees with `sealedPart`, identified relative to the
+    domain's decider `open_`, whose coherence the domain proves
+    (`hopen`). -/
+theorem sealedB_iff (open_ : Label → Bool) (hopen : ∀ x, open_ x = true ↔ ∃ l, refutes l x = true)
+    (m : Node Payload) :
+    sealedB defeasibleStep labelOf open_ m = true ↔ sealedPart defeasibleStep labelOf refutes m := by
+  cases m with
+  | ground => simp [sealedB, sealedPart]
+  | derived i p xs =>
+    simp only [sealedB, sealedPart, Bool.and_eq_true, Bool.not_eq_true']
+    refine and_congr Iff.rfl ⟨fun h l => ?_, fun h => ?_⟩
+    · cases hr : refutes l (labelOf p)
+      · rfl
+      · have := (hopen _).mpr ⟨l, hr⟩; rw [h] at this; exact absurd this Bool.false_ne_true
+    · cases ho : open_ (labelOf p)
+      · rfl
+      · obtain ⟨l, hl⟩ := (hopen _).mp ho; rw [h l] at hl; exact absurd hl Bool.false_ne_true
+
 /-- A finite falsifier list is one coherent decider: emptiness of the
     falsifier list agrees with the existential `refutes` channel it
-    stands for. -/
+    stands for, so a listing domain gets `sealedB_iff`'s coherence
+    obligation for free. -/
 theorem falsifiers_open_iff [DecidableEq Label] (falsifiers : Label → List Label) (x : Label) :
     (!(falsifiers x).isEmpty) = true ↔ ∃ l, decide (l ∈ falsifiers x) = true := by
   cases h : falsifiers x with
@@ -273,5 +299,10 @@ theorem accommodation_example :
     accommodatedPart (Label := Bool) id Pb builtFrom [.corroboration true 4] rep = true ∧
       accommodatedPart (Label := Bool) id Pb builtFrom [.corroboration false 4] rep = false := by
   decide +kernel
+
+/-- Sealed: a channel with no refuter, and its coherent decider. -/
+theorem sealed_example :
+    sealedPart id id (fun _ _ => false) obs := by
+  exact (sealedB_iff id id (fun _ _ => false) (fun _ => false) (by simp) obs).mp (by decide +kernel)
 
 end Evidence.Gallery

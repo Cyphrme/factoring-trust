@@ -111,7 +111,7 @@ read off how each step was admitted, not off what its content is about
 (`Evidence.Worked.conjecture_defeasible`). The faults of a submission are
 fault checks, each an ∃ over the same closure, identified from the record
 by exhibiting the failing part: circular, shadowed, equivocal, unentailed,
-inflated and accommodated.
+inflated and accommodated; a presumption nothing can refute is sealed.
 
 ## The shape of closure
 
@@ -152,7 +152,8 @@ the model's own condition, which closure meets (`closedClaim_monotone`).
   and has its evidence on record (`Evidence.closed_iff_owes_nothing`).
 * `Evidence.Premises` — a step's admission mode, `Bounded` and `Defeasible`
   as the two exclusive classes it reads, the strike/contradiction sorting
-  theorem past the provenance threshold (`strikes_or_contradicts`).
+  theorem past the provenance threshold (`strikes_or_contradicts`), and the
+  seal a presumption nothing refutes.
 * `Evidence.Faults` — the six named defects of a submission: circular,
   shadowed, equivocal, unentailed, inflated and accommodated, and the core,
   the greatest fault-free sub-list of roots for the per-part ones among
