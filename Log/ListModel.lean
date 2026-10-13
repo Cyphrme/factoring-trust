@@ -208,16 +208,16 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     equivalence is stated for an arbitrary `ξ`.
 
     The hypothesis itself, and why it stays a hypothesis: `Entry`
-    (`Core.Foundation.AtTheLog`'s own type parameter) is bare and uninterpreted — no constructors, no
-    case-splitting principle, and no equality decision procedure derivable from
-    its own declaration alone. So `[DecidableEq Entry]` is never manufactured
-    *for the abstract parameter itself*; the joint-record witnesses
-    (`Core.Maps.AtTheLog`) discharge it only by committing to a concrete
-    representation (`Bool`), not by deriving it from `Entry` in general.
-    Taking decidability as an explicit hypothesis, as here, is what keeps the
-    lemma general over whichever `Entry` a caller supplies: the hypothesis is
-    *assumed* on every caller who needs this checker to run at that
-    generality, and discharged only when a caller commits to a concrete,
+    (`Core.Foundation.AtTheLog`'s own type parameter) is bare and uninterpreted
+    — no constructors, no case-splitting principle, and no equality decision
+    procedure derivable from its own declaration alone. So `[DecidableEq Entry]`
+    is never manufactured *for the abstract parameter itself*; the joint-record
+    witnesses (`Core.Maps.AtTheLog`) discharge it only by committing to a
+    concrete representation (`Bool`), not by deriving it from `Entry` in
+    general. Taking decidability as an explicit hypothesis, as here, is what
+    keeps the lemma general over whichever `Entry` a caller supplies: the
+    hypothesis is *assumed* on every caller who needs this checker to run at
+    that generality, and discharged only when a caller commits to a concrete,
     decidable `Entry` — exactly what `Bool` already does above. -/
 theorem splitClaimDec_iff [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry)
     (ξ : Context) : splitClaimDec tag w = true ↔ splitClaim tag w ξ := by

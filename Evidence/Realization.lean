@@ -55,20 +55,20 @@ variable {Payload Entry Context : Type}
 -- RecordRealization — an artifact's parts as logs
 -- ===========================================================================
 
-/-- **A record realization for `a`**: the domain-supplied map from `a`'s
-    parts into logs, subject to (R1) dependency-order faithfulness and (R2)
-    the seed boundary, both scoped to `a`'s own closure, not the whole
-    `Node Payload` type. Every statement over a realization is about one
-    artifact `a`, and `recordOf` is never consulted outside `depclosure a`.
-    Over the whole type the seed boundary would fail at values no builder constructs, such as
+/-- **A record realization for `a`**: the domain-supplied map from `a`'s parts
+    into logs, subject to (R1) dependency-order faithfulness and (R2) the seed
+    boundary, both scoped to `a`'s own closure, not the whole `Node Payload`
+    type. Every statement over a realization is about one artifact `a`, and
+    `recordOf` is never consulted outside `depclosure a`. Over the whole type
+    the seed boundary would fail at values no builder constructs, such as
     `Node.ground 5 true`; scoped, it is what a builder's structure proves
     (`countRecordOf_faithful` below, unconditionally). Bundled as a structure,
     function plus the properties it must satisfy — mirroring
     `Factoring.Commitment`'s own shape; never constructed in the neutral core,
-    always supplied by the domain whose record it is. `RecordRealization`
-    stays scoped to one artifact rather than widen to a list of roots like
-    the landmarks above: it serves only the log example's build log, where
-    widening is unprobed and unneeded. -/
+    always supplied by the domain whose record it is. `RecordRealization` stays
+    scoped to one artifact rather than widen to a list of roots like the
+    landmarks above: it serves only the log example's build log, where widening
+    is unprobed and unneeded. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself, defined at every node; only its values on
       `depclosure a` are constrained below. -/
@@ -170,11 +170,11 @@ decreasing_by
   have := List.sizeOf_lt_of_mem q.2
   omega
 
-/-- The realization itself: `recCount` entries of one given `e`. Parametric
-    in a single `Entry` — `Entry`, `Core.Foundation.AtTheLog`'s own type
-    parameter, carries no inhabitedness assumption, so this (like every entry-parametric witness
-    in the corpus, e.g. `Factoring.present`) takes one as a
-    hypothesis rather than manufacturing it. -/
+/-- The realization itself: `recCount` entries of one given `e`. Parametric in a
+    single `Entry` — `Entry`, `Core.Foundation.AtTheLog`'s own type parameter,
+    carries no inhabitedness assumption, so this (like every entry-parametric
+    witness in the corpus, e.g. `Factoring.present`) takes one as a hypothesis
+    rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
 theorem countRecordOf_seedBoundary (e : Entry) (m : Node Payload) :
