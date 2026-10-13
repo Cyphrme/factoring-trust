@@ -310,7 +310,16 @@ def corollaries : Array Corollary := #[
   { decl := `Factoring.no_uniform_soundness_finite
     corollaryOf := #[`Factoring.binding_of_uniform_snapshot] },
   { decl := `Factoring.verdictAt_localOn
-    corollaryOf := #[`Factoring.verdictAt_iff_each_only] }
+    corollaryOf := #[`Factoring.verdictAt_iff_each_only] },
+  { decl := `Log.determination_gate
+    corollaryOf := #[`Factoring.Verifiable.determined] },
+  { decl := `Log.Calculus.full_endures
+    corollaryOf := #[`Factoring.Term.sound,
+      `Factoring.certifiable_iff_det_given_at] },
+  { decl := `Effective.NormalForm.log_cert_mono_eq_once
+    corollaryOf := #[`Factoring.cert_mono_eq_once] },
+  { decl := `Effective.NormalForm.incl_cert_mono_eq_once
+    corollaryOf := #[`Factoring.cert_mono_eq_once] }
 ]
 
 /-- The characterization's biconditionals, at the model and at its instances,

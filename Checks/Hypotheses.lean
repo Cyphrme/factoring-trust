@@ -40,7 +40,9 @@ realization, the flagship a `discharged` entry names, showing the premise is
 met where the development instantiates it. The pairing is checked against
 the roles `Checks.Tags` declares: a `necessary` entry's flagship must have
 role `necessity`, and a `discharged` entry's role `realization`, or
-`#hypothesis_scan` fails naming the entry. A `definitional`, `standard` or
+`#hypothesis_scan` fails naming the entry. Conversely, a flagship has role
+`necessity` only when some entry pairs it with a premise, so the role
+cannot outrun the registry. A `definitional`, `standard` or
 `argued` entry carries its justification in its own text or in the
 definition it names.
 
@@ -378,6 +380,13 @@ elab "#hypothesis_scan" : command => do
     let subject := s!"register_premise {p.flagship} {p.binder}"
     if let some q := pairingProblem env subject p.cls then
       throwError q
+  -- a necessity witness is one some entry pairs with a premise
+  let witnesses := (regs.map (·.cls) ++ (premises env).map (·.cls)).filterMap
+    fun | .necessary d => some d | _ => none
+  for t in Checks.Tags.tags env do
+    if t.role == .necessity && !witnesses.contains t.name then
+      throwError s!"#hypothesis_scan: {t.name} has role necessity but no \
+        entry pairs it with a premise"
   -- the scan itself
   let mut carriers : Std.HashMap Name (Array Name) := {}
   for f in flg do

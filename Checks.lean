@@ -472,7 +472,7 @@ no law the result does not.
     `non_crossing_hidden_oracle_eq`, `non_crossing_hidden_oracle_G` and
     `prefix_cohesive_iff_binding`, through which it reads Incompressibility.
 
-Twelve corollaries are registered beside the laws, so the count stays at
+Sixteen corollaries are registered beside the laws, so the count stays at
 fourteen, each with what it reads:
 
 * `Evidence.standsOnSeeds_verifiable`, the closure theorem, the coupling
@@ -491,7 +491,14 @@ fourteen, each with what it reads:
   computable stratum, the instance of the log's
   (`Log.Calculus.no_exact_profile_rule`) at the context `Bool`;
 * `no_uniform_soundness_over_bool` and `no_uniform_soundness_finite`,
-  Incompressibility read at a finite digest: `binding_of_uniform_snapshot`.
+  Incompressibility read at a finite digest: `binding_of_uniform_snapshot`;
+* `Log.determination_gate`, CAP's reading at the log, the determination
+  face at equality: `Verifiable.determined`;
+* `Log.Calculus.full_endures`, a term typed full endures:
+  `Term.sound` and `certifiable_iff_det_given_at`;
+* `Effective.NormalForm.log_cert_mono_eq_once` and
+  `Effective.NormalForm.incl_cert_mono_eq_once`, the normal form at the log
+  and at the evidence record: `cert_mono_eq_once`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
@@ -4448,10 +4455,14 @@ info: no opaque, unsafe, @[extern] or @[implemented_by] declarations anywhere in
 /-! ## Rank and role
 
 Every declaration has a rank, read off its module's path, and every pinned
-flagship a role, declared below (`Checks.Tags`). A flagship registered as a
-corollary has role `corollary`; one the hypothesis registry names as a
-necessity witness or a realization has that role; a lower-rank result read
-at a named domain has role `domain`; independent content has role `theorem`.
+flagship a role, declared below (`Checks.Tags`), by rule: `corollary`
+exactly when it is registered with a checked `corollaryOf`
+(`#corollary_check` enforces both ways); `necessity` only when the
+hypothesis registry pairs it with a premise (`#hypothesis_scan` enforces
+both ways); `realization` for an instance at a structure or a stratum,
+every realization the registry names among them; `domain` for a reading
+at a named domain, the worked instances and tables among them; and
+`theorem` for everything else.
 `#tag_scan` checks that every flagship has exactly one role, then prints the
 rank × role counts, pinned here so that a flagship added, moved or recast
 changes the tally the build checks. -/
@@ -4512,7 +4523,7 @@ flagship_role Log.idCommitment realization
 flagship_role Factoring.no_uniform_soundness_over_bool corollary
 flagship_role Factoring.no_uniform_soundness_finite corollary
 flagship_role Factoring.record_more_keeps «theorem»
-flagship_role Factoring.record_more_gains necessity
+flagship_role Factoring.record_more_gains «theorem»
 flagship_role Factoring.certifiable_iff_det_given_at «theorem»
 flagship_role Factoring.characterization_given «theorem»
 flagship_role Factoring.characterization_cohesive «theorem»
@@ -4574,7 +4585,7 @@ flagship_role Factoring.once_graph_necessary necessity
 flagship_role Factoring.prefix_strict_wf realization
 flagship_role Factoring.or_needed necessity
 flagship_role Factoring.anchors_interval «theorem»
-flagship_role Factoring.log_anchors_interval «theorem»
+flagship_role Factoring.log_anchors_interval realization
 flagship_role Factoring.cert_mono_eq_once «theorem»
 flagship_role Factoring.Term.sound «theorem»
 flagship_role Factoring.all_full «theorem»
@@ -4592,13 +4603,13 @@ flagship_role Factoring.no_enduring_scheme_for_view_consistency corollary
 flagship_role Factoring.oneView_agreement_no_scheme corollary
 flagship_role Factoring.divergence_enduring corollary
 flagship_role Factoring.splitClaim_snapshot corollary
-flagship_role Log.characterization_oracle «theorem»
-flagship_role Log.endurance_construction «theorem»
-flagship_role Log.endurance_iff_monotone «theorem»
-flagship_role Log.determination_gate realization
+flagship_role Log.characterization_oracle realization
+flagship_role Log.endurance_construction realization
+flagship_role Log.endurance_iff_monotone realization
+flagship_role Log.determination_gate corollary
 flagship_role Log.eon_trilemma_impossibility realization
 flagship_role Log.Indexed.isLocalHom_iff_fold «theorem»
-flagship_role Log.Indexed.leak_not_fold necessity
+flagship_role Log.Indexed.leak_not_fold «theorem»
 flagship_role Log.Boundary.representation «theorem»
 flagship_role Log.Boundary.sound_unsatisfiable necessity
 flagship_role Log.Boundary.id_unitNonOverRevealing realization
@@ -4614,12 +4625,12 @@ flagship_role Log.Window.refutationAbsence_iff_count «theorem»
 flagship_role Log.Window.absence_count_certCost «theorem»
 flagship_role Log.Window.honestOpener_sound realization
 flagship_role Log.Window.honestOpener_complete realization
-flagship_role Log.Window.Instance.cover_thirteen «theorem»
-flagship_role Log.Window.Instance.summaries_eq «theorem»
-flagship_role Log.Window.Instance.combined_eq_direct «theorem»
-flagship_role Log.Window.Instance.not_expired «theorem»
-flagship_role Log.Window.Instance.summary_bits «theorem»
-flagship_role Log.Window.Instance.cost_within_bound «theorem»
+flagship_role Log.Window.Instance.cover_thirteen domain
+flagship_role Log.Window.Instance.summaries_eq domain
+flagship_role Log.Window.Instance.combined_eq_direct domain
+flagship_role Log.Window.Instance.not_expired domain
+flagship_role Log.Window.Instance.summary_bits domain
+flagship_role Log.Window.Instance.cost_within_bound domain
 flagship_role Log.Consistency.compact_nonOverRevealing domain
 flagship_role Log.Consistency.compactWindow_representation domain
 flagship_role Log.BoundaryIff.boundary_iff «theorem»
@@ -4641,7 +4652,7 @@ flagship_role Log.Calculus.FAtom.mono_sound «theorem»
 flagship_role Log.Calculus.blind_kind «theorem»
 flagship_role Log.Calculus.blind_den «theorem»
 flagship_role Log.Calculus.exact_presentation «theorem»
-flagship_role Log.Calculus.full_endures «theorem»
+flagship_role Log.Calculus.full_endures corollary
 flagship_role Log.Calculus.no_exact_profile_rule «theorem»
 flagship_role Log.Width.width_iff «theorem»
 flagship_role Log.Width.honestPointOpener_sound realization
@@ -4654,11 +4665,11 @@ flagship_role Evidence.vouched_iff «theorem»
 flagship_role Evidence.landmarks_injective «theorem»
 flagship_role Evidence.grades_coarsest «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
-flagship_role Evidence.reliedOnClaim_not_monotone necessity
+flagship_role Evidence.reliedOnClaim_not_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
 flagship_role Evidence.standsOnSeeds_iff_closed_or_seed «theorem»
-flagship_role Evidence.provenanceThreshold_not_hereditary necessity
+flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»
 flagship_role Evidence.reliedOnClaim_monotone_of_provenanceThreshold «theorem»
 flagship_role Evidence.distance_anti_evidence_of_provenanceThreshold «theorem»
@@ -4699,10 +4710,10 @@ flagship_role Evidence.sealedPart_never_refuted «theorem»
 flagship_role Evidence.core_faultFree «theorem»
 flagship_role Evidence.accommodated_mono «theorem»
 flagship_role Evidence.collision_not_union_closed «theorem»
-flagship_role Evidence.Trace.parts_eq «theorem»
-flagship_role Evidence.Trace.closeStep_eq «theorem»
-flagship_role Effective.computable_dec_eq «theorem»
-flagship_role Effective.characterization «theorem»
+flagship_role Evidence.Trace.parts_eq domain
+flagship_role Evidence.Trace.closeStep_eq domain
+flagship_role Effective.computable_dec_eq realization
+flagship_role Effective.characterization realization
 flagship_role Effective.computable_closed realization
 flagship_role Effective.Connectives.computable_decOr realization
 flagship_role Effective.verifiable_iff_isOpen corollary
@@ -4711,41 +4722,41 @@ flagship_role Effective.NonCertifiable.provable_certifiable «theorem»
 flagship_role Effective.NonCertifiable.no_sound_complete_prover «theorem»
 flagship_role Effective.Lifting.lift_snapshot_scheme_iff realization
 flagship_role Effective.Conservation.erasurePullback_certifiable_iff realization
-flagship_role Effective.Profiles.cube_realized «theorem»
+flagship_role Effective.Profiles.cube_realized realization
 flagship_role Effective.Profiles.cube_realized_pair realization
 flagship_role Effective.Profiles.and_realized_iff realization
 flagship_role Effective.Profiles.or_realized_iff realization
 flagship_role Effective.Profiles.once_realized_iff realization
 flagship_role Effective.Profiles.not_realized_iff realization
 flagship_role Effective.Profiles.once_rule_best_computable «theorem»
-flagship_role Effective.Profiles.profile_minimal_sufficient «theorem»
-flagship_role Effective.Profiles.verdict_iff_live «theorem»
+flagship_role Effective.Profiles.profile_minimal_sufficient realization
+flagship_role Effective.Profiles.verdict_iff_live realization
 flagship_role Effective.Profiles.verdicts_complete corollary
-flagship_role Effective.Profiles.completeness «theorem»
-flagship_role Effective.Profiles.each_parameter_moves necessity
-flagship_role Effective.Profiles.hidden_patterns «theorem»
+flagship_role Effective.Profiles.completeness realization
+flagship_role Effective.Profiles.each_parameter_moves «theorem»
+flagship_role Effective.Profiles.hidden_patterns realization
 flagship_role Effective.Profiles.and_optimal «theorem»
 flagship_role Effective.Profiles.or_optimal «theorem»
 flagship_role Effective.Profiles.not_optimal «theorem»
 flagship_role Effective.Profiles.sound_rules_below «theorem»
 flagship_role Effective.Profiles.no_exact_profile_rule corollary
-flagship_role Effective.NormalForm.log_cert_mono_eq_once «theorem»
-flagship_role Effective.NormalForm.incl_cert_mono_eq_once realization
+flagship_role Effective.NormalForm.log_cert_mono_eq_once corollary
+flagship_role Effective.NormalForm.incl_cert_mono_eq_once corollary
 flagship_role Effective.Language.codeLang_complete realization
 flagship_role Effective.Language.typing_least «theorem»
 flagship_role Effective.Language.atom_form_best «theorem»
-flagship_role Effective.Language.exact_presentation_computable «theorem»
-flagship_role Effective.Release.lemmaL_verifies «theorem»
-flagship_role Effective.Release.release_never_stands «theorem»
-flagship_role Effective.Release.inhabited «theorem»
-flagship_role Effective.Language.class_equation «theorem»
-flagship_role Effective.Language.class_equation_verifiable «theorem»
+flagship_role Effective.Language.exact_presentation_computable realization
+flagship_role Effective.Release.lemmaL_verifies domain
+flagship_role Effective.Release.release_never_stands domain
+flagship_role Effective.Release.inhabited domain
+flagship_role Effective.Language.class_equation realization
+flagship_role Effective.Language.class_equation_verifiable realization
 flagship_role Effective.Language.owesNothing_forced «theorem»
 flagship_role Effective.Pins.stuck_pinned «theorem»
 flagship_role Effective.Pins.joint_not_certifiable «theorem»
 flagship_role Effective.NoBestRepair.no_least_above «theorem»
 flagship_role Effective.NoBestRepair.no_greatest_below «theorem»
-flagship_role Effective.NoBestRepair.iInter_member_not_certifiable necessity
+flagship_role Effective.NoBestRepair.iInter_member_not_certifiable «theorem»
 
 /--
 info: foundation corollary: 3
@@ -4756,14 +4767,14 @@ given corollary: 5
 given realization: 1
 given theorem: 22
 maps corollary: 2
-maps necessity: 3
-maps realization: 1
+maps necessity: 2
+maps realization: 2
 maps theorem: 38
-structures corollary: 11
-structures domain: 14
-structures necessity: 9
-structures realization: 24
-structures theorem: 104
+structures corollary: 15
+structures domain: 25
+structures necessity: 4
+structures realization: 35
+structures theorem: 83
 -/
 #guard_msgs in
 #tag_scan
