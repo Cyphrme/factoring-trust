@@ -72,8 +72,7 @@ Pi-binder of its type, in order:
   applied constant at all — `∀ a b, …` with no name to register) is exempt:
   it is the statement's own claim or a case-local antecedent (`Certifiable
   φ`, `Monotone φ`, `Sound …`, and the like), not a standing hypothesis
-  about the model, the same exemption `hyp/out.tsv`'s hand classification
-  already drew. `exemptHeads` names the named ones so the exemption is
+  about the model. `exemptHeads` names the named ones so the exemption is
   visible, not merely silent.
 
 The scan's own output — one line per registered head, the flagships that
@@ -85,14 +84,13 @@ a moved dependency.
 
 ## What the scan cannot see
 
-A binder's head names *which* grant-carrying structure or named predicate
-is assumed, never *which argument* a polymorphic field like `Stratum.Dec`
-or `Stratum.Fn` is applied to. `Stratum.Dec`, for one head, covers both the
+A binder's head names *which* grant-carrying structure or named predicate is
+assumed, never *which argument* a polymorphic field like `Stratum.Dec` or
+`Stratum.Fn` is applied to. `Stratum.Dec`, for one head, covers both the
 extension check's decidability and a context's decided equality — two
-different hypotheses in the paper's own ledger (`[OM12]`, `[OM15]`), one
-row here. The registry's justification string says so where it matters;
-splitting the scan to the argument level is future work, not attempted
-here.
+different hypotheses in the paper's accounting, one row here. The registry's
+justification string says so where it matters; splitting the scan to the
+argument level is future work, not attempted here.
 
 ## Non-vacuity
 
@@ -298,8 +296,8 @@ Each of these is either a pure logical connective, or one of this
 project's own conditions/relations read as a HYPOTHESIS of some theorem
 about instances meeting it (`Certifiable φ`, `Monotone φ`, `Verifiable …`,
 `Sound …`, and so on) — case-local to that theorem's own claim, the
-exemption `[OM12]`'s own extraction already draws by hand ("statement
-antecedents … are not hypotheses"). A headless Prop (`∀ a b, …` applying no
+exemption the paper's accounting draws too (a statement's antecedents are
+not hypotheses about the model). A headless Prop (`∀ a b, …` applying no
 named constant) is exempt the same way, with nothing to register at all. -/
 
 def exemptHeads : List Name :=

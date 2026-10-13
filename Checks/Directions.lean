@@ -34,8 +34,8 @@ here; D3 is pinned where the statements are.
 * **D3. Each setting carries only its own premises.** Each of
   `non_crossing`'s eight lines, and each of the four lines of a design
   (`Core.Maps.DesignReduction`), is pinned with its statement in
-  `Checks.lean`'s part 4, so a hypothesis moving onto a line it does not
-  belong to fails the build.
+  `Checks.lean`'s foundation and maps pins, so a hypothesis moving onto a
+  line it does not belong to fails the build.
 
 `#directions` fails the build when D1 or D2 is reversed. It names no
 declaration itself: it reads `table`, whose rows are the collapse, the

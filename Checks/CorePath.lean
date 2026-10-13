@@ -23,10 +23,10 @@ the import closure of the headline within the project's libraries
 * every foundation module is in the closure or is the running example, so
   the foundation holds nothing the headline does not rest on.
 
-Modules are placed by `Checks.Tags.destination`, so before the tree is
-moved a module still at its old path counts as the module it moves to. The
-message it prints when it passes lists the core path in import order, so
-the pinned message beside the front matter's paragraph is the list itself.
+Modules are placed by `Checks.Tags.destination`, which is the module itself
+now that the tree is in place. The message it prints when it passes lists
+the core path in import order, so the pinned message beside the front
+matter's paragraph is the list itself.
 -/
 
 namespace Checks.CorePath

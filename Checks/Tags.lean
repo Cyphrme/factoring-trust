@@ -26,29 +26,14 @@ path: `Core.Foundation` is `foundation`, `Core.Given` is `given`,
 are `structures`. `Checks` is the build's own tooling and has no rank, and
 neither has the root module `Core`, which only maps its modules.
 
-Until the tree is moved to those directories, a module still at its old
-path is ranked by its destination (`destinations`): the module it moves to,
-or merges into. A module the move splits across two ranks is ranked by its
-higher destination, so that the guard reports nothing the split itself
-removes; its lower half is checked once it moves. An entry whose module no
-longer exists fails `#rank_guard`, so the table empties as the move lands
-and is then deleted.
-
-A declaration the move takes out of its module is ranked by its own
-destination (`declDestinations`), and so are its auxiliary declarations:
-the headline `characterization_cohesive` and `certifiable_iff_det_given_at`
-go down from the design to the foundation, the commitment forms
-`characterization` and `characterization_given` go to the deployed
-instance at the given, and `record_all_least_owed`, `OwesUnder` and
-`owesUnder_const_iff` go to the design at the maps; `Binding`,
-`cohesive_of_binding` and `cohesive_discrete_iff_binding` go to the given,
-where binding is cohesion along equality, and so do the readings of
-cohesion at the oracle (`oracle_cohesive_iff`, `cohesive_of_uniform_oracle`,
-`binding_of_uniform_snapshot`, `noncohesive_pair_of_failure`) and the
-kernel invariant (`snapshot_kernel_necessity`,
-`snapshot_eq_iff_kernel_eq`). An entry whose declaration is gone, or
-already sits in a module bound for its destination, fails `#rank_guard`
-the same way.
+The tree is in place, so a module's rank is its path's and a declaration's
+its module's. Two tables remain so that a later move can be made in steps:
+`destinations` ranks a module still at an old path by the module it moves to,
+and `declDestinations` ranks a declaration the move takes out of its module
+by its own destination. Both are empty. An entry whose module no longer
+exists, or whose declaration is gone or already sits in a module bound for
+its destination, fails `#rank_guard`, so an entry is deleted as its move
+lands.
 
 ## The rank guard
 
@@ -124,8 +109,8 @@ def rankOfPath (m : Name) : Option Rank :=
   | `Log :: _ | `Evidence :: _ | `Effective :: _ => some .structures
   | _ => none
 
-/-- Each module still at its old path, with the module the move takes it
-    to (the build plan's target tree). -/
+/-- Each module still at an old path, with the module a move takes it to.
+    Empty now that the tree is in place. -/
 def destinations : Array (Name × Name) := #[]
 
 /-- Where module `m` belongs: its destination, or itself once moved. -/
@@ -147,11 +132,8 @@ def moduleOf (env : Environment) (n : Name) : Option Name :=
 def mathModule (m : Name) : Bool :=
   Checks.Roots.projectRoots.contains m.getRoot && m.getRoot != `Checks
 
-/-- Each declaration the move takes out of its module, with the module it
-    goes to: BP10's placements, the design-indexed trust owed with its
-    bridge, BP8.4's binding, the given's name for cohesion along equality,
-    with its two bridges, and BP2's split of the characterization's module,
-    whose readings of cohesion at the oracle go to the given. -/
+/-- Each declaration a move takes out of its module, with the module it goes
+    to. Empty now that the tree is in place. -/
 def declDestinations : Array (Name × Name) := #[]
 
 /-- The declaration-level destination of `n`: that of the entry naming it
