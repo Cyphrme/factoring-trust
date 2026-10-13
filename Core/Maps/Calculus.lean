@@ -125,18 +125,23 @@ def Term.ty : Term H → Profile
 
 /-- **Soundness, with no premise on the term.** Every term's calculated type
     holds of its denotation, at a closed stratum whose checkers combine
-    under `∨` and whose closure of growth has a certifiable graph. -/
+    under `∨` and whose closure of growth has a certifiable graph: the
+    conditions the formers keep (`conditions_stable_formers`), applied at
+    each former along the term. -/
 theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2)) :
-    ∀ t : Term H, Profile.Holds eR eX G t.ty t.den
-  | .atom a => ⟨H.det_sound a, H.given_sound a, H.mono_sound a⟩
-  | .and t u => Profile.Holds.and hS (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
-  | .or t u => Profile.Holds.or hOr (Term.sound hS hOr hG t) (Term.sound hS hOr hG u)
-  | .not t => Profile.Holds.not (Term.sound hS hOr hG t)
-  | .once t =>
-      let ⟨hd, hg, _⟩ := Term.sound hS hOr hG t
-      ⟨fun h => once_determined G (hd h), fun h => once_certifiableGiven eR eX hS hG (hg h),
-        fun _ => once_monotone G t.den⟩
+    ∀ t : Term H, Profile.Holds eR eX G t.ty t.den := by
+  obtain ⟨hAnd, hOr', hNot, hOnceM, hOnceD, hOnceC⟩ :=
+    conditions_stable_formers (S := S) (eR := eR) (eX := eX) G
+  intro t
+  induction t with
+  | atom a => exact ⟨H.det_sound a, H.given_sound a, H.mono_sound a⟩
+  | and t u ht hu => exact hAnd hS _ _ _ _ ht hu
+  | or t u ht hu => exact hOr' hOr _ _ _ _ ht hu
+  | not t ht => exact hNot _ _ ht
+  | once t ht =>
+    exact ⟨fun h => hOnceD t.den (ht.1 h), fun h => hOnceC hS hG t.den (ht.2.1 h),
+      fun _ => hOnceM t.den⟩
 
 /-! ## The typing a choice of rules induces -/
 
