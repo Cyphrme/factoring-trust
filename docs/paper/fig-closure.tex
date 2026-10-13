@@ -29,7 +29,7 @@
 %
 % Declarations behind the caption: Evidence.Trace.admissions,
 % Evidence.Trace.closeStep_eq, Evidence.classify (recClosed),
-% declaration_alone_never_closes, no_seed_discharged,
+% declaration_alone_never_closes, Evidence.seed_mem_openSurface,
 % standsOnSeeds_iff_surface_eq_seeds, Evidence.Trace.table_eq (last row),
 % Evidence.seeds_least, Evidence.standsOnSeeds_verifiable.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]
@@ -97,7 +97,7 @@
   \node[tick, anchor=east] at ([shift={(-0.28,0)}]n4) {v1\enspace c2};
 
   % Seeds: undigited black squares; they never close.
-  % [Evidence.Trace.closeStep_eq (none, none, none); no_seed_discharged;
+  % [Evidence.Trace.closeStep_eq (none, none, none); Factoring.determination_face at σ;
   %  Evidence.seeds_least]
   \foreach \s in {n1,n2,n3} \node[seed] at (\s) {};
   \node[f7, anchor=west, inner sep=0pt] at (4.35,0.6) {seeds};
