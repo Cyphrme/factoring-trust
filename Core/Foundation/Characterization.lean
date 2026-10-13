@@ -1,12 +1,20 @@
 import Core.Foundation.Model
 
 /-!
-# Part 1, the answer: the characterization
+# Core.Foundation.Characterization — the answer: when a claim verifies
 
-Over a commitment function cohesive along the growth, at a closed stratum
-that computes the function and compares its values, a claim is enduring
-exactly when it is certifiable from the record and monotone. The module
-proves the parts in the order the dependencies run.
+**Rank: the foundation (0).** It reads `Core.Foundation.Model` and nothing
+else. It answers the model's question: over a commitment function cohesive
+along the growth, at a closed stratum that computes the function and
+compares its values, a claim is enduring exactly when it is certifiable
+from the record and monotone. The collapse, the legs and the
+characterization are the foundation's theorems, and Write-once, the
+collapse read at the identity commitment function, is its first corollary.
+`Core.Foundation.Representation` reads the answer as trust owed, and
+`Core.Given` asks what the commitment function and the growth must be for
+it to hold.
+
+The module proves the parts in the order the dependencies run.
 
 1. **Determination from the record** (`Certifiable.determined`): a checker
    reads only the record, so a claim it decides is determined. This is the
@@ -19,35 +27,36 @@ proves the parts in the order the dependencies run.
    monotone at every stratum (`Verifiable.determined`, `Verifiable.monotone`),
    certifiable where the stratum is closed and computes the commitment
    function (`Verifiable.certifiable`). Neither grant enters them.
-3. **Write-once** (`writeOnce_iff`), the base case: at the identity
-   commitment function, a check made once, when the record is admitted,
-   keeps the claim at every later record exactly when the claim is
-   certifiable and monotone. It holds at every stratum, with no closure.
-4. **The pullback** (`verifiable_iff_pullback`): over any commitment
+3. **The pullback** (`verifiable_iff_pullback`): over any commitment
    function and along any growth, a claim verifies exactly when it is
    monotone and is read off the committed value by a claim certifiable from
    the commitment alone. Its verifier (`verifiable_of_pullback`) is the
    certifiable claim's own checker; no closure and no extension check enters.
+4. **Write-once** (`writeOnce_iff`), a corollary of the pullback: at the
+   identity commitment function (`pullback_id_iff`), a check made once, when
+   the record is admitted, keeps the claim at every later record exactly
+   when the claim is certifiable and monotone. It holds at every stratum,
+   with no closure.
 5. **Cohesion** (`Cohesive`): a monotone claim loses nothing by being read
    off the committed value exactly when records the function identifies are
-   joined by the closure of growth. This is the first grant. At the oracle it
-   is exactly what the verdict asks (`oracle_cohesive_iff`), and at the
-   discrete growth it is binding (`cohesive_discrete_iff_binding`).
-6. **The characterization** is Write-once read through the pullback: the
+   joined by the closure of growth. This is the first grant. At the discrete
+   growth it is binding (`cohesive_discrete_iff_binding`, in
+   `Core.Given.Cohesion`), and at the oracle it is exactly what the verdict
+   asks (`oracle_cohesive_iff`, there too).
+6. **The characterization** is the pullback with cohesion added: the
    record's checker gives a checker on committed values, which accepts a
    value with a record carrying it, and cohesion with monotonicity carries
    the claim to every record sharing that value. The stratum runs that
    checker because it computes the function and compares its values. The
-   theorem is `verifiable_iff_certifiable_monotone`; its
-   three-condition form, `characterization_cohesive`, reads certifiability
-   as determination and certifiability given the context
-   (`certifiable_iff_det_given_at`). Its snapshot leg (`snapshot`) is the
-   characterization at the discrete growth, where a record grows only into
-   itself, over a binding function.
+   theorem is `verifiable_iff_certifiable_monotone`; its three-condition
+   form, `characterization_cohesive`, reads certifiability as determination
+   and certifiability given the context (`certifiable_iff_det_given_at`). Its
+   snapshot leg (`snapshot`) is the characterization at the discrete growth,
+   where a record grows only into itself, over a binding function.
 
 Around them: certifiability at the oracle as determination
 (`oracle_certifiable_iff`), and the uniqueness of the factoring
-(`unique_fibred`).
+(`unique_fibred`, with its instance `factoring_forced`).
 
 ## The deployed verifier
 
@@ -56,14 +65,14 @@ an extension check exact for the growth. It runs the anchor construction
 (`enduringVerifier`), whose certificate is an anchor record, a checker's
 witness there and an extension proof to the present commitment, so the
 claim may be checked at an earlier record than the present one: what the
-extension check adds is incrementality. Over a commitment
-the characterization is `characterization`, with the stratum deciding the
-extension check where the pullback verifier compares values. A commitment is
-cohesive (`Commitment.cohesive`), and part 2 places the object in the model
-(`Core.Given.Deployed`'s `deployed_instance`). The anchor
-construction is named at the oracle at the end (`enduringScheme`); at
-equality, over a binding commitment function (`eqCommitment`), it is the
-snapshot construction.
+extension check adds is incrementality. Over a commitment the
+characterization is `characterization` (`Core.Given.Deployed`), with the
+stratum deciding the extension check where the pullback verifier compares
+values. A commitment is cohesive (`Commitment.cohesive`), and
+`Core.Given.Deployed` places the object in the model (`deployed_instance`).
+The anchor construction is named at the oracle at the end
+(`enduringScheme`); at equality, over a binding commitment function
+(`eqCommitment`), it is the snapshot construction.
 
 ## The limits
 
@@ -101,8 +110,8 @@ the record and the context only, never of the stratum.
 
 A cohesive commitment function identifies only records the closure of
 growth joins both ways: for a preorder, which both instances are, records
-that grow into each other. Part 2 gives the form a commitment with an exact
-check takes (`commitment_iff_ker_nbhd`).
+that grow into each other. `Core.Given.Deployed` gives the form a commitment
+with an exact check takes (`commitment_iff_ker_nbhd`).
 -/
 
 namespace Factoring
@@ -471,22 +480,22 @@ theorem snapshot (hS : S.Closed) {Comm : Type} {eR : S.Enc R} {eC : S.Enc Comm}
     every `φ`-record, and whose admission keeps `φ` at every later record
     with no further check — exists in `S` iff `φ` is certifiable at `S` and
     monotone over `G`: `Verifiable` at the identity commitment, over `G`
-    itself, at every stratum. The law's checked-once clause. An exact
-    admission check, one that admits precisely the records where the claim
-    holds, is a certifier, by `Certifiable`'s definition. -/
+    itself, at every stratum. The law's checked-once clause, and a corollary
+    of `verifiable_iff_pullback` read at the identity commitment function
+    (`pullback_id_iff`). An exact admission check, one that admits precisely
+    the records where the claim holds, is a certifier, by `Certifiable`'s
+    definition. -/
 theorem writeOnce_iff (G : Growth R) (eR : S.Enc R) (φ : R → X → Prop) :
     Verifiable S eR id G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ :=
   (verifiable_iff_pullback G id φ).trans (pullback_id_iff φ)
-
-/-! ## The characterization -/
 
 /-! ## Certifiability, read -/
 
 /-- **At the oracle, certifiability is determination.** Every predicate is a
     verifier there, so a determined claim is decided by the checker whose
     certificate is a context at which the claim holds: determination carries
-    the claim from that context to every other. No witness context is assumed,
-    and no case is split on whether one exists. -/
+    the claim from that context to every other. No witness context is
+    assumed, and no case is split on whether one exists. -/
 theorem oracle_certifiable_iff (φ : R → X → Prop) :
     Certifiable oracle () φ ↔ Determined φ :=
   ⟨Certifiable.determined, fun hd => ⟨X, (), φ, trivial,
@@ -495,22 +504,23 @@ theorem oracle_certifiable_iff (φ : R → X → Prop) :
 /-! ## The factoring is forced
 
 Verification has four marginals, indexed by the stratum's power (the oracle,
-where every predicate is a verifier, or a bounded stratum) and by growth (none,
-the snapshot, or the record's growth): snapshot at the oracle is determination
-(`snapshot` with `oracle_certifiable_iff`);
-snapshot at the stratum adds certifiability; enduring at the oracle adds
-monotonicity (`characterization`). `unique_fibred` shows those marginals force the
-factors: a factoring into a condition `A` on the claim, a condition `B` on the
-stratum asked only of claims meeting `A` and vacuous at the oracle, and a
-condition `C` on growth vacuous with no growth, has `A` determination, `B`
-certifiability, and `C` monotonicity on the determined claims. The three
-conditions are the successive marginals of one chain, and no other factoring
-of that shape over these parameters exists.
+where every predicate is a verifier, or a bounded stratum) and by growth
+(none, the snapshot, or the record's growth): snapshot at the oracle is
+determination (`snapshot` with `oracle_certifiable_iff`); snapshot at the
+stratum adds certifiability; enduring at the oracle adds monotonicity
+(`verifiable_iff_certifiable_monotone`). `unique_fibred` shows those
+marginals force the factors: a factoring into a condition `A` on the claim,
+a condition `B` on the stratum asked only of claims meeting `A` and vacuous
+at the oracle, and a condition `C` on growth vacuous with no growth, has `A`
+determination, `B` certifiability, and `C` monotonicity on the determined
+claims. The three conditions are the successive marginals of one chain, and
+no other factoring of that shape over these parameters exists.
 
 `factoring_forced` is `unique_fibred` read at verification itself: `V s g` is
 `verificationAt`, verification at the oracle or at the closed stratum `S`
 (`s`), snapshot or along the growth `G` (`g`), and the three marginals are
-supplied by `snapshot`, `oracle_certifiable_iff` and `characterization`. -/
+supplied by `snapshot`, `oracle_certifiable_iff` and
+`verifiable_iff_certifiable_monotone`. -/
 
 /-- Verification at power `s` (the stratum `S` when true, the oracle when
     false) and growth `g` (the growth `G` when true, the snapshot

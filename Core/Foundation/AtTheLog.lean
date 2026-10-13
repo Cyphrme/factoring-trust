@@ -1,14 +1,15 @@
 import Core.Foundation.Characterization
 
 /-!
-# Part 1, at the log
+# Core.Foundation.AtTheLog — the foundation at the log
 
-The running example: a record of entries (`Record`, `Core.Foundation.Model`)
-grows by appending, the prefix order `⊑` (`Ext`), proved reflexive,
-transitive and antisymmetric directly rather than borrowed from a typeclass;
-`prefixGrowth` is the log's `Growth`. The claims below are the examples part
-1 reads its conditions against, each under the name the rest of the
-development cites:
+**Rank: the foundation (0).** It reads the model (`Core.Foundation.Model`)
+and contributes the running example every later rank is read against: the
+log, a record of entries (`Record`) that grows by appending, the prefix
+order `⊑` (`Ext`), proved reflexive, transitive and antisymmetric directly
+rather than borrowed from a typeclass; `prefixGrowth` is the log's
+`Growth`. The claims below are the examples the three conditions are read
+against, each under the name the rest of the development cites:
 
 * `present` (`Core.Foundation.Model`): the entry `e` is in the record —
   determined, and monotone at the log, so an enduring claim;
@@ -27,8 +28,8 @@ development cites:
 The certifiability of these claims is the computable stratum's question, and
 `stuckClaim` and `unsettledClaim`, which fail it, are defined there
 (`Effective.NonCertifiable`). Growth that overwrites, under which presence
-claims stop enduring, is part 2's (`overwrite_presence_not_verifiable`,
-`Core.Given.Erasure`).
+claims stop enduring, belongs to the given
+(`overwrite_presence_not_verifiable`, `Core.Given.Erasure`).
 -/
 
 namespace Factoring

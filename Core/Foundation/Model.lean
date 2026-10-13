@@ -1,24 +1,30 @@
 /-!
-# Part 1, the model: when is a claim enduring?
+# Core.Foundation.Model — the model: when is a claim enduring?
+
+**Rank: the foundation (0).** The model reads nothing, and every rank above
+it reads this one. It contributes the problem and its vocabulary: the
+objects (records, growth, strata, commitments, claims, schemes), the three
+conditions on a claim, and verifiability along a reach. The problem is
+stated once, at its weakest, and answered by
+`Core.Foundation.Characterization`; `Core.Foundation.Representation` then
+reads the answer as trust owed.
 
 A verifier holds a committed value of a record and a certificate, and decides
 a claim about the record and a context the record does not carry. The claim
 is **enduring**, that is, it verifies for good, when acceptance at a record's
-commitment forces it at every record the record grows into. This module
-states that problem once, at its weakest;
-`Core.Foundation.Characterization` answers it.
+commitment forces it at every record the record grows into.
 
-**What this part takes as given, and what it forces.** It takes the three
+**What the model takes as given, and what it forces.** It takes the three
 settings as given: the context type `X` (what the verifier cannot see), the
 growth relation (whether and how the record changes), and the stratum `S`
 (what the verifier can compute). It forces one component: the split of the
 world into the record the verifier holds and a context it does not, by
 `Certifiable.determined` and the collapse (`Verifiable.collapse`). The
-other components are forced or absorbed in part 2, which also names, once,
-what the characterization's sufficiency asks: the first grant, that the
-commitment function is cohesive along the reach, and that the verifier
-runs, the stratum being closed, computing the commitment function and
-comparing its values.
+other components are forced or absorbed in `Core.Given.Signature`, which
+also names, once, what the characterization's sufficiency asks: the first
+grant, that the commitment function is cohesive along the reach, and that
+the verifier runs, the stratum being closed, computing the commitment
+function and comparing its values.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
   Growth carries only reflexivity, which is all the characterization uses;
@@ -26,8 +32,9 @@ comparing its values.
 * **The commitment function** is any map `C : R → Comm`; a verifier reads
   the record only through its value. A deployment holds more, a commitment
   (`Commitment`): the function with an extension check `VC` sound and
-  complete for the growth. Part 1 uses it only for the deployed verifier,
-  and part 2 places it in the model (`deployed_instance`).
+  complete for the growth. The foundation uses it only for the deployed
+  verifier; `Core.Given.Deployed` places it in the model
+  (`deployed_instance`).
 * **The stratum** (`Stratum`) fixes what a verifier may compute: an encoding
   for each type, a class of verifier predicates, and a class of admissible
   maps. `Stratum.Closed` asks both classes to be closed under the operations

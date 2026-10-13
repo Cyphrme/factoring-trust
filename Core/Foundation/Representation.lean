@@ -1,7 +1,19 @@
 import Core.Foundation.Characterization
 
 /-!
-# Part 4: the representation theorem
+# Core.Foundation.Representation — trust owed and the representation theorem
+
+**Rank: the foundation (0).** It reads the model and the characterization
+(`Core.Foundation.Model`, `Core.Foundation.Characterization`) and nothing
+above them. Where the characterization says when a claim verifies, this
+module says what a failure to verify is, trust owed (`Owes`), and that the
+trust owed represents the verdicts: at each of the eight settings a claim
+verifies exactly when it owes nothing live there. It is the foundation's
+second theorem. Its roles: the representation theorem, its verdict form,
+admissibility, faithfulness, the count, locality, the local vectors, rank
+three and the three faces are theorems; `verdictAt_forced` and
+`verdictAt_localOn` are corollaries (of `owes_iff_only_fails` and
+`verdictAt_iff_each_only`); `grant_needed` is a necessity witness.
 
 The model has three free settings, each with a trivial value: the context
 hidden or recorded, the stratum `S` or the oracle, the growth `G` or
@@ -9,6 +21,26 @@ equality. At each of the eight settings, verification is exactly the
 conjunction of the conditions whose coordinate is live there, and no failure
 of one condition is repaired by a change of another's coordinate
 (`non_crossing`, the representation theorem).
+
+## Trust owed
+
+`Owes S eR eX G φ f` says the claim `φ` owes the party of the condition `f`
+(`Factor`), at the bare record:
+
+* a **witness** (`Factor.determination`) where the record does not fix `φ`;
+* a **voucher** (`Factor.certifiability`) where no checker in `S` decides `φ`
+  even given the context, which is what is left to check once a witness has
+  supplied it (`CertifiableGiven`);
+* a **watcher** (`Factor.monotonicity`) where growth can revoke `φ`.
+
+The module forces the three parties owed: each is the failure of
+verification at the setting that trivializes the other two coordinates
+(`owes_iff_only_fails`). It takes nothing new, its eight settings being the
+model's three free settings at their trivial values. Designs are read one
+rank up (`Core.Maps.Design`): what a domain records beside the record
+reduces to the bare record over its designed record
+(`Core.Maps.DesignReduction`), and the design-indexed trust owed, `OwesUnder`,
+lives there, so every statement here is made at the bare record.
 
 Recording the context is a record of its own: the record is `R × X`, growth
 moves only the `R` part (`withCtx`), the claim is read there with no context
@@ -101,12 +133,12 @@ Boolean rank is three.
 A failure of one condition blocks verification at every setting where that
 condition's coordinate is live, whatever the other two coordinates are, and
 at any commitment function and reflexive reach (`determination_face`,
-`stratum_face`, `growth_face`). These are the three
-pick-two impossibilities as the cube's three directions: an undetermined claim has no
-verifier with the context hidden, at any stratum, commitment or reflexive
-reach (the reading behind CAP); a claim not certifiable given the context has
-none at the stratum (the reading behind Rice's theorem); a claim that
-is not monotone has none along the growth (EON).
+`stratum_face`, `growth_face`). These are the three pick-two impossibilities
+as the cube's three directions: an undetermined claim has no verifier with
+the context hidden, at any stratum, commitment or reflexive reach (the
+reading behind CAP); a claim not certifiable given the context has none at
+the stratum (the reading behind Rice's theorem); a claim that is not
+monotone has none along the growth (EON).
 -/
 
 namespace Factoring
@@ -114,47 +146,6 @@ namespace Factoring
 universe u
 
 variable {R X : Type} {S : Stratum.{u}}
-
-/-!
-## Trust owed: what is owed, before the settings that show it
-
-Part 1 characterized enduring verification; part 3 acted on claims. This
-part reads a failure of verification as trust owed: one party per condition
-that fails, and the setting at which each failure shows.
-
-**What this part takes as given, forces and absorbs.** It forces the three
-parties owed: each is the failure of verification at the setting that
-trivializes the other two coordinates (`owes_iff_only_fails`). It absorbs
-designs: what a domain records beside the record reduces to the bare record
-over its designed record (`Core.Maps.DesignReduction`), so the statements are
-made at the bare record. It takes nothing new: its eight settings are the
-model's three free settings at their trivial values, the context hidden or
-recorded, the stratum `S` or the oracle, the growth `G` or equality, and at
-each verification is exactly the conditions whose coordinate is live there
-(`non_crossing`, `Core.Foundation.Representation`).
-
-This module states what is owed. `Owes S eR eX G φ f` says the claim `φ`
-owes the party of the condition `f` (`Factor`), at the bare record:
-
-* a **witness** (`Factor.determination`) where the record does not fix `φ`;
-* a **voucher** (`Factor.certifiability`) where no checker in `S` decides `φ`
-  even given the context, which is what is left to check once a witness has
-  supplied it (`CertifiableGiven`);
-* a **watcher** (`Factor.monotonicity`) where growth can revoke `φ`.
-
-Under a design `o`, the same reading is `OwesUnder S eR eX G o φ f`, whose
-witness reads determination over the designed record (`DeterminedUnder`); at
-the design that records nothing it is `Owes` (`owesUnder_const_iff`). Only
-the witness depends on the design. Recording every recordable fact when it
-is produced is least in trust owed, claim by claim
-(`record_all_least_owed`).
-
-The optimum is relative to what a domain can record, `rec`. That is the
-domain's input, not something the model derives. Facts outside it, such as
-custody or intent, enter only as testimony: a claim the optimal design does
-not determine owes a witness under every design within the domain, and
-`Effective.Profiles` exhibits one at the computable stratum.
--/
 
 /-- The trust `φ` owes at the stratum `S` and over the growth `G`, one party
     per condition: a witness if the record does not fix `φ`; a voucher if no
