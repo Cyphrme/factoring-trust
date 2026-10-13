@@ -4333,7 +4333,10 @@ register_hypothesis WellFounded discharged Factoring.prefix_strict_wf
 register_hypothesis Factoring.Reflexive definitional
 register_hypothesis Factoring.Ext definitional
 register_hypothesis Factoring.Transitive argued
-  "prefix and inclusion growth are transitive (`ext_trans`; inclusion by composition); taken by `deployed_instance`'s converse and by `divergence_monotone`, each stated at a transitive growth such as the log's."
+  "prefix and inclusion growth are transitive (`ext_trans`; inclusion by \
+   composition); taken by `deployed_instance`'s converse and by \
+   `divergence_monotone`, each stated at a transitive growth such as the \
+   log's."
 register_hypothesis Factoring.DownLinear discharged
   Factoring.prefix_consistent_below
 register_hypothesis Factoring.Setting.Premises definitional
