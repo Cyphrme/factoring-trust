@@ -155,8 +155,6 @@ def mathModule (m : Name) : Bool :=
     with its two bridges, and BP2's split of the characterization's module,
     whose readings of cohesion at the oracle go to the given. -/
 def declDestinations : Array (Name × Name) := #[
-  (`Factoring.characterization_cohesive, `Core.Foundation.Characterization),
-  (`Factoring.certifiable_iff_det_given_at, `Core.Foundation.Characterization),
   (`Factoring.characterization, `Core.Given.Deployed),
   (`Factoring.characterization_given, `Core.Given.Deployed),
   (`Factoring.record_all_least_owed, `Core.Maps.Design),

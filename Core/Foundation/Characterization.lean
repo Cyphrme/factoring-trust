@@ -38,10 +38,10 @@ proves the parts in the order the dependencies run.
    value with a record carrying it, and cohesion with monotonicity carries
    the claim to every record sharing that value. The stratum runs that
    checker because it computes the function and compares its values. The
-   theorem is `verifiable_iff_certifiable_monotone`, proved here; its
-   three-condition form, `characterization_cohesive`, is stated in part 3
-   (`Core.Maps.Design`), where certifiability is read as determination
-   and certifiability given the context. Its snapshot leg (`snapshot`) is the
+   theorem is `verifiable_iff_certifiable_monotone`; its
+   three-condition form, `characterization_cohesive`, reads certifiability
+   as determination and certifiability given the context
+   (`certifiable_iff_det_given_at`). Its snapshot leg (`snapshot`) is the
    characterization at the discrete growth, where a record grows only into
    itself, over a binding function.
 
@@ -860,6 +860,58 @@ theorem enduringScheme_enduringSound (Γ : Commitment G Comm) (φ : R → X → 
   enduringVerifier_sound Γ hChk hm
 
 end Constructions
+
+/-- **Certifiability is determination and certifiability given the context**,
+    at every closed stratum. Forward, certifiability gives determination,
+    and the record's checker reads the record off the record and context.
+    Back, the checker for the record alone takes a context in its witness,
+    runs the checker given that context, and determination carries the claim
+    from the witnessed context to every other. No context is fixed in
+    advance, so no witness context and no admissible constant are needed. -/
+theorem certifiable_iff_det_given_at (hS : S.Closed) {eR : S.Enc R} (eX : S.Enc X)
+    {φ : R → X → Prop} :
+    Certifiable S eR φ ↔ Determined φ ∧ CertifiableGiven S eR eX φ := by
+  constructor
+  · intro h
+    refine ⟨h.determined, ?_⟩
+    obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
+    refine ⟨W, eW, fun p t => Chk p.1 t, ?_, fun p _ => hφ p.1 p.2⟩
+    exact hS.dec_comp (f := fun q : (R × X) × W => (q.1.1, q.2)) hChk
+      (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) hS.fn_snd)
+  · rintro ⟨hd, W, eW, Chk, hChk, hφ⟩
+    refine ⟨X × W, S.prod eX eW, fun w c => Chk (w, c.1) c.2, ?_, fun w ξ =>
+      ⟨fun h => ?_, fun ⟨⟨ξ', t⟩, ht⟩ => (hd w ξ' ξ).mp ((hφ (w, ξ') ()).mpr ⟨t, ht⟩)⟩⟩
+    · exact hS.dec_comp (f := fun q : R × (X × W) => ((q.1, q.2.1), q.2.2)) hChk
+        (hS.fn_pair (hS.fn_pair hS.fn_fst (hS.fn_comp hS.fn_fst hS.fn_snd))
+          (hS.fn_comp hS.fn_snd hS.fn_snd))
+    · obtain ⟨t, ht⟩ := (hφ (w, ξ) ()).mp h
+      exact ⟨(ξ, t), ht⟩
+
+/-- **The characterization.** At a closed stratum that computes a
+    commitment function `κ` and decides equality of its values, if `κ` is
+    cohesive along `G` (`Cohesive`: records it identifies are joined by the
+    closure of growth), a claim verifies along the growth exactly when it is
+    determined, certifiable given its context, and monotone. It is
+    `verifiable_iff_certifiable_monotone` with certifiability from the
+    record read as determination and certifiability given the context
+    (`certifiable_iff_det_given_at`). No extension check enters.
+
+    So the verdict asks of the commitment function only cohesion, which at
+    the oracle it cannot do without (`oracle_cohesive_iff`): cohesion is the
+    first grant. An extension check exact for the growth
+    (`commitment_iff_ker_nbhd`) is what the anchor construction needs: the
+    deployed verifier reads growth through that check
+    (`characterization_given`), and a commitment carrying one is cohesive
+    (`Commitment.cohesive`). -/
+theorem characterization_cohesive (hS : S.Closed) {G : Growth R} {Comm : Type}
+    {eR : S.Enc R} {eC : S.Enc Comm} (eX : S.Enc X) (κ : R → Comm)
+    (hC : S.Fn eR eC κ)
+    (hEq : S.Dec (S.prod eC eC) (fun p => p.1 = p.2)) (hcoh : Cohesive G κ)
+    (φ : R → X → Prop) :
+    Verifiable S eC κ G.grow φ ↔
+      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (verifiable_iff_certifiable_monotone hS κ hC hEq hcoh φ).trans
+    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
 end Factoring
 
