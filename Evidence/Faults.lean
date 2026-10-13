@@ -23,9 +23,9 @@ other (`collision_not_union_closed`) — so `shadowed` and `equivocal` are
 checked over the whole closure of the roots, never part by part. Every
 other condition here is local, a test over one part's own closure, and for
 those the core, the greatest fault-free sub-list of roots, exists
-(`core`, `core_faultFree`, `core_greatest`). Accommodation endures as the
-evidence record grows (`accommodated_mono`); inflation is read only at the
-presentation's own record.
+(`core`, `core_faultFree`, `core_greatest`). And each fault is either
+durable as the evidence record grows (`accommodated_mono`) or read only at
+the presentation's own record, curable as it grows (`inflated_anti`).
 -/
 
 namespace Evidence
@@ -114,13 +114,30 @@ def unentailedPart (entails : Payload → List (Node Payload) → Bool) : Node P
 
 /-- **Inflated**: a presentation at `σa` asserts a grade above the one the
     record computes there. Authority is closed asserted over vouched.
-    Identified at the presentation's own record `σa`, which a later record
-    does not stand in for. -/
+    Identified at the presentation's own record `σa`: later evidence can
+    only cure it, so identifying it later needs `σa` exhibited. -/
 def inflatedPart [DecidableEq Label] (wellFormed : Payload → Bool) (closureOk : Payload → Bool)
     (asserted : Nat → Option Bucket) (σa : EvidenceRecord Signer Label) (m : Node Payload) : Bool :=
   match asserted m.id with
   | none => false
   | some b => !Bucket.leB b (classify wellFormed labelOf closureOk P σa m)
+
+/-- **Inflation only cures**: an inflation present at a later record was
+    present at every earlier one, so as evidence grows an inflation can
+    disappear but never appear. -/
+theorem inflated_anti [DecidableEq Label] (wellFormed : Payload → Bool) (closureOk : Payload → Bool)
+    (asserted : Nat → Option Bucket) {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ σ')
+    (m : Node Payload) (h : inflatedPart labelOf P wellFormed closureOk asserted σ' m = true) :
+    inflatedPart labelOf P wellFormed closureOk asserted σ m = true := by
+  unfold inflatedPart at *
+  cases ha : asserted m.id with
+  | none => simp [ha] at h
+  | some b =>
+    simp only [ha, Bool.not_eq_true', Bool.eq_false_iff] at h ⊢
+    intro hb
+    apply h
+    rw [Bucket.leB_iff] at hb ⊢
+    exact Bucket.le_trans hb (classify_rank_monotone wellFormed labelOf closureOk P hg m)
 
 /-- **Accommodated**: an admitted corroboration of a presumption read a
     presumption beneath it, a confirmation built from what it confirms.
