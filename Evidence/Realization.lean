@@ -161,8 +161,8 @@ decreasing_by
   omega
 
 /-- The realization itself: `recCount` entries of one given `e`. Parametric
-    in a single `Entry` — `Entry`, `Core.Foundation.AtTheLog`'s own type parameter, carries
-    no inhabitedness assumption, so this (like every entry-parametric witness
+    in a single `Entry` — `Entry`, `Core.Foundation.AtTheLog`'s own type
+    parameter, carries no inhabitedness assumption, so this (like every entry-parametric witness
     in the corpus, e.g. `Factoring.present`) takes one as a
     hypothesis rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e

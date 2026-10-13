@@ -140,8 +140,8 @@ theorem Term.sound (hS : S.Closed) (hOr : CertifiableOr S (S.prod eR eX))
   | or t u ht hu => exact hOr' hOr _ _ _ _ ht hu
   | not t ht => exact hNot _ _ ht
   | once t ht =>
-    exact ⟨fun h => hOnceD t.den (ht.1 h), fun h => hOnceC hS hG t.den (ht.2.1 h),
-      fun _ => hOnceM t.den⟩
+    exact ⟨fun h => hOnceD t.den (ht.1 h),
+      fun h => hOnceC hS hG t.den (ht.2.1 h), fun _ => hOnceM t.den⟩
 
 /-! ## The typing a choice of rules induces -/
 

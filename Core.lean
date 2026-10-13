@@ -93,11 +93,11 @@ Part 3, what happens to a claim under operations:
   contamination on overlap.
 
 Part 4, when verification fails, whom must you trust:
-* `Core.Foundation.Representation` — the trust a claim owes, one party per condition
-  (`Owes`), and the least design over a domain's recordable facts
+* `Core.Foundation.Representation` — the trust a claim owes, one party per
+  condition (`Owes`), and the least design over a domain's recordable facts
   (`record_all_least_owed`).
-* `Core.Foundation.Representation` — the representation theorem: the eight settings,
-  each line with only its own premises (`non_crossing`), read as one law, a
+* `Core.Foundation.Representation` — the representation theorem: the eight
+  settings, each line with only its own premises (`non_crossing`), read as one law, a
   claim verifies at a setting exactly when it meets every condition live
   there (`verdictAt_iff_live`), admissibility being the grant and the
   verifier running (`premises_iff`), with the commitment function no fourth
