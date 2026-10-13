@@ -3,10 +3,22 @@ import Evidence.Accounting
 /-!
 # Evidence.Grounding — the seeds are the least the open surface can be
 
+**Rank: structures (3), the evidence record.** Grounding is this
+structure's own theorem, the floor under the grades: it reads the
+determination face of the foundation (`Factoring.determination_face`, a
+seed's binding claim is undetermined, so it owes a witness no scheme
+discharges) and the grades and landmarks of `Evidence.Accounting`, and it
+contributes what no lower rank gives, an order theory over the evidence
+record: the seeds are the least the open surface can be, evidence reaches
+exactly the seeds, and the parts still owed fall to zero when it does.
+Its results are theorems of this structure; the grade link names the maps'
+calculus only to say which closing check the domain uses
+(`Effective.Language.owesNothing_forced`).
+
 Grounding in its stronger form. Its necessity half: no evidence record
 removes a seed from the open surface (`seed_mem_openSurface`, in
-`Evidence.Accounting`), and no scheme discharges a seed's binding claim
-(`no_seed_discharged`, proved in `Evidence.Realization`, next). This module
+`Evidence.Accounting`), and no snapshot scheme verifies a seed's binding
+claim when it is undetermined (`determination_face`). This module
 proves the other half: the seeds are
 also attainable. Some evidence record brings a list of roots to stand on its
 seeds exactly when every leaf it stands on is a declared seed, every
@@ -32,8 +44,8 @@ threshold is not read off the roots (`provenanceThreshold_not_hereditary`).
 A domain whose closing check reads a **calculated type**, computed from
 the payload rather than declared, gives the weakest link a second reading:
 the closing check `owesNothing ty` asks that the payload owe nothing,
-`ty p = Factoring.Profile.full`. `closed_iff_owes_nothing` is a corollary of
-`closed_iff_weakest_link` for that check alone, not a proposition of its
+`ty p = Factoring.Profile.full`. `closed_iff_owes_nothing` is
+`closed_iff_weakest_link` read at that check alone, not a proposition of its
 own: `classify` closes a part exactly when every non-seed part beneath it
 **owes nothing** by its calculated type and has its **evidence on record**,
 an admitted vouch (`established`) and an admitted corroboration

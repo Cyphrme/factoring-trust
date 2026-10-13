@@ -4,6 +4,13 @@ import Log.Window
 /-!
 # Log.CompactRange — the compact range, a monoid over indexed entries
 
+**Rank: structures (3), the log; the certificate side.** It reads
+`Log.Indexed` and `Log.Window`, and contributes a monoid whose summary is
+logarithmic in its window (`compactMonoid`, a theorem) and the separation
+of folds over indexed entries from folds over raw entries
+(`peak_count_not_flat`). The consistency claim is its domain reading
+(`Log.Consistency`).
+
 A compact range summarizes `[a, b)` by the peaks of the perfect subtrees
 that tile it, the shape of a Merkle Mountain Range and of Certificate
 Transparency's tree: aligned dyadic blocks, each carrying a digest

@@ -3,14 +3,18 @@ import Effective.Computable
 /-!
 # Effective.Connectives — the connectives at the computable stratum
 
-Part 3 states the connectives' closure at any stratum: certifiability closes
-under `∧` at every closed stratum (`Factoring.certifiable_and`), and under
-`∨` wherever checkers combine (`Factoring.CertifiableOr`). The computable
-stratum meets the latter: a checker for `φ ∨ ψ` takes a certificate of either
-part, over the sum of their certificate types (`certifiable_or`,
-`computable_certifiableOr`). So the connective rule over profiles
-(`Factoring.Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`) is sound there for all
-three connectives.
+**Rank: structures (3), the computable stratum.** It reads the maps'
+formers (`Core.Maps.Formers`) and contributes the realization of the one
+premise they ask beyond a closed stratum. Certifiability closes under `∧`
+at every closed stratum (`Factoring.certifiable_and`), and under `∨`
+wherever checkers combine (`Factoring.CertifiableOr`); the computable
+stratum is such a place: a checker for `φ ∨ ψ` takes a certificate of
+either part, over the sum of their certificate types (`certifiable_or`,
+`computable_certifiableOr`, `computable_decOr`). So the connective rule over
+profiles (`Factoring.Profile.Holds.and`, `Profile.Holds.or`,
+`Profile.Holds.not`) is sound there for all three connectives. The premise
+is discharged here and cannot be dropped at a general stratum, which
+encodes pairs but not sums.
 
 This module also holds the tools the computable stratum's statements share:
 certifiability pulls back along computable maps (`certifiable_comp`), and a

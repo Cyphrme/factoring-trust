@@ -1,13 +1,25 @@
-import Core.Parameters.Signature
+import Core.Given.Signature
 
 /-!
-# Part 2, the commitment: what verification forces of it
+# Core.Given.Deployed — the deployed commitment, and what growth forces
+
+**Rank: the given (1).** It reads the foundation: the commitment
+(`Commitment`), cohesion (`Cohesive`, `Commitment.cohesive`), the anchor
+construction (`enduringVerifier`) and the characterization over a
+commitment function (`verifiable_iff_certifiable_monotone`,
+`certifiable_iff_det_given_at`). It contributes the deployed object as a
+theorem, not a premise: an extension check exact for the growth is
+the grant's form at a transitive growth (`deployed_instance`), and the
+characterization holds over such a commitment, in the form the deployed
+verifier takes (`characterization`, `characterization_given`). The results
+here are theorems about the commitment's kernel, binding, the certified
+relation and collision extraction.
 
 The verdict reads a commitment function and asks of it one grant, cohesion
-along the reach (`Cohesive`, part 1). A deployment holds more, a commitment
+along the reach (`Cohesive`). A deployment holds more, a commitment
 (`Commitment`): the function with an extension check sound and complete for
 the growth. This module shows what the growth forces of a commitment, and
-places it in the model (`Core.Parameters.Signature`, the binding,
+places it in the model (`Core.Given.Signature`, the binding,
 commitment-function and extension-check rows).
 
 * **The kernel.** Records a commitment identifies have the same growth
@@ -28,11 +40,11 @@ commitment-function and extension-check rows).
   antisymmetry: the triad's growth separates records without being
   antisymmetric (`triadGrowth_not_antisymm`, `every_commitment_binds`).
 * **Binding, from uniform soundness.** A commitment function that admits a
-  complete and sound verifier for every record-determined claim is injective,
-  whatever the growth (`binding_forced_of_uniform_soundness`). Uniformity does
-  the work: a commitment sound for some claims need not be injective, which is
-  the deployed situation, a Merkle root sound for inclusion and consistency
-  under collision resistance.
+  snapshot verifier for every determined claim is injective, whatever the
+  growth (`binding_of_uniform_snapshot`, in `Core.Given.Cohesion`).
+  Uniformity does the work: a commitment sound for some claims need not be
+  injective, which is the deployed situation, a Merkle root sound for
+  inclusion and consistency under collision resistance.
 * **What erasing growth costs.** Where growth may take any record to any
   other (`totalGrowth`), binding is not forced: the constant commitment is a
   commitment to it (`constCommitment`), and over it no snapshot verifier
@@ -233,21 +245,6 @@ theorem every_commitment_binds {Comm : Type} (Γ : Commitment triadGrowth Comm) 
       | rfl
       | (exfalso; have := (hout .c); simp [triadGrowth] at this; done)
       | (exfalso; have := (hin .a); simp [triadGrowth] at this; done)) _ Γ
-
-/-! ## Binding from uniform soundness -/
-
-/-- **Binding is forced by uniform soundness.** A commitment function admitting
-    complete, sound offline verification for *every* record-determined claim is
-    injective. The separating claim is the sharpest determined one available,
-    `fun u => u = w`. -/
-theorem binding_forced_of_uniform_soundness {R Comm : Type} (Cw : R → Comm)
-    (huniform : ∀ ψ : R → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) :
-    ∀ w w', Cw w = Cw w' → w = w' := by
-  intro w w' hcol
-  obtain ⟨Proof, V, hcomplete, hsound⟩ := huniform (fun u => u = w)
-  obtain ⟨c, hc⟩ := hcomplete w rfl
-  exact (hsound w' c (hcol ▸ hc)).symm
 
 /-! ## Growth that may erase, where binding is not forced -/
 
@@ -528,5 +525,69 @@ theorem deployed_instance {G : Growth R} {X : Type} (κ : R → Comm) :
       ⟨hgrow (hcoh w w' e), hgrow (hcoh w' w e.symm)⟩
 
 end Collision
+
+/-- **The characterization over a commitment, the deployed verifier's
+    form.** Over records growing by `G`, a commitment whose function a closed
+    stratum `S` computes and whose extension check is a verifier predicate
+    there, a claim has an enduring scheme in `S` iff it is certifiable in `S`
+    and monotone over `G`. Determination is not a separate condition:
+    certifiability entails it (`Certifiable.determined`).
+
+    At the identity commitment the characterization holds at every stratum
+    with no hypothesis: a check made once at admission keeps a claim exactly
+    when the claim is certifiable and monotone (Write-once, `writeOnce_iff`).
+    At any other commitment it follows by moving the verifier across the
+    commitment: one way, the verifier is read at the record's commitment
+    (`hC`); the other, it is the anchor construction, which checks the
+    extension proof (`hVC`), sound by monotonicity. Of the commitment
+    function the characterization itself asks only cohesion
+    (`characterization_cohesive`), which a commitment meets
+    (`Commitment.cohesive`). -/
+theorem characterization (hS : S.Closed) {G : Growth R} {Comm : Type}
+    {eR : S.Enc R} {eC : S.Enc Comm} (Γ : Commitment G Comm)
+    (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Verifiable S eC Γ.C G.grow φ ↔ Certifiable S eR φ ∧ Monotone G φ := by
+  refine Iff.trans ⟨fun ⟨s, hs⟩ => ?_, fun ⟨s, hs⟩ => ?_⟩ (writeOnce_iff G eR φ)
+  · exact ⟨⟨s.Proof, s.eP, fun w c => s.V (Γ.C w) c,
+      hS.dec_comp s.dec (hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd),
+      s.complete⟩, hs⟩
+  · have hm : Monotone G φ := Verifiable.monotone ⟨s, hs⟩
+    have hChk : ∀ w ξ, φ w ξ ↔ ∃ c, s.V w c :=
+      fun w ξ => ⟨s.complete w ξ, fun ⟨c, hc⟩ => hs w c hc w ξ (G.refl w)⟩
+    refine ⟨⟨R × s.Proof × Γ.VCProof, S.prod eR (S.prod s.eP eπ),
+      enduringVerifier Γ s.V, ?_, fun w ξ h => ?_⟩,
+      enduringVerifier_sound Γ hChk hm⟩
+    · exact hS.dec_and
+        (hS.dec_comp
+          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) => (p.2.1, p.2.2.1))
+          s.dec (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_snd)
+            (hS.fn_comp hS.fn_fst (hS.fn_comp hS.fn_snd hS.fn_snd))))
+        (hS.dec_comp
+          (f := fun p : Comm × (R × s.Proof × Γ.VCProof) =>
+            (Γ.C p.2.1, p.1, p.2.2.2))
+          hVC (hS.fn_pair (hS.fn_comp hC (hS.fn_comp hS.fn_fst hS.fn_snd))
+            (hS.fn_pair hS.fn_fst
+              (hS.fn_comp hS.fn_snd (hS.fn_comp hS.fn_snd hS.fn_snd)))))
+    · obtain ⟨c, hc⟩ := s.complete w ξ h
+      obtain ⟨π, hπ⟩ := Γ.complete w w (G.refl w)
+      exact ⟨(w, c, π), hc, hπ⟩
+
+/-- **The characterization over a commitment, in three conditions.** A claim
+    has an enduring scheme exactly when it is determined, certifiable given
+    its context, and monotone: `characterization`, the deployed verifier's
+    form, with certifiability read as determination and certifiability given
+    the context (`certifiable_iff_det_given_at`). -/
+theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR : S.Enc R}
+    {eC : S.Enc Comm} (eX : S.Enc X) (Γ : Commitment G Comm) (eπ : S.Enc Γ.VCProof)
+    (hC : S.Fn eR eC Γ.C)
+    (hVC : S.Dec (S.prod eC (S.prod eC eπ)) (fun p => Γ.VC p.1 p.2.1 p.2.2))
+    (φ : R → X → Prop) :
+    Verifiable S eC Γ.C G.grow φ ↔
+      Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
+  (characterization hS Γ eπ hC hVC φ).trans
+    (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
 
 end Factoring

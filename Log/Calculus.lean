@@ -1,10 +1,22 @@
-import Core.Owed.Calculus
+import Core.Maps.Calculus
 import Log.Indexed
 
 /-!
 # Log.Calculus — the log's fold host
 
-`Core.Owed.Calculus` types a term over any host by reading each atom's
+**Rank: structures (3), the log; the verdict side.** It reads the maps
+(`Core.Maps.Calculus`: `Host`, `Term`, `Term.ty`, `Term.sound`) and the
+foundation's three conditions, and contributes the log's host for them. The
+three soundness theorems that a host owes (`FAtom.det_sound`,
+`FAtom.given_sound`, `FAtom.mono_sound`) are proved once for the fold atoms;
+`exact_presentation` and `blind_kind` show the typing loses no claim and
+types a blind one weakest; `full_endures` reads a full type as an enduring
+claim, the step the evidence record's coupling corollary takes
+(`Evidence.standsOnSeeds_verifiable`); and `no_exact_profile_rule` is
+Composition at the log, which `Effective.Profiles.no_exact_profile_rule`
+reads at the computable stratum.
+
+`Core.Maps.Calculus` types a term over any host by reading each atom's
 type off its form. This module gives the log its host (`foldHost`): an
 atom folds a window of the record through a monoid and tests the summary,
 and each of the three bits is read off one part of the atom's form.
@@ -29,10 +41,11 @@ and each of the three bits is read off one part of the atom's form.
   or given as raw functions (`FAtom.raw`); the first earns C and the second
   does not. The checker is the atom's own computation
   (`foldClaim_certifiableGiven`): nothing is attached to the atom, and two
-  atoms of the same form have the same type. The certificate is what lets
-  a language reach every certifiable claim: those are the existential
-  closure of the stratum's verifier predicates, not the verifier predicates
-  themselves.
+  atoms of the same form have the same type: the form is three bits
+  (`Form`), and the type reads only them (`FAtom.kind_eq_kindOf`). The
+  certificate is what lets a language reach every certifiable claim: those
+  are the existential closure of the stratum's verifier predicates, not the
+  verifier predicates themselves.
 
 The language is a parameter because certifiability at the leaves is the
 domain's: Rice forbids reading it off arbitrary code, so the obligation is
@@ -274,6 +287,32 @@ def FAtom.kind : FAtom L → Profile
   | .program c t win => ⟨(L.test c t).isLog, true, win.isFixed⟩
   | .raw test win => ⟨test.isLog, false, win.isFixed⟩
 
+/-- An atom's **form**: written in the language or raw, over a fixed window
+    or the whole record, with a log test or a world test. Three bits, and
+    nothing about which fold, which test or which window length. -/
+structure Form where
+  /-- Written in the language (`FAtom.program`), not raw. -/
+  program : Bool
+  /-- Over a fixed window, not the whole record. -/
+  fixed : Bool
+  /-- A log test, not a world test. -/
+  log : Bool
+  deriving DecidableEq
+
+/-- The form of an atom. -/
+def FAtom.form : FAtom L → Form
+  | .program c t win => ⟨true, win.isFixed, (L.test c t).isLog⟩
+  | .raw test win => ⟨false, win.isFixed, test.isLog⟩
+
+/-- The calculated type of a form: D from the test, C from being written in
+    the language, M from the window. -/
+def FAtom.kindOf (f : Form) : Profile := ⟨f.log, f.program, f.fixed⟩
+
+/-- **The calculated type reads only the form**: two atoms of one form have
+    one type. -/
+theorem FAtom.kind_eq_kindOf (α : FAtom L) : α.kind = FAtom.kindOf α.form := by
+  cases α <;> rfl
+
 /-- The D bit is sound: a log test cannot read the context. -/
 theorem FAtom.det_sound (α : FAtom L) (h : α.kind.det = true) : Determined α.den := by
   cases α with
@@ -442,7 +481,9 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
     is full denotes a claim certifiable from the record alone and monotone
     — the characterization's two conditions — at a closed stratum whose
     verifier predicates combine under `∨` and whose prefix order is
-    certifiable. -/
+    certifiable. It is `Term.sound` at the full profile, with determination
+    and certifiability given the context joined into certifiability from the
+    record (`certifiable_iff_det_given_at`). -/
 theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
     (t : Term (foldHost L hS)) (h : t.ty = Profile.full) :
@@ -455,9 +496,10 @@ theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
 
 section NoExactProfileRule
 
-/-- **No rule from the parts' profiles is exact, at any stratum** —
-    the calculus's own incompleteness (`Term.ty` computes exactly the
-    `Profile.Exact` triple). The witnesses are `Factoring.no_exact_rule`'s:
+/-- **No rule from the parts' profiles is exact, at any stratum**, for `∧`,
+    for `∨` and for `¬` — Composition at the log, the calculus's own
+    incompleteness (`Term.ty` computes exactly the `Profile.Exact` triple).
+    The witnesses are `Factoring.no_exact_rule`'s:
     the context is `ξ₁`, and the context is `ξ₁` or the record is
     non-empty. They turn on determination and monotonicity alone, so the
     one further thing a stratum must supply is certifiability given the

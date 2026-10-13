@@ -4,6 +4,19 @@ import Evidence.Endures
 /-!
 # Evidence.Closure — a closure is one claim, and standing on the seeds verifies it
 
+**Rank: structures (3), the evidence record.** This is the coupling
+corollary. Endurance is the foundation's and the calculus's: the
+characterization (`verifiable_iff_certifiable_monotone`) and the calculus's
+soundness (`Log.Calculus.full_endures`), through the maps' conjunction rules
+(`Factoring.certifiable_and`, `Factoring.and_monotone`). The evidence record
+says only who stands behind the parts, and the closing check couples the two,
+a check forced to be "owes nothing" (`Effective.Language.owesNothing_forced`)
+once it reads the calculated type alone. Flattening (`claim_iff_closure`,
+`roots_iff_parts`) is a theorem of this structure; `standsOnSeeds_verifiable`
+is a corollary of the two lower-rank results it names, and
+`Evidence.Endures.endures_not_closed` shows the coupling is one way: who
+stands and whether the claim endures are independent.
+
 A part carries only its own new content and points to the parts it rests on.
 Its **claim** is its own content together with, by the pointer, the claim of
 every input (`Node.claim`); the pointer binds, and what each part adds is
@@ -123,9 +136,11 @@ private theorem conj_certifiable_monotone {Payload : Type} {G : Growth (Record E
         (certifiable_and hS hc hp.1) (and_monotone hm hp.2)
       simpa [Node.own, and_assoc] using this
 
-/-- **…and the roots' claim is enduring.** The roots stand on their
-    seeds, and some part they stand on is derived (a closure of leaves alone
-    claims the empty conjunction, which no certificate at an arbitrary
+/-- **…and the roots' claim is enduring.** A corollary of the
+    characterization, `verifiable_iff_certifiable_monotone`, and of the
+    calculus's soundness, `Log.Calculus.full_endures`. The roots stand on
+    their seeds, and some part they stand on is derived (a closure of leaves
+    alone claims the empty conjunction, which no certificate at an arbitrary
     closed stratum can decide). Then the conjunction of the own terms of
     everything they stand on, read at any context `z`, is verifiable at the
     stratum for the log's growth, over any commitment function `κ` the

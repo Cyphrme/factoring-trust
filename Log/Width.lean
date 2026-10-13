@@ -1,8 +1,15 @@
-import Core.Verification.AtTheLog
-import Core.Parameters.AtTheLog
+import Core.Foundation.AtTheLog
+import Core.Given.AtTheLog
 
 /-!
 # Log.Width — opening certificates, and the width of a claim
+
+**Rank: structures (3), the log; the certificate side.** It reads the
+model's schemes and enduring soundness and, from the given, the prefix
+growth (`Core.Given.AtTheLog`). It contributes a second construction for
+small certificates, independent theorems on the second measure: the normal
+form of a claim of width `k` (`width_iff`), the point-opening scheme and its
+cost.
 
 A second way to certify a claim about the record, beside folding a window:
 open a few positions and check what they hold. An atom is "position `i` holds
@@ -119,6 +126,10 @@ def PointComplete : Prop := ∀ w i e, w[i]? = some e → Op.openAt (Γ.C w) i e
 def honestPointOpener : PointOpener Comm Entry where
   openAt h i e := ∃ w : Record Entry, Γ.C w = h ∧ w[i]? = some e
 
+/-- **The honest point opener is sound**, a realization of `PointSound`: a
+    record committing to the given value is the committed record, because the
+    commitment function binds at the log (`prefix_commitment_binds`), so an
+    accepted opening tells the truth about it. -/
 theorem honestPointOpener_sound : PointSound Γ (honestPointOpener Γ) := by
   rintro w i e ⟨w', hC, he⟩
   obtain rfl := prefix_commitment_binds Γ w' w hC

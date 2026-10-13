@@ -1,45 +1,57 @@
 import Checks.Roots
+import Checks.Tags
 import Lean.Elab.Command
 
 /-!
-# Checks.CorePath — the modules the headline rests on
+# Checks.CorePath — the headline rests on the foundation, and on it alone
 
 `Checks.lean`'s front matter names the core path: the modules a reviewer
-reads to check the headline, with the rest of the development refining or
-instantiating them. They are the import closure of `coreModule`, the module
-that states the representation theorem and its verdict form, taken within the
-project's libraries (`Checks.Roots.projectRoots`).
+reads to check the headline, the rest of the development refining or
+instantiating them. The core path is the foundation, `Core.Foundation`, the
+rank whose modules state the characterization and the representation
+(`Checks.Tags`). Its headline module is `headline`, which states the
+representation theorem and its verdict form; its running example, the log,
+is `runningExample`.
 
-`corePath` names that closure once, in reading order. `#core_path_guard`
-computes the closure from the imports of the file that invokes it and fails
-the build when it is not `corePath`, as a set, so a module that enters or
-leaves the closure changes `corePath` and the paragraph naming it, or the
-build fails. The message it prints when it passes lists the modules, so the
-pinned message beside the paragraph is the list itself.
+`#core_path_guard` computes, from the imports of the file that invokes it,
+the import closure of the headline within the project's libraries
+(`Checks.Roots.projectRoots`), and fails the build unless
+
+* every module in it is a foundation module, so the headline reaches no
+  higher rank;
+* the running example imports only foundation modules; and
+* every foundation module is in the closure or is the running example, so
+  the foundation holds nothing the headline does not rest on.
+
+A module's rank is read off its path (`Checks.Tags.moduleRank`). The
+message it prints when it passes lists the core path in import order, so
+the pinned message beside the front matter's paragraph is the list itself.
 -/
 
 namespace Checks.CorePath
 
-open Lean Elab Command
+open Lean Elab Command Checks.Tags
 
-/-- The module whose import closure is the core path. -/
-def coreModule : Name := `Core.Owed.NonCrossing
+/-- The module that states the representation theorem: the headline. -/
+def headline : Name := `Core.Foundation.Representation
 
-/-- The core path, in reading order. -/
-def corePath : Array Name :=
-  #[`Core.Verification.Model, `Core.Verification.Characterization, `Core.Operations.Design,
-    `Core.Owed.Owes, `Core.Owed.NonCrossing]
+/-- The foundation's running example, the log, which reads the
+    characterization at the log and is no part of the headline. -/
+def runningExample : Name := `Core.Foundation.AtTheLog
 
-/-- The modules of `env` that `m` imports, directly or transitively, with `m`
-    itself, keeping those rooted in the project's libraries; `none` when `m`
-    is not among `env`'s modules. -/
-def projectClosure (env : Environment) (m : Name) : Option (Array Name) := Id.run do
+/-- The project modules of `env` that the modules `starts` import, directly or
+    transitively, with `starts` themselves, in `env`'s import order. -/
+def projectClosure (env : Environment) (starts : Array Name) : Array Name :=
+    Id.run do
   let names := env.header.moduleNames
   let data := env.header.moduleData
   let idxOf : Std.HashMap Name Nat := names.zipIdx.foldl (fun acc (n, i) => acc.insert n i) {}
-  let some start := idxOf[m]? | return none
-  let mut seen : Std.HashSet Nat := ({} : Std.HashSet Nat).insert start
-  let mut todo : Array Nat := #[start]
+  let mut seen : Std.HashSet Nat := {}
+  let mut todo : Array Nat := #[]
+  for m in starts do
+    if let some i := idxOf[m]? then
+      seen := seen.insert i
+      todo := todo.push i
   -- An index enters `todo` only when it enters `seen`, so at most
   -- `names.size` indices are ever popped, and the loop's bound is never
   -- what stops it.
@@ -51,21 +63,41 @@ def projectClosure (env : Environment) (m : Name) : Option (Array Name) := Id.ru
         unless seen.contains j do
           seen := seen.insert j
           todo := todo.push j
-  let mods := seen.toArray.map (names[·]!)
-  return some (mods.filter fun n => Checks.Roots.projectRoots.contains n.getRoot)
+  return names.zipIdx.filterMap fun (n, i) =>
+    let own := Checks.Roots.projectRoots.contains n.getRoot
+    if seen.contains i && own then some n else none
 
-/-- `#core_path_guard`: the project closure of `coreModule`'s imports is
-    exactly `corePath`, as the module documentation states. -/
+/-- `#core_path_guard`: the headline's import closure is exactly the
+    foundation, the running example aside, as the module documentation
+    states. -/
 elab "#core_path_guard" : command => do
   let env ← getEnv
-  let some found := projectClosure env coreModule
-    | throwError "core_path_guard: {coreModule} is not imported here"
-  let extra := found.filter (!corePath.contains ·)
-  let missing := corePath.filter (!found.contains ·)
-  unless extra.isEmpty && missing.isEmpty do
-    throwError "core_path_guard: the import closure of {coreModule} is not corePath: \
-      in the closure and not named {extra.toList}; named and not in the closure \
-      {missing.toList}"
-  logInfo m!"the core path, the import closure of {coreModule}, is {corePath.toList}"
+  let mods := env.header.moduleNames
+  unless mods.contains headline do
+    throwError "core_path_guard: {headline} is not imported here"
+  let foundation := mods.filter (moduleRank · == some .foundation)
+  let core := projectClosure env #[headline]
+  let ex := mods.filter (· == runningExample)
+  let place (m : Name) : String :=
+    let r := match moduleRank m with
+      | some r => toString r
+      | none => "no rank"
+    s!"{m} ({r})"
+  let mut problems : Array String := #[]
+  for m in core do
+    unless foundation.contains m do
+      problems := problems.push s!"the headline's closure holds {place m}"
+  for m in projectClosure env ex do
+    unless foundation.contains m do
+      problems := problems.push
+        s!"the running example's closure holds {place m}"
+  for m in foundation do
+    unless core.contains m || ex.contains m do
+      problems := problems.push
+        s!"the foundation holds {place m}, outside the headline's closure"
+  unless problems.isEmpty do
+    let lines := problems.toList.map toMessageData
+    throwError m!"core_path_guard:\n{MessageData.joinSep lines "\n"}"
+  logInfo m!"the core path, the import closure of {headline}, is {core.toList}"
 
 end Checks.CorePath

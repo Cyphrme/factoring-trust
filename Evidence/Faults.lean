@@ -3,6 +3,15 @@ import Evidence.Premises
 /-!
 # Evidence — Faults: the six named defects of a presentation
 
+**Rank: structures (3), the evidence record.** It reads the closure scans
+of `Evidence.Premises` and the identity of parts (`Evidence.Node`), and
+contributes the faults of a submission as checks on the record. The three
+naming faults are failures of the map from parts to names to identify, so
+`Identified` asks of the names what binding asks of a commitment function in
+the given (the names must bind); the other three are failures of a step, a
+grade or a confirmation to meet the condition it asserts. The results are
+theorems of this structure; none restates a lower rank.
+
 Each fault is a check on the record, one condition per datum: a name is
 unique; a step offered as entailed is accepted by the domain's step check;
 an asserted grade does not exceed the one the record computes; a
@@ -189,16 +198,6 @@ theorem sealedB_iff (open_ : Label → Bool) (hopen : ∀ x, open_ x = true ↔ 
     · cases ho : open_ (labelOf p)
       · rfl
       · obtain ⟨l, hl⟩ := (hopen _).mp ho; rw [h l] at hl; exact absurd hl Bool.false_ne_true
-
-/-- A finite falsifier list is one coherent decider: emptiness of the
-    falsifier list agrees with the existential `refutes` channel it
-    stands for, so a listing domain gets `sealedB_iff`'s coherence
-    obligation for free. -/
-theorem falsifiers_open_iff [DecidableEq Label] (falsifiers : Label → List Label) (x : Label) :
-    (!(falsifiers x).isEmpty) = true ↔ ∃ l, decide (l ∈ falsifiers x) = true := by
-  cases h : falsifiers x with
-  | nil => simp
-  | cons a t => simp
 
 /-- Collisions are not local: two clean root sets whose union is
     shadowed. -/

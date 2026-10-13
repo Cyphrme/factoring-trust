@@ -3,6 +3,14 @@ import Log.Boundary
 /-!
 # Log.WindowScheme — the bounded window scheme
 
+**Rank: structures (3), the log; the certificate side.** It reads the
+model's `Scheme`, `Verifiable` and enduring soundness, and the
+representation under the boundary theorem (`Log.Boundary`). It contributes
+the bounded window scheme and its certificate bounds, independent theorems
+on the second measure. `windowScheme_pinsEnd_needed` is a necessity witness
+for the cover's reach, and `honestOpener` realizes the two opening
+hypotheses together.
+
 The block-opening scheme for a window claim, generic in `Log.Window`'s
 `Decomposition`: a certificate opens the blocks of the decomposition's
 cover, each block's summary is checked against the commitment, and the
@@ -73,9 +81,8 @@ The closing section puts this construction under
 `Log.Boundary.representation`: `Sound` from `OpeningSound` alone,
 `Complete` from `OpeningCompleteOn` on the decomposition's blocks, and
 window-locality of the query from `Log.Indexed.indexedFold_local`;
-`NonOverRevealing` is a property of the finalizer, taken as given (`windowScheme_representation`).
-`accepted_verifies` bridges the two verifiers: a concretely accepted
-certificate, its zero-length blocks dropped, is a `Verify`-accepted one.
+`NonOverRevealing` is a property of the finalizer, taken as given
+(`windowScheme_representation`).
 -/
 
 namespace Log.Window
@@ -166,6 +173,10 @@ def honestOpener (μ : Entry × Nat → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w : Record Entry, blk.1 + blk.2 ≤ w.length ∧ Γ.C w = h ∧
     m = blockFold Γm μ w blk
 
+/-- **The honest opener is sound**, a realization of `OpeningSound`: a
+    record committing to the given value is the committed record, because the
+    commitment function binds at the log (`prefix_commitment_binds`), so an
+    accepted opening is that record's true block fold. -/
 theorem honestOpener_sound (μ : Entry × Nat → M) :
     OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
   rintro w blk m ⟨w', hp, hC, hm⟩
@@ -336,7 +347,8 @@ second conjunct, that some block reaches exactly `b`, fails, at every
 `b > 0`. -/
 
 /-- **The counterexample, with an example proving the other fields
-    satisfiable.** A cover function exists that meets `consecutive`, the
+    satisfiable.** A necessity witness: `pinsEnd` cannot be dropped from a
+    decomposition. A cover function exists that meets `consecutive`, the
     first conjunct of `pinsEnd` and `binaryCover`'s count bound
     `2 * Nat.log2 (y - x) + 2` at every window, yet, lacking `pinsEnd`'s
     second conjunct at `[b, b)`, lets the window scheme's verifier, under any
@@ -654,13 +666,7 @@ finalizer alone.
   certificate being `buildCert` over the positive-length blocks of
   `D.cover a b`.
 - `NonOverRevealing` holds for any finalizer injective at each window
-  (`Log.Boundary.nonOverRevealing_of_injective`).
-
-`accepted_verifies` is the bridge in the other direction: a certificate the
-concrete verifier accepts is, with its zero-length blocks dropped, a
-certificate `Verify` accepts at the same value. `Decomposition` constrains
-its cover only through the positive-length blocks, so the unfiltered
-certificate need not be `Consecutive` at all. -/
+  (`Log.Boundary.nonOverRevealing_of_injective`). -/
 
 /-- The window query the construction answers: the fold, finalized. -/
 def windowQuery (μ : Entry × Nat → M) (finalize : Nat → Nat → M → V) (a b : Nat)
@@ -705,19 +711,6 @@ theorem complete_of_openingCompleteOn (D : Decomposition) (μ : Entry × Nat →
   rw [recombine_honest Γm μ w _ a hcons (buildCert_honest Γm μ w l) (by omega), hsum,
     show a + (b - a) = b by omega]
   rfl
-
-/-- **The bridge.** A certificate the concrete verifier accepts is, with its
-    zero-length blocks dropped, one `Verify` accepts at the same value: the
-    tiling and span of the filtered list are `Decomposition.consecutive`'s,
-    and every filtered block opened already. -/
-theorem accepted_verifies (D : Decomposition) (Context : Type) (μ : Entry × Nat → M)
-    (finalize : Nat → Nat → M → V) (a b : Nat) (v : V) (P : Block → Prop)
-    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (h : Comm) (c : Cert M) (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
-    Verify Γm Op.openBlock finalize h a b (c.filter (fun p => 0 < p.1.2)) v := by
-  obtain ⟨hmap, hab, hopen, hfin⟩ := hacc
-  obtain ⟨hcons, hsum⟩ := cover_filter D hab c hmap
-  exact ⟨hcons, by omega, fun p hp => hopen p (List.mem_filter.mp hp).1, hfin⟩
 
 /-- **The boundary theorem, applied to this construction.** Window-locality,
     soundness and completeness come from the construction's own opening

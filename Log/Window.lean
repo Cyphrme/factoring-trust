@@ -3,6 +3,12 @@ import Log.QueryProof
 /-!
 # Log.Window — blocks and covers
 
+**Rank: structures (3), the log; the certificate side.** It reads nothing of
+the three bits; it builds on the range claim of `Log.QueryProof`. It
+contributes the block arithmetic of the bounded scheme, independent
+theorems about covers: their tiling, their reach, and the size of the
+binary cover. The scheme that uses them is `Log.WindowScheme`.
+
 A bounded scheme answers a window `[a, b)` of the log from summaries of the
 blocks that tile it. A window cannot be recovered from two prefix answers
 unless the fold monoid has inverses, which common monoids (a refutation list,

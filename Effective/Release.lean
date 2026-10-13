@@ -3,7 +3,16 @@ import Effective.Language
 import Effective.NormalForm
 
 /-!
-# The release instance: a closure whose payloads are terms of the calculus
+# Effective.Release — a closure whose payloads are terms of the calculus
+
+**Rank: structures (3), the computable stratum.** It reads the evidence
+record (`Evidence`: `attainable_iff`, the coupling corollary
+`standsOnSeeds_verifiable`) and the calculus's complete language
+(`Effective.Language`), and contributes the coupling at the computable
+stratum, a domain reading: a sound closing check read off the calculated
+type passes only full types (`Effective.Language.owesNothing_forced`), so
+standing on the seeds couples to endurance for terms, and fails for a term
+that reads the context.
 
 The evidence record (`Evidence`) reads the general results for what a set of
 artifacts stands on, and the monimic calculus types claims by form
@@ -21,9 +30,9 @@ written by a term. The release is derived from Lemma L and the test run.
   closure meets the conditions under which some evidence record brings it to
   stand on its seeds (`Evidence.attainable_iff`: no failed seed, every
   derived part well formed and passing the closing check, and an admitted
-  voucher and corroborator). There, its claim is certifiable and monotone,
-  so it is an enduring claim over the identity commitment
-  (`Evidence.standsOnSeeds_verifiable`).
+  voucher, the paper's attester, and corroborator). There, its claim is
+  certifiable and monotone, so it is an enduring claim over the identity
+  commitment (`Evidence.standsOnSeeds_verifiable`).
 * **The release never stands** (`release_never_stands`). If the test run's
   term denotes a claim that is not determined, because its test run reads the
   context, then at no evidence record does the release's closure stand on

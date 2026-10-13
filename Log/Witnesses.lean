@@ -4,6 +4,12 @@ import Log.ListModel
 /-!
 # Log.Witnesses — witness claims at the log
 
+**Rank: structures (3), the log; the verdict side.** These are realizations:
+they read the model's definitions (`Factoring.Determined`,
+`Factoring.Monotone`) and exhibit values of trust owed that the log
+realizes, adding no law. The determined profiles' witnesses are the
+running examples of `Core.Foundation.AtTheLog`.
+
 Claims at the log whose failures are exhibited rather than assumed, for the
 undetermined profiles:
 
@@ -14,7 +20,7 @@ undetermined profiles:
   determined (`authoredAbsentClaim_not_determined`, given two contexts) nor
   monotone (`authoredAbsentClaim_not_monotone`).
 
-The determined profiles' witnesses are part 1's running examples
+The determined profiles' witnesses are the foundation's running examples
 (`Factoring.present`, `Factoring.absenceClaim`) and, where certifiability
 fails, `Effective.NonCertifiable`'s divergence claims. That every profile is
 some claim's is `Effective.Profiles.cube_realized`.

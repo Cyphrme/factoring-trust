@@ -1,45 +1,201 @@
 import Checks.AxiomScan
-import Checks.Laws
+import Checks.Roots
 import Lean.Elab.Command
 
 /-!
-# Checks.Tags — every flagship classified on three axes
+# Checks.Tags — every declaration's rank and role
 
-`flagship_tags <name> <layer> <role>` tags one pinned flagship. Layer is one
-of `foundation` (the characterization, trust owed, duality/the
-representation theorem, locality, adequacy), `calculus` (Term, typing,
-soundness, limits, the boundary iff, the language), `eusynoptic` (succinct
-enduring certificates: width, compact range, the window schemes and their
-costs), `ceiling` (the evidence record's least surface, `seeds_least`, and
-what an artifact stands on), `threshold` (the provenance threshold and the
-party relied on) or `classes` (admission, the grades, faults); a domain
-instance (consistency, equivocation, surety-lite, self-instance, trace)
-takes the layer it instantiates. Role is one of `law` (registered in
-`Checks.Laws`), `limit` (necessity, impossibility, best-possible), `example`
-(a satisfying instance or a realizing counterexample) or `domain` (a result
-about a particular domain). "Witness" is reserved for the trusted party
-(`Factoring.Owes`'s witness); a satisfying instance or a realizing
-counterexample, non-vacuity included, is an example instead. Component is
-derived from the module path, never declared.
+The development is one object, trust owed, studied at four ranks. Rank is
+what varies, the claim being held last, and each rank holds fixed what the
+next varies:
+
+* `foundation` — the predicate: the characterization, its collapse and
+  legs, and the representation with its faces;
+* `given` — the parameters: what the commitment function and the growth
+  must be, read off the verdicts at the oracle;
+* `maps` — the transport of the three bits: the formers and the calculus,
+  the exits, the design, retractions and carrying;
+* `structures` — the models: the log, the evidence record and the
+  computable stratum, each contributing only what no lower rank gives.
+
+## Rank is derived, never declared
+
+A declaration's rank is its module's, and a module's rank is read off its
+path: `Core.Foundation` is `foundation`, `Core.Given` is `given`,
+`Core.Maps` is `maps`, and the libraries `Log`, `Evidence` and `Effective`
+are `structures`. `Checks` is the build's own tooling and has no rank, and
+neither has the root module `Core`, which only maps its modules.
+
+## The rank guard
+
+`#rank_guard` reads every declaration of a ranked module, and every
+constant its type or value uses: none may sit at a higher rank. On a
+violation the build fails, naming each offender as
+`D (rank r) uses E (rank r')`. A declaration in a project module that has
+no rank fails it too, so no module escapes the guard by sitting outside
+the four directories.
+
+## Role is tagged
+
+Every flagship (`Checks.AxiomScan.flagships`) carries exactly one role,
+declared by `flagship_role <name> <role>`:
+
+* `theorem` — independent content;
+* `corollary` — a one-line reading of the result it names, at the same rank
+  or a lower one (`#rank_guard` forbids a higher), registered in
+  `Checks.Laws` and checked there by `#corollary_check`;
+* `realization` — exhibits that a lower-rank value occurs, or that a
+  premise is met;
+* `necessity` — a necessity witness: shows that a premise cannot be
+  dropped, paired with the premise in `Checks.Hypotheses`;
+* `domain` — a domain reading: a lower-rank result read at a named domain.
+
+A declaration that is not a flagship has role `lemma`. "Witness" alone is
+reserved for the trusted party (`Factoring.Owes`'s witness); a necessity
+witness is always named in full.
 
 `#tag_scan` fails the build unless every pinned flagship has exactly one
-tag, every tagged name is a pinned flagship, and role `law` and
-law-registration (`Checks.Laws.laws`, `.sufficiency`, `.halves`) agree
-exactly both ways. It prints, and `Checks.lean` pins, the layer × role ×
-component counts, so that a flagship added or moved changes the tally the
-build checks.
+role and every role names a pinned flagship. It prints, and `Checks.lean`
+pins, the rank × role counts, so a flagship added, moved or recast changes
+the tally the build checks.
 -/
 
 namespace Checks.Tags
 
-open Lean Elab Command Checks.AxiomScan Checks.Laws
+open Lean Elab Command Checks.AxiomScan
 
-/-- One flagship's tag: its layer and role, as strings (validated against
-    the fixed vocabulary at `flagship_tags` time, not by the type). -/
+/-! ## Rank -/
+
+/-- The four ranks, in order. -/
+inductive Rank where
+  | foundation
+  | given
+  | maps
+  | structures
+  deriving DecidableEq, Inhabited, Repr
+
+/-- A rank's place in the order. -/
+def Rank.toNat : Rank → Nat
+  | .foundation => 0
+  | .given => 1
+  | .maps => 2
+  | .structures => 3
+
+instance : LE Rank := ⟨fun a b => a.toNat ≤ b.toNat⟩
+instance (a b : Rank) : Decidable (a ≤ b) :=
+  inferInstanceAs (Decidable (a.toNat ≤ b.toNat))
+
+instance : ToString Rank where
+  toString
+    | .foundation => "foundation"
+    | .given => "given"
+    | .maps => "maps"
+    | .structures => "structures"
+
+/-- The rank a module path names, if it names one. -/
+def rankOfPath (m : Name) : Option Rank :=
+  match m.components with
+  | `Core :: `Foundation :: _ => some .foundation
+  | `Core :: `Given :: _ => some .given
+  | `Core :: `Maps :: _ => some .maps
+  | `Log :: _ | `Evidence :: _ | `Effective :: _ => some .structures
+  | _ => none
+
+/-- The rank of module `m`, read off its path. -/
+def moduleRank (m : Name) : Option Rank := rankOfPath m
+
+/-- The module `n` is declared in, if it is imported rather than declared
+    in the file being elaborated. -/
+def moduleOf (env : Environment) (n : Name) : Option Name :=
+  env.getModuleIdxFor? n |>.map (env.header.moduleNames[·]!)
+
+/-- Whether `m` is a module of the mathematical development: a project
+    library other than `Checks`. -/
+def mathModule (m : Name) : Bool :=
+  Checks.Roots.projectRoots.contains m.getRoot && m.getRoot != `Checks
+
+/-- The rank of declaration `n`: its module's. `none` for a declaration
+    outside the development, or in a module with no rank. -/
+def rankOf (env : Environment) (n : Name) : Option Rank :=
+  match moduleOf env n with
+  | some m => if mathModule m then moduleRank m else none
+  | none => none
+
+/-- The rank-guard violations among `decls`, ranked by `rank`: each
+    declaration of rank `r` using a constant of rank `r' > r`, and each
+    declaration `rank` cannot place (`unranked`). Stated over an arbitrary
+    ranking so that `Checks.lean`'s negative test can exercise it. -/
+def rankViolations (env : Environment) (rank : Name → Option Rank)
+    (decls : Array Name) (unranked : Name → Bool) : Array String := Id.run do
+  let mut out := #[]
+  for d in decls do
+    let some ci := env.find? d | continue
+    match rank d with
+    | none =>
+      if unranked d then out := out.push s!"{d} is in a module with no rank"
+    | some r =>
+      let used := ci.type.getUsedConstants ++
+        (ci.value?.map (·.getUsedConstants)).getD #[]
+      for c in used.toList.eraseDups do
+        if let some r' := rank c then
+          unless r' ≤ r do
+            out := out.push s!"{d} (rank {r}) uses {c} (rank {r'})"
+  return out
+
+/-- `#rank_guard`: no declaration of the development uses a constant of a
+    higher rank, as the module documentation states. -/
+elab "#rank_guard" : command => do
+  let env ← getEnv
+  let mods := env.header.moduleNames
+  let mut decls : Array Name := #[]
+  for (m, i) in mods.zipIdx do
+    if mathModule m then
+      decls := decls ++ env.header.moduleData[i]!.constNames
+  -- The root module `Core` maps its modules and declares nothing; a
+  -- declaration anywhere unranked is a violation.
+  let problems := rankViolations env (rankOf env) decls
+    (fun d => (moduleOf env d).any mathModule)
+  unless problems.isEmpty do
+    throwError m!"rank_guard: {problems.size} violation(s):\n\
+      {MessageData.joinSep (problems.toList.map toMessageData) "\n"}"
+  logInfo "no declaration uses a constant of a higher rank"
+
+/-! ## Role -/
+
+/-- The five roles of a flagship, and `lemma` for every other
+    declaration. -/
+inductive Role where
+  | «theorem»
+  | corollary
+  | realization
+  | necessity
+  | domain
+  | lemma
+  deriving DecidableEq, Inhabited, Repr
+
+instance : ToString Role where
+  toString
+    | .theorem => "theorem"
+    | .corollary => "corollary"
+    | .realization => "realization"
+    | .necessity => "necessity"
+    | .domain => "domain"
+    | .lemma => "lemma"
+
+/-- The role a `flagship_role` identifier names; `lemma` is never
+    declared. -/
+def Role.ofString? : String → Option Role
+  | "theorem" => some .theorem
+  | "corollary" => some .corollary
+  | "realization" => some .realization
+  | "necessity" => some .necessity
+  | "domain" => some .domain
+  | _ => none
+
+/-- One flagship's declared role. -/
 structure Tag where
   name : Name
-  layer : String
-  role : String
+  role : Role
   deriving Inhabited
 
 initialize tagExt : SimplePersistentEnvExtension Tag (Array Tag) ←
@@ -48,68 +204,52 @@ initialize tagExt : SimplePersistentEnvExtension Tag (Array Tag) ←
     addImportedFn := fun ass => ass.foldl (· ++ ·) #[]
   }
 
+/-- Every role declared so far. -/
 def tags (env : Environment) : Array Tag := tagExt.getState env
 
-def layers : List String := ["foundation", "calculus", "eusynoptic", "ceiling", "threshold", "classes"]
-def roles : List String := ["law", "limit", "example", "domain"]
+/-- The role of `n`: its declared one, or `lemma`. -/
+def roleOf (env : Environment) (n : Name) : Role :=
+  match (tags env).find? (·.name == n) with
+  | some t => t.role
+  | none => .lemma
 
-/-- `flagship_tags <name> <layer> <role>`. -/
-syntax (name := flagshipTagsCmd) "flagship_tags " ident ident ident : command
+/-- `flagship_role <name> <role>`. -/
+syntax (name := flagshipRoleCmd) "flagship_role " ident ident : command
 
-/-- `flagship_tags`'s own elaborator, a plain `def` (not `elab_rules`) so
+/-- `flagship_role`'s own elaborator, a plain `def` (not `elab_rules`) so
     the declaration index records an ordinary name. -/
-@[command_elab flagshipTagsCmd] def elabFlagshipTags : CommandElab := fun stx => do
+@[command_elab flagshipRoleCmd]
+def elabFlagshipRole : CommandElab := fun stx => do
   match stx with
-  | `(flagship_tags $n:ident $l:ident $r:ident) => do
+  | `(flagship_role $n:ident $r:ident) => do
     let name ← resolveGlobalConstNoOverload n
-    let layer := l.getId.toString
-    let role := r.getId.toString
-    unless layers.contains layer do
-      throwErrorAt l s!"flagship_tags: '{layer}' is not a layer"
-    unless roles.contains role do
-      throwErrorAt r s!"flagship_tags: '{role}' is not a role"
-    modifyEnv fun env => tagExt.addEntry env { name, layer, role }
+    let some role := Role.ofString? r.getId.toString
+      | throwErrorAt r s!"flagship_role: '{r.getId}' is not a role"
+    modifyEnv fun env => tagExt.addEntry env { name, role }
   | _ => throwUnsupportedSyntax
 
-/-- The component: the module a flagship is declared in. -/
-def component (env : Environment) (n : Name) : Name :=
-  match env.getModuleIdxFor? n with
-  | some idx => env.header.moduleNames[idx]!
-  | none => n.getRoot
-
-/-- Every declaration `Checks.Laws` registers against a law: the laws'
-    own, `sufficiency`'s, and every registered biconditional's. -/
-def lawRegisteredNames : Array Name :=
-  (laws.push sufficiency).foldl (fun a l => a ++ l.decls) #[] ++ halves.map (·.decl)
-
-/-- `#tag_scan`: every pinned flagship has exactly one tag, every tag names
-    a pinned flagship, and role `law` holds exactly of the law-registered
-    declarations; prints the layer × role × component counts. -/
+/-- `#tag_scan`: every pinned flagship has exactly one role and every role
+    names a pinned flagship; prints the rank × role counts. -/
 elab "#tag_scan" : command => do
   let env ← getEnv
   let flg := flagships env
   let ts := tags env
   for f in flg do
     let n := (ts.filter (·.name == f)).size
-    if n == 0 then throwError s!"#tag_scan: {f} has no flagship_tags entry"
-    if n > 1 then throwError s!"#tag_scan: {f} has {n} flagship_tags entries"
+    if n == 0 then throwError s!"#tag_scan: {f} has no flagship_role entry"
+    if n > 1 then throwError s!"#tag_scan: {f} has {n} flagship_role entries"
   for t in ts do
     unless flg.contains t.name do
-      throwError s!"#tag_scan: flagship_tags {t.name} does not name a pinned flagship"
-  let lawNames := lawRegisteredNames
+      throwError
+        s!"#tag_scan: flagship_role {t.name} does not name a pinned flagship"
+  let mut counts : Std.HashMap String Nat := {}
   for t in ts do
-    let isLaw := lawNames.contains t.name
-    if isLaw && t.role != "law" then
-      throwError s!"#tag_scan: {t.name} is registered in a law but tagged role '{t.role}'"
-    if !isLaw && t.role == "law" then
-      throwError s!"#tag_scan: {t.name} is tagged role 'law' but is registered in no law"
-  let mut counts : Std.HashMap (String × String × Name) Nat := {}
-  for t in ts do
-    let c := component env t.name
-    let k := (t.layer, t.role, c)
+    let r := match rankOf env t.name with
+      | some r => toString r
+      | none => "unranked"
+    let k := s!"{r} {t.role}"
     counts := counts.insert k ((counts.getD k 0) + 1)
-  let sorted := counts.toList.mergeSort (fun a b => toString a.1 < toString b.1)
-  let lines := sorted.map fun ((l, r, c), n) => s!"{l} {r} {c}: {n}"
-  logInfo (String.intercalate "\n" lines)
+  let sorted := counts.toList.mergeSort (fun a b => a.1 < b.1)
+  logInfo (String.intercalate "\n" (sorted.map fun (k, n) => s!"{k}: {n}"))
 
 end Checks.Tags

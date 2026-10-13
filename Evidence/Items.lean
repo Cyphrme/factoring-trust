@@ -1,7 +1,14 @@
-import Core.Owed.Repairs
+import Core.Maps.Exits
 
 /-!
 # Evidence — Items: the evidence record and its two species
+
+**Rank: structures (3), the evidence record.** It reads the model's
+record and its inclusion growth from the foundation and the given
+(`Factoring.Record`, `Factoring.inclGrowth`, `Factoring.ErasesNothing`),
+and contributes the one instance the rest of `Evidence` is stated at: the
+evidence record `σ` under inclusion, whose entries are the items that
+discharge, one by one, the witness a part's provenance owes.
 
 The artifact instance's records are evidence records: a `Factoring.Record`
 whose entries are signed evidence about an artifact's parts, growing by

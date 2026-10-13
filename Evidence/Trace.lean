@@ -1,8 +1,15 @@
 import Evidence.Partition
-import Evidence.Realization
 
 /-!
 # Evidence.Trace — a concrete closure, traced admission by admission
+
+**Rank: structures (3), the evidence record; a realization.** It reads the
+landmarks and the partition of the open surface (`Evidence.Accounting`,
+`Evidence.Partition`) and exhibits them on one concrete closure: the
+provenance threshold is reached by a vouch, the distance rises and then
+falls, and the root stands on its seeds at the last admission. Its
+pinned results (`parts_eq`, `closeStep_eq`) are tables of that one instance,
+not general theorems.
 
 The paper's closure figure (the open surface partitioned between the
 provenance threshold and standing on the seeds) is not drawn by hand: it is

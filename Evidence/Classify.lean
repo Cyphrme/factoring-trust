@@ -4,6 +4,17 @@ import Evidence.Items
 /-!
 # Evidence — Classify: establishment, the cascade, and the grades
 
+**Rank: structures (3), the evidence record.** It reads the shape of a part
+(`Evidence.Node`) and the items about it (`Evidence.Items`), and contributes
+the grades. That a part is produced by its step from its inputs is a claim
+its content does not fix, so it owes a witness (`Factoring.Owes` at
+determination), and the grades are the stages of discharging that witness:
+`anonymous`, no witness named; `vouched`, named (the paper's *attested*);
+`closed`, checked; and `given`, a declared seed, which is not discharged
+but declared. Only determination varies across the grades, which is why
+this module needs nothing from the conditions of certifiability and
+monotonicity.
+
 The neutral core fixes the SHAPE of establishment and closure; the domain
 supplies only payload-level predicates (`wellFormed`, `labelOf`, `closureOk`).
 Establishment is `wellFormed ∧ admitted-vouch`; closure additionally demands
@@ -27,9 +38,8 @@ An artifact's grades are the distinctions its named landmarks require: a
 landmark on a notion is read off the grades exactly when they already
 separate that notion, and otherwise it needs a finer grading
 (`readable_iff`). Grounding names two landmarks, the open surface and
-standing on the seeds, and they give three grades: given, open and closed. These are
-forced, and no coarser grading defines both (`baseLandmarks_eq_iff`,
-`base_coarsest`).
+standing on the seeds, and they give three grades: given, open and
+closed.
 
 The provenance threshold is the first threshold named beyond them: that no
 part beneath the artifact is anonymous. It is not forced. It is named for
@@ -335,26 +345,6 @@ theorem readable_iff {α γ : Type} (g : α → γ) (P : α → Bool) :
     have hc : ∃ a', g a' = g a := ⟨a, rfl⟩
     simp only [hc, dite_true]
     exact (hsep _ _ hc.choose_spec).symm
-
-/-- Grounding's two landmarks read off one part's grade: whether the part is
-    off the open surface (`closed`), and whether it is as standing on the
-    seeds (`StandsOnSeeds`) requires of every part (`closed` or `given`). -/
-def baseLandmarks (b : Bucket) : Bool × Bool := (b == .closed, b == .closed || b == .given)
-
-/-- **The base grading is given, open and closed**: the two landmarks
-    separate exactly `given`, `closed`, and the open non-seed grades taken
-    together. -/
-theorem baseLandmarks_eq_iff (a b : Bucket) :
-    baseLandmarks a = baseLandmarks b ↔
-      a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧ (b = .vouched ∨ b = .anonymous)) := by
-  cases a <;> cases b <;> simp [baseLandmarks] <;> decide
-
-/-- **No coarser grading defines both**: any grading through which the two
-    base landmarks factor separates given, closed and open. -/
-theorem base_coarsest {β : Type} (f : Bucket → β) (g : β → Bool × Bool)
-    (hg : ∀ b, baseLandmarks b = g (f b)) (a b : Bucket) (h : f a = f b) :
-    a = b ∨ ((a = .vouched ∨ a = .anonymous) ∧ (b = .vouched ∨ b = .anonymous)) :=
-  (baseLandmarks_eq_iff a b).mp (by rw [hg a, hg b, h])
 
 /-- The three landmarks read off one part's grade: whether the part is off
     the open surface (`closed`), whether it is as standing on the seeds

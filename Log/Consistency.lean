@@ -4,6 +4,15 @@ import Log.CompactRange
 /-!
 # Log.Consistency — the consistency-style claim, exhibited as a member
 
+**Rank: structures (3), the log; a domain reading.** It reads the bounded
+window scheme (`Log.WindowScheme`), the compact range
+(`Log.CompactRange`) and, from the given, binding at the log
+(`Factoring.prefix_cohesive_iff_binding`), the first grant read at the
+combinator. It contributes the Certificate-Transparency-style consistency
+claim as a claim of the model: the window scheme at the compact range's
+monoid, its bounds, and the boundary theorem at it
+(`compactWindow_representation`).
+
 `Log.CompactRange.compactMonoid` folds every window of the record to its
 compact range (`compactFold_valid`), and `ValidCompact.prefix_length_le`
 bounds its prefix form. This module states, as a claim with a scheme, that a
@@ -94,7 +103,7 @@ record's own `[0, n)` summary *is* the retained one. The step from there to
 "the current record's first `n` entries *are* `w₀`" is the hypothesis
 `PeakBinding` the theorem carries explicitly: two records with the same
 `[0, n)` compact summary agree on their first `n` entries —
-`Factoring.NoCollision`, in `Core.Parameters.Commitment`'s sense, of the prefix
+`Factoring.NoCollision`, in `Core.Given.Deployed`'s sense, of the prefix
 summary. That is a property of the digest, not of any scheme, and it is the
 same step by which a root hash is a commitment at all. The model proves
 the claim; the digest carries it to the record. A sentence saying the class

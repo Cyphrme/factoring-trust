@@ -1,17 +1,21 @@
-import Core.Verification.Model
+import Core.Foundation.Model
 
 /-!
-# Part 3: what happens to a claim under operations?
+# Core.Maps.Reindex — reindexing, image, and Conservation
 
-Parts 1 and 2 fixed the model and showed every component of it forced,
-absorbed, a setting or a premise of admissibility. **This part forces no
-component and takes none as given beyond them.** It acts on claims with
-operations on records and on claims, and asks which of the three conditions
-each operation keeps. One component is treated here beside them: what a
-domain records beside the record, a design (`Core.Operations.Design`), which
-part 4 absorbs into the bare record. The one closure the stratum needs beyond
-`Stratum.Closed`, for `∨`, is named where it is used
-(`Core.Operations.Connectives`).
+**Rank: maps (2).** It reads the foundation's three conditions
+(`Determined`, `Monotone`, `Certifiable`, in `Core.Foundation.Model`) and
+nothing else, and contributes the two operations of records on claims,
+reindexing and existential image, with the conditions' stability under
+them. Its law is Conservation: carried along a retraction, a claim neither
+gains nor loses trust owed (`conservation_determined_iff`,
+`conservation_monotone_iff`, `conservation_certifiable_iff`). The module
+forces no component. It acts on claims with operations on records and asks
+which of the three conditions each operation keeps. One component is treated
+beside them: what a domain records beside the record, a design
+(`Core.Maps.Design`), which `Core.Maps.DesignReduction` absorbs into the
+bare record. The one closure the stratum needs beyond `Stratum.Closed`, for
+`∨`, is named where it is used (`Core.Maps.Formers`).
 
 This module gives the two operations of records on claims, each first used
 here:
@@ -153,5 +157,64 @@ theorem monotone_iff_projUpClosed (G : Growth R) {φ : R → X → Prop} (hd : D
     exact (determinedProj_iff hd w' ξ).mp (hup w w' hg h1)
 
 end DeterminedProj
+
+/-!
+## Carrying a claim to another record, and Conservation
+
+A claim settled over one record is read over another: a record that extends
+it with entries of new kinds, a record that carries its commitments, or a
+record holding two views of one history. This asks which conditions the
+carrying keeps, and which trust it moves. It forces no component and takes
+none as given beyond the foundation's. Carrying is the two operations
+above: reindexing along a map of records (Conservation, here) and
+existential image along a relation (Image, `Core.Maps.Image`). Equivocation
+is a claim reindexed along a pair of growth maps (`Log.Equivocation`).
+
+**Conservation.** A neutral extension of the record neither cures nor
+creates the trust a claim owes. Read a claim `φ` over a larger record type
+`R'` through a map `r : R' → R` that has a section `s` (`r ∘ s` the
+identity): the reindexed claim `reindex r φ` is determined, monotone or
+certifiable exactly when `φ` is. Each clause is `reflect` at the retraction,
+with the condition's stability under reindexing along `r` and along `s`:
+
+* determination along any maps (`conservation_determined_iff`);
+* monotonicity along growth maps (`conservation_monotone_iff`);
+* certifiability along maps the stratum admits, at a closed stratum
+  (`conservation_certifiable_iff`, through `Certifiable.pull`).
+
+The log's coproduct alphabet, a record of entries extended with entries of
+new kinds and the erasure of those, is the example
+(`Core.Maps.AtTheLog`).
+-/
+
+section Conservation
+variable {R R' X : Type} {S : Stratum.{u}}
+
+/-- **Conservation, determination.** Reindexing along a map with a section
+    preserves and reflects determination. -/
+theorem conservation_determined_iff (r : R' → R) (s : R → R') (hrs : ∀ w, r (s w) = w)
+    {φ : R → X → Prop} : Determined (reindex r φ) ↔ Determined φ :=
+  ⟨reflect Determined Determined r s hrs (fun _ h => Determined.pull s h), Determined.pull r⟩
+
+/-- **Conservation, monotonicity.** Reindexing along a growth map with a
+    section that is a growth map preserves and reflects monotonicity. -/
+theorem conservation_monotone_iff {G : Growth R} {G' : Growth R'} (r : R' → R) (s : R → R')
+    (hrs : ∀ w, r (s w) = w) (hr : ∀ w w', G'.grow w w' → G.grow (r w) (r w'))
+    (hs : ∀ w w', G.grow w w' → G'.grow (s w) (s w')) {φ : R → X → Prop} :
+    Monotone G' (reindex r φ) ↔ Monotone G φ :=
+  ⟨reflect (Monotone G) (Monotone G') r s hrs (fun _ h => Monotone.pull s hs h),
+    Monotone.pull r hr⟩
+
+/-- **Conservation, certifiability**, at a closed stratum: reindexing along an
+    admissible map with an admissible section preserves and reflects
+    certifiability. -/
+theorem conservation_certifiable_iff (hS : S.Closed) {eR : S.Enc R} {eR' : S.Enc R'}
+    (r : R' → R) (s : R → R') (hrs : ∀ w, r (s w) = w) (hr : S.Fn eR' eR r)
+    (hs : S.Fn eR eR' s) {φ : R → X → Prop} :
+    Certifiable S eR' (reindex r φ) ↔ Certifiable S eR φ :=
+  ⟨reflect (Certifiable S eR) (Certifiable S eR') r s hrs (fun _ h => Certifiable.pull hS hs h),
+    Certifiable.pull hS hr⟩
+
+end Conservation
 
 end Factoring

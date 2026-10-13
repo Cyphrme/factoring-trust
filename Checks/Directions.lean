@@ -6,8 +6,10 @@ import Lean.Elab.Command
 
 Three claims of the development are about its form rather than its
 content: which hypotheses a statement carries, and which results a proof
-rests on. D1 and D2 are checked here; D3 is pinned where the statements
-are.
+rests on. Each relates results within one rank, so none is a rank fact;
+that nothing rests on a higher rank is `#rank_guard`'s
+(`Checks.Tags`), and no direction here repeats it. D1 and D2 are checked
+here; D3 is pinned where the statements are.
 
 * **D1. The collapse holds at every stratum.** A verifiable claim collapses
   to a scheme that decides it through the record and keeps it along growth
@@ -18,21 +20,22 @@ are.
   own term names; `Verifiable` mentions the stratum's maps in its
   definition, and what D1 forbids is a hypothesis on the statement, not the
   stratum the statement is about.
-* **D2. Write-once is its own law, not a corollary of the
-  characterization.** The statements of its declarations use neither closure
-  constant, and no proof reached from theirs names
+* **D2. Write-once is a corollary of the collapse, not of the
+  characterization.** The statements of its declarations use neither
+  closure constant, and no proof reached from theirs names
   `Factoring.characterization`. The proofs reached are the ones `#rests_on`
   enters (`Checks.Laws`): a project declaration is entered unless it is
   registered, as a law's declaration or as a biconditional, and a
-  registered one stops the traversal. A name counts whether or not the
-  proof uses it, so D2 fails on everything `#rests_on` would charge to the
-  characterization and also on a mention it would not, such as an unused
-  `have`.
+  registered one stops the traversal, so the walk stops at the collapse,
+  `Factoring.verifiable_iff_pullback`, which Write-once is registered a
+  corollary of. A name counts whether or not the proof uses it, so D2 fails
+  on everything `#rests_on` would charge to the characterization and also
+  on a mention it would not, such as an unused `have`.
 * **D3. Each setting carries only its own premises.** Each of
   `non_crossing`'s eight lines, and each of the four lines of a design
-  (`Core.Owed.DesignReduction`), is pinned with its statement in
-  `Checks.lean`'s part 4, so a hypothesis moving onto a line it does not
-  belong to fails the build.
+  (`Core.Maps.DesignReduction`), is pinned with its statement in
+  `Checks.lean`'s foundation and maps pins, so a hypothesis moving onto a
+  line it does not belong to fails the build.
 
 `#directions` fails the build when D1 or D2 is reversed. It names no
 declaration itself: it reads `table`, whose rows are the collapse, the
@@ -100,7 +103,8 @@ elab "#directions" : command => do
     for n in names do
       for c in closureIn env n do
         problems := problems.push m!"{gate}: the statement of {n} uses {c}"
-  if reaches env { name := "D2", decls := t.admission } t.characterization then
+  if reaches env { name := "D2", rank := .foundation, decls := t.admission }
+      t.characterization then
     problems := problems.push
       m!"D2: {t.characterization} is named in the proofs reached from {t.admission.toList}"
   unless problems.isEmpty do

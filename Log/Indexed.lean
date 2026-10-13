@@ -3,6 +3,12 @@ import Log.Fold
 /-!
 # Log.Indexed — folds over indexed entries
 
+**Rank: structures (3), the log; the certificate side.** It reads only
+`Log.Fold`. It contributes the representation the boundary theorem rests
+on: the window-local homomorphisms are exactly the folds over indexed
+entries (`isLocalHom_iff_fold`, a theorem), with a necessity witness that
+window-locality cannot be dropped (`leak_not_fold`).
+
 `Log.Fold` folds a measure `μ : Entry → M` over the raw entries of a window
 (`rangeFold`). A raw entry does not know where it sits, so such a fold gives
 two windows holding the same entries the same summary wherever they are.
@@ -343,7 +349,9 @@ theorem leak_split (a b c : Nat) (w : Record Bool) (hab : a ≤ b) (hbc : b ≤ 
   generalize (if c % 2 = 1 then peek w else false) = z
   cases x <;> cases y <;> cases z <;> rfl
 
-/-- **The separation.** `leak` is the fold of no indexed measure. -/
+/-- **The separation.** `leak` is the fold of no indexed measure: a
+    necessity witness that window-locality cannot be dropped from
+    `isLocalHom_iff_fold`. -/
 theorem leak_not_fold :
     ¬ ∃ μ : Bool × Nat → Bool,
       ∀ (w : Record Bool) (a b : Nat) (hab : a ≤ b) (hb : b ≤ w.length),

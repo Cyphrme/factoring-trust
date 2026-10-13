@@ -4,6 +4,18 @@ import Evidence.Distinct
 /-!
 # Evidence — Accounting: the open surface, the assumption basis, and `StandsOnSeeds`
 
+**Rank: structures (3), the evidence record.** It reads closure as a claim
+of the model (`Evidence.Claim`, `closedClaim_monotone`) and the grades
+(`Evidence.Classify`), and contributes the landmarks the grades generate,
+read over a list of roots: the open surface, the basis, standing on the
+seeds, the provenance threshold and the distance. The threshold is
+determination at *who*: it holds exactly where the party relied on for each
+part is fixed by the record (`provenanceThreshold_iff_reliedOn_determined`).
+Standing endures along the evidence record (`standsOnSeeds_enduring`), a
+corollary of the oracle line along growth,
+`Factoring.non_crossing_hidden_oracle_G`, at the evidence record's inclusion
+growth; the rest is the instance's own accounting.
+
 `classify` judges one part. What is judged here is a finite list of roots,
 on everything it stands on: `parts as`, the union of the roots' dependency
 closures, with one artifact as the one-root case `[a]`. This module reads the
@@ -232,7 +244,9 @@ theorem established_iff (wellFormed : Payload → Bool) (labelOf : Payload → L
     it names none, the party the world holds. Then, given two distinct
     parties, every non-seed part `as` stands on is established at `σ₀` exactly
     when every derived part is well formed and, for every non-seed part, the
-    party relied on is determined from `σ₀` on. -/
+    party relied on is determined from `σ₀` on. That is determination read
+    at the question *who*: the threshold is where the witness each part owes
+    has been named. -/
 theorem provenanceThreshold_iff_reliedOn_determined (hnt : ∃ s s' : Signer, s ≠ s')
     (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Policy Signer)
     (σ₀ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
@@ -294,10 +308,10 @@ theorem reliedOnClaim_monotone_of_provenanceThreshold (wellFormed : Payload → 
     that carry an admitted vouch and have not yet closed. A part is a `Node` value (`Evidence.Node`,
     "Node identity"): `openSurface` lists a part shared along two build
     paths once per path, and `card` counts it once, so the distance of a
-    diamond whose one shared part is vouched and open is one
-    (`distance_diamond_shared`), not the number of paths to it. Formalized as the
+    diamond whose one shared part is vouched and open is one, not the number
+    of paths to it (`Evidence.roots_iff_parts`). Formalized as the
     distinct count of the `vouched` bucket:
-    `vouched` is exactly `established` (`Classify.established`, `wellFormed ∧`
+    `vouched` is exactly `established` (`established`, `wellFormed ∧`
     admitted vouch) holding while the closure conjunction (`closureOk ∧`
     corroborated `∧` recursive closure) fails — established-but-not-closed,
     read off `classify`'s cascade over its four buckets (`Bucket`).
@@ -706,23 +720,6 @@ theorem distance_interior_climbing :
   simp only [distance, hsurf]
   simp [classify, established, corroborated, Node.id, card, nub]
 
-/-- **`distance_diamond_shared`**: a shared part counts once. Two distinct
-    derived nodes (`id = 1`, `id = 2`) each wrap the
-    same shared part (`id = 3`, over a seed), so `depclosure` lists that
-    part twice by two different intermediate build paths, not by one input
-    listed twice as its parent's own two entries. The shared part carries an
-    admitted vouch and no corroboration, so it is established and not
-    closed; the two distinct wrappers and the root carry no evidence at all,
-    so they are `anonymous`, not `vouched`. One part is vouched and
-    open, and the distance is one. -/
-theorem distance_diamond_shared :
-    distance (fun _ : Unit => true) (fun _ : Unit => ()) (fun _ : Unit => true)
-      ⟨fun _ => true, fun _ => true⟩ [Item.vouch () 3 ()]
-      [Node.derived 0 ()
-        [Node.derived 1 () [Node.derived 3 () [Node.ground 4 true]],
-         Node.derived 2 () [Node.derived 3 () [Node.ground 4 true]]]] = 1 := by
-  decide +kernel
-
 -- ===========================================================================
 -- Growing evidence — closure's monotonicity, read over a closure
 -- ===========================================================================
@@ -745,6 +742,25 @@ theorem standsOnSeeds_mono_evidence (wellFormed : Payload → Bool) (labelOf : P
   fun σ σ' as hstands hg => (standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ' as).mpr
     fun m hmem hnotseed => closedClaim_monotone wellFormed labelOf closureOk P σ σ' m
       ((standsOnSeeds_iff_every_nonseed_closed wellFormed labelOf closureOk P σ as).mp hstands m hmem hnotseed) hg
+
+/-- **Standing endures along the evidence record.** A corollary of the
+    oracle line along the growth, `Factoring.non_crossing_hidden_oracle_G`.
+    With the roots, checks and policy fixed, the claim that the roots stand
+    on their seeds reads the evidence record alone, so it is determined, and
+    it persists as the record grows (`standsOnSeeds_mono_evidence`); the line
+    then gives it an enduring scheme at the oracle over the evidence
+    record's growth, inclusion, read through the identity, which binds and
+    so is cohesive (`Factoring.cohesive_of_binding`). -/
+theorem standsOnSeeds_enduring {X : Type} (wellFormed : Payload → Bool)
+    (labelOf : Payload → Label) (closureOk : Payload → Bool) (P : Policy Signer)
+    (as : List (Node Payload)) :
+    Factoring.Verifiable Factoring.oracle () id
+      (inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : X) => StandsOnSeeds wellFormed labelOf closureOk P σ as) :=
+  (Factoring.non_crossing_hidden_oracle_G id
+    (Factoring.cohesive_of_binding _ fun _ _ h => h) _).mpr
+    ⟨fun _ _ _ => Iff.rfl, fun σ σ' _ h hg =>
+      standsOnSeeds_mono_evidence wellFormed labelOf closureOk P σ σ' as h hg⟩
 
 /-- **Standing on the seeds passes to fewer roots.** Standing on the seeds is
     antitone in the roots: when a list of roots stands on its seeds, so does
@@ -918,7 +934,7 @@ theorem distance_le_card_openSurface_anti_evidence [DecidableEq Payload]
     close is `vouched` — the direct reading of `classify`'s cascade with
     `est` fixed `true`, so the only remaining branch-point is
     `closureOk ∧ corroborated ∧ recClosed`, which `hnc` rules out of the
-    `.closed` side. Mirrors `Evidence.Classify.declaration_alone_never_closes`'s
+    `.closed` side. Mirrors `Evidence.declaration_alone_never_closes`'s
     unfolding, homed here (not in `Classify`) beside the threshold theorems that
     consume it. -/
 private theorem vouched_of_established_not_closed (wellFormed : Payload → Bool) (labelOf : Payload → Label)

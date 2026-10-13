@@ -4,6 +4,17 @@ import Evidence.Partition
 /-!
 # Evidence — Premises: the step's mode, the two classes, strikes and the seal
 
+**Rank: structures (3), the evidence record.** Admission is Write-once read
+at the evidence record. This module reads Write-once from the foundation
+(`Factoring.kept_iff`), the best repairs of determination from the maps
+(`Factoring.det_below`, `Factoring.det_above`) and the provenance threshold
+of `Evidence.Accounting`, and contributes two kinds of result: corollaries
+of Write-once, an admission kept exactly when no extension strikes it
+(`admission_kept`, `bounded_admission_kept`), and the classification of
+closures by how each step was admitted, with the sorting of refutations,
+which mentions neither verification nor growth and is the structure's own
+content.
+
 `parts as` is the spine: every condition a whole closure must meet below
 is a ∀-test over it (`AllParts`), and every fault is an ∃-test over it,
 with the failing part itself as witness (`SomePart`). The two closure
@@ -17,7 +28,7 @@ part a declared seed or a step offered as entailed, `Defeasible` is some
 part admitted as a presumption, and the two are exclusive
 (`not_bounded_and_defeasible`). The binary mode is the pair of best
 repairs of determination (`Factoring.det_below`, `Factoring.det_above` in
-`Core.Owed.Repairs`): from below, what the record entails, which a declared
+`Core.Maps.Exits`): from below, what the record entails, which a declared
 given or a step offered as entailed provides; from above, what the record
 has not refuted, which a presumption is, kept only until refuted. Past the
 provenance threshold every list of roots is bounded or defeasible
@@ -245,6 +256,36 @@ theorem contradicted_mono {σ σ' : EvidenceRecord Signer Label} (hg : Incl σ �
 theorem bounded_never_struck {as : List (Node Payload)} (hb : Bounded defeasibleStep as)
     (σ : EvidenceRecord Signer Label) : ¬ Struck defeasibleStep labelOf P refutes σ as :=
   fun ⟨_, hm, _, hd⟩ => not_bounded_and_defeasible defeasibleStep as ⟨hb, SomePart.of_mem hm hd⟩
+
+/-- **An admission is kept exactly when no extension strikes it.** A
+    corollary of Write-once, `Factoring.kept_iff`. That the closure is not
+    struck is a claim on evidence records with no context; an admission made
+    once, with no further check, is kept at every later evidence record
+    exactly when that claim is monotone along inclusion. Write-once is read
+    at the oracle, with monotonicity spelled out at the evidence record's
+    growth. -/
+theorem admission_kept (as : List (Node Payload)) :
+    Factoring.Verifiable Factoring.oracle () id
+        (Factoring.inclGrowth (Item Signer Label)).grow
+        (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) ↔
+      ∀ σ σ' : EvidenceRecord Signer Label, Incl σ σ' →
+        ¬ Struck defeasibleStep labelOf P refutes σ as →
+          ¬ Struck defeasibleStep labelOf P refutes σ' as :=
+  (Factoring.kept_iff _ _).trans
+    ⟨fun h σ σ' hg hn => h σ σ' () hn hg, fun h σ σ' _ hn hg => h σ σ' hg hn⟩
+
+/-- **A bounded admission is kept for good.** A corollary of
+    `admission_kept`. A bounded closure is never struck at any evidence
+    record (`bounded_never_struck`), so no extension strikes it and the
+    admission is kept: the entailment endpoint of Write-once, where a
+    defeasible closure is the until-refuted one. -/
+theorem bounded_admission_kept {as : List (Node Payload)}
+    (hb : Bounded defeasibleStep as) :
+    Factoring.Verifiable Factoring.oracle () id
+      (Factoring.inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : Unit) => ¬ Struck defeasibleStep labelOf P refutes σ as) :=
+  (admission_kept defeasibleStep labelOf P refutes _).mpr fun _ σ' _ _ =>
+    bounded_never_struck defeasibleStep labelOf P refutes hb σ'
 
 /-- **No refutation vanishes past the provenance threshold**: an admitted
     refutation of any part of a closure strikes it or contradicts it. -/

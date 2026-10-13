@@ -3,7 +3,17 @@ import Log.ListModel
 import Evidence.Accounting
 
 /-!
-# Evidence — Realization: parts as logs, and determination at the seeds
+# Evidence — Realization: parts as logs
+
+**Rank: structures (3), the evidence record.** It reads the log of the list
+model (`Log.ListModel`'s records and prefix growth), the evidence record's
+claim that a part is closed, which is not determined while the part is the
+context (`Evidence.closedClaim_not_determined`), and the maps' Least owed,
+that the design recording more owes less (`Factoring.record_all_least_owed`).
+It contributes the two sides of what recording buys, each a realization: a
+record that forgets the parts leaves the open surface owed
+(`openSurface_not_function_of_record`), and a record that carries them
+determines it (`openSurface_of_linRecord`).
 
 The artifact instance's records are evidence records, which grow by inclusion;
 the list model's records are logs, which grow by prefix. A **record
@@ -22,32 +32,6 @@ properties it must satisfy, the same shape `Factoring.Commitment` takes;
 Two realizations exist at the prefix order: `countRealization` forgets every
 part's identity, and `linRealization` records the parts themselves.
 
-## Determination at the seeds
-
-A domain's binding claim `φ_bind`, a claim over logs, is what discharging a
-part would certify. A scheme **discharges** a part when it is snapshot-sound
-for `φ_bind` and accepts a certificate at the part's own log (`Discharges`).
-When `φ_bind` is not determined, the determination face
-(`Factoring.determination_face`, at the log `Log.determination_gate`) leaves
-it no snapshot-sound scheme, so no scheme discharges any part, at any
-stratum and any commitment function (`no_seed_discharged`); and every seed
-stays on the open surface whatever the evidence (`seed_mem_openSurface`).
-Together these are the **trust owed at the seeds**
-(`seeds_undischargeable_and_open`), a corollary of the determination face:
-an artifact's trust bottoms out at its declared seeds, and no verifier
-removes them.
-
-That `φ_bind` is not determined (`hfiber`) is the domain's hypothesis,
-stated by the domain and never proved here: that what its seeds bind reads
-the world, not the log. For a domain whose binding claim is determined the
-determination face does not apply, and only the open-surface half remains.
-
-`Discharges` is a relation, not two facts riding in a pair:
-`discharges_forces_binding` consumes both halves in one step, and at a seed
-it reads the empty log (`discharges_seed_iff_certifies_empty`).
-`no_seed_discharged` needs only the first half, because the determination
-face's verdict does not depend on the part.
-
 ## What a log determines
 
 Whether a part is closed is not determined by the evidence record while the
@@ -57,10 +41,6 @@ realization records too little: no function of an artifact's log recovers its
 open surface (`openSurface_not_function_of_record`). The realization that
 records the parts recovers it from the log alone (`openSurface_of_linRecord`).
 Record the parts and their edges, and the record determines what is open.
-
-A domain constructs its realization: `Evidence.SuretyLite.suretyRealization`
-builds one from a single entry, so the surety instance's trust owed at the seeds takes no
-realization as a hypothesis.
 -/
 
 namespace Evidence
@@ -75,21 +55,20 @@ variable {Payload Entry Context : Type}
 -- RecordRealization — an artifact's parts as logs
 -- ===========================================================================
 
-/-- **A record realization for `a`**: the domain-supplied map from `a`'s
-    parts into logs, subject to (R1) dependency-order faithfulness and (R2)
-    the seed boundary, both scoped to `a`'s own closure, not the whole
-    `Node Payload` type. Every statement over a realization is about one
-    artifact `a` (`Discharges`, the trust owed at the seeds), and `recordOf`
-    is never consulted outside `depclosure a`. Over the whole type the seed
-    boundary would fail at values no builder constructs, such as
+/-- **A record realization for `a`**: the domain-supplied map from `a`'s parts
+    into logs, subject to (R1) dependency-order faithfulness and (R2) the seed
+    boundary, both scoped to `a`'s own closure, not the whole `Node Payload`
+    type. Every statement over a realization is about one artifact `a`, and
+    `recordOf` is never consulted outside `depclosure a`. Over the whole type
+    the seed boundary would fail at values no builder constructs, such as
     `Node.ground 5 true`; scoped, it is what a builder's structure proves
     (`countRecordOf_faithful` below, unconditionally). Bundled as a structure,
     function plus the properties it must satisfy — mirroring
     `Factoring.Commitment`'s own shape; never constructed in the neutral core,
-    always supplied by the domain whose record it is. Both `RecordRealization`
-    and `Discharges` stay scoped to one artifact rather than widen to a list
-    of roots like the landmarks above: they serve only the log example's build
-    log, where widening is unprobed and unneeded. -/
+    always supplied by the domain whose record it is. `RecordRealization` stays
+    scoped to one artifact rather than widen to a list of roots like the
+    landmarks above: it serves only the log example's build log, where widening
+    is unprobed and unneeded. -/
 structure RecordRealization (Payload Entry : Type) (a : Node Payload) where
   /-- The embedding itself, defined at every node; only its values on
       `depclosure a` are constrained below. -/
@@ -191,11 +170,11 @@ decreasing_by
   have := List.sizeOf_lt_of_mem q.2
   omega
 
-/-- The realization itself: `recCount` entries of one given `e`. Parametric
-    in a single `Entry` — `Entry`, `Core.Verification.AtTheLog`'s own type parameter, carries
-    no inhabitedness assumption, so this (like every entry-parametric witness
-    in the corpus, e.g. `Factoring.present`) takes one as a
-    hypothesis rather than manufacturing it. -/
+/-- The realization itself: `recCount` entries of one given `e`. Parametric in a
+    single `Entry` — `Entry`, `Core.Foundation.AtTheLog`'s own type parameter,
+    carries no inhabitedness assumption, so this (like every entry-parametric
+    witness in the corpus, e.g. `Factoring.present`) takes one as a hypothesis
+    rather than manufacturing it. -/
 def countRecordOf (e : Entry) (m : Node Payload) : Record Entry := List.replicate (recCount m) e
 
 theorem countRecordOf_seedBoundary (e : Entry) (m : Node Payload) :
@@ -371,150 +350,6 @@ def linRealization (a : Node Payload) : RecordRealization Payload (Node Payload)
 end Linearization
 
 -- ===========================================================================
--- Discharges — a relation
--- ===========================================================================
-
-/-- **`Discharges`**: `S : Scheme T e C φ_bind`, at any stratum `T` and any
-    commitment function `C`, discharges `m`'s establishment without
-    admission: `S` is snapshot-sound for the domain's binding claim, and
-    `S`'s verifier accepts a certificate for `m`'s own record under the
-    realization `ρ`. Snapshot soundness never reads the growth, so no
-    commitment to a growth is needed, only its function. `ρ.recordOf` is
-    defined at every node, so `Discharges` needs no membership proof; `ρ`'s
-    type names the `a` its properties are scoped to. -/
-def Discharges {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
-    (C : Record Entry → Comm) (φ_bind : Claim Entry Context)
-    (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) : Prop :=
-  SnapshotSound S ∧ ∃ c, S.V (C (ρ.recordOf m)) c
-
-/-- **A discharge forces the binding claim at the part's record.** The
-    first conjunct of `Discharges` is soundness,
-    `∀ w c, S.V (C w) c → ∀ ξ, φ_bind w ξ`; the second is an acceptance at
-    `w := ρ.recordOf m`, `m`'s own record under `ρ`. The proof applies the
-    first to the second, so it uses both: soundness alone has no acceptance
-    to read, and an acceptance alone says nothing about `φ_bind`. -/
-theorem discharges_forces_binding {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
-    (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a)
-    (S : Scheme T e C φ_bind) (m : Node Payload)
-    (h : Discharges C φ_bind ρ S m) : ∀ ξ, φ_bind (ρ.recordOf m) ξ := by
-  obtain ⟨hsound, c, hc⟩ := h
-  exact fun ξ => hsound (ρ.recordOf m) c hc _ ξ rfl
-
-/-- **At a seed, a discharge certifies at the empty record.** For a seed in
-    `a`'s closure, `Discharges` reduces to "S certifies at the empty
-    record", where discharging any other part certifies at that part's own,
-    generally nonempty, record. R2 (`ρ.seedBoundary`, at `hm : m ∈
-    depclosure a`) rewrites `ρ.recordOf m` to `[]` under the seed
-    hypothesis. -/
-theorem discharges_seed_iff_certifies_empty {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
-    {a : Node Payload} (C : Record Entry → Comm)
-    (φ_bind : Claim Entry Context) (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload)
-    (hm : m ∈ depclosure a) (hseed : m.seed? = true) :
-    Discharges C φ_bind ρ S m ↔ SnapshotSound S ∧ ∃ c, S.V (C []) c := by
-  have hrec : ρ.recordOf m = [] := (ρ.seedBoundary m hm).mp hseed
-  rw [Discharges, hrec]
-
--- ===========================================================================
--- Determination: nothing is discharged
--- ===========================================================================
-
-/-- **No seed is discharged**, at any stratum and any commitment function.
-    Under the domain's own `hfiber`, no scheme discharges `m`, whatever `m`
-    is: `Discharges` demands `SnapshotSound S`, and `hfiber`, through the
-    determination face (`Factoring.determination_face`, along equality),
-    rules out every `SnapshotSound` scheme for `φ_bind`, whichever record it
-    would have certified. This uses only the half of `Discharges` that does
-    not read `ρ`; the half that does is read by `discharges_forces_binding`
-    and `discharges_seed_iff_certifies_empty`. -/
-theorem no_seed_discharged {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm} {a : Node Payload}
-    (C : Record Entry → Comm) (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)
-    (ρ : RecordRealization Payload Entry a) (S : Scheme T e C φ_bind) (m : Node Payload) :
-    ¬ Discharges C φ_bind ρ S m :=
-  fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h.1⟩
-
--- ===========================================================================
--- Discharges — non-vacuity (positively inhabited, for any realization)
--- ===========================================================================
-
-section DischargesNonvacuity
-
-/-- The trivial binding claim: true at every record and every context, so
-    it reads no context at all, which is more than `Determined` asks. Used
-    only to witness that `Discharges` is satisfiable (where, under `hfiber`,
-    `no_seed_discharged` says it never holds). -/
-def trivialClaim (Entry Context : Type) : Claim Entry Context := fun _ _ => True
-
-/-- **Hand-built, not routed through `snapshot_oracle`.** That general
-    machinery builds a verifier that recomputes the commitment and checks a
-    certificate carrying a context at which the claim holds. `trivialClaim`
-    never needs to inspect `ξ` at all, so the always-accepting verifier below
-    is `SnapshotSound` by a one-line `trivial`, with no certificate to carry:
-    the difference between "a scheme exists because the claim is
-    `Determined`" and "this claim needs no certificate at all." -/
-def trivialScheme {Comm : Type} (C : Record Entry → Comm) : Scheme oracle () C (trivialClaim Entry Context) where
-  Proof := Unit
-  eP := ()
-  V := fun _ _ => True
-  dec := trivial
-  complete := fun _ _ _ => ⟨(), trivial⟩
-
-theorem trivialScheme_snapshotSound {Comm : Type} (C : Record Entry → Comm) :
-    SnapshotSound (φ := trivialClaim Entry Context) (trivialScheme C) :=
-  fun _ _ _ _ _ _ => trivial
-
-theorem trivialClaim_scheme_exists {Comm : Type} (C : Record Entry → Comm) :
-    ∃ S : Scheme oracle () C (trivialClaim Entry Context), SnapshotSound S :=
-  ⟨trivialScheme C, trivialScheme_snapshotSound C⟩
-
-/-- `Discharges` is inhabited at every node `m` and every realization `ρ`,
-    seeds included: `trivialClaim`'s scheme accepts a certificate at every
-    record (its completeness is unconditional), so `S.complete` at
-    `ρ.recordOf m` gives the second conjunct. This is the witness that
-    `Discharges` is not vacuous: were it identically `False`, or its two
-    conjuncts never true together, `no_seed_discharged` would say
-    nothing. The
-    conclusion never mentions a context (`Discharges` has none), so a context
-    is needed only for `S.complete`'s sake, and the proof takes one by
-    eliminating `[Nonempty Context]`. Since the conclusion is a proposition,
-    that elimination needs no `Classical.choice`, as manufacturing a
-    `Context` value as data would; this theorem, and everything in
-    `Evidence/` that depends on it, stays free of that choice. -/
-theorem discharges_nonvacuous {Comm : Type} {a : Node Payload} (C : Record Entry → Comm)
-    (ρ : RecordRealization Payload Entry a) (m : Node Payload) [Nonempty Context] :
-    ∃ S : Scheme oracle () C (trivialClaim Entry Context), Discharges C (trivialClaim Entry Context) ρ S m := by
-  obtain ⟨ξ⟩ := (inferInstance : Nonempty Context)
-  obtain ⟨S, hS⟩ := trivialClaim_scheme_exists C
-  obtain ⟨c, hc⟩ := S.complete (ρ.recordOf m) ξ trivial
-  exact ⟨S, hS, c, hc⟩
-
-end DischargesNonvacuity
-
--- ===========================================================================
--- The trust owed at the seeds: a corollary of the determination face
--- ===========================================================================
-
-variable {Label Signer : Type} [DecidableEq Label]
-
-/-- **The trust owed at the seeds.** Under the domain's `hfiber`, no scheme
-    `S : Scheme T e C φ_bind`, at any stratum and commitment function, is
-    snapshot-sound, so none discharges any seed under any realization
-    (`no_seed_discharged`, the determination face applied to the binding
-    claim), and every seed `m` a list of roots stands on stays on their open
-    surface whatever the evidence (`seed_mem_openSurface`, `classify`'s own
-    cascade). -/
-theorem seeds_undischargeable_and_open {T : Stratum.{u}} {Comm : Type} {e : T.Enc Comm}
-    (C : Record Entry → Comm)
-    (φ_bind : Claim Entry Context) (hfiber : ¬ Factoring.Determined φ_bind)
-    (as : List (Node Payload))
-    (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label) :
-    ∀ S : Scheme T e C φ_bind, ∀ m ∈ parts as, m.seed? = true →
-      ¬ SnapshotSound S ∧ m ∈ openSurface wellFormed labelOf closureOk P σ as :=
-  fun S m hmem hseed =>
-    ⟨fun h => determination_face hfiber C (fun _ => rfl) ⟨S, h⟩,
-     seed_mem_openSurface wellFormed labelOf closureOk P σ as m hmem hseed⟩
-
--- ===========================================================================
 -- The open surface is not a function of the record
 -- ===========================================================================
 
@@ -563,9 +398,8 @@ seed-respecting (R2) realization is not obliged to retain, and
   record determines what is open. What this section shows is that a record
   need not determine it, and `countRealization` is a `RecordRealization`
   witnessing that; one witness refutes a universally quantified `∃ F`.
-- It does not touch the trust owed at the seeds, which consumes a realization only
-  for `Discharges`, never as a purported *source* for `openSurface`. This
-  section is the one place the two are compared directly. -/
+- It does not question the seeds: every seed stays on the open surface
+  whatever the evidence (`seed_mem_openSurface`). -/
 
 section RecordDoesNotDetermineTrustSurface
 

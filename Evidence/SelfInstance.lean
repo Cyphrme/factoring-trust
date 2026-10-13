@@ -6,6 +6,10 @@ import Evidence.Grades
 /-!
 # Evidence.SelfInstance — the paper, graded by its own model
 
+**Rank: structures (3), the evidence record; a domain reading.** It reads
+the instantiation of `Evidence.Grades` and contributes its two kernel
+checks, the claim table being generated.
+
 Generated from the paper's claim markers: one entry per claim of the
 reviewer's guide, in its order, with the claim's obligation id and
 grade. The first two theorems check by kernel evaluation that every claim's

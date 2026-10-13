@@ -1,9 +1,27 @@
-import Core.Owed.NonCrossing
-import Core.Operations.Reindex
-import Core.Parameters.Erasure
+import Core.Foundation.Representation
+import Core.Maps.Reindex
+import Core.Given.Erasure
+import Core.Maps.Formers
 
 /-!
-# Part 4: the repairs
+# Core.Maps.Exits — the exits: repairs, once and as-of, admission
+
+**Rank: maps (2).** It reads the foundation: the legs (`Verifiable.determined`,
+`Verifiable.monotone`, `Verifiable.certifiable`), the closure of growth
+(`Growth.star`, `mono_closure`) and the hidden line of the representation
+theorem at the oracle (`non_crossing_hidden_oracle_G`); the given, Erasure's
+presence claims (`positive_presence_monotone`, `Core.Given.Erasure`); and
+the formers (`Core.Maps.Formers`) and image (`Core.Maps.Reindex`). It
+contributes the
+exits, the maps that move a claim out of a failed condition's class: the
+repairs, the best exits on either side, ◆ as the reflection into the monotone
+claims, the as-of restriction and its uniform pins, the conditions' stability
+under all four formers (`conditions_stable_formers`), the normal form
+(`cert_mono_eq_once`), and Write-once at the two modes of admission. Refutation
+(`refuted_verifiable`, `asOfStar_verifiable`) is a corollary: the as-of
+exit read at the hidden oracle line, with presence claims positive in
+presence monotone. `once_graph_necessary` is a necessity witness; the rest are
+theorems.
 
 A failure of verification is repaired in one of two ways or not at all: change
 the failing condition's own coordinate, or change the claim into that
@@ -27,7 +45,7 @@ anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
 
 Growth is reflexive and need not be transitive. Its reflexive-transitive
 closure (`Growth.star`, transitive by `star_trans`, in
-`Core.Verification.Model`) has the same monotone claims (`mono_closure`),
+`Core.Foundation.Model`) has the same monotone claims (`mono_closure`),
 so ◆ and the as-of claims taken along it are monotone over every growth,
 with no transitivity assumed.
 
@@ -35,7 +53,7 @@ with no transitivity assumed.
   above and for every context below; monotonicity's are ◆, "has held",
   above and "holds from here on" below.
 * **Once, written ◆** (`once`), is "has held" under the name the calculus
-  (`Core.Owed.Calculus`) builds terms from. It is past-time LTL's "once"
+  (`Core.Maps.Calculus`) builds terms from. It is past-time LTL's "once"
   (K. Havelund and G. Roşu, *Synthesizing monitors for safety properties*,
   TACAS 2002, §3), read over any growth rather than along a trace. It is
   the reflector onto the monotone claims, left adjoint to their inclusion
@@ -45,7 +63,9 @@ with no transitivity assumed.
   that cannot be dropped (`once_graph_necessary`). Over well-founded strict
   growth, a monotone claim's generating sets, those `A` with `◆A = φ`, form
   the interval `[min φ, φ]` (`anchors_interval`), prefix growth's strict
-  closure being well founded (`Core.Owed.AtTheLog`).
+  closure being well founded (`Core.Maps.AtTheLog`).
+* **The formers.** The conditions are stable under `∧`, `∨`, `¬` and ◆,
+  each under its own premise (`conditions_stable_formers`).
 * **The as-of restriction.** Pinning a claim to an anchor record along the
   closure (`asOfStar`) makes it monotone over every growth; it is the least
   monotone claim agreeing with the claim at the anchor (`asOfStar_least`,
@@ -55,10 +75,10 @@ with no transitivity assumed.
   growth itself (`asOfAlong`) the restriction is monotone over a transitive
   growth (`asOfAlong_monotone`), where it has the same least property
   (`asOfAlong_least`).
-* **A claim is certifiable and monotone, so verifiable, exactly when it is
-  ◆ of a certifiable claim** (`cert_mono_eq_once`, through
-  `image_certifiable`), at a closed stratum where the closure's graph is
-  certifiable.
+* **A claim is certifiable from the record and monotone, so verifiable,
+  exactly when it is ◆ of a claim certifiable from the record**
+  (`cert_mono_eq_once`, through `image_certifiable`), at a closed stratum
+  where the closure's graph is certifiable.
 
 ## Refutation
 
@@ -214,6 +234,38 @@ theorem once_graph_necessary (hS : S.Closed) (G : Growth R)
   · intro h; exact ⟨p.1, h, rfl⟩
   · rintro ⟨w₀, hs, rfl⟩; exact hs
 
+/-- **The conditions are stable under the formers**, each former under its
+    own premise. At a profile that holds of each argument: `∧` keeps the
+    meet at a closed stratum (`Profile.Holds.and`); `∨` keeps the meet where
+    the stratum's checkers over the record and the context combine
+    (`Profile.Holds.or`); `¬` keeps `Profile.neg`, determination alone, at
+    every stratum (`Profile.Holds.not`). ◆ lands in the monotone claims over
+    every growth (`once_monotone`), keeps determination (`once_determined`),
+    and keeps certifiability given the context at a closed stratum whose
+    closure of growth has a certifiable graph (`once_certifiableGiven`).
+    Stated once, over no host: the calculus's soundness (`Term.sound`) is
+    this read along a term. -/
+theorem conditions_stable_formers (G : Growth R) :
+    (S.Closed → ∀ (a b : Profile) (φ ψ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G b ψ →
+        Profile.Holds eR eX G (a.meet b) (Claim.and φ ψ)) ∧
+    (CertifiableOr S (S.prod eR eX) → ∀ (a b : Profile) (φ ψ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G b ψ →
+        Profile.Holds eR eX G (a.meet b) (Claim.or φ ψ)) ∧
+    (∀ (a : Profile) (φ : R → X → Prop),
+      Profile.Holds eR eX G a φ → Profile.Holds eR eX G a.neg (Claim.not φ)) ∧
+    (∀ φ : R → X → Prop, Monotone G (once G φ)) ∧
+    (∀ φ : R → X → Prop, Determined φ → Determined (once G φ)) ∧
+    (S.Closed →
+      Certifiable S (S.prod eR eR) (fun p (_ : Unit) => G.star p.1 p.2) →
+      ∀ φ : R → X → Prop, CertifiableGiven S eR eX φ →
+        CertifiableGiven S eR eX (once G φ)) :=
+  ⟨fun hS _ _ _ _ => Profile.Holds.and hS,
+   fun hOr _ _ _ _ => Profile.Holds.or hOr,
+   fun _ _ => Profile.Holds.not, once_monotone G,
+   fun _ => once_determined G,
+   fun hS hG _ => once_certifiableGiven eR eX hS hG⟩
+
 /-! ## The generating sets
 
 A **generating set** of a monotone claim `φ` is one whose ◆ is `φ`. Over
@@ -223,7 +275,7 @@ the generating sets form the interval `[min φ, φ]` (`anchors_interval`): `φ`
 itself is the greatest (◆ of a claim can never exceed it), and the minimal
 records the least (dropping any of them loses a record ◆ must still cover).
 Prefix growth's strict closure is well founded, by the record's length
-(`prefix_strict_wf`, `Core.Owed.AtTheLog`). -/
+(`prefix_strict_wf`, `Core.Maps.AtTheLog`). -/
 
 /-- The minimal records of `φ`: those no strictly earlier record satisfies
     `φ` below (in the same context). -/
@@ -686,24 +738,24 @@ section Refutation
 
 variable {Entry Context : Type}
 
-/-- "The entry `v` is recorded, and some recorded entry refutes it" is
-    monotone over any growth that erases nothing: it reads only which entries
-    are present (`positive_presence_monotone`). -/
-theorem refuted_monotone {G : Growth (Record Entry)} (hG : ErasesNothing G) (v : Entry)
-    (refutes : Entry → Prop) :
-    Monotone G (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ => ⟨hi v hv, e, hi e he, hr⟩
-
 /-- **Refutation's fact half, over any growth that erases nothing.** That an
-    entry is recorded and refuted has an enduring scheme at the oracle stratum,
-    over any commitment to the growth: once recorded, the testimony and its
-    refutation stay recorded. `refutes` is whatever the domain counts as
-    refuting `v`. -/
-theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G) {Comm : Type}
-    (Γ : Commitment G Comm) (v : Entry) (refutes : Entry → Prop) :
-    Verifiable oracle () Γ.C G.grow (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
-  (non_crossing_hidden_oracle_G Γ.C Γ.cohesive _).mpr
-      ⟨fun _ _ _ => Iff.rfl, refuted_monotone hG v refutes⟩
+    entry is recorded and refuted has an enduring scheme at the oracle
+    stratum, over any commitment function cohesive along the growth (a
+    commitment is one, `Commitment.cohesive`): the claim reads only which
+    entries are present, so it is determined and, positive in presence,
+    monotone wherever growth erases nothing (`positive_presence_monotone`);
+    the oracle line along growth (`non_crossing_hidden_oracle_G`) then
+    gives the verifier. Once recorded, the testimony and its refutation stay
+    recorded. `refutes` is whatever the domain counts as refuting `v`. -/
+theorem refuted_verifiable {G : Growth (Record Entry)} (hG : ErasesNothing G)
+    {Comm : Type} (κ : Record Entry → Comm) (hcoh : Cohesive G κ) (v : Entry)
+    (refutes : Entry → Prop) :
+    Verifiable oracle () κ G.grow
+      (fun w (_ : Context) => v ∈ w ∧ ∃ e ∈ w, refutes e) :=
+  (non_crossing_hidden_oracle_G κ hcoh _).mpr
+    ⟨fun _ _ _ => Iff.rfl,
+     positive_presence_monotone hG fun _ _ _ hi ⟨hv, e, he, hr⟩ =>
+       ⟨hi v hv, e, hi e he, hr⟩⟩
 
 end Refutation
 

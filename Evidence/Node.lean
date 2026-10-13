@@ -1,10 +1,16 @@
 /-!
 # Evidence — Node: the neutral closure-member shape
 
+**Rank: structures (3), the evidence record.** This module is data, not
+theory: it reads nothing from the ranks below beyond the type of lists, and
+contributes the shape that the rest of `Evidence` judges, a part with its
+build inputs, so that an artifact is a finite tree of parts and the
+question of what it stands on is a question about its closure.
+
 A closure member is either `ground` (no domain payload — a raw admitted
 input, a genesis seed when `isSeed = true`, or any other build-recordless
 member) or `derived` (a domain payload plus a list of build inputs). Any
-domain-specific fields (class, mode, gates, …) are collapsed into one
+domain-specific fields (class, mode, checks, …) are collapsed into one
 abstract `Payload` — the domain supplies its own predicates over `Payload`
 in `Evidence.Classify`, rather than this file baking in any particular
 domain's field list.

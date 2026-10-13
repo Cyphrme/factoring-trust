@@ -1,24 +1,30 @@
 /-!
-# Part 1, the model: when is a claim enduring?
+# Core.Foundation.Model — the model: when is a claim enduring?
+
+**Rank: the foundation (0).** The model reads nothing, and every rank above
+it reads this one. It contributes the problem and its vocabulary: the
+objects (records, growth, strata, commitments, claims, schemes), the three
+conditions on a claim, and verifiability along a reach. The problem is
+stated once, at its weakest, and answered by
+`Core.Foundation.Characterization`; `Core.Foundation.Representation` then
+reads the answer as trust owed.
 
 A verifier holds a committed value of a record and a certificate, and decides
 a claim about the record and a context the record does not carry. The claim
 is **enduring**, that is, it verifies for good, when acceptance at a record's
-commitment forces it at every record the record grows into. This module
-states that problem once, at its weakest;
-`Core.Verification.Characterization` answers it.
+commitment forces it at every record the record grows into.
 
-**What this part takes as given, and what it forces.** It takes the three
+**What the model takes as given, and what it forces.** It takes the three
 settings as given: the context type `X` (what the verifier cannot see), the
 growth relation (whether and how the record changes), and the stratum `S`
 (what the verifier can compute). It forces one component: the split of the
 world into the record the verifier holds and a context it does not, by
 `Certifiable.determined` and the collapse (`Verifiable.collapse`). The
-other components are forced or absorbed in part 2, which also names, once,
-what the characterization's sufficiency asks: the first grant, that the
-commitment function is cohesive along the reach, and that the verifier
-runs, the stratum being closed, computing the commitment function and
-comparing its values.
+other components are forced or absorbed in `Core.Given.Signature`, which
+also names, once, what the characterization's sufficiency asks: the first
+grant, that the commitment function is cohesive along the reach, and that
+the verifier runs, the stratum being closed, computing the commitment
+function and comparing its values.
 
 * **Records** are any type `R` with a reflexive growth relation (`Growth`).
   Growth carries only reflexivity, which is all the characterization uses;
@@ -26,8 +32,9 @@ comparing its values.
 * **The commitment function** is any map `C : R → Comm`; a verifier reads
   the record only through its value. A deployment holds more, a commitment
   (`Commitment`): the function with an extension check `VC` sound and
-  complete for the growth. Part 1 uses it only for the deployed verifier,
-  and part 2 places it in the model (`deployed_instance`).
+  complete for the growth. The foundation uses it only for the deployed
+  verifier; `Core.Given.Deployed` places it in the model
+  (`deployed_instance`).
 * **The stratum** (`Stratum`) fixes what a verifier may compute: an encoding
   for each type, a class of verifier predicates, and a class of admissible
   maps. `Stratum.Closed` asks both classes to be closed under the operations
@@ -118,7 +125,7 @@ structure Stratum.Closed (S : Stratum.{u}) : Prop where
 /-- The stratum's verifier predicates are closed under `∨`. Kept apart from
     `Stratum.Closed`: `Stratum` encodes pairs but not sums, so no general
     stratum meets this from `Closed` alone (`CertifiableOr`,
-    `Core.Operations.Connectives`, is the record-level question this
+    `Core.Maps.Formers`, is the record-level question this
     answers at the verifier-predicate level), and the characterization never
     needs it — only the calculus's `∨` rule does
     (`certifiableOr_of_decOr`). -/
@@ -171,11 +178,6 @@ structure Commitment {R : Type} (G : Growth R) (Comm : Type) where
   sound : ∀ w₀ w π, VC (C w₀) (C w) π → G.grow w₀ w
   /-- Every growth has an extension proof. -/
   complete : ∀ w₀ w, G.grow w₀ w → ∃ π, VC (C w₀) (C w) π
-
-/-- `C` is binding: equal commitments force equal records. Named so a
-    binding hypothesis has a head to register, instead of standing as a
-    bare `∀ w w', C w = C w' → w = w'`. -/
-def Binding {R Comm : Type} (C : R → Comm) : Prop := ∀ w w', C w = C w' → w = w'
 
 variable {R X : Type}
 
@@ -250,9 +252,9 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
 A record whose contents are entries is a list of them (`Record`). The general
 results never ask that a record be a list. Those that quantify over entries
 do: that an entry is present in the record (`present`), what growth may erase
-(`Core.Parameters.Erasure`), Refutation's fact half (`Core.Owed.Repairs`), and
+(`Core.Given.Erasure`), Refutation's fact half (`Core.Maps.Exits`), and
 the lift, which reads a carried commitment's presence in a record
-(`Core.Carrying.Image`). They read the record's entries and nothing else of
+(`Core.Maps.Image`). They read the record's entries and nothing else of
 the list, and each holds over any growth of such records. -/
 
 section Records
@@ -261,7 +263,7 @@ variable {Entry Context : Type}
 
 /-- Records over an entry alphabet `Entry`: finite lists of entries. How a
     record grows is a separate choice (`Growth`): by appending at the log
-    (`Core.Verification.AtTheLog`), by inclusion (`inclGrowth`), or any other
+    (`Core.Foundation.AtTheLog`), by inclusion (`inclGrowth`), or any other
     reflexive relation. -/
 abbrev Record (Entry : Type) := List Entry
 

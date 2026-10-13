@@ -4,6 +4,14 @@ import Effective.NonCertifiable
 /-!
 # Effective.NoBestRepair — certifiability has no best repair
 
+**Rank: structures (3), the computable stratum.** It reads the maps' exits
+(`Core.Maps.Exits`, the best repairs of the other two conditions) and the
+characterization's certifiability condition, and contributes an independent
+theorem about the stratum: certifiability, the one condition that depends on
+the verifier's power, has no best exit there. The role of
+`iInter_member_not_certifiable` is the contrast with monotonicity, which is
+closed under every intersection.
+
 Determination and monotonicity each have a best repair from either side
 (`Factoring.det_above`, `det_below`, `mono_above`, `mono_below`). At the
 computable stratum certifiability has neither: over any encodable record

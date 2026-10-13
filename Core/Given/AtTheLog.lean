@@ -1,8 +1,16 @@
-import Core.Parameters.Erasure
-import Core.Verification.AtTheLog
+import Core.Given.Erasure
+import Core.Foundation.AtTheLog
 
 /-!
-# Part 2, at the log
+# Core.Given.AtTheLog — the given at the log
+
+**Rank: the given (1).** It reads the cohesion results of
+`Core.Given.Cohesion` (`cohesive_discrete_iff_binding`,
+`binding_of_uniform_snapshot`), the deployed commitment (`Commitment.ker'`,
+`Core.Given.Deployed`) and the log's prefix order
+(`Core.Foundation.AtTheLog`), and contributes the given's running example:
+at the log the grant is binding (`prefix_cohesive_iff_binding`), and
+Incompressibility closes at the smallest digest space.
 
 The log's growth is antisymmetric (`ext_antisymm`), so every commitment to it
 binds (`prefix_commitment_binds`), and the first grant, cohesion, is binding
@@ -110,49 +118,59 @@ theorem no_soundness_at_a_collision {Comm Proof : Type}
   obtain ⟨c, hc⟩ := hcomplete w₁ h₁
   exact h₂ (hsound w₂ c (hcol ▸ hc))
 
-/-- The chain closed at the smallest digest space: uniform soundness forces
-    injectivity, and `Bool` receives no injection from `Record`. So a one-bit digest
-    hosts no uniformly-sound offline verification — and the obstruction is *soundness
-    itself*, not a missing construction. Extension proofs at prefix growth force the
-    same injectivity via `prefix_commitment_binds`; here it is uniform snapshot soundness,
-    the other hypothesis that entails it, so nothing is assumed about the commitment
-    beyond what snapshot verification is asked to deliver. -/
-theorem no_uniform_soundness_over_bool (e : Entry) (Cw : Record Entry → Bool)
-    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Bool → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False :=
-  no_injection_record_to_bool e Cw (binding_forced_of_uniform_soundness Cw huniform)
-
-/-- **No finite digest is uniformly sound.** Uniform soundness forces the
-    commitment function to be injective (`binding_forced_of_uniform_soundness`),
-    and the records `[]`, `[e]`, `[e, e]`, … are infinitely many, so no finite
-    codomain, listed by `l`, receives them all. -/
-theorem no_uniform_soundness_finite (e : Entry) {Comm : Type} (l : List Comm)
-    (hl : ∀ c, c ∈ l) (Cw : Record Entry → Comm)
-    (huniform : ∀ ψ : Record Entry → Prop, ∃ (Proof : Type) (V : Comm → Proof → Prop),
-      (∀ w, ψ w → ∃ c, V (Cw w) c) ∧ (∀ w c, V (Cw w) c → ψ w)) : False := by
-  -- Pigeonhole: no injection from `Nat` lands in a list.
-  have key : ∀ (l : List Comm) (f : Nat → Comm), (∀ m n, f m = f n → m = n) →
+/-- Pigeonhole: no injection from `Nat` lands in a list. -/
+theorem no_injection_nat_into_list {Comm : Type} :
+    ∀ (l : List Comm) (f : Nat → Comm), (∀ m n, f m = f n → m = n) →
       (∀ n, f n ∈ l) → False := by
-    intro l
-    induction l with
-    | nil => intro f _ hf; exact absurd (hf 0) (by simp)
-    | cons a t ih =>
-      intro f hinj hf
-      by_cases ha : ∃ n₀, f n₀ = a
-      · obtain ⟨n₀, hn₀⟩ := ha
-        let g : Nat → Comm := fun n => f (if n < n₀ then n else n + 1)
-        have hskip : ∀ n, (if n < n₀ then n else n + 1) ≠ n₀ := by
-          intro n; split <;> omega
-        refine ih g (fun m n h => ?_) (fun n => ?_)
-        · have := hinj _ _ h
-          split at this <;> split at this <;> omega
-        · rcases List.mem_cons.mp (hf (if n < n₀ then n else n + 1)) with h | h
-          · exact absurd (hinj _ _ (h.trans hn₀.symm)) (hskip n)
-          · exact h
-      · exact ih f hinj fun n => (List.mem_cons.mp (hf n)).resolve_left fun h => ha ⟨n, h⟩
-  have hbind := binding_forced_of_uniform_soundness Cw huniform
-  exact key l (fun n => Cw (List.replicate n e))
-    (fun m n h => by simpa using congrArg List.length (hbind _ _ h)) (fun n => hl _)
+  intro l
+  induction l with
+  | nil => intro f _ hf; exact absurd (hf 0) (by simp)
+  | cons a t ih =>
+    intro f hinj hf
+    by_cases ha : ∃ n₀, f n₀ = a
+    · obtain ⟨n₀, hn₀⟩ := ha
+      let g : Nat → Comm := fun n => f (if n < n₀ then n else n + 1)
+      have hskip : ∀ n, (if n < n₀ then n else n + 1) ≠ n₀ := by
+        intro n; split <;> omega
+      refine ih g (fun m n h => ?_) (fun n => ?_)
+      · have := hinj _ _ h
+        split at this <;> split at this <;> omega
+      · rcases List.mem_cons.mp (hf (if n < n₀ then n else n + 1)) with h | h
+        · exact absurd (hinj _ _ (h.trans hn₀.symm)) (hskip n)
+        · exact h
+    · exact ih f hinj fun n =>
+        (List.mem_cons.mp (hf n)).resolve_left fun h => ha ⟨n, h⟩
+
+/-- The chain closed at the smallest digest space: a snapshot verifier for
+    every determined claim forces injectivity (`binding_of_uniform_snapshot`),
+    and `Bool` receives no injection from `Record`. So a one-bit digest hosts
+    no uniformly sound snapshot verification at the oracle — and the
+    obstruction is *soundness itself*, not a missing construction. Extension
+    proofs at prefix growth force the same injectivity via
+    `prefix_commitment_binds`; here it is uniform snapshot soundness, the
+    other hypothesis that entails it, so nothing is assumed about the
+    commitment beyond what snapshot verification is asked to deliver. -/
+theorem no_uniform_soundness_over_bool {X : Type} [Nonempty X] (e : Entry)
+    (Cw : Record Entry → Bool)
+    (huniform : ∀ φ : Record Entry → X → Prop, Determined φ →
+      Verifiable (oracle : Stratum.{0}) PUnit.unit Cw Eq φ) : False :=
+  no_injection_record_to_bool e Cw (binding_of_uniform_snapshot Cw huniform)
+
+/-- **No finite digest is uniformly sound.** A snapshot verifier for every
+    determined claim forces the commitment function to be injective
+    (`binding_of_uniform_snapshot`), and the records `[]`, `[e]`, `[e, e]`,
+    … are infinitely many, so no finite codomain, listed by `l`, receives
+    them all. -/
+theorem no_uniform_soundness_finite {X : Type} [Nonempty X] (e : Entry)
+    {Comm : Type} (l : List Comm) (hl : ∀ c, c ∈ l) (Cw : Record Entry → Comm)
+    (huniform : ∀ φ : Record Entry → X → Prop, Determined φ →
+      Verifiable (oracle : Stratum.{0}) PUnit.unit Cw Eq φ) : False :=
+  no_injection_nat_into_list l (fun n => Cw (List.replicate n e))
+    (fun m n h => by
+      have := congrArg List.length
+        (binding_of_uniform_snapshot Cw huniform _ _ h)
+      simpa using this)
+    (fun n => hl _)
 
 /-- Appending erases nothing: the log's growth keeps every entry, so a log is a
     monimograph. -/

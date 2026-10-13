@@ -3,6 +3,11 @@ import Log.WindowScheme
 /-!
 # Log.WindowInstance — key expiry decided from three block summaries
 
+**Rank: structures (3), the log; the certificate side.** It reads the
+bounded window scheme (`Log.WindowScheme`) and `Log.QueryProof`'s key-expiry
+claim, and contributes no theorem of its own: one concrete run of the scheme,
+whose values are kernel-checked.
+
 The window scheme (`Log.WindowScheme`) answers a window of the log from the
 summaries of the aligned blocks that tile it. This module is one concrete
 run of it, small enough to draw: the window figure draws these values, each

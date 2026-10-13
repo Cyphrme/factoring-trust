@@ -1,8 +1,13 @@
-import Core.Owed.NonCrossing
+import Core.Foundation.Representation
 import Mathlib.Topology.Order.UpperLowerSetTopology
 
 /-!
 # Effective.Adequacy — the operational notion agrees with the topological one
+
+**Rank: structures (3), the computable stratum.** A corollary of one line of
+the representation theorem, `Core.Foundation.Representation`'s
+`non_crossing_hidden_oracle_G`, read through Mathlib's upper-set topology; it
+contributes no theorem of its own, only the agreement with topology.
 
 `non_crossing_hidden_oracle_G` reads enduring verification, at the oracle
 with the context hidden, as determination and monotonicity over the

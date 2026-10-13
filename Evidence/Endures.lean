@@ -1,11 +1,20 @@
 import Core
 import Log.Calculus
 import Evidence.Partition
-import Evidence.Realization
 import Evidence.Grounding
 
 /-!
 # Evidence.Endures — the artifact instance over the calculus's terms
+
+**Rank: structures (3), the evidence record.** It reads the maps' calculus
+(`Factoring.Term`, `Term.ty`, `Factoring.Term.sound`, the owes-nothing
+closing check `Evidence.owesNothing`) at the log's fold host
+(`Log.Calculus.foldHost`, `Log.Calculus.full_endures`), and contributes the
+domain in which the evidence record's closing check is the calculus's: the
+one-way link from closed to enduring (`closed_endures`,
+`standsOnSeeds_parts_full`, theorems of this domain) and its failure in the
+other direction (`endures_not_closed`). The coupling corollary that reads
+them is `Evidence.standsOnSeeds_verifiable` in `Evidence.Closure`.
 
 `Evidence.Grades` grades the paper's sentences. This module grades parts of
 an artifact whose payload is a term of the log's calculus
@@ -39,9 +48,11 @@ growth. They meet in one direction only.
   recorded on it: no evidence changes the type the closing check reads.
 
 That closed forces enduring verification is this domain's, not the
-evidence record's: it holds because the domain chose `owesNothing Term.ty`
-as its closing check. Under another domain's closing check, a closed part
-says nothing about enduring verification.
+evidence record's: it holds because the domain's closing check is
+`owesNothing Term.ty`, which is the only check read off the calculated type
+alone that is sound for enduring verification
+(`Effective.Language.owesNothing_forced`). Under a closing check that does
+not read the type, a closed part says nothing about enduring verification.
 
 ## A computable domain
 
@@ -116,34 +127,6 @@ theorem standsOnSeeds_parts_full (wellFormed : Term (foldHost L hS) → Bool)
     (hall _ (self_mem_depclosure _)).resolve_left (by simp [Node.seed?])
   cases hm'
   exact hf
-
-/-- **Standing on its seeds, the closure owes nothing, and its one claim
-    is enduring.** Each claim carries its own new term and points to
-    the claims it rests on; its type is its own met with theirs
-    (`Term.ty`), so the closure owes nothing exactly when every claim in it
-    does (`Factoring.all_full`). Let `t` and `us` be terms carried by
-    non-seed parts of `as`, and `Term.all us t` the citation of `us` by `t`.
-    If `as` stands on its seeds, each such part is closed
-    (`standsOnSeeds_iff_every_nonseed_closed`), so each term is full
-    (`Evidence.closed_iff_owes_nothing`) and the citation is full
-    (`all_full`); the single claim it denotes is certifiable and monotone
-    (`Log.Calculus.full_endures`). -/
-theorem standsOnSeeds_all_full (wellFormed : Term (foldHost L hS) → Bool)
-    (labelOf : Term (foldHost L hS) → Label) (hOr : S.DecOr)
-    (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
-    (P : Policy Signer) (σ : EvidenceRecord Signer Label)
-    {as : List (Node (Term (foldHost L hS)))}
-    (hT : StandsOnSeeds wellFormed labelOf (owesNothing Term.ty) P σ as)
-    (t : Term (foldHost L hS)) (us : List (Term (foldHost L hS)))
-    (hp : ∀ u ∈ t :: us, ∃ i inputs, Node.derived i u inputs ∈ parts as) :
-    (Term.all us t).ty = Profile.full ∧
-      Certifiable S eR (Term.all us t).den ∧ Monotone (prefixGrowth Entry) (Term.all us t).den := by
-  have hfull : ∀ u ∈ t :: us, u.ty = Profile.full := fun u hu => by
-    obtain ⟨i, inputs, hm⟩ := hp u hu
-    exact standsOnSeeds_parts_full hS wellFormed labelOf P σ hT _ hm i u inputs rfl
-  have h := (all_full t us).mpr
-    ⟨hfull t (List.mem_cons_self ..), fun u hu => hfull u (List.mem_cons_of_mem _ hu)⟩
-  exact ⟨h, full_endures hS hOr hG _ h⟩
 
 /-! ## The converse fails
 

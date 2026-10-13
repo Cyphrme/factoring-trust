@@ -23,6 +23,19 @@ instruction here: the default pull is to preserve prior code, and that default
 is wrong for this artifact.
 
 ## Scope — the flagship
+- The structure: one object, trust owed, studied at four ranks. Rank is what
+  varies, the claim being held last, and each rank holds fixed what the next
+  varies: the foundation (the characterization, its collapse and legs, the
+  representation, faithfulness and forcedness), the given (what the
+  commitment function and the growth must be: cohesion, with
+  Incompressibility, and Erasure; the deployed commitment as the grant's
+  form), the maps (the formers and the calculus, the exits, the design,
+  reindexing and carrying) and the structures (the log, the evidence record
+  and the computable stratum, each contributing only what no lower rank
+  gives). Each declaration has a rank, read off its module's path, and each
+  flagship a role: theorem, corollary, realization, necessity witness or
+  domain reading. The build checks the hierarchy (`#rank_guard`,
+  `#rank_check`, `#corollary_check`).
 - The one theorem: the characterization, stated once over any verifier
   stratum closed under the operations its proof uses and any growth relation,
   over a commitment function cohesive along it
@@ -32,7 +45,7 @@ is wrong for this artifact.
   (`Log.characterization_oracle`) and computable
   (`Effective.characterization`) strata are its instances. The polynomial
   stratum is future work, and the model says so
-  (`Core/Verification/Model.lean`).
+  (`Core/Foundation/Model.lean`).
 - Corollaries: EON and EALM, as specializations of the one theorem at the log
   (`Log.eon_trilemma_impossibility`, `Log.endurance_iff_monotone`); the eight
   settings of the representation theorem (`Factoring.non_crossing`), each line
@@ -68,14 +81,20 @@ is wrong for this artifact.
   Boolean rank three (`Factoring.three_cover`, `Factoring.no_two_cover`,
   `Factoring.three_cover_unique`). The design that records every recordable
   fact is least in trust owed (`Factoring.record_all_least_owed`).
-- The laws: fourteen, each registered by the declarations that state it
-  (`Checks/Laws.lean`), with what each rests on pinned in the build.
+- The laws: fourteen, each registered at its rank by the declarations that
+  state it, with what it is a corollary of where it is one
+  (`Checks/Laws.lean`), and what each rests on pinned in the build.
 - The monimic calculus: the calculated typing over a host
-  (`Core/Owed/Calculus.lean`), sound and best at ◆, at the log's fold host
-  (`Log/Calculus.lean`), whose atoms earn certifiability by being written
-  in the stratum's language — at the computable stratum a deep-embedded
-  one, and a complete one at which every claim is typed exactly
-  (`Effective/Language.lean`). Its own incompleteness is
+  (`Core/Maps/Calculus.lean`), built from atoms by ∧, ∨, ¬ and ◆, sound as
+  the conditions' stability iterated (`Factoring.Term.sound`) and forced:
+  each rule is the best sound one and the typing the least sound
+  compositional typing (`Effective.Language.typing_least`), each former's
+  law being exact as its image at the computable stratum
+  (`Effective/Profiles.lean`). At the log's fold host (`Log/Calculus.lean`)
+  its atoms earn certifiability by being written in the stratum's language
+  — at the computable stratum a deep-embedded one, and a complete one at
+  which every claim is typed exactly (`Effective/Language.lean`). Its own
+  incompleteness is
   `Log.Calculus.no_exact_profile_rule`, at any stratum (`Factoring.no_exact_rule`
   is the Composition law's general form, over certifiability from the
   record alone); and the boundary theorem characterizes the window queries
@@ -84,15 +103,25 @@ is wrong for this artifact.
   with `Log.BoundaryIff.necessity`).
 - The evidence record (`Evidence`): the general results read for what a
   finite set of artifacts stands on, the claim that a part is closed over an
-  evidence record growing by inclusion. Its law is Grounding: the seeds are
+  evidence record growing by inclusion. Only determination varies there: a
+  part's provenance is a claim its content does not fix, so it owes a
+  witness, and the grades are the stages of discharging that witness
+  (anonymous, attested, closed, and given for a declared seed; the Lean
+  keeps `vouched` for attested). Its law is Grounding: the seeds are
   the least the open surface can be (`Evidence.seeds_least`), and a finite
   set of artifacts, given by its roots, stands on its seeds
   (`Evidence.StandsOnSeeds`) at an evidence record when every part it stands
   on is closed there or a declared seed, and meets the provenance threshold
   when every such non-seed part is established; an artifact is the one-root
   case. Some evidence brings a set of roots there exactly under
-  `Evidence.attainable_iff`'s conditions. The provenance
-  threshold and the distance stand first among the named thresholds; the
+  `Evidence.attainable_iff`'s conditions. Standing endures along the
+  evidence record (`Evidence.standsOnSeeds_enduring`), and the closure
+  theorem is the coupling corollary: the closing check couples standing to
+  endurance (`Evidence.standsOnSeeds_verifiable`), that check is forced
+  (`Effective.Language.owesNothing_forced`), and who stands and whether the
+  claim endures are independent (`Evidence.Endures.endures_not_closed`). The
+  provenance threshold and the distance stand first among the named
+  thresholds; the
   threshold is not forced, and it is characterized by the party relied on
   (`Evidence.provenanceThreshold_iff_reliedOn_determined`). Admission reads
   the same closure by how each step was admitted: a list of roots is
@@ -107,10 +136,9 @@ is wrong for this artifact.
   and accommodated — are fault checks, each an ∃ over the same closure
   exhibiting its failing part, with a fault-free core for the per-part ones
   among them (`Evidence.core`, `Evidence.core_faultFree`).
-- The domains: equivocation over the log, which the paper's identity
-  instance reads at a chain of key events (`Core/Carrying/Equivocation.lean`,
-  at the log in `Core/Carrying/AtTheLog.lean`); the
-  Certificate-Transparency-style
+- The domains: equivocation over the log, two views of one history, which
+  the paper's identity instance reads at a chain of key events
+  (`Log/Equivocation.lean`); the Certificate-Transparency-style
   consistency claim (`Log/Consistency.lean`); and, over the evidence record,
   a deliberately light surety instance (`Evidence/SuretyLite.lean`; the
   surety instance is not fully exposited, its empirical treatment is a
@@ -142,41 +170,53 @@ construction in one paragraph, cited as a companion artifact, measured rather
 than proved; everything else those artifacts do is follow-up work.
 
 ## Structure
-A single self-contained Lean workspace, one argument in eight parts; the
+A single self-contained Lean workspace, one object studied at four ranks; the
 reading order is `Checks.lean`'s front matter, and each library's root module
-maps its modules.
-- `Core.lean`, `Core/` — parts 1 to 5, no Mathlib, over any record, context,
-  growth relation and stratum: `Core/Verification/` (the model, the three
-  conditions, the characterization), `Core/Parameters/` (why the model is
-  what it is, opening with the component table in
-  `Core/Parameters/Signature.lean`), `Core/Operations/` (reindexing, design,
-  connectives), `Core/Owed/` (trust owed, the representation theorem with its
-  commitment invariance, duality, locality, local vectors and rank three,
-  design reduction, repairs, and the calculus), and
-  `Core/Carrying/` (conservation, image, equivocation). Parts 1, 2, 3 and
-  5 close with their running example, the log, in a module named
-  `AtTheLog`.
-- `Log.lean`, `Log/` — part 6, no Mathlib: the log at the oracle stratum
-  (`Log/ListModel.lean`), the log's fold host (`Log/Calculus.lean`),
-  folds over indexed entries (`Log/Indexed.lean`), the window schemes
-  (`Log/Window.lean`, `Log/WindowScheme.lean`), the boundary theorem
-  (`Log/Boundary.lean`, as a characterization in `Log/BoundaryIff.lean`),
-  the compact range, the consistency claim, and bounded width.
-- `Evidence.lean`, `Evidence/` — part 7, no Mathlib: the evidence record,
+maps its modules by rank.
+- `Core.lean`, `Core/` — the first three ranks, no Mathlib, over any record,
+  context, growth relation and stratum:
+  - `Core/Foundation/` (rank 0, the predicate): the model, the three
+    conditions and the characterization, with the collapse and its legs
+    (`Model.lean`, `Characterization.lean`), and trust owed with the
+    representation theorem, its commitment invariance, duality, locality,
+    local vectors, faithfulness, rank three and faces
+    (`Representation.lean`). It is the headline's core path.
+  - `Core/Given/` (rank 1, the parameters): why the model is what it is,
+    opening with the component table in `Signature.lean`; cohesion with
+    Incompressibility (`Cohesion.lean`); the deployed commitment
+    (`Deployed.lean`); and Erasure (`Erasure.lean`).
+  - `Core/Maps/` (rank 2, transport): the formers (`Formers.lean`), the
+    exits with once, as-of and Refutation (`Exits.lean`), the calculus
+    (`Calculus.lean`), the design with Least owed and its reduction
+    (`Design.lean`, `DesignReduction.lean`), reindexing with Conservation
+    (`Reindex.lean`) and the lift (`Image.lean`).
+  - Each rank closes with its running example, the log, in a module named
+    `AtTheLog`.
+- `Log.lean`, `Log/` — rank 3, no Mathlib: the log. On the verdict side the
+  lower ranks read at the oracle stratum (`Log/ListModel.lean`), the log's
+  fold host (`Log/Calculus.lean`) and two views of one history
+  (`Log/Equivocation.lean`); on the certificate side, a second measure,
+  certificate size, that trust owed does not record: folds over indexed
+  entries (`Log/Indexed.lean`), the window schemes (`Log/Window.lean`,
+  `Log/WindowScheme.lean`), the boundary theorem (`Log/Boundary.lean`, as a
+  characterization in `Log/BoundaryIff.lean`), the compact range, the
+  consistency claim, and bounded width.
+- `Evidence.lean`, `Evidence/` — rank 3, no Mathlib: the evidence record,
   what an artifact stands on, admission, and its domains.
-- `Effective.lean`, `Effective/` — part 8, the one library that imports
+- `Effective.lean`, `Effective/` — rank 3, the one library that imports
   Mathlib: the computable stratum.
 - `Checks.lean`, `Checks/` — the front matter (reading order, names, laws)
   and every flagship pinned by its statement and its axiom footprint; it
   imports every library, so it is a library of its own. Its gates:
-  `Checks/AxiomScan.lean`, `Checks/Laws.lean` (the law registry and
-  `#rests_on`), `Checks/Roots.lean` (the Mathlib-free libraries),
-  `Checks/ListsOnly.lean` (the list model stays at the log),
-  `Checks/Directions.lean` (which way the proofs run), and
-  `Checks/CorePath.lean` (the modules the headline rests on, named in the
-  front matter), `Checks/Hypotheses.lean` (every flagship hypothesis
-  classified) and `Checks/Tags.lean` (every flagship tagged by layer and
-  role).
+  `Checks/AxiomScan.lean` (`#axiom_scan`, `#flagship`),
+  `Checks/Laws.lean` (the law registry, `#rests_on`, `#rank_check` and
+  `#corollary_check`), `Checks/Tags.lean` (every declaration's rank and every
+  flagship's role, `#rank_guard` and `#tag_scan`), `Checks/Hypotheses.lean`
+  (every flagship hypothesis classified, `#hypothesis_scan`),
+  `Checks/Roots.lean` (the Mathlib-free libraries), `Checks/ListsOnly.lean`
+  (the list model stays at the log), `Checks/Directions.lean` (which way the
+  proofs run) and `Checks/CorePath.lean` (`#core_path_guard`: the headline
+  rests on `Core/Foundation/` and on nothing higher).
 - `docs/paper/` — the paper (Quarto, from `docs/paper/index.qmd`), with its
   tools in `docs/paper/tools/`.
 - `lakefile.toml`, `lake-manifest.json`, `lean-toolchain` — the build;
@@ -194,23 +234,26 @@ declaration's own axiom footprint (Lean's own three at most, never
 build also fails when `Core`, `Log` or `Evidence` reaches Mathlib, when a
 general `Core` module uses the list model, when a law's pinned dependencies
 move, when a direction the development claims is reversed, or when the
-headline's import closure is no longer the core path the front matter
-names, when a flagship carries a hypothesis the registry has not classified
-(`Checks/Hypotheses.lean`'s `#hypothesis_scan`), or when a project
-declaration is `opaque`, `unsafe`, `@[extern]` or `@[implemented_by]`
-(`#trust_escape_scan`). A change that adds a flagship
-adds its pin there. The paper's declaration appendix is generated:
+headline's import closure is no longer `Core/Foundation/`
+(`#core_path_guard`), when a declaration uses one of a higher rank
+(`#rank_guard`), when a law rests on a higher rank (`#rank_check`) or a
+registered corollary is not a one-line reading of what it names
+(`#corollary_check`), when a flagship carries a hypothesis the registry has
+not classified (`Checks/Hypotheses.lean`'s `#hypothesis_scan`), or when a
+project declaration is `opaque`, `unsafe`, `@[extern]` or
+`@[implemented_by]` (`#trust_escape_scan`). A change that adds a flagship
+adds its pin and its role there. The paper's declaration appendix is generated:
 `python3 docs/paper/tools/make_appendices.py --check` exits 0 when it is
 current.
 
 ## Names
 "The characterization" is the theorem (`Factoring.characterization_cohesive`,
-over a commitment `Factoring.characterization`);
-"Factoring Trust" is the work. A claim is *enduring* when it verifies for
-good: its verification endures (`Factoring.EnduringSound`); the three *legs*
-are the necessity direction of the characterization, one per condition. The
-paper's *trust owed* is the complement of the Lean `Factoring.Profile`, the
-conditions met; the eight-setting theorem is *the representation theorem*
+over a commitment `Factoring.characterization`); "Factoring Trust" is the
+work. A claim is *enduring* when it verifies for good: its verification
+endures (`Factoring.EnduringSound`); the three *legs* are the necessity
+direction of the characterization, one per condition. The paper's *trust owed*
+is the complement of the Lean `Factoring.Profile`, the conditions met; the
+eight-setting theorem is *the representation theorem*
 (`Factoring.non_crossing`). In the Lean, `Factoring.Certifiable` is
 certifiable from the record, which at a closed stratum is determination
 together with certifiability given the context, and
@@ -219,13 +262,21 @@ record carry no coined name; the enduring claims are the geometric fragment
 over the topology of growth, credited to the home literature. The *monimic
 calculus* is the calculated typing over a host (`Factoring.Term`) at the log's
 fold host (`Log.Calculus.foldHost`): its atoms, the type each reads off its
-form, and the typing's soundness, optimality at ◆ and incompleteness. The
+form, and the typing's soundness, forcedness, optimality at ◆ and
+incompleteness. The
 evidence record (`Evidence`) is an instance of the general results, not a
-calculus. A finite set of artifacts, given by its roots, *stands on its seeds*
-(`Evidence.StandsOnSeeds`) when its open surface holds nothing but seeds, and
-meets *the provenance threshold* (`Evidence.ProvenanceThreshold`) when every
-non-seed part it stands on is established; an artifact is the one-root case,
-and *everything the set stands on* names `Evidence.parts`. The *surety
-ceiling* is the trust owed at the seeds at the build domain (the follow-up
-paper). The full list, one entry per word the paper uses with the Lean it
-names, is the Names section of `Checks.lean`.
+calculus. A declaration's *rank* is its module's: the foundation
+(`Core/Foundation`), the given (`Core/Given`), the maps (`Core/Maps`) or the
+structures (`Log`, `Evidence`, `Effective`). A finite set of artifacts, given
+by its roots, *stands on its seeds* (`Evidence.StandsOnSeeds`) when its open
+surface holds nothing but seeds, and meets *the provenance threshold*
+(`Evidence.ProvenanceThreshold`) when every non-seed part it stands on is
+established; an artifact is the one-root case, and *everything the set stands
+on* names `Evidence.parts`. The paper says *attestation*, *attested* and
+*attester* where the Lean says `vouch`, `vouched` and the policy's voucher
+(`Evidence.Item.vouch`, `Evidence.Bucket.vouched`,
+`Evidence.Policy.admittedVoucher`); the Lean names stay because *voucher* also
+names the party owed when certifiability fails. The *surety ceiling* is the
+trust owed at the seeds at the build domain (the follow-up paper). The full
+list, one entry per word the paper uses with the Lean it names, is the Names
+section of `Checks.lean`.
