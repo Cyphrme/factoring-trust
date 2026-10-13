@@ -114,7 +114,7 @@ theorem existsEntry_monotone (p : Entry → Prop) :
 /-! ## The restriction repair at the log
 
 Pinning a claim to an anchor record makes it monotone over the prefix order,
-which is transitive (`asOfAlong_monotone`, `Core.Owed.Repairs`), so every
+which is transitive (`asOfAlong_monotone`, `Core.Maps.Exits`), so every
 determined claim pinned to an anchor endures. -/
 
 /-- **Every determined claim pinned to an anchor endures at the log**: its

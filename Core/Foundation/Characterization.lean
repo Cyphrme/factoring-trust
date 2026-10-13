@@ -40,7 +40,7 @@ proves the parts in the order the dependencies run.
    checker because it computes the function and compares its values. The
    theorem is `verifiable_iff_certifiable_monotone`, proved here; its
    three-condition form, `characterization_cohesive`, is stated in part 3
-   (`Core.Operations.Design`), where certifiability is read as determination
+   (`Core.Maps.Design`), where certifiability is read as determination
    and certifiability given the context. Its snapshot leg (`snapshot`) is the
    characterization at the discrete growth, where a record grows only into
    itself, over a binding function.

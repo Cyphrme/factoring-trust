@@ -12,7 +12,7 @@ carrying keeps, and which trust it moves.
 component and takes none as given beyond parts 1 and 2. Carrying is part 3's
 two operations on claims: reindexing along a map of records (Conservation,
 this module) and existential image along a relation (Image,
-`Core.Carrying.Image`). Equivocation is a claim reindexed along a pair of
+`Core.Maps.Image`). Equivocation is a claim reindexed along a pair of
 growth maps (`Core.Carrying.Equivocation`).
 
 ## Conservation

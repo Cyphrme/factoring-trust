@@ -1,5 +1,5 @@
-import Core.Owed.Repairs
-import Core.Operations.Connectives
+import Core.Maps.Exits
+import Core.Maps.Formers
 
 /-!
 # Part 4, the calculus: terms typed from their atoms' form
@@ -12,7 +12,7 @@ host's own obligation, proved once per host: its three soundness theorems,
 sets a bit, the condition that bit names holds of the atom's denotation.
 
 A **term** (`Term`) over a host is built from its atoms by `∧`, `∨`, `¬`
-and ◆ (`once`, `Core.Owed.Repairs`). A term's denotation (`Term.den`) is the
+and ◆ (`once`, `Core.Maps.Exits`). A term's denotation (`Term.den`) is the
 connectives read pointwise; its calculated type (`Term.ty`) is the atom's
 type at a leaf, the meet at `∧` and `∨` (certifiability needs both parts
 checked, so a conjunction or disjunction is no more certifiable than its
@@ -27,7 +27,7 @@ its root is typed full.
 **Soundness has no premise on the term.** `Term.sound` says every term's
 calculated type holds of its denotation outright, at a closed stratum whose
 checkers combine under `∨` — `S.DecOr` supplies `CertifiableOr` through
-`certifiableOr_of_decOr`, `Core.Operations.Connectives` — and whose closure
+`certifiableOr_of_decOr`, `Core.Maps.Formers` — and whose closure
 of growth has a certifiable graph. Nothing about the term is assumed: the
 typing is calculated from the term's shape, and the shape alone is what
 soundness reads.

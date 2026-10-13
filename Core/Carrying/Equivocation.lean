@@ -1,5 +1,5 @@
 import Core.Carrying.Conservation
-import Core.Operations.Connectives
+import Core.Maps.Formers
 
 /-!
 # Part 5: two views of one history

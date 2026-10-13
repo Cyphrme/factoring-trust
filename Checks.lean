@@ -180,7 +180,7 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`repair_determination`, `repair_certifiable`, `repair_monotone`); short
   of a repair, the trust is owed.
 * *the bare record*: the record read with no design, to which every design
-  reduces (`Core.Owed.DesignReduction`).
+  reduces (`Core.Maps.DesignReduction`).
 * *once*, written ◆: `Factoring.once`, "has held": true now exactly when
   the claim held at some record the current one grew from. It is the
   reflector onto the monotone claims, left adjoint to their inclusion

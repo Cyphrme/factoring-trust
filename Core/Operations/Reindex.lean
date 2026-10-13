@@ -8,10 +8,10 @@ absorbed, a setting or a premise of admissibility. **This part forces no
 component and takes none as given beyond them.** It acts on claims with
 operations on records and on claims, and asks which of the three conditions
 each operation keeps. One component is treated here beside them: what a
-domain records beside the record, a design (`Core.Operations.Design`), which
+domain records beside the record, a design (`Core.Maps.Design`), which
 part 4 absorbs into the bare record. The one closure the stratum needs beyond
 `Stratum.Closed`, for `∨`, is named where it is used
-(`Core.Operations.Connectives`).
+(`Core.Maps.Formers`).
 
 This module gives the two operations of records on claims, each first used
 here:

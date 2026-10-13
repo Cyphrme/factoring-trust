@@ -56,7 +56,7 @@ model by `deployed_instance` (`Core.Given.Deployed`).
   complements of the eight profiles over determination, certifiability
   given the context and monotonicity (`Profile`, the conditions met). The
   statement is made at the bare record, which every design reduces to
-  (`Core.Owed.DesignReduction`).
+  (`Core.Maps.DesignReduction`).
 
 Read setting by setting, the eight lines are one law: a claim verifies at a
 setting (`verdictAt`) exactly when it meets every condition live there

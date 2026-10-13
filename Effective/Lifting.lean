@@ -4,7 +4,7 @@ import Core
 /-!
 # Effective.Lifting — computable certifiability, invariant on the factoring
 
-`Core.Carrying.Image`'s `lift` carries a claim `ψ`, settled over one record
+`Core.Maps.Image`'s `lift` carries a claim `ψ`, settled over one record
 alphabet, into a second alphabet through a carrier `embed` and a commitment
 `CA`. This module shows that computable certifiability, over any `Primcodable`
 alphabet, is preserved and reflected by that same lift, and that a claim no
@@ -81,7 +81,7 @@ strengthens or weakens it.
 No polynomial stratum: every checker here is a bare `ComputablePred`
 existence claim, never bounded by a resource measure. The reading- and
 scheme-level necessity results for the lift, and chain length past one
-further lift, are `Core.Carrying.Image`'s; neither is restated at this stratum.
+further lift, are `Core.Maps.Image`'s; neither is restated at this stratum.
 -/
 
 namespace Effective.Lifting

@@ -1,10 +1,10 @@
-import Core.Owed.Calculus
+import Core.Maps.Calculus
 import Log.Indexed
 
 /-!
 # Log.Calculus — the log's fold host
 
-`Core.Owed.Calculus` types a term over any host by reading each atom's
+`Core.Maps.Calculus` types a term over any host by reading each atom's
 type off its form. This module gives the log its host (`foldHost`): an
 atom folds a window of the record through a monoid and tests the summary,
 and each of the three bits is read off one part of the atom's form.

@@ -118,7 +118,7 @@ structure Stratum.Closed (S : Stratum.{u}) : Prop where
 /-- The stratum's verifier predicates are closed under `∨`. Kept apart from
     `Stratum.Closed`: `Stratum` encodes pairs but not sums, so no general
     stratum meets this from `Closed` alone (`CertifiableOr`,
-    `Core.Operations.Connectives`, is the record-level question this
+    `Core.Maps.Formers`, is the record-level question this
     answers at the verifier-predicate level), and the characterization never
     needs it — only the calculus's `∨` rule does
     (`certifiableOr_of_decOr`). -/
@@ -250,9 +250,9 @@ def CertifiableGiven (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (φ : R →
 A record whose contents are entries is a list of them (`Record`). The general
 results never ask that a record be a list. Those that quantify over entries
 do: that an entry is present in the record (`present`), what growth may erase
-(`Core.Given.Erasure`), Refutation's fact half (`Core.Owed.Repairs`), and
+(`Core.Given.Erasure`), Refutation's fact half (`Core.Maps.Exits`), and
 the lift, which reads a carried commitment's presence in a record
-(`Core.Carrying.Image`). They read the record's entries and nothing else of
+(`Core.Maps.Image`). They read the record's entries and nothing else of
 the list, and each holds over any growth of such records. -/
 
 section Records

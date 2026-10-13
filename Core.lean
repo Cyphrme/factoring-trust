@@ -6,17 +6,17 @@ import Core.Given.Deployed
 import Core.Given.Erasure
 import Core.Given.AtTheLog
 import Core.Operations.Reindex
-import Core.Operations.Design
-import Core.Operations.Connectives
+import Core.Maps.Design
+import Core.Maps.Formers
 import Core.Operations.AtTheLog
 import Core.Owed.Owes
 import Core.Owed.NonCrossing
-import Core.Owed.DesignReduction
-import Core.Owed.Repairs
+import Core.Maps.DesignReduction
+import Core.Maps.Exits
 import Core.Owed.AtTheLog
-import Core.Owed.Calculus
+import Core.Maps.Calculus
 import Core.Carrying.Conservation
-import Core.Carrying.Image
+import Core.Maps.Image
 import Core.Carrying.Equivocation
 import Core.Carrying.AtTheLog
 
@@ -82,13 +82,13 @@ Part 3, what happens to a claim under operations:
   under reindexing (`Monotone.pull`, `Determined.pull`) and reflection along a
   retraction (`reflect`); determination as factoring through the record
   (`determined_iff_factors`, `monotone_iff_projUpClosed`).
-* `Core.Operations.Design` — what the record carries: determination and
+* `Core.Maps.Design` — what the record carries: determination and
   certifiability under a design, recording more (`record_more_keeps`,
   `record_more_gains`), certifiability as determination with
   certifiability given the context (`certifiableUnder_iff_given`,
   `certifiable_iff_det_given_at`), and the characterization in those
   three conditions (`characterization_cohesive`).
-* `Core.Operations.Connectives` — `∧`, `∨`, `¬` on claims; positive closure
+* `Core.Maps.Formers` — `∧`, `∨`, `¬` on claims; positive closure
   (`verifiable_positive_closure`); soundness over the cube of profiles
   (`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`); atoms separate
   (`and_det_summary_injective`); `CertifiableOr` from verifier predicates
@@ -114,10 +114,10 @@ Part 4, when verification fails, whom must you trust:
   (`verdicts_iff_profile`); Boolean rank three (`three_cover`,
   `no_two_cover`, `three_cover_unique`); and the faces of a failure
   (`determination_face`, `stratum_face`, `growth_face`).
-* `Core.Owed.DesignReduction` — every design reduces to the bare record
+* `Core.Maps.DesignReduction` — every design reduces to the bare record
   (`design_S_G`, `design_S_Eq`, `design_oracle_G`, `design_oracle_Eq`,
   `owes_witness_iff`).
-* `Core.Owed.Repairs` — two repairs or trust owed (`repair_determination`,
+* `Core.Maps.Exits` — two repairs or trust owed (`repair_determination`,
   `repair_monotone`, `repair_certifiable`); the best repairs; once, written
   ◆ (`once`), the reflector onto the monotone claims, left adjoint to
   their inclusion (`once_least`) and sound for determination and, at a
@@ -132,7 +132,7 @@ Part 4, when verification fails, whom must you trust:
 * `Core.Owed.AtTheLog` — prefix growth's strict closure is well founded
   (`prefix_strict_wf`), so the generating sets read `[min φ, φ]` at the log
   (`log_anchors_interval`).
-* `Core.Owed.Calculus` — terms over a host's atoms, their types
+* `Core.Maps.Calculus` — terms over a host's atoms, their types
   calculated from each atom's form, never declared (`Host`, `Term`), sound
   with no premise on the term (`Term.sound`); the ◆ rule is the best sound
   rule wherever the monotone face is full (`once_rule_best`); a citation
@@ -142,7 +142,7 @@ Part 5, what happens when a claim is carried to another record:
 * `Core.Carrying.Conservation` — reindexing along a map with a section
   preserves and reflects each condition (`conservation_determined_iff`,
   `conservation_monotone_iff`, `conservation_certifiable_iff`).
-* `Core.Carrying.Image` — the lift as an existential image, read by a
+* `Core.Maps.Image` — the lift as an existential image, read by a
   verifier exactly when it is complete and image-sound
   (`forced_of_readsLift`), monotone over growth that erases nothing, with its
   schemes and chains (`LiftChain.verifierOf_spec`,

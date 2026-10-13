@@ -1,4 +1,4 @@
-import Core.Carrying.Image
+import Core.Maps.Image
 import Core.Carrying.Equivocation
 import Core.Owed.NonCrossing
 import Core.Given.AtTheLog

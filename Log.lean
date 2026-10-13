@@ -40,7 +40,7 @@ choice of unit, all scope. Everything else is parts 1 to 5, read there.
 
 ## The monimic calculus
 
-The monimic calculus is the calculated typing of `Core.Owed.Calculus` at the
+The monimic calculus is the calculated typing of `Core.Maps.Calculus` at the
 log's fold host (`Log.Calculus`). An atom folds a window of the record
 through a monoid and tests the summary, and its calculated type is read off
 its form: determination from the test's signature, certifiability given the

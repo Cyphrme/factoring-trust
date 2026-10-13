@@ -22,7 +22,7 @@ append-only, the last row, is not a component.
 | The split into the record and the context | forced that it exists; where it falls is a setting | A verifier's verdict factors through what it holds, the record (`Verifiable.collapse`, part 1), and a claim it decides is determined (`Certifiable.determined`). Where the split falls is the context type's setting, below. |
 | Binding of a commitment, the injectivity of its function | forced, for a preorder exactly where growth is antisymmetric; in general exactly where growth separates records by their neighbourhoods | `binding_iff_antisymm` and `binding_iff_nbhd_separates` (`Core.Given.Deployed`): records a commitment identifies have the same growth neighbourhoods (`ker_nbhd`), and the neighbourhood quotient is itself a commitment (`nbhdCommitment`); for a preorder, neighbourhood equivalence is mutual growth (`nbhdEq_iff_mutual`). Separation is strictly weaker than antisymmetry (`triadGrowth_not_antisymm`, `every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Given.AtTheLog`). |
 | The commitment function | absorbed | The verdict reads it only through the grant (`verifiable_iff_pullback`, `oracle_cohesive_iff`), and two functions that meet a setting's premises give every claim the same verdict there (`verdictAt_commitment_invariant`). A commitment's function identifies only records with the same growth neighbourhoods (`ker_nbhd`); for a preorder, records that grow into each other (`Commitment.ker'`). |
-| What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Owed.DesignReduction`). |
+| What a domain records | absorbed | Every design is the bare record over its designed record (part 4, `Core.Maps.DesignReduction`). |
 | The context type `X` | setting | What the verifier cannot see. Where it has one value, determination is vacuous (`subsingleton_context_trivializes`). |
 | The growth relation | setting | Whether and how the record changes: any reflexive relation, transitive or not. |
 | The stratum `S`, with its encodings | setting | What the verifier can compute; the oracle is its trivial value. |
@@ -61,7 +61,7 @@ closure of certifiability under disjunction (`CertifiableOr`), is used only
 by the results about `∨`.
 
 **Records of entries.** The statements that quantify over entries, presence,
-what growth erases and the lift (`Core.Carrying.Image`), read records as
+what growth erases and the lift (`Core.Maps.Image`), read records as
 lists of entries (`Record`). Those are the places a general part reads the
 record's shape, and they read only its entries.
 

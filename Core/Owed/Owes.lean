@@ -1,4 +1,4 @@
-import Core.Operations.Design
+import Core.Maps.Design
 
 /-!
 # Part 4: when verification fails, whom must you trust?
@@ -11,7 +11,7 @@ that fails, and the setting at which each failure shows.
 parties owed: each is the failure of verification at the setting that
 trivializes the other two coordinates (`owes_iff_only_fails`). It absorbs
 designs: what a domain records beside the record reduces to the bare record
-over its designed record (`Core.Owed.DesignReduction`), so the statements are
+over its designed record (`Core.Maps.DesignReduction`), so the statements are
 made at the bare record. It takes nothing new: its eight settings are the
 model's three free settings at their trivial values, the context hidden or
 recorded, the stratum `S` or the oracle, the growth `G` or equality, and at

@@ -52,7 +52,7 @@ Both summaries are kept. The Composition law is stated over the conditions
 themselves (next section), with certifiability over the record, `(D, C, M)`;
 the typing calculus is stated over profiles, `(D, G, M)`. The two are
 related by `C = D ∧ G` at a closed stratum (`certifiable_iff_det_given_at`,
-`Core.Operations.Design`).
+`Core.Maps.Design`).
 
 ## Rules from the parts' conditions
 

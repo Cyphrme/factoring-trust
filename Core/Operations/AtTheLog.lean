@@ -1,4 +1,4 @@
-import Core.Operations.Connectives
+import Core.Maps.Formers
 import Core.Foundation.AtTheLog
 
 /-!

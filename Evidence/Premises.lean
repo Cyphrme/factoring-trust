@@ -17,7 +17,7 @@ part a declared seed or a step offered as entailed, `Defeasible` is some
 part admitted as a presumption, and the two are exclusive
 (`not_bounded_and_defeasible`). The binary mode is the pair of best
 repairs of determination (`Factoring.det_below`, `Factoring.det_above` in
-`Core.Owed.Repairs`): from below, what the record entails, which a declared
+`Core.Maps.Exits`): from below, what the record entails, which a declared
 given or a step offered as entailed provides; from above, what the record
 has not refuted, which a presumption is, kept only until refuted. Past the
 provenance threshold every list of roots is bounded or defeasible

@@ -36,7 +36,7 @@ part's content matches its label, and when the record carries the content that
 question is determined. A vouch asserts something no record determines: that a
 responsible party stands behind this part, in this artifact. What gives that
 assertion weight is not that it is believed but that it is accountable.
-Refutation, stated growth-generically in `Core.Owed.Repairs`, holds over the
+Refutation, stated growth-generically in `Core.Maps.Exits`, holds over the
 evidence record as over the log, since growth by inclusion erases nothing
 (`Factoring.refuted_verifiable` at `inclGrowth`, and
 `Factoring.asOfStar_verifiable` for the as-of verdicts): a vouch,

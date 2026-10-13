@@ -4,7 +4,7 @@ import Core.Owed.NonCrossing
 # Part 4: every design reduces to the bare record
 
 A design `o : R → X → D` makes the verifier read the designed record
-`(w, o w ξ)` (`Core.Operations.Design`). Take the designed record as the
+`(w, o w ξ)` (`Core.Maps.Design`). Take the designed record as the
 record, of type `R × D`. A claim `φ` is verified under `o` when some
 context-free claim `ψ` on the designed record pulls back to it
 (`Factors o φ ψ`) and is verified there (`VerifiableUnder`): a verifier only

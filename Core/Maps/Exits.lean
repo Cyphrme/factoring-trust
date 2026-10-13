@@ -1,7 +1,7 @@
 import Core.Owed.NonCrossing
 import Core.Operations.Reindex
 import Core.Given.Erasure
-import Core.Operations.Connectives
+import Core.Maps.Formers
 
 /-!
 # Part 4: the repairs
@@ -36,7 +36,7 @@ with no transitivity assumed.
   above and for every context below; monotonicity's are ◆, "has held",
   above and "holds from here on" below.
 * **Once, written ◆** (`once`), is "has held" under the name the calculus
-  (`Core.Owed.Calculus`) builds terms from. It is past-time LTL's "once"
+  (`Core.Maps.Calculus`) builds terms from. It is past-time LTL's "once"
   (K. Havelund and G. Roşu, *Synthesizing monitors for safety properties*,
   TACAS 2002, §3), read over any growth rather than along a trace. It is
   the reflector onto the monotone claims, left adjoint to their inclusion

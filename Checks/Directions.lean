@@ -33,7 +33,7 @@ here; D3 is pinned where the statements are.
   on a mention it would not, such as an unused `have`.
 * **D3. Each setting carries only its own premises.** Each of
   `non_crossing`'s eight lines, and each of the four lines of a design
-  (`Core.Owed.DesignReduction`), is pinned with its statement in
+  (`Core.Maps.DesignReduction`), is pinned with its statement in
   `Checks.lean`'s part 4, so a hypothesis moving onto a line it does not
   belong to fails the build.
 
