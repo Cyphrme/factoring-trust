@@ -705,8 +705,21 @@ def spells(name: str, found: str | None) -> bool:
 
     Source writes whatever suffix of the qualified name the surrounding
     `namespace` leaves it: `Evidence.distance` is written `distance`, and
-    `Monimic.Composition.Claim.and` is written `Claim.and`."""
-    return found is not None and (found == name or name.endswith("." + found))
+    `Monimic.Composition.Claim.and` is written `Claim.and`. A component
+    that is a keyword is quoted in guillemets in the source (`«theorem»`)
+    and bare in the index (`theorem`), so both are compared unquoted."""
+    if found is None:
+        return False
+    found = unquote_name(found)
+    name = unquote_name(name)
+    return found == name or name.endswith("." + found)
+
+
+def unquote_name(name: str) -> str:
+    """A Lean name with its guillemet quoting removed: `Role.«theorem»`
+    reads `Role.theorem`. Guillemets only quote, so dropping them leaves
+    the components as the index records them."""
+    return name.replace("«", "").replace("»", "")
 
 
 def stale_at(lean_dir: Path, name: str, hit: DeclHit,
