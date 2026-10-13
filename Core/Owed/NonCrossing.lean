@@ -402,6 +402,95 @@ def verdictAt (G : Growth R) (κ : R → Comm) (eC : S.Enc Comm) (eX : S.Enc X)
       Verifiable (oracle : Stratum.{u}) ⟨⟩ (fun p : R × X => (κ p.1, p.2)) Eq
           (recorded φ)
 
+/-! ## ⊩ is a composite of three coordinate operations
+
+`verdictAt`'s eight-line table is not a primitive case split: each line is
+one value of a composite of three independent operations on the
+verification problem, one per coordinate — record the context (`RecAt`,
+`CtxAt`, `CommAt`, `claimAt`, `growAt`, `commitAt`), take the oracle
+(`stratAt`, `encAt`), freeze the record (`reachAt`) — applied in whichever
+order the setting's three booleans choose. `verdictC` is that composite,
+and `verdictC_iff` shows it is `verdictAt`'s table, by `Iff.rfl` in every
+one of the eight cases, at the verifier's own stratum's universe: the
+oracle is kept universe-polymorphic so `stratAt`'s two branches live in
+that one universe. -/
+
+section Compose
+
+/-- The record a setting's line reads: the bare record hidden, or the record
+    paired with the context once it is recorded. -/
+def RecAt (R X : Type) : Bool → Type
+  | true => R
+  | false => R × X
+
+/-- The verifier's own context at a setting's line: `X` hidden, none once
+    the context is recorded into the record. -/
+def CtxAt (X : Type) : Bool → Type
+  | true => X
+  | false => Unit
+
+/-- The commitment's type at a setting's line: `Comm`, or paired with the
+    context once it travels with the record. -/
+def CommAt (Comm X : Type) : Bool → Type
+  | true => Comm
+  | false => Comm × X
+
+/-- The claim read at a setting's line: `φ` itself, or `φ` with no context
+    of its own left (`recorded`). -/
+def claimAt (φ : R → X → Prop) : (h : Bool) → RecAt R X h → CtxAt X h → Prop
+  | true => φ
+  | false => recorded φ
+
+/-- The growth at a setting's line: `G`, or `G` carried to the recorded
+    record (`withCtx`). -/
+def growAt (G : Growth R) : (h : Bool) → Growth (RecAt R X h)
+  | true => G
+  | false => withCtx G
+
+/-- The commitment function at a setting's line: `κ`, or `κ` beside the
+    context once the context is recorded. -/
+def commitAt (κ : R → Comm) : (h : Bool) → RecAt R X h → CommAt Comm X h
+  | true => κ
+  | false => fun p : R × X => (κ p.1, p.2)
+
+/-- The power a setting's line runs at: the verifier's own stratum, or the
+    oracle. -/
+def stratAt (S : Stratum.{u}) : Bool → Stratum.{u}
+  | true => S
+  | false => oracle
+
+/-- The encoding of the commitment type at a setting's line, read at that
+    line's power. -/
+def encAt (eC : S.Enc Comm) (eX : S.Enc X) : (h st : Bool) → (stratAt S st).Enc (CommAt Comm X h)
+  | true, true => eC
+  | false, true => S.prod eC eX
+  | true, false => PUnit.unit
+  | false, false => PUnit.unit
+
+/-- The reach at a setting's line: the growth, or equality once it is
+    frozen. -/
+def reachAt {U : Type} (G' : Growth U) : Bool → U → U → Prop
+  | true => G'.grow
+  | false => Eq
+
+/-- **⊩, composed.** Each coordinate is one independent operation on the
+    verification problem, applied in the order the setting's three booleans
+    choose: record the context, take the oracle, freeze the record. -/
+def verdictC (G : Growth R) (κ : R → Comm) (eC : S.Enc Comm) (eX : S.Enc X)
+    (s : Setting) (φ : R → X → Prop) : Prop :=
+  Verifiable (stratAt S s.stratum) (encAt eC eX s.hidden s.stratum)
+      (commitAt (X := X) κ s.hidden)
+    (reachAt (growAt (X := X) G s.hidden) s.growth) (claimAt φ s.hidden)
+
+/-- **The composite is the eight-line table, definitionally.** -/
+theorem verdictC_iff (G : Growth R) (κ : R → Comm) (eC : S.Enc Comm)
+    (eX : S.Enc X) (s : Setting) (φ : R → X → Prop) : verdictC G κ eC eX s φ ↔
+        verdictAt G κ eC eX s φ := by
+  obtain ⟨h, st, g⟩ := s
+  cases h <;> cases st <;> cases g <;> exact Iff.rfl
+
+end Compose
+
 /-- The reach a setting's line verifies along, as a growth: `G`, or the
     discrete growth once the record is frozen. -/
 def Setting.reach (s : Setting) (G : Growth R) : Growth R :=
