@@ -50,7 +50,7 @@ the voucher's:
   on the calculated type passes only full (`owesNothing_forced`).
 * **The normal form** (`Effective.NormalForm`): a claim is certifiable from
   the record and monotone exactly when it is a union of anchors certifiable
-  from the record, at the log.
+  from the record, at the log and at the evidence record.
 * **The voucher's repair** (`Effective.Pins`): the record pin repairs
   certifiability anchor by anchor and not uniformly, and certifiability has
   no best repair from either side (`Effective.NoBestRepair`).
