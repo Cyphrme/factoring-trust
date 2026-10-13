@@ -41,7 +41,8 @@ Every flagship (`Checks.AxiomScan.flagships`) carries exactly one role,
 declared by `flagship_role <name> <role>`:
 
 * `theorem` — independent content;
-* `corollary` — a one-line reading of a lower-rank result, registered in
+* `corollary` — a one-line reading of the result it names, at the same rank
+  or a lower one (`#rank_guard` forbids a higher), registered in
   `Checks.Laws` and checked there by `#corollary_check`;
 * `realization` — exhibits that a lower-rank value occurs, or that a
   premise is met;

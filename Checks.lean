@@ -2104,6 +2104,20 @@ info: 'Factoring.Term.sound' depends on axioms: [propext, Classical.choice,
 #flagship Factoring.Term.sound
 
 /--
+info: @Factoring.Term.ty_eq_foldTy : ∀ {R X : Type} {G : Factoring.Growth R}
+  {S : Factoring.Stratum} {eR : S.Enc R}
+  {eX : S.Enc X} {H : Factoring.Host R X G S eR eX} (t : Factoring.Term H),
+  t.ty =
+    Factoring.Term.foldTy H.kind Factoring.Profile.meet
+      Factoring.Profile.meet Factoring.Profile.neg
+      (fun p ↦ { det := p.det, given := p.given, mono := true }) t
+---
+info: 'Factoring.Term.ty_eq_foldTy' depends on axioms: [propext]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.Term.ty_eq_foldTy
+
+/--
 info: @Factoring.all_full : ∀ {R X : Type} {G : Factoring.Growth R} {S : Factoring.Stratum} {eR : S.Enc R} {eX : S.Enc X}
   {H : Factoring.Host R X G S eR eX} (t : Factoring.Term H) (us : List (Factoring.Term H)),
   (Factoring.Term.all us t).ty = Factoring.Profile.full ↔
@@ -2332,6 +2346,19 @@ info: 'Factoring.erasurePullback_monotone_iff' depends on axioms: [propext,
 #guard_msgs (whitespace := lax) in
 #flagship Factoring.erasurePullback_monotone_iff
 
+/--
+info: @Factoring.not_lift_not_monotone : ∀ {Context : Type} [Nonempty
+  Context],
+  ∃ embed ψ,
+    ¬Factoring.Monotone (Factoring.prefixGrowth (Factoring.Record Unit)) fun
+      wB x ↦ ¬Factoring.lift embed id ψ wB
+---
+info: 'Factoring.not_lift_not_monotone' depends on axioms: [propext,
+  Classical.choice]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.not_lift_not_monotone
+
 /-! ### The structures (rank 3): the log, and its small certificates -/
 
 /--
@@ -2539,6 +2566,18 @@ info: 'Log.Calculus.blind_den' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Log.Calculus.blind_den
+
+/--
+info: @Log.Calculus.FAtom.kind_eq_kindOf : ∀ {Entry X : Type} {S :
+  Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
+  {eX : S.Enc X} {L : Log.Calculus.Lang Entry X eR eX} (α :
+    Log.Calculus.FAtom L),
+  α.kind = Log.Calculus.FAtom.kindOf α.form
+---
+info: 'Log.Calculus.FAtom.kind_eq_kindOf' does not depend on any axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Log.Calculus.FAtom.kind_eq_kindOf
 
 /--
 info: @Log.Calculus.exact_presentation : ∀ {Entry X : Type} {S : Factoring.Stratum} {eR : S.Enc (Factoring.Record Entry)}
@@ -4862,8 +4901,10 @@ flagship_role Factoring.anchors_interval «theorem»
 flagship_role Factoring.log_anchors_interval realization
 flagship_role Factoring.erasurePullback_determined_iff domain
 flagship_role Factoring.erasurePullback_monotone_iff domain
+flagship_role Factoring.not_lift_not_monotone «theorem»
 flagship_role Factoring.cert_mono_eq_once «theorem»
 flagship_role Factoring.Term.sound «theorem»
+flagship_role Factoring.Term.ty_eq_foldTy «theorem»
 flagship_role Factoring.all_full «theorem»
 flagship_role Factoring.refuted_verifiable corollary
 flagship_role Factoring.conservation_determined_iff «theorem»
@@ -4928,6 +4969,7 @@ flagship_role Log.Calculus.FAtom.given_sound «theorem»
 flagship_role Log.Calculus.FAtom.mono_sound «theorem»
 flagship_role Log.Calculus.blind_kind «theorem»
 flagship_role Log.Calculus.blind_den «theorem»
+flagship_role Log.Calculus.FAtom.kind_eq_kindOf «theorem»
 flagship_role Log.Calculus.exact_presentation «theorem»
 flagship_role Log.Calculus.full_endures corollary
 flagship_role Log.Calculus.no_exact_profile_rule «theorem»
@@ -5053,12 +5095,12 @@ maps corollary: 2
 maps domain: 2
 maps necessity: 2
 maps realization: 2
-maps theorem: 41
+maps theorem: 43
 structures corollary: 16
 structures domain: 26
 structures necessity: 4
 structures realization: 37
-structures theorem: 86
+structures theorem: 87
 -/
 #guard_msgs in
 #tag_scan
@@ -5319,7 +5361,7 @@ Factoring.Cohesive: 25 — Factoring.snapshot, Factoring.Cohesive.mono,
   Evidence.standsOnSeeds_verifiable, Effective.verifiable_iff_isOpen
 Factoring.Binding: 1 — Factoring.cohesive_of_binding; example
   Factoring.prefix_commitment_binds
-Factoring.Growth: 86 — Factoring.Verifiable.monotone,
+Factoring.Growth: 87 — Factoring.Verifiable.monotone,
   Factoring.writeOnce_iff, Factoring.enduringVerifier_sound,
   Factoring.enduringVerifier_accepts_iff,
   Factoring.enduringVerifier_accepts_iff_monotone,
@@ -5359,14 +5401,14 @@ Factoring.Growth: 86 — Factoring.Verifiable.monotone,
   Factoring.once_certifiableGiven, Factoring.once_graph_necessary,
   Factoring.conditions_stable_formers, Factoring.anchors_interval,
   Factoring.cert_mono_eq_once, Factoring.refuted_verifiable,
-  Factoring.or_needed, Factoring.Term.sound, Factoring.all_full,
-  Factoring.record_all_least_owed, Factoring.owesUnder_const_iff,
-  Factoring.owes_witness_iff, Factoring.monotone_design_iff,
-  Factoring.LiftChain.andScheme_enduringSound,
+  Factoring.or_needed, Factoring.Term.sound, Factoring.Term.ty_eq_foldTy,
+  Factoring.all_full, Factoring.record_all_least_owed,
+  Factoring.owesUnder_const_iff, Factoring.owes_witness_iff,
+  Factoring.monotone_design_iff, Factoring.LiftChain.andScheme_enduringSound,
   Factoring.enduringScheme_imageSound_iff,
   Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone,
   Factoring.divergence_monotone, Effective.characterization
-Factoring.Growth.refl: 86 — Factoring.Verifiable.monotone,
+Factoring.Growth.refl: 87 — Factoring.Verifiable.monotone,
   Factoring.writeOnce_iff, Factoring.enduringVerifier_sound,
   Factoring.enduringVerifier_accepts_iff,
   Factoring.enduringVerifier_accepts_iff_monotone,
@@ -5406,10 +5448,10 @@ Factoring.Growth.refl: 86 — Factoring.Verifiable.monotone,
   Factoring.once_certifiableGiven, Factoring.once_graph_necessary,
   Factoring.conditions_stable_formers, Factoring.anchors_interval,
   Factoring.cert_mono_eq_once, Factoring.refuted_verifiable,
-  Factoring.or_needed, Factoring.Term.sound, Factoring.all_full,
-  Factoring.record_all_least_owed, Factoring.owesUnder_const_iff,
-  Factoring.owes_witness_iff, Factoring.monotone_design_iff,
-  Factoring.LiftChain.andScheme_enduringSound,
+  Factoring.or_needed, Factoring.Term.sound, Factoring.Term.ty_eq_foldTy,
+  Factoring.all_full, Factoring.record_all_least_owed,
+  Factoring.owesUnder_const_iff, Factoring.owes_witness_iff,
+  Factoring.monotone_design_iff, Factoring.LiftChain.andScheme_enduringSound,
   Factoring.enduringScheme_imageSound_iff,
   Factoring.oneView_agreement_undetermined, Factoring.divergence_monotone,
   Factoring.divergence_monotone, Effective.characterization
@@ -5435,33 +5477,37 @@ Log.Boundary.UnitNonOverRevealing: 1 — Log.Boundary.representation_flat;
   example Log.Boundary.id_unitNonOverRevealing
 Log.CompactRange.ValidCompact: 1 —
   Log.CompactRange.ValidCompact.prefix_length_le
-Log.Calculus.Lang: 9 — Log.Calculus.FAtom.given_sound,
+Log.Calculus.Lang: 10 — Log.Calculus.FAtom.given_sound,
   Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind,
-  Log.Calculus.blind_den, Log.Calculus.exact_presentation,
-  Log.Calculus.full_endures, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full,
+  Log.Calculus.blind_den, Log.Calculus.FAtom.kind_eq_kindOf,
+  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
   Evidence.standsOnSeeds_verifiable; example
   Effective.Language.codeLang_complete
-Log.Calculus.Lang.fold_fn: 9 — Log.Calculus.FAtom.given_sound,
+Log.Calculus.Lang.fold_fn: 10 — Log.Calculus.FAtom.given_sound,
   Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind,
-  Log.Calculus.blind_den, Log.Calculus.exact_presentation,
-  Log.Calculus.full_endures, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable
-Log.Calculus.Lang.test_dec: 9 — Log.Calculus.FAtom.given_sound,
+  Log.Calculus.blind_den, Log.Calculus.FAtom.kind_eq_kindOf,
+  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
+  Evidence.standsOnSeeds_verifiable
+Log.Calculus.Lang.test_dec: 10 — Log.Calculus.FAtom.given_sound,
   Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind,
-  Log.Calculus.blind_den, Log.Calculus.exact_presentation,
-  Log.Calculus.full_endures, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable
-Log.Calculus.Lang.take_fn: 9 — Log.Calculus.FAtom.given_sound,
+  Log.Calculus.blind_den, Log.Calculus.FAtom.kind_eq_kindOf,
+  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
+  Evidence.standsOnSeeds_verifiable
+Log.Calculus.Lang.take_fn: 10 — Log.Calculus.FAtom.given_sound,
   Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind,
-  Log.Calculus.blind_den, Log.Calculus.exact_presentation,
-  Log.Calculus.full_endures, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable
-Log.Calculus.Lang.len_dec: 9 — Log.Calculus.FAtom.given_sound,
+  Log.Calculus.blind_den, Log.Calculus.FAtom.kind_eq_kindOf,
+  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
+  Evidence.standsOnSeeds_verifiable
+Log.Calculus.Lang.len_dec: 10 — Log.Calculus.FAtom.given_sound,
   Log.Calculus.FAtom.mono_sound, Log.Calculus.blind_kind,
-  Log.Calculus.blind_den, Log.Calculus.exact_presentation,
-  Log.Calculus.full_endures, Evidence.Endures.closed_endures,
-  Evidence.Endures.standsOnSeeds_parts_full, Evidence.standsOnSeeds_verifiable
+  Log.Calculus.blind_den, Log.Calculus.FAtom.kind_eq_kindOf,
+  Log.Calculus.exact_presentation, Log.Calculus.full_endures,
+  Evidence.Endures.closed_endures, Evidence.Endures.standsOnSeeds_parts_full,
+  Evidence.standsOnSeeds_verifiable
 Log.Calculus.Lang.Complete: 1 — Log.Calculus.exact_presentation; example
   Effective.Language.codeLang_complete
 Log.FoldMonoid: 13 — Log.Indexed.isLocalHom_iff_fold,
@@ -5492,10 +5538,14 @@ Log.FoldMonoid.id_right: 13 — Log.Indexed.isLocalHom_iff_fold,
   Log.Window.honestOpener_sound, Log.Window.honestOpener_complete,
   Log.BoundaryIff.foldQuery_answersCompose, Log.BoundaryIff.foldQuery_scheme,
   Log.BoundaryIff.carrier_is_answers, Log.OffImage.windowScheme_not_imageSound
-Factoring.Host: 2 — Factoring.Term.sound, Factoring.all_full
-Factoring.Host.det_sound: 2 — Factoring.Term.sound, Factoring.all_full
-Factoring.Host.given_sound: 2 — Factoring.Term.sound, Factoring.all_full
-Factoring.Host.mono_sound: 2 — Factoring.Term.sound, Factoring.all_full
+Factoring.Host: 3 — Factoring.Term.sound, Factoring.Term.ty_eq_foldTy,
+  Factoring.all_full
+Factoring.Host.det_sound: 3 — Factoring.Term.sound,
+  Factoring.Term.ty_eq_foldTy, Factoring.all_full
+Factoring.Host.given_sound: 3 — Factoring.Term.sound,
+  Factoring.Term.ty_eq_foldTy, Factoring.all_full
+Factoring.Host.mono_sound: 3 — Factoring.Term.sound,
+  Factoring.Term.ty_eq_foldTy, Factoring.all_full
 Factoring.Stratum.Closed: 33 — Factoring.Verifiable.certifiable,
   Factoring.snapshot, Factoring.factoring_forced,
   Factoring.certifiable_iff_det_given_at, Factoring.characterization_cohesive,
@@ -5586,7 +5636,7 @@ Factoring.ReadsLift: 1 — Factoring.forced_of_readsLift
 Factoring.Incl: 5 — Evidence.distance_anti_evidence_of_provenanceThreshold,
   Evidence.classify_rank_monotone, Evidence.owedCount_anti,
   Evidence.inflated_anti, Evidence.accommodated_mono
-Nonempty: 22 — Factoring.cohesive_withCtx_iff,
+Nonempty: 23 — Factoring.cohesive_withCtx_iff,
   Factoring.absenceClaim_not_monotone, Factoring.oracle_cohesive_iff,
   Factoring.cohesive_of_uniform_oracle, Factoring.snapshot_kernel_necessity,
   Factoring.snapshot_eq_iff_kernel_eq, Factoring.binding_of_uniform_snapshot,
@@ -5594,7 +5644,7 @@ Nonempty: 22 — Factoring.cohesive_withCtx_iff,
   Factoring.enduring_le_iff_star_le, Factoring.enduring_eq_iff_star_eq,
   Factoring.no_uniform_soundness_over_bool,
   Factoring.no_uniform_soundness_finite,
-  Factoring.enduringScheme_imageSound_iff,
+  Factoring.enduringScheme_imageSound_iff, Factoring.not_lift_not_monotone,
   Factoring.no_enduring_scheme_for_view_consistency,
   Log.Calculus.exact_presentation, Log.Consistency.extends_of_accepted,
   Effective.NonCertifiable.stuckClaim_not_certifiable,
