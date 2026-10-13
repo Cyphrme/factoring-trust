@@ -2047,13 +2047,20 @@ def counterGrowth : Factoring.Growth ℕ := ⟨(· ≤ ·), Nat.le_refl⟩
 /-- The domain can record the number, and not the bit. -/
 def recNumber : ℕ → ℕ × Bool → ℕ := fun _ ξ => ξ.1
 
-/-- Recording the number gains a claim that recording nothing does not
-    determine. -/
+/-- Recording the number gains a claim: under the design that records it
+    the claim owes no witness, and under the design that records nothing it
+    owes one (`Factoring.record_more_gains`). -/
 example : ∃ φ : ℕ → ℕ × Bool → Prop,
-    Factoring.DeterminedUnder recNumber φ ∧ ¬ Factoring.Determined φ :=
-  ⟨fun _ ξ => ξ.1 = 0,
-    fun w ξ ξ' ho => by simp only [recNumber] at ho; simp only [ho],
-    fun hd => absurd ((hd 0 (0, true) (1, true)).mp rfl) (by decide)⟩
+    ¬ Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth recNumber φ
+      .determination ∧
+    Factoring.OwesUnder Effective.computable (inferInstance : Primcodable ℕ)
+      (inferInstance : Primcodable (ℕ × Bool)) counterGrowth
+      (fun w ξ => (fun _ => ()) (w, recNumber w ξ)) φ .determination :=
+  let ⟨φ, h, hn⟩ := Factoring.record_more_gains (o := fun _ _ => ())
+    (o' := recNumber) (w := 0) (ξ := (0, true)) (ξ' := (1, true)) rfl
+    (by decide)
+  ⟨φ, fun ho => ho h, hn⟩
 
 /-- Under the design that records the number, the claim that it is `0` owes
     nothing. -/
