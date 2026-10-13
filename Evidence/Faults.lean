@@ -23,7 +23,8 @@ other (`collision_not_union_closed`) — so `shadowed` and `equivocal` are
 checked over the whole closure of the roots, never part by part. Every
 other condition here is local, a test over one part's own closure, and for
 those the core, the greatest fault-free sub-list of roots, exists
-(`core`, `core_faultFree`, `core_greatest`). Inflation is read only at the
+(`core`, `core_faultFree`, `core_greatest`). Accommodation endures as the
+evidence record grows (`accommodated_mono`); inflation is read only at the
 presentation's own record.
 -/
 
@@ -134,6 +135,18 @@ def accommodatedPart (builtFrom : Signer → Nat → List Nat) (σ : EvidenceRec
           (builtFrom s i).any fun j =>
             (parts xs).any fun n => defeasiblePart defeasibleStep n && n.id == j
       | .vouch .. => false
+
+/-- **Accommodation endures**: an accommodation on record stays on record
+    as the evidence record grows. -/
+theorem accommodated_mono (builtFrom : Signer → Nat → List Nat) {σ σ' : EvidenceRecord Signer Label}
+    (hg : Incl σ σ') (m : Node Payload)
+    (h : accommodatedPart (Label := Label) defeasibleStep P builtFrom σ m = true) :
+    accommodatedPart (Label := Label) defeasibleStep P builtFrom σ' m = true := by
+  cases m with
+  | ground => simp [accommodatedPart] at h
+  | derived i p xs =>
+    simp only [accommodatedPart, Bool.and_eq_true] at h ⊢
+    exact ⟨h.1, any_persists hg h.2⟩
 
 /-- A finite falsifier list is one coherent decider: emptiness of the
     falsifier list agrees with the existential `refutes` channel it

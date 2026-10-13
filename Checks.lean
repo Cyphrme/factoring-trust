@@ -3358,6 +3358,19 @@ info: 'Evidence.core_faultFree' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.core_faultFree
 
 /--
+info: @Evidence.accommodated_mono : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
+  (P : Evidence.Policy Signer) (builtFrom : Signer → ℕ → List ℕ) {σ σ' : Evidence.EvidenceRecord Signer Label},
+  Factoring.Incl σ σ' →
+    ∀ (m : Evidence.Node Payload),
+      Evidence.accommodatedPart defeasibleStep P builtFrom σ m = true →
+        Evidence.accommodatedPart defeasibleStep P builtFrom σ' m = true
+---
+info: 'Evidence.accommodated_mono' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.accommodated_mono
+
+/--
 info: Evidence.collision_not_union_closed : Evidence.shadowed [Evidence.Node.ground 1 true] = false ∧
   Evidence.shadowed [Evidence.Node.derived 1 false []] = false ∧
     Evidence.shadowed [Evidence.Node.ground 1 true, Evidence.Node.derived 1 false []] = true
@@ -4248,6 +4261,7 @@ flagship_role Evidence.strikes_or_contradicts «theorem»
 flagship_role Evidence.identified_no_naming_fault «theorem»
 flagship_role Evidence.core_greatest «theorem»
 flagship_role Evidence.core_faultFree «theorem»
+flagship_role Evidence.accommodated_mono «theorem»
 flagship_role Evidence.collision_not_union_closed «theorem»
 flagship_role Evidence.Trace.parts_eq «theorem»
 flagship_role Evidence.Trace.closeStep_eq «theorem»
