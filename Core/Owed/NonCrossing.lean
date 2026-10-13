@@ -1092,11 +1092,12 @@ theorem verdict_laws_iff_image (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
 /-- **The factoring is forced.** At every fully admissible instance, any
     assignment `τ'` of owed conditions to claims that represents the
     verdicts, a claim verifying at a setting exactly when it owes nothing
-    live there, is the trust owed: the model's verdicts are local
-    (`verdictAt_local`, admissible by `Setting.premises_of_full`), so
+    live there, is the trust owed: the verdicts, read through the setting a
+    set of limitations collapses to, are such a representation, and
     locality's uniqueness (`Local.represents_unique`) makes `τ'` the failure
-    at the setting where only `k` is live, and `owes_iff_only_fails` reads
-    the trust owed off the same setting. So the
+    at the setting where only `k` is live (admissible, by
+    `Setting.premises_of_full`); `owes_iff_only_fails` reads the trust owed
+    off the same setting. So the
     three conditions are the only classes whose meets give the verdicts at
     the model's settings. -/
 theorem verdictAt_forced (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
