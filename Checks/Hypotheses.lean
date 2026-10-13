@@ -253,6 +253,17 @@ def pairingProblem (env : Environment) (subject : String) (c : Class) :
   | .discharged d => check d .realization
   | _ => none
 
+/-- The necessity converse's violations: each flagship of role
+    `necessity`, among `tags`, that no `necessary` class among `classes`
+    names. Stated over arbitrary inputs so that `Checks.lean`'s negative
+    test can exercise it. -/
+def unpairedNecessity (classes : Array Class) (tags : Array Tag) :
+    Array String :=
+  let witnesses := classes.filterMap fun | .necessary d => some d | _ => none
+  (tags.filter fun t => t.role == .necessity && !witnesses.contains t.name).map
+    fun t =>
+      s!"{t.name} has role necessity but no entry pairs it with a premise"
+
 /-- The Prop hypotheses of `f`'s statement, by binder name. -/
 def propBinders (f : Name) : MetaM (Array Name) := do
   let some ci := (← getEnv).find? f | return #[]
@@ -381,12 +392,9 @@ elab "#hypothesis_scan" : command => do
     if let some q := pairingProblem env subject p.cls then
       throwError q
   -- a necessity witness is one some entry pairs with a premise
-  let witnesses := (regs.map (·.cls) ++ (premises env).map (·.cls)).filterMap
-    fun | .necessary d => some d | _ => none
-  for t in Checks.Tags.tags env do
-    if t.role == .necessity && !witnesses.contains t.name then
-      throwError s!"#hypothesis_scan: {t.name} has role necessity but no \
-        entry pairs it with a premise"
+  if let some m := (unpairedNecessity (regs.map (·.cls) ++
+      (premises env).map (·.cls)) (Checks.Tags.tags env))[0]? then
+    throwError s!"#hypothesis_scan: {m}"
   -- the scan itself
   let mut carriers : Std.HashMap Name (Array Name) := {}
   for f in flg do

@@ -5470,7 +5470,12 @@ an existential apart, which every corollary may. `smuggled` and `honest`
 both read Endurance (`Verifiable.monotone`): registered a corollary of an
 unregistered helper that charges nothing, `smuggled` carries Endurance in
 past its `corollaryOf`, and the check names it; registered a corollary of
-`Verifiable.monotone`, `honest` passes. -/
+`Verifiable.monotone`, `honest` passes. The hypothesis registry's two
+pairing gates are applied the same way: a `necessary` entry naming a
+declaration that is no pinned flagship (`low`), and one naming a pinned
+flagship of the wrong role (`Factoring.writeOnce_iff`, a corollary), are
+each refused by `pairingProblem`; and a flagship given role `necessity`
+that no entry pairs with a premise is refused by `unpairedNecessity`. -/
 
 namespace Checks.GateTests
 
@@ -5538,5 +5543,31 @@ run_cmd do
   match a, b with
   | .ok a, .ok b => Lean.logInfo m!"{a.toList} / {b.toList}"
   | _, _ => Lean.logError "overcharged: a traversal failed"
+
+/--
+info: [some (register_hypothesis T names Checks.GateTests.low, which is not
+  a pinned flagship),
+ some (register_hypothesis T is paired with Factoring.writeOnce_iff, whose
+  role is corollary, not necessity)]
+-/
+#guard_msgs (whitespace := lax) in
+run_cmd do
+  let env ← Lean.getEnv
+  let subject := "register_hypothesis T"
+  let a := Checks.Hypotheses.pairingProblem env subject (.necessary ``low)
+  let b := Checks.Hypotheses.pairingProblem env subject
+    (.necessary ``Factoring.writeOnce_iff)
+  Lean.logInfo m!"{[a, b]}"
+
+/--
+info: [Checks.GateTests.low has role necessity but no entry pairs it with a
+  premise]
+-/
+#guard_msgs (whitespace := lax) in
+run_cmd do
+  let tags : Array Tag := #[{ name := ``low, role := .necessity },
+    { name := ``high, role := .necessity }]
+  let v := Checks.Hypotheses.unpairedNecessity #[.necessary ``high] tags
+  Lean.logInfo m!"{v.toList}"
 
 end Checks.GateTests
