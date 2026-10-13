@@ -1096,6 +1096,19 @@ info: 'Factoring.record_more_keeps' does not depend on any axioms
 #flagship Factoring.record_more_keeps
 
 /--
+info: @Factoring.record_more_keeps_certifiable : ∀ {R X D D' : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eD : S.Enc D} {eD' : S.Enc D'} {o : R → X → D} {o' : R → X → D'} (f : R × D' → D),
+      S.Fn (S.prod eR eD') eD f →
+        (∀ (w : R) (ξ : X), o w ξ = f (w, o' w ξ)) →
+          ∀ {φ : R → X → Prop}, Factoring.CertifiableUnder S eR eD o φ → Factoring.CertifiableUnder S eR eD' o' φ
+---
+info: 'Factoring.record_more_keeps_certifiable' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.record_more_keeps_certifiable
+
+/--
 info: @Factoring.record_more_gains : ∀ {R X D D' : Type} {o : R → X → D} {o' : R → X → D'} {w : R} {ξ ξ' : X},
   o w ξ = o w ξ' → o' w ξ ≠ o' w ξ' → ∃ φ, Factoring.DeterminedUnder o' φ ∧ ¬Factoring.DeterminedUnder o φ
 ---
@@ -4257,6 +4270,7 @@ flagship_role Factoring.prefix_commitment_binds realization
 flagship_role Factoring.prefix_cohesive_iff_binding «theorem»
 flagship_role Log.idCommitment realization
 flagship_role Factoring.record_more_keeps «theorem»
+flagship_role Factoring.record_more_keeps_certifiable «theorem»
 flagship_role Factoring.record_more_gains «theorem»
 flagship_role Factoring.certifiableUnder_iff_given «theorem»
 flagship_role Factoring.certifiable_iff_det_given_at «theorem»

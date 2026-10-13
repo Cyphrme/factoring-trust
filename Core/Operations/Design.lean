@@ -24,7 +24,8 @@ claim needs is the same under every design.
 
 * `record_more_keeps`: if what one design records is a function of the
   record and of what a second records, every claim the first determines,
-  the second determines.
+  the second determines. `record_more_keeps_certifiable` is its
+  certifiability half, when that function is admissible in a closed stratum.
 * `record_more_gains`: a design that tells apart two contexts at a record
   where another does not determines a claim the other does not.
 * `certifiableUnder_iff_given`: over a design admissible in the stratum, a
@@ -110,6 +111,21 @@ theorem record_more_keeps {o : R → X → D} {o' : R → X → D'} (f : R × D'
     (hf : ∀ w ξ, o w ξ = f (w, o' w ξ)) {φ : R → X → Prop} (h : DeterminedUnder o φ) :
     DeterminedUnder o' φ :=
   fun w ξ ξ' ho => h w ξ ξ' (by rw [hf, hf, ho])
+
+/-- **Recording more keeps certifiability.** If what `o` records is a function
+    `f`, admissible in the closed stratum `S`, of the record and of what `o'`
+    records, every claim certifiable under `o` is certifiable under `o'`: the
+    checker reads `(w, f (w, o' w ξ))` off the finer designed record. -/
+theorem record_more_keeps_certifiable (hS : S.Closed) {eR : S.Enc R} {eD : S.Enc D}
+    {eD' : S.Enc D'} {o : R → X → D} {o' : R → X → D'} (f : R × D' → D)
+    (hfS : S.Fn (S.prod eR eD') eD f) (hf : ∀ w ξ, o w ξ = f (w, o' w ξ))
+    {φ : R → X → Prop} (h : CertifiableUnder S eR eD o φ) :
+    CertifiableUnder S eR eD' o' φ := by
+  obtain ⟨W, eW, Chk, hChk, hφ⟩ := h
+  refine ⟨W, eW, fun p t => Chk (p.1, f p) t, ?_, fun w ξ => (hφ w ξ).trans (by rw [hf])⟩
+  exact hS.dec_comp (f := fun q : (R × D') × W => ((q.1.1, f q.1), q.2)) hChk
+    (hS.fn_pair (hS.fn_pair (hS.fn_comp hS.fn_fst hS.fn_fst) (hS.fn_comp hfS hS.fn_fst))
+      hS.fn_snd)
 
 /-- **Recording more can gain determination.** If `o'` tells apart two contexts
     at a record where `o` does not, the claim that `o'` records what it records
