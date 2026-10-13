@@ -1047,7 +1047,8 @@ section Nonvacuity
 /-- The witness closure: a single derived node closing directly onto the
     genesis seed — the neutral core's own instance of the base-bounded
     `StandsOnSeeds` shape `Evidence.SuretyLite` also exhibits, so the core's
-    witnesses here do not depend on that instance package. -/
+    witnesses here and in `Evidence.Realization` do not depend on that
+    instance package. -/
 def wNode : Node Unit := .derived 1 () [Node.ground 0 true]
 
 def wPolicy : Policy Unit := ⟨fun _ => true, fun _ => true⟩

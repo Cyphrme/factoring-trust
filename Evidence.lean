@@ -8,6 +8,7 @@ import Evidence.Partition
 import Evidence.Grounding
 import Evidence.Premises
 import Evidence.Faults
+import Evidence.Realization
 import Evidence.SuretyLite
 import Evidence.Grades
 import Evidence.SelfInstance
@@ -64,12 +65,13 @@ channel between labels (`refutes`), with, for the faults, the domain's
 step check (`entails`), the grades a presentation asserts (`asserted`)
 and what each corroboration read (`builtFrom`). It
 chooses inclusion growth for the evidence record (`Factoring.inclGrowth`),
-so nothing recorded is erased. It forces that the
+so nothing recorded is erased, and it also reads logs by prefix, where an
+artifact is realized as logs (`Evidence.Realization`). It forces that the
 seeds stay open under every evidence record and every policy
 (`seeds_least`), the conditions under which a list of roots comes to stand
-on its seeds (`attainable_iff`), and that whether a part is closed is not
-fixed by the evidence record while the part is the context
-(`closedClaim_not_determined`). Everything else is parts 1 to 5, read there.
+on its seeds (`attainable_iff`), and that the open surface is not a function of the build
+record (`openSurface_not_function_of_record`). Everything else is parts 1 to
+5, read there.
 
 * **The records** are evidence records (`EvidenceRecord`): signed
   corroborations and vouches.
@@ -158,6 +160,9 @@ the model's own condition, which closure meets (`closedClaim_monotone`).
   shadowed, equivocal, unentailed, inflated and accommodated, and the core,
   the greatest fault-free sub-list of roots for the per-part ones among
   them.
+* `Evidence.Realization` — an artifact's parts as logs of the list model,
+  and what a log determines of the open surface
+  (`openSurface_not_function_of_record`, `openSurface_of_linRecord`).
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace`, `Evidence.Endures` — the domains (below).
 * `Evidence.Closure` — a closure is one claim: each part's own content and,
@@ -181,7 +186,7 @@ closed node; a `StandsOnSeeds` closure through a seed; a defeated
 them as `w1_closed_artifact`, `w2_base_bounded_standsOnSeeds`,
 `w3_defeated_standsOnSeeds` and `w4_no_vouchers_no_standsOnSeeds`.
 The parametrization itself — the section variables threaded through
-`Evidence.Classify`/`Evidence.Accounting` — IS
+`Evidence.Classify`/`Evidence.Accounting`/`Evidence.Realization` — IS
 the plug-in point; a domain is a module that opens these definitions at
 concrete types rather than a separate bundling structure. The domains:
 `Evidence.SuretyLite`, the surety ceiling; `Evidence.Grades`, the paper's own

@@ -3406,6 +3406,29 @@ info: 'Evidence.closed_iff_owes_nothing' depends on axioms: [propext, Quot.sound
 #flagship Evidence.closed_iff_owes_nothing
 
 /--
+info: @Evidence.linRealization : {Payload : Type} →
+  [DecidableEq Payload] → (a : Evidence.Node Payload) → Evidence.RecordRealization Payload (Evidence.Node Payload) a
+---
+info: 'Evidence.linRealization' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.linRealization
+
+/--
+info: @Evidence.openSurface_of_linRecord : ∀ {Payload : Type} [inst : DecidableEq Payload] {Label Signer : Type}
+  [inst_1 : DecidableEq Label] (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
+  (P : Evidence.Policy Signer) (σ : Evidence.EvidenceRecord Signer Label),
+  ∃ F,
+    ∀ (a : Evidence.Node Payload),
+      a.seed? = false →
+        Evidence.openSurface wellFormed labelOf closureOk P σ [a] = F ((Evidence.linRealization a).recordOf a)
+---
+info: 'Evidence.openSurface_of_linRecord' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.openSurface_of_linRecord
+
+/--
 info: Evidence.SelfInstance.grades_machineOnly : Evidence.Grades.verdicts Evidence.Grades.machineOnly
     Evidence.SelfInstance.claims =
   List.map (fun c ↦ Evidence.Grades.Grade.bucket false c.2) Evidence.SelfInstance.claims
@@ -4638,6 +4661,8 @@ flagship_role Evidence.seeds_least «theorem»
 flagship_role Evidence.owedCount_anti «theorem»
 flagship_role Evidence.owedCount_eq_zero_iff «theorem»
 flagship_role Evidence.closed_iff_owes_nothing «theorem»
+flagship_role Evidence.linRealization «theorem»
+flagship_role Evidence.openSurface_of_linRecord «theorem»
 flagship_role Evidence.SelfInstance.grades_machineOnly domain
 flagship_role Evidence.SelfInstance.grades_readerAdmitting domain
 flagship_role Evidence.Endures.closed_endures «theorem»
