@@ -3,6 +3,13 @@ import Effective.NonCertifiable
 /-!
 # Effective.Pins — the voucher's repair is the record pin, anchor by anchor
 
+**Rank: structures (3), the computable stratum.** It reads the maps' exits
+(`Core.Maps.Exits`: the repairs, the as-of restriction and uniform pins) and
+the halting build (`Effective.NonCertifiable`), and contributes
+realizations at the computable stratum: the pin repairs certifiability at
+every anchor, and the repair is not uniform. The voucher is the party owed
+for certifiability.
+
 The witness and the watcher are repaired by pinning a coordinate of the
 claim, and the repair is uniform (`Factoring.UniformPin`): the claim read
 over every value of the pinned coordinate at once stays in the class. At the

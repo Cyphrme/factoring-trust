@@ -3,7 +3,15 @@ import Log.ListModel
 import Mathlib.Computability.Halting
 
 /-!
-# Computable — the characterization at the computable stratum
+# Effective.Computable — the characterization at the computable stratum
+
+**Rank: structures (3), the computable stratum.** It reads the foundation's
+model and characterization (`Core.Foundation.Model`,
+`Core.Foundation.Characterization`) and the representation's lines
+(`Core.Foundation.Representation`), and contributes the stratum itself and
+the instances of the foundation's theorems at it: `computable` is a
+`Factoring.Stratum`, `computable_closed` its closure, and
+`characterization` the characterization over a commitment there.
 
 `Core`'s results read at Turing computability: every hypothesis that a map
 or a verifier predicate is admissible is a posited `Computable` or
@@ -21,20 +29,22 @@ classical/noncomputable source.
 
 ## The computable stratum is an instance of `Factoring.Stratum`
 
-`computable` below is the stratum with `Primcodable` encodings, `ComputablePred`
-verifiers, and `Computable` maps, and `computable_closed` is its closure. The
-biconditionals are then `Core`'s theorems at this instance: `characterization`
-is `Factoring.characterization` at this stratum, over any record type and any
+`computable` below is the stratum with `Primcodable` encodings,
+`ComputablePred` verifiers, and `Computable` maps, and `computable_closed`
+is its closure. The biconditionals are then `Core`'s theorems at this
+instance: `characterization` is `Factoring.characterization`
+(`Core.Given.Deployed`) at this stratum, over any record type and any
 reflexive growth, inclusion as much as prefix, and the snapshot form is
-`Factoring.snapshot` at this stratum. `Factoring.Verifiable.certifiable` gives the
-certifiability trilemma's pick-two impossibility
+`Factoring.snapshot` at this stratum. `Factoring.Verifiable.certifiable`
+gives the certifiability trilemma's pick-two impossibility
 (`certifiability_trilemma_impossibility`).
 
 ## The factoring is canonical
 
 The factoring is canonical at this stratum as at any: of a claim's four
 verification questions, snapshot or enduring, at the oracle or at a closed
-stratum, `non_crossing`'s hidden lines answer each by the three conditions,
+stratum, the representation theorem's hidden lines (`non_crossing`) answer
+each by the three conditions,
 and `Factoring.unique_fibred` shows that any factoring into a condition on
 the claim, one on the power asked only of claims meeting it, and one on
 growth, each vacuous where its part is trivial, has those same factors;
@@ -56,16 +66,16 @@ instance.
 
 ## The snapshot-only leg: raw `Comm` equality, not `VC`
 
-The anchor construction's verifier checks `Γ.VC`; the snapshot leg is the same
-construction at the discrete growth (`Factoring.eqCommitment`), whose extension check
-is **raw equality** of committed values, since a snapshot verifier commits to *this*
-record, not one reached from an earlier one via monotonicity. At a general
-stratum that equality needs its own hypothesis, the extension check decided
-at the discrete commitment (`Core.Given.Signature`). At the computable
-stratum it is discharged: equality on any `[Primcodable Comm]` type is
-`PrimrecRel` by Mathlib's encode-then-compare construction (`Primrec.eq`),
-with no case analysis on `Comm`, so the snapshot form here needs no
-`Comm`-equality hypothesis.
+The anchor construction's verifier checks `Γ.VC`; the snapshot leg is the
+same construction at the discrete growth (`Factoring.eqCommitment`), whose
+extension check is **raw equality** of committed values, since a snapshot
+verifier commits to *this* record, not one reached from an earlier one via
+monotonicity. At a general stratum that equality needs its own hypothesis,
+the premise of admissibility that equality of committed values is decided
+(`Core.Given.Signature`). At the computable stratum it is discharged:
+equality on any `[Primcodable Comm]` type is `PrimrecRel` by Mathlib's
+encode-then-compare construction (`Primrec.eq`), with no case analysis on
+`Comm`, so the snapshot form here needs no `Comm`-equality hypothesis.
 -/
 
 namespace Effective

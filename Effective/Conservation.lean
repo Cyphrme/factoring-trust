@@ -3,6 +3,12 @@ import Effective.Computable
 /-!
 # Effective.Conservation — the certifiability clause of Conservation
 
+**Rank: structures (3), the computable stratum.** It reads the maps'
+Conservation (`Core.Maps.Reindex`) and its running example
+(`Core.Maps.AtTheLog`), and contributes a realization: Conservation's
+certifiability clause, which holds at a closed stratum given the maps'
+computability, is met by the computable stratum's own erasure and embedding.
+
 Conservation says a neutral extension neither cures nor creates the trust a
 claim owes. `Core.Maps.AtTheLog` states the extension as the coproduct
 alphabet `EntryR ⊕ New` and the neutral move as the erasure pullback

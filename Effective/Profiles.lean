@@ -8,37 +8,43 @@ import Mathlib.Tactic.DeriveFintype
 /-!
 # Effective.Profiles — the cube of profiles, realized at the computable stratum
 
-A claim's profile is three bits: determined, certifiable given the context,
-monotone (`Factoring.Profile`). Part 3 states the connective rule over it,
-sound at every stratum (`Factoring.Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`).
-This module takes the cube to the computable stratum and shows that it is
-the right index: every one of its eight points occurs, the rule cannot be
-improved, and no rule from the parts' profiles is exact.
+**Rank: structures (3), the computable stratum.** A claim's profile is three
+bits: determined, certifiable given the context, monotone
+(`Factoring.Profile`), the complement of the trust owed. This module reads
+the foundation's representation (`Core.Foundation.Representation`: the eight
+settings, the local vectors, faithfulness, rank three), the maps' formers and
+calculus (`Core.Maps.Formers`, `Core.Maps.Calculus`: the connective rule over
+profiles, sound at every stratum by `Factoring.Profile.Holds.and`,
+`Profile.Holds.or` and `Profile.Holds.not`, and the ◆ rule) and the log's
+instance of them (`Log.ListModel`, `Log.Calculus`), and takes the cube to the
+computable stratum. It contributes what no lower rank gives: the cube is
+realized, so it is the right index, and the formers' laws are exact there.
 
-## What this part forces, and what it takes as given
+## What this module takes as given, and what it contributes
 
-Nothing here is a new component of the model. The part takes the computable
+Nothing here is a new component of the model. It takes the computable
 stratum as the setting's value, an alphabet that can name programs
-(`Denumerable Entry`) and two contexts, and reads part 4's statements there.
-What it adds is the image of the representation. All eight profiles occur
-(`cube_realized`; at the contexts `Bool × Bool`, `cube_realized_pair`), so
-the verdict vectors are exactly the local vectors (`completeness`) and none
-of the three conditions can be dropped. With
-part 4's faithfulness (`Factoring.verdicts_iff_profile`) the profile, whose
-complement is the trust owed, is a minimal sufficient statistic of
+(`Denumerable Entry`) and two contexts, and reads the foundation's
+statements there. What it adds is the image of the representation. All
+eight profiles occur (`cube_realized`; at the contexts `Bool × Bool`,
+`cube_realized_pair`), so the verdict vectors are exactly the local vectors
+(`completeness`) and none of the three conditions can be dropped. With the
+foundation's faithfulness (`Factoring.verdicts_iff_profile`) the profile,
+whose complement is the trust owed, is a minimal sufficient statistic of
 verification (`profile_minimal_sufficient`), and the lines of the
 representation theorem (`non_crossing`) are the complete theory of a
-claim's verdicts (`verdicts_complete`).
+claim's verdicts (`verdicts_complete`, a corollary of the laws as the image,
+`Factoring.verdict_laws_iff_image`).
 
 ## Certifiability is derived
 
 Certifiability over the record alone is not a fourth coordinate. At the
 computable stratum it is determination and certifiability given the context
-(`cert_iff_det_given`, part 3's `Factoring.certifiable_iff_det_given_at` at
-`computable_closed`). So the image of the cube under
-`(d, g, m) ↦ (d, d ∧ g, m)` is exactly the six triples of determination,
-certifiability and monotonicity a claim can have, those whose certifiability
-bit implies its determination bit.
+(`cert_iff_det_given`, the foundation's
+`Factoring.certifiable_iff_det_given_at` at `computable_closed`). So the
+image of the cube under `(d, g, m) ↦ (d, d ∧ g, m)` is exactly the six
+triples of determination, certifiability and monotonicity a claim can have,
+those whose certifiability bit implies its determination bit.
 
 ## Eight base claims
 
@@ -84,13 +90,26 @@ Every profile above the meet occurs too: the profiles of `φ ∧ ψ`, and of
 regions of records keyed by the first entry. The images of ◆ and `¬` are
 exact too (`once_realized_iff`, `not_realized_iff`): ◆ of a monotone claim
 is itself, and a claim monotone with a monotone negation reads the context
-alone.
-No rule from the parts' profiles is exact (`no_exact_profile_rule`): "the context is
-`true`" and its negation share a profile, yet conjoined with the first they
-differ in determination. The same holds of the three conditions with
-certifiability over the record, at every stratum and context
-(`Factoring.no_exact_rule`), and negation is exact once the summary carries
-its negation's two bits (`Factoring.exact_not_rule`).
+alone. So each former's law is exact as its image; what is never exact is a
+rule from the parts' profiles.
+
+No rule from the parts' profiles is exact (`no_exact_profile_rule`, a
+corollary of the calculus's own limit, `Log.Calculus.no_exact_profile_rule`,
+read at the computable stratum): "the context is `true`" and its negation
+share a profile, yet conjoined with the first they differ in determination.
+The same holds of the three conditions with certifiability over the record,
+at every stratum and context (`Factoring.no_exact_rule`), and negation is
+exact once the summary carries its negation's two bits
+(`Factoring.exact_not_rule`).
+
+## Instances
+
+The module ends with instances at `Entry := ℕ`: presence claims whose
+conjunction keeps its profile, and the profiles of claims over `ℕ`; and the
+least design at the computable stratum, a counter record with a context of a
+number the domain can record and a bit it cannot, where recording the number
+gains a claim and the witness for what the domain cannot record is
+irreducible (the maps' `Factoring.record_more_gains` and `OwesUnder`).
 -/
 
 namespace Effective.Profiles
@@ -106,8 +125,9 @@ open Effective.Connectives (certifiable_or certifiable_comp certifiable_of_compu
 /-! ## Certifiability is determination and certifiability given the context -/
 
 /-- **Certifiable from the record is determination together with
-    certifiability given the context, at the computable stratum**: part 3's
-    `Factoring.certifiable_iff_det_given_at` at `computable_closed`. -/
+    certifiability given the context, at the computable stratum**: the
+    foundation's `Factoring.certifiable_iff_det_given_at` at
+    `computable_closed`. -/
 theorem cert_iff_det_given {R X : Type} [Primcodable R] [Primcodable X]
     {φ : R → X → Prop} :
     Certifiable computable (inferInstance : Primcodable R) φ ↔
@@ -1178,7 +1198,7 @@ has and `a` lacks (`onceTail`): ◆ sees only the first records, so the tail
 costs nothing; the thinning is what breaks monotonicity. -/
 
 /-- ◆ keeps certifiability given the context at the log, at the computable
-    stratum: part 3's `Factoring.once_certifiableGiven`, whose hypothesis,
+    stratum: the maps' `Factoring.once_certifiableGiven`, whose hypothesis,
     the certifiable graph of prefix growth, the log meets
     (`Effective.NormalForm.prefix_graph_certifiable`). -/
 theorem once_given {E C : Type} [Primcodable E] [Primcodable C] {φ : Claim E C}

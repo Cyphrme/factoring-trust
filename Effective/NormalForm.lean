@@ -3,18 +3,26 @@ import Effective.Computable
 /-!
 # Effective.NormalForm — ◆ of a certifiable claim at the log and the evidence record
 
-At a closed stratum where the closure of growth has a certifiable graph, a
-claim is certifiable and monotone exactly when it is ◆ of a certifiable
-claim (`Factoring.cert_mono_eq_once`). This module reads that at the
-computable stratum over its two growths.
+**Rank: structures (3), the computable stratum.** It reads the maps' exits
+(`Core.Maps.Exits`: ◆ and `Factoring.cert_mono_eq_once`) and contributes
+their reading at the computable stratum over its two growths. The only fact
+each needs beyond that theorem is that the closure of growth has a
+certifiable graph: for the prefix order at the log
+(`prefix_graph_certifiable`) and for inclusion at the evidence record
+(`incl_graph_certifiable`), a realization of the premise.
 
-* **At the log** (`log_cert_mono_eq_once`): a claim is certifiable and
-  monotone exactly when it is ◆ of a certifiable set of anchors `A`: some
-  prefix of the record is an anchor.
+At a closed stratum where the closure of growth has a certifiable graph, a
+claim is certifiable from the record and monotone exactly when it is ◆ of a
+claim certifiable from the record (`Factoring.cert_mono_eq_once`). This
+module reads that at the computable stratum over its two growths.
+
+* **At the log** (`log_cert_mono_eq_once`): a claim is certifiable from the
+  record and monotone exactly when it is ◆ of a set of anchors `A`
+  certifiable from the record: some prefix of the record is an anchor.
 * **At the evidence record** (`incl_cert_mono_eq_once`): a claim is
-  certifiable and monotone under inclusion exactly when it is ◆ of a
-  certifiable family of finite fact sets: every fact of some member is
-  present.
+  certifiable from the record and monotone under inclusion exactly when it
+  is ◆ of a family of finite fact sets certifiable from the record: every
+  fact of some member is present.
 -/
 
 namespace Effective.NormalForm
@@ -84,7 +92,11 @@ theorem incl_graph_certifiable [Primcodable E] :
 
 end Incl
 
-/-- **◆ of a certifiable claim, at the log, computable stratum.** -/
+/-- **◆ of a certifiable claim, at the log, computable stratum.** A claim is
+    certifiable from the record and monotone along prefix growth exactly
+    when it is ◆ of a claim certifiable from the record: `cert_mono_eq_once`
+    (`Core.Maps.Exits`) with the prefix order's certifiable graph
+    (`prefix_graph_certifiable`). -/
 theorem log_cert_mono_eq_once {Entry X : Type} [Primcodable Entry] (φ : Record Entry → X → Prop) :
     (Certifiable computable (inferInstance : Primcodable (Record Entry)) φ ∧
         Monotone (prefixGrowth Entry) φ) ↔
@@ -94,7 +106,9 @@ theorem log_cert_mono_eq_once {Entry X : Type} [Primcodable Entry] (φ : Record 
   cert_mono_eq_once computable_closed prefix_graph_certifiable φ
 
 /-- **◆ of a certifiable claim, at the evidence record, computable
-    stratum.** -/
+    stratum.** The same reading under inclusion, the growth of the evidence
+    record: `cert_mono_eq_once` with the certifiable graph of inclusion
+    (`incl_graph_certifiable`). -/
 theorem incl_cert_mono_eq_once {E X : Type} [Primcodable E] (φ : Record E → X → Prop) :
     (Certifiable computable (inferInstance : Primcodable (Record E)) φ ∧
         Monotone (inclGrowth E) φ) ↔

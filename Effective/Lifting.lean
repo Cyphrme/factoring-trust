@@ -4,6 +4,15 @@ import Core
 /-!
 # Effective.Lifting — computable certifiability, invariant on the factoring
 
+**Rank: structures (3), the computable stratum.** It reads the maps' Image
+(`Core.Maps.Image`: the lift as an existential image, read by a verifier
+exactly when it is complete and image-sound) and the halting build of
+`Effective.NonCertifiable`, and contributes Image at the computable stratum:
+the realization that computable certifiability is preserved and reflected by
+the lift (`lift_snapshot_scheme_iff`), with a necessity half, a claim no
+checker certifies stays so under every computable injective lift
+(`stuck_lift_not_certifiable`).
+
 `Core.Maps.Image`'s `lift` carries a claim `ψ`, settled over one record
 alphabet, into a second alphabet through a carrier `embed` and a commitment
 `CA`. This module shows that computable certifiability, over any `Primcodable`
@@ -58,8 +67,8 @@ is inverted.
 Reflection (`certifiable_of_lift`, and at scheme level
 `certifiable_of_lift_snapshot_scheme`) needs both **computability** (to build
 a checker for `ψ` by composing the lift's checker with the computable map
-`wA ↦ [embed (CA wA)]`) and **injectivity** (`Factoring.
-lift_single`), against two separate failures. A non-injective `CA` shares
+`wA ↦ [embed (CA wA)]`) and **injectivity** (`Factoring.lift_single`),
+against two separate failures. A non-injective `CA` shares
 `[embed (CA wA)]`'s commitment with every other A record `CA` maps there; a
 non-injective `embed` makes that same entry name other commitments besides
 `CA wA`'s. Either failure keeps the restriction from reading back as `ψ wA`

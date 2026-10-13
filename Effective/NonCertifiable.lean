@@ -4,6 +4,14 @@ import Mathlib.Computability.PartrecCode
 /-!
 # Effective.NonCertifiable — determined claims no computable checker decides
 
+**Rank: structures (3), the computable stratum.** It reads the foundation's
+conditions (`Core.Foundation.Model`: `Determined`, `Certifiable`,
+`Monotone`) and the certifiability trilemma of `Effective.Computable`, and
+contributes the halting build: the realizations of the profiles that are
+determined and not certifiable, the witnesses on which the cube's
+certifiability bit is independent (`Effective.Profiles`) and which carry the
+Gödel-shaped limit of the stratum (`no_sound_complete_prover`).
+
 The profiles that are determined and not certifiable, monotone or not, need
 witnesses, and their cited witness, generator degeneracy, is not a `Claim` the
 development models, so it cannot supply them. This module

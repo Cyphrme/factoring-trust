@@ -4,7 +4,17 @@ import Effective.Profiles
 import Log.Calculus
 
 /-!
-# Language — a language of the computable stratum
+# Effective.Language — a language of the computable stratum
+
+**Rank: structures (3), the computable stratum.** It reads the maps'
+calculus (`Core.Maps.Calculus`: terms typed from their atoms' form, sound,
+the ◆ rule best), the log's fold host (`Log.Calculus`) and the cube
+(`Effective.Profiles`), and contributes the calculus's image at the
+computable stratum: a deep-embedded language, a complete one at which every
+claim is typed exactly, the class equation, and the forcing of the typing
+(`typing_least`, `atom_form_best`, `owesNothing_forced`). The class equation
+and the forcing are theorems; the completeness of `codeLang` is a
+realization of the exactness of the typing.
 
 `Log.Calculus` reads the C bit off an atom's form: an atom written in the
 stratum's language (`Log.Calculus.Lang`) earns it, and the language proves
@@ -40,6 +50,12 @@ calculated type and is sound can therefore pass nothing short of full
 typing is forced: rules sound on every claim induce a typing no higher than
 the calculated type (`typing_least`, `typing_least_eq`), and a type read off
 an atom's form and sound is no higher than the form's (`atom_form_best`).
+
+The forcing of the typing needs, for each of the eight forms an atom can
+take, an atom of that form whose claim has exactly the form's calculated
+type. The complete language supplies the ones written in it; the raw ones
+are built on the halting problem (`stuckFirst`, `stuckLast`, `bitOrStuck`,
+`alwaysTrue`, and the program atoms of `program_whole` and `program_bit`).
 
 Two examples are written in it, and their types are calculated, not
 proved: "some entry is `e₀`" is ◆ of the last entry's
