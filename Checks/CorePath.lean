@@ -23,10 +23,9 @@ the import closure of the headline within the project's libraries
 * every foundation module is in the closure or is the running example, so
   the foundation holds nothing the headline does not rest on.
 
-Modules are placed by `Checks.Tags.destination`, which is the module itself
-now that the tree is in place. The message it prints when it passes lists
-the core path in import order, so the pinned message beside the front
-matter's paragraph is the list itself.
+A module's rank is read off its path (`Checks.Tags.moduleRank`). The
+message it prints when it passes lists the core path in import order, so
+the pinned message beside the front matter's paragraph is the list itself.
 -/
 
 namespace Checks.CorePath
@@ -74,19 +73,16 @@ def projectClosure (env : Environment) (starts : Array Name) : Array Name :=
 elab "#core_path_guard" : command => do
   let env ← getEnv
   let mods := env.header.moduleNames
-  let at_ (d : Name) := mods.filter (destination · == d)
-  let heads := at_ headline
-  if heads.isEmpty then
-    throwError "core_path_guard: no module is, or moves to, {headline}"
+  unless mods.contains headline do
+    throwError "core_path_guard: {headline} is not imported here"
   let foundation := mods.filter (moduleRank · == some .foundation)
-  let core := projectClosure env heads
-  let ex := at_ runningExample
+  let core := projectClosure env #[headline]
+  let ex := mods.filter (· == runningExample)
   let place (m : Name) : String :=
     let r := match moduleRank m with
       | some r => toString r
       | none => "no rank"
-    if destination m == m then s!"{m} ({r})"
-    else s!"{m} (moving to {destination m}, {r})"
+    s!"{m} ({r})"
   let mut problems : Array String := #[]
   for m in core do
     unless foundation.contains m do

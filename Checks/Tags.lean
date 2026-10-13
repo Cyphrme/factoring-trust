@@ -26,15 +26,6 @@ path: `Core.Foundation` is `foundation`, `Core.Given` is `given`,
 are `structures`. `Checks` is the build's own tooling and has no rank, and
 neither has the root module `Core`, which only maps its modules.
 
-The tree is in place, so a module's rank is its path's and a declaration's
-its module's. Two tables remain so that a later move can be made in steps:
-`destinations` ranks a module still at an old path by the module it moves to,
-and `declDestinations` ranks a declaration the move takes out of its module
-by its own destination. Both are empty. An entry whose module no longer
-exists, or whose declaration is gone or already sits in a module bound for
-its destination, fails `#rank_guard`, so an entry is deleted as its move
-lands.
-
 ## The rank guard
 
 `#rank_guard` reads every declaration of a ranked module, and every
@@ -109,18 +100,8 @@ def rankOfPath (m : Name) : Option Rank :=
   | `Log :: _ | `Evidence :: _ | `Effective :: _ => some .structures
   | _ => none
 
-/-- Each module still at an old path, with the module a move takes it to.
-    Empty now that the tree is in place. -/
-def destinations : Array (Name × Name) := #[]
-
-/-- Where module `m` belongs: its destination, or itself once moved. -/
-def destination (m : Name) : Name :=
-  match destinations.find? (·.1 == m) with
-  | some (_, d) => d
-  | none => m
-
-/-- The rank of module `m`, read off its destination's path. -/
-def moduleRank (m : Name) : Option Rank := rankOfPath (destination m)
+/-- The rank of module `m`, read off its path. -/
+def moduleRank (m : Name) : Option Rank := rankOfPath m
 
 /-- The module `n` is declared in, if it is imported rather than declared
     in the file being elaborated. -/
@@ -132,26 +113,11 @@ def moduleOf (env : Environment) (n : Name) : Option Name :=
 def mathModule (m : Name) : Bool :=
   Checks.Roots.projectRoots.contains m.getRoot && m.getRoot != `Checks
 
-/-- Each declaration a move takes out of its module, with the module it goes
-    to. Empty now that the tree is in place. -/
-def declDestinations : Array (Name × Name) := #[]
-
-/-- The declaration-level destination of `n`: that of the entry naming it
-    or the declaration it is auxiliary to. -/
-def declDestination? (n : Name) : Option Name :=
-  declDestinations.findSome? fun (d, m) =>
-    if d.isPrefixOf n then some m else none
-
-/-- The rank of declaration `n`: its own destination's, else its module's.
-    `none` for a declaration outside the development, or in a module with
-    no rank. -/
+/-- The rank of declaration `n`: its module's. `none` for a declaration
+    outside the development, or in a module with no rank. -/
 def rankOf (env : Environment) (n : Name) : Option Rank :=
   match moduleOf env n with
-  | some m =>
-    if !mathModule m then none
-    else match declDestination? n with
-      | some d => rankOfPath d
-      | none => moduleRank m
+  | some m => if mathModule m then moduleRank m else none
   | none => none
 
 /-- The rank-guard violations among `decls`, ranked by `rank`: each
@@ -180,26 +146,13 @@ def rankViolations (env : Environment) (rank : Name → Option Rank)
 elab "#rank_guard" : command => do
   let env ← getEnv
   let mods := env.header.moduleNames
-  let mut problems : Array String := #[]
-  for (old, _) in destinations do
-    unless mods.contains old do
-      problems := problems.push
-        s!"destinations names {old}, which is no longer a module: delete it"
-  for (d, target) in declDestinations do
-    if let some m := moduleOf env d then
-      if destination m == target then
-        problems := problems.push
-          s!"declDestinations names {d}, already bound for {target}: delete it"
-    else
-      problems := problems.push
-        s!"declDestinations names {d}, which is not declared: delete it"
   let mut decls : Array Name := #[]
   for (m, i) in mods.zipIdx do
     if mathModule m then
       decls := decls ++ env.header.moduleData[i]!.constNames
   -- The root module `Core` maps its modules and declares nothing; a
   -- declaration anywhere unranked is a violation.
-  problems := problems ++ rankViolations env (rankOf env) decls
+  let problems := rankViolations env (rankOf env) decls
     (fun d => (moduleOf env d).any mathModule)
   unless problems.isEmpty do
     throwError m!"rank_guard: {problems.size} violation(s):\n\
