@@ -1,4 +1,4 @@
-import Core.Operations.Reindex
+import Core.Maps.Reindex
 import Core.Foundation.Characterization
 
 /-!

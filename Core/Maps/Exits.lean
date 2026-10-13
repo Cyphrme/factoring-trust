@@ -1,5 +1,5 @@
 import Core.Owed.NonCrossing
-import Core.Operations.Reindex
+import Core.Maps.Reindex
 import Core.Given.Erasure
 import Core.Maps.Formers
 

@@ -5,7 +5,7 @@ import Core.Given.Signature
 import Core.Given.Deployed
 import Core.Given.Erasure
 import Core.Given.AtTheLog
-import Core.Operations.Reindex
+import Core.Maps.Reindex
 import Core.Maps.Design
 import Core.Maps.Formers
 import Core.Operations.AtTheLog
@@ -15,7 +15,7 @@ import Core.Maps.DesignReduction
 import Core.Maps.Exits
 import Core.Owed.AtTheLog
 import Core.Maps.Calculus
-import Core.Carrying.Conservation
+import Core.Maps.Reindex
 import Core.Maps.Image
 import Core.Carrying.Equivocation
 import Core.Carrying.AtTheLog
@@ -77,7 +77,7 @@ Part 2, why the model is what it is:
   (`prefix_cohesive_iff_binding`), and incompressibility.
 
 Part 3, what happens to a claim under operations:
-* `Core.Operations.Reindex` — reindexing along maps of records (`reindex`)
+* `Core.Maps.Reindex` — reindexing along maps of records (`reindex`)
   and existential image along relations (`image`); the conditions' stability
   under reindexing (`Monotone.pull`, `Determined.pull`) and reflection along a
   retraction (`reflect`); determination as factoring through the record
@@ -139,7 +139,7 @@ Part 4, when verification fails, whom must you trust:
   owes exactly what its parts owe (`all_full`).
 
 Part 5, what happens when a claim is carried to another record:
-* `Core.Carrying.Conservation` — reindexing along a map with a section
+* `Core.Maps.Reindex` — reindexing along a map with a section
   preserves and reflects each condition (`conservation_determined_iff`,
   `conservation_monotone_iff`, `conservation_certifiable_iff`).
 * `Core.Maps.Image` — the lift as an existential image, read by a
