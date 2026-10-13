@@ -157,9 +157,10 @@ theorem basis_mono_closure (wellFormed : Payload → Bool) (labelOf : Payload �
 
 /-- **`StandsOnSeeds(as)`**: a list of roots stands on its seeds at an
     evidence record when every part it stands on is closed there or is a
-    declared seed, that is, when its open surface is its seeds; some
-    evidence brings it there exactly when `attainable_iff` holds. An
-    artifact is the one-root case. -/
+    declared seed, that is, when its open surface is its seeds; equivalently
+    every root's own grade is closed or the root is itself a seed
+    (`standsOnSeeds_iff_closed_or_seed`); some evidence brings it there
+    exactly when `attainable_iff` holds. An artifact is the one-root case. -/
 def StandsOnSeeds (wellFormed : Payload → Bool) (labelOf : Payload → Label) (closureOk : Payload → Bool)
     (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
   ∀ m ∈ openSurface wellFormed labelOf closureOk P σ as, m.seed? = true
