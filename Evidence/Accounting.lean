@@ -563,6 +563,102 @@ theorem provenanceThreshold_not_standsOnSeeds :
       [Node.derived 1 () []] (Node.derived 1 () []) (root_mem_parts List.mem_cons_self) rfl ?_
     simp [classify, established, corroborated]
 
+/-- **`provenanceThreshold_interior_climbing`**: a witness partway up the
+    interval from `ProvenanceThreshold` to `StandsOnSeeds`, stronger than
+    `provenanceThreshold_not_standsOnSeeds` in the two respects that witness
+    leaves minimal.
+
+    `closureOk` is not constant: it is `id : Bool → Bool` on a two-node
+    payload, `true` for `child` and `false` for `root`. So `child` reaches
+    `.closed` and `root` does not, under one `closureOk`, at one `σ` and `P`,
+    differing only in which payload is asked, and the interval can be
+    climbed.
+
+    `depclosure root` has two members joined by a dependency edge:
+    `root := .derived 2 false [child]` names `child` in its own `inputs`, so
+    `depclosure root = [root, child]`, and `root`'s own `recClosed` clause is
+    discharged by `child`'s classification, the recursive half of `classify`
+    that a singleton closure never reaches.
+
+    Both members are established (each carries an admitted vouch keyed to
+    its own `id` and `labelOf`) and corroborated (each carries an admitted
+    corroboration targeting its own `id`), so `ProvenanceThreshold` holds at
+    both, and `closureOk` is the one conjunct that tells `root` and `child`
+    apart: `child` passes it and reaches `.closed`; `root` is established,
+    corroborated and recursively closed (`child` being closed), fails
+    `closureOk` alone, and lands `.vouched`.
+
+    **The gap is a count**: `openSurface` at this witness is exactly
+    `[root]`, `child` being filtered out because it closed, and nothing else
+    in the closure. `root` is the member that meets the threshold while
+    failing to close, the gap at size 1.
+
+    `provenanceThreshold_not_standsOnSeeds`'s singleton witness is the
+    minimal case: no composition, `closureOk` constantly `false`. This
+    theorem adds composition, with one member closed and the other not,
+    which is what climbing the interval means. -/
+theorem provenanceThreshold_interior_climbing :
+    ∃ (P : Policy Unit) (σ : EvidenceRecord Unit Unit) (a : Node Bool),
+      ProvenanceThreshold (fun _ : Bool => true) (fun _ : Bool => ()) P σ [a] ∧
+      ¬ StandsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id P σ [a] ∧
+      openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id P σ [a] =
+        [Node.derived 2 false [Node.derived 1 true []]] := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+    rw [depclosure]; simp [depclosure]
+  refine ⟨⟨fun _ => true, fun _ => true⟩,
+    [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2],
+    Node.derived 2 false [Node.derived 1 true []], ?_, ?_, ?_⟩
+  · intro m hmem hnotSeed
+    rw [parts_singleton, hlist] at hmem
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+    rcases hmem with hmem | hmem
+    · subst hmem
+      exact ⟨2, false, [Node.derived 1 true []], rfl, by simp [established]⟩
+    · subst hmem
+      exact ⟨1, true, [], rfl, by simp [established]⟩
+  · refine unclosed_member_defeats_standsOnSeeds (fun _ : Bool => true) (fun _ : Bool => ()) id
+      ⟨fun _ => true, fun _ => true⟩
+      [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
+      [Node.derived 2 false [Node.derived 1 true []]] (Node.derived 2 false [Node.derived 1 true []])
+      (root_mem_parts List.mem_cons_self) rfl ?_
+    simp [classify, established, corroborated]
+  · simp only [openSurface, parts_singleton, hlist]
+    simp [classify, established, corroborated, Node.id]
+
+/-- **`distance_interior_climbing`**: at `provenanceThreshold_interior_climbing`'s
+    two-node witness — threshold met (`ProvenanceThreshold`), not standing
+    on its seeds (`¬ StandsOnSeeds`) — the distance remaining is exactly **one**. `openSurface`
+    there is `[root]` (that theorem's third conjunct); `root` is `vouched`
+    (established via its own vouch and corroboration, recursively closed
+    through `child`, failing only `closureOk`), so `distance`'s filter keeps
+    it alone: a two-node artifact past the threshold and short of standing
+    on its seeds, at distance exactly one. -/
+theorem distance_interior_climbing :
+    distance (fun _ : Bool => true) (fun _ : Bool => ()) id
+      ⟨fun _ => true, fun _ => true⟩
+      [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
+      [Node.derived 2 false [Node.derived 1 true []]] = 1 := by
+  have hlist :
+      depclosure (Node.derived (Payload := Bool) 2 false [Node.derived 1 true []]) =
+        [Node.derived 2 false [Node.derived 1 true []], Node.derived 1 true []] := by
+    rw [depclosure]; simp [depclosure]
+  have hsurf :
+      openSurface (fun _ : Bool => true) (fun _ : Bool => ()) id
+        ⟨fun _ => true, fun _ => true⟩
+        [Item.vouch () 1 (), Item.corroboration () 1, Item.vouch () 2 (), Item.corroboration () 2]
+        [Node.derived 2 false [Node.derived 1 true []]] =
+        [Node.derived 2 false [Node.derived 1 true []]] := by
+    simp only [openSurface, parts_singleton, hlist]
+    simp [classify, established, corroborated, Node.id]
+  simp only [distance, hsurf]
+  simp [classify, established, corroborated, Node.id, card, nub]
+
+-- ===========================================================================
+-- Growing evidence — closure's monotonicity, read over a closure
+-- ===========================================================================
+
 /-! As the evidence record grows, closure only spreads (`closedClaim_monotone`),
 and every fact below is that one monotonicity read over everything a list
 of roots stands on. `StandsOnSeeds`, once reached, persists. The basis, the evidence the
