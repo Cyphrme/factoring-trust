@@ -2209,7 +2209,7 @@ info: 'Factoring.log_anchors_interval' depends on axioms: [propext, Classical.ch
 #guard_msgs in
 #flagship Factoring.log_anchors_interval
 
-/-! ### The structures (rank 3): the log, and the claims with small certificates -/
+/-! ### The structures (rank 3): the log, and its small certificates -/
 
 /--
 info: @Factoring.oneView_agreement_undetermined : ∀ {R : Type} (G : Factoring.Growth R) {a b : R},
@@ -3040,7 +3040,7 @@ info: 'Log.OffImage.windowScheme_not_imageSound' depends on axioms: [propext, Qu
 #guard_msgs in
 #flagship Log.OffImage.windowScheme_not_imageSound
 
-/-! ### The structures (rank 3): the evidence record, and what an artifact stands on -/
+/-! ### The structures (rank 3): the evidence record -/
 
 /--
 info: @Evidence.vouched_iff : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label] (wellFormed : Payload → Bool)
