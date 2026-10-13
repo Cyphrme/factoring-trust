@@ -1,15 +1,26 @@
 import Core.Foundation.Characterization
 
 /-!
-# Part 2: the commitment function, as the given
+# Core.Given.Cohesion — the commitment function, as the given
 
-What the verdict asks of the commitment function is cohesion along the
-reach (`Cohesive`, in `Core.Foundation.Characterization`): records it
-identifies are joined by the closure of growth. This module reads that grant
-off the verdicts. Along equality it is binding (`Binding`,
-`cohesive_discrete_iff_binding`), and binding gives cohesion along every
-growth (`cohesive_of_binding`). At the oracle it is exactly what every
-determined monotone claim needs (`oracle_cohesive_iff`,
+**Rank: the given (1).** It reads the foundation: cohesion, the pullback and
+the closure of growth (`Cohesive`, `verifiable_iff_pullback`,
+`mono_closure`, `discrete_star_iff`, all in
+`Core.Foundation.Characterization`) and certifiability at the oracle
+(`oracle_certifiable_iff`). What it contributes is the commitment function
+read as a parameter of the instance, by the verdicts it permits at the
+oracle: what the function must be for the characterization to hold, as a
+property of the function and not of the claim. Incompressibility
+(`binding_of_uniform_snapshot`) is a corollary of the kernel invariant's
+necessity half (`snapshot_kernel_necessity`) at the identity; the other
+results are theorems, and `Core.Given.AtTheLog` reads them at the log.
+
+What the verdict asks of the commitment function is cohesion along the reach
+(`Cohesive`): records it identifies are joined by the closure of growth.
+This module reads that grant off the verdicts. Along equality it is binding
+(`Binding`, `cohesive_discrete_iff_binding`), and binding gives cohesion
+along every growth (`cohesive_of_binding`). At the oracle it is exactly what
+every determined monotone claim needs (`oracle_cohesive_iff`,
 `cohesive_of_uniform_oracle`), and a snapshot verifier for every determined
 claim forces binding (`binding_of_uniform_snapshot`); a snapshot verifier
 sees the function only through its kernel (`snapshot_kernel_necessity`,

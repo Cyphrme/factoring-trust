@@ -3,7 +3,20 @@ import Core.Given.Deployed
 import Core.Foundation.Representation
 
 /-!
-# Part 2, erasure: append-only is not a component
+# Core.Given.Erasure — erasure: append-only is not a component
+
+**Rank: the given (1).** It reads the foundation at the oracle, with the
+context hidden: the hidden line of the representation theorem along the
+growth (`non_crossing_hidden_oracle_G`), which makes a claim enduring
+exactly when it is determined and monotone, and the closure of growth
+(`Growth.star`, `mono_closure`). It contributes the growth as the second
+parameter of the instance, by the claims it lets endure: what monotonicity
+sees of a growth is its closure as an order (`enduring_le_iff_star_le`), and
+Erasure, that presence endures exactly when growth erases nothing, is that
+order invariant's instance at inclusion growth, a corollary registered in
+`Checks.Laws` (`presence_endures_iff_erases_nothing`). The necessity half
+(`erases_nothing_of_presence_verifiable`) holds at every stratum and over
+any commitment function.
 
 A record of entries (`Record`) may grow in any way the setting allows. Whether
 it erases is not part of the model; it is forced only relative to a goal

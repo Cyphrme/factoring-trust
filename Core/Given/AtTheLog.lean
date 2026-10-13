@@ -2,7 +2,15 @@ import Core.Given.Erasure
 import Core.Foundation.AtTheLog
 
 /-!
-# Part 2, at the log
+# Core.Given.AtTheLog — the given at the log
+
+**Rank: the given (1).** It reads the cohesion results of
+`Core.Given.Cohesion` (`cohesive_discrete_iff_binding`,
+`binding_of_uniform_snapshot`), the deployed commitment (`Commitment.ker'`,
+`Core.Given.Deployed`) and the log's prefix order
+(`Core.Foundation.AtTheLog`), and contributes the given's running example:
+at the log the grant is binding (`prefix_cohesive_iff_binding`), and
+Incompressibility closes at the smallest digest space.
 
 The log's growth is antisymmetric (`ext_antisymm`), so every commitment to it
 binds (`prefix_commitment_binds`), and the first grant, cohesion, is binding
