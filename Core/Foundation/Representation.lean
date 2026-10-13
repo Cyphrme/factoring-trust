@@ -191,16 +191,6 @@ theorem monotone_recorded_iff {G : Growth R} {φ : R → X → Prop} :
 theorem recorded_determined (φ : R → X → Prop) : Determined (recorded φ) :=
   fun _ u u' => by cases u; cases u'; exact Iff.rfl
 
-/-- An injective commitment function stays injective with the context
-    recorded. -/
-private theorem withCtx_injective {Comm : Type} {C : R → Comm}
-    (hbind : ∀ w w', C w = C w' → w = w') :
-    ∀ p q : R × X, (C p.1, p.2) = (C q.1, q.2) → p = q :=
-  fun _ _ h => by
-    have h1 := congrArg Prod.fst h
-    have h2 := congrArg Prod.snd h
-    exact Prod.ext (hbind _ _ h1) h2
-
 /-- **Recording keeps cohesion.** If the closure of `G` joins records `κ`
     identifies, the closure of the recorded growth joins pairs the recorded
     function `κ × id` identifies: equal values carry equal contexts, and the
