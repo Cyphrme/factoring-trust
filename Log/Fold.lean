@@ -4,6 +4,13 @@ import Log.ListModel
 /-!
 # Log.Fold — the fold over the record
 
+**Rank: structures (3), the log; the certificate side.** It reads the
+model's records and claims (`Factoring.Determined`, `Factoring.Monotone`)
+and, at the oracle, the characterization (`endurance_construction`). It
+contributes the vocabulary the certificate side is stated in, the fold
+monoid and the range claim, with one reading of the characterization:
+every range claim has an enduring scheme.
+
 A query reads a fold over the record: a measure `μ` sends each entry to a
 monoid (`FoldMonoid`, three laws and nothing else, since the log stays
 Mathlib-free), the entries are combined left to right (`foldAll`), and a

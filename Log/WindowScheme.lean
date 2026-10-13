@@ -3,6 +3,14 @@ import Log.Boundary
 /-!
 # Log.WindowScheme — the bounded window scheme
 
+**Rank: structures (3), the log; the certificate side.** It reads the
+model's `Scheme`, `Verifiable` and enduring soundness, and the
+representation under the boundary theorem (`Log.Boundary`). It contributes
+the bounded window scheme and its certificate bounds, independent theorems
+on the second measure. `windowScheme_pinsEnd_needed` is a necessity witness
+for the cover's reach, and `honestOpener` realizes the two opening
+hypotheses together.
+
 The block-opening scheme for a window claim, generic in `Log.Window`'s
 `Decomposition`: a certificate opens the blocks of the decomposition's
 cover, each block's summary is checked against the commitment, and the
@@ -165,6 +173,10 @@ def honestOpener (μ : Entry × Nat → M) : BlockOpener Comm M where
   openBlock h blk m := ∃ w : Record Entry, blk.1 + blk.2 ≤ w.length ∧ Γ.C w = h ∧
     m = blockFold Γm μ w blk
 
+/-- **The honest opener is sound**, a realization of `OpeningSound`: a
+    record committing to the given value is the committed record, because the
+    commitment function binds at the log (`prefix_commitment_binds`), so an
+    accepted opening is that record's true block fold. -/
 theorem honestOpener_sound (μ : Entry × Nat → M) :
     OpeningSound Γm Γ (honestOpener Γm Γ μ) μ := by
   rintro w blk m ⟨w', hp, hC, hm⟩
@@ -335,7 +347,8 @@ second conjunct, that some block reaches exactly `b`, fails, at every
 `b > 0`. -/
 
 /-- **The counterexample, with an example proving the other fields
-    satisfiable.** A cover function exists that meets `consecutive`, the
+    satisfiable.** A necessity witness: `pinsEnd` cannot be dropped from a
+    decomposition. A cover function exists that meets `consecutive`, the
     first conjunct of `pinsEnd` and `binaryCover`'s count bound
     `2 * Nat.log2 (y - x) + 2` at every window, yet, lacking `pinsEnd`'s
     second conjunct at `[b, b)`, lets the window scheme's verifier, under any

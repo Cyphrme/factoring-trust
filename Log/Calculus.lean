@@ -4,6 +4,18 @@ import Log.Indexed
 /-!
 # Log.Calculus — the log's fold host
 
+**Rank: structures (3), the log; the verdict side.** It reads the maps
+(`Core.Maps.Calculus`: `Host`, `Term`, `Term.ty`, `Term.sound`) and the
+foundation's three conditions, and contributes the log's host for them. The
+three soundness theorems that a host owes (`FAtom.det_sound`,
+`FAtom.given_sound`, `FAtom.mono_sound`) are proved once for the fold atoms;
+`exact_presentation` and `blind_kind` show the typing loses no claim and
+types a blind one weakest; `full_endures` reads a full type as an enduring
+claim, the step the evidence record's coupling corollary takes
+(`Evidence.standsOnSeeds_verifiable`); and `no_exact_profile_rule` is
+Composition at the log, which `Effective.Profiles.no_exact_profile_rule`
+reads at the computable stratum.
+
 `Core.Maps.Calculus` types a term over any host by reading each atom's
 type off its form. This module gives the log its host (`foldHost`): an
 atom folds a window of the record through a monoid and tests the summary,
@@ -469,7 +481,9 @@ theorem exact_presentation [Nonempty X] (hS : S.Closed) (hL : L.Complete) (φ : 
     is full denotes a claim certifiable from the record alone and monotone
     — the characterization's two conditions — at a closed stratum whose
     verifier predicates combine under `∨` and whose prefix order is
-    certifiable. -/
+    certifiable. It is `Term.sound` at the full profile, with determination
+    and certifiability given the context joined into certifiability from the
+    record (`certifiable_iff_det_given_at`). -/
 theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
     (hG : Certifiable S (S.prod eR eR) (fun p (_ : Unit) => (prefixGrowth Entry).star p.1 p.2))
     (t : Term (foldHost L hS)) (h : t.ty = Profile.full) :
@@ -482,9 +496,10 @@ theorem full_endures (hS : S.Closed) (hOr : S.DecOr)
 
 section NoExactProfileRule
 
-/-- **No rule from the parts' profiles is exact, at any stratum** —
-    the calculus's own incompleteness (`Term.ty` computes exactly the
-    `Profile.Exact` triple). The witnesses are `Factoring.no_exact_rule`'s:
+/-- **No rule from the parts' profiles is exact, at any stratum**, for `∧`,
+    for `∨` and for `¬` — Composition at the log, the calculus's own
+    incompleteness (`Term.ty` computes exactly the `Profile.Exact` triple).
+    The witnesses are `Factoring.no_exact_rule`'s:
     the context is `ξ₁`, and the context is `ξ₁` or the record is
     non-empty. They turn on determination and monotonicity alone, so the
     one further thing a stratum must supply is certifiability given the

@@ -5,6 +5,13 @@ set_option autoImplicit false
 /-!
 # Log.BoundaryIff — the boundary, as a characterization
 
+**Rank: structures (3), the log; the certificate side.** It reads the
+boundary theorem (`Log.Boundary`) and the bounded window scheme
+(`Log.WindowScheme`), and contributes the boundary as an iff
+(`boundary_iff`, a theorem), together with its necessity half for any
+recombining scheme (`necessity`) and the calculus's fold atoms as window
+queries it admits (`foldQuery_scheme`).
+
 `Log.Boundary.representation` reads a sound, complete,
 non-over-revealing window scheme into a finalized window-local homomorphism: the
 boundary stated as a bound. This module states it the

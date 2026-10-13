@@ -4,6 +4,13 @@ import Core
 /-!
 # Log.OffImage — the bounded window scheme is not image-sound
 
+**Rank: structures (3), the log; a necessity witness.** It reads Image
+(`Core.Maps.Image`: `Factoring.readsLift_of`,
+`Factoring.forced_of_readsLift`) and the bounded window scheme
+(`Log.WindowScheme`), and contributes the witness that Image's premise,
+image-soundness, cannot be dropped: the scheme's own hypotheses do not give
+it (`windowScheme_not_imageSound`).
+
 A verifier over one record's commitments reads a claim carried into another
 record when it is complete and *image-sound*, and, when the other record's
 carrier entry is injective, only then: every acceptance, at any
@@ -69,15 +76,16 @@ theorem offImageOpener_complete (μ : Entry × Nat → M) (P : Block → Prop) :
     OpeningCompleteOn Γm Γ (offImageOpener Γm Γ μ) μ P :=
   fun w _ _ hp => Or.inr ⟨w, rfl, hp, rfl⟩
 
-/-- **The bounded window scheme is not image-sound.** Given any commitment
+/-- **The bounded window scheme is not image-sound.** A necessity witness:
+    image-soundness, Image's premise, cannot be dropped. Given any commitment
     with a digest `h` outside its image, some opener satisfies `OpeningSound`
     and `OpeningCompleteOn P` — the hypotheses
     `Log.Window.windowScheme_enduringSound` takes — while the scheme built
     from it accepts a certificate at `h`. So for every claim `ψ` it fails
     `ImageSound`, the form `readsLift_of` takes and `forced_of_readsLift`
-    forces, and no injective carrier reads a claim
-    lifted through it. The answer `v` is one some record realizes, so the
-    acceptance is not an artifact of an unreachable answer. -/
+    forces, and no injective carrier reads a claim lifted through it. The
+    answer `v` is one some record realizes, so the acceptance is not an
+    artifact of an unreachable answer. -/
 theorem windowScheme_not_imageSound [Inhabited Entry] {V : Type}
     (D : Decomposition) (Context : Type) (μ : Entry × Nat → M)
     (finalize : Nat → Nat → M → V) {a b : Nat} (hab : a ≤ b)

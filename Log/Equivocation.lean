@@ -5,26 +5,58 @@ import Core.Maps.Reindex
 import Core.Maps.Formers
 
 /-!
-# Part 5: two views of one history
+# Log.Equivocation — two views of one history
 
-Two views of a history, each a record growing by `G`, are consistent when one
-has grown into the other (`Consistent`). A record that holds both views
+**Rank: structures (3), the log.** Two views of a history are a structure
+on the log, and every result here is a lower rank read at agreement and at
+divergence. From the foundation the module reads the faces
+(`determination_face`, `growth_face`) and the representation's oracle lines
+(`non_crossing_hidden_oracle_G`, `non_crossing_hidden_oracle_eq`); from the
+given, that a commitment function cohesive along the prefix growth is
+binding (`prefix_cohesive_iff_binding`), the grant at the log; from the maps,
+reindexing along a pair of maps (`reindex`) and the negation former
+(`Claim.not`). It contributes the two claims, agreement and disagreement; two
+domain readings that need no log, one undetermined and one monotone; a
+necessity witness, that down-linearity cannot be dropped; and, at the log,
+four corollaries of the faces and the oracle lines, which hold over every
+commitment function that is cohesive along the prefix growth and, for the
+two faces, at every stratum.
+
+## Two views, in general
+
+Two views of a history, each a record growing by `G`, are consistent when
+one has grown into the other (`Consistent`). A record that holds both views
 carries them along two growth maps `p₁ p₂ : R' → R`, and "the views are
 consistent" is that relation reindexed along the pair (`agreeClaim`);
 disagreement is its negation (`divergeClaim`). Both are determined: the
 record carries both views.
 
-**Equivocation.** From one view alone, agreement is not determined: the
-other view is context the record does not carry, and over any growth with two
-records neither of which grows into the other, one record agrees with itself
-and not with the other (`oneView_agreement_undetermined`). Held together,
-disagreement is monotone wherever the two views grow along the record and
-growth is transitive and down-linear, that is, two records below a common one
-are consistent (`divergence_monotone`): agreement read over a longer history
-was already agreement over the shorter one, so a disagreement, once real, is
-never reconciled. Agreement itself is not monotone wherever growth can split
-two consistent views apart; at the log, a record split by a tag is the
-example (`splitClaim_not_monotone`, `Core.Maps.AtTheLog`).
+From one view alone, agreement is not determined: the other view is context
+the record does not carry, and over any growth with two records neither of
+which grows into the other, one record agrees with itself and not with the
+other (`oneView_agreement_undetermined`). Held together, disagreement is
+monotone wherever the two views grow along the record and growth is
+transitive and down-linear, that is, two records below a common one are
+consistent (`divergence_monotone`): agreement read over a longer history was
+already agreement over the shorter one, so a disagreement, once real, is
+never reconciled. Down-linearity cannot be dropped
+(`divergence_monotone_needs_downLinear`). Agreement itself is not monotone
+wherever growth can split two consistent views apart.
+
+## Equivocation at the log
+
+At the log two views are consistent when one is a prefix of the other
+(`Consistent (prefixGrowth _)`), and prefixes of one record are consistent
+(`prefix_consistent_below`), so disagreement, once real, is permanent
+(`divergence_permanent`). Held in one record split by a tag, the two halves'
+disagreement is monotone (`splitDiverge_monotone`) and has an enduring
+scheme (`divergence_enduring`, the oracle line along the growth); their
+agreement is not monotone (`splitClaim_not_monotone`), so it has no enduring
+scheme at any stratum (`no_enduring_scheme_for_view_consistency`, the growth
+face) and is verifiable only as a snapshot (`splitClaim_snapshot`, the oracle
+line along equality, over a binding function). From one view alone, agreement
+is not determined, and no verifier of any power decides it
+(`oneView_agreement_no_scheme`, the determination face).
 -/
 
 namespace Factoring
@@ -104,20 +136,7 @@ theorem divergence_monotone_needs_downLinear :
   exact hmono ((· = true), (· = false)) (fun _ => True, fun _ => True) () hdiv hg
     (Or.inl (fun _ _ => trivial))
 
-/-!
-## Equivocation at the log
-
-Two views of one log are consistent when one is
-a prefix of the other (`Consistent (prefixGrowth _)`), and prefixes of one record are
-consistent (`prefix_consistent_below`), so disagreement, once real, is
-permanent (`divergence_permanent`). Held in one record split by a tag, the
-two halves' disagreement is monotone (`splitDiverge_monotone`) and has an
-enduring scheme (`divergence_enduring`); their agreement is not monotone
-(`splitClaim_not_monotone`), so it is verifiable only as a snapshot
-(`splitClaim_snapshot`, `no_enduring_scheme_for_view_consistency`). From one
-view alone, agreement is not determined, and no verifier of any power
-decides it (`oneView_agreement_no_scheme`).
--/
+/-! ## Equivocation at the log -/
 
 section EquivocationAtTheLog
 section SplitView
@@ -192,9 +211,9 @@ theorem splitClaim_not_monotone (tag : Entry → Bool) (e1 e2 : Entry)
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
-/-- **View consistency has no enduring scheme.** For any tag that separates
-    two distinct entries, `splitClaim tag` is not monotone
-    (`splitClaim_not_monotone`), so by the growth face (`growth_face`) no
+/-- **View consistency has no enduring scheme.** A corollary of the growth
+    face (`growth_face`): for any tag that separates two distinct entries,
+    `splitClaim tag` is not monotone (`splitClaim_not_monotone`), so no
     scheme endures for it, at any stratum and over any commitment
     function. -/
 theorem no_enduring_scheme_for_view_consistency [Nonempty Context]
@@ -223,8 +242,8 @@ theorem singleton_not_consistent {e1 e2 : Entry} (hne : e1 ≠ e2) :
   · simp only [List.singleton_append, List.cons.injEq] at hu
     exact hne hu.1
 
-/-- **No verifier of any power decides one view's agreement.** The
-    determination face (`determination_face`) applied to
+/-- **No verifier of any power decides one view's agreement.** A corollary
+    of the determination face (`determination_face`) applied to
     `oneView_agreement_undetermined`: since the record alone does not fix
     agreement, for any alphabet with two distinct entries, no scheme at any
     stratum and over any commitment function is even snapshot-sound for
@@ -257,7 +276,8 @@ theorem prefix_consistent_below {w₁ w₂ w : Record E} (h₁ : w₁ ⊑ w) (h�
 
 /-- **Disagreement, once real, is permanent**: once two views disagree, no
     extension of either reconciles them. `divergence_monotone` read at the
-    pair of the two views, each growing by appending. -/
+    pair of the two views, each growing by appending, whose prefixes are
+    consistent below a common record (`prefix_consistent_below`). -/
 theorem divergence_permanent {w₁ w₂ : Record E} (hdiv : ¬ Consistent (prefixGrowth _) w₁ w₂) :
     ∀ u₁ u₂ : List E, ¬ Consistent (prefixGrowth _) (w₁ ++ u₁) (w₂ ++ u₂) := fun u₁ u₂ =>
   divergence_monotone (X := Unit) (G := prefixGrowth E)
@@ -269,7 +289,7 @@ theorem divergence_permanent {w₁ w₂ : Record E} (hdiv : ¬ Consistent (prefi
 
 /-- **Disagreement between the tag-split halves is monotone**: the halves grow
     along the record, and the prefix order is transitive with consistent
-    prefixes below a common record (`divergence_monotone`). -/
+    prefixes below a common record, so `divergence_monotone` applies. -/
 theorem splitDiverge_monotone (tag : Entry → Bool) :
     Factoring.Monotone (prefixGrowth Entry) (splitDiverge (Context := Context) tag) :=
   divergence_monotone (G := prefixGrowth Entry) (fun _ _ _ => ext_trans)
@@ -279,10 +299,10 @@ theorem splitDiverge_monotone (tag : Entry → Bool) :
     (fun _ _ ⟨u, h⟩ => ⟨u.filter (fun e => ! tag e), by subst h; exact List.filter_append _ _⟩)
 
 /-- **Disagreement has an enduring scheme** at the oracle stratum, over
-    every commitment function cohesive along the log's growth: it is
-    determined and monotone (`splitDiverge_determined`,
-    `splitDiverge_monotone`), and the oracle line along growth
-    (`non_crossing_hidden_oracle_G`) gives the verifier. -/
+    every commitment function cohesive along the log's growth. A corollary
+    of the oracle line along growth (`non_crossing_hidden_oracle_G`) at the
+    claim, which is determined and monotone (`splitDiverge_determined`,
+    `splitDiverge_monotone`). -/
 theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
     Verifiable oracle () κ (prefixGrowth _).grow
@@ -290,12 +310,12 @@ theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
   (non_crossing_hidden_oracle_G κ hcoh _).mpr
     ⟨splitDiverge_determined tag, splitDiverge_monotone tag⟩
 
-/-- **Agreement is verifiable as a snapshot.** `splitClaim` is determined,
-    so it has a snapshot-sound scheme at the oracle stratum over any
-    commitment function cohesive along the log's growth, which at the log
-    binds (`prefix_cohesive_iff_binding`), by the oracle line along
-    equality (`non_crossing_hidden_oracle_eq`): verifiable only as of the
-    record it names, never enduring
+/-- **Agreement is verifiable as a snapshot.** A corollary of the oracle
+    line along equality (`non_crossing_hidden_oracle_eq`): `splitClaim` is
+    determined, so it has a snapshot-sound scheme at the oracle stratum over
+    any commitment function cohesive along the log's growth, which at the
+    log binds (`prefix_cohesive_iff_binding`). It is verifiable only as of
+    the record it names, never enduring
     (`no_enduring_scheme_for_view_consistency`). -/
 theorem splitClaim_snapshot {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive (prefixGrowth Entry) κ) (tag : Entry → Bool) :
