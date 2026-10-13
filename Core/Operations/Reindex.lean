@@ -1,4 +1,4 @@
-import Core.Verification.Model
+import Core.Foundation.Model
 
 /-!
 # Part 3: what happens to a claim under operations?

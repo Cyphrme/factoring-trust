@@ -4,7 +4,7 @@ import Core
 # Log, the list model
 
 The log is the running example's record: a finite list of entries growing by
-appending (`Core.Verification.AtTheLog`). This module reads part 1's results
+appending (`Core.Foundation.AtTheLog`). This module reads part 1's results
 there, at the oracle stratum, where certifiability is determination
 (`oracle_certifiable_iff`):
 
@@ -192,7 +192,7 @@ def splitClaimDec [DecidableEq Entry] (tag : Entry → Bool) (w : Record Entry) 
     (`splitClaim_determined`), so the context argument is immaterial; the
     equivalence is stated for an arbitrary `ξ`.
 
-    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Verification.AtTheLog`'s
+    The hypothesis itself, and why it stays a hypothesis: `Entry` (`Core.Foundation.AtTheLog`'s
     own type parameter) is bare and uninterpreted — no constructors, no
     case-splitting principle, and no equality decision procedure derivable from
     its own declaration alone. So `[DecidableEq Entry]` is never manufactured

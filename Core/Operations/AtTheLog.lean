@@ -1,5 +1,5 @@
 import Core.Operations.Connectives
-import Core.Verification.AtTheLog
+import Core.Foundation.AtTheLog
 
 /-!
 # Part 3, at the log

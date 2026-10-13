@@ -261,7 +261,7 @@ variable {Entry Context : Type}
 
 /-- Records over an entry alphabet `Entry`: finite lists of entries. How a
     record grows is a separate choice (`Growth`): by appending at the log
-    (`Core.Verification.AtTheLog`), by inclusion (`inclGrowth`), or any other
+    (`Core.Foundation.AtTheLog`), by inclusion (`inclGrowth`), or any other
     reflexive relation. -/
 abbrev Record (Entry : Type) := List Entry
 

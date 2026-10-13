@@ -1,5 +1,5 @@
 import Core.Parameters.Erasure
-import Core.Verification.AtTheLog
+import Core.Foundation.AtTheLog
 
 /-!
 # Part 2, at the log

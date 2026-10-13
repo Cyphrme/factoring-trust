@@ -1,4 +1,4 @@
-import Core.Verification.Model
+import Core.Foundation.Model
 
 /-!
 # Part 1, the answer: the characterization
@@ -95,7 +95,7 @@ co-safety, affirmed at a finite good prefix and never retracted (`happened`,
 A claim that is not monotone owes a watcher. At the log: absence,
 which is a safety claim, and the tip, which is a co-safety claim (the record
 has passed through `w₀`) cut by a safety one (nothing more has come)
-(`Core.Verification.AtTheLog`). The topological reading is Smyth's and
+(`Core.Foundation.AtTheLog`). The topological reading is Smyth's and
 Abramsky's, with Vickers's logic of finite observations; "open" is said of
 the record and the context only, never of the stratum.
 

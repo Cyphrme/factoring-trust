@@ -29,7 +29,7 @@ list-homomorphic fold `foldAll` are `Log.Fold`'s; this module supplies `queryCla
 itself, and the refutation and tip instances.
 
 The currency witness sits beside the query scheme rather than inside it: `isTip`
-(`Core.Verification.AtTheLog`) is the
+(`Core.Foundation.AtTheLog`) is the
 "currency" claim ("`w₀` is the current tip") — `Determined` (a record either
 is `w₀` or it is not, independent of context) but **not** `Monotone` (the very next
 append refutes it), so `eon_trilemma_impossibility` forecloses any enduring-sound
@@ -170,7 +170,7 @@ theorem movingAbsence_not_monotone (refutes : Entry → Bool) (e : Entry)
 
 /-! ## The currency witness, beside the query scheme
 
-`isTip w₀`, a running example of part 1 (`Core.Verification.AtTheLog`), is
+`isTip w₀`, a running example of part 1 (`Core.Foundation.AtTheLog`), is
 `queryClaim`'s dual: "no proof of currency," stated in this model's own `Claim`
 type. -/
 

@@ -1,6 +1,6 @@
-import Core.Verification.Model
+import Core.Foundation.Model
 import Core.Verification.Characterization
-import Core.Verification.AtTheLog
+import Core.Foundation.AtTheLog
 import Core.Parameters.Signature
 import Core.Parameters.Commitment
 import Core.Parameters.Erasure
@@ -34,7 +34,7 @@ contexts an explicit separating pair `hnt : ∃ ξ ξ' : Context, ξ ≠ ξ'`.
 ## Module map, in reading order
 
 Part 1, when a claim is enduring:
-* `Core.Verification.Model` — the model: records with a reflexive growth
+* `Core.Foundation.Model` — the model: records with a reflexive growth
   relation, a commitment function, a stratum, a claim, and the deployed
   commitment (`Commitment`); the three conditions
   (`Determined`, `Certifiable`, `Monotone`) and certifiability given the
@@ -53,7 +53,7 @@ Part 1, when a claim is enduring:
   (`enduringVerifier`, `characterization`), certifiability at the oracle
   (`oracle_certifiable_iff`), and the uniqueness of the factoring
   (`unique_fibred`).
-* `Core.Verification.AtTheLog` — the log, and the running examples under the
+* `Core.Foundation.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
   `isTip`, `happened`).
 

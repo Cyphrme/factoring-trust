@@ -28,7 +28,7 @@ anchor is the voucher's judgment (`Effective.Pins`). It has no best repair
 
 Growth is reflexive and need not be transitive. Its reflexive-transitive
 closure (`Growth.star`, transitive by `star_trans`, in
-`Core.Verification.Model`) has the same monotone claims (`mono_closure`),
+`Core.Foundation.Model`) has the same monotone claims (`mono_closure`),
 so ◆ and the as-of claims taken along it are monotone over every growth,
 with no transitivity assumed.
 

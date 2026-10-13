@@ -18,7 +18,7 @@ import Log.OffImage
 # Part 6: the log, and the claims with small certificates
 
 The log is a record of entries growing by appending. `Core` defines it as
-the running example of part 1 (`Core.Verification.AtTheLog`); this part reads
+the running example of part 1 (`Core.Foundation.AtTheLog`); this part reads
 the general results there, and asks which claims about a log a verifier can
 check from a certificate that stays small as the log grows.
 

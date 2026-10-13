@@ -3,14 +3,14 @@ import Core.Verification.Characterization
 /-!
 # Part 1, at the log
 
-The running example: a record of entries (`Record`, `Core.Verification.Model`)
+The running example: a record of entries (`Record`, `Core.Foundation.Model`)
 grows by appending, the prefix order `⊑` (`Ext`), proved reflexive,
 transitive and antisymmetric directly rather than borrowed from a typeclass;
 `prefixGrowth` is the log's `Growth`. The claims below are the examples part
 1 reads its conditions against, each under the name the rest of the
 development cites:
 
-* `present` (`Core.Verification.Model`): the entry `e` is in the record —
+* `present` (`Core.Foundation.Model`): the entry `e` is in the record —
   determined, and monotone at the log, so an enduring claim;
 * `contextClaim`: the context is `ξ₁` — it reads the world, not the record,
   so it is not determined and owes a witness;

@@ -39,7 +39,7 @@ variable {Entry Context : Type}
 The order CALM's monotonicity is stated over is set inclusion on fact bases, not
 prefix on a log. `Incl` is its shape here: reflexive, transitive, and **not**
 antisymmetric — so it is not a partial order at all, and prefix's
-antisymmetry (`ext_antisymm`, `Core.Verification.AtTheLog`) has no analogue, and
+antisymmetry (`ext_antisymm`, `Core.Foundation.AtTheLog`) has no analogue, and
 binding is not forced over it (`factSet_not_injective`). `characterization` holds over
 it regardless. -/
 

@@ -34,7 +34,7 @@ variable {Entry Context : Type}
 No Mathlib: a bare structure standing in for Mathlib's `Monoid`, carrying exactly the
 three laws the split lemma (`foldAll_append`) needs and nothing else. -/
 
-/-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Verification.AtTheLog`'s `⊑` is: the three
+/-- A monoid `(M, ⊕, ε)`, hand-rolled the same way `Core.Foundation.AtTheLog`'s `⊑` is: the three
     laws as explicit fields rather than a borrowed typeclass. -/
 structure FoldMonoid (M : Type) where
   /-- The combine `⊕`. -/

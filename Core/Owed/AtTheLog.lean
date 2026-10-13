@@ -1,5 +1,5 @@
 import Core.Owed.Repairs
-import Core.Verification.AtTheLog
+import Core.Foundation.AtTheLog
 
 /-!
 # Part 4, at the log
