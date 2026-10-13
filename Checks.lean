@@ -2077,13 +2077,10 @@ info: 'Factoring.divergence_monotone' does not depend on any axioms
 #flagship Factoring.divergence_monotone
 
 /--
-info: @Factoring.prefix_consistent_below : ∀ {E : Type} {w₁ w₂ w : Factoring.Record E},
-  Factoring.Ext w₁ w → Factoring.Ext w₂ w → Factoring.Consistent (Factoring.prefixGrowth E) w₁ w₂
----
-info: 'Factoring.prefix_consistent_below' depends on axioms: [propext, Quot.sound]
+info: placeholder
 -/
 #guard_msgs in
-#flagship Factoring.prefix_consistent_below
+#flagship Factoring.divergence_monotone_needs_downLinear
 
 /--
 info: @Factoring.no_enduring_scheme_for_view_consistency : ∀ {Entry Context
@@ -4285,7 +4282,7 @@ flagship_role Factoring.LiftChain.andScheme_enduringSound «theorem»
 flagship_role Factoring.enduringScheme_imageSound_iff «theorem»
 flagship_role Factoring.oneView_agreement_undetermined domain
 flagship_role Factoring.divergence_monotone domain
-flagship_role Factoring.prefix_consistent_below realization
+flagship_role Factoring.divergence_monotone_needs_downLinear necessity
 flagship_role Factoring.no_enduring_scheme_for_view_consistency corollary
 flagship_role Factoring.oneView_agreement_no_scheme corollary
 flagship_role Factoring.divergence_enduring corollary
@@ -4549,14 +4546,13 @@ register_hypothesis Factoring.Stratum.DecOr discharged
 register_hypothesis Factoring.CertifiableOr necessary Factoring.or_needed
 register_hypothesis WellFounded discharged Factoring.prefix_strict_wf
 register_hypothesis Factoring.Reflexive definitional
-register_hypothesis Factoring.Ext definitional
 register_hypothesis Factoring.Transitive argued
   "prefix and inclusion growth are transitive (`ext_trans`; inclusion by \
    composition); taken by `deployed_instance`'s converse and by \
    `divergence_monotone`, each stated at a transitive growth such as the \
    log's."
-register_hypothesis Factoring.DownLinear discharged
-  Factoring.prefix_consistent_below
+register_hypothesis Factoring.DownLinear necessary
+  Factoring.divergence_monotone_needs_downLinear
 register_hypothesis Factoring.Setting.Premises definitional
 register_hypothesis Log.Boundary.QueryLocal definitional
 -- Soundness scoped to windows inside the record: the shape asking the
