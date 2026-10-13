@@ -169,23 +169,32 @@ theorem openSurface_partition_card [DecidableEq Payload] (wellFormed : Payload �
     one and the anonymous part the rest (`vouched_iff`). Bundles
     `openSurface_partition_cover`, the three `openSurface_partition_disjoint_*`
     lemmas, and `openSurface_partition_card`. -/
-theorem openSurface_partition [DecidableEq Payload] (wellFormed : Payload → Bool) (labelOf : Payload → Label)
-    (closureOk : Payload → Bool) (P : Policy Signer) (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
+theorem openSurface_partition [DecidableEq Payload]
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer)
+    (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) :
     (∀ m ∈ openSurface wellFormed labelOf closureOk P σ as,
         m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as ∨
         m ∈ surfaceVouched wellFormed labelOf closureOk P σ as ∨
         m ∈ surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-    ((∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as → m ∉ surfaceVouched wellFormed labelOf closureOk P σ as) ∧
-     (∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
-     (∀ m, m ∈ surfaceVouched wellFormed labelOf closureOk P σ as → m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as)) ∧
+    ((∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as →
+        m ∉ surfaceVouched wellFormed labelOf closureOk P σ as) ∧
+     (∀ m, m ∈ surfaceSeeds wellFormed labelOf closureOk P σ as →
+        m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as) ∧
+     (∀ m, m ∈ surfaceVouched wellFormed labelOf closureOk P σ as →
+        m ∉ surfaceAnonymous wellFormed labelOf closureOk P σ as)) ∧
     card (openSurface wellFormed labelOf closureOk P σ as) =
       card (surfaceSeeds wellFormed labelOf closureOk P σ as) +
       card (surfaceVouched wellFormed labelOf closureOk P σ as) +
       card (surfaceAnonymous wellFormed labelOf closureOk P σ as) :=
-  ⟨fun m hmem => openSurface_partition_cover wellFormed labelOf closureOk P σ as m hmem,
-    ⟨fun m h1 h2 => openSurface_partition_disjoint_seeds_vouched wellFormed labelOf closureOk P σ as m h1 h2,
-     fun m h1 h2 => openSurface_partition_disjoint_seeds_anonymous wellFormed labelOf closureOk P σ as m h1 h2,
-     fun m h1 h2 => openSurface_partition_disjoint_vouched_anonymous wellFormed labelOf closureOk P σ as m h1 h2⟩,
+  ⟨fun m hmem =>
+      openSurface_partition_cover wellFormed labelOf closureOk P σ as m hmem,
+    ⟨fun m h1 h2 => openSurface_partition_disjoint_seeds_vouched wellFormed
+        labelOf closureOk P σ as m h1 h2,
+     fun m h1 h2 => openSurface_partition_disjoint_seeds_anonymous wellFormed
+        labelOf closureOk P σ as m h1 h2,
+     fun m h1 h2 => openSurface_partition_disjoint_vouched_anonymous wellFormed
+        labelOf closureOk P σ as m h1 h2⟩,
     openSurface_partition_card wellFormed labelOf closureOk P σ as⟩
 
 /-- **`distance_eq_card_vouched`**: the distance to standing on the seeds is exactly
