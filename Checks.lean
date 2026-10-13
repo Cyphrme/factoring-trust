@@ -2957,6 +2957,16 @@ info: 'Evidence.seed_mem_openSurface' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.seed_mem_openSurface
 
 /--
+info: Evidence.provenanceThreshold_not_hereditary : ∃ P σ i xs,
+  Evidence.established (fun x ↦ true) (fun x ↦ ()) P σ i () = true ∧
+    ¬Evidence.ProvenanceThreshold (fun x ↦ true) (fun x ↦ ()) P σ [Evidence.Node.derived i () xs]
+---
+info: 'Evidence.provenanceThreshold_not_hereditary' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs in
+#flagship Evidence.provenanceThreshold_not_hereditary
+
+/--
 info: @Evidence.provenanceThreshold_iff_reliedOn_determined : ∀ {Payload Label Signer : Type} [inst : DecidableEq Label],
   (∃ s s', s ≠ s') →
     ∀ (wellFormed : Payload → Bool) (labelOf : Payload → Label) (P : Evidence.Policy Signer)
@@ -4263,6 +4273,7 @@ flagship_role Evidence.grades_coarsest «theorem»
 flagship_role Evidence.closedClaim_monotone «theorem»
 flagship_role Evidence.distance_eq_card_established «theorem»
 flagship_role Evidence.seed_mem_openSurface «theorem»
+flagship_role Evidence.provenanceThreshold_not_hereditary «theorem»
 flagship_role Evidence.provenanceThreshold_iff_reliedOn_determined «theorem»
 flagship_role Evidence.distance_anti_evidence_of_provenanceThreshold «theorem»
 flagship_role Evidence.classify_rank_monotone «theorem»
