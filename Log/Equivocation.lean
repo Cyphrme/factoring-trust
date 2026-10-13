@@ -1,4 +1,4 @@
-import Core.Owed.NonCrossing
+import Core.Foundation.Representation
 import Core.Given.AtTheLog
 import Core.Maps.Image
 import Core.Maps.Reindex

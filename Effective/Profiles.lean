@@ -63,7 +63,7 @@ so a claim's eight verdicts and its profile determine each other
 claim exactly when it holds of every profile (`verdicts_complete`). Each
 single-failure profile occurs (`owedBits_only`, through `owedBits`, a
 claim's trust owed as bits on `Factor`); that is the hypothesis of
-`Core.Owed.NonCrossing`'s rank theorems (`no_two_cover`,
+`Core.Foundation.Representation`'s rank theorems (`no_two_cover`,
 `three_cover_unique`), met here. Read at the settings, the same claims show
 that each parameter moves a verdict: the claim owing only `k` verifies at
 the trivial setting and fails once only `k`'s parameter changes
@@ -588,7 +588,7 @@ noncomputable def owedBits (φ : Claim Entry Bool) : Factor → Bool
     owes exactly that one party: `cube_realized` supplies a claim exact to
     the profile that fails only `k`, and `owedBits` reads that claim's
     trust owed off its exact profile, matching `(Setting.only k).liveAt`.
-    This is `Core.Owed.NonCrossing`'s `no_two_cover` and
+    This is `Core.Foundation.Representation`'s `no_two_cover` and
     `three_cover_unique` hypothesis, met at the computable stratum. -/
 theorem owedBits_only :
     ∀ k : Factor, ∃ φ : Claim Entry Bool, owedBits (Entry := Entry) φ = (Setting.only k).liveAt

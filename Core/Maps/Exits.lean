@@ -1,4 +1,4 @@
-import Core.Owed.NonCrossing
+import Core.Foundation.Representation
 import Core.Maps.Reindex
 import Core.Given.Erasure
 import Core.Maps.Formers

@@ -1,5 +1,5 @@
 import Core.Maps.Design
-import Core.Owed.NonCrossing
+import Core.Foundation.Representation
 
 /-!
 # Part 4: every design reduces to the bare record
@@ -27,7 +27,7 @@ Trust owed under a design, `OwesUnder`, matches this exactly: the witness
 at `o` is the failure of the oracle/equality line at `o`
 (`owes_witness_iff`), and the voucher and the watcher do not depend on the
 design, so they are the bare record's recorded lines. So `owes_iff_only_fails`
-holds at every design, and the statements of `Core.Owed.NonCrossing`, made
+holds at every design, and the statements of `Core.Foundation.Representation`, made
 at the bare record, lose no generality.
 
 **The conditions.**

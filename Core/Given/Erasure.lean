@@ -1,5 +1,5 @@
 import Core.Given.Deployed
-import Core.Owed.NonCrossing
+import Core.Foundation.Representation
 
 /-!
 # Part 2, erasure: append-only is not a component

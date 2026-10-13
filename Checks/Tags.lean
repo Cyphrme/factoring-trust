@@ -126,9 +126,7 @@ def rankOfPath (m : Name) : Option Rank :=
 
 /-- Each module still at its old path, with the module the move takes it
     to (the build plan's target tree). -/
-def destinations : Array (Name × Name) := #[
-  (`Core.Owed.Owes, `Core.Foundation.Representation),
-  (`Core.Owed.NonCrossing, `Core.Foundation.Representation)]
+def destinations : Array (Name × Name) := #[]
 
 /-- Where module `m` belongs: its destination, or itself once moved. -/
 def destination (m : Name) : Name :=

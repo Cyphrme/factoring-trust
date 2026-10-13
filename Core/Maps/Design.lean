@@ -1,4 +1,4 @@
-import Core.Owed.Owes
+import Core.Foundation.Representation
 import Core.Foundation.Characterization
 
 /-!
