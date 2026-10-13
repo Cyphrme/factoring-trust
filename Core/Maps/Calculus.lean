@@ -2,7 +2,21 @@ import Core.Maps.Exits
 import Core.Maps.Formers
 
 /-!
-# Part 4, the calculus: terms typed from their atoms' form
+# Core.Maps.Calculus — the calculus: terms typed from their atoms' form
+
+**Rank: maps (2).** It reads the formers' stability
+(`conditions_stable_formers` and ◆, `Core.Maps.Exits`; the rules of
+`Core.Maps.Formers`) and the profile that records the three conditions
+(`Profile`, `Core.Foundation.Model`). The calculus is trust owed carried
+along the formers, one map among the maps: the types it calculates are
+profiles, and its soundness is the foundation's conditions stable under each
+former (`Term.sound`, that stability iterated). What it contributes is the
+typing itself and its canonicity at this rank: the calculated type is the
+typing the rules meet, `Profile.neg` and ◆'s induce (`Term.ty_eq_foldTy`),
+◆'s rule is the best sound rule (`once_rule_best`), and the `∨` hypothesis
+cannot be dropped (`or_needed`, a necessity witness). That the typing is
+also the least sound typing is shown where the profiles are realized, at the
+computable stratum (`Effective.Language.typing_least`, `atom_form_best`).
 
 A **host** (`Host`) fixes a type of atoms, each atom's meaning (`den`) and
 each atom's **calculated type, read off its form** (`kind`), never a

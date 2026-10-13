@@ -4,7 +4,24 @@ import Core.Given.Erasure
 import Core.Maps.Formers
 
 /-!
-# Part 4: the repairs
+# Core.Maps.Exits — the exits: repairs, once and as-of, admission
+
+**Rank: maps (2).** It reads the foundation: the legs (`Verifiable.determined`,
+`Verifiable.monotone`, `Verifiable.certifiable`), the closure of growth
+(`Growth.star`, `mono_closure`) and the hidden line of the representation
+theorem at the oracle (`non_crossing_hidden_oracle_G`); the given, Erasure's
+presence claims (`positive_presence_monotone`, `Core.Given.Erasure`); and
+the formers (`Core.Maps.Formers`) and image (`Core.Maps.Reindex`). It
+contributes the
+exits, the maps that move a claim out of a failed condition's class: the
+repairs, the best exits on either side, ◆ as the reflection into the monotone
+claims, the as-of restriction and its uniform pins, the conditions' stability
+under all four formers (`conditions_stable_formers`), the normal form
+(`cert_mono_eq_once`), and Write-once at the two modes of admission. Refutation
+(`refuted_verifiable`, `asOfStar_verifiable`) is a corollary: the as-of
+exit read at the hidden oracle line, with presence claims positive in
+presence monotone. `once_graph_necessary` is a necessity witness; the rest are
+theorems.
 
 A failure of verification is repaired in one of two ways or not at all: change
 the failing condition's own coordinate, or change the claim into that
@@ -58,10 +75,10 @@ with no transitivity assumed.
   growth itself (`asOfAlong`) the restriction is monotone over a transitive
   growth (`asOfAlong_monotone`), where it has the same least property
   (`asOfAlong_least`).
-* **A claim is certifiable and monotone, so verifiable, exactly when it is
-  ◆ of a certifiable claim** (`cert_mono_eq_once`, through
-  `image_certifiable`), at a closed stratum where the closure's graph is
-  certifiable.
+* **A claim is certifiable from the record and monotone, so verifiable,
+  exactly when it is ◆ of a claim certifiable from the record**
+  (`cert_mono_eq_once`, through `image_certifiable`), at a closed stratum
+  where the closure's graph is certifiable.
 
 ## Refutation
 

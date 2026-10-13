@@ -1,17 +1,21 @@
 import Core.Foundation.Model
 
 /-!
-# Part 3: what happens to a claim under operations?
+# Core.Maps.Reindex — reindexing, image, and Conservation
 
-Parts 1 and 2 fixed the model and showed every component of it forced,
-absorbed, a setting or a premise of admissibility. **This part forces no
-component and takes none as given beyond them.** It acts on claims with
-operations on records and on claims, and asks which of the three conditions
-each operation keeps. One component is treated here beside them: what a
-domain records beside the record, a design (`Core.Maps.Design`), which
-part 4 absorbs into the bare record. The one closure the stratum needs beyond
-`Stratum.Closed`, for `∨`, is named where it is used
-(`Core.Maps.Formers`).
+**Rank: maps (2).** It reads the foundation's three conditions
+(`Determined`, `Monotone`, `Certifiable`, in `Core.Foundation.Model`) and
+nothing else, and contributes the two operations of records on claims,
+reindexing and existential image, with the conditions' stability under
+them. Its law is Conservation: carried along a retraction, a claim neither
+gains nor loses trust owed (`conservation_determined_iff`,
+`conservation_monotone_iff`, `conservation_certifiable_iff`). The module
+forces no component. It acts on claims with operations on records and asks
+which of the three conditions each operation keeps. One component is treated
+beside them: what a domain records beside the record, a design
+(`Core.Maps.Design`), which `Core.Maps.DesignReduction` absorbs into the
+bare record. The one closure the stratum needs beyond `Stratum.Closed`, for
+`∨`, is named where it is used (`Core.Maps.Formers`).
 
 This module gives the two operations of records on claims, each first used
 here:
@@ -155,33 +159,28 @@ theorem monotone_iff_projUpClosed (G : Growth R) {φ : R → X → Prop} (hd : D
 end DeterminedProj
 
 /-!
-## Part 5: what happens when a claim is carried to another record?
+## Carrying a claim to another record, and Conservation
 
 A claim settled over one record is read over another: a record that extends
 it with entries of new kinds, a record that carries its commitments, or a
-record holding two views of one history. This part asks which conditions the
-carrying keeps, and which trust it moves.
+record holding two views of one history. This asks which conditions the
+carrying keeps, and which trust it moves. It forces no component and takes
+none as given beyond the foundation's. Carrying is the two operations
+above: reindexing along a map of records (Conservation, here) and
+existential image along a relation (Image, `Core.Maps.Image`). Equivocation
+is a claim reindexed along a pair of growth maps (`Log.Equivocation`).
 
-**What this part takes as given, forces and absorbs.** It forces no
-component and takes none as given beyond parts 1 and 2. Carrying is part 3's
-two operations on claims: reindexing along a map of records (Conservation,
-this module) and existential image along a relation (Image,
-`Core.Maps.Image`). Equivocation is a claim reindexed along a pair of
-growth maps (`Log.Equivocation`).
-
-## Conservation
-
-A neutral extension of the record neither cures nor creates the trust a
-claim owes. Read a claim `φ` over a larger record type `R'` through a map
-`r : R' → R` that has a section `s` (`r ∘ s` the identity): the reindexed
-claim `reindex r φ` is determined, monotone or certifiable exactly when `φ`
-is. Each clause is `reflect` at the retraction, with the condition's
-stability under reindexing along `r` and along `s`:
+**Conservation.** A neutral extension of the record neither cures nor
+creates the trust a claim owes. Read a claim `φ` over a larger record type
+`R'` through a map `r : R' → R` that has a section `s` (`r ∘ s` the
+identity): the reindexed claim `reindex r φ` is determined, monotone or
+certifiable exactly when `φ` is. Each clause is `reflect` at the retraction,
+with the condition's stability under reindexing along `r` and along `s`:
 
 * determination along any maps (`conservation_determined_iff`);
 * monotonicity along growth maps (`conservation_monotone_iff`);
 * certifiability along maps the stratum admits, at a closed stratum
-  (`conservation_certifiable_iff`, through `Certifiable.pull`, part 3).
+  (`conservation_certifiable_iff`, through `Certifiable.pull`).
 
 The log's coproduct alphabet, a record of entries extended with entries of
 new kinds and the erasure of those, is the example

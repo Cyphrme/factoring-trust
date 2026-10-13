@@ -2,10 +2,21 @@ import Core.Foundation.Representation
 import Core.Foundation.Characterization
 
 /-!
-# Part 3: what the record carries
+# Core.Maps.Design — what the record carries, and Least owed
 
-The characterization takes the record as given. A domain chooses part of it: which
-facts the record carries beside what it already holds. A **design**
+**Rank: maps (2).** It reads the foundation's trust owed (`Owes`, `Factor`,
+`Core.Foundation.Representation`) and the characterization
+(`certifiable_iff_det_given_at`, `Core.Foundation.Characterization`). A
+design is a map on the instance, what the record carries beside what it
+already holds; what it contributes is trust owed carried along that map:
+the design-indexed trust owed (`OwesUnder`, which at the design that records
+nothing is `Owes`), its stability (`record_more_keeps`), and Least owed
+(`record_all_least_owed`): recording every recordable fact is least in trust
+owed. `record_more_gains` is a necessity witness: recording more can gain
+determination, so the design is not idle. The rest are theorems.
+
+The characterization takes the record as given. A domain chooses part of it:
+which facts the record carries beside what it already holds. A **design**
 `o : R → X → D` says what the record carries at record `w` in context `ξ`,
 and a verifier reads the designed record `(w, o w ξ)`: the record is
 extended by what is recorded, and the growth is the record's own. A design
@@ -33,8 +44,17 @@ claim needs is the same under every design.
   claim the design determines is certifiable under it exactly when it is
   certifiable given the context. What is left to check once the designed
   record fixes the claim does not depend on the design.
-* `characterization_given`: the same three conditions over a commitment,
-  the deployed verifier's form.
+* `OwesUnder`, trust owed under a design: `Owes` with the witness read over
+  the designed record, and only the witness depends on the design
+  (`owesUnder_const_iff`: at the design that records nothing it is `Owes`).
+* `record_all_least_owed`, Least owed: recording every recordable fact when it
+  is produced is least in trust owed, claim by claim.
+
+The optimum is relative to what a domain can record, `rec`. That is the
+domain's input, not something the model derives. Facts outside it, such as
+custody or intent, enter only as testimony: a claim the optimal design does
+not determine owes a witness under every design within the domain, and
+`Effective.Profiles` exhibits one at the computable stratum.
 -/
 
 namespace Factoring

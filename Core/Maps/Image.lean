@@ -3,7 +3,20 @@ import Core.Maps.Formers
 import Core.Given.Erasure
 
 /-!
-# Part 5: a claim settled in one record, read in another
+# Core.Maps.Image — a claim settled in one record, read in another
+
+**Rank: maps (2).** It reads the foundation (the anchor construction
+`enduringScheme`, `Core.Foundation.Characterization`), the given (Erasure's
+`positive_presence_monotone`, `Core.Given.Erasure`) and the maps
+(`Core.Maps.Reindex`'s image, `Core.Maps.Formers`). It contributes carrying,
+the second of the transport laws beside Conservation: a claim settled over
+one record is read over another through the first's verifier alone, and the
+verifier that reads the lift is forced to be complete and image-sound
+(`forced_of_readsLift`); the criterion for the anchor construction to be
+image-sound is the commitment's extension proof being so
+(`enduringScheme_imageSound_iff`). Those two are the law, Image. The lift's
+monotonicity and the chains are theorems of this rank, and the computable
+stratum reads them in `Effective.Lifting`.
 
 A claim `ψ` settled over one record of entries (A) is read in a second record
 of entries (B) through A's verifier alone: B never interprets A's claim

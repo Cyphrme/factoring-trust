@@ -6,9 +6,23 @@ import Core.Maps.Formers
 import Core.Foundation.AtTheLog
 
 /-!
-# Part 3, at the log
+# Core.Maps.AtTheLog — the maps at the log
 
-The connectives' examples at the log. The constant claims `falseClaim` and
+**Rank: maps (2).** The maps' running example, read against the log
+(`Core.Foundation.AtTheLog`). It reads the formers and the exits
+(`Core.Maps.Formers`, `Core.Maps.Exits`: the contamination examples,
+Composition, the generating sets of a monotone claim), reindexing and
+Conservation (`Core.Maps.Reindex`), the lift (`Core.Maps.Image`) and the
+given at the log (`Core.Given.AtTheLog`, appending erases nothing). It
+contributes three things at the log: the formers' examples and Composition's
+limit (`no_exact_rule`, a theorem); the well-foundedness of prefix growth's
+strict closure and the interval of generating sets it brings
+(`prefix_strict_wf`, a realization of the generating sets' premise, and
+`log_anchors_interval`); and Conservation and the lift read at the coproduct
+alphabet. It is one module because all three are the same example read at
+three maps.
+
+**The formers at the log.** The constant claims `falseClaim` and
 `trueClaim` are determined and monotone for the cheapest reasons; `emptyClaim`,
 "the record is empty", is determined and not monotone, lost at the first
 entry appended.
@@ -184,7 +198,7 @@ theorem no_exact_rule (S : Stratum.{u}) (eR : S.Enc (Record Entry))
     exact nν_nm (of_decide_eq_true (h3 ▸ decide_eq_true nκ_m))
 
 /-!
-## Part 4, at the log
+## The closure of growth at the log
 
 Prefix growth's strict closure (`StrictStar (prefixGrowth Entry)`) is well
 founded: strict growth strictly lengthens the record (`prefix_strict_wf`),
@@ -241,8 +255,8 @@ monotonicity: a revocation entry of a new kind does it
 (`revokedClaim_not_pi_coherent`).
 
 **The lift at the log.** Appending erases nothing
-(`Factoring.prefix_erases_nothing`, part 2), so the lift and its schemes are
-monotone and enduring there; the negated lift is not monotone
+(`Factoring.prefix_erases_nothing`, `Core.Given.AtTheLog`), so the lift and
+its schemes are monotone and enduring there; the negated lift is not monotone
 (`not_lift_not_monotone`).
 -/
 

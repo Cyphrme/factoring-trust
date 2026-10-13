@@ -2,7 +2,21 @@ import Core.Maps.Reindex
 import Core.Foundation.Characterization
 
 /-!
-# Part 3: the connectives
+# Core.Maps.Formers — the connectives: which conditions each keeps
+
+**Rank: maps (2).** It reads the foundation's three conditions and the
+profile that records them (`Determined`, `Certifiable`, `Monotone`,
+`Profile`, in `Core.Foundation.Model`) and the reindexing of
+`Core.Maps.Reindex`. It contributes the formers `∧`, `∨` and `¬` as maps on
+claims, and trust owed along them: the profile rules that are sound for each
+(`Profile.Holds.and`, `Profile.Holds.or`, `Profile.Holds.not`), and the
+limit that gives the law its name, Composition: the trust a compound owes is
+bounded by its parts' but is not a function of them (`exact_not_rule`, the
+atoms lemmas, and at the log `no_exact_rule`, `Core.Maps.AtTheLog`). The
+fourth former, ◆, lives with its reflector in `Core.Maps.Exits`, where
+`conditions_stable_formers` states the conditions' stability under all four;
+`Core.Maps.Calculus` builds terms from them. Every result here is a theorem
+of this rank.
 
 The connectives act on claims pointwise: `Claim.and`, `Claim.or` and
 `Claim.not` are `Prop`'s own `∧`, `∨` and `¬`, applied at every record and
@@ -13,7 +27,7 @@ far the parts' conditions fix the compound's.
 
 Verifiable claims, which the characterization makes the claims certifiable
 from the record and monotone, are closed under the connectives of finite
-observation:
+observation, piece by piece:
 
 * under `∧`, at every closed stratum: the compound's checker pairs the parts'
   certificates and conjoins their checkers (`certifiable_and`);
@@ -26,7 +40,7 @@ observation:
   decides and that is up-closed in its target, the record the image is read
   at: the image of a certifiable claim is verifiable, monotone or not, since
   growth keeps the relation and the checker takes the related record as part
-  of its witness;
+  of its witness (`image_certifiable`, `Core.Maps.Exits`);
 * under reindexing along a map of records the stratum admits and that
   carries growth to growth: both conditions pull back along it
   (`Certifiable.pull`, `Monotone.pull`).
@@ -44,15 +58,16 @@ need not be certifiable.
 A profile (`Profile`) is three bits: determined, certifiable given the
 context, monotone. `Profile.Holds p φ` says every bit `p` sets holds of
 `φ`; `Profile.Exact p φ` says `p` is `φ`'s profile. The meet is sound for `∧`
-(`Profile.Holds.and`, at a closed stratum) and for `∨` (`Profile.Holds.or`, under
-`CertifiableOr` at the record and the context); `Profile.neg` is sound for
-`¬` (`Profile.Holds.not`), at every stratum.
+(`Profile.Holds.and`, at a closed stratum) and for `∨` (`Profile.Holds.or`,
+under `CertifiableOr` at the record and the context); `Profile.neg` is sound
+for `¬` (`Profile.Holds.not`), at every stratum.
 
 Both summaries are kept. The Composition law is stated over the conditions
-themselves (next section), with certifiability over the record, `(D, C, M)`;
-the typing calculus is stated over profiles, `(D, G, M)`. The two are
-related by `C = D ∧ G` at a closed stratum (`certifiable_iff_det_given_at`,
-`Core.Maps.Design`).
+themselves (next section), with certifiability over the record; the typing
+calculus is stated over profiles, with certifiability given the context. The
+two are related at a closed stratum, where certifiable from the record is
+determination together with certifiability given the context
+(`certifiable_iff_det_given_at`, `Core.Foundation.Characterization`).
 
 ## Rules from the parts' conditions
 

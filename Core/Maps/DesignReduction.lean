@@ -3,7 +3,16 @@ import Core.Maps.Design
 import Core.Foundation.Representation
 
 /-!
-# Part 4: every design reduces to the bare record
+# Core.Maps.DesignReduction — every design reduces to the bare record
+
+**Rank: maps (2).** It reads the foundation's eight lines
+(`non_crossing_hidden_oracle_eq` and the representation theorem
+`non_crossing`, `Core.Foundation.Representation`), cohesion
+(`Core.Given.Cohesion`) and the design of `Core.Maps.Design`. It contributes
+the reduction that justifies stating the foundation at the bare record: a
+design is a map on the instance, and trust owed under it is the bare record's
+trust owed over the designed record, so no generality is lost. The results
+are theorems of this rank.
 
 A design `o : R → X → D` makes the verifier read the designed record
 `(w, o w ξ)` (`Core.Maps.Design`). Take the designed record as the
