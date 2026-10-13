@@ -1,3 +1,4 @@
+import Core.Maps.Design
 import Core.Owed.NonCrossing
 
 /-!

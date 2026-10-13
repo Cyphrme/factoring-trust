@@ -1,3 +1,4 @@
+import Core.Owed.Owes
 import Core.Foundation.Characterization
 
 /-!
@@ -171,5 +172,45 @@ theorem characterization_given (hS : S.Closed) {G : Growth R} {Comm : Type} {eR 
       Determined φ ∧ CertifiableGiven S eR eX φ ∧ Monotone G φ :=
   (characterization hS Γ eπ hC hVC φ).trans
     (by rw [certifiable_iff_det_given_at hS eX, and_assoc])
+
+/-- The trust `φ` owes under the design `o`: `Owes` with the witness read
+    over the designed record. Only the witness depends on the design.
+
+    Where the design determines `φ`, no witness enters, and a voucher is
+    owed when no checker reads the designed record (`CertifiableUnder`). For
+    a design admissible in a closed stratum that decides equality of
+    recorded values, the two agree on such claims
+    (`certifiableUnder_iff_given`). -/
+def OwesUnder (S : Stratum.{u}) (eR : S.Enc R) (eX : S.Enc X) (G : Growth R)
+    (o : R → X → D) (φ : R → X → Prop) : Factor → Prop
+  | .determination => ¬ DeterminedUnder o φ
+  | .certifiability => ¬ CertifiableGiven S eR eX φ
+  | .monotonicity => ¬ Monotone G φ
+
+/-- At the design that records nothing, trust owed under the design is the
+    bare record's (`determinedUnder_const_iff`). -/
+theorem owesUnder_const_iff {G : Growth R} {eR : S.Enc R} {eX : S.Enc X}
+    {φ : R → X → Prop} {k : Factor} :
+    OwesUnder S eR eX G (fun _ _ => ()) φ k ↔ Owes S eR eX G φ k := by
+  cases k
+  · exact not_congr determinedUnder_const_iff
+  · exact Iff.rfl
+  · exact Iff.rfl
+
+/-- **Recording every recordable fact when it is produced is least in trust
+    owed.** Fix what the domain can record, `rec w ξ`. For every claim and
+    every condition, whatever trust the design `rec` owes, every design
+    recording `d (w, rec w ξ)`, for any function `d`, owes too. The voucher and
+    the watcher do not depend on the design, and the witness only shrinks as
+    the design records more (`record_more_keeps`), so neither an admissible `d`
+    nor a closed stratum is needed. -/
+theorem record_all_least_owed (G : Growth R) {A : Type} {eR : S.Enc R} {eX : S.Enc X}
+    (rec : R → X → A) (d : R × A → D) (φ : R → X → Prop) (f : Factor) :
+    OwesUnder S eR eX G rec φ f →
+      OwesUnder S eR eX G (fun w ξ => d (w, rec w ξ)) φ f := by
+  cases f
+  · exact mt (record_more_keeps d fun _ _ => rfl)
+  · exact id
+  · exact id
 
 end Factoring

@@ -157,9 +157,6 @@ def mathModule (m : Name) : Bool :=
 def declDestinations : Array (Name × Name) := #[
   (`Factoring.characterization, `Core.Given.Deployed),
   (`Factoring.characterization_given, `Core.Given.Deployed),
-  (`Factoring.record_all_least_owed, `Core.Maps.Design),
-  (`Factoring.OwesUnder, `Core.Maps.Design),
-  (`Factoring.owesUnder_const_iff, `Core.Maps.Design),
   (`Factoring.Binding, `Core.Given.Cohesion),
   (`Factoring.cohesive_of_binding, `Core.Given.Cohesion),
   (`Factoring.cohesive_discrete_iff_binding, `Core.Given.Cohesion),
