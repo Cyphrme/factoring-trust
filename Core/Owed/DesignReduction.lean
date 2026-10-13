@@ -41,6 +41,8 @@ at the bare record, lose no generality.
 * None of the three parties owed is read at a growth line with the context
   hidden, so at a design the witness (`owes_witness_iff`) needs only
   injectivity on the designed record.
+* Reading the line at `S` with equality as the voucher still needs `o`
+  admissible and equality on `D` decided (`certifiableUnder_iff_given`).
 -/
 
 namespace Factoring

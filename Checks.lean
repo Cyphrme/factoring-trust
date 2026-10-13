@@ -1096,6 +1096,21 @@ info: 'Factoring.record_more_keeps' does not depend on any axioms
 #flagship Factoring.record_more_keeps
 
 /--
+info: @Factoring.certifiableUnder_iff_given : ∀ {R X D : Type} {S : Factoring.Stratum},
+  S.Closed →
+    ∀ {eR : S.Enc R} {eX : S.Enc X} {eD : S.Enc D} {o : R → X → D},
+      (S.Fn (S.prod eR eX) eD fun p ↦ o p.1 p.2) →
+        (S.Dec (S.prod eD eD) fun p ↦ p.1 = p.2) →
+          ∀ {φ : R → X → Prop},
+            Factoring.DeterminedUnder o φ →
+              (Factoring.CertifiableUnder S eR eD o φ ↔ Factoring.CertifiableGiven S eR eX φ)
+---
+info: 'Factoring.certifiableUnder_iff_given' does not depend on any axioms
+-/
+#guard_msgs in
+#flagship Factoring.certifiableUnder_iff_given
+
+/--
 info: @Factoring.certifiable_iff_det_given_at : ∀ {R X : Type} {S : Factoring.Stratum},
   S.Closed →
     ∀ {eR : S.Enc R} (eX : S.Enc X) {φ : R → X → Prop},
@@ -4233,6 +4248,7 @@ flagship_role Factoring.prefix_commitment_binds realization
 flagship_role Factoring.prefix_cohesive_iff_binding «theorem»
 flagship_role Log.idCommitment realization
 flagship_role Factoring.record_more_keeps «theorem»
+flagship_role Factoring.certifiableUnder_iff_given «theorem»
 flagship_role Factoring.certifiable_iff_det_given_at «theorem»
 flagship_role Factoring.characterization_given «theorem»
 flagship_role Factoring.characterization_cohesive «theorem»

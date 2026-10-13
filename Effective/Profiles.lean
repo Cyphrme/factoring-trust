@@ -2138,9 +2138,13 @@ example (D : Type) (d : Record ℕ × Bool → D) :
     owed. -/
 example : Factoring.CertifiableUnder Effective.computable (inferInstance : Primcodable ℕ)
     (inferInstance : Primcodable ℕ) recNumber (fun _ ξ => ξ.1 = 0) :=
-  ⟨Unit, inferInstance, fun p _ => p.2 = 0,
-    PrimrecPred.computablePred (Primrec.eq.comp
-      (Primrec.snd.comp Primrec.fst) (Primrec.const 0)),
-    fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  (Factoring.certifiableUnder_iff_given (o := recNumber) Effective.computable_closed
+      (Computable.fst.comp Computable.snd)
+      (PrimrecPred.computablePred (Primrec.eq : PrimrecRel (@Eq ℕ)))
+      fun _ _ _ ho => by simp only [recNumber] at ho; simp only [ho]).mpr
+    ⟨Unit, inferInstance, fun p _ => p.2.1 = 0,
+      PrimrecPred.computablePred (Primrec.eq.comp
+        (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)) (Primrec.const 0)),
+      fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
 
 end Effective.Profiles
