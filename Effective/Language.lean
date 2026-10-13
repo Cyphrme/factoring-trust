@@ -24,8 +24,7 @@ and carry no proofs.
 Its two theorems are proved once, by cases on the codes: every fold is
 primitive recursive, a left fold of a primitive recursive combine over
 the record (`fold_primrec`), so `Computable` (`lang`'s `fold_fn`); and
-equality on a `Primcodable` carrier is primitive recursive (`lang`'s
-`test_dec`).
+equality on a `Primcodable` carrier is primitive recursive (`test_dec`).
 
 It presents few claims. A complete language (`codeLang`) takes the
 identity fold and, for tests, partial recursive programs run for as many
@@ -114,9 +113,29 @@ theorem fold_primrec {N : Type} [Primcodable N] (M : FoldMonoid N) {f : Entry �
       (hop.comp (Primrec.fst.comp Primrec.snd) (hf.comp (Primrec.snd.comp Primrec.snd))).to₂).of_eq
     fun w => (indexedFold_whole M f w).symm
 
+/-- **Every coded test is primitive recursive**: equality of the summary
+    with a value of a `Primcodable` carrier, the certificate and the context
+    unread. -/
+theorem Fold.test_primrec [Primcodable X] (c : Fold Entry) (v : c.N) :
+    @PrimrecPred _ (@Primcodable.prod _ _ (@Primcodable.prod _ _ c.enc _) _)
+      (fun p : (c.N × Unit) × X => p.1.1 = v) :=
+  letI := c.enc
+  Primrec.eq.comp (Primrec.fst.comp Primrec.fst) (Primrec.const v)
+
 section Small
 
 variable [DecidableEq Entry]
+
+/-- **Every coded fold is primitive recursive**, by cases on the code. -/
+theorem Fold.primrec : (c : Fold Entry) →
+    @Primrec _ _ _ c.enc (fun w => indexedFold c.M c.measure w 0 w.length)
+  | .last => fold_primrec (lastMonoid Entry)
+      ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
+        cases p.2 <;> rfl)
+      Primrec.option_some
+  | .count e => fold_primrec countMonoid Primrec.nat_add
+      (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e)) (Primrec.const 1)
+        (Primrec.const 0))
 
 variable [Primcodable X]
 
@@ -133,21 +152,8 @@ def lang : Lang Entry X (S := computable) (inferInstance : Primcodable (Record E
   W _ _ := Unit
   eW _ _ := inferInstance
   test _ v := .log (·.1 = v)
-  fold_fn c := by
-    letI := c.enc
-    cases c with
-    | last =>
-      exact (fold_primrec (lastMonoid Entry)
-        ((Primrec.option_orElse.comp Primrec.snd Primrec.fst).of_eq fun p => by
-          cases p.2 <;> rfl)
-        Primrec.option_some).to_comp
-    | count e =>
-      exact (fold_primrec countMonoid Primrec.nat_add
-        (Primrec.ite (Primrec.eq.comp Primrec.id (Primrec.const e))
-          (Primrec.const 1) (Primrec.const 0))).to_comp
-  test_dec c v := letI := c.enc;
-    (Primrec.eq.comp (Primrec.fst.comp Primrec.fst)
-      (Primrec.const v)).computablePred
+  fold_fn c := letI := c.enc; (Fold.primrec c).to_comp
+  test_dec c v := letI := c.enc; (Fold.test_primrec (X := X) c v).computablePred
   take_fn n := (Primrec.list_take.comp (Primrec.const n) Primrec.id).to_comp
   len_dec n := (Primrec.nat_le.comp (Primrec.const n) Primrec.list_length).computablePred
 
