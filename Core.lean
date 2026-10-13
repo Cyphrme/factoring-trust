@@ -1,5 +1,5 @@
 import Core.Foundation.Model
-import Core.Verification.Characterization
+import Core.Foundation.Characterization
 import Core.Foundation.AtTheLog
 import Core.Parameters.Signature
 import Core.Parameters.Commitment
@@ -44,7 +44,7 @@ Part 1, when a claim is enduring:
   (`Factor`) and the cube of profiles (`Profile`); verifier predicates
   closed under `∨` (`Stratum.DecOr`), kept apart from `Stratum.Closed`
   since `Stratum` encodes pairs, not sums.
-* `Core.Verification.Characterization` — determination from the record
+* `Core.Foundation.Characterization` — determination from the record
   (`Certifiable.determined`), the collapse (`Verifiable.collapse`) and its
   three readings, Write-once (`writeOnce_iff`), the pullback
   (`verifiable_iff_pullback`), cohesion, the first grant (`Cohesive`,

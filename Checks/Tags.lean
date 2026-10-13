@@ -129,7 +129,6 @@ def rankOfPath (m : Name) : Option Rank :=
     between `Core.Maps.AtTheLog` and `Log.Equivocation`, and is ranked by
     the higher. -/
 def destinations : Array (Name × Name) := #[
-  (`Core.Verification.Characterization, `Core.Foundation.Characterization),
   (`Core.Owed.Owes, `Core.Foundation.Representation),
   (`Core.Owed.NonCrossing, `Core.Foundation.Representation),
   (`Core.Parameters.Signature, `Core.Given.Signature),

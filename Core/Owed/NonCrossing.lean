@@ -35,7 +35,7 @@ claim is (`monotone_recorded_iff`).
 Each line is its own lemma (`non_crossing_<hidden|recorded>_<S|oracle>_<G|eq>`),
 except the hidden line at the stratum along the growth, which is the
 characterization itself (`verifiable_iff_certifiable_monotone`,
-`Core.Verification.Characterization`); `non_crossing` is their conjunction,
+`Core.Foundation.Characterization`); `non_crossing` is their conjunction,
 each line carrying only its own premises. They hold for any commitment
 function `κ`: the grant is that `κ` is cohesive along the line's reach,
 which along equality is binding (`cohesive_discrete_iff_binding`), and at

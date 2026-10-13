@@ -1,5 +1,5 @@
 import Core.Operations.Reindex
-import Core.Verification.Characterization
+import Core.Foundation.Characterization
 
 /-!
 # Part 3: the connectives

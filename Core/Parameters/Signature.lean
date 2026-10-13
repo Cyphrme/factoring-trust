@@ -1,4 +1,4 @@
-import Core.Verification.Characterization
+import Core.Foundation.Characterization
 
 /-!
 # Part 2: why is the model what it is?

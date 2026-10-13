@@ -1,4 +1,4 @@
-import Core.Verification.Characterization
+import Core.Foundation.Characterization
 
 /-!
 # Part 3: what the record carries
