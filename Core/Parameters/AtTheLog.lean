@@ -130,7 +130,8 @@ theorem no_injection_nat_into_list {Comm : Type} :
       · rcases List.mem_cons.mp (hf (if n < n₀ then n else n + 1)) with h | h
         · exact absurd (hinj _ _ (h.trans hn₀.symm)) (hskip n)
         · exact h
-    · exact ih f hinj fun n => (List.mem_cons.mp (hf n)).resolve_left fun h => ha ⟨n, h⟩
+    · exact ih f hinj fun n =>
+        (List.mem_cons.mp (hf n)).resolve_left fun h => ha ⟨n, h⟩
 
 /-- The chain closed at the smallest digest space: a snapshot verifier for
     every determined claim forces injectivity (`binding_of_uniform_snapshot`),
@@ -158,7 +159,8 @@ theorem no_uniform_soundness_finite {X : Type} [Nonempty X] (e : Entry)
       Verifiable (oracle : Stratum.{0}) PUnit.unit Cw Eq φ) : False :=
   no_injection_nat_into_list l (fun n => Cw (List.replicate n e))
     (fun m n h => by
-      have := congrArg List.length (binding_of_uniform_snapshot Cw huniform _ _ h)
+      have := congrArg List.length
+        (binding_of_uniform_snapshot Cw huniform _ _ h)
       simpa using this)
     (fun n => hl _)
 

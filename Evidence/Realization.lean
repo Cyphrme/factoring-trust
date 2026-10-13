@@ -49,8 +49,8 @@ variable {Payload Entry Context : Type}
     parts into logs, subject to (R1) dependency-order faithfulness and (R2)
     the seed boundary, both scoped to `a`'s own closure, not the whole
     `Node Payload` type. Every statement over a realization is about one
-    artifact `a`, and `recordOf` is never consulted outside `depclosure a`. Over the whole type the seed
-    boundary would fail at values no builder constructs, such as
+    artifact `a`, and `recordOf` is never consulted outside `depclosure a`.
+    Over the whole type the seed boundary would fail at values no builder constructs, such as
     `Node.ground 5 true`; scoped, it is what a builder's structure proves
     (`countRecordOf_faithful` below, unconditionally). Bundled as a structure,
     function plus the properties it must satisfy — mirroring
