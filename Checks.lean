@@ -426,7 +426,13 @@ One entry per word the paper uses, with the Lean it names. Names are in
 ## The laws
 
 Fourteen laws, each registered at its rank by the declarations that state
-it, and, where it is a corollary, with what it reads (`Checks.Laws`):
+it, and, where it is a corollary, with what it reads (`Checks.Laws`). The
+registry is the paper's table made checkable. A law's rank is the least
+rank among its declarations (`#rank_check`), and a law may be read again at
+a higher rank, never below it; a law that is a corollary names the
+lower-rank result it is a one-line reading of, and `#corollary_check` fails
+unless its proofs name that result, do no induction of their own and reach
+no law the result does not.
 
 * At the foundation:
   * Determination: `Verifiable.determined`, `Certifiable.determined`.
@@ -438,7 +444,8 @@ it, and, where it is a corollary, with what it reads (`Checks.Laws`):
 * At the given:
   * Incompressibility: `binding_of_uniform_snapshot`,
     `prefix_commitment_binds`, `cohesive_discrete_iff_binding`,
-    `prefix_cohesive_iff_binding`; a corollary of
+    `prefix_cohesive_iff_binding`, `no_uniform_soundness_over_bool`,
+    `no_uniform_soundness_finite`; a corollary of
     `snapshot_kernel_necessity`.
   * Erasure: `presence_endures_iff_erases_nothing`,
     `positive_presence_monotone`; a corollary of
@@ -447,7 +454,8 @@ it, and, where it is a corollary, with what it reads (`Checks.Laws`):
   * Refutation: `refuted_verifiable`, `asOfStar_verifiable`; a corollary of
     `non_crossing_hidden_oracle_G` and `positive_presence_monotone`.
   * Composition: `no_exact_rule`, `and_det_summary_injective`,
-    `or_det_summary_injective`, `exact_not_rule`,
+    `and_mono_summary_injective`, `or_det_summary_injective`,
+    `exact_not_rule`,
     `Effective.Profiles.sound_rules_below`,
     `Log.Calculus.no_exact_profile_rule`.
   * Least owed: `record_all_least_owed`.
@@ -465,15 +473,26 @@ it, and, where it is a corollary, with what it reads (`Checks.Laws`):
     `non_crossing_hidden_oracle_eq`, `non_crossing_hidden_oracle_G` and
     `prefix_cohesive_iff_binding`, through which it reads Incompressibility.
 
-Nine corollaries are registered apart from the laws, so the count stays
-at fourteen: `Evidence.standsOnSeeds_verifiable`,
-`Evidence.standsOnSeeds_enduring`, `Effective.verifiable_iff_isOpen`,
-`Evidence.admission_kept`, `Evidence.bounded_admission_kept`,
-`enduring_eq_iff_star_eq`, `verdictAt_forced`,
-`Effective.Profiles.verdicts_complete` and
-`Effective.Profiles.no_exact_profile_rule`, the last Composition read at
-the computable stratum, the instance of the log's
-(`Log.Calculus.no_exact_profile_rule`) at the context `Bool`.
+Twelve corollaries are registered beside the laws, so the count stays at
+fourteen, each with what it reads:
+
+* `Evidence.standsOnSeeds_verifiable`, the closure theorem, the coupling
+  corollary: `verifiable_iff_certifiable_monotone` and
+  `Log.Calculus.full_endures`;
+* `Evidence.standsOnSeeds_enduring` and `Effective.verifiable_iff_isOpen`:
+  `non_crossing_hidden_oracle_G`;
+* `Evidence.admission_kept`: `kept_iff`; `Evidence.bounded_admission_kept`:
+  `Evidence.admission_kept`;
+* `enduring_eq_iff_star_eq`: `enduring_le_iff_star_le`;
+* `verdictAt_forced`: `owes_iff_only_fails`; `verdictAt_localOn`:
+  `verdictAt_iff_each_only`;
+* `Effective.Profiles.verdicts_complete`, completeness as the image:
+  `verdict_laws_iff_image`;
+* `Effective.Profiles.no_exact_profile_rule`: Composition read at the
+  computable stratum, the instance of the log's
+  (`Log.Calculus.no_exact_profile_rule`) at the context `Bool`;
+* `no_uniform_soundness_over_bool` and `no_uniform_soundness_finite`, which
+  also state Incompressibility: `binding_of_uniform_snapshot`.
 
 `#rests_on` reads each law's proofs and prints the laws they rest on, and
 the block below pins its output. An edge means a proof cites the law,
@@ -4375,14 +4394,13 @@ info: no opaque, unsafe, @[extern] or @[implemented_by] declarations anywhere in
 /-! ## Rank and role
 
 Every declaration has a rank, read off its module's path, and every pinned
-flagship a role, declared below (`Checks.Tags`). The roles are mapped from
-the earlier layer-and-role tags: a law registered as a corollary has role
-`corollary`, a flagship named as a necessity witness or a realization in
-the hypothesis registry has that role, a domain result has role `domain`,
-and every other flagship has role `theorem` until it is classified.
-`#tag_scan` checks that every flagship has exactly one role, then prints
-the rank × role counts, pinned here so that a flagship added, moved or
-recast changes the tally the build checks. -/
+flagship a role, declared below (`Checks.Tags`). A flagship registered as a
+corollary has role `corollary`; one the hypothesis registry names as a
+necessity witness or a realization has that role; a lower-rank result read
+at a named domain has role `domain`; independent content has role `theorem`.
+`#tag_scan` checks that every flagship has exactly one role, then prints the
+rank × role counts, pinned here so that a flagship added, moved or recast
+changes the tally the build checks. -/
 
 flagship_role Factoring.Certifiable.determined «theorem»
 flagship_role Factoring.Verifiable.collapse «theorem»
@@ -4711,11 +4729,10 @@ info: each corollary reads just what it names, inducts on nothing, has its role
 
 /-! ## The hypothesis registry
 
-A strict accounting of every flagship's own hypotheses (`Checks.Hypotheses`):
-each head registered once, by class, against the extraction `[OM12]`
-records and `[OM13]`, `[OM15]` rule on. The scan below (`#hypothesis_scan`)
-fails the build the moment a flagship carries a head this list does not
-name. -/
+A strict accounting of every flagship's own hypotheses
+(`Checks.Hypotheses`): each head registered once, by class, against the
+paper's accounting of them. The scan below (`#hypothesis_scan`) fails the
+build the moment a flagship carries a head this list does not name. -/
 
 -- The model's grants and components, and the structures that carry them.
 register_hypothesis Factoring.Commitment standard
