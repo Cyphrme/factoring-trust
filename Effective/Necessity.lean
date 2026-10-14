@@ -47,8 +47,21 @@ theorem drop_permanence {Entry Context : Type} [Primcodable Entry]
       Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C Eq φ ∧
       ¬ Verifiable oracle () (idCommitment (Entry := Entry)).C
-        (prefixGrowth Entry).grow φ := by
-  sorry
+        (prefixGrowth Entry).grow φ :=
+by
+  refine ⟨Factoring.absenceClaim Context e, ?_, ?_⟩
+  · exact (Factoring.snapshot computable_closed idCommitment.C
+      ((cohesive_discrete_iff_binding _).mpr
+        (prefix_commitment_binds idCommitment))
+      idCommitment_C_computable
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry)))) _).mpr
+      ⟨Unit, inferInstance, fun w _ => e ∉ w,
+        ComputablePred.not (entryMemComputable e),
+        fun _ _ => ⟨fun h => ⟨(), h⟩, fun ⟨_, h⟩ => h⟩⟩
+  · intro h
+    exact Factoring.absenceClaim_not_monotone e
+      ((characterization_oracle idCommitment _).mp h).2
 
 /-- **Drop the verifier's bound — the oracle stratum.** The stuck-divergence
     claim (`Effective.NonCertifiable.stuckClaim`) has an enduring scheme at
@@ -62,8 +75,15 @@ theorem drop_checkability {Entry Context : Type} [Denumerable Entry]
       Verifiable oracle () (idCommitment (Entry := Entry)).C
         (prefixGrowth Entry).grow φ ∧
       ¬ Verifiable computable (inferInstance : Primcodable (Record Entry))
-        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ := by
-  sorry
+        (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow φ :=
+by
+  refine ⟨Effective.NonCertifiable.stuckClaim Context, ?_, ?_⟩
+  · exact endurance_construction _ _
+      (Effective.NonCertifiable.stuckClaim_determined Context)
+      (Effective.NonCertifiable.stuckClaim_monotone Context)
+  · exact Effective.NonCertifiable.stuckClaim_no_enduring_scheme Context
+      idCommitment.C
+      idCommitment_C_computable
 
 /-- **The context is live once it has two values.** With two distinct
     contexts, `Log.Witnesses.exists_undetermined_monotone` gives a monotone
@@ -74,8 +94,11 @@ theorem context_factor_live {Entry Context : Type} {T : Factoring.Stratum.{u}}
     {Comm : Type} (e : T.Enc Comm) (κ : Record Entry → Comm)
     (hnt : ∃ ξ ξ' : Context, ξ ≠ ξ') :
     ∃ φ : Claim Entry Context, Monotone (prefixGrowth Entry) φ ∧
-      ¬ Verifiable T e κ Eq φ := by
-  sorry
+      ¬ Verifiable T e κ Eq φ :=
+by
+  obtain ⟨φ, hnd, hm⟩ :=
+    Log.Witnesses.exists_undetermined_monotone (Entry := Entry) hnt
+  exact ⟨φ, hm, determination_face hnd κ fun _ => rfl⟩
 
 /-- **Drop the context — fix it to one value.** With two distinct contexts,
     the claim "the context is `ξ₁`", read at the fixed context `ξ₁`, is
@@ -89,8 +112,17 @@ theorem drop_context_unsound {Entry Context : Type} [Primcodable Entry]
       Verifiable computable (inferInstance : Primcodable (Record Entry))
         (idCommitment (Entry := Entry)).C (prefixGrowth Entry).grow
         (fun w (_ : Context) => φ w ξ₀) ∧
-      ¬ Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ := by
-  sorry
+      ¬ Verifiable oracle () (idCommitment (Entry := Entry)).C Eq φ :=
+by
+  obtain ⟨ξ₁, ξ₂, hne⟩ := hnt
+  refine ⟨fun _ ξ => ξ = ξ₁, ξ₁, ?_, ?_⟩
+  · refine (characterization idCommitment idCommitment_C_computable
+      idCommitment_VC_computablePred _).mpr ⟨?_, fun _ _ _ h _ => h⟩
+    refine ⟨Unit, inferInstance, fun _ _ => True, ?_, fun _ _ => ?_⟩
+    · exact ComputablePred.computable_iff.2
+        ⟨fun _ => true, Computable.const _, funext fun _ => by simp⟩
+    · exact ⟨fun _ => ⟨(), trivial⟩, fun _ => rfl⟩
+  · exact determination_gate fun hdet => hne (((hdet [] ξ₁ ξ₂).mp rfl).symm)
 
 /-! ## Three parameters, no fourth
 
@@ -129,8 +161,11 @@ theorem parameters_exactly {Entry : Type} [Denumerable Entry] :
         verdictAt (prefixGrowth Entry) κ₁ e₁ (inferInstance : Primcodable Bool)
             s φ ↔
           verdictAt (prefixGrowth Entry) κ₂ e₂
-            (inferInstance : Primcodable Bool) s φ) := by
-  sorry
+            (inferInstance : Primcodable Bool) s φ) :=
+  ⟨Profiles.each_parameter_moves, fun κ₁ κ₂ e₁ e₂ s h₁ h₂ φ =>
+    Factoring.verdictAt_commitment_invariant κ₁ κ₂
+      (inferInstance : Primcodable (Record Entry)) e₁ e₂
+      (inferInstance : Primcodable Bool) s h₁ h₂ φ⟩
 
 /-- **Three parameters, no fourth, at any context with two values.** The
     first conjunct of `parameters_exactly` at any coded context with two

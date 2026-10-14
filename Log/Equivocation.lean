@@ -87,12 +87,12 @@ def divergeClaim (G : Growth R) (p₁ p₂ : R' → R) : R' → X → Prop :=
 /-- Agreement is determined: the record carries both views. -/
 theorem agreeClaim_determined (G : Growth R) (p₁ p₂ : R' → R) :
     Determined (agreeClaim (X := X) G p₁ p₂) :=
-  sorry
+  fun _ _ _ => Iff.rfl
 
 /-- Disagreement is determined: the record carries both views. -/
 theorem divergeClaim_determined (G : Growth R) (p₁ p₂ : R' → R) :
     Determined (divergeClaim (X := X) G p₁ p₂) :=
-  sorry
+  fun _ _ _ => Iff.rfl
 
 /-- **Agreement is not monotone where the views fork.** A fork is a record
     whose two views agree, grown into one whose views do not: agreement
@@ -101,7 +101,7 @@ theorem agreement_not_monotone [Nonempty X] {G : Growth R} {G' : Growth R'}
     (p₁ p₂ : R' → R) {w w' : R'} (hg : G'.grow w w')
     (hc : Consistent G (p₁ w) (p₂ w)) (hf : ¬ Consistent G (p₁ w') (p₂ w')) :
     ¬ Monotone G' (agreeClaim (X := X) G p₁ p₂) :=
-  sorry
+  fun hm => let ⟨ξ⟩ := (inferInstance : Nonempty X); hf (hm w w' ξ hc hg)
 
 /-- **From one view alone, agreement is not determined.** Holding one view as
     the record and the other as the context, consistency is not fixed by the
@@ -308,7 +308,8 @@ theorem no_enduring_scheme_for_view_consistency [Nonempty Context]
     {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (κ : Record Entry → Comm) :
     ¬ Verifiable T e κ (prefixGrowth Entry).grow
       (agreeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
-  sorry
+  (growth_face (agreement_not_monotone (G' := prefixGrowth Entry)
+    p₁ p₂ hg hc hf)).1 e κ
 
 /-- **Agreement is verifiable as a snapshot.** A corollary of the oracle
     line along equality (`non_crossing_hidden_oracle_eq`): agreement is
@@ -321,7 +322,10 @@ theorem agreement_snapshot {Comm : Type} (κ : Record Entry → Comm)
     (hcoh : Cohesive (prefixGrowth Entry) κ) (p₁ p₂ : Record Entry → Record E) :
     Verifiable oracle () κ Eq
       (agreeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
-  sorry
+  (non_crossing_hidden_oracle_eq κ
+    ((cohesive_discrete_iff_binding κ).mpr
+      ((prefix_cohesive_iff_binding κ).1.mp hcoh)) _).mpr
+    (agreeClaim_determined _ p₁ p₂)
 
 /-- **Disagreement has an enduring scheme** at the oracle stratum, over
     every commitment function cohesive along the log's growth, once both
@@ -337,7 +341,10 @@ theorem divergence_enduring {Comm : Type} (κ : Record Entry → Comm)
     (hp₂ : ∀ w w', w ⊑ w' → p₂ w ⊑ p₂ w') :
     Verifiable oracle () κ (prefixGrowth Entry).grow
       (divergeClaim (X := Context) (prefixGrowth E) p₁ p₂) :=
-  sorry
+  (non_crossing_hidden_oracle_G κ hcoh _).mpr
+    ⟨divergeClaim_determined _ p₁ p₂,
+      divergence_monotone (fun _ _ _ => ext_trans)
+      (fun _ _ _ ha hb => prefix_consistent_below ha hb) p₁ p₂ hp₁ hp₂⟩
 
 /-- The first party's view of a gossiped history: the entries both parties
     see (`inl`) and those only the first sees (`inr (inl _)`). -/
