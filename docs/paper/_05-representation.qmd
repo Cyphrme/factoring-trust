@@ -31,10 +31,9 @@ $$S\Vdash\varphi\iff\tau(\varphi)\cap S=\varnothing ,$$
 so on the admissible settings the verdict vector $v_\varphi=(S\Vdash\varphi)_S$ is $v_{\tau(\varphi)}$, and $\Vdash$ is the pullback along $\tau$ of disjointness on $2^\Lambda$. At a fully admissible instance, $v_\varphi=v_\psi\iff\tau(\varphi)=\tau(\psi)$$\decl{Factoring.verdictVector_eq_live}$$\decl{Factoring.verdicts_iff_profile}$: trust owed is the coimage of verification.
 :::
 
-The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting $\{K\}$, when admissible, the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails.$\claim{char-owners}$ The build claims of @sec-question owe the parties of the conditions they fail: the provenance attested after the build a witness$\decl{Factoring.contextClaim_not_determined}$, the build that never finishes a voucher$\decl{Effective.NonCertifiable.stuckClaim_not_certifiable}$, and the newest build a watcher$\decl{Factoring.isTip_not_monotone}$.$\claim{char-faces}$
+The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @def-settings.$\claim{char-representation}$ At a single condition's setting $\{K\}$, when admissible, the theorem reads $K\in\tau(\varphi)\iff\{K\}\nVdash\varphi$$\decl{Factoring.owes_iff_only_fails}$, so each party is owed exactly where its own setting fails: the witness at $\{\mathsf D\}$, CAP's setting; the voucher at $\{\mathsf C\}$, Rice's; the watcher at $\{\mathsf M\}$, EON's.$\claim{char-owners}$
 <!-- obl:char-representation final:proved/machine via:Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_iff_live, Factoring.non_crossing, Factoring.Owes, Factoring.verdictVector_eq_live, Factoring.verdicts_iff_profile, Factoring.profileOf, Factoring.localVector_iff -->
-<!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails -->
-<!-- obl:char-faces final:proved/machine via:Factoring.contextClaim_not_determined, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; each claim owes its face's party, not claimed to owe only that one (mathematician DM6) -->
+<!-- obl:char-owners final:proved/machine via:Factoring.owes_iff_only_fails, Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face; the faces named at the atoms per Grothendieck's T2, checked by the mathematician's TM12 -->
 
 ::: {#cor-locality}
 ## Locality
