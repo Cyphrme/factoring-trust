@@ -122,51 +122,50 @@ def claims : List (String × Grade) := [
   ("prac-fixed", .reasoned),  -- ct
   ("prac-godel", .vouched),  -- cu
   ("concl-instruction", .mechanized),  -- cv
-  ("concl-bounds", .reasoned),  -- cw
-  ("concl-thesis", .vouched),  -- cx
-  ("concl-open", .given),  -- cy
-  ("concl-bits", .reasoned),  -- cz
-  ("ack-write", .given),  -- da
-  ("ack-write", .anonymous),  -- db
-  ("a-grant-one", .mechanized),  -- dc
-  ("a-binding", .mechanized),  -- dd
-  ("asm-transfer", .anonymous),  -- de
-  ("a-grant-two", .reasoned),  -- df
-  ("asm-count-kinds", .mechanized),  -- dg
-  ("asm-openers", .reasoned),  -- dh
-  ("asm-structural", .mechanized),  -- di
-  ("char-error", .reasoned),  -- dj
-  ("asm-polynomial", .reasoned),  -- dk
-  ("char-three", .reasoned),  -- dl
-  ("a-table", .reasoned),  -- dm
-  ("a-levers", .mechanized),  -- dn
-  ("a-moved3", .mechanized),  -- do
-  ("char-rank", .mechanized),  -- dp
-  ("rep-pins", .mechanized),  -- dq
-  ("calc-formers", .mechanized),  -- dr
-  ("laws-ranks", .mechanized),  -- ds
-  ("laws-erasure", .vouched),  -- dt
-  ("laws-refutation", .mechanized),  -- du
-  ("laws-least-owed", .mechanized),  -- dv
-  ("laws-conservation", .mechanized),  -- dw
-  ("laws-image", .mechanized),  -- dx
-  ("laws-cover", .mechanized),  -- dy
-  ("laws-table", .mechanized),  -- dz
-  ("laws-readings", .vouched),  -- ea
-  ("log-width-credit", .vouched),  -- eb
-  ("log-width", .mechanized),  -- ec
-  ("log-summaries", .mechanized),  -- ed
-  ("log-members", .reasoned),  -- ee
-  ("log-separation", .vouched),  -- ef
-  ("log-boundary-credit", .mechanized),  -- eg
-  ("log-boundary-readings", .mechanized),  -- eh
-  ("log-generators", .mechanized),  -- ei
-  ("log-engine", .anonymous),  -- ej
-  ("ev-running", .mechanized),  -- ek
-  ("ev-details", .mechanized),  -- el
-  ("ev-neither", .mechanized),  -- em
-  ("ev-faults", .mechanized),  -- en
-  ("prac-trace", .mechanized)  -- eo
+  ("concl-thesis", .vouched),  -- cw
+  ("concl-open", .given),  -- cx
+  ("concl-bits", .reasoned),  -- cy
+  ("ack-write", .given),  -- cz
+  ("ack-write", .anonymous),  -- da
+  ("a-grant-one", .mechanized),  -- db
+  ("a-binding", .mechanized),  -- dc
+  ("asm-transfer", .anonymous),  -- dd
+  ("a-grant-two", .reasoned),  -- de
+  ("asm-count-kinds", .mechanized),  -- df
+  ("asm-openers", .reasoned),  -- dg
+  ("asm-structural", .mechanized),  -- dh
+  ("char-error", .reasoned),  -- di
+  ("asm-polynomial", .reasoned),  -- dj
+  ("char-three", .reasoned),  -- dk
+  ("a-table", .reasoned),  -- dl
+  ("a-levers", .mechanized),  -- dm
+  ("a-moved3", .mechanized),  -- dn
+  ("char-rank", .mechanized),  -- do
+  ("rep-pins", .mechanized),  -- dp
+  ("calc-formers", .mechanized),  -- dq
+  ("laws-ranks", .mechanized),  -- dr
+  ("laws-erasure", .vouched),  -- ds
+  ("laws-refutation", .mechanized),  -- dt
+  ("laws-least-owed", .mechanized),  -- du
+  ("laws-conservation", .mechanized),  -- dv
+  ("laws-image", .mechanized),  -- dw
+  ("laws-cover", .mechanized),  -- dx
+  ("laws-table", .mechanized),  -- dy
+  ("laws-readings", .vouched),  -- dz
+  ("log-width-credit", .vouched),  -- ea
+  ("log-width", .mechanized),  -- eb
+  ("log-summaries", .mechanized),  -- ec
+  ("log-members", .reasoned),  -- ed
+  ("log-separation", .vouched),  -- ee
+  ("log-boundary-credit", .mechanized),  -- ef
+  ("log-boundary-readings", .mechanized),  -- eg
+  ("log-generators", .mechanized),  -- eh
+  ("log-engine", .anonymous),  -- ei
+  ("ev-running", .mechanized),  -- ej
+  ("ev-details", .mechanized),  -- ek
+  ("ev-neither", .mechanized),  -- el
+  ("ev-faults", .mechanized),  -- em
+  ("prac-trace", .mechanized)  -- en
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -183,15 +182,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 145 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 144 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (12, 3, 130, 0)
+def machineTally : Nat × Nat × Nat × Nat := (12, 3, 129, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (12, 3, 18, 112)
+def readerTally : Nat × Nat × Nat × Nat := (12, 3, 18, 111)
 
-/-- **The verdict on the paper at its commit**, over its 145 claims:
+/-- **The verdict on the paper at its commit**, over its 144 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
