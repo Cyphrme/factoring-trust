@@ -48,3 +48,12 @@
       \expandafter\def\csname the\@tmp\expandafter\endcsname\expandafter{\thetheorem}}}%
 }
 \makeatother
+
+% Theorem spacing. amsthm sets the space around a theorem from \topsep,
+% half a line in IEEEtran; IEEEtran's own theorems use 0.2 of a line,
+% stretching to 0.46 (IEEEtran.cls, \@begintheorem). The paper's
+% theorems take the class's value.
+\makeatletter
+\def\thm@space@setup{\thm@preskip=0.2\baselineskip \@plus 0.26\baselineskip
+  \@minus 0.05\baselineskip \thm@postskip=\thm@preskip}
+\makeatother
