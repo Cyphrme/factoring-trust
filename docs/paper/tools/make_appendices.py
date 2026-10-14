@@ -1572,6 +1572,24 @@ def render_verdict(kinds: list[str]) -> str:
     )
 
 
+HYPOTHESIS_RE = re.compile(r"^register_hypothesis \S+ (\w+)", re.M)
+
+
+def render_hypothesis_vars(checks: str) -> str:
+    """The count of the hypotheses the build registers, with each class's
+    count, as Quarto variables (`{{< var hypotheses.* >}}`), read from the
+    `register_hypothesis` lines of `Checks.lean`, the registry
+    `#hypothesis_scan` checks, so the prose that reports them cannot drift
+    from the build; --check covers this file."""
+    classes = HYPOTHESIS_RE.findall(checks)
+    counts: dict[str, int] = {}
+    for c in classes:
+        counts[c] = counts.get(c, 0) + 1
+    return ("hypotheses:\n"
+            f"  count: {len(classes)}\n" +
+            "".join(f"  {k}: {counts[k]}\n" for k in sorted(counts)))
+
+
 def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
     """The verdict's numbers for the prose, as Quarto variables
     (`_variables.yml`, read by `{{< var selfverdict.* >}}`): the claim
@@ -1767,7 +1785,8 @@ def main(argv: list[str] | None = None) -> int:
         (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
-        (paper_dir / "_variables.yml", render_verdict_vars(guide_rows)),
+        (paper_dir / "_variables.yml", render_verdict_vars(guide_rows) +
+         render_hypothesis_vars((lean_dir / "Checks.lean").read_text(encoding="utf-8"))),
     )
 
     if args.threshold:

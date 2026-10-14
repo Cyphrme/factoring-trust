@@ -5,12 +5,20 @@ selfverdict:
   claims: 150
   anonymous: 6
   machine:
-    given: 15
+    given: 16
     anonymous: 6
-    vouched: 129
+    vouched: 128
     closed: 0
   reader:
-    given: 15
+    given: 16
     anonymous: 6
-    vouched: 18
+    vouched: 17
     closed: 111
+hypotheses:
+  count: 58
+  argued: 2
+  definitional: 16
+  discharged: 8
+  grant: 8
+  necessary: 6
+  standard: 18
