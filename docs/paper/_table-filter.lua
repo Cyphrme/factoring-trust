@@ -8,8 +8,9 @@
 -- EXCEPTION — tables too tall for any single page. A non-breaking
 -- `{table}` float (or a `tabular` inside one) can only ever occupy one
 -- page; a table with dozens of rows silently runs off the bottom, its
--- later rows overlapping whatever comes next (the generated Declarations
--- and Reviewer's Guide appendices, ~100 and ~68 rows). The only LaTeX
+-- later rows overlapping whatever comes next. No table in the paper is
+-- that tall today; the generated declaration and claim tables that were
+-- now live in reviewers-guide.md, outside the PDF. The only LaTeX
 -- construct that paginates a table across pages is `longtable` left
 -- unfloated and un-converted — but `longtable` refuses to run inside
 -- `\twocolumn` mode at all ("longtable not in 1-column mode"). So a tall
@@ -18,9 +19,7 @@
 -- bracketed in a one-column island, which also gives its columns the
 -- full page width to wrap long declaration names in.
 
-local TALL_TABLE_ROWS = 20  -- every hand-written table in the body runs
-                            -- 2-13 rows; both generated appendix tables
-                            -- run 60-100+ (measured empirically).
+local TALL_TABLE_ROWS = 20  -- every table in the paper runs 2-13 rows.
 
 local function row_count(tbl)
   local n = 0
