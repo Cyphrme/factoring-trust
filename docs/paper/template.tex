@@ -14,6 +14,11 @@
 
 \documentclass[conference,letterpaper,10pt]{IEEEtran}
 
+% Double-blind: pdfTeX writes its version banner and build paths into the
+% PDF's info dictionary (/PTEX.Fullbanner and the other PTEX.* keys),
+% which name the build environment. -1 suppresses all of them.
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=-1 \fi
+
 % CFP-TUNING: needed only if a \thanks-based author footnote (funding ack,
 % corresponding-author mark, etc.) is added — \thanks conflicts with
 % IEEEtran's own footnote commands without this override.
