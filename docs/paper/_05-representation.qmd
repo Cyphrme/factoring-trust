@@ -73,14 +73,6 @@ $\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_
 
 Bounded strata are treated in [Appendix A.1](#sec-a-grants).
 
-::: {#cor-local}
-## Boolean rank three
-$\decl{Factoring.three_cover_unique}$$\decl{Factoring.no_two_cover}$$\decl{Factoring.three_cover}$ At the instance of @thm-cube, the failure relation $\{(\varphi,S):\tau(\varphi)\cap S\neq\varnothing\}$ is covered by the three condition rectangles $F_K=\{\varphi:K\in\tau(\varphi)\}\times\{S:K\in S\}$, by no two rectangles, and by no other three, where a cover is a set of rectangles inside the relation whose union is the relation.
-:::
-
-Two rectangles give at most four distinct rows, against eight here; the fooling-set argument gives the same bound [@arora-barak-2009, ch. 13; @bun-2019]$\decl{Effective.Profiles.owedBits_only}$.$\claim{char-rank}$
-<!-- obl:char-rank final:proved/machine via:Factoring.three_cover, Factoring.three_cover_unique, Factoring.no_two_cover, Effective.Profiles.owedBits_only; credit arora-barak-2009 ch. 13 (published numbering, pp. 270–285; read as ch. 12 in the 2007 web draft, CR8g, CR8u), bun-2019 (cover form), pending kushilevitz-nisan-1997 -->
-
 @thm-complete covers one claim's verdicts only (a compound's trust owed is not a function of its parts', @thm-calc-composition)$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances, with one context for example, realize fewer values$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation, whose fit to the question is the thesis of @sec-conclusion.
 <!-- obl:char-scope final:proved/machine via:Log.Calculus.no_exact_profile_rule, Factoring.subsingleton_context_trivializes, Factoring.oracle_certifiable_iff -->
 

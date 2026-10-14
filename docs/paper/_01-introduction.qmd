@@ -17,7 +17,7 @@ The contributions are three theorems, each built on the one before. A verifier s
 <!-- obl:intro-handoff final:directive -->
 <!-- obl:intro-gossip final:proved/machine via:Factoring.oneView_agreement_no_scheme, Factoring.no_enduring_scheme_for_view_consistency, Factoring.divergence_enduring, Factoring.Owes; wording per Grothendieck's M4 (gossip supplies the parties, it does not discharge them) and the mathematician's TM11 -->
 
-Read the other way, the three theorems account exactly for what must be trusted: a claim owes the conditions it fails, one party for each. The old instruction, verify all you can, then decide what to trust of what remains, gets an exact form: what remains is the trust owed, and the conditions it is owed for are forced. The title states the theorem: trust is the representing side, and verification the represented one.$\claim{intro-contributions}$
+Read the other way, the three theorems account exactly for what must be trusted: a claim owes the conditions it fails, one party for each. The old instruction, verify all you can, then decide what to trust of what remains, gets an exact form: what remains is the trust owed, and the conditions it is owed for are forced.$\claim{intro-contributions}$
 <!-- obl:intro-contributions final:proved/machine via:Factoring.characterization_cohesive, Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_forced, Factoring.verdicts_iff_profile, Effective.Profiles.completeness, Effective.Profiles.cube_realized, Effective.Profiles.profile_minimal_sufficient -->
 
 
