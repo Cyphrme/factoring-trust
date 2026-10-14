@@ -23,7 +23,7 @@ The proof is short: @thm-collapse and the legs give one inclusion with no hypoth
 <!-- obl:char-shortfall final:proved/reader via:Factoring.verifiable_iff_pullback, Factoring.snapshot; the equality for a non-injective κ is stated by no declaration (mathematician DC22) -->
 
 ::: {#cor-witnessed}
-## Failures are witnessed
+## Failures exhibit a collision
 $\decl{Factoring.noncohesive_pair_of_failure}$ If the verifier of @thm-characterization, for a monotone $\varphi$ checked by $\chi$, accepts $(x_0,c)$ at $\kappa x$, $x\rightsquigarrow x'$ and $\varphi(x',z)$ fails, then $\kappa x_0=\kappa x$ and not $x_0\rightsquigarrow^{*}x$.
 :::
 

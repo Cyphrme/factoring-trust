@@ -71,9 +71,10 @@ The "only if" direction, that a constraint holding at every instance follows fro
 $\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ The verdict depends on the split, the power and the reach, each of which moves some verdict, and on $\kappa$ only through admissibility: (a) at a setting admissible for two maps $\kappa$, every claim has the same verdict over both. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
 :::
 
-Bounded strata are treated in [Appendix A.1](#sec-a-grants).
+The invariance uses certificates that may carry a record, the anchor of @thm-characterization; under a size bound, $\kappa$ enters through @thm-collapse, the polynomial stratum left open ([Appendix A.1](#sec-a-grants)).$\claim{char-size}$
+<!-- obl:char-size final:proved/reader via:Factoring.verdictAt_commitment_invariant, Factoring.verifiable_iff_certifiable_monotone, Factoring.Verifiable.collapse; A1 of Grothendieck's framing deposit (CR197) -->
 
-@thm-complete covers one claim's verdicts only (a compound's trust owed is not a function of its parts', @thm-calc-composition)$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances, with one context for example, realize fewer values$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation, whose fit to the question is the thesis of @sec-conclusion.
+@thm-complete covers one claim's verdicts only (a compound's trust owed is not a function of its parts', @thm-calc-composition)$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances, with one context for example, realize fewer values$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$
 <!-- obl:char-scope final:proved/machine via:Log.Calculus.no_exact_profile_rule, Factoring.subsingleton_context_trivializes, Factoring.oracle_certifiable_iff -->
 
 In security, *trusted* means relied on without evidence, as against trustworthy [@gollmann-2006, §2]. Suzuki and Abe take trust as assuming a proposition, chiefly one the verifier cannot decide from its evidence [@suzuki-abe-2026]; in our terms, the failure of verification at $\Lambda$, which @thm-representation divides by the three conditions.$\claim{char-prior}$
