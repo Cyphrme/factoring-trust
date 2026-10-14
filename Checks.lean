@@ -4021,12 +4021,12 @@ info: Evidence.SelfInstance.verdict : Evidence.Grades.tally
     Evidence.SelfInstance.machineTally ∧
   Evidence.Grades.tally (Evidence.Grades.verdicts Evidence.Grades.readerAdmitting Evidence.SelfInstance.claims) =
       Evidence.SelfInstance.readerTally ∧
-    ¬Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.machineOnly
+    Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.machineOnly
+        (Evidence.Grades.evidence Evidence.SelfInstance.claims)
+        (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
+      Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.readerAdmitting
           (Evidence.Grades.evidence Evidence.SelfInstance.claims)
           (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
-      ¬Evidence.ProvenanceThreshold (fun x ↦ true) id Evidence.Grades.readerAdmitting
-            (Evidence.Grades.evidence Evidence.SelfInstance.claims)
-            (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧
         ¬Evidence.StandsOnSeeds (fun x ↦ true) id (fun x ↦ true) Evidence.Grades.machineOnly
               (Evidence.Grades.evidence Evidence.SelfInstance.claims)
               (Evidence.Grades.claimNodes Evidence.SelfInstance.claims) ∧

@@ -129,7 +129,7 @@ def claims : List (String × Grade) := [
   ("ack-ai", .given),  -- da
   ("a-grant-one", .mechanized),  -- db
   ("a-binding", .mechanized),  -- dc
-  ("asm-transfer", .anonymous),  -- dd
+  ("asm-transfer", .reasoned),  -- dd
   ("a-grant-two", .reasoned),  -- de
   ("asm-count-kinds", .mechanized),  -- df
   ("asm-openers", .reasoned),  -- dg
@@ -185,10 +185,10 @@ theorem grades_readerAdmitting :
 /-- The paper's 144 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (12, 1, 131, 0)
+def machineTally : Nat × Nat × Nat × Nat := (12, 0, 132, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (12, 1, 17, 114)
+def readerTally : Nat × Nat × Nat × Nat := (12, 0, 17, 115)
 
 /-- **The verdict on the paper at its commit**, over its 144 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
@@ -201,9 +201,9 @@ def readerTally : Nat × Nat × Nat × Nat := (12, 1, 17, 114)
 theorem verdict :
     tally (verdicts machineOnly claims) = machineTally ∧
     tally (verdicts readerAdmitting claims) = readerTally ∧
-    ¬ ProvenanceThreshold (fun _ => true) id
+    ProvenanceThreshold (fun _ => true) id
       machineOnly (evidence claims) (claimNodes claims) ∧
-    ¬ ProvenanceThreshold (fun _ => true) id
+    ProvenanceThreshold (fun _ => true) id
       readerAdmitting (evidence claims) (claimNodes claims) ∧
     ¬ StandsOnSeeds (fun _ => true) id (fun _ => true)
       machineOnly (evidence claims) (claimNodes claims) ∧

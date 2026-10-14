@@ -1180,7 +1180,7 @@ def threshold_sentence(guide_rows: list[GuideRow]) -> str:
     table says plainly whether the paper has reached its own."""
     open_rows = anonymous_rows(guide_rows)
     if not open_rows:
-        return "No claim in this paper is anonymous."
+        return "No claim is anonymous, so the paper meets its own provenance threshold."
     n = len(open_rows)
     return (f"{n} {'row' if n == 1 else 'rows'} below {'is' if n == 1 else 'are'} still anonymous, so the paper "
             "has not yet reached its own provenance threshold.")
@@ -1493,6 +1493,14 @@ def verdict_tallies(kinds: list[str]) -> tuple[tuple[int, int, int, int], tuple[
     return (given, anon, cited + both, 0), (given, anon, cited, both)
 
 
+def verdict_holds(t: tuple[int, int, int, int], seeds: bool) -> bool:
+    """Whether the claims meet the provenance threshold (seeds False) or
+    stand on their seeds (seeds True) under a policy's tally (given,
+    anonymous, vouched, closed): the threshold fails iff some claim is
+    anonymous, standing iff some claim is anonymous or vouched."""
+    return not (t[1] > 0 or (seeds and t[2] > 0))
+
+
 def render_verdict(kinds: list[str]) -> str:
     """The paper's verdict as a Lean theorem, its numbers and negations
     computed from the grades and checked by the kernel, so a wrong literal
@@ -1506,8 +1514,7 @@ def render_verdict(kinds: list[str]) -> str:
     def neg(fails: bool) -> str:
         return "¬ " if fails else ""
 
-    def holds(t: tuple[int, int, int, int], seeds: bool) -> bool:
-        return not (t[1] > 0 or (seeds and t[2] > 0))
+    holds = verdict_holds
 
     def ev(pol: str) -> str:
         return f"{pol} (evidence claims) (claimNodes claims)"
@@ -1584,6 +1591,22 @@ def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
     def tally(t: tuple[int, int, int, int]) -> str:
         return "".join(f"    {k}: {v}\n" for k, v in zip(names, t))
 
+    # Whether the claims meet the provenance threshold and stand on their
+    # seeds, under each policy, by the same rule as `render_verdict`, as
+    # the phrases the prose prints: a changed verdict changes the sentence.
+    def under(m: bool, r: bool) -> str:
+        if m and r:
+            return "under both policies"
+        if not m and not r:
+            return "under neither policy"
+        return "under the build alone" if m else "with the reader's re-run"
+
+    th_m, th_r = verdict_holds(machine, False), verdict_holds(reader, False)
+    st_m, st_r = verdict_holds(machine, True), verdict_holds(reader, True)
+    threshold = ("meets the provenance threshold " + under(th_m, th_r)
+                 if th_m or th_r else "misses the provenance threshold")
+    standing = ("stands on its seeds " + under(st_m, st_r)
+                if st_m or st_r else "stands on its seeds under neither policy")
     return (
         "# GENERATED — DO NOT EDIT.\n"
         "#   Regenerate with: python3 docs/paper/tools/make_appendices.py\n"
@@ -1591,6 +1614,8 @@ def render_verdict_vars(guide_rows: list[GuideRow]) -> str:
         "selfverdict:\n"
         f"  claims: {len(kinds)}\n"
         f"  anonymous: {kinds.count('anonymous')}\n"
+        f"  threshold: \"{threshold}\"\n"
+        f"  standing: \"{standing}\"\n"
         "  machine:\n" + tally(machine) +
         "  reader:\n" + tally(reader)
     )

@@ -14,7 +14,7 @@ The supplementary companion to *Factoring Trust: An Exact Representation of Veri
 
 ## Claims
 
-Every claim in the body carries a grey letter: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration below, a citation (its key in `references.bib`), or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is attested at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. 1 row below is still anonymous, so the paper has not yet reached its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge. The artifact also proves results the paper does not discuss, corollaries and supporting theorems each tagged in the build by its rank and its role ([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to explore.
+Every claim in the body carries a grey letter: the grade it was given, in the paper's own vocabulary, and what backs it — a declaration below, a citation (its key in `references.bib`), or the authors' say-so, named plainly rather than folded into prose. A *closed* claim is closed in the model's sense, mechanized or reasoned; a *cited* one is attested at its source; a *stipulated* one is given; and an *anonymous* one is a claim nothing backs yet. No claim is anonymous, so the paper meets its own provenance threshold. Check that the grade is right; that is the one thing this table asks a reviewer to judge. The artifact also proves results the paper does not discuss, corollaries and supporting theorems each tagged in the build by its rank and its role ([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to explore.
 
 | Claim | Obligation | Section | Grade | Backing |
 |:---|:---|:---|:---|:---|
@@ -125,7 +125,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-da"></a>da | ack-ai | acknowledgment | stipulated | — |
 | <a id="claim-db"></a>db | a-grant-one | appendix A | mechanized: closes on the reader's re-run | D13, D2, D3, D46, D232 |
 | <a id="claim-dc"></a>dc | a-binding | appendix A | mechanized: closes on the reader's re-run | D60, D59, D57, D233, D234, D238, D235, D236, D237, D239, D240, D241, D242, D243, D244, D245, D347, D348 |
-| <a id="claim-dd"></a>dd | asm-transfer | appendix A | anonymous | — |
+| <a id="claim-dd"></a>dd | asm-transfer | appendix A | reasoned: closes on the reader's check of the argument | D232, D233, D238, D12, D29, D30, D31, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016`; `rogaway-2006`; `stevens-et-al-2017` |
 | <a id="claim-de"></a>de | a-grant-two | appendix A | reasoned: closes on the reader's check of the argument | D11 |
 | <a id="claim-df"></a>df | asm-count-kinds | appendix A | mechanized: closes on the reader's re-run | D314, D315 |
 | <a id="claim-dg"></a>dg | asm-openers | appendix A | reasoned: closes on the reader's check of the argument | D349, D350, D351 |
