@@ -481,6 +481,12 @@ def claim_tags():
         n += 1
 
 
+# The appendix files keep the letters they were written under; the paper
+# prints them relettered A-D. Both the guide's section column and the
+# dependency table print the paper's letter.
+APPENDIX_LETTER = {"A": "A", "C": "B", "D": "C", "E": "D"}
+
+
 def section_label(f: Path) -> str:
     """A filename-derived label — deliberately not read from the
     project's own record (see SELF-CONTAINMENT in the module docstring):
@@ -490,7 +496,10 @@ def section_label(f: Path) -> str:
     if stem == "index":
         return "abstract"
     m = re.match(r"^_\d+-(.+)$", stem)
-    return m.group(1).replace("-", " ") if m else stem
+    if m:
+        return m.group(1).replace("-", " ")
+    a = re.match(r"^_([A-Z])-", stem)
+    return f"appendix {APPENDIX_LETTER.get(a.group(1), a.group(1))}" if a else stem
 
 
 # ---------------------------------------------------------------------------
@@ -1294,11 +1303,11 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "prp-best": (COROLLARY, "", "the nearest claims inside D and M; none for C", "A.3", None),
     "thm-normal-form": (INSTANCE, "", "C and M on the determined claims", "", None),
     "thm-erasure": (COROLLARY, "", "presence claims inside M", "", "Erasure"),
-    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "D", None),
+    "thm-width": (FRAMED, "nothing", "not drawn: the log's folds", "C", None),
     "prp-log": (INSTANCE, "", "the log: cohesion binding, nothing erased", "", None),
     "prp-consistency": (INSTANCE, "the boundary", "not drawn: the log's folds", "", None),
     "thm-boundary": (FRAMED, "", "not drawn: the log's folds", "", "Boundary"),
-    "prp-formers": (FRAMED, "nothing", "the formers keep a claim's circles, each under its premise", "C.1", None),
+    "prp-formers": (FRAMED, "nothing", "the formers keep a claim's circles, each under its premise", "B.1", None),
     "thm-calc-sound": (COROLLARY, "the conditions under the formers, iterated", "a type is a region holding its meaning", "", None),
     "thm-class-equation": (INSTANCE, "the characterization, for its last clause", "the centre region, typed", "", None),
     "thm-calc-forced": (COROLLARY, "the representation (the domain); the best rule for each former", "the cube, every region inhabited", "", None),
@@ -1308,11 +1317,11 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "thm-threshold": (INSTANCE, "", "not drawn: the evidence record", "", None),
     "thm-grounding": (INSTANCE, "", "not drawn: the evidence record", "", "Grounding"),
     "thm-admission": (COROLLARY, "", "not drawn: the evidence record", "", "Write-once"),
-    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "E", None),
+    "thm-strikes": (FRAMED, "", "not drawn: the evidence record", "D", None),
     "prp-standing": (COROLLARY, "the characterization at the oracle", "not drawn: the evidence record", "", None),
     "thm-flattening": (FRAMED, "", "not drawn: the evidence record", "", None),
     "cor-closure": (COROLLARY, "the characterization and the calculus's soundness", "lands in the centre", "", None),
-    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "C", "Conservation"),
+    "thm-conservation": (INSTANCE, "", "a conservative map keeps a claim's region", "B", "Conservation"),
     "prp-equivocation": (COROLLARY, "the faces at determination and growth", "agreement across two views", "", "Equivocation"),
     "cor-exactly": (COROLLARY, "the representation (the commitment function drops out); the instance of all eight (each condition moves a verdict)", "each circle moves some claim", "", None),
     "prp-design": (COROLLARY, "", "the witness shrinks as the design records more", "", "Least owed"),
@@ -1371,7 +1380,7 @@ def render_dependencies(files: list[Path], lean_dir: Path,
             pinned_cell = ("#flagship, all" if decls and len(pinned) == len(decls)
                            else f"#flagship: {', '.join('`' + d + '`' for d in pinned)}" if pinned
                            else "—")
-            where = ("Appendix " + (app or f.stem[1]) if re.match(r"^_[A-Z]-", f.stem) else
+            where = ("Appendix " + (app or APPENDIX_LETTER[f.stem[1]]) if re.match(r"^_[A-Z]-", f.stem) else
                      section_label(f) + (f"; {app}" if app else ""))
             # The result is named by its title, which the PDF prints beside
             # its number; a link to the paper's own label would go nowhere
