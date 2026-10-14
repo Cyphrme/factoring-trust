@@ -792,114 +792,6 @@ def index_problems(lean_dir: Path, index: DeclIndex,
     return problems
 
 
-# Lean doc-comments quote the source's own mathematical unicode (∧, ¬, →,
-# σ, ξ, ...) freely. This document's PDF path (pdflatex, no inputenc/
-# unicode-math package — see _preamble.tex) cannot typeset most of that:
-# verified empirically with `\texttt{gate ∧}` from a real
-# extracted docstring, which fails pdflatex with "Unicode character ∧
-# (U+2227) not set up for use with LaTeX". The rest of the paper never
-# hits this because every such symbol is always spelled through a LaTeX
-# math macro (inside $...$), never pasted as a raw code-span character —
-# exactly the discipline auto-filled statement text does NOT get, since
-# it is copied verbatim from Lean source. So: accept an extracted
-# sentence only if it stays inside plain ASCII plus the handful of
-# typographic marks (em/en dash, curly quotes, ellipsis) already used
-# safely elsewhere in this paper's own prose; otherwise leave the
-# statement empty rather than risk a PDF that fails to build.
-_PDF_SAFE_EXTRA = set("—–‘’“”…")
-
-
-def is_pdf_safe_text(text: str) -> bool:
-    return all(ord(ch) < 128 or ch in _PDF_SAFE_EXTRA for ch in text)
-
-
-# Most doc-comments name a claim `φ`, a context `ξ` or the order `⊑`, so
-# rejecting every sentence with math unicode empties most of the column.
-# Instead each such character is carried out as inline TeX math, which
-# both formats typeset (pdflatex natively, KaTeX in HTML). Math cannot sit
-# inside a code span, so a code span holding one is split: its ASCII runs
-# stay code, the symbols between them become math. A character with no
-# entry here still leaves the statement empty.
-_UNICODE_MATH = {
-    "φ": r"\varphi", "ψ": r"\psi", "ξ": r"\xi", "σ": r"\sigma",
-    "μ": r"\mu", "ρ": r"\rho", "Γ": r"\Gamma", "Σ": r"\Sigma",
-    "¬": r"\neg", "∧": r"\wedge", "∨": r"\vee", "→": r"\to",
-    "↔": r"\leftrightarrow", "⟹": r"\Longrightarrow", "↦": r"\mapsto",
-    "∃": r"\exists", "∈": r"\in", "∉": r"\notin", "≠": r"\neq",
-    "≤": r"\leq", "≥": r"\geq", "⊑": r"\sqsubseteq", "⊒": r"\sqsupseteq",
-    "×": r"\times", "·": r"\cdot", "−": "-", "′": "'", "§": r"\S",
-    "⟨": r"\langle", "⟩": r"\rangle", "⟦": r"[\![", "⟧": r"]\!]",
-    "₀": "_0", "₁": "_1", "₂": "_2", "ʲ": "^j",
-}
-_COMBINING_HAT = "̂"
-
-
-def _math_of(chunk: str) -> str | None:
-    """TeX for a run of mapped characters, a combining hat applied to the
-    character before it; None if any character is unmapped."""
-    parts: list[str] = []
-    for ch in chunk:
-        if ch == _COMBINING_HAT:
-            if not parts:
-                return None
-            parts[-1] = r"\hat{" + parts[-1] + "}"
-            continue
-        tex = _UNICODE_MATH.get(ch)
-        if tex is None:
-            return None
-        parts.append(tex)
-    return "$" + " ".join(parts) + "$"
-
-
-def _is_plain(ch: str) -> bool:
-    return (ord(ch) < 128 or ch in _PDF_SAFE_EXTRA) and ch != _COMBINING_HAT
-
-
-def typeset_unicode(text: str) -> str | None:
-    """Rewrite a sentence so every non-ASCII math character is inline TeX
-    math, splitting code spans around it. Returns None when a character
-    has no mapping, which leaves the statement empty as before."""
-    if is_pdf_safe_text(text):
-        return text
-    out: list[str] = []
-    pieces = text.split("`")
-    if len(pieces) % 2 == 0:        # unbalanced backtick: not ours to repair
-        return None
-    for i, piece in enumerate(pieces):
-        in_code = i % 2 == 1
-        # Group into maximal runs of plain and of symbol characters.
-        runs: list[tuple[bool, str]] = []
-        for ch in piece:
-            plain = _is_plain(ch)
-            if runs and runs[-1][0] == plain:
-                runs[-1] = (plain, runs[-1][1] + ch)
-            else:
-                runs.append((plain, ch))
-        for plain, run in runs:
-            if not plain:
-                tex = _math_of(run)
-                if tex is None:
-                    return None
-                out.append(tex)
-            elif not in_code:
-                out.append(run)
-            else:
-                # Spaces at a run's edge go outside the code span, since a
-                # code span trims or keeps them by rules the table does not
-                # need to depend on.
-                core = run.strip(" ")
-                lead = run[:len(run) - len(run.lstrip(" "))]
-                trail = run[len(run.rstrip(" ")):]
-                out.append(lead + (f"`{core}`" if core else "") + trail)
-    # Pandoc will not close inline math followed directly by a digit, so a
-    # space goes between (`§2.3` prints as `§ 2.3`). No span this function
-    # writes opens with a digit, so every `$` before one is a closing one.
-    result = re.sub(r"\$(?=\d)", "$ ", "".join(out))
-    if "$$" in result or not is_pdf_safe_text(result):
-        return None
-    return result
-
-
 # A Lean doc-comment is free to reference this project's own record the
 # way this script's own comments once did (see the module docstring's
 # SOURCE OF TRUTH / SELF-CONTAINMENT paragraphs) — that reference must
@@ -915,7 +807,7 @@ def typeset_unicode(text: str) -> str | None:
 _CONTENT_NET_RE = re.compile(
     r"IBC|dispatch|worktree|seat|composer|deposit|obligation marker|"
     r"orchestrat|maintainer|architect|auditor|grammar-syntax|"
-    r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|the head",
+    r"\bX\d+\b|\bQ\d+\b|\bG\d+\b|ledger|scratch|campaign|\bthe head\b",
     re.IGNORECASE,
 )
 
@@ -937,12 +829,44 @@ def first_sentence(text: str) -> str:
     return text
 
 
-def is_table_safe_text(text: str) -> bool:
-    """A statement lands in one cell of a pipe table: an unbalanced
-    backtick opens a code span that swallows the row's pipes, and a
-    literal pipe splits the cell — either ends the table in Pandoc's
-    HTML output (observed: every row after it vanished)."""
-    return text.count("`") % 2 == 0 and "|" not in text
+def guide_sentence(text: str) -> tuple[str | None, str]:
+    """The first sentence of a doc comment that can stand in the guide's
+    Markdown table, with its math characters kept as written: the guide
+    is read in the repository, not set by LaTeX, so Unicode needs no
+    translation. A pipe is escaped where the row is rendered; an
+    unbalanced backtick, which would swallow the row, is dropped. A
+    sentence that carries this project's own record vocabulary is passed
+    over for the next one (see _CONTENT_NET_RE)."""
+    rest = text
+    while rest:
+        sentence = first_sentence(rest)
+        rest = rest[len(sentence):].strip()
+        if sentence.count("`") % 2:
+            sentence = sentence.replace("`", "")
+        if is_content_safe_text(sentence):
+            return sentence, "docstring"
+    return None, "content-unsafe"
+
+
+def signature_summary(lines: list[str], hit: "DeclHit") -> str:
+    """For a declaration with no doc comment, its own statement: the
+    source from the declaration's name to the start of its proof or body,
+    in one line, as a code span."""
+    out: list[str] = []
+    for line in lines[hit.line - 1:hit.line + 11]:
+        cut = len(line)
+        for stop in (":=", " where", " by"):
+            k = line.find(stop)
+            if k >= 0:
+                cut = min(cut, k)
+        out.append(line[:cut].strip())
+        if cut < len(line):
+            break
+    sig = " ".join(x for x in out if x)
+    sig = re.sub(r"^(private |protected )?(theorem|lemma|def|abbrev|structure|inductive)\s+", "", sig)
+    if len(sig) > 220:
+        sig = sig[:217].rstrip() + "…"
+    return "Statement: `" + sig.replace("`", "") + "`"
 
 
 def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
@@ -955,12 +879,11 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     past a blank line into the previous declaration's comment, or mistake
     a `/-!` module block for one.
 
-    Returns (sentence_or_None, reason), reason one of "docstring" (a safe
-    sentence was found), "no-docstring", "unsafe" (found one but it
-    isn't PDF-safe — see _PDF_SAFE_EXTRA above — or not table-safe — see
-    is_table_safe_text), or "content-unsafe" (safe, but the sentence
-    itself carries this project's own record vocabulary — see
-    _CONTENT_NET_RE above)."""
+    Returns (sentence_or_None, reason), reason one of "docstring" (a
+    sentence was found, see guide_sentence), "no-docstring", or
+    "content-unsafe" (every sentence carries this project's own record
+    vocabulary — see _CONTENT_NET_RE above). The caller gives a row with
+    no sentence the declaration's own statement (signature_summary)."""
     lines = source_lines(lean_dir, hit.path, cache)
     head = "\n".join(lines[hit.start - 1:hit.line])
     m = DOC_COMMENT_RE.search(head)
@@ -969,12 +892,7 @@ def extract_docstring_first_sentence(lean_dir: Path, hit: DeclHit,
     text = " ".join(m.group(1).split())
     if not text:
         return None, "no-docstring"
-    sentence = typeset_unicode(first_sentence(text))
-    if sentence is None or not is_table_safe_text(sentence):
-        return None, "unsafe"
-    if not is_content_safe_text(sentence):
-        return None, "content-unsafe"
-    return sentence, "docstring"
+    return guide_sentence(text)
 
 
 def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
@@ -982,10 +900,8 @@ def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
     """Read a whole-file backing's statement out of the file's OWN module
     doc comment (`/-! ... -/`), the first one in the file — the
     conventional file header, opened right after the imports (see
-    Checks.lean). The same three safety filters as a declaration's
-    doc-comment apply (see extract_docstring_first_sentence above): PDF
-    ASCII-safety, table-safety, and this project's own record-vocabulary
-    screen.
+    Checks.lean). The sentence is picked as a declaration's is (see
+    guide_sentence).
 
     A module doc conventionally opens with a markdown heading
     (`# Title`) before its prose; that heading is a title, not a
@@ -999,12 +915,7 @@ def extract_module_doc_first_sentence(lean_dir: Path, path: Path,
     text = " ".join(body.split())
     if not text:
         return None, "no-docstring"
-    sentence = typeset_unicode(first_sentence(text))
-    if sentence is None or not is_table_safe_text(sentence):
-        return None, "unsafe"
-    if not is_content_safe_text(sentence):
-        return None, "content-unsafe"
-    return sentence, "docstring"
+    return guide_sentence(text)
 
 
 def resolve_file(via_path: str, lean_dir: Path,
@@ -1188,7 +1099,10 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         dtag = f"D{len(decl_rows) + 1}"
         decl_order[name] = dtag
         stmt, reason = extract_docstring_first_sentence(lean_dir, hit, cache)
-        decl_rows.append(DeclRow(dtag, name, stmt or "", reason, hit))
+        if stmt is None:
+            stmt = signature_summary(source_lines(lean_dir, hit.path, cache), hit)
+            reason = "signature"
+        decl_rows.append(DeclRow(dtag, name, stmt, reason, hit))
         return dtag
 
     def number_file(path_str: str, where: str) -> str | None:
@@ -1207,7 +1121,10 @@ def build_rows(markers: list[Marker], body_tags: list[BodyTag], bib_keys: set[st
         decl_order[path_str] = dtag
         hit = DeclHit(path=rel, line=1, start=1, name_span=(0, 0))
         stmt, reason = extract_module_doc_first_sentence(lean_dir, rel, cache)
-        decl_rows.append(DeclRow(dtag, path_str, stmt or "", reason, hit))
+        if stmt is None:
+            stmt = f"The module `{path_str}`."
+            reason = "module"
+        decl_rows.append(DeclRow(dtag, path_str, stmt, reason, hit))
         return dtag
 
     for tag in body_tags:
@@ -1471,16 +1388,13 @@ def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
 
 
 def empty_statement_note(decl_rows: list[DeclRow]) -> str:
-    """Say why a statement cell is empty, only as far as it is true: the
-    preface must not claim "no doc-comment" for a row whose doc-comment
-    was found and set aside."""
-    set_aside = [r for r in decl_rows
-                 if not r.statement and r.statement_source != "no-docstring"]
-    if set_aside:
-        return ("where it is empty, the declaration has no doc-comment, or "
-                f"its first sentence could not be set in the table "
-                f"({len(set_aside)} of {len(decl_rows)} rows).")
-    return "where it is empty, the declaration has no doc-comment."
+    """Say what a statement cell holds where the declaration has no doc
+    comment, only as far as it is true."""
+    sig = [r for r in decl_rows if r.statement_source == "signature"]
+    if sig:
+        return ("a declaration with no doc-comment shows its own statement "
+                f"instead ({len(sig)} of {len(decl_rows)} rows).")
+    return "every row has one."
 
 
 def render_declarations(decl_rows: list[DeclRow]) -> str:
@@ -1891,12 +1805,9 @@ def main(argv: list[str] | None = None) -> int:
     for r in decl_rows:
         by_source[r.statement_source] = by_source.get(r.statement_source, 0) + 1
     print(f"  statements: {dict(sorted(by_source.items()))}")
-    unsafe = [r.name for r in decl_rows if r.statement_source == "unsafe"]
-    if unsafe:
-        print(f"  left empty as unsafe (non-ASCII math unicode, a pipe, or an unbalanced backtick): {unsafe}")
-    content_unsafe = [r.name for r in decl_rows if r.statement_source == "content-unsafe"]
-    if content_unsafe:
-        print(f"  left empty as content-unsafe (docstring carries this project's own record vocabulary): {content_unsafe}")
+    empty = [r.name for r in decl_rows if not r.statement]
+    if empty:
+        print(f"  EMPTY statement cells: {empty}")
     print(f"anonymous: {len(anonymous_rows(guide_rows))} of {len(guide_rows)}")
     for path, _ in outputs:
         print(f"wrote {path}")
