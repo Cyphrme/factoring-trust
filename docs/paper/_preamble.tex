@@ -29,13 +29,6 @@
 % does not, and the figure needs both.
 \usetikzlibrary{arrows.meta,positioning}
 
-% Every table used to be converted longtable → tabular for twocolumn
-% compatibility (_table-filter.lua), so nothing ever needed longtable
-% itself. A table too tall for one page now keeps its native longtable,
-% unfloated, in a one-column island (see that filter) — the only LaTeX
-% construct that paginates a table across pages.
-\usepackage{longtable}
-
 % Definition, Proposition and Corollary count in the Theorem sequence, one
 % counter for all four, running through the paper (not restarting at each
 % section), as the HTML does (_theorem-counter.lua). Quarto declares the

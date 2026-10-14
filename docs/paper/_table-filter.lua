@@ -4,36 +4,6 @@
 -- Quarto wraps tables in its own \begin{table} float with \caption.
 -- We only need to replace longtable → tabular inside that float;
 -- adding another table float would nest illegally.
---
--- EXCEPTION — tables too tall for any single page. A non-breaking
--- `{table}` float (or a `tabular` inside one) can only ever occupy one
--- page; a table with dozens of rows silently runs off the bottom, its
--- later rows overlapping whatever comes next. No table in the paper is
--- that tall today; the generated declaration and claim tables that were
--- now live in reviewers-guide.md, outside the PDF. The only LaTeX
--- construct that paginates a table across pages is `longtable` left
--- unfloated and un-converted — but `longtable` refuses to run inside
--- `\twocolumn` mode at all ("longtable not in 1-column mode"). So a tall
--- table is pulled out of Quarto's FloatRefTarget wrapping entirely (its
--- own custom AST node, matched below) and set as a native longtable
--- bracketed in a one-column island, which also gives its columns the
--- full page width to wrap long declaration names in.
-
-local TALL_TABLE_ROWS = 20  -- every table in the paper runs 2-13 rows.
-
-local function row_count(tbl)
-  local n = 0
-  if tbl.bodies then
-    for _, body in ipairs(tbl.bodies) do
-      n = n + #body.body
-    end
-  end
-  return n
-end
-
-local function is_tall(tbl)
-  return row_count(tbl) > TALL_TABLE_ROWS
-end
 
 -- A Lean declaration name, a file path, or an obligation id has no
 -- spaces, so LaTeX treats it as one unbreakable word and lets it
@@ -90,8 +60,6 @@ local function fix_footnotesize_in_math(latex)
 end
 
 function Table(tbl)
-  if is_tall(tbl) then return nil end  -- handled by FloatRefTarget below
-
   local doc = pandoc.Pandoc({tbl})
   local latex = pandoc.write(doc, 'latex')
 
@@ -123,43 +91,4 @@ function Table(tbl)
   latex = "{\\footnotesize\\noindent\n" .. latex .. "\\par}\n"
 
   return pandoc.RawBlock('latex', latex)
-end
-
--- FloatRefTarget is Quarto's own custom AST node for every numbered,
--- cross-referenceable float (figure or table); matching it by name here
--- is the documented extension point (see quarto's crossref.lua, which
--- matches the very same name for its own resolution pass). Tables walk
--- bottom-up, so by the time this fires the Table() handler above has
--- already run on every table it left alone — is_tall() must agree with
--- what Table() decided, which is why both call the same helper.
-function FloatRefTarget(float)
-  if float.type ~= "Table" then return nil end
-  local inner = float.content
-  if not inner or inner.t ~= "Table" or not is_tall(inner) then return nil end
-
-  if float.caption_long then
-    local cap = float.caption_long
-    local blocks
-    if cap.t == "Div" then
-      blocks = cap.content            -- a Div: unwrap to its Blocks
-    elseif cap.t then
-      blocks = pandoc.Blocks({cap})   -- one Block (Plain/Para/…): wrap it
-    else
-      blocks = cap                    -- already a Blocks list
-    end
-    inner.caption = pandoc.Caption(blocks)
-  end
-
-  local latex = pandoc.write(pandoc.Pandoc({inner}), 'latex')
-  if float.identifier and float.identifier ~= "" then
-    latex = latex:gsub("\\caption{", "\\caption{\\label{" .. float.identifier .. "}", 1)
-  end
-  latex = fix_footnotesize_in_math(latex)
-  latex = break_identifiers(latex)
-
-  return pandoc.Blocks({
-    pandoc.RawBlock('latex', '\\onecolumn'),
-    pandoc.RawBlock('latex', latex),
-    pandoc.RawBlock('latex', '\\twocolumn'),
-  })
 end
