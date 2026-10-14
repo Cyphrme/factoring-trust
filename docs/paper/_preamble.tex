@@ -2,6 +2,11 @@
 % Layout and environment directives that have no HTML equivalent.
 % Math macros live in index.qmd so Pandoc shares them with KaTeX for HTML.
 
+% Character protrusion and font expansion (at most 2%, pdfTeX's
+% default): justification with fewer loose lines and hyphens, the same
+% font at the same size.
+\usepackage{microtype}
+
 % ─── Two-column overflow mitigation ──────────────────────────────
 \sloppy                              % permit looser word spacing
 \setlength{\emergencystretch}{3em}   % extra stretch before overflow
