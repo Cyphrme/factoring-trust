@@ -93,17 +93,6 @@ One entry per word the paper uses, with the Lean it names. Names are in
   (`Core.Given`, the parameters, the commitment function and the growth),
   the maps (`Core.Maps`) and the structures (`Log`, `Evidence`, `Effective`).
   A declaration's rank is its module's.
-* *the instance's commitment and growth*: the paper's words for the rank
-  the Lean calls `given` (`Core.Given`, `Checks.Tags`), so that the paper's
-  *given* keeps two senses only, the seed grade (`Evidence.Bucket.given`)
-  and certifiable given the context (`CertifiableGiven`).
-* *the power premise*, written "(power)" in the paper: the premise of an
-  admissible setting that changes the power, that the stratum is closed,
-  computes the commitment function and decides equality on commitments
-  (`Setting.Runs`).
-* *authenticated structure*: a commitment function with an extension
-  check, the paper's word for the Lean's `Commitment`; the paper keeps
-  *commitment* for the value `κ x` and *commitment function* for `κ`.
 * *role*: a flagship's place in the argument, declared by `flagship_role`:
   a theorem is independent content; a corollary is a one-line reading of a
   lower rank, registered in `Checks.Laws`; a realization exhibits that a

@@ -48,7 +48,7 @@ Every component of the model is forced by a theorem, absorbed into another part,
 | an extension check $E$ | deployed instance | no verdict reads it; exact, it supplies the grant |
 | one certificate, no error, sound against every certificate | problem | what "a verifier decides" means |
 
-The rows on the commitment function and on the extension check are @cor-exactly and @prp-deployed. The power premise (@def-settings) restricts which values of the stratum are admissible, as a complexity class's closure does, and is not a further parameter; at $\kappa=\mathrm{id}$ neither premise is needed (@cor-write-once).$\claim{a-table}$
+The rows on the commitment function and on the extension check are @cor-exactly and @prp-deployed. The premise that the verifier runs (@def-settings) restricts which values of the stratum are admissible, as a complexity class's closure does, and is not a further parameter; at $\kappa=\mathrm{id}$ neither premise is needed (@cor-write-once).$\claim{a-table}$
 <!-- obl:a-table final:proved/reader via:Core/Given/Signature.lean (the component table), Factoring.Verifiable.collapse, Factoring.Certifiable.determined, Factoring.binding_iff_nbhd_separates, Factoring.ker_nbhd, Factoring.verdictAt_commitment_invariant, Factoring.deployed_instance, Factoring.subsingleton_context_trivializes, Factoring.writeOnce_iff -->
 
 The factoring of verification into the three conditions is itself forced (@cor-forced).
