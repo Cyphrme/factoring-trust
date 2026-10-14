@@ -87,12 +87,29 @@ when the import closure is not the foundation.
 One entry per word the paper uses, with the Lean it names. Names are in
 `Factoring` unless qualified.
 
-* *rank*, *the given*: the order the development is read in (`Checks.Tags`).
+* *rank*, *the frame*: the order the development is read in (`Checks.Tags`).
   Rank is what varies, the claim being held last, and each rank holds fixed
-  what the next varies: the foundation (`Core.Foundation`), the given
-  (`Core.Given`, the parameters, the commitment function and the growth),
-  the maps (`Core.Maps`) and the structures (`Log`, `Evidence`, `Effective`).
-  A declaration's rank is its module's.
+  what the next varies: the foundation (`Core.Foundation`), the frame
+  (`Core.Given`, the commitment map and the growth), the maps (`Core.Maps`)
+  and the structures (`Log`, `Evidence`, `Effective`). A declaration's rank
+  is its module's.
+
+Paper ↦ Lean, the notation the paper uses for the Lean's names:
+* $\mathcal Z_x$, the contexts compatible with a record ↦ the compatibility
+  relation `E` in `writeOnce_sorts_admission`'s hypothesis (`entailed`,
+  `unrefuted`).
+* frame ↦ `Core/Given` (the rank the Lean calls `given`).
+* commitment map ↦ `Γ.C`, the commitment function.
+* authenticated data structure ↦ `Commitment`.
+* locality ↦ `LocalVector`, `localVector_iff`.
+* distance ↦ `Evidence.owedCount`, `Evidence.distance`.
+* entailed and presumed ↦ the mode a step declares,
+  `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
+  `Evidence.defeasiblePart`).
+* (grant) ↦ `Setting.Grant`; (power) ↦ `Setting.Runs`.
+* partition ↦ Equivocation's `tag` (`splitClaim`).
+* attested ↦ `Evidence.Item.vouch`, `Evidence.Bucket.vouched`.
+* trust owed ↦ the conditions not met, ¬`Profile`.
 * *role*: a flagship's place in the argument, declared by `flagship_role`:
   a theorem is independent content; a corollary is a one-line reading of a
   lower rank, registered in `Checks.Laws`; a realization exhibits that a
