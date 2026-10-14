@@ -13,7 +13,7 @@ grade or a confirmation to meet the condition it asserts. The results are
 theorems of this structure; none restates a lower rank.
 
 Each fault is a check on the record, one condition per datum: a name is
-unique; a step offered as entailed is accepted by the domain's step check;
+unique; a deduction, admitted as entailed, passes the domain's step check;
 an asserted grade does not exceed the one the record computes; a
 confirmation of a presumption does not read a presumption beneath it. The
 list is complete only relative to this vocabulary, and each fault's data
@@ -111,10 +111,10 @@ theorem identified_no_naming_fault [DecidableEq Payload] {as : List (Node Payloa
 
 /-! ## Steps, presentations, confirmations, channels -/
 
-/-- **Unentailed**: a step offered as entailed that the domain's step
-    check refuses. The check reads the step's inputs, which `wellFormed`
-    and `closureOk` cannot: a smuggled representation — a step offered as
-    entailed over formal inputs whose content faces the world, claiming
+/-- **Unentailed**: a deduction, admitted as entailed, that the domain's
+    step check refuses. The check reads the step's inputs, which
+    `wellFormed` and `closureOk` cannot: a smuggled representation — a
+    deduction over formal inputs whose content faces the world, claiming
     an entailment its inputs cannot carry — is an instance of what this
     check catches. -/
 def unentailedPart (entails : Payload → List (Node Payload) → Bool) : Node Payload → Bool

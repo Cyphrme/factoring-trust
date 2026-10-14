@@ -20,17 +20,18 @@ is a ∀-test over it (`AllParts`), and every fault is an ∃-test over it,
 with the failing part itself as witness (`SomePart`). The two closure
 quantifiers are the only shape either kind of condition takes.
 
-**The step's mode.** A domain admits a `derived` step one of two ways:
-offered as entailed, or admitted as a presumption, kept on record only
-while nothing refutes it (`defeasibleStep`). The class a part falls into
-reads that admission mode, never the payload's content: `Bounded` is every
-part a declared seed or a step offered as entailed, `Defeasible` is some
-part admitted as a presumption, and the two are exclusive
-(`not_bounded_and_defeasible`). The binary mode is the pair of best
+**The step's kind.** A `derived` step is one of two kinds: a deduction,
+admitted as entailed, which the domain's step check audits (the unentailed
+fault, `Evidence.Faults`); or an observation or hypothesis, admitted as
+presumed, kept on record only while nothing refutes it (`defeasibleStep`).
+The class a part falls into reads the step's kind, never the payload's
+content: `Bounded` is every part a declared seed or a deduction,
+`Defeasible` is some step presumed, and the two are exclusive
+(`not_bounded_and_defeasible`). The two kinds are the pair of best
 repairs of determination (`Factoring.det_below`, `Factoring.det_above` in
 `Core.Maps.Exits`): from below, what the record entails, which a declared
-given or a step offered as entailed provides; from above, what the record
-has not refuted, which a presumption is, kept only until refuted. Past the
+seed or a deduction provides; from above, what the record has not
+refuted, which a presumption is, kept only until refuted. Past the
 provenance threshold every list of roots is bounded or defeasible
 (`bounded_or_defeasible_of_provenanceThreshold`); short of it, a closure
 holding an undeclared leaf and no presumption is neither (`neither_iff`).
@@ -43,7 +44,7 @@ choose between the refuter and the given — when the part is bounded
 vanishes: it strikes or it contradicts (`strikes_or_contradicts`).
 `Contradicted` is identified here, by the same sorting theorem, but it is
 not among the faults of `Evidence.Faults`: a contradiction says that some
-given, some step's declared mode or the refuter is wrong without saying
+given, some step's kind or the refuter is wrong without saying
 which, so it charges no defect to the presentation.
 
 **The seal.** A presumption whose label nothing refutes is sealed
@@ -116,25 +117,26 @@ def defeasiblePart (defeasibleStep : Payload → Bool) : Node Payload → Bool
   | .ground .. => false
   | .derived _ p _ => defeasibleStep p
 
-/-- A declared seed or a step offered as entailed: the admission mode the
-    class `Bounded` reads at a single part. -/
+/-- A declared seed or a deduction: the step kind the class `Bounded`
+    reads at a single part. -/
 def boundedPart (defeasibleStep : Payload → Bool) : Node Payload → Bool
   | .ground _ s => s
   | .derived _ p _ => !defeasibleStep p
 
-/-- **Bounded**, relative to the declared givens: every part is a declared
-    seed or a step offered as entailed. -/
+/-- **Bounded**: every part is a declared seed or a deduction, admitted as
+    entailed; no step is presumed. -/
 def Bounded (defeasibleStep : Payload → Bool) (as : List (Node Payload)) : Prop :=
   AllParts (fun m => boundedPart defeasibleStep m = true) as
 
-/-- **Defeasible**: some part is admitted as a presumption. -/
+/-- **Defeasible**: some step is an observation or hypothesis, admitted
+    as presumed. -/
 def Defeasible (defeasibleStep : Payload → Bool) (as : List (Node Payload)) : Prop :=
   SomePart (fun m => defeasiblePart defeasibleStep m = true) as
 
 variable (defeasibleStep : Payload → Bool)
 
 /-- **Exclusive**: no closure is both bounded and defeasible — a part
-    cannot be both a declared-or-entailed step and a kept presumption. -/
+    cannot be both a seed or deduction and a kept presumption. -/
 theorem not_bounded_and_defeasible (as : List (Node Payload)) :
     ¬ (Bounded defeasibleStep as ∧ Defeasible defeasibleStep as) := by
   rintro ⟨hb, m, hm, hp⟩
@@ -231,7 +233,7 @@ def Struck (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop 
   SomePart (fun m => refuted labelOf P refutes σ m = true ∧ Defeasible defeasibleStep [m]) as
 
 /-- **Contradicted**: an admitted refutation of a part whose closure is
-    bounded: some given, some step's declared mode, or the refuter is
+    bounded: some given, some step's kind, or the refuter is
     wrong, and the record cannot choose which. It raises an alarm without
     a diagnosis. -/
 def Contradicted (σ : EvidenceRecord Signer Label) (as : List (Node Payload)) : Prop :=
@@ -361,9 +363,9 @@ end Evidence
 
 /-! ## Examples: the worked closure
 
-A spine of four parts: a declared seed (`axiom0`); `proof`, a step offered
-as entailed from it; `obs`, an observation admitted as a presumption, with
-no inputs; and `concl`, a step offered as entailed from both. Four evidence
+A spine of four parts: a declared seed (`axiom0`); `proof`, a deduction
+from it, admitted as entailed; `obs`, an observation admitted as presumed,
+with no inputs; and `concl`, a deduction from both. Four evidence
 records, `σ₀` through `σ₃`, grow it from below the provenance threshold to
 struck. -/
 
