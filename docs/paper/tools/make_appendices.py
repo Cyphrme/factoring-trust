@@ -1416,7 +1416,7 @@ def md_decl(name: str, decl_tags: dict[str, str]) -> str:
 
 def md_backing(cell: str, decl_tags: dict[str, str]) -> str:
     r"""The backing cell, as Markdown: each `$\decl{name}$` becomes its
-    tag linking to its row in the declarations table, and each citation
+    tag, the row it names in the declarations table, and each citation
     group its bibliography keys (references.bib), since the guide is read
     outside the paper's own citation processing."""
     cell = DECL_SPAN_RE.sub(lambda m: md_decl(m.group(1), decl_tags), cell)
