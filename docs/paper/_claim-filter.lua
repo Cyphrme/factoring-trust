@@ -109,15 +109,31 @@ local function printed(kind, key, wrote)
   return tag
 end
 
--- The two forms a substituted tag takes in LaTeX, shared by the Math-node
+-- The forms a substituted tag takes in LaTeX, shared by the Math-node
 -- path below (handle) and the raw-text path (handle_raw) a raw `{=latex}`
 -- block needs instead — see that function's header comment for why.
+--
+-- As printed, both marks are set small and light so that they stay out of
+-- the reader's way: 5.5pt sans serif in 50% grey (dark enough to survive
+-- print), pulled in by a thin negative kern. A claim prints its letter, a
+-- declaration run its bracketed tag.
+local MARK = "\\fontsize{5.5}{6}\\selectfont\\sffamily\\color{black!50}"
+
 local function claim_latex(letter)
-  return "{}^{\\color{gray}\\mathsf{" .. letter .. "}}"
+  return "\\mkern-1mu{}^{\\text{" .. MARK .. letter .. "}}"
 end
 
+-- decl_latex is the form a declaration takes between the substitution and
+-- the grouping pass, which reads it back (DECL_DONE below); decl_print is
+-- the form that prints, from a tag grouped_dtag has written in math
+-- (D85\text{--}87, D37,177) and is here set as text.
 local function decl_latex(dtag)
   return "{}^{[\\mathsf{" .. dtag .. "}]}"
+end
+
+local function decl_print(gtag)
+  gtag = gtag:gsub("\\text{%-%-}", "--"):gsub(",", ",\\,")
+  return "\\mkern-1mu{}^{\\text{" .. MARK .. "[" .. gtag .. "]}}"
 end
 
 -- One printed tag for a run of declaration tags (each "D<n>"): the numbers
@@ -214,7 +230,7 @@ local function substitute_raw(text)
       table.insert(run, printed("decl", w2, w2))
       e = e2
     end
-    table.insert(out, "$" .. decl_latex(grouped_dtag(run)) .. "$")
+    table.insert(out, "$" .. decl_print(grouped_dtag(run)) .. "$")
     pos = e + 1
   end
   table.insert(out, text:sub(pos))
@@ -236,8 +252,9 @@ local function handle_raw(el)
 end
 
 -- The PDF's grouping pass, run after the substitution above has turned
--- every \decl into its printed tag: a run of adjacent tag spans, nothing
--- between them, becomes one span (grouped_dtag). HTML keeps one linked
+-- every \decl into its tag: a run of adjacent tag spans, nothing between
+-- them, becomes one span (grouped_dtag), and every tag, alone or grouped,
+-- takes its printed form (decl_print). HTML keeps one linked
 -- tag per declaration, each a link to its own row, which is also what
 -- check_tags.py reads.
 local DECL_DONE = "^{}%^{%[\\mathsf{(D%d+)}%]}$"
@@ -255,12 +272,8 @@ local function group_decls(inlines)
         if not d2 then break end
         table.insert(run, d2); j = j + 1
       end
-      if #run > 1 then
-        out:insert(pandoc.Math("InlineMath", decl_latex(grouped_dtag(run))))
-        changed = true
-      else
-        out:insert(el)
-      end
+      out:insert(pandoc.Math("InlineMath", decl_print(grouped_dtag(run))))
+      changed = true
       i = j
     else
       out:insert(el); i = i + 1
