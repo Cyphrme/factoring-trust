@@ -14,8 +14,8 @@ selfverdict:
   reader:
     given: 12
     anonymous: 0
-    vouched: 17
-    closed: 115
+    vouched: 13
+    closed: 119
 hypotheses:
   count: 58
   argued: 3

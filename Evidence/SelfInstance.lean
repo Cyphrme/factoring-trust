@@ -40,7 +40,7 @@ def claims : List (String × Grade) := [
   ("q-trusted-base", .vouched),  -- p
   ("asm-grants", .given),  -- q
   ("asm-grant-one", .mechanized),  -- r
-  ("asm-deployed", .vouched),  -- s
+  ("asm-deployed", .reasoned),  -- s
   ("asm-grant-two", .reasoned),  -- t
   ("asm-power", .mechanized),  -- u
   ("asm-count", .mechanized),  -- v
@@ -81,7 +81,7 @@ def claims : List (String × Grade) := [
   ("rep-exits", .vouched),  -- be
   ("rep-rice", .vouched),  -- bf
   ("rep-eon", .vouched),  -- bg
-  ("rep-calm", .vouched),  -- bh
+  ("rep-calm", .reasoned),  -- bh
   ("rep-asymmetry", .mechanized),  -- bi
   ("q-least-owed", .mechanized),  -- bj
   ("rep-close", .given),  -- bk
@@ -113,7 +113,7 @@ def claims : List (String × Grade) := [
   ("ev-flattening", .mechanized),  -- ck
   ("ev-closure", .mechanized),  -- cl
   ("prac-engage", .given),  -- cm
-  ("prac-table", .vouched),  -- cn
+  ("prac-table", .reasoned),  -- cn
   ("prac-placed", .reasoned),  -- co
   ("laws-equivocation", .reasoned),  -- cp
   ("laws-five", .mechanized),  -- cq
@@ -123,7 +123,7 @@ def claims : List (String × Grade) := [
   ("prac-fixed", .reasoned),  -- cu
   ("prac-godel", .vouched),  -- cv
   ("concl-instruction", .mechanized),  -- cw
-  ("concl-thesis", .vouched),  -- cx
+  ("concl-thesis", .reasoned),  -- cx
   ("concl-open", .given),  -- cy
   ("concl-bits", .reasoned),  -- cz
   ("ack-ai", .given),  -- da
@@ -188,7 +188,7 @@ theorem grades_readerAdmitting :
 def machineTally : Nat × Nat × Nat × Nat := (12, 0, 132, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (12, 0, 17, 115)
+def readerTally : Nat × Nat × Nat × Nat := (12, 0, 13, 119)
 
 /-- **The verdict on the paper at its commit**, over its 144 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the

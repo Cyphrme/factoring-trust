@@ -36,7 +36,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-p"></a>p | q-trusted-base | assumptions | cited | D71, D66, cites `necula-pcc-1997` |
 | <a id="claim-q"></a>q | asm-grants | assumptions | stipulated | — |
 | <a id="claim-r"></a>r | asm-grant-one | assumptions | mechanized: closes on the reader's re-run | D13, D2, D3, D57, D59 |
-| <a id="claim-s"></a>s | asm-deployed | assumptions | cited | D46, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016` |
+| <a id="claim-s"></a>s | asm-deployed | assumptions | reasoned: closes on the reader's check of the argument | D46, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016` |
 | <a id="claim-t"></a>t | asm-grant-two | assumptions | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-u"></a>u | asm-power | assumptions | mechanized: closes on the reader's re-run | D4, D5, D42 |
 | <a id="claim-v"></a>v | asm-count | assumptions | mechanized: closes on the reader's re-run | D326, D327 |
@@ -77,7 +77,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-be"></a>be | rep-exits | repair | cited | D94, cites `gilbert-lynch-2002`; `hellerstein-alvaro-2020` |
 | <a id="claim-bf"></a>bf | rep-rice | repair | cited | D103, cites `kleene-1952`; `rice-1953`; `johnson-1977` |
 | <a id="claim-bg"></a>bg | rep-eon | repair | cited | D97, D99, D98, D96, cites `li-feigenbaum-2001`; `rivest-1998` |
-| <a id="claim-bh"></a>bh | rep-calm | repair | cited | D104, D30, cites `ameloot-neven-vandenbussche-2013`; `hellerstein-alvaro-2020` |
+| <a id="claim-bh"></a>bh | rep-calm | repair | reasoned: closes on the reader's check of the argument | D104, D30, cites `ameloot-neven-vandenbussche-2013`; `hellerstein-alvaro-2020` |
 | <a id="claim-bi"></a>bi | rep-asymmetry | repair | mechanized: closes on the reader's re-run | D105, D106, D107, D108, D109, D110, D111, D112 |
 | <a id="claim-bj"></a>bj | q-least-owed | repair | mechanized: closes on the reader's re-run | D113, D114, D335, D40 |
 | <a id="claim-bk"></a>bk | rep-close | repair | stipulated | — |
@@ -109,7 +109,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-ck"></a>ck | ev-flattening | evidence | mechanized: closes on the reader's re-run | D219, D220 |
 | <a id="claim-cl"></a>cl | ev-closure | evidence | mechanized: closes on the reader's re-run | D221, D351, D165, D219, D220, D116, D3, D222, D223, D206, D218, D224, D225, D226 |
 | <a id="claim-cm"></a>cm | prac-engage | laws | stipulated | — |
-| <a id="claim-cn"></a>cn | prac-table | laws | cited | D233, D227, D52, D34, D68, cites `rfc6962`; `rfc9162`; `ban-1989`; `gilbert-lynch-2002`; `dolstra-2004`; `in-toto`; `slsa`; `nakamoto-2008`; `fre-902` |
+| <a id="claim-cn"></a>cn | prac-table | laws | reasoned: closes on the reader's check of the argument | D233, D227, D52, D34, D68, cites `rfc6962`; `rfc9162`; `ban-1989`; `gilbert-lynch-2002`; `dolstra-2004`; `in-toto`; `slsa`; `nakamoto-2008`; `fre-902` |
 | <a id="claim-co"></a>co | prac-placed | laws | reasoned: closes on the reader's check of the argument | D68, D22, D113, D52 |
 | <a id="claim-cp"></a>cp | laws-equivocation | laws | reasoned: closes on the reader's check of the argument | D235, D236, D93, D92, D227, D228, D229, D230, D234, D231, D232, D233, D30, D3, D48, D352, D325, cites `mazieres-shasha-2002`; `sundr-2004` |
 | <a id="claim-cq"></a>cq | laws-five | laws | mechanized: closes on the reader's re-run | D237, D274, D275, D276, D82, D325, D353 |
@@ -119,7 +119,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-cu"></a>cu | prac-fixed | practice | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-cv"></a>cv | prac-godel | practice | cited | D243, cites `godel-1931`; `thompson-1984` |
 | <a id="claim-cw"></a>cw | concl-instruction | conclusion | mechanized: closes on the reader's re-run | D42, D66, D71, D40 |
-| <a id="claim-cx"></a>cx | concl-thesis | conclusion | cited | D75, D83, D84, cites `turing-1936`; `kleene-1952` |
+| <a id="claim-cx"></a>cx | concl-thesis | conclusion | reasoned: closes on the reader's check of the argument | D75, D83, D84, cites `turing-1936`; `kleene-1952` |
 | <a id="claim-cy"></a>cy | concl-open | conclusion | stipulated | — |
 | <a id="claim-cz"></a>cz | concl-bits | conclusion | reasoned: closes on the reader's check of the argument | D69, D70, D81, D24, D103, D50, D45, cites `kleene-1952` |
 | <a id="claim-da"></a>da | ack-ai | acknowledgment | stipulated | — |

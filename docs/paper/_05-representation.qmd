@@ -60,7 +60,7 @@ $\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entr
 
 ::: {#thm-complete}
 ## Completeness
-$\decl{Effective.Profiles.completeness}$$\decl{Effective.Profiles.verdicts_complete}$ The verdict vectors realized at fully admissible instances are exactly the local vectors, and the instance of @thm-cube realizes all eight. Hence a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it follows from locality.
+$\decl{Effective.Profiles.completeness}$$\decl{Effective.Profiles.verdicts_complete}$ The verdict vectors realized at fully admissible, binding instances are exactly the local vectors, and @thm-cube's realizes all eight. Hence a Boolean constraint on the eight verdicts holds of every claim at every fully admissible instance exactly when it follows from locality.
 :::
 
 The "only if" direction, that a constraint holding at every instance follows from locality, is the Armstrong-relation argument [@abiteboul-hull-vianu], with the instance of @thm-cube as the Armstrong relation.$\claim{char-armstrong}$
