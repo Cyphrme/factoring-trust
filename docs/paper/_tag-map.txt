@@ -344,8 +344,8 @@ decl	Evidence.Trace.table_eq	D203
 decl	Evidence.Trace.closeStep_eq	D204
 decl	Evidence.standsOnSeeds_enduring	D205
 decl	Evidence.owedCount_anti	D206
-decl	Evidence.owedCount_eq_zero_iff	D207
-decl	Evidence.distance_anti_evidence_of_provenanceThreshold	D208
+decl	Evidence.distance_anti_evidence_of_provenanceThreshold	D207
+decl	Evidence.owedCount_eq_zero_iff	D208
 decl	Factoring.entailed	D209
 decl	Factoring.unrefuted	D210
 decl	Factoring.undominated_iff	D211
