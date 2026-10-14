@@ -2,18 +2,18 @@
 #   Regenerate with: python3 docs/paper/tools/make_appendices.py
 #   The numbers of Evidence.SelfInstance.verdict, for the prose.
 selfverdict:
-  claims: 146
+  claims: 145
   anonymous: 3
   machine:
     given: 12
     anonymous: 3
-    vouched: 131
+    vouched: 130
     closed: 0
   reader:
     given: 12
     anonymous: 3
     vouched: 18
-    closed: 113
+    closed: 112
 hypotheses:
   count: 58
   argued: 2
