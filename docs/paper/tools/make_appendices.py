@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
-r"""make_appendices.py — build the reviewer's guide and declarations appendix
-from the paper's claim markers.
+r"""make_appendices.py — build the reviewer's guide from the paper's claim markers.
 
 WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
-  - _18-appendix-reviewers-guide.qmd — one row per CLAIM: one row per
-    claim-marker OCCURRENCE (not per distinct obligation id — the
-    same id may mark several paragraphs), in document order. Columns:
-    claim tag (a, b, c, ... z, aa, ab, ...), obligation id, section,
-    the grade in the paper's own vocabulary, and its backing.
+  - reviewers-guide.md — the reviewer's guide, a Markdown file read in
+    the repository or the unpacked supplementary archive, not in the PDF.
+    Its links are relative to docs/paper/, so they open wherever the
+    repository is unpacked. Three tables:
 
-  - _17-appendix-declarations.qmd — one row per DISTINCT Lean declaration
-    name OR whole-file backing named in any marker's `via:` list, in
-    order of first use across the whole paper. Columns: D-tag (D1, D2,
-    ...), a one-line statement (filled from the declaration's own
-    doc-comment, or a file's own module doc-comment, when one exists,
-    left empty otherwise — the script reports which), the module-
-    qualified name or file path, and its `path:line`, read from Lean's
-    own index for a declaration (see DECLARATION INDEX below) or from
-    the file itself (line 1) for a whole-file backing (see FILE BACKING
-    below). A name the index does not carry, or a `.lean` path that does
-    not exist or is outside every defaultTargets library, stops this
-    script rather than reaching the page: a superscript that points at
-    something the reader cannot open is worse than no superscript.
+    Claims — one row per CLAIM: one row per claim-marker OCCURRENCE (not
+    per distinct obligation id — the same id may mark several
+    paragraphs), in document order. Columns: claim tag (a, b, c, ... z,
+    aa, ab, ...), obligation id, section, the grade in the paper's own
+    vocabulary, and its backing.
 
-  - The reviewer's guide also carries the dependency table: one row per
-    numbered result, its proof mode, what it rests on (a law's from the
-    pinned `#rests_on`), where it sits in fig-venn, and whether `#flagship`
-    pins its declarations. See DEPENDENCIES.
+    Declarations — one row per DISTINCT Lean declaration name OR
+    whole-file backing named in any marker's `via:` list, in order of
+    first use across the whole paper. Columns: D-tag (D1, D2, ...), a
+    one-line statement (filled from the declaration's own doc-comment, or
+    a file's own module doc-comment, when one exists, left empty
+    otherwise — the script reports which), the module-qualified name or
+    file path, and its `path:line`, read from Lean's own index for a
+    declaration (see DECLARATION INDEX below) or from the file itself
+    (line 1) for a whole-file backing (see FILE BACKING below). A name
+    the index does not carry, or a `.lean` path that does not exist or is
+    outside every defaultTargets library, stops this script rather than
+    reaching the page: a tag that points at something the reader cannot
+    open is worse than no tag.
+
+    How the results depend — one row per numbered result, its proof
+    mode, what it rests on (a law's from the pinned `#rests_on`), where
+    it sits in fig-venn, and whether `#flagship` pins its declarations.
+    See DEPENDENCIES.
+
+    Each row carries its tag as an HTML anchor (`claim-a`, `D12`), so a
+    reader finds the row from the tag the PDF prints.
 
   - _tag-map.txt — what the render needs to do the same: which printed
     tag each obligation and each declaration name was given. Read by
@@ -53,7 +60,7 @@ WHAT THIS GENERATES (four files, each stamped GENERATED — DO NOT EDIT):
 
 SOURCE OF TRUTH: the `<!-- obl:... -->` HTML-comment markers and the
 `\claim`/`\decl` tags already present in every section file — never
-hand-edit the five outputs above; regenerate instead. The four grades
+hand-edit the four outputs above; regenerate instead. The four grades
 are fixed by editorial policy, not by this script; do not change them
 here.
 
@@ -161,10 +168,10 @@ counts as machine backing only if BOTH hold:
 
 A `.lean` path failing either test is FATAL, in the same style and at
 the same point as an unresolved declaration name (see the
-_17-appendix-declarations.qmd bullet above): naming the marker's
+Declarations table above): naming the marker's
 `file:line`, before any output is written.
 
-A file that resolves gets its own row in the Declarations appendix,
+A file that resolves gets its own row in the guide's Declarations table,
 tagged and numbered by first use exactly like a declaration, with its
 statement taken from the file's own module doc comment (`/-! ... -/`,
 the same safety filters as a declaration's `/-- ... -/`) and its link
@@ -422,10 +429,11 @@ def find_anchor_violations(files: list[Path]) -> list[tuple[Path, int, str]]:
     return hits
 
 
-# The two generated appendices are outputs, not sources: their own
-# `\decl` spans are written by this script and must not be read back in
-# as if an author had placed them.
-GENERATED = ("_17-appendix-declarations.qmd", "_18-appendix-reviewers-guide.qmd")
+# The generated guide is an output, not a source. index.qmd does not
+# include it, so it never reaches the walk; the guard stays so that an
+# include of it could not feed its rows back in as if an author had
+# written them.
+GENERATED = ("reviewers-guide.md",)
 
 TAG_SPAN_RE = re.compile(r"\$\\(claim|decl)\{([^}]*)\}\$")
 
@@ -1333,7 +1341,8 @@ def rests_on_pins(checks: str) -> dict[str, str]:
     return out
 
 
-def render_dependencies(files: list[Path], lean_dir: Path) -> tuple[str, list[str]]:
+def render_dependencies(files: list[Path], lean_dir: Path,
+                        decl_tags: dict[str, str]) -> tuple[str, list[str]]:
     checks = (lean_dir / "Checks.lean").read_text(encoding="utf-8")
     pins = rests_on_pins(checks)
     flagships = set(re.findall(r"^#flagship (\S+)", checks, re.M))
@@ -1364,16 +1373,20 @@ def render_dependencies(files: list[Path], lean_dir: Path) -> tuple[str, list[st
                            else "—")
             where = ("Appendix " + (app or f.stem[1]) if re.match(r"^_[A-Z]-", f.stem) else
                      section_label(f) + (f"; {app}" if app else ""))
+            # The result is named by its title, which the PDF prints beside
+            # its number; a link to the paper's own label would go nowhere
+            # outside the PDF.
             rows.append(
-                f"| [{escape_pipe(title)}](#{label}) | "
-                f"{', '.join('`' + d + '`' for d in decls) or '—'} | {mode} | "
+                f"| {escape_pipe(title)} | "
+                f"{', '.join(md_decl(d, decl_tags) for d in decls) or '—'} | {mode} | "
                 f"{escape_pipe(rests) or '—'} | {escape_pipe(venn)} | {where} | {pinned_cell} |\n")
     for label in DEPENDENCIES:
         if label not in seen:
             problems.append(f"{label}: DEPENDENCIES entry with no result block")
     out = [
-        "\n## How the results depend {#sec-appendix-dependencies .unnumbered}\n\n"
-        "One row per numbered result. Its mode says how it stands to the three "
+        "\n## How the results depend\n\n"
+        "One row per numbered result, named by the title the paper prints "
+        "beside its number. Its mode says how it stands to the three "
         "theorems: on the *spine*, a *corollary by proof*, an *instance by "
         "statement* (a theorem that rewrites one of the characterization's classes "
         "by a proof that does not use it), or *framed* by them and not proved by "
@@ -1383,46 +1396,67 @@ def render_dependencies(files: list[Path], lean_dir: Path) -> tuple[str, list[st
         "| Result | Declarations | Mode | Rests on | In Figure 1 | Section; appendix | Pinned by |\n",
         "|:---|:---|:---|:---|:---|:---|:---|\n",
         *rows,
-        "\n: The dependencies of the paper's results. {#tbl-dependencies}\n",
     ]
     return "".join(out), problems
 
 
-def render_guide(guide_rows: list[GuideRow]) -> str:
-    out = [GENERATED_HEADER]
+DECL_SPAN_RE = re.compile(r"\$\\decl\{([^}]*)\}\$")
+CITE_GROUP_RE = re.compile(r"\[(@[^\]]*)\]")
+
+
+def md_decl(name: str, decl_tags: dict[str, str]) -> str:
+    """A declaration as the guide shows it: its tag, as the PDF prints it.
+    The tag is plain text, not a link to its row: Markdown viewers agree
+    on heading anchors only, and a row's HTML anchor is for finding it by
+    search, not for linking (the repository's anchor audit holds links to
+    headings)."""
+    dtag = decl_tags.get(name)
+    return dtag if dtag else f"`{escape_pipe(name)}`"
+
+
+def md_backing(cell: str, decl_tags: dict[str, str]) -> str:
+    r"""The backing cell, as Markdown: each `$\decl{name}$` becomes its
+    tag linking to its row in the declarations table, and each citation
+    group its bibliography keys (references.bib), since the guide is read
+    outside the paper's own citation processing."""
+    cell = DECL_SPAN_RE.sub(lambda m: md_decl(m.group(1), decl_tags), cell)
+    return CITE_GROUP_RE.sub(
+        lambda m: "cites " + "; ".join(f"`{k.strip().lstrip('@')}`"
+                                       for k in m.group(1).split(";")), cell)
+
+
+GUIDE_PATH = "reviewers-guide.md"
+
+
+def render_guide(guide_rows: list[GuideRow], decl_tags: dict[str, str]) -> str:
+    out = []
     out.append(
-        "\n# Appendix: Reviewer's Guide {#sec-appendix-reviewers-guide .unnumbered}\n\n"
-        "See for yourself. Every claim in the body carries a superscript "
-        "tag pointing at its row here: the grade it was given, in the "
-        "paper's own vocabulary, and what backs it — a declaration in the "
-        "Declarations appendix, a citation, or the authors' say-so, named "
-        "plainly rather than folded into prose. A *closed* claim is closed "
-        "in the model's sense, mechanized or reasoned; a "
-        "*cited* one is attested at its source; a *stipulated* one is "
-        "given; and an *anonymous* one is a claim nothing backs yet. "
+        "\n## Claims\n\n"
+        "Every claim in the body carries a grey letter: the grade it was "
+        "given, in the paper's own vocabulary, and what backs it — a "
+        "declaration below, a citation (its key in `references.bib`), or the "
+        "authors' say-so, named plainly rather than folded into prose. A "
+        "*closed* claim is closed in the model's sense, mechanized or "
+        "reasoned; a *cited* one is attested at its source; a *stipulated* "
+        "one is given; and an *anonymous* one is a claim nothing backs yet. "
         + threshold_sentence(guide_rows) +
         " Check that the grade is right; that is the one thing this table "
         "asks a reviewer to judge. The artifact also proves results the "
         "paper does not discuss, corollaries and supporting theorems each "
-        "tagged in the build by its rank and its role (`Checks/Tags.lean`), "
-        "for a reviewer to explore.\n\n"
+        "tagged in the build by its rank and its role "
+        "([`Checks/Tags.lean`](../../Checks/Tags.lean)), for a reviewer to "
+        "explore.\n\n"
     )
     out.append("| Claim | Obligation | Section | Grade | Backing |\n")
     out.append("|:---|:---|:---|:---|:---|\n")
     for r in guide_rows:
         # A row whose obligation no paragraph carries — the abstract's,
-        # which has no room for a superscript — is a destination without
-        # a return journey, so it is named rather than linked.
-        tag_cell = (f"[{r.tag}](#p-{r.tag}){{#rg-{r.tag}}}" if r.map_key
-                    else f"[{r.tag}]{{#rg-{r.tag}}}")
+        # which has no room for a letter — is listed all the same.
         out.append(
-            f"| {tag_cell} | {escape_pipe(r.obl_id)} | {escape_pipe(r.section)} "
-            f"| {r.grade.words} | {r.backing_cell if r.backing_cell else '—'} |\n"
+            f"| <a id=\"claim-{r.tag}\"></a>{r.tag} | {escape_pipe(r.obl_id)} "
+            f"| {escape_pipe(r.section)} | {r.grade.words} "
+            f"| {md_backing(r.backing_cell, decl_tags) if r.backing_cell else '—'} |\n"
         )
-    out.append(
-        "\n: One row per claim, in the order it appears in the body. "
-        "{#tbl-reviewers-guide}\n"
-    )
     return "".join(out)
 
 
@@ -1440,10 +1474,10 @@ def empty_statement_note(decl_rows: list[DeclRow]) -> str:
 
 
 def render_declarations(decl_rows: list[DeclRow]) -> str:
-    out = [GENERATED_HEADER]
+    out = []
     out.append(
-        "\n# Appendix: Declarations {#sec-appendix-declarations .unnumbered}\n\n"
-        "Every Lean declaration a `[Dn]` superscript points to, "
+        "\n## Declarations\n\n"
+        "Every Lean declaration a `[Dn]` tag points to, "
         "in order of first use. The statement column is the first "
         "sentence of the declaration's own doc-comment; "
         + empty_statement_note(decl_rows) + "\n\n"
@@ -1451,18 +1485,38 @@ def render_declarations(decl_rows: list[DeclRow]) -> str:
     out.append("| Tag | Statement | Name | File |\n")
     out.append("|:----|:----------|:-----|:-----|\n")
     for r in decl_rows:
-        tag_cell = f"[{r.tag}]{{#decl-{r.tag}}}"
+        tag_cell = f'<a id="{r.tag}"></a>{r.tag}'
         name_cell = f"`{escape_pipe(r.name)}`"
         # Two levels up from docs/paper/ (this file's own directory) is
         # the repository root, where the Lean tree lives.
         rel = r.hit.path.as_posix()
         file_cell = f"[`{escape_pipe(rel)}:{r.hit.line}`](../../{rel}#L{r.hit.line})"
         out.append(f"| {tag_cell} | {escape_pipe(r.statement)} | {name_cell} | {file_cell} |\n")
-    out.append(
-        "\n: Each `\\decl` tag, its declaration, and where it lives. "
-        "{#tbl-declarations}\n"
-    )
     return "".join(out)
+
+
+def render_reviewers_guide(guide_rows: list[GuideRow], decl_rows: list[DeclRow],
+                           dependencies: str) -> str:
+    """The reviewer's guide, one Markdown file in the repository beside the
+    paper's sources, read in the repository or in the unpacked
+    supplementary archive rather than in the PDF: the claims, the
+    declarations and the dependencies. Its links are relative to
+    docs/paper/, so they open wherever the repository is unpacked."""
+    decl_tags = {r.name: r.tag for r in decl_rows}
+    head = (
+        "# Reviewer's guide\n\n"
+        "The supplementary companion to *Factoring Trust: An Exact "
+        "Representation of Verification*. The paper prints a grey letter "
+        "beside each claim and a `[Dn]` tag beside each Lean declaration it "
+        "cites; each is a row below, found by its tag. Links to the Lean "
+        "sources are relative to this file (`docs/paper/`), so they open in "
+        "the repository and in the unpacked archive.\n\n"
+        "- [Claims](#claims)\n"
+        "- [Declarations](#declarations)\n"
+        "- [How the results depend](#how-the-results-depend)\n"
+    )
+    return (GENERATED_HEADER + "\n" + head + render_guide(guide_rows, decl_tags)
+            + render_declarations(decl_rows) + dependencies)
 
 
 # ---------------------------------------------------------------------------
@@ -1773,7 +1827,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {r.loc}: obl:{r.obl_id} — {reason}", file=sys.stderr)
         return 1
 
-    dependencies, dep_problems = render_dependencies(files, lean_dir)
+    dependencies, dep_problems = render_dependencies(
+        files, lean_dir, {r.name: r.tag for r in decl_rows})
     if dep_problems:
         print(f"FATAL: the dependency table does not match the paper's results:", file=sys.stderr)
         for p in dep_problems:
@@ -1781,8 +1836,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     outputs = (
-        (paper_dir / "_18-appendix-reviewers-guide.qmd", render_guide(guide_rows) + dependencies),
-        (paper_dir / "_17-appendix-declarations.qmd", render_declarations(decl_rows)),
+        (paper_dir / GUIDE_PATH, render_reviewers_guide(guide_rows, decl_rows, dependencies)),
         (paper_dir / "_tag-map.txt", render_map(guide_rows, decl_rows)),
         (lean_dir / "Evidence" / "SelfInstance.lean", render_self_instance(guide_rows)),
         (paper_dir / "_variables.yml", render_verdict_vars(guide_rows) +

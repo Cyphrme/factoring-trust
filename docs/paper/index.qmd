@@ -103,10 +103,7 @@ date: 2026-07-24
 
 {{< include _E-evidence.qmd >}}
 
-<!-- Generated appendices — never hand-edit either file; see
-     docs/paper/tools/make_appendices.py, which builds them from the
-     claim markers above and in every included section. -->
-
-{{< include _17-appendix-declarations.qmd >}}
-
-{{< include _18-appendix-reviewers-guide.qmd >}}
+<!-- The reviewer's guide (the claims, the declarations and the
+     dependencies) is generated into docs/paper/reviewers-guide.md by
+     docs/paper/tools/make_appendices.py and ships with the repository in
+     the supplementary material; it is not part of the PDF. -->
