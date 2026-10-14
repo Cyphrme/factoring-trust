@@ -25,6 +25,7 @@ format:
     filters:
       - _claim-filter.lua
       - _table-filter.lua
+      - _looseness-filter.lua
     include-in-header:
       - _preamble.tex
   html:
