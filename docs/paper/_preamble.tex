@@ -8,6 +8,17 @@
 \allowdisplaybreaks                  % allow page breaks in display math
 
 
+% IEEEtran sets its own captions (Fig.~1. in \footnotesize; TABLE~I above
+% its table, centred, in small caps), and the caption package overrides
+% them with its own (``Figure 1:'' at body size), which IEEE asks authors
+% not to load. Quarto loads caption and subcaption only when they are not
+% already loaded; nothing in the paper uses either, so both are marked
+% loaded here, before Quarto's block, and the class's captions stand.
+\makeatletter
+\@namedef{ver@caption.sty}{}
+\@namedef{ver@subcaption.sty}{}
+\makeatother
+
 % Diagram support for the model figure. template.tex already loads tikz
 % and the calc/decorations/patterns libraries; these two are the ones it
 % does not, and the figure needs both.
