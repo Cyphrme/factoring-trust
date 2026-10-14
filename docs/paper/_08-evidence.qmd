@@ -27,7 +27,7 @@ Read a party relied on, where the record names none, as the context it leaves op
 
 ::: {#thm-threshold}
 ## The threshold, read
-$\decl{Evidence.provenanceThreshold_iff_reliedOn_determined}$ Given two distinct parties, $\mathrm{Prov}_{\sigma_0}(R)$ holds exactly when every derived part of $\downarrow R$ is well formed and, for every part of $\downarrow R$ outside the seeds, the claim that a party $q$ is relied on for it is determined, for every $q$, on the evidence records that extend $\sigma_0$: on every evidence record extending $\sigma_0$, the record fixes who is relied on for each such part.
+$\decl{Evidence.provenanceThreshold_iff_reliedOn_determined}$ Given two distinct parties, $\mathrm{Prov}_{\sigma_0}(R)$ holds exactly when every derived part of $\downarrow R$ is well formed and, for every part of $\downarrow R$ outside the seeds, the claim that a party $q$ is relied on for it is determined, for every $q$, on the evidence records that extend $\sigma_0$: the record fixes who is relied on for each such part.
 :::
 
 The provenance threshold is where the witness is named, the determination face discharged for the question of who is relied on, while the provenance itself stays owed to the named party; below it, with every derived part well formed, the party relied on is not in the record's view, and that question owes a witness$\decl{Factoring.owes_witness_iff}$ (@tbl-faces). A Trusted Platform Module's (TPM's) Endorsement Certificate is signed by its manufacturer, whose key is a seed; that the certified TPM is the one in the machine before the user is context the record does not fix, the cuckoo attack, and owes a witness [@parno-2008].$\claim{ev-threshold}$
