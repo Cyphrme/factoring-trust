@@ -7,9 +7,9 @@
 %   A window's answer, assembled from block summaries: a count needs a few
 %   bits per block, while the whole list needs the entries themselves.
 %   Thirteen log entries are cut by the aligned binary cover into blocks
-%   [0,8), [8,12) and [12,13). One entry, in [8,12), renews key K.
+%   [0,8), [8,12) and [12,13). One entry, in [8,12), renews the key.
 %
-%   "K expired unrenewed" means that no entry in the window renews K, i.e.
+%   "the key expired unrenewed" means that no entry in the window renews it, i.e.
 %   that the count of renewals is 0. Each block's count is a one-bit
 %   summary, and their sum, 0 + 1 + 0 = 1, decides that K did not expire
 %   unrenewed. The whole list recombines too, but its summaries are as long
@@ -51,7 +51,7 @@
   % the strip: 13 cells -- keyRecord, length_eq (length 13 = b)
   % the renewing cell, entry 9 -- keyRecord; summaries_eq (it lies in [8,12))
   \fill[black!60] (\xo+9*\cw,2.25) rectangle ++(\cw,0.40);
-  \node[lbl, f7, anchor=base] at (\xo+9.5*\cw,2.75) {renews K};
+  \node[lbl, f7, anchor=base] at (\xo+9.5*\cw,2.75) {renews the key};
   \foreach \i in {0,...,12}
     \draw[line width=0.5pt] (\xo+\i*\cw,2.25) rectangle ++(\cw,0.40);
   % indices at the block boundaries -- cover_thirteen
