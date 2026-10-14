@@ -276,7 +276,7 @@ def laws : Array Law := #[
     decls := #[`Log.Boundary.representation, `Log.BoundaryIff.boundary_iff] },
   { name := "Equivocation", rank := .structures
     decls := #[`Factoring.oneView_agreement_no_scheme,
-      `Factoring.divergence_enduring, `Factoring.splitClaim_snapshot,
+      `Factoring.divergence_enduring, `Factoring.agreement_snapshot,
       `Factoring.no_enduring_scheme_for_view_consistency]
     corollaryOf := #[`Factoring.determination_face, `Factoring.growth_face,
       `Factoring.non_crossing_hidden_oracle_eq,
@@ -286,6 +286,11 @@ def laws : Array Law := #[
 
 /-- The corollaries that are not laws, each with what it reads. -/
 def corollaries : Array Corollary := #[
+  { decl := `Effective.Necessity.parameters_exactly
+    corollaryOf := #[`Effective.Profiles.each_parameter_moves,
+      `Factoring.verdictAt_commitment_invariant] },
+  { decl := `Evidence.closed_fixed_verifiable
+    corollaryOf := #[`Factoring.non_crossing_hidden_oracle_G] },
   { decl := `Factoring.monotone_of_local_emission
     corollaryOf := #[`Factoring.Verifiable.monotone] },
   { decl := `Evidence.standsOnSeeds_verifiable

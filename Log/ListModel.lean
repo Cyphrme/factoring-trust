@@ -290,8 +290,8 @@ example :
   ⟨oneView_agreement_undetermined (prefixGrowth Bool)
       (singleton_not_consistent (by decide : (true : Bool) ≠ false)),
     splitDiverge_determined id, splitDiverge_monotone id,
-    divergence_enduring (idCommitment (Entry := Bool)).C idCommitment.cohesive
-      id⟩
+    (non_crossing_hidden_oracle_G _ idCommitment.cohesive _).mpr
+      ⟨splitDiverge_determined id, splitDiverge_monotone id⟩⟩
 
 end Instances
 

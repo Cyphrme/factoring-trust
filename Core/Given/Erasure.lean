@@ -70,12 +70,14 @@ def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
     query computed by a coordination-free program is monotone is
     `Verifiable.monotone` over inclusion, applied to two facts of their
     network model, which are cited here and not mechanized. `cf` carries
-    coordination-freedom and the program computing the query: an output
-    fact holding of `I` is emitted at some node from a fragment `K ⊆ I` of
-    its input, with no message received. `L1` carries consistency and
-    network-independence: such an emission recurs on every larger input,
-    so the claim holds there. The scheme is "some fragment of `I` emits
-    `n`", verified at the oracle, and the leg does the rest. -/
+    coordination-freedom, which their definition states together with
+    network-independence (the output does not depend on how the input is
+    distributed over the nodes), and the program computing the query: an
+    output fact holding of `I` is emitted at some node from a fragment
+    `K ⊆ I` of its input, with no message received. `L1` carries
+    consistency and network-independence: such an emission recurs on every
+    larger input, so the claim holds there. The scheme is "some fragment of
+    `I` emits `n`", verified at the oracle, and the leg does the rest. -/
 theorem monotone_of_local_emission {Entry Loc : Type}
     (φ : Record Entry → Prop) (out : Record Entry → Loc → Prop)
     (cf : ∀ I, φ I → ∃ K n, Incl K I ∧ out K n)

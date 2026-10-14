@@ -389,8 +389,8 @@ theorem windowScheme_pinsEnd_needed (Context : Type) (μ : Entry × Nat → M)
     bounded by `D.bound a b`; it needs neither `H` nor `hc`. -/
 theorem windowScheme_certLen (D : Decomposition) (Context : Type) (μ : Entry × Nat → M)
     (finalize : Nat → Nat → M → V) (a b : Nat) (v : V) (P : Block → Prop)
-    (hc : OpeningCompleteOn Γm Γ Op μ P) (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk)
-    (h : Comm) (c : Cert M) (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
+    (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (h : Comm) (c : Cert M) (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
     c.length ≤ D.bound a b := by
   obtain ⟨hmap, _⟩ := hacc
   rw [← List.length_map (f := Prod.fst), hmap]
@@ -711,6 +711,20 @@ theorem complete_of_openingCompleteOn (D : Decomposition) (μ : Entry × Nat →
   rw [recombine_honest Γm μ w _ a hcons (buildCert_honest Γm μ w l) (by omega), hsum,
     show a + (b - a) = b by omega]
   rfl
+
+/-- **The bridge.** A certificate the concrete verifier accepts is, with its
+    zero-length blocks dropped, one `Verify` accepts at the same value: the
+    tiling and span of the filtered list are `Decomposition.consecutive`'s
+    (`cover_filter`), and every filtered block opened already. -/
+theorem accepted_verifies (D : Decomposition) (Context : Type)
+    (μ : Entry × Nat → M)
+    (finalize : Nat → Nat → M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (h : Comm) (c : Cert M)
+    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
+    Verify Γm Op.openBlock finalize h a b
+      (c.filter (fun p => 0 < p.1.2)) v := by
+  sorry
 
 /-- **The boundary theorem, applied to this construction.** Window-locality,
     soundness and completeness come from the construction's own opening

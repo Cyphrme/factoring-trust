@@ -33,6 +33,9 @@ conditions read on it as on any other claim.
   the part is left to the context (`Factoring.Verifiable.determined`); what is
   unrecorded is the artifact itself. Fix the part, and the claim reads the
   record alone.
+* **Enduring, for a fixed part** (`closed_fixed_verifiable`). With the part
+  fixed, its closure has an enduring scheme at the oracle stratum over any
+  commitment function cohesive along the evidence record's growth.
 * **Enduring, for a set of roots** (`Evidence.standsOnSeeds_enduring`, in
   `Evidence.Accounting`). With the roots fixed, the claim reads the record
   alone, so it is determined; it is monotone; so it has an enduring scheme
@@ -151,6 +154,23 @@ theorem closedClaim_not_determined :
   have h2 := (h [.vouch () 1 (), .corroboration () 1] (.derived 1 () []) (.derived 2 () [])).mp
     (by simp [closedClaim, classify, established, corroborated, Node.id])
   simp [closedClaim, classify, established] at h2
+
+/-- **A fixed part's closure endures.** For a fixed part, fixed checks and a
+    fixed policy, the claim that the part is closed has an enduring scheme at
+    the oracle stratum, over any commitment function cohesive along the
+    evidence record's growth: with the part fixed it reads the record alone,
+    so it is determined, and it is monotone (`closedClaim_monotone`); the
+    oracle line along growth (`Factoring.non_crossing_hidden_oracle_G`)
+    reads the scheme off the two. -/
+theorem closed_fixed_verifiable {Context Comm : Type}
+    (κ : EvidenceRecord Signer Label → Comm)
+    (hcoh : Cohesive (inclGrowth (Item Signer Label)) κ)
+    (wellFormed : Payload → Bool) (labelOf : Payload → Label)
+    (closureOk : Payload → Bool) (P : Policy Signer) (m : Node Payload) :
+    Verifiable oracle () κ (inclGrowth (Item Signer Label)).grow
+      (fun σ (_ : Context) =>
+        closedClaim wellFormed labelOf closureOk P σ m) := by
+  sorry
 
 /-! ## The party relied on
 

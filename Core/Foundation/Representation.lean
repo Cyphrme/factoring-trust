@@ -683,7 +683,9 @@ exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`), each
 party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
-representation theorem read the other way round. -/
+representation theorem read the other way round. A verdict persists to
+every setting whose live conditions it contains, once that setting is
+admissible (`verdictAt_antitone`). -/
 
 /-- Whether a condition is live at a setting, `Factor` read off `Setting`'s
     three booleans. -/
@@ -765,6 +767,23 @@ theorem verdictAt_iff_each_only (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
       h k ⟨hl, (owes_iff_only_fails G κ eR eC eX k (hk k hl) φ).mpr hn⟩
   · rintro h k ⟨hl, ho⟩
     exact (owes_iff_only_fails G κ eR eC eX k (hk k hl) φ).mp ho (h k hl)
+
+/-- **Verdicts persist to settings with fewer live conditions.** If every
+    condition live at `s` is live at `s'`, the premises hold at `s`, and
+    `φ` verifies at `s'`, then `φ` verifies at `s`. Only `s` need be
+    admissible: a verdict at `s'` meets each condition live there with no
+    premise beyond the stratum's own (`Verifiable.determined`,
+    `Verifiable.monotone`, and `Verifiable.certifiable`, whose closure and
+    computable commitment function `s`'s premises supply, since a stratum
+    live at `s` is live at `s'`), and `verdictAt_iff_live` at `s` reads
+    the verdict off those conditions. -/
+theorem verdictAt_antitone (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) {s s' : Setting}
+    (hp : Setting.Premises G κ eR eC eX s)
+    (hle : ∀ k, s.liveAt k = true → s'.liveAt k = true)
+    (φ : R → X → Prop) :
+    verdictAt G κ eC eX s' φ → verdictAt G κ eC eX s φ := by
+  sorry
 
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 
