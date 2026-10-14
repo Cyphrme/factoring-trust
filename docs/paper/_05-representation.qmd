@@ -45,7 +45,7 @@ $\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing
 $\decl{Factoring.verdictAt_forced}$ At a fully admissible instance, if classes of claims $\mathsf D'$, $\mathsf C'$ and $\mathsf M'$ satisfy $S\Vdash\varphi\iff\forall K\in S:\ \varphi\in K'$ at every admissible $S$, then $\mathsf D'=\mathsf D$, $\mathsf C'=\mathsf C$ and $\mathsf M'=\mathsf M$. Equivalently, $\tau$ is the only assignment that represents $\Vdash$ by disjointness.
 :::
 
-Every relation whose verdict vectors are local (@def-cube) is represented by an assignment [@birkhoff-1948, IV §5; @ore-1944, Thms 8, 10], unique on singletons$\decl{Factoring.Local.represents}$$\decl{Factoring.Local.represents_unique}$; @cor-forced is that fact at verification.$\claim{char-uniqueness}$
+Every relation whose verdict vectors are local (@def-cube) is represented by an assignment [@birkhoff-1948, IV §5; @ore-1944, Thms 8, 10], fixed by singletons$\decl{Factoring.Local.represents}$$\decl{Factoring.Local.represents_unique}$; @cor-forced is that fact at verification.$\claim{char-uniqueness}$
 <!-- obl:char-uniqueness final:proved/machine via:Factoring.verdictAt_forced, Factoring.owes_iff_only_fails, Factoring.Local.represents, Factoring.Local.represents_unique, Factoring.LocalOn.represents_unique, Factoring.verdictAt_localOn; credit birkhoff-1948 (relation ⇒ polarity), ore-1944 (converse, uniqueness) -->
 
 ## Completeness
