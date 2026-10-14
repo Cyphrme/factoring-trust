@@ -65,6 +65,29 @@ theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 /-- The inclusion growth: fact bases grow by inclusion. -/
 def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
 
+/-- **The step CALM's monotonicity direction shares with the monotonicity
+    leg.** Ameloot, Neven and Van den Bussche's proof (Theorem 5.8) that a
+    query computed by a coordination-free program is monotone is
+    `Verifiable.monotone` over inclusion, applied to two facts of their
+    network model, which are cited here and not mechanized. `cf` carries
+    coordination-freedom and the program computing the query: an output
+    fact holding of `I` is emitted at some node from a fragment `K ⊆ I` of
+    its input, with no message received. `L1` carries consistency and
+    network-independence: such an emission recurs on every larger input,
+    so the claim holds there. The scheme is "some fragment of `I` emits
+    `n`", verified at the oracle, and the leg does the rest. -/
+theorem monotone_of_local_emission {Entry Loc : Type}
+    (φ : Record Entry → Prop) (out : Record Entry → Loc → Prop)
+    (cf : ∀ I, φ I → ∃ K n, Incl K I ∧ out K n)
+    (L1 : ∀ K n, out K n → ∀ J, Incl K J → φ J) :
+    Monotone (inclGrowth Entry) (fun I (_ : Unit) => φ I) :=
+  Verifiable.monotone (S := oracle.{0}) (eC := PUnit.unit) (C := id)
+    ⟨⟨Record Entry × Loc, PUnit.unit, fun I c => Incl c.1 I ∧ out c.1 c.2,
+      trivial, fun I _ h =>
+        let ⟨K, n, hK, ho⟩ := cf I h; ⟨(K, n), hK, ho⟩⟩,
+     fun _ c ⟨hK, ho⟩ _ _ hw =>
+      L1 c.1 c.2 ho _ (fun e he => hw e (hK e he))⟩
+
 /-! ## What monotonicity sees of growth: its closure
 
 Monotonicity along a growth is monotonicity along its reflexive-transitive

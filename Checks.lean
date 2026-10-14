@@ -1615,6 +1615,21 @@ info: 'Factoring.presence_endures_iff_erases_nothing' does not depend on any
 #flagship Factoring.presence_endures_iff_erases_nothing
 
 /--
+info: @Factoring.monotone_of_local_emission : ∀ {Entry Loc : Type}
+  (φ : Factoring.Record Entry → Prop) (out : Factoring.Record Entry → Loc →
+    Prop),
+  (∀ (I : Factoring.Record Entry), φ I → ∃ K n, Factoring.Incl K I ∧
+    out K n) →
+    (∀ (K : Factoring.Record Entry) (n : Loc), out K n →
+      ∀ (J : Factoring.Record Entry), Factoring.Incl K J → φ J) →
+      Factoring.Monotone (Factoring.inclGrowth Entry) fun I x ↦ φ I
+---
+info: 'Factoring.monotone_of_local_emission' does not depend on any axioms
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Factoring.monotone_of_local_emission
+
+/--
 info: @Factoring.enduring_le_iff_star_le : ∀ {R X : Type} [Nonempty X] (G G'
   : Factoring.Growth R),
   (∀ (φ : R → X → Prop), Factoring.Determined φ → Factoring.Monotone G' φ →
@@ -4821,6 +4836,7 @@ flagship_role Factoring.deployed_instance «theorem»
 flagship_role Factoring.presence_endures_iff_erases_nothing corollary
 flagship_role Factoring.enduring_le_iff_star_le «theorem»
 flagship_role Factoring.enduring_eq_iff_star_eq corollary
+flagship_role Factoring.monotone_of_local_emission corollary
 flagship_role Factoring.inclGrowth_star_iff «theorem»
 flagship_role Factoring.incl_upset_iff_presence «theorem»
 flagship_role Factoring.prefix_commitment_binds realization
@@ -5088,7 +5104,7 @@ info: foundation corollary: 4
 foundation necessity: 1
 foundation realization: 2
 foundation theorem: 53
-given corollary: 5
+given corollary: 6
 given realization: 1
 given theorem: 22
 maps corollary: 2

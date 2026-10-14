@@ -286,6 +286,8 @@ def laws : Array Law := #[
 
 /-- The corollaries that are not laws, each with what it reads. -/
 def corollaries : Array Corollary := #[
+  { decl := `Factoring.monotone_of_local_emission
+    corollaryOf := #[`Factoring.Verifiable.monotone] },
   { decl := `Evidence.standsOnSeeds_verifiable
     corollaryOf := #[`Factoring.verifiable_iff_certifiable_monotone,
       `Log.Calculus.full_endures] },
