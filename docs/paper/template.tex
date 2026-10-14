@@ -35,7 +35,6 @@
 \usepackage{calc}          % \real{} in Pandoc table column widths
 \usepackage{pgfplots}      % data-driven plots
 \pgfplotsset{compat=1.18}
-\usepackage{subcaption}    % subfigures
 
 % Quarto's cite-method: natbib (see _quarto.yml) needs natbib plus an
 % IEEE-numeric, natbib-compatible bibliography style. IEEEtranN.bst is that
@@ -75,6 +74,11 @@ $highlighting-macros$
 $for(header-includes)$
 $header-includes$
 $endfor$
+
+% IEEEtran's own caption names. Quarto renames both to ``Figure'' and
+% ``Table'' at \begin{document}; this hook is registered after Quarto's,
+% so it runs after it and restores the class's names.
+\AtBeginDocument{\renewcommand*\figurename{Fig.}\renewcommand*\tablename{TABLE}}
 
 %-------------------------------------------------------------------------------
 \begin{document}

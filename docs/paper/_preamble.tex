@@ -2,11 +2,27 @@
 % Layout and environment directives that have no HTML equivalent.
 % Math macros live in index.qmd so Pandoc shares them with KaTeX for HTML.
 
+% Character protrusion and font expansion (at most 2%, pdfTeX's
+% default): justification with fewer loose lines and hyphens, the same
+% font at the same size.
+\usepackage{microtype}
+
 % ─── Two-column overflow mitigation ──────────────────────────────
 \sloppy                              % permit looser word spacing
 \setlength{\emergencystretch}{3em}   % extra stretch before overflow
 \allowdisplaybreaks                  % allow page breaks in display math
 
+
+% IEEEtran sets its own captions (Fig.~1. in \footnotesize; TABLE~I above
+% its table, centred, in small caps), and the caption package overrides
+% them with its own (``Figure 1:'' at body size), which IEEE asks authors
+% not to load. Quarto loads caption and subcaption only when they are not
+% already loaded; nothing in the paper uses either, so both are marked
+% loaded here, before Quarto's block, and the class's captions stand.
+\makeatletter
+\@namedef{ver@caption.sty}{}
+\@namedef{ver@subcaption.sty}{}
+\makeatother
 
 % Diagram support for the model figure. template.tex already loads tikz
 % and the calc/decorations/patterns libraries; these two are the ones it
@@ -36,4 +52,13 @@
       \expandafter\let\csname c@\@tmp\expandafter\endcsname\csname c@theorem\endcsname
       \expandafter\def\csname the\@tmp\expandafter\endcsname\expandafter{\thetheorem}}}%
 }
+\makeatother
+
+% Theorem spacing. amsthm sets the space around a theorem from \topsep,
+% half a line in IEEEtran; IEEEtran's own theorems use 0.2 of a line,
+% stretching to 0.46 (IEEEtran.cls, \@begintheorem). The paper's
+% theorems take the class's value.
+\makeatletter
+\def\thm@space@setup{\thm@preskip=0.2\baselineskip \@plus 0.26\baselineskip
+  \@minus 0.05\baselineskip \thm@postskip=\thm@preskip}
 \makeatother
