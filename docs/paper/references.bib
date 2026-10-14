@@ -158,7 +158,7 @@
 
 @inproceedings{smyth-1983,
   author    = {Michael B. Smyth},
-  title     = {Powerdomains and Predicate Transformers: A Topological View},
+  title     = {Power Domains and Predicate Transformers: A Topological View},
   booktitle = {Automata, Languages and Programming ({ICALP} 1983)},
   series    = {Lecture Notes in Computer Science},
   volume    = {154},
@@ -258,6 +258,7 @@
   author    = {Santiago Torres-Arias and Hammad Afzali and Trishank Karthik Kuppusamy and Reza Curtmola and Justin Cappos},
   title     = {in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes},
   booktitle = {28th {USENIX} Security Symposium},
+  pages     = {1393--1410},
   year      = {2019},
   publisher = {{USENIX} Association}
 }
@@ -540,6 +541,7 @@
   author    = {Jinyuan Li and Maxwell Krohn and David Mazi{\`e}res and Dennis Shasha},
   title     = {Secure Untrusted Data Repository ({SUNDR})},
   booktitle = {Proceedings of the 6th {USENIX} Symposium on Operating Systems Design and Implementation ({OSDI} '04)},
+  pages     = {121--136},
   year      = {2004},
   publisher = {{USENIX} Association}
 }
@@ -572,12 +574,15 @@
   doi     = {10.1145/79147.79161}
 }
 
-@inproceedings{halpern-oneill-2002,
-  author    = {Joseph Y. Halpern and Kevin R. O'Neill},
-  title     = {Secrecy in Multiagent Systems},
-  booktitle = {Proceedings of the 15th {IEEE} Computer Security Foundations Workshop ({CSFW} 2002)},
-  pages     = {32--46},
-  year      = {2002}
+@article{halpern-oneill-2002,
+  author  = {Joseph Y. Halpern and Kevin R. O'Neill},
+  title   = {Secrecy in Multiagent Systems},
+  journal = {{ACM} Transactions on Information and System Security},
+  volume  = {12},
+  number  = {1},
+  pages   = {1--47},
+  year    = {2008},
+  doi     = {10.1145/1410234.1410239}
 }
 
 @book{fhmv,
@@ -630,7 +635,8 @@
   volume  = {4},
   number  = {6},
   pages   = {1236--1239},
-  year    = {1976}
+  year    = {1976},
+  doi     = {10.1214/aos/1176343654}
 }
 
 @inproceedings{mazieres-shasha-2002,
@@ -642,11 +648,13 @@
   doi       = {10.1145/571825.571840}
 }
 
-@misc{brewer-2000,
-  author       = {Eric A. Brewer},
-  title        = {Towards Robust Distributed Systems},
-  howpublished = {Keynote, 19th {ACM} Symposium on Principles of Distributed Computing ({PODC})},
-  year         = {2000}
+@inproceedings{brewer-2000,
+  author    = {Eric A. Brewer},
+  title     = {Towards Robust Distributed Systems (Abstract)},
+  booktitle = {Proceedings of the 19th Annual {ACM} Symposium on Principles of Distributed Computing ({PODC})},
+  pages     = {7},
+  year      = {2000},
+  doi       = {10.1145/343477.343502}
 }
 
 @article{gilbert-lynch-2002,
@@ -848,9 +856,6 @@
   note      = {{IACR} {ePrint} 2025/234}
 }
 
-% NOTE-TO-EDITOR: page range not confirmed by a direct fetch this
-% session (Brown CS host 404'd); taken from search-result summaries
-% (dblp, Springer, ResearchGate).
 @inproceedings{tamassia-2003,
   author    = {Roberto Tamassia},
   title     = {Authenticated Data Structures},
@@ -859,7 +864,8 @@
   volume    = {2832},
   pages     = {2--5},
   year      = {2003},
-  publisher = {Springer}
+  publisher = {Springer},
+  doi       = {10.1007/978-3-540-39658-1_2}
 }
 
 % NOTE-TO-EDITOR: two real 2005 Tamassia--Triandopoulos papers on
@@ -1259,15 +1265,6 @@
   doi     = {10.1145/3158153}
 }
 
-% NOTE-TO-EDITOR: NO ENTRY FOR `todd-2012`. The register names this key
-% for inst-practical-natural, but no citable 2012 publication by Peter
-% Todd on timestamping or Merkle Mountain Ranges was reached: not a
-% paper, not a whitepaper, not a locatable mailing-list post. The only
-% 2012 fact confirmed at source is the OpenTimestamps project's own
-% statement that its earliest commits date to June 2012, which is a
-% project origin, not a citation. Either supply the specific post the
-% key means, cite the project repository with an access date, or drop
-% the key. An entry is deliberately NOT invented here.
 
 % ─── (p) Trust logic, evidence, and reproducibility ──────────────
 
@@ -1294,7 +1291,9 @@
   author    = {Ronald L. Rivest},
   title     = {Can We Eliminate Certificate Revocation Lists?},
   booktitle = {Financial Cryptography ({FC} 1998)},
+  editor    = {Rafael Hirschfeld},
   series    = {Lecture Notes in Computer Science},
+  volume    = {1465},
   pages     = {178--183},
   year      = {1998},
   publisher = {Springer},
@@ -1331,10 +1330,10 @@
 @book{plato-meno,
   author    = {Plato},
   title     = {Meno},
-  note      = {In \emph{Plato in Twelve Volumes}, Vol. 3, translated by W.R.M. Lamb},
+  note      = {In \emph{Plato in Twelve Volumes}, Vol. 2: Laches, Protagoras, Meno, Euthydemus (Loeb Classical Library 165), translated by W.R.M. Lamb; 1967 reprint},
   address   = {Cambridge, MA},
   publisher = {Harvard University Press; London, William Heinemann Ltd.},
-  year      = {1967},
+  year      = {1924},
   url       = {http://data.perseus.org/texts/urn:cts:greekLit:tlg0059.tlg024.perseus-eng1}
 }
 
@@ -1475,13 +1474,14 @@
   doi     = {10.1016/j.entcs.2005.09.044}
 }
 
-@misc{suzuki-abe-2026,
-  author       = {Suzuki and Abe},
-  title        = {A Verifier-Centric Conceptual Model for Digital Credential Ecosystems},
-  year         = {2026},
-  eprint       = {2607.10747},
-  archivePrefix = {arXiv},
-  note         = {Version 5, Section III-D}
+@article{suzuki-abe-2026,
+  author  = {Shigeya Suzuki and Ryosuke Abe},
+  title   = {A Verifier-Centric Conceptual Model for Digital Credential Ecosystems: Decomposing Verification Into Establishment, Acceptance, and Materials Acquisition},
+  journal = {IEEE Access},
+  volume  = {14},
+  pages   = {146300--146323},
+  year    = {2026},
+  doi     = {10.1109/ACCESS.2026.3735288}
 }
 
 @inproceedings{genin-kelly-2017,
@@ -1541,7 +1541,8 @@
   author       = {Mark Bun},
   title        = {Lecture Notes 2: Fooling Sets, Rank, and Covers},
   howpublished = {CAS CS 591 B: Communication Complexity, Boston University},
-  year         = {2019}
+  year         = {2019},
+  url          = {https://cs-people.bu.edu/mbun/courses/591_F19/notes/lec2.pdf}
 }
 
 @article{rice-1956,
@@ -1568,15 +1569,19 @@
 
 @misc{todd-2012,
   author       = {Peter Todd},
-  title        = {Merkle Mountain Range},
-  howpublished = {Design note, opentimestamps-server, doc/merkle-mountain-range.md},
-  year         = {2012}
+  title        = {Merkle Mountain Ranges},
+  howpublished = {opentimestamps-server repository, design note},
+  note         = {Accessed October 2026},
+  year         = {2012},
+  url          = {https://github.com/opentimestamps/opentimestamps-server/blob/master/doc/merkle-mountain-range.md}
 }
 
 @misc{transparency-dev-compact-ranges,
   author       = {{transparency-dev}},
   title        = {Compact Ranges},
-  howpublished = {merkle repository, docs/compact\_ranges.md, GitHub}
+  howpublished = {merkle repository, GitHub},
+  note         = {Accessed October 2026},
+  url          = {https://github.com/transparency-dev/merkle/blob/main/docs/compact_ranges.md}
 }
 
 @inproceedings{li-yi-hadjieleftheriou-kollios-2007,
@@ -1647,11 +1652,13 @@
 }
 
 @incollection{artemov-fitting-sep,
-  author    = {Sergei Artemov and Melvin Fitting},
+  author    = {Sergei Artemov and Melvin Fitting and Thomas Studer},
   title     = {Justification Logic},
   booktitle = {The Stanford Encyclopedia of Philosophy},
-  note      = {Revised 17 July 2024},
-  year      = {2024}
+  editor    = {Edward N. Zalta and Uri Nodelman},
+  note      = {Fall 2024 Edition; substantive revision 17 July 2024},
+  year      = {2024},
+  url       = {https://plato.stanford.edu/archives/fall2024/entries/logic-justification/}
 }
 
 @article{tangwongsan-2015,
@@ -1716,14 +1723,16 @@
   volume  = {3},
   number  = {2},
   pages   = {114--125},
-  year    = {1959}
+  year    = {1959},
+  doi     = {10.1147/rd.32.0114}
 }
 
 @inproceedings{parno-2008,
   author    = {Bryan Parno},
   title     = {Bootstrapping Trust in a ``Trusted'' Platform},
   booktitle = {Proceedings of the 3rd USENIX Workshop on Hot Topics in Security (HotSec 2008)},
-  year      = {2008}
+  year      = {2008},
+  url       = {https://www.usenix.org/legacy/event/hotsec08/tech/full_papers/parno/parno.pdf}
 }
 
 @article{turing-1936,
@@ -1888,11 +1897,12 @@
 
 @article{godel-1931,
   author  = {Kurt G{\"o}del},
-  title   = {{\"U}ber formal unentscheidbare S{\"a}tze der {Principia Mathematica} und verwandter Systeme {I}},
+  title   = {{\"U}ber formal unentscheidbare {S{\"a}tze} der {Principia Mathematica} und verwandter {Systeme} {I}},
   journal = {Monatshefte f{\"u}r Mathematik und Physik},
   volume  = {38},
   pages   = {173--198},
-  year    = {1931}
+  year    = {1931},
+  doi     = {10.1007/BF01700692}
 }
 
 @incollection{sieg-2008,
@@ -1938,7 +1948,7 @@
 
 @article{neyman-1935,
   author  = {Jerzy Neyman},
-  title   = {Sur un teorema concernente le cosiddette statistiche sufficienti},
+  title   = {Su un teorema concernente le cosiddette statistiche sufficienti},
   journal = {Giornale dell'Istituto Italiano degli Attuari},
   volume  = {6},
   pages   = {320--334},
@@ -2009,8 +2019,9 @@
   journal = {{ACM} Transactions on Information and System Security},
   volume  = {16},
   number  = {1},
-  note    = {Article 3},
-  year    = {2013}
+  pages   = {1--26},
+  year    = {2013},
+  doi     = {10.1145/2487222.2487225}
 }
 
 @article{bauer-leucker-schallhart-2011,
@@ -2019,7 +2030,9 @@
   journal = {{ACM} Transactions on Software Engineering and Methodology},
   volume  = {20},
   number  = {4},
-  year    = {2011}
+  pages   = {1--64},
+  year    = {2011},
+  doi     = {10.1145/2000799.2000800}
 }
 
 @book{cover-thomas-2006,
@@ -2037,7 +2050,7 @@
   series    = {Lecture Notes in Computer Science},
   volume    = {435},
   pages     = {218--238},
-  year      = {1989},
+  year      = {1990},
   doi       = {10.1007/0-387-34805-0_21}
 }
 
