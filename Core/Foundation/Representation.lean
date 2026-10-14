@@ -800,7 +800,8 @@ theorem verdictAt_antitone (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   · obtain rfl : st = true := hs
     obtain rfl : st' = true := e2 rfl
     obtain ⟨hS, hC, -⟩ := p1 rfl
-    have hC' : S.Fn (S.prod eR eX) (S.prod eC eX) fun p : R × X => (κ p.1, p.2) :=
+    have hC' : S.Fn (S.prod eR eX) (S.prod eC eX)
+        fun p : R × X => (κ p.1, p.2) :=
       hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd
     cases h' <;> cases gr' <;> simp only [verdictAt] at hv
     · exact hv.certifiable hS hC' fun _ => rfl
@@ -812,7 +813,9 @@ theorem verdictAt_antitone (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
   · obtain rfl : gr = true := hg
     obtain rfl : gr' = true := e3 rfl
     cases h' <;> cases st' <;> simp only [verdictAt] at hv
-    all_goals first | exact hv.monotone | exact monotone_recorded_iff.mp hv.monotone
+    all_goals first
+      | exact hv.monotone
+      | exact monotone_recorded_iff.mp hv.monotone
 
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 
