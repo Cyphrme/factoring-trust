@@ -59,7 +59,7 @@ local function fix_footnotesize_in_math(latex)
                       "{\\footnotesize\\textsf%1}"))
 end
 
-function Table(tbl)
+local function Table(tbl)
   local doc = pandoc.Pandoc({tbl})
   local latex = pandoc.write(doc, 'latex')
 
@@ -88,7 +88,61 @@ function Table(tbl)
 
   -- Tables set in \footnotesize, as IEEE's own tables are; the group keeps
   -- the size inside the table.
-  latex = "{\\footnotesize\\noindent\n" .. latex .. "\\par}\n"
+  -- A cell's first word can hyphenate (TeX never breaks a paragraph's
+  -- first word without glue before it), so a long word wraps rather than
+  -- overflowing its column.
+  latex = latex:gsub("\\raggedright\\arraybackslash}p{", "\\raggedright\\arraybackslash\\hspace{0pt}}p{")
 
-  return pandoc.RawBlock('latex', latex)
+  -- A little air between body rows, so a row whose cells wrap reads as
+  -- one row: booktabs' \addlinespace after every body row but the last.
+  local head, body = latex:match("^(.-\\midrule\\noalign{}\n)(.*)$")
+  if head then
+    body = body:gsub("\\\\\n", "\\\\ \\addlinespace[2pt]\n")
+    body = body:gsub("\\\\ \\addlinespace%[2pt%]\n(\\bottomrule)", "\\\\\n%1")
+    latex = head .. body
+  end
+
+  if tbl.classes:includes("float-table") then
+    return pandoc.RawBlock('latex',
+      "{\\footnotesize\\noindent\n" .. latex .. "\\par}\n")
+  end
+
+  -- A table set in the text, not floated, gets a small space above and
+  -- below, so its rules clear the lines around it, and is set one row to
+  -- a tabular, every tabular with the same columns: the rows align as one
+  -- table, and the table can break between rows at a column's foot
+  -- instead of leaving the column's foot empty. The head stays with the
+  -- first row.
+  local open = latex:match("\\begin{tabular}%[%]%b{}")
+  local hd, rows = latex:match("^.-\\begin{tabular}%[%]%b{}(.-\\midrule\\noalign{}\n)(.*)\\bottomrule")
+  if not (open and hd) then
+    return pandoc.RawBlock('latex',
+      "\\par\\smallskip{\\footnotesize\\noindent\n" .. latex .. "\\par}\\smallskip\n")
+  end
+  local list = {}
+  for row in (rows .. "\\addlinespace[2pt]\n"):gmatch("(.-)\\addlinespace%[2pt%]\n") do
+    table.insert(list, row)
+  end
+  -- the last row has no \addlinespace: drop the empty tail the loop adds
+  local out = { "\\par\\smallskip{\\footnotesize\n\\noindent" .. open .. hd ..
+                "\\end{tabular}\\par\\nobreak" }
+  for i, row in ipairs(list) do
+    local tail = (i == #list) and "\\bottomrule\\noalign{}" or "\\addlinespace[2pt]"
+    table.insert(out, "\\nointerlineskip\\noindent" .. open .. "\n" .. row .. tail ..
+                 "\n\\end{tabular}\\par")
+  end
+  table.insert(out, "}\\smallskip\n")
+  return pandoc.RawBlock('latex', table.concat(out, "\n"))
 end
+
+-- Quarto wraps a captioned table in its own float node (FloatRefTarget)
+-- before this filter runs. The first pass marks the tables inside one,
+-- so Table() above knows a floated table from one set in the text.
+local function mark_float(float)
+  if float.type == "Table" and float.content and float.content.t == "Table" then
+    float.content.classes:insert("float-table")
+    return float
+  end
+end
+
+return { { FloatRefTarget = mark_float }, { Table = Table } }

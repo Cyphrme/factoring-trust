@@ -20,7 +20,7 @@ A position, after it is filled, stays filled under appending, so a claim of fini
 A certificate's *cost* is the summed sizes of its summaries; block descriptors and the opener's own proof material are not counted$\decl{Log.Window.certCost}$. The boundary fixes the shape of a window certificate; its size is the summary's. An accepted certificate opens at most the cover's block count, $2\lfloor\log_2 w\rfloor+2$ for the aligned binary cover$\decl{Log.Window.windowScheme_certLen}$. Given sound openings and a monotone summary-size bound $s$, it costs at most that bound times $s$ of the window's width$\decl{Log.Window.windowScheme_certCost}$.$\claim{log-summaries}$ The summaries' sizes, for a window of width $w$:
 
 | Claim | Summary size | |
-|:--|:--|:--|
+|:-------|:------------|:----|
 | count | at most $\lfloor\log_2 w\rfloor+1$ bits | $\decl{Log.Window.count_foldBounded}$ |
 | compact range of a Merkle log | at most $2\lfloor\log_2 w\rfloor+1$ peaks | $\decl{Log.Consistency.compact_foldBounded}$ |
 | whole list | no summary bound below its length | $\decl{Log.Window.list_not_foldBounded}$ |

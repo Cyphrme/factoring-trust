@@ -5,7 +5,7 @@
 The pointer conjoins, as $\wedge$; the anchor and the alternative choose:
 
 | Former | Forms | Typing | Entails each part |
-|:--|:--|:--|:--|
+|:----|:------|:-------|:---|
 | $\wedge$ (the pointer) | a claim citing other claims | the union of owed sets | yes |
 | $\blacklozenge$ (once) | the existential over records reaching this one, the current included | drops $\mathsf M$; needs the graph of $\rightsquigarrow^{*}$ certifiable | no |
 | $\vee$ (the alternative) | one of two | the union of owed sets; needs $\mathsf C$ closed under $\vee$$\decl{Factoring.or_needed}$ | no |
@@ -22,7 +22,7 @@ The laws ([§9](#sec-laws)), each a theorem, are listed here by rank, with what 
 <!-- obl:laws-ranks final:proved/machine via:Checks.Laws.laws, Checks.Laws.corollaries, Checks/Laws.lean (#rests_on, #rank_check, #corollary_check, pinned in Checks.lean), Checks/Tags.lean (#rank_guard; rank from the module path) -->
 
 | Law | Rank | Corollary of | Credit | Rests on |
-|:-----------------|:--------|:-------------|:----------|:--------------|
+|:----|:---|:---------|:------|:------|
 | Determination | foundation | | Goguen–Meseguer | nothing |
 | Certifiability | foundation | | Turing; Rice–Shapiro | nothing |
 | Endurance | foundation | | Manna–Pnueli; Smyth, Vickers | nothing |
@@ -38,7 +38,7 @@ The laws ([§9](#sec-laws)), each a theorem, are listed here by rank, with what 
 | Boundary | structures | | Bird–Meertens; Gibbons | Incompressibility |
 | Equivocation | structures | the faces; the characterization at the oracle | Mazières–Shasha; SUNDR | Determination, Endurance, Incompressibility, sufficiency |
 
-: The laws by rank, with what each is a corollary of and what it rests on. {#tbl-laws}
+: The laws by rank, with what each is a corollary of and what it rests on. {#tbl-laws .column-page}
 
 **Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). Replicated data keeps the presence claim co-safe with grow-only structures and tombstones, as CRDTs do [@shapiro-crdt-2011].$\claim{laws-erasure}$
 <!-- obl:laws-erasure final:cited via:Factoring.presence_endures_iff_erases_nothing, Factoring.erases_nothing_of_presence_verifiable, Factoring.Owes, shapiro-crdt-2011 (read) -->

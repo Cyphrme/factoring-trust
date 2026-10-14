@@ -35,7 +35,7 @@ Both directions therefore hold together for a keyed hash family collision-resist
 Every component of the model is forced by a theorem, absorbed into another part, a parameter, a clause of the question, the first grant, or part of the deployed instance$\decl{Factoring.Verifiable.collapse}$$\decl{Factoring.binding_iff_nbhd_separates}$:
 
 | Component | Status | Why |
-|:--|:--|:--|
+|:---------|:-----|:-----------|
 | that a record/context split exists | forced | a verified claim factors through what the verifier holds |
 | where the split falls, $\mathcal Z$ | parameter | what the verifier cannot see; with one context, determination is vacuous |
 | binding of a map with an exact check | forced where growth separates records | A.1 |
@@ -80,7 +80,7 @@ A claim certifiable from the record alone is algorithmic knowledge in epistemic 
 @tbl-cells gives, for each value of trust owed, a claim that owes it at $\Delta^0_1$ (@thm-cube).
 
 | Region: conditions failed | Parties owed | Realizer at $\Delta^0_1$ |
-|:--|:--|:--|
+|:-----|:-----|:---------|
 | none | nobody | some entry names a program that halts |
 | $\mathsf M$ | a watcher | the record is empty |
 | $\mathsf C$ | a voucher | some entry names a program that never halts |

@@ -22,6 +22,12 @@
 \makeatletter
 \@namedef{ver@caption.sty}{}
 \@namedef{ver@subcaption.sty}{}
+% A table set across both columns is marked .column-page; Quarto then
+% sets it as table*, and also loads sidenotes and marginnote for margin
+% notes the paper never uses. Both are marked loaded here for the same
+% reason as caption.
+\@namedef{ver@sidenotes.sty}{}
+\@namedef{ver@marginnote.sty}{}
 \makeatother
 
 % Diagram support for the model figure. template.tex already loads tikz
