@@ -92,7 +92,7 @@ def claims : List (String × Grade) := [
   ("log-recombining", .vouched),  -- bp
   ("log-boundary", .mechanized),  -- bq
   ("log-eusynoptic-def", .reasoned),  -- br
-  ("log-eusynoptic", .mechanized),  -- bs
+  ("log-eusynoptic", .reasoned),  -- bs
   ("log-key-price", .reasoned),  -- bt
   ("calc-atoms", .mechanized),  -- bu
   ("calc-sound", .mechanized),  -- bv

@@ -10,7 +10,7 @@ The running closure of @sec-evidence grows over four evidence records$\decl{Evid
 % The label has no tbl- prefix, which Quarto would take for its own float
 % and re-wrap; nothing in the PDF refers to this table by label.
 \begin{table}
-\caption{The running closure at four evidence records. ``Threshold'' and ``stands on seeds'' are read for the release claim, with a closing check that passes every part. Under the closing check ``owes nothing'', the release claim never stands (Corollary~\ref{cor-closure}).}
+\caption{The running closure at four evidence records. ``Threshold'' and ``stands on seeds'' are read for the release claim, with a closing check that passes every part. Under the closing check ``owes nothing'', the release claim never stands, by Grounding's condition, its test run owing a witness$\decl{Effective.Release.release_never_stands}$.}
 \label{running-closure}
 \centering
 \newcommand\hd[1]{\begin{tabular}[b]{@{}l@{}}#1\end{tabular}}
@@ -41,7 +41,7 @@ closed & closed & closed & yes & yes & yes\\
 | $\sigma_2$: and corroborations of all three | closed | closed | closed | yes | yes | no |
 | $\sigma_3$: and an attestation refuting the test run | closed | closed | closed | yes | yes | yes |
 
-: The running closure at four evidence records. "Threshold" and "stands on seeds" are read for the release claim, with a closing check that passes every part. Under the closing check "owes nothing", the release claim never stands (@cor-closure). {#tbl-running}
+: The running closure at four evidence records. "Threshold" and "stands on seeds" are read for the release claim, with a closing check that passes every part. Under the closing check "owes nothing", the release claim never stands, by Grounding's condition, its test run owing a witness$\decl{Effective.Release.release_never_stands}$. {#tbl-running}
 
 :::
 

@@ -55,7 +55,7 @@ Every relation whose verdict vectors are local (@def-cube) is represented by an 
 $\decl{Effective.Profiles.cube_realized}$ At $\Delta^0_1$, over a log whose entries name programs, with $\mathcal Z=2$ and $\kappa=\mathrm{id}$, a fully admissible instance, $\tau$ takes every value in $2^{\Lambda}$.
 :::
 
-[Appendix A.3](#sec-a-cube) lists a claim for each value. Four are determined, among them "some entry names a program that halts", which owes nothing though halting is undecidable [@turing-1936, §8, p. 248]$\decl{Effective.Profiles.detClaim_exact}$; conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden the eight values look like five$\decl{Effective.Profiles.hidden_patterns}$; recording the context separates them.$\claim{char-cube}$
+[Appendix A.3](#sec-a-cube) lists one claim per value. Four are determined, among them "some entry names a program that halts", owing nothing though halting, as the printing problem, is undecidable [@turing-1936, §8, p. 248]$\decl{Effective.Profiles.detClaim_exact}$; conjoining each with "the context is the second" adds a witness$\decl{Effective.Profiles.onTrue_exact}$. With the context hidden the eight look like five$\decl{Effective.Profiles.hidden_patterns}$; recording it separates them.$\claim{char-cube}$
 <!-- obl:char-cube final:proved/machine via:Effective.Profiles.cube_realized, Effective.Profiles.detClaim_exact, Effective.Profiles.onTrue_exact, Effective.Profiles.hidden_patterns, Effective.NonCertifiable.stuckClaim_not_certifiable, Factoring.isTip_not_monotone; turing-1936 (read, §8 pp. 246–248, CR8y; the halting formulation is the standard reformulation of his circle-free and printing problems) -->
 
 ::: {#thm-complete}

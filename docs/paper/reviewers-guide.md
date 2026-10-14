@@ -27,7 +27,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-g"></a>g | abs-admission | abstract | mechanized: closes on the reader's re-run | D212, D213, D211, D214 |
 | <a id="claim-h"></a>h | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D71, D40 |
 | <a id="claim-i"></a>i | intro-engage | introduction | cited | cites `tcsec-1985`; `rfc5914` |
-| <a id="claim-j"></a>j | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D32, D93, D24, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `moller-schwartzbach-spa`; `genin-kelly-2017`; `johnson-1977` |
+| <a id="claim-j"></a>j | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D32, D93, D24, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
 | <a id="claim-k"></a>k | intro-built | introduction | mechanized: closes on the reader's re-run | D53, D44, D52, D168, D167, D180, D181, D182, D183, D199, D206, D237, D325 |
 | <a id="claim-l"></a>l | intro-handoff | introduction | stipulated | — |
 | <a id="claim-m"></a>m | intro-gossip | introduction | reasoned: closes on the reader's check of the argument | D227, D232, D233, D40 |
@@ -88,7 +88,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-bp"></a>bp | log-recombining | log | cited | cites `crosby-wallach-2009`; `li-yi-hadjieleftheriou-kollios-2007` |
 | <a id="claim-bq"></a>bq | log-boundary | log | mechanized: closes on the reader's re-run | D339, D124, D125, D126, D127, D128, D129, D292, D130, D131, D133, D134, D132, D340, cites `bird-1986-prg56`; `gibbons-1996`; `myhill-1957` |
 | <a id="claim-br"></a>br | log-eusynoptic-def | log | reasoned: closes on the reader's check of the argument | D135, D136, D138, D339 |
-| <a id="claim-bs"></a>bs | log-eusynoptic | log | mechanized: closes on the reader's re-run | D139, D140, D141, D142, D143, D144, D145, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
+| <a id="claim-bs"></a>bs | log-eusynoptic | log | reasoned: closes on the reader's check of the argument | D139, D140, D141, D142, D143, D144, D145, cites `rfc9162`; `todd-2012`; `transparency-dev-compact-ranges`; `tamassia-triandopoulos-2005` |
 | <a id="claim-bt"></a>bt | log-key-price | log | reasoned: closes on the reader's check of the argument | D150, D341, D148, D149, D151, D152, D146, D147 |
 | <a id="claim-bu"></a>bu | calc-atoms | calculus | mechanized: closes on the reader's re-run | D157, D158, D160, D159, D342, D343, D344, D92, D32, D93 |
 | <a id="claim-bv"></a>bv | calc-sound | calculus | mechanized: closes on the reader's re-run | D162, D153, D163, D164, D112, D165, D115, D116 |
