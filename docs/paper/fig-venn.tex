@@ -13,7 +13,7 @@
 % behind its sentences):
 % (1) Panel (a) is the verifier as it is, at its own stratum along growth:
 %     verifying there is verifying for good, and the shaded centre is the
-%     characterization (Factoring.characterization). Panels (b) and (c) are
+%     characterization (Factoring.characterization_cohesive). Panels (b) and (c) are
 %     other settings. In general a claim verifies at a setting exactly when
 %     it lies inside every circle the setting asks (the representation,
 %     verdictAt_iff_live). Unbounded checking is the model's oracle stratum.
@@ -31,11 +31,12 @@
 %     Effective.NoBestRepair.no_least_above_given).
 % (4) Every cell of the diagram is inhabited at Delta^0_1, and a claim's cell
 %     decides all its verdicts (cube_realized, completeness).
-%     Ordered by owing more, the eight cells are the cube 2^Lambda. No other
-%     three conditions factor verification this way (factoring_forced), and
+%     Ordered by owing more, the eight cells are the cube 2^Lambda (fig-cube). No other
+%     three conditions factor verification this way (Factoring.verdictAt_forced), and
 %     no two suffice (no_two_cover).
 % (4a) phi is determined and monotone (an entry once recorded stays
-%     recorded), and by Rice's theorem no computable checker certifies it
+%     recorded), and since halting is only semi-decidable no computable
+%     checker certifies it
 %     (stuckClaim_determined, stuckClaim_monotone, stuckClaim_not_certifiable).
 % (5) Incidence only: positions and areas mean nothing.
 \begin{tikzpicture}[x=1cm, y=1cm, line cap=butt]

@@ -2,9 +2,25 @@
 
 ## The representation
 
+::: {.content-visible when-format="pdf"}
+```{=latex}
+\begin{figure*}[!t]
+\centering
+\providecommand\figcubethmref{\ref{thm-cube}}
+\input{fig-cube.tex}
+\caption{The cube $2^\Lambda$, twice. (a) Trust owed: each vertex is a value $\tau(\varphi)$, the conditions a claim fails, and the claim owes one party for each, a witness for $\mathsf D$, a voucher for $\mathsf C$ and a watcher for $\mathsf M$; going up, a claim owes one party fewer. Every value is some claim's at $\Delta^0_1$, over a log whose entries name programs, with two contexts: the key gives four claims, and conjoining each with $\xi$, ``the context is the second'', adds $\mathsf D$ (Theorem~\ref{thm-cube}). (b) The eight settings: each vertex is the set $S$ of conditions the setting asks, from the verifier as it is, which asks all three, to every parameter at its trivial value, which asks none; the key gives each setting's split, power and reach. At an admissible setting, where the commitment is cohesive along the setting's reach and the verifier runs, a claim verifies exactly when $\tau(\varphi)\cap S=\varnothing$ (Theorem~\ref{thm-representation}): when the setting asks none of the conditions the claim fails. A condition $K$ the claim fails blocks it at every setting that asks $K$, the face of $K$; at $\{K\}$, with $K$'s parameter live, that face is a trilemma (Section~\ref{sec-repair}): CAP at $\mathsf D$, Rice at $\mathsf C$ and EON at $\mathsf M$, each with the horns the legend gives. Each edge of (b) moves one parameter to its trivial value, one exit short of changing the claim. With the context hidden, every undetermined claim fails at all four settings of the hidden face, so the eight values show as five (the strip); recording the context separates them. A claim's eight verdicts are fixed by its vertex in (a).}
+\label{fig-cube}
+\end{figure*}
+```
+:::
+
+::: {.content-visible when-format="html"}
+![The cube $2^\Lambda$, twice. (a) Trust owed: each vertex is a value $\tau(\varphi)$, the conditions a claim fails, and the claim owes one party for each, a witness for $\mathsf D$, a voucher for $\mathsf C$ and a watcher for $\mathsf M$; going up, a claim owes one party fewer. Every value is some claim's at $\Delta^0_1$, over a log whose entries name programs, with two contexts: the key gives four claims, and conjoining each with $\xi$, "the context is the second", adds $\mathsf D$ (@thm-cube). (b) The eight settings: each vertex is the set $S$ of conditions the setting asks, from the verifier as it is, which asks all three, to every parameter at its trivial value, which asks none; the key gives each setting's split, power and reach. At an admissible setting, where the commitment is cohesive along the setting's reach and the verifier runs, a claim verifies exactly when $\tau(\varphi)\cap S=\varnothing$ (@thm-representation): when the setting asks none of the conditions the claim fails. A condition $K$ the claim fails blocks it at every setting that asks $K$, the face of $K$; at $\{K\}$, with $K$'s parameter live, that face is a trilemma (@sec-repair): CAP at $\mathsf D$, Rice at $\mathsf C$ and EON at $\mathsf M$, each with the horns the legend gives. Each edge of (b) moves one parameter to its trivial value, one exit short of changing the claim. With the context hidden, every undetermined claim fails at all four settings of the hidden face, so the eight values show as five (the strip); recording the context separates them. A claim's eight verdicts are fixed by its vertex in (a).](fig-cube.svg){#fig-cube}
+:::
+
 ::: {#def-cube}
 ## The cube
-The *cube* is $2^\Lambda$. It indexes both the settings and the values of trust owed, and @thm-representation pairs the two by disjointness. A *verdict vector* $v:2^\Lambda\to 2$ is *local*, and satisfies the *law of the cube*, when $v(S)=\bigwedge_{K\in S}v(\{K\})$; equivalently, $v(\varnothing)$ is true and $v(S\cup S')=v(S)\wedge v(S')$. The local vectors are the eight $v_T(S)=(T\cap S=\varnothing)$, $T\subseteq\Lambda$, with $T=\{K: v(\{K\})\text{ false}\}$$\decl{Factoring.LocalVector}$$\decl{Factoring.Setting.union}$$\decl{Factoring.localVector_iff}$.$\claim{char-local-vectors}$
+The *cube* is $2^\Lambda$ ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). It indexes both the settings and the values of trust owed, and @thm-representation pairs the two by disjointness. A *verdict vector* $v:2^\Lambda\to 2$ is *local*, and satisfies the *law of the cube*, when $v(S)=\bigwedge_{K\in S}v(\{K\})$; equivalently, $v(\varnothing)$ is true and $v(S\cup S')=v(S)\wedge v(S')$. The local vectors are the eight $v_T(S)=(T\cap S=\varnothing)$, $T\subseteq\Lambda$, with $T=\{K: v(\{K\})\text{ false}\}$$\decl{Factoring.LocalVector}$$\decl{Factoring.Setting.union}$$\decl{Factoring.localVector_iff}$.$\claim{char-local-vectors}$
 :::
 <!-- obl:char-local-vectors final:proved/machine via:Factoring.localVector_iff (stated with Profile, the conditions met: v_T is live at Λ∖T), Factoring.LocalVector, Factoring.Setting.union -->
 

@@ -1,6 +1,6 @@
 # Repair, and enduring claims {#sec-repair}
 
-A claim that fails a condition $K$ fails at every admissible setting on the *face* of $K$, the settings $\{S: K\in S\}$; the legs (@cor-legs) give this at fewer premises: any $\kappa$ and $\Gamma$ for $\mathsf D$ and $\mathsf M$, a closed $\Gamma$ computing $\kappa$ for $\mathsf C$$\decl{Factoring.determination_face}$$\decl{Factoring.stratum_face}$$\decl{Factoring.growth_face}$. Each face carries an impossibility at an instance (@tbl-faces).$\claim{rep-engage}$
+A claim that fails a condition $K$ fails at every admissible setting on the *face* of $K$, the settings $\{S: K\in S\}$ ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}); the legs (@cor-legs) give this at fewer premises: any $\kappa$ and $\Gamma$ for $\mathsf D$ and $\mathsf M$, a closed $\Gamma$ computing $\kappa$ for $\mathsf C$$\decl{Factoring.determination_face}$$\decl{Factoring.stratum_face}$$\decl{Factoring.growth_face}$. Each face carries an impossibility at an instance (@tbl-faces).$\claim{rep-engage}$
 <!-- obl:rep-engage final:proved/machine via:Factoring.determination_face, Factoring.stratum_face, Factoring.growth_face, Factoring.Verifiable.determined, Factoring.Verifiable.certifiable, Factoring.Verifiable.monotone -->
 
 | Condition | Its impossibility, at an instance | The two exits | Owed short of them |

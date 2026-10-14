@@ -2,18 +2,18 @@
 % from the bottom up, and never past its seeds. One tree, the instance
 % Evidence.Trace, drawn once with time as height: each derived part sits at
 % the height of the step at which it closed, y(k) = 1.0 + 0.45 k, read on
-% the step axis at the left; beside it, "vN cM" gives the steps at which its
-% vouch (v) and its corroboration (c) were admitted. The seeds sit below
+% the step axis at the left; beside it, "aN cM" gives the steps at which its
+% attestation (a) and its corroboration (c) were admitted. The seeds sit below
 % step 0 and never close. Drawn at final size, 8.6 x 5.55 cm, one column;
 % never scaled. Type floor 7 pt. Every element names its deciding
-% declaration in a comment beside it. Declarations are on branch
-% lean/window-instance, Evidence/Trace.lean unless another module is named.
+% declaration in a comment beside it, in Evidence/Trace.lean unless another
+% module is named.
 %
 % CAPTION (from the composer's brief; the composer sets the register):
 % Evidence closes a set of artifacts from the bottom up, and only its seeds
 % stay open. Eight parts form a tree: three seeds (black squares) at the base
 % and a root at the top. Ten admissions arrive in order. Each part is labelled
-% by the steps at which a party vouched for it (v) and a check
+% by the steps at which its witness was named, an attestation (a), and a check
 % corroborated it (c). It closes once it has both and everything it rests on
 % is closed or a seed, and sits at the height of the step at which it closed,
 % so closing climbs the tree. A corroboration
@@ -23,8 +23,9 @@
 % seeds are the least the open surface can be under any evidence. The trace is
 % computed from the paper's definitions and kernel-checked.
 %
-% When the parts are calculus terms that owe nothing, a set standing on its
-% seeds lands in Fig. 1's centre (the glyph), at an admissible verifier. This
+% When the parts are calculus terms, the closing check is "owes nothing" and
+% the stratum meets the calculus's premises, the closure's claim lands in
+% Fig. 1's centre (the glyph), at an admissible verifier. This
 % instance's parts carry no terms.
 %
 % Declarations behind the caption: Evidence.Trace.admissions,
@@ -87,17 +88,18 @@
   % Derived parts: empty circles. [Evidence.Trace.closeStep_eq]
   \foreach \n in {n4,n5,n6,n7,n8} \node[part] at (\n) {};
 
-  % Evidence: the steps at which each vouch (v) and corroboration (c) for
+  % Evidence: the steps at which each attestation (a) and corroboration (c) for
   % the part was admitted, in admission order.
-  % [Evidence.Trace.admissions: v4 c4 v5 v7 c5 c6 v6 v8 c7 c8]
-  \node[tick, anchor=west] at ([shift={(0.28,0)}]n8) {v8\enspace c10};
-  \node[tick, anchor=east] at ([shift={(-0.28,0)}]n7) {v4\enspace c9};
-  \node[tick, anchor=west] at ([shift={(0.28,0)}]n6) {c6\enspace v7};
-  \node[tick, anchor=west] at ([shift={(0.28,0)}]n5) {v3\enspace c5};
-  \node[tick, anchor=east] at ([shift={(-0.28,0)}]n4) {v1\enspace c2};
+  % [Evidence.Trace.admissions, the Lean's vouch v for an attestation:
+%  v4 c4 v5 v7 c5 c6 v6 v8 c7 c8]
+  \node[tick, anchor=west] at ([shift={(0.28,0)}]n8) {a8\enspace c10};
+  \node[tick, anchor=east] at ([shift={(-0.28,0)}]n7) {a4\enspace c9};
+  \node[tick, anchor=west] at ([shift={(0.28,0)}]n6) {c6\enspace a7};
+  \node[tick, anchor=west] at ([shift={(0.28,0)}]n5) {a3\enspace c5};
+  \node[tick, anchor=east] at ([shift={(-0.28,0)}]n4) {a1\enspace c2};
 
   % Seeds: undigited black squares; they never close.
-  % [Evidence.Trace.closeStep_eq (none, none, none); Factoring.determination_face at σ;
+  % [Evidence.Trace.closeStep_eq (none, none, none); Evidence.seed_mem_openSurface;
   %  Evidence.seeds_least]
   \foreach \s in {n1,n2,n3} \node[seed] at (\s) {};
   \node[f7, anchor=west, inner sep=0pt] at (4.35,0.6) {seeds};

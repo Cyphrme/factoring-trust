@@ -1,36 +1,5 @@
-% Caption (draft; placed in the paper at the redraft).
-%
-% Read (b) from the verifier as it is, at the bottom. Both panels are the
-% Boolean lattice 2^3 over determination D, certifiability given the context
-% C, and monotonicity M, one colour per direction (legend). In (b) each vertex
-% is a setting S, the conditions left live there, written as a word (empty:
-% none); the three edges out of the bottom vertex are the three directions,
-% each named by its trilemma. (b) is read at admissible settings.
-%
-% Each trilemma is the face of one condition, proved with its pick-two
-% instance: CAP at determination (offline, sound and complete, for a claim the
-% record does not determine), Rice's theorem at
-% certifiability (sound, complete, computable), and EON at growth (offline,
-% unexpiring, non-monotone). Each holds on the whole face behind its edge:
-% three faces of one theorem. Gilbert and Lynch's network formalism is not
-% re-derived, and Rice's theorem is not reproved.
-%
-% The law beneath the legend is the whole representation: a claim verifies at
-% an admissible setting exactly when it meets every condition left live there,
-% S forces phi iff tau(phi) meets S nowhere. By it, a claim verifies at a
-% setting exactly when it lies at or above the vertex of (a) opposite the
-% setting's place in (b). An undetermined claim (hatched in (a)) verifies
-% nowhere on the hidden face (tinted in (b)), so with the context hidden the four
-% undetermined values of trust owed look alike; a witness, by supplying the context, unmasks them.
-%
-% (a) A claim's trust owed: each vertex is tau(phi), the conditions its claims
-% fail, and going up gains one condition. Its key gives the eight realizers,
-% over a log whose entries name programs, at the computable stratum, with two
-% contexts: four claims about the entries give the four values without D, and
-% conjoining each with xi adds D. "halts": names a program that halts on
-% input 0; xi: the context is the second. The strip shows the five
-% verification classes on the hidden face. The figure is at the bare record, to
-% which every design reduces; the lines hold at every closed stratum.
+% Caption: in _05-representation.qmd (fig-cube), Grothendieck's cube-figure
+% brief with the mathematician's FG3.
 %
 % The cube figure: the Boolean lattice 2^3 over determination D,
 % certifiability given the context C, and monotonicity M, drawn as two
@@ -42,10 +11,11 @@
 %
 % Notation. (a) labels a value of trust owed by tau(phi), the set of conditions it fails, in
 % the legend's letters D, C, M; each letter owes the party of its legend
-% row. (b) labels a setting by S, the conditions left live there, written as
+% row. (b) labels a setting by S, the conditions the setting asks, written as
 % a word. The law under the legend, S forces phi iff tau(phi) n S = 0,
-% reads directly off the two labels. Gamma is the stratum, C only the
-% condition; the growth coordinate stays in words, in key (b).
+% reads directly off the two labels. Gamma is the power, C only the
+% condition; the reach coordinate stays in words, in key (b). The legend
+% names the three parameters split, power and reach (Section 3).
 % Dots: the panels' vertices are soft grey dots, smaller than the strip's,
 % and carry no verdict; the strip's subtitle says its black and white dots
 % are verdicts.
@@ -54,9 +24,11 @@
 % antipode relation, that going up never loses a verdict, and the hidden face
 % collapsing four values into one. Symbols as in the paper.
 \begin{tikzpicture}[x=1cm, y=1cm, font=\scriptsize]
-  \definecolor{ftD}{HTML}{0072B2}% context, determination, witness
-  \definecolor{ftG}{HTML}{D55E00}% stratum, certifiability given the context, voucher
-  \definecolor{ftM}{HTML}{009E73}% growth, monotonicity, watcher
+  \definecolor{ftD}{HTML}{0072B2}% split, determination, witness
+  \definecolor{ftG}{HTML}{D55E00}% power, certifiability given the context, voucher
+  \definecolor{ftM}{HTML}{009E73}% reach, monotonicity, watcher
+  % The paper's number for thm-cube; the paper defines it as a \ref.
+  \providecommand\figcubethmref{17}
   \tikzset{
     vtx/.style={draw=black!50, rounded corners=2pt, fill=white, inner xsep=1.5pt, inner ysep=2pt,
       align=center, minimum width=2.5cm, minimum height=0.8cm},
@@ -98,7 +70,7 @@
   \newcommand{\gG}{\textcolor{ftM}{grows}}\newcommand{\gE}{\textcolor{black!45}{frozen}}
 
   % ================= (a) trust owed: the eight values =================
-  \node[ttl] at (-4.6,5.1) {(a) Trust owed: the eight values of trust owed};
+  \node[ttl] at (-4.6,5.1) {(a) Trust owed: its eight values};
   \node[lbl, anchor=west] at (-4.6,4.75) {vertex: $\tau(\varphi)$, the conditions $\varphi$ fails};
   \begin{scope}[xshift=-1.25cm]
     \fill[pattern=north east lines, pattern color=black!11] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
@@ -129,7 +101,7 @@
   \node[keyt] at (-4.6,-0.95) {%
     \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}%
     \begin{tabular}{@{}lll@{}}
-      \multicolumn{3}{@{}l@{}}{\textcolor{black!60}{realized by (\texttt{cube\_realized})}}\\
+      \multicolumn{3}{@{}l@{}}{\textcolor{black!60}{realized at $\Delta^0_1$ (Theorem~\figcubethmref)}}\\
       \textcolor{black!60}{claim} & \textcolor{black!60}{$\tau(\varphi)$} & \textcolor{black!60}{$\tau(\xi\wedge\varphi)$}\\ \hline
       \textit{some entry halts} & $\varnothing$ & \setF{\lD}\\
       \textit{the record is empty} & \setF{\lM} & \setF{\lD,\lM}\\
@@ -139,7 +111,7 @@
 
   % ============== (b) verification: the eight settings ==============
   \node[ttl] at (5.0,5.1) {(b) Verification: the eight settings};
-  \node[lbl, anchor=north west, align=left] at (5.0,4.92) {vertex: $S$, the conditions left live there,\\written as a word ($\varnothing$: none)};
+  \node[lbl, anchor=north west, align=left] at (5.0,4.92) {vertex: $S$, the conditions the setting asks,\\written as a word ($\varnothing$: none)};
   \begin{scope}[xshift=9.0cm]
     \fill[black!8] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
     \draw[black!40, dashed, rounded corners=3pt] (-0.35,-0.42) -- (0.35,-0.42) -- (2.68,1.00) -- (2.68,2.98) -- (1.92,2.98) -- (-0.35,1.68) -- cycle;
@@ -168,14 +140,14 @@
     \node[ftG, font=\scriptsize\bfseries, anchor=east, inner sep=1pt] at (-0.5,0.9) {Rice};
     \draw[draw=none] (0.35,-0.42) -- (2.68,1.00) node[pos=0.5, below, sloped, ftM, font=\scriptsize\bfseries, inner sep=2pt] {EON};
     \node[lbl, anchor=north east, xshift=-0.45cm, yshift=-0.2cm, align=right] at (t000) {the verifier as it is};
-    \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {the omniscient snapshot};
+    \node[lbl, anchor=south west, xshift=4pt, yshift=1pt] at (t111) {every parameter trivial};
   \end{scope}
   % key (b): L, then the setting's coordinates
   \node[keyt] at (5.0,-0.95) {%
     \renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{3pt}%
     \begin{tabular}{@{}ll@{}}
       \textcolor{black!60}{$S$} & \textcolor{black!60}{setting}\\ \hline
-      $\varnothing$ \textcolor{black!60}{(nothing live)} & \cR, \sO, \gE\\
+      $\varnothing$ \textcolor{black!60}{(asks nothing)} & \cR, \sO, \gE\\
       \lM & \cR, \sO, \gG\\
       \lG & \cR, \sS, \gE\\
       \lD & \cH, \sO, \gE\\
@@ -214,13 +186,13 @@
     \newcommand{\ftR}{\raggedright\hspace{0pt}}%
     \begin{tabular}{@{}p{1.85cm}p{4.4cm}p{1.9cm}p{3.5cm}p{4.9cm}@{}}
       \ftR\textcolor{black!60}{direction} & \ftR\textcolor{black!60}{condition} & \ftR\textcolor{black!60}{trusted party}
-        & \ftR\textcolor{black!60}{impossibility (its face)} & \ftR\textcolor{black!60}{move}\tabularnewline[1pt] \hline
-      \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{context}}
-        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP & \ftR record the context\tabularnewline
-      \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{stratum}}
-        & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice & \ftR take the oracle\tabularnewline
-      \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{growth}}
+        & \ftR\textcolor{black!60}{trilemma at its face (horns)} & \ftR\textcolor{black!60}{exit, short of changing the claim}\tabularnewline[1pt] \hline
+      \ftR\textcolor{ftD}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftD}{\textbf{split}}
+        & \ftR determination, $\mathsf D$ & \ftR\textcolor{ftD}{witness} & \ftR CAP: consistent, available, partitioned & \ftR record the context\tabularnewline
+      \ftR\textcolor{ftG}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftG}{\textbf{power}}
+        & \ftR certifiability given the context, $\mathsf C$ & \ftR\textcolor{ftG}{voucher} & \ftR Rice: sound, complete, automatic & \ftR a stronger power\tabularnewline
+      \ftR\textcolor{ftM}{\rule[0.35ex]{1.4em}{1.2pt}}\ \textcolor{ftM}{\textbf{reach}}
         & \ftR monotonicity, $\mathsf M$ & \ftR\textcolor{ftM}{watcher} & \ftR EON: eternal, offline, now & \ftR freeze growth (a snapshot)\tabularnewline[3pt]
-      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition left live there: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
+      \multicolumn{5}{@{}l@{}}{\footnotesize A claim verifies at an admissible setting exactly when it meets every condition the setting asks: $S \Vdash \varphi \iff \tau(\varphi)\cap S=\varnothing$, over $\mathsf D$, $\mathsf C$, $\mathsf M$.}\tabularnewline
     \end{tabular}};
 \end{tikzpicture}
