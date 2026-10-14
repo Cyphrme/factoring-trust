@@ -1,6 +1,6 @@
-# Appendix D: Certificates on the log {#sec-d-certificates .unnumbered}
+# Appendix C: Certificates on the log {#sec-c-certificates .unnumbered}
 
-## D.1 Width {.unnumbered}
+## C.1 Width {.unnumbered}
 
 A claim about the record can also be priced by how many positions a certificate opens, independently of the boundary.
 
@@ -15,7 +15,7 @@ This is the bounded 1-certificate complexity of decision-tree complexity [@buhrm
 A position, after it is filled, stays filled under appending, so a claim of finite width is monotone$\decl{Log.Width.widthDNF_monotone}$, and its certificates open at most $k$ positions whatever the window$\decl{Log.Width.pointScheme_count}$, and cost at most $k\cdot B$ for entries of size at most $B$$\decl{Log.Width.pointScheme_cost}$.$\claim{log-width}$
 <!-- obl:log-width final:proved/machine via:Log.Width.HasOpenings, Log.Width.width_iff, Log.Width.pointScheme_enduringSound, Log.Width.pointScheme_count, Log.Width.pointScheme_cost, Log.Width.widthDNF_monotone, Log.Width.twoPointEq_width -->
 
-## D.2 Window certificates and eusynopsis {.unnumbered}
+## C.2 Window certificates and eusynopsis {.unnumbered}
 
 A certificate's *cost* is the summed sizes of its summaries; block descriptors and the opener's own proof material are not counted$\decl{Log.Window.certCost}$. The boundary fixes the shape of a window certificate; its size is the summary's. An accepted certificate opens at most the cover's block count, $2\lfloor\log_2 w\rfloor+2$ for the aligned binary cover$\decl{Log.Window.windowScheme_certLen}$. Given sound openings and a monotone summary-size bound $s$, it costs at most that bound times $s$ of the window's width$\decl{Log.Window.windowScheme_certCost}$.$\claim{log-summaries}$ The summaries' sizes, for a window of width $w$:
 
@@ -42,12 +42,7 @@ The homomorphisms of @thm-boundary are those of the Bird–Meertens formalism [@
 Two further readings of the boundary (@thm-boundary). Without non-over-revealing, the free list monoid recombines every window query, the median included$\decl{Log.BoundaryIff.free_scheme}$. A query whose answer depends only on its window's contents, wherever the window sits, with a sound, complete, non-over-revealing scheme whose finalizer tells apart any two distinct one-entry summaries, even at different positions, is a fold over raw entries, blind to position$\decl{Log.Boundary.representation_flat}$. The compact range is not: two windows of one record holding the same entries at different positions have one peak and two, so no fold over raw entries gives the peak count$\decl{Log.CompactRange.peak_count_not_flat}$.$\claim{log-boundary-readings}$
 <!-- obl:log-boundary-readings final:proved/machine via:Log.BoundaryIff.free_scheme, Log.Boundary.representation_flat, Log.CompactRange.peak_count_not_flat -->
 
-## D.3 The generators of a monotone claim {.unnumbered}
+## C.3 The generators of a monotone claim {.unnumbered}
 
 Which claims $\alpha$ have $\blacklozenge\alpha=\varphi$, for a monotone $\varphi$, is fixed too; the normal form's generators (@thm-normal-form) are those of them certifiable from the record. Where strict growth, $x\rightsquigarrow^{*}y$ with $x\ne y$, is well founded, $\varphi$ is $\blacklozenge\alpha$ exactly when $\alpha$ lies between $\varphi$ and its first records, the records where $\varphi$ holds and held at none before$\decl{Factoring.anchors_interval}$: the generating claims form an interval, with $\varphi$ the greatest and its first records the least. At the log each monotone claim's first records are its shortest satisfying prefixes$\decl{Factoring.log_anchors_interval}$.$\claim{log-generators}$
 <!-- obl:log-generators final:proved/machine via:Factoring.anchors_interval, Factoring.log_anchors_interval, Factoring.prefix_strict_wf -->
-
-## D.4 The engine run {.unnumbered}
-
-The window-certificate construction (D.2) was run at scale by a companion engine, an independent implementation, not extracted from the Lean, cited as a separate artifact and pinned to a commit of its anonymized mirror and a seed; that run is measured, not proved. From a thousand entries to a million, the certifier's sibling-read calls, one per tree level per block, went from 80 to 155 with the number of blocks in the window's tiling flat, certify time grew 2.2 times and verify time 1.8 times. In the run's tests, true answers verified, and false answers and the named forgeries were rejected: a forged value, a forged sibling hash or sibling summary, a forgery conserving the block sums, a certificate against another root, a shorter or empty window, and a dropped block. A deliberately linear certifier was caught at a million reads against a bound of 352, $2\times 8\times(20+2)$: twice the window's blocks times the tree height plus two. Measured certificates share authentication paths. The run's test hash is not injective, so its acceptances are evidence about structure, not about collision resistance.$\claim{log-engine}$
-<!-- obl:log-engine status:pending target:cited via:companion engine (master 7eb1773, reproduced at 2b703ea by lake exe scale-test, seed 20260914, 0 failures; bound 352 = blocks × (height + 2) × 2, Scale/Controls.lean; forgeries per SA-E-engine-evidence SAE8; the pin cites the anonymized mirror at submission; record sweep I6) -->
