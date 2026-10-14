@@ -17,7 +17,7 @@ The contributions are three theorems, each built on the one before. A verifier s
 <!-- obl:intro-handoff final:directive -->
 <!-- obl:intro-gossip final:proved/reader via:Factoring.oneView_agreement_no_scheme, Factoring.no_enduring_scheme_for_view_consistency, Factoring.divergence_enduring, Factoring.Owes; wording per Grothendieck's M4 (gossip supplies the parties, it does not discharge them) and the mathematician's TM11 -->
 
-The three theorems account exactly for what must be trusted: a claim owes one party per condition it fails.$\claim{intro-contributions}$
+The theorems account, within the formulation, for what must be trusted: a claim owes a party per failed condition.$\claim{intro-contributions}$
 <!-- obl:intro-contributions final:proved/machine via:Factoring.characterization_cohesive, Factoring.verdictAt_iff_nothing_owed, Factoring.verdictAt_forced, Factoring.verdicts_iff_profile, Effective.Profiles.completeness, Effective.Profiles.cube_realized, Effective.Profiles.profile_minimal_sufficient -->
 
 
