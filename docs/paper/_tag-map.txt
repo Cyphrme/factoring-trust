@@ -358,7 +358,7 @@ decl	Effective.Release.lemmaL_verifies	D216
 decl	Effective.Release.release_never_stands	D217
 decl	Effective.Release.inhabited	D218
 decl	Factoring.oneView_agreement_no_scheme	D219
-decl	Factoring.splitClaim_snapshot	D220
+decl	Factoring.agreement_snapshot	D220
 decl	Factoring.no_enduring_scheme_for_view_consistency	D221
 decl	Factoring.divergence_enduring	D222
 decl	Factoring.oneView_agreement_undetermined	D223

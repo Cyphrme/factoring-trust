@@ -18,9 +18,9 @@ selfverdict:
     closed: 115
 hypotheses:
   count: 58
-  argued: 2
+  argued: 3
   definitional: 16
   discharged: 8
   grant: 8
-  necessary: 6
+  necessary: 5
   standard: 18
