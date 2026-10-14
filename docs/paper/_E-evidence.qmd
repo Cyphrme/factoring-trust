@@ -4,6 +4,36 @@
 
 The running closure of @sec-evidence grows over four evidence records$\decl{Evidence.Worked.strip_grows}$:
 
+::: {.content-visible when-format="pdf"}
+```{=latex}
+% One column: each record is a row of its own, its six readings beneath.
+% The label has no tbl- prefix, which Quarto would take for its own float
+% and re-wrap; nothing in the PDF refers to this table by label.
+\begin{table}
+\caption{The running closure at four evidence records. ``Threshold'' and ``stands on seeds'' are read for the release claim, with a closing check that passes every part. Under the closing check ``owes nothing'', the release claim never stands (Corollary~\ref{cor-closure}).}
+\label{running-closure}
+\centering
+\newcommand\hd[1]{\begin{tabular}[b]{@{}l@{}}#1\end{tabular}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llllll@{}}
+\toprule
+\multicolumn{6}{@{}l@{}}{Record}\\
+\hd{Lemma L} & \hd{Test run} & \hd{Release\\claim} & \hd{Threshold} & \hd{Stands\\on seeds} & \hd{Struck}\\
+\midrule
+\multicolumn{6}{@{}l@{}}{$\sigma_0$: attestations of the test run and the release claim}\\
+anonymous & attested & attested & no & no & no\\ \addlinespace[3pt]
+\multicolumn{6}{@{}l@{}}{$\sigma_1$: and of Lemma L}\\
+attested & attested & attested & yes & no & no\\ \addlinespace[3pt]
+\multicolumn{6}{@{}l@{}}{$\sigma_2$: and corroborations of all three}\\
+closed & closed & closed & yes & yes & no\\ \addlinespace[3pt]
+\multicolumn{6}{@{}l@{}}{$\sigma_3$: and an attestation refuting the test run}\\
+closed & closed & closed & yes & yes & yes\\
+\bottomrule
+\end{tabular*}
+\end{table}
+```
+:::
+
+::: {.content-visible when-format="html"}
 | Record | Lemma L | Test run | Release claim | Threshold | Stands on seeds | Struck |
 |:--|:--|:--|:--|:--|:--|:--|
 | $\sigma_0$: attestations of the test run and the release claim | anonymous | attested | attested | no | no | no |
@@ -12,6 +42,8 @@ The running closure of @sec-evidence grows over four evidence records$\decl{Evid
 | $\sigma_3$: and an attestation refuting the test run | closed | closed | closed | yes | yes | yes |
 
 : The running closure at four evidence records. "Threshold" and "stands on seeds" are read for the release claim, with a closing check that passes every part. Under the closing check "owes nothing", the release claim never stands (@cor-closure). {#tbl-running}
+
+:::
 
 The support of Lemma L is bounded, and the release claim's is defeasible, through the test run$\decl{Evidence.Worked.classes_of_examples}$. A closure is *struck* when an admitted refutation falls on a part with a presumed part at or beneath it, as at $\sigma_3$. An attestation refuting the release claim itself strikes the closure through the test run beneath it$\decl{Evidence.Worked.transposed_strike}$, reading the refutation back through the entailed step, as transposition does [@caminada-amgoud-2007]; an attestation refuting Lemma L contradicts the closure, and does not strike Lemma L's bounded support$\decl{Evidence.Worked.contradiction}$. The class follows the mode, not the content: a conjecture drawn from the specification, presumed, makes its support defeasible$\decl{Evidence.Worked.conjecture_defeasible}$.$\claim{ev-running}$
 <!-- obl:ev-running final:proved/machine via:Evidence.Worked.strip_grows, Evidence.Worked.classes_of_examples, Evidence.Worked.transposed_strike, Evidence.Worked.contradiction, Evidence.Worked.conjecture_defeasible, Effective.Release.release_never_stands (the caption's last sentence, mathematician SR23), caminada-amgoud-2007 (read, transposition only, Defs 17–18 p. 20 of the preprint; CR8ae), Evidence/Premises.lean (the four strip theorems, σ₀ to σ₃, at the trivial closing check ok); the content labels (specification, Lemma L, test run, release claim) are a reading of the mechanized nodes axiom0, proof, obs, concl -->
@@ -34,7 +66,7 @@ The two refutation cases of the running closure (D.1) are its two sides. Below t
 Six faults are decided from the record and the domain's checks, each an existential over the same closure that exhibits its failing part (@tbl-faults).
 
 | Fault | Failing part |
-|:--|:--|
+|:--|:------|
 | circular | a part resting on a different part bearing its own name$\decl{Evidence.circularPart}$ |
 | shadowed | a declared seed sharing its name with another part$\decl{Evidence.shadowed}$ |
 | equivocal | two derived parts sharing a name, with different payloads$\decl{Evidence.equivocal}$ |
