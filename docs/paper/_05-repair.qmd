@@ -12,7 +12,7 @@ For $\kappa$ cohesive along growth and a determined $\varphi$, the claim as of a
 <!-- obl:rep-asof final:proved/machine via:Factoring.asOfStar, Factoring.once, Factoring.asOfStar_verifiable; moved out of rep-eon (cohesion read F5) -->
 
 | Condition | Its impossibility, at an instance | The two exits | Owed at $\{K\}$ short of them |
-|:---|:-------------|:---------|:------|
+|:-----|:------------|:---------|:-----|
 | $\mathsf D$ | CAP instantiates it: at a partition the current value is undetermined, so no partitioned node is consistent and available for it$\decl{Log.determination_gate}$ | record the context; a claim the record determines | a witness |
 | $\mathsf C$ | Rice: with $\kappa$ computable, no verifier is automatic, sound and complete for a determined claim that is not $\Sigma^0_1$$\decl{Effective.certifiability_trilemma_impossibility}$ | a power at which the claim is certifiable; a certifiable claim | a voucher |
 | $\mathsf M$ | EON: no verifier is eternal, offline and now for a claim that is not monotone$\decl{Log.eon_trilemma_impossibility}$ | freeze the record; a monotone claim, such as the claim as of a record | a watcher |
