@@ -1264,7 +1264,8 @@ def threshold_sentence(guide_rows: list[GuideRow]) -> str:
     open_rows = anonymous_rows(guide_rows)
     if not open_rows:
         return "No claim in this paper is anonymous."
-    return (f"{len(open_rows)} rows below are still anonymous, so the paper "
+    n = len(open_rows)
+    return (f"{n} {'row' if n == 1 else 'rows'} below {'is' if n == 1 else 'are'} still anonymous, so the paper "
             "has not yet reached its own provenance threshold.")
 
 
