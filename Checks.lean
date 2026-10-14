@@ -3966,6 +3966,43 @@ info: 'Evidence.core_faultFree' depends on axioms: [propext, Quot.sound]
 #flagship Evidence.core_faultFree
 
 /--
+info: @Evidence.claim_of_sound_steps : ∀ {Payload R : Type}
+  (ν : Payload → R → Prop)
+  (entails : Payload → List (Evidence.Node Payload) → Bool),
+  (∀ (p : Payload) (xs : List (Evidence.Node Payload)) (x : R),
+      entails p xs = true → (∀ q ∈ xs, Evidence.Node.claim ν q x) →
+        ν p x) →
+    ∀ (m : Evidence.Node Payload),
+      (∀ k ∈ Evidence.depclosure m,
+          ∀ (i : ℕ) (p : Payload) (xs : List (Evidence.Node Payload)),
+            k = Evidence.Node.derived i p xs → entails p xs = true) →
+        ∀ (x : R), Evidence.Node.claim ν m x
+---
+info: 'Evidence.claim_of_sound_steps' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.claim_of_sound_steps
+
+/--
+info: @Evidence.bounded_sound_valid : ∀ {Payload R : Type}
+  (defeasibleStep : Payload → Bool) (ν : Payload → R → Prop)
+  (entails : Payload → List (Evidence.Node Payload) → Bool),
+  (∀ (p : Payload) (xs : List (Evidence.Node Payload)) (x : R),
+      entails p xs = true → (∀ q ∈ xs, Evidence.Node.claim ν q x) →
+        ν p x) →
+    ∀ {as : List (Evidence.Node Payload)},
+      Evidence.Bounded defeasibleStep as →
+        ¬Evidence.SomePart
+          (fun m ↦ Evidence.unentailedPart defeasibleStep entails m =
+            true) as →
+          ∀ r ∈ as, ∀ (x : R), Evidence.Node.claim ν r x
+---
+info: 'Evidence.bounded_sound_valid' depends on axioms: [propext, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#flagship Evidence.bounded_sound_valid
+
+/--
 info: @Evidence.accommodated_mono : ∀ {Payload Label Signer : Type} (defeasibleStep : Payload → Bool)
   (P : Evidence.Policy Signer) (builtFrom : Signer → ℕ → List ℕ) {σ σ' : Evidence.EvidenceRecord Signer Label},
   Factoring.Incl σ σ' →
@@ -5303,6 +5340,8 @@ flagship_role Evidence.inflated_anti «theorem»
 flagship_role Evidence.core_greatest «theorem»
 flagship_role Evidence.sealedPart_never_refuted «theorem»
 flagship_role Evidence.core_faultFree «theorem»
+flagship_role Evidence.claim_of_sound_steps «theorem»
+flagship_role Evidence.bounded_sound_valid «theorem»
 flagship_role Evidence.accommodated_mono «theorem»
 flagship_role Evidence.collision_not_union_closed «theorem»
 flagship_role Evidence.Trace.parts_eq domain
@@ -5380,7 +5419,7 @@ structures corollary: 18
 structures domain: 27
 structures necessity: 3
 structures realization: 38
-structures theorem: 96
+structures theorem: 98
 -/
 #guard_msgs in
 #tag_scan
