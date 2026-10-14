@@ -373,8 +373,19 @@ theorem gossip_fork (c : Record E) {e1 e2 : E} (hne : e1 ≠ e2) :
     let w : Record (E ⊕ E ⊕ E) := c.map Sum.inl
     let w' : Record (E ⊕ E ⊕ E) := w ++ [.inr (.inl e1), .inr (.inr e2)]
     firstView w = c ∧ secondView w = c ∧ w ⊑ w' ∧
-      ¬ Consistent (prefixGrowth E) (firstView w') (secondView w') :=
-  sorry
+      ¬ Consistent (prefixGrowth E) (firstView w') (secondView w') := by
+  refine ⟨fun w w' ⟨u, h⟩ => ⟨firstView u, ?_⟩,
+    fun w w' ⟨u, h⟩ => ⟨secondView u, ?_⟩, ?_⟩
+  · simp [h, firstView, List.filterMap_append]
+  · simp [h, secondView, List.filterMap_append]
+  intro w w'
+  refine ⟨?_, ?_, ⟨_, rfl⟩, ?_⟩
+  · simp [w, firstView, List.filterMap_map, Function.comp_def]
+  · simp [w, secondView, List.filterMap_map, Function.comp_def]
+  · rintro (⟨u, h⟩ | ⟨u, h⟩) <;>
+      simp [w', w, firstView, secondView, List.filterMap_map,
+        Function.comp_def, List.filterMap_append] at h <;>
+      simp_all
 
 end SplitView
 
