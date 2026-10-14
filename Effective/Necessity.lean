@@ -199,6 +199,47 @@ theorem parameters_exactly_of_two_contexts {Entry Context : Type}
             (inferInstance : Primcodable Context) s φ ↔
           verdictAt (prefixGrowth Entry) κ₂ e₂
             (inferInstance : Primcodable Context) s φ) := by
-  sorry
+  classical
+  have hp : ∀ s, Setting.Premises (S := computable) (prefixGrowth Entry)
+      (idCommitment (Entry := Entry)).C
+      (inferInstance : Primcodable (Record Entry))
+      (inferInstance : Primcodable (Record Entry))
+      (inferInstance : Primcodable Context) s :=
+    Setting.premises_of_full _ _ _ _ _ computable_closed
+      idCommitment_C_computable
+      ((cohesive_discrete_iff_binding _).mpr
+        (prefix_commitment_binds idCommitment))
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq (Record Entry))))
+      (PrimrecPred.computablePred
+        (Primrec.eq : PrimrecRel (@Eq Context)))
+  have L := fun s φ => verdictAt_iff_live (S := computable)
+    (prefixGrowth Entry) (idCommitment (Entry := Entry)).C inferInstance
+    inferInstance (inferInstance : Primcodable Context) s (hp s) φ
+  refine ⟨fun k => ?_, fun κ₁ κ₂ e₁ e₂ s h₁ h₂ φ =>
+    Factoring.verdictAt_commitment_invariant κ₁ κ₂
+      (inferInstance : Primcodable (Record Entry)) e₁ e₂
+      (inferInstance : Primcodable Context) s h₁ h₂ φ⟩
+  have no : ∀ φ : Claim Entry Context, verdictAt (S := computable)
+      (prefixGrowth Entry) (idCommitment (Entry := Entry)).C inferInstance
+      (inferInstance : Primcodable Context) ⟨false, false, false⟩ φ :=
+    fun φ => (L _ φ).mpr ⟨fun h => absurd h (by decide),
+      fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
+  cases k
+  · obtain ⟨φ, ξ₀, -, hn⟩ := drop_context_unsound (Entry := Entry) hnt
+    exact ⟨φ, no φ, hn⟩
+  · haveI : Nonempty Context := ⟨hnt.choose⟩
+    obtain ⟨φ, ho, hc⟩ :=
+      drop_checkability (Entry := Entry) (Context := Context)
+    refine ⟨φ, no φ, fun h => hc ?_⟩
+    obtain ⟨hd, -, hm⟩ := (L ⟨true, false, true⟩ φ).mp ho
+    exact (L ⟨true, true, true⟩ φ).mpr ⟨hd, fun _ => ((L _ φ).mp h).2.1 rfl, hm⟩
+  · haveI : Nonempty Context := ⟨hnt.choose⟩
+    obtain ⟨φ, hs, hn⟩ := drop_permanence (Context := Context)
+      (Denumerable.ofNat Entry 0)
+    refine ⟨φ, no φ, fun h => hn ?_⟩
+    exact (L ⟨true, false, true⟩ φ).mpr
+      ⟨fun _ => ((L ⟨true, true, false⟩ φ).mp hs).1 rfl,
+        fun h => absurd h (by decide), fun _ => ((L _ φ).mp h).2.2 rfl⟩
 
 end Effective.Necessity
