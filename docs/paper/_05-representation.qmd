@@ -37,7 +37,7 @@ The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @de
 
 ::: {#cor-locality}
 ## Locality
-$\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$$\decl{Factoring.non_crossing_recorded_oracle_eq}$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$$\decl{Factoring.verdictAt_iff_live}$.
+$\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$$\decl{Factoring.non_crossing_recorded_oracle_eq}$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$$\decl{Factoring.verdictAt_antitone}$.
 :::
 
 ::: {#cor-forced}
@@ -68,7 +68,7 @@ The "only if" direction, that a constraint holding at every instance follows fro
 
 ::: {#cor-exactly}
 ## Three parameters, no fourth
-$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ The verdict depends on the split, the power and the reach, each of which moves some verdict, and on $\kappa$ only through admissibility: (a) at a setting admissible for two maps $\kappa$, every claim has the same verdict over both. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
+$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$$\decl{Effective.Necessity.parameters_exactly_of_two_contexts}$$\decl{Effective.Necessity.drop_permanence}$$\decl{Effective.Necessity.drop_checkability}$$\decl{Effective.Necessity.drop_context_unsound}$ The verdict depends on the split, the power and the reach, each of which moves some verdict, and on $\kappa$ only through admissibility: (a) at a setting admissible for two maps $\kappa$, every claim has the same verdict over both. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
 :::
 
 The invariance uses certificates that may carry a record, the anchor of @thm-characterization; under a size bound, $\kappa$ enters through @thm-collapse, the polynomial stratum left open ([Appendix A.1](#sec-a-grants)).$\claim{char-size}$
