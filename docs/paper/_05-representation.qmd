@@ -37,7 +37,7 @@ The two sides are defined independently, $\tau$ in @def-owed and $\Vdash$ in @de
 
 ::: {#cor-locality}
 ## Locality
-$\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$$\decl{Factoring.non_crossing_recorded_oracle_eq}$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$.
+$\decl{Factoring.verdictAt_iff_each_only}$$\decl{Factoring.verdictAt_iff_nothing_owed}$$\decl{Factoring.Verifiable.determined}$$\decl{Factoring.Verifiable.monotone}$$\decl{Factoring.Verifiable.certifiable}$ If $S$ is admissible, and so is $\{K\}$ for each $K\in S$, then $S\Vdash\varphi\iff\forall K\in S:\ \{K\}\Vdash\varphi$. If $\kappa$ binds, $\varnothing\Vdash\varphi$ for every $\varphi$$\decl{Factoring.non_crossing_recorded_oracle_eq}$; and if $S\subseteq S'$, $S$ is admissible and $S'\Vdash\varphi$, then $S\Vdash\varphi$$\decl{Factoring.verdictAt_iff_live}$.
 :::
 
 ::: {#cor-forced}
@@ -68,7 +68,7 @@ The "only if" direction, that a constraint holding at every instance follows fro
 
 ::: {#cor-exactly}
 ## Three parameters, no fourth
-$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ The verdict depends on the split, the power and the reach, each of which moves some verdict, and on $\kappa$ only through the grant: (a) at a setting admissible for two maps $\kappa$, every claim has the same verdict over both. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
+$\decl{Factoring.verdictAt_commitment_invariant}$$\decl{Effective.Profiles.each_parameter_moves}$ The verdict depends on the split, the power and the reach, each of which moves some verdict, and on $\kappa$ only through admissibility: (a) at a setting admissible for two maps $\kappa$, every claim has the same verdict over both. (b) At the instance of @thm-cube, for each $K\in\Lambda$ there is a $\varphi$ with $\varnothing\Vdash\varphi$ and $\{K\}\nVdash\varphi$.
 :::
 
 Bounded strata are treated in [Appendix A.1](#sec-a-grants).
@@ -76,5 +76,5 @@ Bounded strata are treated in [Appendix A.1](#sec-a-grants).
 @thm-complete covers one claim's verdicts only (a compound's trust owed is not a function of its parts', @thm-calc-composition)$\decl{Log.Calculus.no_exact_profile_rule}$. Other instances, with one context for example, realize fewer values$\decl{Factoring.subsingleton_context_trivializes}$; at the oracle, only the four without $\mathsf C$$\decl{Factoring.oracle_certifiable_iff}$.$\claim{char-scope}$ Completeness is relative to the formulation, whose fit to the question is the thesis of @sec-conclusion.
 <!-- obl:char-scope final:proved/machine via:Log.Calculus.no_exact_profile_rule, Factoring.subsingleton_context_trivializes, Factoring.oracle_certifiable_iff -->
 
-That trusting and verifying are complementary is folklore [@gollmann-2006]. For a credential verifier, Suzuki and Abe take trust to be the assumption of a proposition the verifier cannot decide from its evidence [@suzuki-abe-2026]; that is the failure of verification at one setting, which @thm-representation divides by the three conditions.$\claim{char-prior}$
-<!-- obl:char-prior final:cited via:gollmann-2006 (read, §2), suzuki-abe-2026 (read, §III-D) -->
+That trusting and verifying are complementary is folklore [@gollmann-2006]. For a credential verifier, Suzuki and Abe take trust to be the assumption of a proposition the verifier cannot decide from its evidence [@suzuki-abe-2026]; in our terms, the failure of verification at $\Lambda$, which @thm-representation divides by the three conditions.$\claim{char-prior}$
+<!-- obl:char-prior final:proved/reader via:gollmann-2006 (read, §2), suzuki-abe-2026 (read, §III-D) -->
