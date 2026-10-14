@@ -109,8 +109,19 @@ function Table(tbl)
   -- strip longtable captions (Quarto provides its own)
   latex = latex:gsub("\\caption{.-}\\tabularnewline%s*\n?", "")
 
+  -- Pandoc writes a longtable's \bottomrule into its \endlastfoot, right
+  -- after the head; once the longtable markers are gone that rule would
+  -- sit under the head, doubling the \midrule, and the table would end
+  -- with none. Put it back at the foot.
+  latex = latex:gsub("\\bottomrule\\noalign{}%s*\n", "", 1)
+  latex = latex:gsub("\\end{tabular}", "\\bottomrule\\noalign{}\n\\end{tabular}")
+
   latex = fix_footnotesize_in_math(latex)
   latex = break_identifiers(latex)
+
+  -- Tables set in \footnotesize, as IEEE's own tables are; the group keeps
+  -- the size inside the table.
+  latex = "{\\footnotesize\\noindent\n" .. latex .. "\\par}\n"
 
   return pandoc.RawBlock('latex', latex)
 end
