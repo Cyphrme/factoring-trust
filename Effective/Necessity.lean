@@ -109,8 +109,9 @@ over a definition's arguments. -/
     live to its own single-condition setting
     (`Effective.Profiles.each_parameter_moves`); and the commitment
     function moves none among those admissible at a setting
-    (`Factoring.verdictAt_commitment_invariant`). The list of the verdict's
-    arguments this covers is read off its signature. -/
+    (`Factoring.verdictAt_commitment_invariant`). The list of Def. 2's
+    arguments this covers, the verdict's own, is read off its signature,
+    not proved. -/
 theorem parameters_exactly {Entry : Type} [Denumerable Entry] :
     (∀ k : Factor, ∃ φ : Claim Entry Bool,
       Profiles.verdict ⟨false, false, false⟩ φ ∧
