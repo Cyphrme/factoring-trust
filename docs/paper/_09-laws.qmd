@@ -4,7 +4,7 @@ Each system below makes some claims load-bearing and still owes a party for othe
 <!-- obl:prac-engage final:directive -->
 
 | System | Load-bearing claim, and its condition | Party still owed |
-|:------|:-----------|:-----------|
+|:------|:----------|:-----------|
 | Certificate Transparency | inclusion and consistency: monotone, checked by audit and consistency proofs | a watcher for the signed tree head's currency; a witness for the signed certificate timestamp's promise of inclusion, its signature an attestation; a witness and a watcher for agreement between log views (Equivocation, below) |
 | CAP | a register read with the writes recorded: determined | a witness, for a node that answers anyway |
 | Nix | the build's inputs, declared first and hashed into the store path: determined | a witness that an output was built from them, the substituter's word being an attestation, where a rebuild makes the claim determined only if builds are reproducible; a watcher for the store, which garbage collection erases |
@@ -14,7 +14,7 @@ Each system below makes some claims load-bearing and still owes a party for othe
 | A zkVM (zero-knowledge virtual machine) proof | that a committed program produced an output: certifiable from the record, the execution trace its certificate | a witness that the inputs were the history's |
 | FRE (Federal Rules of Evidence) 902(13)–(14) | a record authenticated by certification: undetermined | a witness, written down as a qualified person's certification |
 
-: What practice built: every row is a reading of a system's load-bearing claim, with its condition, and the party still owed [@rfc6962; @rfc9162; @gilbert-lynch-2002; @dolstra-2004; @in-toto; @slsa; @ban-1989; @nakamoto-2008; @fre-902]. {#tbl-practice tbl-pos="t"}
+: What practice built: every row is a reading of a system's load-bearing claim, with its condition, and the party still owed [@rfc6962; @rfc9162; @gilbert-lynch-2002; @dolstra-2004; @in-toto; @slsa; @ban-1989; @nakamoto-2008; @fre-902]. {#tbl-practice tbl-pos="t" .column-page}
 
 $\claim{prac-table}$
 <!-- obl:prac-table final:cited via:rfc6962, rfc9162, ban-1989 (read as DEC SRC RR-39; jurisdiction assumes a key's goodness, a witness, mathematician SR7), gilbert-lynch-2002, dolstra-2004, in-toto, slsa (the correspondence a reading, moved from ev-threshold), nakamoto-2008 (read §2, §12; inclusion not monotone and k-deep finality an assumed restriction of growth, mathematician SR8); the CT promise a witness (SR6); Nix's rebuild clause (SR14); in-toto with SLSA (SR15, SC4), fre-902, Factoring.divergence_enduring, Factoring.oneView_agreement_no_scheme, Factoring.presence_endures_iff_erases_nothing, Factoring.contextClaim_not_determined (Nix: provenance attested after the build owes a witness, mathematician M4), Factoring.non_crossing; the rows marked (a reading), Nix's rebuild clause, and each row's placement in the cube are readings of the model against the cited sources -->
