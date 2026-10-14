@@ -102,6 +102,13 @@ $else$$for(by-author)$\IEEEauthorblockN{$by-author.name.literal$}
 $endfor$$endif$}
 
 \maketitle
+% SUBMISSION ONLY: page numbers on every page, the first included, so
+% reviewers can cite them. IEEEtran's conference option prints none,
+% because IEEE stamps its own; remove these two lines at camera-ready.
+% The plain style sets the number in the footer, below the text block,
+% which it leaves unchanged.
+\pagestyle{plain}
+\thispagestyle{plain}
 
 % CFP-TUNING: index.qmd's frontmatter defines no keywords, so no
 % \begin{IEEEkeywords}...\end{IEEEkeywords} block is emitted here. Add one
