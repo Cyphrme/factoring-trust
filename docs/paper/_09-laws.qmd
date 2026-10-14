@@ -4,7 +4,7 @@ Each system below makes some claims load-bearing and still owes a party for othe
 <!-- obl:prac-engage final:directive -->
 
 | System | Load-bearing claim, and its condition | Party still owed |
-|:--|:--|:--|
+|:------|:-----------|:-----------|
 | Certificate Transparency | inclusion and consistency: monotone, checked by audit and consistency proofs | a watcher for the signed tree head's currency; a witness for the signed certificate timestamp's promise of inclusion, its signature an attestation; a witness and a watcher for agreement between log views (Equivocation, below) |
 | CAP | a register read with the writes recorded: determined | a witness, for a node that answers anyway |
 | Nix | the build's inputs, declared first and hashed into the store path: determined | a witness that an output was built from them, the substituter's signature being an attestation, where a rebuild makes the claim determined only if builds are reproducible (a reading); a watcher for the store, which garbage collection erases |

@@ -8,7 +8,7 @@ Through the pointer, a claim, once answered, becomes an input to the next, so th
 $\decl{Evidence.Node}$$\decl{Evidence.EvidenceRecord}$$\decl{Evidence.classify}$ A *part* is a leaf, a declared seed or not, or derived: a payload with its inputs. A part's claim is $\mathrm{claim}(m)=\nu_m\wedge\bigwedge_{m'\in\mathrm{in}(m)}\mathrm{claim}(m')$, its own content and, by the pointer, its inputs' claims. A leaf adds no content: $\nu_m$ is true at a leaf, so $\mathrm{claim}(m)$ is true there. A finite set of roots $R$ stands on $\downarrow R$, $R$ and everything beneath it; an artifact is the one-root case. The *evidence record* $\sigma$ holds attestations and corroborations of parts and grows by inclusion. A *policy* names the signers whose attestations and corroborations are *admitted*; an attestation names a part by its label, and the domain supplies a *well-formedness* test and a *closing check* of a payload. At $\sigma$ each part has a grade $g_\sigma$:
 
 | Grade | Condition |
-|:--|:--|
+|:---|:--------|
 | $\textsc{given}$ | a declared seed |
 | $\textsc{anonymous}$ | an undeclared leaf, at every $\sigma$$\decl{Evidence.nonseed_ground_anonymous}$, or a derived part not attested or ill formed |
 | $\textsc{attested}$ | attested and well formed, and not yet closed |
