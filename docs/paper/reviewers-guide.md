@@ -6,7 +6,7 @@
 
 # Reviewer's guide
 
-The supplementary companion to *Factoring Trust: An Exact Representation of Verification*. The paper prints a grey letter beside each claim and a `[Dn]` tag beside each Lean declaration it cites; each is a row below, found by its tag. Links to the Lean sources are relative to this file (`docs/paper/`), so they open in the repository and in the unpacked archive.
+The supplementary companion to *Factoring Trust: An Exact Representation of Verification*. The paper prints a grey letter beside each claim and a `[Dn]` tag beside each Lean declaration it cites; each is a row below, found by its tag, and a grouped tag such as [D85–87] or [D37,177] names each number in it, each its own row. Links to the Lean sources are relative to this file (`docs/paper/`), so they open in the repository and in the unpacked archive.
 
 - [Claims](#claims)
 - [Declarations](#declarations)
