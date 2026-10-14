@@ -15,6 +15,7 @@ import Evidence.SelfInstance
 import Evidence.Trace
 import Evidence.Endures
 import Evidence.Closure
+import Evidence.BoundedSound
 
 /-!
 # Evidence — the evidence record, and what an artifact stands on
@@ -131,6 +132,10 @@ theorem and the domains.
   `roots_iff_parts`); and standing on the seeds makes every derived part's
   term full and the roots' claim enduring (`Endures.standsOnSeeds_parts_full`,
   `standsOnSeeds_verifiable`, the coupling corollary).
+* `Evidence.BoundedSound` — under a sound step check, a bounded closure free
+  of the unentailed fault claims only what holds at every record
+  (`bounded_sound_valid`, by `claim_of_sound_steps`): leaves carry no
+  content, so validity is the strongest semantic form.
 * `Evidence.SuretyLite`, `Evidence.Grades`, `Evidence.SelfInstance`,
   `Evidence.Trace` — the domains (below).
 

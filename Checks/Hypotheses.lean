@@ -325,6 +325,7 @@ def exemptHeads : List Name :=
    ``Factoring.Owes, ``Factoring.OwesUnder, ``Factoring.Local,
    ``Factoring.LocalOn, ``Factoring.once,
    ``Factoring.enduringVerifier, ``Factoring.agreeClaim, ``Factoring.divergeClaim,
+   ``Factoring.Consistent, ``Factoring.verdictAt,
    ``Log.Boundary.Complete, ``Log.Boundary.NonOverRevealing,
    ``Log.Boundary.Realized, ``Log.Window.FoldBounded, ``Log.Calculus.FAtom.den,
    ``Evidence.StandsOnSeeds, ``Evidence.ProvenanceThreshold, ``Evidence.Struck,

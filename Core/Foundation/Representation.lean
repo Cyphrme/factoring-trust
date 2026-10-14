@@ -683,7 +683,9 @@ exactly the absence of such owed trust (`verdictAt_iff_nothing_owed`), each
 party owed exactly where its own single-condition setting fails
 (`owes_iff_only_fails`), and verifying at a setting is verifying at each of
 its live single-condition settings (`verdictAt_iff_each_only`) — the
-representation theorem read the other way round. -/
+representation theorem read the other way round. A verdict persists to
+every setting whose live conditions it contains, once that setting is
+admissible (`verdictAt_antitone`). -/
 
 /-- Whether a condition is live at a setting, `Factor` read off `Setting`'s
     three booleans. -/
@@ -765,6 +767,55 @@ theorem verdictAt_iff_each_only (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
       h k ⟨hl, (owes_iff_only_fails G κ eR eC eX k (hk k hl) φ).mpr hn⟩
   · rintro h k ⟨hl, ho⟩
     exact (owes_iff_only_fails G κ eR eC eX k (hk k hl) φ).mp ho (h k hl)
+
+/-- **Verdicts persist to settings with fewer live conditions.** If every
+    condition live at `s` is live at `s'`, the premises hold at `s`, and
+    `φ` verifies at `s'`, then `φ` verifies at `s`. Only `s` need be
+    admissible: a verdict at `s'` meets each condition live there with no
+    premise beyond the stratum's own (`Verifiable.determined`,
+    `Verifiable.monotone`, and `Verifiable.certifiable`, whose closure and
+    computable commitment function `s`'s premises supply, since a stratum
+    live at `s` is live at `s'`), and `verdictAt_iff_live` at `s` reads
+    the verdict off those conditions. -/
+theorem verdictAt_antitone (G : Growth R) (κ : R → Comm) (eR : S.Enc R)
+    (eC : S.Enc Comm) (eX : S.Enc X) {s s' : Setting}
+    (hp : Setting.Premises G κ eR eC eX s)
+    (hle : ∀ k, s.liveAt k = true → s'.liveAt k = true)
+    (φ : R → X → Prop) :
+    verdictAt G κ eC eX s' φ → verdictAt G κ eC eX s φ := by
+  intro hv
+  rw [verdictAt_iff_live G κ eR eC eX s hp φ]
+  have e1 := hle .determination
+  have e2 := hle .certifiability
+  have e3 := hle .monotonicity
+  obtain ⟨hcoh, p1, -⟩ := hp
+  obtain ⟨h, st, gr⟩ := s
+  obtain ⟨h', st', gr'⟩ := s'
+  simp only [Setting.liveAt] at e1 e2 e3
+  refine ⟨fun hh => ?_, fun hs => ?_, fun hg => ?_⟩
+  · obtain rfl : h = true := hh
+    obtain rfl : h' = true := e1 rfl
+    cases st' <;> cases gr' <;> simp only [verdictAt] at hv <;>
+      first | exact hv.determined G.refl | exact hv.determined fun _ => rfl
+  · obtain rfl : st = true := hs
+    obtain rfl : st' = true := e2 rfl
+    obtain ⟨hS, hC, -⟩ := p1 rfl
+    have hC' : S.Fn (S.prod eR eX) (S.prod eC eX)
+        fun p : R × X => (κ p.1, p.2) :=
+      hS.fn_pair (hS.fn_comp hC hS.fn_fst) hS.fn_snd
+    cases h' <;> cases gr' <;> simp only [verdictAt] at hv
+    · exact hv.certifiable hS hC' fun _ => rfl
+    · exact hv.certifiable hS hC' (withCtx G).refl
+    · exact (certifiable_iff_det_given_at hS eX).mp
+        (hv.certifiable hS hC fun _ => rfl) |>.2
+    · exact (certifiable_iff_det_given_at hS eX).mp
+        (hv.certifiable hS hC G.refl) |>.2
+  · obtain rfl : gr = true := hg
+    obtain rfl : gr' = true := e3 rfl
+    cases h' <;> cases st' <;> simp only [verdictAt] at hv
+    all_goals first
+      | exact hv.monotone
+      | exact monotone_recorded_iff.mp hv.monotone
 
 /-! ## Locality: a verdict relation as the meet of single-limitation verdicts
 

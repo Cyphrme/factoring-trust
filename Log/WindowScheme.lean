@@ -712,6 +712,22 @@ theorem complete_of_openingCompleteOn (D : Decomposition) (μ : Entry × Nat →
     show a + (b - a) = b by omega]
   rfl
 
+/-- **The bridge.** A certificate the concrete verifier accepts is, with its
+    zero-length blocks dropped, one `Verify` accepts at the same value: the
+    tiling and span of the filtered list are `Decomposition.consecutive`'s
+    (`cover_filter`), and every filtered block opened already. -/
+theorem accepted_verifies (D : Decomposition) (Context : Type)
+    (μ : Entry × Nat → M)
+    (finalize : Nat → Nat → M → V) (a b : Nat) (v : V) (P : Block → Prop)
+    (hc : OpeningCompleteOn Γm Γ Op μ P)
+    (hP : ∀ a b, ∀ blk ∈ D.cover a b, P blk) (h : Comm) (c : Cert M)
+    (hacc : (windowScheme Γm Γ Op D Context μ finalize a b v P hc hP).V h c) :
+    Verify Γm Op.openBlock finalize h a b
+      (c.filter (fun p => 0 < p.1.2)) v := by
+  obtain ⟨hmap, hab, hopen, hfin⟩ := hacc
+  obtain ⟨hcons, hsum⟩ := cover_filter D hab c hmap
+  exact ⟨hcons, by omega, fun p hp => hopen p (List.mem_filter.mp hp).1, hfin⟩
+
 /-- **The boundary theorem, applied to this construction.** Window-locality,
     soundness and completeness come from the construction's own opening
     hypotheses; `NonOverRevealing` is the theorem's named property of the

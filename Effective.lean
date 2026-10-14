@@ -1,5 +1,6 @@
 import Effective.Computable
 import Effective.NonCertifiable
+import Effective.Necessity
 import Effective.Lifting
 import Effective.Conservation
 import Effective.Connectives
@@ -58,6 +59,10 @@ the voucher's. The modules, by what each contributes:
   determined claims, one monotone and one not, whose non-certifiability is
   the halting problem, with the Gödel-shaped limit of any computable proof
   system (`no_sound_complete_prover`).
+* **No structural part can be dropped** (`Effective.Necessity`): dropping
+  the growth, the verifier's bound or the context makes some claim read as
+  verified that the full model leaves to a watcher, a voucher or a witness,
+  at any nonempty context or any context with two values.
 * **The calculus's image** (`Effective.Language`): a deep-embedded language
   of folds and tests, whose atoms earn certifiability given the context by
   form, and a complete language, whose tests are programs run for as many

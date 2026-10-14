@@ -7,9 +7,9 @@ import Log.Window
 **Rank: structures (3), the log; the certificate side.** It reads
 `Log.Indexed` and `Log.Window`, and contributes the boundary theorem
 (`representation`, a theorem): what a bounded recombining verifier can
-answer is a finalized window-local homomorphism. `sound_unsatisfiable` is a
-necessity witness for the shape of `Sound`, and `id_unitNonOverRevealing` a
-realization of its finalizer condition.
+answer is a finalized window-local homomorphism. `sound_unsatisfiable`, a
+theorem, shows the shape of `Sound` is needed, and `id_unitNonOverRevealing`
+is a realization of its finalizer condition.
 
 A bounded verifier answers an arbitrary window `[a, c)` from summaries of
 blocks that tile it, recombined through a monoid. The boundary theorem says
@@ -115,8 +115,9 @@ def Sound (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) C
     `a ≤ b` and `b ≤ w.length` is unsatisfiable by every scheme.** The empty
     certificate `[]` verifies `[1, 1)` against the empty record's commitment,
     with no block to open, and no proof of `1 ≤ 0` exists for the conclusion
-    to produce. The refutation never inspects `Op`, `finalize` or `q`. A
-    necessity witness: `Sound` must take the bounds as hypotheses. -/
+    to produce. The refutation never inspects `Op`, `finalize` or `q`. So
+    `Sound` takes the bounds as hypotheses: this shows that form is needed,
+    and is the argument the hypothesis registry cites for it. -/
 theorem sound_unsatisfiable (Γm : FoldMonoid M) (Γ : Factoring.Commitment (prefixGrowth Entry) Comm)
     (Op : Comm → Block → M → Prop) (finalize : Nat → Nat → M → Val)
     (q : Summary Val Entry) :
