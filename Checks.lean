@@ -2546,7 +2546,7 @@ info: @Factoring.gossip_fork : ∀ {E : Type} (c : Factoring.Record E) {e1 e2 : 
             Factoring.Ext w w' ∧
               ¬Factoring.Consistent (Factoring.prefixGrowth E) (Factoring.firstView w') (Factoring.secondView w')
 ---
-info: 'Factoring.gossip_fork' depends on axioms: [propext]
+info: 'Factoring.gossip_fork' depends on axioms: [propext, Quot.sound]
 -/
 #guard_msgs in
 #flagship Factoring.gossip_fork
