@@ -15,5 +15,5 @@ Everything else is the adversary's: it chooses every certificate, every later re
 <!-- obl:asm-power final:proved/machine via:Factoring.Setting.Premises, Factoring.premises_iff, Factoring.characterization_cohesive (its hypotheses beyond the grant: hS, hC, hEq; mathematician FM0, FM2) -->
 <!-- obl:asm-adversary final:directive -->
 
-A verifier decides from one commitment and one certificate, without error; randomized and interactive verification and the polynomial stratum are taken up in [Appendix A.1](#sec-a-grants).$\claim{asm-bounds}$
+A verifier decides from one commitment and one unbounded certificate, without error; randomized and interactive verification and the polynomial stratum are left to [Appendix A.1](#sec-a-grants).$\claim{asm-bounds}$
 <!-- obl:asm-bounds final:directive -->
