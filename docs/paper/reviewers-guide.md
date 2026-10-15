@@ -39,7 +39,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-s"></a>s | intro-artifact | introduction | mechanized: closes on the reader's re-run | D1, D325 |
 | <a id="claim-t"></a>t | q-trusted-base | assumptions | cited | D72, D67, cites `necula-pcc-1997` |
 | <a id="claim-u"></a>u | asm-grants | assumptions | stipulated | — |
-| <a id="claim-v"></a>v | asm-grant-one | assumptions | mechanized: closes on the reader's re-run | D13, D2, D3, D57, D59 |
+| <a id="claim-v"></a>v | asm-grant-one | assumptions | mechanized: closes on the reader's re-run | D13, D2, D3, D57, D59, D44, D257 |
 | <a id="claim-w"></a>w | asm-deployed | assumptions | reasoned: closes on the reader's check of the argument | D46, cites `barbosa-et-al-2024`; `chase-meiklejohn-2016` |
 | <a id="claim-x"></a>x | asm-grant-two | assumptions | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-y"></a>y | asm-power | assumptions | mechanized: closes on the reader's re-run | D4, D5, D42 |
