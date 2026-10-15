@@ -22,7 +22,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-b"></a>b | abs-shape | abstract | reasoned: closes on the reader's check of the argument | D12, D90, D84, D83, D1 |
 | <a id="claim-c"></a>c | abs-characterization | abstract | mechanized: closes on the reader's re-run | D42, D44, D257 |
 | <a id="claim-d"></a>d | abs-faces | abstract | reasoned: closes on the reader's check of the argument | D92, D32, D93, D94, D95, D96 |
-| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D67, D69, D76, D71, D81 |
+| <a id="claim-e"></a>e | abs-representation | abstract | mechanized: closes on the reader's re-run | D67, D69, D76, D71, D81, D266, D24 |
 | <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D163, D169 |
 | <a id="claim-g"></a>g | abs-admission | abstract | mechanized: closes on the reader's re-run | D213, D214, D212, D215 |
 | <a id="claim-h"></a>h | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D72, D40 |
@@ -30,7 +30,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-j"></a>j | intro-impossibility | introduction | mechanized: closes on the reader's re-run | D92, D32, D93, D94, D95, D96 |
 | <a id="claim-k"></a>k | intro-identified | introduction | reasoned: closes on the reader's check of the argument | D92, D32, cites `gilbert-lynch-2002`; `rice-1953` |
 | <a id="claim-l"></a>l | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D32, D93, D24, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
-| <a id="claim-m"></a>m | intro-retro | introduction | reasoned: closes on the reader's check of the argument | D243, D236, D233, cites `goguen-meseguer-1982`; `kleene-1952`; `hellerstein-alvaro-2020`; `mazieres-shasha-2002` |
+| <a id="claim-m"></a>m | intro-retro | introduction | reasoned: closes on the reader's check of the argument | D243, D236, D233, D36, cites `goguen-meseguer-1982`; `kleene-1952`; `hellerstein-alvaro-2020`; `mazieres-shasha-2002`; `godel-1931` |
 | <a id="claim-n"></a>n | intro-short | introduction | mechanized: closes on the reader's re-run | D44, D257, D85, D84, D83, D76 |
 | <a id="claim-o"></a>o | intro-built | introduction | mechanized: closes on the reader's re-run | D53, D44, D52, D169, D168, D181, D182, D183, D184, D200, D207, D237, D324 |
 | <a id="claim-p"></a>p | intro-handoff | introduction | stipulated | — |
@@ -125,7 +125,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-da"></a>da | prac-fixed | practice | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-db"></a>db | prac-godel | practice | cited | D243, cites `godel-1931`; `thompson-1984` |
 | <a id="claim-dc"></a>dc | concl-instruction | conclusion | mechanized: closes on the reader's re-run | D42, D67, D72, D40 |
-| <a id="claim-dd"></a>dd | concl-thesis | conclusion | reasoned: closes on the reader's check of the argument | D76, D83, D84, cites `turing-1936`; `kleene-1952` |
+| <a id="claim-dd"></a>dd | concl-thesis | conclusion | reasoned: closes on the reader's check of the argument | D76, D83, D84, D50, D51, cites `turing-1936`; `kleene-1952` |
 | <a id="claim-de"></a>de | concl-open | conclusion | stipulated | — |
 | <a id="claim-df"></a>df | concl-bits | conclusion | reasoned: closes on the reader's check of the argument | D70, D71, D81, D24, D103, D50, D45, cites `kleene-1952` |
 | <a id="claim-dg"></a>dg | ack-ai | acknowledgment | stipulated | — |
