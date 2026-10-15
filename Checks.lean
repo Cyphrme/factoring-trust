@@ -103,11 +103,12 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
 * authenticated data structure ↦ `Commitment`.
 * locality ↦ `LocalVector`, `localVector_iff`.
 * distance ↦ `Evidence.owedCount`, `Evidence.distance`.
-* entailed and presumed ↦ the mode a step declares,
+* entailed and presumed ↦ the step's kind,
   `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
   `Evidence.defeasiblePart`).
 * (grant) ↦ `Setting.Grant`; (power) ↦ `Setting.Runs`.
-* partition ↦ Equivocation's `tag` (`splitClaim`).
+* two views of the record ↦ the view maps `p₁ p₂` of `agreeClaim` and
+  `divergeClaim`.
 * attested ↦ `Evidence.Item.vouch`, `Evidence.Bucket.vouched`.
 * trust owed ↦ the conditions not met, ¬`Profile`.
 * *role*: a flagship's place in the argument, declared by `flagship_role`:
