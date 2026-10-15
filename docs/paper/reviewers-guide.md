@@ -26,7 +26,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-f"></a>f | abs-calculus | abstract | mechanized: closes on the reader's re-run | D164, D170 |
 | <a id="claim-g"></a>g | abs-thesis | abstract | reasoned: closes on the reader's check of the argument | D72, D40 |
 | <a id="claim-h"></a>h | intro-engage | I Introduction | cited | cites `tcsec-1985`; `rfc5914` |
-| <a id="claim-i"></a>i | model-thread | I Introduction | mechanized: closes on the reader's re-run | D1, D2, D3, D4, D5, D6, D93, D39, D30, cites `gilbert-lynch-2002`; `turing-1936` |
+| <a id="claim-i"></a>i | model-thread | I Introduction | mechanized: closes on the reader's re-run | D1, D2, D3, D4, D5, D6, D93, D39, D30, cites `gilbert-lynch-2002`; `arora-barak-2009` |
 | <a id="claim-j"></a>j | intro-impossibility | I Introduction | mechanized: closes on the reader's re-run | D93, D38, D94, D95, D96, D97 |
 | <a id="claim-k"></a>k | intro-identified | I Introduction | reasoned: closes on the reader's check of the argument | D93, D38, cites `gilbert-lynch-2002`; `rice-1953` |
 | <a id="claim-l"></a>l | intro-anchor | I Introduction | reasoned: closes on the reader's check of the argument | D93, D38, D94, D30, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
