@@ -95,8 +95,10 @@ local function Table(tbl)
 
   -- A little air between body rows, so a row whose cells wrap reads as
   -- one row: booktabs' \addlinespace after every body row but the last.
+  -- A table across both columns goes without: its rows are short, and
+  -- the space would be paid in both columns.
   local head, body = latex:match("^(.-\\midrule\\noalign{}\n)(.*)$")
-  if head then
+  if head and not tbl.classes:includes("wide-table") then
     body = body:gsub("\\\\\n", "\\\\ \\addlinespace[2pt]\n")
     body = body:gsub("\\\\ \\addlinespace%[2pt%]\n(\\bottomrule)", "\\\\\n%1")
     latex = head .. body
@@ -137,10 +139,14 @@ end
 
 -- Quarto wraps a captioned table in its own float node (FloatRefTarget)
 -- before this filter runs. The first pass marks the tables inside one,
--- so Table() above knows a floated table from one set in the text.
+-- so Table() above knows a floated table from one set in the text, and
+-- one across both columns (.column-page) from one in a column.
 local function mark_float(float)
   if float.type == "Table" and float.content and float.content.t == "Table" then
     float.content.classes:insert("float-table")
+    if float.classes and float.classes:includes("column-page") then
+      float.content.classes:insert("wide-table")
+    end
     return float
   end
 end

@@ -9,8 +9,18 @@
 
 % ─── Two-column overflow mitigation ──────────────────────────────
 \sloppy                              % permit looser word spacing
-\setlength{\emergencystretch}{3em}   % extra stretch before overflow
+% No emergency stretch: every paragraph is asked to set a line shorter
+% (_looseness-filter.lua), and with emergency stretch TeX would meet that
+% by setting a line far looser than the tolerance allows. Without it, a
+% paragraph that cannot lose a line within the tolerance keeps it.
+\setlength{\emergencystretch}{0pt}
 \allowdisplaybreaks                  % allow page breaks in display math
+
+% Space between a float and the text: IEEEtran's 1.55 lines (plus 0.2,
+% minus 0.4), set at 1.45 so the body ends on its twelfth page. The same
+% for floats across both columns.
+\setlength{\textfloatsep}{1.45\baselineskip plus 0.2\baselineskip minus 0.4\baselineskip}
+\setlength{\dbltextfloatsep}{\textfloatsep}
 
 
 % IEEEtran sets its own captions (Fig.~1. in \footnotesize; TABLE~I above
@@ -29,6 +39,13 @@
 \@namedef{ver@sidenotes.sty}{}
 \@namedef{ver@marginnote.sty}{}
 \makeatother
+
+% Code (a Lean name, a path) is set upright wherever it falls. IEEEtran
+% sets table captions in small caps, and \texttt there would keep the
+% shape and print a Lean name's lower case as small capitals, losing the
+% case it is searched by.
+\let\origtexttt\texttt
+\renewcommand{\texttt}[1]{\origtexttt{\upshape #1}}
 
 % Diagram support for the model figure. template.tex already loads tikz
 % and the calc/decorations/patterns libraries; these two are the ones it

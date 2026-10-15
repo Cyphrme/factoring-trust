@@ -2,7 +2,7 @@
 
 ## D.1 A running closure {.unnumbered}
 
-The running closure of @sec-evidence grows over four evidence records$\decl{Evidence.Worked.strip_grows}$:
+The running closure of @sec-evidence grows over four evidence records$\decl{Evidence.Worked.strip_grows}$.
 
 ::: {.content-visible when-format="pdf"}
 ```{=latex}
