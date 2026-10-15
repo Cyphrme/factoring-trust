@@ -7,15 +7,15 @@ selfverdict:
   threshold: "meets the provenance threshold under both policies"
   standing: "stands on its seeds under neither policy"
   machine:
-    given: 13
+    given: 14
     anonymous: 0
-    vouched: 143
+    vouched: 142
     closed: 0
   reader:
-    given: 13
+    given: 14
     anonymous: 0
     vouched: 14
-    closed: 129
+    closed: 128
 hypotheses:
   count: 58
   argued: 3

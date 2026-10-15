@@ -52,7 +52,7 @@ def claims : List (String × Grade) := [
   ("q-question", .given),  -- ab
   ("q-example", .given),  -- ac
   ("q-strata", .reasoned),  -- ad
-  ("q-collapse", .mechanized),  -- ae
+  ("q-collapse", .given),  -- ae
   ("q-params-example", .reasoned),  -- af
   ("q-admissible", .mechanized),  -- ag
   ("q-record-certifiable", .mechanized),  -- ah
@@ -197,10 +197,10 @@ theorem grades_readerAdmitting :
 /-- The paper's 156 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (13, 0, 143, 0)
+def machineTally : Nat × Nat × Nat × Nat := (14, 0, 142, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (13, 0, 14, 129)
+def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 128)
 
 /-- **The verdict on the paper at its commit**, over its 156 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the

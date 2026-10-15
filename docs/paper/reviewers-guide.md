@@ -48,7 +48,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-ab"></a>ab | q-question | III The question and its three parameters | stipulated | — |
 | <a id="claim-ac"></a>ac | q-example | III The question and its three parameters | stipulated | D122, D123, D147 |
 | <a id="claim-ad"></a>ad | q-strata | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D41, D46, D50 |
-| <a id="claim-ae"></a>ae | q-collapse | III The question and its three parameters | mechanized: closes on the reader's re-run | D258 |
+| <a id="claim-ae"></a>ae | q-collapse | III The question and its three parameters | stipulated | — |
 | <a id="claim-af"></a>af | q-params-example | III The question and its three parameters | reasoned: closes on the reader's check of the argument | D19 |
 | <a id="claim-ag"></a>ag | q-admissible | III The question and its three parameters | mechanized: closes on the reader's re-run | D18, D8, D20, D21, D10, D11, D23, D24, D25, D26, D9 |
 | <a id="claim-ah"></a>ah | q-record-certifiable | III The question and its three parameters | mechanized: closes on the reader's re-run | D27, D28 |
