@@ -15,9 +15,10 @@ three and the three faces are theorems; `verdictAt_forced` and
 `verdictAt_localOn` are corollaries (of `owes_iff_only_fails` and
 `verdictAt_iff_each_only`); `grant_needed` is a necessity witness.
 
-The model has three free settings, each with a trivial value: the context
-hidden or recorded, the stratum `S` or the oracle, the growth `G` or
-equality. At each of the eight settings, verification is exactly the
+The model has three parameters, each with a trivial value: the split (the
+context hidden or recorded), the power (the stratum `S` or the oracle), the
+reach (the growth `G` or equality). A setting is a choice of value for each,
+so there are eight. At each of the eight settings, verification is exactly the
 conjunction of the conditions whose coordinate is live there, and no failure
 of one condition is repaired by a change of another's coordinate
 (`non_crossing`, the representation theorem).
@@ -36,7 +37,7 @@ of one condition is repaired by a change of another's coordinate
 The module forces the three parties owed: each is the failure of
 verification at the setting that trivializes the other two coordinates
 (`owes_iff_only_fails`). It takes nothing new, its eight settings being the
-model's three free settings at their trivial values. Designs are read one
+model's three parameters at their trivial values. Designs are read one
 rank up (`Core.Maps.Design`): what a domain records beside the record
 reduces to the bare record over its designed record
 (`Core.Maps.DesignReduction`), and the design-indexed trust owed, `OwesUnder`,
@@ -75,14 +76,14 @@ the stratum the stratum computes `κ` and compares its values. No line reads
 an extension check; the deployed verifier, which does, is placed in the
 model by `deployed_instance` (`Core.Given.Deployed`).
 
-## The two faces
+## The context hidden and recorded
 
-* **The hidden face** reads `Certifiable` over the record alone. Its four
+* **The hidden side** reads `Certifiable` over the record alone. Its four
   lines take exactly five verdict patterns
   (`Effective.Profiles.hidden_patterns`): determination, then certifiability
   given the context or monotonicity, then both. Determination reappears on
   its oracle lines.
-* **The recorded face** reads `CertifiableGiven`. Through `owes_iff_only_fails`
+* **The recorded side** reads `CertifiableGiven`. Through `owes_iff_only_fails`
   each party owed is the failure of verification at the setting that
   trivializes the other two coordinates, so trust owed ranges over the
   complements of the eight profiles over determination, certifiability
@@ -130,11 +131,12 @@ Boolean rank is three.
 
 ## The faces of a failure
 
-A failure of one condition blocks verification at every setting where that
-condition's coordinate is live, whatever the other two coordinates are, and
-at any commitment function and reflexive reach (`determination_face`,
-`stratum_face`, `growth_face`). These are the three pick-two impossibilities
-as the cube's three directions: an undetermined claim has no verifier with
+A face is the four settings that ask one condition. A failure of that
+condition blocks verification at every setting of its face, whatever the
+other two coordinates are, and at any commitment function and reflexive
+reach (`determination_face`, `stratum_face`, `growth_face`). The cube has
+three directions, one face per condition, and the impossibilities at the
+faces are: an undetermined claim has no verifier with
 the context hidden, at any stratum, commitment or reflexive reach (the
 reading behind CAP); a claim not certifiable given the context has none at
 the stratum (the reading behind Rice's theorem); a claim that is not

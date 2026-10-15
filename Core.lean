@@ -29,8 +29,8 @@ next varies:
   verifies, and what a failure to verify is. The characterization, the
   collapse and its legs, and the representation, its faces, faithfulness and
   forcedness.
-* **The given** (`Core.Given`), the parameters: what the commitment function
-  and the growth must be for that answer to be exact. The first grant,
+* **The frame** (`Core.Given`), the commitment map and the growth: what they
+  must be for that answer to be exact. The first grant,
   cohesion, with Incompressibility; growth that erases nothing, with Erasure;
   the deployed commitment as the grant's form.
 * **The maps** (`Core.Maps`), the transport of the three bits: how the
@@ -64,8 +64,9 @@ The foundation, when a claim is enduring and what it owes when it is not:
   closed under `∨` (`Stratum.DecOr`), kept apart from `Stratum.Closed`
   since `Stratum` encodes pairs, not sums.
 * `Core.Foundation.Characterization` — determination from the record
-  (`Certifiable.determined`), the collapse (`Verifiable.collapse`) and its
-  three readings, the legs, the pullback (`verifiable_iff_pullback`),
+  (`Certifiable.determined`), `Verifiable.collapse` and its three readings,
+  the legs, the collapse itself, the paper's Theorem 5
+  (`verifiable_iff_pullback`),
   Write-once as its reading at the identity (`writeOnce_iff`), cohesion
   (`Cohesive`), the characterization (`verifiable_iff_certifiable_monotone`,
   `characterization_cohesive`) and its snapshot leg (`snapshot`), the anchor
@@ -85,15 +86,15 @@ The foundation, when a claim is enduring and what it owes when it is not:
   `localVector_iff`, `verdictVector_eq_live`); faithfulness, the verdicts
   and the profile determining each other (`verdicts_iff_profile`);
   forcedness (`verdictAt_forced`); Boolean rank three (`three_cover`,
-  `no_two_cover`, `three_cover_unique`); and the faces of a failure
-  (`determination_face`, `stratum_face`, `growth_face`).
+  `no_two_cover`, `three_cover_unique`); and the three faces, one per
+  condition (`determination_face`, `stratum_face`, `growth_face`).
 * `Core.Foundation.AtTheLog` — the log, and the running examples under the
   names the development cites (`present`, `contextClaim`, `absenceClaim`,
   `isTip`, `happened`).
 
-The given, what the commitment function and the growth must be:
+The frame, what the commitment map and the growth must be:
 * `Core.Given.Signature` — the component table: each component of the
-  model forced, absorbed, a setting, a clause of the problem, the first
+  model forced, absorbed, a parameter, a clause of the question, the first
   grant, or a clause of the verifier's running, with admissibility named
   there once.
 * `Core.Given.Cohesion` — the commitment function read off the verdicts at
@@ -130,8 +131,8 @@ The maps, the transport of the three bits:
   (`and_det_summary_injective`, `exact_not_rule`, Composition);
   `CertifiableOr` from verifier predicates closed under `∨`
   (`certifiableOr_of_decOr`).
-* `Core.Maps.Exits` — two repairs or trust owed (`repair_determination`,
-  `repair_monotone`, `repair_certifiable`); the best repairs; once, written
+* `Core.Maps.Exits` — two exits or trust owed (`repair_determination`,
+  `repair_monotone`, `repair_certifiable`); the best exits; once, written
   ◆ (`once`), the reflector onto the monotone claims, left adjoint to
   their inclusion (`once_least`); the conditions' stability under the four
   formers (`conditions_stable_formers`); the generating sets of a monotone

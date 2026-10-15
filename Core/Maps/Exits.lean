@@ -94,11 +94,12 @@ universe u
 
 variable {R X : Type} {S : Stratum.{u}}
 
-/-! ## Two repairs, or trust owed -/
+/-! ## Two exits, or trust owed -/
 
-/-- **The context direction.** With the context hidden, at any stratum,
-    commitment function and reflexive reach, a verified claim is determined.
-    So an undetermined claim is repaired only by recording the context or by a
+/-- **The determination face, as an exit.** With the context hidden, at any
+    stratum, commitment function and reflexive reach, a verified claim is
+    determined.
+    So an undetermined claim is exited only by recording the context or by a
     determined replacement claim. -/
 theorem repair_determination {φ : R → X → Prop} (hnd : ¬ Determined φ) {T : Stratum.{u}}
     {Comm : Type} (e : T.Enc Comm) (C : R → Comm) {reach : R → R → Prop}
@@ -106,9 +107,9 @@ theorem repair_determination {φ : R → X → Prop} (hnd : ¬ Determined φ) {T
     Determined φ' ∧ φ' ≠ φ :=
   ⟨h.determined hrefl, fun he => hnd (he ▸ h.determined hrefl)⟩
 
-/-- **The growth direction.** With the growth `G` kept, at any stratum and
-    commitment function, the context hidden or recorded, a verified claim is
-    monotone over `G`. -/
+/-- **The endurance face, as an exit.** With the growth `G` kept, at any
+    stratum and commitment function, the context hidden or recorded, a
+    verified claim is monotone over `G`. -/
 theorem repair_monotone {G : Growth R} {φ : R → X → Prop} (hnm : ¬ Monotone G φ)
     {T : Stratum.{u}} {Comm : Type} (e : T.Enc Comm) (C : R → Comm)
     {Comm' : Type} (e' : T.Enc Comm') (C' : R × X → Comm') (φ' : R → X → Prop) :
@@ -118,9 +119,10 @@ theorem repair_monotone {G : Growth R} {φ : R → X → Prop} (hnm : ¬ Monoton
    fun h => have hm := monotone_recorded_iff.mp h.monotone
      ⟨hm, fun he => hnm (he ▸ hm)⟩⟩
 
-/-- **The stratum direction.** With the stratum `S` kept, closed, at any
-    admissible commitment function and reflexive reach, the context hidden or
-    recorded, a verified claim is certifiable given the context. -/
+/-- **The certifiability face, as an exit.** With the stratum `S` kept,
+    closed, at any admissible commitment function and reflexive reach, the
+    context hidden or recorded, a verified claim is certifiable given the
+    context. -/
 theorem repair_certifiable (hS : S.Closed) {eR : S.Enc R} {eX : S.Enc X}
     {φ : R → X → Prop} (hng : ¬ CertifiableGiven S eR eX φ) (φ' : R → X → Prop) :
     (∀ {Comm : Type} (e : S.Enc Comm) (C : R → Comm) {reach : R → R → Prop},

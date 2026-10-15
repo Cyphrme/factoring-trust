@@ -40,11 +40,13 @@ window. What one opening costs is the opener's, abstract here as in
 ## Folds and widths overlap; neither contains the other
 
 "Two entries of `[0, b)` are equal" has width 2 (`twoPointEq_width`). It is
-not a fold: a fold summary that decides it on a window of width `2n` takes
-`2^n` values, by the fooling-set bound for disjointness (Kushilevitz and
-Nisan, *Communication Complexity*, 1997, ch. 1). In the other direction, the
-count over `[0, b)` is a fold of width `b`: any proper set of pinned positions
-leaves the count free. Neither of these two facts is mechanized. So the claims
+a fold only over a summary as large as the window (every fixed-window
+predicate is, `Log.WindowScheme`), and not a eusynoptic one: a fold summary
+that decides it on a window of width `2n` takes `2^n` values on `[0, n)`, by
+the fooling-set bound for disjointness (Arora and Barak, *Computational
+Complexity*, 2009, ch. 13). In the other direction, the count over `[0, b)`
+is a eusynoptic fold of width `b`: any proper set of pinned positions leaves
+the count free. Neither of these two facts is mechanized. So the claims
 with small certificates form a genus with two known constructions that
 overlap: folds over indexed entries (`Log.Indexed`), with folds over raw
 entries as their index-blind case, and bounded-width certificates (this

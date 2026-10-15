@@ -7,10 +7,12 @@ import Core.Foundation.Characterization
 the closure of growth (`Cohesive`, `verifiable_iff_pullback`,
 `mono_closure`, `discrete_star_iff`, all in
 `Core.Foundation.Characterization`) and certifiability at the oracle
-(`oracle_certifiable_iff`). What it contributes is the commitment function
-read as a parameter of the instance, by the verdicts it permits at the
-oracle: what the function must be for the characterization to hold, as a
-property of the function and not of the claim. Incompressibility
+(`oracle_certifiable_iff`). What it contributes is the commitment function, a
+component of the instance but not one of the three parameters (it moves no
+verdict among admissible maps, `verdictAt_commitment_invariant`), read by the
+verdicts it permits at the oracle: what the function must be for the
+characterization to hold, as a property of the function and not of the
+claim. Incompressibility
 (`binding_of_uniform_snapshot`) is a corollary of the kernel invariant's
 necessity half (`snapshot_kernel_necessity`) at the identity; the other
 results are theorems, and `Core.Given.AtTheLog` reads them at the log.

@@ -20,19 +20,21 @@ The module proves the parts in the order the dependencies run.
    reads only the record, so a claim it decides is determined. This is the
    one place it is stated; it holds at every stratum, with no closure and no
    commitment.
-2. **The collapse** (`Verifiable.collapse`): a verifiable claim is its own
+2. **The collapse's supporting form** (`Verifiable.collapse`): a verifiable
+   claim is its own
    verifier's acceptance read at the records, and that acceptance carries the
    claim along every reach. No closure is used. Its three readings are the
    legs, the necessity direction of the characterization: determined and
    monotone at every stratum (`Verifiable.determined`, `Verifiable.monotone`),
    certifiable where the stratum is closed and computes the commitment
    function (`Verifiable.certifiable`). Neither grant enters them.
-3. **The pullback** (`verifiable_iff_pullback`): over any commitment
+3. **The collapse** (`verifiable_iff_pullback`, the paper's Theorem 5):
+   over any commitment
    function and along any growth, a claim verifies exactly when it is
    monotone and is read off the committed value by a claim certifiable from
    the commitment alone. Its verifier (`verifiable_of_pullback`) is the
    certifiable claim's own checker; no closure and no extension check enters.
-4. **Write-once** (`writeOnce_iff`), a corollary of the pullback: at the
+4. **Write-once** (`writeOnce_iff`), a corollary of the collapse: at the
    identity commitment function (`pullback_id_iff`), a check made once, when
    the record is admitted, keeps the claim at every later record exactly
    when the claim is certifiable and monotone. It holds at every stratum,

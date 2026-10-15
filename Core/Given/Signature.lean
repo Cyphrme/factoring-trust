@@ -11,9 +11,9 @@ problem's statement, and contributes no theorem of its own: the rest of the
 given asks what the commitment function and the growth must be for the
 answer to hold, and this table says, component by component, why each is
 there. It shows that the model has no other free choice: every component is
-forced by a theorem, absorbed into another, one of three free settings, a
-clause of stating the problem, the first grant, or a clause of the
-verifier's running; one premise more serves only the results about
+forced by a theorem, absorbed into another, one of the three parameters (the
+split, the power, the reach), a clause of the question, the first grant, or a
+clause of the verifier's running; one premise more serves only the results about
 disjunction, and the extension check belongs to the deployed instance, not
 to the model. Beside the model, some secondary results are stated over a
 narrower growth, and the existence results need a domain rich enough to
@@ -25,17 +25,17 @@ component.
 | Component | Kind | Why |
 |:--|:--|:--|
 | The claim `φ : R → X → Prop` | input | Arbitrary: what is asked, not a choice of the model. |
-| The split into the record and the context | forced that it exists; where it falls is a setting | A verifier's verdict factors through what it holds, the record (`Verifiable.collapse`), and a claim it decides is determined (`Certifiable.determined`). Where the split falls is the context type's setting, below. |
+| The split into the record and the context | forced that it exists; where it falls is a parameter, the split | A verifier's verdict factors through what it holds, the record (`Verifiable.collapse`), and a claim it decides is determined (`Certifiable.determined`). Where the split falls is the context type's parameter, below. |
 | Binding of a commitment, the injectivity of its function | forced, for a preorder exactly where growth is antisymmetric; in general exactly where growth separates records by their neighbourhoods | `binding_iff_antisymm` and `binding_iff_nbhd_separates` (`Core.Given.Deployed`): records a commitment identifies have the same growth neighbourhoods (`ker_nbhd`), and the neighbourhood quotient is itself a commitment (`nbhdCommitment`); for a preorder, neighbourhood equivalence is mutual growth (`nbhdEq_iff_mutual`). Separation is strictly weaker than antisymmetry (`triadGrowth_not_antisymm`, `every_commitment_binds`). At the log, `prefix_commitment_binds` (`Core.Given.AtTheLog`). |
 | The commitment function | absorbed | The verdict reads it only through the grant (`verifiable_iff_pullback`, `oracle_cohesive_iff`), and two functions that meet a setting's premises give every claim the same verdict there (`verdictAt_commitment_invariant`). A commitment's function identifies only records with the same growth neighbourhoods (`ker_nbhd`); for a preorder, records that grow into each other (`Commitment.ker'`). |
 | What a domain records | absorbed | Every design is the bare record over its designed record (`Core.Maps.DesignReduction`). |
-| The context type `X` | setting | What the verifier cannot see. Where it has one value, determination is vacuous (`subsingleton_context_trivializes`). |
-| The growth relation | setting | Whether and how the record changes: any reflexive relation, transitive or not. |
-| The stratum `S`, with its encodings | setting | What the verifier can compute; the oracle is its trivial value. |
-| Reflexivity of growth | problem | Deciding a claim about the record covers the committed record itself. |
+| The context type `X` | parameter (the split) | What the verifier cannot see. Where it has one value, determination is vacuous (`subsingleton_context_trivializes`). |
+| The growth relation | parameter (the reach) | Whether and how the record changes: any reflexive relation, transitive or not. |
+| The stratum `S`, with its encodings | parameter (the power) | What the verifier can compute; the oracle is its trivial value. |
+| Reflexivity of growth | question | Deciding a claim about the record covers the committed record itself. |
 | Cohesion of the commitment function along the reach | grant | The first grant: records the commitment function identifies are joined by the closure of growth (`Cohesive`). It is necessary at the oracle (`oracle_cohesive_iff`) and binding at equality (`cohesive_discrete_iff_binding`). |
 | The extension check | deployed instance | Read only by the deployed verifier, never by a verdict (`verifiable_iff_pullback`). An extension check exact for the growth exists exactly when the commitment function identifies only neighbourhood-equivalent records (`commitment_iff_ker_nbhd`), and it supplies the grant (`Commitment.cohesive`, `deployed_instance`). |
-| Offline, deterministic, error-free acceptance, sound against every certificate | problem | That is what "an offline verifier decides" means (`Scheme`). |
+| Offline, deterministic, error-free acceptance, sound against every certificate | question | That is what "an offline verifier decides" means (`Scheme`). |
 | Injectivity of the commitment function on the equality lines (`hbind`) | grant | The first grant read at the discrete growth (`cohesive_discrete_iff_binding`). |
 | Decided equality on commitments (`hEq`), on contexts (`hEqX`), on designed values | the verifier runs | The stratum compares the committed values a verifier reads (`Setting.Runs`): the commitment function's, the recorded one's from its two parts (`Stratum.Closed.dec_eq_prod`), the designed record's. |
 | Certifiability closed under disjunction (`CertifiableOr`) | premise of the `∨` results | Used only by the results about `∨` (`Profile.Holds.or`). `Stratum` encodes pairs and not sums, so `Stratum.Closed` does not give it. |
@@ -71,8 +71,8 @@ what growth erases and the lift (`Core.Maps.Image`), read records as
 lists of entries (`Record`). Those are the places a general result reads the
 record's shape, and they read only its entries.
 
-**Necessity.** Each premise of the model is needed: dropping the context,
-permanence or checkability lets a claim that owes trust read as verified,
+**Necessity.** Each parameter of the model is needed: dropping the split,
+the reach or the power lets a claim that owes trust read as verified,
 shown at the computable stratum over the log
 (`Effective.Profiles.each_parameter_moves`). Each profile of the three
 conditions occurs, so the three vary independently

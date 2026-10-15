@@ -8,7 +8,8 @@ import Evidence.Accounting
 contributes the arithmetic of the open surface: the grades cut it into the
 seeds, the stages of the witness that are named but unchecked, and the
 parts whose witness is unnamed, and both thresholds are equations on those
-cuts. It adds no condition of the model; it is the figure's bookkeeping.
+cuts. It adds no condition of the model; it is the bookkeeping of the
+evidence trace (`Evidence.Trace`).
 
 The open surface splits three ways by `classify`'s own cascade, giving its
 three named parts and its two boundary marks as
@@ -141,7 +142,7 @@ theorem openSurface_partition_disjoint_vouched_anonymous (wellFormed : Payload â
   rw [h1.2] at h2
   exact absurd h2.2 (by decide)
 
-/-- The size identity the figure draws: the surface's number of distinct
+/-- The size identity of the partition: the surface's number of distinct
     parts is the sum of its three named parts' numbers of distinct parts,
     `|Î£| = |G| + |V| + |A|`. Deduplication commutes with each part's filter
     (`nub_filter`), so the three parts of the deduplicated surface are the
@@ -164,7 +165,7 @@ theorem openSurface_partition_card [DecidableEq Payload] (wellFormed : Payload â
 /-- **`openSurface_partition`**: the surface is partitioned by its three
     named parts â€” every member falls into exactly one (cover and pairwise
     disjointness) and the sizes, as distinct counts, add up (the identity
-    the figure draws). The cuts are the declared seeds, then establishment:
+    of the partition). The cuts are the declared seeds, then establishment:
     of the members that are not seeds, the vouched part is the established
     one and the anonymous part the rest (`vouched_iff`). Bundles
     `openSurface_partition_cover`, the three `openSurface_partition_disjoint_*`

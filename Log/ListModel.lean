@@ -23,7 +23,7 @@ there:
   (`characterization_oracle`), a snapshot scheme iff it is determined
   (`non_crossing_hidden_oracle_eq`, over the binding prefix growth forces,
   `prefix_cohesive_iff_binding`), and for a determined claim endurance is
-  monotonicity (`endurance_iff_monotone`, EALM);
+  monotonicity (`endurance_iff_monotone`, the case of EON at the log);
 * the pick-two impossibilities at the log: a claim the record does not
   determine has no snapshot scheme (`determination_gate`, the CAP reading of
   the determination face), and a claim that is not monotone has no enduring
