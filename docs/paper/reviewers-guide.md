@@ -161,19 +161,20 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-ek"></a>ek | laws-cover | appendix B | mechanized: closes on the reader's re-run | D282, D82, D33, D283, D284, D181, D182, D183, D184, D275, D276, D277 |
 | <a id="claim-el"></a>el | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D285, D286, D325, D326, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
 | <a id="claim-em"></a>em | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D6, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
-| <a id="claim-en"></a>en | log-width-credit | appendix C | cited | D287, cites `buhrman-dewolf-2002` |
-| <a id="claim-eo"></a>eo | log-width | appendix C | mechanized: closes on the reader's re-run | D290, D287, D288, D289, D292, D291, D297 |
-| <a id="claim-ep"></a>ep | log-summaries | appendix C | mechanized: closes on the reader's re-run | D293, D373, D139, D294, D295, D141, D296, cites `gray-data-cube-1997` |
-| <a id="claim-eq"></a>eq | log-members | appendix C | reasoned: closes on the reader's check of the argument | D295, D141 |
-| <a id="claim-er"></a>er | log-separation | appendix C | cited | D297, cites `arora-barak-2009` |
-| <a id="claim-es"></a>es | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
-| <a id="claim-et"></a>et | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D298, D299, D300 |
-| <a id="claim-eu"></a>eu | log-generators | appendix C | mechanized: closes on the reader's re-run | D301, D302, D120 |
-| <a id="claim-ev"></a>ev | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D303, D304, D305, D306, D226, D374, cites `caminada-amgoud-2007` |
-| <a id="claim-ew"></a>ew | ev-details | appendix D | mechanized: closes on the reader's re-run | D307, D308 |
-| <a id="claim-ex"></a>ex | ev-neither | appendix D | mechanized: closes on the reader's re-run | D310, D309, D274 |
-| <a id="claim-ey"></a>ey | ev-faults | appendix D | mechanized: closes on the reader's re-run | D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322, D323 |
-| <a id="claim-ez"></a>ez | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D324, D377 |
+| <a id="claim-en"></a>en | laws-mixed | appendix B | reasoned: closes on the reader's check of the argument | D57, D331, D6 |
+| <a id="claim-eo"></a>eo | log-width-credit | appendix C | cited | D287, cites `buhrman-dewolf-2002` |
+| <a id="claim-ep"></a>ep | log-width | appendix C | mechanized: closes on the reader's re-run | D290, D287, D288, D289, D292, D291, D297 |
+| <a id="claim-eq"></a>eq | log-summaries | appendix C | mechanized: closes on the reader's re-run | D293, D373, D139, D294, D295, D141, D296, cites `gray-data-cube-1997` |
+| <a id="claim-er"></a>er | log-members | appendix C | reasoned: closes on the reader's check of the argument | D295, D141 |
+| <a id="claim-es"></a>es | log-separation | appendix C | cited | D297, cites `arora-barak-2009` |
+| <a id="claim-et"></a>et | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-eu"></a>eu | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D298, D299, D300 |
+| <a id="claim-ev"></a>ev | log-generators | appendix C | mechanized: closes on the reader's re-run | D301, D302, D120 |
+| <a id="claim-ew"></a>ew | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D303, D304, D305, D306, D226, D374, cites `caminada-amgoud-2007` |
+| <a id="claim-ex"></a>ex | ev-details | appendix D | mechanized: closes on the reader's re-run | D307, D308 |
+| <a id="claim-ey"></a>ey | ev-neither | appendix D | mechanized: closes on the reader's re-run | D310, D309, D274 |
+| <a id="claim-ez"></a>ez | ev-faults | appendix D | mechanized: closes on the reader's re-run | D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322, D323 |
+| <a id="claim-fa"></a>fa | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D324, D377 |
 
 ## Declarations
 
@@ -420,9 +421,9 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D237"></a>D237 | The laws, by rank, with the declarations that state each and what each is a corollary of. | `Checks.Laws.laws` | [`Checks/Laws.lean:225`](../../Checks/Laws.lean#L225) |
 | <a id="D238"></a>D238 | The paper: one derived node, numbered `0`, whose inputs are its claims. | `Evidence.Grades.paper` | [`Evidence/Grades.lean:136`](../../Evidence/Grades.lean#L136) |
 | <a id="D239"></a>D239 | All the evidence the paper's claims carry. | `Evidence.Grades.evidence` | [`Evidence/Grades.lean:140`](../../Evidence/Grades.lean#L140) |
-| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:186`](../../Evidence/SelfInstance.lean#L186) |
-| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:193`](../../Evidence/SelfInstance.lean#L193) |
-| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 156 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:213`](../../Evidence/SelfInstance.lean#L213) |
+| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:187`](../../Evidence/SelfInstance.lean#L187) |
+| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:194`](../../Evidence/SelfInstance.lean#L194) |
+| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 157 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:214`](../../Evidence/SelfInstance.lean#L214) |
 | <a id="D243"></a>D243 | **The semantic form of Gödel's first incompleteness theorem, at the voucher's face.** No sound computable proof system proves every true divergence claim: some entry names a program that never halts, and no proof of it exists. | `Effective.NonCertifiable.no_sound_complete_prover` | [`Effective/NonCertifiable.lean:288`](../../Effective/NonCertifiable.lean#L288) |
 | <a id="D244"></a>D244 | The collision-extraction reduction: replaying the snapshot `(w, t)` witness/checker verifier against an arbitrary (not-assumed-binding) `Cw`, an accepting `(w', t)` against target `target` either exhibits a genuine witness for `target` itself (`w' = target`) or a `Cw`-collision between `w'` and `target`. | `Factoring.collision_extraction_reduction` | [`Core/Given/Deployed.lean:359`](../../Core/Given/Deployed.lean#L359) |
 | <a id="D245"></a>D245 | Extension soundness up to a collision, for an **arbitrary** `Cw`, with no cryptographic hypothesis. | `Factoring.preimageVC_soundness_up_to_collision` | [`Core/Given/Deployed.lean:397`](../../Core/Given/Deployed.lean#L397) |

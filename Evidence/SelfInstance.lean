@@ -165,19 +165,20 @@ def claims : List (String × Grade) := [
   ("laws-cover", .mechanized),  -- ek
   ("laws-table", .mechanized),  -- el
   ("laws-readings", .reasoned),  -- em
-  ("log-width-credit", .vouched),  -- en
-  ("log-width", .mechanized),  -- eo
-  ("log-summaries", .mechanized),  -- ep
-  ("log-members", .reasoned),  -- eq
-  ("log-separation", .vouched),  -- er
-  ("log-boundary-credit", .mechanized),  -- es
-  ("log-boundary-readings", .mechanized),  -- et
-  ("log-generators", .mechanized),  -- eu
-  ("ev-running", .mechanized),  -- ev
-  ("ev-details", .mechanized),  -- ew
-  ("ev-neither", .mechanized),  -- ex
-  ("ev-faults", .mechanized),  -- ey
-  ("prac-trace", .mechanized)  -- ez
+  ("laws-mixed", .reasoned),  -- en
+  ("log-width-credit", .vouched),  -- eo
+  ("log-width", .mechanized),  -- ep
+  ("log-summaries", .mechanized),  -- eq
+  ("log-members", .reasoned),  -- er
+  ("log-separation", .vouched),  -- es
+  ("log-boundary-credit", .mechanized),  -- et
+  ("log-boundary-readings", .mechanized),  -- eu
+  ("log-generators", .mechanized),  -- ev
+  ("ev-running", .mechanized),  -- ew
+  ("ev-details", .mechanized),  -- ex
+  ("ev-neither", .mechanized),  -- ey
+  ("ev-faults", .mechanized),  -- ez
+  ("prac-trace", .mechanized)  -- fa
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -194,15 +195,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 156 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 157 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (14, 0, 142, 0)
+def machineTally : Nat × Nat × Nat × Nat := (14, 0, 143, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 128)
+def readerTally : Nat × Nat × Nat × Nat := (14, 0, 14, 129)
 
-/-- **The verdict on the paper at its commit**, over its 156 claims:
+/-- **The verdict on the paper at its commit**, over its 157 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their
