@@ -204,11 +204,13 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   verifier: its extension check lets the claim be checked at an earlier
   record, which is incrementality, not succinctness.
 * *the legs*: the necessity direction of the characterization, one leg per
-  condition, named as the paper's Corollary 6 names them: the Determination
+  condition, named as the paper's Corollary 6 names them: the determination
   leg (an enduring claim is determined, `Verifiable.determined`), the
-  Certifiability leg (certifiable where the stratum is closed and computes
-  the commitment function, `Verifiable.certifiable`) and the Endurance leg
-  (monotone, `Verifiable.monotone`), each read off `Verifiable.collapse`.
+  certifiability leg (certifiable where the stratum is closed and computes
+  the commitment function, `Verifiable.certifiable`) and the monotonicity
+  leg (monotone, `Verifiable.monotone`), each read off
+  `Verifiable.collapse`. Endurance is the name of a law, whose declaration
+  is the monotonicity leg (`Checks.Laws`).
   Neither grant enters them.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.

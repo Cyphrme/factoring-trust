@@ -66,7 +66,7 @@ theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 /-- The inclusion growth: fact bases grow by inclusion. -/
 def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
 
-/-- **The step CALM's monotonicity direction shares with the Endurance
+/-- **The step CALM's monotonicity direction shares with the monotonicity
     leg.** Ameloot, Neven and Van den Bussche's proof (Theorem 5.8) that a
     query computed by a coordination-free program is monotone is
     `Verifiable.monotone` over inclusion, applied to two facts of their
