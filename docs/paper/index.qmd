@@ -76,6 +76,21 @@ date: 2026-07-24
 
 {{< include _11-conclusion.qmd >}}
 
+::: {.content-visible when-format="pdf"}
+```{=latex}
+% The body ends here. The acknowledgment on the use of AI, the
+% references and the appendices, which the call for papers does not
+% count toward the page limit, follow under a full-width line saying so.
+% A full-width line can only head a page, so \twocolumn[...] starts one;
+% the body already ends at p.12's foot, so nothing moves.
+\twocolumn[{\centering
+  \rule{\textwidth}{0.4pt}\par\vspace{4pt}
+  End of the paper body (pp.~1--12). Not counted toward the page limit, per the call for papers:\\
+  the acknowledgment on the use of AI, the references, and the appendices.\par\vspace{2pt}
+  \rule{\textwidth}{0.4pt}\par\vspace{12pt}}]
+```
+:::
+
 {{< include _12-acknowledgment.qmd >}}
 
 {{< include _A-foundation.qmd >}}
