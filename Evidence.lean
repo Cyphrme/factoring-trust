@@ -24,7 +24,7 @@ import Evidence.BoundedSound
 structures, the models in which the lower ranks are read. It reads the
 foundation (the model; the characterization,
 `Factoring.verifiable_iff_certifiable_monotone`; the representation and its
-determination face), the given (inclusion growth erases nothing, and
+determination face), the frame (inclusion growth erases nothing, and
 cohesion of the identity), the maps (the formers and the calculus,
 `Factoring.Term`, and Write-once's admission readings) and the log's
 calculus (`Log.Calculus.foldHost`, `Log.Calculus.full_endures`). It

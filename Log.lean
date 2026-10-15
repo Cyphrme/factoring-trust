@@ -29,7 +29,7 @@ not give.
   the representation at the oracle (`Factoring.non_crossing_hidden_oracle_G`,
   `Factoring.non_crossing_hidden_oracle_eq`) and the faces
   (`Factoring.determination_face`, `Factoring.growth_face`).
-* From the given it reads that, at the prefix growth, cohesion of a
+* From the frame it reads that, at the prefix growth, cohesion of a
   commitment function is binding (`Factoring.prefix_cohesive_iff_binding`,
   `Factoring.prefix_commitment_binds`) and that appending erases nothing
   (`Factoring.prefix_erases_nothing`, Erasure).
@@ -40,7 +40,7 @@ not give.
 
 On the three bits the log adds no law of its own. Its results here are the
 ranks below read at the prefix growth, or realized there: the
-characterization and the pick-two impossibilities at the oracle
+characterization and the impossibilities at the faces, at the oracle
 (`Log.ListModel`); the witness claims that realize the undetermined profiles
 (`Log.Witnesses`); two views of one history, where the faces and the
 characterization are read at agreement and divergence (`Log.Equivocation`);
@@ -121,9 +121,9 @@ The verdict side:
 * `Log.Equivocation` — two views of one history: consistency, the lone
   view's undetermined agreement, disagreement monotone and permanent, and
   the tag-split claim at the log.
-* `Log.ListModel` — the characterization at the oracle, the pick-two
-  impossibilities and the repairs at the log, the identity commitment and
-  the decision procedures for the prefix order.
+* `Log.ListModel` — the characterization at the oracle, the
+  impossibilities at the faces and the exits at the log, the identity
+  commitment and the decision procedures for the prefix order.
 * `Log.Witnesses` — witness claims for the undetermined profiles.
 * `Log.Fold` — the fold monoid, the fold over the record and over a window.
 * `Log.QueryProof` — the prefix-range query and its refutation and currency

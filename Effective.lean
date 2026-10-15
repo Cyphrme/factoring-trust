@@ -61,7 +61,7 @@ the voucher's. The modules, by what each contributes:
   the halting problem, with the Gödel-shaped limit of any computable proof
   system (`no_sound_complete_prover`).
 * **No structural part can be dropped** (`Effective.Necessity`): dropping
-  the growth, the verifier's bound or the context makes some claim read as
+  the reach, the power or the split makes some claim read as
   verified that the full model leaves to a watcher, a voucher or a witness,
   at any nonempty context or any context with two values.
 * **The calculus's image** (`Effective.Language`): a deep-embedded language
@@ -78,9 +78,9 @@ the voucher's. The modules, by what each contributes:
   of a claim certifiable from the record, at the log and at the evidence
   record; and an enduring determined claim is one whose context slices are
   open in the upper-set topology.
-* **The voucher's repair** (`Effective.Pins`, `Effective.NoBestRepair`): the
-  record pin repairs certifiability anchor by anchor and not uniformly, and
-  certifiability has no best repair from either side, as a theorem
+* **The voucher's exit** (`Effective.Pins`, `Effective.NoBestRepair`): the
+  record pin exits certifiability's failure anchor by anchor and not
+  uniformly, and certifiability has no best exit from either side, as a theorem
   about the stratum. Certifiable claims are not closed under countable
   intersection (`Effective.NoBestRepair.iInter_member_not_certifiable`), as
   monotone claims are under every intersection.
