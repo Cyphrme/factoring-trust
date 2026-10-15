@@ -15,11 +15,12 @@ is **enduring**, that is, it verifies for good, when acceptance at a record's
 commitment forces it at every record the record grows into.
 
 **What the model takes as given, and what it forces.** It takes the three
-settings as given: the context type `X` (what the verifier cannot see), the
-growth relation (whether and how the record changes), and the stratum `S`
-(what the verifier can compute). It forces one component: the split of the
-world into the record the verifier holds and a context it does not, by
-`Certifiable.determined` and the collapse (`Verifiable.collapse`). The
+parameters as given: the split (the context type `X`, what the verifier
+cannot see), the reach (the growth relation, whether and how the record
+changes), and the power (the stratum `S`, what the verifier can compute). It
+forces one component: the split of the world into the record the verifier
+holds and a context it does not, by `Certifiable.determined` and
+`Verifiable.collapse`. The
 other components are forced or absorbed in `Core.Given.Signature`, which
 also names, once, what the characterization's sufficiency asks: the first
 grant, that the commitment function is cohesive along the reach, and that

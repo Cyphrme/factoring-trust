@@ -9,9 +9,10 @@ import Core.Foundation.Representation
 context hidden: the hidden line of the representation theorem along the
 growth (`non_crossing_hidden_oracle_G`), which makes a claim enduring
 exactly when it is determined and monotone, and the closure of growth
-(`Growth.star`, `mono_closure`). It contributes the growth as the second
-parameter of the instance, by the claims it lets endure: what monotonicity
-sees of a growth is its closure as an order (`enduring_le_iff_star_le`), and
+(`Growth.star`, `mono_closure`). It contributes the growth, a component of the
+instance that the reach parameter ranges over, by the claims it lets endure:
+what monotonicity sees of a growth is its closure as an order
+(`enduring_le_iff_star_le`), and
 Erasure, that presence endures exactly when growth erases nothing, is that
 order invariant's instance at inclusion growth, a corollary registered in
 `Checks.Laws` (`presence_endures_iff_erases_nothing`). The necessity half
@@ -65,7 +66,7 @@ theorem incl_refl (w : Record Entry) : Incl w w := fun _ he => he
 /-- The inclusion growth: fact bases grow by inclusion. -/
 def inclGrowth (Entry : Type) : Growth (Record Entry) := ⟨Incl, incl_refl⟩
 
-/-- **The step CALM's monotonicity direction shares with the monotonicity
+/-- **The step CALM's monotonicity direction shares with the Endurance
     leg.** Ameloot, Neven and Van den Bussche's proof (Theorem 5.8) that a
     query computed by a coordination-free program is monotone is
     `Verifiable.monotone` over inclusion, applied to two facts of their

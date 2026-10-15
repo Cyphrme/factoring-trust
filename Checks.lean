@@ -38,12 +38,13 @@ walking the reading order meets the theory as a mathematician would write it.
    the characterization with its collapse and legs, and the representation:
    trust owed, the eight settings, faithfulness, locality, rank three and the
    faces.
-2. **The given, the parameters.** What must the commitment function and the
-   growth be for that answer to be exact? `Core.Given`, opening with the
+2. **The frame, the commitment map and the growth.** What must they be for
+   that answer to be exact? `Core.Given`, opening with the
    component table (`Core.Given.Signature`): each component of the model is
-   forced, absorbed, one of the three settings, a clause of the problem, the
-   first grant, cohesion of the commitment function along the reach, or a
-   clause of the verifier's running; one premise more serves only
+   forced, absorbed, one of the three parameters (the split, the power, the
+   reach), a clause of the question, the first grant, cohesion of the
+   commitment function along the reach, or a clause of the verifier's
+   running; one premise more serves only
    disjunction, and the extension check belongs to the deployed instance.
    Cohesion with Incompressibility, growth that erases nothing with Erasure,
    and the deployed commitment.
@@ -84,7 +85,8 @@ when the import closure is not the foundation.
 
 ## Names
 
-One entry per word the paper uses, with the Lean it names. Names are in
+An entry for each of the paper's words that names a Lean declaration, with
+the Lean it names; words the paper uses only in prose have none. Names are in
 `Factoring` unless qualified.
 
 * *rank*, *the frame*: the order the development is read in (`Checks.Tags`).
@@ -107,6 +109,20 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
   `Evidence.defeasiblePart`).
 * (grant) ↦ `Setting.Grant`; (power) ↦ `Setting.Runs`.
+* the split, the power, the reach: the three parameters ↦ the hidden bit
+  (where the context type `X` falls), the stratum bit (the stratum `S` or
+  the oracle) and the growth bit (the growth relation or equality) of
+  `Setting`.
+* setting ↦ `Setting`, a choice of value for each parameter, eight in all.
+* face ↦ `determination_face`, `stratum_face`, `growth_face`: the four
+  settings that ask one condition.
+* exit ↦ `repair_determination`, `repair_certifiable`, `repair_monotone`;
+  the best exits ↦ `Effective.NoBestRepair`.
+* collapse ↦ `verifiable_iff_pullback` (Theorem 5), supported by
+  `Verifiable.collapse`.
+* eusynoptic ↦ a window query whose answers compose and whose distinct
+  answers at a window of width `w` are bounded polynomially in `log w`
+  times the digest length (`Log.Window.FoldBounded`).
 * two views of the record ↦ the view maps `p₁ p₂` of `agreeClaim` and
   `divergeClaim`.
 * attested ↦ `Evidence.Item.vouch`, `Evidence.Bucket.vouched`.
@@ -142,11 +158,13 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   without the extension check's soundness, the deployed verifier's
   characterization holds over the relation the check certifies
   (`certifiedGrowth`).
-* *the pullback*: `verifiable_iff_pullback`, along any reach and over any
-  commitment function, a claim verifies exactly when it is monotone and the
-  pullback along the commitment function of a claim over bare commitments
-  that is certifiable from the commitment alone. The verifier it builds is
-  the pullback verifier (`verifiable_of_pullback`), the characterization's
+* *the collapse*: the paper's Theorem 5, `verifiable_iff_pullback`, along
+  any reach and over any commitment function, a claim verifies exactly when
+  it is monotone and the pullback along the commitment function of a claim
+  over bare commitments that is certifiable from the commitment alone.
+  `Verifiable.collapse` is its supporting form, a verifier's acceptance read
+  at the record's commitment. The verifier the collapse builds is the
+  pullback verifier (`verifiable_of_pullback`), the characterization's
   sufficiency over a commitment function.
 * *cohesion*: `Cohesive`, records the commitment function identifies are
   joined by the closure of growth (`Growth.star`). It is what the verdict
@@ -186,11 +204,12 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   verifier: its extension check lets the claim be checked at an earlier
   record, which is incrementality, not succinctness.
 * *the legs*: the necessity direction of the characterization, one leg per
-  condition: an enduring claim is determined, certifiable where the stratum
-  is closed and computes the commitment function, and monotone
-  (`Verifiable.determined`,
-  `Verifiable.certifiable`, `Verifiable.monotone`, collapsed from
-  `Verifiable.collapse`). Neither grant enters them.
+  condition, named as the paper's Corollary 6 names them: the Determination
+  leg (an enduring claim is determined, `Verifiable.determined`), the
+  Certifiability leg (certifiable where the stratum is closed and computes
+  the commitment function, `Verifiable.certifiable`) and the Endurance leg
+  (monotone, `Verifiable.monotone`), each read off `Verifiable.collapse`.
+  Neither grant enters them.
 * *factor*: `Factor`, the three conditions as an index, `determination`,
   `certifiability` and `monotonicity`.
 * *certifiable from the record*, *certifiable given the context*: the
@@ -216,10 +235,11 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   at a setting and fails; verification is its absence
   (`verdictAt_iff_nothing_owed`), and verifying at a setting is verifying at
   each of its live single-condition settings (`verdictAt_iff_each_only`).
-* *repair*: the two ways a failure is undone, changing the failing
+* *exit*: the two ways a failure is undone, changing the failing
   condition's coordinate or changing the claim into that condition's class
-  (`repair_determination`, `repair_certifiable`, `repair_monotone`); short
-  of a repair, the trust is owed.
+  (the Lean's `repair_determination`, `repair_certifiable`,
+  `repair_monotone`); short of an exit, the trust is owed. The best exits
+  are Proposition 22 (`Effective.NoBestRepair`).
 * *the bare record*: the record read with no design, to which every design
   reduces (`Core.Maps.DesignReduction`).
 * *once*, written ◆: `Factoring.once`, "has held": true now exactly when
@@ -248,10 +268,11 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   owed whose condition is live there (`verdictAt_iff_nothing_owed`), and the
   commitment function is no fourth parameter at any setting
   (`verdictAt_commitment_invariant`). Its eight lines are the
-  observer's settings: the context hidden or recorded, the stratum or the
-  oracle, the growth or equality. Its three directions (each a parallel
-  class of four edges) are the pick-two impossibilities
-  (`determination_face`, `stratum_face`, `growth_face`).
+  eight settings, a choice per parameter: the split (the context hidden or
+  recorded), the power (the stratum or the oracle), the reach (the growth or
+  equality). Its three faces, each the four settings asking one condition,
+  carry the impossibilities (`determination_face`, `stratum_face`,
+  `growth_face`).
 * *the law of the cube*: `LocalVector`, a vector of verdicts over the eight
   settings is local when its value at each setting is the meet of its
   values at that setting's live single-condition settings, the empty meet
@@ -303,8 +324,9 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   offline, now), at growth (`growth_face`, at the log
   `Log.eon_trilemma_impossibility`), is the paper's own result, Theorem 20;
   only its instances, such as revocation, are known.
-* *EALM*: the paper's endurance corollary at the log, for a determined claim
-  endurance is monotonicity (`Log.endurance_iff_monotone`).
+* *endurance at the log*: for a determined claim endurance is monotonicity
+  (`Log.endurance_iff_monotone`), the case of EON at the log; the Lean
+  alone calls it EALM.
 * *verifier*: the Lean's `Scheme`, a verifier with its certificate type, its
   membership in the stratum and its completeness. `Verifiable` is the
   existence of one sound along a relation; ⊢ and ⊢⁺ are soundness along
@@ -469,7 +491,7 @@ no law the result does not.
   * Write-once: `writeOnce_iff`, `writeOnce_sorts_admission`, `kept_iff`; a
     corollary of the collapse, `verifiable_iff_pullback`, at the identity
     commitment function.
-* At the given:
+* At the frame:
   * Incompressibility: `binding_of_uniform_snapshot`,
     `prefix_commitment_binds`, `cohesive_discrete_iff_binding`,
     `prefix_cohesive_iff_binding`; a corollary of
@@ -579,7 +601,7 @@ it. Some secondary results are stated over a narrower growth
 enough to exhibit them (two contexts, an alphabet that names programs). The
 component table (`Core.Given.Signature`) classifies each hypothesis the
 pinned statements carry. The pins follow the ranks, each rank's modules in
-reading order: the foundation, the given, the maps, and the three
+reading order: the foundation, the frame, the maps, and the three
 structures. -/
 
 /-! ### The foundation (rank 0): when is a claim enduring?
@@ -1407,7 +1429,7 @@ info: 'Factoring.absenceClaim_not_monotone' depends on axioms: [propext]
 #guard_msgs (whitespace := lax) in
 #flagship Factoring.absenceClaim_not_monotone
 
-/-! ### The given (rank 1): what must the commitment function and the growth be?
+/-! ### The frame (rank 1): what must the commitment map and the growth be?
 
 Cohesion and Incompressibility, the deployed commitment, and Erasure
 (`Core.Given`). -/
@@ -5515,7 +5537,7 @@ register_hypothesis Factoring.Commitment.complete standard
   "every growth has a consistency proof (RFC 9162, as above)."
 -- The first grant: cohesion along the reach, which cannot be dropped.
 register_hypothesis Factoring.Cohesive necessary Factoring.grant_needed
--- Binding is the given's name for cohesion along equality
+-- Binding is the frame's name for cohesion along equality
 -- (cohesive_discrete_iff_binding); the grant's necessity is its.
 register_hypothesis Factoring.Binding definitional
 register_hypothesis Factoring.Growth grant

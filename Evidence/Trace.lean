@@ -11,14 +11,15 @@ falls, and the root stands on its seeds at the last admission. Its
 pinned results (`parts_eq`, `closeStep_eq`) are tables of that one instance,
 not general theorems.
 
-The paper's closure figure (the open surface partitioned between the
-provenance threshold and standing on the seeds) is not drawn by hand: it is
-the trace this module computes, over one concrete closure and one fixed
-sequence of admissions, with `Evidence`'s own definitions — `depclosure`,
-`classify`, `openSurface`, `surfaceSeeds`/`surfaceVouched`/
-`surfaceAnonymous`, `distance` — evaluated at every prefix of that
-sequence. To change the figure, change the instance here; `main` prints the
-trace as JSON.
+The paper's closure figure is a tree of eight parts over three seeds, each
+part labelled by the step of its attestation and the step of its
+corroboration and drawn at the height of the step at which it closed. It is
+not drawn by hand: the heights are read off the trace this module computes,
+over one concrete closure and one fixed sequence of admissions, with
+`Evidence`'s own definitions — `depclosure`, `classify`, `openSurface`,
+`surfaceSeeds`/`surfaceVouched`/`surfaceAnonymous`, `distance` — evaluated
+at every prefix of that sequence. To change the figure, change the instance
+here; `main` prints the trace as JSON.
 
     lake env lean --run Evidence/Trace.lean
 
@@ -40,9 +41,9 @@ Eight members, payload `Unit`, one admitted signer, every wellFormed passing:
 Ten admissions, `v` a vouch for the id and `c` a corroboration of it:
 `v4 c4 v5 v7 c5 c6 v6 v8 c7 c8`. EvidenceRecord `σ k` is the first `k` of them.
 
-Chosen so the trace exhibits every fact the figure's caption names, and
-two the caption does not: the vouched part rises only when a vouch takes a
-member out of the anonymous part (`k = 1, 3, 4, 7, 8`); the provenance
+Chosen so the trace exhibits the following: the vouched part rises only when
+a vouch takes a member out of the anonymous part (`k = 1, 3, 4, 7, 8`); the
+provenance
 threshold is reached by a vouch (`k = 8`), so the surface is flat there and
 the distance equals the whole non-seed surface; after the threshold the
 distance only falls; the root stands on its seeds when only the three
@@ -61,8 +62,8 @@ distance.
 `standsOnSeedsB`, whose agreement with the definitions is not assumed but
 proved for every snapshot (`thresholdB_iff`, `standsOnSeedsB_iff`) from
 `Evidence.provenanceThreshold_iff_no_anonymous` and
-`Evidence.standsOnSeeds_iff_no_vouched_no_anonymous`; so the figure's two
-mark columns (`threshold` and `ceiling`, the figure's label for
+`Evidence.standsOnSeeds_iff_no_vouched_no_anonymous`; so the trace's two
+mark columns (`threshold` and `ceiling`, its label for
 `StandsOnSeeds`), which `table_eq` decides over `Bool`, are the proved
 marks.
 The instance facts below are kernel-checked by `decide +kernel` (the
@@ -138,7 +139,7 @@ def ids (l : List (Node Unit)) : List Nat := l.map Node.id
 def closedPart (σ : EvidenceRecord Unit Unit) : List (Node Unit) :=
   (depclosure root).filter fun m => decide (classify wellFormed labelOf closureOk P σ m = .closed)
 
-/-- One column of the figure: the snapshot index, the admission that
+/-- One column of the trace: the snapshot index, the admission that
     produced it (`""` for the empty snapshot), and the four parts by id. -/
 structure Row where
   k : Nat
@@ -177,7 +178,7 @@ def row (k : Nat) : Row :=
 
 def trace : List Row := (List.range snapshots).map row
 
-/-- The per-column counts the figure draws. -/
+/-- The per-column counts of the trace. -/
 structure Counts where
   closed : Nat
   anonymous : Nat
@@ -199,7 +200,7 @@ def table : List Counts := trace.map counts
 
 /-! ## Instance theorems, kernel-checked -/
 
-/-- The table the figure draws, pinned: one row per snapshot, with the
+/-- The table of the trace, pinned: one row per snapshot, with the
     distinct counts of closed, anonymous, vouched, and seed members, the
     surface's distinct-part count, the distance, and the two marks. -/
 theorem table_eq :
@@ -217,11 +218,11 @@ theorem table_eq :
         ⟨5, 0, 0, 3, 3, 0, true, true⟩ ] := by
   decide +kernel
 
-/-- The per-part table the figure colours: at every snapshot `k`, the ids of
+/-- The per-part table behind the figure: at every snapshot `k`, the ids of
     the closure's closed parts, its seeds, its vouched parts and its anonymous
     parts, each list in the order `depclosure` visits the members. Every
-    member is in exactly one list (`classify_exhaustive`). The snapshots the
-    figure draws read: at `k = 0` the five derived members are anonymous; at
+    member is in exactly one list (`classify_exhaustive`). The snapshots
+    read: at `k = 0` the five derived members are anonymous; at
     `k = 4` (after `v4 c4 v5 v7`) member 4 is closed, 5 and 7 vouched, 6 and
     8 anonymous; at `k = 8` nothing is anonymous, which is the provenance
     threshold, with 4, 5 and 6 closed and 7 and 8 vouched; at `k = 10` all five

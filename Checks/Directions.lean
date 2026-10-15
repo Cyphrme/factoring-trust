@@ -11,11 +11,11 @@ that nothing rests on a higher rank is `#rank_guard`'s
 (`Checks.Tags`), and no direction here repeats it. D1 and D2 are checked
 here; D3 is pinned where the statements are.
 
-* **D1. The collapse holds at every stratum.** A verifiable claim collapses
-  to a scheme that decides it through the record and keeps it along growth
-  (`Factoring.Verifiable.collapse`), and its readings as determined and as
-  monotone follow. The statement uses neither `Stratum.Closed` nor
-  `Stratum.Fn`: these are not conditions of the closure the
+* **D1. The collapse's supporting form holds at every stratum.** A
+  verifiable claim collapses to a scheme that decides it through the record
+  and keeps it along growth (`Factoring.Verifiable.collapse`), and its
+  readings as determined and as monotone follow. The statement uses neither
+  `Stratum.Closed` nor `Stratum.Fn`: these are not conditions of the closure the
   characterization needs. "Uses" is direct use, a constant the statement's
   own term names; `Verifiable` mentions the stratum's maps in its
   definition, and what D1 forbids is a hypothesis on the statement, not the

@@ -27,8 +27,9 @@ Mathlib-dependent library, and contributes only what no lower rank gives.
 instances (`Effective.characterization`, over a commitment).
 
 **What this library takes as given, forces and absorbs.** It forces no
-component and absorbs none. It takes as given one value of a free setting,
-the stratum: the computable one, over alphabets with a computable coding.
+component and absorbs none. It takes as given one value of a parameter,
+the power, the stratum: the computable one, over alphabets with a computable
+coding.
 Everything else is the lower ranks, read there.
 
 At this stratum certifiability is a real restriction, and its failure is
