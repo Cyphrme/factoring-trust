@@ -40,6 +40,13 @@
 \@namedef{ver@marginnote.sty}{}
 \makeatother
 
+% Code (a Lean name, a path) is set upright wherever it falls. IEEEtran
+% sets table captions in small caps, and \texttt there would keep the
+% shape and print a Lean name's lower case as small capitals, losing the
+% case it is searched by.
+\let\origtexttt\texttt
+\renewcommand{\texttt}[1]{\origtexttt{\upshape #1}}
+
 % Diagram support for the model figure. template.tex already loads tikz
 % and the calc/decorations/patterns libraries; these two are the ones it
 % does not, and the figure needs both.
