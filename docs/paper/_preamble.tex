@@ -16,6 +16,12 @@
 \setlength{\emergencystretch}{0pt}
 \allowdisplaybreaks                  % allow page breaks in display math
 
+% Space between a float and the text: IEEEtran's 1.55 lines (plus 0.2,
+% minus 0.4), set at 1.45 so the body ends on its twelfth page. The same
+% for floats across both columns.
+\setlength{\textfloatsep}{1.45\baselineskip plus 0.2\baselineskip minus 0.4\baselineskip}
+\setlength{\dbltextfloatsep}{\textfloatsep}
+
 
 % IEEEtran sets its own captions (Fig.~1. in \footnotesize; TABLE~I above
 % its table, centred, in small caps), and the caption package overrides
