@@ -110,9 +110,10 @@ constructions, which overlap:
   positions.
 
 Neither contains the other: two-point equality has width 2
-(`Log.Width.twoPointEq_width`) and is not a fold, and the count over a window
-is a fold of unbounded width. Those last two facts are cited, not mechanized
-(`Log.Width`'s module doc).
+(`Log.Width.twoPointEq_width`) yet is not eusynoptic, since a fold deciding
+it takes exponentially many summaries; and the count over a window is a
+eusynoptic fold of unbounded width. Those last two facts are cited, not
+mechanized (`Log.Width`'s module doc).
 
 ## Module map, in reading order
 

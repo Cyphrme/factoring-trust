@@ -41,8 +41,9 @@ so these statements are exact relative to that identity; they read part-wise
 exactly when ids are unique across everything the list stands on
 (`Identified as`), which per-root `Identified` does not give. As the evidence
 record grows, each of these moves the one way closure's monotonicity
-(`closedClaim_monotone`) sends it, except the distance, which can rise until
-the threshold is met: both landmarks persist (`standsOnSeeds_mono_evidence`,
+(`closedClaim_monotone`) sends it, except `distance` (not the paper's
+distance, which is `owedCount`, in Grounding), which can rise until the
+threshold is met: both landmarks persist (`standsOnSeeds_mono_evidence`,
 `provenanceThreshold_mono_evidence`). Standing on the seeds is antitone in the
 roots (`standsOnSeeds_of_subset`) and not monotone in them: a root added later
 leaves its parts open until its own evidence arrives.

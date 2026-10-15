@@ -102,7 +102,7 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
 * commitment map ↦ `Γ.C`, the commitment function.
 * authenticated data structure ↦ `Commitment`.
 * locality ↦ `LocalVector`, `localVector_iff`.
-* distance ↦ `Evidence.owedCount`, `Evidence.distance`.
+* distance ↦ `Evidence.owedCount`, not `Evidence.distance`.
 * entailed and presumed ↦ the step's kind,
   `Evidence.defeasibleStep` false and true (`Evidence.boundedPart`,
   `Evidence.defeasiblePart`).
@@ -294,20 +294,25 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   stratum (`Effective.Profiles.owedBits_only`).
 * *the hidden lines' verdict patterns*: the five patterns the four lines with
   the context hidden take, at the log (`Effective.Profiles.hidden_patterns`).
-* *CAP*, *Rice*, *EON*: the pick-two impossibilities read as known
-  trilemmas. CAP (consistency, availability, partition tolerance) at
-  determination (`determination_face`, at the log `Log.determination_gate`);
-  Rice, the static-analysis trilemma Rice's theorem forces, at certifiability
-  (`stratum_face`, at the computable stratum
-  `Effective.certifiability_trilemma_impossibility`); EON (eternal, offline,
-  now) at growth (`growth_face`, at the log
-  `Log.eon_trilemma_impossibility`).
+* *CAP*, *Rice*, *EON*: the impossibilities at the three faces. CAP
+  (consistency, availability, partition tolerance) and Rice's theorem are
+  known: CAP at determination (`determination_face`, at the log
+  `Log.determination_gate`), Rice, the static-analysis trilemma Rice's
+  theorem forces, at certifiability (`stratum_face`, at the computable
+  stratum `Effective.certifiability_trilemma_impossibility`). EON (eternal,
+  offline, now), at growth (`growth_face`, at the log
+  `Log.eon_trilemma_impossibility`), is the paper's own result, Theorem 20;
+  only its instances, such as revocation, are known.
 * *EALM*: the paper's endurance corollary at the log, for a determined claim
   endurance is monotonicity (`Log.endurance_iff_monotone`).
-* *scheme*: `Scheme`, a verifier with its certificate type, its membership in
-  the stratum and its completeness. `Verifiable` is the existence of one
-  sound along a relation; ⊢ and ⊢⁺ are soundness along equality and along
-  growth (`SnapshotSound`, `EnduringSound`).
+* *verifier*: the Lean's `Scheme`, a verifier with its certificate type, its
+  membership in the stratum and its completeness. `Verifiable` is the
+  existence of one sound along a relation; ⊢ and ⊢⁺ are soundness along
+  equality and along growth (`SnapshotSound`, `EnduringSound`). The paper
+  says *scheme* only for a recombining scheme and a window scheme
+  (`Log.Boundary.Sound`, `Log.Boundary.Complete`,
+  `Log.Boundary.NonOverRevealing`, `Log.Window.windowScheme`), never for
+  the verifier.
 * *the commitment*: `Commitment`, a commitment function with an extension
   check exact for the growth, the deployed verifier's object
   (`deployed_instance`); it identifies records up to mutual growth, for a
@@ -318,8 +323,11 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
 * *the presence claim*: `present`.
 * *co-safety*: at the log, the monotone claims are the complements of safety
   properties; in general, they are the up-sets of growth.
-* *Recording*: the paper's grouping of two laws, Least owed and
-  Conservation.
+* *recording the context*: Definition 3, the claim read on pairs of a record
+  and a context, φ̂ on 𝒳 × 𝒵 with the commitment map κ × id
+  (`recorded`, `withCtx`, `Cohesive.withCtx`). The design's recording of
+  every fact the domain can record is another use, Least owed
+  (`record_all_least_owed`).
 * *the formers*: `∧`, `∨`, `¬` and ◆ (`once`), the operations on claims the
   calculus is built from. The conditions are stable under each, each under
   its own premise (`conditions_stable_formers`), and each former's law is
@@ -392,10 +400,12 @@ Paper ↦ Lean, the notation the paper uses for the Lean's names:
   when every non-seed part it stands on is established there
   (`Evidence.ProvenanceThreshold`); unlike standing on the seeds, it is not
   read off the roots (`Evidence.provenanceThreshold_not_hereditary`).
-* *the distance*: the number of the open surface's established parts
-  (`Evidence.distance`); past the provenance threshold, where it only falls
-  (`Evidence.distance_anti_evidence_of_provenanceThreshold`), it is called a
-  distance — below it, just that count.
+* *the distance*: the number of non-seed parts of the closure not yet closed
+  (`Evidence.owedCount`); it only falls as evidence grows
+  (`Evidence.owedCount_anti`) and is zero exactly when the roots stand on
+  their seeds (`Evidence.owedCount_eq_zero_iff`). `Evidence.distance`, the
+  established parts not yet closed, is a different count, which can rise
+  below the provenance threshold (`Evidence.distance_not_anti_evidence`).
 * *bounded*: `Evidence.Bounded`, relative to the declared givens — every
   part a declared seed or a step offered as entailed — exclusive with
   defeasible (`Evidence.not_bounded_and_defeasible`).
