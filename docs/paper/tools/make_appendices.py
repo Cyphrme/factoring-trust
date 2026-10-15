@@ -1250,7 +1250,7 @@ DEPENDENCIES: dict[str, tuple[str, str, str, str, str | None]] = {
     "cor-local": (COROLLARY, "the representation, at the instance of all eight", "the three circles cover every failure; no two do", "", None),
     "thm-cube": (SPINE, "the representation, at the computable stratum", "every region inhabited", "", None),
     "thm-complete": (SPINE, "the representation, at the computable stratum", "a claim's region decides its verdicts", "", None),
-    "thm-eon": (COROLLARY, "the Endurance leg, at the growth face", "a claim outside M, along growth", "", None),
+    "thm-eon": (COROLLARY, "the monotonicity leg, at the growth face", "a claim outside M, along growth", "", None),
     "prp-best": (COROLLARY, "", "the nearest claims inside D and M; none for C", "A.3", None),
     "thm-normal-form": (INSTANCE, "", "C and M on the determined claims", "", None),
     "thm-erasure": (COROLLARY, "", "presence claims inside M", "", "Erasure"),
