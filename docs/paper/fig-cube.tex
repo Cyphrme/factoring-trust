@@ -161,12 +161,13 @@
   \begin{scope}[yshift=-4.85cm]
     \node[ttl] at (-4.6,0.62) {The five verification classes, as verdicts on the hidden face};
     \node[lbl, anchor=west] at (-4.6,0.28) {each icon: (b)'s hidden face; {\color{black}$\bullet$} the class verifies there, $\circ$ it does not};
-    % key
-    \fticon{(-2.75,-0.35)}{1}{1}{1}{1}
-    \node[lbl, anchor=north, font=\fontsize{6}{7}\selectfont] at (-2.96,-0.72) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
-    \node[lbl, anchor=east,  font=\fontsize{6}{7}\selectfont] at (-3.02,-0.35) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
-    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,-0.35) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
-    \node[lbl, anchor=west,  font=\fontsize{6}{7}\selectfont] at (-2.48,0.0) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
+    % key, at the figure's 7pt floor; set 0.125cm right of where the 6pt key
+    % sat, so its widest label ends where the 6pt one did, at the left edge
+    \fticon{(-2.625,-0.35)}{1}{1}{1}{1}
+    \node[lbl, anchor=north, font=\fontsize{7}{8.4}\selectfont] at (-2.835,-0.72) {\textcolor{ftG}{$\Gamma$}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=east,  font=\fontsize{7}{8.4}\selectfont] at (-2.895,-0.35) {\textcolor{black!45}{oracle}, \textcolor{ftM}{grows}};
+    \node[lbl, anchor=west,  font=\fontsize{7}{8.4}\selectfont] at (-2.355,-0.35) {\textcolor{ftG}{$\Gamma$}, \textcolor{black!45}{frozen}};
+    \node[lbl, anchor=west,  font=\fontsize{7}{8.4}\selectfont] at (-2.355,0.0) {\textcolor{black!45}{oracle}, \textcolor{black!45}{frozen}};
     % the five
     \fticon{(-0.55,-0.35)}{1}{1}{1}{1}
     \node[anchor=north, align=center] at (-0.55,-0.75) {verifiable\\[-1pt]\textcolor{black!60}{owes nothing}};
