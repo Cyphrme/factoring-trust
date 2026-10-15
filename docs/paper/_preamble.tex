@@ -9,7 +9,11 @@
 
 % ─── Two-column overflow mitigation ──────────────────────────────
 \sloppy                              % permit looser word spacing
-\setlength{\emergencystretch}{3em}   % extra stretch before overflow
+% No emergency stretch: every paragraph is asked to set a line shorter
+% (_looseness-filter.lua), and with emergency stretch TeX would meet that
+% by setting a line far looser than the tolerance allows. Without it, a
+% paragraph that cannot lose a line within the tolerance keeps it.
+\setlength{\emergencystretch}{0pt}
 \allowdisplaybreaks                  % allow page breaks in display math
 
 
