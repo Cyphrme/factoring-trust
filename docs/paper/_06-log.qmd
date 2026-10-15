@@ -13,7 +13,7 @@ The up-sets of single records form a basis of the upper-set topology of $\rights
 
 ::: {#prp-log}
 ## The log
-$\decl{Factoring.prefix_cohesive_iff_binding}$$\decl{Factoring.prefix_erases_nothing}$$\decl{Effective.NormalForm.prefix_star_iff}$$\decl{Factoring.prefix_strict_wf}$ At the log, cohesion along growth is binding; growth erases nothing; $\rightsquigarrow^{*}$ is the prefix order; and strict growth is well founded. So at $\Delta^0_1$, over encodable entries, the normal form's hypothesis on $\Gamma$ holds outright$\decl{Effective.NormalForm.log_cert_mono_eq_once}$, and $\blacklozenge\alpha$ reads "some prefix of the record satisfies $\alpha$".
+$\decl{Factoring.prefix_cohesive_iff_binding}$$\decl{Factoring.prefix_erases_nothing}$$\decl{Effective.NormalForm.prefix_star_iff}$$\decl{Factoring.prefix_strict_wf}$ At the log, a monimograph, cohesion along growth is binding; $\rightsquigarrow^{*}$ is the prefix order; and strict growth is well founded. So at $\Delta^0_1$, over encodable entries, the normal form's hypothesis on $\Gamma$ holds outright$\decl{Effective.NormalForm.log_cert_mono_eq_once}$, and $\blacklozenge\alpha$ reads "some prefix of the record satisfies $\alpha$".
 :::
 
 So at the log, for $\kappa$ cohesive along growth, every presence claim is enduring at the oracle (@thm-erasure): the log is a monimograph.$\claim{log-erasure}$

@@ -48,7 +48,7 @@ The laws (@sec-practice), each a theorem, are listed here by rank, with what eac
 
 : The laws by rank, with what each is a corollary of and what it rests on. {#tbl-laws .column-page}
 
-**Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). Replicated data keeps the presence claim co-safe with grow-only structures and tombstones, as CRDTs do [@shapiro-crdt-2011].$\claim{laws-erasure}$
+**Erasure** is @thm-erasure. In the safety literature's terms, where growth erases, some presence claim leaves the guarantee (co-safety) class, and its watcher is EON's party ([`Figure~\ref{fig-cube}`{=latex}]{.content-visible when-format="pdf"}[@fig-cube]{.content-visible when-format="html"}). Replicated data keeps the presence claim co-safe by making its record a monimograph, with grow-only structures and tombstones, as CRDTs do [@shapiro-crdt-2011].$\claim{laws-erasure}$
 <!-- obl:laws-erasure final:cited via:Factoring.presence_endures_iff_erases_nothing, Factoring.erases_nothing_of_presence_verifiable, Factoring.Owes, shapiro-crdt-2011 (read) -->
 
 ::: {#thm-refutation}

@@ -65,11 +65,11 @@ def claims : List (String × Grade) := [
   ("char-construction", .mechanized),  -- ao
   ("char-shortfall", .reasoned),  -- ap
   ("char-witnessed", .mechanized),  -- aq
-  ("char-main", .mechanized),  -- ar
-  ("rep-open", .reasoned),  -- as
-  ("char-given", .mechanized),  -- at
-  ("char-erasure", .reasoned),  -- au
-  ("char-deployed", .mechanized),  -- av
+  ("char-deployed", .mechanized),  -- ar
+  ("char-main", .mechanized),  -- as
+  ("rep-open", .reasoned),  -- at
+  ("char-given", .mechanized),  -- au
+  ("char-erasure", .reasoned),  -- av
   ("char-local-vectors", .mechanized),  -- aw
   ("char-representation", .mechanized),  -- ax
   ("char-owners", .mechanized),  -- ay
