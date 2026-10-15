@@ -2,20 +2,20 @@
 #   Regenerate with: python3 docs/paper/tools/make_appendices.py
 #   The numbers of Evidence.SelfInstance.verdict, for the prose.
 selfverdict:
-  claims: 154
+  claims: 155
   anonymous: 0
   threshold: "meets the provenance threshold under both policies"
   standing: "stands on its seeds under neither policy"
   machine:
     given: 13
     anonymous: 0
-    vouched: 141
+    vouched: 142
     closed: 0
   reader:
     given: 13
     anonymous: 0
     vouched: 14
-    closed: 127
+    closed: 128
 hypotheses:
   count: 58
   argued: 3

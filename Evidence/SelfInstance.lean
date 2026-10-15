@@ -154,28 +154,29 @@ def claims : List (String × Grade) := [
   ("char-rank", .mechanized),  -- dz
   ("rep-pins", .mechanized),  -- ea
   ("calc-formers", .mechanized),  -- eb
-  ("laws-ranks", .mechanized),  -- ec
-  ("laws-erasure", .vouched),  -- ed
-  ("laws-refutation", .mechanized),  -- ee
-  ("laws-least-owed", .mechanized),  -- ef
-  ("laws-conservation", .mechanized),  -- eg
-  ("laws-image", .mechanized),  -- eh
-  ("laws-cover", .mechanized),  -- ei
-  ("laws-table", .mechanized),  -- ej
-  ("laws-readings", .reasoned),  -- ek
-  ("log-width-credit", .vouched),  -- el
-  ("log-width", .mechanized),  -- em
-  ("log-summaries", .mechanized),  -- en
-  ("log-members", .reasoned),  -- eo
-  ("log-separation", .vouched),  -- ep
-  ("log-boundary-credit", .mechanized),  -- eq
-  ("log-boundary-readings", .mechanized),  -- er
-  ("log-generators", .mechanized),  -- es
-  ("ev-running", .mechanized),  -- et
-  ("ev-details", .mechanized),  -- eu
-  ("ev-neither", .mechanized),  -- ev
-  ("ev-faults", .mechanized),  -- ew
-  ("prac-trace", .mechanized)  -- ex
+  ("b-images", .mechanized),  -- ec
+  ("laws-ranks", .mechanized),  -- ed
+  ("laws-erasure", .vouched),  -- ee
+  ("laws-refutation", .mechanized),  -- ef
+  ("laws-least-owed", .mechanized),  -- eg
+  ("laws-conservation", .mechanized),  -- eh
+  ("laws-image", .mechanized),  -- ei
+  ("laws-cover", .mechanized),  -- ej
+  ("laws-table", .mechanized),  -- ek
+  ("laws-readings", .reasoned),  -- el
+  ("log-width-credit", .vouched),  -- em
+  ("log-width", .mechanized),  -- en
+  ("log-summaries", .mechanized),  -- eo
+  ("log-members", .reasoned),  -- ep
+  ("log-separation", .vouched),  -- eq
+  ("log-boundary-credit", .mechanized),  -- er
+  ("log-boundary-readings", .mechanized),  -- es
+  ("log-generators", .mechanized),  -- et
+  ("ev-running", .mechanized),  -- eu
+  ("ev-details", .mechanized),  -- ev
+  ("ev-neither", .mechanized),  -- ew
+  ("ev-faults", .mechanized),  -- ex
+  ("prac-trace", .mechanized)  -- ey
 ]
 
 /-- **The grades are the classifier's verdicts, admitting only the
@@ -192,15 +193,15 @@ theorem grades_readerAdmitting :
     verdicts readerAdmitting claims = claims.map (fun c => c.2.bucket true) := by
   decide +kernel
 
-/-- The paper's 154 claims by bucket (given, anonymous, vouched, closed),
+/-- The paper's 155 claims by bucket (given, anonymous, vouched, closed),
     admitting only the build. The generator writes the literals; the
     kernel checks them in `verdict`. -/
-def machineTally : Nat × Nat × Nat × Nat := (13, 0, 141, 0)
+def machineTally : Nat × Nat × Nat × Nat := (13, 0, 142, 0)
 
 /-- The same, admitting the reader's re-run as well. -/
-def readerTally : Nat × Nat × Nat × Nat := (13, 0, 14, 127)
+def readerTally : Nat × Nat × Nat × Nat := (13, 0, 14, 128)
 
-/-- **The verdict on the paper at its commit**, over its 154 claims:
+/-- **The verdict on the paper at its commit**, over its 155 claims:
     the claims by bucket (given, anonymous, vouched, closed) under the
     machine-only and the reader-admitting policy; whether its claims
     meet the provenance threshold, and whether they stand on their

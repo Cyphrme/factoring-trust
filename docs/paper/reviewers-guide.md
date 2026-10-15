@@ -123,7 +123,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-cy"></a>cy | prac-table | laws | reasoned: closes on the reader's check of the argument | D227, D233, D29, D69, D34, D52, cites `rfc6962`; `rfc9162`; `gilbert-lynch-2002`; `ban-1989`; `nakamoto-2008`; `in-toto`; `slsa`; `fre-902`; `dolstra-2004` |
 | <a id="claim-cz"></a>cz | prac-placed | laws | reasoned: closes on the reader's check of the argument | D69, D28, D113, D52, D34, cites `dolstra-2004`; `rice-1953` |
 | <a id="claim-da"></a>da | laws-equivocation | laws | reasoned: closes on the reader's check of the argument | D235, D236, D93, D92, D227, D228, D229, D230, D234, D231, D232, D233, D36, D9, D48, D352, D324, cites `mazieres-shasha-2002`; `sundr-2004` |
-| <a id="claim-db"></a>db | laws-five | laws | mechanized: closes on the reader's re-run | D237, D274, D275, D276, D82, D324, D353 |
+| <a id="claim-db"></a>db | laws-five | laws | mechanized: closes on the reader's re-run | D237, D274, D275, D276, D324, D353 |
 | <a id="claim-dc"></a>dc | prac-self | practice | mechanized: closes on the reader's re-run | D238, D239, D354, D240, D241, D355 |
 | <a id="claim-dd"></a>dd | prac-verdict | practice | mechanized: closes on the reader's re-run | D242, D356, D357 |
 | <a id="claim-de"></a>de | prac-pinned | practice | reasoned: closes on the reader's check of the argument | D244, D325, D358 |
@@ -150,28 +150,29 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-dz"></a>dz | char-rank | appendix A | mechanized: closes on the reader's re-run | D267, D265, D266, D268, D30, cites `arora-barak-2009`; `bun-2019` |
 | <a id="claim-ea"></a>ea | rep-pins | appendix A | mechanized: closes on the reader's re-run | D269, D270 |
 | <a id="claim-eb"></a>eb | calc-formers | appendix B | mechanized: closes on the reader's re-run | D272, D156, D185, D186, D164, D98, D271, D368, cites `abramsky-1991`; `vickers-2014`; `artemov-fitting-sep`; `basin-klaedtke-marinovic-zalinescu-2015`; `tangwongsan-2015` |
-| <a id="claim-ec"></a>ec | laws-ranks | appendix B | mechanized: closes on the reader's re-run | D237, D284, D324, D325, D353 |
-| <a id="claim-ed"></a>ed | laws-erasure | appendix B | cited | D52, D369, D40, cites `shapiro-crdt-2011` |
-| <a id="claim-ee"></a>ee | laws-refutation | appendix B | mechanized: closes on the reader's re-run | D273, D99, D370, cites `popper-1959` |
-| <a id="claim-ef"></a>ef | laws-least-owed | appendix B | mechanized: closes on the reader's re-run | D113, D40, cites `fisher-1922`; `neyman-1935` |
-| <a id="claim-eg"></a>eg | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D274, D275, D276 |
-| <a id="claim-eh"></a>eh | laws-image | appendix B | mechanized: closes on the reader's re-run | D279, D277, D278, D371, D372, D280, cites `lawvere-1969` |
-| <a id="claim-ei"></a>ei | laws-cover | appendix B | mechanized: closes on the reader's re-run | D281, D82, D34, D282, D283, D181, D182, D183, D184, D274, D275, D276 |
-| <a id="claim-ej"></a>ej | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
-| <a id="claim-ek"></a>ek | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D6, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
-| <a id="claim-el"></a>el | log-width-credit | appendix C | cited | D286, cites `buhrman-dewolf-2002` |
-| <a id="claim-em"></a>em | log-width | appendix C | mechanized: closes on the reader's re-run | D289, D286, D287, D288, D291, D290, D296 |
-| <a id="claim-en"></a>en | log-summaries | appendix C | mechanized: closes on the reader's re-run | D292, D373, D139, D293, D294, D141, D295, cites `gray-data-cube-1997` |
-| <a id="claim-eo"></a>eo | log-members | appendix C | reasoned: closes on the reader's check of the argument | D294, D141 |
-| <a id="claim-ep"></a>ep | log-separation | appendix C | cited | D296, cites `arora-barak-2009` |
-| <a id="claim-eq"></a>eq | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
-| <a id="claim-er"></a>er | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D297, D298, D299 |
-| <a id="claim-es"></a>es | log-generators | appendix C | mechanized: closes on the reader's re-run | D300, D301, D120 |
-| <a id="claim-et"></a>et | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D302, D303, D304, D305, D226, D374, cites `caminada-amgoud-2007` |
-| <a id="claim-eu"></a>eu | ev-details | appendix D | mechanized: closes on the reader's re-run | D306, D307 |
-| <a id="claim-ev"></a>ev | ev-neither | appendix D | mechanized: closes on the reader's re-run | D309, D308, D273 |
-| <a id="claim-ew"></a>ew | ev-faults | appendix D | mechanized: closes on the reader's re-run | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
-| <a id="claim-ex"></a>ex | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D323, D377 |
+| <a id="claim-ec"></a>ec | b-images | appendix B | mechanized: closes on the reader's re-run | D181, D182, D183, D184 |
+| <a id="claim-ed"></a>ed | laws-ranks | appendix B | mechanized: closes on the reader's re-run | D237, D284, D324, D325, D353 |
+| <a id="claim-ee"></a>ee | laws-erasure | appendix B | cited | D52, D369, D40, cites `shapiro-crdt-2011` |
+| <a id="claim-ef"></a>ef | laws-refutation | appendix B | mechanized: closes on the reader's re-run | D273, D99, D370, cites `popper-1959` |
+| <a id="claim-eg"></a>eg | laws-least-owed | appendix B | mechanized: closes on the reader's re-run | D113, D40, cites `fisher-1922`; `neyman-1935` |
+| <a id="claim-eh"></a>eh | laws-conservation | appendix B | mechanized: closes on the reader's re-run | D274, D275, D276 |
+| <a id="claim-ei"></a>ei | laws-image | appendix B | mechanized: closes on the reader's re-run | D279, D277, D278, D371, D372, D280, cites `lawvere-1969` |
+| <a id="claim-ej"></a>ej | laws-cover | appendix B | mechanized: closes on the reader's re-run | D281, D82, D34, D282, D283, D181, D182, D183, D184, D274, D275, D276 |
+| <a id="claim-ek"></a>ek | laws-table | appendix B | mechanized: closes on the reader's re-run | D237, D284, D285, D324, D325, D353, cites `hoare-1987`; `hoare-he-1998`; `goguen-meseguer-1982`; `turing-1936`; `rice-1953`; `alpern-schneider-1985`; `giacobazzi-ranzato-scozzari-2000`; `johnson-1977`; `manna-pnueli-1990`; `smyth-1983`; `gibbons-1996`; `mazieres-shasha-2002`; `sundr-2004`; `shapiro-crdt-2011`; `popper-1959`; `fisher-1922`; `neyman-1935`; `lawvere-1969`; `parno-2008`; `bird-1986-prg56` |
+| <a id="claim-el"></a>el | laws-readings | appendix B | reasoned: closes on the reader's check of the argument | D6, cites `haber-stornetta-1991`; `aumann-1976`; `halpern-oneill-2002` |
+| <a id="claim-em"></a>em | log-width-credit | appendix C | cited | D286, cites `buhrman-dewolf-2002` |
+| <a id="claim-en"></a>en | log-width | appendix C | mechanized: closes on the reader's re-run | D289, D286, D287, D288, D291, D290, D296 |
+| <a id="claim-eo"></a>eo | log-summaries | appendix C | mechanized: closes on the reader's re-run | D292, D373, D139, D293, D294, D141, D295, cites `gray-data-cube-1997` |
+| <a id="claim-ep"></a>ep | log-members | appendix C | reasoned: closes on the reader's check of the argument | D294, D141 |
+| <a id="claim-eq"></a>eq | log-separation | appendix C | cited | D296, cites `arora-barak-2009` |
+| <a id="claim-er"></a>er | log-boundary-credit | appendix C | mechanized: closes on the reader's re-run | D135, D133, cites `bird-1986-prg56`; `gibbons-1996`; `rabin-scott-1959` |
+| <a id="claim-es"></a>es | log-boundary-readings | appendix C | mechanized: closes on the reader's re-run | D297, D298, D299 |
+| <a id="claim-et"></a>et | log-generators | appendix C | mechanized: closes on the reader's re-run | D300, D301, D120 |
+| <a id="claim-eu"></a>eu | ev-running | appendix D | mechanized: closes on the reader's re-run | D197, D302, D303, D304, D305, D226, D374, cites `caminada-amgoud-2007` |
+| <a id="claim-ev"></a>ev | ev-details | appendix D | mechanized: closes on the reader's re-run | D306, D307 |
+| <a id="claim-ew"></a>ew | ev-neither | appendix D | mechanized: closes on the reader's re-run | D309, D308, D273 |
+| <a id="claim-ex"></a>ex | ev-faults | appendix D | mechanized: closes on the reader's re-run | D310, D311, D312, D313, D314, D315, D316, D317, D318, D319, D320, D321, D322 |
+| <a id="claim-ey"></a>ey | prac-trace | appendix D | mechanized: closes on the reader's re-run | D240, D241, D375, D376, D323, D377 |
 
 ## Declarations
 
@@ -418,9 +419,9 @@ Every Lean declaration a `[Dn]` tag points to, in order of first use. The statem
 | <a id="D237"></a>D237 | The laws, by rank, with the declarations that state each and what each is a corollary of. | `Checks.Laws.laws` | [`Checks/Laws.lean:225`](../../Checks/Laws.lean#L225) |
 | <a id="D238"></a>D238 | The paper: one derived node, numbered `0`, whose inputs are its claims. | `Evidence.Grades.paper` | [`Evidence/Grades.lean:136`](../../Evidence/Grades.lean#L136) |
 | <a id="D239"></a>D239 | All the evidence the paper's claims carry. | `Evidence.Grades.evidence` | [`Evidence/Grades.lean:140`](../../Evidence/Grades.lean#L140) |
-| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:184`](../../Evidence/SelfInstance.lean#L184) |
-| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:191`](../../Evidence/SelfInstance.lean#L191) |
-| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 154 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:211`](../../Evidence/SelfInstance.lean#L211) |
+| <a id="D240"></a>D240 | **The grades are the classifier's verdicts, admitting only the build.** Given claims are given, anonymous ones unestablished, and vouched, reasoned and mechanized ones vouched. | `Evidence.SelfInstance.grades_machineOnly` | [`Evidence/SelfInstance.lean:185`](../../Evidence/SelfInstance.lean#L185) |
+| <a id="D241"></a>D241 | **The grades are the classifier's verdicts, admitting the reader's re-run.** As `grades_machineOnly`, except that reasoned and mechanized claims are closed. | `Evidence.SelfInstance.grades_readerAdmitting` | [`Evidence/SelfInstance.lean:192`](../../Evidence/SelfInstance.lean#L192) |
+| <a id="D242"></a>D242 | **The verdict on the paper at its commit**, over its 155 claims: the claims by bucket (given, anonymous, vouched, closed) under the machine-only and the reader-admitting policy; whether its claims meet the provenance threshold, and whether they stand on their seeds, under each policy. | `Evidence.SelfInstance.verdict` | [`Evidence/SelfInstance.lean:212`](../../Evidence/SelfInstance.lean#L212) |
 | <a id="D243"></a>D243 | **The semantic form of Gödel's first incompleteness theorem, at the voucher's face.** No sound computable proof system proves every true divergence claim: some entry names a program that never halts, and no proof of it exists. | `Effective.NonCertifiable.no_sound_complete_prover` | [`Effective/NonCertifiable.lean:288`](../../Effective/NonCertifiable.lean#L288) |
 | <a id="D244"></a>D244 | The collision-extraction reduction: replaying the snapshot `(w, t)` witness/checker verifier against an arbitrary (not-assumed-binding) `Cw`, an accepting `(w', t)` against target `target` either exhibits a genuine witness for `target` itself (`w' = target`) or a `Cw`-collision between `w'` and `target`. | `Factoring.collision_extraction_reduction` | [`Core/Given/Deployed.lean:359`](../../Core/Given/Deployed.lean#L359) |
 | <a id="D245"></a>D245 | Extension soundness up to a collision, for an **arbitrary** `Cw`, with no cryptographic hypothesis. | `Factoring.preimageVC_soundness_up_to_collision` | [`Core/Given/Deployed.lean:397`](../../Core/Given/Deployed.lean#L397) |
@@ -588,7 +589,6 @@ One row per numbered result, named by the title the paper prints beside its numb
 | Exact for each claim, by some writing | D177, D178, D179 | instance by statement | — | every region written by some term | calculus | #flagship, all |
 | The class equation | D180, D4 | instance by statement | the characterization, for its last clause | the centre region, typed | calculus | #flagship: `Effective.Language.class_equation` |
 | Composition: never by a rule from the parts | D89 | framed | Composition (#rests_on): Determination | not drawn | calculus | #flagship, all |
-| Each former's image | D181, D182, D183, D184 | framed | the conditions under the formers, for necessity | each former's reach between regions | calculus | #flagship, all |
 | The threshold, read | D198 | instance by statement | — | not drawn: the evidence record | evidence | #flagship, all |
 | Grounding | D199, D200, D201 | instance by statement | Grounding (#rests_on): nothing | not drawn: the evidence record | evidence | #flagship: `Evidence.attainable_iff`, `Evidence.seeds_least` |
 | Standing endures along evidence | D207 | corollary by proof | the characterization at the oracle | not drawn: the evidence record | evidence | #flagship, all |
@@ -597,6 +597,7 @@ One row per numbered result, named by the title the paper prints beside its numb
 | The closure is enduring | D222 | corollary by proof | the characterization and the calculus's soundness | lands in the centre | evidence | #flagship, all |
 | Equivocation | D92, D227, D228, D229, D230, D231, D232, D233, D234 | corollary by proof | the faces at determination and growth; Equivocation (#rests_on): Determination, Endurance, Incompressibility, the characterization's sufficiency | agreement across two views | laws | #flagship: `Factoring.determination_face`, `Factoring.oneView_agreement_no_scheme`, `Factoring.agreement_not_monotone`, `Factoring.agreement_snapshot`, `Factoring.no_enduring_scheme_for_view_consistency`, `Factoring.divergence_enduring`, `Factoring.gossip_fork` |
 | Boolean rank three | D265, D266, D267 | corollary by proof | the representation, at the instance of all eight | the three circles cover every failure; no two do | Appendix A | #flagship, all |
+| Each former's image | D181, D182, D183, D184 | framed | the conditions under the formers, for necessity | each former's reach between regions | Appendix B | #flagship, all |
 | Conservation | D274, D275, D276 | instance by statement | Conservation (#rests_on): nothing | a conservative map keeps a claim's region | Appendix B | #flagship, all |
 | Width | D286, D287, D288, D289 | framed | nothing | not drawn: the log's folds | Appendix C | #flagship: `Log.Width.width_iff`, `Log.Width.pointScheme_enduringSound` |
 | Refutation strikes or contradicts | D308 | framed | — | not drawn: the evidence record | Appendix D | #flagship, all |
