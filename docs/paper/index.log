@@ -1,0 +1,2404 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025/nixos.org) (preloaded format=pdflatex 1980.1.1)  15 OCT 2026 10:48
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**index.tex
+(./index.tex
+LaTeX2e <2025-06-01> patch level 1
+L3 programming layer <2025-06-09>
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/ieeetran/IEEEtran.cls
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+\@IEEEtrantmpdimenA=\dimen148
+\@IEEEtrantmpdimenB=\dimen149
+\@IEEEtrantmpdimenC=\dimen150
+\@IEEEtrantmpcountA=\count275
+\@IEEEtrantmpcountB=\count276
+\@IEEEtrantmpcountC=\count277
+\@IEEEtrantmptoksA=\toks17
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 5
+03.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/psnfss/ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+\@IEEEnormalsizeunitybaselineskip=\dimen151
+-- This is a 10 point document.
+LaTeX Encoding Info:    Redeclaring text command \textunderscore (encoding ?) o
+n input line 937.
+\CLASSINFOnormalsizebaselineskip=\dimen152
+\CLASSINFOnormalsizeunitybaselineskip=\dimen153
+\IEEEnormaljot=\dimen154
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+\IEEEquantizedlength=\dimen155
+\IEEEquantizedlengthdiff=\dimen156
+\IEEEquantizedtextheightdiff=\dimen157
+\IEEEilabelindentA=\dimen158
+\IEEEilabelindentB=\dimen159
+\IEEEilabelindent=\dimen160
+\IEEEelabelindent=\dimen161
+\IEEEdlabelindent=\dimen162
+\IEEElabelindent=\dimen163
+\IEEEiednormlabelsep=\dimen164
+\IEEEiedmathlabelsep=\dimen165
+\IEEEiedtopsep=\skip49
+\c@section=\count278
+\c@subsection=\count279
+\c@subsubsection=\count280
+\c@paragraph=\count281
+\c@IEEEsubequation=\count282
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\c@figure=\count283
+\c@table=\count284
+\@IEEEeqnnumcols=\count285
+\@IEEEeqncolcnt=\count286
+\@IEEEsubeqnnumrollback=\count287
+\@IEEEquantizeheightA=\dimen166
+\@IEEEquantizeheightB=\dimen167
+\@IEEEquantizeheightC=\dimen168
+\@IEEEquantizeprevdepth=\dimen169
+\@IEEEquantizemultiple=\count288
+\@IEEEquantizeboxA=\box53
+\@IEEEtmpitemindent=\dimen170
+\IEEEPARstartletwidth=\dimen171
+\c@IEEEbiography=\count289
+\@IEEEtranrubishbin=\box54
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsmath/amsmath.sty
+Package: amsmath 2025/06/16 v2.17y AMS math features
+\@mathmargin=\skip52
+For additional information on amsmath, use the `?' option.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsmath/amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsmath/amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks18
+\ex@=\dimen172
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsmath/amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen173
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsmath/amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count290
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count291
+\leftroot@=\count292
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count293
+\DOTSCASE@=\count294
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box55
+\strutbox@=\box56
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen174
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count295
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count296
+\dotsspace@=\muskip17
+\c@parentequation=\count297
+\dspbrk@lvl=\count298
+\tag@help=\toks19
+\row@=\count299
+\column@=\count300
+\maxfields@=\count301
+\andhelp@=\toks20
+\eqnshift@=\dimen175
+\alignsep@=\dimen176
+\tagshift@=\dimen177
+\tagwidth@=\dimen178
+\totwidth@=\dimen179
+\lineht@=\dimen180
+\@envbody=\toks21
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks22
+LaTeX Info: Redefining \[ on input line 2949.
+LaTeX Info: Redefining \] on input line 2950.
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsfonts/amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsfonts/amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/stmaryrd/stmaryrd.sty
+Package: stmaryrd 1994/03/03 St Mary's Road symbol package
+\symstmry=\mathgroup6
+LaTeX Font Info:    Overwriting symbol font `stmry' in version `bold'
+(Font)                  U/stmry/m/n --> U/stmry/b/n on input line 89.
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/frontendlayer/tikz.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/basiclayer/pgf.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/utilities/pgfrcs.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfutil-common.tex
+\pgfutil@everybye=\toks23
+\pgfutil@tempdima=\dimen181
+\pgfutil@tempdimb=\dimen182
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfutil-latex.def
+\pgfutil@abb=\box57
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfrcs.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/pgf.revision.tex)
+Package: pgfrcs 2023-01-15 v3.1.10 (3.1.10)
+))
+Package: pgf 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/basiclayer/pgfcore.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics/graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics/keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks24
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics/graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics/trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics-cfg/graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics-def/pdftex.def
+File: pdftex.def 2024/04/13 v1.2c Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen183
+\Gin@req@width=\dimen184
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/systemlayer/pgfsys.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgfsys.code.tex
+Package: pgfsys 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfkeys.code.tex
+\pgfkeys@pathtoks=\toks25
+\pgfkeys@temptoks=\toks26
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfkeyslibraryfiltered.code.tex
+\pgfkeys@tmptoks=\toks27
+))
+\pgf@x=\dimen185
+\pgf@y=\dimen186
+\pgf@xa=\dimen187
+\pgf@ya=\dimen188
+\pgf@xb=\dimen189
+\pgf@yb=\dimen190
+\pgf@xc=\dimen191
+\pgf@yc=\dimen192
+\pgf@xd=\dimen193
+\pgf@yd=\dimen194
+\w@pgf@writea=\write3
+\r@pgf@reada=\read2
+\c@pgf@counta=\count302
+\c@pgf@countb=\count303
+\c@pgf@countc=\count304
+\c@pgf@countd=\count305
+\t@pgf@toka=\toks28
+\t@pgf@tokb=\toks29
+\t@pgf@tokc=\toks30
+\pgf@sys@id@count=\count306
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgf.cfg
+File: pgf.cfg 2023-01-15 v3.1.10 (3.1.10)
+)
+Driver file for pgf: pgfsys-pdftex.def
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgfsys-pdftex.def
+File: pgfsys-pdftex.def 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgfsys-common-pdf.def
+File: pgfsys-common-pdf.def 2023-01-15 v3.1.10 (3.1.10)
+)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgfsyssoftpath.code.tex
+File: pgfsyssoftpath.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfsyssoftpath@smallbuffer@items=\count307
+\pgfsyssoftpath@bigbuffer@items=\count308
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/systemlayer/pgfsysprotocol.code.tex
+File: pgfsysprotocol.code.tex 2023-01-15 v3.1.10 (3.1.10)
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/xcolor/xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics-cfg/color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/graphics/mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcore.code.tex
+Package: pgfcore 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmath.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathutil.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathparser.code.tex
+\pgfmath@dimen=\dimen195
+\pgfmath@count=\count309
+\pgfmath@box=\box58
+\pgfmath@toks=\toks31
+\pgfmath@stack@operand=\toks32
+\pgfmath@stack@operation=\toks33
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.basic.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.trigonometric.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.random.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.comparison.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.base.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.round.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.misc.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfunctions.integerarithmetics.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathcalc.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmathfloat.code.tex
+\c@pgfmathroundto@lastzeros=\count310
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfint.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorepoints.code.tex
+File: pgfcorepoints.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@picminx=\dimen196
+\pgf@picmaxx=\dimen197
+\pgf@picminy=\dimen198
+\pgf@picmaxy=\dimen199
+\pgf@pathminx=\dimen256
+\pgf@pathmaxx=\dimen257
+\pgf@pathminy=\dimen258
+\pgf@pathmaxy=\dimen259
+\pgf@xx=\dimen260
+\pgf@xy=\dimen261
+\pgf@yx=\dimen262
+\pgf@yy=\dimen263
+\pgf@zx=\dimen264
+\pgf@zy=\dimen265
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorepathconstruct.code.tex
+File: pgfcorepathconstruct.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@path@lastx=\dimen266
+\pgf@path@lasty=\dimen267
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorepathusage.code.tex
+File: pgfcorepathusage.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@shorten@end@additional=\dimen268
+\pgf@shorten@start@additional=\dimen269
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorescopes.code.tex
+File: pgfcorescopes.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfpic=\box59
+\pgf@hbox=\box60
+\pgf@layerbox@main=\box61
+\pgf@picture@serial@count=\count311
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoregraphicstate.code.tex
+File: pgfcoregraphicstate.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgflinewidth=\dimen270
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoretransformations.code.tex
+File: pgfcoretransformations.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@pt@x=\dimen271
+\pgf@pt@y=\dimen272
+\pgf@pt@temp=\dimen273
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorequick.code.tex
+File: pgfcorequick.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoreobjects.code.tex
+File: pgfcoreobjects.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorepathprocessing.code.tex
+File: pgfcorepathprocessing.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorearrows.code.tex
+File: pgfcorearrows.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfarrowsep=\dimen274
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoreshade.code.tex
+File: pgfcoreshade.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@max=\dimen275
+\pgf@sys@shading@range@num=\count312
+\pgf@shadingcount=\count313
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoreimage.code.tex
+File: pgfcoreimage.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoreexternal.code.tex
+File: pgfcoreexternal.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfexternal@startupbox=\box62
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorelayers.code.tex
+File: pgfcorelayers.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcoretransparency.code.tex
+File: pgfcoretransparency.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorepatterns.code.tex
+File: pgfcorepatterns.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/basiclayer/pgfcorerdf.code.tex
+File: pgfcorerdf.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/modules/pgfmoduleshapes.code.tex
+File: pgfmoduleshapes.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfnodeparttextbox=\box63
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/modules/pgfmoduleplot.code.tex
+File: pgfmoduleplot.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/compatibility/pgfcomp-version-0-65.sty
+Package: pgfcomp-version-0-65 2023-01-15 v3.1.10 (3.1.10)
+\pgf@nodesepstart=\dimen276
+\pgf@nodesepend=\dimen277
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/compatibility/pgfcomp-version-1-18.sty
+Package: pgfcomp-version-1-18 2023-01-15 v3.1.10 (3.1.10)
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/utilities/pgffor.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/utilities/pgfkeys.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgfkeys.code.tex))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgf/math/pgfmath.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/math/pgfmath.code.tex))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/utilities/pgffor.code.tex
+Package: pgffor 2023-01-15 v3.1.10 (3.1.10)
+\pgffor@iter=\dimen278
+\pgffor@skip=\dimen279
+\pgffor@stack=\toks34
+\pgffor@toks=\toks35
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/tikz.code.tex
+Package: tikz 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/pgflibraryplothandlers.code.tex
+File: pgflibraryplothandlers.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgf@plot@mark@count=\count314
+\pgfplotmarksize=\dimen280
+)
+\tikz@lastx=\dimen281
+\tikz@lasty=\dimen282
+\tikz@lastxsaved=\dimen283
+\tikz@lastysaved=\dimen284
+\tikz@lastmovetox=\dimen285
+\tikz@lastmovetoy=\dimen286
+\tikzleveldistance=\dimen287
+\tikzsiblingdistance=\dimen288
+\tikz@figbox=\box64
+\tikz@figbox@bg=\box65
+\tikz@tempbox=\box66
+\tikz@tempbox@bg=\box67
+\tikztreelevel=\count315
+\tikznumberofchildren=\count316
+\tikznumberofcurrentchild=\count317
+\tikz@fig@count=\count318
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/modules/pgfmodulematrix.code.tex
+File: pgfmodulematrix.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfmatrixcurrentrow=\count319
+\pgfmatrixcurrentcolumn=\count320
+\pgf@matrix@numberofcolumns=\count321
+)
+\tikz@expandcount=\count322
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarytopaths.code.tex
+File: tikzlibrarytopaths.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex
+File: tikzlibrarycalc.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing
+.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/modules/pgfmoduledecorations.code.tex
+\pgfdecoratedcompleteddistance=\dimen289
+\pgfdecoratedremainingdistance=\dimen290
+\pgfdecoratedinputsegmentcompleteddistance=\dimen291
+\pgfdecoratedinputsegmentremainingdistance=\dimen292
+\pgf@decorate@distancetomove=\dimen293
+\pgf@decorate@repeatstate=\count323
+\pgfdecorationsegmentamplitude=\dimen294
+\pgfdecorationsegmentlength=\dimen295
+)
+\tikz@lib@dec@box=\box68
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.te
+x))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypatterns.code.tex
+File: tikzlibrarypatterns.code.tex 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/pgflibrarypatterns.code.tex
+File: pgflibrarypatterns.code.tex 2023-01-15 v3.1.10 (3.1.10)
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/booktabs/booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen296
+\lightrulewidth=\dimen297
+\cmidrulewidth=\dimen298
+\belowrulesep=\dimen299
+\belowbottomsep=\dimen300
+\aboverulesep=\dimen301
+\abovetopsep=\dimen302
+\cmidrulesep=\dimen303
+\cmidrulekern=\dimen304
+\defaultaddspace=\dimen305
+\@cmidla=\count324
+\@cmidlb=\count325
+\@aboverulesep=\dimen306
+\@belowrulesep=\dimen307
+\@thisruleclass=\count326
+\@lastruleclass=\count327
+\@thisrulewidth=\dimen308
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/tools/array.sty
+Package: array 2025/06/08 v2.6j Tabular extension package (FMi)
+\col@sep=\dimen309
+\ar@mcellbox=\box69
+\extrarowheight=\dimen310
+\NC@list=\toks36
+\extratabsurround=\skip55
+\backup@length=\skip56
+\ar@cellbox=\box70
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/tools/calc.sty
+Package: calc 2025/03/01 v4.3b Infix arithmetic (KKT,FJ)
+\calc@Acount=\count328
+\calc@Bcount=\count329
+\calc@Adimen=\dimen311
+\calc@Bdimen=\dimen312
+\calc@Askip=\skip57
+\calc@Bskip=\skip58
+LaTeX Info: Redefining \setlength on input line 86.
+LaTeX Info: Redefining \addtolength on input line 87.
+\calc@Ccount=\count330
+\calc@Cskip=\skip59
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/pgfplots/pgfplots.sty
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.revision.tex)
+Package: pgfplots 2021/05/15 v1.18.1 Data Visualization (1.18.1)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotscore.code.tex
+\t@pgfplots@toka=\toks37
+\t@pgfplots@tokb=\toks38
+\t@pgfplots@tokc=\toks39
+\pgfplots@tmpa=\dimen313
+\c@pgfplots@coordindex=\count331
+\c@pgfplots@scanlineindex=\count332
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/sys/pgfplotssysgeneric.code.tex))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/libs/pgfplotslibrary.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/pgflibraryfpu.code.tex)
+Package pgfplots: loading complementary utilities for your pgf version...
+\t@pgf@toka=\toks40
+\t@pgf@tokb=\toks41
+\t@pgf@tokc=\toks42
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex))
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotsutil.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/liststructure/pgfplotsarray.code.tex
+\c@pgfplotsarray@tmp=\count333
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/numtable/pgfplotstableshared.code.tex
+\c@pgfplotstable@counta=\count334
+\t@pgfplotstable@a=\toks43
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/liststructure/pgfplotsdeque.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotsbinary.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotsbinary.data.code.tex))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotsutil.verb.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex
+\c@pgfplotslibrarysurf@no=\count335
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-pdftex.def)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotscolormap.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/util/pgfplotscolor.code.tex))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotsstackedplots.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotsplothandlers.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotsmeshplothandler.code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotsmeshplotimage.code.tex)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.scaling.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotscoordprocessing.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.errorbars.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.markers.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplotsticks.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/pgfplots.paths.code.tex)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.
+code.tex
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex)
+\pgfplots@numplots=\count336
+\pgfplots@xmin@reg=\dimen314
+\pgfplots@xmax@reg=\dimen315
+\pgfplots@ymin@reg=\dimen316
+\pgfplots@ymax@reg=\dimen317
+\pgfplots@zmin@reg=\dimen318
+\pgfplots@zmax@reg=\dimen319
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex
+File: tikzlibraryplotmarks.code.tex 2023-01-15 v3.1.10 (3.1.10)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/pgflibraryplotmarks.code.tex
+File: pgflibraryplotmarks.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/natbib/natbib.sty
+Package: natbib 2010/09/13 8.31b (PWD, AO)
+\bibhang=\skip60
+\bibsep=\skip61
+LaTeX Info: Redefining \cite on input line 694.
+\c@NAT@ctr=\count337
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hyperref/hyperref.sty
+Package: hyperref 2025-06-21 v7.01n Hypertext links for LaTeX
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/iftex/iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/kvsetkeys/kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/ltxcmds/ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pdftexcmds/pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/infwarerr/infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hyperref/nameref.sty
+Package: nameref 2025-06-21 v2.57 Cross-referencing by name of section
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/gettitlestring/gettitlestring.sty
+Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/kvoptions/kvoptions.sty
+Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
+))
+\c@section@level=\count338
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/etoolbox/etoolbox.sty
+Package: etoolbox 2025/02/11 v2.5l e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count339
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen320
+\Hy@linkcounter=\count340
+\Hy@pagecounter=\count341
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hyperref/pd1enc.def
+File: pd1enc.def 2025-06-21 v7.01n Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count342
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hyperref/puenc.def
+File: puenc.def 2025-06-21 v7.01n Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Option `colorlinks' set `true' on input line 4052.
+Package hyperref Info: Hyper figures OFF on input line 4181.
+Package hyperref Info: Link nesting OFF on input line 4186.
+Package hyperref Info: Hyper index ON on input line 4189.
+Package hyperref Info: Plain pages OFF on input line 4196.
+Package hyperref Info: Backreferencing OFF on input line 4201.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4448.
+\c@Hy@tempcnt=\count343
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4787.
+\XeTeXLinkMargin=\dimen321
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count344
+\Field@Width=\dimen322
+\Fld@charsize=\dimen323
+Package hyperref Info: Hyper figures OFF on input line 6066.
+Package hyperref Info: Link nesting OFF on input line 6071.
+Package hyperref Info: Hyper index ON on input line 6074.
+Package hyperref Info: backreferencing OFF on input line 6081.
+Package hyperref Info: Link coloring ON on input line 6084.
+Package hyperref Info: Link coloring with OCG OFF on input line 6091.
+Package hyperref Info: PDF/A mode OFF on input line 6096.
+\Hy@abspage=\count345
+\c@Item=\count346
+\c@Hfootnote=\count347
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/hyperref/hpdftex.def
+File: hpdftex.def 2025-06-21 v7.01n Hyperref driver for pdfTeX
+\Fld@listcount=\count348
+\c@bookmark@seq@number=\count349
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip62
+)
+\cslhangindent=\skip63
+\csllabelwidth=\skip64
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amscls/amsthm.sty
+Package: amsthm 2020/05/29 v2.20.6
+\thm@style=\toks44
+\thm@bodyfont=\toks45
+\thm@headfont=\toks46
+\thm@notefont=\toks47
+\thm@headpunct=\toks48
+\thm@preskip=\skip65
+\thm@postskip=\skip66
+\thm@headsep=\skip67
+\dth@everypar=\toks49
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/microtype.sty
+Package: microtype 2025/02/11 v3.2a Micro-typographical refinements (RS)
+\MT@toks=\toks50
+\MT@tempbox=\box71
+\MT@count=\count350
+LaTeX Info: Redefining \noprotrusionifhmode on input line 1087.
+LaTeX Info: Redefining \leftprotrusion on input line 1088.
+\MT@prot@toks=\toks51
+LaTeX Info: Redefining \rightprotrusion on input line 1107.
+LaTeX Info: Redefining \textls on input line 1449.
+\MT@outer@kern=\dimen324
+LaTeX Info: Redefining \microtypecontext on input line 2053.
+LaTeX Info: Redefining \textmicrotypecontext on input line 2070.
+\MT@listname@count=\count351
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/microtype-pdftex.def
+File: microtype-pdftex.def 2025/02/11 v3.2a Definitions specific to pdftex (RS)
+
+LaTeX Info: Redefining \lsstyle on input line 944.
+LaTeX Info: Redefining \lslig on input line 944.
+\MT@outer@space=\skip68
+)
+Package microtype Info: Loading configuration file microtype.cfg.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/microtype.cfg
+File: microtype.cfg 2025/02/11 v3.2a microtype main configuration file (RS)
+)
+LaTeX Info: Redefining \microtypesetup on input line 3065.
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/libraries/pgflibraryarrows.meta.code.tex
+File: pgflibraryarrows.meta.code.tex 2023-01-15 v3.1.10 (3.1.10)
+\pgfarrowinset=\dimen325
+\pgfarrowlength=\dimen326
+\pgfarrowwidth=\dimen327
+\pgfarrowlinewidth=\dimen328
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex
+File: tikzlibrarypositioning.code.tex 2023-01-15 v3.1.10 (3.1.10)
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/float/float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count352
+\float@exts=\toks52
+\float@box=\box72
+\@float@everytoks=\toks53
+\@floatcapt=\box73
+)
+\@float@every@codelisting=\toks54
+\c@codelisting=\count353
+\c@theorem=\count354
+\c@corollary=\count355
+\c@proposition=\count356
+\c@definition=\count357
+\c@refremark=\count358
+\c@refsolution=\count359
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/l3backend/l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-06-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count360
+)
+No file index.aux.
+\openout1 = `index.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 213.
+LaTeX Font Info:    ... okay on input line 213.
+-- Lines per column: 56 (exact).
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/context/base/mkii/supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count361
+\scratchdimen=\dimen329
+\scratchbox=\box74
+\nofMPsegments=\count362
+\nofMParguments=\count363
+\everyMPshowfont=\toks55
+\MPscratchCnt=\count364
+\MPscratchDim=\dimen330
+\MPnumerator=\count365
+\makeMPintoPDFobject=\count366
+\everyMPtoPDFconversion=\toks56
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/epstopdf-pkg/epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/latexconfig/epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
+e
+))
+Package pgfplots notification 'compat/show suggested version=true': document ha
+s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
+
+Package hyperref Info: Link coloring ON on input line 213.
+\@outlinefile=\write4
+\openout4 = `index.out'.
+
+LaTeX Info: Redefining \microtypecontext on input line 213.
+Package microtype Info: Applying patch `item' on input line 213.
+Package microtype Info: Applying patch `toc' on input line 213.
+Package microtype Info: Applying patch `eqnum' on input line 213.
+Package microtype Info: Applying patch `footnote' on input line 213.
+Package microtype Info: Applying patch `verbatim' on input line 213.
+LaTeX Info: Redefining \microtypesetup on input line 213.
+Package microtype Info: Generating PDF output.
+Package microtype Info: Character protrusion enabled (level 2).
+Package microtype Info: Using default protrusion set `alltext'.
+Package microtype Info: Automatic font expansion enabled (level 2),
+(microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
+Package microtype Info: Using default expansion set `alltext-nott'.
+
+LaTeX Warning: Command \showhyphens   has changed.
+               Check if current package is valid.
+
+LaTeX Info: Redefining \showhyphens on input line 213.
+Package microtype Info: No adjustment of tracking.
+Package microtype Info: No adjustment of interword spacing.
+Package microtype Info: No adjustment of character kerning.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/mt-ptm.cfg
+File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
+)
+
+Package natbib Warning: Citation `tcsec-1985' on page 1 undefined on input line
+ 302.
+
+
+Package natbib Warning: Citation `rfc5914' on page 1 undefined on input line 30
+4.
+
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/mt-cmr.cfg
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
+(RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msa on input line 309
+.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 309
+.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+stmry on input line 3
+09.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/stmaryrd/Ustmry.fd)
+LaTeX Font Info:    Trying to load font information for OT1+phv on input line 3
+09.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/psnfss/ot1phv.fd
+File: ot1phv.fd 2020/03/25 scalable font definitions for OT1/phv.
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `phv' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+Package natbib Warning: Citation `brewer-2000' on page 1 undefined on input lin
+e 313.
+
+
+Package natbib Warning: Citation `gilbert-lynch-2002' on page 1 undefined on in
+put line 314.
+
+
+Package natbib Warning: Citation `turing-1936' on page 1 undefined on input lin
+e 328.
+
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 3
+28.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/psnfss/ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
+)
+
+
+Package natbib Warning: Citation `rice-1953' on page 1 undefined on input line 
+349.
+
+
+Package natbib Warning: Citation `cousot-giacobazzi-ranzato-2018' on page 1 und
+efined on input line 351.
+
+
+Package natbib Warning: Citation `johnson-1977' on page 1 undefined on input li
+ne 353.
+
+
+LaTeX Warning: Reference `sec-repair' on page 1 undefined on input line 353.
+
+
+Package natbib Warning: Citation `hellerstein-alvaro-2020' on page 1 undefined 
+on input line 357.
+
+
+Package natbib Warning: Citation `ameloot-neven-vandenbussche-2013' on page 1 u
+ndefined on input line 357.
+
+
+LaTeX Warning: Reference `thm-eon' on page 1 undefined on input line 360.
+
+
+Package natbib Warning: Citation `genin-kelly-2017' on page 1 undefined on inpu
+t line 363.
+
+
+LaTeX Warning: Reference `sec-repair' on page 1 undefined on input line 364.
+
+
+LaTeX Warning: Reference `sec-repair' on page 1 undefined on input line 366.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 1 undefined on input li
+ne 382.
+
+
+LaTeX Warning: Reference `thm-representation' on page 1 undefined on input line
+ 390.
+
+
+LaTeX Warning: Reference `sec-assumptions' on page 1 undefined on input line 39
+3.
+
+
+LaTeX Warning: Reference `fig-venn' on page 1 undefined on input line 395.
+
+
+LaTeX Warning: Reference `cor-forced' on page 1 undefined on input line 398.
+
+
+
+[1{/nix/store/fdb2503bbpvxz6jqw3gj7600bjlnhkh3-texlive-combined-2025/share/texm
+f-var/fonts/map/pdftex/updmap/pdftex.map}{/nix/store/zsq2m2vqxrb80f1rxilanpizmc
+4dpadx-texlive-combined-2025-texmfdist/fonts/enc/dvips/base/8r.enc}
+
+
+]
+
+LaTeX Warning: Reference `thm-complete' on page 2 undefined on input line 401.
+
+
+LaTeX Warning: Reference `sec-assumptions' on page 2 undefined on input line 41
+7.
+
+
+LaTeX Warning: Reference `sec-question' on page 2 undefined on input line 418.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 2 undefined on input li
+ne 419.
+
+
+LaTeX Warning: Reference `sec-representation' on page 2 undefined on input line
+ 420.
+
+
+LaTeX Warning: Reference `sec-repair' on page 2 undefined on input line 420.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 2 undefined on input li
+ne 424.
+
+
+LaTeX Warning: Reference `sec-log' on page 2 undefined on input line 428.
+
+
+LaTeX Warning: Reference `sec-evidence' on page 2 undefined on input line 429.
+
+
+LaTeX Warning: Reference `sec-practice' on page 2 undefined on input line 431.
+
+
+LaTeX Warning: Reference `prp-equivocation' on page 2 undefined on input line 4
+32.
+
+(./fig-venn.tex
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `cmss' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+)
+
+LaTeX Warning: Reference `thm-characterization' on page 2 undefined on input li
+ne 440.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 2 undefined on input li
+ne 440.
+
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 4
+51.
+
+(/nix/store/zsq2m2vqxrb80f1rxilanpizmc4dpadx-texlive-combined-2025-texmfdist/te
+x/latex/psnfss/ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `pcr' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 2 undefined on input line
+ 458.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 2 undefined on input line
+ 464.
+
+
+Package natbib Warning: Citation `necula-pcc-1997' on page 2 undefined on input
+ line 469.
+
+
+LaTeX Warning: Reference `def-owed' on page 2 undefined on input line 470.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 2 undefined on input li
+ne 477.
+
+
+LaTeX Warning: Reference `prp-deployed' on page 2 undefined on input line 483.
+
+
+LaTeX Warning: Reference `cor-witnessed' on page 2 undefined on input line 485.
+
+
+
+Package natbib Warning: Citation `barbosa-et-al-2024' on page 2 undefined on in
+put line 486.
+
+
+Package natbib Warning: Citation `chase-meiklejohn-2016' on page 2 undefined on
+ input line 486.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 2 undefined on input line
+ 489.
+
+
+
+
+Package natbib Warning: Citation `thompson-1984' on page 2 undefined on input l
+ine 492.
+
+
+LaTeX Warning: Reference `def-settings' on page 2 undefined on input line 505.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 2 undefined on input line
+ 512.
+
+
+LaTeX Warning: Reference `sec-intro' on page 2 undefined on input line 539.
+
+
+
+[2]
+
+
+LaTeX Warning: Reference `sec-assumptions' on page 3 undefined on input line 60
+5.
+
+
+LaTeX Warning: Reference `fig-cube' on page 3 undefined on input line 616.
+
+
+
+[3
+pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
+s been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.657 \(z\) and \(z'\), \[
+                          \begin{aligned}]
+
+Package natbib Warning: Citation `cover-thomas-2006' on page 4 undefined on inp
+ut line 682.
+
+
+Package natbib Warning: Citation `clark-hunt-malacaria-2007' on page 4 undefine
+d on input line 683.
+
+
+Package natbib Warning: Citation `goguen-meseguer-1982' on page 4 undefined on 
+input line 684.
+
+
+Package natbib Warning: Citation `sabelfeld-myers-2003' on page 4 undefined on 
+input line 684.
+
+
+Package natbib Warning: Citation `engelhardt-vandermeyden-moses-1998' on page 4
+ undefined on input line 686.
+
+
+Package natbib Warning: Citation `kleene-1952' on page 4 undefined on input lin
+e 690.
+
+
+Package natbib Warning: Citation `lawvere-1969' on page 4 undefined on input li
+ne 691.
+
+
+Package natbib Warning: Citation `alpern-schneider-1985' on page 4 undefined on
+ input line 698.
+
+
+Package natbib Warning: Citation `manna-pnueli-1990' on page 4 undefined on inp
+ut line 698.
+
+LaTeX Font Info:    Font shape `OT1/phv/m/it' in size <5.5> not available
+(Font)              Font shape `OT1/phv/m/sl' tried instead on input line 708.
+
+LaTeX Warning: Reference `thm-collapse' on page 4 undefined on input line 734.
+
+
+LaTeX Warning: Reference `thm-representation' on page 4 undefined on input line
+ 740.
+
+
+LaTeX Warning: Reference `cor-legs' on page 4 undefined on input line 747.
+
+
+LaTeX Warning: Reference `fig-venn' on page 4 undefined on input line 754.
+
+
+
+
+LaTeX Warning: Reference `cor-legs' on page 4 undefined on input line 773.
+
+
+LaTeX Warning: Reference `thm-representation' on page 4 undefined on input line
+ 776.
+
+
+LaTeX Warning: Reference `thm-collapse' on page 4 undefined on input line 781.
+
+
+LaTeX Warning: Reference `sec-assumptions' on page 4 undefined on input line 79
+2.
+
+
+LaTeX Warning: Reference `thm-collapse' on page 4 undefined on input line 812.
+
+
+LaTeX Warning: Reference `thm-collapse' on page 4 undefined on input line 815.
+
+
+LaTeX Warning: Reference `def-conditions' on page 4 undefined on input line 824
+.
+
+
+Package natbib Warning: Citation `genin-kelly-2017' on page 4 undefined on inpu
+t line 830.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 4 undefined on input li
+ne 846.
+
+
+
+[4]
+
+LaTeX Warning: Reference `thm-eon' on page 5 undefined on input line 866.
+
+
+Package natbib Warning: Citation `abramsky-1991' on page 5 undefined on input l
+ine 873.
+
+
+Package natbib Warning: Citation `abramsky-jung-1994' on page 5 undefined on in
+put line 873.
+
+
+Package natbib Warning: Citation `genin-kelly-2017' on page 5 undefined on inpu
+t line 874.
+
+
+Package natbib Warning: Citation `kleene-1952' on page 5 undefined on input lin
+e 877.
+
+
+Package natbib Warning: Citation `smyth-1983' on page 5 undefined on input line
+ 878.
+
+
+Package natbib Warning: Citation `abramsky-1991' on page 5 undefined on input l
+ine 879.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 5 undefined on input li
+ne 893.
+
+
+LaTeX Warning: Reference `thm-erasure' on page 5 undefined on input line 894.
+
+
+LaTeX Warning: Hyper reference `sec-b-laws' on page 5 undefined on input line 8
+99.
+
+
+Package natbib Warning: Citation `plato-meno' on page 5 undefined on input line
+ 916.
+
+
+Package natbib Warning: Citation `ameloot-neven-vandenbussche-2013' on page 5 u
+ndefined on input line 919.
+
+
+Package natbib Warning: Citation `hellerstein-alvaro-2020' on page 5 undefined 
+on input line 919.
+
+
+Package natbib Warning: Citation `merkle-1989' on page 5 undefined on input lin
+e 934.
+
+
+Package natbib Warning: Citation `rfc6962' on page 5 undefined on input line 93
+4.
+
+
+Package natbib Warning: Citation `tamassia-2003' on page 5 undefined on input l
+ine 934.
+
+
+Package natbib Warning: Citation `miller-hicks-katz-shi-2014' on page 5 undefin
+ed on input line 934.
+
+
+
+
+LaTeX Warning: Reference `thm-characterization' on page 5 undefined on input li
+ne 966.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 5 undefined on input line
+ 968.
+
+(./fig-cube.tex
+
+LaTeX Warning: Reference `thm-cube' on page 5 undefined on input line 104.
+
+)
+
+LaTeX Warning: Reference `thm-cube' on page 5 undefined on input line 981.
+
+
+LaTeX Warning: Reference `thm-representation' on page 5 undefined on input line
+ 981.
+
+
+LaTeX Warning: Reference `sec-repair' on page 5 undefined on input line 981.
+
+
+LaTeX Warning: Reference `thm-cube' on page 5 undefined on input line 981.
+
+
+LaTeX Warning: Reference `thm-representation' on page 5 undefined on input line
+ 981.
+
+
+LaTeX Warning: Reference `sec-repair' on page 5 undefined on input line 981.
+
+
+LaTeX Warning: Reference `fig-cube' on page 5 undefined on input line 989.
+
+
+LaTeX Warning: Reference `thm-representation' on page 5 undefined on input line
+ 990.
+
+
+LaTeX Warning: Reference `def-owed' on page 5 undefined on input line 1015.
+
+
+LaTeX Warning: Reference `def-settings' on page 5 undefined on input line 1016.
+
+
+
+LaTeX Warning: Reference `def-cube' on page 5 undefined on input line 1054.
+
+
+Package natbib Warning: Citation `birkhoff-1948' on page 5 undefined on input l
+ine 1056.
+
+
+Package natbib Warning: Citation `ore-1944' on page 5 undefined on input line 1
+056.
+
+
+LaTeX Warning: Reference `cor-forced' on page 5 undefined on input line 1058.
+
+
+
+[5]
+
+LaTeX Warning: Hyper reference `sec-a-cube' on page 6 undefined on input line 1
+073.
+
+
+LaTeX Warning: Reference `thm-cube' on page 6 undefined on input line 1086.
+
+
+Package natbib Warning: Citation `abiteboul-hull-vianu' on page 6 undefined on 
+input line 1094.
+
+
+LaTeX Warning: Reference `thm-cube' on page 6 undefined on input line 1095.
+
+
+
+
+LaTeX Warning: Reference `thm-cube' on page 6 undefined on input line 1106.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 6 undefined on input li
+ne 1113.
+
+
+LaTeX Warning: Reference `thm-collapse' on page 6 undefined on input line 1114.
+
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 6 undefined on input line
+ 1116.
+
+
+LaTeX Warning: Reference `def-verification' on page 6 undefined on input line 1
+119.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 6 undefined on input li
+ne 1120.
+
+
+LaTeX Warning: Reference `cor-exactly' on page 6 undefined on input line 1122.
+
+
+LaTeX Warning: Reference `cor-forced' on page 6 undefined on input line 1124.
+
+
+
+[6
+pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
+s been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1125 
+       ]
+
+LaTeX Warning: Reference `thm-complete' on page 7 undefined on input line 1126.
+
+
+
+LaTeX Warning: Reference `thm-calc-composition' on page 7 undefined on input li
+ne 1128.
+
+
+Package natbib Warning: Citation `suzuki-abe-2026' on page 7 undefined on input
+ line 1136.
+
+
+LaTeX Warning: Reference `thm-representation' on page 7 undefined on input line
+ 1137.
+
+
+Package natbib Warning: Citation `kusters-2010' on page 7 undefined on input li
+ne 1140.
+
+
+Package natbib Warning: Citation `cortier-et-al-2016' on page 7 undefined on in
+put line 1140.
+
+
+Package natbib Warning: Citation `blaze-feigenbaum-lacy-1996' on page 7 undefin
+ed on input line 1141.
+
+
+Package natbib Warning: Citation `ablp-1993' on page 7 undefined on input line 
+1141.
+
+
+Package natbib Warning: Citation `dowling-gunther-herath-stebila-2016' on page 
+7 undefined on input line 1143.
+
+
+Package natbib Warning: Citation `melara-et-al-2015' on page 7 undefined on inp
+ut line 1143.
+
+
+Package natbib Warning: Citation `tomescu-et-al-2019' on page 7 undefined on in
+put line 1143.
+
+
+Package natbib Warning: Citation `syta-et-al-2016' on page 7 undefined on input
+ line 1143.
+
+
+LaTeX Warning: Reference `fig-cube' on page 7 undefined on input line 1151.
+
+
+LaTeX Warning: Reference `cor-legs' on page 7 undefined on input line 1152.
+
+
+Package natbib Warning: Citation `cousot-giacobazzi-ranzato-2018' on page 7 und
+efined on input line 1180.
+
+
+LaTeX Warning: Reference `thm-representation' on page 7 undefined on input line
+ 1210.
+
+
+LaTeX Warning: Reference `cor-exactly' on page 7 undefined on input line 1212.
+
+
+LaTeX Warning: Reference `sec-intro' on page 7 undefined on input line 1214.
+
+
+Package natbib Warning: Citation `gilbert-lynch-2002' on page 7 undefined on in
+put line 1218.
+
+
+Package natbib Warning: Citation `kleene-1952' on page 7 undefined on input lin
+e 1222.
+
+
+Package natbib Warning: Citation `rice-1953' on page 7 undefined on input line 
+1223.
+
+
+Package natbib Warning: Citation `johnson-1977' on page 7 undefined on input li
+ne 1224.
+
+
+Package natbib Warning: Citation `rice-1953' on page 7 undefined on input line 
+1229.
+
+
+Package natbib Warning: Citation `li-feigenbaum-2001' on page 7 undefined on in
+put line 1232.
+
+
+Package natbib Warning: Citation `rivest-1998' on page 7 undefined on input lin
+e 1234.
+
+
+
+
+Package natbib Warning: Citation `hellerstein-alvaro-2020' on page 7 undefined 
+on input line 1238.
+
+
+Package natbib Warning: Citation `ameloot-neven-vandenbussche-2013' on page 7 u
+ndefined on input line 1242.
+
+
+LaTeX Warning: Reference `cor-legs' on page 7 undefined on input line 1243.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 7 undefined on input li
+ne 1282.
+
+
+LaTeX Warning: Hyper reference `sec-a-cube' on page 7 undefined on input line 1
+296.
+
+
+LaTeX Warning: Reference `sec-log' on page 7 undefined on input line 1297.
+
+
+
+[7]
+
+LaTeX Warning: Reference `prp-log' on page 8 undefined on input line 1324.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 8 undefined on input li
+ne 1345.
+
+
+LaTeX Warning: Hyper reference `par-open' on page 8 undefined on input line 134
+6.
+
+
+LaTeX Warning: Reference `thm-erasure' on page 8 undefined on input line 1363.
+
+
+LaTeX Warning: Reference `fig-window' on page 8 undefined on input line 1390.
+
+
+
+
+LaTeX Warning: Reference `def-calculus' on page 8 undefined on input line 1429.
+
+
+
+Package natbib Warning: Citation `crosby-wallach-2009' on page 8 undefined on i
+nput line 1433.
+
+
+Package natbib Warning: Citation `li-yi-hadjieleftheriou-kollios-2007' on page 
+8 undefined on input line 1433.
+
+
+Package natbib Warning: Citation `bird-1986-prg56' on page 8 undefined on input
+ line 1435.
+
+
+Package natbib Warning: Citation `gibbons-1996' on page 8 undefined on input li
+ne 1436.
+
+
+Package natbib Warning: Citation `rabin-scott-1959' on page 8 undefined on inpu
+t line 1439.
+
+
+LaTeX Warning: Hyper reference `sec-c-certificates' on page 8 undefined on inpu
+t line 1440.
+
+
+Package natbib Warning: Citation `aristotle-politics' on page 8 undefined on in
+put line 1453.
+
+
+Package natbib Warning: Citation `todd-2012' on page 8 undefined on input line 
+1467.
+
+
+Package natbib Warning: Citation `transparency-dev-compact-ranges' on page 8 un
+defined on input line 1468.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 8 undefined on input line
+ 1472.
+
+
+Package natbib Warning: Citation `rfc9162' on page 8 undefined on input line 14
+82.
+
+
+Package natbib Warning: Citation `tamassia-triandopoulos-2005' on page 8 undefi
+ned on input line 1485.
+
+
+LaTeX Warning: Reference `fig-window' on page 8 undefined on input line 1495.
+
+(./fig-window.tex
+
+LaTeX Warning: Reference `fig-venn' on page 8 undefined on input line 119.
+
+)
+
+[8]
+
+LaTeX Warning: Reference `sec-characterization' on page 9 undefined on input li
+ne 1535.
+
+
+LaTeX Warning: Reference `prp-formers' on page 9 undefined on input line 1537.
+
+
+LaTeX Warning: Reference `fig-cube' on page 9 undefined on input line 1560.
+
+
+
+
+LaTeX Warning: Reference `prp-formers' on page 9 undefined on input line 1582.
+
+
+LaTeX Warning: Reference `prp-best' on page 9 undefined on input line 1585.
+
+
+LaTeX Warning: Reference `thm-normal-form' on page 9 undefined on input line 15
+95.
+
+
+LaTeX Warning: Reference `thm-cube' on page 9 undefined on input line 1613.
+
+
+LaTeX Warning: Reference `prp-images' on page 9 undefined on input line 1615.
+
+
+LaTeX Warning: Hyper reference `sec-b-calculus' on page 9 undefined on input li
+ne 1616.
+
+
+LaTeX Warning: Reference `thm-representation' on page 9 undefined on input line
+ 1617.
+
+
+Package natbib Warning: Citation `cousot-cousot-1979' on page 9 undefined on in
+put line 1623.
+
+
+Package natbib Warning: Citation `orbaek-1995' on page 9 undefined on input lin
+e 1635.
+
+
+Package natbib Warning: Citation `orbaek-palsberg-1997' on page 9 undefined on 
+input line 1635.
+
+
+
+[9
+pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) ha
+s been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1682 
+       ]
+
+LaTeX Warning: Reference `prp-formers' on page 10 undefined on input line 1686.
+
+
+
+Package natbib Warning: Citation `giacobazzi-ranzato-scozzari-2000' on page 10 
+undefined on input line 1691.
+
+
+LaTeX Warning: Reference `thm-calc-forced' on page 10 undefined on input line 1
+692.
+
+
+LaTeX Warning: Reference `prp-images' on page 10 undefined on input line 1703.
+
+
+LaTeX Warning: Hyper reference `sec-b-calculus' on page 10 undefined on input l
+ine 1704.
+
+
+LaTeX Warning: Hyper reference `sec-b-calculus' on page 10 undefined on input l
+ine 1713.
+
+
+LaTeX Warning: Reference `sec-log' on page 10 undefined on input line 1722.
+
+
+LaTeX Warning: Reference `fig-cube' on page 10 undefined on input line 1794.
+
+
+LaTeX Warning: Reference `thm-threshold' on page 10 undefined on input line 180
+0.
+
+
+
+
+LaTeX Warning: Hyper reference `sec-d-evidence' on page 10 undefined on input l
+ine 1815.
+
+
+Package natbib Warning: Citation `parno-2008' on page 10 undefined on input lin
+e 1845.
+
+
+LaTeX Warning: Reference `fig-closure' on page 10 undefined on input line 1870.
+
+
+(./fig-closure.tex
+
+LaTeX Warning: Reference `fig-venn' on page 10 undefined on input line 124.
+
+)
+
+LaTeX Warning: Reference `thm-grounding' on page 10 undefined on input line 187
+8.
+
+
+LaTeX Warning: Reference `fig-venn' on page 10 undefined on input line 1878.
+
+
+LaTeX Warning: Reference `cor-closure' on page 10 undefined on input line 1878.
+
+
+
+LaTeX Warning: Reference `thm-grounding' on page 10 undefined on input line 187
+8.
+
+
+LaTeX Warning: Reference `fig-venn' on page 10 undefined on input line 1878.
+
+
+LaTeX Warning: Reference `cor-closure' on page 10 undefined on input line 1878.
+
+
+
+LaTeX Warning: Reference `thm-grounding' on page 10 undefined on input line 189
+9.
+
+
+
+[10]
+
+LaTeX Warning: Reference `cor-write-once' on page 11 undefined on input line 19
+26.
+
+
+LaTeX Warning: Hyper reference `sec-d-evidence' on page 11 undefined on input l
+ine 1945.
+
+
+Underfull \hbox (badness 5652) in paragraph at lines 1949--1952
+[][]\OT1/ptm/b/n/10 (+20) Theorem 41 \OT1/ptm/m/n/10 (+20) (Flat-ten-ing)\OT1/p
+tm/b/n/10 (+20) . []$[][]$ $[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 m\OT1/cmr/m/n/1
+0 )  \OMS/cmsy/m/n/10 ([])
+ []
+
+
+
+
+LaTeX Warning: Reference `sec-log' on page 11 undefined on input line 1963.
+
+
+LaTeX Warning: Reference `prp-log' on page 11 undefined on input line 1965.
+
+
+LaTeX Warning: Reference `thm-calc-sound' on page 11 undefined on input line 19
+76.
+
+
+LaTeX Warning: Reference `prp-standing' on page 11 undefined on input line 1989
+.
+
+
+LaTeX Warning: Reference `tbl-practice' on page 11 undefined on input line 2002
+.
+
+
+Package natbib Warning: Citation `rfc6962' on page 11 undefined on input line 2
+012.
+
+
+Package natbib Warning: Citation `rfc9162' on page 11 undefined on input line 2
+012.
+
+
+Package natbib Warning: Citation `gilbert-lynch-2002' on page 11 undefined on i
+nput line 2012.
+
+
+Package natbib Warning: Citation `dolstra-2004' on page 11 undefined on input l
+ine 2012.
+
+
+Package natbib Warning: Citation `in-toto' on page 11 undefined on input line 2
+012.
+
+
+Package natbib Warning: Citation `slsa' on page 11 undefined on input line 2012
+.
+
+
+Package natbib Warning: Citation `ban-1989' on page 11 undefined on input line 
+2012.
+
+
+Package natbib Warning: Citation `nakamoto-2008' on page 11 undefined on input 
+line 2012.
+
+
+Package natbib Warning: Citation `fre-902' on page 11 undefined on input line 2
+012.
+
+
+LaTeX Warning: Reference `prp-equivocation' on page 11 undefined on input line 
+2059.
+
+
+LaTeX Warning: Reference `fig-cube' on page 11 undefined on input line 2060.
+
+
+LaTeX Warning: Reference `thm-erasure' on page 11 undefined on input line 2061.
+
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 11 undefined on input lin
+e 2065.
+
+
+Package natbib Warning: Citation `dolstra-2004' on page 11 undefined on input l
+ine 2075.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 11 undefined on input l
+ine 2078.
+
+
+LaTeX Warning: Reference `prp-design' on page 11 undefined on input line 2084.
+
+
+LaTeX Warning: Reference `thm-erasure' on page 11 undefined on input line 2085.
+
+
+
+
+[11
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) ha
+s been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.2087 
+       ]
+
+Package natbib Warning: Citation `mazieres-shasha-2002' on page 12 undefined on
+ input line 2111.
+
+
+Package natbib Warning: Citation `sundr-2004' on page 12 undefined on input lin
+e 2111.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 12 undefined on input l
+ine 2117.
+
+
+LaTeX Warning: Hyper reference `sec-b-laws' on page 12 undefined on input line 
+2118.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 12 undefined on input l
+ine 2120.
+
+
+LaTeX Warning: Hyper reference `sec-d-evidence' on page 12 undefined on input l
+ine 2130.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 12 undefined on input lin
+e 2139.
+
+
+Package natbib Warning: Citation `godel-1931' on page 12 undefined on input lin
+e 2151.
+
+
+Package natbib Warning: Citation `thompson-1984' on page 12 undefined on input 
+line 2157.
+
+
+
+
+LaTeX Warning: Reference `def-verification' on page 12 undefined on input line 
+2175.
+
+
+Package natbib Warning: Citation `turing-1936' on page 12 undefined on input li
+ne 2180.
+
+
+Package natbib Warning: Citation `kleene-1952' on page 12 undefined on input li
+ne 2180.
+
+
+LaTeX Warning: Reference `sec-practice' on page 12 undefined on input line 2182
+.
+
+
+LaTeX Warning: Reference `def-verification' on page 12 undefined on input line 
+2184.
+
+
+Package natbib Warning: Citation `genin-kelly-2017' on page 12 undefined on inp
+ut line 2186.
+
+
+LaTeX Warning: Reference `sec-characterization' on page 12 undefined on input l
+ine 2187.
+
+
+LaTeX Warning: Reference `sec-evidence' on page 12 undefined on input line 2189
+.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 12 undefined on input lin
+e 2193.
+
+
+LaTeX Warning: Hyper reference `sec-a-grants' on page 12 undefined on input lin
+e 2195.
+
+
+LaTeX Warning: Hyper reference `sec-b-laws' on page 12 undefined on input line 
+2198.
+
+
+LaTeX Warning: Reference `def-owed' on page 12 undefined on input line 2200.
+
+
+
+[12
+pdfTeX warning (ext4): destination with the same identifier (name{table.1}) has
+ been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.2203 
+       ]
+
+LaTeX Warning: Reference `def-settings' on page 13 undefined on input line 2234
+.
+
+
+LaTeX Warning: Reference `cor-witnessed' on page 13 undefined on input line 224
+0.
+
+
+LaTeX Warning: Reference `prp-deployed' on page 13 undefined on input line 2254
+.
+
+
+
+
+Package natbib Warning: Citation `barbosa-et-al-2024' on page 13 undefined on i
+nput line 2290.
+
+
+Package natbib Warning: Citation `chase-meiklejohn-2016' on page 13 undefined o
+n input line 2292.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 13 undefined on input l
+ine 2296.
+
+
+LaTeX Warning: Reference `cor-witnessed' on page 13 undefined on input line 230
+0.
+
+
+Package natbib Warning: Citation `chase-meiklejohn-2016' on page 13 undefined o
+n input line 2303.
+
+
+Package natbib Warning: Citation `rogaway-2006' on page 13 undefined on input l
+ine 2332.
+
+
+Package natbib Warning: Citation `stevens-et-al-2017' on page 13 undefined on i
+nput line 2339.
+
+
+LaTeX Warning: Reference `sec-practice' on page 13 undefined on input line 2345
+.
+
+
+
+[13]
+
+LaTeX Warning: Reference `sec-question' on page 14 undefined on input line 2399
+.
+
+
+Package natbib Warning: Citation `kleene-1952' on page 14 undefined on input li
+ne 2402.
+
+
+Package natbib Warning: Citation `cook-reckhow-1979' on page 14 undefined on in
+put line 2406.
+
+
+
+
+LaTeX Warning: Reference `cor-exactly' on page 14 undefined on input line 2521.
+
+
+
+LaTeX Warning: Reference `prp-deployed' on page 14 undefined on input line 2521
+.
+
+
+LaTeX Warning: Reference `def-settings' on page 14 undefined on input line 2522
+.
+
+
+LaTeX Warning: Reference `cor-write-once' on page 14 undefined on input line 25
+26.
+
+
+LaTeX Warning: Reference `cor-forced' on page 14 undefined on input line 2529.
+
+
+LaTeX Warning: Reference `sec-question' on page 14 undefined on input line 2531
+.
+
+
+Package natbib Warning: Citation `schneider-2000' on page 14 undefined on input
+ line 2542.
+
+
+Package natbib Warning: Citation `basin-juge-klaedtke-zalinescu-2013' on page 1
+4 undefined on input line 2548.
+
+
+Package natbib Warning: Citation `bauer-leucker-schallhart-2011' on page 14 und
+efined on input line 2550.
+
+
+Package natbib Warning: Citation `moses-1988' on page 14 undefined on input lin
+e 2554.
+
+
+Package natbib Warning: Citation `halpern-moses-vardi-1994' on page 14 undefine
+d on input line 2554.
+
+
+
+[14]
+
+LaTeX Warning: Reference `tbl-settings' on page 15 undefined on input line 2571
+.
+
+
+LaTeX Warning: Reference `def-settings' on page 15 undefined on input line 2572
+.
+
+
+Underfull \hbox (badness 5504) in paragraph at lines 2571--2575
+\OT1/ptm/m/n/10 (+20) each set-ting's ver-dict, one row for each clause of
+ []
+
+
+LaTeX Warning: Reference `tbl-cells' on page 15 undefined on input line 2617.
+
+
+LaTeX Warning: Reference `thm-cube' on page 15 undefined on input line 2618.
+
+
+LaTeX Warning: Reference `fig-venn' on page 15 undefined on input line 2625.
+
+
+LaTeX Warning: Reference `thm-cube' on page 15 undefined on input line 2667.
+
+
+
+
+Package natbib Warning: Citation `arora-barak-2009' on page 15 undefined on inp
+ut line 2680.
+
+
+Package natbib Warning: Citation `bun-2019' on page 15 undefined on input line 
+2680.
+
+
+LaTeX Warning: Reference `prp-best' on page 15 undefined on input line 2683.
+
+
+LaTeX Warning: Reference `def-calculus' on page 15 undefined on input line 2704
+.
+
+
+LaTeX Warning: Reference `sec-evidence' on page 15 undefined on input line 2751
+.
+
+
+Package natbib Warning: Citation `abramsky-1991' on page 15 undefined on input 
+line 2756.
+
+
+Package natbib Warning: Citation `vickers-2014' on page 15 undefined on input l
+ine 2756.
+
+
+Package natbib Warning: Citation `artemov-fitting-sep' on page 15 undefined on 
+input line 2760.
+
+
+Package natbib Warning: Citation `basin-klaedtke-marinovic-zalinescu-2015' on p
+age 15 undefined on input line 2763.
+
+
+Package natbib Warning: Citation `tangwongsan-2015' on page 15 undefined on inp
+ut line 2767.
+
+
+
+[15
+pdfTeX warning (ext4): destination with the same identifier (name{table.2}) has
+ been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.2784 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{table.3}) has
+ been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.2784 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{table.4}) has
+ been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.2784 
+       ]
+
+LaTeX Warning: Reference `sec-practice' on page 16 undefined on input line 2796
+.
+
+
+LaTeX Warning: Reference `cor-legs' on page 16 undefined on input line 2807.
+
+
+LaTeX Warning: Reference `cor-write-once' on page 16 undefined on input line 28
+08.
+
+
+LaTeX Warning: Reference `thm-characterization' on page 16 undefined on input l
+ine 2809.
+
+
+LaTeX Warning: Reference `thm-erasure' on page 16 undefined on input line 2810.
+
+
+
+LaTeX Warning: Reference `thm-calc-composition' on page 16 undefined on input l
+ine 2811.
+
+
+LaTeX Warning: Reference `prp-design' on page 16 undefined on input line 2812.
+
+
+LaTeX Warning: Reference `thm-grounding' on page 1
