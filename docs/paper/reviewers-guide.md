@@ -63,7 +63,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-aq"></a>aq | rep-open | characterization | reasoned: closes on the reader's check of the argument | D50, D42, D10, D327, D51, cites `abramsky-1991`; `abramsky-jung-1994`; `smyth-1983` |
 | <a id="claim-ar"></a>ar | char-given | characterization | mechanized: closes on the reader's re-run | D53, D2, D44, D52, D54, D324 |
 | <a id="claim-as"></a>as | char-erasure | characterization | reasoned: closes on the reader's check of the argument | D52, D55, D56, D328 |
-| <a id="claim-at"></a>at | char-deployed | characterization | mechanized: closes on the reader's re-run | D57, D62, D59, D60, D61, D246, D247, D248, D329, D249, D330, D46, cites `merkle-1989`; `rfc6962` |
+| <a id="claim-at"></a>at | char-deployed | characterization | mechanized: closes on the reader's re-run | D57, D62, D59, D60, D61, D246, D247, D248, D329, D249, D330, D46, cites `merkle-1989`; `rfc6962`; `tamassia-2003`; `miller-hicks-katz-shi-2014` |
 | <a id="claim-au"></a>au | char-local-vectors | representation | mechanized: closes on the reader's re-run | D66, D64, D65 |
 | <a id="claim-av"></a>av | char-representation | representation | mechanized: closes on the reader's re-run | D67, D68, D69, D40, D70, D71, D331, D66 |
 | <a id="claim-aw"></a>aw | char-owners | representation | mechanized: closes on the reader's re-run | D72, D92, D32, D93 |
