@@ -75,15 +75,15 @@ def claims : List (String × Grade) := [
   ("char-representation", .mechanized),  -- ay
   ("char-owners", .mechanized),  -- az
   ("rep-example", .reasoned),  -- ba
-  ("char-uniqueness", .mechanized),  -- bb
-  ("char-cube", .mechanized),  -- bc
-  ("char-armstrong", .mechanized),  -- bd
-  ("char-size", .reasoned),  -- be
-  ("intro-short", .mechanized),  -- bf
-  ("char-scope", .mechanized),  -- bg
-  ("char-related", .vouched),  -- bh
-  ("char-derived", .reasoned),  -- bi
-  ("char-prior", .reasoned),  -- bj
+  ("char-related", .vouched),  -- bb
+  ("char-derived", .reasoned),  -- bc
+  ("char-prior", .reasoned),  -- bd
+  ("char-uniqueness", .mechanized),  -- be
+  ("char-cube", .mechanized),  -- bf
+  ("char-armstrong", .mechanized),  -- bg
+  ("char-size", .reasoned),  -- bh
+  ("intro-short", .mechanized),  -- bi
+  ("char-scope", .mechanized),  -- bj
   ("rep-engage", .mechanized),  -- bk
   ("rep-one-form", .reasoned),  -- bl
   ("rep-repair", .mechanized),  -- bm
