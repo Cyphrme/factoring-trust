@@ -9,6 +9,8 @@
 -- paragraph so that none depends on where an edit leaves it.
 -- A tight list's items are Plain blocks, not Para, and each is a
 -- paragraph to TeX all the same, so they get the same pull.
+-- A caption is a paragraph too: a figure's, written as raw LaTeX in its
+-- section, and a table's, which Quarto holds on its float node.
 -- PDF only: HTML has no paragraph breaking to tighten.
 
 local function pull(el)
@@ -31,3 +33,23 @@ end
 
 BulletList = pull_items
 OrderedList = pull_items
+
+function RawBlock(el)
+  if el.format ~= "latex" or not quarto.doc.is_format("latex") then return nil end
+  local text, n = el.text:gsub("\\caption{(\\label%b{})", "\\caption{%1\\looseness=-1 ")
+  if n == 0 then
+    text, n = el.text:gsub("\\caption{", "\\caption{\\looseness=-1 ")
+  end
+  if n == 0 then return nil end
+  return pandoc.RawBlock("latex", text)
+end
+
+function FloatRefTarget(float)
+  if not quarto.doc.is_format("latex") or not float.caption_long then return nil end
+  local cap = float.caption_long
+  local first = cap.t and (cap.t == "Div" and cap.content[1] or cap) or cap[1]
+  if first and (first.t == "Plain" or first.t == "Para") then
+    pull(first)
+    return float
+  end
+end
