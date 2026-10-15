@@ -30,7 +30,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-j"></a>j | intro-impossibility | introduction | mechanized: closes on the reader's re-run | D92, D32, D93, D94, D95, D96 |
 | <a id="claim-k"></a>k | intro-identified | introduction | reasoned: closes on the reader's check of the argument | D92, D32, cites `gilbert-lynch-2002`; `rice-1953` |
 | <a id="claim-l"></a>l | intro-anchor | introduction | reasoned: closes on the reader's check of the argument | D92, D32, D93, D24, cites `hellerstein-alvaro-2020`; `ameloot-neven-vandenbussche-2013`; `brewer-2000`; `gilbert-lynch-2002`; `rice-1953`; `cousot-giacobazzi-ranzato-2018`; `genin-kelly-2017`; `johnson-1977` |
-| <a id="claim-m"></a>m | intro-retro | introduction | reasoned: closes on the reader's check of the argument | D243, D236, D233, D36, cites `goguen-meseguer-1982`; `kleene-1952`; `mazieres-shasha-2002`; `godel-1931` |
+| <a id="claim-m"></a>m | intro-retro | introduction | reasoned: closes on the reader's check of the argument | D243, D236, D233, D36, cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `kleene-1952`; `hellerstein-alvaro-2020`; `mazieres-shasha-2002`; `godel-1931` |
 | <a id="claim-n"></a>n | intro-short | introduction | mechanized: closes on the reader's re-run | D44, D257, D85, D84, D83, D76 |
 | <a id="claim-o"></a>o | intro-built | introduction | mechanized: closes on the reader's re-run | D53, D44, D52, D169, D168, D181, D182, D183, D184, D200, D207, D237, D324 |
 | <a id="claim-p"></a>p | intro-handoff | introduction | stipulated | — |
