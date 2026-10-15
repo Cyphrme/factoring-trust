@@ -128,7 +128,7 @@ Every claim in the body carries a grey letter: the grade it was given, in the pa
 | <a id="claim-dd"></a>dd | prac-pinned | IX What practice built, and the laws | reasoned: closes on the reader's check of the argument | D245, D326, D358 |
 | <a id="claim-de"></a>de | prac-fixed | IX What practice built, and the laws | reasoned: closes on the reader's check of the argument | — |
 | <a id="claim-df"></a>df | prac-godel | IX What practice built, and the laws | cited | D244, cites `godel-1931`; `thompson-1984` |
-| <a id="claim-dg"></a>dg | concl-instruction | X Conclusion | mechanized: closes on the reader's re-run | D42, D67, D72, D40 |
+| <a id="claim-dg"></a>dg | concl-instruction | X Conclusion | mechanized: closes on the reader's re-run | D42, D44, D258, D8, D69, D67, D76, D82, D30, D81, D72, D40 |
 | <a id="claim-dh"></a>dh | concl-retro | X Conclusion | reasoned: closes on the reader's check of the argument | cites `goguen-meseguer-1982`; `sabelfeld-myers-2003`; `kleene-1952`; `hellerstein-alvaro-2020` |
 | <a id="claim-di"></a>di | concl-thesis | X Conclusion | reasoned: closes on the reader's check of the argument | D76, D84, D85, D50, D51, cites `turing-1936`; `kleene-1952` |
 | <a id="claim-dj"></a>dj | concl-open | X Conclusion | stipulated | — |
